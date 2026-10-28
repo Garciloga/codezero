@@ -1,0 +1,73 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {generateReport} from '../lib/business-intelligence/engine.mjs';
+import {orbitBusinessView} from '../lib/orbit-bi-view.ts';
+import {organizationComparisonRows,ORGANIZATION_COMPARISON_KEYS} from '../lib/orbit-business-comparison.ts';
+
+const org='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const metrics=['daily_active_users','registered_users','activity_events','active_employees'];
+const values={
+ '2026-10-01':[10,20,5,2],
+ '2026-10-02':[20,40,7,3]
+};
+const samples=()=>Object.entries(values).flatMap(([day,vs])=>metrics.map((metric,index)=>({
+ organization_id:org,day,segment:'overall',metric,value:vs[index]
+})));
+const view=(rows=samples())=>orbitBusinessView(generateReport(rows,{
+ organizationId:org,from:'2026-10-02',to:'2026-10-02',source:'live'
+}),org);
+
+test('two-period company comparison uses four canonical aggregate metrics, not group rows',()=>{
+ const data=view();
+ assert.ok(data,'only approved whole-organization contract accepted');
+ assert.equal(data.period.previousFrom,'2026-10-01');
+ const compared=organizationComparisonRows(data);
+ assert.deepEqual(compared.map(x=>x.key),[...ORGANIZATION_COMPARISON_KEYS]);
+ assert.deepEqual(compared.map(x=>x.current),[20,40,7,3]);
+ assert.deepEqual(compared.map(x=>x.previous),[10,20,5,2]);
+ assert.deepEqual(compared.map(x=>x.changePct),[100,100,40,50]);
+ assert.ok(compared.every(x=>x.comparisonStatus==='valid'));
+ const serialized=JSON.stringify(compared);
+ assert.ok(!serialized.includes(org));
+ assert.ok(!serialized.includes('organizationId'));
+ assert.ok(!serialized.includes('observations'));
+ assert.ok(!serialized.includes('user_id'));
+ assert.ok(!serialized.includes('team_id'));
+});
+test('whole-organization comparison refuses unauthorized source and tenant and never invents unavailable ratios',()=>{
+ const live=generateReport(samples(),{organizationId:org,from:'2026-10-02',to:'2026-10-02',source:'live'});
+ assert.equal(orbitBusinessView(live,'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'),null);
+ assert.equal(orbitBusinessView({...live,source:'simulated'},org),null);
+ assert.equal(orbitBusinessView({...live,selectedSegment:'team_1'},org),null);
+ const data=view();
+ assert.ok(data);
+ const changed={...data,measures:data.measures.map(m=>m.key==='activity_events'
+  ?{...m,status:'missing_previous',previous:null,change:88}:m)};
+ const compared=organizationComparisonRows(changed);
+ assert.equal(compared[2].previous,null);
+ assert.equal(compared[2].changePct,null,'missing baseline never yields an arbitrary percentage');
+ const bad={...data,measures:[...data.measures,{...data.measures[0],key:'user_private_data'}]};
+ assert.deepEqual(organizationComparisonRows(bad),[]);
+ assert.deepEqual(organizationComparisonRows({...data,measures:data.measures.slice(0,3)}),[]);
+ assert.deepEqual(organizationComparisonRows({...data,measures:[...data.measures.slice(0,3),data.measures[0]]}),[]);
+});
+test('corporate comparisons remain presentation only and are shown on Trends',()=>{
+ const table=readFileSync('app/components/orbit-business-comparison.tsx','utf8');
+ const panel=readFileSync('app/components/orbit-business-panel.tsx','utf8');
+ const logic=readFileSync('lib/orbit-business-comparison.ts','utf8');
+ assert.match(panel,/section==='trends'&&<OrbitBusinessComparison data=\{data\} locale=\{locale\}/);
+ assert.match(table,/organizationComparisonRows\(data\)/);
+ assert.match(table,/<th scope="col">/);
+ assert.match(table,/<th scope="row">/);
+ assert.match(table,/BI_COMPARISON_REASONS\[row\.comparisonStatus\]/);
+ assert.doesNotMatch(logic+table,/createAdminSupabase|service_role|\.rpc\(|\.from\(['"]|fetch\(/);
+ assert.doesNotMatch(logic+table,/observations|teamMembers|decisionNodes/);
+ const newLabels=['Comparativa empresarial autorizada','Comparativa organizacional · dos periodos UTC',
+  'Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.',
+  'Periodo anterior','Periodo actual','Variación','Estado'];
+ for(const locale of ['en','pt','fr']){
+  const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
+  for(const key of newLabels)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
+ }
+});
