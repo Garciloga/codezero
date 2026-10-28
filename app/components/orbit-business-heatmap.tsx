@@ -23,12 +23,14 @@ export default async function OrbitBusinessHeatmap({data}:{data:OrbitBusinessVie
   <h2>{t('Mapa de calor de actividad empresarial')}</h2>
   <p className={styles.muted}>{t('Intensidad relativa de eventos diarios de toda la organización, sin desglose por equipos ni personas.')}</p>
   <p className={styles.notice}>{t('Días con observación:')} <strong>{heatmap.observedDays} / {heatmap.cells.length}</strong>. {t('Un día sin observación no se interpreta como cero eventos.')}</p>
-  <ul className={styles.organizationHeatmapGrid} aria-label={t('Actividad diaria en el periodo UTC')}>
-   {heatmap.cells.map(cell=><li key={cell.day} className={styles.organizationHeatmapCell} data-level={cell.level===null?'missing':cell.level}>
-    <time dateTime={cell.day}>{cell.day.slice(5)}</time>
-    <span>{t(labelFor(cell.level))}</span>
-   </li>)}
-  </ul>
+  {heatmap.observedDays===0
+   ?<p className={styles.notice} role="status">{t('No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.')}</p>
+   :<ul className={styles.organizationHeatmapGrid} aria-label={t('Actividad diaria en el periodo UTC')}>
+    {heatmap.cells.map(cell=><li key={cell.day} className={styles.organizationHeatmapCell} data-level={cell.level===null?'missing':cell.level}>
+     <time dateTime={cell.day}>{cell.day.slice(5)}</time>
+     <span>{t(labelFor(cell.level))}</span>
+    </li>)}
+   </ul>}
   <p className={styles.muted}>{t('La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.')}</p>
  </section>;
 }
