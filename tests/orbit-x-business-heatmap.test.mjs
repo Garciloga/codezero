@@ -75,6 +75,13 @@ test('heatmap remains accessible, translated, responsive and restricted to Trend
  assert.match(panel,/section==='trends'&&<OrbitBusinessHeatmap data=\{data\}\/>/);
  assert.match(component,/organizationActivityHeatmap\(data\)/);
  assert.match(component,/<ul className=\{styles\.organizationHeatmapGrid\}/);
+ assert.match(component,/role="region" tabIndex=\{0\}/,'horizontal grid must be keyboard-scrollable');
+ assert.match(component,/const mondayOffset=\(new Date\(heatmap\.cells\[0\]\.day/);
+ assert.match(component,/style=\{\{gridColumn:Math\.floor\(slot\/7\)\+1,gridRow:slot%7\+1\}\}/);
+ assert.match(css,/\.organizationHeatmapGrid\{display:grid;grid-template-rows:repeat\(7/);
+ assert.match(css,/\.organizationHeatmapViewport\{max-width:100%;overflow-x:auto/);
+ assert.match(css,/\.organizationHeatmapViewport:focus-visible\{/);
+
  assert.match(component,/<time dateTime=\{cell\.day\}>/);
  assert.match(component,/data-level=\{cell\.level===null\?'missing':cell\.level\}/);
  assert.match(component,/await serverTranslator\(\)/);
@@ -90,9 +97,34 @@ test('heatmap remains accessible, translated, responsive and restricted to Trend
   'Actividad diaria en el periodo UTC',
   'La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.',
   'Sin observación','Sin eventos','Actividad baja','Actividad moderada','Actividad alta','Actividad máxima',
-  'No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.'];
+  'No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.',
+  'Cada columna representa una semana; las filas van de lunes a domingo.'];
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
   for(const key of keys)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
  }
+});
+
+test('seven-row calendar aligns UTC weekdays across new years and leap days',()=>{
+ const positions=(day,days)=>{
+  const mondayOffset=(new Date(day+'T00:00:00.000Z').getUTCDay()+6)%7;
+  return Array.from({length:days},(_,index)=>{
+   const slot=mondayOffset+index;
+   return {column:Math.floor(slot/7)+1,row:slot%7+1};
+  });
+ };
+ assert.deepEqual(positions('2026-10-05',8),[
+  {column:1,row:1},{column:1,row:2},{column:1,row:3},{column:1,row:4},
+  {column:1,row:5},{column:1,row:6},{column:1,row:7},{column:2,row:1}
+ ]);
+ assert.deepEqual(positions('2026-10-06',2),[{column:1,row:2},{column:1,row:3}]);
+ assert.deepEqual(positions('2024-02-29',4),[
+  {column:1,row:4},{column:1,row:5},{column:1,row:6},{column:1,row:7}
+ ]);
+ assert.deepEqual(positions('2025-12-31',3),[
+  {column:1,row:3},{column:1,row:4},{column:1,row:5}
+ ]);
+ const long=positions('2026-10-05',180);
+ assert.ok(long.length===180&&Math.max(...long.map(p=>p.row))===7);
+ assert.equal(long.at(-1).column,26,'180 days should occupy just 26 weeks, not 180 vertical rows');
 });
