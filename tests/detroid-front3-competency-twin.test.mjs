@@ -243,3 +243,10 @@ test('G27: canonical level three requires documented human review before measuri
  row.lastReviewedAt='2026-10-27T04:59:00.000Z';row.independentCaseCount=2;
  assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
 });
+
+test('G28: human-reviewed achievement cannot be later than passport by one microsecond',()=>{
+ const f=fixture();
+ f.passport.competencies.find(row=>row.key==='diagnosis').lastReviewedAt=
+  '2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>simulateCompetencyDevelopment(f),/INVALID_TWIN_BASELINE/);
+});
