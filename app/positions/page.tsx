@@ -12,19 +12,31 @@ import ui from '../../lib/position-curricula/ui.json';
 import LocalizedContent from '../components/localization/server';
 import CompetencyPanel from '../components/enterprise/competency-panel';
 import {roleTrainingEnabled} from '../../lib/role-training-policy';
+import {assignedPositionAccess,positionLockEnabled} from '../../lib/p0/assigned-position-access.mjs';
 import nextDynamic from 'next/dynamic';
 import {positionRouteMap,positionItemAvailability,type PositionMapProgress} from '../../lib/learning-route-map';
 const LearningRouteMap=nextDynamic(()=>import('../components/learning-route-map'));
 export const dynamic='force-dynamic';
 export default async function Positions({searchParams}:{searchParams:Promise<{organization_id?:string;item?:string;diagnostic?:string;result?:string;attempt?:string;position?:string}>}){
  if(!roleTrainingEnabled())notFound();const params=await searchParams,org=params.organization_id??null,state=await positionState(org);if(!state){if(org)notFound();redirect('/login');}
+ let assignedPosition:string|null=null;
+ if(org&&positionLockEnabled()){
+  const {data:membership,error:membershipError}=await state.session.supabase.from('organization_memberships')
+   .select('user_id,organization_id,active,learning_position_key')
+   .eq('organization_id',org).eq('user_id',state.session.user.id).eq('active',true).maybeSingle();
+  if(membershipError||!membership)notFound();
+  const scope=assignedPositionAccess({organizationId:org,userId:state.session.user.id,membership,positionKey:membership.learning_position_key});
+  if(!scope.authorized||!positionProgram(scope.positionKey))notFound();
+  assignedPosition=scope.positionKey;
+ }
  const {locale}=await localeContext(),t=await serverTranslator(),s=ui[locale],base='/positions'+(org?'?organization_id='+org:'');
  const link=(key:string)=>base+(org?'&':'?')+'item='+key;
  const entitled=hasCustomerSuccessCourse(state.session.profile),item=params.item?positionItem(params.item):null;if(params.item&&!item)notFound();
+ if(assignedPosition&&((item&&item.position!==assignedPosition)||(params.position&&params.position!==assignedPosition)||params.diagnostic))notFound();
  // The route shown is the one in the address, else the item's, else the saved position, else Customer Success.
  if(params.position&&!positionProgram(params.position))notFound();
  // A position chosen at sign-up (kept in the account metadata when e-mail confirmation delays the first session) is the fallback before Customer Success.
- const program=positionProgram(params.position)??positionProgram(item?.position)??positionProgram(state.position)??positionProgram(state.session.user.user_metadata?.learning_position_key as string|undefined)??POSITION_PROGRAMS[DEFAULT_POSITION];
+ const program=positionProgram(assignedPosition)??positionProgram(params.position)??positionProgram(item?.position)??positionProgram(state.position)??positionProgram(state.session.user.user_metadata?.learning_position_key as string|undefined)??POSITION_PROGRAMS[DEFAULT_POSITION];
  const totals=positionProgramTotals(program),passed=state.progress[program.key].passed,projects=state.progress[program.key].projects;
  const attempted=new Set(state.submissions.map(s=>s.key));
  const reviewed=new Set(state.person.evidence.filter(e=>['manager','admin'].includes(e.review_source)).map(e=>(e as {submission_id?:string}).submission_id));
@@ -55,7 +67,7 @@ export default async function Positions({searchParams}:{searchParams:Promise<{or
  </section>;
  };
  return <LocalizedContent><main className="wrap workplace-route"><h1>{s.title}</h1><p>{s.intro}</p><p className="notice">{s.notice}</p><p role="note" className="program-beta-notice">{s.languageBeta} {locale!=='es'&&<Link prefetch={false} href={"/help/suggestions?item="+encodeURIComponent(item?.key??program.lessons[0].key)+"&lang="+encodeURIComponent(locale)}>{s.reportTranslation}</Link>}</p>{params.result&&<p role="status">{params.result==='passed'?s.approved:params.result==='failed'?s.failed:params.result==='saved'?s.saved:s.blocked}</p>}
- <section className="card"><h2>{s.choose}</h2><form action="/api/positions" method="post"><input type="hidden" name="action" value="position"/>{org&&<input type="hidden" name="organization_id" value={org}/>}<label>{s.choose}<select name="position" defaultValue={program.key}>{Object.values(POSITION_PROGRAMS).map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></label><button className="btn">{s.savePosition}</button></form><nav><Link href={base+(org?'&':'?')+'diagnostic=1'}>{s.diagnostic}</Link> · <Link href={routeBase}>{s.continue}</Link> · <Link href="/role-training">{s.legacy}</Link> · <Link href="/dashboard?view=learning#my-learning-path">{s.technical}</Link></nav></section>
+ <section className="card"><h2>{s.choose}</h2>{assignedPosition&&<p role="status">Posición asignada por tu equipo: <b translate="no">{program.title}</b>. Las actividades de otras posiciones no están disponibles.</p>}{!assignedPosition&&<form action="/api/positions" method="post"><input type="hidden" name="action" value="position"/>{org&&<input type="hidden" name="organization_id" value={org}/>}<label>{s.choose}<select name="position" defaultValue={program.key}>{Object.values(POSITION_PROGRAMS).map(p=><option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select></label><button className="btn">{s.savePosition}</button></form>}<nav>{!assignedPosition&&<><Link href={base+(org?'&':'?')+'diagnostic=1'}>{s.diagnostic}</Link> · </>}<Link href={routeBase}>{s.continue}</Link>{!assignedPosition&&<> · <Link href="/role-training">{s.legacy}</Link></>} · <Link href="/dashboard?view=learning#my-learning-path">{s.technical}</Link></nav></section>
  {!params.diagnostic&&!item&&<LearningRouteMap map={positionRouteMap(program,progressFor(program.key),locale,org)}/>}
  <CompetencyPanel evidence={state.person.evidence} profile={state.person.profile} org={org} userId={state.session.user.id}/>
  {params.diagnostic?<><h2>{s.diagnostic}</h2><p>{s.diagnosticNote}</p>{POSITION_DIAGNOSTICS.map(renderItem)}<h3>{s.recommended}</h3><p>{t(COMPETENCIES[state.person.summary.competencies.slice().sort((a,b)=>a.level-b.level||a.count-b.count)[0].key])}</p></>:item?renderItem(item):<><h2 translate="no">{program.title}</h2><div className="grid grid2">{[[totals.levels,s.level],[totals.lessons,s.lessons],[totals.exercises,s.exercises],[totals.questions,s.questions],[totals.projects,s.projects]].map(([n,label])=><div className="card" key={String(label)}><b>{n}</b><p>{label}</p></div>)}</div><progress max={totals.levels} value={passed.size} aria-label={s.approved}/><p>{passed.size}/{totals.levels} · {s.approved}</p>{passed.size===totals.levels&&<p><Link href="/certificates">{s.certificate}</Link></p>}<p>{s.hours} {totals.hours} h</p>{program.levels.map(l=><section className="card" key={l.number}><h3>{s.level} {l.number} · {l.title[locale]} {passed.has(l.number)?'✓':''}</h3><ul>{program.lessons.filter(a=>a.level===l.number).map(a=><li key={a.key}><Link href={link(a.key)}>{title(a)}</Link> {state.completed.has(a.key)&&'✓'}</li>)}</ul>{program.projects.filter(a=>a.level===l.number).map(a=><p key={a.key}><Link href={link(a.key)}>{l.number===15?s.finalRequired:title(a)}</Link> · {projects.has(l.number)?s.finalPassed:s.finalPending}{l.number===15&&projects.has(l.number)&&!org&&<> · <Link href="/portfolio">{s.portfolioLink}</Link></>}</p>)}<Link className="btn secondary" href={link(positionExamKey(program,l.number))}>{s.exam}</Link></section>)}{program.optional.length>0&&<><h2>{s.optional}</h2><ul>{program.optional.map(a=><li key={a.key}><Link href={link(a.key)}>{title(a)}</Link></li>)}</ul></>}{org&&<Link href={'/role-training/review?organization_id='+org}>{s.review}</Link>}</>}
