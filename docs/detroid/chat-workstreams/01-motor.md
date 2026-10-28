@@ -917,3 +917,36 @@ Se renovó el manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json`, fij
 - **NOT RUN:** CI de este SHA, suite completa, build de Next.js, esquema remoto Supabase/RLS, navegación web/Android, certificación. **No desplegar**.
 
 **Resultado:** corrección puntual con regresión roja/verde del servicio original; integración pendiente. Porcentaje histórico base Detroid **27% conservado**, alcance ampliado N/D.
+## Bloque 20 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
+
+**Alcance:** solo `feat/detroid-chat-01-motor`. PR #262 sigue DRAFT. Sin tocar `detroid`, `main`, Frente 6, Supabase remoto, Stripe ni producción.
+
+### Hallazgo
+
+Por primera vez se ejecutó la suite contra un **clon completo de la rama con `npm ci`**, no contra copias parciales con stubs. Resultado inicial: **312/316 Detroid**. Las 4 fallas estaban en `tests/detroid-private-boundary-matrix.test.mjs` (commit `07c839b`): su fixture devolvía como escenario un objeto `{id,version}` sin nodos ni métricas. Con los **dobles** de bloques previos pasaba; con `causal-audit.ts` real reventaba con `TypeError: Cannot convert undefined or null to object`. Esto revela además un **defecto real del motor**: un registro de escenarios corrupto filtraba un `TypeError` sin contrato en vez de fallar cerrado.
+
+### Cambio
+
+- `saved-comparison-service.ts`, `causal-audit-service.ts`, `exploration-presentation-service.ts`: tras la comprobación de identidad/versión, `trustedScenario()` ejecuta el `validateScenario` existente del motor y convierte cualquier escenario inválido en `SCENARIO_UNAVAILABLE`. No se duplica validación: se reutiliza la del motor. Sin cambios de contrato de éxito.
+- Fixture de la matriz: usa `FIRST_CHAPTER` real e intento terminado `promise → check → recover`.
+- Dos pruebas nuevas: seis escenarios corruptos (sin métricas, sin nodos, `start` inexistente, métrica infinita, aristas rotas, stub) fallan cerrado en los tres servicios sin escrituras; lecturas repetidas producen proyecciones idénticas.
+
+Commits: `2aa0217` (fix), `f9bf43d` (tests).
+
+### Evidencia (checkout completo, Node 22.23.4)
+
+| Verificación | Estado |
+| --- | --- |
+| `node --experimental-strip-types --test tests/detroid-*.test.mjs` (39 archivos) | **PASS 318/318** |
+| `npx tsc --noEmit` (typecheck integral del repo) | **PASS** (exit 0) |
+| `npm test` global | **2055/2059** — 4 FAIL **preexistentes y ajenos a Detroid** (isotipo de marca, menú compacto, traducciones, CTA Android). Antes del cambio: 8 FAIL (estos 4 + los 4 de la matriz) |
+| `npx next build` (tras generar `scripts/localization-sections.mjs`) | **PASS**, 225 páginas |
+| `npm run build` con `prebuild` completo | **BLOCKED** por los 4 tests ajenos incluidos en `prebuild` |
+| PostgreSQL/RLS, HTTP con sesión, CI remoto, navegador, Android | **NOT RUN** |
+
+### Notas para Frente 6
+
+- Las cifras PASS de bloques 1–19 eran de arneses parciales; **este bloque es la primera evidencia sobre fuentes reales**. Los 4 FAIL globales restantes pertenecen a otros frentes; no se tocaron.
+- El manifiesto `01-handoff-06.json` (corte `4764b09`) **queda desactualizado**: tres servicios entregables cambiaron. El gate del bloque 18 lo bloqueará correctamente (`SOURCE_UNREVIEWED_CHANGE`) hasta refrescarlo.
+
+**Avance base Detroid 27% conservado; alcance ampliado N/D.**
