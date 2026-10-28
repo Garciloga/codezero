@@ -176,3 +176,30 @@
 - Reconciliación F1 exclusiva con maestro #284 SHA `c6b23a7acd98b20fb349643939afcf0ce1e399db`, commit de dos padres `624215290f1b1a36e17349dd9a4feb1235ca783a`; cuatro commits nuevos, ocho archivos propios de F1, cero rutas solapadas comprobadas.
 - **Frente 1 estimado: 94% (+2 puntos desde 92%)**. Pendientes para certificación: Node test nativo, CLI CSS sobre todas las hojas reales, TypeScript/Next build, claro/oscuro/custom y WebView Android. El porcentaje global de Orbit X no se modifica.
 - Rama DRAFT exclusivamente, **NO MERGE / NO DEPLOY / sin tocar `main`, Supabase, Stripe o producción**.
+
+## OX-06 · Consolidación conservadora de CSS histórico
+
+**Corte:** 28/10/2026. Este trabajo se realizó exclusivamente en `feat/orbit-x-f1-design-system` (PR #285 DRAFT), sin fusionar ni desplegar.
+
+### CSS redundante retirado
+
+Se verificó el orden real de carga en `app/layout.tsx`: `executive-structure-20261022.css` → `executive-refinement.css` → `garciloga-unified-experience-20261024.css` → `orbit-x-design-system.css`.
+
+Dos declaraciones de `border-radius` en el primer archivo estaban reemplazadas bajo el mismo selector y contexto por `executive-refinement.css` y posteriormente por la capa Unified/Orbit X:
+
+1. `html[data-design="vivo"] .gx-kpi`: se retiró `border-radius: var(--radio-tarjeta)` del legado Structure; permanece `border-radius:14px` en Refinement, más las capas de tema posteriores.
+2. `html[data-design="vivo"] .gx-mission`: se retiró `border-radius: var(--radio-bloque)` de Structure; permanece `border-radius:16px` en Refinement y los valores posteriores.
+
+**No se editó la tipografía ni la forma del logotipo de Garciloga**, ni se modificaron variables de tema, paletas personalizadas, accesibilidad, Prisma o Android.
+
+### Auditoría incremental
+
+`scripts/orbit-x-style-audit.mjs` ahora publica `repeatedValueCandidates` y `repeatedValueHotspots` además de los `collisionCandidates` preexistentes. Una repetición idéntica requiere mismo selector, propiedad, contexto, valor y prioridad `!important`; **sigue siendo un candidato**, no una eliminación automática. El auditor tampoco simula el CSS computado y no garantiza equivalencia de cascada ante layers, especificidad, temas o condiciones DOM.
+
+En **ocho hojas CSS reales** de este corte, extraídas de GitHub, el auditor inspeccionó **608 declaraciones**. Tras retirar las dos reglas anteriores, quedaron **5 candidatos con valores distintos** y **1 candidato con valor idéntico** (tipografía del body entre Vivo y Design System). Se preservó el conflicto de fuente de `.vivo-logo` por ser parte de la identidad de marca. Las otras colisiones incluyen color de `.btn.accent`, `.public-dark`, `.vivo-kpis .accent` y el enlace activo del sidebar, sujetos a tema personalizado; no se eliminaron.
+
+### Pruebas y estado
+
+Se amplió `tests/orbit-x-design-system.test.mjs` para exigir orden de hojas, ausencia de ambos radios antiguos, presencia de los valores de Refinement, preservación del logotipo y clasificación correcta de declaraciones idénticas frente a diferentes prioridades. La función real del auditor obtenida de GitHub fue evaluada aisladamente en V8: **9 de 9** comprobaciones de fixtures y contenido real resultaron conformes. **No se ejecutó la suite `node --test`, Next build ni QA visual** sobre el conjunto de los cuatro PR.
+
+**Estado de OX-06:** de `missing` a `partial` en el catálogo maestro después de esta entrega, condicionado a conservar la referencia a este PR. La consolidación general de hojas históricas continúa; retirar más reglas exige prueba de cascada calculada y revisión en claro/oscuro, paletas personalizadas y Android WebView.
