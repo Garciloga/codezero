@@ -1,11 +1,12 @@
 'use client';
 
-import {useEffect,useId,useRef,useState,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useRef,useState,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
 import {copyForTree} from './tree-copy';
 import {minimapFraction,minimapTarget,minimapKeyboardTarget} from './minimap-viewport';
+import {clampTreeZoom,fitTreeZoom,zoomAroundPointer,type ZoomAnchor} from './tree-zoom';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -20,6 +21,8 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const viewport=useRef<HTMLDivElement>(null),nodeRefs=useRef(new Map<number,HTMLButtonElement>()),keyboardFocus=useRef(false);
  const [selectedIndex,setSelectedIndex]=useState(()=>Math.max(0,(journey?.nodes.length??1)-1));
  const [zoom,setZoom]=useState(1);
+ const [centerRequest,setCenterRequest]=useState(0);
+ const pendingZoom=useRef<ZoomAnchor|null>(null);
  const [compact,setCompact]=useState(false);
  const [view,setView]=useState<'canvas'|'stages'|null>(null);
  const presentation=view??(compact?'stages':'canvas');
@@ -37,7 +40,49 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const knownChoices=isCurrent&&!journey?.finished&&showChoices?journey?.choices??[]:[];
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
  const boardWidth=width+(knownChoices.length?STEP_X:0);
- function fit(){const surface=viewport.current;if(!surface)return;setZoom(Math.max(.05,Math.min(1.5,(surface.clientWidth-24)/boardWidth,(surface.clientHeight-24)/boardHeight)));}
+ function requestZoom(value:number,anchor?:{x:number;y:number}){
+  const surface=viewport.current,next=clampTreeZoom(value);
+  if(!surface||next===zoom)return;
+  pendingZoom.current={oldZoom:zoom,newZoom:next,worldWidth:boardWidth,worldHeight:boardHeight,
+   viewportWidth:surface.clientWidth,viewportHeight:surface.clientHeight,
+   scrollLeft:surface.scrollLeft,scrollTop:surface.scrollTop,
+   anchorX:anchor?.x??surface.clientWidth/2,anchorY:anchor?.y??surface.clientHeight/2};
+  setZoom(next);
+ }
+ function fit(){
+  const surface=viewport.current;if(!surface)return;
+  requestZoom(fitTreeZoom(surface.clientWidth,surface.clientHeight,boardWidth,boardHeight));
+ }
+ function resetToCurrent(){
+  pendingZoom.current=null;setZoom(1);setCenterRequest(v=>v+1);navigate(total-1,true);
+ }
+ // Apply the scroll after React has committed the new scaled frame.
+ useLayoutEffect(()=>{
+  const surface=viewport.current,pending=pendingZoom.current;
+  if(!surface||!pending||presentation!=='canvas'||pending.newZoom!==zoom)return;
+  pendingZoom.current=null;
+  surface.scrollTo({...zoomAroundPointer({...pending,worldWidth:boardWidth,worldHeight:boardHeight,
+   viewportWidth:surface.clientWidth,viewportHeight:surface.clientHeight}),behavior:'auto'});
+ },[zoom,boardWidth,boardHeight,presentation]);
+ // Respect native page accessibility zoom: only Alt+wheel is intercepted here.
+ useEffect(()=>{
+  const surface=viewport.current;if(!surface||presentation!=='canvas')return;
+  const wheel=(event:WheelEvent)=>{
+   if(!event.altKey||event.ctrlKey||event.metaKey||event.deltaY===0||drag.current)return;
+   event.preventDefault();
+   const rect=surface.getBoundingClientRect();
+   requestZoom(zoom+(event.deltaY<0?.15:-.15),{
+    x:event.clientX-rect.left-surface.clientLeft,
+    y:event.clientY-rect.top-surface.clientTop});
+  };
+  surface.addEventListener('wheel',wheel,{passive:false});
+  return()=>surface.removeEventListener('wheel',wheel);
+ },[zoom,presentation,boardWidth,boardHeight]);
+ function viewportKey(event:KeyboardEvent<HTMLDivElement>){
+  if(event.target!==event.currentTarget||event.ctrlKey||event.metaKey||event.altKey)return;
+  if(event.key==='+'||event.key==='='){event.preventDefault();requestZoom(zoom+.25);}
+  else if(event.key==='-'){event.preventDefault();requestZoom(zoom-.25);}
+ }
  function startPan(event:PointerEvent<HTMLDivElement>){
   if(event.pointerType!=='mouse'||event.button!==0||(event.target as Element).closest('button'))return;
   const surface=event.currentTarget;drag.current={x:event.clientX,y:event.clientY,left:surface.scrollLeft,top:surface.scrollTop};surface.setPointerCapture(event.pointerId);
@@ -59,7 +104,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   surface.scrollTo({left:Math.max(0,(p.x+NODE_WIDTH/2)*zoom-surface.clientWidth/2),
    top:Math.max(0,(p.y+NODE_HEIGHT/2)*zoom-surface.clientHeight/2),behavior:'auto'});
   if(keyboardFocus.current){element.focus({preventScroll:true});keyboardFocus.current=false;}
- },[selected,zoom,window?.start,presentation]);
+ },[selected,window?.start,presentation,centerRequest]);
 
  useEffect(()=>{
   const surface=viewport.current;if(!surface)return;
@@ -127,11 +172,11 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <button type="button" disabled={selected>=total-1} onClick={()=>navigate(selected+1,true)}>{t.next}</button>
     <button type="button" disabled={isCurrent} onClick={()=>navigate(total-1,true)}>{t.current}</button>
     {presentation==='canvas'&&<>
-    <button type="button" disabled={zoom<=.05} onClick={()=>setZoom(v=>Math.max(.05,v-.25))}>{t.zoomOut}</button>
+    <button type="button" disabled={zoom<=.05} onClick={()=>requestZoom(zoom-.25)}>{t.zoomOut}</button>
     <output aria-live="off">{Math.round(zoom*100)}%</output>
-    <button type="button" disabled={zoom>=1.5} onClick={()=>setZoom(v=>Math.min(1.5,v+.25))}>{t.zoomIn}</button>
+    <button type="button" disabled={zoom>=1.5} onClick={()=>requestZoom(zoom+.25)}>{t.zoomIn}</button>
     <button type="button" onClick={fit}>{t.fit}</button>
-    <button type="button" onClick={()=>{setZoom(1);navigate(total-1,true);}}>{t.center}</button>
+    <button type="button" onClick={resetToCurrent}>{t.center}</button>
     </>}
     {presentation==='canvas'&&<button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>}
    </div>
@@ -145,7 +190,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    {presentation==='stages'?<DecisionStages window={window} selected={selected} locale={locale} detailId={detailId}
     onSelect={index=>navigate(index)} onKey={handleKey} buttonRefs={stageRefs}/>:<div className={styles.canvasArea}>
    <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}
-    onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
+    onKeyDown={viewportKey} onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
     <div className={styles.scaledFrame} style={{width:boardWidth*zoom,height:boardHeight*zoom}}>
      <div className={styles.world} style={{width:boardWidth,height:boardHeight,transform:'scale('+zoom+')'}}>
       <svg className={styles.connections} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">

@@ -27,7 +27,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    <p><strong>{model.decision.label}</strong></p><h4>{tree.reason}</h4><p>{model.decision.reason}</p>
    <p>{tree.confidence}: {model.decision.confidence}% · {model.decision.assistance==='guided'?tree.guided:tree.independent}</p><p className={styles.note}>{t.declared}</p>
   </>:<p>{t.noDecision}</p>}
-  <h4>{t.metrics}</h4><p className={styles.note}>{t.policy}</p>
+  <details className={styles.disclosure} open><summary>{t.metrics} <small>({model.metrics.length})</small></summary><p className={styles.note}>{t.policy}</p>
   {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
    <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
    <tbody>{model.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
@@ -38,12 +38,14 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
     <small>{t.after}: {number(row.after)}</small><div className={styles.track} aria-hidden="true"><i className={styles.after} style={{left:bars.right.left+'%',width:bars.right.width+'%'}}/><span/></div>
    </div>)}
   </details>}
-  <h4>{tree.effects}</h4>{model.effects.length?<ul>{model.effects.map(effect=><li key={effect.key}>
+  </details>
+  <details className={styles.disclosure} open><summary>{tree.effects} <small>({model.effects.length})</small></summary>{model.effects.length?<ul>{model.effects.map(effect=><li key={effect.key}>
    {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
    <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
   </li>)}</ul>:<p>{tree.noEffects}</p>}
+  </details>
   <h4>{t.risk}</h4>{model.risk?<p>{t.before}: {number(model.risk.before)} · {t.after}: {number(model.risk.after)} · {t.change}: {change(model.risk.change)}</p>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
   <h4>{t.skills}</h4><p>{t.noSkills}</p><Link prefetch={false} href="/competencies">{t.openSkills} →</Link>
-  <h4>{t.alternatives}</h4>{model.current?(model.choices.length?<ul>{model.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
+  <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&<small>({model.choices.length})</small>}</summary>{model.current?(model.choices.length?<ul>{model.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}</details>
  </section>;
 }

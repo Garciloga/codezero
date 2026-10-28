@@ -23,3 +23,10 @@
 .track span{position:absolute;inset-block:0;left:50%;border-inline-start:1px solid var(--tree-muted)}
 .before{border:1px dashed var(--tree-accent);background:color-mix(in srgb,var(--tree-accent) 20%,var(--tree-paper))}
 .after{background:var(--tree-accent)}
+
+/* Disclosure remains native and keyboard accessible, not a custom state store. */
+.disclosure{border-block-start:1px solid var(--tree-border);margin-block:10px;padding-block:2px}
+.disclosure summary{display:list-item;cursor:pointer;min-height:44px;padding:12px 8px;font-weight:750;line-height:1.45}
+.disclosure summary:hover{background:var(--tree-tint);border-radius:8px}
+.disclosure summary small{font-weight:500;font-variant-numeric:tabular-nums;color:var(--tree-muted)}
+.disclosure[open]>summary{color:var(--tree-accent)}
