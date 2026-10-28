@@ -283,3 +283,33 @@ El inspector del árbol permitía consultar métricas individuales, pero carecí
 Se consultaron las ramas maestro Orbit X #284 y F2 #286. La verificación directa de GitHub REST mostró el PR #286 como \`mergeable: true\`, \`mergeable_state: clean\`; el snapshot normalizado temporalmente había reportado \`mergeable: false\`, por lo que la fusión no puede inferirse de un único snapshot durante recomputaciones. **No se fusionó ni rebasó.** El PR se mantiene DRAFT y debe reconciliarse y someterse a verificación integral antes de integración.
 
 **Estimación independiente F2: 84% (+4 pp desde 80%)**. Esta cifra expresa avance de código y validación aislada, no QA final ni aprobación de producción. Los porcentajes maestros no cambian. Se mantienen intactos motor, rutas futuras, permisos, Stripe, Supabase, PR #262 y producción.
+
+
+## Undécima entrega · paginación de consecuencias observadas (28/10/2026)
+
+### Problema corregido
+
+El contrato público autoriza como máximo 4,096 efectos diferidos ya registrados, y el inspector anterior hacía \`model.effects.map\` sin paginación. La alternativa textual expandía los mismos efectos en cada nodo de la ventana de 7, incluso cuando cada efecto contenía hasta 128 variaciones de métricas. Era un riesgo concreto de DOM masivo, memoria, accesibilidad táctil y tiempo de renderizado en Android.
+
+### Código real
+
+- \`observed-effects-page.ts\` implementa \`projectObservedEffectsPage\` con páginas de 4 efectos existentes, total/posición/límites y copia allowlist de \`key\`, \`causeSequence\`, \`observedSequence\` y hasta 128 filas \`metric/value\` por efecto. No construye transiciones, escenarios ni métricas nuevas. La información previamente autorizada sigue disponible en otras páginas.
+- \`decision-inspector.tsx\` dibuja únicamente \`effectView.items\` y no el conjunto total. La sección de consecuencias diferidas conserva \`details/summary\`, botones para ir a la causa registrada, paginación anterior/siguiente, contador visible en \`aria-live\` y estados sin efectos. El estado visual se asocia al índice de nodo seleccionado para comenzar por la primera página al cambiar de decisión.
+- \`decision-inspector.module.css\` estiliza navegación con controles táctiles y CSS Modules; no afecta estilos globales.
+- \`decision-tree.tsx\` reemplaza la expansión ilimitada de efectos dentro de la alternativa textual por su recuento y un botón para seleccionar el nodo en el inspector, donde se consultan por páginas. No modifica los nodos que devuelve \`projectTreeWindow\`.
+- \`tree-copy.ts\`: traducciones de los controles y del acceso al inspector en español, inglés, portugués y francés.
+- \`observed-effects-page.test.mjs\`: 10 pruebas de 4,096 efectos (1,024 páginas), casos extremos, metadatos privados, \`null\`, límite de 128 métricas por efecto, datos inmutables y última página parcial.
+
+### Verificación realizada, con límites explícitos
+
+- En la copia local \`/mnt/data/orbit-f2-check\`, ejecuté \`node --experimental-strip-types --test ./*.test.mjs\`: **85 PASS / 0 FAIL** (75 existentes y 10 nuevas).
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck observed-effects-page.ts\`: **PASS aislado**.
+- Los hashes \`git hash-object\` de los archivos efectivamente probados coinciden con GitHub: \`observed-effects-page.ts\` = \`ffbfc403ff271816c3ecc9b5eb10369e66eef6b2\`; \`observed-effects-page.test.mjs\` = \`e1011ec90c2c1211b67d56a8c9e71d851debe8ce\`.
+- **14/14** comprobaciones estáticas sobre las seis rutas publicadas en GitHub: selección de página, límites de DOM, contadores, traducciones, CSS local y ausencia de expansión ilimitada en la alternativa textual.
+- **Pendientes:** 7 pruebas ReactDOMServer preparadas pero no ejecutadas por falta de React/ReactDOM y acceso al registro npm; no se completó build Next.js, typecheck integrado, pruebas de navegador, Android o autorización remota. Las comprobaciones aisladas no certifican la interacción real.
+
+### Integración
+
+El PR #286 sigue DRAFT. No se modificaron el motor Detroid, rutas futuras, competencias, RLS, Stripe, Supabase remoto, Android nativo, otras ramas ni la rama maestra. No se hizo merge, rebase, despliegue ni ejecución de GitHub Actions.
+
+**Estimación exclusiva Frente 2: 87% (+3 pp respecto del 84% anterior).** La cifra representa desarrollo funcional y pruebas aisladas, no aprobación de producción ni progreso del PR maestro.
