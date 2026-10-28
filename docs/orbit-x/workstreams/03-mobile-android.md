@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **83% (+3 puntos porcentuales desde la entrega anterior de 80%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **85% (+2 puntos porcentuales desde la entrega anterior de 83%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -206,3 +206,14 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Bloqueos:** no existe evidencia nueva de `npm run typecheck` ni build de Next completo; Chromium sigue sin devolver un DOM en el contenedor; sin compilación Gradle/Android, APK nueva, emulador, teléfono físico o pruebas TalkBack. **No declarar certificación funcional Android ni compatibilidad visual definitiva**.
 
 **Progreso F3 estimado: 83% (+3 pp desde 80%)**. Este indicador corresponde exclusivamente al Frente 3 y no al Orbit X global. El PR #287 continúa DRAFT; no se modificó `main`, Stripe, Supabase, producción, firma comercial ni APK pública.
+
+## Continuación F3 · compilación Kotlin real aislada y protección de Activity destruida (28/10/2026)
+
+- **Corregido:** `MainActivity.navigateBack()` ahora comprueba `isFinishing || isDestroyed` **antes** de acceder a `browser`. Un callback de Atrás que llegue durante la destrucción de la Activity ya no intenta ejecutar JavaScript sobre un WebView que podría haber sido destruido. No se modificaron permisos ni infraestructura remota.
+- **Nuevo test de compilación:** `tests/orbit-x-f3-kotlin-back.test.mjs` lee el archivo Kotlin real, extrae literalmente `invalidateBackDecision()` y `navigateBack()`, crea dependencias locales simuladas (Handler, Uri y WebView), los compila con `kotlinc` y ejecuta las transiciones mediante Java. En un checkout completo necesita Kotlin + JRE; no dispara GitHub Actions.
+- **Evidencia ejecutada:** Kotlin JVM 1.9 compiló sin errores ambas funciones y ejecutó **12/12 escenarios PASS**, incluido el nuevo guard de Activity destruida; se probaron pulsaciones duplicadas, callback atrasado, expiración sin navegación automática, cambios de página/URL, origen no autorizado, menú abierto/cerrado y fin de historial. La construcción automatizada del fixture desde `tests/orbit-x-f3-kotlin-back.test.mjs` se comprobó en el intérprete JS contra el archivo actual de GitHub y verificó que las funciones extraídas correspondan exactamente al contenido remoto. Este ensayo no compila el resto de Android ni usa un WebView real.
+- **Regresión existente repetida:** `node --test` de tres suites en copia local, con los seis archivos idénticos a los blobs de GitHub → **37/37 PASS** (viewport/IME, efecto React y gates de Gradle simulados). El contrato de fuentes `tests/orbit-x-f3-mobile-contract.test.mjs` añade el guard nativo y la presencia de la prueba Kotlin → **24/24 PASS** en ejecución aislada de aserciones sobre archivos de GitHub (no `node --test` completo).
+- **Unificación offline:** `scripts/orbit-x-f3-verify.sh` ejecuta la batería de tests propios y la compilación Kotlin cuando se dispone de un checkout con dependencias. Falla con `BLOCKED` si faltan Node, Kotlin o Java. La prueba de Chromium sigue siendo opcional con `F3_BROWSER_SMOKE=1`, porque en el contenedor disponible el navegador no devuelve DOM. Verificación `bash -n` del script → PASS. El comando unificado no se ha ejecutado con un checkout completo.
+- **Bloqueos restantes:** falta instalación/configuración de Android SDK API 36 y Gradle 8.13 para compilar la APK de revisión, instalación y prueba física, compatibilidad de gestos/teclado/TalkBack, comprobación Next.js `typecheck`/`build` e inspección visual responsive real. La compilación aislada de dos métodos Kotlin **no** es una APK certificada.
+
+**Avance estimado del Frente 3: 85% (+2 pp desde 83%)**. Se conserva el progreso global Orbit X, PR #287 DRAFT, sin fusionar, desplegar, firmar ni publicar una APK.
