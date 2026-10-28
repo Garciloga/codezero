@@ -20,7 +20,10 @@ export interface SealedCorporateAnalyticsSource {
 export type CorporateMetricKey =
   'decisionParticipation'|'scenarioCompletion'|'humanReview'|'trainingCoverage'|'trainingCompletion';
 export type SafeMetric = {percent: number|null; status: 'released'|'suppressed'};
+/** Additive version tag for dashboard consumers (maestro 4). */
+export const CORPORATE_ANALYTICS_CONTRACT = 'detroid.enterprise.analytics/v1' as const;
 export type CorporateAnalyticsReport = {
+  contract: typeof CORPORATE_ANALYTICS_CONTRACT;
   organizationId: string;
   cohortMonth: string;
   basis: 'sealed_monthly_creation_cohort';
@@ -127,7 +130,7 @@ export function corporateAnalyticsProjection(
     const a=metrics[key].percent,b=earlier[key].percent;
     trends[key]=a===null||b===null?'suppressed':a===b?'flat':a>b?'up':'down';
   }
-  return {organizationId,cohortMonth:month,basis:'sealed_monthly_creation_cohort',
+  return {contract:CORPORATE_ANALYTICS_CONTRACT,organizationId,cohortMonth:month,basis:'sealed_monthly_creation_cohort',
     privacy:{threshold:5,percentageGranularity:10,breakdowns:'disabled'},metrics,trends};
 }
 /** Not a forecast: apply an explicit hypothetical percentage-point uplift ONLY to a released coarse indicator. */

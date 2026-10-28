@@ -620,3 +620,13 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Pruebas:** checks SQL **36/36** (incluye que cambios y borrados posteriores de evidencia no alteran el sello). Integración **9/9**: sello de equipo y de organización en SQL, el servicio real de analítica reporta 50 % de participación (6 de 12), suprime el 100 % y la tendencia sin comparación, no filtra personas, asignaciones ni equipos, y niega a un revisor de equipo. Suite Detroid **406/406**, `tsc` 0 errores.
 
 **Límites:** el denominador de miembros es el del momento del sello. El mes de cohorte de SQL usa el reloj del servidor y TS valida que el evento `create` caiga en ese mes; cerca de la medianoche UTC del cambio de mes pueden discrepar (falla cerrada, no silenciosa).
+
+## Maestro 3 · 27 oct 2026 — índice de contratos para el maestro 4 (punto 10)
+
+**Nuevo:** `lib/detroid/enterprise/presentation-contracts.ts` (`ENTERPRISE_PRESENTATION_CONTRACTS`). Por cada salida que el maestro 4 puede mostrar: productor, tipo, versionado, audiencia, reglas de privacidad y cómo presentar los estados que **no** deben leerse como cero, error o juicio.
+
+**Cambio aditivo:** `CorporateAnalyticsReport` ahora lleva `contract: 'detroid.enterprise.analytics/v1'`. No se modificó ningún otro campo.
+
+**Versionado:** con contrato, la analítica (`analytics/v1`) y las recomendaciones de equipo (`team-recommendations/v1`; v2 en integración). Sin versión, y marcados como hueco explícito: vista del equipo, contribuciones, recibo de evaluación y recibo editorial. No se les añadió campo para no alterar formas que el maestro 4 pudiera estar consumiendo; agregarlo es decisión conjunta.
+
+**Pruebas:** `tests/detroid-enterprise-presentation-contracts.test.mjs` **4/4**. Fallan si una entrada apunta a un export inexistente, si el valor de contrato difiere del que emite el productor, si aparece una salida sin versión no declarada o si un estado suprimido no tiene instrucción de presentación. Suite Detroid **410/410**.
