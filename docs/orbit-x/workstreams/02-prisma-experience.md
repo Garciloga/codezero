@@ -483,3 +483,30 @@ El árbol mantenía el estado \`choicePage\` independientemente de \`selected\`:
 PR #286 DRAFT sin merge, rebase ni despliegue. No se usó GitHub Actions. Se mantienen intactos producción, Stripe, Supabase remoto, PR maestro #284, PR Detroid #262 y el porcentaje maestro.
 
 **Estimación exclusiva F2: 93% (+1 pp desde 92%)**. La parte pendiente sigue concentrada en SSR real, integración Next, navegación/táctil en Android y reconciliación final.
+
+
+## Decimoctava entrega · captura de puntero única en el lienzo (2026-10-28)
+
+### Problema detectado y corregido
+
+El gesto de arrastre con mouse capturaba el puntero sobre el lienzo, pero guardaba únicamente las coordenadas y la posición inicial del scroll. El controlador \`onPointerMove\` utilizaba la posición de cualquier evento posterior sin comprobar su identificador, y \`onPointerUp\`, \`onPointerCancel\` y \`onLostPointerCapture\` eliminaban el arrastre activo aunque pertenecieran a un segundo puntero. En un equipo híbrido mouse+táctil esto podía provocar saltos o terminar un gesto ajeno.
+
+- \`canvas-pan.ts\`: \`beginCanvasPan\`, \`moveCanvasPan\` y \`finishCanvasPan\`, funciones puras con \`pointerId\`. Un gesto solo se mueve o termina por el puntero que lo inició; entradas inválidas y movimientos de otros punteros se ignoran. Las coordenadas del scroll siguen siendo valores que el navegador limita naturalmente según el viewport.
+- \`decision-tree.tsx\`: se guarda \`CanvasPan\` en la ref, se bloquea una nueva captura mientras hay arrastre activo, se inicia únicamente con el botón primario del mouse fuera de botones, se mueve solo con el \`pointerId\` original, y se termina según el \`pointerId\` tanto en \`pointerup\` como en \`pointercancel\` y pérdida de captura. Los gestos táctiles nativos no se sustituyen por una implementación de pan táctil personalizada.
+- \`canvas-pan.test.mjs\`: 10 nuevos casos de captura, desplazamiento, múltiples punteros, cancelación ajena/propia, nulos y no-finitos, inmutabilidad y convivencia híbrida.
+
+### Pruebas realizadas
+
+- Directorio local aislado \`/mnt/data/orbit-f2-check\`: \`node --experimental-strip-types --test ./*.test.mjs\` **142/142 PASS** (132 preexistentes + 10 nuevas), Node v22.16.0.
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck canvas-pan.ts\`: **PASS aislado**; no constituye typecheck de TSX o Next.
+- Hashes de archivos ejecutados coinciden exactamente con los blobs de GitHub:
+  - \`canvas-pan.ts\`: \`faf4e2f627ee616acb696bbbb3bdcb79d5c13bf4\`
+  - \`canvas-pan.test.mjs\`: \`a8b032a113650aa2f128bdc7fe04c42b0abfe6a1\`
+- **14/14 verificaciones estáticas PASS** de los módulos publicados, incluyendo control de identidad del puntero y limpieza de captura, preservación del minimapa y guardas de opciones autorizadas.
+- **PENDIENTE / NO VERIFICADO:** 10 smoke tests ReactDOMServer del frente, build y typecheck completo de Next.js, interacción con navegador real y Android WebView. El entorno local carece de \`react\`, \`react-dom/server\` y \`next\` y no contiene los paquetes en caché. No se debe inferir un PASS de integración a partir de las pruebas de utilidades.
+
+### Estado de integración y aislamiento
+
+El trabajo continúa solo en \`feat/orbit-x-f2-prisma-experience\`, PR #286 DRAFT. No se hicieron merge/rebase, Actions, cambios en F1/F3/maestro, motor Detroid, RLS/Supabase remoto, Stripe, APK ni despliegues.
+
+**Estimación independiente F2: 94% (+1 pp desde el 93% anterior).** Mide desarrollo y verificación aislada; falta aceptación real de React/Android y reconciliación antes de considerar el frente concluido. La métrica del maestro no se altera.
