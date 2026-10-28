@@ -753,5 +753,19 @@
   "Base anterior igual a cero": "Previous baseline is zero",
   "Indicadores con variación comparable:": "Metrics with comparable change:",
   "Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.": "Unavailable comparisons show their reason; missing values are never replaced with zero.",
-  "Sin cobertura disponible": "No coverage data available"
+  "Sin cobertura disponible": "No coverage data available",
+  "Mapa de calor de actividad empresarial": "Company activity heatmap",
+  "Intensidad relativa de eventos diarios de toda la organización, sin desglose por equipos ni personas.": "Relative daily event activity for the whole organization, with no team or individual breakdown.",
+  "Días con observación:": "Days with observations:",
+  "Un día sin observación no se interpreta como cero eventos.": "A day without observations is not interpreted as zero events.",
+  "Actividad diaria en el periodo UTC": "Daily activity during the UTC period",
+  "La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.": "The scale is relative to the selected period; it cannot compare intensity across periods or measure professional skills.",
+  "Sin observación": "No observation",
+  "Sin eventos": "No events",
+  "Actividad baja": "Low activity",
+  "Actividad moderada": "Moderate activity",
+  "Actividad alta": "High activity",
+  "Actividad máxima": "Highest activity",
+  "No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.": "No activity observations are available for this period. No artificial intensity is displayed.",
+  "Cada columna representa una semana; las filas van de lunes a domingo.": "Each column represents one week; rows run from Monday to Sunday."
 }

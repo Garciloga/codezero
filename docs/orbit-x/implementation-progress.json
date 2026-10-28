@@ -8,8 +8,8 @@
   "totalCodeDeliverables": 38,
   "counts": {
     "implemented": 29,
-    "partial": 7,
-    "missing": 2
+    "partial": 8,
+    "missing": 1
   },
   "codeCoveragePercentage": 76.3,
   "excludedReviewDocumentationAndValidationCheckpoints": [
@@ -262,11 +262,17 @@
       "id": "OX-30",
       "phase": "Analítica",
       "deliverable": "Mapa de calor corporativo con protección contra inferencias",
-      "implementation": "missing",
+      "implementation": "partial",
       "evidence": [
-        "app/analytics/analytics-screen.tsx"
+        "app/analytics/analytics-screen.tsx",
+        "lib/orbit-business-heatmap.ts",
+        "app/components/orbit-business-heatmap.tsx",
+        "app/components/orbit-business-panel.tsx",
+        "app/components/orbit-surface.module.css",
+        "tests/orbit-x-business-heatmap.test.mjs",
+        "docs/orbit-x/ORG-HEATMAP-20261028.md"
       ],
-      "note": "El contrato BI actual no permite mapa corporativo por grupos."
+      "note": "Mapa de calor de intensidad relativa por día UTC conectado a Analytics → Tendencias con actividad empresarial de toda la organización ya autorizada en BI. Diferencia días sin observación de ceros, sin datos personales, fuentes nuevas ni segmentos. Pendientes: mapa por equipos con protección explícita contra inferencias/diferencias y RLS verificada, pruebas de navegador/Android y certificación; no se declara completado."
     },
     {
       "id": "OX-31",
@@ -440,9 +446,10 @@
         "app/components/orbit-business-panel.tsx",
         "tests/orbit-x-business-comparison.test.mjs",
         "docs/orbit-x/ORG-COMPARISON-20261028.md",
-        "lib/orbit-bi-view.ts"
+        "lib/orbit-bi-view.ts",
+        "app/components/orbit-surface.module.css"
       ],
-      "note": "Comparativa autorizada de dos periodos UTC para cuatro métricas agregadas organizacionales en Analytics → Tendencias. Resumen de indicadores comparables, cobertura explícita y estados coherentes con el panel principal, incluso ante denominadores cero, cambios imposibles o datos ausentes. Traducciones EN/PT/FR. Comparativas por equipos/cohortes, QA visual y certificación Next/CI siguen pendientes; se conserva como partial."
+      "note": "Comparativa autorizada de dos periodos UTC para cuatro métricas agregadas organizacionales en Analytics → Tendencias. Resumen de indicadores comparables, cobertura explícita y estados coherentes con el panel principal, incluso ante denominadores cero, cambios imposibles o datos ausentes. Traducciones EN/PT/FR. Comparativas por equipos/cohortes, QA visual y certificación Next/CI siguen pendientes; se conserva como partial. La comparativa empresarial ahora ofrece tabla en PC y tarjetas legibles en móvil (hasta 640 px), usando el mismo agregado autorizado y sin nuevas consultas."
     },
     {
       "id": "OX-45",
@@ -454,9 +461,11 @@
         "app/components/detroid/experience/decision-stages.tsx",
         "app/components/orbit-heatmap.tsx",
         "app/components/orbit-mobility.tsx",
-        "app/components/orbit-surface.module.css"
+        "app/components/orbit-surface.module.css",
+        "app/components/orbit-business-comparison.tsx",
+        "tests/orbit-x-business-comparison.test.mjs"
       ],
-      "note": "Navegación y superficies móviles compartidas, ahora con tarjetas responsivas personales para mapa de calor y movilidad, selección ligada al alcance actual y filtros compactos. La adaptación integral de otras pantallas, el navegador nativo y Android siguen pendientes; sin cambio de implementación parcial."
+      "note": "Navegación y superficies móviles compartidas, ahora con tarjetas responsivas personales para mapa de calor y movilidad, selección ligada al alcance actual y filtros compactos. La adaptación integral de otras pantallas, el navegador nativo y Android siguen pendientes; sin cambio de implementación parcial. Analytics empresarial añadió tarjetas móviles responsivas para comparativas de cuatro indicadores sin duplicar permisos ni datos; PC conserva tabla e impresión."
     }
   ],
   "codeSha": "3a377caeb6e9f4a1e3e5a1920b7e9225b8ac2079",

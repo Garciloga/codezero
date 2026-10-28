@@ -123,3 +123,26 @@
  .comparisonDesktop{display:block!important}
  .comparisonMobileCards,.comparisonMobilePeriod{display:none!important}
 }
+
+
+/* The only allowed enterprise heatmap scope is existing whole-organization
+ * daily activity totals. Color is redundant with explicit text in every tile. */
+.organizationHeatmapViewport{max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;padding:6px 2px 14px}
+.organizationHeatmapViewport:focus-visible{outline:3px solid var(--vivo-focus);outline-offset:2px;border-radius:8px}
+.organizationHeatmapGrid{display:grid;grid-template-rows:repeat(7,minmax(0,1fr));grid-auto-columns:78px;gap:7px;list-style:none;width:max-content;margin:8px 0;padding:0}
+.organizationHeatmapCell{display:grid;align-content:center;gap:6px;min-width:0;min-height:72px;padding:9px 7px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-paper);overflow-wrap:anywhere}
+.organizationHeatmapCell time{font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.organizationHeatmapCell span{font-size:.74rem;color:var(--orbit-ink);line-height:1.35}
+.organizationHeatmapCell[data-level='0']{background:var(--vivo-soft);border-style:solid}
+.organizationHeatmapCell[data-level='1']{background:color-mix(in srgb,var(--orbit-accent) 10%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='2']{background:color-mix(in srgb,var(--orbit-accent) 19%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='3']{background:color-mix(in srgb,var(--orbit-accent) 29%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='4']{background:color-mix(in srgb,var(--orbit-accent) 40%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='missing']{background:var(--orbit-paper);border-style:dashed}
+@media(max-width:640px){
+ .organizationHeatmapGrid{grid-auto-columns:70px;gap:6px}
+ .organizationHeatmapCell{min-height:68px;padding:8px 6px}
+}
+@media print{
+ .organizationHeatmapCell{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
+}
