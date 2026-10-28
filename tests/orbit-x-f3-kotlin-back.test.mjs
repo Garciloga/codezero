@@ -111,13 +111,17 @@ const suffix=[
 '  val h=BackHarness(); val b=h.connect(); h.press(); h.isFinishing=true',
 '  b.reply(0,"false"); check(b.goBackCount==0)',
 ' }',
+' verify("destroyed activity ignores new Back callback") {',
+'  val h=BackHarness(); val b=h.connect(); h.isDestroyed=true; h.press()',
+'  check(b.responses.isEmpty() && b.goBackCount==0 && h.finishCount==0)',
+' }',
 ' println("KOTLIN_BACK_PASS="+passed)',
 '}'
 ].join('\n');
 
 const kotlin=prefix+'\n'+methods+'\n'+suffix+'\n';
 
-test('F3: compile actual Android Back methods and run 11 state-machine scenarios',t=>{
+test('F3: compile actual Android Back methods and run 12 state-machine scenarios',t=>{
  const version=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:6000});
  if(version.error?.code==='ENOENT'){t.skip('BLOCKED: kotlinc is not installed');return}
  assert.equal(version.status,0,'Kotlin compiler not available: '+version.stderr);
@@ -136,7 +140,7 @@ test('F3: compile actual Android Back methods and run 11 state-machine scenarios
    encoding:'utf8',timeout:15000,maxBuffer:2*1024*1024
   });
   assert.equal(run.status,0,'Kotlin Back failed: '+run.stderr+'\n'+run.stdout);
-  assert.match(run.stdout,/KOTLIN_BACK_PASS=11/);
-  assert.equal((run.stdout.match(/^PASS /gm)??[]).length,11);
+  assert.match(run.stdout,/KOTLIN_BACK_PASS=12/);
+  assert.equal((run.stdout.match(/^PASS /gm)??[]).length,12);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
