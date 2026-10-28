@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **40% (+15 puntos porcentuales desde la entrega anterior de 25%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **50% (+10 puntos porcentuales desde la entrega anterior de 40%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -24,7 +24,7 @@
 - `app/components/orbit-navigation.tsx` + `.module.css`: al cambiar de sección, centra horizontalmente la pestaña activa si no es visible, sin salto vertical; mejora scroll táctil y foco en navegación compacta.
 - `app/f6-mobile-shell-20261022.css` + `app/mobile-viewport.css`: reserva estándar de 76 px; reserva compacta de 58 px en landscape bajo 500 px de alto; no duplique los safe areas gestionados por el cliente nativo heredado.
 - `scripts/build-orbit-android.sh`: utiliza wrapper local cuando está disponible, o Gradle externo. La variante solo es **review/debug** y no se publica.
-- `tests/orbit-x-f3-mobile-contract.test.mjs`: ocho verificaciones de contrato, incluidas regresiones del botón Atrás y precedencia del teclado. Pendientes de ejecución sobre checkout completo.
+- `tests/orbit-x-f3-mobile-contract.test.mjs`: diez verificaciones de contrato, incluidas regresiones del botón Atrás y precedencia del teclado. Pendientes de ejecución sobre checkout completo.
 - `tests/orbit-x-f3-viewport.test.mjs`: ocho pruebas unitarias del cálculo real de geometría del viewport, sin red ni datos empresariales.
 
 **Fuera del alcance:** CSS global del Design System, Prisma, Analytics, backend, RLS, Stripe, Supabase, firma de distribución y producción. Se editó exclusivamente el control del botón Atrás en el contenedor Kotlin localizado en `mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt`. El botón Atrás ahora cierra primero el menú móvil abierto en el origen autorizado, antes de navegar el historial. La distinción previa entre WebView M136+ y versiones antiguas se conserva.
@@ -34,7 +34,7 @@
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -72,7 +72,7 @@ Artefacto **solo si la compilación termina correctamente**: `mobile/android/app
 - Se quitó el selector Android específico que podía imponerse al `padding-bottom:0` al abrir el teclado en una pantalla de altura compacta. El viewport visual conserva prioridad sobre landscape.
 - `MainActivity.navigateBack()` comprueba un origen HTTPS de confianza, cierra `details.vivo-mobile-navigation[open]` mediante una evaluación JavaScript **iniciada por Android**, y solo si no había menú abierto utiliza `browser.goBack()` o cierra la Activity. No se registra `addJavascriptInterface`. La prueba nativa en dispositivo sigue **BLOCKED**.
 - No se alteraron API, permisos, módulos de negocio, identidad, Stripe, Supabase ni Android de producción.
-- **Progreso estimado F3: 40% (+15 pp desde 25%)**. Sigue pendiente el rendimiento en dispositivo real, accesibilidad, compilación Android y reconciliación del PR con cambios concurrentes del maestro. Avance global Orbit X sin cambios.
+- **Progreso estimado F3: 50% (+10 pp desde 40%)**. Sigue pendiente el rendimiento en dispositivo real, accesibilidad, compilación Android y reconciliación del PR con cambios concurrentes del maestro. Avance global Orbit X sin cambios.
 
 ### Validación aislada verificable
 
@@ -83,3 +83,23 @@ node --test tests/orbit-x-f3-viewport.test.mjs
 ```
 
 La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob coincide con GitHub, no como prueba del build Next, CI ni APK. Es necesario repetir la suite dentro de un checkout completo para cerrar el gate.
+
+## Continuación F3 · permisos por defecto y pruebas aisladas (28 octubre 2026)
+
+- `app/components/mobile-tabs.tsx`: `teamTabAllowed` ahora es **false por defecto**; incluso si se reutiliza sin el contenedor autorizado, no aparece un enlace de Equipos. `VivoShell` sigue pasando explícitamente el resultado de sus permisos existentes.
+- `tests/mobile-toolkit-contract.test.mjs`: la prueba histórica de Equipos ahora suministra autorización explícita. No se relajan los controles existentes.
+- `tests/orbit-x-f3-tabs.test.mjs`: siete regresiones de renderizado/selección por rol y módulo, incluyendo revocación, cursos desactivados, Prisma y cuatro idiomas.
+- `MainActivity.navigateBack()`: al cerrar el menú, el foco vuelve a su `summary` y el callback de JavaScript no navega si la URL cambió mientras esperaba. Mantiene origen HTTPS autorizado y ausencia de puente de JavaScript hacia Android.
+- `app/f6-mobile-shell-20261022.css`: visible `:focus-visible` en el dock y mínimo de 12px de etiqueta en ancho hasta 360px; respeta las variables de color aprobadas.
+- `app/mobile-viewport.css`: panel de menú limitado por la altura visible cuando se abre teclado IME.
+- `tests/orbit-x-f3-mobile-contract.test.mjs`: diez invariantes de fuente preparadas; **requieren ejecución completa en checkout**, no se anotan como PASS integrado.
+
+### Evidencia ejecutada en esta entrega
+
+- **7/7 pruebas de comportamiento móvil PASS** en Node 22.16 con el TSX original de `app/components/mobile-tabs.tsx`, compilado con TypeScript y dependencias React/Next simuladas localmente. Se comprobó el blob con `git hash-object` contra GitHub: `229561c2b6dd27e3c377ca697f4134a3d6443a0b`. Esta prueba aislada inspecciona elementos y rutas, **no es SSR Next ni un navegador real**.
+- **8/8 pruebas unitarias de viewport PASS** ejecutando exactamente `tests/orbit-x-f3-viewport.test.mjs` (blob `afd6fac3fded6e7917322201f2fa55fdb7e802e6`) sobre `lib/mobile-viewport.ts` (blob `1e18cbd0e1fa80a33b92591573e454b7828c0102`), verificados por `git hash-object`.
+- **13/13 comprobaciones adicionales de código fuente PASS** sobre el árbol actual de GitHub: default deny, foco, teclado, persistencia de cinco columnas, ausencia del puente nativo y estado de suites.
+- **No ejecutados:** suite Node completa de checkout, TypeScript semántico, build Next y compilación Gradle.
+- **BLOCKED:** Android SDK, emulator/terminal físico, TalkBack, teclado real, WebView real, capturas nativas y APK de prueba. No se afirma compatibilidad visual final.
+
+**Progreso F3: 50% (+10 pp desde 40%)**, sin cambiar avance global Orbit X. El PR #287 sigue DRAFT; no fusionar, no desplegar, no firmar ni distribuir APK.
