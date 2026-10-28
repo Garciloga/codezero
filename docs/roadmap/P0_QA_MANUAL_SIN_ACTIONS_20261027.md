@@ -78,3 +78,22 @@ Si existen todos los archivos de SQL DRAFT pero falta una protección o marcador
 **Referencia auditada en el entorno local aislado:** `node --test /mnt/data/p0-garciloga/tests/*.test.mjs` = **64 PASS / 0 FAIL**. `node scripts/p0-manual-qa.mjs` sobre esa copia = **2 PASS / 4 BLOCKED / 6 pendientes externos; exit 2; arrivalEligible false**. El espejo no tiene `.git` ni los SQL del repositorio completo; por tanto este informe no certifica el HEAD de GitHub.
 
 **Próximas verificaciones obligatorias en checkout íntegro:** `npm ci`, `npm run test:p0:offline`, `npm run test:p0:db` (PGlite), `npm run typecheck`, `npm run build` y QA externa PostgreSQL concurrente, Stripe Test y PC/Android. Registrar SHA y resultados, no contabilizar BLOCKED como PASS.
+
+
+## Prueba REAL de concurrencia PostgreSQL · 20 clientes independientes
+
+Nuevo contrato en `lib/p0/disposable-postgres-target.mjs`, fixture sintética en `scripts/p0-disposable-postgres-fixture.sql` y ejecutor `scripts/p0-postgres-concurrency-check.mjs`, sin GitHub Actions ni APIs remotas. La prueba **no puede reemplazarse por PGlite**: este último sirve para probar SQL funcional en una conexión, no bloqueos concurrentes de sesiones independientes.
+
+**Requisitos y seguridad previos:** cliente `psql` en PATH, un **clúster PostgreSQL nuevo y exclusivamente desechable** (por ejemplo, contenedor Docker independiente de Supabase local), usuario PostgreSQL superusuario de ese contenedor, contraseña local y base completamente vacía cuyo nombre empiece por `garciloga_p0_disposable_`. El ejecutor exige `GARCILOGA_P0_DISPOSABLE_CONFIRM=1` y `GARCILOGA_P0_LOCAL_PG_URL` con host exacto `localhost`, `127.0.0.1` o `::1`; rechaza parámetros de URL, bases no marcadas, tablas preexistentes y roles globales `anon/authenticated/service_role` ya presentes. No correr contra un clúster compartido, túneles SSH o bases de Supabase. La fixture crea roles en el clúster temporal; por eso **debe ser totalmente independiente**, no solamente una base aislada dentro de PostgreSQL compartido.
+
+Ejemplo PowerShell, después de arrancar un PostgreSQL descartable que escuche en el puerto local 55432 y tenga creada la base requerida:
+
+```powershell
+$env:GARCILOGA_P0_DISPOSABLE_CONFIRM = "1"
+$env:GARCILOGA_P0_LOCAL_PG_URL = "postgresql://postgres:CLAVE_LOCAL@127.0.0.1:55432/garciloga_p0_disposable_concurrency"
+npm run test:p0:concurrency
+```
+
+El programa **nunca** ejecuta `DROP DATABASE`, no abre pagos, no conecta a Stripe ni modifica datos remotos. Para repetir la prueba se necesita otra base y clúster nuevos. Crea el esquema mínimo, aplica los tres SQL DRAFT **solo a ese destino local**, crea un grant de un cupo, lanza `Promise.all` sobre 20 procesos `psql` independientes, exige **1 reserva confirmada y 19 rechazos por `DISCOUNT_CAPACITY_EXHAUSTED`**, `rowsReserved = 1` y `pastRedemptions = 0`. Devuelve JSON con SHA, PASS/FAIL/BLOCKED y `arrivalEligible:false`.
+
+**Resultados de este bloque:** 3/3 pruebas de política del destino PostgreSQL PASS en copia aislada local; 67/67 tests Node sobre espejo parcial PASS, 0 FAIL. Las 3 comprobaciones estáticas del nuevo ejecutor y la prueba multiproceso completa se han añadido al PR, pero **aún no se ejecutaron contra PostgreSQL**; el entorno del asistente no tiene `psql` ni servidor PostgreSQL. Quedan pendientes PGlite de checkout completo, RLS SQL de entorno real, TypeScript/build, Stripe Test y E2E PC/Android. **0/5 P0 certificados**.
