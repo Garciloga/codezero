@@ -20,11 +20,11 @@ test('reconciled branch runs both front-06 and QA-verified DBA suites without re
  assert.doesNotMatch(gate,/supabase db push|vercel deploy|merge_pull_request/);
 });
 
-test('chapter publication remains sandbox-only and catalog remains immutable',()=>{
+test('production publication requires canonical workspace and explicit release flag; catalog remains immutable',()=>{
  assert.match(publicCatalog,/Object\.freeze\(STAGE_OUTLINE\.flatMap/);
  assert.match(publicCatalog,/return Object\.freeze\(\{/);
  assert.match(publicCatalog,/chapterNumber === 1 \? 'sandbox' as const : 'unreleased' as const/);
- assert.match(server,/CODEZERO_DETROID==='1'&&workspaceSandboxEnabled\(env\)/);
+ assert.match(server,/CODEZERO_DETROID_PRODUCTION==='1'&&workspaceProductionEnabled\(env\)/);
  assert.match(server,/personalChapterEntitled\(identity,id,version\)\?runtimeChapter\(id,version\):null/);
 });
 

@@ -19,5 +19,8 @@ export async function GET(req:Request){
  const {data:file,error:storageError}=await createAdminSupabase().storage
    .from(PHOTO_BUCKET).download(peer+'/avatar.webp');
  if(storageError||!file)return new Response(null,{status:404,headers});
- return new Response(await file.arrayBuffer(),{headers:{...headers,'Content-Type':'image/webp'}});
+ const bytes=await file.arrayBuffer();
+ const current=await db.rpc('team_peer_progress',{p_org:org,p_team:team});
+ if(current.error||!(current.data??[]).some((p:{user_id:string;has_photo:boolean})=>p.user_id===peer&&p.has_photo===true&&p.user_id!==user.id))return new Response(null,{status:404,headers});
+ return new Response(bytes,{headers:{...headers,'Content-Type':'image/webp'}});
 }

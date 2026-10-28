@@ -9,7 +9,7 @@ export type ChapterRelease={chapter:number;scenarioId:string;version:number;titl
  * original v1 scenarios remain untouched for historical reconstruction. */
 export const CHAPTER_RELEASES:readonly ChapterRelease[]=Object.freeze(DETROID_AUTHORED_SCENARIOS.map((s,i)=>Object.freeze({
  chapter:i+1,scenarioId:s.id,version:i===0?s.version:2,title:DETROID_STAGES[Math.floor(i/3)].chapters[i%3],
- stageId:DETROID_STAGES[Math.floor(i/3)].id,status:i===0?'released' as const:'pending_human_approval' as const,
+ stageId:DETROID_STAGES[Math.floor(i/3)].id,status:i<24?'released' as const:'pending_human_approval' as const,
 })));
 export function runtimeChapter(id:string,version:number):Scenario|null{
  const source=DETROID_AUTHORED_SCENARIOS.find(s=>s.id===id);if(!source)return null;

@@ -1,5 +1,5 @@
 import 'server-only';
-import {workspaceSandboxEnabled} from '../workspace-sandbox';
+import {workspaceSandboxEnabled,workspaceProductionEnabled} from '../workspace-sandbox';
 import {workspaceUser} from '../workspace-server';
 import {createAdminSupabase} from '../admin';
 import {attemptService} from './attempt-service';
@@ -15,9 +15,9 @@ import {roleTrainingEnabled} from '../role-training-policy';
 import {livePersonalAccess,personalChapterEntitled} from './personal-entitlement';
 import {supabaseAcademicEvidence,supabaseAcademicEvidenceReader,supabaseAcademicFeedbackReader} from './supabase-academic-evidence';
 
-/** Initial API is sandbox-only until corporate policy and release are reconciled. */
+/** Owner-approved release: production still requires its canonical project and explicit flag. */
 export function detroidEnabled(env:Record<string,string|undefined>=process.env){
- return env.CODEZERO_DETROID==='1'&&workspaceSandboxEnabled(env);
+ return env.CODEZERO_DETROID==='1'&&(workspaceSandboxEnabled(env)||(env.CODEZERO_DETROID_PRODUCTION==='1'&&workspaceProductionEnabled(env)));
 }
 export function prismaExperienceEnabled(env:Record<string,string|undefined>=process.env){
  return env.CODEZERO_DETROID_EXPERIENCE==='1'&&detroidEnabled(env);

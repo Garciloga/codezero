@@ -31,9 +31,9 @@ test('all 23 existing draft packs cover their precise scenario IDs and preserve 
   const n=String(chapter).padStart(2,'0'),r=chapterPackCoverage(read('lib/detroid/scenarios/chapter-'+n+'.ts'),read('lib/detroid/scenarios/translations/chapter-'+n+'.ts'),chapter);
   assert.deepEqual(r.issues,[],n);assert.ok(r.sourceCovered.size>10);assert.equal(r.approval,'pending_human_review');
  }
- assert.equal(APPROVED_CHAPTER_RUBRICS.length,0);
+ assert.equal(APPROVED_CHAPTER_RUBRICS.length,23);
 });
-test('draft rubric proposals really stay outside the app graph; importing them again removes unreleased classification',()=>{
+test('approved rubric proposals are reachable while isolated proposals retain unreleased classification',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'prisma-rubric-reach-'));
  try{
   const file='lib/detroid/chapter-rubrics.ts';fs.mkdirSync(path.join(root,'lib/detroid'),{recursive:true});fs.mkdirSync(path.join(root,'app'));
@@ -42,7 +42,7 @@ test('draft rubric proposals really stay outside the app graph; importing them a
   fs.writeFileSync(path.join(root,'app/page.tsx'),'export {proposal} from "../lib/detroid/chapter-rubrics";');reachable=runtimeReachable(root,['app/page.tsx',file]);assert.equal(isUnreleasedNarrative(file,reachable),false);
  }finally{fs.rmSync(root,{recursive:true,force:true});}
  const files=[];function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(f.includes('/localization/'))continue;if(e.isDirectory())walk(f);else if(/\.tsx?$/.test(f))files.push(f);}}walk('app');walk('lib');
- const reachable=runtimeReachable('.',files);assert.equal(reachable.has('lib/detroid/chapter-rubrics.ts'),false);assert.equal(reachable.has('lib/detroid/approved-chapter-rubrics.ts'),true);
+ const reachable=runtimeReachable('.',files);assert.equal(reachable.has('lib/detroid/chapter-rubrics.ts'),true);assert.equal(reachable.has('lib/detroid/approved-chapter-rubrics.ts'),true);
 });
 test('Prisma and upgrade routes select their section; translated examples keep identifiers and multiline records',()=>{
  for(const route of ['/detroid','/detroid/gestion','/detroid/capitulos','/p0/upgrade'])assert.equal(messageSection(route),'prisma');
@@ -56,11 +56,11 @@ test('Prisma and upgrade routes select their section; translated examples keep i
  }
 });
 
-test('an unapproved chapter cannot fall back to the first chapter academic RPC',async()=>{
+test('an unknown chapter version cannot fall back to the first chapter academic RPC',async()=>{
  const {loadTs}=await import('./helpers/load-typescript.mjs');
  const {supabaseAcademicEvidence}=loadTs('lib/detroid/supabase-academic-evidence.ts');let calls=0;
  const write=supabaseAcademicEvidence({rpc:async()=>{calls++;throw Error('must not call');}});
- await assert.rejects(write({id:'owner',active:true},{id:'a',ownerId:'owner',organizationId:null,scenarioId:'detroid-ch02-discovery',scenarioVersion:2,revision:3},{requestId:'11111111-1111-4111-8111-111111111111',draft:'Una explicación auténtica que distingue hechos, alternativas, límites, riesgos y una siguiente comprobación verificable sin inventar resultados ni compromisos.',assistance:'independent'}),/DETROID_ACTIVITY_UNAVAILABLE/);assert.equal(calls,0);
+ await assert.rejects(write({id:'owner',active:true},{id:'a',ownerId:'owner',organizationId:null,scenarioId:'detroid-ch02-discovery',scenarioVersion:999,revision:3},{requestId:'11111111-1111-4111-8111-111111111111',draft:'Una explicación auténtica que distingue hechos, alternativas, límites, riesgos y una siguiente comprobación verificable sin inventar resultados ni compromisos.',assistance:'independent'}),/DETROID_ACTIVITY_UNAVAILABLE/);assert.equal(calls,0);
 });
 
 test('actual management and Starter markup uses locale dictionaries while private names and form identifiers remain unchanged',async()=>{

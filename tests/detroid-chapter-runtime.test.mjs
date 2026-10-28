@@ -26,10 +26,10 @@ for(const source of DETROID_AUTHORED_SCENARIOS.slice(1))test(source.id+': immuta
  assert.equal(decide(v2,earned,cmd(node.id,strong.id,earned.length)).finished,true);
  assert.equal(JSON.stringify(source),before);
 });
-test('all 23 rubric definitions cover every decision and remain unapproved/unpublished',()=>{
+test('owner-approved rubric definitions cover every decision and preserve Starter ceiling',()=>{
  assert.equal(CHAPTER_RUBRICS.length,23);
- for(const r of CHAPTER_RUBRICS){validateEvidenceMapping(runtimeChapter(r.mapping.scenarioId,2),r.mapping);assert.equal(r.reviewStatus,'pending_human_approval');assert.ok(r.criteria.every(c=>c.requiresHumanReview&&c.criterion&&c.evidenceToReview.length));assert.equal(releasedEvidenceMapping(r.mapping.scenarioId,2),null);}
- assert.deepEqual(accessibleChapters('pro','learner').map(c=>c.chapter),[1]);
+ for(const r of CHAPTER_RUBRICS){validateEvidenceMapping(runtimeChapter(r.mapping.scenarioId,2),r.mapping);assert.equal(r.reviewStatus,'pending_human_approval');assert.ok(r.criteria.every(c=>c.requiresHumanReview&&c.criterion&&c.evidenceToReview.length));assert.deepEqual(releasedEvidenceMapping(r.mapping.scenarioId,2),r.mapping);}
+ assert.deepEqual(accessibleChapters('pro','learner').map(c=>c.chapter),Array.from({length:24},(_,i)=>i+1));
  assert.deepEqual(accessibleChapters('starter','owner',CHAPTER_RELEASES.map(c=>({...c,status:'released'}))).map(c=>c.chapter),[1]);
 });
 function fixture({finished=true,plan='pro',revoked=false,conflict=false}={}){

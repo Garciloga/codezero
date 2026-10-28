@@ -27,12 +27,12 @@ function textFor(scenario:string,version:number,locale:Exclude<Locale,'es'>){
  return {node,choice,title};
 }
 export function presentJourney<T extends Journey>(path:T,locale:Locale):T{
- if(locale==='es')return structuredClone(path);
+ if(locale==='es'||path.scenario!=='account-in-risk'||path.version!==1)return structuredClone(path);
  const texts=textFor(path.scenario,path.version,locale);
  return {...path,nodes:path.nodes.map(texts.node),choices:path.choices.map(option=>({...option,label:texts.choice(path.current,option.id)}))};
 }
 export function presentDebrief<T extends ReturnType<typeof debrief>>(data:T,locale:Locale):T{
- if(locale==='es')return structuredClone(data);
+ if(locale==='es'||data.scenario!=='account-in-risk'||data.version!==1)return structuredClone(data);
  const texts=textFor(data.scenario,data.version,locale);
  return {...data,decisions:data.decisions.map(texts.node),practiceActions:presentPracticeActions(data.practiceActions,locale)};
 }
@@ -42,7 +42,7 @@ export function presentExploration<T extends ReturnType<typeof explore>>(data:T,
 
 /** Localize only nodes already present in the authorized redacted comparison. */
 export function presentComparison<T extends ComparisonPresentation>(data:T,locale:Locale):T{
- if(locale==='es')return structuredClone(data);
+ if(locale==='es'||data.scenario!=='account-in-risk'||data.version!==1)return structuredClone(data);
  const texts=textFor(data.scenario,data.version,locale);
  return {...data,nodes:data.nodes.map(row=>({...row,title:texts.title(row.node),
   left:row.left?{...row.left,label:texts.choice(row.node,row.left.choice)}:null,
