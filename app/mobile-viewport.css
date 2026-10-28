@@ -11,6 +11,8 @@
  html[data-mobile-keyboard="true"]{scroll-padding-bottom:16px}
  html[data-mobile-keyboard="true"] .garciloga-mobile-tabs,html[data-mobile-keyboard="true"] .gx-support-trigger{display:none!important}
  html[data-design="vivo"][data-mobile-keyboard="true"] .vivo-shell{padding-bottom:0}
+ /* The keyboard owns the visible viewport: constrain the opened menu to the room above IME. */
+ html[data-design="vivo"][data-mobile-keyboard="true"] .vivo-shell .vivo-mobile-navigation[open]>nav{max-height:max(112px,min(68dvh,calc(var(--gx-visible-height,100dvh) - 116px - env(safe-area-inset-bottom,0px))))}
  html[data-mobile-keyboard="true"] body:has(.gx-support){padding-bottom:0}
  .gx-support-panel{max-height:calc(var(--gx-visible-height,100dvh) - var(--support-dock-height,0px) - 40px)}
 }
