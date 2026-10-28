@@ -1,6 +1,6 @@
 # Garciloga Orbit X — Zona de abordaje
 
-**Corte actual: 38% (19/50 checkpoints).** Código: `4645cc629b7415d7bae43b8463b0c4c905cb2943`. Ver [continuación y validación](CONTINUATION-20261028.md). PR #284 continúa DRAFT, sin merge/deploy.
+**Corte actual: 38% (19/50 checkpoints).** Código: `0b9b96d98007314b728ede92ffd403220a87ca21`. Ver [continuación y validación](CONTINUATION-20261028.md). PR #284 continúa DRAFT, sin merge/deploy.
 
 ## Corte inicial histórico — 30%
 

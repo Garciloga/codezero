@@ -3,7 +3,7 @@
 Rama: `feat/orbit-x-integral-20261028`. PR: [#284](https://github.com/Garciloga/codezero/pull/284).
 Base de esta continuación: `14163b6de962255c8f0bd3dbfc1064f4a30789a9`.
 Main consultado: `59387850a9ace2fa2a8c97e5a95df7294fa77a31`, sin cambios respecto al corte inicial.
-SHA de código: `4645cc629b7415d7bae43b8463b0c4c905cb2943`.
+SHA de código: `0b9b96d98007314b728ede92ffd403220a87ca21`.
 Estado: candidato DRAFT; sin merge, deploy, cambios remotos de Supabase, Stripe o APK pública.
 
 ## Cambios implementados
