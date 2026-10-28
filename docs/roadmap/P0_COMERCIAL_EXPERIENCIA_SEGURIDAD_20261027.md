@@ -191,3 +191,16 @@ Zona de abordaje: **0/5 P0 certificados**. Mantener PR #274 DRAFT, sin producci�
 - GitHub Actions en este PR sigue con jobs `steps=[]`; los runs CI, Security y Release terminan en failure sin runner ejecutado. Esto impide pruebas del checkout completo y certificación SHA.
 
 **Próximo test certificador:** obtener un checkout aislado del PR con Node 24, `npm ci`, `npm run test:p0:db`, `npm run typecheck`, `npm run build`. En caso de falla, corregir por archivo + commit y repetir. Luego ejecutar QA RLS/RPC contra Postgres desechable, Stripe Test y PC/Android. **Zona de abordaje continúa 0/5 certificados.**
+
+
+## Continuación · reservas atómicas de descuentos + integridad de Prisma Starter
+
+**Desarrollo adicional (sin activar Checkout):**
+- `supabase/local_qa_drafts/p0_discount_checkout_reservations.DRAFT.sql` agrega reservas privadas (RLS activo, EXECUTE solo service_role) sobre el grant aprobado; cada solicitud UUID solo puede tener una reserva, el cupo considera redenciones más reservas activas; bloqueo de la fila del grant con `FOR UPDATE`, liberación idempotente, ventana de 15 minutos, validación usuario/organización/plan.
+- `scripts/p0-draft-db-check.mjs` incluye ahora el tercer SQL DRAFT y escenarios de cupo agotado, repetición, destinatario ajeno, reuso después de vencimiento, liberación repetida, organización activa y cómputo de redenciones confirmadas. Son tests diseñados para PostgreSQL PGlite, **aún NO ejecutados** en este entorno.
+- `tests/p0-discount-reservation-sql.test.mjs`: seis tests de privacidad, locks, idempotencia y límites. Ver el contrato operativo en `docs/roadmap/P0_DISCOUNT_ATOMIC_RESERVATIONS_20261027.md`.
+- **No hay captura/consumo permanente ni webhook Stripe en esta versión.** No exponer reservas a clientes, no habilitar compra descontada; se requiere Checkout Test+webhook firmado antes de activar el flujo.
+
+**Prisma Starter:** `lib/p0/prisma-starter-view.mjs` ahora rechaza identidades con empresa indefinida/inválida, registros sin clave de organización y fechas futuras. Para evidencias revisadas con ID repetido toma la versión más reciente, no la última que apareció en el arreglo. Añadidos tres casos a `tests/p0-prisma-starter-view.test.mjs`.
+
+**Evidencia obtenida:** suite local de políticas Node **34/34 PASS** (3 más que la anterior); análisis estructural de reservas **13/13 conformes** y sintaxis del harness PASS. **PGlite, TypeScript, build, Stripe Test y CI siguen BLOCKED/no certificados**. El contenedor no resuelve `registry.npmjs.org`; no se ejecutó SQL remoto ni se desplegó. **Zona de abordaje: 0/5 P0 certificados.**
