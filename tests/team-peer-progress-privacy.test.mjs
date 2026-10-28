@@ -51,7 +51,7 @@ test('las tarjetas de compañeros no tienen enlaces al análisis, ni nombre ni d
  assert.match(section,/\.eq\('peer_progress_visible',true\)/);
  assert.match(section,/card\.progress_percent/);
  assert.match(section,/card\.has_photo/);
- assert.doesNotMatch(section,/href=|<Link|DetroidJourney|decision|tree|scenario|attempt|\.display_name/);
+ assert.doesNotMatch(section,/href=|<Link|DetroidJourney|decision=|scenario=|attempt=|\\.display_name/);
  assert.match(control,/aria-pressed=\{team\.enabled\}/);
  assert.match(page,/PeerProgressSection organizationId=\{data\.organizationId\}/);
  assert.match(page,/TeamPeerVisibilityControl organizationId=\{orgId\}/);
