@@ -10,7 +10,7 @@ import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
-const BRANCH='feat/detroid-chat-06-integracion';
+const ALLOWED_BRANCHES=new Set(['feat/detroid-chat-06-integracion','feat/detroid-chat-06-reconciled-dba']);
 const tests=[
  'tests/detroid-causal-analysis.test.mjs',
  'tests/detroid-scenarios-batch-06.test.mjs',
@@ -81,7 +81,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 62 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run 62 Detroid test files plus the DBA gate locally. --full additionally runs typecheck and build. No deploy. Logs go to OS temp.');
  process.exit(0);
 }
 function git(...params){
@@ -91,8 +91,8 @@ function git(...params){
 const root=git('rev-parse','--show-toplevel');
 const branch=git('branch','--show-current');
 const sha=git('rev-parse','HEAD');
-if(!root||branch!==BRANCH||!sha){
- console.error('BLOCKED: must run in an actual local checkout on '+BRANCH+'. Branch: '+(branch??'unknown'));
+if(!root||!ALLOWED_BRANCHES.has(branch)||!sha){
+ console.error('BLOCKED: must run on a controlled Detroid integration branch. Branch: '+(branch??'unknown'));
  process.exit(2);
 }
 const absent=tests.filter(file=>!existsSync(resolve(root,file)));
@@ -106,7 +106,7 @@ const results=[];
 function execute(label,command,params,timeout){
  const start=Date.now();
  const run=spawnSync(command,params,{cwd:root,encoding:'utf8',timeout,maxBuffer:40*1024*1024,
-  env:{...process.env,NODE_ENV:label==='build'?'production':'test',CODEZERO_DETROID:'0'}});
+  env:{...process.env,NODE_ENV:label==='build'?'production':'test',CODEZERO_DETROID:'0',DETROID_PG_TEST_DSN:'',DETROID_PG_TEST_DISPOSABLE:''}});
  const log=(run.stdout??'')+(run.stderr??'');
  writeFileSync(join(dir,label+'.log'),log);
  const status=run.error?.code==='ENOENT'?'BLOCKED':run.status===0?'PASS':'FAIL';
@@ -115,8 +115,11 @@ function execute(label,command,params,timeout){
  console.log(label+': '+status+' ('+result.durationMs+'ms); '+join(dir,label+'.log'));
  return status==='PASS';
 }
-const ok=execute('detroid-tests',process.execPath,['--experimental-strip-types','--test',...tests],600_000);
-if(args.has('--full')&&ok){
+const detroidOk=execute('detroid-tests',process.execPath,['--experimental-strip-types','--test',...tests],600_000);
+// The candidate includes DBA migrations/RPC contracts. Test those on the SAME
+// local checkout, without remote Supabase or optional Docker/psql activity.
+const dbaOk=execute('dba-gate',process.execPath,['scripts/detroid-dba-gate.mjs'],600_000);
+if(args.has('--full')&&detroidOk&&dbaOk){
  if(execute('typecheck','npm',['run','typecheck'],300_000)){
   execute('build','npm',['run','build'],600_000);
  }
