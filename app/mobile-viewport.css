@@ -5,7 +5,7 @@
  html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  html[data-design="vivo"] .vivo-content main.wrap{padding-left:max(clamp(10px,3.5vw,16px),env(safe-area-inset-left,0px));padding-right:max(clamp(10px,3.5vw,16px),env(safe-area-inset-right,0px))}
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))}
- html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open]>nav{max-height:min(580px,68dvh,calc(var(--gx-visible-height,100dvh) - 160px - env(safe-area-inset-bottom,0px)));overscroll-behavior:contain}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation[open]>nav{max-height:max(0px,min(580px,68dvh,calc(var(--gx-visible-height,100dvh) - 160px - env(safe-area-inset-bottom,0px))));overscroll-behavior:contain}
  html[data-design="vivo"] :is(input,textarea,select){font-size:max(16px,1em)}
  :is(input,textarea,select,[contenteditable="true"]){scroll-margin-block:80px}
  html[data-mobile-keyboard="true"]{scroll-padding-bottom:16px}
