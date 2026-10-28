@@ -40,7 +40,7 @@ begin
   raise exception 'DETROID_QA_UPGRADE_HISTORY_DRIFT' using errcode='55000';
  end if;
  select count(*) into v_count from supabase_migrations.schema_migrations
- where (version,name,md5(array_to_string(statements,E'\\n'))) in (
+ where (version,name,md5(array_to_string(statements,chr(10)))) in (
   ('20261026204828','detroid_personal_evidence_qa_20261026','f67db521e75bb75e93f0968e7f2c8496'),
   ('20261026212756','detroid_feedback_reader_qa_20261026','792a517a9588919023bb491a3c44ab8b'),
   ('20261026215000','detroid_attempt_index_qa_20261026','b1bdfb3a83add6e8756430b45e8d90b8')
