@@ -25,8 +25,11 @@ export function organizationComparisonRows(data:OrbitBusinessView):ComparisonRow
   seen.add(metric.key);
   const number=(v:number|null)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:null;
   const current=number(metric.value),previous=number(metric.previous);
-  const valid=metric.status==='valid'&&current!==null&&previous!==null&&
-   typeof metric.change==='number'&&Number.isFinite(metric.change);
+  // A previous value of zero has no percentage denominator; a decline
+  // below -100% is impossible for non-negative counts. Fail closed even if a
+  // stale BI adapter erroneously labels such a comparison "valid".
+  const valid=metric.status==='valid'&&current!==null&&previous!==null&&previous>0&&
+   typeof metric.change==='number'&&Number.isFinite(metric.change)&&metric.change>=-100;
   const coverage=(covered:number|null,expected:number|null)=>{
    const have=number(covered),need=number(expected);
    return have===null||need===null||have>need?null:have+' / '+need;
