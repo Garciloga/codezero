@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **67% (+4 puntos porcentuales desde la entrega anterior de 63%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **70% (+3 puntos porcentuales desde la entrega anterior de 67%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -149,3 +149,14 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Validación remota:** 12/12 invariantes de código comprobadas contra archivos de GitHub para SSR, acceso de QA, versión comercial inmutable y puente Android. No equivalen a pruebas visuales ni compilación.
 
 **F3 67% (+4 pp desde 63%)** como estimación de implementación. Bloqueos: Chromium no devuelve DOM en este entorno; continúan pendientes Next.js E2E/typecheck/build, Android SDK real, APK debug, dispositivo y TalkBack. PR #287 DRAFT, sin fusión ni despliegue. Sin cambio al avance global Orbit X.
+
+## Continuación F3 · caducidad del Back y foco accesible (28/10/2026)
+
+- **Protección de concurrencia Android:** `MainActivity` ahora distingue las solicitudes de Atrás con `backDecisionToken`. Cada llamada que evalúa la visibilidad del menú WebView tiene un timeout de 1500 ms; si la respuesta no llega, se desbloquea el siguiente gesto sin navegar automáticamente. Una respuesta de otra página o de una solicitud expirada ya no puede liberar el bloqueo de la petición actual. La carga de otra página, la navegación SPA y la destrucción de la Activity cancelan y descartan las solicitudes anteriores.
+- **Navegación accesible del menú:** al activar un enlace del menú móvil, se cierra `details` y el foco se traslada al landmark estable `#main-content`, que dispone de `tabIndex={-1}`. Si se toca fuera, al cerrar el menú se devuelve el foco a `summary` cuando el foco anterior estaba dentro del panel. Esto evita dejar el foco en un enlace visualmente oculto.
+- `tests/orbit-x-f3-mobile-contract.test.mjs` pasó de 15 a **19 casos**, con nuevas verificaciones del token/timeout/ciclo de vida y del foco en cierre y navegación.
+- **Ejecución aislada real (sin checkout completo):** 19/19 aserciones de contrato F3 y 4/4 aserciones de variante Android ejecutadas directamente como JavaScript, tomando sus cuerpos de prueba y los archivos de fuente de los blobs actuales de GitHub mediante el conector. Para estas pruebas se reemplazaron los módulos de lectura de Node por una lectura en memoria y se conservaron los patrones de aserción; **no es la ejecución del `node --test` íntegro**, ni una prueba de compilación o de dispositivo.
+- Los tests de variante revisados conservan `applicationId=com.garciloga.android.review`, URL QA verificada y versión comercial 1.3.0. No se alteraron permisos, lógica académica, Stripe, Supabase, ni la rama maestra.
+- **Pendiente/BLOCKED:** compilación Android/Kotlin real y verificación de retorno bajo carga, dispositivo con gestos, Android WebView real, VoiceOver/TalkBack, Next.js typecheck/build y Chromium visual. El riesgo de la lógica de token queda reducido por revisión y contratos, pero **no certificado en una APK**.
+
+**Progreso F3 estimado: 70% (+3 pp desde 67%)**; avance global Orbit X sin cambios. PR #287 DRAFT, sin merge, despliegue, firma ni distribución.
