@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validPresentationDifferences} from './comparison-differences.ts';
+const a={sequence:1,choice:'a',confidenceDeclared:70,assistance:'guided'};
+const b={sequence:2,choice:'b',confidenceDeclared:80,assistance:'independent'};
+const matched={choiceChanged:true,reasonChanged:true,confidenceDelta:10,sequenceDelta:1,assistanceChanged:true};
+const unknown={choiceChanged:null,reasonChanged:null,confidenceDelta:null,sequenceDelta:null,assistanceChanged:null};
+test('validates descriptive flags for two observed choices',()=>assert.equal(validPresentationDifferences(matched,a,b),true));
+test('one-sided choices require precisely five explicit null markers',()=>assert.equal(validPresentationDifferences(unknown,a,null),true));
+test('missing keys must not count as null',()=>{for(const field of Object.keys(unknown)){const partial={...unknown};delete partial[field];assert.equal(validPresentationDifferences(partial,a,null),false)}});
+test('empty object is not a valid difference',()=>assert.equal(validPresentationDifferences({},a,null),false));
+test('unrecognized keys cannot smuggle raw reasons or IDs',()=>assert.equal(validPresentationDifferences({...unknown,reason:'private'},a,null),false));
+test('two-sided decisions require all booleans and exact numeric differences',()=>{for(const key of ['choiceChanged','confidenceDelta','sequenceDelta','assistanceChanged']){const invalid={...matched,[key]:null};assert.equal(validPresentationDifferences(invalid,a,b),false,key)}});
+test('reasonChanged must be boolean, never raw text',()=>assert.equal(validPresentationDifferences({...matched,reasonChanged:'private'},a,b),false));
+test('malformed values fail closed without exceptions',()=>{for(const x of [null,undefined,[],0,'','private'])assert.doesNotThrow(()=>assert.equal(validPresentationDifferences(x,a,b),false))});

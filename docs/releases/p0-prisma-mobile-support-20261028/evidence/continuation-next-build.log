@@ -1,0 +1,584 @@
+
+> codezero-saas@0.1.0 prebuild
+> node scripts/localization-sections.mjs && npm run test:portal && node --test tests/garciloga-unified-experience-20261024.test.mjs tests/garciloga-proposal-f-brand.test.mjs tests/garciloga-living-experience-20261024.test.mjs tests/garciloga-brand-contrast-hotfix-20261024.test.mjs tests/garciloga-visible-motion-20261024.test.mjs && node --test tests/mobile-downloads.test.mjs tests/approved-android-artifact.test.mjs && npm run test:launchpad
+
+(node:9378) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/localization/dashboard-widget-labels.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 695970,
+    common: 12879,
+    public: 193408,
+    focus: 152410,
+    learning: 189940,
+    teams: 198400,
+    internal: 157474,
+    admin: 140927,
+    help: 105633
+  },
+  pt: {
+    before: 725961,
+    common: 13487,
+    public: 200398,
+    focus: 157624,
+    learning: 197070,
+    teams: 206520,
+    internal: 163598,
+    admin: 146716,
+    help: 109422
+  },
+  fr: {
+    before: 758611,
+    common: 14006,
+    public: 208366,
+    focus: 163275,
+    learning: 204527,
+    teams: 215528,
+    internal: 169163,
+    admin: 152174,
+    help: 112936
+  }
+}
+
+> codezero-saas@0.1.0 test:portal
+> node --check scripts/portal-browser-qa.mjs && node --check scripts/portal-matrix-qa.mjs && node --test tests/public-program-explorer.test.mjs tests/portal-browser-contract.test.mjs tests/portal-console-policy.test.mjs tests/public-notifications-guard.test.mjs tests/portal-browser-matrix-contract.test.mjs tests/programas-mobile-hero-20261024.test.mjs
+
+✔ portal browser QA: apunta a un host QA exacto, evita mutaciones y fugas de token (0.849569ms)
+✔ portal browser QA: prueba búsquedas, navegación, cuatro tamaños y teclado (0.233942ms)
+✔ QA de teclado verifica hidratación antes de afirmar foco y errores no silenciados (1.804806ms)
+✔ QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicación (0.162745ms)
+✔ el reporte final puede leer el diagnóstico de assets después de cerrar Chromium (0.350808ms)
+✔ las comprobaciones de scope de Chromium son compatibles con CRLF de Windows (0.23938ms)
+✔ el navegador espera a que React adjunte onChange antes de enviar la búsqueda (0.137747ms)
+✔ runner soporta tres motores y WCAG 2.2 AA sin desproteger Vercel (0.138038ms)
+✔ matriz cubre Chromium Firefox WebKit y WCAG obligatoria (0.705091ms)
+✔ matriz no convierte fallos del navegador en aprobaciones (0.317147ms)
+✔ se ignora exclusivamente el bloqueo CSP conocido de comentarios de Vercel (1.270903ms)
+✔ el 401 de feedback Vercel se reconoce por origen de recurso, nunca por el código solo (0.194052ms)
+✔ TypeError de la aplicación nunca se oculta (0.102454ms)
+✔ CSP, 401 y recursos bloqueados de cualquier URL ajena permanecen visibles (0.141463ms)
+✔ the exact /programas heading, links and nine-role catalog remain intact (0.896089ms)
+✔ outer Programas grid and inner hero use shrinkable tracks (0.236516ms)
+✔ pills, long copy and links wrap rather than paint outside the viewport (0.156305ms)
+✔ phone styling uses one-column touch actions and readable disclaimer (0.242084ms)
+✔ fix stays scoped to the public Programas catalog, without globally hiding overflow (0.374583ms)
+✔ sin sesión, las páginas públicas no montan la campana que solicita avisos protegidos (1.402791ms)
+✔ la API de avisos mantiene 401 cuando no hay sesión (0.22602ms)
+✔ las vistas autenticadas conservan el centro de avisos (0.255575ms)
+✔ catálogo: búsqueda insensible a acentos, mayúsculas y espacios (1.902884ms)
+✔ catálogo: sin coincidencias, sin mutar la lista y reseteable (0.186511ms)
+✔ catálogo: interfaz y ruta conectadas con resultados accesibles (1.503113ms)
+✔ temario de 15 niveles: índice accesible y destinos enlazados (0.556187ms)
+✔ catálogo: contador plural legible en los cuatro idiomas (0.260192ms)
+✔ resultados de búsqueda tienen un landmark accesible con nombre (0.207052ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 411.716146
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ brand animates after hydration, not invisibly before paint (1.255459ms)
+✔ admin dashboard screenshot labels and roadmap override legacy pale text (1.124643ms)
+✔ chosen text colors meet WCAG AA for normal text on representative backgrounds (1.619046ms)
+✔ mobile shares CSS while legacy fallback and forced colors stay intact (0.294363ms)
+✔ real brand G remounts on route navigation instead of stale CSS-only animation (0.917311ms)
+✔ large G watermark respects light/dark, reading contrast and mobile (0.142825ms)
+✔ the ten visual upgrades use real data, design tokens and accessible controls (0.233891ms)
+✔ responsive Android WebView and safety modes remain intact (0.35245ms)
+✔ approved Proposal F has two exact geometry paths across web and native Android (1.053576ms)
+✔ G is embedded as initial, not duplicated before Garciloga (3.532707ms)
+✔ Inicio watermark respects light and dark contrast and remains decorative (0.286141ms)
+✔ PWA and Android native launcher use current identity (0.493222ms)
+✔ G ribbon reveals on entry and responds to mouse and keyboard focus (0.303516ms)
+✔ G Aurora watermark is visible in light/dark, masked away from content (0.163216ms)
+✔ unified theme layer is final and keeps palette variables (1.731997ms)
+✔ reference surfaces are consistent across six core areas (1.796053ms)
+✔ five accessible mobile tabs preserve feature gates, route selection and native safe areas (0.309916ms)
+✔ desktop retains edge-to-edge shell and buttons/support remain functional (0.187733ms)
+✔ new motion layer is last, and leaves non-animated surfaces intact (0.998152ms)
+✔ staggered home entrance and live icons are genuine animations (0.205339ms)
+✔ routing becomes visible without a readability fade (0.140292ms)
+✔ 3D affordance is hover-only and reduced motion is honored (0.158979ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 496.631191
+✔ Historical APK stays intact in quarantine and cannot be served as a public download (4.188693ms)
+✔ Quarantined debug release cannot be enabled by defaults or environment flags (1.167207ms)
+✔ Rejects insecure and incomplete APK releases (2.454244ms)
+✔ HTTPS metadata cannot approve a replacement APK (0.141894ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 205.907295
+
+> codezero-saas@0.1.0 test:launchpad
+> node --test tests/recorrido.test.mjs tests/recorrido-ui.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs tests/inicio-legibility-20261024.test.mjs tests/learning-ecosystem.test.mjs
+
+✔ light and dark notice badges use readable foregrounds (1.679447ms)
+✔ the real learner summary keeps all three badges and CTA without changing their data (1.078062ms)
+✔ mobile dock has five equal columns and does not split Comunidad mid-word (0.204988ms)
+✔ native status bar clearance is scoped and desktop layout stays responsive (0.152129ms)
+✔ the override loads last, after animated brand and glass treatments (2.423487ms)
+(node:9570) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/eco/ecosystem.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registry covers exactly the ten Prompt 1 modules, mirrors SQL kinds and plan gates (3.290994ms)
+✔ item form validation rejects unsafe links, unknown kinds and incomplete sessions (1.552217ms)
+✔ launch tasks parse, round-trip and reject forward dependencies or days past the phase (0.804381ms)
+✔ rubrics are explicit and scored by people within bounds (0.350958ms)
+✔ pulse queue puts overdue reviews first and respects the daily goal; streak counts consecutive days (8.71798ms)
+✔ ICS invitation is RFC 5545 shaped, escaped and never carries the meeting link (0.652382ms)
+✔ offline queue collapses conflicts without duplicating progress; grants expire, revoke and go stale (0.469777ms)
+✔ tree and search helpers (0.91048ms)
+✔ starter content is real, reviewable and carries explicit rubrics for every role path and language (0.788056ms)
+✔ SQL keeps writes behind service_role functions and RLS on every eco table (0.681275ms)
+✔ offline vault encrypts at rest, binds copies to the organization and fails closed (14.976329ms)
+✔ language level and AI recommendations are explicit, orientative and need human-graded evidence (0.460213ms)
+✔ uploads are typed by bytes and active PDFs are rejected (1.929373ms)
+✔ rich text parses into safe blocks without raw HTML or unsafe links (2.332891ms)
+✔ guild thread search matches posts and replies, accent-insensitive (0.484899ms)
+✔ knowledge categories are bounded hierarchical paths with counted tree navigation (0.859764ms)
+✔ recorrido visual: seis módulos funcionales sin backend (42.284185ms)
+✔ escenario de 7 empleados sin mutar el inicial (2.446442ms)
+✔ curso asignable una sola vez y solo a persona activa (0.79089ms)
+✔ CRM mueve etapas una por una y se detiene en Ganado (0.24608ms)
+✔ simulación financiera recalcula asientos + IVA sin red ni cargo (1.992638ms)
+✔ ticket simulado normaliza texto y rechaza entradas inválidas (0.691971ms)
+✔ recorrido solo cliente: módulos reales aislados por datos ficticios (1.799919ms)
+✔ altas ficticias permanecen pendientes y no se facturan antes de activarse (0.800624ms)
+✔ importación CSV: nombres ficticios, comillas, límites e integración atómica (2.645612ms)
+✔ activación simulada requiere invitación previa y actualiza asientos únicamente entonces (5.576412ms)
+✔ invitaciones por equipo no modifican otras áreas (0.434634ms)
+✔ nombres Unicode equivalentes no generan duplicados ni direcciones invisibles (0.440433ms)
+✔ Vercel aísla las rutas visuales sin bloquear el resto del sitio (0.481765ms)
+✔ nueva capa se carga después del arreglo desktop y solo en shell autenticado (1.054567ms)
+✔ rail compacto mantiene texto de enlaces en el árbol accesible (0.223386ms)
+✔ panel móvil desplegado gana prioridad sin afectar dock ni safe-areas (1.074197ms)
+✔ contraste ligero se limita a superficie conocida y respeta temas personalizados (0.388955ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 636.088177
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+
+> codezero-saas@0.1.0 build
+> next build
+
+▲ Next.js 16.4.2 (Turbopack)
+✓ Running next.config.ts took 56ms
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.2s
+  Running TypeScript ...
+  Finished TypeScript in 58s ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/224) ...
+  Generating static pages using 2 workers (56/224) 
+  Generating static pages using 2 workers (112/224) 
+  Generating static pages using 2 workers (168/224) 
+✓ Generating static pages using 2 workers (224/224) in 1243ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /.well-known/apple-app-site-association
+├ ƒ /.well-known/assetlinks.json
+├ ƒ /.well-known/security.txt
+├ ƒ /about
+├ ƒ /admin
+├ ƒ /admin/activation
+├ ƒ /admin/assessments-pilot
+├ ƒ /admin/beta
+├ ƒ /admin/clients
+├ ƒ /admin/clients/[organizationId]
+├ ƒ /admin/companies
+├ ƒ /admin/companies/[organizationId]/invite
+├ ƒ /admin/companies/setup
+├ ƒ /admin/crm
+├ ƒ /admin/curriculum
+├ ƒ /admin/curriculum/drafts
+├ ƒ /admin/curriculum/drafts/expanded
+├ ƒ /admin/curriculum/drafts/next-20261011
+├ ƒ /admin/curriculum/drafts/practices
+├ ƒ /admin/curriculum/drafts/professional-needs-20261011
+├ ƒ /admin/curriculum/reviews
+├ ƒ /admin/curriculum/reviews/export
+├ ƒ /admin/demo
+├ ƒ /admin/marketing/news-drafts
+├ ƒ /admin/metrics
+├ ƒ /admin/operations
+├ ƒ /admin/operations/files
+├ ƒ /admin/operations/monitoring
+├ ƒ /admin/p0-discounts
+├ ƒ /admin/social
+├ ƒ /admin/support
+├ ƒ /admin/support/[id]
+├ ƒ /admin/support/reports
+├ ƒ /admin/support/reports/export
+├ ƒ /admin/usage
+├ ƒ /admin/users/history
+├ ƒ /api/addon-waitlist
+├ ƒ /api/admin/beta
+├ ƒ /api/admin/crm
+├ ƒ /api/admin/curriculum/reviews
+├ ƒ /api/admin/operations/files
+├ ƒ /api/admin/operations/monitoring
+├ ƒ /api/admin/owner-self-reset
+├ ƒ /api/admin/p0-discounts
+├ ƒ /api/admin/projects/review
+├ ƒ /api/admin/support/evidence-review
+├ ƒ /api/admin/support/evidence-review/actions
+├ ƒ /api/admin/support/evidence-review/history
+├ ƒ /api/admin/support/evidence-review/pages
+├ ƒ /api/admin/support/evidence-review/verify
+├ ƒ /api/admin/support/tickets/action
+├ ƒ /api/admin/support/tickets/update
+├ ƒ /api/admin/users/become
+├ ƒ /api/admin/users/create
+├ ƒ /api/admin/users/delete
+├ ƒ /api/admin/users/invite
+├ ƒ /api/admin/users/reset-progress
+├ ƒ /api/admin/users/return
+├ ƒ /api/admin/users/update
+├ ƒ /api/ai/checkout
+├ ƒ /api/ai/tutor
+├ ƒ /api/ai/tutor/internal-preview
+├ ƒ /api/auth/activate
+├ ƒ /api/auth/login
+├ ƒ /api/auth/signout
+├ ƒ /api/beta
+├ ƒ /api/bi/[organizationId]/export
+├ ƒ /api/certificates/share
+├ ƒ /api/clients/core
+├ ƒ /api/clients/export
+├ ƒ /api/community
+├ ƒ /api/company/[organizationId]/brand
+├ ƒ /api/company/manage
+├ ƒ /api/company/messages
+├ ƒ /api/company/setup
+├ ƒ /api/courses/read
+├ ƒ /api/cron/bi-refresh
+├ ƒ /api/cron/company-invitations
+├ ƒ /api/cron/company-lifecycle
+├ ƒ /api/cron/finance
+├ ƒ /api/cron/monitoring
+├ ƒ /api/cron/operations
+├ ƒ /api/cron/ops
+├ ƒ /api/cron/private-files
+├ ƒ /api/customer-success
+├ ƒ /api/customer-success/review
+├ ƒ /api/decisions/step
+├ ƒ /api/decisions/submit
+├ ƒ /api/detroid
+├ ƒ /api/detroid/academy
+├ ƒ /api/detroid/laboratory
+├ ƒ /api/development-plan
+├ ƒ /api/diplomas/[level]/pdf
+├ ƒ /api/diplomas/issue
+├ ƒ /api/exams/submit
+├ ƒ /api/exercises/submit
+├ ƒ /api/health
+├ ƒ /api/internal/academic/courses
+├ ƒ /api/internal/academic/workshops
+├ ƒ /api/internal/career-lab
+├ ƒ /api/internal/finance/alerts
+├ ƒ /api/internal/finance/cfdi
+├ ƒ /api/internal/finance/documents
+├ ƒ /api/internal/finance/documents/[id]
+├ ƒ /api/internal/finance/entries
+├ ƒ /api/internal/finance/finops
+├ ƒ /api/internal/finance/finops/export
+├ ƒ /api/internal/finance/obligations
+├ ƒ /api/internal/finance/stripe
+├ ƒ /api/internal/notification-email
+├ ƒ /api/internal/notification-email/receipt
+├ ƒ /api/internal/operations
+├ ƒ /api/internal/staff
+├ ƒ /api/internal/workspaces/[module]
+├ ƒ /api/learn/draft-decision
+├ ƒ /api/learn/draft-practice
+├ ƒ /api/lessons/checkpoint
+├ ƒ /api/lessons/complete
+├ ƒ /api/locale
+├ ƒ /api/localization/section
+├ ƒ /api/mentoring
+├ ƒ /api/metrics/visit
+├ ƒ /api/mobile/devices
+├ ƒ /api/mobile/evidence
+├ ƒ /api/mobile/evidence/[id]
+├ ƒ /api/mobile/push
+├ ƒ /api/mobile/sync
+├ ƒ /api/mobile/widget
+├ ƒ /api/mobile/widget-token
+├ ƒ /api/news/read
+├ ƒ /api/notifications
+├ ƒ /api/notifications/email-preferences
+├ ƒ /api/notifications/email-schedule
+├ ƒ /api/notifications/organization/[organizationId]/templates
+├ ƒ /api/onboarding/milestone
+├ ƒ /api/opportunities
+├ ƒ /api/opportunities/checkout
+├ ƒ /api/opportunities/discover
+├ ƒ /api/p0/discount-preview
+├ ƒ /api/p0/upgrade-preview
+├ ƒ /api/portfolio
+├ ƒ /api/positions
+├ ƒ /api/practice-progress
+├ ƒ /api/practice-review
+├ ƒ /api/preferences
+├ ƒ /api/profile/export
+├ ƒ /api/profile/photo
+├ ƒ /api/profile/update
+├ ƒ /api/projects/submit
+├ ƒ /api/role-training
+├ ƒ /api/role-training/approval-flow
+├ ƒ /api/role-training/mixed
+├ ƒ /api/role-training/review
+├ ƒ /api/simulator/attempt
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/portal
+├ ƒ /api/stripe/seats
+├ ƒ /api/stripe/webhook
+├ ƒ /api/support/feedback
+├ ƒ /api/support/suggestions
+├ ƒ /api/support/tickets
+├ ƒ /api/support/tickets/[id]/evidence
+├ ƒ /api/support/tickets/[id]/reply
+├ ƒ /api/support/tickets/[id]/state
+├ ƒ /api/teams/[organizationId]/departures
+├ ƒ /api/teams/[organizationId]/evaluation
+├ ƒ /api/teams/[organizationId]/import
+├ ƒ /api/teams/[organizationId]/import/staging
+├ ƒ /api/teams/[organizationId]/import/template
+├ ƒ /api/teams/[organizationId]/monthly
+├ ƒ /api/teams/[organizationId]/people
+├ ƒ /api/teams/[organizationId]/report
+├ ƒ /api/teams/[organizationId]/seats
+├ ƒ /api/teams/academy
+├ ƒ /api/teams/accept
+├ ƒ /api/teams/api-keys
+├ ƒ /api/teams/course-assign
+├ ƒ /api/teams/course-assignments
+├ ƒ /api/teams/course-decision-review
+├ ƒ /api/teams/course-unit-review
+├ ƒ /api/teams/credentials
+├ ƒ /api/teams/eco
+├ ƒ /api/teams/eco/assets
+├ ƒ /api/teams/eco/ics
+├ ƒ /api/teams/eco/sync
+├ ƒ /api/teams/feedback
+├ ƒ /api/teams/impact
+├ ƒ /api/teams/manage
+├ ƒ /api/teams/password
+├ ƒ /api/teams/playbooks
+├ ƒ /api/teams/succession
+├ ƒ /api/teams/training-plans
+├ ƒ /api/teams/weekly-league
+├ ƒ /api/tool-labs/attempt
+├ ƒ /api/tutor-preview
+├ ƒ /api/usage
+├ ƒ /api/v1/assignments
+├ ƒ /api/webhooks/resend
+├ ƒ /api/workshops
+├ ○ /apple-icon.png
+├ ƒ /auth/invite
+├ ƒ /beta
+├ ƒ /bi/[organizationId]
+├ ƒ /buscar-trabajo
+├ ƒ /certificate
+├ ƒ /certificates
+├ ƒ /checkout
+├ ƒ /community
+├ ƒ /community/[postId]
+├ ƒ /como-funciona
+├ ƒ /companies
+├ ƒ /competencies
+├ ƒ /contact
+├ ƒ /courses
+├ ƒ /courses/[slug]
+├ ƒ /customer-success
+├ ƒ /customer-success/review
+├ ƒ /dashboard
+├ ƒ /decisions
+├ ƒ /descargas
+├ ƒ /descargas/android.apk
+├ ƒ /detroid
+├ ƒ /detroid/academia
+├ ƒ /detroid/experiencia
+├ ƒ /detroid/laboratorio
+├ ƒ /diagnostico
+├ ƒ /diferenciadores
+├ ƒ /diferenciadores/escenarios
+├ ƒ /diplomas/[level]
+├ ƒ /employment-kit
+├ ƒ /experience-preview
+├ ƒ /faq
+├ ƒ /growth
+├ ƒ /growth/mobility
+├ ƒ /guides/companies
+├ ƒ /help
+├ ƒ /help/suggestions
+├ ƒ /help/tickets
+├ ƒ /help/tickets/[id]
+├ ○ /icon.svg
+├ ƒ /inicio
+├ ƒ /install
+├ ƒ /internal
+├ ƒ /internal/[module]
+├ ƒ /internal/academic/courses
+├ ƒ /internal/academic/courses/[id]
+├ ƒ /internal/academic/workshops
+├ ƒ /internal/career-lab
+├ ƒ /internal/command-center
+├ ƒ /internal/enterprise-lab
+├ ƒ /internal/finance
+├ ƒ /internal/finance/alerts
+├ ƒ /internal/finance/cfdi
+├ ƒ /internal/finance/finops
+├ ƒ /internal/finance/planning
+├ ƒ /internal/finance/stripe
+├ ƒ /internal/operations
+├ ƒ /internal/team
+├ ƒ /leadership
+├ ƒ /learn/[level]
+├ ƒ /learn/[level]/[lesson]
+├ ƒ /learn/[level]/exam
+├ ƒ /learn/[level]/project
+├ ƒ /learn/draft-practice
+├ ƒ /learn/draft-progress
+├ ƒ /login
+├ ○ /manifest.webmanifest
+├ ƒ /mentoring
+├ ƒ /mobile
+├ ƒ /modular-preview
+├ ƒ /modules
+├ ƒ /news
+├ ƒ /notifications
+├ ƒ /notifications/email-settings
+├ ƒ /notifications/organization/[organizationId]
+├ ƒ /notifications/organizations
+├ ƒ /offline
+├ ƒ /oportunidades
+├ ƒ /p0/upgrade
+├ ƒ /pasaporte
+├ ƒ /portfolio
+├ ƒ /portfolio/share/[token]
+├ ƒ /positions
+├ ƒ /practicar
+├ ƒ /practice
+├ ƒ /practice-preview
+├ ƒ /pricing
+├ ƒ /privacy
+├ ƒ /profile
+├ ƒ /programas
+├ ƒ /programas/[position]
+├ ƒ /refunds
+├ ƒ /reset-password
+├ ƒ /resources
+├ ƒ /roadmap
+├ ○ /robots.txt
+├ ƒ /role-skills
+├ ƒ /role-training
+├ ƒ /role-training/approval-flow
+├ ƒ /role-training/career-map
+├ ƒ /role-training/mixed
+├ ƒ /role-training/profiles
+├ ƒ /role-training/reinforcements
+├ ƒ /role-training/review
+├ ƒ /ruta
+├ ƒ /simulator
+├ ○ /sitemap.xml
+├ ƒ /social/codezero
+├ ƒ /support-return
+├ ƒ /teams
+├ ƒ /teams/[organizationId]
+├ ƒ /teams/[organizationId]/[section]
+├ ƒ /teams/[organizationId]/academy
+├ ƒ /teams/[organizationId]/academy/edit
+├ ƒ /teams/[organizationId]/api
+├ ƒ /teams/[organizationId]/continuity
+├ ƒ /teams/[organizationId]/courses
+├ ƒ /teams/[organizationId]/credentials
+├ ƒ /teams/[organizationId]/departures
+├ ƒ /teams/[organizationId]/eco
+├ ƒ /teams/[organizationId]/eco/[module]
+├ ƒ /teams/[organizationId]/eco/[module]/[itemId]
+├ ƒ /teams/[organizationId]/eco/network/[guildId]
+├ ƒ /teams/[organizationId]/eco/settings
+├ ƒ /teams/[organizationId]/evaluation
+├ ƒ /teams/[organizationId]/evidence
+├ ƒ /teams/[organizationId]/evidence/export
+├ ƒ /teams/[organizationId]/feedback
+├ ƒ /teams/[organizationId]/impact
+├ ƒ /teams/[organizationId]/import
+├ ƒ /teams/[organizationId]/labs
+├ ƒ /teams/[organizationId]/league
+├ ƒ /teams/[organizationId]/licenses
+├ ƒ /teams/[organizationId]/messages
+├ ƒ /teams/[organizationId]/monthly
+├ ƒ /teams/[organizationId]/onboarding
+├ ƒ /teams/[organizationId]/person/[userId]
+├ ƒ /teams/[organizationId]/plans
+├ ƒ /teams/[organizationId]/plans/[planId]
+├ ƒ /teams/[organizationId]/playbooks
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]/edit
+├ ƒ /teams/[organizationId]/playbooks/new
+├ ƒ /teams/[organizationId]/radar
+├ ƒ /teams/[organizationId]/readiness
+├ ƒ /teams/[organizationId]/settings
+├ ƒ /teams/[organizationId]/skills
+├ ƒ /teams/[organizationId]/succession
+├ ƒ /teams/join
+├ ƒ /teams/seats
+├ ƒ /technical-addon
+├ ƒ /terms
+├ ƒ /tool-labs
+├ ƒ /tutor
+├ ƒ /tutor-preview
+├ ƒ /tutor/internal-preview
+├ ƒ /verify/[token]
+├ ƒ /weekly-cases
+└ ƒ /workshops
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

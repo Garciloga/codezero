@@ -1,0 +1,67 @@
+{
+  "codeRevision": "660818ec432c2f32cea7c415206b2489243f5104",
+  "branch": "integration/p0-prisma-mobile-support-20261028",
+  "pullRequest": "https://github.com/Garciloga/codezero/pull/280",
+  "recordedAt": "2026-10-28T09:24:43.128519+00:00",
+  "runtimeTrees": {
+    "app": "25914c48a6603c6ec642043bea5b847badad0f30",
+    "lib": "20fc585bcefbb35306aff15ababf9d6ba9f35147",
+    "supabase": "6f1c14c98b968e652de55e9833c8d59e7331d1b4",
+    "scripts": "7714577e2b4006705cee01686bf6a6d43d165694",
+    "mobile": "32631d32feb9b3fe471412541a41306040c0888c",
+    "package.json": "4938e8996cd0c12c7be9bd96f913451b131253a8",
+    "package-lock.json": "b203d0158e4deefdefaeea83f1d48db36b18e8fd",
+    "next.config.ts": "7a93900a1ddd1e3c36c47db45f2c60fa5e2286c5"
+  },
+  "results": {
+    "nodeTests": {
+      "status": "PASS",
+      "passed": 1868,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0
+    },
+    "nextBuild": {
+      "status": "PASS",
+      "exitCode": 0,
+      "staticPages": 224
+    },
+    "laboratorySQL": {
+      "status": "PASS",
+      "checks": 37,
+      "engine": "local PGlite",
+      "exitCode": 0
+    },
+    "supportSnapshotSQL": {
+      "status": "PASS",
+      "includedInNodeTests": true
+    },
+    "boarding": {
+      "status": "INCOMPLETE_CODE",
+      "exitCode": 2,
+      "qaRequired": false
+    },
+    "apk": {
+      "status": "QUARANTINED_DEBUG",
+      "signature": "NOT_RUN"
+    },
+    "remoteAuthRLS": "NOT_RUN",
+    "independentPostgresConcurrency": "NOT_RUN",
+    "browserE2E": "NOT_RUN",
+    "physicalAndroid": "NOT_RUN",
+    "iosBuildAndStores": "NOT_RUN",
+    "productionDeployment": "NOT_RUN"
+  },
+  "evidenceSha256": {
+    "candidate-tests.log": "0b28f4b6b65d3d0f4911e0e328344ead4403739abdbf5f10e69b9a082e66ea9d",
+    "next-build.log": "4164dbc6fa5a1aecb67e2adc046053bc96520f7e6904f90071a687bbd5a20939",
+    "typecheck.log": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125",
+    "laboratory-sql.log": "82ecaac56d525a2647b5995f522f0ced505f28fff7b4a347003abc0428b69cb7",
+    "boarding.json": "b10943a57029031383cb5cbce20c7ec61ed70a93da637925fac183a05b94a457"
+  },
+  "scope": "Evidence pins codeRevision; the final documentation-only commit must preserve runtimeTrees. No formal certification."
+}

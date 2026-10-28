@@ -59,4 +59,5 @@
     <string name="push_channel_name">Avisos do Garciloga</string>
     <string name="widget_private_title">%1$d pendentes</string>
     <string name="widget_private_detail">%1$d vencem nesta semana · %2$d avisos não lidos</string>
+    <string name="widget_prisma_open">Abrir Prisma →</string>
 </resources>

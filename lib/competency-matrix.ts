@@ -11,6 +11,8 @@ export const LEVEL_LABELS = ['Sin evidencia suficiente','Reconoce','Aplica con a
 export const ACTIVITY_WEIGHTS = { exercise: 1, deliverable: 3, project: 5, capstone: 8 } as const;
 export type EvidenceKind = keyof typeof ACTIVITY_WEIGHTS;
 export type CompetencyEvidence = {
+  /** Existing practice-submission provenance when selected by the canonical reader. */
+  submission_id?: string | null;
   id: string; user_id: string; organization_id: string | null; activity_key: string; independent_key: string;
   kind: EvidenceKind; competency_scores: Partial<Record<CompetencyKey, number>>;
   assistance: 'recognition'|'guided'|'independent'; review_source: 'auto'|'self'|'manager'|'admin';
@@ -44,7 +46,7 @@ function latestIndependent(evidence: CompetencyEvidence[], key: CompetencyKey, n
   // Complex written assessment submissions receive a provisional zero from the
   // submission pipeline. Ignore it entirely until manager/supervisor review;
   // pending work must never lower or inflate an established competency profile.
-  if(e.activity_key==='cs-decision-evidence-v2'&&e.review_source==='self')continue;
+  if(['cs-decision-evidence-v2','detroid-cs-am-renewal-adoption'].includes(e.activity_key)&&e.review_source==='self')continue;
   const t=Date.parse(e.observed_at);const score=e.competency_scores[key];
   if(!Number.isFinite(t)||t>now||!Number.isInteger(score)||Number(score)<0||Number(score)>4||!(e.kind in ACTIVITY_WEIGHTS))continue;
   const old=latest.get(e.independent_key);

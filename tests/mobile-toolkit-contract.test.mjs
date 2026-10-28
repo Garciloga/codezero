@@ -35,16 +35,19 @@ test("Mobile toolkit requires a server session and never modifies learning recor
   assert.doesNotMatch(ui,/service_role|serviceRole|SUPABASE_SECRET/);
 });
 
-test("Native Android widget has no private state and navigates only to the app",()=>{
+test("Native Android widget uses the encrypted opt-in cache and navigates only to the app",()=>{
   const manifest=file("mobile/android/app/src/main/AndroidManifest.xml");
   const provider=file("mobile/android/app/src/main/java/com/garciloga/android/GarcilogaWidgetProvider.kt");
   const info=file("mobile/android/app/src/main/res/xml/garciloga_widget.xml");
   const layout=file("mobile/android/app/src/main/res/layout/widget_garciloga.xml");
   assert.match(manifest,/android\.appwidget\.provider/);
-  assert.match(provider,/MainActivity::class\.java/);
+  assert.match(provider,/EngagementActivity::class\.java/);
+  assert.match(provider,/EngagementStore\.read\(context\)/);
+  assert.doesNotMatch(provider,/HttpURLConnection|openConnection|CookieManager/);
   assert.match(provider,/FLAG_IMMUTABLE/);
-  // Daily public prompt refresh; private counts (opt-in, PR #220 · M7) live in GarcilogaWidgetData.
-  assert.match(info,/updatePeriodMillis="(0|86400000)"/);
+  // F12 keeps the public fallback, refreshing the explicitly downloaded cache
+  // every thirty minutes without opening a network or authentication session.
+  assert.match(info,/updatePeriodMillis="1800000"/);
   assert.match(layout,/mobile_widget_title/);
   assert.doesNotMatch(provider,/cookies|Supabase|access_token|SharedPreferences|userId|profile/);
 });

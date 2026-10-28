@@ -1,0 +1,23 @@
+.detroid-player{--detroid-link:#087e8b;max-width:80rem;min-width:0;margin-inline:auto;padding:clamp(.5rem,2vw,1.5rem);overflow-wrap:anywhere}
+.detroid-player a{color:var(--detroid-link)}
+.detroid-player fieldset{display:grid;gap:.75rem;min-width:0;border:1px solid #718996;border-radius:.75rem;padding:1rem;margin-block:1rem}
+.detroid-player legend{font-weight:700;max-width:100%;white-space:normal}
+.detroid-player input:not([type=radio]),.detroid-player textarea,.detroid-player select{box-sizing:border-box;max-width:100%;width:100%;font:inherit;padding:.75rem;border:1px solid #718996;border-radius:.5rem;color:inherit;background:transparent}
+.detroid-player textarea{min-height:8rem;resize:vertical}
+.detroid-player button{font:inherit;padding:.75rem;border-radius:.5rem;border:1px solid #718996;min-height:44px;cursor:pointer;color:inherit;background:transparent}
+.detroid-player button:disabled,.detroid-player fieldset:disabled{opacity:.6}
+.detroid-player .detroid-option{display:flex;gap:.75rem;align-items:flex-start;border:1px solid #718996;border-radius:.5rem;padding:.75rem;min-height:44px;box-sizing:border-box;cursor:pointer}
+.detroid-player input[type=radio]{flex:none;margin-top:.3rem;min-width:20px;min-height:20px}
+.detroid-player :focus-visible{outline:3px solid var(--detroid-link);outline-offset:3px}
+.detroid-player [role=alert]{padding:1rem;border:2px solid currentColor;border-radius:.5rem}
+.detroid-player details{margin-block:1rem}.detroid-player summary{cursor:pointer;min-height:44px}
+@media(prefers-color-scheme:dark){.detroid-player{--detroid-link:#61d9e4}}
+[data-theme=dark] .detroid-player,.dark .detroid-player{--detroid-link:#61d9e4}
+[data-theme=light] .detroid-player{--detroid-link:#087e8b}
+.detroid-analysis{margin-block:1.5rem;min-width:0;border-top:1px solid #718996;padding-block:1rem}
+.detroid-analysis>button{margin:.5rem .5rem .5rem 0}
+.detroid-analysis>select{display:block;margin-block:.75rem}
+.detroid-table{overflow:auto;overscroll-behavior:contain;max-width:100%;margin-block:1rem}
+.detroid-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.detroid-table th,.detroid-table td{padding:.65rem;border:1px solid #718996;text-align:start}
+.detroid-table caption{text-align:start;font-weight:700;margin-block:.5rem}

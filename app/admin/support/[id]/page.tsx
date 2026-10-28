@@ -1,3 +1,4 @@
+import LocalizedContent from '../../../components/localization/server';
 import {randomUUID} from 'node:crypto';
 import Link from 'next/link';
 import {supportModuleLabel} from '../../../../lib/support-modules.mjs';
@@ -6,6 +7,7 @@ import {createServerSupabase} from '../../../../lib/supabase-server';
 import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
 import {localeContext} from '../../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities} from '../../../../lib/localization/support-ops-copy';
+import {supportTicketPlanHistory} from '../../../../lib/p0/support-ticket-history.mjs';
 
 type Props={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
@@ -31,13 +33,26 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
     admin.from('profiles').select('id,full_name,email').in('role',['owner','admin']).eq('status','active').limit(100)
   ]);
   if(!ticket) notFound();
+  // Current plan is displayed distinctly from an immutable plan-at-creation snapshot.
+  const {data:customerProfile,error:customerError}=await admin.from('profiles')
+    .select('id,full_name,email,plan_name').eq('id',ticket.user_id).maybeSingle();
+  const historyEnabled=process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_P0_TICKET_HISTORY==='1';
+  const history=historyEnabled
+    ?await admin.from('support_tickets').select('plan_at_creation').eq('id',ticketId).maybeSingle()
+    :null;
+ 
+  const plan=supportTicketPlanHistory({
+    historyEnabled,historyError:Boolean(history?.error),
+    planAtCreation:history?.data?.plan_at_creation,
+    currentPlan:customerError?null:customerProfile?.plan_name
+  });
   const outcome=(await searchParams).result;
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const label=(value:string)=>t[value as keyof typeof t]??value;
   const action='/api/admin/support/tickets/action';
   const hidden=()=><input type="hidden" name="ticket_id" value={ticket.id} />;
   const staffName=(id:string|null)=>staff?.find(p=>p.id===id)?.full_name||staff?.find(p=>p.id===id)?.email||id||t.unassigned;
-  return <main className="wrap">
+  return <LocalizedContent><main className="wrap">
     <div className="nav"><div><span className="pill">SANDBOX · #{ticket.id}</span>
       <h1><span translate="no">{ticket.subject}</span></h1>
       <p className="muted">{t.status}: {label(ticket.status)} · {t.priority}: {label(ticket.priority)}
@@ -50,7 +65,9 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
     <p className="muted">{t.sandbox} {t.response_sla}</p>
     <section className="card" style={{marginTop:18}}>
       <h2>{t.subject}</h2><p style={{whiteSpace:'pre-wrap'}} translate="no">{ticket.description}</p>
-      <p className="muted">{t.customer}: {ticket.user_id} · {t.category}: {ticket.category}</p>
+      <p className="muted">{t.customer}: <span translate="no">{customerError?'No disponible':(customerProfile?.full_name||customerProfile?.email||ticket.user_id)}</span> · {t.category}: {ticket.category}</p>
+      <p className="muted">ID de cuenta: <code>{ticket.user_id}</code> · Plan actual: <b>{plan.currentLabel}</b> · Fecha del reporte: {stamp(ticket.created_at)}</p>
+      {historyEnabled&&<p className="muted"><b>Plan al crear el ticket:</b> {plan.historicalLabel} · <b>Plan vigente:</b> {plan.currentLabel}</p>}
       <p><b>Módulo afectado:</b> {supportModuleLabel(ticket.affected_module)}</p>
       {ticket.evidence_path && <a className="btn secondary" href={"/api/support/tickets/"+ticket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta</a>}
       <div className="grid grid2">
@@ -148,5 +165,5 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
         {e.new_value&&' → '+label(e.new_value)}
       </p>)}
     </section>
-  </main>;
+  </main></LocalizedContent>;
 }

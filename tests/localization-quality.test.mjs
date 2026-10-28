@@ -1,7 +1,14 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {authoredStrings,audit,normalizedAuditPath,isLocalizationSource} from '../scripts/localization-audit.mjs';
 test('new visible labels and placeholders are detected, while form values and opaque code stay literal',()=>{
 const found=authoredStrings('fixture.tsx','const x=<form><label>Una etiqueta nueva</label><input name="field" value="valor interno" placeholder="Describe tu caso"/><code>Texto de código</code><span translate="no">Nombre de persona</span></form>');assert.ok(found.includes('Una etiqueta nueva'));assert.ok(found.includes('Describe tu caso'));assert.ok(!found.includes('Texto de código'));assert.ok(!found.includes('Nombre de persona'));});
-test('all detected authored strings have three translations',()=>{const result=audit();assert.deepEqual(result.problems,[]);assert.deepEqual(result.warnings,[]);});
+test('all detected authored strings have three translations',()=>{
+ const result=audit();
+ // Keep the same zero-missing gate without formatting thousands of complete
+ // scenario strings into an assertion diff and exhausting a CI worker's memory.
+ for(const key of ['problems','warnings'])assert.equal(result[key].length,0,JSON.stringify({
+  kind:key,total:result[key].length,sample:result[key].slice(0,10).map(p=>({...p,source:p.source.slice(0,180)}))
+ }));
+});
 test('every level has a complementary example, an error case, a variation and a primary resource',()=>{
  const examples=JSON.parse(fs.readFileSync('lib/learning-companions.json'));assert.equal(new Set(examples.flatMap(x=>x.levels)).size,15);
  for(const x of examples){assert.ok(x.steps.length>80);assert.ok(x.failure.length>80);assert.ok(x.challenge.length>50);assert.match(x.resource,/^https:\/\/(docs\.python\.org|git-scm\.com|www\.postgresql\.org|developer\.mozilla\.org)\//);for(const locale of ['en','pt','fr']){const dict=JSON.parse(fs.readFileSync(`lib/localization/${locale}-server.json`));for(const field of ['title','steps','failure','challenge']){assert.ok(dict[x[field]]);assert.deepEqual(dict[x[field]].match(/\d+(?:[.,]\d+)?/g)??[],x[field].match(/\d+(?:[.,]\d+)?/g)??[]);}}}

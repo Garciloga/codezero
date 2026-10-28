@@ -1,4 +1,9 @@
 .gradle/
+.kotlin/
+fcm.local.properties
+fcm.local.properties.tmp
+google-services.json
+*service-account*.json
 .idea/
 **/build/
 local.properties

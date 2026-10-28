@@ -1,0 +1,9 @@
+import type {Locale} from './shared';
+export type PracticeCopy={title:string;notice:string;source:string;objective:string;closure:string;explore:string};
+const copies:Record<Locale,PracticeCopy>={
+ es:{title:'Prácticas sugeridas a partir de tu recorrido',notice:'Son propuestas para revisar tu razonamiento. No son tareas asignadas ni se marcan completadas al explorar; no añaden evidencia independiente ni certifican competencias.',source:'Decisión de origen',objective:'Objetivo de la práctica',closure:'Criterio para llevar a revisión',explore:'Explorar desde esta decisión'},
+ en:{title:'Suggested practice from your journey',notice:'These suggestions help you review your reasoning. They are not assigned tasks or marked complete by exploring; they add no independent evidence and do not certify competencies.',source:'Source decision',objective:'Practice objective',closure:'Criterion to bring to review',explore:'Explore from this decision'},
+ pt:{title:'Práticas sugeridas a partir do seu percurso',notice:'São propostas para revisar seu raciocínio. Não são tarefas atribuídas nem ficam concluídas ao explorar; não acrescentam evidência independente nem certificam competências.',source:'Decisão de origem',objective:'Objetivo da prática',closure:'Critério para levar à revisão',explore:'Explorar a partir desta decisão'},
+ fr:{title:'Pratiques suggérées à partir de votre parcours',notice:'Ces propositions aident à revoir votre raisonnement. Ce ne sont pas des tâches attribuées ou achevées en explorant ; elles n’ajoutent aucune preuve indépendante et ne certifient pas les compétences.',source:'Décision d’origine',objective:'Objectif de la pratique',closure:'Critère à soumettre à révision',explore:'Explorer à partir de cette décision'},
+};
+export function detroidPracticeCopy(locale:Locale){return copies[locale];}

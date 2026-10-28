@@ -22,7 +22,7 @@ function dateLabel(iso: string | null) {
   return Number.isNaN(d.getTime()) ? null : new Intl.DateTimeFormat('es-MX', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Mexico_City'}).format(d);
 }
 
-export default function CompanyHome({data,evidence,unavailable=false,translate=(s:string)=>s}: {data: CompanyHomeData;evidence?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
+export default function CompanyHome({data,evidence,management,unavailable=false,translate=(s:string)=>s}: {data: CompanyHomeData;evidence?:React.ReactNode;management?:React.ReactNode;unavailable?:boolean;translate?:(s:string)=>string}) {
   if(unavailable)return <LocalizedContent><section className="inicio-hero"><h1>Empresa</h1><p>No pudimos cargar todas las métricas de la empresa.</p></section>{evidence}</LocalizedContent>;
   const report = returnSummary(data.people.map(p=>({...p,competencies:p.competencies.map(c=>({...c,name:translate(c.name)}))})));
   const groups = progressByGroup(data.people);
@@ -77,6 +77,7 @@ export default function CompanyHome({data,evidence,unavailable=false,translate=(
         <div className="inicio-kpi accent"><span className="inicio-kpi-label">Participación</span><span className="inicio-kpi-value">{report.peopleWithAssignments}/{data.people.length}</span><span className="inicio-kpi-note">con formación asignada</span></div>
       </div>
 
+      {management}
       {evidence}
       <div className="inicio-row">
         <section className="inicio-card wide gx-enterprise-role-progress" aria-labelledby="puestos-title">

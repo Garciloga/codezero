@@ -6,6 +6,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {validScores,competencyProfile,type CompetencyEvidence,type JobProfile} from '../../../../lib/competency-matrix';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {readWorkspacePages} from '../../../../lib/workspace-pages';
+import {learningReviewerAccess} from '../../../../lib/p0/learning-reviewer-access.mjs';
 export async function POST(req:Request){
  if(!roleTrainingEnabled())return new Response(null,{status:404});if(!trustedWorkspaceMutation(req))return new Response(null,{status:403});
  const session=await roleTrainingSession();if(!session)return new Response(null,{status:401});
@@ -18,6 +19,25 @@ export async function POST(req:Request){
  const reader=privileged?admin:session.supabase;
  const {data:s,error:readError}=await reader.from('learning_practice_submissions').select('id,user_id,organization_id,activity_id').eq('id',id).single();
  if(readError||!s)return new Response(null,{status:403});
+ // A service-role review mutation is never authorized by reading a submission.
+ // Verify an active reviewer membership in the exact submission organization
+ // before loading the rubric, requesting evidence, or executing privileged RPCs.
+ let membership=null;
+ if(s.organization_id&&!privileged){
+  const {data,error}=await session.supabase.from('organization_memberships')
+   .select('user_id,organization_id,active,role')
+   .eq('organization_id',s.organization_id).eq('user_id',session.user.id)
+   .eq('active',true).maybeSingle();
+  if(error)return new Response(null,{status:403});
+  membership=data;
+ }
+ const reviewAccess=learningReviewerAccess({
+  platformRole:session.profile.role,
+  organizationId:s.organization_id,
+  membership,userId:session.user.id
+ });
+ if(!reviewAccess.allowed||s.user_id===session.user.id)
+  return Response.json({error:'REVIEW_NOT_AUTHORIZED'},{status:403});
  const {data:a}=await reader.from('learning_activity_catalog').select('competencies').eq('id',s.activity_id).single();if(!a)return new Response(null,{status:400});
  if(a.competencies.some((k:string)=>!f.has('score_'+k)))return new Response(null,{status:400});
  const scores=Object.fromEntries(a.competencies.map((k:string)=>[k,Number(f.get('score_'+k))]));if(!validScores(scores))return new Response(null,{status:400});

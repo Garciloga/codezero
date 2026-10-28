@@ -9,8 +9,9 @@ import {EMPTY_PRACTICE_PROGRESS} from "../lib/practice-progress.ts";
 test("push is off by default and payloads never carry private content",()=>{
  assert.equal(mobilePushEnabled({}),false);
  const m=fcmMessage("t".repeat(40),"assignment","/role-training?organization_id=x");
- assert.equal(m.message.notification.title,"Garciloga");assert.equal(m.message.android.notification.visibility,"PRIVATE");
- assert.deepEqual(Object.keys(m.message.data).sort(),["category","href"]);
+ assert.equal(m.message.data.title,"Garciloga");assert.equal(m.message.notification,undefined);assert.equal(m.message.android.priority,"NORMAL");
+ assert.deepEqual(Object.keys(m.message.data).sort(),["body","category","href","title"]);
+ assert.deepEqual({title:m.message.data.title,body:m.message.data.body},pushText("assignment"));
  assert.deepEqual(apnsPayload("review","/role-training").aps.alert,pushText("review"));
  for(const bad of ["https://evil.example","//evil.example","/x\nInjected","javascript:alert(1)"])assert.equal(safeHref(bad),"/notifications");
  assert.equal(isPushCategory("secret"),false);assert.equal(validPushToken("short"),false);

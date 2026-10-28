@@ -4,8 +4,9 @@
  * El aviso remoto solo dice que hay algo nuevo y abre la bandeja: nada de nombres, títulos ni notas.
  */
 import {createSign,createPrivateKey} from "node:crypto";
+import {studyKind} from './mobile-study.ts';
 
-export const PUSH_CATEGORIES=["assignment","review","weekly","invitation","ticket","message","mentoring","news","operations","workshop"] as const;
+export const PUSH_CATEGORIES=["assignment","review","weekly","invitation","ticket","message","mentoring","news","operations","workshop","study"] as const;
 export type PushCategory=typeof PUSH_CATEGORIES[number];
 export type PushPlatform="android"|"ios";
 export const isPushCategory=(v:unknown):v is PushCategory=>typeof v==="string"&&(PUSH_CATEGORIES as readonly string[]).includes(v);
@@ -21,6 +22,7 @@ const GENERIC:Record<PushCategory,string>={
  assignment:"Tienes una asignación nueva",review:"Hay una revisión nueva",weekly:"Ya está el caso de la semana",
  invitation:"Tienes una invitación",ticket:"Respondieron tu ticket de soporte",message:"Hay un mensaje nuevo en tu compañía",
  mentoring:"Tu mentoría tiene novedades",news:"Hay novedades en Garciloga",operations:"Hay un aviso operativo",workshop:"Tu taller empieza pronto",
+ study:"Continúa tu aprendizaje y alcanza tu meta diaria",
 };
 /** Only internal relative routes reach the device; anything else opens the inbox. */
 export function safeHref(href:unknown){
@@ -30,8 +32,10 @@ export function pushText(category:string){return {title:"Garciloga",body:isPushC
 
 export function fcmMessage(token:string,category:string,href:string){
  const t=pushText(category);
- return {message:{token,notification:t,data:{href:safeHref(href),category:isPushCategory(category)?category:"news"},
-  android:{priority:"NORMAL",notification:{channel_id:"garciloga_notices",visibility:"PRIVATE",tag:category}}}};
+ const kind=category==='study'?studyKind(href):null;
+ // Data-only: background notification payloads bypass onMessageReceived and therefore local mute/opt-out.
+ return {message:{token,data:{href:safeHref(href),category:isPushCategory(category)?category:"news",title:t.title,body:t.body,...(kind?{studyKind:kind}:{})},
+  android:{priority:"NORMAL",...(kind?{ttl:'900s',collapse_key:'study-'+kind}:{})}}};
 }
 export function apnsPayload(category:string,href:string){
  const t=pushText(category);

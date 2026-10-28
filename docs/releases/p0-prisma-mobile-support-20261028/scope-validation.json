@@ -1,0 +1,94 @@
+{
+  "codeRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+  "previousDeliveryRevision": "b3b13d3b80977e508c1ec6473d14982cdc61d3f2",
+  "branch": "integration/p0-prisma-mobile-support-20261028",
+  "pullRequest": "https://github.com/Garciloga/codezero/pull/280",
+  "recordedAt": "2026-10-28T10:45:39.468673+00:00",
+  "runtimeTrees": {
+    "app": "7d421c9c0ecc5d7fa0059aa80b8eab523b588e35",
+    "lib": "44b2ba3f99214897089f431d3378bc44d6987bde",
+    "supabase": "ba08a0c35c41becd77e9c6bb0725f8f60119cdb6",
+    "scripts": "3180afc638726a463b74c4530d4e621f474e413e",
+    "mobile": "8571e6944531f491ae8a81c79d0bbd0099992f54",
+    "package.json": "4938e8996cd0c12c7be9bd96f913451b131253a8",
+    "package-lock.json": "b203d0158e4deefdefaeea83f1d48db36b18e8fd",
+    "next.config.ts": "7a93900a1ddd1e3c36c47db45f2c60fa5e2286c5"
+  },
+  "results": {
+    "tests": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "evidence/scope-tests.log",
+      "sha256": "e547a633dc2ff501150f9d85bca6c1621ff54a227450068afc1fd26cfc756f51",
+      "executedRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+      "passed": 1955,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Node service/API/contracts and local disposable SQL; not browser E2E or remote Auth"
+    },
+    "typecheck": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "evidence/scope-typecheck.log",
+      "sha256": "fd8a65298fa56e1fd03c2c59e5021d55354e0822ddb2221274d9ffb2c6cd0125",
+      "executedRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d"
+    },
+    "build": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "evidence/scope-build.log",
+      "sha256": "28910572b9371c9fb015e45dac61d78042f75a8bceb3646a7f8e9902c1420378",
+      "executedRevision": "e86594885a4ac321c93c7ae1f20941f75935843c",
+      "staticPages": 224,
+      "equivalentBuildInputs": true,
+      "differenceFromFinalCode": [
+        "supabase/migrations/20261028100918_detroid_chapter_rubrics.sql",
+        "tests/detroid-chapter-academic-db.test.mjs"
+      ]
+    },
+    "laboratory": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "evidence/scope-laboratory.log",
+      "sha256": "82ecaac56d525a2647b5995f522f0ced505f28fff7b4a347003abc0428b69cb7",
+      "executedRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+      "passed": 37,
+      "scope": "local PGlite only; no remote SQL"
+    },
+    "boarding": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "evidence/scope-boarding.log",
+      "sha256": "43cc8bf18870c40a43975e09952cb181ac1f88e13d72b68d0f07ff352bfcc2bc",
+      "executedRevision": "190cfdaf2a98a6b764eac291f469c6dadea5998d",
+      "readyForBoarding": true,
+      "productionApproved": false,
+      "formalCertification": "PENDING"
+    }
+  },
+  "development": {
+    "completed": 60,
+    "total": 60,
+    "percent": 100
+  },
+  "integration": {
+    "completed": 60,
+    "total": 60,
+    "percent": 100
+  },
+  "pending": [
+    "human editorial/rubric approval and additional chapter publication",
+    "remote PostgreSQL/Auth/RLS and real concurrency certification",
+    "browser QA/E2E and physical PC/Android/native compilation",
+    "approved non-debug signed APK and official store publication",
+    "independent reconciliation of later unrelated source-06 / #267 delta"
+  ],
+  "notExecuted": [
+    "production deployment",
+    "remote database migrations",
+    "Stripe Live activation",
+    "store/APK publication",
+    "formal security or PC/Android certification"
+  ],
+  "closure": "The following documentation-only commit preserves all runtime trees; final head is recorded in PR #280."
+}

@@ -76,6 +76,7 @@ class MainActivity : Activity() {
     private var pendingAudioPermission: PermissionRequest? = null
     private var pendingCameraPermission: PermissionRequest? = null
     private var pendingReminderAt: Long? = null
+    private var engagementNetwork: android.net.ConnectivityManager.NetworkCallback? = null
     private var systemBack: OnBackInvokedCallback? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
@@ -345,10 +346,13 @@ class MainActivity : Activity() {
                 revealBrowser()
                 syncChromeWithPage(view, url)
                 CookieManager.getInstance().flush()
+                if (Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
+                else if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/inicio", "/mobile", "/positions")) EngagementSync.run(this@MainActivity, bootstrap = true)
             }
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
                 super.doUpdateVisitedHistory(view, url, isReload)
                 syncChromeWithPage(view, url)
             }
@@ -682,6 +686,10 @@ class MainActivity : Activity() {
         }
         GarcilogaPush.requestToken(this) { token ->
             runOnUiThread {
+                if (token != null) {
+                    EngagementPreferences.prefs(this).edit().putBoolean("enabled", true).apply()
+                    EngagementPreferences.reschedule(this)
+                }
                 dispatchNative(if (token == null) JSONObject().put("type", "push-error").put("reason", "UNAVAILABLE")
                     else JSONObject().put("type", "push-token").put("platform", "android")
                         .put("installationId", GarcilogaPush.installationId(this)).put("token", token))
@@ -823,6 +831,10 @@ class MainActivity : Activity() {
             setOnClickListener { showOfflineMicrolearning() }
         }
         surface.addView(offlineStudy, LinearLayout.LayoutParams(-2, -2))
+        surface.addView(Button(this).apply {
+            text = getString(R.string.eng_title)
+            setOnClickListener { startActivity(Intent(this@MainActivity, EngagementActivity::class.java)) }
+        }, LinearLayout.LayoutParams(-2, -2))
         return surface
     }
 
@@ -920,6 +932,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         chromeHandler.removeCallbacks(chromeSync)
+        engagementNetwork?.let { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(it) }
+        engagementNetwork = null
         browser.onPause()
         CookieManager.getInstance().flush()
         super.onPause()
@@ -928,6 +942,15 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        EngagementSync.run(this)
+        EngagementPreferences.reschedule(this)
+        if (engagementNetwork == null) {
+            val callback = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: android.net.Network) { runOnUiThread { if (!isFinishing) EngagementSync.run(this@MainActivity) } }
+            }
+            getSystemService(android.net.ConnectivityManager::class.java).registerDefaultNetworkCallback(callback)
+            engagementNetwork = callback
+        }
         if (::biometricGate.isInitialized) biometricGate.onResume()
         if (Build.VERSION.SDK_INT >= 35) {
             chromeHandler.removeCallbacks(chromeSync)

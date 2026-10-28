@@ -27,7 +27,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { experimental: { cpus: 2 } } : {}),
+  // The installed TypeScript 5 compiler supports Next's programmatic checker.
+  // Keep build-time checking enabled without depending on captured tsc stdout.
+  experimental: { useTypeScriptCli: false, ...(process.env.GARCILOGA_BUILD_CPUS === '2' ? { cpus: 2 } : {}) },
   async headers() {
     const codeRuntime = codeRuntimeConfiguration(process.env);
     const privateHeaders = [
@@ -46,6 +48,7 @@ const nextConfig: NextConfig = {
       { source: "/inicio/:path*", headers: privateHeaders },
       { source: "/learn/:path*", headers: privateHeaders },
       { source: "/profile/:path*", headers: privateHeaders },
+      { source: "/detroid/:path*", headers: privateHeaders },
       ...["practice", "modules", "teams", "diplomas", "role-training", "community", "mentoring", "tool-labs", "role-skills", "growth", "weekly-cases", "competencies", "positions", "internal", "bi", "notifications", "resources", "diferenciadores", "workshops"].map(path => ({ source: `/${path}/:path*`, headers: privateHeaders })),
       { source: "/checkout/:path*", headers: privateHeaders },
       { source: "/tutor/:path*", headers: privateHeaders },

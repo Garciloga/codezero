@@ -22,11 +22,18 @@ class GarcilogaMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
+        // Data-only study pushes reuse the same local eligibility and response action.
+        val studyKind = message.data["studyKind"]
+        if (studyKind in listOf("daily", "risk", "calendar")) {
+            if (!EngagementPreferences.allowed(this)) return
+            StudyReminderReceiver().onReceive(this, Intent(this, StudyReminderReceiver::class.java).putExtra("kind", studyKind))
+            return
+        }
         if (Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return
         val href = safeHref(message.data["href"])
-        val title = message.notification?.title ?: "Garciloga"
-        val body = message.notification?.body ?: getString(R.string.push_generic_body)
+        val title = message.data["title"] ?: message.notification?.title ?: "Garciloga"
+        val body = message.data["body"] ?: message.notification?.body ?: getString(R.string.push_generic_body)
         val manager = getSystemService(NotificationManager::class.java)
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(CHANNEL, getString(R.string.push_channel_name), NotificationManager.IMPORTANCE_DEFAULT))
