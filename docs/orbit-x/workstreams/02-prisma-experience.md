@@ -366,3 +366,30 @@ Se mantiene el aislamiento en el PR #286 DRAFT. Ningún cambio a la rama maestra
 PR #286 permanece DRAFT, sin merge o rebase, producción intacta. Los otros frentes, PR maestro #284, PR #262, Stripe, Supabase remoto, certificación y fuentes canónicas no fueron alterados.
 
 **Avance estimado exclusivo F2: 89% (+1 pp desde 88%).** Esta métrica refleja la corrección de coherencia y su regresión aislada, sin atribuir aprobación integral ni sumar avance al panel maestro.
+
+
+## Decimocuarta entrega · métricas paginadas y DOM acotado (28/10/2026)
+
+### Problema y corrección
+
+El inspector ya respetaba el contrato de 128 métricas por decisión, pero renderizaba **las 128 filas de tabla, 128 tarjetas móviles y sus comparaciones individuales** en cada selección. Esto es un costo innecesario para dispositivos de gama baja y usuarios de lectores de pantalla.
+
+- \`metric-page.ts\`: proyección pura de **12 indicadores simulados por página**; copia solo \`metric\`, \`before\`, \`after\`, \`change\` previamente autorizados. Conserva el total, límites, rangos y paginación estricta sin generar una puntuación o evidencia académica.
+- \`decision-inspector.tsx\`: tabla de escritorio, tarjetas móviles y comparaciones gráficas trabajan únicamente con \`metricView.items\`. Estado visual de página asociado a \`selected\`, con restablecimiento al cambiar de nodo; controles anterior/siguiente accesibles y deshabilitados en los límites. Los recuentos globales de aumentos, disminuciones, cambios y ausencias se siguen calculando sobre las **128 métricas autorizadas**, no solamente las 12 actuales. La sección de saldo de riesgo también conserva su origen completo.
+- \`decision-inspector.module.css\` y \`inspector-copy.ts\`: estilo responsive propio y etiquetas de paginación ES/EN/PT/FR. Se mantienen las advertencias existentes: métricas simuladas, sin calificación ni certificación.
+- \`metric-page.test.mjs\`: 9 pruebas nuevas con 128 entradas, última página parcial, casos inválidos, datos vacíos, \`null\` y metadatos privados, no mutación y cobertura total de las 11 páginas.
+- \`decision-tree-render.test.cjs\`: una décima prueba SSR **preparada, no ejecutada**, para comprobar que el render inicial del inspector limita tabla, tarjetas y comparadores a la página de 12 métricas y nunca expone rutas futuras.
+
+### Comprobaciones verificadas
+
+- **103/103 pruebas Node PASS** en el directorio local de utilidades (\`node --experimental-strip-types --test ./*.test.mjs\`): 94 anteriores y 9 de paginación.
+- **TypeScript 5.8.3 PASS aislado**, \`tsc --noEmit --strict\` sobre \`metric-page.ts\` con declaración mínima del tipo \`InspectorMetric\` en un directorio separado. El \`typecheck\` de la aplicación completa no se ejecutó.
+- Hashes \`git hash-object\` local vs GitHub idénticos para archivos de prueba exactos: \`metric-page.ts\` = \`77893b115e53c3c3a01b6b498a0fd775e657d40c\`; \`metric-page.test.mjs\` = \`c43e0ba976eef807cb148f59193a5b23dad4f742\`.
+- **17/17 revisiones estáticas PASS** sobre los archivos actuales de GitHub, incluidas traducciones, conexión de estado, ausencia de DOM ilimitado, preservación del resumen completo, semántica de datos y sintaxis del smoke CJS.
+- **Las 10 pruebas ReactDOMServer siguen sin ejecutarse** por falta de dependencias \`react\`/\`react-dom\` del checkout completo. No se ejecutaron build Next, QA móvil real, browser, RLS remoto o GitHub Actions. Las pruebas aisladas no equivalen a certificación de integración.
+
+### Estado e integración
+
+La rama maestra sigue cambiando en paralelo. No se tocó la rama maestro #284, main, PR #262, rutas futuras, motor, competencias, permisos/RLS, Stripe, Supabase remoto, Android nativo ni producción. No se fusionó ni se desplegó.
+
+**Avance estimado exclusivo Frente 2: 90% (+1 pp respecto del 89% anterior)**, sin modificar el porcentaje del PR maestro. El 10% restante consiste esencialmente en validación de ReactDOM/Next/Android y reconciliación con master; el porcentaje no implica aprobación para producción.
