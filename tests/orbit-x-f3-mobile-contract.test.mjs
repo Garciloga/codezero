@@ -77,7 +77,9 @@ test("F3: Android Back dismisses trusted mobile disclosure before navigating",()
  const method=native.slice(native.indexOf("private fun navigateBack()"),native.indexOf("@Deprecated(\"Usado para Android 12"));
  assert.match(method,/isTrustedOrigin\(Uri\.parse\(currentUrl\)\)/);
  assert.match(method,/document\.querySelector\('details\.vivo-mobile-navigation\[open\]'\)/);
- assert.match(method,/menu\.open = false; return true;/);
+ assert.match(method,/menu\.open = false;/);
+ assert.match(method,/trigger\.focus\(\{preventScroll:true\}\)/);
+ assert.match(method,/if \(browser\.url != currentUrl\) return@evaluateJavascript/);
  assert.match(method,/browser\.evaluateJavascript\(closeMenu\)/);
  assert.match(method,/if \(result\?\.trim\(\) == "true"\) return@evaluateJavascript/);
  assert.match(method,/browser\.canGoBack\(\)\) browser\.goBack\(\) else finish\(\)/);
