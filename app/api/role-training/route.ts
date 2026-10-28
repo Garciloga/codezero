@@ -9,6 +9,7 @@ import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-tra
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
+import {positionLockEnabled,assignedPositionAccess} from '../../../lib/p0/assigned-position-access.mjs';
 
 export async function POST(req:Request){
  if(!roleTrainingEnabled())return new Response(null,{status:404});
@@ -18,6 +19,20 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
  const action=String(f.get('action')??''),orgRaw=String(f.get('organization_id')??''),org=orgRaw||null;
  if(org&&!isUuid(org))return new Response(null,{status:400});
+ // Legacy route training does not carry role-to-activity guarantees. In sandbox,
+ // an employee with a verified company assignment must use /positions instead.
+ // Manager-to-employee assignment is retained and DB still decides authority.
+ if(org&&positionLockEnabled()){
+  const {data:membership,error:membershipError}=await session.supabase.from('organization_memberships')
+    .select('user_id,organization_id,active,learning_position_key')
+    .eq('user_id',session.user.id).eq('organization_id',org).eq('active',true).maybeSingle();
+  if(membershipError||!membership)return new Response(null,{status:403});
+  const assigned=assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key});
+  if(assigned.authorized){
+   if(action==='submit'||action==='diploma'||(action==='position'&&String(f.get('user_id')??session.user.id)===session.user.id))
+    return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY',destination:'/positions?organization_id='+org},{status:403});
+  }
+ }
  const admin=createAdminSupabase();let error;
  if(action==='submit'){
   const activity=findTrainingActivity(String(f.get('activity')??'')),id=f.get('request_id');
