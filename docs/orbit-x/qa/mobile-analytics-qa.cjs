@@ -6,6 +6,8 @@ override('./localization/provider',{useLanguage:()=>({locale:currentLocale,t:tex
 const base=path.resolve(__dirname,'../../..');
 const Heatmap=load(base+'/app/components/orbit-heatmap.tsx').default;
 const Mobility=load(base+'/app/components/orbit-mobility.tsx').default;
+const Activity=load(base+'/app/components/orbit-activity-charts.tsx').default;
+const Trends=load(base+'/app/components/orbit-business-trends.tsx').default;
 const {personalMobility}=load(base+'/lib/orbit-analytics-view.ts');
 const checks=[];const check=async(label,fn)=>{await fn();checks.push({label,status:'PASS'});};
 const cells=[{key:'communication',name:'Comunicación QA',count:3,level:3,expected:2},{key:'data',name:'Datos QA',count:1,level:null,expected:3}];
@@ -41,6 +43,31 @@ const renderMob=(props={})=>dom.renderToStaticMarkup(React.createElement(Mob,{da
    assert.ok(heat.includes('Comunicación QA')&&mob.includes('Comunicación QA'),locale+': personal skill names are never translated');
    assert.ok(mob.includes('3/4'),locale+': level is unchanged');
   }
+  currentLocale='es';
+ });
+ await check('Activity panels translate canonical labels without rewriting private skill names or inventing zero buckets',()=>{
+  currentLocale='en';
+  const html=dom.renderToStaticMarkup(React.createElement(Activity,{
+   parts:[{key:'completed',label:'Completadas',value:1},{key:'pending',label:'Pendientes',value:2}],
+   total:3,groups:[{key:'communication',label:'Comunicación QA',completed:1,pending:2},{key:'unclassified',label:'Sin clasificación canónica',completed:0,pending:0}]
+  }));
+  assert.ok(html.includes('My activity status'));
+  assert.ok(html.includes('Completed')&&html.includes('Pending'));
+  assert.ok(html.includes('Comunicación QA'),'authorized competency name stays unchanged');
+  assert.ok(html.includes('Not classified in the canonical model'));
+  assert.ok(!html.includes('NaN%'),'empty buckets do not yield invalid widths');
+  currentLocale='es';
+ });
+ await check('Enterprise trend selectors translate only the authorized fixed BI metric labels',()=>{
+  currentLocale='fr';
+  const html=dom.renderToStaticMarkup(React.createElement(Trends,{data:{
+   measures:[{key:'activity_events',label:'Eventos de actividad',unit:'eventos',kind:'flow'}],
+   trend:[{day:'2026-10-01',values:{activity_events:2}}],
+  }}));
+  assert.ok(html.includes('Indicateur de tendance'));
+  assert.ok(html.includes("Événements d'activité"));
+  assert.ok(html.includes('Évolution quotidienne'));
+  assert.ok(html.includes('2026-10-01'),'authorized date is unmodified');
   currentLocale='es';
  });
  await check('Mobility disables its destination filter when the personal source is absent',()=>{
