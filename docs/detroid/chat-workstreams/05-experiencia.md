@@ -982,3 +982,61 @@ La protección `publicViewKind` es **defensa visual**, no autorización. Requier
 **Pendientes, NO RUN:** `engine-to-ui.test.mjs` sobre el motor real; QA SSR/RSC con Next, `npm run typecheck`/`npm run build` completos; políticas de propiedad de intentos, Supabase Auth/RLS multiempresa, permisos por rol, Playwright PC/Android, APK y suite completa de las seis ramas reconciliadas. No afirmar certificación global. El porcentaje Detroid continúa **27% referencia**, sin incremento justificado por pruebas focales.
 
 **Entrega al Frente 6:** incluir este bloque con los anteriores; ejecutar las suites de motor, composición, privacidad y acceso sobre el checkout íntegro antes de considerar cualquier fusión del PR #262.
+
+
+## Bloque 22 · E2E focal con motor real: replay → journey → DTO público (27/10/2026)
+
+**Aislamiento inalterado:** `feat/detroid-chat-05-experiencia`; base histórica `fd8be3ca651be71040e143ce688a525cc404cf45`; únicamente `app/components/detroid/experience/**` y esta bitácora. No se modificó `detroid` ni `main`, no se fusionó el PR #262 (DRAFT), no hubo cambios en Supabase remoto, Stripe o producción. Público: **Prisma**; interno: **Detroid**.
+
+### Bloqueo resuelto: ejecutar el motor real contra la proyección visual
+
+Hasta el bloque 21, el test `engine-to-ui.test.mjs` llevaba meses/cortes marcado `NOT RUN` aunque estaba creado. En este bloque **sí se ejecutó**, primero con 10 casos originales y después con 6 casos nuevos incorporados a la rama.
+
+La reconstrucción local `/mnt/data/detroid_front5_block22/` contiene copias **idénticas por SHA Git** de los archivos verdaderos de GitHub:
+- `lib/detroid/engine.ts`: `c39e8338ec4011bb26877fd21563c11308b58c10`.
+- `lib/detroid/retrospective.ts`: `6556b8689b1e92f5e344ffbec9ea339ccd8a4de5`.
+- `lib/detroid/practice-actions.ts`: `751fe406cc8e259a86dc26f88eddc6e0684c8ae6`.
+- `app/components/detroid/experience/public-experience.ts`: `8c98f3c637fd4376241e6846194d2a130f3f8a0c`.
+- `app/components/detroid/experience/causal-effect-id.ts`: `632d57fc0301d8b0f6d415f624bf5fe5ee1d90ae`.
+- `app/components/detroid/experience/journey-input-guards.ts`: `c4d7257c232de0428ff90840440ec38776a04b5d`.
+- `app/components/detroid/experience/public-view-kind.ts`: `6f687bbcf58e65e4ff74c8f79b1588d3e1a76860`.
+- **Test ampliado** `app/components/detroid/experience/engine-to-ui.test.mjs`: `a49044b0d04bb2b994ab377502bcb9534f48fa54`.
+
+Se usaron únicamente fixtures inventados y no se consultaron datos personales, bases remotas ni APIs. La primera ejecución ya verificó 10 PASS con motor y retrospectiva original, pero con un módulo auxiliar de `practiceActions` temporal no invocado. **Se eliminó ese sustituto** y se repitieron las pruebas con el `practice-actions.ts` verdadero cuyo hash se verificó: los resultados finales de este bloque se refieren a los originales.
+
+### Seis casos de integración añadidos y publicados
+
+1. Una consecuencia programada para un nodo que el intento **ya abandonó** permanece pendiente y **nunca** cruza al recorrido público: ni su delta, ni metadatos de pending.
+2. Un escenario que **empieza terminado**, con un nodo terminal y cero decisiones, muestra un recorrido válido sin opciones ficticias.
+3. Un segundo comando idéntico con el mismo `requestId` respeta la **idempotencia** del motor: una sola decisión y una arista.
+4. La interfaz preserva exactamente los valores numéricos de métricas **observadas por el motor**, sin volver a calcular un diagnóstico ni competencia.
+5. Un nombre de empresa simulada con Unicode válido pasa de forma canónica.
+6. Un nombre con control bidireccional Unicode se **deniega** antes de llegar a React.
+
+La suite preexistente conserva los diez casos de ruta inicial, consecuencias inmediatas y diferidas, intento terminado, ordinales y aristas, eliminación de metadatos privados y alternativas no elegidas, rechazo de origen y arista causales falsificados e inmutabilidad. Total propio `engine-to-ui.test.mjs`: **16/16 PASS, 0 FAIL**.
+
+### Comando y resultados finales reproducibles
+
+Desde `/mnt/data/detroid_front5_block22`:
+
+```bash
+node --experimental-strip-types --test \
+ app/components/detroid/experience/{engine-to-ui,causal-effect-id,journey-input-guards,public-view-kind,public-view-ready}.test.mjs
+
+tsc --noEmit --strict --skipLibCheck --target es2022 \
+ --module nodenext --moduleResolution nodenext --allowImportingTsExtensions \
+ lib/detroid/engine.ts \
+ app/components/detroid/experience/{causal-effect-id,journey-input-guards,public-view-kind}.ts
+```
+
+**Resultado final: PASS 61/61, FAIL 0, typecheck estricto focal PASS**, Node v22.16.0, TypeScript 5.8.3. Total = motor–UI 16 + identificadores causales 12 + validación de entradas 12 + estados de visualización 11 + vistas válidas 10. El archivo TAP local `block22-all.tap` posee SHA-256 `2f2a9183a9c2b1d389175d5b427a361b03189b8972af746796a4876b61b82120`.
+
+**Verificación Git:** el hash `a49044b0d04bb2b994ab377502bcb9534f48fa54` del test modificado local coincide con el blob que devolvió GitHub en el commit de actualización. Los hashes de motor, retrospectiva, acciones de práctica, sanitizador y utilidades compararon con GitHub bit a bit.
+
+### Lo que todavía NO demuestra
+
+Este test ejecuta el **motor determinista y la proyección pura**, no un endpoint auténtico autenticado, RLS, acceso a base de datos, un Browser/React SSR ni el proceso completo de Next. No se ejecutó el script completo `npm run build`, `npm run typecheck` global, la suite completa de 6 frentes, Playwright ni QA Android; el nombre `E2E` aquí es **integración de funciones locales**, no E2E de red. La copia local usa TypeScript Node `--experimental-strip-types` y datos sintéticos; no prueba tiempos, sesiones, caching ni autorización multiempresa.
+
+**Siguiente acción recomendada al Frente 6:** incorporar el test ampliado en checkout reconciliado, ejecutar allí la suite unificada, compilar Next y verificar lecturas reales con usuario, permiso de intento y revisión exactos, revocación de acceso, `no-store`, aislamiento empresarial y efectos pendientes. No fusionar el PR #262 sin esos gates.
+
+**Progreso global Detroid: 27% de referencia**, sin modificar por este éxito focal.
