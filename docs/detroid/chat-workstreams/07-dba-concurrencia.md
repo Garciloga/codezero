@@ -208,3 +208,22 @@ Se observaron warnings Node `MODULE_TYPELESS_PACKAGE_JSON` en TypeScript; **no**
 - Se añadió `tests/detroid-dba-history-reconciliation.test.mjs` al gate para verificar hashes de snapshots y carácter solo lectura del preflight. **Los tests recién introducidos aún no fueron reejecutados en el ordenador del usuario**; las 39 pruebas PGlite y el PostgreSQL independiente anteriores corresponden al commit anterior y siguen como evidencia histórica.
 - **Decisión DBA:** procedencia e historia **reconciliadas con evidencia real**, pero no se ha aplicado la nueva actualización SQL en QA. `db push` / `migration repair` quedan explícitamente bloqueados para no marcar migraciones `fresh-install` como aplicadas falsamente. Procedimiento y puertas de autorización: `supabase/qa/legacy_history/RECONCILIATION.md`.
 - **Pendiente para despliegue QA:** re-ejecutar el gate actualizado, repetir preflight inmediatamente antes, y aprobar/aplicar solo el upgrade incremental al QA correcto. PR #276 sigue DRAFT; PR #262, `main`, Stripe y producción no se modificaron.
+
+## Reejecución tras conciliación exacta · evidencia PowerShell 28/10/2026
+
+La captura de PowerShell aportada por el usuario muestra el **gate completo ejecutado localmente desde Windows**, tras incorporar las huellas de los tres scripts históricos, el test de manipulación de `statements` y la conciliación de QA.
+
+| Prueba | Evidencia de la salida visible | Evaluación |
+| --- | --- | --- |
+| Pruebas automatizadas (Node/PGlite) | `tests 40`, `pass 40`, `fail 0`, `cancelled 0`, `skipped 0` | **PASS, captura del usuario** |
+| Protección del historial | `QA incremental upgrade refuses forged historical statements even when names match` | **PASS** |
+| Preservación de intentos y permisos | `QA incremental upgrade preserves real existing attempts, privileges and RPC identity` | **PASS** |
+| Guardas de drift de columnas/RLS/grants | Casos `QA upgrade rejects ...` | **PASS** |
+| PostgreSQL local con `psql` independientes | `PASS: independent psql processes; 1/12 insert, 1/12 CAS, single revision and command, invalid requestId rejected` | **PASS, captura del usuario** |
+| Gate terminal del contenedor desechable | `PASS: local disposable PostgreSQL and PGlite gates completed` | **PASS, captura del usuario** |
+| GitHub Actions CI | Sin evidencia de ejecución CI en esta captura | **NOT RUN** |
+| Upgrade contra Supabase QA remoto | No forma parte del gate; migración aún no aplicada | **NOT RUN** |
+
+Las advertencias `MODULE_TYPELESS_PACKAGE_JSON` no bloquearon las pruebas. Estos resultados se atribuyen a **la ejecución local del usuario**, no a una ejecución remota de CI ni a una migración aplicada en QA.
+
+**Decisión:** se cierra la puerta de **pruebas locales + conciliación de historial**. Permanece abierta la puerta separada de **aplicación de DDL incremental en QA**, que necesita último preflight, autorización explícita y verificación posterior. Prohibido presentar este PASS como aprobación de producción o activar `db push`/reparación ficticia del historial.
