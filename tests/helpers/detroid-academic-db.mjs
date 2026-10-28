@@ -25,7 +25,7 @@ export async function academicDatabase(path){
    grant all on all tables in schema public,codezero_private to service_role;
   `);
   const root=new URL('../../',import.meta.url);
-  for(const file of ['supabase/migrations/20261008044128_production_role_training_and_project_approval.sql','supabase/local_qa_drafts/detroid_attempt_store.DRAFT.sql','supabase/local_qa_drafts/detroid_academic_evidence.DRAFT.sql'])await db.exec(await readFile(new URL(file,root),'utf8'));
+  for(const file of ['supabase/migrations/20261008044128_production_role_training_and_project_approval.sql','supabase/migrations/20261028045100_detroid_attempt_store.sql','supabase/migrations/20261028045101_detroid_academic_evidence.sql'])await db.exec(await readFile(new URL(file,root),'utf8'));
   await db.exec('set role service_role');return db;
  }catch(error){await db.close();throw error;}
 }

@@ -1,11 +1,11 @@
--- Candidate for isolated QA only. Not installed remotely or a release migration.
+-- Versioned Detroid academic SQL; verify against QA migration history before applying.
 -- Reuses academic submissions, human review and evidence history. Personal only.
 insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active)
 values('detroid-cs-am-renewal-adoption','customer_success','Detroid · propuesta de renovación con evidencia',
  'deliverable',array['diagnosis','planning','communication'],'competency-rubric-v1',true)
 on conflict(content_key) do nothing;
 
-create table codezero_private.detroid_academic_submissions (
+create table if not exists codezero_private.detroid_academic_submissions (
  submission_id uuid primary key references public.learning_practice_submissions(id),
  attempt_id text not null unique references codezero_private.detroid_attempts(id),
  owner_id uuid not null references public.profiles(id),
@@ -15,12 +15,12 @@ create table codezero_private.detroid_academic_submissions (
  activity_key text not null,observation_mapping_version text not null,
  submitted_at timestamptz not null default now()
 );
-create index detroid_academic_submissions_owner on codezero_private.detroid_academic_submissions(owner_id,submitted_at);
+create index if not exists detroid_academic_submissions_owner on codezero_private.detroid_academic_submissions(owner_id,submitted_at);
 alter table codezero_private.detroid_academic_submissions enable row level security;
 revoke all on codezero_private.detroid_academic_submissions from public,anon,authenticated;
 grant select,insert on codezero_private.detroid_academic_submissions to service_role;
 
-create function public.submit_detroid_case_evidence(p_actor uuid,p_attempt text,p_expected bigint,p_request uuid,p_draft text,p_assistance text)
+create or replace function public.submit_detroid_case_evidence(p_actor uuid,p_attempt text,p_expected bigint,p_request uuid,p_draft text,p_assistance text)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
  source codezero_private.detroid_attempts%rowtype;
@@ -69,7 +69,7 @@ revoke all on function public.submit_detroid_case_evidence(uuid,text,bigint,uuid
 grant execute on function public.submit_detroid_case_evidence(uuid,text,bigint,uuid,text,text) to service_role;
 
 -- Status lookup is a private read, not a retry of a write with a guessed UUID.
-create function public.read_detroid_case_evidence(p_actor uuid,p_attempt text)
+create or replace function public.read_detroid_case_evidence(p_actor uuid,p_attempt text)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare link codezero_private.detroid_academic_submissions%rowtype;
 begin
@@ -88,7 +88,7 @@ grant execute on function public.read_detroid_case_evidence(uuid,text) to servic
 
 -- Read-only participant feedback from the existing append-only academic history.
 -- A stable (timestamp, UUID) cursor preserves ties and microseconds; ten rows/page.
-create function public.read_detroid_case_feedback(p_actor uuid,p_attempt text,p_before_at timestamptz default null,p_before_id uuid default null)
+create or replace function public.read_detroid_case_feedback(p_actor uuid,p_attempt text,p_before_at timestamptz default null,p_before_id uuid default null)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare link codezero_private.detroid_academic_submissions%rowtype; entries jsonb; more boolean;
 begin

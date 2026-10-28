@@ -1,0 +1,33 @@
+# Detroid · DBA / migraciones / concurrencia — 27 octubre 2026
+
+## Alcance y base
+- Repo `Garciloga/codezero`; rama de trabajo `feat/detroid-dba-concurrency-migrations`, nacida de `detroid` SHA `616b58be362b22cdba9400e3757fc87427ab0dbe`.
+- PR #262 continúa DRAFT; sin cambios a main, Stripe, producción, flags o APK.
+- Los dos SQL de `supabase/local_qa_drafts/` se trasladan a migraciones versionadas `supabase/migrations/20261028045100_detroid_attempt_store.sql` y `supabase/migrations/20261028045101_detroid_academic_evidence.sql`. Las pruebas de PGlite ahora cargan las migraciones.
+- Importante: `supabase/config.toml` tiene `db.migrations.enabled=false` porque el esquema MVP original no es íntegramente reproducible desde este repositorio. **No activar ni ejecutar db push/reset remoto automáticamente.** El historial de QA ya tiene migraciones Detroid individuales (20261026204828, 20261026212756, 20261026215000); antes de instalar estas migraciones, reconciliar explícitamente el historial y el esquema con DBA. Idempotencia estructural (IF NOT EXISTS/OR REPLACE) no sustituye esa reconciliación.
+
+## Inspección DBA
+- Tabla personal privada `codezero_private.detroid_attempts`: clave global por intento, llave de propietario, índice de listado por (owner_id, created_at DESC, id DESC); límite en comandos y revisión.
+- RPC `public.detroid_attempt_store` SECURITY INVOKER, `search_path=''`, solo service_role, perfil activo y propiedad. Serializa compare-and-swap mediante `FOR UPDATE`, verifica revisión bajo bloqueo y rechaza reemplazo de historia y reuso de requestId.
+- Refuerzo en esta migración: al anexar un comando, el último requestId debe ser texto no vacío (máx. 100 caracteres); antes, un requestId nulo evadía el cotejo de duplicados.
+- Evidencias: tabla de enlace privado con `attempt_id UNIQUE` y `submission_id PK`; `submit_detroid_case_evidence` bloquea intento, serializa p_request mediante advisory transaction lock, requiere intento terminado y envía solo al flujo académico existente (sin otorgar competencias automáticamente).
+- El API no debe aceptar `p_actor` del cliente: service_role puede representar cualquier actor. Derivarlo únicamente de sesión confiable. No exponer service_role ni código SQL privado al cliente.
+- RLS sin policies en tablas privadas es intencional: ningún acceso directo anon/authenticated; verificar con tests bajo ambos roles, sin crear políticas permisivas.
+- No se realizaron escrituras ni pruebas en producción.
+
+## Prueba real ejecutada en Supabase QA
+- Proyecto de pruebas `garciloga-qa`, PostgreSQL 17.11. Tabla y RPC Detroid previamente instaladas. No se aplicaron migraciones nuevas a la base remota en este trabajo.
+- Insert de un intento sintético `dba_20261027_cas_a`: `applied=true`.
+- Dos conexiones/consultas solicitadas concurrentemente sobre el mismo `id` y la misma revisión esperada 0. La primera retuvo la sentencia durante ~3 s después de efectuar CAS. Resultado **1 applied=true + 1 applied=false**; la revisión ganadora es 1. Esto comprueba el rechazo del perdedor, no throughput ni carga sostenida.
+- La prueba compara el SQL existente en QA; el endurecimiento `INVALID_REQUEST_ID` de la migración todavía requiere re-ejecutar el test en PostgreSQL nuevo cuando el esquema se reinstale.
+- Limpieza: eliminar el intento sintético tras verificar resultado; conservar evidencia de salida fuera de la DB de QA.
+
+## Gates pendientes para firma DBA
+1. Confirmar con DBA dependencias y datos existentes (perfiles, tablas académicas, versionado y registros de migraciones) antes de aplicar.
+2. Ejecutar ambas migraciones desde cero en **Postgres desechable** basado en el esquema base real; repetir ejecución para validar que no produce drift; `supabase migration list`.
+3. Ejecutar `node --test tests/detroid-attempt-store.test.mjs tests/detroid-attempt-list.test.mjs tests/detroid-academic-evidence.test.mjs` y la suite global, typecheck y build. Este turno no dispone de runner Node con dependencias.
+4. Prueba con sesiones independientes para colisión de inserts, CAS de 10/50/100 escritores, renombre versus comando, submit evidencia simultánea y reintento de la misma solicitud, con bloqueo/latencia, verificación de cardinalidad y sin fugas entre propietarios.
+5. RLS (anon/authenticated/service_role), ownership, aislamiento corporativo, revocación de perfil concurrente, `EXPLAIN ANALYZE` y advisors en DB de pruebas antes de aprobar.
+6. Verificar CI y revisión del PR independiente. No fusionar hasta evidencia suficiente.
+
+**Estado:** Migraciones versionadas preparadas, concurrencia CAS básica en PostgreSQL QA PASS; homologación DBA, concurrencia académica y despliegue siguen BLOQUEADOS.

@@ -1,8 +1,8 @@
--- Candidate only: exercised in disposable PostgreSQL, NOT a production migration.
+-- Versioned Detroid SQL. Review in isolated QA before deployment; DO NOT auto-deploy.
 -- Personal attempts first. Corporate naming/leader permissions need a separate
 -- reconciled policy; corporate contexts fail closed in this adapter.
 create schema if not exists codezero_private;
-create table codezero_private.detroid_attempts (
+create table if not exists codezero_private.detroid_attempts (
  id text primary key check(id ~ '^[a-zA-Z0-9_-]{1,100}$'),
  owner_id uuid not null references public.profiles(id),
  scenario_id text not null check(scenario_id ~ '^[a-zA-Z0-9_-]{1,100}$'),
@@ -13,14 +13,14 @@ create table codezero_private.detroid_attempts (
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now()
 );
-create index detroid_attempts_owner on codezero_private.detroid_attempts(owner_id,id);
+create index if not exists detroid_attempts_owner on codezero_private.detroid_attempts(owner_id,id);
 alter table codezero_private.detroid_attempts enable row level security;
 revoke all on codezero_private.detroid_attempts from public,anon,authenticated;
 grant usage on schema codezero_private to service_role;
 grant select,insert,update on codezero_private.detroid_attempts to service_role;
 -- No client policies: writes require engine replay in the trusted application.
 
-create function public.detroid_attempt_store(p_actor uuid,p_action text,p_id text,p_expected bigint default null,p_attempt jsonb default null)
+create or replace function public.detroid_attempt_store(p_actor uuid,p_action text,p_id text,p_expected bigint default null,p_attempt jsonb default null)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare
  saved codezero_private.detroid_attempts%rowtype;
@@ -62,6 +62,9 @@ begin
     if jsonb_array_length(next_commands)<>jsonb_array_length(saved.commands)+1
      or (next_commands-(jsonb_array_length(next_commands)-1)) is distinct from saved.commands
      or p_attempt->>'company' is distinct from saved.company then raise exception 'HISTORY_CONFLICT'; end if;
+    -- The DB must not silently accept missing/null request IDs even if the service misbehaves.
+    if jsonb_typeof(next_commands->-1->'requestId') is distinct from 'string'
+      or char_length(next_commands->-1->>'requestId') not between 1 and 100 then raise exception 'INVALID_REQUEST_ID'; end if;
     if exists(select 1 from jsonb_array_elements(saved.commands) cmd where cmd->>'requestId'=next_commands->-1->>'requestId') then raise exception 'IDEMPOTENCY_CONFLICT'; end if;
    end if;
    update codezero_private.detroid_attempts set company=p_attempt->>'company',commands=next_commands,revision=revision+1,updated_at=now()
@@ -79,8 +82,8 @@ revoke all on function public.detroid_attempt_store(uuid,text,text,bigint,jsonb)
 grant execute on function public.detroid_attempt_store(uuid,text,text,bigint,jsonb) to service_role;
 
 -- Private index of personal attempts. Creation order is stable across renames.
-create index detroid_attempts_owner_created on codezero_private.detroid_attempts(owner_id,created_at desc,id desc);
-create function public.list_detroid_attempts(p_actor uuid,p_before_at timestamptz default null,p_before_id text default null)
+create index if not exists detroid_attempts_owner_created on codezero_private.detroid_attempts(owner_id,created_at desc,id desc);
+create or replace function public.list_detroid_attempts(p_actor uuid,p_before_at timestamptz default null,p_before_id text default null)
 returns jsonb language plpgsql security invoker set search_path='' as $$
 declare entries jsonb; more boolean;
 begin
