@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **63% (+3 puntos porcentuales desde la entrega anterior de 60%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **67% (+4 puntos porcentuales desde la entrega anterior de 63%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -34,7 +34,7 @@
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-browser-runner.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-browser-runner.test.mjs tests/orbit-x-f3-review-config.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -135,4 +135,17 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Regresiones preparadas:** la suite de contratos F3 aumenta de 12 a **14** casos para cubrir Escape y diagnóstico del navegador. Estos tests de lectura integral de repositorio todavía no se han ejecutado contra un checkout completo.
 - **Validación local aislada reproducida en esta entrega:** `node --test` de pruebas del runner, gate Gradle y geometría del viewport **18/18 PASS**, además de **7/7** casos previos de pestañas, con hashes de fuentes contrastados con GitHub. Ninguno de esos PASS equivale a ejecución Next integrada, Android SDK, APK compilada, pruebas físicas o TalkBack.
 
-**Avance estimado F3: 63% (+3 pp desde 60%)**. Quedan bloqueadas la prueba responsive con Chromium funcional y CSS íntegro, la compilación Next/Gradle, el dispositivo físico y la reconciliación final. El avance global Orbit X no se modificó; no se fusionó ni desplegó nada.
+**Avance estimado F3: 67% (+4 pp desde 63%)**. Quedan bloqueadas la prueba responsive con Chromium funcional y CSS íntegro, la compilación Next/Gradle, el dispositivo físico y la reconciliación final. El avance global Orbit X no se modificó; no se fusionó ni desplegó nada.
+
+
+## Continuación F3 · primer render del menú, identidad QA y verificación SDK (28/10/2026)
+
+- **Menú hidratado:** el shell entrega su navegación con `<details open>` para escritorio. En móviles (<=900px), `app/f6-mobile-shell-20261022.css` mantiene oculto el panel mientras no exista `data-navigation-ready="true"`, que `VivoShell` agrega tras determinar `matchMedia` al hidratarse. Así se evita el destello de un menú abierto desde SSR sin afectar su estado de escritorio.
+- **Prueba de contrato adicional** en `tests/orbit-x-f3-mobile-contract.test.mjs`: verifica la ocultación anterior y la marca de hidratación; el archivo de contrato queda **preparado, no ejecutado en checkout íntegro**.
+- **Identidad Android de QA:** el bloque `garcilogaReview` de `mobile/android/app/build.gradle.kts` muestra `Garciloga Orbit X F3` y sufijo `-review-orbit-f3` (el identificador `com.garciloga.android.review` y la URL HTTPS de QA fijada permanecen intactos). No se modificaron `versionCode=11`, `versionName=1.3.0`, ni `applicationId` comercial. El incremento de versión de distribución, si procede, corresponde a un ciclo de publicación posterior y aprobado.
+- **Cuatro contratos nuevos** `tests/orbit-x-f3-review-config.test.mjs` sobre aislamiento de la variante, restricción de URL, incompatibilidad de modos preview/review y ausencia de puente inseguro. Elaborados; no ejecutados desde un checkout íntegro.
+- **Gate real de SDK Android:** el script `scripts/build-orbit-android.sh` ahora comprueba que el directorio `platforms/android-36` exista bajo `ANDROID_HOME` o `ANDROID_SDK_ROOT`. Evita anunciar disponibilidad de SDK solamente por una variable no vacía.
+- **Prueba reproducible ejecutada:** `tests/orbit-x-f3-gradle-safety.test.mjs`, **8/8 PASS** con Node 22.16.0 en copia aislada cuyo hash Git coincide exactamente con GitHub: script `409ae8b2ad6ca47fb35219e07eab96070f078ea3`, prueba `176331786745da42428d9e91d228c322c9131205` y `gradlew` `d556d2ba5f1bef273cfec9d1123ba9f18cf6ee18`. Se corrigió una expectativa anterior que aún buscaba el texto `Android SDK 36` y no el nuevo `Android SDK platform 36`. Las pruebas usan Gradle simulado y **no generan una APK real**.
+- **Validación remota:** 12/12 invariantes de código comprobadas contra archivos de GitHub para SSR, acceso de QA, versión comercial inmutable y puente Android. No equivalen a pruebas visuales ni compilación.
+
+**F3 67% (+4 pp desde 63%)** como estimación de implementación. Bloqueos: Chromium no devuelve DOM en este entorno; continúan pendientes Next.js E2E/typecheck/build, Android SDK real, APK debug, dispositivo y TalkBack. PR #287 DRAFT, sin fusión ni despliegue. Sin cambio al avance global Orbit X.
