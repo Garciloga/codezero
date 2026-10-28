@@ -193,9 +193,9 @@ try {
     await rejects(() => cmd(REVIEWER, 'old_closed', 'close', 4, 'x9', 'closed'), 'COHORT_SEALED');
     await rejects(() => cmd(REVIEWER, 'old_closed', 'activate', 4, 'x8', 'active'), 'COHORT_SEALED');
   });
-  await check('participant sees only own seat; lab reader sees team assignments', async () => {
+  await check('participant cannot read raw aggregates, only own seat; lab reader sees team assignments', async () => {
     const rows = u => as(u, () => db.query(`select assignment_id from public.detroid_team_assignments order by 1`).then(r => r.rows.map(x => x.assignment_id)));
-    assert.deepEqual(await rows(MEMBER), ['team_1']);
+    assert.deepEqual(await rows(MEMBER), []);
     assert.deepEqual(await rows(READER), ['old_closed', 'old_open', 'team_1']);
     assert.deepEqual(await rows(OUTSIDER), []);
     const seats = await as(MEMBER, () => db.query(`select user_id from public.detroid_team_assignment_seats`));

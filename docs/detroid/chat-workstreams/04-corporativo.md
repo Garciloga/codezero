@@ -534,3 +534,21 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Validación:** `npm run test:detroid-db` → **24/24 PASS** (PGlite en memoria). Durante el ciclo, una prueba propia estaba mal planteada (cerrar una asignación activa de un mes sin sellar es válido); se corrigió para atacar el mes sellado.
 
 **Sigue BLOCKED:** el adaptador TS que llame a estos RPC con el JWT del usuario, la prueba de revocación concurrente con dos conexiones reales y la revisión de un DBA.
+
+## Maestro 3 · 27 oct 2026 — adaptador Supabase + prueba TS↔SQL real
+
+**Fuga corregida en el draft SQL:** la política de `detroid_team_assignments` permitía a un participante leer el agregado completo con su JWT: identidades de compañeros y razones literales que `learnerView` oculta a propósito. Ahora solo leen la tabla quienes tienen `read` del laboratorio. Prueba ajustada: el participante ve `[]`.
+
+**Nuevo:** `lib/detroid/enterprise/supabase-laboratory-store.ts`
+- `supabaseTeamJournalRepository`, `supabaseEvaluationRepository` y `supabaseSealedTeamReviewSource` implementan las interfaces existentes sin cambiar los servicios.
+- Patrón: lectura con RLS → paso puro del servicio → RPC que reautoriza bajo bloqueo, aplica CAS, máquina de estados y auditoría. Una lectura vieja pierde el CAS.
+- El adaptador valida que el JSON guardado diga la misma organización/equipo/asignación que la fila; que el servicio haya añadido exactamente un evento; y que la base devuelva exactamente la revisión calculada. Errores SQL → códigos del servicio sin filtrar texto; desconocidos → `*_STORE_UNAVAILABLE`.
+- Debe usarse con el JWT del usuario. El módulo no importa `server-only` para poder probarse con `node:test`; el handler del servidor debe hacerlo.
+
+**Prueba integrada real:** `tests/detroid-enterprise-supabase-store.test.mjs` corre el servicio TS real + el SQL del draft en PGlite mediante un cliente con forma de Supabase: **6/6 PASS**. Cubre crear y activar de punta a punta con auditoría, réplica idempotente sin escritura, CAS, escritura falsificada de otra empresa rechazada por el adaptador **y** por la base, JSON con tenencia incoherente rechazado, y recomendaciones de equipo de punta a punta desde una cohorte sellada.
+
+**Hallazgo — BLOCKED (decisión de arquitectura):** con la fuga corregida, los caminos del participante (decidir, ver, entregar) no funcionan con JWT, porque el servicio necesita el agregado completo para reproducir el escenario. Hoy quedan bloqueados (fallan cerrados; el servicio lo reporta como `REVISION_CONFLICT`, mensaje confuso pero sin escritura). Opciones a decidir:
+1. Patrón del repositorio de intentos (`supabase-attempt-repository.ts`): RPC privada solo para `service_role` con `p_actor` verificado en SQL. Ya es convención del repo.
+2. RPC de lectura que devuelva al participante un agregado redactado y suficiente para el motor (requiere revisar qué necesita `decide`/`replay`).
+
+**Totales:** suite Detroid **403/403 PASS**; checks SQL **24/24**; `tsc` 0 errores.

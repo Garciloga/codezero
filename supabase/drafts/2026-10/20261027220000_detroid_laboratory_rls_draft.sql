@@ -225,12 +225,11 @@ create table public.detroid_team_assignment_audit (
 alter table public.detroid_team_assignments enable row level security;
 alter table public.detroid_team_assignment_seats enable row level security;
 alter table public.detroid_team_assignment_audit enable row level security;
--- Lab readers see the team's assignments; a participant sees only assignments where they hold a seat.
+-- Only lab readers may select the raw aggregate. It holds teammates' identities and raw reasons
+-- that the participant view (team-simulation.ts learnerView) deliberately hides, so participants
+-- must NOT read this table directly with their JWT. Participant reads stay BLOCKED (see end).
 create policy detroid_team_assignments_read on public.detroid_team_assignments for select to authenticated using (
- codezero_private.lab_may(organization_id,team_id,'read') or
- (codezero_private.lab_team_member(organization_id,team_id,auth.uid()) and exists (
-   select 1 from public.detroid_team_assignment_seats s where s.organization_id=detroid_team_assignments.organization_id
-    and s.team_id=detroid_team_assignments.team_id and s.assignment_id=detroid_team_assignments.assignment_id and s.user_id=auth.uid())));
+ codezero_private.lab_may(organization_id,team_id,'read'));
 create policy detroid_team_assignment_seats_read on public.detroid_team_assignment_seats for select to authenticated using (
  codezero_private.lab_may(organization_id,team_id,'read') or
  (user_id=auth.uid() and codezero_private.lab_team_member(organization_id,team_id,auth.uid())));
@@ -425,6 +424,8 @@ revoke all on function public.detroid_seal_team_cohort(uuid,uuid,text) from publ
 grant execute on function public.detroid_seal_team_cohort(uuid,uuid,text) to authenticated;
 
 -- Pending before any real migration (BLOCKED):
+-- * Participant reads (view, decide, submit): the service needs the full aggregate to replay the
+--   graph, but participants must not receive it. Needs a trusted server-side path (decision for DBA).
 -- * Concurrent-revocation test with two real connections (PGlite is single-connection).
 -- * Server must call with the user's JWT (never service_role) so auth.uid() is the actor.
 -- * Scenario graph validity stays in TS (shared engine); SQL trusts it only for content, not for
