@@ -12,7 +12,7 @@ const compiled=ts.transpileModule(input,{compilerOptions:{
 assert.deepEqual(compiled.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error)??[],[]);
 const exposed={};
 new Function('exports',compiled.outputText)(exposed);
-const {mobileViewportState}=exposed;
+const {mobileViewportState,nextMobileViewportBaseline}=exposed;
 const state=(changes={})=>mobileViewportState({
  layoutHeight:800,visibleHeight:800,offsetTop:0,scale:1,baselineHeight:800,editing:false,...changes
 });
@@ -49,4 +49,47 @@ test('F3 viewport: nonfinite and negative geometry is rejected',()=>{
 
 test('F3 viewport: visual offset is rounded and clamped without scrolling the document',()=>{
  assert.deepEqual(state({visibleHeight:680.8,offsetTop:-14}),{height:681,top:0,keyboard:false});
+});
+
+const baseline=(changes={})=>nextMobileViewportBaseline({
+ baselineHeight:800,baselineWidth:390,layoutHeight:800,visibleHeight:800,width:390,...changes
+});
+
+test('F3 viewport: blur while IME is visible preserves unoccluded baseline',()=>{
+ assert.deepEqual(baseline({layoutHeight:530,visibleHeight:530}),{height:800,width:390});
+});
+
+test('F3 viewport: focus switching cannot restore the dock over the keyboard',()=>{
+ const gap=baseline({layoutHeight:530,visibleHeight:530});
+ const next=mobileViewportState({
+  layoutHeight:530,visibleHeight:530,offsetTop:0,scale:1,
+  baselineHeight:gap.height,editing:true
+ });
+ assert.equal(next.keyboard,true);
+});
+
+test('F3 viewport: near-full visual recovery releases old baseline',()=>{
+ assert.deepEqual(baseline({layoutHeight:780,visibleHeight:779}),{height:780,width:390});
+});
+
+test('F3 viewport: orientation width change resets the reference height',()=>{
+ assert.deepEqual(baseline({width:730,layoutHeight:410,visibleHeight:410}),{height:410,width:730});
+});
+
+test('F3 viewport: toolbar movement without editing does not manufacture an IME',()=>{
+ const ref=baseline({layoutHeight:735,visibleHeight:735});
+ assert.equal(ref.height,800);
+ assert.equal(mobileViewportState({
+  layoutHeight:735,visibleHeight:735,offsetTop:0,scale:1,
+  baselineHeight:ref.height,editing:false
+ }).keyboard,false);
+});
+
+test('F3 viewport: late browser expansion updates to the greater usable height',()=>{
+ assert.deepEqual(baseline({layoutHeight:860,visibleHeight:860}),{height:860,width:390});
+});
+
+test('F3 viewport: invalid new geometry does not corrupt baseline reference',()=>{
+ assert.deepEqual(baseline({width:NaN}),{height:800,width:390});
+ assert.deepEqual(baseline({visibleHeight:-1}),{height:800,width:390});
 });
