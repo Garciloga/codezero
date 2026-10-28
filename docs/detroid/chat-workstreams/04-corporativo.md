@@ -592,3 +592,17 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Pruebas reales:** checks SQL **33/33**. Integración **8/8**, incluido el recorrido editorial real por SQL (guardar, validar, enviar, autoaprobación rechazada, revisión del gerente, publicación) seguido de crear, activar y decidir sobre ese mismo escenario publicado. Suite Detroid **405/405**, `tsc` 0 errores.
 
 **Límite:** SQL valida el formato del hash, no lo recalcula. El hash canónico lo verifica TS (`integrity()` y `integrity-gate`).
+
+## Maestro 3 · 27 oct 2026 — analítica sellada por organización (punto 8 de la auditoría)
+
+**Hallazgo de diseño:** `learning_evidence` tiene una fila mutable por persona y actividad, y el reinicio del dueño la borra. Leer tablas vivas al generar el reporte haría que un mes "sellado" cambiara después.
+
+**SQL (draft):** `detroid_seal_org_analytics` **materializa** los hechos una sola vez en `detroid_org_analytics_cohorts`, inmutable por trigger. Requisitos: owner/admin activo, mes UTC terminado, todos los equipos con asignaciones ese mes ya sellados; sellar dos veces falla. Los hechos incluyen asignaciones y diarios del mes, formación asignada ese mes con su estado de completado al momento del sello, y miembros (activos ∪ asientos ∪ formación del mes, para que salidas posteriores no invaliden el sello). Claves de actividad `tipo:id` se normalizan a `tipo_id` para el validador de TS.
+
+**Acceso:** la tabla no es legible por ningún usuario. `detroid_service_sealed_org_cohort` es solo `service_role` y exige `read` de alcance organizacional (owner/admin o grant con `team_id` nulo; un grant de equipo no basta). Motivo: los hechos tienen filas por persona; con JWT, un lector podría pedirlos directamente y saltarse k=5. El handler solo puede devolver `corporateAnalyticsProjection`.
+
+**TS:** `supabaseSealedAnalyticsSource(serviceDb, actorId)`.
+
+**Pruebas:** checks SQL **36/36** (incluye que cambios y borrados posteriores de evidencia no alteran el sello). Integración **9/9**: sello de equipo y de organización en SQL, el servicio real de analítica reporta 50 % de participación (6 de 12), suprime el 100 % y la tendencia sin comparación, no filtra personas, asignaciones ni equipos, y niega a un revisor de equipo. Suite Detroid **406/406**, `tsc` 0 errores.
+
+**Límites:** el denominador de miembros es el del momento del sello. El mes de cohorte de SQL usa el reloj del servidor y TS valida que el evento `create` caiga en ese mes; cerca de la medianoche UTC del cambio de mes pueden discrepar (falla cerrada, no silenciosa).
