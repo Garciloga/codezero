@@ -115,10 +115,10 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       !Number.isSafeInteger(item.version)||item.version<1||
       !Array.isArray(item.competencies)||item.competencies.length===0||
       new Set(item.competencies).size!==item.competencies.length||
-      item.competencies.some(key=>!Object.hasOwn(COMPETENCIES,key))||
+      item.competencies.some((key: string)=>!Object.hasOwn(COMPETENCIES,key))||
       !Array.isArray(item.prerequisiteIds)||
       new Set(item.prerequisiteIds).size!==item.prerequisiteIds.length||
-      item.prerequisiteIds.some(id=>typeof id!=='string'||!ID.test(id)||id===item.id)||
+      item.prerequisiteIds.some((id: string)=>typeof id!=='string'||!ID.test(id)||id===item.id)||
       !['published_course','role_training','detroid_scenario'].includes(item.source)||
       !['course','practice','scenario'].includes(item.kind)||
       (item.source==='published_course'&&item.kind!=='course')||
@@ -139,7 +139,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
-  if (catalog.completedItemIds.some(id=>typeof id!=='string'||!ID.test(id))||
+  if (catalog.completedItemIds.some((id: string)=>typeof id!=='string'||!ID.test(id))||
       new Set(catalog.completedItemIds).size!==catalog.completedItemIds.length)
     throw Error('INVALID_COMPLETION_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
@@ -180,18 +180,18 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     seen.add(rec.activityId);
     if (!rec.provenance || !Array.isArray(rec.competencies) ||
       rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length||
-      rec.competencies.some(key=>!Object.hasOwn(COMPETENCIES,key)))
+      rec.competencies.some((key: string)=>!Object.hasOwn(COMPETENCIES,key)))
       throw Error('STALE_RECOMMENDATIONS');
     if (typeof rec.activityId!=='string'||typeof rec.title!=='string'||
       !Array.isArray(rec.reasonCodes)||rec.reasonCodes.length===0||
       new Set(rec.reasonCodes).size!==rec.reasonCodes.length||
-      rec.reasonCodes.some(reason=>![
+      rec.reasonCodes.some((reason: string)=>![
         'selected_goal','reviewed_gap','more_evidence_needed',
         'awaiting_human_review','explore_without_evidence','goal_reinforcement',
       ].includes(reason))||
       !Array.isArray(rec.evidenceRefs)||
       new Set(rec.evidenceRefs).size!==rec.evidenceRefs.length||
-      rec.evidenceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
+      rec.evidenceRefs.some((ref: unknown)=>typeof ref!=='string'||!ref.trim())||
       !rec.explanation||typeof rec.explanation!=='object'||
       !['sufficient','incomplete','pending_review','no_evidence'].includes(rec.explanation.evidenceStatus)||
       (rec.explanation.objectiveTarget!==null&&
@@ -214,7 +214,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     // A removed catalog item must never be a stale deeplink or startable step.
     if (!item || item.version !== rec.publishedVersion || item.title !== rec.title ||
       item.kind !== rec.activityKind || item.source !== rec.activitySource ||
-      rec.competencies.some(key=>!item.competencies.includes(key)))
+      rec.competencies.some((key: string)=>!item.competencies.includes(key)))
       throw Error('STALE_RECOMMENDATIONS');
     const eligible = item.publication === 'published' && item.featureEnabled &&
       item.access.subjectUserId === scope.subjectUserId &&
@@ -224,7 +224,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
         item.access.enrollment === 'not_required') &&
       (item.availableFrom === null || iso(item.availableFrom) && !utcAfter(item.availableFrom,now.toISOString())) &&
       (item.availableUntil === null || iso(item.availableUntil) && utcAfter(item.availableUntil,now.toISOString())) &&
-      item.prerequisiteIds.every(id=>catalogById.has(id) && completed.has(id));
+      item.prerequisiteIds.every((id: string)=>catalogById.has(id) && completed.has(id));
     if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
     authorizedRecommendations++;
     if (completed.has(item.id)) {withheldForCompletion++; continue;}

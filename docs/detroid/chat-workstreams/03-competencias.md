@@ -554,3 +554,17 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Regresiones nuevas en los módulos:** A–C +2 (barreras de lectura y revisión en microsegundos), D +2 (disponibilidad y frescura exacta), E +2 (futuro y cronología de eventos), F +1 (evidencia académica futura), G individual +1 y G corporativo +1 (revisión futura). Comportamiento: datos fechados un microsegundo después del corte de lectura se rechazan, comparaciones de actividad mantienen semántica inclusiva/exclusiva, y no se genera certificación, calificación, predicción laboral ni asignación automática por estas lecturas.
 
 **Límites y siguiente puerta:** no hay checkout completo debido a DNS externo bloqueado en el contenedor. Permanecen **sin ejecutar** en integración: `node --experimental-strip-types --test tests/detroid-front3-*.test.mjs` contra todas las dependencias del repo, `npm run typecheck`, `npm run build`, E2E y pruebas RLS multiempresa/consultas diferenciales de cohortes. No GitHub Actions de pago, ni Vercel sandbox, despliegue, migración, mezcla de ramas o cambios en producción. PR #262 permanece DRAFT. El **27% global** continúa como cifra histórica sin nueva certificación hasta Frente 6.
+
+## Maestro 3 · 27 oct 2026 — primera ejecución en checkout integral
+
+**Contexto:** por primera vez se trabajó sobre un clon real de `Garciloga/codezero` (`npm ci`, Node 22.23.4), no sobre copias reconstruidas. Rama `feat/detroid-chat-03-competencias`, base `32815b0`.
+
+**Hallazgo real (FAIL → PASS):** `npm run typecheck` fallaba con 9 errores TS7006 (parámetros `any` implícitos) en `lib/detroid/adaptive-academy.ts` (7) y `lib/detroid/learning-recommendations.ts` (2), más un TS2345 latente al tipar `coverageByKey.has`. Se anotaron los callbacks (`string`/`unknown`) sin cambiar lógica ni validaciones. `tsc --noEmit`: **0 errores**.
+
+**Pruebas ejecutadas realmente:** `node --experimental-strip-types --test tests/*detroid*.test.mjs` → **366/366 PASS** (28 archivos). Esto convierte en ejecutadas las suites que antes figuraban como NOT RUN.
+
+**Suite global del repo:** no termina en 280 s (timeout). Antes del corte, 3 fallas **ajenas a Detroid** e idénticas en la rama 04: isotipo de marca, menú compacto y traducciones (`all detected authored strings have three translations`). No se tocaron.
+
+**Sin cambios funcionales** en matriz canónica, motor académico ni escenarios del maestro 1. Sin migraciones, SQL remoto, RLS, merges ni despliegues. PR #262 sigue DRAFT.
+
+**Contrato pendiente con Frente 04:** la rama 04 no contiene `adaptive-academy`, `learning-recommendations`, `competency-coverage`, `competency-twin*`, `passport-projection`, `decision-signals` ni `reviewed-competency-links`. Las recomendaciones formativas por equipo (04) deben consumir estos módulos mediante un contrato versionado que se documente antes de conectar las ramas; no se duplicaron.

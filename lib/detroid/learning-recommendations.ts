@@ -115,10 +115,10 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
       !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies) ||
       !Array.isArray(priorityActivityIds) || priorityActivityIds.length > 5000 ||
-      priorityActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      priorityActivityIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
       new Set(priorityActivityIds).size !== priorityActivityIds.length ||
       !Array.isArray(deferredActivityIds) || deferredActivityIds.length > 5000 ||
-      deferredActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      deferredActivityIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
       new Set(deferredActivityIds).size !== deferredActivityIds.length ||
       priorityActivityIds.some(id => deferredActivityIds.includes(id)))
     throw Error('INVALID_RECOMMENDATION_INPUT');
@@ -168,9 +168,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         typeof item.featureEnabled !== 'boolean' ||
         !Array.isArray(item.competencies) || !item.competencies.length ||
         new Set(item.competencies).size !== item.competencies.length ||
-        item.competencies.some(key => !coverageByKey.has(key)) ||
+        item.competencies.some((key: string) => !(coverageByKey as ReadonlyMap<string, unknown>).has(key)) ||
         !Array.isArray(item.prerequisiteIds) || new Set(item.prerequisiteIds).size !== item.prerequisiteIds.length ||
-        item.prerequisiteIds.some(id => typeof id !== 'string' || !ID.test(id) || id === item.id) ||
+        item.prerequisiteIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id) || id === item.id) ||
         (item.availableFrom !== null && !stamp(item.availableFrom)) ||
         (item.availableUntil !== null && !stamp(item.availableUntil)) ||
         !item.access || !scopeEquals(scope, item.access.subjectUserId, item.access.organizationId) ||
@@ -180,7 +180,7 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       throw Error('INVALID_CATALOG_SNAPSHOT');
     allItems.set(item.id, item);
   }
-  if (catalog.completedItemIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+  if (catalog.completedItemIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
       new Set(catalog.completedItemIds).size !== catalog.completedItemIds.length)
     throw Error('INVALID_COMPLETION_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
