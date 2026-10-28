@@ -937,7 +937,9 @@ class MainActivity : Activity() {
                 "if (!menu) return false;" +
                 "menu.open = false;" +
                 "var trigger = menu.querySelector('summary');" +
-                "if (trigger) trigger.focus({preventScroll:true});" +
+                // Legacy WebViews may reject FocusOptions; closing the menu must still return true.
+                "if (trigger) {try {trigger.focus({preventScroll:true});}" +
+                "catch (_) {try {trigger.focus();} catch (_) {}}}" +
                 "return true;" +
                 "})()"
             browser.evaluateJavascript(closeMenu) { result ->
