@@ -4,10 +4,10 @@ import styles from './orbit-surface.module.css';
 export default function OrbitChart({title,points,max,unit}:{title:string;points:{label:string;value:number|null}[];max:number;unit:string}){
  const valid=points.some(p=>p.value!==null);
  return <section className={styles.panel}><h2>{title}</h2>{valid?<svg className={styles.chart} viewBox="0 0 640 220" role="img" aria-label={title+" · "+unit}>
-  <title>{title}. Valores en {unit}; consulta la tabla de datos.</title>
+  <title>{title+'. Valores en '+unit+'; consulta la tabla de datos.'}</title>
   {[0,1,2,3,4].map(i=><g key={i}><path d={'M32 '+(180-i*36)+' H608'} fill="none" stroke="currentColor" opacity=".15"/><text x="2" y={184-i*36} fill="currentColor" fontSize="10">{Math.round(max*i/4)}</text></g>)}
   <path d={chartPath(points.map(p=>p.value),max)} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/>
-  {points.map((p,i)=>p.value===null?null:<circle key={p.label+':'+i} cx={32+(points.length<2?0:i*576/(points.length-1))} cy={180-Math.min(1,p.value/max)*144} r="4" fill="currentColor"><title>{p.label}: {p.value} {unit}</title></circle>)}
+  {points.map((p,i)=>p.value===null?null:<circle key={p.label+':'+i} cx={32+(points.length<2?0:i*576/(points.length-1))} cy={180-Math.min(1,p.value/max)*144} r="4" fill="currentColor"><title>{p.label+': '+p.value+' '+unit}</title></circle>)}
   <text x="32" y="210" fontSize="11" fill="currentColor">{points[0]?.label}</text><text x="608" y="210" textAnchor="end" fontSize="11" fill="currentColor">{points.at(-1)?.label}</text>
  </svg>:<p>Sin evidencia suficiente para dibujar esta serie.</p>}
  <details><summary>Consultar datos de la gráfica</summary><div className={styles.scroll}><table><caption>{title} · {unit}</caption><thead><tr><th scope="col">Periodo</th><th scope="col">Valor</th></tr></thead><tbody>{points.map((p,i)=><tr key={p.label+':'+i}><th scope="row">{p.label}</th><td>{p.value===null?'Sin datos':p.value+' '+unit}</td></tr>)}</tbody></table></div></details></section>;

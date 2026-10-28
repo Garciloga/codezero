@@ -21,3 +21,7 @@ Fuentes de prueba, fijadas para este aislamiento:
 - `https://raw.githubusercontent.com/WebReflection/linkedom/v0.18.12/worker.js` → `linkedom.mjs`
 
 Conservar sus licencias. `vendors.json` registra hashes de los archivos utilizados. El aislamiento emplea el React compilado de Next v16.1.0; **no sustituye el build con las versiones del lockfile del producto** (package.json declara Next 16.4.2). El resultado se escribe en `docs/orbit-x/stages-dom.json`.
+
+## Analítica empresarial
+
+Con las mismas variables de entorno, `node docs/orbit-x/qa/bi-qa.cjs` repite las comprobaciones aisladas del panel BI, las exportaciones y el selector de indicadores. Utiliza el motor BI real con filas sintéticas de `tests/fixtures/orbit-bi-fixture.mjs`; las sesiones y el servicio que accede a Supabase están sustituidos. No hace peticiones de datos ni exportaciones remotas. Registra sus resultados en `bi-qa.json`. El test del servidor incluye rechazo de otro tenant, origen simulado, fechas distintas de las consultadas, perfil inactivo y rol no autorizado. No verifica RLS ni el servicio real de exportación.
