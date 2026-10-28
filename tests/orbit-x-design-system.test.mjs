@@ -474,3 +474,46 @@ test("F1 custom focus remains visible on canvas independently of card contrast",
   assert.ok(report.checks.some(c => c.label === "dark focus / canvas" && !c.pass));
   assert.ok(report.checks.some(c => c.label === "dark focus / card" && c.pass));
 });
+
+
+test("F1 delegates legacy accents and public dark foregrounds to later custom palette layer", async () => {
+ const globals=read("app/globals.css");
+ const vivo=read("app/vivo.css");
+ const custom=read("app/custom-appearance.css");
+ const {scanDeclarations,splitSelectorList,analyzeSources} =
+  await import("../scripts/orbit-x-style-audit.mjs");
+ assert.ok(globals.indexOf('@import "./vivo.css"')>=0);
+ assert.ok(globals.indexOf('@import "./custom-appearance.css"')>
+  globals.indexOf('@import "./vivo.css"'),
+  "the configurable foreground owner must load after the legacy fallback");
+ const baseRules=scanDeclarations(vivo,"vivo.css");
+ const customRules=scanDeclarations(custom,"custom-appearance.css");
+ const selectorColor=(rules,selector)=>
+  rules.filter(rule=>rule.property==="color"&&rule.context===""&&
+   splitSelectorList(rule.selector).includes('html[data-design="vivo"] '+selector));
+ const selectorBackground=(rules,selector)=>
+  rules.filter(rule=>rule.property==="background"&&rule.context===""&&
+   splitSelectorList(rule.selector).includes('html[data-design="vivo"] '+selector));
+ for(const selector of [".btn.accent",".vivo-kpis .accent",".public-dark"]){
+  assert.equal(selectorColor(baseRules,selector).length,0,
+   selector+" legacy color should not compete with user-palette layer");
+  assert.equal(selectorColor(customRules,selector).length,1,
+   selector+" must still receive a configurable, non-empty foreground");
+  assert.equal(selectorBackground(baseRules,selector).length,1,
+   selector+" background stays unchanged");
+ }
+ assert.equal(selectorColor(customRules,".btn.accent")[0].value,
+  "var(--vivo-selected-text,var(--vivo-sidebar))");
+ assert.equal(selectorColor(customRules,".vivo-kpis .accent")[0].value,
+  "var(--vivo-selected-text,var(--vivo-sidebar))");
+ assert.equal(selectorColor(customRules,".public-dark")[0].value,
+  "var(--vivo-sidebar-text,#fff)");
+ const targeted=analyzeSources([
+  {filename:"vivo.css",content:vivo},
+  {filename:"custom-appearance.css",content:custom}
+ ]);
+ for(const selector of [".btn.accent",".vivo-kpis .accent",".public-dark"]){
+  assert.ok(!targeted.hotspots.some(h=>h.selector==='html[data-design="vivo"] '+selector&&h.property==="color"),
+   selector+" was fully reconciled");
+ }
+});
