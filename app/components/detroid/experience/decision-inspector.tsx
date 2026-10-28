@@ -13,10 +13,10 @@ import {summarizeObservedMetricChanges} from './metric-change-summary';
 import {projectObservedEffectsPage} from './observed-effects-page';
 import styles from './decision-inspector.module.css';
 
-export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,choicePage=0,onChoicePage}:{
+export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,effectsId,choicePage=0,onChoicePage}:{
  journey:Journey;selected:number;locale:Locale;id:string;stageTitle?:string;
  metricNames?:Readonly<Record<string,string>>;onCause:(sequence:number)=>void;
- choicePage?:number;onChoicePage?:(page:number)=>void;
+ effectsId?:string;choicePage?:number;onChoicePage?:(page:number)=>void;
 }){
  const [effectSelection,setEffectSelection]=useState({selected,page:0});
  const model=decisionInspector(journey,selected);if(!model)return null;
@@ -69,7 +69,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </div>)}
   </details>}
   </details>
-  <details className={styles.disclosure} open><summary>{tree.effects} <small>({effectView.total})</small></summary>
+  <details className={styles.disclosure} open><summary id={effectsId??(id+'-effects')}>{tree.effects} <small>({effectView.total})</small></summary>
    {effectView.items.length?<ul>{effectView.items.map(effect=><li key={effect.key}>
     {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
     <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>

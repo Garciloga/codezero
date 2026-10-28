@@ -22,8 +22,9 @@ const point=(slot:number)=>({x:24+slot*STEP_X,y:74+(slot%2)*136});
 /** Rendering-only: pass authorized Journey; clear or remount on access/revision changes.
  * Do not pass Scenario or unrevealed branches to the browser. */
 export default function DetroidDecisionTree({journey,locale,stageTitle,metricNames}:{journey:Journey|null;locale:Locale;stageTitle?:string;metricNames?:Readonly<Record<string,string>>}){
- const t=copyForTree(locale), heading=useId(),detailId=useId(),markerId=useId(),jumpId=useId();
+ const t=copyForTree(locale), heading=useId(),detailId=useId(),effectSummaryId=useId(),markerId=useId(),jumpId=useId();
  const viewport=useRef<HTMLDivElement>(null),nodeRefs=useRef(new Map<number,HTMLButtonElement>()),keyboardFocus=useRef(false);
+ const pendingEffectInspection=useRef<number|null>(null);
  const [selectedIndex,setSelectedIndex]=useState(()=>Math.max(0,(journey?.nodes.length??1)-1));
  const [zoom,setZoom]=useState(1);
  const [centerRequest,setCenterRequest]=useState(0);
@@ -136,6 +137,28 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   observer?.observe(surface);globalThis.addEventListener('resize',update);
   return()=>{surface.removeEventListener('scroll',update);observer?.disconnect();globalThis.removeEventListener('resize',update);};
  },[zoom,total,window?.start,boardWidth,presentation]);
+ // The accessible text alternative opens the recorded effects disclosure,
+ // not the tiny graph node. Focus only after React commits the selected item.
+ function focusRecordedEffects(){
+  const summary=document.getElementById(effectSummaryId);
+  if(!summary)return;
+  const details=summary.parentElement;
+  if(details?.tagName==='DETAILS')(details as HTMLDetailsElement).open=true;
+  summary.focus({preventScroll:true});
+  summary.scrollIntoView({block:'nearest',behavior:'auto'});
+ }
+ function inspectRecordedEffects(index:number){
+  const target=clampTreeIndex(index,total);
+  pendingEffectInspection.current=target;
+  keyboardFocus.current=false;
+  if(target===selected){pendingEffectInspection.current=null;focusRecordedEffects();}
+  else setSelectedIndex(target);
+ }
+ useEffect(()=>{
+  if(pendingEffectInspection.current!==selected)return;
+  pendingEffectInspection.current=null;
+  focusRecordedEffects();
+ },[selected,effectSummaryId]);
  function submitJump(event:FormEvent<HTMLFormElement>){
   event.preventDefault();
   const destination=recordedTreeJump(jumpValue,total);
@@ -317,14 +340,14 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </div>}
    <DecisionInspector id={detailId} journey={journey} selected={selected} locale={locale}
     stageTitle={stageTitle} metricNames={metricNames} onCause={focusCause}
-    choicePage={knownChoicePage.page} onChoicePage={setChoicePage}/>
+    effectsId={effectSummaryId} choicePage={knownChoicePage.page} onChoicePage={setChoicePage}/>
    </div>
    <details className={styles.textAlternative}><summary>{t.showText}</summary>
     <p>{t.page}: {window.start+1}–{window.end} {t.of} {total}</p>
     <ol start={window.start+1}>{window.nodes.map(({index,node})=><li key={index+':'+node.id}>
      <strong>{node.title}</strong> ({status(node.status)})
      {node.decision&&<><p>{node.decision.label} · {t.reason}: {node.decision.reason}</p>
-      {node.decision.effects.length>0&&<p>{t.effects}: {node.decision.effects.length}. <button type="button" aria-controls={detailId} onClick={()=>navigate(index,true)}>{t.effectsInspect}</button></p>}
+      {node.decision.effects.length>0&&<p>{t.effects}: {node.decision.effects.length}. <button type="button" aria-controls={effectSummaryId} onClick={()=>inspectRecordedEffects(index)}>{t.effectsInspect}</button></p>}
      </>}
     </li>)}</ol>
     <div className={styles.textPagination}>
