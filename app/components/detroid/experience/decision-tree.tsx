@@ -9,6 +9,7 @@ import {minimapFraction,minimapTarget,minimapKeyboardTarget} from './minimap-vie
 import {clampTreeZoom,fitTreeZoom,zoomAroundPointer,type ZoomAnchor} from './tree-zoom';
 import {projectCausalPresentation,type CausalPresentation} from './causal-visual';
 import {projectChoicePage} from './choice-page';
+import {canExposeCurrentChoiceLabels} from './choice-visibility';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -30,8 +31,14 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const presentation=view??(compact?'stages':'canvas');
  const stageRefs=useRef(new Map<number,HTMLButtonElement>());
  useEffect(()=>{
-  const media=matchMedia('(max-width:700px)');const update=()=>setCompact(media.matches);
-  update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);
+  const media=typeof matchMedia==='function'?matchMedia('(max-width:700px)'):null;
+  const update=()=>setCompact(media?media.matches:document.documentElement.clientWidth<=700);
+  update();
+  if(media&&typeof media.addEventListener==='function'){
+   media.addEventListener('change',update);return()=>media.removeEventListener('change',update);
+  }
+  globalThis.addEventListener('resize',update);
+  return()=>globalThis.removeEventListener('resize',update);
  },[]);
  const [showChoices,setShowChoices]=useState(true);
  const [choicePage,setChoicePage]=useState(0);
@@ -41,10 +48,8 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const window=journey?projectTreeWindow(journey,selected):null;
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
- // Current choices must match the authorized current node, not merely the last index.
- const currentNode=journey?.nodes[total-1];
- const canShowChoices=isCurrent&&!journey?.finished&&currentNode?.id===journey?.current&&
-  currentNode?.status==='current'&&!currentNode?.decision;
+ // Second presentation guard on the already-authorized Journey; never reveal historical or future options.
+ const canShowChoices=canExposeCurrentChoiceLabels(journey,selected);
  const knownChoicePage=projectChoicePage(canShowChoices?journey?.choices:[],choicePage);
  const knownChoices=showChoices?knownChoicePage.items:[];
  const causalView=window?projectCausalPresentation(window,selected,causalMode):{total:0,related:0,connections:[]};
@@ -120,8 +125,11 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  useEffect(()=>{
   const surface=viewport.current;if(!surface)return;
   const update=()=>setVisibleArea({left:surface.scrollLeft/zoom,top:surface.scrollTop/zoom,width:surface.clientWidth/zoom,height:surface.clientHeight/zoom});
-  update();surface.addEventListener('scroll',update,{passive:true});const observer=new ResizeObserver(update);observer.observe(surface);
-  return()=>{surface.removeEventListener('scroll',update);observer.disconnect();};
+  update();surface.addEventListener('scroll',update,{passive:true});
+  // Older Android WebViews may not expose ResizeObserver.
+  const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
+  observer?.observe(surface);globalThis.addEventListener('resize',update);
+  return()=>{surface.removeEventListener('scroll',update);observer?.disconnect();globalThis.removeEventListener('resize',update);};
  },[zoom,total,window?.start,boardWidth,presentation]);
  function navigate(next:number,focus=false){
   const target=clampTreeIndex(next,total);
@@ -204,8 +212,19 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </div>
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
    <div className={styles.canvasLayout}>
-   {presentation==='stages'?<DecisionStages window={window} selected={selected} locale={locale} detailId={detailId}
-    onSelect={index=>navigate(index,true)} onKey={handleKey} buttonRefs={stageRefs}/>:<div className={styles.canvasArea}>
+   {presentation==='stages'?<div className={styles.stageStack}>
+    <DecisionStages window={window} selected={selected} locale={locale} detailId={detailId}
+     onSelect={index=>navigate(index,true)} onKey={handleKey} buttonRefs={stageRefs}/>
+    {canShowChoices&&showChoices&&knownChoicePage.total>0&&<section className={styles.stageChoices} aria-label={t.choices}>
+     <header><h3>{t.choices}</h3><p>{t.knownOption}</p></header>
+     <ol start={knownChoicePage.start+1}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ol>
+     {knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={t.choicePages}>
+      <button type="button" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</button>
+      <output aria-live="polite">{t.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {t.of} {knownChoicePage.total}</output>
+      <button type="button" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</button>
+     </nav>}
+    </section>}
+   </div>:<div className={styles.canvasArea}>
    <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}
     onKeyDown={viewportKey} onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
     <div className={styles.scaledFrame} style={{width:boardWidth*zoom,height:boardHeight*zoom}}>

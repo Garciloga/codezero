@@ -108,3 +108,13 @@
  .stage,.node{touch-action:manipulation}
  .stages ol{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
 }
+
+/* Mobile stage view includes only the current, server-authorized choice labels. */
+.stageStack{display:grid;gap:12px;min-width:0}
+.stageChoices{border:1px solid var(--tree-border);border-radius:14px;padding:clamp(12px,2vw,18px);background:var(--tree-paper);min-width:0}
+.stageChoices header{margin-bottom:12px}
+.stageChoices h3{font-size:1rem;margin:0 0 4px;line-height:1.4}
+.stageChoices header p{font-size:.82rem;color:var(--tree-muted);margin:0;line-height:1.5}
+.stageChoices ol{list-style:decimal;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 12px;padding-inline-start:24px;margin:0}
+.stageChoices li{min-width:0;overflow-wrap:anywhere;border:1px dashed var(--tree-border);padding:10px;border-radius:9px;line-height:1.5}
+.viewport{touch-action:pan-x pan-y pinch-zoom}
