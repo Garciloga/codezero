@@ -1,5 +1,6 @@
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {canonicalCompetencyView} from './competency-view.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
 export type AuthorizedCohortMember={
@@ -65,8 +66,8 @@ export function simulateCohortLearningCapacity(input:{
  if(!Number.isFinite(now.getTime()))throw Error('INVALID_COHORT_CLOCK');
  if(!snapshot||snapshot.complete!==true||
    snapshot.organizationId!==viewer.organizationId||!ID.test(snapshot.cohortKey||'')||
-   !validDate(snapshot.asOf)||Date.parse(snapshot.asOf)>now.getTime()||
-   now.getTime()-Date.parse(snapshot.asOf)>120000)
+   !validDate(snapshot.asOf)||utcAfter(snapshot.asOf,now.toISOString())||
+   utcBefore(snapshot.asOf,new Date(now.getTime()-120000).toISOString()))
    throw Error('COHORT_SNAPSHOT_UNAVAILABLE');
  if(!Array.isArray(snapshot.members)||snapshot.members.length<10||
    snapshot.members.length>5000||!Array.isArray(scenarios)||
@@ -95,7 +96,7 @@ export function simulateCohortLearningCapacity(input:{
        !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
        row.independentCaseCount>row.evidenceCount||
        (row.lastReviewedAt!==null&&(!validDate(row.lastReviewedAt)||
-         Date.parse(row.lastReviewedAt)>Date.parse(snapshot.asOf)))||
+         utcAfter(row.lastReviewedAt,snapshot.asOf)))||
        (row.validatedLevel!==null&&(!Number.isInteger(row.validatedLevel)||
          row.validatedLevel<1||row.validatedLevel>4||
          (row.validatedLevel>=3&&
