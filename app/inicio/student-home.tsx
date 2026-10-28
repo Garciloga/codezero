@@ -6,6 +6,7 @@ import FocusHome from './focus-home';
 import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learning';
 
 export type StudentHomeData = {
+  organizationId: string | null;
   name: string;
   greeting: string;
   dateLabel: string;

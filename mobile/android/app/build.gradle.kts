@@ -37,6 +37,7 @@ android {
 
     defaultConfig {
         applicationId = "com.garciloga.android"
+        manifestPlaceholders["garcilogaAppLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 35
         versionCode = 11
@@ -62,6 +63,21 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // Opt-in review variant: installs alongside the official app and cannot contact production by default.
+    val reviewBuild = providers.gradleProperty("garcilogaReview").orNull == "true"
+    if (reviewBuild) {
+        val reviewUrl = providers.gradleProperty("garcilogaReviewUrl").orElse("https://garciloga-w2-qa-mobile-20261018-codezerov1.vercel.app").get()
+        require(reviewUrl == "https://garciloga-w2-qa-mobile-20261018-codezerov1.vercel.app") { "La revisión solo permite el entorno QA verificado" }
+        sourceSets.getByName("debug").res.srcDir("src/review/res")
+        defaultConfig {
+            applicationId = "com.garciloga.android.review"
+            versionNameSuffix = "-review-pr282"
+            resValue("string", "review_app_name", "Garciloga Revision PR282")
+            manifestPlaceholders["garcilogaAppLabel"] = "@string/review_app_name"
+            buildConfigField("String", "APP_URL", "\"$reviewUrl\"")
+        }
     }
 
     buildTypes {

@@ -247,6 +247,7 @@ async function studentData(userId: string, orgId: string | null, name: string, h
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '');
 
   return {
+    organizationId: orgId,
     name,
     greeting: hello,
     dateLabel,
