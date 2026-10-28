@@ -167,7 +167,8 @@
       "id": "OX-27",
       "phase": "Analítica",
       "title": "BI empresarial real integrado y verificado",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "BI live existente integrado con cuatro indicadores, cobertura, cortes y comparaciones canónicas; tendencia seleccionable. Pruebas aisladas con motor real y fuente/sesión sustituidas; validación con sesión y vista remotas pendiente."
     },
     {
       "id": "OX-28",
@@ -206,7 +207,7 @@
       "phase": "Analítica",
       "title": "Informes y exportación completa",
       "status": "partial",
-      "evidence": "CSV personal protegido implementado; informes empresariales reutilizan BI. Informes avanzados por equipo pendientes."
+      "evidence": "CSV personal y cuatro exportaciones BI existentes (resumen/tendencia CSV/Excel) conectadas conservando el periodo; informes avanzados por equipo pendientes."
     },
     {
       "id": "OX-34",
@@ -302,7 +303,7 @@
       "phase": "Integración",
       "title": "Pruebas dirigidas PASS y comprobación sintáctica",
       "status": "done",
-      "evidence": "144 Node + 19 SSR/adaptadores simulados + 14 ReactDOM cliente/hidratación en DOM simulado PASS. No es build, navegador E2E ni dispositivo."
+      "evidence": "158 Node PASS; 19 SSR/adaptadores anteriores + 14 ReactDOM anteriores repetidos; 13 comprobaciones nuevas BI SSR/cliente simulado PASS. No es build ni E2E integrado."
     },
     {
       "id": "OX-49",
@@ -318,7 +319,7 @@
     }
   ],
   "previousCut": {
-    "sha": "de527e0a6487a23c2d5ef6f71915c4f886bd825f",
+    "sha": "a1c94bf8405b7f84d2320b490cc0fe7c684c0ed3",
     "verified": 19,
     "percentage": 38
   }
