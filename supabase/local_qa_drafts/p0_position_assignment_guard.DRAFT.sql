@@ -30,6 +30,15 @@ begin
    if p_actor is distinct from p_user then
     raise exception 'FORBIDDEN' using errcode='42501';
    end if;
+   -- A company learner cannot bypass the assigned position by omitting
+   -- p_org. This mirrors the sandbox server-side membership checks.
+   if exists (
+     select 1 from public.organization_memberships m
+      where m.user_id = p_actor and m.active = true
+        and (m.role = 'learner' or m.learning_position_key is not null)
+   ) then
+    raise exception 'COMPANY_POSITION_REQUIRES_ORGANIZATION' using errcode='42501';
+   end if;
    update public.profiles
       set learning_position_key = p_position
     where id = p_user and status='active' and deleted_at is null;
