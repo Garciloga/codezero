@@ -85,3 +85,21 @@ test('duplicate evidence IDs use latest reviewed observation, not input ordering
   assert.equal(view.evidence.evidenceEntries,1);
  }
 });
+
+test('unpublished Starter stages never appear as playable next steps or inflate progress',()=>{
+ const view=starterPrismaDashboardView({...base,
+  stages:[{id:'hidden',chapterId:'account-in-risk',title:'Material en preparación',status:'draft'},
+   {id:'request',chapterId:'account-in-risk',title:'Solicitud',status:'published'},
+   {id:'review',chapterId:'account-in-risk',title:'Revisión',status:'published'}],
+  completedStageRecords:[{...scope,stageId:'hidden',status:'completed',completedAt:'2026-10-27T10:00:00Z'}]
+ });
+ assert.equal(view.evidence.totalStages,2);
+ assert.equal(view.evidence.completedStages,0);
+ assert.equal(view.evidence.nextStageTitle,'Solicitud');
+ assert.doesNotMatch(JSON.stringify(view),/Material en preparación/);
+});
+test('Starter has no playable chapter when every stage is still a draft',()=>{
+ assert.throws(()=>starterPrismaDashboardView({...base,stages:[
+  {id:'future-only',chapterId:'account-in-risk',title:'No visible',status:'draft'}
+ ]}),/STARTER_CHAPTER_STAGES_UNAVAILABLE/);
+});
