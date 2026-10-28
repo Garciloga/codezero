@@ -22,7 +22,14 @@ test('contractVersion entries are really emitted by their producers (and discrim
   for (const c of COMPETENCY_PRESENTATION_CONTRACTS.filter(x => x.versioning.kind === 'contract_version')) {
     const src = squash(readFileSync(new URL(c.producer.split('#')[0], root), 'utf8'));
     const v = c.versioning;
-    assert.ok(src.includes(`contractVersion:${v.value}`) || src.includes('contractVersion:COMPETENCY_CONTRACT_VERSION'), c.id);
+    // Accept a literal, or a named constant whose declared value is exactly v.value.
+    const named = [...src.matchAll(/contractVersion:([A-Z_]+)/g)].map(m => m[1]);
+    const constOk = named.some(name => {
+      const file = c.producer.split('#')[0];
+      const files = [file, 'lib/detroid/competency-view.ts'].map(p => squash(readFileSync(new URL(p, root), 'utf8')));
+      return files.some(f => f.includes(`exportconst${name}=${v.value}asconst`));
+    });
+    assert.ok(src.includes(`contractVersion:${v.value}`) || constOk, c.id);
     if (v.discriminator) assert.ok(src.includes(`kind:'${v.discriminator}'`), c.id);
   }
 });

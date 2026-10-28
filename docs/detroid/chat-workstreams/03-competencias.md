@@ -612,3 +612,5 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Pruebas:** `tests/detroid-position-routes.test.mjs` **7/7**. Añadido al índice de contratos del maestro 4. Suite Detroid **384/384**, `tsc` 0 errores.
 
 **Pendiente:** lectura servidor de los perfiles de puesto publicados por organización (hoy se usan `DEFAULT_JOB_PROFILES` en pruebas) y exposición en una ruta.
+
+**Corrección (mismo día):** el commit `b5296b2` se publicó con **383/384**, no 384/384 como decía la línea anterior. La prueba del índice de contratos solo reconocía `contractVersion` literal o una constante concreta, y `position-routes` usa su propia constante. Ahora la prueba resuelve el valor declarado de cualquier constante nombrada (sigue fallando si el valor difiere). Tras la corrección: **384/384**.
