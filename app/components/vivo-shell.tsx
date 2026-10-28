@@ -293,9 +293,13 @@ export default function VivoShell({
             onKeyDown={(event) => {
               if (
                 event.key === "Escape" &&
-                menu.current &&
+                menu.current?.open &&
                 matchMedia("(max-width:900px)").matches
               ) {
+                // Dismiss only the open disclosure; don't also trigger global
+                // Escape shortcuts such as exiting focus mode.
+                event.preventDefault();
+                event.stopPropagation();
                 menu.current.open = false;
                 menu.current.querySelector("summary")?.focus();
               }
