@@ -100,3 +100,20 @@
 - [ ] GitHub CI y revisión de seguridad con resultados PASS; aprobación final de embarque.
 
 **Zona de abordaje: 0/5 P0 declarados listos.** Código candidato en PR #274, borrador. La zona de abordaje no equivale a producción.
+
+
+## Continuación · Calidad de compilación y certificación P0
+
+**Hallazgo GitHub Actions (evidencia observable):** el run de CodeZero CI `40631919234` concluyó en aproximadamente 4 segundos. Sus cuatro jobs `ubuntu-latest` registran `runner_name=""` y `steps=[]`. Los flujos Security y Release Evidence también fallan; **no se ejecutó una comprobación técnica suficiente para afirmar que TypeScript, tests, SQL o build fallaron**. Estado: CI externo **BLOCKED / investigar runner, políticas de Actions y límites de facturación**. No especular sobre la causa hasta ver el motivo desde GitHub Actions.
+
+**Corrección SQL DRAFT:** las dos RPCs `p0_discount_grant_create` y `p0_discount_grant_revoke` tenían delimitadores `as $` / `$;` inválidos; reparados a `as $$` / `$$;`. Se fortaleció validación de argumentos null. NO se aplicó el SQL a base remota. Una inspección directa confirmó dos aperturas de función, tres cierres válidos en total (incluyendo trigger preexistente), RLS en grants y eventos, historial inmutable y auditoría.
+
+**Contratos TypeScript estrictos para módulos ESM:** se añadieron `.d.mts` de `assigned-position-access`, `commercial-policy`, `discount-authoring` y `stripe-upgrade-quote`. Evitan inferencia implícita de módulos MJS al importarlos desde TypeScript con `allowJs=false`. **No sustituyen un typecheck del repositorio**.
+
+**Nuevas pruebas estructurales SQL:** `tests/p0-sql-draft-structure.test.mjs` contiene cinco casos que comprueban borrador no promovido, delimitadores, RLS y grants, snapshot inmutable e idempotencia. Las mismas cinco comprobaciones se verificaron directamente contra el texto del SQL del último SHA, con **5/5 conformes**. No equivale a ejecutar SQL en PostgreSQL.
+
+**Verificador reproducible de preparación:** `scripts/p0-readiness-check.mjs` emite JSON `protocol: garciloga-p0-qa-v1`, SHA, rama, PASS/FAIL/BLOCKED, validación de aislamiento de archivos, pruebas Node y, con `--full`, typecheck + Next build. El modo full rehúsa compilar si hay archivos `.env` locales que Next podría cargar y neutraliza credenciales heredadas. No habilita Stripe Live, migraciones ni despliegues.
+
+**Conteo honesto:** 19 pruebas de políticas Node previas PASS en copia local aislada; 5 verificaciones del SQL revisadas sobre su contenido. Se debe correr `node scripts/p0-readiness-check.mjs --full` desde un checkout completo, de uso exclusivo QA, para certificar la batería integrada, antes de afirmar 24/24 del proyecto. El script mantiene `arrivalEligible=false` hasta revisión externa (RLS, Stripe Test, Detroid, PC/Android y CI).
+
+**Estado:** Zona de abordaje 0/5 P0 completos; PR #274 mantiene DRAFT.
