@@ -1,13 +1,14 @@
-import {createServerSupabase} from '../../../lib/supabase-server';
+import {createServerSupabase,getServerUser} from '../../../lib/supabase-server';
 import {isUuid} from '../../../lib/workspace-sandbox';
 
 type Card={user_id:string;progress_percent:number|null;has_photo:boolean};
 /** Server-only team sharing. Never fetches profiles, Prisma nodes, or learning evidence. */
 export default async function PeerProgressSection({organizationId}:{organizationId:string|null}){
  if(!organizationId||!isUuid(organizationId))return null;
+ const {data:{user}}=await getServerUser();if(!user)return null;
  const db=await createServerSupabase();
  const member=await db.from('organization_team_members').select('team_id')
-   .eq('organization_id',organizationId);
+   .eq('organization_id',organizationId).eq('user_id',user.id);
  if(member.error||!member.data?.length)return null;
  const ids=[...new Set(member.data.map(m=>m.team_id))];
  const teams=await db.from('organization_teams').select('id,name,peer_progress_visible')
