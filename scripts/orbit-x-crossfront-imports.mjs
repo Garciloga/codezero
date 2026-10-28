@@ -13,6 +13,7 @@ import {workstreamPreflight} from './orbit-x-workstream-preflight.mjs';
 
 const SOURCE=/\.(?:[cm]?[jt]sx?|css)$/i;
 const MAX_OUTPUT=8*1024*1024;
+const SOURCE_GLOBS=['*.ts','*.tsx','*.mts','*.cts','*.js','*.jsx','*.mjs','*.cjs','*.css'];
 function git(...args){
  const result=spawnSync('git',args,{encoding:'utf8',maxBuffer:MAX_OUTPUT});
  return result.status===0?result.stdout:null;
@@ -73,11 +74,38 @@ export function missingRelativeImports(source,filename,virtualFiles){
   return candidates.some(path=>virtualFiles.has(path))?[]:[{file:filename,specifier}];
  });
 }
+/** Candidates for baseline importers of a deleted or renamed path.
+ * A /index.ts import is often written as './folder', not './index'. */
+export function removedImportNeedles(paths){
+ const terms=new Set();
+ for(const path of paths){
+  if(!SOURCE.test(path)&&!path.endsWith('.json'))continue;
+  const name=posix.basename(path).replace(/\.(?:[cm]?[jt]sx?|css|json)$/i,'');
+  const needle=name==='index'?posix.basename(posix.dirname(path)):name;
+  if(needle)terms.add(needle);
+ }
+ return [...terms].sort();
+}
+/** Exact git exit 1 = no matching baseline files, other failures are BLOCKED. */
+function baselineImporters(base,removed){
+ const needles=removedImportNeedles(removed);
+ if(!needles.length)return [];
+ const args=['grep','-l','-F',...needles.flatMap(term=>['-e',term]),base,'--',...SOURCE_GLOBS];
+ const result=spawnSync('git',args,{encoding:'utf8',maxBuffer:MAX_OUTPUT});
+ if(result.status===1)return [];
+ if(result.status!==0)throw Error('BASELINE_IMPORT_SEARCH_FAILED');
+ const prefix=base+':';
+ const paths=result.stdout.split(/\r?\n/).filter(Boolean);
+ if(paths.some(path=>!path.startsWith(prefix)))throw Error('INVALID_GREP_OUTPUT');
+ if(paths.length>2000)throw Error('BASELINE_IMPORT_SEARCH_LIMIT');
+ return paths.map(path=>path.slice(prefix.length));
+}
+
 export function crossfrontImports(base){
  const preflight=workstreamPreflight(base);
  if(preflight.status!=='FILE_DISJOINT')return {status:'BLOCKED',preflight,missing:[]};
  const virtual=new Set(requiredGit('ls-tree','-r','--name-only',base).trim().split(/\r?\n/).filter(Boolean));
- const sources=[];
+ const sources=[],removedPaths=new Set();
  for(const [front,head] of Object.entries(preflight.resolvedHeads)){
   const diff=requiredGit('diff','--name-status','-M',base+'...'+head.sha);
   for(const line of diff.split(/\r?\n/)){
@@ -88,29 +116,41 @@ export function crossfrontImports(base){
    // Ignoring this distinction can falsely approve an import of a removed file.
    if(status.startsWith('R')){
     if(names.length!==2)throw Error('INVALID_GIT_RENAME');
-    virtual.delete(names[0]);
+    virtual.delete(names[0]);removedPaths.add(names[0]);
    }else if(status.startsWith('C')){
     if(names.length!==2)throw Error('INVALID_GIT_COPY');
    }else if(names.length!==1)throw Error('INVALID_GIT_DIFF_PATHS');
    const targets=status.startsWith('R')||status.startsWith('C')?[names[1]]:names;
    for(const file of targets){
     if(!file)throw Error('INVALID_GIT_DIFF_PATHS');
-    if(git('cat-file','-e',head.sha+':'+file)===null){virtual.delete(file);continue;}
+    if(git('cat-file','-e',head.sha+':'+file)===null){virtual.delete(file);removedPaths.add(file);continue;}
     virtual.add(file);
     if(SOURCE.test(file))sources.push({front,sha:head.sha,file});
    }
   }
  }
+ // Also check untouched baseline consumers. They may import a path renamed
+ // away in another branch and would not appear in any changed-file listing.
+ const deleted=[...removedPaths].filter(path=>!virtual.has(path));
+ const changed=new Set(sources.map(entry=>entry.file));
+ const baselineSources=baselineImporters(base,deleted)
+  .filter(path=>virtual.has(path)&&!changed.has(path));
  const missing=[];
  for(const entry of sources){
   const text=requiredGit('show',entry.sha+':'+entry.file);
   for(const unresolved of missingRelativeImports(text,entry.file,virtual))
    missing.push({...unresolved,front:entry.front});
  }
+ for(const file of baselineSources){
+  const text=requiredGit('show',base+':'+file);
+  for(const unresolved of missingRelativeImports(text,file,virtual))
+   missing.push({...unresolved,front:'baseline'});
+ }
  return {status:missing.length?'MISSING_IMPORTS':'IMPORTS_RESOLVED',
   base,heads:preflight.resolvedHeads,sourceFilesChecked:sources.length,
+  baselineImportersChecked:baselineSources.length,deletedPathsChecked:deleted.length,
   missing,semanticWarnings:preflight.warnings,
-  note:'Literal TypeScript imports and CSS @import targets only. Does not certify dynamic paths, CSS cascade/selector conflicts, TypeScript, Next build, RLS or browsers.'};
+  note:'Changed files plus targeted unchanged baseline consumers of removed paths; literal TypeScript imports and CSS @import targets only. Does not certify dynamic paths, CSS cascade/selector conflicts, TypeScript, Next build, RLS or browsers.'};
 }
 function cli(){
  const argv=process.argv.slice(2);let base='',json=false;
