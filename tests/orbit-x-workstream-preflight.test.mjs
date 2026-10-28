@@ -101,6 +101,46 @@ test('preflight uses fetched remote commits, detects conflicts, and never edits 
  }finally{process.chdir(original);rmSync(dir,{recursive:true,force:true});}
 });
 
+test('a design branch that synced master commits is not falsely marked as a conflict',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'orbit-synced-design-')),initial=process.cwd();
+ const git=(...args)=>{
+  const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});
+  assert.equal(r.status,0,'git '+args.join(' ')+' '+r.stderr);return r.stdout.trim();
+ };
+ try{
+  git('init','-b','main');git('config','user.email','qa@example.invalid');
+  git('config','user.name','Orbit QA');
+  writeFileSync(join(dir,'root.txt'),'base');git('add','.');git('commit','-m','base');
+  const base=git('rev-parse','HEAD');
+  git('checkout','-b','orbit-master',base);
+  writeFileSync(join(dir,'shared.ts'),'export const shared=1;\n');
+  git('add','.');git('commit','-m','master shared');
+  const syncSha=git('rev-parse','HEAD');
+  git('checkout','-b','orbit-design',syncSha);
+  writeFileSync(join(dir,'design.css'),':root{--brand:green}\n');
+  git('add','.');git('commit','-m','design owns css');
+  git('update-ref','refs/remotes/origin/orbit-design',git('rev-parse','HEAD'));
+  git('checkout','orbit-master');
+  writeFileSync(join(dir,'master-only.ts'),'export const master=2;\n');
+  git('add','.');git('commit','-m','master continues');
+  git('update-ref','refs/remotes/origin/orbit-master',git('rev-parse','HEAD'));
+  for(const front of ['prisma','mobile']){
+   git('checkout','-b','orbit-'+front,base);
+   writeFileSync(join(dir,front+'.ts'),'export const '+front+'=1;\n');
+   git('add','.');git('commit','-m',front);
+   git('update-ref','refs/remotes/origin/orbit-'+front,git('rev-parse','HEAD'));
+  }
+  git('checkout','main');process.chdir(dir);
+  const report=workstreamPreflight(base,{master:'orbit-master',design:'orbit-design',
+   prisma:'orbit-prisma',mobile:'orbit-mobile'});
+  assert.equal(report.status,'FILE_DISJOINT');
+  assert.deepEqual(report.conflicts,[]);
+  assert.equal(report.pairwiseBases['master:design'],syncSha);
+  assert.equal(report.changed.design,2,'historic count includes shared master file');
+  assert.equal(report.changed.master,2,'master has two unique file changes');
+ }finally{process.chdir(initial);rmSync(dir,{recursive:true,force:true});}
+});
+
 test('preflight references remain isolated and refuse an unpinned base',()=>{
  assert.equal(Object.keys(ORBIT_X_REFS).length,4);
  assert.equal(ORBIT_X_REFS.master,'feat/orbit-x-integral-20261028');
