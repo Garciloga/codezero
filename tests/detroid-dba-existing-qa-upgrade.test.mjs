@@ -5,6 +5,7 @@ import {PGlite} from '@electric-sql/pglite';
 
 const baseline=await readFile(new URL('./fixtures/detroid_attempt_store_qa_before_upgrade.sql',import.meta.url),'utf8');
 const migration=await readFile(new URL('../supabase/migrations/20261028070000_detroid_attempt_store_existing_qa_upgrade.sql',import.meta.url),'utf8');
+const rollback=await readFile(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url),'utf8');
 const actor='00000000-0000-4000-8000-000000000071';
 const id='qa-upgrade-fixture-71';
 const command={requestId:'legacy_1',node:'request',choice:'promise',reason:'Evidence persisted before schema upgrade.',confidence:70,assistance:'independent'};
@@ -99,6 +100,14 @@ test('QA incremental upgrade preserves real existing attempts, privileges and RP
    assert.equal((await query(db,'read',null)).attempt.revision,1);
   });
   await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_FUNCTION_DRIFT/);
+  // Roll back only the function patch, preserving all existing attempt/evidence rows.
+  await db.exec(rollback);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+  await withService(db,async()=>assert.deepEqual((await query(db,'read',null)).attempt,stored));
+  assert.deepEqual((await db.query('select * from codezero_private.detroid_academic_submissions where submission_id=$1',[evidenceId])).rows[0],evidenceBefore);
+  // A subsequent approved reapplication must still be possible.
+  await db.exec(migration);
+  assert.equal((await fingerprint(db)).hash,'d84a4900c9e0caa68b070a4221a46db1');
  }finally{await db.close();}
 });
 
@@ -151,6 +160,14 @@ test('QA upgrade rejects elevated client RPC/table grants without changing a fun
   await db.exec("revoke execute on function public.detroid_attempt_store(uuid,text,text,bigint,jsonb) from authenticated");
   await db.exec("grant select on codezero_private.detroid_attempts to anon");
   await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_PRIVILEGE_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+ }finally{await db.close();}
+});
+
+test('manual QA rollback refuses a function that has not been upgraded',async()=>{
+ const db=await dbFixture();
+ try{
+  await assert.rejects(()=>db.exec(rollback),/DETROID_QA_ROLLBACK_VERSION_DRIFT/);
   assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
  }finally{await db.close();}
 });
