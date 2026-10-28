@@ -107,6 +107,15 @@ try{
  assert.equal(first,grantId);
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
  pass('owner creates discount with exactly one audit event');
+ // The end timestamp follows the start but has already elapsed; this must
+ // fail on server DB time rather than trusting a stale browser validation.
+ const expiredStart=new Date(Date.now()-120000).toISOString();
+ const expiredEnd=new Date(Date.now()-60000).toISOString();
+ await expectDenied('grant creation rejects a promotion with an already elapsed end date',
+  ()=>query('select public.p0_discount_grant_create($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)',[
+   owner,uuid(67),'user',learner,null,'starter',20,'test_coupon_20',
+   expiredStart,expiredEnd,1]),'INVALID_GRANT');
+
 
  assert.equal((await createGrant(owner,grantId)).rows[0].id,grantId);
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
