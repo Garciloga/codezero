@@ -894,7 +894,31 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /**
+     * Android's system Back should dismiss the mobile navigation disclosure
+     * before changing WebView history. This is Android -> trusted WebView only:
+     * no JavaScript bridge and no changes to role-based navigation permissions.
+     */
     private fun navigateBack() {
+        if (!::browser.isInitialized) {
+            finish()
+            return
+        }
+        val currentUrl = browser.url
+        if (currentUrl != null && isTrustedOrigin(Uri.parse(currentUrl))) {
+            val closeMenu = "(function() {" +
+                "if (window.innerWidth > 900) return false;" +
+                "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
+                "if (!menu) return false;" +
+                "menu.open = false; return true;" +
+                "})()"
+            browser.evaluateJavascript(closeMenu) { result ->
+                if (isFinishing || isDestroyed) return@evaluateJavascript
+                if (result?.trim() == "true") return@evaluateJavascript
+                if (browser.canGoBack()) browser.goBack() else finish()
+            }
+            return
+        }
         if (browser.canGoBack()) browser.goBack() else finish()
     }
 
