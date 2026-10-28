@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "5df292f458190032d222ce63d5a634875da444d9"
+    "commit": "443ed01b67f2add3fcbbe2c4c05bf4354528f2c4"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -17,11 +17,20 @@
     "commit": "fd8be3ca651be71040e143ce688a525cc404cf45"
   },
   "proof": {
-    "method": "SHA-exact recursive GitHub trees at untruncated pinned commits",
-    "changed": 37,
+    "method": "Generated from local Git trees by scripts/detroid-front1-handoff-manifest.mjs",
+    "changed": 39,
     "same": 20,
-    "missing": 12,
+    "missing": 14,
     "divergent": 5,
+    "rereview": [
+      "docs/detroid/chat-workstreams/01-motor.md",
+      "lib/detroid/causal-audit-service.ts",
+      "lib/detroid/exploration-presentation-service.ts",
+      "lib/detroid/saved-comparison-service.ts",
+      "scripts/detroid-front1-handoff-check.mjs",
+      "tests/detroid-legacy-exploration-access.test.mjs",
+      "tests/detroid-private-boundary-matrix.test.mjs"
+    ],
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
     "rls": "NOT_VERIFIED",
@@ -30,21 +39,21 @@
   "missing": [
     {
       "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
-      "from": "dbdd001c83bc3bc361f704e8f5c8c59a7c2cfff7",
+      "from": "6f3dd25c548e36e69b61dffc40d870f65b3de02e",
       "action": "PRESERVE_AS_PROVENANCE_ONLY",
       "reason": "This frozen manifest is not a source artifact for runtime integration."
     },
     {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "4713766251013f83f02abd1f4bef5eef5c5aae35",
+      "from": "90c54cecc823669d39fb0d0c2465b04bb14efabf",
       "action": "COPY_AS_REPORT",
-      "reason": "Handoff provenance and original tests"
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (4713766 -> 90c54ce); re-review required. Previous note: Handoff provenance and original tests"
     },
     {
       "path": "lib/detroid/exploration-presentation-service.ts",
-      "from": "1ecf2eca532b53049bc8d176b1754f6d9265b395",
+      "from": "befeb1a216b54dc0938950a53159e8791facb13d",
       "action": "IMPORT_AFTER_REVIEW",
-      "reason": "Owner-only private exploration authorization, no HTTP endpoints"
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (1ecf2ec -> befeb1a); re-review required. Previous note: Owner-only private exploration authorization, no HTTP endpoints"
     },
     {
       "path": "lib/detroid/private-read-services.ts",
@@ -54,9 +63,15 @@
     },
     {
       "path": "scripts/detroid-front1-handoff-check.mjs",
-      "from": "29e51ee1a06b92fe9b05faab4c84b9236dad9585",
+      "from": "fc8b53e47abfa5cbf697e6c2478f3a6a4d3b0625",
       "action": "OPTIONAL_DEVELOPER_GATE",
-      "reason": "Read-only SHA preflight for integration; do not ship to public runtime."
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (29e51ee -> fc8b53e); re-review required. Previous note: Read-only SHA preflight for integration; do not ship to public runtime."
+    },
+    {
+      "path": "scripts/detroid-front1-handoff-manifest.mjs",
+      "from": "f812f170e527b067cb4bdb009906f890546b5331",
+      "action": "PRESERVE_AS_TOOLING",
+      "reason": "Handoff tooling; not runtime code."
     },
     {
       "path": "tests/detroid-attempt-lifecycle-access.test.mjs",
@@ -83,16 +98,22 @@
       "reason": "Offline synthetic-git QA for companion gate."
     },
     {
+      "path": "tests/detroid-front1-handoff-manifest.test.mjs",
+      "from": "d05d2debc9656cb70d4cfd33e5add7728c2ba219",
+      "action": "IMPORT_TEST_AFTER_REVIEW",
+      "reason": "Regression for front1 code; import together with the code it covers."
+    },
+    {
       "path": "tests/detroid-legacy-exploration-access.test.mjs",
-      "from": "98eb37b3d89665b2f9870ca1f80b086996935fc8",
+      "from": "14e93767af4f37e7dd2f564522ba4f78d3449c62",
       "action": "IMPORT_WITH_LEGACY_AUTH_FIX",
-      "reason": "13 regression tests use completed FIRST_CHAPTER and the original attemptService; red 2/13 before, green 13/13 after the fix with local auxiliary stubs."
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (98eb37b -> 14e9376); re-review required. Previous note: 13 regression tests use completed FIRST_CHAPTER and the original attemptService; red 2/13 before, green 13/13 after the fix with local auxiliary stubs."
     },
     {
       "path": "tests/detroid-private-boundary-matrix.test.mjs",
-      "from": "c24bbde260e60de2c6b75aee474f365a948ea178",
+      "from": "3dc8f4f4b78b64414cfbd493626cc41b102f0359",
       "action": "IMPORT_AFTER_REVIEW",
-      "reason": "Shared three-service strict auth guard"
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (c24bbde -> 3dc8f4f); re-review required. Previous note: Shared three-service strict auth guard"
     },
     {
       "path": "tests/detroid-private-read-services.test.mjs",
@@ -111,16 +132,16 @@
     },
     {
       "path": "lib/detroid/causal-audit-service.ts",
-      "from": "620c0906fb168acc89f6fa87ae071d91345a1bc6",
+      "from": "1b7969ee77ed00f19c56f186bcec4faec9ea9b02",
       "action": "APPLY_STRICT_ACTOR_FIX",
-      "reason": "Destination accepts truthy actor.active, source enforces ===true",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (620c090 -> 1b7969e); re-review required. Previous note: Destination accepts truthy actor.active, source enforces ===true",
       "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412"
     },
     {
       "path": "lib/detroid/saved-comparison-service.ts",
-      "from": "1f1e3b7288df75de3aad9df699211f7fab7961d4",
+      "from": "332f1567a4a0e16b308970703dad815b6bbc09b0",
       "action": "APPLY_FINAL_ACCESS_RECHECK",
-      "reason": "Destination lacks post-policy permission recheck on both attempts",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (1f1e3b7 -> 332f156); re-review required. Previous note: Destination lacks post-policy permission recheck on both attempts",
       "destination": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126"
     },
     {
