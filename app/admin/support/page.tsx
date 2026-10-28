@@ -1,3 +1,4 @@
+import LocalizedContent from '../../components/localization/server';
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {createServerSupabase} from '../../../lib/supabase-server';
@@ -27,7 +28,7 @@ export default async function OperatorTickets({searchParams}:Props){
   if(status)query=query.eq('status',status);
   if(priority)query=query.eq('priority',priority);
   const {data:tickets,count,error}=await query;
-  if(error) return <main className="wrap" role="alert">{t.error}</main>;
+  if(error) return <LocalizedContent><main className="wrap" role="alert">{t.error}</main></LocalizedContent>;
   // Owner-only attribution from trusted profile records; never trust a ticket-supplied plan.
   const customerIds=[...new Set((tickets??[]).map(ticket=>ticket.user_id).filter(Boolean))];
   const {data:customerProfiles,error:customerError}=customerIds.length
@@ -43,7 +44,7 @@ export default async function OperatorTickets({searchParams}:Props){
  
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const overdue=(value:string|null)=>Boolean(value&&Date.parse(value)<Date.now());
-  return <main className="wrap">
+  return <LocalizedContent><main className="wrap">
     <div className="nav"><div><span className="pill">SANDBOX · GARCILOGA SUPPORT</span>
       <h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn secondary" href="/admin/support/reports">Indicadores de SLA</Link><Link className="btn secondary" href="/admin">{t.back}</Link></div></div>
@@ -88,5 +89,5 @@ export default async function OperatorTickets({searchParams}:Props){
       </div>}
     </section>
     <p className="muted">{t.response_sla}</p>
-  </main>;
+  </main></LocalizedContent>;
 }

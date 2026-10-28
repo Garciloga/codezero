@@ -86,9 +86,7 @@ export default function DetroidEnterpriseDashboard({view,locale}:{view:Enterpris
 export function SealedCorporateDashboard({report,locale}:{report:CorporateAnalyticsReport;locale:Locale}){
  const title=useId(),t=copyForEnterprise(locale);
  const labels:Record<CorporateMetricKey,string>={decisionParticipation:t.participation,trainingCoverage:t.coverage,
-  scenarioCompletion:locale==='es'?'Escenarios completados':'Scenario completion',
-  humanReview:locale==='es'?'Revisión humana':'Human review',
-  trainingCompletion:locale==='es'?'Formación completada':'Training completion'};
+  ...({es:{scenarioCompletion:'Escenarios completados',humanReview:'Revisión humana',trainingCompletion:'Formación completada'},en:{scenarioCompletion:'Scenario completion',humanReview:'Human review',trainingCompletion:'Training completion'},pt:{scenarioCompletion:'Cenários concluídos',humanReview:'Revisão humana',trainingCompletion:'Formação concluída'},fr:{scenarioCompletion:'Scénarios terminés',humanReview:'Révision humaine',trainingCompletion:'Formation terminée'}})[locale]};
  const keys=Object.keys(labels) as CorporateMetricKey[];
  if(report.contract!=='detroid.enterprise.analytics/v1'||report.privacy.threshold!==5||report.privacy.percentageGranularity!==10||
   !/^\d{4}-(0[1-9]|1[0-2])$/.test(report.cohortMonth)||keys.some(key=>{

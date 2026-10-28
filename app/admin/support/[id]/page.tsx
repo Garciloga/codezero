@@ -1,3 +1,4 @@
+import LocalizedContent from '../../../components/localization/server';
 import {randomUUID} from 'node:crypto';
 import Link from 'next/link';
 import {supportModuleLabel} from '../../../../lib/support-modules.mjs';
@@ -51,7 +52,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
   const action='/api/admin/support/tickets/action';
   const hidden=()=><input type="hidden" name="ticket_id" value={ticket.id} />;
   const staffName=(id:string|null)=>staff?.find(p=>p.id===id)?.full_name||staff?.find(p=>p.id===id)?.email||id||t.unassigned;
-  return <main className="wrap">
+  return <LocalizedContent><main className="wrap">
     <div className="nav"><div><span className="pill">SANDBOX · #{ticket.id}</span>
       <h1><span translate="no">{ticket.subject}</span></h1>
       <p className="muted">{t.status}: {label(ticket.status)} · {t.priority}: {label(ticket.priority)}
@@ -164,5 +165,5 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
         {e.new_value&&' → '+label(e.new_value)}
       </p>)}
     </section>
-  </main>;
+  </main></LocalizedContent>;
 }

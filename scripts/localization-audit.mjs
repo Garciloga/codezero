@@ -3,7 +3,7 @@ import ts from 'typescript';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {inlineBundle,runtimeReachable,isUnreleasedNarrative,firstChapterCoverage} from './localization-coverage.mjs';
+import {inlineBundle,runtimeReachable,isUnreleasedNarrative,firstChapterCoverage,chapterPackCoverage} from './localization-coverage.mjs';
 const attrs=new Set(['aria-label','aria-description','aria-valuetext','title','alt','placeholder','label']);
 // Use repository-relative POSIX paths for exceptions and release gates on every OS.
 export const normalizedAuditPath=file=>file.replaceAll('\\','/');
@@ -42,6 +42,16 @@ export function audit(root='.'){
   ?firstChapterCoverage(fs.readFileSync(path.join(root,campaign),'utf8'),fs.readFileSync(path.join(root,presenter),'utf8'))
   :{covered:new Set(),issues:[]};
  for(const source of narrative.issues)problems.push({file:campaign,locale:'structure',source});
+ const keyedCoverage=new Map(),draftPacks=[];
+ for(let chapter=2;chapter<=24;chapter++){
+  const suffix=String(chapter).padStart(2,'0'),file='lib/detroid/scenarios/chapter-'+suffix+'.ts',packFile='lib/detroid/scenarios/translations/chapter-'+suffix+'.ts';
+  if(!relativeFiles.includes(file)||!relativeFiles.includes(packFile))continue;
+  const coverage=chapterPackCoverage(fs.readFileSync(path.join(root,file),'utf8'),fs.readFileSync(path.join(root,packFile),'utf8'),chapter);
+  for(const source of coverage.issues)problems.push({file:packFile,locale:'structure',source});
+  keyedCoverage.set(file,coverage.sourceCovered);keyedCoverage.set(packFile,coverage.packCovered);
+  draftPacks.push({chapter,locales:['en','pt','fr'],complete:coverage.issues.length===0,approval:'pending_human_review'});
+ }
+
  for(const item of JSON.parse(fs.readFileSync(path.join(root,'lib/learning-companions.json')))) for(const field of ['title','steps','failure','challenge']) { checked++; for(const lang of locales) if(!catalogs[lang][item[field]]) problems.push({file:'lib/learning-companions.json',locale:lang,source:item[field]}); }
  // Snapshots of published authored content are audited too; live DB edits must refresh these.
  for (const file of ['localization-curriculum-source.json','localization-faq-source.json']) {
@@ -53,14 +63,14 @@ export function audit(root='.'){
   for(const source of analysis.inlineProblems)problems.push({file:relative,locale:'structure',source});
   for(const s of analysis.strings){
    checked++;
-   if(ignored[relative]?.includes(s)||(relative===campaign&&narrative.covered.has(s)))continue;
+   if(ignored[relative]?.includes(s)||(relative===campaign&&narrative.covered.has(s))||keyedCoverage.get(relative)?.has(s))continue;
    for(const lang of locales)if(!Object.hasOwn(catalogs[lang],s)||!catalogs[lang][s]?.trim())problems.push({file:relative,locale:lang,source:s});
   }
  }
  const unreleased=problems.filter(p=>isUnreleasedNarrative(p.file,reachable));
  const active=problems.filter(p=>!isUnreleasedNarrative(p.file,reachable));
  const warnings=active.filter(p=>translationGate(p.file)==='warning');
- return {checked,problems:active.filter(p=>translationGate(p.file)==='error'),warnings,unreleased};
+ return {checked,problems:active.filter(p=>translationGate(p.file)==='error'),warnings,unreleased,draftPacks};
 }
 if(process.argv[1]&&fileURLToPath(import.meta.url)===path.resolve(process.argv[1])){
  const result=audit();if(result.warnings.length)console.warn(`Inactive modules: ${result.warnings.length} pending translations`);for(const x of result.problems)console.error(`${x.locale} ${x.file}: ${x.source.slice(0,120)}`);

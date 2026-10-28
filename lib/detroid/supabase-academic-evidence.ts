@@ -1,6 +1,6 @@
 import 'server-only';
 import {DETROID_ACADEMIC_ACTIVITY_KEY} from './academic-receipt.ts';
-import {chapterRubric} from './chapter-academics';
+import {chapterRubric,releasedEvidenceMapping} from './chapter-academics';
 import {feedbackCursor,validAcademicFeedback,type AcademicFeedback} from './academic-feedback.ts';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Actor,Attempt} from './attempt-service';
@@ -13,6 +13,7 @@ export function supabaseAcademicEvidence(client:Pick<SupabaseClient,'rpc'>){
   return async(actor:Actor,attempt:Attempt,input:AcademicEvidenceInput):Promise<AcademicEvidenceReceipt>=>{
     if(!actor.active||attempt.ownerId!==actor.id||attempt.organizationId!==null)throw Error('FORBIDDEN');
     if(!decodeAcademicEvidence(input))throw Error('INVALID_EVIDENCE_SUBMISSION');
+    if(!releasedEvidenceMapping(attempt.scenarioId,attempt.scenarioVersion))throw Error('DETROID_ACTIVITY_UNAVAILABLE');
     const rubric=chapterRubric(attempt.scenarioId,attempt.scenarioVersion);
     if(rubric&&rubric.reviewStatus!=='approved')throw Error('DETROID_ACTIVITY_UNAVAILABLE');
     const {data,error}=await client.rpc(rubric?'submit_detroid_chapter_evidence':'submit_detroid_case_evidence',{

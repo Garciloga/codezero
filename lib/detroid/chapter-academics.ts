@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 import {runtimeChapter} from './chapter-runtime.ts';
-import {CHAPTER_RUBRICS} from './chapter-rubrics.ts';
+import {APPROVED_CHAPTER_RUBRICS as CHAPTER_RUBRICS} from './approved-chapter-rubrics.ts';
 import {CHAPTER_RELEASES} from './chapter-runtime.ts';
 import {FIRST_CHAPTER_EVIDENCE_MAPPING} from './evidence-mapping.ts';
 import {DETROID_CASE_ACTIVITY} from './academic-evidence.ts';

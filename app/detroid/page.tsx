@@ -25,5 +25,5 @@ export default async function DetroidPage({searchParams}:{searchParams:Promise<R
  const submission=session.plan==='starter'&&initial?.finished?await session.service.submission(session.actor,initial.id):null;
  const dashboard=session.plan==='starter'?personalStarterDashboard(initial,submission):null;
  if(!await session.revalidate())notFound();
- return <main className="wrap">{dashboard&&<PrismaStarterDashboard {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
+ return <main className="wrap">{dashboard&&<PrismaStarterDashboard locale={locale} {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} chapter={Number(params.chapter??1)} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
 }

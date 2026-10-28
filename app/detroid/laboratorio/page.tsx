@@ -1,3 +1,4 @@
+import LocalizedContent from '../../components/localization/server';
 import {prismaManagementEnabled} from '../../../lib/detroid/enterprise/management-server';
 import {notFound,redirect} from 'next/navigation';
 import {corporatePrismaSession,prismaLaboratoryEnabled} from '../../../lib/detroid/enterprise/runtime-server';
@@ -13,9 +14,9 @@ export default async function PrismaLaboratory({searchParams}:{searchParams:Prom
  const session=await corporatePrismaSession();if(!session)redirect('/login');
  try{
   const [report,{locale}]=await Promise.all([session.analytics.report(session.actorId,org,month),localeContext()]);
-  return <main className="wrap">{prismaManagementEnabled()&&<a href="/detroid/gestion">Gestionar laboratorio y asignaciones</a>}<SealedCorporateDashboard report={report} locale={locale}/></main>;
+  return <LocalizedContent><main className="wrap">{prismaManagementEnabled()&&<a href="/detroid/gestion">Gestionar laboratorio y asignaciones</a>}<SealedCorporateDashboard report={report} locale={locale}/></main></LocalizedContent>;
  }catch(error){
   if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();
-  return <main className="wrap"><p role="status">El informe sellado no está disponible. Vuelve a consultar más tarde.</p></main>;
+  return <LocalizedContent><main className="wrap"><p role="status">El informe sellado no está disponible. Vuelve a consultar más tarde.</p></main></LocalizedContent>;
  }
 }

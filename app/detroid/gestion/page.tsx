@@ -1,10 +1,11 @@
+import {translatedMetadata} from '../../../lib/localization/metadata';
 import {notFound,redirect} from 'next/navigation';
 import {prismaManagementEnabled,corporateManagementSession} from '../../../lib/detroid/enterprise/management-server';
 import {decodeManagementRead} from '../../../lib/detroid/enterprise/management-http';
 import ManagementWorkbench from '../../components/detroid/management-workbench';
 import type {ManagementCommand} from '../../../lib/detroid/enterprise/management';
 export const dynamic='force-dynamic';
-export const metadata={title:'Gestión Prisma · Garciloga',robots:{index:false,follow:false}};
+export async function generateMetadata(){return translatedMetadata({title:'Gestión Prisma · Garciloga',robots:{index:false,follow:false}});}
 export default async function ManagementPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  if(!prismaManagementEnabled())notFound();
  const params=await searchParams,q=new URLSearchParams();for(const [key,value]of Object.entries(params)){if(typeof value!=='string')notFound();q.set(key,value);}

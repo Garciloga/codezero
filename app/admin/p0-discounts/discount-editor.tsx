@@ -1,4 +1,6 @@
 'use client';
+import LocalizedContent from '../../components/localization/client';
+import {useLanguage} from '../../components/localization/provider';
 import {useCallback,useEffect,useRef,useState} from 'react';
 
 type Grant={id:string;scope:'user'|'team';target_user_id:string|null;organization_id:string|null;plan_name:'starter'|'pro';percent_off:number;active:boolean;starts_at:string;expires_at:string|null;redemptions:number;max_redemptions:number|null};
@@ -14,9 +16,11 @@ const errorDescription=(code:string)=>({
  DISCOUNT_GRANTS_UNAVAILABLE:'No se puede consultar el registro privado de descuentos.',
  REVOKE_REQUIRES_REVIEW:'No fue posible confirmar la revocación.',
 } as Record<string,string>)[code]??('Operación no completada: '+code);
-const timestamp=(s:string)=>new Date(s).toLocaleString('es-MX');
+
 const localToIso=(v:string)=>v?new Date(v).toISOString():null;
 export default function DiscountEditor(){
+ const {t,locale}=useLanguage();
+ const timestamp=(s:string)=>new Date(s).toLocaleString(locale==='es'?'es-MX':locale);
  const [grants,setGrants]=useState<Grant[]>([]);
  const [state,setState]=useState<'loading'|'ready'|'saving'>('loading');
  const [error,setError]=useState('');
@@ -58,7 +62,7 @@ export default function DiscountEditor(){
   finally{setState('ready');}
  }
  async function revoke(id:string){
-  if(!window.confirm('¿Revocar este descuento de prueba? No modifica compras anteriores.'))return;
+  if(!window.confirm(t('¿Revocar este descuento de prueba? No modifica compras anteriores.')))return;
   setState('saving');setError('');
   try{
    const res=await fetch('/api/admin/p0-discounts',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'revoke',grantId:id})});
@@ -67,7 +71,7 @@ export default function DiscountEditor(){
   }catch(e){setError(errorDescription(e instanceof Error?e.message:'REVOKE_REQUIRES_REVIEW'));}
   finally{setState('ready');}
  }
- return <>
+ return <LocalizedContent>
   <section className="card"><h2>Nueva autorización</h2>
    <form onSubmit={send} style={{display:'grid',gap:14}}>
     <div className="grid grid2">
@@ -94,5 +98,5 @@ export default function DiscountEditor(){
     </article>)}
    </div>}
   </section>
- </>;
+ </LocalizedContent>;
 }

@@ -108,7 +108,7 @@ export function runtimeReachable(root,files){
  return new Set([...reached].map(f=>path.relative(root,f).replaceAll('\\','/')));
 }
 export function isUnreleasedNarrative(file,reachable){
- return /^lib\/detroid\/scenarios\/(?:editorial-chapters\/)?chapter-(?:0[2-9]|1\d|2[0-4])\.ts$/.test(file)&&!reachable.has(file);
+ return (/^lib\/detroid\/scenarios\/(?:editorial-chapters\/)?chapter-(?:0[2-9]|1\d|2[0-4])\.ts$/.test(file)||['lib/detroid/chapter-rubrics.ts','lib/detroid/scenarios/career-routes.ts'].includes(file))&&!reachable.has(file);
 }
 /** Verify the server-only first chapter presenter against actual node/choice IDs.
  * No scenario text is copied into a client catalog or evaluated as code. */
@@ -125,4 +125,51 @@ export function firstChapterCoverage(campaignSource,presenterSource){
   }
  }
  return {covered,issues};
+}
+
+/** Read literal constants without evaluating repository code. Supports local
+ * metadata spreads used by translation packs; calls/imported values fail closed. */
+export function literalConstants(source){
+ const tree=ts.createSourceFile('translations.ts',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TS),values=new Map();
+ function read(node){
+  node=unwrap(node);if(!node)return undefined;
+  if(ts.isIdentifier(node))return values.get(node.text);
+  if(ts.isArrayLiteralExpression(node)){
+   const result=[];for(const item of node.elements){const spread=ts.isSpreadElement(item),v=read(spread?item.expression:item);if(v===undefined||spread&&!Array.isArray(v))return undefined;result.push(...(spread?v:[v]));}return result;
+  }
+  if(ts.isObjectLiteralExpression(node)){
+   const result={};for(const prop of node.properties){
+    if(ts.isSpreadAssignment(prop)){const v=read(prop.expression);if(!v||typeof v!=='object'||Array.isArray(v))return undefined;for(const [k,x]of Object.entries(v))Object.defineProperty(result,k,{value:x,enumerable:true,configurable:true});}
+    else{if(!ts.isPropertyAssignment(prop))return undefined;const k=name(prop.name),v=read(prop.initializer);if(k===null||v===undefined)return undefined;Object.defineProperty(result,k,{value:v,enumerable:true,configurable:true});}
+   }return result;
+  }
+  return literalObject(node);
+ }
+ function visit(node){if(ts.isVariableDeclaration(node)&&ts.isIdentifier(node.name)){const v=read(node.initializer);if(v!==undefined)values.set(node.name.text,v);}ts.forEachChild(node,visit);}
+ visit(tree);return values;
+}
+/** Full keyed coverage, not an exemption for a translation directory. New,
+ * missing, orphan, blank or mismatched entries remain blocking failures. Draft
+ * coverage is recorded separately from linguistic approval/publication. */
+export function chapterPackCoverage(chapterSource,packSource,chapterNumber){
+ const suffix=String(chapterNumber).padStart(2,'0'),scenario=variableLiteral(chapterSource,'CHAPTER_'+suffix),constants=literalConstants(packSource);
+ const sourceCovered=new Set(),packCovered=new Set(),issues=[];
+ if(!scenario?.nodes||!scenario.id||!Number.isSafeInteger(scenario.version))return {sourceCovered,packCovered,issues:['NARRATIVE_SOURCE_UNREADABLE:'+suffix]};
+ const expected={titles:Object.fromEntries(scenario.nodes.map(n=>[n.id,n.title])),choices:Object.fromEntries(scenario.nodes.flatMap(n=>(n.choices??[]).map(c=>[n.id+'.'+c.id,c.label])))};
+ for(const lang of languages){
+  const pack=constants.get('CHAPTER_'+suffix+'_'+lang.toUpperCase());
+  if(!pack||pack.locale!==lang||pack.scenario!==scenario.id||pack.version!==scenario.version||pack.status!=='draft_needs_review'){issues.push('NARRATIVE_PACK_IDENTITY:'+suffix+':'+lang);continue;}
+  for(const group of ['titles','choices']){
+   const content=pack[group];
+   if(!content||Array.isArray(content)||typeof content!=='object'){issues.push('NARRATIVE_PACK_GROUP:'+suffix+':'+lang+':'+group);continue;}
+   for(const key of Object.keys(content))if(!Object.hasOwn(expected[group],key))issues.push('NARRATIVE_PACK_ORPHAN:'+suffix+':'+lang+':'+group+':'+key);
+   for(const [key,original]of Object.entries(expected[group])){
+    const translated=content[key];
+    if(typeof translated!=='string'||!translated.trim()||placeholders(translated)!==placeholders(original))issues.push('NARRATIVE_PACK_TEXT:'+suffix+':'+lang+':'+group+':'+key);
+    else packCovered.add(translated.replace(/\s+/g,' ').trim());
+   }
+  }
+ }
+ if(!issues.length)for(const group of Object.values(expected))for(const text of Object.values(group))sourceCovered.add(text.replace(/\s+/g,' ').trim());
+ return {sourceCovered,packCovered,issues,approval:'pending_human_review'};
 }

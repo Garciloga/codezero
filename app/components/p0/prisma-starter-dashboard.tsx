@@ -1,3 +1,5 @@
+import type {Locale} from '../../../lib/localization/shared';
+import LocalizedContent from '../localization/server';
 import Link from 'next/link';
 import {Activity,ArrowUpRight,BookOpenCheck,ChartNoAxesCombined,LockKeyhole,ShieldCheck,Target} from 'lucide-react';
 import styles from './prisma-starter-dashboard.module.css';
@@ -14,13 +16,13 @@ export type PrismaStarterEvidence={
  strengths:readonly {key:string;title:string;level:number}[];
  updatedAt:string|null;
 };
-type Props={evidence:PrismaStarterEvidence;unlockedChapterId:string;hiddenChapterCount:number;chapterHref:string};
+type Props={evidence:PrismaStarterEvidence;unlockedChapterId:string;hiddenChapterCount:number;chapterHref:string;locale?:Locale};
 /**
  * Server-rendered view model only. Callers must enforce billing entitlements and
  * tenant/position access before loading or passing any evidence.
  * Do not render locked chapter titles, user IDs, or certification claims.
  */
-export default function PrismaStarterDashboard({evidence,unlockedChapterId,hiddenChapterCount,chapterHref}:Props){
+export default function PrismaStarterDashboard({evidence,unlockedChapterId,hiddenChapterCount,chapterHref,locale='es'}:Props){
  if(!evidence||evidence.chapterId!==unlockedChapterId||!Number.isSafeInteger(evidence.totalStages)||evidence.totalStages<1
  ||!Number.isSafeInteger(evidence.completedStages)||evidence.completedStages<0||evidence.completedStages>evidence.totalStages
  ||!Number.isSafeInteger(evidence.reviewedDecisions)||evidence.reviewedDecisions<0
@@ -31,9 +33,9 @@ export default function PrismaStarterDashboard({evidence,unlockedChapterId,hidde
  const label=evidence.chapterTitle.trim()||'Tu capítulo de Prisma';
  const isReady=evidence.completedStages===evidence.totalStages;
  const validUpdate=evidence.updatedAt&&Number.isFinite(Date.parse(evidence.updatedAt))
-  ?new Date(evidence.updatedAt).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'})
+  ?new Date(evidence.updatedAt).toLocaleDateString(locale==='es'?'es-MX':locale,{day:'numeric',month:'short',year:'numeric'})
   :null;
- return <section className={styles.root} aria-labelledby="prisma-starter-title">
+ return <LocalizedContent><section className={styles.root} aria-labelledby="prisma-starter-title">
   <header className={styles.hero}>
    <div className={styles.heroText}>
     <span className={styles.eyebrow}><Activity size={14} aria-hidden="true"/> GARCILOGA PRISMA · STARTER</span>
@@ -72,5 +74,5 @@ export default function PrismaStarterDashboard({evidence,unlockedChapterId,hidde
    <Link prefetch={false} href="/pricing" className={styles.secondary}>Explorar planes <ArrowUpRight size={16} aria-hidden="true"/></Link>
   </section>}
   {validUpdate&&<p className={styles.footer}>Última evidencia registrada: {validUpdate}. Los resultados reflejan prácticas simuladas, no desempeño laboral real.</p>}
- </section>;
+ </section></LocalizedContent>;
 }
