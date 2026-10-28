@@ -41,7 +41,7 @@ test('canonical BI and activity labels render in the selected locale without rel
  assert.match(bi,/t\(selected\.unit\)/);
  const chart=read('app/components/orbit-chart.tsx');
  assert.match(chart,/chartObservations\(points\)/);
- assert.match(chart,/const scale=Number\.isFinite\(max\)&&max>0\?max:1/);
+ assert.match(chart,/const scale=Number\.isFinite\(max\)&&max>0\?Math\.max\(max,observedMax\):observedMax/);
  assert.match(chart,/useLanguage/);
  assert.doesNotMatch(bi,/createAdminSupabase|\.rpc\(/);
 });
