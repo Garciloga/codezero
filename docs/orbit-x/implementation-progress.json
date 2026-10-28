@@ -8,8 +8,8 @@
   "totalCodeDeliverables": 38,
   "counts": {
     "implemented": 29,
-    "partial": 8,
-    "missing": 1
+    "partial": 9,
+    "missing": 0
   },
   "codeCoveragePercentage": 76.3,
   "excludedReviewDocumentationAndValidationCheckpoints": [
@@ -37,11 +37,16 @@
       "id": "OX-06",
       "phase": "Inventario y arquitectura",
       "deliverable": "Consolidación del CSS histórico duplicado",
-      "implementation": "missing",
+      "implementation": "partial",
       "evidence": [
-        "docs/orbit-x/inventory.json"
+        "docs/orbit-x/inventory.json",
+        "PR #285 feat/orbit-x-f1-design-system",
+        "app/executive-structure-20261022.css (F1 branch)",
+        "scripts/orbit-x-style-audit.mjs (F1 branch)",
+        "tests/orbit-x-design-system.test.mjs (F1 branch)",
+        "docs/orbit-x/workstreams/01-design-system.md (F1 branch)"
       ],
-      "note": "Consolidación del CSS heredado pendiente."
+      "note": "Consolidación conservadora iniciada en PR #285 DRAFT: se eliminaron dos radios redundantes de .gx-kpi y .gx-mission en Executive Structure, preservando las declaraciones posteriores, temas, accesibilidad y logotipo. Auditor CSS ampliado para distinguir valores idénticos y overrides; muestra de 8 hojas/608 declaraciones con 9/9 verificaciones aisladas. Pendientes: auditoría total, pruebas de cascada computada PC/Android/WebView y certificación de integración; el cambio de F1 NO está fusionado a maestro."
     },
     {
       "id": "OX-07",
