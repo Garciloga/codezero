@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **73% (+3 puntos porcentuales desde la entrega anterior de 70%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **77% (+4 puntos porcentuales desde la entrega anterior de 73%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -34,7 +34,7 @@
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-browser-runner.test.mjs tests/orbit-x-f3-review-config.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs tests/orbit-x-f3-browser-runner.test.mjs tests/orbit-x-f3-review-config.test.mjs tests/orbit-x-f3-viewport-client.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -171,3 +171,15 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Pendientes:** `node --test` en checkout completo, `npm run typecheck`, Next build, Chromium visual funcional, Android Gradle/SDK completo, TalkBack, pruebas de gestos y APK en teléfono. No usar GitHub Actions pagadas.
 
 **Progreso estimado F3: 73% (+3 pp desde 70%)**. Sin cambios al avance global Orbit X. PR #287 permanece DRAFT, sin merge, despliegue ni distribución.
+
+## Continuación F3 · estabilidad del teclado entre campos (28/10/2026)
+
+- **Problema confirmado por código:** `app/components/mobile-viewport.tsx` reiniciaba `baselineHeight` cuando `editing=false` en el instante entre `focusout` y `focusin`. Algunos WebViews reducen `window.innerHeight` al mostrar el teclado; por eso el siguiente campo podía dejar de reconocer la oclusión y volver a mostrar el dock debajo del teclado.
+- **Corrección en `lib/mobile-viewport.ts`:** nuevo `nextMobileViewportBaseline` conserva la referencia de altura no ocluida mientras la ventana visual esté reducida, incluso si el foco cambia. Solo reajusta la referencia al recuperar casi toda la altura visible (tolerancia 24 px) o si cambia significativamente el ancho de pantalla (>40 px, orientación).
+- **Corrección en `app/components/mobile-viewport.tsx`:** usa esa función pura para actualizar la referencia; descarta un marcador de teclado que quedó activado cuando el usuario aplica pinch zoom sobre un editor, sin tratar el zoom como un teclado real.
+- **Regresiones nuevas ejecutadas:** siete pruebas de baseline añadidas a `tests/orbit-x-f3-viewport.test.mjs` (ahora 15); cuatro pruebas de integración aislada añadidas en `tests/orbit-x-f3-viewport-client.test.mjs`, que ejecutan el efecto real transpilado y simulan los eventos `focusin`, `focusout`, `resize`, rotación y cambio de escala.
+- **Evidencia local verificable:** `node --test tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-viewport-client.test.mjs` → **19 PASS, 0 FAIL** en Node 22.16.0. Los blobs Git **identifican byte a byte** los archivos fuente y de test contra GitHub: `lib/mobile-viewport.ts` (`cde0e92e8b28cb2d6280a7b162db8a57389a694e`), `app/components/mobile-viewport.tsx` (`eb43b5849b1fa7e5bc86f69423fc6a0f8cea0e0d`), prueba pura (`1933786571f3ed90d559c13c3bf4f332108d9d78`) y prueba de efecto (`bbca57b9a2c6a86c5525cf55e907d71d24207035`).
+- **Alcance:** ejecución aislada del código real mediante TypeScript + mocks de browser/React, **no** un checkout integral de Next.js ni una prueba en WebView, Android físico o APK. No se pueden deducir métricas de rendimiento, comportamiento de un teclado real o certificación visual de estas pruebas.
+- **Contrato de fuente adicional:** `tests/orbit-x-f3-mobile-contract.test.mjs` ahora verifica el nuevo cálculo y prohíbe el borrado de la referencia al desenfocar.
+
+**Progreso estimado F3: 77% (+4 pp desde 73%)**. Sigue DRAFT, sin fusionar ni desplegar. No cambió el avance global Orbit X.
