@@ -459,3 +459,20 @@ No hay nuevas migraciones, no hay escritura a Supabase remoto, no se tocó `detr
 **Entrega a Frente 6:** reconciliar ambos archivos de linaje y la fixture integral junto con los hardenings previos de cronología, permisos y cobertura de actores. Después ejecutar suite corporativa completa, typecheck del monorepo, integración PostgreSQL transaccional, aislamiento por tenant y revisión humana sin autocertificación. No fusionar ni desplegar desde este frente.
 
 **Recuento documental:** de 246 casos definidos anteriores se añaden ocho, total **254 casos focalizados documentados**, con **112 PASS ejecutados conjuntamente en este ciclo**. El PR #262 permanece DRAFT y el avance global Detroid se conserva en la referencia **27%** hasta certificación real.
+
+## Maestro 3 · 27 oct 2026 — primera ejecución en checkout integral
+
+**Contexto:** primer clon real de `Garciloga/codezero` con dependencias (`npm ci`, Node 22.23.4). Rama `feat/detroid-chat-04-corporativo`, base `97d181a`. Las cifras "definidas / NOT RUN" de ciclos previos quedan sustituidas por esta ejecución.
+
+**Resultados reales:** `tsc --noEmit` **0 errores**. `node --experimental-strip-types --test tests/*detroid*.test.mjs` → antes del cambio **384 PASS / 2 FAIL**; después **387/387 PASS** (33 archivos, incluye `integrity-gate` con dependencias reales).
+
+**Análisis de las 2 fallas (no eran huecos de seguridad):** ambos snapshots ya se bloqueaban, pero en `lineage-preflight`, que corre primero y colapsa a `INVALID_LINKS`:
+- `rejects closed assignment before graph terminal`: el fixture borraba las decisiones pero dejaba una entrega con `decisionSequences:[1]` → `INVALID_SUBMISSIONS`. Se aísla el caso (`evaluation=null`) para que llegue a `INVALID_CLOSURE`, y se añade un caso nuevo que fija el bloqueo de linaje con entrega colgante.
+- `rejects an invalid needs_changes outcome…`: el linaje lo rechaza como `INVALID_REVIEW_RUBRICS`. La aserción ahora exige ese motivo exacto y `blocked/INVALID_LINKS` del gate.
+El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
+
+**Deuda documentada:** el gate oculta el motivo de linaje tras `INVALID_LINKS`. Para dashboards/soporte conviene exponer `lineageFailures` en un contrato v2 (cambio de forma; requiere acuerdo con maestro 4).
+
+**Suite global:** timeout a 280 s; 3 fallas ajenas a Detroid, idénticas en la rama 03 (marca, menú, traducciones).
+
+**Sigue BLOCKED:** adaptadores SQL transaccionales, RLS, revocación atómica y concurrencia real; ninguna migración remota ejecutada. PR #262 DRAFT, sin merge ni despliegue.

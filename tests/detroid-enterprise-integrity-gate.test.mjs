@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {verifyCorporateIntegrity} from '../lib/detroid/enterprise/integrity-gate.ts';
+import {inspectCorporateLineage} from '../lib/detroid/enterprise/lineage-preflight.ts';
 import {editorialHash} from '../lib/detroid/enterprise/versioning.ts';
 
 function fixture(){
@@ -30,7 +31,8 @@ test('rejects an attacker who writes the same fabricated hash to both journals',
 test('rejects an invalid transition even with a newly calculated hash',()=>{const x=fixture();x.assignment.decisions[0].command.choice='nonexistent';assert.ok(errors(x).includes('INVALID_GRAPH'));});
 test('rejects cycles in a modified scenario even after matching hashes',()=>{const x=fixture();x.editorial.content.scenario.nodes[0].choices[0].next='start';x.editorial.contentHash=editorialHash(x.editorial.content);x.assignment.scenarioHash=x.editorial.contentHash;assert.ok(errors(x).includes('INVALID_GRAPH'));});
 test('rejects role-not-authorized despite valid replay',()=>{const x=fixture();x.editorial.content.bindings.nodeActors.start=['analyst'];x.editorial.contentHash=editorialHash(x.editorial.content);x.assignment.scenarioHash=x.editorial.contentHash;assert.ok(errors(x).includes('INVALID_DECISION_ROLE'));});
-test('rejects closed assignment before graph terminal',()=>{const x=fixture();x.assignment.decisions=[];x.assignment.audit=x.assignment.audit.filter(e=>e.action!=='decide').map((e,i)=>({...e,sequence:i+1}));x.assignment.revision=3;assert.ok(errors(x).includes('INVALID_CLOSURE'));});
+test('rejects closed assignment before graph terminal',()=>{const x=fixture();x.assignment.decisions=[];x.assignment.audit=x.assignment.audit.filter(e=>e.action!=='decide').map((e,i)=>({...e,sequence:i+1}));x.assignment.revision=3;x.evaluation=null;assert.ok(errors(x).includes('INVALID_CLOSURE'));});
+test('premature closure with a dangling deliverable is blocked at lineage before replay',()=>{const x=fixture();x.assignment.decisions=[];x.assignment.audit=x.assignment.audit.filter(e=>e.action!=='decide').map((e,i)=>({...e,sequence:i+1}));x.assignment.revision=3;assert.deepEqual(inspectCorporateLineage(x).failures,['INVALID_SUBMISSIONS']);assert.deepEqual(verifyCorporateIntegrity(x),{status:'blocked',failures:['INVALID_LINKS']});});
 test('rejects missing audit entries',()=>{const x=fixture();x.assignment.audit.pop();assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
 test('rejects out-of-order audit sequence',()=>{const x=fixture();x.assignment.audit[2].sequence=9;assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
 test('rejects decisions attributed to a different actor in the audit',()=>{const x=fixture();x.assignment.audit[2].actorId='member_2';assert.ok(errors(x).includes('INVALID_TEAM_AUDIT'));});
@@ -50,7 +52,7 @@ test('rejects duplicate evaluation audit request identifiers',()=>{const x=fixtu
 test('rejects a review audit before an actual submission',()=>{const x=fixture();x.evaluation.audit[0].action='review';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a submit audit attributed to the wrong participant',()=>{const x=fixture();x.evaluation.audit[0].actorId='reviewer_1';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects a review audit attributed to a different reviewer',()=>{const x=fixture();x.evaluation.audit[1].actorId='impostor';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
-test('rejects an invalid needs_changes outcome paired with a completed review',()=>{const x=fixture();x.evaluation.submissions[0].status='needs_changes';assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
+test('rejects an invalid needs_changes outcome paired with a completed review',()=>{const x=fixture();x.evaluation.submissions[0].status='needs_changes';assert.deepEqual(inspectCorporateLineage(x).failures,['INVALID_REVIEW_RUBRICS']);assert.deepEqual(verifyCorporateIntegrity(x),{status:'blocked',failures:['INVALID_LINKS']});});
 test('rejects a submission revision inconsistent with its audit history',()=>{const x=fixture();x.evaluation.submissions[0].revision=1;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('rejects audit events for a participant with no submission',()=>{const x=fixture();x.evaluation.audit.push({sequence:3,requestId:'orphan_1',actorId:'member_2',action:'submit',participantId:'member_2'});x.evaluation.revision=3;assert.ok(errors(x).includes('INVALID_EVALUATION_AUDIT'));});
 test('accepts a legitimate request-changes then resubmit-review cycle',()=>{const x=fixture();x.evaluation.audit[1].reviewOutcome='needs_changes';x.evaluation.audit.push({sequence:3,requestId:'resubmit_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:50:00.000Z'},{sequence:4,requestId:'rereview_1',actorId:'reviewer_2',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T21:00:00.000Z'});x.evaluation.revision=4;x.evaluation.submissions[0].revision=4;x.evaluation.submissions[0].review.reviewerId='reviewer_2';x.evaluation.submissions[0].submittedAt='2026-10-27T20:50:00.000Z';x.evaluation.submissions[0].review.reviewedAt='2026-10-27T21:00:00.000Z';assert.equal(verifyCorporateIntegrity(x).status,'compatible');});
