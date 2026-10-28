@@ -340,3 +340,29 @@ La alternativa textual del árbol contenía un botón para seleccionar un nodo c
 Se mantiene el aislamiento en el PR #286 DRAFT. Ningún cambio a la rama maestra, motores, permisos/RLS, Stripe, Supabase remoto, Android nativo, PR #262, rutas futuras ni producción.
 
 **Avance independiente estimado: F2 88% (+1 pp desde el 87% anterior).** El aumento se limita a la corrección funcional y la preparación de pruebas; sigue bloqueada la validación ReactDOM/Next/Android antes de cerrar.
+
+
+## Decimotercera entrega · mismo contrato de visibilidad en inspector y árbol (2026-10-28)
+
+### Problema real corregido
+
+\`decision-tree.tsx\` ocultaba correctamente las alternativas del punto actual a menos que el nodo autorizado tuviera \`decision === null\`, mientras que \`decision-inspector-model.ts\` usaba el chequeo más permisivo \`!decision\`. Por tanto, una proyección incompleta con \`decision\` omitida o \`undefined\` podía mostrar etiquetas en el inspector mientras el árbol y la vista móvil las ocultaban. **No se trataba de una vulneración demostrada del gate del servidor**, sino de una inconsistencia de presentación y defensa en profundidad.
+
+### Código y aislamiento
+
+- \`decision-inspector-model.ts\`: se importa \`canExposeCurrentChoiceLabels\` y se sustituye el predicado duplicado por \`const current=canExposeCurrentChoiceLabels(path,selected)\`. Ahora se comparte la validación estricta de nodo actual, índice histórico, estado, intento finalizado y \`decision === null\`. No se altera la autorización server, RLS o canon de decisiones.
+- \`decision-inspector-guard.test.mjs\`: 9 tests nuevos contra el modelo real: caso válido, propiedad ausente, \`undefined\`, decisión registrada, recorrido finalizado, ID actual distinto, estado histórico/finalizado, selección histórica y recorridos vacíos. Aseguran que \`current\` y la lista de alternativas del inspector concuerden con el guard usado por árbol/etapas y no serialicen \`next\`, \`delta\` ni metadatos de futuras rutas.
+
+### Ejecución y evidencias
+
+- Test real local en \`/mnt/data/orbit-f2-check\`: \`node --experimental-strip-types --test ./*.test.mjs\` → **94 PASS / 0 FAIL** (85 anteriores + 9 nuevos).
+- Copias de los dos archivos GitHub probados, verificados mediante \`git hash-object\`: modelo \`93c437a6b00cd3f4a5009f2215d6a23967aaef47\`; prueba \`5719ebedccdafaf222a9f0ae9422b8e70a772692\`. Coinciden con blobs GitHub; \`tree-projection.ts\` de la prueba local usa el mismo algoritmo \`clampTreeIndex\` original, pero el archivo de apoyo es parcial.
+- \`tsc --noEmit --strict\` (TypeScript local) → **PASS aislado** para el modelo y el guard con declaración \`Journey\` mínima de pruebas en un árbol temporal separado. No equivale al typecheck del repo contra las fuentes canónicas reales.
+- **10/10 inspecciones estáticas PASS** contra blobs GitHub: predicado compartido, casos regresivos y ausencia de serialización de rutas futuras.
+- **Aún pendientes:** nueve tests \`ReactDOMServer\` preparados sin ejecución por dependencias React/ReactDOM ausentes, build Next y typecheck completo, QA táctil/lector de pantalla y Android real, autorización remota y reconciliación con la rama maestra. No se iniciaron Actions ni despliegues.
+
+### Estado
+
+PR #286 permanece DRAFT, sin merge o rebase, producción intacta. Los otros frentes, PR maestro #284, PR #262, Stripe, Supabase remoto, certificación y fuentes canónicas no fueron alterados.
+
+**Avance estimado exclusivo F2: 89% (+1 pp desde 88%).** Esta métrica refleja la corrección de coherencia y su regresión aislada, sin atribuir aprobación integral ni sumar avance al panel maestro.
