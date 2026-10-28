@@ -13,6 +13,14 @@ async function loadSqlFixture(url){
 const baseline=await loadSqlFixture(new URL('./fixtures/detroid_attempt_store_qa_before_upgrade.sql',import.meta.url));
 const migration=await loadSqlFixture(new URL('../supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql',import.meta.url));
 const rollback=await loadSqlFixture(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url));
+const historic=[
+ ['20261026204828','20261026204828_detroid_personal_evidence_qa_20261026.history.sql'],
+ ['20261026212756','20261026212756_detroid_feedback_reader_qa_20261026.history.sql'],
+ ['20261026215000','20261026215000_detroid_attempt_index_qa_20261026.history.sql']
+];
+const originalHistory=await Promise.all(historic.map(async([version,name])=>[
+ version,await loadSqlFixture(new URL('../supabase/qa/legacy_history/'+name,import.meta.url))
+]));
 const actor='00000000-0000-4000-8000-000000000071';
 const id='qa-upgrade-fixture-71';
 const command={requestId:'legacy_1',node:'request',choice:'promise',reason:'Evidence persisted before schema upgrade.',confidence:70,assistance:'independent'};
@@ -25,11 +33,16 @@ async function dbFixture(){
   grant usage on schema public to service_role;grant select,update on public.profiles to service_role;
   insert into public.profiles values ('${actor}','active');
   create schema supabase_migrations;
-  create table supabase_migrations.schema_migrations(version text primary key,name text not null);
+  create table supabase_migrations.schema_migrations(version text primary key,name text not null,statements text[] not null default '{}');
   insert into supabase_migrations.schema_migrations(version,name) values
    ('20261026204828','detroid_personal_evidence_qa_20261026'),
    ('20261026212756','detroid_feedback_reader_qa_20261026'),
    ('20261026215000','detroid_attempt_index_qa_20261026');`);
+ // Keep the exact historical statements and versions: the guard verifies their
+ // MD5 hashes, not just their names. Never infer an installed migration from a name.
+ for(const [version,sql] of originalHistory){
+  await db.query('update supabase_migrations.schema_migrations set statements=ARRAY[$1]::text[] where version=$2',[sql,version]);
+ }
  await db.exec(baseline);
  // The academic QA schema already exists; the incremental migration must
  // NEVER change it or depend on recreating the academic tables.
@@ -175,6 +188,15 @@ test('manual QA rollback refuses a function that has not been upgraded',async()=
  const db=await dbFixture();
  try{
   await assert.rejects(()=>db.exec(rollback),/DETROID_QA_ROLLBACK_VERSION_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+ }finally{await db.close();}
+});
+
+test('QA incremental upgrade refuses forged historical statements even when names match',async()=>{
+ const db=await dbFixture();
+ try{
+  await db.exec("update supabase_migrations.schema_migrations set statements=ARRAY['ALTER TABLE fake']::text[] where version='20261026212756'");
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_HISTORY_FINGERPRINT_DRIFT/);
   assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
  }finally{await db.close();}
 });
