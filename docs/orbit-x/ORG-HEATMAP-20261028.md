@@ -31,3 +31,14 @@ Se añadieron cinco pruebas Node para el contrato, la secuencia temporal, ceros 
 El contrato BI v1 admite datos de toda la organización, no una segmentación por equipos con supresión de grupos pequeños y protección ante ataques por diferencias. Este mapa no expone un desglose nuevo: visualiza con menos precisión un dato de agregado diario que ya estaba permitido en Tendencias. No es una certificación de anonimato ni autoriza una visualización por equipos/personas. Para completar OX-30 se requiere contrato de grupo seguro, revisión RLS y privacidad anti-inferencia, además de pruebas funcionales.
 
 **Operación:** ningún cambio en producción, Stripe, Supabase remoto, roles o configuración de GitHub Actions. Los PR #284-287 siguen separados y en borrador.
+
+
+## Integridad temporal, estado vacío y calendario semanal
+
+Un refuerzo del proyector exige ahora fechas ISO `YYYY-MM-DD` válidas, con año distinto de cero, y la **coincidencia exacta** entre `from`, `to` y el número de días. Antes no verificaba explícitamente `to`, aunque la vista de origen ya la comprobaba; ahora el proyector también falla cerrado ante un objeto manipulado o defectuoso. Se han añadido regresiones para fecha de fin incorrecta, 30 de febrero, mes 13 y año cero. La evaluación aislada del código real cubrió también cambios de mes y de año y el 29 de febrero: **12/12 resultados esperados**.
+
+Para periodos sin **ninguna observación** no se dibuja una cuadrícula repleta de casillas vacías: se muestra un estado accesible `role="status"`, localizado en EN/PT/FR. Los días con cero eventos medidos siguen contando como observación válida y se muestran normalmente.
+
+La visualización de periodos largos usa una **cuadrícula de calendario de siete filas, de lunes a domingo UTC**, con una columna por semana y desplazamiento horizontal acotado al mapa. El contenedor `role="region" tabindex="0"` permite desplazarse con teclado; las fechas y las etiquetas textuales permanecen visibles. A diferencia de una lista vertical de 180 tarjetas, la altura está limitada a siete filas; el máximo de 180 días ocupa hasta 27 columnas según el día inicial. Se añadieron pruebas sintéticas del cálculo de posiciones en semanas, años y días bisiestos. Las pruebas de navegador, lector de pantalla y Android WebView **siguen pendientes**.
+
+La auditoría más reciente de acciones GitHub observó tres workflows completos con `failure` (`CodeZero CI`, `CodeZero Security`, `Release certification evidence`), jobs sin pasos visibles y logs no descargables (404 `BlobNotFound` en los tres jobs consultados). **La causa no está confirmada**. No se alteraron workflows, facturación ni runners.
