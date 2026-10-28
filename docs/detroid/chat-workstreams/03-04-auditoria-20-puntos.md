@@ -28,7 +28,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 1 | Empresas ficticias editables | **Parcial** | `synthetic-company.ts` (validación y configuración) | Edición con versiones y persistencia |
 | 2 | Escenarios desde plantillas confiables | Implementado | `editor.ts` (`ApprovedScenarioTemplate`) | Persistencia del catálogo de plantillas |
 | 3 | Editor de simulaciones | Implementado (lógica) | `editor.ts` | UI (maestro 4) |
-| 4 | Versionado, publicación y auditoría | **Parcial** | `versioning.ts` (`editorialService`) | SQL/RLS de versiones editoriales: el draft SQL cubre asignaciones y evaluaciones, **no** el ciclo editorial |
+| 4 | Versionado, publicación y auditoría | Implementado + SQL | `versioning.ts`, `detroid_apply_editorial_action` | Revisión DBA (cerrado el 27 oct: antes era Parcial) |
 | 5 | Participación por equipos y puestos | Implementado + SQL | `team-simulation.ts`, `role-coverage.ts`, draft SQL | Revisión DBA, concurrencia real |
 | 6 | Permisos por organización, rol y equipo | Implementado + SQL | `access.ts`, `lab_may_actor` | Revisión DBA |
 | 7 | Evaluación humana de entregables | Implementado + SQL | `evaluation.ts`, RPCs de entrega y revisión | Revisión DBA |
@@ -39,7 +39,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 ## Resumen
 
 - Competencias: 6 implementados, 3 parciales, 1 falta.
-- Corporativo: 6 implementados (4 con SQL draft), 4 parciales.
+- Corporativo: 7 implementados (5 con SQL draft), 3 parciales.
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
 ## Prioridades sugeridas
