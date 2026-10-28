@@ -16,7 +16,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 4 | Gemelo digital hipotético | Implementado | `competency-twin.ts`, `competency-twin-cohort.ts` | Exposición |
 | 5 | Cobertura y evidencia | Implementado | `competency-coverage.ts`, `evidence-candidates.ts`, `evidence-mapping.ts` | Exposición |
 | 6 | Rutas entre posiciones | Implementado | `position-routes.ts` sobre `competencyProfile`, `career-ladder.ts` y `CompetencyCatalogPort` | Lector servidor de perfiles de puesto por organización (cerrado el 27 oct: antes era Parcial) |
-| 7 | Planes de desarrollo individual | **Parcial** | `learning-recommendations.ts` consume `DevelopmentGoal` de `development-plan.ts` | Solo lee metas; no propone ni actualiza planes |
+| 7 | Planes de desarrollo individual | Implementado | `development-plan-draft.ts` prellena metas válidas para el flujo existente de planes | Exposición en el formulario del gerente (cerrado el 27 oct: antes era Parcial) |
 | 8 | Decisiones ↔ aprendizaje ↔ evidencia revisada | Implementado | `decision-signals.ts`, `reviewed-competency-links.ts` | Exposición |
 | 9 | Evolución longitudinal | Implementado | `competency-evolution.ts` (serie mensual de niveles canónicos con procedencia) | Lector servidor de evidencia (cerrado el 27 oct: antes Faltaba) |
 | 10 | Contratos para paneles | Implementado | `presentation-contracts.ts` (10 salidas indexadas y verificadas) | Versionar las 3 salidas sin tag (cerrado el 27 oct: antes era Parcial) |
@@ -38,7 +38,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 
 ## Resumen
 
-- Competencias: 9 implementados, 1 parcial.
+- Competencias: 10 implementados.
 - Corporativo: 9 implementados (6 con SQL draft), 1 parcial.
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
