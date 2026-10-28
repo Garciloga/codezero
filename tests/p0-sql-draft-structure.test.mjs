@@ -39,3 +39,9 @@ test('discount management supports idempotency and audit events',()=>{
  assert.match(sql,/insert into public\.p0_discount_grant_events/);
  assert.match(sql,/percent_off between 5 and 80 and percent_off % 5 = 0/);
 });
+
+
+test('server-side discount grant creation rejects an already elapsed end date',()=>{
+ assert.match(sql,/p_end<=p_start or p_end<=clock_timestamp\(\)/);
+ assert.match(sql,/raise exception 'INVALID_GRANT'/);
+});
