@@ -13,6 +13,7 @@ import {canExposeCurrentChoiceLabels} from './choice-visibility';
 import {recordedTreeJump} from './tree-jump';
 import {recordedCausalNavigation} from './causal-navigation';
 import {sameVisibleTreeArea} from './visible-tree-area';
+import {choiceSelectionForNode,selectChoicePage} from './choice-selection';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -45,19 +46,22 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   return()=>globalThis.removeEventListener('resize',update);
  },[]);
  const [showChoices,setShowChoices]=useState(true);
- const [choicePage,setChoicePage]=useState(0);
+ const [choiceSelection,setChoiceSelection]=useState(()=>({selected:Math.max(0,(journey?.nodes.length??1)-1),page:0}));
  const [jumpValue,setJumpValue]=useState('');
  const [jumpInvalid,setJumpInvalid]=useState(false);
  const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
+ const choiceState=choiceSelectionForNode(choiceSelection,selected);
+ useEffect(()=>{setChoiceSelection(previous=>choiceSelectionForNode(previous,selected));},[selected]);
+ const setChoicePage=(page:number)=>setChoiceSelection(previous=>selectChoicePage(previous,selected,page));
  const window=useMemo(()=>journey?projectTreeWindow(journey,selected):null,[journey,selected]);
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
  // Second presentation guard on the already-authorized Journey; never reveal historical or future options.
  const canShowChoices=canExposeCurrentChoiceLabels(journey,selected);
- const knownChoicePage=useMemo(()=>projectChoicePage(canShowChoices?journey?.choices:[],choicePage),
-  [canShowChoices,journey?.choices,choicePage]);
+ const knownChoicePage=useMemo(()=>projectChoicePage(canShowChoices?journey?.choices:[],choiceState.page),
+  [canShowChoices,journey?.choices,choiceState.page]);
  const knownChoices=showChoices?knownChoicePage.items:[];
  const causalView=useMemo(()=>window?projectCausalPresentation(window,selected,causalMode):
   {total:0,related:0,connections:[]},[window,selected,causalMode]);
