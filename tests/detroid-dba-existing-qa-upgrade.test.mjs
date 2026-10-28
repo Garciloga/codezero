@@ -3,9 +3,16 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 
-const baseline=await readFile(new URL('./fixtures/detroid_attempt_store_qa_before_upgrade.sql',import.meta.url),'utf8');
-const migration=await readFile(new URL('../supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql',import.meta.url),'utf8');
-const rollback=await readFile(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url),'utf8');
+// Git for Windows may check out .sql fixtures with CRLF. PostgreSQL persists
+// PL/pgSQL function bodies verbatim, so a CRLF checkout changes pg_proc.prosrc
+// and its MD5 without changing any SQL logic. Canonicalize ONLY test inputs;
+// deployed QA fingerprint checks remain strict and unchanged.
+async function loadSqlFixture(url){
+ return (await readFile(url,'utf8')).replace(/\r\n?/g,'\n');
+}
+const baseline=await loadSqlFixture(new URL('./fixtures/detroid_attempt_store_qa_before_upgrade.sql',import.meta.url));
+const migration=await loadSqlFixture(new URL('../supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql',import.meta.url));
+const rollback=await loadSqlFixture(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url));
 const actor='00000000-0000-4000-8000-000000000071';
 const id='qa-upgrade-fixture-71';
 const command={requestId:'legacy_1',node:'request',choice:'promise',reason:'Evidence persisted before schema upgrade.',confidence:70,assistance:'independent'};
