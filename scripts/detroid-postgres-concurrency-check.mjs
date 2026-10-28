@@ -29,7 +29,7 @@ function attempt(revision,commands){
 }
 async function rpc(action,expected,body){
  const query='(public.detroid_attempt_store('+lit(actor)+'::uuid,'+lit(action)+','+lit(id)+','+
-  (expected===null?'null':expected)+','+lit(JSON.stringify(body))+'::jsonb))->>\\'applied\\'';
+  (expected===null?'null':expected)+','+lit(JSON.stringify(body))+'::jsonb))->>'+lit('applied');
  return (await asRole(query))==='true';
 }
 let applied=false;
