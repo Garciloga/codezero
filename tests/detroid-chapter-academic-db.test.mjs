@@ -22,6 +22,9 @@ test('canonical academic writer supports exact approved chapter binding, preserv
   await db.query("update profiles set plan_name='pro' where id=$1",[owner]);
   await db.exec('set role service_role');const attempt=await store(db,s);
   const submit=(hash=r.bindingHash,text=draft)=>(db.query('select public.submit_detroid_chapter_evidence($1,$2,$3,$4,$5,$6,$7) r',[owner,attempt.id,attempt.revision,REQUEST,text,'independent',hash])).then(v=>v.rows[0].r);
+  await db.exec('reset role');await db.query("update profiles set plan_name='starter',role='owner' where id=$1",[owner]);await db.exec('set role service_role');
+  await assert.rejects(submit(),/FORBIDDEN/);
+  await db.exec('reset role');await db.query("update profiles set plan_name='pro',role='learner' where id=$1",[owner]);await db.exec('set role service_role');
   await assert.rejects(submit(),/DETROID_ACTIVITY_UNAVAILABLE/);
   await assert.rejects(db.exec('update codezero_private.detroid_chapter_rubrics set approved=true'),/permission denied/);
   await db.exec('reset role');await db.query('update codezero_private.detroid_chapter_rubrics set approved=true,approved_by=$1,approved_at=now() where scenario_id=$2',[reviewer,s.id]);await db.query('update learning_activity_catalog set active=true where content_key=$1',[r.activityKey]);

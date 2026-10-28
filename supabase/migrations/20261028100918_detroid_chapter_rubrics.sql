@@ -76,7 +76,7 @@ declare
  activity public.learning_activity_catalog%rowtype;
  binding codezero_private.detroid_chapter_rubrics%rowtype; zero_scores jsonb;
 begin
- perform 1 from public.profiles where id=p_actor and status='active' and (plan_name in ('pro','enterprise') or role in ('owner','admin')) for share;
+ perform 1 from public.profiles where id=p_actor and status='active' and (plan_name in ('pro','enterprise') or (role in ('owner','admin') and plan_name is distinct from 'starter')) for share;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
  if p_request is null or p_draft is null or char_length(btrim(p_draft)) not between 120 and 24000
   or p_assistance is null or p_assistance not in ('guided','independent') then raise exception 'INVALID_EVIDENCE_SUBMISSION';end if;
