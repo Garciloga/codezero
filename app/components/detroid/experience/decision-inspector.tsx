@@ -11,6 +11,7 @@ import {riskDirection} from './risk-indicator';
 import {projectChoicePage} from './choice-page';
 import {summarizeObservedMetricChanges} from './metric-change-summary';
 import {projectObservedEffectsPage} from './observed-effects-page';
+import {projectMetricPage} from './metric-page';
 import styles from './decision-inspector.module.css';
 
 export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,effectsId,choicePage=0,onChoicePage}:{
@@ -19,12 +20,14 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  effectsId?:string;choicePage?:number;onChoicePage?:(page:number)=>void;
 }){
  const [effectSelection,setEffectSelection]=useState({selected,page:0});
+ const [metricSelection,setMetricSelection]=useState({selected,page:0});
  const model=decisionInspector(journey,selected);if(!model)return null;
  const t=copyForInspector(locale),tree=copyForTree(locale);
  const number=(value:number|null)=>value===null?t.unknown:String(value);
  const change=(value:number|null)=>value===null?t.unknown:(value>0?'+':'')+String(value);
  const metric=(key:string)=>inspectorMetricLabel(key,locale,metricNames);
- const previews=model.metrics.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
+ const metricView=projectMetricPage(model.metrics,metricSelection.selected===selected?metricSelection.page:0);
+ const previews=metricView.items.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
  const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
  const knownChoicePage=projectChoicePage(model.current?model.choices:[],choicePage);
  const metricSummary=summarizeObservedMetricChanges(model.metrics);
@@ -50,10 +53,10 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
   </section>}
   {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
    <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
-   <tbody>{model.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
+   <tbody>{metricView.items.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
   </table></div>
   <div className={styles.metricCards} role="list" aria-label={t.metrics}>
-   {model.metrics.map(row=><div key={row.metric} className={styles.metricCard} role="listitem">
+   {metricView.items.map(row=><div key={row.metric} className={styles.metricCard} role="listitem">
     <strong>{metric(row.metric)}</strong>
     <dl>
      <div><dt>{t.before}</dt><dd>{number(row.before)}</dd></div>
@@ -61,7 +64,13 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
      <div><dt>{t.change}</dt><dd>{change(row.change)}</dd></div>
     </dl>
    </div>)}
-  </div></>:<p>{t.noMetrics}</p>}
+  </div>
+  {metricView.pages>1&&<nav className={styles.metricPager} aria-label={t.metricPages}>
+   <button type="button" disabled={!metricView.hasPrevious} onClick={()=>setMetricSelection({selected,page:metricView.page-1})}>{t.metricPrevious}</button>
+   <output aria-live="polite">{t.metricVisible}: {metricView.start+1}–{metricView.end} {tree.of} {metricView.total}</output>
+   <button type="button" disabled={!metricView.hasNext} onClick={()=>setMetricSelection({selected,page:metricView.page+1})}>{t.metricNext}</button>
+  </nav>}
+  </>:<p>{t.noMetrics}</p>}
   {previews.length>0&&<details className={styles.preview}><summary>{t.visual}</summary><p className={styles.note}>{t.visualPolicy}</p>
    {previews.map(({row,bars})=><div key={row.metric} className={styles.previewItem} role="img" aria-label={metric(row.metric)+': '+t.before+' '+number(row.before)+', '+t.after+' '+number(row.after)}>
     <strong>{metric(row.metric)}</strong><small>{t.before}: {number(row.before)}</small><div className={styles.track} aria-hidden="true"><i className={styles.before} style={{left:bars.left.left+'%',width:bars.left.width+'%'}}/><span/></div>

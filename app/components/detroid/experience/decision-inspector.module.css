@@ -77,3 +77,9 @@
 .effectPager button{flex:1 1 30%;text-decoration:none;justify-content:center}
 .effectPager output{flex:1 1 100%;order:-1;text-align:center;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
 @media(max-width:400px){.effectPager button{flex:1 1 100%}}
+
+/* Paginate dense simulated indicators in the inspector on all form factors. */
+.metricPager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;border:1px solid var(--tree-border);border-radius:12px;padding:10px;background:var(--tree-paper)}
+.metricPager button{flex:1 1 26%;text-decoration:none;justify-content:center}
+.metricPager output{flex:1 1 100%;order:-1;text-align:center;color:var(--tree-muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+@media(max-width:400px){.metricPager button{flex:1 1 100%}}
