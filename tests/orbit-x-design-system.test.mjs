@@ -566,3 +566,20 @@ test("F1 general workspace focus is independent of animations and uses system fo
   assert.ok(controls > 0 && controls < css.indexOf("@media (prefers-reduced-motion: no-preference)"));
   assert.match(read("app/custom-appearance.css"), /@media \(forced-colors: active\)[\s\S]*?\.vivo-content :focus-visible[\s\S]*?outline-color:\s*Highlight !important/);
 });
+
+
+test("F1 Chromium color parity fixture is offline and checks all three palette modes", () => {
+ const script=read("scripts/orbit-x-browser-color-cascade-check.mjs");
+ assert.match(script,/readFileSync\(new URL\('\.\.\/app\/vivo\.css'/);
+ assert.match(script,/readFileSync\(new URL\('\.\.\/app\/custom-appearance\.css'/);
+ assert.match(script,/for\(const width of \[375,1280\]\)/);
+ for(const name of ["light","dark","custom"])
+  assert.ok(script.includes("name:'"+name+"'"),"Missing resolved palette: "+name);
+ for(const name of ["accent","kpi","dark-surface"])
+  assert.ok(script.includes(name+":")||script.includes("'"+name+"':"),
+   "Missing surface: "+name);
+ assert.match(script,/route\('\*\*\/\*',route=>route\.abort\(\)\)/);
+ assert.match(script,/assert\.equal\(after\[id\]\[property\],before\[id\]\[property\]/);
+ assert.match(script,/assert\.equal\(after\[id\]\[property\],colorRgb\(mode\.colors\[paletteField\]\)/);
+ assert.doesNotMatch(script,/fetch\(|supabase|stripe|GITHUB_TOKEN|https:\/\//i);
+});
