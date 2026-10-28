@@ -934,7 +934,8 @@ class MainActivity : Activity() {
             val closeMenu = "(function() {" +
                 "if (window.innerWidth > 900) return false;" +
                 "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
-                "if (!menu) return false;" +
+                // SSR keeps details open for desktop; mobile CSS hides it until hydration.
+                "if (!menu || menu.dataset.navigationReady !== 'true') return false;" +
                 "menu.open = false;" +
                 "var trigger = menu.querySelector('summary');" +
                 // Legacy WebViews may reject FocusOptions; closing the menu must still return true.
