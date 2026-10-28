@@ -13,6 +13,12 @@ export async function POST(req:Request){
  const rate=await consumeRateLimit('position:'+session.user.id,40,600);if(!rate.allowed)return new Response(null,{status:429});
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
  const org=String(f.get('organization_id')??'')||null;if(org&&!isUuid(org))return new Response(null,{status:400});
+ if(!org&&positionLockEnabled()){
+  const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
+   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
+   .not('learning_position_key','is',null).limit(1);
+  if(teamsError||teams?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
+ }
  const admin=createAdminSupabase(),action=f.get('action');let result='saved',attempt='';
  // Never trust form position or org membership: fetch membership for the authenticated actor.
  let assignedPosition:string|null=null;
