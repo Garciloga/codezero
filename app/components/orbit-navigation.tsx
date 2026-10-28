@@ -7,11 +7,16 @@ import styles from './orbit-navigation.module.css';
 
 export function OrbitModule({group,active,path,accountKey,children}:{group:NavigationGroup;active:boolean;path:string;accountKey:string;children:React.ReactNode}){
  const storageKey='garciloga.orbit.modules.v1:'+accountKey+':'+group.title;
- const [open,setOpen]=useState(active);
- useEffect(()=>{try{setOpen(active||localStorage.getItem(storageKey)==='1');}catch{setOpen(active);}},[storageKey,path,active]);
- return <details className={'vivo-navigation-group '+styles.module} open={open}
-  onToggle={event=>{const next=event.currentTarget.open;setOpen(next);try{localStorage.setItem(storageKey,next?'1':'0');}catch{}}}>
-  <summary title={group.title} aria-label={group.title} data-active={active}>{group.title}</summary>{children}
+ const [state,setState]=useState({key:storageKey,open:active});
+ const open=state.key===storageKey?state.open:active;
+ // Restore without writing: native details toggle also fires for hydration and prop updates.
+ useEffect(()=>{try{setState({key:storageKey,open:active||localStorage.getItem(storageKey)==='1'});}catch{setState({key:storageKey,open:active});}},[storageKey,path,active]);
+ return <details className={'vivo-navigation-group '+styles.module} open={open}>
+  <summary title={group.title} aria-label={group.title} data-active={active} onClick={event=>{
+   // Summary click covers pointer, Enter and Space. Only this user action persists state.
+   event.preventDefault();const next=!open;setState({key:storageKey,open:next});
+   try{localStorage.setItem(storageKey,next?'1':'0');}catch{}
+  }}>{group.title}</summary>{children}
  </details>;
 }
 export function OrbitContext({groups,path}:{groups:NavigationGroup[];path:string}){

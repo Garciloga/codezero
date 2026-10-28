@@ -56,6 +56,20 @@
 .textPagination{display:flex;gap:.5rem;flex-wrap:wrap}
 .disclaimer{padding-top:.6rem}
 .empty{background:var(--tree-tint);border:1px dashed var(--tree-border);padding:1rem;border-radius:.7rem}
+/* Stage view uses the same selected decision and inspector as the canvas. */
+.viewSwitcher{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.viewSwitcher button{padding:.65rem 1rem;border:1px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.viewSwitcher button[aria-pressed=true]{border-color:var(--tree-accent);background:var(--tree-tint);box-shadow:inset 0 -3px var(--tree-accent);font-weight:700}
+.stages{min-width:0;border:1px solid var(--tree-border);border-radius:1rem;padding:1rem;background:var(--tree-tint)}
+.stageIntro{font-size:.85rem;line-height:1.6;color:var(--tree-muted);margin-top:0}
+.stages ol{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:min(85%,320px);gap:12px;list-style:none;padding:4px;margin:0;overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-width:thin;scroll-snap-type:x proximity}
+.stages li{min-width:0;scroll-snap-align:center}
+.stage{width:100%;height:100%;display:flex;gap:14px;align-items:flex-start;text-align:start;padding:16px;border:2px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.stage[aria-pressed=true]{border-color:var(--tree-accent);box-shadow:inset 3px 0 var(--tree-accent)}
+.stageOrdinal{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:50%;border:1px solid var(--tree-accent);color:var(--tree-accent);font-variant-numeric:tabular-nums;font-weight:700}
+.stageContent{display:grid;gap:8px;min-width:0;line-height:1.5;overflow-wrap:anywhere}
+.stageContent small{color:var(--tree-muted)}
+.stageContent>span{font-size:.85rem}
 @media(max-width:1100px){.canvasLayout{grid-template-columns:minmax(0,1fr)}.details{max-height:none}}
 @media(max-width:560px){.root{padding:.75rem}.toolbar button{flex:1 1 42%;min-width:0}.toolbar output{flex:0 0 auto}.viewport{height:360px}}
 @media(prefers-reduced-motion:reduce){.root *,.root *::before,.root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
