@@ -765,5 +765,6 @@
   "Actividad baja": "Activité faible",
   "Actividad moderada": "Activité modérée",
   "Actividad alta": "Activité élevée",
-  "Actividad máxima": "Activité maximale"
+  "Actividad máxima": "Activité maximale",
+  "No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.": "Aucune observation d’activité n’est disponible pour cette période. Aucune intensité fictive n’est affichée."
 }
