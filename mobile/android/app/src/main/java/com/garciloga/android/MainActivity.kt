@@ -337,6 +337,8 @@ class MainActivity : Activity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                // The prior page may never answer the Back menu query once navigation begins.
+                backDecisionPending = false
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
                 showProgress(5)
@@ -354,6 +356,8 @@ class MainActivity : Activity() {
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                // Next.js may change routes without a new main-frame load.
+                backDecisionPending = false
                 if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
                 super.doUpdateVisitedHistory(view, url, isReload)
                 syncChromeWithPage(view, url)
