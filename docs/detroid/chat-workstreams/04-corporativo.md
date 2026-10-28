@@ -476,3 +476,23 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Suite global:** timeout a 280 s; 3 fallas ajenas a Detroid, idénticas en la rama 03 (marca, menú, traducciones).
 
 **Sigue BLOCKED:** adaptadores SQL transaccionales, RLS, revocación atómica y concurrencia real; ninguna migración remota ejecutada. PR #262 DRAFT, sin merge ni despliegue.
+
+## Maestro 3 · 27 oct 2026 — recomendaciones formativas por equipo (contrato v1)
+
+**Requisito real atendido:** punto 9 del laboratorio corporativo. No existía agregado por equipo; solo `developmentActions` individuales dentro de revisiones humanas (`evaluation.ts`) y métricas organizacionales (`analytics.ts`). Se reutilizan ambos; no se creó motor académico ni catálogo nuevo.
+
+**Nuevo:** `lib/detroid/enterprise/team-recommendations.ts` — contrato `detroid.enterprise.team-recommendations/v1`.
+- Fuente: solo acciones de desarrollo **escritas por un revisor humano** (`reviewed` o `needs_changes`) en un snapshot mensual sellado de un equipo (`SealedTeamReviewSource`, RLS en servidor, sin filas ni filtros del cliente).
+- Privacidad: misma regla k=5 de `disclosureSafeRate` (población sugerida y complementaria ≥5, denominador ≥10, redondeo a 10 %, 0 % y 100 % suprimidos). Máx. 5 ítems. Nunca salen IDs de personas, revisores, asignaciones, notas, justificaciones ni conteos exactos.
+- Catálogo: solo actividades existentes y activas (`CorporateTrainingCatalog`); retiradas se descartan; caída del catálogo → falla cerrada.
+- Fallos cerrados: filas de otra empresa u otro equipo abortan el reporte (no se filtran); autorrevisión, outcome incoherente, revisión sobre `submitted`, periodo no cerrado o sello inválido → error. Miembros que ya salieron del equipo no cuentan.
+- Autorización: permiso `review` con alcance de equipo (no basta `read`), revalidado después de la lectura; revocación intermedia bloquea.
+- Garantías en la salida: `requiresHumanDecision`, sin asignar, sin inscribir, sin otorgar competencias, no es evaluación laboral, solo simulación.
+
+**Pruebas:** `tests/detroid-enterprise-team-recommendations.test.mjs` **10/10 PASS**; suite Detroid **397/397 PASS**; `tsc` 0 errores.
+
+**Contrato con Frente 03 (competencias) — pendiente, NO conectado:** v1 entrega `activityKey` sin competencias. Una v2 podrá añadir `competencyKeys` solo si se resuelven desde la **matriz canónica** de la rama 03 (`competency-coverage` / `learning-recommendations`) mediante un puerto versionado `CompetencyCatalogPort`, sin copiar la matriz ni crear un segundo motor. Las sugerencias de equipo jamás se convierten en evidencia verificada: a lo sumo, señal candidata que exige el proceso de revisión de 03.
+
+**Para maestro 4:** modelo de presentación = `TeamRecommendationReport`. Mostrar `status: 'suppressed'` como "datos insuficientes para proteger la privacidad", nunca como cero.
+
+**BLOCKED:** adaptador SQL de `getSealedTeamReviews`, sello inmutable, RLS por equipo y prueba de revocación concurrente. Sin migraciones remotas.
