@@ -28,3 +28,9 @@ test('individual self-selection cannot bypass an existing enterprise assignment'
  assert.match(text,/m\.role = 'learner' or m\.learning_position_key is not null/);
  assert.match(text,/COMPANY_POSITION_REQUIRES_ORGANIZATION/);
 });
+
+test('role assignment requires an active target profile even when actor is manager',()=>{
+ assert.match(text,/from public\.profiles target/);
+ assert.match(text,/target\.id = p_user/);
+ assert.match(text,/target\.status = 'active' and target\.deleted_at is null/);
+});
