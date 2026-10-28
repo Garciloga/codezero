@@ -12,7 +12,8 @@ const contracts=[
  'tests/detroid-dba-preflight-contract.test.mjs',
  'tests/detroid-dba-upgrade-routing.test.mjs',
  'tests/detroid-dba-disposable-runner-contract.test.mjs',
- 'tests/detroid-dba-windows-line-endings.test.mjs'
+ 'tests/detroid-dba-windows-line-endings.test.mjs',
+ 'tests/detroid-dba-history-reconciliation.test.mjs'
 ];
 const databaseTests=[
  'tests/detroid-attempt-store.test.mjs',
