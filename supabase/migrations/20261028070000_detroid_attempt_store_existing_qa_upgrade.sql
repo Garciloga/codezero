@@ -68,6 +68,15 @@ begin
         and contype='u' and pg_get_constraintdef(oid)='UNIQUE (attempt_id)') then
   raise exception 'DETROID_QA_UPGRADE_SECURITY_DRIFT' using errcode='55000';
  end if;
+ -- Do not upgrade a schema with expanded browser access or missing service access.
+ if has_table_privilege('anon',to_regclass('codezero_private.detroid_attempts'),'SELECT')
+    or has_table_privilege('authenticated',to_regclass('codezero_private.detroid_attempts'),'SELECT')
+    or not has_table_privilege('service_role',to_regclass('codezero_private.detroid_attempts'),'SELECT')
+    or has_function_privilege('anon',v_oid,'EXECUTE')
+    or has_function_privilege('authenticated',v_oid,'EXECUTE')
+    or not has_function_privilege('service_role',v_oid,'EXECUTE') then
+  raise exception 'DETROID_QA_UPGRADE_PRIVILEGE_DRIFT' using errcode='55000';
+ end if;
  select prosrc,pg_get_functiondef(oid) into v_body,v_ddl
  from pg_proc where oid=v_oid
    and not prosecdef
