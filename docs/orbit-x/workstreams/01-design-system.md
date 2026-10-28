@@ -226,3 +226,22 @@ Se amplió `tests/orbit-x-design-system.test.mjs` para exigir orden de hojas, au
 - Esta prueba de navegador es un fixture aislado: **NO es la plataforma Next.js completa** ni Android WebView. El script Node nuevo requiere ejecución en checkout con `@playwright/test` y Chromium y todavía no se ha ejecutado como Node; el script fuente se añade para reproducir un smoke similar en ambos anchos (375/1280).
 - Pendiente: ejecución Node nativa de 40 contratos, script de navegador en checkout, `npm run typecheck`, build Next y QA final en app real. **F1 se mantiene 94% (+0 pp)** por prudencia hasta resultados completos.
 - No se modificó el logo, prod, Stripe ni Supabase; PR #285 sigue DRAFT, sin fusión/despliegue.
+
+## OX-06 · Consolidación de colores de acento y auditoría cromática offline
+
+**Corte del 28/10/2026 — PR #285 DRAFT**. Se preservó el orden de importación explícito de `app/globals.css`: `vivo.css` se carga antes de `custom-appearance.css`.
+
+Se retiraron **tres declaraciones `color`** de `app/vivo.css`, comprobadas como sobrescritas por selectores equivalentes en `app/custom-appearance.css`:
+- `html[data-design="vivo"] .btn.accent`: se retiró `color:var(--vivo-sidebar)`; el texto sigue el token `--vivo-selected-text`, con fallback `--vivo-sidebar`.
+- `html[data-design="vivo"] .vivo-kpis .accent`: el mismo relevo del color anterior al token configurable.
+- `html[data-design="vivo"] .public-dark`: se retiró `color:#fff`; ahora el texto corresponde al token `--vivo-sidebar-text`, con fallback blanco.
+
+Los tres **fondos originales siguen en Vivo**, y los colores dependen de la capa configurable existente. Se conservan el logotipo, el sidebar activo, los temas claro/oscuro, la variante personalizada, la accesibilidad y los estilos en público/privado.
+
+**Auditoría de contenido real de GitHub, muestra fija de 8 hojas:** 605 declaraciones restantes; las colisiones de propiedades con distinto valor descienden **de 5 a 2**, más **1 candidato de valor repetido**. Las dos colisiones restantes son la tipografía del logotipo y el color del enlace activo del sidebar. **No se eliminan**: la primera protege la marca; la segunda depende de capas posteriores, especificidad y estados del menú. No se infiere que las demás hojas estén limpias.
+
+**Evidencia de pruebas:** `tests/orbit-x-design-system.test.mjs` agrega una prueba de importación, fondos preservados, valores de primer plano configurables y ausencia de las tres colisiones. El cuerpo de esa prueba, con el auditor y las hojas reales obtenidos de GitHub, dio **1/1 PASS aislado**; no equivale a `node --test` de todo el repositorio.
+
+Además, `scripts/orbit-x-browser-color-cascade-check.mjs` incorpora una prueba opcional, **sin red ni datos**, que usa Chromium y `getComputedStyle` para comparar la versión anterior recreada en un fixture con el CSS ya consolidado. Valida color de texto/fondo de 3 superficies × 3 paletas (claro, oscuro, personalizada) × 2 anchos (375/1280), con **72 aserciones previstas**. Su sintaxis y contrato estático se revisaron: **12/12 verificaciones** y **1/1 prueba de contrato aislada**, pero **el script Chromium todavía no se ha ejecutado desde un checkout completo**. No se declara ningún PASS real de Chromium, Android, Next build o QA visual.
+
+El estado del frente se mantiene **94% estimado (+0 puntos)**, y OX-06 permanece **partial**. No se fusionó ni desplegó.
