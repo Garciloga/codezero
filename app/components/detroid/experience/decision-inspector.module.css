@@ -46,3 +46,19 @@
 .choicePager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
 .choicePager button{flex:1 1 42%;text-decoration:none}
 .choicePager output{order:-1;flex:1 1 100%;font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}
+
+/* Small screens use semantic, localized per-metric cards instead of horizontal
+ * four-column scrolling; the original accessible table remains for desktop. */
+.metricCards{display:none}
+@media(max-width:640px){
+ .root{padding:.75rem;overflow:visible}
+ .scroll{display:none}
+ .metricCards{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .metricCard{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper);padding:12px;min-width:0}
+ .metricCard>strong{display:block;line-height:1.35;margin-bottom:8px;overflow-wrap:anywhere}
+ .metricCard dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+ .metricCard dl>div{min-width:0;padding:7px 5px;border-radius:8px;background:var(--tree-tint)}
+ .metricCard dt{font-size:.72rem;line-height:1.3;color:var(--tree-muted)}
+ .metricCard dd{margin:5px 0 0;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+}
+@media(max-width:370px){.metricCard dl{grid-template-columns:minmax(0,1fr)}}

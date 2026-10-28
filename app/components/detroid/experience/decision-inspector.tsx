@@ -35,7 +35,17 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
   {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
    <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
    <tbody>{model.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
-  </table></div>:<p>{t.noMetrics}</p>}
+  </table></div>
+  <div className={styles.metricCards} role="list" aria-label={t.metrics}>
+   {model.metrics.map(row=><div key={row.metric} className={styles.metricCard} role="listitem">
+    <strong>{metric(row.metric)}</strong>
+    <dl>
+     <div><dt>{t.before}</dt><dd>{number(row.before)}</dd></div>
+     <div><dt>{t.after}</dt><dd>{number(row.after)}</dd></div>
+     <div><dt>{t.change}</dt><dd>{change(row.change)}</dd></div>
+    </dl>
+   </div>)}
+  </div></>:<p>{t.noMetrics}</p>}
   {previews.length>0&&<details className={styles.preview}><summary>{t.visual}</summary><p className={styles.note}>{t.visualPolicy}</p>
    {previews.map(({row,bars})=><div key={row.metric} className={styles.previewItem} role="img" aria-label={metric(row.metric)+': '+t.before+' '+number(row.before)+', '+t.after+' '+number(row.after)}>
     <strong>{metric(row.metric)}</strong><small>{t.before}: {number(row.before)}</small><div className={styles.track} aria-hidden="true"><i className={styles.before} style={{left:bars.left.left+'%',width:bars.left.width+'%'}}/><span/></div>
