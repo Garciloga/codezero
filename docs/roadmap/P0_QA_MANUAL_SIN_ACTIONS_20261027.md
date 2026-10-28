@@ -97,3 +97,20 @@ npm run test:p0:concurrency
 El programa **nunca** ejecuta `DROP DATABASE`, no abre pagos, no conecta a Stripe ni modifica datos remotos. Para repetir la prueba se necesita otra base y clúster nuevos. Crea el esquema mínimo, aplica los tres SQL DRAFT **solo a ese destino local**, crea un grant de un cupo, lanza `Promise.all` sobre 20 procesos `psql` independientes, exige **1 reserva confirmada y 19 rechazos por `DISCOUNT_CAPACITY_EXHAUSTED`**, `rowsReserved = 1` y `pastRedemptions = 0`. Devuelve JSON con SHA, PASS/FAIL/BLOCKED y `arrivalEligible:false`.
 
 **Resultados de este bloque:** 3/3 pruebas de política del destino PostgreSQL PASS en copia aislada local; 67/67 tests Node sobre espejo parcial PASS, 0 FAIL. Las 3 comprobaciones estáticas del nuevo ejecutor y la prueba multiproceso completa se han añadido al PR, pero **aún no se ejecutaron contra PostgreSQL**; el entorno del asistente no tiene `psql` ni servidor PostgreSQL. Quedan pendientes PGlite de checkout completo, RLS SQL de entorno real, TypeScript/build, Stripe Test y E2E PC/Android. **0/5 P0 certificados**.
+
+
+## Ruta simplificada: Docker Desktop, sin instalar psql en Windows
+
+Se agregó `scripts/p0-docker-concurrency-check.mjs` y `npm run test:p0:concurrency:docker`. Esta ruta crea un **contenedor PostgreSQL 17 Alpine nuevo** con nombre aleatorio y contraseña efímera; requiere Docker Desktop con motor Linux, pero no necesita `psql`, PostgreSQL ni extensiones instaladas en el host Windows.
+
+**Ejecución PowerShell desde el checkout completo de la rama P0 #274 (DRAFT):**
+
+```powershell
+npm run test:p0:concurrency:docker
+```
+
+El ejecutor inspecciona el contexto de Docker y rechaza configuraciones remotas (TCP/SSH), variables de conexión Docker heredadas, e imágenes no aprobadas. Arranca `postgres:17-alpine` con `--network none` y **sin ningún puerto publicado**; usa datos sintéticos y aplica los tres SQL DRAFT exclusivamente al contenedor nuevo. A continuación, crea una autorización de un cupo y lanza **20 sesiones independientes** con `docker exec ... psql`, exigiendo exactamente **1 reserva exitosa, 19 errores de capacidad, 1 reserva activa y 0 redenciones**.
+
+Siempre que termina de forma ordinaria, verifica la etiqueta de propiedad del contenedor antes de ejecutar `docker stop`; `--rm` elimina automáticamente el contenedor al detenerlo. Devuelve JSON `PASS`, `FAIL` o `BLOCKED`, además del estado de eliminación. Una interrupción abrupta del proceso podría dejar un contenedor temporal; buscar únicamente contenedores con nombre `garciloga-p0-qa-` y etiqueta `garciloga.p0.temporary` antes de limpiarlo manualmente. **No usar esta prueba con Docker Context remoto ni clúster compartido.**
+
+**Estado verificado en esta sesión:** se creó y registró el ejecutor y su conjunto de 5 tests estáticos `tests/p0-docker-concurrency-contract.test.mjs`, incluidos ahora en los gates offline/readiness. No se ha ejecutado el test de 20 sesiones porque el entorno actual del asistente **no tiene Docker ni `psql`**. Mantener **BLOCKED** y `0/5` P0 certificados hasta obtener evidencia de ejecución (SHA, JSON, Docker cleanup REMOVED, y registros SQL).
