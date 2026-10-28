@@ -1,6 +1,7 @@
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {AdaptiveAcademyPlan} from './adaptive-academy.ts';
 import type {PrivateDetroidPassportProjection} from './passport-projection.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 /** Read-only personal WHAT-IF planner, not a prediction of ability or employment.
  * Inputs must be derived by the authorized F passport and D/E academy pipeline.
@@ -58,8 +59,8 @@ const timestamp=(s:unknown):s is string=>typeof s==='string'&&
  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(s)&&
  !s.startsWith('0000')&&Number.isFinite(Date.parse(s))&&
  new Date(s).toISOString().slice(0,19)===s.slice(0,19);
-const fresh=(s:unknown,now:Date)=>timestamp(s)&&Date.parse(s)<=now.getTime()&&
- now.getTime()-Date.parse(s)<=120000;
+const fresh=(s:unknown,now:Date)=>timestamp(s)&&!utcAfter(s,now.toISOString())&&
+ !utcBefore(s,new Date(now.getTime()-120000).toISOString());
 const scenarioId=/^[a-z][a-z0-9_-]{0,79}$/;
 
 /** No future level, score, ROI, employability or invented probability.
@@ -86,7 +87,7 @@ export function simulateCompetencyDevelopment(input:{
    academy.scope?.subjectUserId!==viewer.subjectUserId||
    academy.scope?.organizationId!==viewer.organizationId||
    !fresh(academy.generatedAt,now)||
-   Date.parse(passport.generatedFrom)>Date.parse(academy.generatedAt))
+   utcAfter(passport.generatedFrom,academy.generatedAt))
    throw Error('ACADEMY_UNAVAILABLE');
  if(!Array.isArray(passport.competencies)||!Array.isArray(academy.nextSteps)||
    !Array.isArray(scenarios)||scenarios.length<1||scenarios.length>4||
@@ -100,7 +101,7 @@ export function simulateCompetencyDevelopment(input:{
         row.canonicalValidatedLevel<1||row.canonicalValidatedLevel>4||
         (row.canonicalValidatedLevel>=3&&
           (row.independentCaseCount<3||!timestamp(row.lastReviewedAt)||
-           Date.parse(row.lastReviewedAt)>Date.parse(passport.generatedFrom)))))||
+           utcAfter(row.lastReviewedAt,passport.generatedFrom)))))||
       (row.requiredLevel!==null&&(!Number.isInteger(row.requiredLevel)||
         row.requiredLevel<0||row.requiredLevel>4))||
       !Number.isSafeInteger(row.independentCaseCount)||row.independentCaseCount<0||
