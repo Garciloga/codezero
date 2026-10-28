@@ -1,67 +1,67 @@
 {
   "schemaVersion": 1,
   "observedOn": "2026-10-28",
-  "source": "Read-only GitHub compare of six pairwise diffs at pinned SHA, captured 2026-10-28 after mobile BI cards and org-wide heatmap. This historical capture predates the manifest's own commit.",
+  "source": "GitHub read-only compare. Snapshot of four pinned branch heads, 2026-10-28 after strict UTC and weekly heatmap commits; manifest commit itself is later than this SHA cut.",
   "outcome": "FILE_DISJOINT_PAIRWISE_NOT_MERGED",
   "heads": {
     "master": {
       "pr": 284,
-      "sha": "2c65860137f18d57484e378cb2c9506d812fce40"
+      "sha": "5d41a93b158b86f1560d9a46cf522c9a5fed196b"
     },
     "design": {
       "pr": 285,
-      "sha": "0102c59ee4154b61469c933d9515e5a7addd2fac"
+      "sha": "95c1b7d47c91b7d79751c3b933ba289e7368791e"
     },
     "prisma": {
       "pr": 286,
-      "sha": "191b1cf3487ba69e222605279096a5908c8b0e1c"
+      "sha": "a5c67bc65800624b4bca5891f09c811bb723f38e"
     },
     "mobile": {
       "pr": 287,
-      "sha": "ce894928431b5986cfb78405cffa56ff4c04f307"
+      "sha": "aa78f4348283ebb2e45724e6a0935a537f54b205"
     }
   },
   "pairwise": [
     {
       "pair": "master:design",
-      "mergeBase": "a85aa2b5e841854a29993a74e4b659d708b95490",
-      "leftChangedFiles": 12,
+      "mergeBase": "314c7d286998b0e7b447edbeb2d5ecf30c522979",
+      "leftChangedFiles": 3,
       "rightChangedFiles": 8,
       "overlap": []
     },
     {
       "pair": "master:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 32,
-      "rightChangedFiles": 29,
+      "leftChangedFiles": 33,
+      "rightChangedFiles": 35,
       "overlap": []
     },
     {
       "pair": "master:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 32,
-      "rightChangedFiles": 22,
+      "leftChangedFiles": 33,
+      "rightChangedFiles": 25,
       "overlap": []
     },
     {
       "pair": "design:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 36,
-      "rightChangedFiles": 29,
+      "leftChangedFiles": 40,
+      "rightChangedFiles": 35,
       "overlap": []
     },
     {
       "pair": "design:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 36,
-      "rightChangedFiles": 22,
+      "leftChangedFiles": 40,
+      "rightChangedFiles": 25,
       "overlap": []
     },
     {
       "pair": "prisma:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 29,
-      "rightChangedFiles": 22,
+      "leftChangedFiles": 35,
+      "rightChangedFiles": 25,
       "overlap": []
     }
   ],
