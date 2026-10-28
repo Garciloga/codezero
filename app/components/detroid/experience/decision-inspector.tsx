@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useMemo,useState} from 'react';
 import Link from 'next/link';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
@@ -23,7 +23,8 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  const [pageState,setPageState]=useState(()=>({selected,metricsPage:0,effectsPage:0}));
  const alignedPages=pagesForSelectedNode(pageState,selected);
  useEffect(()=>{setPageState(previous=>pagesForSelectedNode(previous,selected));},[selected]);
- const model=decisionInspector(journey,selected);if(!model)return null;
+ // Avoid rescanning up to 5,001 authorized history nodes for a paging click.
+ const model=useMemo(()=>decisionInspector(journey,selected),[journey,selected]);if(!model)return null;
  const t=copyForInspector(locale),tree=copyForTree(locale);
  const number=(value:number|null)=>value===null?t.unknown:String(value);
  const change=(value:number|null)=>value===null?t.unknown:(value>0?'+':'')+String(value);
