@@ -132,7 +132,7 @@ test('F3 Gradle: a valid ZIP with the wrong mocked package is BLOCKED',()=>{
   const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
   const result=call({PATH:bin+':'+process.env.PATH});
   assert.equal(result.status,2,result.stderr);
-  assert.match(result.stderr,/APK does not declare the isolated/);
+  assert.match(result.stderr,/APK package\/version does not match/);
   assert.doesNotMatch(result.stdout,/Candidate/);
  });
 });
@@ -175,7 +175,7 @@ test('F3 Gradle: non-debuggable artifact cannot be labeled a review candidate',(
  scenario(({root,sdk,call})=>{
   fakeAapt(sdk);
   const aapt=join(sdk,'build-tools','36.0.0','aapt');
-  const body=readFileSync(aapt,'utf8').replace("application-debuggable\\n","");
+  const body=readFileSync(aapt,'utf8').replace("application-debuggable\n","");
   writeFileSync(aapt,body,{mode:0o755});
   const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
   const result=call({PATH:bin+':'+process.env.PATH});
