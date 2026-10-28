@@ -1,0 +1,468 @@
+{
+  "candidate": "e06d2c6937411223061fb7659f3700cc38fde53e",
+  "source": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+  "sourceIsAncestor": true,
+  "destinationOnlyCommits": 0,
+  "deletedDestinationFiles": [],
+  "selectedFiles": [
+    {
+      "path": "lib/detroid/adaptive-academy.ts",
+      "previousBlob": "f45809d06dbab642cf5d647d24e875e2de86a716",
+      "sourceBlob": "30b9ba64543bb3c50277665eaa0d158540078220",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "30b9ba64543bb3c50277665eaa0d158540078220"
+    },
+    {
+      "path": "lib/detroid/competency-coverage.ts",
+      "previousBlob": "487d06fd94a561a95fb1dc207ef3bf6bc304ab13",
+      "sourceBlob": "b71fefa655d03efafd185600bbf57f35308590d0",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "b71fefa655d03efafd185600bbf57f35308590d0"
+    },
+    {
+      "path": "lib/detroid/competency-twin-cohort.ts",
+      "previousBlob": "d643c9736ad7b5f2e3de1cedb55dba05d114c98a",
+      "sourceBlob": "3beb750962fbc91e7a01f5f3660010202773c2d9",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "3beb750962fbc91e7a01f5f3660010202773c2d9"
+    },
+    {
+      "path": "lib/detroid/competency-twin.ts",
+      "previousBlob": "19e092540f2b8824ec90ebe10d9fb877af2e2e7a",
+      "sourceBlob": "e308320c3cbeb5a39814c294f873f7a8f106e817",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "e308320c3cbeb5a39814c294f873f7a8f106e817"
+    },
+    {
+      "path": "lib/detroid/decision-signals.ts",
+      "previousBlob": "f27045157ce69c6d0b1f1587028ab926624fffb9",
+      "sourceBlob": "c04c32c104764a2948a8e0d152025f9473238093",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "c04c32c104764a2948a8e0d152025f9473238093"
+    },
+    {
+      "path": "lib/detroid/learning-recommendations.ts",
+      "previousBlob": "555320b5fb1394efb89c62e5a77496da0ee58883",
+      "sourceBlob": "b8731fd20d95479b958407c6418054989fc8d819",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "b8731fd20d95479b958407c6418054989fc8d819"
+    },
+    {
+      "path": "lib/detroid/passport-projection.ts",
+      "previousBlob": "a195f2099d6b2726b47128ca1050b1530083d5af",
+      "sourceBlob": "5cf11a6d5b42103d28e851588be874f48b2b39d3",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "5cf11a6d5b42103d28e851588be874f48b2b39d3"
+    },
+    {
+      "path": "lib/detroid/reviewed-competency-links.ts",
+      "previousBlob": "de81e5c09d6a491e58cf0e6dc0b57e94f8e718c6",
+      "sourceBlob": "420eb14b1f3869d60fda67b042ea4591e6b0855e",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "420eb14b1f3869d60fda67b042ea4591e6b0855e"
+    },
+    {
+      "path": "lib/detroid/enterprise/access.ts",
+      "previousBlob": "97337dff79193435318db29e2981290585296561",
+      "sourceBlob": "c59c5bb2886984e6dccae63f83c49c4e81694d08",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "c59c5bb2886984e6dccae63f83c49c4e81694d08"
+    },
+    {
+      "path": "lib/detroid/enterprise/analytics.ts",
+      "previousBlob": "b5c5ea0dc4fce39333fccedeaae5a03ecb84ee48",
+      "sourceBlob": "92ff4d67e08391e6f3b80dd06dac160cca5de21b",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "92ff4d67e08391e6f3b80dd06dac160cca5de21b"
+    },
+    {
+      "path": "lib/detroid/enterprise/audit-timeline.ts",
+      "previousBlob": null,
+      "sourceBlob": "19a38607491baf806d90085d6debb65781941bd0",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "19a38607491baf806d90085d6debb65781941bd0"
+    },
+    {
+      "path": "lib/detroid/enterprise/company-library.ts",
+      "previousBlob": null,
+      "sourceBlob": "c4ba3d182f9c0397659e26d1e67ecc037338757a",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "c4ba3d182f9c0397659e26d1e67ecc037338757a"
+    },
+    {
+      "path": "lib/detroid/enterprise/integrity-gate.ts",
+      "previousBlob": "8c37dafb9fb22b15b9b666503f949d10a05053c4",
+      "sourceBlob": "901cd1f3b79c1ec2b751f0f1224790437fd20f3c",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "901cd1f3b79c1ec2b751f0f1224790437fd20f3c"
+    },
+    {
+      "path": "lib/detroid/enterprise/lineage-preflight.ts",
+      "previousBlob": "db8742681c98eada5522d7048da952acd29d98fb",
+      "sourceBlob": "d3e2340040145d1697fee84a9b38e7f0fc01ef0b",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "d3e2340040145d1697fee84a9b38e7f0fc01ef0b"
+    },
+    {
+      "path": "lib/detroid/enterprise/presentation-contracts.ts",
+      "previousBlob": null,
+      "sourceBlob": "2e861d27aca3fbec6895159080bf51938d671127",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "2e861d27aca3fbec6895159080bf51938d671127"
+    },
+    {
+      "path": "lib/detroid/enterprise/role-coverage.ts",
+      "previousBlob": null,
+      "sourceBlob": "8edd5e29dddc1d83c080e7aa6843227ab02b2c3d",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "8edd5e29dddc1d83c080e7aa6843227ab02b2c3d"
+    },
+    {
+      "path": "lib/detroid/enterprise/supabase-laboratory-store.ts",
+      "previousBlob": null,
+      "sourceBlob": "dfc5b75136979ea1bdf1581c175af9ad86c6a0dd",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "dfc5b75136979ea1bdf1581c175af9ad86c6a0dd"
+    },
+    {
+      "path": "lib/detroid/enterprise/team-recommendations.ts",
+      "previousBlob": null,
+      "sourceBlob": "e99144b32143359a555115bbd48e8a04e135f522",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "e99144b32143359a555115bbd48e8a04e135f522"
+    },
+    {
+      "path": "lib/detroid/enterprise/team-simulation.ts",
+      "previousBlob": "a6dd8c63be2e1ce20d29c8f34a47da13a6ee2687",
+      "sourceBlob": "e60814623d5ace3b2ded68ff1fd602f9956794c2",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "e60814623d5ace3b2ded68ff1fd602f9956794c2"
+    },
+    {
+      "path": "tests/detroid-enterprise-access-grant-boundaries.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "cd40219c09d320cd281e36ba6e747190b01ff77d",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "cd40219c09d320cd281e36ba6e747190b01ff77d"
+    },
+    {
+      "path": "tests/detroid-enterprise-audit-timeline.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "6d96edefa6d93b25ab76beae33d4d1d9196c21c2",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "6d96edefa6d93b25ab76beae33d4d1d9196c21c2"
+    },
+    {
+      "path": "tests/detroid-enterprise-company-library.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "bc1e0f9307e7fcc6e7b6ab49b56a62a266d3c761",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "bc1e0f9307e7fcc6e7b6ab49b56a62a266d3c761"
+    },
+    {
+      "path": "tests/detroid-enterprise-integrity-gate.test.mjs",
+      "previousBlob": "8a6b537c870665417ccd563ce0ca6f84981b3465",
+      "sourceBlob": "77e4469a114c437f0e9cd794afa40ea6c8a3e994",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "77e4469a114c437f0e9cd794afa40ea6c8a3e994"
+    },
+    {
+      "path": "tests/detroid-enterprise-lineage-preflight.test.mjs",
+      "previousBlob": "2412a4a622cb381af9217c5a565da26f1a854926",
+      "sourceBlob": "f00ca427955a853f6e280161932660b5334209e8",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "f00ca427955a853f6e280161932660b5334209e8"
+    },
+    {
+      "path": "tests/detroid-enterprise-presentation-contracts.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "df4ca1d6d910f4ddb842ccf1abc92e3d0059a394",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "df4ca1d6d910f4ddb842ccf1abc92e3d0059a394"
+    },
+    {
+      "path": "tests/detroid-enterprise-role-coverage.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "d8d8fe45a7d84867597cf5ade7e19620668c1d99",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "d8d8fe45a7d84867597cf5ade7e19620668c1d99"
+    },
+    {
+      "path": "tests/detroid-enterprise-supabase-store.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "69021e831edaf4dd5f49edf8ed92566e2087acd6",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "69021e831edaf4dd5f49edf8ed92566e2087acd6"
+    },
+    {
+      "path": "tests/detroid-enterprise-team-recommendations.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "a880c44e8957742a7aea321619f42b3e02d6bc84",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "a880c44e8957742a7aea321619f42b3e02d6bc84"
+    },
+    {
+      "path": "tests/detroid-enterprise-team-simulation.test.mjs",
+      "previousBlob": "d7a783ea3b9027c82bf2e273e1b0df7d610d3fb6",
+      "sourceBlob": "3b2462f5a4f364ea0329f2ddcdcfe94b1ed65253",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "3b2462f5a4f364ea0329f2ddcdcfe94b1ed65253"
+    },
+    {
+      "path": "tests/detroid-front3-adaptive-academy.test.mjs",
+      "previousBlob": "3e09f97f13b1684ab460e857ca89d5df6bed9c24",
+      "sourceBlob": "a93360b31e7421a59b23a8561b007821d4499476",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "a93360b31e7421a59b23a8561b007821d4499476"
+    },
+    {
+      "path": "tests/detroid-front3-adaptive-pipeline.test.mjs",
+      "previousBlob": "9f3a7ebe1664c4520cdd0b8cf549994eabcc5e18",
+      "sourceBlob": "e27b2e86224bb5a5162cadd0baa310b5c8a6f6c1",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "e27b2e86224bb5a5162cadd0baa310b5c8a6f6c1"
+    },
+    {
+      "path": "tests/detroid-front3-competencies.test.mjs",
+      "previousBlob": "98b4e673edbe8d2387a0d8176be9e835316d1078",
+      "sourceBlob": "069a5675372f3b106107aec694d47427e9ed5c54",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "069a5675372f3b106107aec694d47427e9ed5c54"
+    },
+    {
+      "path": "tests/detroid-front3-competency-twin-cohort.test.mjs",
+      "previousBlob": "651d76cfccfeb55073a4dcf304a6f59fac3fe3cb",
+      "sourceBlob": "c7884680703fc79cd6c5186a5088174ec7f9a07b",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "c7884680703fc79cd6c5186a5088174ec7f9a07b"
+    },
+    {
+      "path": "tests/detroid-front3-competency-twin.test.mjs",
+      "previousBlob": "daed4accf05fdf23c1b628a2f7e9c02916db62ca",
+      "sourceBlob": "6c00720f1a2d55212a151cd5ee6af3e024de016a",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "6c00720f1a2d55212a151cd5ee6af3e024de016a"
+    },
+    {
+      "path": "tests/detroid-front3-passport.test.mjs",
+      "previousBlob": "79628faaf5fc12b38e781c664853c185414b4148",
+      "sourceBlob": "0b2b4c12be88720104b027d8e0a3dd9cb4f3fb8a",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "0b2b4c12be88720104b027d8e0a3dd9cb4f3fb8a"
+    },
+    {
+      "path": "tests/detroid-front3-recommendations.test.mjs",
+      "previousBlob": "6f2fa12a63f250f0755a9c30ea5b7b965e750492",
+      "sourceBlob": "96b47906f6dd0c5a25a2efefc3ddc72312bbbc38",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "96b47906f6dd0c5a25a2efefc3ddc72312bbbc38"
+    },
+    {
+      "path": "tests/detroid-front3-utc-precision.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "030fd1e719e1da94ca3f1f7c42b30559eba28558",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "030fd1e719e1da94ca3f1f7c42b30559eba28558"
+    },
+    {
+      "path": "tests/detroid-integration-team-recommendations-v2.test.mjs",
+      "previousBlob": null,
+      "sourceBlob": "679e5156cadee869508869eaaed028fbcb384f0e",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "679e5156cadee869508869eaaed028fbcb384f0e"
+    },
+    {
+      "path": "scripts/detroid-laboratory-db-check.mjs",
+      "previousBlob": null,
+      "sourceBlob": "c00a9429fc0f2c93f7843e0576b8f8476116b00c",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "c00a9429fc0f2c93f7843e0576b8f8476116b00c"
+    },
+    {
+      "path": "supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql",
+      "previousBlob": null,
+      "sourceBlob": "e7af11b97bacebeb75d5ea30e729aeab215ff767",
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "candidateBlob": "e7af11b97bacebeb75d5ea30e729aeab215ff767"
+    }
+  ],
+  "preservedGuard": {
+    "path": "lib/detroid/enterprise/editor.ts",
+    "reason": "The integrator preserves approved choice metrics, delayed effects and causal destinations; destination version did not enforce all these anchors.",
+    "blob": "e185d2ba679422bf699b031636864a75e1b40fdb"
+  },
+  "mergeCommit": "2f00c2434166f2ac14d8a5f3d9a80467c772d241",
+  "mergeRuntimeDiffAgainstSelectedCode": [],
+  "ci": {
+    "commit": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+    "workflowRun": 40634195609,
+    "job": 122637264258,
+    "status": "BLOCKED_INFRASTRUCTURE",
+    "cause": "The job was not started because recent account payments have failed or your spending limit needs to be increased.",
+    "annotationArtifactSha256": "1e8cbacf8e2a69ca0cfe5f126c77bc4f4b9652f32d1c4698b8f46a821a45b3fc",
+    "ownerAction": "https://github.com/settings/billing",
+    "codeFixClaimed": false
+  },
+  "remote": {
+    "project": "garciloga-qa",
+    "id": "lfbviwinvgcydgcpfezp",
+    "schemaWrites": false,
+    "personalRpcsInstalled": 5,
+    "publicClientExecutionDenied": true,
+    "anonymousRoleProbe": "PASS",
+    "authenticatedRoleProbe": "PASS (database role; not a JWT test)",
+    "missingActorServiceReadProbe": "PASS",
+    "normalizedReconciledFunctions": [
+      {
+        "function": "read_detroid_case_evidence",
+        "status": "PASS",
+        "normalizedLocalSha256": "0cba1d58f124f160b3ee96d14d241eb4bfa08d9dff94ecf03df291161cc84713",
+        "normalizedRemoteSha256": "0cba1d58f124f160b3ee96d14d241eb4bfa08d9dff94ecf03df291161cc84713"
+      },
+      {
+        "function": "detroid_attempt_store",
+        "status": "PASS",
+        "normalizedLocalSha256": "609cf64801f1ad70e70a67ab2f10135eb00400c5dde3d6a4411817897fbba1e4",
+        "normalizedRemoteSha256": "609cf64801f1ad70e70a67ab2f10135eb00400c5dde3d6a4411817897fbba1e4"
+      },
+      {
+        "function": "read_detroid_case_feedback",
+        "status": "PASS",
+        "normalizedLocalSha256": "02d6bd298d4a3ffa248c24434708d9088078677faaa3b879609eea92df98f23f",
+        "normalizedRemoteSha256": "02d6bd298d4a3ffa248c24434708d9088078677faaa3b879609eea92df98f23f"
+      }
+    ],
+    "laboratoryRpcsInstalled": false,
+    "realUserE2E": "BLOCKED pending QA runtime credentials"
+  },
+  "android": {
+    "sha256": "fd816b3207d3d9dc82d7e4f2222a94b0a57f2cf449a8a88888e1bee6627343cd",
+    "bytes": 2570633,
+    "build": "debug",
+    "url": "https://prisma-qa.example.test",
+    "deviceValidated": false,
+    "lintIssues": {
+      "Warning": 16
+    }
+  },
+  "progress": {
+    "historicalPercent": 27,
+    "expandedPercent": null,
+    "certified": false
+  },
+  "validation": {
+    "gate": {
+      "branch": "feat/detroid-chat-06-integracion",
+      "sha": "e06d2c6937411223061fb7659f3700cc38fde53e",
+      "localOnly": true,
+      "prCertified": false,
+      "remoteRlsTested": false,
+      "browserTested": false,
+      "worktreeDirty": true,
+      "fullRequested": true,
+      "testFiles": 124,
+      "results": [
+        {
+          "label": "detroid-tests",
+          "status": "PASS",
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "durationMs": 112694
+        },
+        {
+          "label": "typecheck",
+          "status": "PASS",
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "durationMs": 6082
+        },
+        {
+          "label": "build",
+          "status": "PASS",
+          "exitCode": 0,
+          "signal": null,
+          "error": null,
+          "durationMs": 76550
+        }
+      ],
+      "artifactDirectory": "/tmp/detroid-qa-e06d2c693741-1793174924705"
+    },
+    "testCount": 1444,
+    "laboratoryLocalChecks": 36,
+    "sqlFocusedTests": 23,
+    "mobileRegressionTests": 8,
+    "authenticatedPreflight": "BLOCKED (not executed; missing QA runtime variables)",
+    "runtimeChangesDuringFinalGate": false,
+    "documentationOnlyWorktreeChanges": true
+  },
+  "artifactHashes": [
+    {
+      "name": "ci-annotations.json",
+      "bytes": 990,
+      "sha256": "1e8cbacf8e2a69ca0cfe5f126c77bc4f4b9652f32d1c4698b8f46a821a45b3fc"
+    },
+    {
+      "name": "release-summary.json",
+      "bytes": 826,
+      "sha256": "c260ad411f3cf15f050ee14ba744ddc393cd555dbd8c176e7d488326e86fafaf"
+    },
+    {
+      "name": "release-detroid-tests.log",
+      "bytes": 176788,
+      "sha256": "e45a57ed73f41088105dca775a7f0941e78c88a1eb679ed4fb2f8d97fcbd8870"
+    },
+    {
+      "name": "release-typecheck.log",
+      "bytes": 257,
+      "sha256": "02713fdf9ccbf4bc7a4669645ed3fe957a91c246eb297a68ed382f92e5d36358"
+    },
+    {
+      "name": "release-build.log",
+      "bytes": 22813,
+      "sha256": "3d6db58d5f74d9f36317fc82e3d2d1b1f6b20b674a2797531295bdb6a9777c77"
+    },
+    {
+      "name": "laboratory-local.log",
+      "bytes": 2690,
+      "sha256": "204509fa3c41528a6e733ee4cc667ad51d03c239bcfe7fa61753a71f1bb9ab43"
+    },
+    {
+      "name": "reconciled-sql-tests.log",
+      "bytes": 3527,
+      "sha256": "c5c3604dc161070a511ad59bbf8aa238c4859172580133e651559b916ea84e29"
+    },
+    {
+      "name": "rpc-reconciliation.json",
+      "bytes": 811,
+      "sha256": "5a423f3f15aa3b912278a6d9eabccd86912f42b4e06dda2ca77fd5f653356fd1"
+    },
+    {
+      "name": "android-result.json",
+      "bytes": 234,
+      "sha256": "c246f42ed9435cbd89e1008874f48120201410eb3f921ca1ad53b7cd2913e5c3"
+    },
+    {
+      "name": "android-build-7.log",
+      "bytes": 4233,
+      "sha256": "d1c44d2c160a4c48af61c97387e6bbd7e8f332c31b52bff3b930c7de0822a046"
+    },
+    {
+      "name": "apk-signature.log",
+      "bytes": 307,
+      "sha256": "f5833599fe22e885d1d07b290b57a810d535d25a131f9faede5bd60c8f2712fd"
+    },
+    {
+      "name": "apk-badging.log",
+      "bytes": 2042,
+      "sha256": "64048427398b4c8ba0efe74e040f1751dadf2e2dc1d3426957f116be8fc930b7"
+    },
+    {
+      "name": "auth-preflight.log",
+      "bytes": 240,
+      "sha256": "4393e6099009f39b21a4e0a18fbec24bd1bff7a384aa5a87c19498bb1b072da2"
+    }
+  ],
+  "artifactDirectory": "/workspace/prisma-resolution"
+}

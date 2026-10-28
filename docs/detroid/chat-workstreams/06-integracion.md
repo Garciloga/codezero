@@ -1,3 +1,11 @@
+# Resolución de bloqueos · 2026-10-28
+
+Candidato `e06d2c6937411223061fb7659f3700cc38fde53e`: 1444/1444 tests PASS, TypeScript/build PASS, 225 páginas. Reconciliación explícita con detroid 616b58be: 40 archivos seleccionados y cierre del único conflicto conservando el editor más estricto. Destino ancestro de 06, cero archivos del destino eliminados.
+
+APK debug compilado y Android Lint PASS (16 advertencias), sin instalar/distribuir. QA personal: cinco RPC existentes, permisos y denegaciones comprobados, tres borradores locales alineados con las funciones remotas normalizadas; no DDL remoto. CI: jobs no iniciados por pagos/límite de GitHub Actions, confirmado en anotaciones. Login real pendiente de variables QA; laboratorio remoto no instalado bajo prohibición vigente. 27% histórico, sin certificación ni merge/deploy.
+
+Detalle y evidencias: [RESOLUTION-20261028.md](../RESOLUTION-20261028.md) y [RESOLUTION-20261028.json](../RESOLUTION-20261028.json). Los apartados siguientes son cortes históricos.
+
 # Corte 2026-10-28 · Bloques 1–4 ejecutados localmente
 
 Candidato `ee4065848837bc9e18d0a55ac0b3bbefaa5ec519`, integración `6ccd4be8749348eb33adabae491209099036f4b6`. Selección explícita de contribuciones, nueva ruta `/detroid/experiencia` bajo flags sandbox y sesión, 1252/1252 tests (115 archivos), TypeScript/lint y build PASS (225 páginas). Navegador de experiencia 43 comprobaciones y jugador 207; identidad simulada y PostgreSQL local. Next real comprueba denegación anónima con configuración publicable de garciloga-qa; no sesión de usuario autenticado ni instalación remota. 27% histórico, sin incremento global certificado. PR #262 DRAFT, no merge/deploy.
