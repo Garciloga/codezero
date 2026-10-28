@@ -241,3 +241,12 @@ Las advertencias `MODULE_TYPELESS_PACKAGE_JSON` no bloquearon las pruebas. Estos
 7. **Reversión:** existe un borrador manual con huellas exactas `supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql`. No fue necesario ejecutarlo, no se aplicó `migration repair` y no se añadieron migraciones de instalación fresca como falsas entradas en QA.
 
 **Resultado:** actualización incremental de **Supabase QA APROBADA**, incluyendo prueba funcional y limpieza, sin alterar datos académicos, Stripe ni producción. No se habilitó despliegue público. El PR #276 permanece DRAFT hasta revisión de integración / aprobación del coordinador del PR #262.
+
+## Revisión de integración Prisma · compatibilidad del PR #276
+- Auditoría transversal documentada en `docs/detroid/chat-workstreams/07-integracion-pr-276.md`.
+- Se verificó la relación real de los siete frentes con la rama `detroid`: 03/04 ya están incluidos; 01/02/05/06 están divergidos y la rama 06 está **305 commits behind**. No fusionar de manera secuencial o a ciegas.
+- El PR DBA #276 (29 archivos modificados) tiene **0 coincidencias exactas de rutas de archivos** con los cambios aún divergentes de 01/02/05/06. GitHub indica `mergeable=true` contra `detroid`, pero no valida contratos/runtime entre todos los frentes.
+- Adaptadores de `detroid` y SQL de #276 verifican coincidencia de firmas RPC, perímetro `server-only`, `CODEZERO_DETROID` + sandbox, `organizationId:null`, `service_role` y revisión humana de evidencia.
+- Diferencias detectadas en Frente 06 frente a fuentes: `scenarios/public-catalog.ts` difiere en `Object.freeze` y `saved-attempt-comparison.tsx` adapta tipos del integrador. Evitar sobreescrituras automáticas.
+- Se añadió `tests/detroid-dba-crossfront-integration.test.mjs` al gate de fuente DBA. Sus 4 casos fueron evaluados sobre los archivos actuales obtenidos de GitHub por JavaScript en memoria y pasaron. `node --test` integral, `typecheck`, build y E2E multi-frente **NOT RUN** después de este cambio.
+- **Estado:** compatibilidad estática DBA↔backend preliminar PASS; integración completa frente 06/P0 y release E2E pendientes. Sin merge, sin producción, sin cambio a Stripe ni aplicación adicional de SQL remoto.
