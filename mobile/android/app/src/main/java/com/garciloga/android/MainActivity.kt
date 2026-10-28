@@ -1029,6 +1029,28 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    /** Re-theme offline controls without interrupting the underlying WebView session. */
+    private fun refreshOfflinePanelTheme() {
+        if (!::root.isInitialized || !::errorPanel.isInitialized) return
+        val previous = errorPanel
+        val index = root.indexOfChild(previous)
+        if (index < 0) return
+        val visibility = previous.visibility
+        val alpha = previous.alpha
+        val hadFocus = previous.hasFocus()
+        val layout = previous.layoutParams
+        previous.animate().cancel()
+        val replacement = buildOfflinePanel()
+        replacement.visibility = visibility
+        replacement.alpha = alpha
+        root.removeView(previous)
+        root.addView(replacement, index, layout)
+        errorPanel = replacement
+        // Screen-reader/keyboard focus must not be stranded on a removed view.
+        if (hadFocus) replacement.getChildAt(3)?.requestFocus()
+        root.requestApplyInsets()
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         // Orientation changes also require recalculating the Android 15+ insets.
@@ -1038,6 +1060,7 @@ class MainActivity : Activity() {
         if (newNight == systemNight) return
         systemNight = newNight
         palette = readNativePalette()
+        refreshOfflinePanelTheme()
         // Update the native shell without destroying WebView, its route or session.
         if (::root.isInitialized) root.background =
             GradientDrawable(GradientDrawable.Orientation.TL_BR,
