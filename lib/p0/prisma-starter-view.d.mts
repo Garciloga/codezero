@@ -1,6 +1,6 @@
 export type ScopedPrismaIdentity={userId:string;organizationId:string|null;plan:'starter'};
 export type Chapter={id:string;status:'published'|'draft'|string;title:string;summary:string};
-export type ChapterStage={id:string;chapterId:string;title:string};
+export type ChapterStage={id:string;chapterId:string;title:string;status?:'published'|'draft'|string};
 export type CompletedStage={userId:string;organizationId:string|null;chapterId:string;stageId:string;status:string;completedAt:string};
 export type ReviewedDecision={userId:string;organizationId:string|null;chapterId:string;id:string;reviewed:boolean};
 export type ReviewedEvidence={userId:string;organizationId:string|null;chapterId:string;id:string;competency:string;competencyLabel?:string;observedAt:string;review:string;level:number};
