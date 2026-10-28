@@ -670,3 +670,13 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Pruebas:** `tests/detroid-competency-intelligence-reader.test.mjs` **6/6**, con el mismo estilo de transporte simulado que `detroid-training-reader.test.mjs` (filtros, orden, paginación y errores inyectados; no certifica Postgres/RLS). Cubre: versión más reciente del perfil, filtro de organización en la evidencia, cero consultas para terceros, evolución idéntica a la proyección pura sobre la evidencia del lector, borrador válido para la API de planes, actor no miembro → `null`, error del proveedor → `TRAINING_DATA_UNAVAILABLE`. Suite Detroid **402/402**, `tsc` 0 errores (verificado antes del commit).
 
 **Pendiente:** handlers en `app/` que llamen a estos lectores con `roleTrainingSession()` (toca al maestro 4 junto con la UI), y que el catálogo del puerto venga de un lector servidor del catálogo publicado.
+
+## Maestro 3 · 27 oct 2026 — lector del catálogo para `CompetencyCatalogPort`
+
+**Fuente:** no había ningún constructor de catálogo. Se usa el **mismo conjunto** con el que la app ya valida actividades (`findTrainingActivity`): formación por rol (53), ruta profesional (400) y casos semanales ya publicados (3 de 8 al 27 oct). Antes de construirlo se verificó sobre los datos reales que no hay ids duplicados ni inválidos y que todas las competencias son canónicas.
+
+**Nuevo:** `lib/detroid/competency-catalog-reader.ts`
+- `trainingCompetencyCatalog` (puro): snapshot del catálogo; `featureEnabled` sigue el interruptor existente `roleTrainingEnabled()`; revisión determinista que cambia con la versión de contenido, los casos publicados, las competencias o el interruptor.
+- `readCompetencyCatalogPort(session, organizationId)`: en una organización exige, en cada llamada y con la sesión del usuario, membresía activa y organización activa; ámbito personal con `PERSONAL_CATALOG_SCOPE` sin consultas. Errores → `CATALOG_UNAVAILABLE`.
+
+**Pruebas:** `tests/detroid-competency-catalog-reader.test.mjs` **6/6**. La principal recorre las 456 actividades y comprueba que cada una se resuelve con exactamente las competencias que devuelve `findTrainingActivity`, así que rutas, oportunidades y borradores de plan no pueden divergir de lo que acepta la API de planes. También: casos semanales futuros no resolubles, interruptor apagado → nada resoluble, no miembro u organización inactiva → `null`, ámbito personal sin consultas, revisión determinista. Se retiró una prueba propia que solo verificaba que una función existía. Suite Detroid **408/408**, `tsc` 0 errores (verificado antes del commit).
