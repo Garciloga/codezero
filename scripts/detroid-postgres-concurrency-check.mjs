@@ -10,11 +10,19 @@ if(!dsn||process.env.DETROID_PG_TEST_DISPOSABLE!=='YES')throw Error('Disposable 
 const u=new URL(dsn),database=decodeURIComponent(u.pathname.slice(1));
 if(!['localhost','127.0.0.1','[::1]','::1'].includes(u.hostname)||!/^detroid_test_[a-z0-9_]+$/.test(database))
  throw Error('Refusing remote/non-disposable database');
+// On Windows, Docker contains the psql binary and the mounted migration SQL.
+// Direct docker exec avoids POSIX shell shims and Windows host paths in -f.
+const dockerContainer=process.env.DETROID_PG_DOCKER_CONTAINER;
+if(dockerContainer&&!/^detroid-dba-test-[0-9]+$/.test(dockerContainer))
+ throw Error('Refusing unexpected Docker container name');
 const actor='00000000-0000-4000-8000-000000000071',id='detroid_postgres_cas_stress_12';
 const lit=x=>"'"+String(x).replaceAll("'","''")+"'";
 function psql(command,kind='-c'){
  return new Promise((resolve,reject)=>{
-  const child=spawn('psql',[dsn,'-v','ON_ERROR_STOP=1','-qAtX',kind,command],{stdio:['ignore','pipe','pipe']});
+  const psqlArgs=[dsn,'-v','ON_ERROR_STOP=1','-qAtX',kind,command];
+  const executable=dockerContainer?'docker':'psql';
+  const args=dockerContainer?['exec','-i',dockerContainer,'psql',...psqlArgs]:psqlArgs;
+  const child=spawn(executable,args,{stdio:['ignore','pipe','pipe']});
   let out='',err='';
   child.stdout.setEncoding('utf8').on('data',v=>out+=v);
   child.stderr.setEncoding('utf8').on('data',v=>err+=v);
@@ -42,7 +50,12 @@ try{
   " CREATE TABLE public.profiles(id uuid primary key,status text not null);"+
   " GRANT USAGE ON SCHEMA public TO service_role; GRANT SELECT,UPDATE ON public.profiles TO service_role;"+
   " INSERT INTO public.profiles VALUES("+lit(actor)+",'active');");
- await psql(fileURLToPath(new URL('../supabase/migrations/20261028045100_detroid_attempt_store.sql',import.meta.url)),'-f');
+ // Docker sees SQL only under the dedicated read-only mount.
+ // Direct local psql continues to use the native filesystem path.
+ const migrationFile=dockerContainer
+  ?'/detroid-migrations/20261028045100_detroid_attempt_store.sql'
+  :fileURLToPath(new URL('../supabase/migrations/20261028045100_detroid_attempt_store.sql',import.meta.url));
+ await psql(migrationFile,'-f');
  applied=true;
  const insertResults=await Promise.all(Array.from({length:12},()=>rpc('insert',null,attempt(0,[]))));
  assert.equal(insertResults.filter(Boolean).length,1,'only one INSERT should succeed');
