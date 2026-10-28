@@ -750,5 +750,8 @@
   "Sin datos anteriores": "No previous data",
   "Corte actual desactualizado": "Current cutoff is stale",
   "Corte anterior desactualizado": "Previous cutoff is stale",
-  "Base anterior igual a cero": "Previous baseline is zero"
+  "Base anterior igual a cero": "Previous baseline is zero",
+  "Indicadores con variación comparable:": "Metrics with comparable change:",
+  "Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.": "Unavailable comparisons show their reason; missing values are never replaced with zero.",
+  "Sin cobertura disponible": "No coverage data available"
 }
