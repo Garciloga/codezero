@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {BI_COMPARISON_REASONS,type OrbitBusinessView} from '../../lib/orbit-bi-view';
 import OrbitBusinessTrends from './orbit-business-trends';
 import OrbitBusinessComparison from './orbit-business-comparison';
+import OrbitBusinessHeatmap from './orbit-business-heatmap';
 import styles from './orbit-surface.module.css';
 
 export default function OrbitBusinessPanel({data,section,locale}:{data:OrbitBusinessView;section:string;locale:string}){
@@ -19,6 +20,7 @@ export default function OrbitBusinessPanel({data,section,locale}:{data:OrbitBusi
    </article>)}
   </section>}
   {section==='trends'&&<OrbitBusinessComparison data={data} locale={locale}/>}
+  {section==='trends'&&<OrbitBusinessHeatmap data={data}/>}
   {(section==='overview'||section==='trends')&&<OrbitBusinessTrends data={data}/>}
   {section==='reports'&&<section className={styles.panel}>
    <h2>Informes empresariales autorizados</h2><p>Las descargas conservan el periodo y usan el servicio BI existente, que vuelve a validar la sesión y los permisos. No incluyen expedientes, decisiones privadas ni desgloses por equipos.</p>
