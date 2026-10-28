@@ -19,3 +19,13 @@ test('check still records actual spawn exit and BLOCKED when the runner cannot e
  assert.match(source,/status:r\.status===0\?'PASS':'FAIL'/);
  assert.match(source,/if\(r\.error\)\{result\.status='BLOCKED'/);
 });
+
+
+test('detached worktree safety gate uses origin/main and fails closed without comparison base',()=>{
+ assert.match(source,/const isolationBase='refs\/remotes\/origin\/main'/);
+ assert.match(source,/isolationBase\+'\.\.\.HEAD'/);
+ assert.match(source,/BASE_COMPARISON_UNAVAILABLE/);
+ assert.match(source,/status:changedFiles\.status!==0\?'BLOCKED':productionFiles\.length\?'FAIL':'PASS'/);
+ assert.match(source,/p\.startsWith\('supabase\/migrations\/'\)/);
+ assert.match(source,/p==='app\/api\/stripe\/checkout\/route\.ts'/);
+});
