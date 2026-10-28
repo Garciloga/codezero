@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {relativeImports,importCandidates,missingRelativeImports} from '../scripts/orbit-x-crossfront-imports.mjs';
+import {relativeImports,importCandidates,missingRelativeImports,crossfrontImports} from '../scripts/orbit-x-crossfront-imports.mjs';
+import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
 
 test('only literal relative imports from TSX AST are inspected',()=>{
  const source=[
@@ -38,4 +42,51 @@ test('missing relative imports are actionable and do not claim the repository wa
  assert.deepEqual(missingRelativeImports(source,file,files),[{file,specifier:'./missing'}]);
  files.add('app/components/detroid/experience/missing.ts');
  assert.deepEqual(missingRelativeImports(source,file,files),[]);
+});
+
+
+test('four-branch git fixture catches an import to a file renamed away by another front',()=>{
+ const temp=mkdtempSync(join(tmpdir(),'orbit-import-gate-'));
+ const cwd=process.cwd();
+ const git=(...args)=>{
+  const result=spawnSync('git',args,{cwd:temp,encoding:'utf8'});
+  assert.equal(result.status,0,'git '+args.join(' ')+'\n'+result.stderr);
+  return result.stdout.trim();
+ };
+ try{
+  git('init','-b','main');
+  git('config','user.email','orbit-qa@example.invalid');
+  git('config','user.name','Orbit X QA');
+  mkdirSync(join(temp,'src'));
+  writeFileSync(join(temp,'src','original.ts'),'export const original=1;\n');
+  writeFileSync(join(temp,'src','consumer.ts'),"import {original} from './original';\nexport const value=original;\n");
+  git('add','.');git('commit','-m','shared base');
+  const base=git('rev-parse','HEAD');
+  const refs={
+   master:'feat/orbit-x-integral-20261028',
+   design:'feat/orbit-x-f1-design-system',
+   prisma:'feat/orbit-x-f2-prisma-experience',
+   mobile:'feat/orbit-x-f3-mobile-android'
+  };
+  for(const [front,name] of Object.entries(refs)){
+   git('checkout','-b',name,base);
+   if(front==='master')writeFileSync(join(temp,'src','consumer.ts'),
+    "import {original} from './original';\nexport const value=original; // modified in master\n");
+   if(front==='design')git('mv','src/original.ts','src/renamed.ts');
+   if(front==='prisma')writeFileSync(join(temp,'src','prisma.ts'),'export const prisma=1;\n');
+   if(front==='mobile')writeFileSync(join(temp,'src','mobile.ts'),'export const mobile=1;\n');
+   git('add','-A');git('commit','-m',front);
+   git('update-ref','refs/remotes/origin/'+name,git('rev-parse','HEAD'));
+  }
+  git('checkout','main');
+  process.chdir(temp);
+  const report=crossfrontImports(base);
+  assert.equal(report.status,'MISSING_IMPORTS');
+  assert.deepEqual(report.missing,[{
+   file:'src/consumer.ts',specifier:'./original',front:'master'
+  }]);
+  assert.deepEqual(report.semanticWarnings,[]);
+  // A missing file in an otherwise file-disjoint integration is still unsafe.
+  assert.equal(report.sourceFilesChecked,4);
+ }finally{process.chdir(cwd);rmSync(temp,{recursive:true,force:true});}
 });
