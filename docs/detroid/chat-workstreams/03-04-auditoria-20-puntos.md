@@ -19,7 +19,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 7 | Planes de desarrollo individual | **Parcial** | `learning-recommendations.ts` consume `DevelopmentGoal` de `development-plan.ts` | Solo lee metas; no propone ni actualiza planes |
 | 8 | Decisiones ↔ aprendizaje ↔ evidencia revisada | Implementado | `decision-signals.ts`, `reviewed-competency-links.ts` | Exposición |
 | 9 | Evolución longitudinal | **Falta** | — | No hay módulo de series temporales por persona; el gemelo usa instantáneas |
-| 10 | Contratos para paneles | **Parcial** | `presentation-server.ts` (recorrido, debrief, exploración) | Contratos versionados para pasaporte, gemelo, cobertura y recomendaciones |
+| 10 | Contratos para paneles | Implementado | `presentation-contracts.ts` (10 salidas indexadas y verificadas) | Versionar las 3 salidas sin tag (cerrado el 27 oct: antes era Parcial) |
 
 ## Corporativo (laboratorio)
 
@@ -34,12 +34,12 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 7 | Evaluación humana de entregables | Implementado + SQL | `evaluation.ts`, RPCs de entrega y revisión | Revisión DBA |
 | 8 | Analítica agregada con privacidad | Implementado + SQL | `analytics.ts` (k=5), `detroid_seal_org_analytics` (hechos materializados) | Revisión DBA (cerrado el 27 oct: antes era Parcial) |
 | 9 | Recomendaciones formativas por equipo | Implementado + SQL | `team-recommendations.ts` v1/v2, `detroid_sealed_team_reviews` | Revisión DBA |
-| 10 | Contratos para dashboards empresariales | **Parcial** | `contracts.ts`, `CorporateAnalyticsReport`, `TeamRecommendationReport` | Índice versionado de contratos para el maestro 4 |
+| 10 | Contratos para dashboards empresariales | Implementado | `enterprise/presentation-contracts.ts` (6 salidas), analítica con `contract` v1 | Versionar las 4 salidas sin tag (cerrado el 27 oct: antes era Parcial) |
 
 ## Resumen
 
-- Competencias: 6 implementados, 3 parciales, 1 falta.
-- Corporativo: 8 implementados (6 con SQL draft), 2 parciales.
+- Competencias: 7 implementados, 2 parciales, 1 falta.
+- Corporativo: 9 implementados (6 con SQL draft), 1 parcial.
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
 ## Prioridades sugeridas
