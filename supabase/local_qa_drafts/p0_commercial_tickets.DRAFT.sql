@@ -90,8 +90,8 @@ declare changed integer;
 begin
  if not exists (select 1 from public.profiles p where p.id=p_actor and p.role='owner' and p.status='active' and p.deleted_at is null)
  then raise exception 'OWNER_REQUIRED' using errcode='P0001'; end if;
- if p_grant_id is null or p_actor is null or p_scope not in ('user','team') or p_plan not in ('starter','pro')
-   or p_percent not between 5 and 80 or p_percent % 5 <> 0
+ if p_grant_id is null or p_actor is null or (p_scope is null or p_scope not in ('user','team')) or (p_plan is null or p_plan not in ('starter','pro'))
+   or p_percent is null or p_percent not between 5 and 80 or p_percent % 5 <> 0
    or p_coupon is null or length(p_coupon) not between 3 and 128
    or p_start is null or (p_end is not null and p_end<=p_start)
    or (p_max is not null and p_max not between 1 and 10000)
