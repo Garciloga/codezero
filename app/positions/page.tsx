@@ -30,6 +30,15 @@ export default async function Positions({searchParams}:{searchParams:Promise<{or
   if(!scope.authorized||!positionProgram(scope.positionKey))notFound();
   assignedPosition=scope.positionKey;
  }
+ // Dropping organization_id must not bypass an active company position assignment.
+ if(!org&&positionLockEnabled()){
+  const {data:teams,error:teamsError}=await state.session.supabase.from('organization_memberships')
+   .select('organization_id,learning_position_key').eq('user_id',state.session.user.id).eq('active',true)
+   .not('learning_position_key','is',null).limit(2);
+  if(teamsError)notFound();
+  if(teams?.length===1){if(!isUuid(teams[0].organization_id))notFound();redirect('/positions?organization_id='+teams[0].organization_id);}
+  if((teams?.length??0)>1)notFound();
+ }
  const {locale}=await localeContext(),t=await serverTranslator(),s=ui[locale],base='/positions'+(org?'?organization_id='+org:'');
  const link=(key:string)=>base+(org?'&':'?')+'item='+key;
  const entitled=hasCustomerSuccessCourse(state.session.profile),item=params.item?positionItem(params.item):null;if(params.item&&!item)notFound();
