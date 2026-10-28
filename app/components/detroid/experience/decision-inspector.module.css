@@ -39,3 +39,10 @@
 .riskFacts dt{font-size:.76rem;color:var(--tree-muted);line-height:1.4}
 .riskFacts dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:420px){.riskFacts{grid-template-columns:1fr}}
+
+/* Inline, readable alternative cards on narrow screens; no unrestricted DOM list. */
+.knownChoices{list-style:none;display:grid;gap:8px;padding:0!important;margin:8px 0}
+.knownChoices li{border:1px solid var(--tree-border);border-radius:10px;padding:12px;background:var(--tree-paper);overflow-wrap:anywhere}
+.choicePager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.choicePager button{flex:1 1 42%;text-decoration:none}
+.choicePager output{order:-1;flex:1 1 100%;font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}

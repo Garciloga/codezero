@@ -87,3 +87,16 @@
 .causalSelected{stroke:var(--tree-accent);stroke-width:4.2;stroke-dasharray:9 4;stroke-linecap:round;filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--tree-accent) 30%,transparent))}
 .node[data-causal-related=true]:not([data-active=true]){border-style:dashed;border-color:var(--tree-accent)}
 @media(max-width:560px){.causalFilters button{flex:1 1 28%;min-width:0}.causalFilters output{width:100%;text-align:start}}
+
+/* Shared page selection with inspector; show only authorized current labels. */
+.choicePager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper)}
+.choicePager button{padding:.55rem .8rem;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint)}
+.choicePager button:not(:disabled):hover{border-color:var(--tree-accent)}
+.choicePager output{font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ .stages{padding:.55rem}
+ .stages ol{grid-auto-columns:minmax(82%,1fr);gap:8px}
+ .stage{padding:12px;gap:10px}
+ .choicePager button{flex:1 1 30%}
+ .choicePager output{order:-1;flex:1 1 100%;text-align:center}
+}

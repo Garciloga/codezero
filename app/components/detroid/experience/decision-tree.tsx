@@ -8,6 +8,7 @@ import {copyForTree} from './tree-copy';
 import {minimapFraction,minimapTarget,minimapKeyboardTarget} from './minimap-viewport';
 import {clampTreeZoom,fitTreeZoom,zoomAroundPointer,type ZoomAnchor} from './tree-zoom';
 import {projectCausalPresentation,type CausalPresentation} from './causal-visual';
+import {projectChoicePage} from './choice-page';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -33,6 +34,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);
  },[]);
  const [showChoices,setShowChoices]=useState(true);
+ const [choicePage,setChoicePage]=useState(0);
  const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
@@ -43,7 +45,8 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const currentNode=journey?.nodes[total-1];
  const canShowChoices=isCurrent&&!journey?.finished&&currentNode?.id===journey?.current&&
   currentNode?.status==='current'&&!currentNode?.decision;
- const knownChoices=canShowChoices&&showChoices?(journey?.choices??[]).map(({id,label})=>({id,label})):[];
+ const knownChoicePage=projectChoicePage(canShowChoices?journey?.choices:[],choicePage);
+ const knownChoices=showChoices?knownChoicePage.items:[];
  const causalView=window?projectCausalPresentation(window,selected,causalMode):{total:0,related:0,connections:[]};
 
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
@@ -253,9 +256,15 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     </svg></button>
     <div>{window.nodes.map(({index,node})=><button type="button" key={index+':'+node.id} aria-label={(index+1)+': '+node.title} aria-pressed={index===selected} onClick={()=>navigate(index,true)}><span>{index+1}</span></button>)}</div>
    </nav>
+   {canShowChoices&&showChoices&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={t.choicePages}>
+    <button type="button" disabled={!knownChoicePage.hasPrevious} onClick={()=>setChoicePage(knownChoicePage.page-1)}>{t.choicePrevious}</button>
+    <output aria-live="polite">{t.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {t.of} {knownChoicePage.total}</output>
+    <button type="button" disabled={!knownChoicePage.hasNext} onClick={()=>setChoicePage(knownChoicePage.page+1)}>{t.choiceNext}</button>
+   </nav>}
    </div>}
    <DecisionInspector id={detailId} journey={journey} selected={selected} locale={locale}
-    stageTitle={stageTitle} metricNames={metricNames} onCause={focusCause}/>
+    stageTitle={stageTitle} metricNames={metricNames} onCause={focusCause}
+    choicePage={knownChoicePage.page} onChoicePage={setChoicePage}/>
    </div>
    <details className={styles.textAlternative}><summary>{t.showText}</summary>
     <p>{t.page}: {window.start+1}–{window.end} {t.of} {total}</p>

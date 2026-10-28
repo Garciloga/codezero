@@ -7,11 +7,13 @@ import {comparisonMetricBars} from './comparison-view-model';
 import {copyForInspector,inspectorMetricLabel} from './inspector-copy';
 import {copyForTree} from './tree-copy';
 import {riskDirection} from './risk-indicator';
+import {projectChoicePage} from './choice-page';
 import styles from './decision-inspector.module.css';
 
-export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause}:{
+export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,choicePage=0,onChoicePage}:{
  journey:Journey;selected:number;locale:Locale;id:string;stageTitle?:string;
  metricNames?:Readonly<Record<string,string>>;onCause:(sequence:number)=>void;
+ choicePage?:number;onChoicePage?:(page:number)=>void;
 }){
  const model=decisionInspector(journey,selected);if(!model)return null;
  const t=copyForInspector(locale),tree=copyForTree(locale);
@@ -20,6 +22,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  const metric=(key:string)=>inspectorMetricLabel(key,locale,metricNames);
  const previews=model.metrics.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
  const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
+ const knownChoicePage=projectChoicePage(model.current?model.choices:[],choicePage);
  return <section id={id} className={styles.root} aria-live="off" aria-labelledby={id+'-heading'}>
   <p className={styles.kicker}>{tree.simulation}</p><h3 id={id+'-heading'}>{tree.selected}</h3>
   <h4>{t.description}</h4><p role="status" aria-live="polite">{model.selected+1} · {model.title}</p><p>{status}</p>
@@ -56,6 +59,13 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </dl>
   </div>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
   <h4>{t.skills}</h4><p>{t.noSkills}</p><Link prefetch={false} href="/competencies">{t.openSkills} →</Link>
-  <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&<small>({model.choices.length})</small>}</summary>{model.current?(model.choices.length?<ul>{model.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}</details>
+  <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&<small>({knownChoicePage.total})</small>}</summary>
+   {model.current?(knownChoicePage.items.length?<ul className={styles.knownChoices}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
+   {model.current&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={tree.choicePages}>
+    <button type="button" disabled={!knownChoicePage.hasPrevious||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page-1)}>{tree.choicePrevious}</button>
+    <output aria-live="polite">{tree.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {tree.of} {knownChoicePage.total}</output>
+    <button type="button" disabled={!knownChoicePage.hasNext||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page+1)}>{tree.choiceNext}</button>
+   </nav>}
+  </details>
  </section>;
 }
