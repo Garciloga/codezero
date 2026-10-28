@@ -36,7 +36,7 @@ test('F3 Gradle: missing SDK is a hard block',()=>{
  scenario(({call})=>{
   const result=call({ANDROID_HOME:'',ANDROID_SDK_ROOT:''});
   assert.equal(result.status,2);
-  assert.match(result.stderr,/BLOCKED: Android SDK 36/);
+  assert.match(result.stderr,/BLOCKED: Android SDK platform 36/);
   assert.doesNotMatch(result.stdout,/Candidate/);
  });
 });
