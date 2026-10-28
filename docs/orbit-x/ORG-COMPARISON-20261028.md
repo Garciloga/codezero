@@ -51,3 +51,12 @@ La funcionalidad de comparativas corporativas sigue basada en el agregado organi
 La proyección `organizationComparisonRows` impide mostrar variaciones porcentuales si una fuente BI defectuosa devuelve `comparisonStatus='valid'` con **base anterior cero**, cambio no finito o una caída inferior a -100% para conteos no negativos. Los valores de conteo originales no se alteran y la variación pasa a `—` para evitar explicaciones aritméticas falsas. Se añadieron pruebas de regresión; **6 de 6** escenarios aislados de la función real pasaron, entre ellos la caída legítima del -100%.
 
 En conjunto, el adaptador de exportación rechaza detalle sin permiso antes de la lectura, valida ambos rangos UTC antes de generar archivos y no envía `Content-Disposition` ante datos inválidos. La interfaz de comparativas y las descargas **no añaden** acceso por equipo ni personal. La suite completa, el build Next, Postgres y Android siguen pendientes de ejecución.
+
+
+## Consistencia de estados y cobertura en Analytics
+
+La comparación de periodos ahora presenta un **resumen de cobertura**: cuántos de los cuatro indicadores autorizados permiten una variación válida. Se muestra `Sin cobertura disponible` cuando el origen no ha informado una pareja de días, en lugar de la leyenda ambigua `— días`. Estos rótulos tienen traducciones EN/PT/FR sin introducir campos de identificación.
+
+Se corrigió una inconsistencia preexistente: cuando el servicio BI devuelve `comparisonStatus=valid` pero el denominador es cero, falta una de las medidas, el porcentaje no es finito o indica una caída imposible inferior a -100%, ahora **tanto el resumen de indicadores como la tabla de Tendencias** explican el motivo correcto (`zero_baseline`, `missing_previous`, `missing_current`, `unsafe_ratio`) y no muestran el porcentaje. No se calculan porcentajes alternativos ni se sustituyen ausencias por cero.
+
+Archivos: `lib/orbit-bi-view.ts`, `lib/orbit-business-comparison.ts`, `app/components/orbit-business-comparison.tsx` y `tests/orbit-x-business-comparison.test.mjs`. Verificación aislada de nueve escenarios sobre la proyección de comparación, 9/9 conformes; el conjunto de pruebas Node/Next y la revisión visual real permanecen sin ejecutar. OX-44 se mantiene **partial** porque no se ha aprobado la comparación por cohortes/equipos.
