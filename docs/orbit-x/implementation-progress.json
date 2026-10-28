@@ -439,9 +439,10 @@
         "app/components/orbit-business-comparison.tsx",
         "app/components/orbit-business-panel.tsx",
         "tests/orbit-x-business-comparison.test.mjs",
-        "docs/orbit-x/ORG-COMPARISON-20261028.md"
+        "docs/orbit-x/ORG-COMPARISON-20261028.md",
+        "lib/orbit-bi-view.ts"
       ],
-      "note": "Comparativa de periodos UTC de cuatro indicadores agregados organizacionales conectada a Analytics → Tendencias, usando el contrato BI actual autorizado, sin datos de equipos, personas ni decisiones Prisma. Estados comparables y cobertura explícita, con traducción en EN/PT/FR. Comparativas autorizadas por equipo y validación integral continúan pendientes."
+      "note": "Comparativa autorizada de dos periodos UTC para cuatro métricas agregadas organizacionales en Analytics → Tendencias. Resumen de indicadores comparables, cobertura explícita y estados coherentes con el panel principal, incluso ante denominadores cero, cambios imposibles o datos ausentes. Traducciones EN/PT/FR. Comparativas por equipos/cohortes, QA visual y certificación Next/CI siguen pendientes; se conserva como partial."
     },
     {
       "id": "OX-45",
