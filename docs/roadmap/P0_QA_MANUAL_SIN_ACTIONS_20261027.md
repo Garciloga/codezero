@@ -55,3 +55,10 @@ npm run test:p0:readiness
 ## 5. Criterio para Zona de abordaje
 
 Cada P0 exige sus casos de prueba ejecutados realmente, validación de acceso y tenant, cero regresiones críticas y reporte reproducible por el SHA exacto. El PR permanece DRAFT hasta obtener evidencia suficiente. Los resultados BLOCKED **no** cuentan como PASS.
+
+
+## Expansión de la matriz manual: roles y cupones de producto
+
+- Ejecutar `tests/p0-position-sql-guard.test.mjs` y `scripts/p0-draft-db-check.mjs` tras instalar PGlite en checkout limpio: separar identidad empresarial de personal, denegar `p_org=null` para aprendiz con equipo y denegar destinatario suspendido. **Pendiente de ejecución SQL**.
+- Ejecutar `tests/p0-stripe-test-coupon.test.mjs` (valida producto, vigencia y elegibilidad de cupón sin red); `tests/p0-stripe-coupon-route-guards.test.mjs` (verifica el orden del guard en la ruta privada). El primer archivo **4/4 PASS** en copia local; el segundo está escrito pero requiere repositorio íntegro para acceder a la ruta TypeScript.
+- Previo a cualquier compra real, validar con Stripe **Test** un cupón de una factura con `applies_to.products` y el `price_id` configurado para Starter/Pro. Registrar valor, moneda, id del producto (sin secretos), resultado y SHA; verificar restricciones antes de crear cualquier grant. No usar Stripe Live.
