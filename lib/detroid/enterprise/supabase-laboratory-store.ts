@@ -1,6 +1,9 @@
 import type {TeamAggregate, TeamJournalRepository, TeamScope} from './team-simulation.ts';
 import type {EvaluationJournal, EvaluationRepository} from './evaluation.ts';
 import type {SealedTeamReviewFacts, SealedTeamReviewSource} from './team-recommendations.ts';
+import type {EditorialAggregate, EditorialJournalRepository, EditorialVersion} from './versioning.ts';
+import type {PublishedCorporateScenarioSource} from './team-simulation.ts';
+import type {ScopedResource} from './contracts.ts';
 
 /**
  * Durable adapters over supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql.
@@ -27,7 +30,9 @@ const ID = /^[A-Za-z0-9_-]{1,100}$/;
 const KNOWN = new Set([
   'NOT_FOUND', 'REVISION_CONFLICT', 'IDEMPOTENCY_CONFLICT', 'INVALID_TEAM_TRANSITION', 'TEAM_ASSIGNMENT_EXISTS',
   'COHORT_SEALED', 'INCONSISTENT_TEAM_AGGREGATE', 'EVALUATION_REVIEW_DENIED', 'EVALUATION_ALREADY_SUBMITTED',
-  'INVALID_TEAM_REQUEST', 'INVALID_EVALUATION_REQUEST', 'INVALID_REVIEW_REQUEST',
+  'INVALID_TEAM_REQUEST', 'INVALID_EVALUATION_REQUEST', 'INVALID_REVIEW_REQUEST', 'SCENARIO_NOT_PUBLISHED',
+  'INVALID_EDITORIAL_REQUEST', 'INCONSISTENT_EDITORIAL_AGGREGATE', 'IMMUTABLE_EDITORIAL_VERSION', 'INVALID_EDITORIAL_TRANSITION',
+  'SEPARATION_OF_DUTIES', 'HUMAN_APPROVAL_REQUIRED', 'FORK_REQUIRED', 'INVALID_FORK',
 ]);
 function fail(code: string): never { throw new Error(code); }
 /** Map DB errors to service codes without leaking SQL text; unknown errors fail closed. */
@@ -177,6 +182,82 @@ export function supabaseSealedTeamReviewSource(db: LaboratoryDbClient): SealedTe
       // Shape and tenancy are re-validated by teamRecommendationProjection; this only rejects non-objects.
       if (typeof data !== 'object' || Array.isArray(data)) fail('TEAM_RECOMMENDATIONS_UNAVAILABLE');
       return data as SealedTeamReviewFacts;
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Editorial cycle (versioning.ts) and published scenarios for the team service.
+// ---------------------------------------------------------------------------
+type EditorialScope = ScopedResource & {scenarioId: string};
+function assertEditorialScope(r: EditorialScope): void {
+  if (!r || !ID.test(r.organizationId) || !ID.test(r.scenarioId) || (r.teamId != null && !ID.test(r.teamId))) fail('INVALID_EDITORIAL_SCOPE');
+}
+/** Lab flows with the user's JWT: edit, review, publish, archive, fork, read. */
+export function supabaseEditorialRepository(db: LaboratoryDbClient): EditorialJournalRepository {
+  const FALLBACK = 'EDITORIAL_STORE_UNAVAILABLE';
+  async function load(r: EditorialScope): Promise<EditorialAggregate | null> {
+    assertEditorialScope(r);
+    const {data, error} = await db.from('detroid_editorial_scenarios').select('aggregate')
+      .eq('organization_id', r.organizationId).eq('scenario_id', r.scenarioId).maybeSingle();
+    if (error) dbError(error, FALLBACK);
+    const value = data === null || data === undefined ? null : (data as Record<string, unknown>).aggregate;
+    if (value === null || value === undefined) return null;
+    if (typeof value !== 'object' || Array.isArray(value)) fail(FALLBACK);
+    const agg = value as EditorialAggregate;
+    // The service re-checks hashes and states (integrity()); here only tenancy against the row key.
+    if (agg.organizationId !== r.organizationId || agg.scenarioId !== r.scenarioId || agg.teamId !== (r.teamId ?? null)) fail(FALLBACK);
+    return structuredClone(agg);
+  }
+  return {
+    read: load,
+    async transaction<T>(r: EditorialScope, work: (current: EditorialAggregate | null) => Promise<{next: EditorialAggregate; receipt: T}>): Promise<T> {
+      const current = await load(r);
+      const {next, receipt} = await work(current ? structuredClone(current) : null);
+      const step = newStep(current, next as never, FALLBACK);
+      if (!step) return receipt;
+      const event = next.audit[next.audit.length - 1];
+      if (next.organizationId !== r.organizationId || next.scenarioId !== r.scenarioId || next.teamId !== (r.teamId ?? null)) fail(FALLBACK);
+      await callRevision(db, 'detroid_apply_editorial_action', {
+        p_org: r.organizationId, p_team: r.teamId ?? null, p_scenario: r.scenarioId, p_version: event.version, p_action: event.action,
+        p_expected_revision: step.revision - 1, p_request_id: step.requestId, p_fingerprint: step.fingerprint, p_next: next,
+      }, step.revision, FALLBACK);
+      return receipt;
+    },
+  };
+}
+function publishedOnly(v: unknown, scenarioVersion: number): EditorialVersion | null {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'object' || Array.isArray(v)) fail('SCENARIO_UNAVAILABLE');
+  const version = v as EditorialVersion;
+  if (version.version !== scenarioVersion || !['published', 'archived'].includes(version.state)) return null;
+  return structuredClone(version);
+}
+/** PublishedCorporateScenarioSource for lab flows (JWT, RLS: lab readers). */
+export function supabasePublishedScenarioSource(db: LaboratoryDbClient): PublishedCorporateScenarioSource {
+  const editorial = supabaseEditorialRepository(db);
+  return {
+    async version(scope, scenarioId, scenarioVersion) {
+      // Team-scoped scenarios are stored with their team; organization-wide ones with teamId null.
+      for (const teamId of [scope.teamId, null]) {
+        let agg: EditorialAggregate | null = null;
+        try { agg = await editorial.read({organizationId: scope.organizationId, teamId, scenarioId}); }
+        catch (e) { if (!(e instanceof Error) || e.message !== 'EDITORIAL_STORE_UNAVAILABLE') throw e; continue; }
+        if (agg) return publishedOnly(agg.versions.find(v => v.version === scenarioVersion) ?? null, scenarioVersion);
+      }
+      return null;
+    },
+  };
+}
+/** PublishedCorporateScenarioSource for participant flows (service_role, actor verified in SQL). */
+export function supabaseParticipantPublishedScenarioSource(serviceDb: LaboratoryDbClient, actorId: string): PublishedCorporateScenarioSource {
+  if (!UUID.test(actorId)) fail('INVALID_ACTOR');
+  return {
+    async version(scope, scenarioId, scenarioVersion) {
+      const {data, error} = await serviceDb.rpc('detroid_service_read_published_scenario',
+        {p_actor: actorId, p_org: scope.organizationId, p_team: scope.teamId, p_scenario: scenarioId, p_version: scenarioVersion});
+      if (error) dbError(error, 'SCENARIO_UNAVAILABLE');
+      return publishedOnly(data, scenarioVersion);
     },
   };
 }

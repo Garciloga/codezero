@@ -9,13 +9,15 @@ import {editorialHash} from '../lib/detroid/enterprise/versioning.ts';
 import {corporateTeamService} from '../lib/detroid/enterprise/team-simulation.ts';
 import {teamRecommendationService} from '../lib/detroid/enterprise/team-recommendations.ts';
 import {corporateEvaluationService} from '../lib/detroid/enterprise/evaluation.ts';
+import {editorialService} from '../lib/detroid/enterprise/versioning.ts';
 import {supabaseTeamJournalRepository, supabaseEvaluationRepository, supabaseSealedTeamReviewSource,
-  supabaseParticipantTeamJournalRepository, supabaseParticipantEvaluationRepository, supabaseParticipantAssignmentSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
+  supabaseParticipantTeamJournalRepository, supabaseParticipantEvaluationRepository, supabaseParticipantAssignmentSource,
+  supabaseEditorialRepository, supabasePublishedScenarioSource, supabaseParticipantPublishedScenarioSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG = id(1), ORG_B = id(2), TEAM = id(11), TEAM_B = id(21);
 const ADMIN = id(101), LEAD = id(102), ANALYST = id(103), MANAGER = id(104), OUTSIDER = id(201);
-const CASTS = {p_actor: 'uuid', p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
+const CASTS = {p_version: 'integer', p_scenario: 'text', p_actor: 'uuid', p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
   p_expected_revision: 'integer', p_assignment: 'text', p_action: 'text', p_request_id: 'text', p_fingerprint: 'text', p_month: 'text'};
 
 let db;
@@ -50,6 +52,18 @@ function clientFor(user) {
   };
 }
 
+function handBuilt() {
+  const scenario = structuredClone(FIRST_CHAPTER); scenario.id = 'corp_case';
+  const content = {organizationId: ORG, teamId: TEAM, id: 'corp_case', version: 1, scenario, template: {id: 'approved', version: 1, approved: true}, state: 'draft',
+    actors: [{id: 'lead', fictionalRole: 'Responsable ficticio', goal: 'Coordinar'}, {id: 'analyst', fictionalRole: 'Analista ficticio', goal: 'Investigar'}],
+    constraints: [], rubrics: [{id: 'r', criterion: 'Revisión', evidenceToReview: 'Razón', requiresHumanReview: true}],
+    bindings: {nodeActors: {request: ['lead'], findings: ['analyst'], coordination: ['lead'], commitment: ['analyst'], review: ['lead']}, choiceConstraints: {}},
+    syntheticAttestation: {claimedBy: ADMIN, verified: false, humanReviewRequired: true}};
+  const published = {version: 1, state: 'published', content, contentHash: editorialHash(content), createdBy: ADMIN, lastEditedBy: ADMIN,
+    review: {reviewerId: MANAGER, decision: 'approve', rationale: 'Revisión humana', privacyReviewed: true, at: '2026-10-27T10:00:00.000Z'},
+    publishedAt: '2026-10-27T10:00:00.000Z', archivedAt: null};
+  return published;
+}
 test.before(async () => {
   db = new PGlite();
   await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create schema codezero_private;
@@ -73,10 +87,15 @@ test.before(async () => {
     ('${ORG}','${ANALYST}','learner',true),('${ORG}','${MANAGER}','manager',true),('${ORG_B}','${OUTSIDER}','owner',true);
    insert into public.organization_team_members values ('${ORG}','${TEAM}','${LEAD}'),('${ORG}','${TEAM}','${ANALYST}');
    insert into codezero_private.laboratory_grants values ('${ORG}','${MANAGER}','review','${TEAM}',true);`);
+  const pub = handBuilt();
+  await db.query(`insert into public.detroid_editorial_scenarios values ($1,'corp_case',$2,5,$3::jsonb,now())`,
+    [ORG, TEAM, JSON.stringify({organizationId: ORG, scenarioId: 'corp_case', teamId: TEAM, revision: 5, versions: [pub], audit: [], requests: {}})]);
+  await db.query(`insert into public.detroid_editorial_versions values ($1,'corp_case',1,'published',$2,$3,$3,$4,'approve',true)`,
+    [ORG, pub.contentHash, ADMIN, MANAGER]);
 });
 test.after(async () => { await db?.close(); });
 
-function teamService(user, repository = supabaseTeamJournalRepository(clientFor(user))) {
+function teamService(user, repository = supabaseTeamJournalRepository(clientFor(user)), scenariosOverride = null) {
   // Access/roster read the same PGlite tables the SQL policies use (one source of truth).
   const access = {async loadAccessSnapshot(userId, organizationId) {
     const q = async (sql, p) => (await db.query(sql, p)).rows[0] ?? null;
@@ -91,17 +110,9 @@ function teamService(user, repository = supabaseTeamJournalRepository(clientFor(
       on m.organization_id=tm.organization_id and m.user_id=tm.user_id where tm.user_id=$1 and tm.organization_id=$2 and tm.team_id=$3 and m.active`, [userId, orgId, teamId])).rows[0];
     return r ? {userId, organizationId: orgId, teamId, profileActive: true, organizationActive: true, membershipActive: true, teamActive: true, teamMemberActive: true} : null;
   }};
-  const scenario = structuredClone(FIRST_CHAPTER); scenario.id = 'corp_case';
-  const content = {organizationId: ORG, teamId: TEAM, id: 'corp_case', version: 1, scenario, template: {id: 'approved', version: 1, approved: true}, state: 'draft',
-    actors: [{id: 'lead', fictionalRole: 'Responsable ficticio', goal: 'Coordinar'}, {id: 'analyst', fictionalRole: 'Analista ficticio', goal: 'Investigar'}],
-    constraints: [], rubrics: [{id: 'r', criterion: 'Revisión', evidenceToReview: 'Razón', requiresHumanReview: true}],
-    bindings: {nodeActors: {request: ['lead'], findings: ['analyst'], coordination: ['lead'], commitment: ['analyst'], review: ['lead']}, choiceConstraints: {}},
-    syntheticAttestation: {claimedBy: ADMIN, verified: false, humanReviewRequired: true}};
-  const published = {version: 1, state: 'published', content, contentHash: editorialHash(content), createdBy: ADMIN, lastEditedBy: ADMIN,
-    review: {reviewerId: MANAGER, decision: 'approve', rationale: 'Revisión humana', privacyReviewed: true, at: '2026-10-27T10:00:00.000Z'},
-    publishedAt: '2026-10-27T10:00:00.000Z', archivedAt: null};
+  const published = handBuilt();
   const scenarios = {async version(_s, sid, v) { return sid === 'corp_case' && v === 1 ? structuredClone(published) : null; }};
-  return {service: corporateTeamService({access, roster, scenarios, repository, clock: () => new Date().toISOString()}),
+  return {service: corporateTeamService({access, roster, scenarios: scenariosOverride ?? scenarios, repository, clock: () => new Date().toISOString()}),
     access, roster, scenarios};
 }
 const scope = a => ({organizationId: ORG, teamId: TEAM, assignmentId: a});
@@ -184,6 +195,42 @@ test('participant submits via server path; manager reviews via JWT; self-review 
   assert.deepEqual(audit.map(a => [a.action, a.actor_id, a.participant_id]), [['submit', LEAD, LEAD], ['review', MANAGER, LEAD]]);
   // The participant adapter has no review path at all.
   await assert.rejects(evalFor(ANALYST, true).review(ANALYST, scope('flow_1'), {requestId: 'rev_x', expectedRevision: 2, participantId: LEAD}, reviewInput));
+});
+test('editorial cycle through SQL publishes the scenario that teams then play (no hand-built fixture)', async () => {
+  const {access} = teamService(ADMIN);
+  const template = {id: 'approved', version: 1, status: 'approved', scope: {kind: 'global'}, scenario: structuredClone(FIRST_CHAPTER)};
+  const templates = {async getApprovedTemplate(tid, v) { return tid === 'approved' && v === 1 ? structuredClone(template) : null; }};
+  const editorialFor = user => editorialService({repository: supabaseEditorialRepository(clientFor(user)), access, templates, clock: () => new Date().toISOString()});
+  const input = {organizationId: ORG, teamId: TEAM, id: 'corp_ed', version: 1, templateId: 'approved', templateVersion: 1,
+    scenario: {...structuredClone(FIRST_CHAPTER), id: 'corp_ed'}, sourceDeclaration: 'synthetic',
+    actors: [{id: 'lead', fictionalRole: 'Responsable ficticio', goal: 'Coordinar'}, {id: 'analyst', fictionalRole: 'Analista ficticio', goal: 'Investigar'}],
+    constraints: [], rubrics: [{id: 'r', criterion: 'Revisión', evidenceToReview: 'Razón', requiresHumanReview: true}],
+    bindings: {nodeActors: {request: ['lead'], findings: ['analyst'], coordination: ['lead'], commitment: ['analyst'], review: ['lead']}, choiceConstraints: {}}};
+  const req = (rev, id) => ({organizationId: ORG, teamId: TEAM, scenarioId: 'corp_ed', version: 1, expectedRevision: rev, requestId: id});
+  let r = await editorialFor(ADMIN).save(ADMIN, req(0, 'ed_save'), input);
+  r = await editorialFor(ADMIN).validate(ADMIN, req(1, 'ed_val'));
+  r = await editorialFor(ADMIN).submitForReview(ADMIN, req(2, 'ed_sub'));
+  // Before publication a team cannot be assigned this scenario.
+  const labScenarios = supabasePublishedScenarioSource(clientFor(ADMIN));
+  assert.equal(await labScenarios.version({organizationId: ORG, teamId: TEAM}, 'corp_ed', 1), null);
+  await assert.rejects(editorialFor(ADMIN).review(ADMIN, req(3, 'ed_self'), 'approve', 'Autoaprobación no permitida aquí.', true), /SEPARATION_OF_DUTIES/);
+  r = await editorialFor(MANAGER).review(MANAGER, req(3, 'ed_rev'), 'approve', 'Revisé el caso ficticio y su privacidad.', true);
+  r = await editorialFor(ADMIN).publish(ADMIN, req(4, 'ed_pub'));
+  assert.equal(r.state, 'published');
+  const published = await labScenarios.version({organizationId: ORG, teamId: TEAM}, 'corp_ed', 1);
+  assert.equal(published.state, 'published');
+  // Team service now creates from the SQL-published snapshot; SQL checks the exact hash again.
+  const {service} = teamService(ADMIN, undefined, labScenarios);
+  const ts = {organizationId: ORG, teamId: TEAM, assignmentId: 'ed_flow'};
+  await service.create(ADMIN, ts, {requestId: 'edc', expectedRevision: 0}, 'corp_ed', 1, seats);
+  await service.activate(ADMIN, ts, {requestId: 'eda', expectedRevision: 1});
+  const lead = teamService(LEAD, supabaseParticipantTeamJournalRepository(clientFor(null), LEAD),
+    supabaseParticipantPublishedScenarioSource(clientFor(null), LEAD)).service;
+  const d = await lead.submit(LEAD, ts, {requestId: 'edd', expectedRevision: 2},
+    {requestId: 'edd', node: 'request', choice: 'investigate', reason: 'Evalué los hechos y las alternativas.', confidence: 80, assistance: 'independent'});
+  assert.equal(d.decisions, 1);
+  // A non-member actor cannot obtain the published scenario through the server path.
+  assert.equal(await supabaseParticipantPublishedScenarioSource(clientFor(null), OUTSIDER).version({organizationId: ORG, teamId: TEAM}, 'corp_ed', 1), null);
 });
 test('evaluation adapter refuses journals whose stored tenancy disagrees with the row key', async () => {
   await db.query(`insert into public.detroid_evaluation_journals values ($1,$2,'eval_bad','2026-10',1,$3::jsonb,now())`,

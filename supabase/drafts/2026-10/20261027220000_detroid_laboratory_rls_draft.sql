@@ -320,6 +320,14 @@ begin
   raise exception 'INCONSISTENT_TEAM_AGGREGATE' using errcode='22023';
  end if;
  if p_action='create' then
+  -- Only an exact published snapshot of this organization (and team, if team-scoped) can be assigned.
+  if not exists (select 1 from public.detroid_editorial_versions ev join public.detroid_editorial_scenarios es
+     on es.organization_id=ev.organization_id and es.scenario_id=ev.scenario_id
+    where ev.organization_id=p_org and ev.scenario_id=p_next->>'scenarioId'
+     and ev.version=(p_next->>'scenarioVersion')::integer and ev.state='published'
+     and ev.content_hash=p_next->>'scenarioHash' and (es.team_id is null or es.team_id=p_team)) then
+   raise exception 'SCENARIO_NOT_PUBLISHED' using errcode='22023';
+  end if;
   foreach v_seat in array p_seats loop
    if not codezero_private.lab_team_member(p_org,p_team,v_seat) then raise exception 'NOT_FOUND' using errcode='42501'; end if;
   end loop;
@@ -504,6 +512,211 @@ begin
 end $$;
 revoke all on function public.detroid_service_read_evaluation(uuid,uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.detroid_service_read_evaluation(uuid,uuid,uuid,text) to service_role;
+
+-- 13. Editorial cycle (versioning.ts editorialService). The aggregate JSON is the TS source of
+-- truth; detroid_editorial_versions is a SQL projection used to ENFORCE the state machine,
+-- separation of duties, privacy review and content immutability under the row lock.
+create table public.detroid_editorial_scenarios (
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ scenario_id text not null check (scenario_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+ team_id uuid, revision integer not null check (revision >= 1),
+ aggregate jsonb not null check (jsonb_typeof(aggregate)='object'),
+ updated_at timestamptz not null default now(),
+ primary key (organization_id,scenario_id),
+ foreign key (organization_id,team_id) references public.organization_teams(organization_id,id) on delete cascade
+);
+create table public.detroid_editorial_versions (
+ organization_id uuid not null, scenario_id text not null,
+ version integer not null check (version between 1 and 100),
+ state text not null check (state in ('draft','validated','in_review','published','archived')),
+ content_hash text not null check (content_hash ~ '^[0-9a-f]{64}$'),
+ created_by uuid not null, last_edited_by uuid not null,
+ reviewer_id uuid, decision text check (decision in ('approve','request_changes')), privacy_reviewed boolean,
+ primary key (organization_id,scenario_id,version),
+ foreign key (organization_id,scenario_id) references public.detroid_editorial_scenarios(organization_id,scenario_id) on delete restrict,
+ check ((state in ('published','archived')) <= (decision='approve' and privacy_reviewed is true and reviewer_id is not null
+   and reviewer_id<>created_by and reviewer_id<>last_edited_by))
+);
+create table public.detroid_editorial_audit (
+ organization_id uuid not null, scenario_id text not null,
+ sequence integer not null check (sequence >= 1),
+ request_id text not null check (request_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+ actor_id uuid not null,
+ action text not null check (action in ('save','validate','submit_review','review','publish','archive','fork')),
+ version integer not null, from_state text, to_state text not null, content_hash text not null,
+ fingerprint text not null, at timestamptz not null default now(),
+ primary key (organization_id,scenario_id,sequence),
+ unique (organization_id,scenario_id,request_id),
+ foreign key (organization_id,scenario_id) references public.detroid_editorial_scenarios(organization_id,scenario_id) on delete restrict
+);
+alter table public.detroid_editorial_scenarios enable row level security;
+alter table public.detroid_editorial_versions enable row level security;
+alter table public.detroid_editorial_audit enable row level security;
+create policy detroid_editorial_scenarios_read on public.detroid_editorial_scenarios for select to authenticated
+ using (codezero_private.lab_may(organization_id,team_id,'read'));
+create policy detroid_editorial_versions_read on public.detroid_editorial_versions for select to authenticated
+ using (exists (select 1 from public.detroid_editorial_scenarios e where e.organization_id=detroid_editorial_versions.organization_id
+  and e.scenario_id=detroid_editorial_versions.scenario_id and codezero_private.lab_may(e.organization_id,e.team_id,'read')));
+create policy detroid_editorial_audit_read on public.detroid_editorial_audit for select to authenticated
+ using (exists (select 1 from public.detroid_editorial_scenarios e where e.organization_id=detroid_editorial_audit.organization_id
+  and e.scenario_id=detroid_editorial_audit.scenario_id and codezero_private.lab_may(e.organization_id,e.team_id,'read')));
+revoke insert, update, delete on public.detroid_editorial_scenarios, public.detroid_editorial_versions,
+ public.detroid_editorial_audit from authenticated, anon;
+grant select on public.detroid_editorial_scenarios, public.detroid_editorial_versions, public.detroid_editorial_audit to authenticated;
+create trigger detroid_editorial_audit_no_update before update or delete on public.detroid_editorial_audit
+ for each row execute function codezero_private.detroid_audit_immutable();
+-- Published/archived content can never change; archived is terminal.
+create function codezero_private.detroid_editorial_version_guard() returns trigger language plpgsql set search_path='' as $$
+begin
+ if tg_op='DELETE' then raise exception 'IMMUTABLE_EDITORIAL_VERSION' using errcode='42501'; end if;
+ if old.state in ('published','archived') and (
+    new.content_hash<>old.content_hash or new.created_by<>old.created_by or new.last_edited_by<>old.last_edited_by
+    or new.reviewer_id is distinct from old.reviewer_id or new.decision is distinct from old.decision
+    or new.privacy_reviewed is distinct from old.privacy_reviewed
+    or not ((old.state='published' and new.state in ('published','archived')) or (old.state='archived' and new.state='archived'))) then
+  raise exception 'IMMUTABLE_EDITORIAL_VERSION' using errcode='42501';
+ end if;
+ return new;
+end $$;
+create trigger detroid_editorial_versions_guard before update or delete on public.detroid_editorial_versions
+ for each row execute function codezero_private.detroid_editorial_version_guard();
+
+create function codezero_private.detroid_apply_editorial_action_as(
+ p_actor uuid, p_org uuid, p_team uuid, p_scenario text, p_version integer, p_action text,
+ p_expected_revision integer, p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language plpgsql security definer set search_path='' as $$
+declare v_agg public.detroid_editorial_scenarios; v_old public.detroid_editorial_versions; v_prev public.detroid_editorial_audit;
+ v_new jsonb; v_state text; v_hash text; v_perm text; v_rev integer; v_review jsonb; v_from text;
+begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ if p_org is null or p_scenario !~ '^[A-Za-z0-9_-]{1,100}$' or p_version is null or p_version not between 1 and 100
+   or p_action not in ('save','validate','submit_review','review','publish','archive','fork')
+   or p_expected_revision is null or p_expected_revision<0 or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$'
+   or p_fingerprint is null or length(p_fingerprint) not between 16 and 128 or p_next is null or jsonb_typeof(p_next)<>'object' then
+  raise exception 'INVALID_EDITORIAL_REQUEST' using errcode='22023';
+ end if;
+ v_perm := case when p_action='review' then 'review' when p_action in ('publish','archive') then 'publish' else 'edit' end;
+ perform 1 from public.organizations where id=p_org for update; -- serializes first save per organization
+ if not found then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ select * into v_agg from public.detroid_editorial_scenarios where organization_id=p_org and scenario_id=p_scenario for update;
+ if (v_agg is not null and v_agg.team_id is distinct from p_team)
+   or not codezero_private.lab_may_actor(p_actor,p_org,p_team,v_perm) then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ if v_agg is not null then
+  select * into v_prev from public.detroid_editorial_audit where organization_id=p_org and scenario_id=p_scenario and request_id=p_request_id;
+  if found then
+   if v_prev.actor_id<>p_actor or v_prev.fingerprint<>p_fingerprint or v_prev.action<>p_action then
+    raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001';
+   end if;
+   return v_prev.sequence;
+  end if;
+ end if;
+ if coalesce(v_agg.revision,0)<>p_expected_revision then raise exception 'REVISION_CONFLICT' using errcode='40001'; end if;
+ v_rev := coalesce(v_agg.revision,0)+1;
+ if p_next->>'organizationId' is distinct from p_org::text or p_next->>'scenarioId' is distinct from p_scenario
+   or (p_next->>'teamId') is distinct from p_team::text or (p_next->>'revision')::integer is distinct from v_rev then
+  raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023';
+ end if;
+ select x into v_new from jsonb_array_elements(p_next->'versions') x where (x->>'version')::integer=p_version;
+ if v_new is null then raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023'; end if;
+ v_state := v_new->>'state'; v_hash := v_new->>'contentHash'; v_review := v_new->'review';
+ select * into v_old from public.detroid_editorial_versions where organization_id=p_org and scenario_id=p_scenario and version=p_version for update;
+ v_from := v_old.state;
+ -- No other version may change as a side effect.
+ if exists (select 1 from public.detroid_editorial_versions o where o.organization_id=p_org and o.scenario_id=p_scenario
+   and o.version<>p_version and not exists (select 1 from jsonb_array_elements(p_next->'versions') x
+    where (x->>'version')::integer=o.version and x->>'state'=o.state and x->>'contentHash'=o.content_hash))
+   or (select count(*) from jsonb_array_elements(p_next->'versions'))
+    <> (select count(*) from public.detroid_editorial_versions o where o.organization_id=p_org and o.scenario_id=p_scenario)
+       + (v_old is null)::integer then
+  raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023';
+ end if;
+ if p_action='save' then
+  if v_old is null then
+   if p_version<>1 or exists (select 1 from public.detroid_editorial_versions o where o.organization_id=p_org and o.scenario_id=p_scenario) then
+    raise exception 'FORK_REQUIRED' using errcode='22023'; end if;
+  elsif v_old.state<>'draft' then raise exception 'IMMUTABLE_EDITORIAL_VERSION' using errcode='42501';
+  end if;
+  if v_state<>'draft' or (v_new->>'lastEditedBy') is distinct from p_actor::text or jsonb_typeof(v_review)<>'null'
+    or (v_old is null and (v_new->>'createdBy') is distinct from p_actor::text)
+    or (v_old is not null and (v_new->>'createdBy') is distinct from v_old.created_by::text) then
+   raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023';
+  end if;
+ elsif p_action='fork' then
+  if v_old is not null or p_version<2 or not exists (select 1 from public.detroid_editorial_versions o where o.organization_id=p_org
+    and o.scenario_id=p_scenario and o.version=p_version-1 and o.state in ('published','archived')) then
+   raise exception 'INVALID_FORK' using errcode='22023'; end if;
+  if v_state<>'draft' or (v_new->>'createdBy') is distinct from p_actor::text or jsonb_typeof(v_review)<>'null' then
+   raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023'; end if;
+ else
+  if v_old is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+  -- Only save may change content; every other action keeps the exact reviewed snapshot.
+  if v_hash<>v_old.content_hash or (v_new->>'createdBy') is distinct from v_old.created_by::text
+    or (v_new->>'lastEditedBy') is distinct from v_old.last_edited_by::text then
+   raise exception 'IMMUTABLE_EDITORIAL_VERSION' using errcode='42501'; end if;
+  if p_action='validate' and (v_old.state='draft' and v_state='validated') is not true then raise exception 'INVALID_EDITORIAL_TRANSITION' using errcode='22023'; end if;
+  if p_action='submit_review' and (v_old.state='validated' and v_state='in_review') is not true then raise exception 'INVALID_EDITORIAL_TRANSITION' using errcode='22023'; end if;
+  if p_action='review' then
+   if v_old.state<>'in_review' or v_old.decision is not distinct from 'approve' then raise exception 'INVALID_EDITORIAL_TRANSITION' using errcode='22023'; end if;
+   if p_actor in (v_old.created_by,v_old.last_edited_by) then raise exception 'SEPARATION_OF_DUTIES' using errcode='42501'; end if;
+   if (v_review->>'reviewerId') is distinct from p_actor::text or v_review->>'decision' not in ('approve','request_changes')
+     or (v_review->>'decision'='approve' and (v_review->>'privacyReviewed')::boolean is not true)
+     or v_state is distinct from (array['draft','in_review'])[1+(v_review->>'decision'='approve')::integer] then
+    raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023'; end if;
+  end if;
+  -- IS NOT TRUE, not NOT(...): a missing decision is NULL and must still reject.
+  if p_action='publish' and (v_old.state='in_review' and v_old.decision='approve' and v_old.privacy_reviewed and v_state='published') is not true then
+   raise exception 'HUMAN_APPROVAL_REQUIRED' using errcode='42501'; end if;
+  if p_action='archive' and (v_old.state='published' and v_state='archived') is not true then raise exception 'INVALID_EDITORIAL_TRANSITION' using errcode='22023'; end if;
+ end if;
+ if v_hash !~ '^[0-9a-f]{64}$' then raise exception 'INCONSISTENT_EDITORIAL_AGGREGATE' using errcode='22023'; end if;
+ if v_agg is null then
+  insert into public.detroid_editorial_scenarios values (p_org,p_scenario,p_team,v_rev,p_next,now());
+ else
+  update public.detroid_editorial_scenarios set revision=v_rev, aggregate=p_next, updated_at=now() where organization_id=p_org and scenario_id=p_scenario;
+ end if;
+ if v_old is null then
+  insert into public.detroid_editorial_versions values (p_org,p_scenario,p_version,v_state,v_hash,p_actor,p_actor,null,null,null);
+ else
+  update public.detroid_editorial_versions set state=v_state, content_hash=v_hash, last_edited_by=(v_new->>'lastEditedBy')::uuid,
+   reviewer_id=case when p_action='save' then null when p_action='review' then p_actor else reviewer_id end,
+   decision=case when p_action='save' then null when p_action='review' then v_review->>'decision' else decision end,
+   privacy_reviewed=case when p_action='save' then null when p_action='review' then (v_review->>'privacyReviewed')::boolean else privacy_reviewed end
+   where organization_id=p_org and scenario_id=p_scenario and version=p_version;
+ end if;
+ insert into public.detroid_editorial_audit(organization_id,scenario_id,sequence,request_id,actor_id,action,version,from_state,to_state,content_hash,fingerprint)
+  values (p_org,p_scenario,v_rev,p_request_id,p_actor,p_action,p_version,v_from,v_state,v_hash,p_fingerprint);
+ return v_rev;
+end $$;
+revoke all on function codezero_private.detroid_apply_editorial_action_as(uuid,uuid,uuid,text,integer,text,integer,text,text,jsonb) from public, anon, authenticated;
+create function public.detroid_apply_editorial_action(p_org uuid, p_team uuid, p_scenario text, p_version integer, p_action text,
+ p_expected_revision integer, p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language sql security definer set search_path='' as $$
+ select codezero_private.detroid_apply_editorial_action_as(auth.uid(),p_org,p_team,p_scenario,p_version,p_action,p_expected_revision,p_request_id,p_fingerprint,p_next)
+$$;
+revoke all on function public.detroid_apply_editorial_action(uuid,uuid,text,integer,text,integer,text,text,jsonb) from public, anon;
+grant execute on function public.detroid_apply_editorial_action(uuid,uuid,text,integer,text,integer,text,text,jsonb) to authenticated;
+
+-- 14. Published scenario for the server (team service, both lab and participant paths).
+-- Returns the published/archived EditorialVersion only to a lab reader or an active member of the team.
+create function public.detroid_service_read_published_scenario(p_actor uuid, p_org uuid, p_team uuid, p_scenario text, p_version integer)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v_agg public.detroid_editorial_scenarios; v jsonb;
+begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ select * into v_agg from public.detroid_editorial_scenarios where organization_id=p_org and scenario_id=p_scenario;
+ if v_agg is null or (v_agg.team_id is not null and v_agg.team_id<>p_team)
+   or not (codezero_private.lab_may_actor(p_actor,p_org,p_team,'read') or codezero_private.lab_team_member(p_org,p_team,p_actor)) then
+  return null;
+ end if;
+ if not exists (select 1 from public.detroid_editorial_versions ev where ev.organization_id=p_org and ev.scenario_id=p_scenario
+   and ev.version=p_version and ev.state in ('published','archived')) then return null; end if;
+ select x into v from jsonb_array_elements(v_agg.aggregate->'versions') x where (x->>'version')::integer=p_version;
+ return v;
+end $$;
+revoke all on function public.detroid_service_read_published_scenario(uuid,uuid,uuid,text,integer) from public, anon, authenticated;
+grant execute on function public.detroid_service_read_published_scenario(uuid,uuid,uuid,text,integer) to service_role;
 
 -- Pending before any real migration (BLOCKED):
 -- * Participant flows use the detroid_service_* functions (service_role, p_actor from getUser()).
