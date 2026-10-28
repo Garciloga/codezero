@@ -1022,3 +1022,57 @@ Tras el bloque 22 el gate del bloque 18 bloqueaba correctamente (`SOURCE_UNREVIE
 | PostgreSQL/RLS, HTTP con sesión, CI, navegador, Android | **NOT RUN** |
 
 **Estado del frente:** motor, comparación, causalidad, exploración y fachada privada validados contra fuentes reales. Pendiente fuera de este frente: aplicación selectiva en la rama 06, adaptador transaccional con RLS, y QA web/Android. **Avance base Detroid 27% conservado; alcance ampliado N/D.**
+
+
+## Bloque 25 — rendimiento en escenarios extensos (2026-10-27)
+
+**Alcance:** solo `feat/detroid-chat-01-motor`. Último requisito abierto propio del frente (punto 11 del encargo).
+
+### Medición inicial (escenario sintético lineal, 2 opciones por nodo, 4 métricas)
+
+| Operación | n=256 | n=1024 | n=1024, diferidos acumulados | n=4999 (máx.) |
+| --- | --- | --- | --- | --- |
+| `replay` | 13 ms | 16 ms | 47 ms | 269–807 ms |
+| `analyzeObservedConsequences` | 10 ms | 17 ms | 59 ms | — (límite 1024) |
+| `auditObservedCausality` | 17 ms | 46 ms | 82 ms | — |
+| `compareSavedAttempts` | 17 ms | 75 ms | 96 ms | — |
+| **`explore`, ruta completa** | **261 ms** | **6 450 ms** | **10 290 ms** | — |
+
+**Hallazgo:** `explore` era cuadrático. Llamaba `decide()` por cada comando y cada `decide()` revalidaba el escenario y reproducía el prefijo entero. En servidor era un vector de denegación de servicio: una sola petición de exploración larga ocupaba el proceso varios segundos.
+
+### Corrección (sin duplicar el motor)
+
+- `engine.ts`: nuevo `advance(s, state, command)` exportado, que es el mismo `apply` interno que usa `decide`, aplicado a un estado ya producido por `replay`/`advance`. Rechaza estados de otro escenario o versión (`STATE_SCENARIO_MISMATCH`) y conserva el tope `TOO_MANY_COMMANDS`. No cambia `replay`, `decide` ni sus contratos.
+- `retrospective.ts`: el bucle de `explore` usa `advance` sobre el estado acumulado. Siguen iguales la validación de la bifurcación, reutilización de `requestId`, `STALE_DECISION`, `INVALID_TRANSITION`, idempotencia y la forma `{journey, comparison}`.
+- **Resultado:** `explore` a n=1024 pasa de 6.4–10.3 s a **65–103 ms** (≈100×). Las demás operaciones ya eran lineales y no se tocaron.
+
+### Pruebas (`tests/detroid-motor-scale.test.mjs`, 6)
+
+1. Equivalencia exacta de `{journey, comparison}` contra la implementación anterior de replay completo en cuatro bifurcaciones de `FIRST_CHAPTER`.
+2. Equivalencia en rutas sintéticas de 120 nodos, con diferidos cercanos y acumulados, bifurcando en 1, 37 y 120 y con rutas parciales y completas.
+3. Reglas conservadas: decisión obsoleta, `requestId` reutilizado (original y duplicado), transición inválida, comando de más.
+4. Presupuestos de tiempo a 1024 comandos para las cinco operaciones, unas 10× por encima de lo medido para detectar regresiones cuadráticas sin ser frágiles en CI.
+5. Escenario máximo de 5000 nodos sin desbordar la pila.
+6. `advance` idéntico paso a paso a `decide`, retry idempotente y rechazo de estados ajenos.
+
+**RED** antes del fix: 4/5 (explore 6.6–6.7 s contra un presupuesto de 2 s). **GREEN** después: 6/6.
+
+Commits: `ef84406` (pruebas), `38cbdb0` (fix), `f39fb78` (manifiesto).
+
+### Evidencia (checkout completo)
+
+| Verificación | Estado |
+| --- | --- |
+| Detroid completo | **PASS 357/357** |
+| `tsc --noEmit` | **PASS** |
+| `npm test` global | **2094/2098**; los 4 FAIL preexistentes ajenos |
+| `npx next build` | **PASS** |
+| Manifiesto regenerado (fuente `38cbdb05`) | 41 archivos: 19/15/7. `engine.ts` y `retrospective.ts` ahora divergen del Frente 6 y quedan como `RECONCILE_AFTER_REVIEW`. Gate **REVIEW_REQUIRED sin issues** |
+| Carga concurrente real en servidor, base de datos, CI, web y Android | **NOT RUN** |
+
+### Límites conocidos
+
+- `replay` a 5000 nodos con diferidos acumulados tarda unos 0.8 s: `pending` se copia y filtra en cada paso. Es aceptable dentro del tope de escenario. Indexar `pending` cambiaría la forma pública de `State`, así que no se hizo.
+- Los tiempos son de este contenedor. La validación definitiva de latencia requiere el adaptador real con Supabase.
+
+**Con este bloque los 12 puntos del encargo tienen implementación y pruebas en la rama.** Lo pendiente queda fuera del frente: aplicación selectiva en la rama 06, adaptador transaccional con RLS y QA web/Android. **Avance base Detroid 27% conservado; alcance ampliado N/D.**
