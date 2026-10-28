@@ -24,7 +24,7 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
   echo "BLOCKED: Docker image $image is not cached; review before pulling it" >&2
   exit 2
 fi
-container="detroid-dba-test-$"
+container="detroid-dba-test-${BASHPID}"
 cleanup() {
   docker rm -f "$container" >/dev/null 2>&1 || true
 }
