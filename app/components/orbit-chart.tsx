@@ -10,7 +10,7 @@ export default function OrbitChart({title,points,max,unit}:{
 }){
  const {t}=useLanguage();
  const safe=chartObservations(points);
- const observedMax=Math.max(1,...safe.map(p=>p.value??0));
+ const observedMax=safe.reduce((highest,p)=>Math.max(highest,p.value??0),1);
  const scale=Number.isFinite(max)&&max>0?Math.max(max,observedMax):observedMax;
  const valid=safe.some(p=>p.value!==null);
  return <section className={styles.panel}>
