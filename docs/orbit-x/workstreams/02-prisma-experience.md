@@ -179,3 +179,32 @@ Los smoke usan fixtures artificiales, nunca un acceso real a datos. No prueban a
 - No se aprueba el despliegue hasta verificar las interacciones reales y resolver la reconciliación con el master. El bloqueo de competencias por decisión continúa por falta de contrato canónico.
 
 **Avance estimado propio F2: 66% (+6 pp desde el 60% anterior)**. Los indicadores maestros se mantienen. **PR #286 DRAFT — NO MERGE — NO DEPLOY.**
+
+
+## Séptima entrega · salto directo entre decisiones registradas (2026-10-28)
+
+### Resultado funcional
+
+Se incorporó un **acceso por número** al historial de Prisma, disponible tanto en lienzo de escritorio como en la vista por etapas de móvil. Permite llegar a cualquiera de los nodos ya autorizados sin recorrer centenares de tarjetas. Nunca obtiene nuevos nodos desde servidor ni solicita un futuro del escenario.
+
+- \`tree-jump.ts\`: \`recordedTreeJump(input,total)\` acepta sólo enteros decimales positivos en el rango \`1..journey.nodes.length\`. Rechaza notación exponencial, fracciones, valores fuera de rango, entradas de más de ocho dígitos y conteos inválidos. Devuelve el índice ya registrado o \`null\`; es una función pura de presentación.
+- \`decision-tree.tsx\`: formulario \`inputMode="numeric"\` con etiqueta \`label\` accesible, validación propia y error \`role="alert"\`; los saltos válidos reutilizan \`navigate(destination,true)\` para mantener selección e inspector, foco y proyección de siete nodos sincronizados. El formulario no navega a ninguna ruta.
+- \`decision-tree.module.css\`: presentación responsive del formulario con tamaños táctiles y paleta de Garciloga, aislada al módulo.
+- \`tree-copy.ts\`: etiquetas, acción y error en ES/EN/PT/FR.
+- \`tree-jump.test.mjs\`: diez pruebas de límites, ruta futura inexistente, ceros, espacios, formatos inválidos, numerales Unicode, índices inicial/intermedio/final e overflow.
+
+### Evidencia real de esta entrega
+
+- \`node --experimental-strip-types --test ./*.test.mjs\` sobre el directorio aislado de utilidades: **58 PASS / 0 FAIL**, incluyendo las 48 pruebas anteriores y 10 nuevas (Node v22.16.0).
+- \`tsc --noEmit --target es2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck tree-jump.ts\`: **PASS**, solo para la utilidad nueva.
+- Los hashes locales de los dos archivos probados coinciden con los blobs publicados en GitHub:
+  - \`tree-jump.ts\` → \`bfc7c3df29ff9119062c6da2edcb264a5af11c7f\`
+  - \`tree-jump.test.mjs\` → \`0db1a5e125f66d2cc0028181dff8f93e7a5d2257\`
+- **12/12 verificaciones estáticas** contra el TSX, CSS, copys y utilidades de GitHub: conexión al recorrido autorizado, foco, formato numérico móvil, mensaje accesible y etiquetas multilingües.
+- **Bloqueados/sin ejecutar:** 7 smoke tests ReactDOMServer ya preparados, build Next, typecheck integrado, navegación real en dispositivos y pruebas de permisos RLS remotos. El entorno local carece de React y no puede resolver GitHub por DNS. No se incurrió en CI/Actions.
+
+### Estado de reconciliación
+
+En la comparación inicial de la entrega, la rama maestra estaba **61 commits por delante de la base de F2**, sin cambios en archivos exclusivos \`app/components/detroid/experience/\` ni en esta bitácora con respecto al SHA inicial. Es un dato del instante de comparación; la rama maestra continúa moviéndose. Se mantiene el aislamiento: sin merge, sin rebase y sin modificaciones a \`main\`, PR #262, PR maestro #284, motores, RLS, competencias, Stripe, producción o Android nativo.
+
+**Avance estimado propio F2: 72% (+6 pp desde 66%).** Es avance de desarrollo y verificación aislada, no certificación ni indicador maestro. **PR #286 DRAFT · NO MERGE · NO DEPLOY.**
