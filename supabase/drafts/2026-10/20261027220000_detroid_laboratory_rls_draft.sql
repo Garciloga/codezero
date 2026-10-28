@@ -18,14 +18,14 @@ create unique index laboratory_grants_unique_idx on codezero_private.laboratory_
  (organization_id,user_id,permission,coalesce(team_id,'00000000-0000-0000-0000-000000000000'::uuid));
 
 -- 2. Live authorization, evaluated per statement. Fail closed on any missing row.
-create function codezero_private.lab_may(p_org uuid, p_team uuid, p_permission text)
+create function codezero_private.lab_may_actor(p_actor uuid, p_org uuid, p_team uuid, p_permission text)
 returns boolean language sql stable security definer set search_path='' as $$
  select exists (
   select 1
   from public.profiles p
   join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org and m.active
   join public.organizations o on o.id=p_org and o.active
-  where p.id=auth.uid() and p.status='active'
+  where p_actor is not null and p.id=p_actor and p.status='active'
     and p_permission in ('read','edit','review','publish','assign')
     and (m.role in ('owner','admin')
       or exists (select 1 from codezero_private.laboratory_grants g
@@ -33,9 +33,13 @@ returns boolean language sql stable security definer set search_path='' as $$
           and (g.team_id is null or g.team_id=p_team)))
  )
 $$;
+revoke all on function codezero_private.lab_may_actor(uuid,uuid,uuid,text) from public, anon, authenticated;
+-- JWT form used by RLS policies. Only answers about auth.uid() itself, so authenticated may execute it.
+create function codezero_private.lab_may(p_org uuid, p_team uuid, p_permission text)
+returns boolean language sql stable security definer set search_path='' as $$
+ select codezero_private.lab_may_actor(auth.uid(),p_org,p_team,p_permission)
+$$;
 revoke all on function codezero_private.lab_may(uuid,uuid,text) from public, anon;
--- RLS policies evaluate this as the caller, so authenticated needs EXECUTE. It only answers
--- about auth.uid() itself and reveals nothing about other users.
 grant execute on function codezero_private.lab_may(uuid,uuid,text) to authenticated;
 
 -- 3. Evaluation journals: one row per closed team assignment. Writes only through the RPC.
@@ -244,13 +248,15 @@ create trigger detroid_team_assignment_audit_no_update before update or delete o
 create trigger detroid_team_assignment_seats_no_update before update or delete on public.detroid_team_assignment_seats
  for each row execute function codezero_private.detroid_audit_immutable();
 
-create function public.detroid_apply_team_command(
+create function codezero_private.detroid_apply_team_command_as(
+ p_actor uuid,
  p_org uuid, p_team uuid, p_assignment text, p_action text, p_expected_revision integer,
  p_request_id text, p_fingerprint text, p_seats uuid[], p_next jsonb)
 returns integer language plpgsql security definer set search_path='' as $$
 declare v_row public.detroid_team_assignments; v_prev public.detroid_team_assignment_audit;
  v_status text; v_month text; v_seat uuid; v_revision integer;
 begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
  if p_org is null or p_team is null or p_assignment !~ '^[A-Za-z0-9_-]{1,100}$'
    or p_action not in ('create','activate','decide','close') or p_expected_revision is null or p_expected_revision<0
    or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$' or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
@@ -263,19 +269,19 @@ begin
  select * into v_row from public.detroid_team_assignments
   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment for update;
  if p_action='decide' then
-  if v_row is null or not codezero_private.lab_team_member(p_org,p_team,auth.uid()) or not exists (
+  if v_row is null or not codezero_private.lab_team_member(p_org,p_team,p_actor) or not exists (
     select 1 from public.detroid_team_assignment_seats s where s.organization_id=p_org and s.team_id=p_team
-     and s.assignment_id=p_assignment and s.user_id=auth.uid()) then
+     and s.assignment_id=p_assignment and s.user_id=p_actor) then
    raise exception 'NOT_FOUND' using errcode='42501';
   end if;
- elsif not codezero_private.lab_may(p_org,p_team,'assign') then
+ elsif not codezero_private.lab_may_actor(p_actor,p_org,p_team,'assign') then
   raise exception 'NOT_FOUND' using errcode='42501';
  end if;
  if v_row is not null then
   select * into v_prev from public.detroid_team_assignment_audit
    where organization_id=p_org and team_id=p_team and assignment_id=p_assignment and request_id=p_request_id;
   if found then
-   if v_prev.actor_id<>auth.uid() or v_prev.fingerprint<>p_fingerprint or v_prev.action<>p_action then
+   if v_prev.actor_id<>p_actor or v_prev.fingerprint<>p_fingerprint or v_prev.action<>p_action then
     raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001';
    end if;
    return v_prev.sequence;
@@ -329,20 +335,41 @@ begin
    where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
  end if;
  insert into public.detroid_team_assignment_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,action,fingerprint)
-  values (p_org,p_team,p_assignment,v_revision,p_request_id,auth.uid(),p_action,p_fingerprint);
+  values (p_org,p_team,p_assignment,v_revision,p_request_id,p_actor,p_action,p_fingerprint);
  return v_revision;
 end $$;
+revoke all on function codezero_private.detroid_apply_team_command_as(uuid,uuid,uuid,text,text,integer,text,text,uuid[],jsonb) from public, anon, authenticated;
+-- JWT entry point: the actor is the signed-in user.
+create function public.detroid_apply_team_command(
+ p_org uuid, p_team uuid, p_assignment text, p_action text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_seats uuid[], p_next jsonb)
+returns integer language sql security definer set search_path='' as $$
+ select codezero_private.detroid_apply_team_command_as(auth.uid(),p_org,p_team,p_assignment,p_action,p_expected_revision,p_request_id,p_fingerprint,p_seats,p_next)
+$$;
 revoke all on function public.detroid_apply_team_command(uuid,uuid,text,text,integer,text,text,uuid[],jsonb) from public, anon;
 grant execute on function public.detroid_apply_team_command(uuid,uuid,text,text,integer,text,text,uuid[],jsonb) to authenticated;
+-- Server entry point (option 1, same convention as detroid_attempt_store): service_role only.
+-- p_actor MUST come from getUser()/workspaceUser() on the server, never from request JSON;
+-- every right of p_actor is re-verified inside detroid_apply_team_command_as.
+create function public.detroid_service_apply_team_command(p_actor uuid, 
+ p_org uuid, p_team uuid, p_assignment text, p_action text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_seats uuid[], p_next jsonb)
+returns integer language sql security definer set search_path='' as $$
+ select codezero_private.detroid_apply_team_command_as(p_actor,p_org,p_team,p_assignment,p_action,p_expected_revision,p_request_id,p_fingerprint,p_seats,p_next)
+$$;
+revoke all on function public.detroid_service_apply_team_command(uuid,uuid,uuid,text,text,integer,text,text,uuid[],jsonb) from public, anon, authenticated;
+grant execute on function public.detroid_service_apply_team_command(uuid,uuid,uuid,text,text,integer,text,text,uuid[],jsonb) to service_role;
 
 -- 10. Participant submission: only a seat holder of a CLOSED assignment, for themself.
-create function public.detroid_submit_evaluation(
+create function codezero_private.detroid_submit_evaluation_as(
+ p_actor uuid,
  p_org uuid, p_team uuid, p_assignment text, p_expected_revision integer,
  p_request_id text, p_fingerprint text, p_next jsonb)
 returns integer language plpgsql security definer set search_path='' as $$
 declare v_assign public.detroid_team_assignments; v_row public.detroid_evaluation_journals;
  v_prev public.detroid_evaluation_audit; v_last text; v_revision integer;
 begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
  if p_org is null or p_team is null or p_assignment is null or p_expected_revision is null or p_expected_revision<0
    or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$' or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
    or p_next is null or jsonb_typeof(p_next)<>'object' then
@@ -350,9 +377,9 @@ begin
  end if;
  select * into v_assign from public.detroid_team_assignments
   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment for update;
- if v_assign is null or v_assign.status<>'closed' or not codezero_private.lab_team_member(p_org,p_team,auth.uid())
+ if v_assign is null or v_assign.status<>'closed' or not codezero_private.lab_team_member(p_org,p_team,p_actor)
    or not exists (select 1 from public.detroid_team_assignment_seats s where s.organization_id=p_org
-     and s.team_id=p_team and s.assignment_id=p_assignment and s.user_id=auth.uid()) then
+     and s.team_id=p_team and s.assignment_id=p_assignment and s.user_id=p_actor) then
   raise exception 'NOT_FOUND' using errcode='42501';
  end if;
  if exists (select 1 from public.detroid_team_review_seals s
@@ -365,7 +392,7 @@ begin
   select * into v_prev from public.detroid_evaluation_audit
    where organization_id=p_org and team_id=p_team and assignment_id=p_assignment and request_id=p_request_id;
   if found then
-   if v_prev.actor_id<>auth.uid() or v_prev.fingerprint<>p_fingerprint or v_prev.action<>'submit' then
+   if v_prev.actor_id<>p_actor or v_prev.fingerprint<>p_fingerprint or v_prev.action<>'submit' then
     raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001';
    end if;
    return v_prev.sequence;
@@ -374,11 +401,11 @@ begin
  if coalesce(v_row.revision,0)<>p_expected_revision then raise exception 'REVISION_CONFLICT' using errcode='40001'; end if;
  -- First submission, or resubmission only after a human asked for changes.
  select a.action into v_last from public.detroid_evaluation_audit a
-  where a.organization_id=p_org and a.team_id=p_team and a.assignment_id=p_assignment and a.participant_id=auth.uid()
+  where a.organization_id=p_org and a.team_id=p_team and a.assignment_id=p_assignment and a.participant_id=p_actor
   order by a.sequence desc limit 1;
  if v_last='submit' or (v_last='review' and not exists (select 1 from public.detroid_evaluation_journals j,
    jsonb_array_elements(j.journal->'submissions') sub where j.organization_id=p_org and j.team_id=p_team
-   and j.assignment_id=p_assignment and sub->>'participantId'=auth.uid()::text and sub->>'status'='needs_changes')) then
+   and j.assignment_id=p_assignment and sub->>'participantId'=p_actor::text and sub->>'status'='needs_changes')) then
   raise exception 'EVALUATION_ALREADY_SUBMITTED' using errcode='23505';
  end if;
  v_revision := coalesce(v_row.revision,0)+1;
@@ -389,11 +416,30 @@ begin
    where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
  end if;
  insert into public.detroid_evaluation_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,participant_id,action,fingerprint)
-  values (p_org,p_team,p_assignment,v_revision,p_request_id,auth.uid(),auth.uid(),'submit',p_fingerprint);
+  values (p_org,p_team,p_assignment,v_revision,p_request_id,p_actor,p_actor,'submit',p_fingerprint);
  return v_revision;
 end $$;
+revoke all on function codezero_private.detroid_submit_evaluation_as(uuid,uuid,uuid,text,integer,text,text,jsonb) from public, anon, authenticated;
+-- JWT entry point: the actor is the signed-in user.
+create function public.detroid_submit_evaluation(
+ p_org uuid, p_team uuid, p_assignment text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language sql security definer set search_path='' as $$
+ select codezero_private.detroid_submit_evaluation_as(auth.uid(),p_org,p_team,p_assignment,p_expected_revision,p_request_id,p_fingerprint,p_next)
+$$;
 revoke all on function public.detroid_submit_evaluation(uuid,uuid,text,integer,text,text,jsonb) from public, anon;
 grant execute on function public.detroid_submit_evaluation(uuid,uuid,text,integer,text,text,jsonb) to authenticated;
+-- Server entry point (option 1, same convention as detroid_attempt_store): service_role only.
+-- p_actor MUST come from getUser()/workspaceUser() on the server, never from request JSON;
+-- every right of p_actor is re-verified inside detroid_submit_evaluation_as.
+create function public.detroid_service_submit_evaluation(p_actor uuid, 
+ p_org uuid, p_team uuid, p_assignment text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language sql security definer set search_path='' as $$
+ select codezero_private.detroid_submit_evaluation_as(p_actor,p_org,p_team,p_assignment,p_expected_revision,p_request_id,p_fingerprint,p_next)
+$$;
+revoke all on function public.detroid_service_submit_evaluation(uuid,uuid,uuid,text,integer,text,text,jsonb) from public, anon, authenticated;
+grant execute on function public.detroid_service_submit_evaluation(uuid,uuid,uuid,text,integer,text,text,jsonb) to service_role;
 
 -- 11. Sealing: organization owner/admin only, month fully elapsed (UTC), no open assignments.
 create function public.detroid_seal_team_cohort(p_org uuid, p_team uuid, p_month text)
@@ -423,11 +469,47 @@ end $$;
 revoke all on function public.detroid_seal_team_cohort(uuid,uuid,text) from public, anon;
 grant execute on function public.detroid_seal_team_cohort(uuid,uuid,text) to authenticated;
 
+-- 12. Server reads for participant flows (option 1). service_role only; actor verified here.
+-- The full aggregate/journal goes to the trusted server, which shapes the participant view
+-- (learnerView); it is never returned to the browser as-is.
+create function public.detroid_service_read_team_assignment(p_actor uuid, p_org uuid, p_team uuid, p_assignment text)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v jsonb;
+begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ if not codezero_private.lab_may_actor(p_actor,p_org,p_team,'read') and not (
+   codezero_private.lab_team_member(p_org,p_team,p_actor) and exists (select 1 from public.detroid_team_assignment_seats s
+    where s.organization_id=p_org and s.team_id=p_team and s.assignment_id=p_assignment and s.user_id=p_actor)) then
+  return null; -- indistinguishable from missing
+ end if;
+ select aggregate into v from public.detroid_team_assignments
+  where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
+ return v;
+end $$;
+revoke all on function public.detroid_service_read_team_assignment(uuid,uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.detroid_service_read_team_assignment(uuid,uuid,uuid,text) to service_role;
+create function public.detroid_service_read_evaluation(p_actor uuid, p_org uuid, p_team uuid, p_assignment text)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v jsonb;
+begin
+ if p_actor is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ if not codezero_private.lab_may_actor(p_actor,p_org,p_team,'review') and not (
+   codezero_private.lab_team_member(p_org,p_team,p_actor) and exists (select 1 from public.detroid_team_assignment_seats s
+    where s.organization_id=p_org and s.team_id=p_team and s.assignment_id=p_assignment and s.user_id=p_actor)) then
+  return null;
+ end if;
+ select journal into v from public.detroid_evaluation_journals
+  where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
+ return v;
+end $$;
+revoke all on function public.detroid_service_read_evaluation(uuid,uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.detroid_service_read_evaluation(uuid,uuid,uuid,text) to service_role;
+
 -- Pending before any real migration (BLOCKED):
--- * Participant reads (view, decide, submit): the service needs the full aggregate to replay the
---   graph, but participants must not receive it. Needs a trusted server-side path (decision for DBA).
+-- * Participant flows use the detroid_service_* functions (service_role, p_actor from getUser()).
+--   The server must never forward the raw aggregate/journal to the browser.
 -- * Concurrent-revocation test with two real connections (PGlite is single-connection).
--- * Server must call with the user's JWT (never service_role) so auth.uid() is the actor.
+-- * Lab/manager flows call the JWT functions with the user's session; only participant flows use service_role.
 -- * Scenario graph validity stays in TS (shared engine); SQL trusts it only for content, not for
 --   tenancy, rights, status or revision. Evaluation journal content likewise.
 -- * Review by a real DBA before moving anything into supabase/migrations.

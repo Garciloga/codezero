@@ -201,6 +201,38 @@ try {
     const seats = await as(MEMBER, () => db.query(`select user_id from public.detroid_team_assignment_seats`));
     assert.deepEqual(seats.rows.map(r => r.user_id), [MEMBER]);
   });
+  // ---- option 1: service_role entry points with server-verified p_actor ----
+  const asService = async fn => { await db.exec('begin; set local role service_role;');
+    try { const r = await fn(); await db.exec('commit'); return r; } catch (e) { await db.exec('rollback'); throw e; } };
+  const svcRead = (actor, assignment = 'team_1') => asService(() => db.query(
+    'select public.detroid_service_read_team_assignment($1,$2,$3,$4) as r', [actor, ORG_A, TEAM_A, assignment]).then(r => r.rows[0].r));
+  await check('service read: seat holder gets aggregate; non-seat, other org and null actor do not', async () => {
+    assert.equal((await svcRead(MEMBER)).assignmentId, 'team_1');
+    assert.equal((await svcRead(READER)).assignmentId, 'team_1'); // lab reader
+    assert.equal(await svcRead(OUTSIDER), null);
+    await rejects(() => svcRead(null), 'NOT_FOUND');
+    await db.query(`update public.organization_memberships set active=false where user_id=$1`, [MEMBER]);
+    assert.equal(await svcRead(MEMBER), null);
+    await db.query(`update public.organization_memberships set active=true where user_id=$1`, [MEMBER]);
+  });
+  await check('authenticated users cannot call service entry points or private _as impls', async () => {
+    await rejects(() => as(MEMBER, () => db.query('select public.detroid_service_read_team_assignment($1,$2,$3,$4)', [MEMBER, ORG_A, TEAM_A, 'team_1'])));
+    await rejects(() => as(MEMBER, () => db.query(`select codezero_private.detroid_apply_team_command_as($1,$2,$3,'team_1','close',4,'z','${'z'.repeat(32)}',null,'{}'::jsonb)`, [OWNER, ORG_A, TEAM_A])));
+    await rejects(() => as(MEMBER, () => db.query('select codezero_private.lab_may_actor($1,$2,$3,$4)', [OWNER, ORG_A, TEAM_A, 'assign'])));
+  });
+  await check('service decide re-verifies p_actor: seat holder succeeds, a forged manager actor cannot', async () => {
+    await db.query(`insert into public.detroid_team_assignments values ($1,$2,'svc_1',to_char(now() at time zone 'UTC','YYYY-MM'),'active',2,$3::jsonb,now())`,
+      [ORG_A, TEAM_A, agg('svc_1', 'active', 2)]);
+    await db.query(`insert into public.detroid_team_assignment_seats values ($1,$2,'svc_1',$3)`, [ORG_A, TEAM_A, MEMBER]);
+    const svcDecide = (actor, expected, req) => asService(() => db.query(
+      'select public.detroid_service_apply_team_command($1,$2,$3,$4,$5,$6,$7,$8,$9::uuid[],$10::jsonb) as r',
+      [actor, ORG_A, TEAM_A, 'svc_1', 'decide', expected, req, 'v'.repeat(32), null, agg('svc_1', 'active', expected + 1)]).then(r => r.rows[0].r));
+    assert.equal(await svcDecide(MEMBER, 2, 'sd1'), 3);
+    await rejects(() => svcDecide(REVIEWER, 3, 'sd2'), 'NOT_FOUND');
+    await rejects(() => svcDecide(null, 3, 'sd3'), 'NOT_FOUND');
+    const audit = await db.query(`select actor_id from public.detroid_team_assignment_audit where assignment_id='svc_1'`);
+    assert.deepEqual(audit.rows.map(r => r.actor_id), [MEMBER]);
+  });
   await check('anon role cannot execute RPCs', async () => {
     await db.exec('begin; set local role anon;');
     let err; try { await db.query('select public.detroid_sealed_team_reviews($1,$2,$3)', [ORG_A, TEAM_A, '2026-09']); } catch (e) { err = e; }

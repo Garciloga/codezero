@@ -8,12 +8,14 @@ import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {editorialHash} from '../lib/detroid/enterprise/versioning.ts';
 import {corporateTeamService} from '../lib/detroid/enterprise/team-simulation.ts';
 import {teamRecommendationService} from '../lib/detroid/enterprise/team-recommendations.ts';
-import {supabaseTeamJournalRepository, supabaseEvaluationRepository, supabaseSealedTeamReviewSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
+import {corporateEvaluationService} from '../lib/detroid/enterprise/evaluation.ts';
+import {supabaseTeamJournalRepository, supabaseEvaluationRepository, supabaseSealedTeamReviewSource,
+  supabaseParticipantTeamJournalRepository, supabaseParticipantEvaluationRepository, supabaseParticipantAssignmentSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG = id(1), ORG_B = id(2), TEAM = id(11), TEAM_B = id(21);
 const ADMIN = id(101), LEAD = id(102), ANALYST = id(103), MANAGER = id(104), OUTSIDER = id(201);
-const CASTS = {p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
+const CASTS = {p_actor: 'uuid', p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
   p_expected_revision: 'integer', p_assignment: 'text', p_action: 'text', p_request_id: 'text', p_fingerprint: 'text', p_month: 'text'};
 
 let db;
@@ -21,9 +23,13 @@ async function as(user, fn) {
   await db.exec(`begin; set local role authenticated; set local "request.jwt.claim.sub"='${user}';`);
   try { const r = await fn(); await db.exec('commit'); return r; } catch (e) { await db.exec('rollback'); throw e; }
 }
-/** Supabase-shaped client bound to one user's JWT. Only the subset the adapter uses. */
+async function asService(fn) {
+  await db.exec('begin; set local role service_role;');
+  try { const r = await fn(); await db.exec('commit'); return r; } catch (e) { await db.exec('rollback'); throw e; }
+}
+/** Supabase-shaped client bound to one user's JWT (or, with user=null, the server's service_role). */
 function clientFor(user) {
-  const wrap = async fn => { try { return {data: await as(user, fn), error: null}; } catch (e) { return {data: null, error: {code: e.code, message: e.message}}; } };
+  const wrap = async fn => { try { return {data: await (user === null ? asService(fn) : as(user, fn)), error: null}; } catch (e) { return {data: null, error: {code: e.code, message: e.message}}; } };
   return {
     rpc(fn, args) {
       const names = Object.keys(args);
@@ -46,8 +52,8 @@ function clientFor(user) {
 
 test.before(async () => {
   db = new PGlite();
-  await db.exec(`create role anon; create role authenticated; create schema auth; create schema codezero_private;
-   grant usage on schema auth, codezero_private to authenticated;
+  await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create schema codezero_private;
+   grant usage on schema auth, codezero_private to authenticated, service_role;
    create table auth.users(id uuid primary key);
    create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
    create table public.profiles(id uuid primary key references auth.users, status text not null);
@@ -56,7 +62,7 @@ test.before(async () => {
      role text not null, active boolean not null default true, primary key(organization_id,user_id));
    create table public.organization_teams(id uuid primary key, organization_id uuid not null references public.organizations, unique(organization_id,id));
    create table public.organization_team_members(organization_id uuid, team_id uuid, user_id uuid, primary key(organization_id,team_id,user_id));
-   grant usage on schema public to authenticated, anon;`);
+   grant usage on schema public to authenticated, anon, service_role;`);
   await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
   for (const u of [ADMIN, LEAD, ANALYST, MANAGER, OUTSIDER]) {
     await db.query('insert into auth.users values ($1)', [u]); await db.query(`insert into public.profiles values ($1,'active')`, [u]);
@@ -70,7 +76,7 @@ test.before(async () => {
 });
 test.after(async () => { await db?.close(); });
 
-function teamService(user) {
+function teamService(user, repository = supabaseTeamJournalRepository(clientFor(user))) {
   // Access/roster read the same PGlite tables the SQL policies use (one source of truth).
   const access = {async loadAccessSnapshot(userId, organizationId) {
     const q = async (sql, p) => (await db.query(sql, p)).rows[0] ?? null;
@@ -95,8 +101,8 @@ function teamService(user) {
     review: {reviewerId: MANAGER, decision: 'approve', rationale: 'Revisión humana', privacyReviewed: true, at: '2026-10-27T10:00:00.000Z'},
     publishedAt: '2026-10-27T10:00:00.000Z', archivedAt: null};
   const scenarios = {async version(_s, sid, v) { return sid === 'corp_case' && v === 1 ? structuredClone(published) : null; }};
-  return {service: corporateTeamService({access, roster, scenarios, repository: supabaseTeamJournalRepository(clientFor(user)),
-    clock: () => new Date().toISOString()}), access};
+  return {service: corporateTeamService({access, roster, scenarios, repository, clock: () => new Date().toISOString()}),
+    access, roster, scenarios};
 }
 const scope = a => ({organizationId: ORG, teamId: TEAM, assignmentId: a});
 const seats = [{userId: LEAD, fictionalActorId: 'lead'}, {userId: ANALYST, fictionalActorId: 'analyst'}];
@@ -132,13 +138,52 @@ test('the database rejects a write even if the TS layer were bypassed for anothe
     p_action: 'close', p_expected_revision: 2, p_request_id: 'evil', p_fingerprint: 'f'.repeat(32), p_seats: null, p_next: forged});
   assert.match(error.message, /NOT_FOUND/);
 });
-test('KNOWN GAP: participant decide is blocked because raw aggregates are lab-reader only', async () => {
-  const {service} = teamService(LEAD);
-  await assert.rejects(service.submit(LEAD, scope('flow_1'), {requestId: 'd1', expectedRevision: 2},
-    {requestId: 'd1', node: 'request', choice: 'investigate', reason: 'Evalué los hechos y las alternativas.', confidence: 80, assistance: 'independent'}),
-    // RLS hides the row, the service sees "no assignment" and reports a revision conflict.
-    /REVISION_CONFLICT|NOT_FOUND/);
-  assert.equal((await db.query(`select revision from public.detroid_team_assignments where assignment_id='flow_1'`)).rows[0].revision, 2);
+test('participants decide through the server path (option 1); JWT path still cannot read raw aggregates', async () => {
+  // Raw table stays invisible to the participant's own session.
+  assert.equal(await supabaseTeamJournalRepository(clientFor(LEAD)).read(scope('flow_1')), null);
+  let rev = 2;
+  for (const [user, node, choice] of [[LEAD, 'request', 'investigate'], [ANALYST, 'findings', 'ask'], [LEAD, 'coordination', 'scope'],
+    [ANALYST, 'commitment', 'check'], [LEAD, 'review', 'recover']]) {
+    const {service} = teamService(user, supabaseParticipantTeamJournalRepository(clientFor(null), user));
+    const req = 'dec_' + rev;
+    const r = await service.submit(user, scope('flow_1'), {requestId: req, expectedRevision: rev},
+      {requestId: req, node, choice, reason: 'Evalué los hechos y las alternativas disponibles.', confidence: 80, assistance: 'independent'});
+    rev = r.revision;
+  }
+  assert.equal(rev, 7);
+  // Wrong seat for the node: rejected by the TS engine; a non-seat actor: rejected by SQL.
+  const {service: outsiderSvc} = teamService(MANAGER, supabaseParticipantTeamJournalRepository(clientFor(null), MANAGER));
+  await assert.rejects(outsiderSvc.view(MANAGER, scope('flow_1')), /NOT_FOUND/);
+  const view = await teamService(LEAD, supabaseParticipantTeamJournalRepository(clientFor(null), LEAD)).service.view(LEAD, scope('flow_1'));
+  assert.ok(!JSON.stringify(view).includes(ANALYST), 'participant view must not reveal teammates');
+  const closed = await teamService(ADMIN).service.close(ADMIN, scope('flow_1'), {requestId: 'close_1', expectedRevision: 7});
+  assert.equal(closed.status, 'closed');
+  const actors = (await db.query(`select action, actor_id from public.detroid_team_assignment_audit where assignment_id='flow_1' and action='decide' order by sequence`)).rows;
+  assert.deepEqual(actors.map(a => a.actor_id), [LEAD, ANALYST, LEAD, ANALYST, LEAD]);
+});
+test('participant submits via server path; manager reviews via JWT; self-review impossible', async () => {
+  await db.query(`insert into codezero_private.laboratory_grants values ($1,$2,'read',$3,true)`, [ORG, MANAGER, TEAM]);
+  const training = {async findActivity(key) { return key === 'handoffs' ? {key, active: true} : null; }};
+  const evalFor = (user, participant) => {
+    const {access, roster, scenarios} = teamService(user);
+    return corporateEvaluationService({access, roster, scenarios, training, clock: () => new Date().toISOString(),
+      repository: participant ? supabaseParticipantEvaluationRepository(clientFor(null), user) : supabaseEvaluationRepository(clientFor(user)),
+      team: participant ? supabaseParticipantAssignmentSource(clientFor(null), user) : supabaseTeamJournalRepository(clientFor(user))});
+  };
+  const deliverables = [{id: 'ev1', kind: 'analysis', body: 'Analicé las alternativas del caso completamente ficticio.', decisionSequences: [1]}];
+  const sub = await evalFor(LEAD, true).submit(LEAD, scope('flow_1'), {requestId: 'sub_l', expectedRevision: 0, participantId: LEAD}, deliverables);
+  assert.equal(sub.status, 'submitted');
+  await assert.rejects(evalFor(LEAD, true).submit(LEAD, scope('flow_1'), {requestId: 'sub_l2', expectedRevision: 1, participantId: LEAD}, deliverables),
+    /EVALUATION_ALREADY_SUBMITTED/);
+  const reviewInput = {outcome: 'reviewed', notes: 'Análisis revisado por una persona autorizada.',
+    rubricFindings: [{rubricId: 'r', finding: 'supported', observation: 'Hay argumentos suficientes en la entrega.'}],
+    learningNotes: ['Practicar la comunicación estructurada.'], developmentActions: [{activityKey: 'handoffs', rationale: 'Practicar los relevos de información.'}]};
+  const reviewed = await evalFor(MANAGER, false).review(MANAGER, scope('flow_1'), {requestId: 'rev_l', expectedRevision: 1, participantId: LEAD}, reviewInput);
+  assert.equal(reviewed.status, 'reviewed');
+  const audit = (await db.query(`select action, actor_id, participant_id from public.detroid_evaluation_audit where assignment_id='flow_1' order by sequence`)).rows;
+  assert.deepEqual(audit.map(a => [a.action, a.actor_id, a.participant_id]), [['submit', LEAD, LEAD], ['review', MANAGER, LEAD]]);
+  // The participant adapter has no review path at all.
+  await assert.rejects(evalFor(ANALYST, true).review(ANALYST, scope('flow_1'), {requestId: 'rev_x', expectedRevision: 2, participantId: LEAD}, reviewInput));
 });
 test('evaluation adapter refuses journals whose stored tenancy disagrees with the row key', async () => {
   await db.query(`insert into public.detroid_evaluation_journals values ($1,$2,'eval_bad','2026-10',1,$3::jsonb,now())`,
