@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **87% (+2 puntos porcentuales desde la entrega anterior de 85%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **89% (+2 puntos porcentuales desde la entrega anterior de 87%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -229,3 +229,15 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Acción de cierre pendiente:** compilar `-PgarcilogaReview=true` en máquina con Android SDK 36.0.0/Gradle 8.13, verificar `aapt`, ejecutar Next `typecheck/build`, revisar en teléfono la navegación, rotación, teclado y TalkBack, y reproducir/diagnosticar el CI fallido solo tras autorización de recursos. Se mantiene separación del producto comercial.
 
 **F3 87% (+2 pp desde 85%) como estimación de implementación de código**; la certificación funcional de Android permanece BLOQUEADA. El avance global Orbit X no se modifica. PR #287 DRAFT, sin merge, despliegue ni APK de distribución.
+
+## Continuación F3 · tema Android en caliente y revisión de accesos de QA (28/10/2026)
+
+- **Fallo funcional detectado y corregido:** el `onConfigurationChanged()` de `MainActivity.kt` no actualizaba `systemNight` ni la paleta nativa; el cambio claro/oscuro del sistema se reflejaba solo al volver a abrir la aplicación. La nueva función `readNativePalette()` resuelve los diez colores de `values/values-night` tanto al iniciar como al cambiar `uiMode`, sin volver a crear la Activity o la WebView.
+- **Actualización visible:** en el cambio de modo se actualizan el fondo con gradiente de la Activity, el fondo del WebView, el tinte de la barra de progreso y las barras de sistema en Android 14 o anterior. En Android 15+ se refrescan las franjas nativas, respetando el modo visual elegido por la página del origen confiable y la disponibilidad de CSS safe areas. Los cambios de orientación recalculan insets aun cuando `uiMode` no haya cambiado.
+- **Panel sin conexión:** `refreshOfflinePanelTheme()` recrea solamente sus controles nativos con la nueva paleta; mantiene visibilidad, transparencia y posición y devuelve foco al botón de reintento si un control del panel estaba enfocado. **No sustituye el WebView**, no toca su URL y no modifica cookies, sesiones ni progreso.
+- **Revisión de accesos rápidos:** se detectó inicialmente el `targetPackage` comercial en `res/xml/shortcuts.xml`, pero se verificó que **ya existía** `src/review/res/xml/shortcuts.xml` con ambos accesos dirigidos a `com.garciloga.android.review`, y que Gradle lo incluye únicamente en la variante debug de QA. No se cambiaron esos recursos; se añadió una regresión para prevenir futuras colisiones con la app oficial.
+- **Pruebas nuevas ejecutadas:** `tests/orbit-x-f3-theme-shortcuts.test.mjs` → **11/11 PASS** de contratos de tema y acceso aislado QA, evaluados directamente contra blobs GitHub. La nueva `tests/orbit-x-f3-kotlin-palette.test.mjs` genera Kotlin a partir de `Palette` y `readNativePalette` productivos; se compiló ese fragmento con `kotlinc` 1.9 y se ejecutó con Java → **3/3 transiciones PASS** (claro/oscuro/claro). Esta última prueba valida los colores del helper, **no** el ciclo de vida Android completo ni la actualización visual de la Activity en un dispositivo.
+- **Contrato de integración F3:** `tests/orbit-x-f3-mobile-contract.test.mjs` amplió cobertura a tema y accesos; **25/25 aserciones PASS** en ejecución JavaScript aislada sobre los archivos actuales de GitHub. El verificador `scripts/orbit-x-f3-verify.sh` incluye ambas pruebas nuevas. Aún no se ha ejecutado en un checkout íntegro ni con Gradle/SDK Android.
+- **Bloqueos vigentes:** los runs históricos del workflow Android fallaron y sus registros no están disponibles; F3 tiene exclusión explícita del job Android y el resultado `skipped` no certifica nada. Siguen pendientes `npm run typecheck`/`next build`, Gradle con Android SDK 36, una APK debug de QA comprobada, Android/WebView físico, TalkBack y verificación visual de la transición claro/oscuro.
+
+**Avance estimado F3: 89% (+2 pp desde 87%)**, exclusivamente de implementación; certificación Android aún BLOQUEADA. Orbit X global no cambia. PR #287 permanece DRAFT; sin fusionar, desplegar, firmar o distribuir APK.
