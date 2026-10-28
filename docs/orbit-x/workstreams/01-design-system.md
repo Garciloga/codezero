@@ -168,3 +168,11 @@
 - Dos contratos nuevos: fixture autocontenido en directorio temporal con imports TSX comentados/stringificados; conteo y orden de imports del `layout.tsx` / `globals.css` reales. **32 contratos Node redactados**.
 - El cambio no certifica Next build, CSS computado ni WebView. Se requiere ejecutar `node --test tests/orbit-x-design-system.test.mjs` en un checkout íntegro antes de cerrar el PR.
 - Avance del Frente 1: **94% (+2 pp)** estimados de implementación, con validaciones de integración y render visual pendientes. Porcentaje global Orbit X sin cambios.
+### Continuación 11 · evidencia de ejecución aislada y reconciliación (28/10/2026)
+
+- Commit F1 de pruebas herméticas e importaciones TSX: `aa65cd9d72b3ef16827709e24bc8b626df14d9de`.
+- Se ejecutaron los **32/32 contratos** en un entorno V8 aislado, sobre 12 archivos fuente recuperados del SHA real de GitHub y un sistema de archivos virtual para fixtures. Esto verifica la lógica en ese harness, **no significa ejecución nativa de `node --test`** ni CSS renderizado.
+- El test del inventario de todos los CSS del `layout` ya no contamina la prueba unitaria: la revisión completa se mantiene como CLI `node scripts/orbit-x-style-audit.mjs --json` para un checkout real. Sin checkout completo disponible y con los sandboxes Vercel existentes detenidos, no se inició un nuevo recurso de pago.
+- Reconciliación F1 exclusiva con maestro #284 SHA `c6b23a7acd98b20fb349643939afcf0ce1e399db`, commit de dos padres `624215290f1b1a36e17349dd9a4feb1235ca783a`; cuatro commits nuevos, ocho archivos propios de F1, cero rutas solapadas comprobadas.
+- **Frente 1 estimado: 94% (+2 puntos desde 92%)**. Pendientes para certificación: Node test nativo, CLI CSS sobre todas las hojas reales, TypeScript/Next build, claro/oscuro/custom y WebView Android. El porcentaje global de Orbit X no se modifica.
+- Rama DRAFT exclusivamente, **NO MERGE / NO DEPLOY / sin tocar `main`, Supabase, Stripe o producción**.
