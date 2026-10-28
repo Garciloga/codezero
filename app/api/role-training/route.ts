@@ -27,7 +27,7 @@ export async function POST(req:Request){
   if(!org&&membershipAction){
    const {data:companyLearners,error:learnerError}=await session.supabase
     .from('organization_memberships').select('organization_id')
-    .eq('user_id',session.user.id).eq('active',true).eq('role','learner').limit(1);
+    .eq('user_id',session.user.id).eq('active',true).or('role.eq.learner,learning_position_key.not.is.null').limit(1);
    if(learnerError)return Response.json({error:'MEMBERSHIP_UNAVAILABLE'},{status:503});
    if(companyLearners?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
   }
@@ -46,9 +46,9 @@ export async function POST(req:Request){
     const targetUser=String(f.get('user_id')??'');
     if(!isUuid(targetUser))return Response.json({error:'INVALID_TARGET'},{status:400});
     const {data:targetMember,error:targetError}=await session.supabase.from('organization_memberships')
-     .select('role').eq('organization_id',org).eq('user_id',targetUser).eq('active',true).maybeSingle();
+     .select('role,learning_position_key').eq('organization_id',org).eq('user_id',targetUser).eq('active',true).maybeSingle();
     if(targetError||!targetMember)return Response.json({error:'TARGET_MEMBERSHIP_REQUIRED'},{status:403});
-    if(targetMember.role==='learner')return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY'},{status:403});
+    if(targetMember.role==='learner'||targetMember.learning_position_key)return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY'},{status:403});
    }
   }
  }
