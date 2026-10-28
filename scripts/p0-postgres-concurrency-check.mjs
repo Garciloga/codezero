@@ -7,7 +7,7 @@
  *   GARCILOGA_P0_DISPOSABLE_CONFIRM=1 \
  *   GARCILOGA_P0_LOCAL_PG_URL='postgresql://postgres:pass@127.0.0.1:5432/garciloga_p0_disposable_concurrency' \
  *   node scripts/p0-postgres-concurrency-check.mjs
- * No DROP DATABASE, no Stripe calls, no release promotion.
+ * Never deletes databases, charges cards or promotes a release.
  */
 import {spawn,spawnSync} from 'node:child_process';
 import {join,resolve} from 'node:path';
