@@ -31,8 +31,10 @@ function simulate(run){
  class Element {}
  class HTMLElement extends Element{
   isContentEditable=false;
-  getBoundingClientRect(){return {top:10,bottom:45}}
-  scrollIntoView(){}
+  rect={top:10,bottom:45};
+  scrollCalls=0;
+  getBoundingClientRect(){return this.rect}
+  scrollIntoView(){this.scrollCalls++}
  }
  class HTMLInputElement extends HTMLElement{
   type='text';disabled=false;readOnly=false;
@@ -75,7 +77,8 @@ test('F3 client: switching inputs while IME remains open restores keyboard marke
   win.innerHeight=530;vp.height=530;doc.emit('focusin');vp.emit('resize');flush();
   assert.equal(root.dataset.mobileKeyboard,'true');
   doc.activeElement=null;doc.emit('focusout');flush();
-  assert.equal(root.dataset.mobileKeyboard,undefined);
+  // IME remains visually open during the focus gap: never flash the dock.
+  assert.equal(root.dataset.mobileKeyboard,'true');
   const second=new Input();doc.activeElement=second;doc.emit('focusin');flush();
   assert.equal(root.dataset.mobileKeyboard,'true');
   assert.equal(root.style===undefined,false);
@@ -108,6 +111,31 @@ test('F3 client: orientation rebaselines without marking idle pages as keyboard'
  simulate(({doc,win,vp,root,flush})=>{
   win.innerWidth=740;win.innerHeight=410;vp.height=410;
   win.emit('orientationchange');vp.emit('resize');flush();
+  assert.equal(root.dataset.mobileKeyboard,undefined);
+ });
+});
+
+test('F3 client: an already-open IME scrolls each newly focused hidden field',()=>{
+ simulate(({doc,win,vp,root,flush,Input})=>{
+  const first=new Input();first.rect={top:10,bottom:650};
+  doc.activeElement=first;win.innerHeight=510;vp.height=510;
+  doc.emit('focusin');flush();
+  assert.equal(first.scrollCalls,1);
+  assert.equal(root.dataset.mobileKeyboard,'true');
+  const second=new Input();second.rect={top:10,bottom:675};
+  doc.activeElement=second;doc.emit('focusin');flush();
+  assert.equal(second.scrollCalls,1,'focus transfer should recheck occluded editor');
+  assert.equal(root.dataset.mobileKeyboard,'true');
+ });
+});
+
+test('F3 client: focus blur followed by visible viewport recovery reveals dock',()=>{
+ simulate(({doc,win,vp,root,flush,Input})=>{
+  doc.activeElement=new Input();win.innerHeight=500;vp.height=500;
+  doc.emit('focusin');flush();assert.equal(root.dataset.mobileKeyboard,'true');
+  doc.activeElement=null;doc.emit('focusout');flush();
+  assert.equal(root.dataset.mobileKeyboard,'true');
+  win.innerHeight=800;vp.height=800;vp.emit('resize');flush();
   assert.equal(root.dataset.mobileKeyboard,undefined);
  });
 });
