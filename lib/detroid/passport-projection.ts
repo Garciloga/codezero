@@ -2,6 +2,7 @@ import {COMPETENCIES, type CompetencyEvidence, type CompetencyKey} from '../comp
 import {passportStatus} from '../professional-passport.ts';
 import type {canonicalCompetencyView} from './competency-view.ts';
 import type {ReviewedCompetencyLink} from './reviewed-competency-links.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
 export type PrivatePassportScope={
@@ -63,7 +64,8 @@ const stamp=(v:unknown):v is string=>typeof v==='string'
 const scopeMatches=(scope:PrivatePassportScope,u:string,o:string|null)=>
  scope.subjectUserId===u&&scope.organizationId===o;
 const verifiedClock=(value:string,now:Date)=>
- stamp(value)&&Date.parse(value)<=now.getTime()&&now.getTime()-Date.parse(value)<=120000;
+ stamp(value)&&!utcAfter(value,now.toISOString())&&
+ !utcBefore(value,new Date(now.getTime()-120000).toISOString());
 
 /** Owner-private, read-only view for the EXISTING /pasaporte.
  * All snapshots MUST be fetched via the same authorized academic/RLS read.
@@ -103,7 +105,7 @@ export function projectDetroidPassport(input:{
    if(!record||!scopeMatches(scope,record.user_id,record.organization_id))
      throw Error('FORBIDDEN');
    if(!record.id?.trim()||byEvidenceId.has(record.id)||
-     !stamp(record.observed_at)||Date.parse(record.observed_at)>Date.parse(academic.readAt)
+     !stamp(record.observed_at)||utcAfter(record.observed_at,academic.readAt)
      ||!['manager','admin','auto','self'].includes(record.review_source)
      ||!['exercise','deliverable','project','capstone'].includes(record.kind)
      ||!record.competency_scores||typeof record.competency_scores!=='object')
@@ -119,7 +121,7 @@ export function projectDetroidPassport(input:{
      ||!Number.isInteger(row.evidenceCount)||row.evidenceCount<0
      ||row.evidenceCount!==row.sourceRefs.length
      ||row.independentCaseCount>row.evidenceCount
-     ||(row.lastReviewedAt!==null&&(!stamp(row.lastReviewedAt)||Date.parse(row.lastReviewedAt)>Date.parse(canonical.readAt)))
+     ||(row.lastReviewedAt!==null&&(!stamp(row.lastReviewedAt)||utcAfter(row.lastReviewedAt,canonical.readAt)))
      ||(row.validatedLevel!==null&&(!Number.isInteger(row.validatedLevel)||
        row.validatedLevel<1||row.validatedLevel>4||
        (row.validatedLevel>=3&&
@@ -155,7 +157,7 @@ export function projectDetroidPassport(input:{
        ? link.reviewId!==null||link.reviewRevision!==null||link.reviewedAt!==null
        : !link.reviewId?.trim()||!Number.isSafeInteger(link.reviewRevision)||
          (link.reviewRevision??0)<1||!stamp(link.reviewedAt)||
-         Date.parse(link.reviewedAt)>Date.parse(detroid.readAt)))
+         utcAfter(link.reviewedAt,detroid.readAt)))
      throw Error('INVALID_DETROID_PASSPORT_LINK');
    candidateIds.add(link.candidateKey);
    const matched=detroidByKey.get(link.competencyKey)??[];
