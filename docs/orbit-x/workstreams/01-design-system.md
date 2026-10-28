@@ -126,3 +126,10 @@
 - Dos contratos Node nuevos prueban agrupación, comas internas, escapes y no equivalencia de `:is(...)` con sus alternativas en un selector textual.
 - Ejecución controlada previa sobre 12 archivos obtenidos de GitHub: **23/24 contratos F1 PASS en un intérprete JavaScript V8 aislado** con archivos simulados. El contrato de recorrido completo de 69 hojas quedó BLOQUEADO por límite de consultas; **no se ejecutó la suite nativa Node**. No elevar a certificado ese resultado.
 - Progreso Frente 1 estimado **85% (+5 pp sobre 80%)**, pendiente suite nativa, QA visual, sincronización final y pruebas de integración. Progreso global Orbit X intacto.
+### Corte de validación y reconciliación de la Continuación 8
+
+- Se ejecutaron **25 de 26 contratos redactados en un harness JavaScript V8** sobre contenido real obtenido de GitHub y comprobaciones equivalentes. El contrato restante (`auditRepository` con todas las hojas del layout) quedó **BLOQUEADO** porque la extracción de más de 60 CSS excedió el límite de consultas de conexión; esto **no constituye** una ejecución de `node --test`.
+- El nuevo detector de selectores agrupados superó 4/4 verificaciones funcionales dirigidas sobre declaraciones y pseudo-selectores con comas.
+- Se registró un merge exclusivo en F1, commit `03fd3f113fa051e25e169e1346ad25ccb9f79785`, desde el SHA maestro congelado `4524137c12efb2417f4842b5c8156800924d0bbe`, incorporando 18 commits posteriores al último punto integrado. Comparación entre ese rango y los ocho archivos F1: **cero rutas coincidentes**.
+- No se ejecutaron GitHub Actions ni se modificó `main`/producción/Stripe/Supabase. El maestro puede avanzar después de esta fotografía; revisar SHA antes de nueva integración.
+- Progreso Frente 1 **85% (+5 puntos desde 80%)**, estimación de implementación; suite nativa Node, build Next, navegador claro/oscuro/custom y Android WebView pendientes. Avance global Orbit X intacto.
