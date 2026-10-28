@@ -344,3 +344,21 @@ test('B: microsecond review after the current authorization read is future-dated
  assert.equal(reviewedCompetencyLinks([signal],[review(signal,{
   reviewedAt:'2026-10-26T20:00:00.000000Z'})],SCOPE,at)[0].reviewRevision,1);
 });
+
+test('C: microsecond-future reviews are rejected relative to canonical read barrier',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const original=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ const link={...original,reviewState:'rejected',reviewId:'rev1',reviewRevision:1,
+  reviewedAt:'2026-10-26T20:00:00.000001Z'};
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[link],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: canonical human-review timestamp cannot exceed read barrier by a microsecond',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(r=>r.key==='planning');
+ Object.assign(row,{validatedLevel:3,coverageState:'sufficient',
+  independentCaseCount:3,evidenceCount:3,sourceRefs:['a','b','c'],
+  lastReviewedAt:'2026-10-26T20:00:00.000001Z'});
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),
+  /INVALID_CANONICAL_VIEW/);
+});
