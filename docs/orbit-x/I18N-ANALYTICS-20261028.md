@@ -40,3 +40,7 @@ npm run build
 El runner visual de `mobile-analytics-qa.cjs` requiere los proveedores aislados `ORBIT_QA_BABEL` y `ORBIT_QA_VENDOR_DIR` configurados según `docs/orbit-x/qa/README.md`; el comando por sí solo no los instala.
 
 **Conteos conservados:** **29/38 (76,3%)** por código y **19/50 (38%)** de checkpoints históricos. `OX-45` sigue parcial. PR DRAFT / NO MERGE / NO DEPLOY, sin producción, Stripe, RLS, flags ni APK pública.
+
+## Gráfica compartida (continuación)
+
+Se agregó `app/components/orbit-chart.tsx` como quinta fuente explícita del catálogo `analytics`, con siete etiquetas adicionales en EN/PT/FR. El alcance interactivo suma **74 claves** por idioma. La gráfica y su tabla solo representan observaciones finitas no negativas; los huecos y la evidencia ausente no se convierten en cero. Hay un nuevo caso SSR preparado para el QA aislado; no se afirma ejecución completa ni se cambia el 76,3% del inventario. Detalles: `docs/orbit-x/CHART-ROBUSTNESS-20261028.md`.
