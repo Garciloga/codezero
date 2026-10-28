@@ -106,7 +106,8 @@
       "id": "OX-17",
       "phase": "Navegación",
       "title": "Persistencia e hidratación de menús en navegador",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "Persistencia corregida: solo las activaciones de summary escriben; restauración y cambio de ruta no escriben. Hidratación/alcances probados con ReactDOM + DOM simulado; navegador real pendiente."
     },
     {
       "id": "OX-18",
@@ -249,7 +250,8 @@
       "id": "OX-40",
       "phase": "Prisma",
       "title": "Experiencia táctil por etapas en dispositivos",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "Vista por etapas implementada sobre la proyección autorizada, rail táctil, selección/inspector compartidos y modo lienzo conservado. ReactDOM y teclado sintético PASS; validación en dispositivos pendiente."
     },
     {
       "id": "OX-41",
@@ -280,7 +282,8 @@
       "id": "OX-45",
       "phase": "Android",
       "title": "Superficies y navegación web adaptadas a móvil",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "Prisma elige etapas en ancho compacto y conserva elección manual; faltan layout/scroll medidos y pruebas Android."
     },
     {
       "id": "OX-46",
@@ -299,7 +302,7 @@
       "phase": "Integración",
       "title": "Pruebas dirigidas PASS y comprobación sintáctica",
       "status": "done",
-      "evidence": "144 pruebas Node PASS; 19 comprobaciones React SSR/adaptadores simulados PASS; no es E2E integrado."
+      "evidence": "144 Node + 19 SSR/adaptadores simulados + 14 ReactDOM cliente/hidratación en DOM simulado PASS. No es build, navegador E2E ni dispositivo."
     },
     {
       "id": "OX-49",
@@ -315,8 +318,8 @@
     }
   ],
   "previousCut": {
-    "sha": "14163b6de962255c8f0bd3dbfc1064f4a30789a9",
-    "verified": 15,
-    "percentage": 30
+    "sha": "de527e0a6487a23c2d5ef6f71915c4f886bd825f",
+    "verified": 19,
+    "percentage": 38
   }
 }
