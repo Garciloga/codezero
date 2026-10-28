@@ -50,20 +50,27 @@ if ! unzip -tqq "$apk_path" >/dev/null 2>&1; then
   echo 'BLOCKED: generated debug APK is not a readable ZIP archive.' >&2
   exit 2
 fi
-aapt_bin=''
-for candidate in "$sdk_root"/build-tools/*/aapt "$sdk_root"/build-tools/*/aapt.exe; do
-  if [ -x "$candidate" ]; then aapt_bin="$candidate"; fi
-done
-if [ -z "$aapt_bin" ]; then
-  echo 'BLOCKED: Android SDK build-tools/aapt is required to verify APK identity.' >&2
+# The Gradle project pins buildToolsVersion 36.0.0. Do not inspect its
+# artifact using an unrelated or older Android SDK build-tools installation.
+aapt_bin="$sdk_root/build-tools/36.0.0/aapt"
+if [ ! -x "$aapt_bin" ] && [ -x "$aapt_bin.exe" ]; then aapt_bin="$aapt_bin.exe"; fi
+if [ ! -x "$aapt_bin" ]; then
+  echo 'BLOCKED: Android SDK build-tools 36.0.0/aapt is required to verify APK identity.' >&2
   exit 2
 fi
 if ! package_info=$("$aapt_bin" dump badging "$apk_path" 2>/dev/null); then
   echo 'BLOCKED: aapt could not inspect the debug APK manifest.' >&2
   exit 2
 fi
-if ! printf '%s\n' "$package_info" | grep -q "^package: name='com.garciloga.android.review' "; then
-  echo 'BLOCKED: APK does not declare the isolated com.garciloga.android.review package.' >&2
+package_line=$(printf '%s\n' "$package_info" | grep -m1 '^package: ' || true)
+if [[ "$package_line" != *"name='com.garciloga.android.review'"* ||
+      "$package_line" != *"versionCode='11'"* ||
+      "$package_line" != *"versionName='1.3.0-review-orbit-f3'"* ]]; then
+  echo 'BLOCKED: APK package/version does not match the isolated Orbit X F3 QA variant.' >&2
+  exit 2
+fi
+if ! printf '%s\n' "$package_info" | grep -qx 'application-debuggable'; then
+  echo 'BLOCKED: the review APK is not marked debuggable; never accept a release artifact.' >&2
   exit 2
 fi
 echo 'Candidate: mobile/android/app/build/outputs/apk/debug/app-debug.apk'
