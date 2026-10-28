@@ -129,3 +129,22 @@
 - **Puente editorial Prisma/Detroid:** `lib/p0/prisma-starter-view.mjs` + `.d.mts`, y `tests/p0-prisma-starter-view.test.mjs`; modelo Starter de un capítulo realmente publicado, progreso y revisión sólo desde hechos autorizados. El primer capítulo ejecutable confirmado del PR #262 es `account-in-risk@1`; los capítulos adicionales de `DETROID_STAGES` son editoriales, no todos jugables. Ver `docs/roadmap/P0_PRISMA_DETROID_BRIDGE_20261027.md`. Sin editar #262.
 - **Pruebas Node puras en copia local:** 26/26 PASS para reglas y adaptadores (no incluye SQL estructural nuevo, TypeScript/build ni E2E); `scripts/p0-readiness-check.mjs` ahora incorpora pruebas de ámbito y vista Prisma. Ejecutar todo sobre checkout completo para certificación.
 - **Decisión:** PR #274 continúa DRAFT, 0/5 P0 certificados en Zona de abordaje. No se ejecutaron cambios sobre producción, Stripe ni Supabase remoto.
+
+
+## Continuación · Cierre de autoasignación corporativa (27/10)
+
+**Evidencia nueva obtenida de Supabase QA (solo consultas a metadatos y definiciones):**
+
+- `public.set_training_position(uuid,uuid,uuid,text)` ya existe; su cuerpo anterior permite un cambio de puesto propio para empresa si `p_actor=p_user`, aun cuando la organización debería controlar la posición. La función existente no concede EXECUTE directo a `anon` ni a `authenticated`; la posible vía es un endpoint de servicio que invoca la función por un usuario legítimo.
+- `public.organization_memberships` tiene RLS activo; la autorización de responsables usa `codezero_private.organization_access`. Los roles de responsables utilizados por Garciloga son `owner`, `admin`, `manager`, `supervisor`. **No se alteró la función real ni sus permisos.**
+
+**Código desarrollado en el PR #274:**
+
+- `lib/p0/enterprise-action-policy.mjs` y tipos: el colaborador no puede enviar prácticas o emitir diplomas desde la ruta genérica; el responsable puede asignar puesto **a otro usuario**, nunca a sí mismo; el RPC existente debe seguir validando acceso a la persona objetivo. Test `tests/p0-enterprise-action-policy.test.mjs`.
+- `app/api/role-training/route.ts`: aplica la política al servicio, bloquea envíos genéricos de empresa y autoasignaciones; no permite asignar prácticas heredadas que no tienen clasificación por posición a colaboradores. Para colaboradores, omitir `organization_id` no evita el guard de empresa.
+- `app/api/positions/route.ts`, `app/positions/page.tsx`, `app/role-training/page.tsx`: detectar membresías activas de rol `learner`, aunque no tengan `learning_position_key` asignado, y evitar el bypass por una ruta personal. Si no hay puesto válido asignado, se deniega la vista empresarial en vez de ofrecer contenido general.
+- `supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql`: **NO APLICADO**. Propone reforzar la función existente para denegar `p_actor=p_user` cuando `p_org` está presente, exigir gerente autorizado con membresía y organización activas, preservar elección de puesto individual cuando `p_org` es nulo, exigir un puesto existente y retirar EXECUTE directo público. Antes de su promoción exige reconciliación de migraciones previas y tests PostgreSQL de roles, revisiones de filas y race conditions. Test `tests/p0-position-sql-guard.test.mjs`.
+
+**Comprobaciones efectuadas:** 31/31 pruebas unitarias Node PASS en copia local aislada (26 anteriores + 5 del contrato de acciones empresariales). Se verificaron directamente 6/6 invariantes estáticas del nuevo SQL DRAFT mediante lectura del blob en GitHub. Los tres casos nuevos del test SQL han sido incorporados al verificador de preparación, pero todavía requieren ejecución conjunta desde un checkout completo; ninguna evidencia aquí equivale a test PostgreSQL o Next.js E2E.
+
+**Estado de certificación:** 0/5 P0 completos para Zona de abordaje. No desplegar, no modificar Stripe Live, no ejecutar migraciones ni fusionar a main hasta demostrar QA por SHA.
