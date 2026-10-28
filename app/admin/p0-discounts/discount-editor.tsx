@@ -8,6 +8,8 @@ const errorDescription=(code:string)=>({
  COUPON_MISMATCH:'El cupón no coincide con el porcentaje o no es válido para una sola factura.',
  COUPON_VERIFICATION_FAILED:'No se pudo verificar el cupón de Stripe Test.',
  STRIPE_TEST_KEY_REQUIRED:'Falta la clave privada de Stripe Test en el entorno de revisión.',
+ STRIPE_TEST_PRICE_UNCONFIGURED:'Falta configurar el precio de Stripe Test para este plan.',
+ PLAN_PRICE_MISMATCH:'El precio de prueba ya no coincide con el precio comercial del plan. Requiere revisión.',
  INVALID_GRANT:'Revisa el ID, la fecha, el cupón y el porcentaje.',
  DISCOUNT_GRANTS_UNAVAILABLE:'No se puede consultar el registro privado de descuentos.',
  REVOKE_REQUIRES_REVIEW:'No fue posible confirmar la revocación.',
