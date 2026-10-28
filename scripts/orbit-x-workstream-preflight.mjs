@@ -56,15 +56,13 @@ function git(...args){
  const output=spawnSync('git',args,{encoding:'utf8',maxBuffer:2*1024*1024});
  return output.status===0?output.stdout.trim():null;
 }
-/** Prefer the just-fetched origin ref. A local topic branch may be older
- * than the other agent's actual remote HEAD, even after `git fetch`. */
+/** An integration gate must use remote branch evidence, not a local branch
+ * that might be stale or contain unpublished work. The caller first fetches
+ * origin; an absent remote ref is BLOCKED, never silently substituted. */
 function resolveRef(name){
  const remote='refs/remotes/origin/'+name;
  const remoteSha=git('rev-parse','--verify',remote+'^{commit}');
- if(remoteSha)return {name:remote,sha:remoteSha};
- const local='refs/heads/'+name;
- const localSha=git('rev-parse','--verify',local+'^{commit}');
- return localSha?{name:local,sha:localSha}:null;
+ return remoteSha?{name:remote,sha:remoteSha}:null;
 }
 export function workstreamPreflight(base,refs=ORBIT_X_REFS){
  if(!/^[a-f0-9]{40}$/i.test(base))throw Error('INVALID_BASE_SHA');
@@ -85,7 +83,7 @@ export function workstreamPreflight(base,refs=ORBIT_X_REFS){
  }
  const conflicts=overlappingPaths(changes);
  const warnings=integrationWarnings(changes);
- const status=conflicts.length?'CONFLICT':missing.length||diverged.length?'BLOCKED':'FILE_DISJOINT';
+ const status=missing.length||diverged.length?'BLOCKED':conflicts.length?'CONFLICT':'FILE_DISJOINT';
  return {status,base,refs,resolvedHeads,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts,warnings,
   caveat:'No file overlap proves neither typecheck nor runtime compatibility. Run full integration tests before any merge.'};
 }
