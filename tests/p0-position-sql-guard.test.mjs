@@ -21,3 +21,10 @@ test('personal learning stays self-selected and public execution is revoked',()=
  assert.match(text,/revoke all on function public\.set_training_position\(uuid,uuid,uuid,text\)/);
  assert.match(text,/to service_role/);
 });
+
+test('individual self-selection cannot bypass an existing enterprise assignment',()=>{
+ assert.match(text,/if p_org is null then[\s\S]*?organization_memberships m/);
+ assert.match(text,/m\.user_id = p_actor and m\.active = true/);
+ assert.match(text,/m\.role = 'learner' or m\.learning_position_key is not null/);
+ assert.match(text,/COMPANY_POSITION_REQUIRES_ORGANIZATION/);
+});
