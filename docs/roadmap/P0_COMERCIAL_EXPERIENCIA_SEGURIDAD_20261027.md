@@ -74,3 +74,29 @@
 - `GARCILOGA_STRIPE_TEST_SECRET_KEY` dedicada, prefijo `sk_test_`; **nunca** usar `STRIPE_SECRET_KEY` live para este endpoint.
 
 **Estado de transferencia:** ninguno de los cinco P0 cumple todavía todas las puertas para Zona de abordaje. Los controladores y políticas nuevos son candidatos a QA; falta validar entorno real, activar flags únicamente en QA, certificar RLS/Stripe Test y reconciliar PR #262. Sin integración de cobro o despliegue.
+
+
+## Continuación · Cotización real de prueba, cierre de bypass y Prisma Starter visual
+
+**Nuevo código en PR #274:**
+
+- `lib/p0/stripe-upgrade-quote.mjs` + `tests/p0-stripe-upgrade-quote.test.mjs`: construir una consulta `invoices.createPreview` de Stripe sin mutación, con verificación de cliente/suscripción, línea base, precio y periodo; extracto de crédito/cargo del preview, sin inventar valores.
+- `app/api/p0/upgrade-preview/route.ts`: GET autenticado, sandbox exacto, `sk_test_` dedicado, tarifas Test vigentes, plan Starter en DB, verificación de última factura pagada y ausencia de facturas abiertas. NUNCA usar Stripe Live. No existe POST de cambio de plan.
+- `app/p0/upgrade/page.tsx` y `upgrade-quote-client.tsx`: UX responsive PC/Android de simulación de prorrateo; leer cifras de Stripe Test y declarar que no modifica la suscripción.
+- `lib/p0/position-lock-server.ts`: reutiliza `workspaceSandboxEnabled`; el flag no puede activar el P0 sobre una base de producción.
+- `app/api/role-training/route.ts` y `app/role-training/page.tsx`: bloquean o redirigen práctica heredada de posición incompatible en sandbox.
+- `app/positions/page.tsx` y `app/api/positions/route.ts`: deniegan saltarse la asignación empresarial omitiendo `organization_id`; el servidor reconsulta membresía activa. La base de datos/RLS sigue siendo la autoridad pendiente.
+- `app/components/p0/prisma-starter-dashboard.tsx` y CSS module: interfaz de Starter con progreso, decisiones, evidencias, competencias y capítulos bloqueados sin exponer títulos de capítulos restringidos. Contenido exclusivamente provisto por props verificadas, sin datos ficticios. Aún sin integrarse a Detroid #262.
+
+**Pruebas de políticas actualizadas:** tras migrar el flag de posición al guard de sandbox central, `node --test tests/p0-*.test.mjs` en la copia local aislada: **19/19 PASS**. Esto no demuestra React, SQL, TypeScript, Stripe ni End-to-End. CI actual del SHA `51363154dae661f91e550434bce642b3521bba48` informa fallas inmediatas de CodeZero CI, Security y Release evidence; las respuestas de GitHub no incluyen pasos de ejecución ni logs disponibles, por lo que no es posible atribuir causa. Bloqueante para certificación hasta obtener ejecución verificable.
+
+**Puertas específicas para Zona de abordaje** (todas deben cerrarse con evidencia por SHA):
+- [ ] Ejecutar `npm run typecheck`, `npm test`, `npm run build` desde el checkout completo de GitHub.
+- [ ] Validar SQL draft contra esquema real (principalmente `mutate_support_ticket`, RLS `profiles/organization_memberships`, audit trail y permisos service_role) en base local.
+- [ ] Configurar pruebas Stripe test sin contaminar perfiles ni precios Live, validar descuento real de una sola factura y manejo transaccional de redenciones.
+- [ ] Confirmación explícita y aplicación idempotente de upgrade con preview estable y conciliación de webhooks; no activar con solo cotización.
+- [ ] Revisar privacidad multiempresa y todos los endpoints, exportaciones y rutas de prácticas profesionales.
+- [ ] Integrar datos reales de Prisma Detroid PR #262 y certificar UI responsive en PC y Android.
+- [ ] GitHub CI y revisión de seguridad con resultados PASS; aprobación final de embarque.
+
+**Zona de abordaje: 0/5 P0 declarados listos.** Código candidato en PR #274, borrador. La zona de abordaje no equivale a producción.
