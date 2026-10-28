@@ -173,3 +173,10 @@ node .\scripts\detroid-dba-gate.mjs --contracts-only
 & "$env:ProgramFiles\Git\bin\bash.exe" ./scripts/detroid-dba-disposable-postgres.sh
 ```
 - Mantener PR #276 en DRAFT; sin merge, sin migraciones QA ni producción.
+
+## Docker Desktop · fallo de nombre del contenedor (captura PowerShell 28/10)
+- **Pruebas reales del usuario:** `node scripts/detroid-dba-gate.mjs --contracts-only` finalizó **10 PASS, 0 FAIL**. Las suites PGlite y PostgreSQL aún no están certificadas en esa ejecución.
+- La invocación del runner terminó antes del arranque PostgreSQL: `Invalid container name (detroid-dba-test-$)`. Auditoría del archivo en GitHub mostró el bug literal `container="detroid-dba-test-$"`, sin expansión de ID.
+- **Corrección en la rama:** `container="detroid-dba-test-${BASHPID}"`; Bash define `BASHPID` como identificador numérico de proceso, de modo que se respeta el patrón `detroid-dba-test-[0-9]+` que exige el validador de conexiones del runner.
+- Se agregaron asserts de regresión para requerir el identificador de proceso y rechazar la versión terminada en `$`. Los **dos casos** de la suite de aislamiento fueron re-ejecutados en un evaluador JavaScript sobre el contenido actual de GitHub y dieron **2/2 PASS**. No equivalen a ejecutar Docker.
+- **Siguiente prueba pendiente:** `git pull --ff-only` y lanzar el runner desde la carpeta `garciloga-qa-local/codezero` de PowerShell. Conservar PR DRAFT hasta pruebas de SQL/PGlite independientes.
