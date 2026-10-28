@@ -206,3 +206,17 @@ test("F3: React viewport keeps IME baseline through blur and resets zoom marker"
  assert.match(geometry,/visibleHeight>=baselineHeight-24/);
  assert.match(geometry,/Math\.abs\(width-baselineWidth\)>40/);
 });
+
+
+test("F3: dock remains hidden between editor focus events while IME is visible",()=>{
+ const component=source("app/components/mobile-viewport.tsx");
+ const helper=source("lib/mobile-viewport.ts");
+ const regression=source("tests/orbit-x-f3-viewport-client.test.mjs");
+ assert.match(component,/shouldHideMobileDock\(\{keyboard:state\.keyboard,previousKeyboard:wasKeyboard,editing,baselineHeight,visibleHeight:state\.height,width\}\)/);
+ assert.match(component,/focusScrollPending=true;schedule\(\)/);
+ assert.match(component,/if\(keyboard&&\(!wasKeyboard\|\|focusScrollPending\)&&editing/);
+ assert.match(helper,/export function shouldHideMobileDock\(/);
+ assert.match(helper,/if\(editing\|\|!previousKeyboard\)return false/);
+ assert.match(regression,/blur followed by visible viewport recovery reveals dock/);
+ assert.match(regression,/an already-open IME scrolls each newly focused hidden field/);
+});
