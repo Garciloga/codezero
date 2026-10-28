@@ -149,11 +149,25 @@ export function analyzeSources(sources) {
       groups.get(key).push({...item, selector});
     }
   }
-  const hotspots = [];
+  const hotspots = [], sameValueCandidates = [];
   for (const group of groups.values()) {
     const files = [...new Set(group.map((item) => item.filename))];
     const values = [...new Set(group.map((item) => item.value))];
-    if (files.length < 2 || values.length < 2) continue;
+    if (files.length < 2) continue;
+    // Same-context, same-selector, same-property declarations across files
+    // with exactly the same authored value and importance. This is ONLY a
+    // candidate: @layer, source order, DOM, theme and indirect @import still
+    // require visual review before deleting a declaration.
+    if (values.length === 1 && new Set(group.map(item=>item.important)).size === 1) {
+      sameValueCandidates.push({
+        selector:group[0].selector,property:group[0].property,
+        context:group[0].context,nestingPath:group[0].nestingPath,
+        value:values[0],files,occurrences:group.length,
+        important:group[0].important
+      });
+      continue;
+    }
+    if (values.length < 2) continue;
     hotspots.push({
       selector: group[0].selector, property: group[0].property,
       context: group[0].context, nestingPath: group[0].nestingPath,
@@ -165,10 +179,15 @@ export function analyzeSources(sources) {
   hotspots.sort((a,b) => b.files.length - a.files.length ||
     b.occurrences - a.occurrences ||
     a.selector.localeCompare(b.selector) || a.property.localeCompare(b.property));
+  sameValueCandidates.sort((a,b)=>b.files.length-a.files.length||
+    b.occurrences-a.occurrences||a.selector.localeCompare(b.selector)||
+    a.property.localeCompare(b.property));
   return {
     cssFiles: sources.length, declarations: all.length,
     important: all.filter((item) => item.important).length,
-    collisionCandidates: hotspots.length, hotspots: hotspots.slice(0, 30)
+    collisionCandidates: hotspots.length, hotspots: hotspots.slice(0, 30),
+    repeatedValueCandidates: sameValueCandidates.length,
+    repeatedValueHotspots: sameValueCandidates.slice(0, 30)
   };
 }
 
@@ -214,5 +233,6 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   else console.log("Orbit X CSS: "+report.cssFiles+" files, "+
     report.directLayoutImports+" layout imports, "+report.cssImports+
     " nested imports, "+report.important+" !important declarations, "+
-    report.collisionCandidates+" same-context candidates.");
+    report.collisionCandidates+" conflicting values, "+report.repeatedValueCandidates+
+    " identical declaration candidates.");
 }
