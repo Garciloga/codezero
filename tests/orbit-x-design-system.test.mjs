@@ -517,3 +517,32 @@ test("F1 delegates legacy accents and public dark foregrounds to later custom pa
    selector+" was fully reconciled");
  }
 });
+
+
+test("F1 CSS evidence includes exact source lines, values and a bounded reviewer sample", async () => {
+ const {analyzeSources}=await import("../scripts/orbit-x-style-audit.mjs");
+ const conflict=analyzeSources([
+  {filename:"base.css",content:".card {\n color: #123456;\n}"},
+  {filename:"override.css",content:"/* comment */\n.card {\n color: #abcdef !important;\n}"}
+ ]);
+ assert.equal(conflict.collisionCandidates,1);
+ assert.deepEqual(conflict.hotspots[0].locations,[
+  {filename:"base.css",line:2,value:"#123456",important:false},
+  {filename:"override.css",line:3,value:"#abcdef !important",important:true}
+ ]);
+ assert.equal(conflict.hotspots[0].locationsTruncated,false);
+ const repeated=analyzeSources([
+  {filename:"first.css",content:".card {\n border-radius: 12px;\n}"},
+  {filename:"second.css",content:"/* legacy */\n.card {border-radius: 12px;}"}
+ ]);
+ assert.equal(repeated.repeatedValueCandidates,1);
+ assert.deepEqual(repeated.repeatedValueHotspots[0].locations.map(x=>x.line),[2,2]);
+ assert.ok(repeated.repeatedValueHotspots[0].locations.every(x=>x.value==="12px"));
+ const large=analyzeSources(Array.from({length:18},(_,i)=>({
+  filename:"legacy-"+i+".css",content:".card{opacity:1}"
+ })));
+ assert.equal(large.repeatedValueCandidates,1);
+ assert.equal(large.repeatedValueHotspots[0].occurrences,18);
+ assert.equal(large.repeatedValueHotspots[0].locations.length,16);
+ assert.equal(large.repeatedValueHotspots[0].locationsTruncated,true);
+});
