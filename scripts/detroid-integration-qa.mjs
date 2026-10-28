@@ -75,6 +75,31 @@ const tests=[
  'app/components/detroid/experience/competency-surface.test.mjs',
  'app/components/detroid/experience/public-experience-surface.test.mjs',
  'tests/detroid-reconciled-candidate-contract.test.mjs',
+ 'app/components/detroid/experience/causal-effect-id.test.mjs',
+ 'app/components/detroid/experience/engine-to-ui.test.mjs',
+ 'app/components/detroid/experience/enterprise-public-status.test.mjs',
+ 'app/components/detroid/experience/enterprise-public.test.mjs',
+ 'app/components/detroid/experience/enterprise-surface.test.mjs',
+ 'app/components/detroid/experience/journey-input-guards.test.mjs',
+ 'app/components/detroid/experience/journey-input-surface.test.mjs',
+ 'app/components/detroid/experience/metric-names-public.test.mjs',
+ 'app/components/detroid/experience/metric-names-surface.test.mjs',
+ 'app/components/detroid/experience/public-comparison-surface.test.mjs',
+ 'app/components/detroid/experience/public-comparison.test.mjs',
+ 'app/components/detroid/experience/public-experience-causality.test.mjs',
+ 'app/components/detroid/experience/public-view-kind.test.mjs',
+ 'app/components/detroid/experience/public-view-projections.test.mjs',
+ 'app/components/detroid/experience/public-view-ready.test.mjs',
+ 'tests/detroid-attempt-lifecycle-access.test.mjs',
+ 'tests/detroid-comparison-final-access.test.mjs',
+ 'tests/detroid-exploration-presentation-service.test.mjs',
+ 'tests/detroid-front1-handoff-check.test.mjs',
+ 'tests/detroid-front1-handoff-manifest.test.mjs',
+ 'tests/detroid-legacy-exploration-access.test.mjs',
+ 'tests/detroid-motor-scale.test.mjs',
+ 'tests/detroid-private-boundary-matrix.test.mjs',
+ 'tests/detroid-private-read-services.test.mjs',
+ 'tests/detroid-scenarios-batch-13.test.mjs',
 ];
 const args=new Set(process.argv.slice(2));
 if([...args].some(arg=>!['--full','--help'].includes(arg))){
@@ -82,7 +107,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 63 Detroid test files (62 original + reconciliation contract) plus the DBA gate locally. --full additionally runs typecheck and build. No deploy. Logs go to OS temp.');
+ console.log('Run 88 Detroid/front 01-06 reconciled test files plus the DBA gate locally. --full additionally runs typecheck and build. No deploy. Logs go to OS temp.');
  process.exit(0);
 }
 function git(...params){
