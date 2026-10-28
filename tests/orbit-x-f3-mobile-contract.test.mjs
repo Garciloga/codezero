@@ -70,3 +70,27 @@ test("F3: test APK script is review-only and never signs or uploads builds",()=>
  assert.match(script,/gradle\/wrapper\/gradle-wrapper\.jar/);
  assert.doesNotMatch(script,/:app:assembleRelease|:app:publish|:app:bundleRelease|signingConfig/);
 });
+
+
+test("F3: Android Back dismisses trusted mobile disclosure before navigating",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const method=native.slice(native.indexOf("private fun navigateBack()"),native.indexOf("@Deprecated(\"Usado para Android 12"));
+ assert.match(method,/isTrustedOrigin\(Uri\.parse\(currentUrl\)\)/);
+ assert.match(method,/document\.querySelector\('details\.vivo-mobile-navigation\[open\]'\)/);
+ assert.match(method,/menu\.open = false; return true;/);
+ assert.match(method,/browser\.evaluateJavascript\(closeMenu\)/);
+ assert.match(method,/if \(result\?\.trim\(\) == "true"\) return@evaluateJavascript/);
+ assert.match(method,/browser\.canGoBack\(\)\) browser\.goBack\(\) else finish\(\)/);
+ assert.doesNotMatch(method,/addJavascriptInterface|loadUrl\("javascript:/);
+});
+
+test("F3: keyboard state is not undone by compact landscape dock styles",()=>{
+ const css=source("app/mobile-viewport.css");
+ const start=css.indexOf("html[data-design=\"vivo\"][data-mobile-keyboard=\"true\"] .vivo-shell{padding-bottom:0}");
+ assert.ok(start>=0);
+ assert.match(css,/@media \(max-width:900px\) and \(max-height:500px\)/);
+ assert.doesNotMatch(css,/\[data-native-insets="true"\]/);
+ assert.match(css,/padding-bottom:calc\(58px \+ env\(safe-area-inset-bottom,0px\)\)/);
+ const shell=source("app/f6-mobile-shell-20261022.css");
+ assert.doesNotMatch(shell,/\[data-native-insets="true"\] \.vivo-shell/);
+});
