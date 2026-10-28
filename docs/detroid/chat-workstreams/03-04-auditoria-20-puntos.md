@@ -15,7 +15,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 3 | Pasaporte con procedencia verificable | Implementado | `passport-projection.ts` sobre `professional-passport.ts` | Persistencia y exposición |
 | 4 | Gemelo digital hipotético | Implementado | `competency-twin.ts`, `competency-twin-cohort.ts` | Exposición |
 | 5 | Cobertura y evidencia | Implementado | `competency-coverage.ts`, `evidence-candidates.ts`, `evidence-mapping.ts` | Exposición |
-| 6 | Rutas entre posiciones | **Parcial** | Comparación hipotética de rutas de actividades en `competency-twin.ts` | No usa `career-ladder.ts` ni `learning-route-map.ts`: no hay rutas entre **posiciones** del sistema existente |
+| 6 | Rutas entre posiciones | Implementado | `position-routes.ts` sobre `competencyProfile`, `career-ladder.ts` y `CompetencyCatalogPort` | Lector servidor de perfiles de puesto por organización (cerrado el 27 oct: antes era Parcial) |
 | 7 | Planes de desarrollo individual | **Parcial** | `learning-recommendations.ts` consume `DevelopmentGoal` de `development-plan.ts` | Solo lee metas; no propone ni actualiza planes |
 | 8 | Decisiones ↔ aprendizaje ↔ evidencia revisada | Implementado | `decision-signals.ts`, `reviewed-competency-links.ts` | Exposición |
 | 9 | Evolución longitudinal | **Falta** | — | No hay módulo de series temporales por persona; el gemelo usa instantáneas |
@@ -38,7 +38,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 
 ## Resumen
 
-- Competencias: 7 implementados, 2 parciales, 1 falta.
+- Competencias: 8 implementados, 1 parcial, 1 falta.
 - Corporativo: 9 implementados (6 con SQL draft), 1 parcial.
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
