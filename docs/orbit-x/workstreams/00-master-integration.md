@@ -125,3 +125,21 @@ La prueba `tests/orbit-x-crossfront-imports.test.mjs` contiene un repositorio te
 **Validaciones realizadas en esta conversación:** 6/6 escenarios aislados de la función real `removedImportNeedles`; tres comportamientos de `baselineImporters` verificados con un `spawnSync` simulado (coincidencias, sin coincidencias y error de Git). También se verificó con Git local el formato de salida SHA:ruta y el estado `R100` de un renombre. La prueba completa del repositorio de Garciloga, la prueba Node del fixture y el build Next **aún no se ejecutaron**.
 
 **Límites vigentes:** solo rutas literales relativas (TypeScript/JavaScript/CSS) y búsqueda de consumidores base por nombre. Los aliases, imports dinámicos calculados, imports no relativos, contratos de tipos, CSS real y RLS requieren validaciones adicionales. Los PR #285–#287 siguen independientes y en borrador.
+
+
+## Ramas sincronizadas después de la base inicial
+
+**Problema identificado en el corte del 28/10/2026:** Diseño (PR #285) incorporó parte de los commits del maestro #284. El comparador anterior inspeccionaba todas las ramas desde el SHA de lanzamiento `22ba9176203ed9fb70023a228a993e559875f3e1`, contando archivos heredados de Diseño como si fueran cambios independientes, y generaba falsos conflictos.
+
+**Corrección aplicada:**
+
+- `scripts/orbit-x-workstream-preflight.mjs` calcula con `git merge-base --all` el **ancestro común más reciente de cada pareja de ramas**, fijadas a SHA, y compara únicamente los cambios independientes desde ese ancestro. Un merge-base ausente o ambiguo bloquea; si otra rama falta, el estado continúa `BLOCKED` aunque también se puedan mostrar los conflictos de las ramas disponibles.
+- `scripts/orbit-x-crossfront-imports.mjs` sigue el mismo principio al calcular los cambios propios de cada frente respecto del maestro, evitando inspeccionar como propios archivos ya heredados. Mantiene el examen de consumidores de la base que dependan de archivos eliminados.
+- `tests/orbit-x-workstream-preflight.test.mjs` incluye un repositorio Git temporal donde Diseño hereda un archivo del maestro y luego añade CSS propio, mientras el maestro sigue avanzando. Se exige `FILE_DISJOINT` y se comprueba el SHA real del ancestro más reciente.
+- El corte congelado con seis comparaciones por parejas es `docs/orbit-x/workstreams/integration-pairwise-20261028.json`: **cero nombres de archivo modificados independientemente por ambos lados en las seis parejas**. Incluye las referencias SHA de ese instante. Cualquier commit posterior exige nueva comparación.
+
+**Límites:** el estado `FILE_DISJOINT` solo elimina conflictos de rutas conocidos; no certifica semántica, compilación, RLS, CSS, Android, ni ejecución de pruebas. Ningún PR se ha fusionado en este análisis. La integración debe continuar en una rama de revisión aislada solo con autorización y pruebas suficientes.
+
+## Entrega de Analytics de esta continuación
+
+Se añadió la comparativa de organización completa en `Analytics → Tendencias` basada en `OrbitBusinessView` (cuatro indicadores agregados y dos ventanas UTC comparables). Evidencia en `docs/orbit-x/ORG-COMPARISON-20261028.md`. OX-44 cambia de `missing` a `partial`; falta autorización anti-inferencia para equipos. Conteo: **29 implementados, 7 parciales y 2 pendientes (76,3%)**.
