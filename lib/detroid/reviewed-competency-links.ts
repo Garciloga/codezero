@@ -1,5 +1,6 @@
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {DecisionSignal,DecisionSignalScope} from './decision-signals.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 /** Authorized academic review snapshot; never accept direct client-supplied reviews. */
 export type DecisionHumanReview={
@@ -22,27 +23,40 @@ export type ReviewedCompetencyLink={
 };
 const sameScope=(userId:string,organizationId:string|null,scope:DecisionSignalScope)=>
  userId===scope.userId&&organizationId===scope.organizationId;
+
 const validDate=(value:string,now:Date)=>typeof value==='string'
  &&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)
  &&!value.startsWith('0000')&&Number.isFinite(Date.parse(value))
  &&new Date(value).toISOString().slice(0,19)===value.slice(0,19)
- &&Date.parse(value)<=now.getTime();
+ &&!utcAfter(value,now.toISOString());
 
 /** Latest human correction wins. Reviewed-for-consideration is NOT a score:
  * only the existing academic pipeline may persist valid CompetencyEvidence. */
 export function reviewedCompetencyLinks(
  signals:readonly DecisionSignal[],reviews:readonly DecisionHumanReview[],scope:DecisionSignalScope,now=new Date(),
 ):ReviewedCompetencyLink[]{
- if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+ if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||!Number.isFinite(now.getTime()))throw Error('FORBIDDEN');
+ if(!Array.isArray(signals)||!Array.isArray(reviews))
+  throw Error('INVALID_REVIEW_SNAPSHOT');
  const signalsByKey=new Map<string,DecisionSignal>();
  for(const signal of signals){
-  if(!sameScope(signal.subjectUserId,signal.organizationId,scope))throw Error('FORBIDDEN');
-  if(signalsByKey.has(signal.candidateKey)||!Object.hasOwn(COMPETENCIES,signal.competencyKey)
-   ||signal.provenance.sourceKey!==signal.candidateKey)throw Error('INVALID_DECISION_SIGNALS');
+  if(!signal||signal.subjectUserId!==scope.userId||
+   signal.organizationId!==scope.organizationId)throw Error('FORBIDDEN');
+  if(!signal.candidateKey?.trim()||!signal.independentKey?.trim()||
+   !signal.attemptId?.trim()||!signal.sourceEventId?.trim()||
+   !signal.scenarioId?.trim()||!signal.nodeId?.trim()||
+   !signal.criterionKey?.trim()||!signal.rubricVersion?.trim()||
+   !Number.isSafeInteger(signal.scenarioVersion)||signal.scenarioVersion<1||
+   signalsByKey.has(signal.candidateKey)||!Object.hasOwn(COMPETENCIES,signal.competencyKey)||
+   signal.provenance?.sourceType!=='detroid_committed_decision'||
+   signal.provenance.simulated!==true||
+   signal.provenance.sourceKey!==signal.candidateKey)
+   throw Error('INVALID_DECISION_SIGNALS');
   signalsByKey.set(signal.candidateKey,signal);
  }
- const latest=new Map<string,DecisionHumanReview>();
+ // Validate every historical revision, not just the currently highest one.
+ const revisions=new Map<string,Map<number,DecisionHumanReview>>();
  for(const review of reviews){
   if(!sameScope(review.subjectUserId,review.organizationId,scope))throw Error('FORBIDDEN');
   const signal=signalsByKey.get(review.candidateKey);
@@ -55,10 +69,21 @@ export function reviewedCompetencyLinks(
    ||!['accepted_for_consideration','rejected'].includes(review.disposition)
    ||(review.autonomyObserved!==null&&!['recognition','guided','independent'].includes(review.autonomyObserved))
    ||!validDate(review.reviewedAt,now))throw Error('INVALID_HUMAN_REVIEW');
-  const previous=latest.get(review.candidateKey);
-  if(previous&&previous.revision===review.revision&&JSON.stringify(previous)!==JSON.stringify(review))
+  const history=revisions.get(review.candidateKey)??new Map<number,DecisionHumanReview>();
+  const previous=history.get(review.revision);
+  if(previous&&JSON.stringify(previous)!==JSON.stringify(review))
    throw Error('CONFLICTING_REVIEW_REVISION');
-  if(!previous||review.revision>previous.revision)latest.set(review.candidateKey,review);
+  history.set(review.revision,review);
+  revisions.set(review.candidateKey,history);
+ }
+ const latest=new Map<string,DecisionHumanReview>();
+ for(const [key,history] of revisions){
+  const ordered=[...history.values()].sort((a,b)=>a.revision-b.revision);
+  for(let i=1;i<ordered.length;i++){
+   if(utcBefore(ordered[i].reviewedAt,ordered[i-1].reviewedAt))
+    throw Error('INCONSISTENT_REVIEW_CHRONOLOGY');
+  }
+  latest.set(key,ordered[ordered.length-1]);
  }
  return signals.map(signal=>{
   const review=latest.get(signal.candidateKey);

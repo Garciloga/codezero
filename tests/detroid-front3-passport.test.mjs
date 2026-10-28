@@ -214,3 +214,38 @@ test('F23: last reviewed time after the common read barrier is impossible',()=>{
  f.canonical.competencies.find(r=>r.key==='diagnosis').lastReviewedAt='2027-01-01T00:00:00.000Z';
  assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
 });
+
+test('F24: passport refuses a demonstrated level with missing human-review provenance',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').lastReviewedAt=null;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F25: passport cannot show a demonstrated skill backed by fewer than three cases',()=>{
+ const f=fixture(),row=f.canonical.competencies.find(r=>r.key==='diagnosis');
+ row.independentCaseCount=2;
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+test('F26: passport rejects a renamed noncanonical competency entry',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(r=>r.key==='diagnosis').name='Unknown skill';
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+});
+
+test('F: private passport permissions require literal true booleans',()=>{
+ const f=fixture();
+ f.scope.canReadPassport='true';
+ assert.throws(()=>projection(f),/FORBIDDEN/);
+ f.scope.canReadPassport=true;
+ f.scope.canReadDetroidReviews='true';
+ assert.throws(()=>projection(f),/FORBIDDEN/);
+});
+
+test('F: microsecond timestamps after the common read barrier cannot form canonical proof',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(row=>row.key==='diagnosis').lastReviewedAt=
+   '2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+ const g=fixture();
+ g.academic.records[0].observed_at='2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>projection(g),/INVALID_PASSPORT_EVIDENCE/);
+});

@@ -2,6 +2,7 @@ import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {canonicalCompetencyView} from './competency-view.ts';
 import type {DecisionSignalScope} from './decision-signals.ts';
 import type {ReviewedCompetencyLink} from './reviewed-competency-links.ts';
+import {utcAfter} from './utc-precision.ts';
 export type CoverageState='sufficient'|'incomplete'|'pending_review'|'no_evidence';
 const isTimestamp=(value:unknown):value is string=>
  typeof value==='string'&&
@@ -15,7 +16,7 @@ type CanonicalView=ReturnType<typeof canonicalCompetencyView>;
 export function diagnoseCompetencyCoverage(
  view:CanonicalView,links:readonly ReviewedCompetencyLink[],scope:DecisionSignalScope,
 ){
- if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+ if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||(scope.organizationId===null?(view?.context?.kind!=='individual'||view.context.id!==null)
    :(view?.context?.kind!=='organization'||view.context.id!==scope.organizationId)))throw Error('FORBIDDEN');
  if(!view||!Array.isArray(view.competencies)||!Array.isArray(links)||
@@ -36,7 +37,7 @@ export function diagnoseCompetencyCoverage(
       ? link.reviewId!==null||link.reviewRevision!==null||link.reviewedAt!==null
       : !link.reviewId?.trim()||!Number.isSafeInteger(link.reviewRevision)||
         (link.reviewRevision??0)<1||!isTimestamp(link.reviewedAt)||
-        Date.parse(link.reviewedAt)>Date.parse(view.readAt)))
+        utcAfter(link.reviewedAt,view.readAt)))
    throw Error('INVALID_DETROID_COVERAGE_LINK');
   candidateKeys.add(link.candidateKey);
  }
@@ -44,6 +45,16 @@ export function diagnoseCompetencyCoverage(
  for(const row of view.competencies){
   if(!row||!Object.hasOwn(COMPETENCIES,row.key)||keys.has(row.key)||
     row.name!==COMPETENCIES[row.key as CompetencyKey]||
+    (row.validatedLevel!==null&&
+      (!Number.isInteger(row.validatedLevel)||
+       row.validatedLevel<1||row.validatedLevel>4))||
+    (row.requiredLevel!==null&&
+      (!Number.isInteger(row.requiredLevel)||
+       row.requiredLevel<0||row.requiredLevel>4))||
+    !['sufficient','insufficient','pending_review'].includes(row.coverageState)||
+    (row.validatedLevel===null
+      ? row.coverageState==='sufficient'
+      : row.coverageState!=='sufficient')||
     !Array.isArray(row.sourceRefs)||
     row.sourceRefs.some(ref=>typeof ref!=='string'||!ref.trim())||
     new Set(row.sourceRefs).size!==row.sourceRefs.length||
@@ -52,7 +63,7 @@ export function diagnoseCompetencyCoverage(
     row.evidenceCount!==row.sourceRefs.length||
     row.independentCaseCount>row.evidenceCount||
     (row.lastReviewedAt!==null&&(!isTimestamp(row.lastReviewedAt)||
-      Date.parse(row.lastReviewedAt)>Date.parse(view.readAt)))||
+      utcAfter(row.lastReviewedAt,view.readAt)))||
     (row.validatedLevel!==null&&row.validatedLevel>=3&&
       (row.independentCaseCount<3||row.lastReviewedAt===null)))
     throw Error('INVALID_CANONICAL_VIEW');

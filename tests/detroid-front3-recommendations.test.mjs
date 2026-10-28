@@ -7,12 +7,15 @@ const scope={subjectUserId:'alice',organizationId:'org-1',canRecommend:true};
 const rows=[
  ['communication','incomplete'],['diagnosis','sufficient'],['planning','no_evidence'],
  ['data','pending_review'],['technical','sufficient'],
+ ...['prioritization','documentation','deescalation','negotiation','collaboration'].map(key=>[key,'no_evidence']),
 ].map(([key,state])=>({
  key, state, validatedLevel:state==='sufficient'?3:null,
  independentCaseCount:state==='sufficient'?3:0,
  requiredLevel:state==='sufficient'?(key==='diagnosis'?4:3):null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:key==='technical'?false:null,
- sourceRefs:key==='diagnosis'?['review-1']:[],
+ sourceRefs:key==='diagnosis'?['review-1','review-2','review-3']
+   :key==='technical'?['technical-1','technical-2','technical-3']
+   :key==='communication'?['communication-1']:[],
 }));
 const coverage={contractVersion:1,context:{kind:'organization',id:'org-1'},readAt:AT,
  competencies:rows,canonicalProfileVersion:1};
@@ -35,7 +38,7 @@ test('D: only a current, published, permitted and startable catalog item is sugg
  assert.deepEqual(result.map(r=>r.activityId),['practice-a']);
  assert.equal(result[0].reasonCodes[0],'reviewed_gap');
  assert.equal(result[0].explanation.documentedGap,true);
- assert.deepEqual(result[0].evidenceRefs,['review-1']);
+ assert.deepEqual(result[0].evidenceRefs,['review-1','review-2','review-3']);
  assert.equal(result[0].provenance.catalogRevision,'catalog-v1');
  assert.equal(result[0].assignsActivity,false);
  assert.equal(result[0].enrollsUser,false);
@@ -262,4 +265,68 @@ test('D: insufficient evidence cannot manufacture a measured-gap boolean',()=>{
    ?{...row,belowTargetOnReviewedEvidence:false}:row);
  assert.throws(()=>recommend({coverage:{...coverage,competencies:altered}}),
   /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: partial canonical matrices fail closed rather than silently omitting skills',()=>{
+ const partial=coverage.competencies.slice(0,5);
+ assert.equal(coverage.competencies.length,10);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:partial}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: ten-row coverage with missing canonical key and a duplicate cannot pass',()=>{
+ const broken=[...coverage.competencies.slice(0,9),coverage.competencies[0]];
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:broken}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: reviewed level cannot claim more independent cases than available sources',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,sourceRefs:['review-1']}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: duplicated source references cannot create a fabricated reviewed gap',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='diagnosis'
+  ?{...row,sourceRefs:['review-1','review-1','review-2']}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+test('D: incomplete evidence status requires at least one actual canonical source',()=>{
+ const tampered=coverage.competencies.map(row=>row.key==='communication'
+  ?{...row,sourceRefs:[]}:row);
+ assert.throws(()=>recommend({coverage:{...coverage,competencies:tampered}}),
+  /INVALID_COVERAGE_SNAPSHOT/);
+});
+
+test('D: numeric prerequisite identifiers are rejected instead of coerced to strings',()=>{
+ const catalog={...fixture().catalog,
+   items:[item('practice-a',{prerequisiteIds:[123]})]};
+ assert.throws(()=>recommend({catalog}),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('D: duplicated or numeric completion identifiers invalidate academic history',()=>{
+ const base=fixture().catalog;
+ assert.throws(()=>recommend({catalog:{...base,completedItemIds:[123]}}),
+   /INVALID_COMPLETION_SNAPSHOT/);
+ assert.throws(()=>recommend({catalog:{...base,completedItemIds:['practice-a','practice-a']}}),
+   /INVALID_COMPLETION_SNAPSHOT/);
+});
+
+test('D: recommendation authorization is literal true, not a truthy string',()=>{
+ assert.throws(()=>recommend({scope:{...scope,canRecommend:'true'}}),/FORBIDDEN/);
+ assert.throws(()=>recommend({scope:{...scope,canRecommend:1}}),/FORBIDDEN/);
+});
+
+test('D: catalog eligibility preserves microseconds at published availability boundaries',()=>{
+ const f=fixture();
+ f.catalog.items=[item('practice-a',{availableFrom:'2026-10-26T20:00:00.000001Z'})];
+ assert.equal(recommendLearningActivities(f).length,0);
+ f.catalog.items=[item('practice-a',{availableUntil:'2026-10-26T20:00:00.000001Z'})];
+ assert.equal(recommendLearningActivities(f).length,1);
+});
+test('D: snapshots recorded one microsecond after now are not current reads',()=>{
+ const f=fixture();
+ f.catalog.checkedAt='2026-10-26T20:00:00.000001Z';
+ assert.throws(()=>recommendLearningActivities(f),/CATALOG_UNAVAILABLE/);
+ f.catalog.checkedAt=AT;f.coverage={...coverage,readAt:'2026-10-26T20:00:00.000001Z'};
+ assert.throws(()=>recommendLearningActivities(f),/COVERAGE_UNAVAILABLE/);
 });

@@ -1,6 +1,7 @@
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {DevelopmentGoal} from '../development-plan.ts';
 import type {diagnoseCompetencyCoverage} from './competency-coverage.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 /** Pure recommendation contract. Its snapshots MUST be built by trusted, live
  * academic catalog, entitlement and enrollment readers, never request JSON.
@@ -84,7 +85,8 @@ const stamp = (v: unknown): v is string =>
 const scopeEquals = (scope: LearningRecommendationScope, userId: string, org: string | null) =>
   scope.subjectUserId === userId && scope.organizationId === org;
 const snapshotCurrent = (at: string, now: Date) =>
-  stamp(at) && Date.parse(at) <= now.getTime() && now.getTime() - Date.parse(at) <= 120000;
+  stamp(at) && !utcAfter(at,now.toISOString()) &&
+  !utcBefore(at,new Date(now.getTime()-120000).toISOString());
 
 /** Deterministic, no writes. Suggestions are NOT assignments or enrollment.
  * If either snapshot is unavailable, expired, or cross-context: fail closed. */
@@ -94,7 +96,7 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
   const deferredActivityIds = input.deferredActivityIds ?? [];
   const now = input.now ?? new Date();
   const limit = input.limit ?? 5;
-  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+  if (scope?.canRecommend !== true || !scope.subjectUserId?.trim() ||
       (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
   if (!Number.isFinite(now.getTime()) || !Number.isInteger(limit) || limit < 1 || limit > 50)
     throw Error('INVALID_RECOMMENDATION_REQUEST');
@@ -113,23 +115,33 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       !Array.isArray(catalog.completedItemIds) || catalog.completedItemIds.length > 50000 ||
       !Array.isArray(goals) || goals.length > 10 || !Array.isArray(coverage.competencies) ||
       !Array.isArray(priorityActivityIds) || priorityActivityIds.length > 5000 ||
-      priorityActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      priorityActivityIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
       new Set(priorityActivityIds).size !== priorityActivityIds.length ||
       !Array.isArray(deferredActivityIds) || deferredActivityIds.length > 5000 ||
-      deferredActivityIds.some(id => typeof id !== 'string' || !ID.test(id)) ||
+      deferredActivityIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
       new Set(deferredActivityIds).size !== deferredActivityIds.length ||
       priorityActivityIds.some(id => deferredActivityIds.includes(id)))
     throw Error('INVALID_RECOMMENDATION_INPUT');
   if (coverage.competencies.some(row => !row || typeof row.key !== 'string' ||
       !Object.hasOwn(COMPETENCIES,row.key) ||
-      !Array.isArray(row.sourceRefs))) throw Error('INVALID_COVERAGE_SNAPSHOT');
+      !Array.isArray(row.sourceRefs) ||
+      row.sourceRefs.some(ref => typeof ref !== 'string' || !ref.trim()) ||
+      new Set(row.sourceRefs).size !== row.sourceRefs.length ||
+      !Number.isSafeInteger(row.independentCaseCount) || row.independentCaseCount < 0 ||
+      row.independentCaseCount > row.sourceRefs.length))
+    throw Error('INVALID_COVERAGE_SNAPSHOT');
   const coverageByKey = new Map(coverage.competencies.map(row => [row.key, row]));
-  if (coverageByKey.size !== coverage.competencies.length || !coverageByKey.size ||
+  // Canonical read models always cover all competencies; a partial read
+  // must not hide missing skills or silently change the planning denominator.
+  if (coverageByKey.size !== Object.keys(COMPETENCIES).length ||
+      coverageByKey.size !== coverage.competencies.length ||
       !coverage.competencies.every(row =>
         ['sufficient','incomplete','pending_review','no_evidence'].includes(row.state) &&
         (row.state !== 'sufficient' ||
           (row.validatedLevel !== null && row.validatedLevel >= 3 &&
-           Number.isSafeInteger(row.independentCaseCount) && row.independentCaseCount >= 3)) &&
+           row.independentCaseCount >= 3 && row.sourceRefs.length >= 3)) &&
+        (row.state !== 'incomplete' || row.sourceRefs.length > 0) &&
+        (!['no_evidence','pending_review'].includes(row.state) || row.sourceRefs.length === 0) &&
         (row.state === 'sufficient'
           ? row.belowTargetOnReviewedEvidence === (row.requiredLevel === null
             ? null : row.validatedLevel! < row.requiredLevel)
@@ -156,9 +168,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         typeof item.featureEnabled !== 'boolean' ||
         !Array.isArray(item.competencies) || !item.competencies.length ||
         new Set(item.competencies).size !== item.competencies.length ||
-        item.competencies.some((key: CompetencyKey) => !coverageByKey.has(key)) ||
+        item.competencies.some((key: string) => !(coverageByKey as ReadonlyMap<string, unknown>).has(key)) ||
         !Array.isArray(item.prerequisiteIds) || new Set(item.prerequisiteIds).size !== item.prerequisiteIds.length ||
-        item.prerequisiteIds.some((id: string) => !ID.test(id) || id === item.id) ||
+        item.prerequisiteIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id) || id === item.id) ||
         (item.availableFrom !== null && !stamp(item.availableFrom)) ||
         (item.availableUntil !== null && !stamp(item.availableUntil)) ||
         !item.access || !scopeEquals(scope, item.access.subjectUserId, item.access.organizationId) ||
@@ -168,7 +180,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
       throw Error('INVALID_CATALOG_SNAPSHOT');
     allItems.set(item.id, item);
   }
-  if (catalog.completedItemIds.some(id => !ID.test(id))) throw Error('INVALID_COMPLETION_SNAPSHOT');
+  if (catalog.completedItemIds.some((id: unknown) => typeof id !== 'string' || !ID.test(id)) ||
+      new Set(catalog.completedItemIds).size !== catalog.completedItemIds.length)
+    throw Error('INVALID_COMPLETION_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
   const eligible = [...allItems.values()].filter(item =>
     item.publication === 'published' && item.featureEnabled &&
@@ -176,8 +190,8 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
     item.access.enrollment !== 'denied' &&
     (item.kind === 'course' ? item.access.enrollment === 'eligible' :
       item.access.enrollment === 'not_required') &&
-    (item.availableFrom === null || Date.parse(item.availableFrom) <= now.getTime()) &&
-    (item.availableUntil === null || Date.parse(item.availableUntil) > now.getTime()) &&
+    (item.availableFrom === null || !utcAfter(item.availableFrom,now.toISOString())) &&
+    (item.availableUntil === null || utcAfter(item.availableUntil,now.toISOString())) &&
     !completed.has(item.id) && item.prerequisiteIds.every(id => completed.has(id) && allItems.has(id)));
 
   const options = eligible.flatMap(item => {

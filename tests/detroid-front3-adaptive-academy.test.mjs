@@ -239,3 +239,137 @@ test('E29: malformed recommendation explanation fails closed without a raw excep
  const f=fixture();f.recommendations=[rec(item('a'),{explanation:null})];
  assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
 });
+
+test('E30: conflicting old revision cannot hide behind a newer valid revision',()=>{
+ const f=fixture();
+ f.history.events=[
+  event('a',{revision:3,state:'under_review'}),
+  event('a',{revision:1,state:'started'}),
+  event('a',{revision:1,state:'completed'}),
+ ];
+ assert.throws(()=>plan(f),/CONFLICTING_ACADEMIC_REVISION/);
+});
+test('E31: a higher revision cannot predate a lower revision',()=>{
+ const f=fixture();
+ f.history.events=[
+  event('a',{revision:2,state:'needs_revision',canRevise:true,
+    changedAt:'2026-10-26T19:59:00.000Z'}),
+  event('a',{revision:1,state:'under_review',
+    changedAt:'2026-10-26T20:00:00.000Z'}),
+ ];
+ assert.throws(()=>plan(f),/INCONSISTENT_ACADEMIC_CHRONOLOGY/);
+});
+test('E32: shuffled but chronologically valid corrections are deterministic',()=>{
+ const f=fixture();
+ const records=[
+  event('a',{revision:1,state:'started',changedAt:'2026-10-26T19:58:00.000Z'}),
+  event('a',{revision:2,state:'under_review',changedAt:'2026-10-26T19:59:00.000Z'}),
+  event('a',{revision:3,state:'needs_revision',canRevise:true,changedAt:TIME}),
+ ];
+ f.history.events=records;
+ const first=plan(f);
+ f.history.events=[...records].reverse();
+ const second=plan(f);
+ assert.deepEqual(first,second);
+ assert.equal(first.nextSteps[0].action,'revise');
+});
+
+test('E33: a forged reason code cannot appear in the adaptive plan',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{reasonCodes:['validated_employee_skill']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E34: absent evidence cannot claim a human-reviewed gap',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{explanation:{
+   evidenceStatus:'no_evidence',objectiveTarget:3,documentedGap:true,
+ }})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E35: duplicate source references and invalid target levels are not exported',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{evidenceRefs:['source-1','source-1']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+ f.recommendations=[rec(item('a'),{explanation:{
+   evidenceStatus:'sufficient',objectiveTarget:9,documentedGap:false,
+ }})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+
+test('E36: direct selector refuses a fictional competency in current catalog',()=>{
+ const invented=item('a',{competencies:['fabricated_certification']});
+ const f=fixture([invented]);
+ f.recommendations=[rec(invented,{competencies:['fabricated_certification']})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E37: direct selector refuses fictional competencies within otherwise valid proposals',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{competencies:['fabricated_certification']})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+test('E38: completed IDs cannot be numeric, duplicated or silently coerced',()=>{
+ const f=fixture();
+ f.catalog.completedItemIds=[123];
+ assert.throws(()=>plan(f),/INVALID_COMPLETION_SNAPSHOT/);
+ f.catalog.completedItemIds=['a','a'];
+ assert.throws(()=>plan(f),/INVALID_COMPLETION_SNAPSHOT/);
+});
+test('E39: malformed and self-referencing prerequisites cannot enter the selector',()=>{
+ const f=fixture();
+ f.catalog.items=[item('a',{prerequisiteIds:[123]})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{prerequisiteIds:['a']})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E40: IDs of published learning activities cannot contain unsafe path segments',()=>{
+ const f=fixture();
+ f.catalog.items=[item('../foreign-context')];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+
+test('E41: truthy strings are not live start, visibility or entitlement permissions',()=>{
+ for (const key of ['canView','canStart','entitlementActive']) {
+   const f=fixture([item('a',{access:{...access,[key]:'true'}})]);
+   assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ }
+});
+test('E42: invalid source-kind pairing and string feature flags are rejected',()=>{
+ const f=fixture([item('a',{kind:'scenario',source:'published_course'})]);
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{featureEnabled:'true'})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+test('E43: direct academic catalog access cannot mix subjects or organizations',()=>{
+ const f=fixture();
+ f.catalog.items=[item('a',{access:{...access,organizationId:'org-b'}})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+ f.catalog.items=[item('a',{access:{...access,organizationId:'org-a',subjectUserId:'other'}})];
+ assert.throws(()=>plan(f),/INVALID_CATALOG_SNAPSHOT/);
+});
+
+test('E: navigation authorization refuses truthy nonboolean values',()=>{
+ const f=fixture();
+ assert.throws(()=>plan({...f,scope:{...f.scope,canRecommend:'true'}}),/FORBIDDEN/);
+ assert.throws(()=>plan({...f,scope:{...f.scope,canRecommend:1}}),/FORBIDDEN/);
+});
+test('E: recommendation may only demand an explicit true user-action marker',()=>{
+ const f=fixture();
+ f.recommendations=[rec(item('a'),{requiresUserAction:'true'})];
+ assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
+});
+
+test('E: history rejects revisions one microsecond beyond authorized read',()=>{
+ const f=fixture();
+ f.history.events=[event('a',{changedAt:'2026-10-26T20:00:00.000001Z'})];
+ assert.throws(()=>plan(f),/INVALID_ACADEMIC_HISTORY/);
+});
+test('E: microsecond correction chronology cannot move backwards within one millisecond',()=>{
+ const f=fixture();
+ f.history.events=[
+   event('a',{revision:1,changedAt:'2026-10-26T19:59:59.123900Z'}),
+   event('a',{revision:2,changedAt:'2026-10-26T19:59:59.123100Z',state:'under_review'}),
+ ];
+ assert.throws(()=>plan(f),/INCONSISTENT_ACADEMIC_CHRONOLOGY/);
+ f.history.events[1].changedAt='2026-10-26T19:59:59.123901Z';
+ assert.equal(plan(f).nextSteps.length,0);
+});

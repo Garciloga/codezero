@@ -11,7 +11,7 @@ const competencies=Object.keys(COMPETENCIES).map(key=>({
  independentCaseCount:key==='diagnosis'?3:0,
  requiredLevel:key==='diagnosis'?4:null,
  belowTargetOnReviewedEvidence:key==='diagnosis'?true:null,
- sourceRefs:key==='diagnosis'?['academic-1']:[],
+ sourceRefs:key==='diagnosis'?['academic-1','academic-2','academic-3']:[],
 }));
 const item=id=>({id,title:id,source:'role_training',kind:'practice',
   publication:'published',featureEnabled:true,version:1,

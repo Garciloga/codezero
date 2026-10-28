@@ -235,3 +235,130 @@ test('C: non-simulation provenance cannot impersonate Detroid decisions',()=>{
  assert.throws(()=>diagnoseCompetencyCoverage(view,[forged],SCOPE),
   /INVALID_DETROID_COVERAGE_LINK/);
 });
+
+test('A-C: private signals, reviews and coverage reject truthy string read grants',()=>{
+ const forbidden={...SCOPE,canRead:'true'};
+ assert.throws(()=>decisionSignals(attempt(),FIRST_CHAPTER,MAPPING,forbidden),/FORBIDDEN/);
+ assert.throws(()=>reviewedCompetencyLinks(signals(),[],forbidden,NOW),/FORBIDDEN/);
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],forbidden),/FORBIDDEN/);
+});
+
+test('C: impossible canonical validation levels and objectives are rejected',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ for(const level of [7,-1,2.5,'3']){
+   row.validatedLevel=level;
+   assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ }
+ row.validatedLevel=null;
+ for(const requiredLevel of [99,-1,1.5,'4']){
+   row.requiredLevel=requiredLevel;
+   assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ }
+});
+test('C: invented canonical coverage states cannot silently become missing evidence',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.coverageState='automatically_certified';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+});
+test('C: canonical status must agree with whether a level is actually validated',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(x=>x.key==='planning');
+ row.coverageState='sufficient';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ row.validatedLevel=1;
+ row.coverageState='pending_review';
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),/INVALID_CANONICAL_VIEW/);
+ row.coverageState='sufficient';
+ row.evidenceCount=1;row.independentCaseCount=1;row.sourceRefs=['e1'];
+ assert.equal(diagnoseCompetencyCoverage(view,[],SCOPE).competencies.find(x=>x.key==='planning').state,'incomplete');
+});
+
+test('B: conflicting superseded human review cannot hide behind newer revision',()=>{
+ const row=signals()[0],first=review(row),
+  amended=review(row,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:30:00.000Z'}),
+  forged=review(row,{disposition:'rejected'});
+ for(const sequence of [[amended,first,forged],[first,amended,forged],
+   [forged,amended,first]])
+  assert.throws(()=>reviewedCompetencyLinks([row],sequence,SCOPE,NOW),
+    /CONFLICTING_REVIEW_REVISION/);
+});
+test('B: human review chronology must increase or remain equal by revision',()=>{
+ const row=signals()[0],first=review(row,{
+   reviewedAt:'2026-10-26T19:40:00.000Z'}),
+  later=review(row,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:20:00.000Z'});
+ for(const sequence of [[first,later],[later,first]])
+  assert.throws(()=>reviewedCompetencyLinks([row],sequence,SCOPE,NOW),
+    /INCONSISTENT_REVIEW_CHRONOLOGY/);
+ later.reviewedAt=first.reviewedAt;
+ assert.equal(reviewedCompetencyLinks([row],[later,first],SCOPE,NOW)[0].reviewRevision,2);
+});
+
+test('B: forged simulated origin cannot enter a human-review link',()=>{
+ const signal=signals()[0];
+ for(const provenance of [
+  {...signal.provenance,sourceType:'academic_credit'},
+  {...signal.provenance,simulated:false},
+  {...signal.provenance,sourceKey:'different-candidate'},
+  null,
+ ]){
+  assert.throws(()=>reviewedCompetencyLinks([{...signal,provenance}],[],SCOPE,NOW),
+   /INVALID_DECISION_SIGNALS/);
+ }
+});
+test('B: blank source identifiers and scenario version fail before review projection',()=>{
+ const signal=signals()[0];
+ for(const patch of [
+  {candidateKey:'',provenance:{...signal.provenance,sourceKey:''}},
+  {independentKey:' '},{attemptId:''},{sourceEventId:' '},
+  {nodeId:''},{scenarioId:' '},{criterionKey:''},
+  {rubricVersion:''},{scenarioVersion:0},{scenarioVersion:1.5},
+ ]){
+  assert.throws(()=>reviewedCompetencyLinks([{...signal,...patch}],[],SCOPE,NOW),
+   /INVALID_DECISION_SIGNALS/);
+ }
+});
+test('B: unavailable review and signal datasets do not create authorized links',()=>{
+ assert.throws(()=>reviewedCompetencyLinks(null,[],SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
+ assert.throws(()=>reviewedCompetencyLinks([],null,SCOPE,NOW),/INVALID_REVIEW_SNAPSHOT/);
+});
+
+test('B: review chronology retains microsecond ordering within a millisecond',()=>{
+ const signal=signals()[0],first=review(signal,{
+   reviewedAt:'2026-10-26T19:00:00.123900Z'}),
+  reversed=review(signal,{reviewId:'rev2',revision:2,
+   reviewedAt:'2026-10-26T19:00:00.123100Z'});
+ assert.throws(()=>reviewedCompetencyLinks([signal],[reversed,first],SCOPE,NOW),
+   /INCONSISTENT_REVIEW_CHRONOLOGY/);
+ reversed.reviewedAt='2026-10-26T19:00:00.123901Z';
+ assert.equal(reviewedCompetencyLinks([signal],[reversed,first],SCOPE,NOW)[0].reviewRevision,2);
+});
+test('B: microsecond review after the current authorization read is future-dated',()=>{
+ const signal=signals()[0],at=new Date('2026-10-26T20:00:00.000Z');
+ assert.throws(()=>reviewedCompetencyLinks([signal],[review(signal,{
+  reviewedAt:'2026-10-26T20:00:00.000001Z'})],SCOPE,at),/INVALID_HUMAN_REVIEW/);
+ assert.equal(reviewedCompetencyLinks([signal],[review(signal,{
+  reviewedAt:'2026-10-26T20:00:00.000000Z'})],SCOPE,at)[0].reviewRevision,1);
+});
+
+test('C: microsecond-future reviews are rejected relative to canonical read barrier',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const original=reviewedCompetencyLinks(signals(),[],SCOPE,NOW)[0];
+ const link={...original,reviewState:'rejected',reviewId:'rev1',reviewRevision:1,
+  reviewedAt:'2026-10-26T20:00:00.000001Z'};
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[link],SCOPE),
+  /INVALID_DETROID_COVERAGE_LINK/);
+});
+test('C: canonical human-review timestamp cannot exceed read barrier by a microsecond',()=>{
+ const view=canonicalCompetencyView([],SCOPE,null,NOW);
+ const row=view.competencies.find(r=>r.key==='planning');
+ Object.assign(row,{validatedLevel:3,coverageState:'sufficient',
+  independentCaseCount:3,evidenceCount:3,sourceRefs:['a','b','c'],
+  lastReviewedAt:'2026-10-26T20:00:00.000001Z'});
+ assert.throws(()=>diagnoseCompetencyCoverage(view,[],SCOPE),
+  /INVALID_CANONICAL_VIEW/);
+});

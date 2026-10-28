@@ -1,3 +1,5 @@
+import {COMPETENCIES} from '../competency-matrix.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 import type {
   AuthorizedLearningCatalog, LearningRecommendation, LearningRecommendationScope,
 } from './learning-recommendations.ts';
@@ -76,7 +78,8 @@ const iso = (value: unknown): value is string =>
   !value.startsWith('0000') && Number.isFinite(Date.parse(value)) &&
   new Date(value).toISOString().slice(0,19) === value.slice(0,19);
 const current = (value: unknown, now: Date) => iso(value) &&
-  Date.parse(value) <= now.getTime() && now.getTime()-Date.parse(value) <= 120000;
+  !utcAfter(value,now.toISOString()) &&
+  !utcBefore(value,new Date(now.getTime()-120000).toISOString());
 const sameSubject = (scope: LearningRecommendationScope, user: string, org: string | null) =>
   user === scope.subjectUserId && org === scope.organizationId;
 const STATES = new Set<AdaptiveActivityEvent['state']>([
@@ -90,7 +93,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
   const {scope,catalog,recommendations,history} = input;
   const now = input.now ?? new Date();
   const maxNext = input.maxNext ?? 3;
-  if (!scope?.canRecommend || !scope.subjectUserId?.trim() ||
+  if (scope?.canRecommend !== true || !scope.subjectUserId?.trim() ||
     (scope.organizationId !== null && !scope.organizationId?.trim())) throw Error('FORBIDDEN');
   if (!Number.isFinite(now.getTime()) || !Number.isInteger(maxNext) || maxNext < 1 || maxNext > 5)
     throw Error('INVALID_ADAPTIVE_REQUEST');
@@ -108,26 +111,65 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     history.events.length > 50000 || catalog.items.length > 5000 ||
     catalog.completedItemIds.length > 50000) throw Error('INVALID_ADAPTIVE_SNAPSHOT');
 
-  if (catalog.items.some(item=>!item||typeof item.id!=='string'||
-      !Array.isArray(item.competencies)||!Array.isArray(item.prerequisiteIds)||
-      !item.access||typeof item.access!=='object'))
+  if (catalog.items.some(item=>!item||typeof item.id!=='string'||!ID.test(item.id)||
+      !Number.isSafeInteger(item.version)||item.version<1||
+      !Array.isArray(item.competencies)||item.competencies.length===0||
+      new Set(item.competencies).size!==item.competencies.length||
+      item.competencies.some((key: string)=>!Object.hasOwn(COMPETENCIES,key))||
+      !Array.isArray(item.prerequisiteIds)||
+      new Set(item.prerequisiteIds).size!==item.prerequisiteIds.length||
+      item.prerequisiteIds.some((id: string)=>typeof id!=='string'||!ID.test(id)||id===item.id)||
+      !['published_course','role_training','detroid_scenario'].includes(item.source)||
+      !['course','practice','scenario'].includes(item.kind)||
+      (item.source==='published_course'&&item.kind!=='course')||
+      (item.source==='role_training'&&item.kind!=='practice')||
+      (item.source==='detroid_scenario'&&item.kind!=='scenario')||
+      !['published','draft','archived'].includes(item.publication)||
+      typeof item.featureEnabled!=='boolean'||
+      typeof item.title!=='string'||!item.title.trim()||item.title.length>200||
+      (item.availableFrom!==null&&!iso(item.availableFrom))||
+      (item.availableUntil!==null&&!iso(item.availableUntil))||
+      !item.access||typeof item.access!=='object'||
+      typeof item.access.canView!=='boolean'||
+      typeof item.access.canStart!=='boolean'||
+      typeof item.access.entitlementActive!=='boolean'||
+      !['eligible','not_required','denied'].includes(item.access.enrollment)||
+      item.access.subjectUserId!==scope.subjectUserId||
+      item.access.organizationId!==scope.organizationId))
     throw Error('INVALID_CATALOG_SNAPSHOT');
   const catalogById = new Map(catalog.items.map(item=>[item.id,item]));
   if (catalogById.size !== catalog.items.length) throw Error('INVALID_CATALOG_SNAPSHOT');
+  if (catalog.completedItemIds.some((id: string)=>typeof id!=='string'||!ID.test(id))||
+      new Set(catalog.completedItemIds).size!==catalog.completedItemIds.length)
+    throw Error('INVALID_COMPLETION_SNAPSHOT');
   const completed = new Set(catalog.completedItemIds);
-  const latest = new Map<string,AdaptiveActivityEvent>();
+  // Validate *all* academic revisions, including superseded revisions.
+  // Checking conflicts only against the latest could silently discard a
+  // forged earlier correction if a newer event happened to be read first.
+  const revisions = new Map<string,Map<number,AdaptiveActivityEvent>>();
   for (const event of history.events) {
     if (!event || !sameSubject(scope,event.subjectUserId,event.organizationId)) throw Error('FORBIDDEN');
     if (!ID.test(event.activityId) || !Number.isSafeInteger(event.publishedVersion) ||
       event.publishedVersion < 1 || !Number.isSafeInteger(event.revision) ||
       event.revision < 1 || !iso(event.changedAt) ||
-      (Date.parse(event.changedAt)>now.getTime() ||
-       Date.parse(event.changedAt)>Date.parse(history.checkedAt)) ||
+      (utcAfter(event.changedAt,now.toISOString()) ||
+       utcAfter(event.changedAt,history.checkedAt)) ||
       !STATES.has(event.state) || typeof event.canRevise !== 'boolean') throw Error('INVALID_ACADEMIC_HISTORY');
-    const prev = latest.get(event.activityId);
-    if (prev?.revision === event.revision && JSON.stringify(prev) !== JSON.stringify(event))
+    const perActivity = revisions.get(event.activityId) ?? new Map<number,AdaptiveActivityEvent>();
+    const prior = perActivity.get(event.revision);
+    if (prior && JSON.stringify(prior) !== JSON.stringify(event))
       throw Error('CONFLICTING_ACADEMIC_REVISION');
-    if (!prev || event.revision > prev.revision) latest.set(event.activityId,event);
+    perActivity.set(event.revision,event);
+    revisions.set(event.activityId,perActivity);
+  }
+  const latest = new Map<string,AdaptiveActivityEvent>();
+  for (const [activityId,perActivity] of revisions) {
+    const ordered = [...perActivity.values()].sort((a,b)=>a.revision-b.revision);
+    for (let i=1;i<ordered.length;i++) {
+      if (utcBefore(ordered[i].changedAt,ordered[i-1].changedAt))
+        throw Error('INCONSISTENT_ACADEMIC_CHRONOLOGY');
+    }
+    latest.set(activityId,ordered[ordered.length-1]);
   }
 
   const seen = new Set<string>();
@@ -137,17 +179,34 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     if (!rec || !ID.test(rec.activityId) || seen.has(rec.activityId)) throw Error('INVALID_RECOMMENDATIONS');
     seen.add(rec.activityId);
     if (!rec.provenance || !Array.isArray(rec.competencies) ||
-      rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length)
+      rec.competencies.length===0 || new Set(rec.competencies).size!==rec.competencies.length||
+      rec.competencies.some((key: string)=>!Object.hasOwn(COMPETENCIES,key)))
       throw Error('STALE_RECOMMENDATIONS');
     if (typeof rec.activityId!=='string'||typeof rec.title!=='string'||
-      !Array.isArray(rec.reasonCodes)||!Array.isArray(rec.evidenceRefs)||
-      !rec.explanation||typeof rec.explanation!=='object')
+      !Array.isArray(rec.reasonCodes)||rec.reasonCodes.length===0||
+      new Set(rec.reasonCodes).size!==rec.reasonCodes.length||
+      rec.reasonCodes.some((reason: string)=>![
+        'selected_goal','reviewed_gap','more_evidence_needed',
+        'awaiting_human_review','explore_without_evidence','goal_reinforcement',
+      ].includes(reason))||
+      !Array.isArray(rec.evidenceRefs)||
+      new Set(rec.evidenceRefs).size!==rec.evidenceRefs.length||
+      rec.evidenceRefs.some((ref: unknown)=>typeof ref!=='string'||!ref.trim())||
+      !rec.explanation||typeof rec.explanation!=='object'||
+      !['sufficient','incomplete','pending_review','no_evidence'].includes(rec.explanation.evidenceStatus)||
+      (rec.explanation.objectiveTarget!==null&&
+        (!Number.isInteger(rec.explanation.objectiveTarget)||
+         rec.explanation.objectiveTarget<1||rec.explanation.objectiveTarget>4))||
+      (rec.explanation.documentedGap!==null&&typeof rec.explanation.documentedGap!=='boolean')||
+      (rec.explanation.evidenceStatus!=='sufficient'&&rec.explanation.documentedGap!==null)||
+      (rec.explanation.documentedGap===true&&
+        rec.explanation.evidenceStatus!=='sufficient'))
       throw Error('STALE_RECOMMENDATIONS');
     if (rec.provenance.catalogRevision !== catalog.revision ||
       rec.provenance.catalogCheckedAt !== catalog.checkedAt ||
       rec.provenance.coverageReadAt !== catalog.checkedAt ||
       !current(rec.provenance.coverageReadAt,now) ||
-      !rec.requiresUserAction || rec.assignsActivity !== false ||
+      rec.requiresUserAction !== true || rec.assignsActivity !== false ||
       rec.enrollsUser !== false || rec.awardsCompetency !== false ||
       !Array.isArray(rec.reasonCodes) || !Array.isArray(rec.evidenceRefs) ||
       !Array.isArray(rec.competencies)) throw Error('STALE_RECOMMENDATIONS');
@@ -163,8 +222,8 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
       item.access.canView && item.access.canStart && item.access.entitlementActive &&
       (item.kind === 'course' ? item.access.enrollment === 'eligible' :
         item.access.enrollment === 'not_required') &&
-      (item.availableFrom === null || iso(item.availableFrom) && Date.parse(item.availableFrom) <= now.getTime()) &&
-      (item.availableUntil === null || iso(item.availableUntil) && Date.parse(item.availableUntil) > now.getTime()) &&
+      (item.availableFrom === null || iso(item.availableFrom) && !utcAfter(item.availableFrom,now.toISOString())) &&
+      (item.availableUntil === null || iso(item.availableUntil) && utcAfter(item.availableUntil,now.toISOString())) &&
       item.prerequisiteIds.every((id: string)=>catalogById.has(id) && completed.has(id));
     if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
     authorizedRecommendations++;

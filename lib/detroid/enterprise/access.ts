@@ -27,9 +27,11 @@ export function mayUseLaboratory(
   if (membership.role === 'owner' || membership.role === 'admin') return true;
   // No implicit grants from can_brand, can_view, can_invite, or being manager.
   return Array.isArray(snapshot.laboratoryGrants) && snapshot.laboratoryGrants.some(grant =>
+    grant != null && typeof grant === 'object' && !Array.isArray(grant) &&
     grant.active === true && grant.organizationId === resource.organizationId &&
     grant.userId === actorId && grant.permission === permission &&
-    (grant.teamId === null || grant.teamId === resource.teamId));
+    (grant.teamId === null ||
+      (typeof grant.teamId === 'string' && validId(grant.teamId) && grant.teamId === resource.teamId)));
 }
 
 /**

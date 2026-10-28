@@ -1,12 +1,14 @@
 import {replay, validateScenario} from '../engine.ts';
 import {editorialHash, type EditorialVersion} from './versioning.ts';
 import {inspectCorporateLineage} from './lineage-preflight.ts';
+import {hasTeamActorCoverage} from './role-coverage.ts';
+import {inspectCorporateAuditTimeline} from './audit-timeline.ts';
 import type {TeamAggregate} from './team-simulation.ts';
 import type {EvaluationJournal} from './evaluation.ts';
 
 /** Fail-closed integrity preflight; not identity authorization, SQL isolation or RLS. */
 export type CorporateIntegrityFailure = 'INVALID_LINKS'|'INVALID_HASH'|'INVALID_GRAPH'|
-  'INVALID_DECISION_ROLE'|'INVALID_TEAM_AUDIT'|'INVALID_CLOSURE'|'INVALID_EVALUATION_AUDIT';
+  'INVALID_DECISION_ROLE'|'INVALID_TEAM_COVERAGE'|'INVALID_TEAM_AUDIT'|'INVALID_CLOSURE'|'INVALID_EVALUATION_AUDIT';
 export type CorporateIntegrityResult = {
   status:'compatible'|'blocked'; failures:CorporateIntegrityFailure[];
 };
@@ -32,11 +34,17 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
   if(!record(snapshot))return finish(['INVALID_LINKS']);
   const {editorial,assignment,evaluation}=snapshot as unknown as CorporateIntegrationSnapshot;
   const errors:CorporateIntegrityFailure[]=[];
+  const chronology=inspectCorporateAuditTimeline(editorial.publishedAt,assignment.audit,evaluation?.audit,evaluation?.submissions);
+  if(!chronology.teamValid)errors.push('INVALID_TEAM_AUDIT');
+  if(evaluation!==undefined&&evaluation!==null&&!chronology.evaluationValid)
+    errors.push('INVALID_EVALUATION_AUDIT');
   try {
     if(editorial.contentHash!==editorialHash(editorial.content))errors.push('INVALID_HASH');
   }catch {errors.push('INVALID_HASH');}
   try {
     validateScenario(editorial.content.scenario);
+    if(!hasTeamActorCoverage(editorial.content.scenario,editorial.content.bindings.nodeActors,
+      assignment.seats.map(seat=>seat.fictionalActorId)))errors.push('INVALID_TEAM_COVERAGE');
     const commands=assignment.decisions.map(d=>d.command);
     const state=replay(editorial.content.scenario,commands);
     for(const [i,event] of state.events.entries()){
@@ -60,7 +68,8 @@ export function verifyCorporateIntegrity(snapshot:unknown):CorporateIntegrityRes
     const ids=audit.map(event=>event.requestId);
     const activated=audit.filter(event=>event.action==='activate').length;
     const closed=audit.filter(event=>event.action==='close').length;
-    if(new Set(ids).size!==ids.length||activated!==(assignment.status==='pending'?0:1)||
+    if(audit.some(event=>event.scenarioVersion!==assignment.scenarioVersion)||
+      new Set(ids).size!==ids.length||activated!==(assignment.status==='pending'?0:1)||
       closed!==(assignment.status==='closed'?1:0)||
       audit.some(event=>!['create','activate','decide','close'].includes(event.action))||
       audit.filter(event=>event.action==='create').length!==1||decisions.length!==assignment.decisions.length||

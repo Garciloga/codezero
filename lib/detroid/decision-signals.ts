@@ -18,7 +18,7 @@ export type DecisionSignal = {
 /** No timestamp, academic score, observed autonomy or certificate is inferred.
  * Only already committed, replayed paths of finished attempts are eligible. */
 export function decisionSignals(attempt:Attempt,scenario:Scenario,mapping:EvidenceMapping,scope:DecisionSignalScope):DecisionSignal[]{
- if(!scope?.canRead||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
+ if(scope?.canRead!==true||!scope.userId?.trim()||(scope.organizationId!==null&&!scope.organizationId?.trim())
   ||scope.userId!==attempt.ownerId||scope.organizationId!==attempt.organizationId)throw Error('FORBIDDEN');
  const proposal=proposeDecisionEvidence(attempt,scenario,mapping);
  const events=replay(scenario,attempt.commands).events;

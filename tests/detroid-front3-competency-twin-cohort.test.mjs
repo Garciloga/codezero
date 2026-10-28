@@ -193,3 +193,18 @@ test('G-cohort-21: canonical level three requires at least three independent cas
  row.independentCaseCount=2;
  assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
 });
+
+test('G-cohort-22: forged truthy aggregate authorization is not permission',()=>{
+ const f=fixture();
+ f.viewer.canReadAggregateLearningCoverage='true';
+ assert.throws(()=>run(f),/FORBIDDEN/);
+ f.viewer.canReadAggregateLearningCoverage=1;
+ assert.throws(()=>run(f),/FORBIDDEN/);
+});
+
+test('G-cohort-23: review one microsecond beyond cohort cut-off is rejected',()=>{
+ const f=fixture();
+ f.snapshot.members[0].view.competencies.find(row=>row.key==='diagnosis').lastReviewedAt=
+  '2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>run(f),/INVALID_COHORT_COVERAGE/);
+});
