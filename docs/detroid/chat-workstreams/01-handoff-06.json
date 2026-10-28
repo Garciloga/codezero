@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "kind": "detroid_front1_front6_selective_reconciliation",
+  "generatedAt": "2026-10-27",
+  "status": "REVIEW_REQUIRED",
+  "repository": "Garciloga/codezero",
+  "source": {
+    "branch": "feat/detroid-chat-01-motor",
+    "commit": "38cbdb050c4847337086f24a7ebd95bc49519470"
+  },
+  "destination": {
+    "branch": "feat/detroid-chat-06-integracion",
+    "commit": "c887e158fea1507315d1b719d70140f016e52a84"
+  },
+  "base": {
+    "branch": "detroid",
+    "commit": "fd8be3ca651be71040e143ce688a525cc404cf45"
+  },
+  "proof": {
+    "method": "Generated from local Git trees by scripts/detroid-front1-handoff-manifest.mjs",
+    "changed": 41,
+    "same": 19,
+    "missing": 15,
+    "divergent": 7,
+    "rereview": [
+      "docs/detroid/chat-workstreams/01-motor.md"
+    ],
+    "CI": "NOT_VERIFIED",
+    "runtime": "NOT_VERIFIED",
+    "rls": "NOT_VERIFIED",
+    "readyToMerge": false
+  },
+  "missing": [
+    {
+      "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
+      "from": "2a840507359fc9562ca990d05f578c6be5730feb",
+      "action": "PRESERVE_AS_PROVENANCE_ONLY",
+      "reason": "This frozen manifest is not a source artifact for runtime integration."
+    },
+    {
+      "path": "docs/detroid/chat-workstreams/01-motor.md",
+      "from": "5523bb8cfe22265274d9f99840c8c8b1ff9532ff",
+      "action": "COPY_AS_REPORT",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (0c59bd1 -> 5523bb8); re-review required. Previous note: Handoff provenance and original tests"
+    },
+    {
+      "path": "lib/detroid/exploration-presentation-service.ts",
+      "from": "befeb1a216b54dc0938950a53159e8791facb13d",
+      "action": "IMPORT_AFTER_REVIEW",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (1ecf2ec -> befeb1a); re-review required. Previous note: Owner-only private exploration authorization, no HTTP endpoints"
+    },
+    {
+      "path": "lib/detroid/private-read-services.ts",
+      "from": "c39fa3a84726259f73269328b22367ebd6f168d4",
+      "action": "IMPORT_WITH_PRIVACY_REVIEW",
+      "reason": "One server-only facade exposes redacted comparison DTO, authorized causal audit, owner-only exploration. No HTTP route."
+    },
+    {
+      "path": "scripts/detroid-front1-handoff-check.mjs",
+      "from": "fc8b53e47abfa5cbf697e6c2478f3a6a4d3b0625",
+      "action": "OPTIONAL_DEVELOPER_GATE",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (29e51ee -> fc8b53e); re-review required. Previous note: Read-only SHA preflight for integration; do not ship to public runtime."
+    },
+    {
+      "path": "scripts/detroid-front1-handoff-manifest.mjs",
+      "from": "f812f170e527b067cb4bdb009906f890546b5331",
+      "action": "PRESERVE_AS_TOOLING",
+      "reason": "Handoff tooling; not runtime code."
+    },
+    {
+      "path": "tests/detroid-attempt-lifecycle-access.test.mjs",
+      "from": "7ee68969cb9131bf856ae759f6c83a8048f6d9a7",
+      "action": "IMPORT_WITH_LIVE_ACCESS_RECHECK",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (7a5373b -> 7ee6896); re-review required. Previous note: Twelve regression cases for read revocation and start authorization across asynchronous scenario resolution; QA locally used small auxiliary stubs."
+    },
+    {
+      "path": "tests/detroid-comparison-final-access.test.mjs",
+      "from": "9c4fcb723eac4c25b902cd6a0f020c35de8866dd",
+      "action": "IMPORT_WITH_SERVICE_FIX",
+      "reason": "Regression for final-policy permission revocation"
+    },
+    {
+      "path": "tests/detroid-exploration-presentation-service.test.mjs",
+      "from": "eef6e84519a953d1e6195a11f19ed5c798417c6f",
+      "action": "IMPORT_WITH_EXPLORATION",
+      "reason": "Privacy and revision checks for private exploration"
+    },
+    {
+      "path": "tests/detroid-front1-handoff-check.test.mjs",
+      "from": "fefa941baebee7058360ddd914cc69a1b19a423e",
+      "action": "OPTIONAL_DEVELOPER_GATE_TEST",
+      "reason": "Offline synthetic-git QA for companion gate."
+    },
+    {
+      "path": "tests/detroid-front1-handoff-manifest.test.mjs",
+      "from": "d05d2debc9656cb70d4cfd33e5add7728c2ba219",
+      "action": "IMPORT_TEST_AFTER_REVIEW",
+      "reason": "Regression for front1 code; import together with the code it covers."
+    },
+    {
+      "path": "tests/detroid-legacy-exploration-access.test.mjs",
+      "from": "14e93767af4f37e7dd2f564522ba4f78d3449c62",
+      "action": "IMPORT_WITH_LEGACY_AUTH_FIX",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (98eb37b -> 14e9376); re-review required. Previous note: 13 regression tests use completed FIRST_CHAPTER and the original attemptService; red 2/13 before, green 13/13 after the fix with local auxiliary stubs."
+    },
+    {
+      "path": "tests/detroid-motor-scale.test.mjs",
+      "from": "f0646e063ad6e3ea35375fda14742a2f841081f9",
+      "action": "IMPORT_TEST_AFTER_REVIEW",
+      "reason": "Regression for front1 code; import together with the code it covers."
+    },
+    {
+      "path": "tests/detroid-private-boundary-matrix.test.mjs",
+      "from": "3dc8f4f4b78b64414cfbd493626cc41b102f0359",
+      "action": "IMPORT_AFTER_REVIEW",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (c24bbde -> 3dc8f4f); re-review required. Previous note: Shared three-service strict auth guard"
+    },
+    {
+      "path": "tests/detroid-private-read-services.test.mjs",
+      "from": "a968c43b5d7379586a496bd3c35f32602ca80a62",
+      "action": "IMPORT_WITH_READ_FACADE",
+      "reason": "Regress missing policy, redaction, cross-tenant isolation, concurrency and stale revisions."
+    }
+  ],
+  "different": [
+    {
+      "path": "lib/detroid/attempt-service.ts",
+      "from": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+      "action": "RECONCILE_LIVE_ACCESS_AND_LEGACY_EXPLORATION",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (6e67c6f -> ecfbc51); re-review required. Previous note: Supersedes prior front1 attempt-service fix; now strict active/read checks and post-scenario authorization plus legacy exploration rechecks. Do not override unrelated modifications in front6 without diff.",
+      "destination": "dfb69b45c796862bad9573f39b07b33186fb01db"
+    },
+    {
+      "path": "lib/detroid/causal-audit-service.ts",
+      "from": "1b7969ee77ed00f19c56f186bcec4faec9ea9b02",
+      "action": "APPLY_STRICT_ACTOR_FIX",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (620c090 -> 1b7969e); re-review required. Previous note: Destination accepts truthy actor.active, source enforces ===true",
+      "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412"
+    },
+    {
+      "path": "lib/detroid/engine.ts",
+      "from": "372a2737abf67cdc645087520cb770769ad0d133",
+      "action": "RECONCILE_AFTER_REVIEW",
+      "reason": "Destination holds a different blob; diff both sides and preserve unrelated front6 work.",
+      "destination": "c39e8338ec4011bb26877fd21563c11308b58c10"
+    },
+    {
+      "path": "lib/detroid/retrospective.ts",
+      "from": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+      "action": "RECONCILE_AFTER_REVIEW",
+      "reason": "Destination holds a different blob; diff both sides and preserve unrelated front6 work.",
+      "destination": "9e19e4e7f973b38201217d9bde85be80bc09864e"
+    },
+    {
+      "path": "lib/detroid/saved-comparison-service.ts",
+      "from": "332f1567a4a0e16b308970703dad815b6bbc09b0",
+      "action": "APPLY_FINAL_ACCESS_RECHECK",
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (1f1e3b7 -> 332f156); re-review required. Previous note: Destination lacks post-policy permission recheck on both attempts",
+      "destination": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126"
+    },
+    {
+      "path": "tests/detroid-comparison-policy-hardening.test.mjs",
+      "from": "ef0b32c65a9bef98737c66cfb17db56628d8258a",
+      "action": "REPLACE_BROKEN_FIXTURE_AFTER_DIFF",
+      "reason": "Destination uses invalid stub Scenario; source runs FIRST_CHAPTER and validates real metrics",
+      "destination": "c58b6ac29f0a8df19b5217f06507f1393071bb38"
+    },
+    {
+      "path": "tests/detroid-integration-contracts.test.mjs",
+      "from": "58fafa72354e39a08963572ad631aa636d98c265",
+      "action": "PRESERVE_DESTINATION; IMPORT_FRONT1_UNDER_DISTINCT_PATH_IF_NEEDED",
+      "reason": "Destination adds extensive cross-front contract tests; blindly replacing destroys those",
+      "destination": "bffd3cfce0d85170f232bcbd06804d934056a6c7"
+    }
+  ],
+  "unchanged": [
+    "lib/detroid/causal-analysis.ts",
+    "lib/detroid/causal-audit.ts",
+    "lib/detroid/comparison-presentation-service.ts",
+    "lib/detroid/comparison-presentation.ts",
+    "lib/detroid/comparison-snapshot.ts",
+    "lib/detroid/exploration-presentation.ts",
+    "lib/detroid/saved-comparison.ts",
+    "tests/detroid-attempt-comparison-lifecycle.test.mjs",
+    "tests/detroid-causal-analysis.test.mjs",
+    "tests/detroid-causal-audit-service.test.mjs",
+    "tests/detroid-causal-audit.test.mjs",
+    "tests/detroid-comparison-presentation-service.test.mjs",
+    "tests/detroid-comparison-presentation.test.mjs",
+    "tests/detroid-comparison-signals.test.mjs",
+    "tests/detroid-comparison-snapshot-service.test.mjs",
+    "tests/detroid-comparison-snapshot-structure.test.mjs",
+    "tests/detroid-comparison-snapshot.test.mjs",
+    "tests/detroid-exploration-presentation.test.mjs",
+    "tests/detroid-saved-comparison-service.test.mjs"
+  ],
+  "guardrails": [
+    "Read destination ref again before writes; abort when HEAD or any destination blob SHA differs.",
+    "Apply only on feature branch feat/detroid-chat-06-integracion by owning integration workstream.",
+    "Do not edit detroid, main, public routes, PostgreSQL/RLS, Stripe or production.",
+    "All scenarios remain immutable simulation rules; never issue certificates automatically.",
+    "Run complete Next typecheck, build, all relevant tests, auth/tenant RLS and Android/web QA before integration approval.",
+    "No files were copied or merged by creating this manifest."
+  ]
+}

@@ -59,6 +59,7 @@ export function explore(scenario:Scenario,original:Command[],input:ExplorationIn
  if(!allowed)throw Error('EXPLORATION_FORBIDDEN');
  const baseline=replay(scenario,original);
  if(!baseline.finished)throw Error('ATTEMPT_NOT_FINISHED');
+ if(!input||typeof input!=='object')throw Error('INVALID_EXPLORATION');
  if(!Number.isSafeInteger(input.forkSequence)||input.forkSequence<1||input.forkSequence>baseline.events.length)throw Error('INVALID_FORK');
  // Empty commands opens the authorized fork with its options, without revealing successors.
  if(!Array.isArray(input.commands)||input.commands.length>scenario.nodes.length)throw Error('INVALID_EXPLORATION');
@@ -68,13 +69,19 @@ export function explore(scenario:Scenario,original:Command[],input:ExplorationIn
  let alternative=replay(scenario,commands);
  const ids=new Set(baseline.events.map(event=>event.requestId));
  for(const command of input.commands){
+  if(!command||typeof command!=='object')throw Error('INVALID_EXPLORATION');
   if(ids.has(command.requestId))throw Error('EXPLORATION_REQUEST_REUSED');
   ids.add(command.requestId);
   alternative=decide(scenario,commands,command);commands.push(clean(command));
  }
  if(input.commands.length&&input.commands[0].choice===baseline.events[input.forkSequence-1].choice)throw Error('UNCHANGED_FORK');
+ const comparison=alternative.finished?Object.keys(baseline.metrics).map(metric=>{
+  const difference=alternative.metrics[metric]-baseline.metrics[metric];
+  if(!Number.isFinite(difference))throw Error('EXPLORATION_OVERFLOW');
+  return {metric,original:baseline.metrics[metric],alternative:alternative.metrics[metric],difference};
+ }):null;
  return {kind:'exploration' as const,grantsIndependentEvidence:false as const,forkSequence:input.forkSequence,
   journey:journey(scenario,commands),
   // Comparing end outcomes against an incomplete branch would imply equivalence.
-  comparison:alternative.finished?Object.keys(baseline.metrics).map(metric=>({metric,original:baseline.metrics[metric],alternative:alternative.metrics[metric],difference:alternative.metrics[metric]-baseline.metrics[metric]})):null};
+  comparison};
 }
