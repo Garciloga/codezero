@@ -123,3 +123,24 @@
  .comparisonDesktop{display:block!important}
  .comparisonMobileCards,.comparisonMobilePeriod{display:none!important}
 }
+
+
+/* The only allowed enterprise heatmap scope is existing whole-organization
+ * daily activity totals. Color is redundant with explicit text in every tile. */
+.organizationHeatmapGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,82px),1fr));gap:9px;list-style:none;margin:16px 0;padding:0}
+.organizationHeatmapCell{display:grid;align-content:center;gap:8px;min-width:0;min-height:82px;padding:11px 9px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-paper);overflow-wrap:anywhere}
+.organizationHeatmapCell time{font-size:.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.organizationHeatmapCell span{font-size:.74rem;color:var(--orbit-ink);line-height:1.35}
+.organizationHeatmapCell[data-level='0']{background:var(--vivo-soft);border-style:solid}
+.organizationHeatmapCell[data-level='1']{background:color-mix(in srgb,var(--orbit-accent) 10%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='2']{background:color-mix(in srgb,var(--orbit-accent) 19%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='3']{background:color-mix(in srgb,var(--orbit-accent) 29%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='4']{background:color-mix(in srgb,var(--orbit-accent) 40%,var(--orbit-paper))}
+.organizationHeatmapCell[data-level='missing']{background:var(--orbit-paper);border-style:dashed}
+@media(max-width:640px){
+ .organizationHeatmapGrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,73px),1fr));gap:8px}
+ .organizationHeatmapCell{min-height:84px;padding:10px 8px}
+}
+@media print{
+ .organizationHeatmapCell{print-color-adjust:exact;-webkit-print-color-adjust:exact;break-inside:avoid}
+}
