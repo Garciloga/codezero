@@ -331,7 +331,7 @@
       "phase": "Android",
       "title": "Superficies y navegación web adaptadas a móvil",
       "status": "partial",
-      "evidence": "Prisma elige etapas en ancho compacto y conserva elección manual; faltan layout/scroll medidos y pruebas Android.",
+      "evidence": "Prisma elige etapas en ancho compacto y conserva elección manual; faltan layout/scroll medidos y pruebas Android. Nueva mejora parcial: mapa personal de competencias y movilidad con tarjetas móviles, y modal que no retiene selección de un filtro anterior. QA visual real, sesión integrada y APK aún pendientes.",
       "implementation": "partial"
     },
     {
