@@ -62,6 +62,9 @@ jobs:
       - name: Position progression and project gate checks
         run: node scripts/position-db-check.mjs
 
+      - name: P0 discounts, ticket snapshot and company assignment (disposable PostgreSQL)
+        run: npm run test:p0:db
+
       - name: Verify graded learning SQL RPCs on isolated PostgreSQL
         run: node scripts/verified-learning-rpc-db-check.mjs
 
