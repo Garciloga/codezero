@@ -22,7 +22,8 @@ const mandatory=['p0-commercial-policy.test.mjs','p0-discount-authoring.test.mjs
  'p0-discount-reservation-sql.test.mjs','p0-position-sql-guard.test.mjs',
  'p0-review-route-guards.test.mjs','p0-mixed-route-guards.test.mjs',
  'p0-advanced-route-guards.test.mjs','p0-stripe-test-coupon.test.mjs',
- 'p0-stripe-coupon-route-guards.test.mjs','p0-manual-gate-status.test.mjs'];
+ 'p0-stripe-coupon-route-guards.test.mjs','p0-manual-gate-status.test.mjs',
+ 'p0-strict-timestamp.test.mjs'];
 const missing=mandatory.filter(n=>!testPaths.includes('tests/'+n));
 if(missing.length)results.push({gate:'Required P0 tests present',status:'BLOCKED',missing});
 else results.push({gate:'Required P0 tests present',status:'PASS',count:testPaths.length});
