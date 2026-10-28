@@ -216,7 +216,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <button type="button" onClick={fit}>{t.fit}</button>
     <button type="button" onClick={resetToCurrent}>{t.center}</button>
     </>}
-    {presentation==='canvas'&&<button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>}
+    {canShowChoices&&knownChoicePage.total>0&&<button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>}
    </div>
    {presentation==='canvas'&&<div className={styles.causalFilters} role="group" aria-label={t.causalFilters}>
     <button type="button" aria-pressed={causalMode==='all'} onClick={()=>setCausalMode('all')}>{t.causalAll}</button>
@@ -244,6 +244,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    <div className={styles.legend} aria-label={t.path}>
     <span><i className={styles.pathKey} aria-hidden="true"/> {t.path}</span>
     <span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>
+    {canShowChoices&&knownChoicePage.total>0&&<span><i className={styles.choiceKey} aria-hidden="true"/> {t.choiceUnobserved}</span>}
    </div>
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
    <div className={styles.canvasLayout}>
@@ -277,7 +278,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
          'M '+x1+' '+y1+' C '+(x1+24)+' '+y1+', '+(x2-24)+' '+y2+', '+x2+' '+y2;
         return <path key={link.kind+':'+link.from+':'+link.to} className={cause?(link.from===selected||link.to===selected?styles.causalSelected:styles.causalLine):styles.pathLine} d={d} fill="none" markerEnd={'url(#'+markerId+')'}/>;
        })}
-       {knownChoices.map((choice,index)=>{const from=point(total-1-window.start);return <path key={'choice:'+choice.id} className={styles.causalLine}
+       {knownChoices.map((choice,index)=>{const from=point(total-1-window.start);return <path key={'choice:'+choice.id} className={styles.choiceLine}
         d={'M '+(from.x+NODE_WIDTH)+' '+(from.y+NODE_HEIGHT/2)+' C '+width+' '+(from.y+NODE_HEIGHT/2)+', '+width+' '+(100+index*70)+', '+(width+20)+' '+(100+index*70)} fill="none"/>;})}
       </svg>
       {knownChoices.map((choice,index)=><div className={styles.availableChoice} key={choice.id} style={{left:width+20,top:74+index*70,width:NODE_WIDTH}}><small>{t.knownOption}</small><strong>{choice.label}</strong></div>)}

@@ -137,3 +137,9 @@
 .causalNavigator button{min-height:44px;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint);padding:6px 10px;text-align:start;margin:3px;border-radius:9px}
 .causalNavigator button:hover{border-color:var(--tree-accent)}
 @media(max-width:560px){.causalNavigator button{width:100%;margin:4px 0}.causalNavigator li>span[aria-hidden]{display:none}}
+
+/* A possible choice is NOT an observed cause. Use a neutral dotted connector,
+ * with no causal arrowhead, severity color or implied future outcome. */
+.choiceLine{stroke:var(--tree-muted);stroke-width:2.1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.8}
+.choiceKey{width:28px;display:inline-block;border-top:3px dotted var(--tree-muted)}
+@media(prefers-contrast:more){.choiceLine{stroke-width:3;opacity:1}.choiceKey{border-top-width:4px}}
