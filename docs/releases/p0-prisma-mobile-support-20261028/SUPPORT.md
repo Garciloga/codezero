@@ -11,3 +11,7 @@ Migración nueva extrae únicamente el contrato del trigger p0_ticket_plan_at_cr
 GARCILOGA_P0_TICKET_HISTORY queda opt-in sandbox hasta instalar SQL aislado y revisar. Si falta snapshot no se inventa el plan antiguo. Estados/respuestas/historial y controles existentes se conservan.
 
 Validaciones pendientes: Auth/Storage reales, transacciones multiconexión, navegador/Android y permisos del despliegue real. Usuarios/datos reales intactos.
+
+## Cierre de código de la continuación
+
+Referencia actual: FINAL-SCOPE.md, CHECKPOINT.md y scope-validation.json. Se conservan los estados externos pendientes (aprobaciones, dispositivos, certificación y publicación) separados del porcentaje de implementación. No se activaron funciones públicas, pagos ni artefactos nuevos.

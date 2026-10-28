@@ -22,3 +22,7 @@ Código preparado: launchers Prisma nativos Android/iOS, opt-in sólo de desarro
 ## Actualización de la continuación
 
 Launchers Prisma preparados en Android/iOS: Android usa -PprismaWidgetPreview=true sólo en debug; release conserva PRISMA_WIDGET_PREVIEW=false. Swift requiere DEBUG y PRISMA_WIDGET_PREVIEW en app y extensión; no se añade por defecto a project.yml. La URI iOS exacta garciloga://prisma se valida sin usuario, contraseña, puerto, query ni fragmento; la apertura en frío se conserva hasta crear WKWebView. Ambos abren /detroid/experiencia sin IDs ni nuevos datos privados. Esto no es un APK/App Store distribuible: Gradle/Kotlin, Swift/Xcode y dispositivos no se ejecutaron.
+
+## Cierre de código de la continuación
+
+Referencia actual: FINAL-SCOPE.md, CHECKPOINT.md y scope-validation.json. Se conservan los estados externos pendientes (aprobaciones, dispositivos, certificación y publicación) separados del porcentaje de implementación. No se activaron funciones públicas, pagos ni artefactos nuevos.

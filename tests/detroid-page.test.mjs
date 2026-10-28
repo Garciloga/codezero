@@ -21,6 +21,7 @@ function fixture(){
   '../../lib/localization/detroid':{detroidCopy},
   '../components/detroid-player':{default:()=>null},
   '../components/p0/prisma-starter-dashboard':{default:()=>null},
+  '../../lib/detroid/chapter-runtime':loadTs('lib/detroid/chapter-runtime.ts'),
   '../../lib/detroid/starter-dashboard':loadTs('lib/detroid/starter-dashboard.ts'),
  };
  const code=ts.transpileModule(readFileSync('app/detroid/page.tsx','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,target:ts.ScriptTarget.ES2022}}).outputText;

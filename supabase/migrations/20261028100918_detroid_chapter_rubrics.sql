@@ -1,0 +1,127 @@
+-- Prepared only. CLI generation failed on read-only home configuration.
+-- Depends on canonical Detroid attempts/academic and role-training migrations.
+-- This registers INACTIVE definitions only: no publication, approvals or certificates.
+create table codezero_private.detroid_chapter_rubrics(
+ scenario_id text not null,scenario_version integer not null check(scenario_version>=2),
+ activity_key text not null unique references public.learning_activity_catalog(content_key),
+ rubric_version text not null,competencies text[] not null check(cardinality(competencies) between 1 and 3),
+ terminal_pairs jsonb not null check(jsonb_typeof(terminal_pairs)='array'),
+ binding_hash text not null check(binding_hash ~ '^[a-f0-9]{64}$'),
+ approved boolean not null default false,approved_by uuid references public.profiles(id),approved_at timestamptz,
+ primary key(scenario_id,scenario_version),
+ check(not approved or (approved_by is not null and approved_at is not null))
+);
+alter table codezero_private.detroid_chapter_rubrics enable row level security;
+revoke all on codezero_private.detroid_chapter_rubrics from public,anon,authenticated,service_role;
+grant select on codezero_private.detroid_chapter_rubrics to service_role;
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch02-evidence-v2','common','Prisma · Preguntar antes de actuar','deliverable',array['diagnosis','communication','data']::text[],'detroid-ch2-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch02-discovery',2,'detroid-ch02-evidence-v2','detroid-ch2-observations-v2',array['diagnosis','communication','data']::text[],'[{"node":"verification","choice":"measured"},{"node":"verification","choice":"headline"}]'::jsonb,'004b329c724f82cbb83fb3b966a955678c8c0f54cc57df540a76b6f5fe52c40f');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch03-evidence-v2','common','Prisma · Contrastar información','deliverable',array['data','diagnosis','documentation']::text[],'detroid-ch3-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch03-evidence',2,'detroid-ch03-evidence-v2','detroid-ch3-observations-v2',array['data','diagnosis','documentation']::text[],'[{"node":"audit","choice":"trace"},{"node":"audit","choice":"summary"}]'::jsonb,'4084e06a2159e331607988ddb6dbf12f507911bf0abcd8c8f660c79efeeba058');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch04-evidence-v2','common','Prisma · Síntomas y causas','deliverable',array['diagnosis','planning','data']::text[],'detroid-ch4-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch04-root-causes',2,'detroid-ch04-evidence-v2','detroid-ch4-observations-v2',array['diagnosis','planning','data']::text[],'[{"node":"audit","choice":"cohort"},{"node":"audit","choice":"speed"}]'::jsonb,'60639e9e3f66542b16be2856a64e337e1582144c451dfafefcfb84f23218ed5a');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch05-evidence-v2','common','Prisma · Hipótesis alternativas','deliverable',array['diagnosis','data','planning']::text[],'detroid-ch5-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch05-rival-hypotheses',2,'detroid-ch05-evidence-v2','detroid-ch5-observations-v2',array['diagnosis','data','planning']::text[],'[{"node":"review","choice":"portfolio"},{"node":"review","choice":"decision"}]'::jsonb,'91dfdf08fa625235fbbbbf1d074812f7238e42426693e14207ba7aa1892c2f8f');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch06-evidence-v2','common','Prisma · Comprobar el diagnóstico','deliverable',array['data','technical','documentation']::text[],'detroid-ch6-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch06-diagnostic-test',2,'detroid-ch06-evidence-v2','detroid-ch6-observations-v2',array['data','technical','documentation']::text[],'[{"node":"readout","choice":"bounded"},{"node":"readout","choice":"decision"}]'::jsonb,'c8f3ea81ee4bf36abbdd537209e4d9b5749ead4645e91d6783643923eeeca384');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch07-evidence-v2','common','Prisma · Impacto y urgencia','deliverable',array['prioritization','planning','communication']::text[],'detroid-ch7-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch07-impact-urgency',2,'detroid-ch07-evidence-v2','detroid-ch7-observations-v2',array['prioritization','planning','communication']::text[],'[{"node":"followup","choice":"transparent"},{"node":"followup","choice":"conditional"}]'::jsonb,'172897dd3b28bb5467e582063a8ac96111e2ea7f53a04269a8934242ecd98bb2');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch08-evidence-v2','common','Prisma · Capacidad y compromisos','deliverable',array['prioritization','planning','collaboration']::text[],'detroid-ch8-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch08-capacity-commitments',2,'detroid-ch08-evidence-v2','detroid-ch8-observations-v2',array['prioritization','planning','collaboration']::text[],'[{"node":"audit","choice":"ledger"},{"node":"audit","choice":"conditional"}]'::jsonb,'574b3a5dd7e54eb6be6aa8f93627c8f067c62f67bb5946a750cf53c9e3bb7145');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch09-evidence-v2','common','Prisma · Plan defendible','deliverable',array['planning','data','negotiation']::text[],'detroid-ch9-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch09-defensible-plan',2,'detroid-ch09-evidence-v2','detroid-ch9-observations-v2',array['planning','data','negotiation']::text[],'[{"node":"review","choice":"defend"},{"node":"review","choice":"conditional"}]'::jsonb,'a828df14857e38e39eba7fc4623837742c70da779c32bd97afd435d3475627b5');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch10-evidence-v2','common','Prisma · Preparar la solución','deliverable',array['technical','planning','documentation']::text[],'detroid-ch10-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch10-solution-readiness',2,'detroid-ch10-evidence-v2','detroid-ch10-observations-v2',array['technical','planning','documentation']::text[],'[{"node":"handoff","choice":"release-dossier"},{"node":"handoff","choice":"limited-handoff"}]'::jsonb,'48fca63914705c72e94507cf20b0d5ead73a0886dd4b583ebca63dd2e62ad483');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch11-evidence-v2','common','Prisma · Entregar con calidad','deliverable',array['technical','documentation','collaboration']::text[],'detroid-ch11-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch11-quality-delivery',2,'detroid-ch11-evidence-v2','detroid-ch11-observations-v2',array['technical','documentation','collaboration']::text[],'[{"node":"handoff","choice":"evidence-pack"},{"node":"handoff","choice":"limited-pack"}]'::jsonb,'9497e8451d63346f4e4a722f507e1000324d15ba740816a2c25f695a5f7f957a');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch12-evidence-v2','common','Prisma · Verificar resultados','deliverable',array['data','diagnosis','documentation']::text[],'detroid-ch12-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch12-verify-results',2,'detroid-ch12-evidence-v2','detroid-ch12-observations-v2',array['data','diagnosis','documentation']::text[],'[{"node":"review","choice":"method"},{"node":"review","choice":"future"}]'::jsonb,'452af26779f015df6dacf741d9188cfd122bfbb3d14596b554d0614c71d56dee');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch13-evidence-v2','common','Prisma · Dependencias','deliverable',array['collaboration','planning','prioritization']::text[],'detroid-ch13-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch13-dependencies',2,'detroid-ch13-evidence-v2','detroid-ch13-observations-v2',array['collaboration','planning','prioritization']::text[],'[{"node":"review","choice":"audit"},{"node":"review","choice":"bounded"}]'::jsonb,'4fc5c914f4ee5d61316cd8eeb3e86cc5c72b24fbd361d8d6a368025045836cdd');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch14-evidence-v2','common','Prisma · Negociar alcance','deliverable',array['negotiation','communication','planning']::text[],'detroid-ch14-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch14-scope-negotiation',2,'detroid-ch14-evidence-v2','detroid-ch14-observations-v2',array['negotiation','communication','planning']::text[],'[{"node":"audit","choice":"ledger"},{"node":"audit","choice":"option-log"}]'::jsonb,'2d349b733a7022eadea6a50737a0ff073b7d5d7e66234f03ace92d80a6e83dca');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch15-evidence-v2','common','Prisma · Comunicar acuerdos','deliverable',array['communication','documentation','collaboration']::text[],'detroid-ch15-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch15-communicate-agreements',2,'detroid-ch15-evidence-v2','detroid-ch15-observations-v2',array['communication','documentation','collaboration']::text[],'[{"node":"audit","choice":"traceable"},{"node":"audit","choice":"bounded"}]'::jsonb,'f05773f72ecf7b6fac3b6986853ef08b0bf48a66f61a2999d99d52a1fc026df5');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch16-evidence-v2','common','Prisma · Identificar impactos','deliverable',array['diagnosis','data','planning']::text[],'detroid-ch16-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch16-impact-identification',2,'detroid-ch16-evidence-v2','detroid-ch16-observations-v2',array['diagnosis','data','planning']::text[],'[{"node":"audit","choice":"human-review"},{"node":"audit","choice":"ongoing-review"}]'::jsonb,'1c86f5a2d948622b710c1a40f22e078d4f94fb9fb155ef0da9608489572f1952');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch17-evidence-v2','common','Prisma · Recuperar la situación','deliverable',array['diagnosis','deescalation','planning']::text[],'detroid-ch17-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch17-recovery',2,'detroid-ch17-evidence-v2','detroid-ch17-observations-v2',array['diagnosis','deescalation','planning']::text[],'[{"node":"audit","choice":"verified"},{"node":"audit","choice":"conditional"}]'::jsonb,'696b2ae2f9b6ea0d8f018f5d003801372cb4be53a7c351b2677fc602fe5afeb4');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch18-evidence-v2','common','Prisma · Cambiar el proceso','deliverable',array['diagnosis','technical','documentation']::text[],'detroid-ch18-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch18-change-process',2,'detroid-ch18-evidence-v2','detroid-ch18-observations-v2',array['diagnosis','technical','documentation']::text[],'[{"node":"audit","choice":"sustain"},{"node":"audit","choice":"staged"}]'::jsonb,'c11de23a6feddac6e3ea43ff93338d75dcf7c9c0eeb7ec1ee81a5f6262dd7477');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch19-evidence-v2','common','Prisma · Intereses y evidencia','deliverable',array['diagnosis','data','planning']::text[],'detroid-ch19-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch19-interests-evidence',2,'detroid-ch19-evidence-v2','detroid-ch19-observations-v2',array['diagnosis','data','planning']::text[],'[{"node":"review","choice":"passport"},{"node":"review","choice":"next-step"}]'::jsonb,'cdff4cb4125c67cabfb32b5818f5c9b870b2f694d4698fa0965e5cc3c8cb5306');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch20-evidence-v2','common','Prisma · Caso puente','deliverable',array['communication','diagnosis','negotiation']::text[],'detroid-ch20-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch20-bridge-case',2,'detroid-ch20-evidence-v2','detroid-ch20-observations-v2',array['communication','diagnosis','negotiation']::text[],'[{"node":"audit","choice":"portfolio"},{"node":"audit","choice":"explore"}]'::jsonb,'5fae4c163435833c4f28d6e6cb045200c1de6d8315d82271dbab9efb23349463');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch21-evidence-v2','common','Prisma · Revisar la exploración','deliverable',array['diagnosis','documentation','planning']::text[],'detroid-ch21-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch21-review-exploration',2,'detroid-ch21-evidence-v2','detroid-ch21-observations-v2',array['diagnosis','documentation','planning']::text[],'[{"node":"audit","choice":"reviewed"},{"node":"audit","choice":"provisional"}]'::jsonb,'3256f7c7120e7d6743a3e88129a84894dc289f919a3be79e7990ea2f26c57e9b');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch22-evidence-v2','common','Prisma · Proyecto integrador','deliverable',array['planning','technical','collaboration']::text[],'detroid-ch22-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch22-integrative-project',2,'detroid-ch22-evidence-v2','detroid-ch22-observations-v2',array['planning','technical','collaboration']::text[],'[{"node":"audit","choice":"human-gate"},{"node":"audit","choice":"followup"}]'::jsonb,'b2d19dc318ae8b2e8053fb48d5a450f26b4333d05185a450dba8a0861a861dc4');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch23-evidence-v2','common','Prisma · Caso nuevo','deliverable',array['diagnosis','data','planning']::text[],'detroid-ch23-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch23-unseen-transfer-case',2,'detroid-ch23-evidence-v2','detroid-ch23-observations-v2',array['diagnosis','data','planning']::text[],'[{"node":"audit","choice":"novel-review"},{"node":"audit","choice":"another-case"}]'::jsonb,'ba7962f6eaf518e37b3dc97d544c30925b358a86fc95fe39aa98c5a805c48f54');
+insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active) values('detroid-ch24-evidence-v2','common','Prisma · Plan de desarrollo','deliverable',array['planning','documentation','communication']::text[],'detroid-ch24-observations-v2',false) on conflict(content_key) do nothing;
+insert into codezero_private.detroid_chapter_rubrics(scenario_id,scenario_version,activity_key,rubric_version,competencies,terminal_pairs,binding_hash) values('detroid-ch24-development-plan',2,'detroid-ch24-evidence-v2','detroid-ch24-observations-v2',array['planning','documentation','communication']::text[],'[{"node":"review","choice":"individual-plan"},{"node":"review","choice":"reversible-plan"}]'::jsonb,'fbac04f970d12bb337c2ecf9abc99256f3a9ca85d7c184df7425062b975c8ed2');
+-- A narrowly scoped lock reader avoids granting UPDATE solely for FOR SHARE.
+create function codezero_private.lock_detroid_chapter_rubric(p_id text,p_version integer)
+returns setof codezero_private.detroid_chapter_rubrics language sql security definer set search_path='' as $$
+ select * from codezero_private.detroid_chapter_rubrics where scenario_id=p_id and scenario_version=p_version for share;
+$$;
+revoke all on function codezero_private.lock_detroid_chapter_rubric(text,integer) from public,anon,authenticated;
+grant execute on function codezero_private.lock_detroid_chapter_rubric(text,integer) to service_role;
+create or replace function public.submit_detroid_chapter_evidence(p_actor uuid,p_attempt text,p_expected bigint,p_request uuid,p_draft text,p_assistance text,p_binding_hash text)
+returns jsonb language plpgsql security invoker set search_path='' as $$
+declare
+ source codezero_private.detroid_attempts%rowtype;
+ link codezero_private.detroid_academic_submissions%rowtype;
+ submission public.learning_practice_submissions%rowtype;
+ activity public.learning_activity_catalog%rowtype;
+ binding codezero_private.detroid_chapter_rubrics%rowtype; zero_scores jsonb;
+begin
+ perform 1 from public.profiles where id=p_actor and status='active' and (plan_name in ('pro','enterprise') or role in ('owner','admin')) for share;
+ if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
+ if p_request is null or p_draft is null or char_length(btrim(p_draft)) not between 120 and 24000
+  or p_assistance is null or p_assistance not in ('guided','independent') then raise exception 'INVALID_EVIDENCE_SUBMISSION';end if;
+ select * into source from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor for update;
+ if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
+ select * into binding from codezero_private.lock_detroid_chapter_rubric(source.scenario_id,source.scenario_version);
+ if not found or not binding.approved or binding.binding_hash is distinct from p_binding_hash then raise exception 'DETROID_ACTIVITY_UNAVAILABLE';end if;
+ -- Lock ordering matches submit_training_practice (request advisory lock, then
+ -- submission). The attempt row serializes distinct requests for the same case.
+ perform pg_advisory_xact_lock(hashtextextended(p_request::text,0));
+ select * into link from codezero_private.detroid_academic_submissions where submission_id=p_request;
+ if found then
+  select * into submission from public.learning_practice_submissions where id=p_request;
+  if link.owner_id is distinct from p_actor or link.attempt_id is distinct from p_attempt
+   or link.source_revision is distinct from p_expected or submission.draft is distinct from p_draft
+   or submission.assistance is distinct from p_assistance then raise exception 'REQUEST_CONFLICT';end if;
+ else
+  if source.revision is distinct from p_expected then raise exception 'REVISION_CONFLICT';end if;
+  if exists(select 1 from codezero_private.detroid_academic_submissions where attempt_id=p_attempt) then raise exception 'DETROID_ALREADY_SUBMITTED';end if;
+  if exists(select 1 from public.learning_practice_submissions where id=p_request) then raise exception 'REQUEST_CONFLICT';end if;
+  if jsonb_array_length(source.commands)=0 or not exists(select 1 from jsonb_array_elements(binding.terminal_pairs) b where b->>'node'=source.commands->-1->>'node' and b->>'choice'=source.commands->-1->>'choice') then raise exception 'ATTEMPT_NOT_FINISHED';end if;
+  select * into activity from public.learning_activity_catalog where content_key=binding.activity_key for share;
+  if not found or not activity.active or activity.kind<>'deliverable' or activity.version<>binding.rubric_version or activity.competencies is distinct from binding.competencies then raise exception 'DETROID_ACTIVITY_UNAVAILABLE';end if;
+  select jsonb_object_agg(k,0) into zero_scores from unnest(binding.competencies) k;
+  perform public.submit_training_practice(p_actor,activity.id,p_request,null,p_draft,
+   zero_scores,p_assistance,'[]'::jsonb,'[]'::jsonb,null);
+  insert into codezero_private.detroid_academic_submissions(submission_id,attempt_id,owner_id,source_revision,source_commands,scenario_id,scenario_version,activity_key,observation_mapping_version)
+  values(p_request,p_attempt,p_actor,source.revision,source.commands,source.scenario_id,source.scenario_version,activity.content_key,binding.rubric_version) returning * into link;
+ end if;
+ return jsonb_build_object('submissionId',link.submission_id,'attemptId',link.attempt_id,'sourceRevision',link.source_revision,
+  'submittedAt',link.submitted_at,'reviewState',case when exists(select 1 from public.learning_evidence_history where submission_id=link.submission_id and review_source in ('manager','admin')) then 'reviewed' else 'pending_human_review' end,'activityKey',link.activity_key);
+end;
+$$;
+revoke all on function public.submit_detroid_chapter_evidence(uuid,text,bigint,uuid,text,text,text) from public,anon,authenticated;
+grant execute on function public.submit_detroid_chapter_evidence(uuid,text,bigint,uuid,text,text,text) to service_role;
+-- Stamp each new self/human review record from its immutable academic link;
+-- never update an old evidence row or infer a rubric from the current plan.
+create function codezero_private.detroid_stamp_chapter_rubric() returns trigger
+language plpgsql security invoker set search_path='' as $$
+declare v text;
+begin
+ select observation_mapping_version into v from codezero_private.detroid_academic_submissions where submission_id=new.submission_id and owner_id=new.user_id and activity_key=new.activity_key;
+ if v is null then select rubric_version into v from codezero_private.detroid_chapter_rubrics where activity_key=new.activity_key and approved;end if;
+ if v is not null and new.activity_key ~ '^detroid-ch(0[2-9]|1[0-9]|2[0-4])-evidence-v2$' then new.rubric_version=v;end if;
+ return new;
+end $$;
+revoke all on function codezero_private.detroid_stamp_chapter_rubric() from public,anon,authenticated;
+create trigger detroid_stamp_chapter_rubric before insert on public.learning_evidence_history for each row execute function codezero_private.detroid_stamp_chapter_rubric();

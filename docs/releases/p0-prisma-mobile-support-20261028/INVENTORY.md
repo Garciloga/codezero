@@ -33,3 +33,7 @@ El base_sha anunciado por #262 era otro (`6554070…`): no se usó como HEAD de 
 No hay conflictos Git sin resolver. Los pendientes funcionales anteriores son código pendiente, no QA pendiente.
 
 Relectura de PR: pr-sources.json. Durante esta sesión #267 avanzó de fbf6fb247b5d26c77e53945d6ef01b7221d2c770 a b7b70b14b216085f18387dc3b8f3536f9e913b2d por trabajo ajeno; no se modificó ni se incorporó su nueva documentación. Su vínculo se conserva sin sobrescrituras.
+
+## Cierre de código de la continuación
+
+Referencia actual: FINAL-SCOPE.md, CHECKPOINT.md y scope-validation.json. Se conservan los estados externos pendientes (aprobaciones, dispositivos, certificación y publicación) separados del porcentaje de implementación. No se activaron funciones públicas, pagos ni artefactos nuevos.

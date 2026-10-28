@@ -1,5 +1,5 @@
 import type {Actor,Attempt,Access} from './attempt-service.ts';
-import {FIRST_CHAPTER} from './campaign.ts';
+import {accessibleChapters} from './chapter-runtime.ts';
 
 export type PersonalIdentity={id:string;active:boolean;plan:string;role:string};
 /** Resolve from the verified server session, never request JSON or user_metadata.
@@ -7,8 +7,7 @@ export type PersonalIdentity={id:string;active:boolean;plan:string;role:string};
  * Internal sandbox reviewers preserve their existing preview access.
  */
 export function personalChapterEntitled(identity:PersonalIdentity,scenarioId:string,version:number){
- return identity.active===true&&scenarioId===FIRST_CHAPTER.id&&version===FIRST_CHAPTER.version&&
-  (['starter','pro','enterprise'].includes(identity.plan)||['owner','admin'].includes(identity.role));
+ return identity.active===true&&accessibleChapters(identity.plan,identity.role).some(c=>c.scenarioId===scenarioId&&c.version===version);
 }
 export function livePersonalAccess(resolve:()=>Promise<PersonalIdentity|null>){
  return async(actor:Actor,attempt:Attempt):Promise<Access>=>{

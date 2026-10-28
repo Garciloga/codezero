@@ -25,7 +25,7 @@ test('chapter publication remains sandbox-only and catalog remains immutable',()
  assert.match(publicCatalog,/return Object\.freeze\(\{/);
  assert.match(publicCatalog,/chapterNumber === 1 \? 'sandbox' as const : 'unreleased' as const/);
  assert.match(server,/CODEZERO_DETROID==='1'&&workspaceSandboxEnabled\(env\)/);
- assert.match(server,/const scenario=async\(id:string,version:number\)=>id===FIRST_CHAPTER\.id&&version===FIRST_CHAPTER\.version/);
+ assert.match(server,/personalChapterEntitled\(identity,id,version\)\?runtimeChapter\(id,version\):null/);
 });
 
 test('corporate persistence remains explicitly denied in the personal RPC adapter',()=>{

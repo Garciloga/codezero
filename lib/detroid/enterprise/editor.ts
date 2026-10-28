@@ -113,6 +113,7 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
         return {
           id: choice.id, label: text(choice.label, 400), next: choice.next,
           delta: metrics(choice.delta, trustedMetricKeys),
+          ...(choice.minimumMetrics===undefined?{}:{minimumMetrics:metrics(choice.minimumMetrics,trustedMetricKeys)}),
           ...(later === undefined ? {} : { later: later!.map(event => {
             if (!event || typeof event !== 'object') invalid();
             id(event.at);
@@ -152,7 +153,8 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
     for (const approvedChoice of node.choices) {
       const draftChoice = draftNode.choices.find(choice => choice.id === approvedChoice.id);
       if (!draftChoice || !preservesDestination(draftChoice.next,approvedChoice.next) ||
-          !sameDelta(draftChoice.delta,approvedChoice.delta)) invalid();
+          !sameDelta(draftChoice.delta,approvedChoice.delta)||
+          !sameDelta(draftChoice.minimumMetrics??{},approvedChoice.minimumMetrics??{})) invalid();
       const earlier = approvedChoice.later ?? [], actual = draftChoice.later ?? [];
       // Additional delayed observations are allowed at draft stage only if the
       // engine's reachability rule accepts them; existing effects stay immutable.

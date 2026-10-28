@@ -26,9 +26,10 @@
     },
     {
       "task": "Progresión transversal/gates runtime versionados",
-      "reference": "lib/detroid/scenarios/ending-gates.ts",
-      "developed": false,
-      "integrated": false
+      "reference": "lib/detroid/chapter-runtime.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Manifiesto de publicación, v2 condicional en 23 casos, progresión desde intentos persistidos, API y navegación. v1 intacto; capítulos no aprobados permanecen cerrados."
     },
     {
       "task": "Competencias canónicas",
@@ -45,9 +46,10 @@
     },
     {
       "task": "Gestión corporativa fuente y persistencia",
-      "reference": "lib/detroid/enterprise/team-simulation.ts",
+      "reference": "lib/detroid/enterprise/management-server.ts",
       "developed": true,
-      "integrated": false
+      "integrated": true,
+      "acceptance": "API y formularios conectados con servicios y RPC existentes de empresas, editorial, equipo y evaluación; transporte JWT del facilitador y RPC privado ligado al participante."
     },
     {
       "task": "Experiencia personal/corporativa visual",
@@ -95,9 +97,10 @@
     },
     {
       "task": "Control completo escrituras corporativas HTTP/UI",
-      "reference": "lib/detroid/enterprise/team-simulation.ts",
-      "developed": false,
-      "integrated": false
+      "reference": "app/api/detroid/management/route.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Contrato estricto, origen, límite de cuerpo/tasa, actor de sesión, permisos vivos por organización/equipo, CAS, idempotencia y confirmación desconocida sin reemitir otra operación."
     },
     {
       "task": "Evidencia/pasaporte privado",
@@ -113,9 +116,10 @@
     },
     {
       "task": "Auditoría/revocación fuentes corporativas",
-      "reference": "lib/detroid/enterprise/access.ts",
+      "reference": "lib/detroid/enterprise/management.ts",
       "developed": true,
-      "integrated": false
+      "integrated": true,
+      "acceptance": "Servicios y SQL canónicos mantienen auditoría y separación autor/revisor. Revalidación tras esperas; no permisos enviados por cliente. Panel consulta revisiones/auditoría autorizada."
     },
     {
       "task": "Reconciliación de migraciones",
@@ -151,9 +155,10 @@
     },
     {
       "task": "Rúbricas/mapeos de otros capítulos",
-      "reference": "lib/detroid/scenarios",
-      "developed": false,
-      "integrated": false
+      "reference": "lib/detroid/chapter-academics.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "23 definiciones versionadas, hash de escenario/rúbrica, migración inactiva, escritura genérica idempotente y revisión humana en Academia. Aprobación y publicación separadas del desarrollo."
     },
     {
       "task": "Entrega idempotente",

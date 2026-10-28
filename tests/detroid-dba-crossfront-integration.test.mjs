@@ -24,7 +24,7 @@ test('DBA RPC argument names match server-only attempt store adapter',()=>{
 
 test('academic evidence RPC arguments match adapter and require human review',()=>{
  assert.match(academicAdapter,/import 'server-only'/);
- assert.match(academicAdapter,/client\.rpc\('submit_detroid_case_evidence'/);
+ assert.match(academicAdapter,/client\.rpc\(rubric\?'submit_detroid_chapter_evidence':'submit_detroid_case_evidence'/);
  for(const arg of ['p_actor','p_attempt','p_expected','p_request','p_draft','p_assistance']){
   assert.ok(academicAdapter.includes(arg+':'),arg+' missing in academic adapter');
   assert.match(academicSQL,new RegExp('\\b'+arg+'\\b'));

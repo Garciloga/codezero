@@ -14,3 +14,7 @@ Rama: integration/p0-prisma-mobile-support-20261028. Sin producción ni Supabase
 9. Registrar candidato/pendientes y vincular #267. QA/E2E no son requisito de ingreso.
 
 Los porcentajes se calcularán sobre tareas explícitas en CHECKPOINT.md. Ningún resultado histórico se atribuye al nuevo SHA. El 27% histórico general de Prisma no se actualiza con este lote.
+
+## Cierre de código de la continuación
+
+Referencia actual: FINAL-SCOPE.md, CHECKPOINT.md y scope-validation.json. Se conservan los estados externos pendientes (aprobaciones, dispositivos, certificación y publicación) separados del porcentaje de implementación. No se activaron funciones públicas, pagos ni artefactos nuevos.

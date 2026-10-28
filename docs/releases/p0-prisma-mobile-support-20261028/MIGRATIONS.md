@@ -25,3 +25,13 @@ Comprobaciones locales disponibles:
 El CLI Supabase intentó generar el archivo de snapshot pero no puede crear su configuración en el home de sólo lectura de este entorno. Se preparó el archivo con timestamp UTC real y sin duplicar una migración existente; no fue un rechazo de aprobación del usuario.
 
 Rollback: ROLLBACK.md. Aprobación/DBA e instalación remota pendientes; no declarar aislamiento formalmente certificado por los tests locales.
+
+## Migración aditiva de capítulos · 20261028100918
+
+Archivo: supabase/migrations/20261028100918_detroid_chapter_rubrics.sql. Dependencias: esquema académico canónico, catálogo learning_activity_catalog, entrega/revisión académica, migración de intentos y source links académicos ya descritos arriba. No sustituye esas migraciones ni debe instalarse antes de ellas.
+
+Instalación preparada: revisar SQL y backup en una base aislada, comprobar contratos existentes, aplicar con el pipeline de migraciones autorizado, verificar 23 bindings no aprobados y actividades inactive. El despliegue de código puede anteceder la aprobación: por defecto no consulta ni escribe estas actividades inactivas. Ningún SQL de esta entrega se ejecutó remotamente.
+
+No contiene datos de clientes. Las claves son nuevas detroid-ch02..24-evidence-v2. Si una clave ya existe se conserva su catálogo; la escritura rechaza versiones/competencias discordantes. Una aprobación humana requiere revisar contenido/hash/competencias, modificar reviewStatus y manifiesto en código revisado y aprobar/activar el registro y actividad en una intervención DBA posterior autorizada. No se adjunta un script de autoaprobación.
+
+La CLI Supabase disponible falló al crear la migración por intentar escribir /home/agent/.supabase, ruta de sólo lectura. Se preparó el archivo con timestamp UTC sin ejecutar migraciones. Los logs de ese intento se conservan como evidencia; no se atribuye un resultado remoto PASS.

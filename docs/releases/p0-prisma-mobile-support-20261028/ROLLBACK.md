@@ -18,3 +18,11 @@ La cuarentena del APK debug NO debe revertirse para habilitar descargas. Se nece
 ## Actualización de la continuación
 
 Para retirar sólo esta continuación: mantener CODEZERO_DETROID_ACADEMY ausente/0; no compilar el flag Prisma de preview nativo. No hay migraciones nuevas ni datos que borrar. El APK histórico permanece en cuarentena.
+
+## Rollback del cierre de alcance
+
+Primero deshabilitar CODEZERO_DETROID_LABORATORY_WRITE y mantener capítulos nuevos pendientes; después revertir el commit de código de scope-validation.json con el procedimiento de revisión habitual, sin resetear trabajo ajeno. La desactivación no borra decisiones, tickets, entregas ni auditoría.
+
+Si se hubiera instalado la migración aditiva en una base aislada y fuera necesario retirar sus funciones, con revisión DBA: quitar el trigger detroid_stamp_chapter_rubric de learning_evidence_history; quitar public.submit_detroid_chapter_evidence(uuid,text,bigint,uuid,text,text,text), codezero_private.detroid_stamp_chapter_rubric() y codezero_private.lock_detroid_chapter_rubric(text,integer). Desactivar las actividades detroid-ch02..24-evidence-v2 y revocar aprobaciones nuevas; conservar registro de bindings, learning_activity_catalog, source links y evidencia académica mientras existan referencias. No usar CASCADE ni borrar historial. Antes de retirar lectura de un capítulo publicado, acordar recuperación/exportación de intentos históricos con los responsables.
+
+No se ha aplicado ni ensayado rollback remoto; esta es la secuencia preparada para revisión, no una autorización para ejecutarla en producción.
