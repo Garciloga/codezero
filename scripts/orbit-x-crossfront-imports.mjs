@@ -11,7 +11,7 @@ import {spawnSync} from 'node:child_process';
 import {pathToFileURL} from 'node:url';
 import {workstreamPreflight} from './orbit-x-workstream-preflight.mjs';
 
-const SOURCE=/\.(?:[cm]?[jt]sx?)$/i;
+const SOURCE=/\.(?:[cm]?[jt]sx?|css)$/i;
 const MAX_OUTPUT=8*1024*1024;
 function git(...args){
  const result=spawnSync('git',args,{encoding:'utf8',maxBuffer:MAX_OUTPUT});
@@ -24,6 +24,15 @@ function requiredGit(...args){
 }
 /** Parse only literal static imports/re-exports and literal import()/require(). */
 export function relativeImports(source,filename){
+ if(/\.css$/i.test(filename)){
+  // CSS is outside the TypeScript AST. Inspect local @import rules but never
+  // treat comment examples or external URLs as repository dependencies.
+  const clean=source.replace(/\/\*[\s\S]*?\*\//g,'');
+  const found=new Set();
+  for(const m of clean.matchAll(/@import\s+(?:url\(\s*)?(?:["'](\.[^"']+)["']|(\.[^\s)]+))\s*\)?/gi))
+   found.add(m[1]??m[2]);
+  return [...found].sort();
+ }
  const kind=/\.tsx$|\.jsx$/i.test(filename)?ts.ScriptKind.TSX:ts.ScriptKind.TS;
  const file=ts.createSourceFile(filename,source,ts.ScriptTarget.Latest,true,kind);
  const imports=new Set();
@@ -101,7 +110,7 @@ export function crossfrontImports(base){
  return {status:missing.length?'MISSING_IMPORTS':'IMPORTS_RESOLVED',
   base,heads:preflight.resolvedHeads,sourceFilesChecked:sources.length,
   missing,semanticWarnings:preflight.warnings,
-  note:'Static relative imports only. Does not certify dynamic paths, CSS cascade, TypeScript, Next build, RLS or browsers.'};
+  note:'Literal TypeScript imports and CSS @import targets only. Does not certify dynamic paths, CSS cascade/selector conflicts, TypeScript, Next build, RLS or browsers.'};
 }
 function cli(){
  const argv=process.argv.slice(2);let base='',json=false;
