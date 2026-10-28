@@ -48,6 +48,25 @@ test('live detail stays forbidden without both organization-specific gates',asyn
  assert.equal(allowed.status,200);
  assert.match(await allowed.text(),/"2026-10-01","revenue_cents","overall","777","MXN_cents","live"/);
 });
+test('live detail not approved is denied before accessing the tenant loader',async()=>{
+ let called=0;
+ const notCalled=async()=>{called++;throw Error('TENANT_READER_MUST_NOT_RUN');};
+ const url=base+'&mode=live&scope=detail&format=xlsx';
+ for(const env of [{},{GARCILOGA_BI_SEGMENTS_APPROVED:'1'},
+  {GARCILOGA_BI_SEGMENTS_APPROVED:'1',GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST:other}]){
+  const response=await call(url,notCalled,env);
+  assert.equal(response.status,403);
+  assert.deepEqual(await response.json(),{error:'LIVE_DETAIL_NOT_APPROVED'});
+  assert.equal(response.headers.get('cache-control'),'private, no-store, max-age=0');
+  assert.equal(response.headers.get('content-disposition'),null);
+ }
+ assert.equal(called,0,'the missing privacy grant cannot trigger data reads');
+ const approved={GARCILOGA_BI_SEGMENTS_APPROVED:'1',GARCILOGA_BI_SEGMENT_ORG_ALLOWLIST:org};
+ const response=await call(url,async()=>{called++;return loader(org,{from:'2026-10-01',to:'2026-10-01',segment:'all',mode:'live'});},approved);
+ assert.equal(response.status,200,'organization-approved detail still works');
+ assert.equal(called,1);
+});
+
 test('duplicate and invalid parameters reject without calling loader',async()=>{
  let calls=0;const notCalled=async()=>{calls++;throw Error('LOADER_CALLED')};
  const examples=[
