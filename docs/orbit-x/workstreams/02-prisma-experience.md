@@ -123,3 +123,28 @@ El PR #286 continúa DRAFT y separado de #284. No hay merge, deploy, cambios a m
 ### Indicador aislado Frente 2
 
 **55% (+11 puntos porcentuales desde el 44% anterior).** Es un porcentaje estimado de implementación de este frente; no representa aprobación, aceptación visual, seguridad de producción ni modifica los indicadores maestros. Próximo paso: pruebas ReactDOM/SSR y reconciliación segura con la rama maestra, además de estados vacíos/errores y QA móvil.
+
+
+## Quinta entrega · foco al cambiar de ventana y smoke SSR preparado (28/10/2026)
+
+### Hallazgo y corrección
+
+La composición del servidor existente (\`experience-surface.tsx\`, sólo lectura durante esta entrega) ya protege el \`DetroidDecisionTree\`: lo monta únicamente para \`publicExperience.kind==='ready'\`, después de \`gateExperienceViews\`, y asigna una \`key\` derivada de \`journey.id + ':' + journey.revision\`. No se duplica este flujo ni se introducen comprobaciones de autorización client-side.
+
+- \`decision-tree.tsx\`: los clics en nodos del lienzo y la selección de etapas solicitan \`navigate(index, true)\`, aprovechando la restauración de foco existente después de que cambie la ventana de siete nodos. Evita la pérdida de foco al desmontarse la tarjeta original.
+- \`decision-stages.tsx\`: etiqueta accesible del rail con las instrucciones ya localizadas.
+- \`decision-tree.module.css\`: foco visible, separación de scroll snap y soporte táctil \`pan-x\` en el rail, sin alterar Android ni estilos globales.
+- Nuevo \`decision-tree-render.test.cjs\`: siete smoke tests de ReactDOMServer **listos para correr después de \`npm ci\`**: opciones autorizadas (6 de 16), ausencia de datos futuros, vista vacía, intento finalizado, inspector histórico, efectos ya observados, presentación de etapas y cuatro idiomas. Carga TSX local con TypeScript sin usar red, requests ni backend; simula sólo la dependencia visual de \`next/link\` y CSS Modules.
+
+### Comprobaciones ejecutadas / pendientes
+
+- \`node --experimental-strip-types --test *.test.mjs\` sobre los cinco módulos de utilidades de la copia local de trabajo: **40 PASS / 0 FAIL**. Estas son las regresiones de minimapa, zoom, causalidad, riesgo y paginación; no son pruebas de React.
+- **17/17 inspecciones estáticas** de los archivos TSX, CSS, contrato SSR y pruebas leídas desde la rama GitHub, incluido análisis sintáctico del nuevo archivo CJS: PASS.
+- **Las siete pruebas ReactDOMServer nuevas NO se ejecutaron**: este entorno local no cuenta con \`react\`/\`react-dom\` ni con las dependencias instaladas del repositorio. El archivo está entregado para ejecutar en un checkout aislado después de \`npm ci\` (sin iniciar Actions).
+- Tampoco se ejecutaron build completo Next, typecheck integrado, pruebas táctiles en navegador real ni Android. No se declara QA integral.
+
+### Seguridad y próximos pasos
+
+Los smoke usan fixtures artificiales, nunca un acceso real a datos. No prueban autorización RLS; esta sigue en el servidor como condición preexistente. Las etiquetas no incluyen transiciones futuras ni evidencias académicas. Persisten bloqueados el enlace de competencias por decisión, la validación de dispositivos y la reconciliación del PR maestro (que avanza de forma independiente).
+
+**Avance independiente estimado de F2: 60% (+5 pp frente al 55% anterior).** Es implementación y preparación de regresión; no equivale a certificación, CI o despliegue. PR #286 DRAFT, sin merge ni deploy, métricas maestras intactas.
