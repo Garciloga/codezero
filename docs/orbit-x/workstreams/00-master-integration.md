@@ -1,0 +1,51 @@
+# Garciloga · Orbit X — Integración maestra de cuatro frentes
+
+**Fecha:** 28/10/2026 · **Repositorio:** `Garciloga/codezero` · **PR maestro:** #284 (DRAFT)
+**SHA común de separación:** `22ba9176203ed9fb70023a228a993e559875f3e1`
+
+## Ramas y propiedad de archivos
+
+| Frente | Rama | Responsabilidad |
+| --- | --- | --- |
+| Maestro | `feat/orbit-x-integral-20261028` | Analytics, BI, CSV/Excel, regresiones de datos e integración |
+| Diseño | `feat/orbit-x-f1-design-system` | Tokens, tipografía, CSS histórico y Design System |
+| Prisma | `feat/orbit-x-f2-prisma-experience` | Árbol, inspector y experiencia Detroid/Prisma |
+| Móvil | `feat/orbit-x-f3-mobile-android` | Navegación y viewport móvil, WebView, Android |
+
+Las tres ramas secundarias deben nacer del SHA común registrado. Cada una abre un PR **DRAFT hacia la rama maestra**, no hacia `main`; ninguna debe editar directamente la rama maestra. Los cambios en estilos compartidos, shell, navegación, API de reportes o contratos de datos requieren conciliación explícita.
+
+**No convertir campos privados del árbol de Prisma en datos certificados de Analytics.** Los informes personales continúan limitados al actor autenticado; la segmentación corporativa por equipo permanece bloqueada hasta disponer de una fuente autorizada con defensas anti-inferencia. No alterar `main`, producción, Stripe, Supabase remoto ni publicar APK.
+
+## Preflight de integración sin GitHub Actions
+
+En un checkout Git local que tenga acceso a las cuatro ramas:
+
+```bash
+git fetch origin
+node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1
+node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1 --json
+```
+
+El preflight es **solo lectura**; compara cada rama por separado con la misma base, conserva nombres originales y nuevos en renombres/copias, y detecta archivos modificados por dos o más frentes. No crea commits, no fusiona, no ejecuta pipelines ni consulta servicios externos.
+
+- **PASS (exit 0):** las cuatro ramas están accesibles, descienden de la base y no modifican archivos idénticos. No implica que sean compatibles semánticamente.
+- **CONFLICT (exit 1):** hay al menos un archivo modificado por varios frentes; exige revisión manual antes de reconciliar.
+- **BLOCKED (exit 2):** faltan ramas, hay ramas divergentes o no se dispone del SHA base. Nunca se interpreta como ausencia de conflictos.
+
+## Orden de integración futuro (no autorizado por esta nota)
+
+1. Leer evidencia de cada PR y capturar SHA exacto; comprobar que ningún frente tocó producción, permisos o migraciones.
+2. Ejecutar el preflight y revisar también dependencias funcionales entre archivos que no se solapan.
+3. Resolver conflictos en una rama temporal de integración y ejecutar pruebas dirigidas.
+4. Verificar compilación Next/TypeScript, traducciones, CI, seguridad y rutas con usuarios reales autorizados; registrar PASS/FAIL/BLOCKED.
+5. Integrar únicamente cuando exista autorización explícita para hacerlo. El PR #284 sigue DRAFT y **no se fusiona ni se despliega desde este frente**.
+
+## Continuidad de Analytics y reportes
+
+- Los archivos Excel (.xlsx) y CSV comparten ahora la misma proyección de datos; una fila propia inexistente o una fuente incompleta devuelve 503, no un archivo aparentemente válido.
+- Los rótulos de ambas exportaciones se traducen mediante el idioma de la sesión (`localeContext`/`translationForLocale`). Los datos del usuario —incluidos nombres de competencias— quedan intactos.
+- Las pruebas nuevas comprueban JSON de errores localizados, equivalencia CSV/Excel, encabezados y no filtración de propiedades privadas. Ver `tests/orbit-x-personal-report-i18n.test.mjs` y `tests/orbit-x-personal-xlsx.test.mjs`.
+
+**Validación realizada aquí:** las funciones de detección de archivos y colisiones pasaron 10/10 escenarios JS aislados; las filas reales del reporte superaron una revisión funcional con los tres idiomas y ausencia de evidencia. **No equivale** a ejecutar las suites Node de checkout, CI, seguridad, Next, Android o una integración de las cuatro ramas.
+
+**Métrica conservadora:** 29 implementados, 6 parciales y 3 pendientes: **76,3%, +0,0 puntos**. OX-33 sigue parcial por informes autorizados de equipos.
