@@ -711,5 +711,11 @@
   "Eventos de actividad": "Activity events",
   "Personas activas en plantilla": "Active employees",
   "personas": "people",
-  "eventos": "events"
+  "eventos": "events",
+  "Valores en": "Values in",
+  "consulta la tabla de datos.": "see the data table.",
+  "Sin evidencia suficiente para dibujar esta serie.": "Insufficient evidence to plot this series.",
+  "Consultar datos de la gráfica": "View chart data",
+  "Periodo": "Period",
+  "Sin datos": "No data"
 }
