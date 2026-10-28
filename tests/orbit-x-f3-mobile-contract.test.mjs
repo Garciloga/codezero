@@ -174,3 +174,18 @@ test("F3: native and SPA navigation invalidate stale Back decisions",()=>{
  assert.match(native,/override fun onDestroy\(\) \{\s*invalidateBackDecision\(\)/);
  assert.match(native,/private fun invalidateBackDecision\(\) \{\s*backDecisionToken \+= 1\s*backDecisionPending = false/);
 });
+
+
+test("F3: navigation focus leaves collapsed mobile disclosure after a link click",()=>{
+ const shell=source("app/components/vivo-shell.tsx");
+ assert.match(shell,/aria-label="Navegación de Garciloga" onClick=\{event => \{/);
+ assert.match(shell,/menu\.current\.open = false;\s*\/\/ Route transitions[\s\S]*?document\.getElementById\("main-content"\)\?\.focus\(\{preventScroll:true\}\)/);
+ assert.match(shell,/className="vivo-content" id="main-content" tabIndex=\{-1\}/);
+});
+
+test("F3: clicking outside a mobile menu does not leave focus in hidden content",()=>{
+ const shell=source("app/components/vivo-shell.tsx");
+ assert.match(shell,/const focusWasInside = menu\.current\.contains\(document\.activeElement\)/);
+ assert.match(shell,/if \(focusWasInside\) menu\.current\.querySelector\("summary"\)\?\.focus\(\{preventScroll:true\}\)/);
+ assert.match(shell,/document\.addEventListener\("pointerdown", closeOutside, \{ passive: true \}\)/);
+});
