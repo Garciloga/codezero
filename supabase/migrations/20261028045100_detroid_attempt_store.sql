@@ -1,6 +1,19 @@
 -- Versioned Detroid SQL. Review in isolated QA before deployment; DO NOT auto-deploy.
 -- Personal attempts first. Corporate naming/leader permissions need a separate
 -- reconciled policy; corporate contexts fail closed in this adapter.
+-- Prevent this fresh-install migration from silently replacing the pre-existing QA installation.
+-- Reconcile QA's earlier Detroid migration history before any upgrade.
+do $detroid_reconcile$
+begin
+ if to_regclass('codezero_private.detroid_attempts') is not null
+    or to_regprocedure('public.detroid_attempt_store(uuid,text,text,bigint,jsonb)') is not null
+    or to_regprocedure('public.list_detroid_attempts(uuid,timestamptz,text)') is not null
+ then
+  raise exception 'DETROID_ATTEMPT_SCHEMA_PREEXISTS_RECONCILE_FIRST' using errcode='55000';
+ end if;
+end
+$detroid_reconcile$;
+
 create schema if not exists codezero_private;
 create table if not exists codezero_private.detroid_attempts (
  id text primary key check(id ~ '^[a-zA-Z0-9_-]{1,100}$'),

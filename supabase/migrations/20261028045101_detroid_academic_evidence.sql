@@ -1,5 +1,22 @@
 -- Versioned Detroid academic SQL; verify against QA migration history before applying.
 -- Reuses academic submissions, human review and evidence history. Personal only.
+-- Academic schema depends on the personal attempts migration.
+-- Fail closed when previously installed academic RPCs/tables are detected.
+do $detroid_academic_reconcile$
+begin
+ if to_regclass('codezero_private.detroid_attempts') is null then
+  raise exception 'DETROID_ATTEMPT_SCHEMA_REQUIRED_FIRST' using errcode='55000';
+ end if;
+ if to_regclass('codezero_private.detroid_academic_submissions') is not null
+    or to_regprocedure('public.submit_detroid_case_evidence(uuid,text,bigint,uuid,text,text)') is not null
+    or to_regprocedure('public.read_detroid_case_evidence(uuid,text)') is not null
+    or to_regprocedure('public.read_detroid_case_feedback(uuid,text,timestamptz,uuid)') is not null
+ then
+  raise exception 'DETROID_ACADEMIC_SCHEMA_PREEXISTS_RECONCILE_FIRST' using errcode='55000';
+ end if;
+end
+$detroid_academic_reconcile$;
+
 insert into public.learning_activity_catalog(content_key,route_key,title,kind,competencies,version,active)
 values('detroid-cs-am-renewal-adoption','customer_success','Detroid · propuesta de renovación con evidencia',
  'deliverable',array['diagnosis','planning','communication'],'competency-rubric-v1',true)

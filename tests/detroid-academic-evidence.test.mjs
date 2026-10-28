@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtemp,rm} from 'node:fs/promises';
+import {mkdtemp,rm,readFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {PGlite} from '@electric-sql/pglite';
@@ -27,6 +27,14 @@ async function finished(db,id='attempt-1'){
 }
 async function submit(db,{id='attempt-1',revision=3,body=input,user=owner}={}){return (await db.query('select public.submit_detroid_case_evidence($1,$2,$3,$4,$5,$6) result',[user,id,revision,body.requestId,body.draft,body.assistance])).rows[0].result;}
 async function review(db,expected=null,score=3,user=reviewer){return (await db.query('select public.review_training_practice($1,$2,$3,$4,$5,$6,$7,$8,$9) id',[user,request,{diagnosis:score,planning:score,communication:score},'La propuesta distingue hechos y riesgos, identifica responsables y una comprobación; revisaré que sus datos tengan procedencia.',[],expected,'independent',null,'approve'])).rows[0].id;}
+test('academic migration refuses schema already installed by earlier QA migrations',async()=>{
+ const db=await academicDatabase();
+ try{
+  const sql=await readFile(new URL('../supabase/migrations/20261028045101_detroid_academic_evidence.sql',import.meta.url),'utf8');
+  await assert.rejects(()=>db.exec(sql),/DETROID_ACADEMIC_SCHEMA_PREEXISTS_RECONCILE_FIRST/);
+ }finally{await db.close();}
+});
+
 test('decoder rejects client scores, short drafts, unknown assistance and malformed request IDs',()=>{
  assert.deepEqual(decodeAcademicEvidence(input),input);
  for(const patch of [{scores:{diagnosis:4}},{draft:'breve'},{assistance:'recognition'},{requestId:'bad'},{draft:'😀'.repeat(60)}])assert.equal(decodeAcademicEvidence({...input,...patch}),null);

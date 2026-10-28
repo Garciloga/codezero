@@ -56,3 +56,10 @@ node scripts/detroid-postgres-concurrency-check.mjs
 El DSN anterior es ilustrativo; sustituir credenciales localmente, nunca introducirlas en un commit ni en logs.
 
 **Estado final de este corte:** CAS QA 12-way PASS, catálogo y plan de consulta inspeccionados, harness multi-conexión creado y nuevas regresiones PGlite preparadas. No se ejecutaron los nuevos tests o la migración actualizada. PR DRAFT, sin merge y sin cambios en producción.
+
+## Corte adicional · protección de migraciones existentes (27/10)
+- Detección de catálogo en Supabase QA: `detroid_attempts`, `detroid_academic_submissions`, `detroid_attempt_store` y `submit_detroid_case_evidence` **ya existen**.
+- Nueva política **fail closed** para migraciones frescas: primera migración aborta con `DETROID_ATTEMPT_SCHEMA_PREEXISTS_RECONCILE_FIRST` cuando encuentra un almacén/RPC anterior. Segunda migración exige el almacén personal y aborta si la estructura académica/RPC ya existe. Ninguna migración puede silenciosamente reinterpretar la instalación QA previa como una instalación nueva.
+- En el repositorio se añadieron tests PGlite para detectar que un segundo intento de instalar ambas migraciones se rechaza sin alterar el esquema. **Pruebas añadidas, NOT RUN** (falta instalación Node/PGlite en el runner disponible).
+- Estas versiones SQL **no son un upgrade de QA**. Antes de aplicar a QA o producción, migrar el historial existente con una migración incremental DBA que preserve datos, no marcar arbitrariamente migraciones pendientes como aplicadas.
+- Referencia oficial: https://supabase.com/docs/guides/deployment/database-migrations y https://supabase.com/docs/guides/local-development/cli-workflows

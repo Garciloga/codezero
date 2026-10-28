@@ -26,6 +26,13 @@ async function store(db,actor,action,attempt=initial,expected=null){
  return (await db.query('select public.detroid_attempt_store($1,$2,$3,$4,$5) as result',[actor,action,attempt.id,expected,attempt])).rows[0].result;
 }
 
+test('fresh-install attempt migration rejects previously installed QA schema',async()=>{
+ const db=await fixture();
+ try{
+  await assert.rejects(()=>db.exec(sql),/DETROID_ATTEMPT_SCHEMA_PREEXISTS_RECONCILE_FIRST/);
+ }finally{await db.close();}
+});
+
 test('file-backed PostgreSQL survives close and reopen, with replay from a fresh service',async()=>{
  const folder=await mkdtemp(join(tmpdir(),'detroid-store-'));let db;
  try{
