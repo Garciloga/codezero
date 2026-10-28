@@ -51,11 +51,18 @@ test('whole-organization comparison refuses unauthorized source and tenant and n
  // "valid", zero denominators and impossible losses never show a delta.
  const invalidRatios=[{previous:0,change:100},{previous:2,change:-101},
   {previous:2,change:Number.POSITIVE_INFINITY}];
- for(const ratio of invalidRatios){
+ const reasons=['zero_baseline','unsafe_ratio','unsafe_ratio'];
+ for(const [index,ratio] of invalidRatios.entries()){
   const tampered={...data,measures:data.measures.map(m=>m.key==='activity_events'
    ?{...m,status:'valid',...ratio}:m)};
-  assert.equal(organizationComparisonRows(tampered)[2].changePct,null);
+  const current=organizationComparisonRows(tampered)[2];
+  assert.equal(current.changePct,null);
+  assert.equal(current.comparisonStatus,reasons[index],
+   'an unavailable variation must never be labelled Comparable');
  }
+ const noCurrent={...data,measures:data.measures.map(m=>m.key==='activity_events'
+  ?{...m,status:'valid',value:null,change:50}:m)};
+ assert.equal(organizationComparisonRows(noCurrent)[2].comparisonStatus,'missing_current');
  const bad={...data,measures:[...data.measures,{...data.measures[0],key:'user_private_data'}]};
  assert.deepEqual(organizationComparisonRows(bad),[]);
  assert.deepEqual(organizationComparisonRows({...data,measures:data.measures.slice(0,3)}),[]);
@@ -68,6 +75,9 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
  assert.match(panel,/section==='trends'&&<OrbitBusinessComparison data=\{data\} locale=\{locale\}/);
  assert.match(table,/organizationComparisonRows\(data\)/);
  assert.match(table,/await serverTranslator\(\)/,'comparison locale must come from server session');
+ assert.match(table,/const comparable=rows\.filter\(row=>row\.changePct!==null\)\.length/);
+ assert.match(table,/coverage\(row\.previousCoverage\)/);
+ assert.match(table,/coverage\(row\.currentCoverage\)/);
  assert.match(table,/<th scope="col">/);
  assert.match(table,/<th scope="row">/);
  assert.match(table,/BI_COMPARISON_REASONS\[row\.comparisonStatus\]/);
@@ -80,7 +90,10 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
   '«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.',
   'Comparable','Sin datos actuales','Sin datos anteriores','Corte actual desactualizado',
   'Corte anterior desactualizado','Base anterior igual a cero',
-  'Variación fuera del rango de precisión seguro'];
+  'Variación fuera del rango de precisión seguro',
+  'Indicadores con variación comparable:',
+  'Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.',
+  'Sin cobertura disponible'];
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
   for(const key of newLabels)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
