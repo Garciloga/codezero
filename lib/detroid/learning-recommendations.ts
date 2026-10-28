@@ -156,9 +156,9 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
         typeof item.featureEnabled !== 'boolean' ||
         !Array.isArray(item.competencies) || !item.competencies.length ||
         new Set(item.competencies).size !== item.competencies.length ||
-        item.competencies.some(key => !coverageByKey.has(key)) ||
+        item.competencies.some((key: CompetencyKey) => !coverageByKey.has(key)) ||
         !Array.isArray(item.prerequisiteIds) || new Set(item.prerequisiteIds).size !== item.prerequisiteIds.length ||
-        item.prerequisiteIds.some(id => !ID.test(id) || id === item.id) ||
+        item.prerequisiteIds.some((id: string) => !ID.test(id) || id === item.id) ||
         (item.availableFrom !== null && !stamp(item.availableFrom)) ||
         (item.availableUntil !== null && !stamp(item.availableUntil)) ||
         !item.access || !scopeEquals(scope, item.access.subjectUserId, item.access.organizationId) ||

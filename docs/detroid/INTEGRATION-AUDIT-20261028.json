@@ -1,0 +1,1285 @@
+{
+  "integrationSha": "c887e158fea1507315d1b719d70140f016e52a84",
+  "comparison": "Exact tree blobs, not merge-base diff. Missing in source is not a deletion proposal.",
+  "sources": [
+    {
+      "branch": "origin/feat/detroid-chat-01-motor",
+      "sha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "files": [
+        {
+          "path": "lib/detroid/academic-evidence.ts",
+          "sourceBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
+          "integrationBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/academic-feedback.ts",
+          "sourceBlob": "606adfcfc62babd3b2472fe0ebb492eb58122f4e",
+          "integrationBlob": "606adfcfc62babd3b2472fe0ebb492eb58122f4e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/academic-receipt.ts",
+          "sourceBlob": "d0c111ef754544d9639005934e4e24486f8b9066",
+          "integrationBlob": "d0c111ef754544d9639005934e4e24486f8b9066",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/attempt-list.ts",
+          "sourceBlob": "b1aade295eff553c18225e8f2cef387c09891a45",
+          "integrationBlob": "b1aade295eff553c18225e8f2cef387c09891a45",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "integrationBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/campaign.ts",
+          "sourceBlob": "6782f186aebbce82c0ba4899b1e96302e4e62ccd",
+          "integrationBlob": "6782f186aebbce82c0ba4899b1e96302e4e62ccd",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/causal-analysis.ts",
+          "sourceBlob": "9224b932598984619bf03d35026b04ec73db8aaa",
+          "integrationBlob": "9224b932598984619bf03d35026b04ec73db8aaa",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/causal-audit-service.ts",
+          "sourceBlob": "1b7969ee77ed00f19c56f186bcec4faec9ea9b02",
+          "integrationBlob": "c6615b232905bc847c8dc567ff58f2db6b96b412",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/causal-audit.ts",
+          "sourceBlob": "3241127009e66120fc9d942c38c0128f59389b80",
+          "integrationBlob": "3241127009e66120fc9d942c38c0128f59389b80",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/client.ts",
+          "sourceBlob": "80312d7bf043c470dc3340d52e394e5466bebcfb",
+          "integrationBlob": "80312d7bf043c470dc3340d52e394e5466bebcfb",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/comparison-presentation-service.ts",
+          "sourceBlob": "86899f39cc65527d64f112c9c5c457ee8990c5b4",
+          "integrationBlob": "86899f39cc65527d64f112c9c5c457ee8990c5b4",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/comparison-presentation.ts",
+          "sourceBlob": "c40c23343c20f6cec9f18f5dfc1cd656e6019dac",
+          "integrationBlob": "c40c23343c20f6cec9f18f5dfc1cd656e6019dac",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/comparison-snapshot.ts",
+          "sourceBlob": "8b69ce91897357b293ec1f2bbef2f9e67969b358",
+          "integrationBlob": "8b69ce91897357b293ec1f2bbef2f9e67969b358",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/competency-view.ts",
+          "sourceBlob": "1864a04e59f6b85c03b2bff10728886ecfe760fa",
+          "integrationBlob": "1864a04e59f6b85c03b2bff10728886ecfe760fa",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "integrationBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/evidence-candidates.ts",
+          "sourceBlob": "81eb1615a57f3bb377fcd056ded41233605f1b12",
+          "integrationBlob": "81eb1615a57f3bb377fcd056ded41233605f1b12",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/evidence-mapping.ts",
+          "sourceBlob": "a38dc5a072545e5ef2799755b8300aaf36760e98",
+          "integrationBlob": "a38dc5a072545e5ef2799755b8300aaf36760e98",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/exploration-presentation-service.ts",
+          "sourceBlob": "befeb1a216b54dc0938950a53159e8791facb13d",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/exploration-presentation.ts",
+          "sourceBlob": "bf49831a89a73ab200bcbfae061f0567bbef5aaf",
+          "integrationBlob": "bf49831a89a73ab200bcbfae061f0567bbef5aaf",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/http.ts",
+          "sourceBlob": "febc43d9da78fd17612c2f11085561ba17203598",
+          "integrationBlob": "febc43d9da78fd17612c2f11085561ba17203598",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/practice-action-contract.ts",
+          "sourceBlob": "882d4126ab59d061fd2cdae711896c421c01e8a6",
+          "integrationBlob": "882d4126ab59d061fd2cdae711896c421c01e8a6",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/practice-actions.ts",
+          "sourceBlob": "751fe406cc8e259a86dc26f88eddc6e0684c8ae6",
+          "integrationBlob": "751fe406cc8e259a86dc26f88eddc6e0684c8ae6",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/private-read-services.ts",
+          "sourceBlob": "c39fa3a84726259f73269328b22367ebd6f168d4",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/progress.ts",
+          "sourceBlob": "bf21ae0257d9aa7123711d0585a5867158e4d095",
+          "integrationBlob": "bf21ae0257d9aa7123711d0585a5867158e4d095",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "integrationBlob": "9e19e4e7f973b38201217d9bde85be80bc09864e",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/saved-comparison-service.ts",
+          "sourceBlob": "332f1567a4a0e16b308970703dad815b6bbc09b0",
+          "integrationBlob": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/supabase-academic-evidence.ts",
+          "sourceBlob": "26a11d652fb8b2ef1defca9f5642899bc7fcb244",
+          "integrationBlob": "26a11d652fb8b2ef1defca9f5642899bc7fcb244",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/supabase-attempt-repository.ts",
+          "sourceBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
+          "integrationBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
+          "status": "equivalent"
+        }
+      ],
+      "counts": {
+        "equivalent": 24,
+        "missing": 2,
+        "different": 5
+      }
+    },
+    {
+      "branch": "origin/feat/detroid-chat-02-capitulos",
+      "sha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "files": [
+        {
+          "path": "lib/detroid/scenarios/chapter-02.ts",
+          "sourceBlob": "8c06197c21071bf4350a981acf757252b8f3c547",
+          "integrationBlob": "8c06197c21071bf4350a981acf757252b8f3c547",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-03.ts",
+          "sourceBlob": "f198c308e054f725abf8a70e537f64cf97c1855b",
+          "integrationBlob": "f198c308e054f725abf8a70e537f64cf97c1855b",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-04.ts",
+          "sourceBlob": "b804a162229e0dd919d53807218c76817a0ce9e4",
+          "integrationBlob": "b804a162229e0dd919d53807218c76817a0ce9e4",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-05.ts",
+          "sourceBlob": "46c40a3f760025439330fd8936c6f96a450005b2",
+          "integrationBlob": "46c40a3f760025439330fd8936c6f96a450005b2",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-06.ts",
+          "sourceBlob": "b8416d059b4591b5dd97455a526c4cb02523cbc6",
+          "integrationBlob": "b8416d059b4591b5dd97455a526c4cb02523cbc6",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-07.ts",
+          "sourceBlob": "a135b90eb330aff384300e38be9763e3ec11ae4b",
+          "integrationBlob": "a135b90eb330aff384300e38be9763e3ec11ae4b",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-08.ts",
+          "sourceBlob": "4ef346d2e1b38a6974ba6447e1cbb399a7939216",
+          "integrationBlob": "4ef346d2e1b38a6974ba6447e1cbb399a7939216",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-09.ts",
+          "sourceBlob": "67bd00962cce31e02b5bcfcd4452ba90670a325e",
+          "integrationBlob": "67bd00962cce31e02b5bcfcd4452ba90670a325e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-10.ts",
+          "sourceBlob": "d70385849d83df3dc28304f75d46ba4b55f3f21e",
+          "integrationBlob": "d70385849d83df3dc28304f75d46ba4b55f3f21e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-11.ts",
+          "sourceBlob": "68c49fe0beebd3a78c117d3c8bfaa3dc7f19c50f",
+          "integrationBlob": "68c49fe0beebd3a78c117d3c8bfaa3dc7f19c50f",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-12.ts",
+          "sourceBlob": "62af3588f15dc26a835749f04829ceb10ffec912",
+          "integrationBlob": "62af3588f15dc26a835749f04829ceb10ffec912",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-13.ts",
+          "sourceBlob": "288f3f267fdd9b13edafbda7f945939dc94dfdb3",
+          "integrationBlob": "288f3f267fdd9b13edafbda7f945939dc94dfdb3",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-14.ts",
+          "sourceBlob": "f6808be5cbf74ed4aa585eb03d9b75992287c143",
+          "integrationBlob": "f6808be5cbf74ed4aa585eb03d9b75992287c143",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-15.ts",
+          "sourceBlob": "a64090c066a94f8b2fbc982664e4fc0aa81889be",
+          "integrationBlob": "a64090c066a94f8b2fbc982664e4fc0aa81889be",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-16.ts",
+          "sourceBlob": "4cb5408be43f76fefcec02d4ff81ed41486a6a7e",
+          "integrationBlob": "4cb5408be43f76fefcec02d4ff81ed41486a6a7e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-17.ts",
+          "sourceBlob": "1d6dd99b072abf9031e9a9e45272fa6203c7aedc",
+          "integrationBlob": "1d6dd99b072abf9031e9a9e45272fa6203c7aedc",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-18.ts",
+          "sourceBlob": "31e0364385affdd7ff9157fa5e3546f36df80f40",
+          "integrationBlob": "31e0364385affdd7ff9157fa5e3546f36df80f40",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-19.ts",
+          "sourceBlob": "058682927bd1e7914133d9e1337dc0e631213b58",
+          "integrationBlob": "058682927bd1e7914133d9e1337dc0e631213b58",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-20.ts",
+          "sourceBlob": "dcee3c3a4bfe705a775ab4db3aabef52440fa31e",
+          "integrationBlob": "dcee3c3a4bfe705a775ab4db3aabef52440fa31e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-21.ts",
+          "sourceBlob": "7de8ead505af0e3c510fb8f4910dc5fa10787ec8",
+          "integrationBlob": "7de8ead505af0e3c510fb8f4910dc5fa10787ec8",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-22.ts",
+          "sourceBlob": "59d66198c6a7663a9c6f62769dbe05a35745babd",
+          "integrationBlob": "59d66198c6a7663a9c6f62769dbe05a35745babd",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-23.ts",
+          "sourceBlob": "4995550fa0aae790bb4ff534944000a93b3efb12",
+          "integrationBlob": "4995550fa0aae790bb4ff534944000a93b3efb12",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/chapter-24.ts",
+          "sourceBlob": "dac65e19c4917a457562f09d5edbedab4e473619",
+          "integrationBlob": "dac65e19c4917a457562f09d5edbedab4e473619",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-02.ts",
+          "sourceBlob": "f134bf0ef4eb220946c31990047ad1752e01ff98",
+          "integrationBlob": "f134bf0ef4eb220946c31990047ad1752e01ff98",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-03.ts",
+          "sourceBlob": "d69b14603223ed1efed6809f99dfc668d0eba5cc",
+          "integrationBlob": "d69b14603223ed1efed6809f99dfc668d0eba5cc",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-04.ts",
+          "sourceBlob": "76559acb05e3c56b4b32a508355c801d54692a1d",
+          "integrationBlob": "76559acb05e3c56b4b32a508355c801d54692a1d",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-05.ts",
+          "sourceBlob": "bbe305c017be753806322dd71581072953332c28",
+          "integrationBlob": "bbe305c017be753806322dd71581072953332c28",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-06.ts",
+          "sourceBlob": "543cbe4cb0b249115ed2cda6c49bb7e2ff509d1d",
+          "integrationBlob": "543cbe4cb0b249115ed2cda6c49bb7e2ff509d1d",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-07.ts",
+          "sourceBlob": "53d0b800f382fbb1389dc280ac76be9d82bf8111",
+          "integrationBlob": "53d0b800f382fbb1389dc280ac76be9d82bf8111",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-08.ts",
+          "sourceBlob": "f887a1652ace04fbfa811b0f9729d84cd80f748f",
+          "integrationBlob": "f887a1652ace04fbfa811b0f9729d84cd80f748f",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-09.ts",
+          "sourceBlob": "507fb53e9aee40abb2c4598c36d8ea523c983b01",
+          "integrationBlob": "507fb53e9aee40abb2c4598c36d8ea523c983b01",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-10.ts",
+          "sourceBlob": "cdab17930da6b381f7303e187ef8f21d7f733f07",
+          "integrationBlob": "cdab17930da6b381f7303e187ef8f21d7f733f07",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-11.ts",
+          "sourceBlob": "10920a0ba0a2fa857f8fc3c0ae1d156055a9d22f",
+          "integrationBlob": "10920a0ba0a2fa857f8fc3c0ae1d156055a9d22f",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-12.ts",
+          "sourceBlob": "06644e3346cebe684a77f1708f9b49c952fd3949",
+          "integrationBlob": "06644e3346cebe684a77f1708f9b49c952fd3949",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-13.ts",
+          "sourceBlob": "1364e88e403720df2e0cbfdd5daf24327ecffc23",
+          "integrationBlob": "1364e88e403720df2e0cbfdd5daf24327ecffc23",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-14.ts",
+          "sourceBlob": "2c3d01e8ca54116084b7269126569eafb3ca8fd4",
+          "integrationBlob": "2c3d01e8ca54116084b7269126569eafb3ca8fd4",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-15.ts",
+          "sourceBlob": "9eb09909890c194fb23fe35ab7ae5bd65d5173f0",
+          "integrationBlob": "9eb09909890c194fb23fe35ab7ae5bd65d5173f0",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-16.ts",
+          "sourceBlob": "a822a7d35b3c34f8b6c072da6442dc3c1de179ab",
+          "integrationBlob": "a822a7d35b3c34f8b6c072da6442dc3c1de179ab",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-17.ts",
+          "sourceBlob": "807cd481e572ffe23dd105269de33a10fbe6c387",
+          "integrationBlob": "807cd481e572ffe23dd105269de33a10fbe6c387",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-18.ts",
+          "sourceBlob": "251757d09a1c6d19d51fec15e101aceb8980b6dd",
+          "integrationBlob": "251757d09a1c6d19d51fec15e101aceb8980b6dd",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-19.ts",
+          "sourceBlob": "5e5ba90f1abc50b7add1d7410faf53449f68bfec",
+          "integrationBlob": "5e5ba90f1abc50b7add1d7410faf53449f68bfec",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-20.ts",
+          "sourceBlob": "48c2706489b20b891505e25d4dcd403f94c5456a",
+          "integrationBlob": "48c2706489b20b891505e25d4dcd403f94c5456a",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-21.ts",
+          "sourceBlob": "14fdc515c4f25d4147a3a8c5b2c8964ff28e976a",
+          "integrationBlob": "14fdc515c4f25d4147a3a8c5b2c8964ff28e976a",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-22.ts",
+          "sourceBlob": "8982870c380ccc0c1d7e42fc4120652183ee0466",
+          "integrationBlob": "8982870c380ccc0c1d7e42fc4120652183ee0466",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-23.ts",
+          "sourceBlob": "be08b7eeda015d4e9674192162799a86df309128",
+          "integrationBlob": "be08b7eeda015d4e9674192162799a86df309128",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/chapter-24.ts",
+          "sourceBlob": "b09a8363d5f16fccbb1a9e311fefdd53f7d00f11",
+          "integrationBlob": "b09a8363d5f16fccbb1a9e311fefdd53f7d00f11",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-chapters/role-references.ts",
+          "sourceBlob": "6e3df7dce595a96aef512bd16ba80b8afd951255",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial-role-typecheck.ts",
+          "sourceBlob": "c2890aeace06d9c80ecf2c7c2cec07522eca12b4",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/scenarios/editorial.ts",
+          "sourceBlob": "811da04ac928199251d36b90f4cf7eab6e9b6cc4",
+          "integrationBlob": "811da04ac928199251d36b90f4cf7eab6e9b6cc4",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/index.ts",
+          "sourceBlob": "98ef7a0958dcaa973cd0a40db134dc3a03b5fea4",
+          "integrationBlob": "7373ed3da5d93a2812ff4b86b123cd1806abf979",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/scenarios/metric-semantics.ts",
+          "sourceBlob": "53bf9da87672ea0e6ec4374c1df7283fa6cb8151",
+          "integrationBlob": "53bf9da87672ea0e6ec4374c1df7283fa6cb8151",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/scenarios/public-catalog.ts",
+          "sourceBlob": "0332c153dc380253606a0d6b6a8533b1f7ebba7b",
+          "integrationBlob": "8f7e024f2c74562c86b360c13eac21e190ff44ed",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/scenarios/types.ts",
+          "sourceBlob": "881be8495caf1f7df7a1cdee4d86ae00944a4a29",
+          "integrationBlob": "dab715a3cdb0d557e71337585eb26b4def2fdd6a",
+          "status": "different"
+        }
+      ],
+      "counts": {
+        "equivalent": 48,
+        "missing": 2,
+        "different": 3
+      }
+    },
+    {
+      "branch": "origin/feat/detroid-chat-03-competencias",
+      "sha": "c23ede2f39b5ae9da5e0742d9c2559e4ad956e17",
+      "files": [
+        {
+          "path": "lib/detroid/academic-evidence.ts",
+          "sourceBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
+          "integrationBlob": "3b6f13885f1105ead8be96e5228ebc95f5630e2e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/academic-feedback.ts",
+          "sourceBlob": "606adfcfc62babd3b2472fe0ebb492eb58122f4e",
+          "integrationBlob": "606adfcfc62babd3b2472fe0ebb492eb58122f4e",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/academic-receipt.ts",
+          "sourceBlob": "d0c111ef754544d9639005934e4e24486f8b9066",
+          "integrationBlob": "d0c111ef754544d9639005934e4e24486f8b9066",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/adaptive-academy.ts",
+          "sourceBlob": "30b9ba64543bb3c50277665eaa0d158540078220",
+          "integrationBlob": "83b0b40b45aded6038480dc741df60d0eaf2d33e",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/adaptive-learning-pipeline.ts",
+          "sourceBlob": "0b6edbfb549fed8efae112b5abf03869cea09337",
+          "integrationBlob": "0b6edbfb549fed8efae112b5abf03869cea09337",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/attempt-list.ts",
+          "sourceBlob": "b1aade295eff553c18225e8f2cef387c09891a45",
+          "integrationBlob": "b1aade295eff553c18225e8f2cef387c09891a45",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/campaign.ts",
+          "sourceBlob": "6782f186aebbce82c0ba4899b1e96302e4e62ccd",
+          "integrationBlob": "6782f186aebbce82c0ba4899b1e96302e4e62ccd",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/client.ts",
+          "sourceBlob": "80312d7bf043c470dc3340d52e394e5466bebcfb",
+          "integrationBlob": "80312d7bf043c470dc3340d52e394e5466bebcfb",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/competency-catalog-port.ts",
+          "sourceBlob": "117dfd0c8f53bf4e19d3fe630d2ac53a02d70488",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/competency-catalog-reader.ts",
+          "sourceBlob": "8ab08e8f28ba9683a9ad1fa03165635b8f02d20a",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/competency-coverage.ts",
+          "sourceBlob": "b71fefa655d03efafd185600bbf57f35308590d0",
+          "integrationBlob": "487d06fd94a561a95fb1dc207ef3bf6bc304ab13",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/competency-evolution.ts",
+          "sourceBlob": "87298be78d77ec286fb531c4c217145cd6b8127a",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/competency-intelligence-reader.ts",
+          "sourceBlob": "061dbd81566c5f74187de1ce6ac5d7e827b2ae99",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/competency-twin-cohort.ts",
+          "sourceBlob": "3beb750962fbc91e7a01f5f3660010202773c2d9",
+          "integrationBlob": "d643c9736ad7b5f2e3de1cedb55dba05d114c98a",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/competency-twin.ts",
+          "sourceBlob": "e308320c3cbeb5a39814c294f873f7a8f106e817",
+          "integrationBlob": "19e092540f2b8824ec90ebe10d9fb877af2e2e7a",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/competency-view.ts",
+          "sourceBlob": "1864a04e59f6b85c03b2bff10728886ecfe760fa",
+          "integrationBlob": "1864a04e59f6b85c03b2bff10728886ecfe760fa",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/decision-signals.ts",
+          "sourceBlob": "c04c32c104764a2948a8e0d152025f9473238093",
+          "integrationBlob": "f27045157ce69c6d0b1f1587028ab926624fffb9",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/development-plan-draft.ts",
+          "sourceBlob": "0d713783f878c50ec2d48ceb327171dc1170df29",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/evidence-candidates.ts",
+          "sourceBlob": "81eb1615a57f3bb377fcd056ded41233605f1b12",
+          "integrationBlob": "81eb1615a57f3bb377fcd056ded41233605f1b12",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/evidence-mapping.ts",
+          "sourceBlob": "a38dc5a072545e5ef2799755b8300aaf36760e98",
+          "integrationBlob": "a38dc5a072545e5ef2799755b8300aaf36760e98",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/http.ts",
+          "sourceBlob": "febc43d9da78fd17612c2f11085561ba17203598",
+          "integrationBlob": "febc43d9da78fd17612c2f11085561ba17203598",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/learning-recommendations.ts",
+          "sourceBlob": "b8731fd20d95479b958407c6418054989fc8d819",
+          "integrationBlob": "7ce2be3f109acaf04395a67273a40d4f5b4b6ff3",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/passport-projection.ts",
+          "sourceBlob": "5cf11a6d5b42103d28e851588be874f48b2b39d3",
+          "integrationBlob": "a195f2099d6b2726b47128ca1050b1530083d5af",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/position-routes.ts",
+          "sourceBlob": "911a0709c7548a32219187994c7c02c3b3512f21",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/practice-action-contract.ts",
+          "sourceBlob": "882d4126ab59d061fd2cdae711896c421c01e8a6",
+          "integrationBlob": "882d4126ab59d061fd2cdae711896c421c01e8a6",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/practice-actions.ts",
+          "sourceBlob": "751fe406cc8e259a86dc26f88eddc6e0684c8ae6",
+          "integrationBlob": "751fe406cc8e259a86dc26f88eddc6e0684c8ae6",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/presentation-contracts.ts",
+          "sourceBlob": "211ac0e9266d8f75cdfe980598ea49fcbd259881",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/progress.ts",
+          "sourceBlob": "bf21ae0257d9aa7123711d0585a5867158e4d095",
+          "integrationBlob": "bf21ae0257d9aa7123711d0585a5867158e4d095",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "9e19e4e7f973b38201217d9bde85be80bc09864e",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/reviewed-competency-links.ts",
+          "sourceBlob": "420eb14b1f3869d60fda67b042ea4591e6b0855e",
+          "integrationBlob": "de81e5c09d6a491e58cf0e6dc0b57e94f8e718c6",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/supabase-academic-evidence.ts",
+          "sourceBlob": "26a11d652fb8b2ef1defca9f5642899bc7fcb244",
+          "integrationBlob": "26a11d652fb8b2ef1defca9f5642899bc7fcb244",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/supabase-attempt-repository.ts",
+          "sourceBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
+          "integrationBlob": "9f5c77cf8d43ae008355fc142bcc6f0e579e9113",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/utc-precision.ts",
+          "sourceBlob": "28d489452abf287c28712a6836e54cad35b27fe4",
+          "integrationBlob": null,
+          "status": "missing"
+        }
+      ],
+      "counts": {
+        "equivalent": 20,
+        "missing": 8,
+        "different": 10
+      }
+    },
+    {
+      "branch": "origin/feat/detroid-chat-04-corporativo",
+      "sha": "7f48119515a045c5703dd7015d44505b78d8536f",
+      "files": [
+        {
+          "path": "lib/detroid/enterprise/access.ts",
+          "sourceBlob": "c59c5bb2886984e6dccae63f83c49c4e81694d08",
+          "integrationBlob": "97337dff79193435318db29e2981290585296561",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/analytics.ts",
+          "sourceBlob": "92ff4d67e08391e6f3b80dd06dac160cca5de21b",
+          "integrationBlob": "b5c5ea0dc4fce39333fccedeaae5a03ecb84ee48",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/audit-timeline.ts",
+          "sourceBlob": "19a38607491baf806d90085d6debb65781941bd0",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/company-library.ts",
+          "sourceBlob": "c4ba3d182f9c0397659e26d1e67ecc037338757a",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/contracts.ts",
+          "sourceBlob": "384c591025d31ab7e31cdd5bc1b34c03f2db64bc",
+          "integrationBlob": "384c591025d31ab7e31cdd5bc1b34c03f2db64bc",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/enterprise/editor.ts",
+          "sourceBlob": "3a2c5b0dd5849a039974650156bb3c3e24165f38",
+          "integrationBlob": "e185d2ba679422bf699b031636864a75e1b40fdb",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/evaluation.ts",
+          "sourceBlob": "308b79b9ff5f17744bfdeaa9d0b9c14096d961a1",
+          "integrationBlob": "308b79b9ff5f17744bfdeaa9d0b9c14096d961a1",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/enterprise/integrity-gate.ts",
+          "sourceBlob": "901cd1f3b79c1ec2b751f0f1224790437fd20f3c",
+          "integrationBlob": "8c37dafb9fb22b15b9b666503f949d10a05053c4",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/lineage-preflight.ts",
+          "sourceBlob": "d3e2340040145d1697fee84a9b38e7f0fc01ef0b",
+          "integrationBlob": "db8742681c98eada5522d7048da952acd29d98fb",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/presentation-contracts.ts",
+          "sourceBlob": "2e861d27aca3fbec6895159080bf51938d671127",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/read-guard.ts",
+          "sourceBlob": "816c0bfd632352167b008dc532431144508276fd",
+          "integrationBlob": "816c0bfd632352167b008dc532431144508276fd",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/enterprise/role-coverage.ts",
+          "sourceBlob": "8edd5e29dddc1d83c080e7aa6843227ab02b2c3d",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/seat-visibility.ts",
+          "sourceBlob": "b5b85e4f34298a633815c331d16da046bff5af54",
+          "integrationBlob": "b5b85e4f34298a633815c331d16da046bff5af54",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/enterprise/supabase-laboratory-store.ts",
+          "sourceBlob": "dfc5b75136979ea1bdf1581c175af9ad86c6a0dd",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/synthetic-company.ts",
+          "sourceBlob": "df4130b718ccd869309b1c406afd7ed76664e949",
+          "integrationBlob": "df4130b718ccd869309b1c406afd7ed76664e949",
+          "status": "equivalent"
+        },
+        {
+          "path": "lib/detroid/enterprise/team-recommendations.ts",
+          "sourceBlob": "ff1ea02fb4bcbd99e7b7f4fd42f6f1c9d9d3e212",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "lib/detroid/enterprise/team-simulation.ts",
+          "sourceBlob": "e60814623d5ace3b2ded68ff1fd602f9956794c2",
+          "integrationBlob": "a6dd8c63be2e1ce20d29c8f34a47da13a6ee2687",
+          "status": "different"
+        },
+        {
+          "path": "lib/detroid/enterprise/versioning.ts",
+          "sourceBlob": "c0e2936c2b184fef7b17b2f1565d928e2fa784ad",
+          "integrationBlob": "c0e2936c2b184fef7b17b2f1565d928e2fa784ad",
+          "status": "equivalent"
+        }
+      ],
+      "counts": {
+        "equivalent": 6,
+        "missing": 6,
+        "different": 6
+      }
+    },
+    {
+      "branch": "origin/feat/detroid-chat-05-experiencia",
+      "sha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "files": [
+        {
+          "path": "app/components/detroid/experience/aggregate-privacy.test.mjs",
+          "sourceBlob": "0b0d820a31a8c01631d5be7297d002a74be98259",
+          "integrationBlob": "0b0d820a31a8c01631d5be7297d002a74be98259",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/aggregate-privacy.ts",
+          "sourceBlob": "5214875556562c73af2a3d47dcaef1b6becf438e",
+          "integrationBlob": "5214875556562c73af2a3d47dcaef1b6becf438e",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/causal-effect-id.test.mjs",
+          "sourceBlob": "2f15aa130810aa7978c4d4e49354e5901564b5a0",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/causal-effect-id.ts",
+          "sourceBlob": "632d57fc0301d8b0f6d415f624bf5fe5ee1d90ae",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-copy.ts",
+          "sourceBlob": "716988c0b0e89bdfee153cca3e01e98afcc716ac",
+          "integrationBlob": "716988c0b0e89bdfee153cca3e01e98afcc716ac",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-differences.test.mjs",
+          "sourceBlob": "e9f6f165e9249707b57b5caccd96ba1110202a38",
+          "integrationBlob": "e9f6f165e9249707b57b5caccd96ba1110202a38",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-differences.ts",
+          "sourceBlob": "ca0c2039ea77609e936605e267eb6605e9fa7b09",
+          "integrationBlob": "ca0c2039ea77609e936605e267eb6605e9fa7b09",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-fixture.mjs",
+          "sourceBlob": "ebd3b81ea7243cd60d352893019cbe744888cdfd",
+          "integrationBlob": "ebd3b81ea7243cd60d352893019cbe744888cdfd",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-projection.test.mjs",
+          "sourceBlob": "7707e822ae7ac6051aa2533f3956fb92f6b9ad9e",
+          "integrationBlob": "5ea6bc32ab5dd1d0793dd7189435feadf454c56d",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-projection.ts",
+          "sourceBlob": "e11401c8b84378be917f52261ce5e7e57b062744",
+          "integrationBlob": "a578fd1216ab8e69bb9e713fd1f173c186c2f9c5",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-copy.ts",
+          "sourceBlob": "f0d5d0c6e9d1f12b3261ca041fa5cbcfe87978d9",
+          "integrationBlob": "f0d5d0c6e9d1f12b3261ca041fa5cbcfe87978d9",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-panel.module.css",
+          "sourceBlob": "db35e7597067ea5a62b4e1c440140e1ddccaac38",
+          "integrationBlob": "db35e7597067ea5a62b4e1c440140e1ddccaac38",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-panel.tsx",
+          "sourceBlob": "08fcd108b1d7a1983ae91c22eabadca6c397c192",
+          "integrationBlob": "08fcd108b1d7a1983ae91c22eabadca6c397c192",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-projection.test.mjs",
+          "sourceBlob": "e126f8cc9b15b282902ad09879372953e59e2891",
+          "integrationBlob": "e126f8cc9b15b282902ad09879372953e59e2891",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-projection.ts",
+          "sourceBlob": "bcece698c798e6ab8e24f3c0af2264977c155a60",
+          "integrationBlob": "bcece698c798e6ab8e24f3c0af2264977c155a60",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-public.test.mjs",
+          "sourceBlob": "40de6a00955569c3bed02d003a29622596e6f788",
+          "integrationBlob": "40de6a00955569c3bed02d003a29622596e6f788",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-public.ts",
+          "sourceBlob": "6c1b170e04d38bf2165304468e5db1e035a8ce7e",
+          "integrationBlob": "1bfbfa7957d208f0838d2052e3cd693c23e35f4d",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/competency-surface.test.mjs",
+          "sourceBlob": "02065a5fb70a2f524d7c2cc7710f0cb672760172",
+          "integrationBlob": "02065a5fb70a2f524d7c2cc7710f0cb672760172",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/contracts.test.mjs",
+          "sourceBlob": "8eace7e4206d1290d4646d2394bc3a063bfb1cc4",
+          "integrationBlob": "8eace7e4206d1290d4646d2394bc3a063bfb1cc4",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/contracts.ts",
+          "sourceBlob": "9dfa09521d9871763dd90842fa265017af7ab1a2",
+          "integrationBlob": "9dfa09521d9871763dd90842fa265017af7ab1a2",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/copy.ts",
+          "sourceBlob": "67ab3ba94ff7368e51f873680fa90ded1b507468",
+          "integrationBlob": "67ab3ba94ff7368e51f873680fa90ded1b507468",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/decision-tree.module.css",
+          "sourceBlob": "7ba5c544ec12b4231aa9713caa0650b5bae16b44",
+          "integrationBlob": "7ba5c544ec12b4231aa9713caa0650b5bae16b44",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/decision-tree.tsx",
+          "sourceBlob": "1e8df8c0257e0ac2309e136097729407358d30c9",
+          "integrationBlob": "1e8df8c0257e0ac2309e136097729407358d30c9",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/engine-to-ui.test.mjs",
+          "sourceBlob": "a49044b0d04bb2b994ab377502bcb9534f48fa54",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-copy.ts",
+          "sourceBlob": "13d68ff6ebb278964392ae4a78eed79ff389c054",
+          "integrationBlob": "13d68ff6ebb278964392ae4a78eed79ff389c054",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-dashboard.module.css",
+          "sourceBlob": "f3fd908ea730ee8f507a7765316fafff7e7b8134",
+          "integrationBlob": "f3fd908ea730ee8f507a7765316fafff7e7b8134",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-dashboard.tsx",
+          "sourceBlob": "60a81fb6dae1b2428cb80009eb65af81e718d4ce",
+          "integrationBlob": "60a81fb6dae1b2428cb80009eb65af81e718d4ce",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-projection.test.mjs",
+          "sourceBlob": "1e037864f555738875ad97ba74f026b7afdd3769",
+          "integrationBlob": "1e037864f555738875ad97ba74f026b7afdd3769",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-projection.ts",
+          "sourceBlob": "3a67a06a09e7b758566911b621af7f0bb8144147",
+          "integrationBlob": "3a67a06a09e7b758566911b621af7f0bb8144147",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-public-status.test.mjs",
+          "sourceBlob": "064fae5f02c11921b32caf578ea0c6f4ea23d196",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-public.test.mjs",
+          "sourceBlob": "bf5dd3861702a9938fb6283045c30c51343b58f7",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-public.ts",
+          "sourceBlob": "f335f35263dba974218475bfa6c3d287a59d727b",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/enterprise-surface.test.mjs",
+          "sourceBlob": "88b7629dcc06d96400eaedaa49870a08df8ece35",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/experience-center.tsx",
+          "sourceBlob": "7bf37963517681d00e6df387558be8a3342f0db0",
+          "integrationBlob": "7bf37963517681d00e6df387558be8a3342f0db0",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/experience-surface.module.css",
+          "sourceBlob": "b7b795f0a57dc0bae4b10d571f8c375bb924c8e0",
+          "integrationBlob": "b7b795f0a57dc0bae4b10d571f8c375bb924c8e0",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/experience-surface.tsx",
+          "sourceBlob": "f91427445667e2b84a49ca5e6bc0cc7c7a03c0c4",
+          "integrationBlob": "7a98c3e1b9d8e3931b8e23fb2d92fe2f369a6556",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/experience.module.css",
+          "sourceBlob": "cd056e9d09f517e93cad4c19e48a964deb7ac807",
+          "integrationBlob": "cd056e9d09f517e93cad4c19e48a964deb7ac807",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/integration-gates.test.mjs",
+          "sourceBlob": "9996975d7f70c6ca79b3306ad6898fc9c6d5c44b",
+          "integrationBlob": "9996975d7f70c6ca79b3306ad6898fc9c6d5c44b",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/integration-gates.ts",
+          "sourceBlob": "8f97a868c0debd2ea1f13fda4eb0d47419a11295",
+          "integrationBlob": "8f97a868c0debd2ea1f13fda4eb0d47419a11295",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/integration-real-contracts.test.mjs",
+          "sourceBlob": "69e9b70f069a040379ebf801c221c88f5030ed3e",
+          "integrationBlob": "69e9b70f069a040379ebf801c221c88f5030ed3e",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/journey-input-guards.test.mjs",
+          "sourceBlob": "c9f5a363162c4d422cf4438e7a8d6f2ccb2e70f5",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/journey-input-guards.ts",
+          "sourceBlob": "c4d7257c232de0428ff90840440ec38776a04b5d",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/journey-input-surface.test.mjs",
+          "sourceBlob": "6b44cf95fc79418dd1518715b1f668c3f7fbf2a6",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/metric-names-public.test.mjs",
+          "sourceBlob": "7e8b37d8b9e9122af3fccf7d94853abbd6967471",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/metric-names-public.ts",
+          "sourceBlob": "e3e1f72cecaf796459f106b580bc693b94b7af7b",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/metric-names-surface.test.mjs",
+          "sourceBlob": "62534116c05cb59bb23b7c6336d10184e694e46b",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/professional-widgets.tsx",
+          "sourceBlob": "d00276c4a890ddf458c347525246d24af88c1639",
+          "integrationBlob": "d00276c4a890ddf458c347525246d24af88c1639",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/public-comparison-surface.test.mjs",
+          "sourceBlob": "d8637b85724506d18a85df88c64d5e4693f111cc",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-comparison.test.mjs",
+          "sourceBlob": "0ed02db6660c4108ac6ece9fce8c1fabf6dd4dce",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-comparison.ts",
+          "sourceBlob": "25a4434bc39aeb100c01974ba3a55b40186ec146",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-experience-causality.test.mjs",
+          "sourceBlob": "41995d9d16ae74cbc0d5da0cf4952a5d9659635b",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-experience-surface.test.mjs",
+          "sourceBlob": "aca4d00927de1ddb0f3bccbbd86ecdf7f7a4547e",
+          "integrationBlob": "aca4d00927de1ddb0f3bccbbd86ecdf7f7a4547e",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/public-experience.test.mjs",
+          "sourceBlob": "50802a514c5fd4fefc5308bdae368db7f34b328d",
+          "integrationBlob": "b2a403f9e730bc5eb45145dc41ac763f9d9e0f17",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/public-experience.ts",
+          "sourceBlob": "8c98f3c637fd4376241e6846194d2a130f3f8a0c",
+          "integrationBlob": "faafc95edd47643fb7cb9e0b37a0c911fd8707b3",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/public-view-kind.test.mjs",
+          "sourceBlob": "2a66ff587a3bd8d975d9cd1c920cc0bcdbfa8e12",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-view-kind.ts",
+          "sourceBlob": "6f687bbcf58e65e4ff74c8f79b1588d3e1a76860",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-view-projections.test.mjs",
+          "sourceBlob": "86a8ea8ca9edaf656f354f2c13174bc17b194f65",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/public-view-ready.test.mjs",
+          "sourceBlob": "93966ce633bf0da01e7c3776b192693430cdaea1",
+          "integrationBlob": null,
+          "status": "missing"
+        },
+        {
+          "path": "app/components/detroid/experience/saved-attempt-comparison.module.css",
+          "sourceBlob": "abebfa732fb7ef09ffeae52d992afd2a5a50c1fd",
+          "integrationBlob": "abebfa732fb7ef09ffeae52d992afd2a5a50c1fd",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/saved-attempt-comparison.tsx",
+          "sourceBlob": "c5c17f8ca0dfe9e83ca4a0752aa75e5b629d128f",
+          "integrationBlob": "24d932f0edf73d232f7ce81316ce5f3bbd7c3cdc",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/surface-contract.test.mjs",
+          "sourceBlob": "06ce486257c38e1832fe7ba59cfcc57eb360a9de",
+          "integrationBlob": "b8f950d5e61b1e311497992a6e43bba58348541c",
+          "status": "different"
+        },
+        {
+          "path": "app/components/detroid/experience/tree-copy.ts",
+          "sourceBlob": "d3322777948162760522ea4fbd9454e4d31f6f33",
+          "integrationBlob": "d3322777948162760522ea4fbd9454e4d31f6f33",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/tree-projection.test.mjs",
+          "sourceBlob": "27d3635e4ff9cf9189c47afc9e257c7186e800c7",
+          "integrationBlob": "27d3635e4ff9cf9189c47afc9e257c7186e800c7",
+          "status": "equivalent"
+        },
+        {
+          "path": "app/components/detroid/experience/tree-projection.ts",
+          "sourceBlob": "64e6e90a92dae0bf3ff6d608165163240941c7e3",
+          "integrationBlob": "64e6e90a92dae0bf3ff6d608165163240941c7e3",
+          "status": "equivalent"
+        }
+      ],
+      "counts": {
+        "equivalent": 35,
+        "missing": 21,
+        "different": 8
+      }
+    }
+  ]
+}

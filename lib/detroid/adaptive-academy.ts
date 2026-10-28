@@ -155,7 +155,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
     // A removed catalog item must never be a stale deeplink or startable step.
     if (!item || item.version !== rec.publishedVersion || item.title !== rec.title ||
       item.kind !== rec.activityKind || item.source !== rec.activitySource ||
-      rec.competencies.some(key=>!item.competencies.includes(key)))
+      rec.competencies.some((key: string)=>!item.competencies.includes(key)))
       throw Error('STALE_RECOMMENDATIONS');
     const eligible = item.publication === 'published' && item.featureEnabled &&
       item.access.subjectUserId === scope.subjectUserId &&
@@ -165,7 +165,7 @@ export function selectAdaptiveAcademyNext(input: AdaptiveAcademyInput): Adaptive
         item.access.enrollment === 'not_required') &&
       (item.availableFrom === null || iso(item.availableFrom) && Date.parse(item.availableFrom) <= now.getTime()) &&
       (item.availableUntil === null || iso(item.availableUntil) && Date.parse(item.availableUntil) > now.getTime()) &&
-      item.prerequisiteIds.every(id=>catalogById.has(id) && completed.has(id));
+      item.prerequisiteIds.every((id: string)=>catalogById.has(id) && completed.has(id));
     if (!eligible) continue; // Fail shut on newly withdrawn permission or publication.
     authorizedRecommendations++;
     if (completed.has(item.id)) {withheldForCompletion++; continue;}

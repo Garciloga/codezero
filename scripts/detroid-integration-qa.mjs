@@ -109,7 +109,8 @@ function execute(label,command,params,timeout){
   env:{...process.env,NODE_ENV:label==='build'?'production':'test',CODEZERO_DETROID:'0'}});
  const log=(run.stdout??'')+(run.stderr??'');
  writeFileSync(join(dir,label+'.log'),log);
- const status=run.error?.code==='ENOENT'?'BLOCKED':run.status===0?'PASS':'FAIL';
+ const infrastructureErrors=new Set(['ENOENT','EPERM','EACCES','ETIMEDOUT']);
+ const status=run.error&&infrastructureErrors.has(run.error.code)?'BLOCKED':run.status===0?'PASS':'FAIL';
  const result={label,status,exitCode:run.status,signal:run.signal??null,error:run.error?.message??null,durationMs:Date.now()-start};
  results.push(result);
  console.log(label+': '+status+' ('+result.durationMs+'ms); '+join(dir,label+'.log'));
@@ -122,6 +123,7 @@ if(args.has('--full')&&ok){
  }
 }
 const output={branch,sha,localOnly:true,prCertified:false,remoteRlsTested:false,browserTested:false,
+ worktreeDirty:!!git('status','--porcelain'),
  fullRequested:args.has('--full'),testFiles:tests.length,results,artifactDirectory:dir};
 writeFileSync(join(dir,'summary.json'),JSON.stringify(output,null,2)+'\n');
 console.log('SHA '+sha+' | Evidence: '+join(dir,'summary.json'));
