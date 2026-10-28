@@ -60,3 +60,16 @@ La comparación de periodos ahora presenta un **resumen de cobertura**: cuántos
 Se corrigió una inconsistencia preexistente: cuando el servicio BI devuelve `comparisonStatus=valid` pero el denominador es cero, falta una de las medidas, el porcentaje no es finito o indica una caída imposible inferior a -100%, ahora **tanto el resumen de indicadores como la tabla de Tendencias** explican el motivo correcto (`zero_baseline`, `missing_previous`, `missing_current`, `unsafe_ratio`) y no muestran el porcentaje. No se calculan porcentajes alternativos ni se sustituyen ausencias por cero.
 
 Archivos: `lib/orbit-bi-view.ts`, `lib/orbit-business-comparison.ts`, `app/components/orbit-business-comparison.tsx` y `tests/orbit-x-business-comparison.test.mjs`. Verificación aislada de nueve escenarios sobre la proyección de comparación, 9/9 conformes; el conjunto de pruebas Node/Next y la revisión visual real permanecen sin ejecutar. OX-44 se mantiene **partial** porque no se ha aprobado la comparación por cohortes/equipos.
+
+
+## Presentación móvil de la comparación empresarial
+
+Se añadió una presentación específica de **Analytics → Tendencias** para teléfonos y Android WebView, sin modificar las rutas de navegación globales de F3.
+
+- En escritorio (>640 px), continúa la tabla semántica de seis columnas, con encabezados de fila/columna, datos y contexto temporal UTC.
+- En pantallas de hasta 640 px, los mismos cuatro elementos de `organizationComparisonRows(data)` se muestran como tarjetas de una columna o cuadrícula adaptable, con encabezados, valores anterior/actual, variación, cobertura y estado. El texto explicativo de las fechas UTC permanece visible también en móvil.
+- En pantallas inferiores a 380 px, la información dentro de cada tarjeta pasa a una sola columna para evitar números amontonados.
+- Al imprimir, se usa la tabla completa, incluso si se imprime desde un navegador estrecho.
+- **Ambas versiones comparten la misma proyección autorizada, construida una sola vez en el servidor**. No se agregan `fetch`, llamadas a Supabase, identificaciones personales ni lógica de permisos cliente. La leyenda de variaciones ausentes conserva su estado, no reemplaza los valores con cero.
+
+Archivos: `app/components/orbit-business-comparison.tsx`, `app/components/orbit-surface.module.css` y `tests/orbit-x-business-comparison.test.mjs`. La inspección de lectura posterior a GitHub validó **11/11 contratos estructurales** (clases CSS, reutilización del DTO, render móvil/escritorio, disponibilidad de fechas, impresión y ausencia de consultas nuevas). Son verificaciones estáticas; aún **no** se ha hecho una revisión de navegador real/Android WebView ni compilación Next de la integración.
