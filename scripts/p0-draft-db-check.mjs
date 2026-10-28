@@ -85,6 +85,8 @@ try{
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_commercial_tickets.DRAFT.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql',import.meta.url),'utf8'));
  pass('both SQL drafts load successfully in disposable PostgreSQL');
+ assert.equal((await query('select count(*)::int n from public.support_tickets where plan_at_creation is null')).rows[0].n,1);
+ pass('pre-existing tickets remain historically unknown, never backfilled from current plans');
 
  await db.exec('set role service_role');
  const first=(await createGrant(owner,grantId)).rows[0].id;
@@ -99,6 +101,7 @@ try{
  await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35));
  await expectDenied('non-owner cannot issue discount',()=>createGrant(manager,uuid(33)));
  await expectDenied('suspended owner cannot issue discount',()=>createGrant(inactive,uuid(34)));
+ await expectDenied('nonowner cannot revoke grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[manager,grantId]));
  await expectDenied('team grant cannot target inactive organization',()=>createGrant(owner,uuid(35),'team',null,closedOrg));
  await expectDenied('invalid percentage cannot be issued',()=>createGrant(owner,uuid(36),'user',learner,null,81));
 
@@ -111,6 +114,7 @@ try{
  assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events where grant_id=$1',[grantId])).rows[0].n,2);
  pass('revocation is atomic and idempotent without repeat audit');
  await expectDenied('revoked ID cannot silently be reactivated',()=>createGrant(owner,grantId));
+ await expectDenied('outsider cannot revoke someone else\'s grant',()=>query('select public.p0_discount_grant_revoke($1,$2)',[outsider,teamGrantId]));
 
  await query('insert into public.support_tickets(user_id) values ($1)',[learner]);
  assert.equal((await query('select plan_at_creation from public.support_tickets order by id desc limit 1')).rows[0].plan_at_creation,'starter');
