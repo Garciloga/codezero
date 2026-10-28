@@ -26,6 +26,20 @@ test('invalid or inactive membership fails closed',()=>{
  for(const membership of [null,{...base,active:false},{...base,user_id:target},{...base,organization_id:'broken'}])
   assert.deepEqual(legacyOrganizationAction(request('position',membership,target)),{allowed:false,reason:'MEMBERSHIP_REQUIRED'});
 });
-test('unrecognized organization actions still need their original RPC authorization',()=>{
- assert.deepEqual(legacyOrganizationAction(request('reinforce',{...base,role:'owner'},target)),{allowed:true,reason:'OTHER_ACTION_REQUIRES_RPC'});
+test('company-wide profile and assignments require manager before invoking legacy RPC',()=>{
+ for(const action of ['profile','weekly_assign','reinforce']){
+  assert.deepEqual(legacyOrganizationAction(request(action,base,target)),{
+   allowed:false,reason:'MANAGER_REQUIRED'
+  });
+  for(const role of ['owner','admin','manager','supervisor']){
+   assert.deepEqual(legacyOrganizationAction(request(action,{...base,role},target)),{
+    allowed:true,reason:'MANAGER_ACTION_REQUIRES_RPC'
+   });
+  }
+ }
+});
+test('unrecognized company action fails closed instead of deferring to service role',()=>{
+ assert.deepEqual(legacyOrganizationAction(request('unexpected',{...base,role:'owner'},target)),{
+  allowed:false,reason:'UNSUPPORTED_COMPANY_ACTION'
+ });
 });
