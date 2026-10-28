@@ -126,6 +126,9 @@ test('export refuses mismatched tenant, time window, segment or source before se
   {...fixture,source:'live'},
   {...fixture,bounds:{...fixture.bounds,from:'2026-09-30'}},
   {...fixture,bounds:{...fixture.bounds,to:'2026-10-02'}},
+  {...fixture,bounds:{...fixture.bounds,days:2}},
+  {...fixture,bounds:{...fixture.bounds,previousFrom:'2026-09-29'}},
+  {...fixture,bounds:{...fixture.bounds,previousTo:'2026-09-29'}},
   {...fixture,selectedSegment:'other_team'}
  ];
  for(const bad of badReports){
@@ -133,6 +136,14 @@ test('export refuses mismatched tenant, time window, segment or source before se
   assert.equal(response.status,503);
   assert.deepEqual(await response.json(),{error:'REPORT_UNAVAILABLE'});
   assert.match(response.headers.get('cache-control'),/no-store/);
+ }
+ // Same temporal integrity applies to whole-company Excel and summary CSV.
+ for(const suffix of ['&format=xlsx&scope=summary','&format=csv&scope=trend']){
+  const bad={...fixture,bounds:{...fixture.bounds,previousTo:'2026-09-29'}};
+  const response=await call(base+'&mode=simulated'+suffix,async()=>({report:bad}));
+  assert.equal(response.status,503,suffix);
+  assert.deepEqual(await response.json(),{error:'REPORT_UNAVAILABLE'});
+  assert.equal(response.headers.get('content-disposition'),null);
  }
  const matching=await call(base+'&mode=simulated&format=csv&scope=detail');
  assert.equal(matching.status,200);
