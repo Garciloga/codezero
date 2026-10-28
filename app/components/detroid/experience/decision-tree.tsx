@@ -1,6 +1,6 @@
 'use client';
 
-import {useEffect,useId,useLayoutEffect,useRef,useState,type FormEvent,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
+import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type FormEvent,type KeyboardEvent,type MouseEvent,type PointerEvent} from 'react';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
 import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-projection';
@@ -12,6 +12,7 @@ import {projectChoicePage} from './choice-page';
 import {canExposeCurrentChoiceLabels} from './choice-visibility';
 import {recordedTreeJump} from './tree-jump';
 import {recordedCausalNavigation} from './causal-navigation';
+import {sameVisibleTreeArea} from './visible-tree-area';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -51,14 +52,16 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
- const window=journey?projectTreeWindow(journey,selected):null;
+ const window=useMemo(()=>journey?projectTreeWindow(journey,selected):null,[journey,selected]);
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
  // Second presentation guard on the already-authorized Journey; never reveal historical or future options.
  const canShowChoices=canExposeCurrentChoiceLabels(journey,selected);
- const knownChoicePage=projectChoicePage(canShowChoices?journey?.choices:[],choicePage);
+ const knownChoicePage=useMemo(()=>projectChoicePage(canShowChoices?journey?.choices:[],choicePage),
+  [canShowChoices,journey?.choices,choicePage]);
  const knownChoices=showChoices?knownChoicePage.items:[];
- const causalView=window?projectCausalPresentation(window,selected,causalMode):{total:0,related:0,connections:[]};
- const causalItems=window?recordedCausalNavigation(window):[];
+ const causalView=useMemo(()=>window?projectCausalPresentation(window,selected,causalMode):
+  {total:0,related:0,connections:[]},[window,selected,causalMode]);
+ const causalItems=useMemo(()=>window?recordedCausalNavigation(window):[],[window]);
 
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
  const boardWidth=width+(knownChoices.length?STEP_X:0);
@@ -130,7 +133,11 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
 
  useEffect(()=>{
   const surface=viewport.current;if(!surface)return;
-  const update=()=>setVisibleArea({left:surface.scrollLeft/zoom,top:surface.scrollTop/zoom,width:surface.clientWidth/zoom,height:surface.clientHeight/zoom});
+  const update=()=>{
+   const next={left:surface.scrollLeft/zoom,top:surface.scrollTop/zoom,
+    width:surface.clientWidth/zoom,height:surface.clientHeight/zoom};
+   setVisibleArea(previous=>sameVisibleTreeArea(previous,next)?previous:next);
+  };
   update();surface.addEventListener('scroll',update,{passive:true});
   // Older Android WebViews may not expose ResizeObserver.
   const observer=typeof ResizeObserver==='function'?new ResizeObserver(update):null;
