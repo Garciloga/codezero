@@ -6,7 +6,7 @@ create table if not exists public.p0_discount_grants (
   id uuid primary key default gen_random_uuid(),
   scope text not null check (scope in ('user','team')),
   target_user_id uuid null references auth.users(id),
-  organization_id uuid null,
+  organization_id uuid null references public.organizations(id),
   plan_name text not null check (plan_name in ('starter','pro')),
   percent_off smallint not null check (percent_off between 5 and 80 and percent_off % 5 = 0),
   stripe_coupon_id text not null check (length(stripe_coupon_id) between 3 and 128),
@@ -102,7 +102,8 @@ begin
   then raise exception 'INVALID_USER' using errcode='22023'; end if;
  else
   if p_user is not null or p_organization is null or not exists(
-   select 1 from public.organization_memberships where organization_id=p_organization and active=true)
+   select 1 from public.organizations o join public.organization_memberships m on m.organization_id=o.id
+   where o.id=p_organization and o.active=true and m.active=true)
   then raise exception 'INVALID_TEAM' using errcode='22023'; end if;
  end if;
  insert into public.p0_discount_grants
