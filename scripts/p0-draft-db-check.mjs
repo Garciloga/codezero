@@ -78,11 +78,13 @@ try{
    ('${org}','${owner}','owner',true),
    ('${org}','${manager}','manager',true),
    ('${org}','${learner}','learner',true),
+   ('${org}','${inactive}','learner',true),
    ('${closedOrg}','${outsider}','learner',true);
   insert into public.learning_job_profiles values('account_manager'),('customer_success');
   insert into codezero_private.organization_access values
    ('${org}','${owner}','${learner}'),
-   ('${org}','${manager}','${learner}');
+   ('${org}','${manager}','${learner}'),
+   ('${org}','${manager}','${inactive}');
   insert into public.support_tickets(user_id) values('${learner}');
   -- Service adapters use security-invoker SQL; explicitly grant fake baseline tables.
   grant select,insert,update,delete on all tables in schema public to service_role;
@@ -180,6 +182,8 @@ try{
  await expectDenied('company owner cannot self-reassign',()=>assign(owner,owner,org),'COMPANY_POSITION_MANAGER_REQUIRED');
  await expectDenied('nonmanager cannot reassign colleagues',()=>assign(learner,owner,org),'COMPANY_POSITION_MANAGER_REQUIRED');
  await expectDenied('cross-company manager is blocked',()=>assign(manager,outsider,closedOrg),'COMPANY_POSITION_MANAGER_REQUIRED');
+ await expectDenied('manager cannot assign a suspended target account',
+  ()=>assign(manager,inactive,org),'FORBIDDEN');
  await assign(manager,learner,org);
  assert.equal((await query('select learning_position_key from public.organization_memberships where organization_id=$1 and user_id=$2',[org,learner])).rows[0].learning_position_key,'account_manager');
  pass('authorized manager assigns colleague with explicit org authorization');
