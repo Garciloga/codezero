@@ -86,3 +86,17 @@ Las tres entradas detectadas corresponden a `detroid_personal_evidence_qa_202610
 El runner de concurrencia independiente ahora se niega a utilizar **cualquier base local con relaciones de usuario ya presentes**, aunque su nombre coincida con `detroid_test_*`. La prueba contractual `tests/detroid-dba-preflight-contract.test.mjs` cubre que el preflight siga siendo SELECT y que el runner conserve el aislamiento. Dicha prueba Node sigue **NOT RUN**.
 
 **Criterio de salida:** construir una migración incremental de upgrade compatible con las tres versiones QA existentes y validar el esquema base por un DBA, luego ejecutar PGlite + PostgreSQL multi-conexión; no automatizar `db push` con las migraciones frescas actuales.
+
+## Migración incremental existente de QA — 28/10/2026, revisión preparada
+**Archivos:**
+- `supabase/migrations/20261028070000_detroid_attempt_store_existing_qa_upgrade.sql`: migra exclusivamente la validación `requestId` de `public.detroid_attempt_store` mediante `CREATE OR REPLACE FUNCTION`. No DML ni DDL de tablas; preserva OID, grants, índices y filas. No altera RPC académicas.
+- `tests/fixtures/detroid_attempt_store_qa_before_upgrade.sql`: copia de esquema heredado del padre `detroid`; no desplegar.
+- `tests/detroid-dba-existing-qa-upgrade.test.mjs`: comprueba preservación de intentos previos, OID/permisos, rechazo de IDs inválidos, re-ejecución denegada y rechazo ante historial incompleto o falta de tablas. **NOT RUN**, pendiente de dependencias PGlite.
+**Comparación ejecutada en QA usando SELECT:**
+- `pg_proc.prosrc` del RPC actual: md5 `4f2611ad6bd3459f304ed001f7e0c3e3`, 3459 bytes.
+- Encontrado exactamente **1** punto de inserción, con **217 caracteres** de validación nueva.
+- Hash previsto `pg_proc.prosrc` después del upgrade: `d84a4900c9e0caa68b070a4221a46db1`. Esto **no es resultado de ejecución de migración**; es una simulación pura con `replace` y `md5` en SELECT.
+- Solo permite actualizar un cuerpo con el md5 auditado, las **tres migraciones Detroid ya registradas**, esquema académico e intentos existentes, y `SECURITY INVOKER` + `search_path` restringido.
+- Aborta con errores `DETROID_QA_UPGRADE_*` ante cualquier drift de versión o historial. Nunca intenta crear nuevas tablas ni modificar datos de usuarios.
+**Importante:** Las migraciones fresh-install `20261028045100` y `20261028045101` siguen bloqueando la base QA preexistente. El upgrade `20261028070000` es una **ruta DBA alternativa para QA existente** y no se puede aplicar mediante `db push` en cadena tal cual. Reconciliar el historial entre ambas rutas con DBA; no marcar versiones como aplicadas sin verificar el estado de cada esquema. No se ha aplicado ningún cambio DDL en Supabase QA.
+**Por ejecutar:** `node --test tests/detroid-dba-existing-qa-upgrade.test.mjs tests/detroid-dba-migration-contract.test.mjs tests/detroid-dba-preflight-contract.test.mjs` en entorno con PGlite, más concurrencia real y CI. También revisar la transacción y lock de función sobre datos de prueba.
