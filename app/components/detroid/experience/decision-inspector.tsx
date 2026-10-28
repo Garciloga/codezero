@@ -1,4 +1,5 @@
 'use client';
+import {useState} from 'react';
 import Link from 'next/link';
 import type {Journey} from '../../../../lib/detroid/retrospective';
 import type {Locale} from '../../../../lib/localization/shared';
@@ -9,6 +10,7 @@ import {copyForTree} from './tree-copy';
 import {riskDirection} from './risk-indicator';
 import {projectChoicePage} from './choice-page';
 import {summarizeObservedMetricChanges} from './metric-change-summary';
+import {projectObservedEffectsPage} from './observed-effects-page';
 import styles from './decision-inspector.module.css';
 
 export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,choicePage=0,onChoicePage}:{
@@ -16,6 +18,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  metricNames?:Readonly<Record<string,string>>;onCause:(sequence:number)=>void;
  choicePage?:number;onChoicePage?:(page:number)=>void;
 }){
+ const [effectSelection,setEffectSelection]=useState({selected,page:0});
  const model=decisionInspector(journey,selected);if(!model)return null;
  const t=copyForInspector(locale),tree=copyForTree(locale);
  const number=(value:number|null)=>value===null?t.unknown:String(value);
@@ -25,6 +28,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
  const knownChoicePage=projectChoicePage(model.current?model.choices:[],choicePage);
  const metricSummary=summarizeObservedMetricChanges(model.metrics);
+ const effectView=projectObservedEffectsPage(model.effects,effectSelection.selected===selected?effectSelection.page:0);
  return <section id={id} className={styles.root} aria-live="off" aria-labelledby={id+'-heading'}>
   <p className={styles.kicker}>{tree.simulation}</p><h3 id={id+'-heading'}>{tree.selected}</h3>
   <h4>{t.description}</h4><p role="status" aria-live="polite">{model.selected+1} · {model.title}</p><p>{status}</p>
@@ -65,10 +69,16 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </div>)}
   </details>}
   </details>
-  <details className={styles.disclosure} open><summary>{tree.effects} <small>({model.effects.length})</small></summary>{model.effects.length?<ul>{model.effects.map(effect=><li key={effect.key}>
-   {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
-   <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
-  </li>)}</ul>:<p>{tree.noEffects}</p>}
+  <details className={styles.disclosure} open><summary>{tree.effects} <small>({effectView.total})</small></summary>
+   {effectView.items.length?<ul>{effectView.items.map(effect=><li key={effect.key}>
+    {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
+    <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
+   </li>)}</ul>:<p>{tree.noEffects}</p>}
+   {effectView.pages>1&&<nav className={styles.effectPager} aria-label={tree.effectsPages}>
+    <button type="button" disabled={!effectView.hasPrevious} onClick={()=>setEffectSelection({selected,page:effectView.page-1})}>{tree.effectsPrevious}</button>
+    <output aria-live="polite">{tree.effectsVisible}: {effectView.start+1}–{effectView.end} {tree.of} {effectView.total}</output>
+    <button type="button" disabled={!effectView.hasNext} onClick={()=>setEffectSelection({selected,page:effectView.page+1})}>{tree.effectsNext}</button>
+   </nav>}
   </details>
   <h4>{t.risk}</h4>{model.risk?<div className={styles.riskPanel} role="group" aria-label={t.risk}>
    <p className={styles.riskStatus}>{riskDirection(model.risk)==='increased'?t.riskUp:

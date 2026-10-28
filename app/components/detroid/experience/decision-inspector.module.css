@@ -71,3 +71,9 @@
 .changeFacts dt{font-size:.73rem;line-height:1.35;color:var(--tree-muted);overflow-wrap:anywhere}
 .changeFacts dd{font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--tree-ink);margin:6px 0 0}
 @media(max-width:500px){.changeFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Bounded observed effects: keyboard-readable pages, at most four at a time. */
+.effectPager{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0;border:1px solid var(--tree-border);border-radius:12px;padding:10px;background:var(--tree-tint)}
+.effectPager button{flex:1 1 30%;text-decoration:none;justify-content:center}
+.effectPager output{flex:1 1 100%;order:-1;text-align:center;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+@media(max-width:400px){.effectPager button{flex:1 1 100%}}

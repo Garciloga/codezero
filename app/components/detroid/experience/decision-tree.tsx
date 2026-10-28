@@ -186,8 +186,6 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   event.preventDefault();context.surface.scrollTo({...target,behavior:'auto'});
  }
  const status=(value:Journey['nodes'][number]['status'])=>value==='current'?t.active:value==='completed'?t.done:t.visited;
- const formattedDelta=(delta:Record<string,number>)=>Object.entries(delta)
-  .map(([metric,value])=>metric+': '+(value>0?'+':'')+value).join('; ');
 
  return <section className={styles.root} lang={locale} aria-labelledby={heading}>
   <header className={styles.heading}><p className={styles.kicker}>GARCILOGA · PRISMA</p>
@@ -326,7 +324,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <ol start={window.start+1}>{window.nodes.map(({index,node})=><li key={index+':'+node.id}>
      <strong>{node.title}</strong> ({status(node.status)})
      {node.decision&&<><p>{node.decision.label} · {t.reason}: {node.decision.reason}</p>
-      {node.decision.effects.map(effect=><p key={effect.key}>{t.effectFrom} {effect.causeSequence}; {t.effectNow} {effect.observedSequence}: {formattedDelta(effect.delta)}</p>)}
+      {node.decision.effects.length>0&&<p>{t.effects}: {node.decision.effects.length}. <button type="button" aria-controls={detailId} onClick={()=>navigate(index,true)}>{t.effectsInspect}</button></p>}
      </>}
     </li>)}</ol>
     <div className={styles.textPagination}>
