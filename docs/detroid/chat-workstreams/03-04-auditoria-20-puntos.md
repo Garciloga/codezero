@@ -25,7 +25,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 
 | # | Punto | Estado | Dónde | Qué falta |
 |---|---|---|---|---|
-| 1 | Empresas ficticias editables | **Parcial** | `synthetic-company.ts` (validación y configuración) | Edición con versiones y persistencia |
+| 1 | Empresas ficticias editables | Implementado + SQL | `company-library.ts`, `detroid_apply_company_action` | Que los escenarios citen un `CompanyReference` (cerrado el 27 oct: antes era Parcial) |
 | 2 | Escenarios desde plantillas confiables | Implementado | `editor.ts` (`ApprovedScenarioTemplate`) | Persistencia del catálogo de plantillas |
 | 3 | Editor de simulaciones | Implementado (lógica) | `editor.ts` | UI (maestro 4) |
 | 4 | Versionado, publicación y auditoría | Implementado + SQL | `versioning.ts`, `detroid_apply_editorial_action` | Revisión DBA (cerrado el 27 oct: antes era Parcial) |
@@ -39,7 +39,7 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 ## Resumen
 
 - Competencias: 10 implementados.
-- Corporativo: 9 implementados (6 con SQL draft), 1 parcial.
+- Corporativo: 10 implementados (7 con SQL draft).
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
 ## Prioridades sugeridas
