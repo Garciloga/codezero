@@ -63,3 +63,26 @@ El DSN anterior es ilustrativo; sustituir credenciales localmente, nunca introdu
 - En el repositorio se añadieron tests PGlite para detectar que un segundo intento de instalar ambas migraciones se rechaza sin alterar el esquema. **Pruebas añadidas, NOT RUN** (falta instalación Node/PGlite en el runner disponible).
 - Estas versiones SQL **no son un upgrade de QA**. Antes de aplicar a QA o producción, migrar el historial existente con una migración incremental DBA que preserve datos, no marcar arbitrariamente migraciones pendientes como aplicadas.
 - Referencia oficial: https://supabase.com/docs/guides/deployment/database-migrations y https://supabase.com/docs/guides/local-development/cli-workflows
+
+## Preflight DBA ejecutado contra Supabase QA — 27/10, corte de continuidad
+Archivo versionado: `supabase/qa/detroid_dba_preflight_readonly.sql`. Es **solo lectura** (SELECT sobre catálogos/historial); se ejecutó realmente en el proyecto **garciloga-qa**, PostgreSQL 17.11.
+
+| Verificación | Resultado |
+| --- | --- |
+| Tablas de intentos y evidencia | Ambas presentes |
+| RPC de intentos / envío académico | Ambas presentes |
+| Índice de paginación | Presente |
+| Función de intentos SECURITY INVOKER | PASS |
+| search_path restringido | PASS (Postgres lo guarda como `search_path=""`) |
+| RLS de intentos | Habilitado |
+| RPC service_role EXECUTE | Concedido |
+| RPC anon/authenticated EXECUTE | Denegado |
+| Tabla anon/authenticated SELECT | Denegado |
+| Historial Detroid registrado en QA | 3 migraciones |
+| Nueva migración fresca de Detroid debería bloquearse en QA | **Sí: RECONCILIACIÓN OBLIGATORIA** |
+
+Las tres entradas detectadas corresponden a `detroid_personal_evidence_qa_20261026`, `detroid_feedback_reader_qa_20261026`, `detroid_attempt_index_qa_20261026`. La comprobación es una evaluación **del catálogo actual**; no instaló ni ejecutó la nueva migración en QA.
+
+El runner de concurrencia independiente ahora se niega a utilizar **cualquier base local con relaciones de usuario ya presentes**, aunque su nombre coincida con `detroid_test_*`. La prueba contractual `tests/detroid-dba-preflight-contract.test.mjs` cubre que el preflight siga siendo SELECT y que el runner conserve el aislamiento. Dicha prueba Node sigue **NOT RUN**.
+
+**Criterio de salida:** construir una migración incremental de upgrade compatible con las tres versiones QA existentes y validar el esquema base por un DBA, luego ejecutar PGlite + PostgreSQL multi-conexión; no automatizar `db push` con las migraciones frescas actuales.
