@@ -84,7 +84,7 @@ export async function POST(req:Request){
   case 'pulse_prefs':{
    const goal=Number(get('daily_goal')),hour=get('reminder_hour')?Number(get('reminder_hour')):null;
    if(!Number.isInteger(goal)||goal<1||goal>20||(hour!==null&&(!Number.isInteger(hour)||hour<0||hour>23)))return back(`${base}/pulse`,{error:'INVALID_ITEM'});
-   return rpc('eco_pulse_set_preferences',{p_actor:actor,p_goal:goal,p_hour:hour,p_email:get('email_reminder')==='on'},{done:'prefs'},`${base}/pulse`);
+   return rpc('eco_pulse_set_preferences',{p_actor:actor,p_goal:goal,p_hour:hour},{done:'prefs'},`${base}/pulse`);
   }
   case 'register':case 'cancel':
    if(!item)return new Response(null,{status:400});
