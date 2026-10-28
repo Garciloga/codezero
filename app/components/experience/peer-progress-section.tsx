@@ -1,4 +1,5 @@
 import {createServerSupabase,getServerUser} from '../../../lib/supabase-server';
+import styles from './team-sharing.module.css';
 import {isUuid} from '../../../lib/workspace-sandbox';
 
 type Card={user_id:string;progress_percent:number|null;has_photo:boolean};
@@ -18,7 +19,7 @@ export default async function PeerProgressSection({organizationId}:{organization
    const r=await db.rpc('team_peer_progress',{p_org:organizationId,p_team:team.id});
    return {team,cards:r.error?null:(r.data as Card[]|null)};
  }));
- return <section className="gx-peer-section" aria-labelledby="gx-peer-title">
+ return <section className={"gx-peer-section "+styles.peers} aria-labelledby="gx-peer-title">
    <header><p className="gx-experience-label">COMPARTIDO POR TU EQUIPO</p>
    <h2 id="gx-peer-title">Progreso de mis compañeros</h2>
    <p>Solo fotos y porcentajes autorizados. Las decisiones, respuestas, evidencias y árboles de Prisma son privados.</p></header>
@@ -26,17 +27,18 @@ export default async function PeerProgressSection({organizationId}:{organization
      <h3>{team.name}</h3>
      {cards===null?<p role="status">No se pudo consultar este equipo.</p>:
        cards.length===0?<p>No hay tarjetas compartidas de otros integrantes.</p>:
-       <div className="gx-peer-grid">{cards.map(card=>{
+       <div className={"gx-peer-grid "+styles.cards}>{cards.map(card=>{
          const valid=typeof card.progress_percent==='number'&&Number.isFinite(card.progress_percent)&&card.progress_percent>=0&&card.progress_percent<=100;
          const photo='/api/teams/peer-progress/photo?'+new URLSearchParams({
            organization_id:organizationId,team_id:team.id,user_id:card.user_id,
          }).toString();
-         return <article key={card.user_id} className="gx-peer-card" aria-label="Progreso de integrante del equipo">
+         return <article key={card.user_id} className={"gx-peer-card "+styles.card} aria-label="Progreso de integrante del equipo">
            {card.has_photo?<img alt="Foto de integrante" src={photo} loading="lazy" width={64} height={64} referrerPolicy="no-referrer"/>:
-             <span className="gx-peer-photo-placeholder" role="img" aria-label="Foto no disponible"/>}
+             <span className={"gx-peer-photo-placeholder "+styles.placeholder} role="img" aria-label="Foto no disponible"/>}
            <strong>{valid?card.progress_percent+'%':'—'}</strong>
          </article>;
        })}</div>}
    </section>)}
  </section>;
 }
+

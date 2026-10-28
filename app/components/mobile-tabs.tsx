@@ -28,7 +28,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const links=[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"learning",selected:coursesEnabled?pathname==="/courses"||pathname.startsWith("/courses/"):["/practicar","/simulator","/weekly-cases","/decisions","/tool-labs"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
-    {href:routeHref,label:labels[2],icon:"learning",selected:["/positions","/pasaporte","/learn","/role-training","/competencies","/certificates","/growth","/diplomas","/role-skills"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
+    {href:orgId?"/teams/"+encodeURIComponent(orgId):routeHref,label:orgId?({es:"Equipos",en:"Teams",pt:"Equipes",fr:"Équipes"}[locale]??"Equipos"):labels[2],icon:orgId?"people":"learning",selected:orgId?(pathname==="/teams/"+orgId||pathname.startsWith("/teams/"+orgId+"/")):["/positions","/pasaporte","/learn","/role-training","/competencies","/certificates","/growth","/diplomas","/role-skills"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
     prismaActive?{href:"/detroid",label:"Prisma",icon:"learning",selected:pathname==="/detroid"||pathname.startsWith("/detroid/")}:{href:"/community",label:labels[3],icon:"people",selected:pathname==="/community"||pathname.startsWith("/community/")},
     {href:"/profile",label:labels[4],icon:"settings",selected:pathname==="/profile"||pathname.startsWith("/profile/")},
   ];

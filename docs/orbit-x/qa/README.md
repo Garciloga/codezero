@@ -25,3 +25,7 @@ Conservar sus licencias. `vendors.json` registra hashes de los archivos utilizad
 ## Analítica empresarial
 
 Con las mismas variables de entorno, `node docs/orbit-x/qa/bi-qa.cjs` repite las comprobaciones aisladas del panel BI, las exportaciones y el selector de indicadores. Utiliza el motor BI real con filas sintéticas de `tests/fixtures/orbit-bi-fixture.mjs`; las sesiones y el servicio que accede a Supabase están sustituidos. No hace peticiones de datos ni exportaciones remotas. Registra sus resultados en `bi-qa.json`. El test del servidor incluye rechazo de otro tenant, origen simulado, fechas distintas de las consultadas, perfil inactivo y rol no autorizado. No verifica RLS ni el servicio real de exportación.
+
+## Panel de Equipos
+
+`node docs/orbit-x/qa/team-hub-qa.cjs`, con las mismas variables de entorno, comprueba el panel de Equipos, el acceso móvil, el progreso propio, los controles existentes y su renovación al cambiar empresa/opciones. Los lectores de organización y tarjetas, el guard de sesión y fetch están sustituidos: ninguna activación de prueba llega al endpoint remoto. Incluye una respuesta tardía del contexto anterior y la revocación de opciones. Los resultados se guardan en `team-hub-qa.json`. No acredita el comportamiento nativo, RLS ni la APK.

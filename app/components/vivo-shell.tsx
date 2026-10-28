@@ -238,6 +238,7 @@ export default function VivoShell({
     },
   ];
   const groups=orbitNavigation(legacyGroups,[
+    ...(org?[["Panel de equipos",base,"people"]]:[]),
     ["Centro de análisis","/analytics","learning"],
     ["Notificaciones","/notifications","help"],
     ["Descargas móviles","/descargas","help"],
