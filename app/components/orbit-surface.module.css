@@ -55,3 +55,38 @@
 .hierarchyList summary{cursor:pointer}.hierarchyList a{display:inline-flex;align-items:center;min-height:44px;color:var(--orbit-accent)}
 .hierarchyList strong{font-size:.85rem;font-variant-numeric:tabular-nums}
 .barRow[data-selected=true]{outline:2px solid var(--orbit-accent);outline-offset:6px;border-radius:6px}
+
+/* Mobile-first personal analysis: tables remain available on desktop; the SAME
+ * authorized facts are presented as readable cards on narrow touch screens. */
+.heatmapTableScroll,.mobilityTableScroll{overflow-x:auto;max-width:100%;scrollbar-width:thin}
+.heatmapMobile,.mobilityCards{display:none}
+@media(max-width:640px){
+ .heatmapTableScroll,.mobilityTableScroll{display:none}
+ .heatmapMobile,.mobilityCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;list-style:none;padding:0;margin:16px 0}
+ .heatmapMobile>li,.mobilityCards>li{min-width:0}
+ .heatmapTile{font:inherit;text-align:start;display:flex;flex-direction:column;align-items:flex-start;gap:10px;width:100%;height:100%;min-height:120px;padding:16px;border:1px solid var(--orbit-border);border-radius:16px;background:var(--orbit-paper);color:var(--orbit-ink);cursor:pointer;overflow-wrap:anywhere}
+ .heatmapTileName{font-weight:650;line-height:1.35}
+ .heatmapTile strong{font:700 1.25rem/1.2 var(--font-orbit-heading),var(--fuente-titulo)}
+ .heatmapTile small{color:var(--user-muted,var(--vivo-muted));line-height:1.45}
+ .heatmapTile[data-level='1']{background:color-mix(in srgb,var(--orbit-accent) 8%,var(--orbit-paper))}
+ .heatmapTile[data-level='2']{background:color-mix(in srgb,var(--orbit-accent) 16%,var(--orbit-paper))}
+ .heatmapTile[data-level='3']{background:color-mix(in srgb,var(--orbit-accent) 25%,var(--orbit-paper))}
+ .heatmapTile[data-level='4']{background:color-mix(in srgb,var(--orbit-accent) 35%,var(--orbit-paper))}
+ .heatmapTile[data-level='empty']{border-style:dashed}
+ .mobilityCard{padding:16px;border:1px solid var(--orbit-border);border-radius:16px;background:var(--orbit-paper);overflow-wrap:anywhere}
+ .mobilityCard h3{font-size:1.08rem;margin:0 0 12px}
+ .mobilityCard dl{margin:0;display:grid;gap:10px}
+ .mobilityCard dl>div{display:flex;justify-content:space-between;gap:12px;padding-block:8px;border-bottom:1px solid var(--orbit-border);align-items:start}
+ .mobilityCard dt{color:var(--user-muted,var(--vivo-muted));font-size:.85rem;flex:1}
+ .mobilityCard dd{margin:0;font-weight:650;text-align:end;max-width:58%;line-height:1.4}
+ .filters label{min-width:min(100%,160px)}
+ .tabs{scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+ .tabs a{scroll-snap-align:start}
+ .actions .button{flex:1 1 auto}
+}
+@media(max-width:380px){
+ .metrics{grid-template-columns:minmax(0,1fr)}
+ .filters label{flex-basis:100%;min-width:0}
+ .distribution{justify-content:center}
+ .barRow{grid-template-columns:minmax(0,1fr) minmax(50px,1.3fr) auto;gap:8px}
+}
