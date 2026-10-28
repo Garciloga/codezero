@@ -74,6 +74,7 @@ const tests=[
  'app/components/detroid/experience/competency-public.test.mjs',
  'app/components/detroid/experience/competency-surface.test.mjs',
  'app/components/detroid/experience/public-experience-surface.test.mjs',
+ 'tests/detroid-reconciled-candidate-contract.test.mjs',
 ];
 const args=new Set(process.argv.slice(2));
 if([...args].some(arg=>!['--full','--help'].includes(arg))){
@@ -81,7 +82,7 @@ if([...args].some(arg=>!['--full','--help'].includes(arg))){
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 62 Detroid test files plus the DBA gate locally. --full additionally runs typecheck and build. No deploy. Logs go to OS temp.');
+ console.log('Run 63 Detroid test files (62 original + reconciliation contract) plus the DBA gate locally. --full additionally runs typecheck and build. No deploy. Logs go to OS temp.');
  process.exit(0);
 }
 function git(...params){
