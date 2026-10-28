@@ -37,6 +37,14 @@ export default async function RoleTraining({searchParams}:{searchParams:Promise<
   if(assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key}).authorized)
    redirect('/positions?organization_id='+org);
  }
+ if(!org&&positionLockEnabled()){
+  const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
+   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
+   .not('learning_position_key','is',null).limit(2);
+  if(teamsError)notFound();
+  if(teams?.length===1){if(!isUuid(teams[0].organization_id))notFound();redirect('/positions?organization_id='+teams[0].organization_id);}
+  if((teams?.length??0)>1)notFound();
+ }
  const p=await trainingPerson(session.user.id,org);if(!p)notFound();
  const mixed=await mixedReleaseEnabled();
  const availableCS=hasCustomerSuccessCourse(session.profile);
