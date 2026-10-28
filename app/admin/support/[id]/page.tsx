@@ -34,6 +34,11 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
   // Current plan is displayed distinctly from an immutable plan-at-creation snapshot.
   const {data:customerProfile,error:customerError}=await admin.from('profiles')
     .select('id,full_name,email,plan_name').eq('id',ticket.user_id).maybeSingle();
+  const historyEnabled=process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_P0_TICKET_HISTORY==='1';
+  const history=historyEnabled
+    ?await admin.from('support_tickets').select('plan_at_creation').eq('id',ticketId).maybeSingle()
+    :null;
+ 
   const outcome=(await searchParams).result;
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const label=(value:string)=>t[value as keyof typeof t]??value;
@@ -55,6 +60,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
       <h2>{t.subject}</h2><p style={{whiteSpace:'pre-wrap'}} translate="no">{ticket.description}</p>
       <p className="muted">{t.customer}: <span translate="no">{customerError?'No disponible':(customerProfile?.full_name||customerProfile?.email||ticket.user_id)}</span> · {t.category}: {ticket.category}</p>
       <p className="muted">ID de cuenta: <code>{ticket.user_id}</code> · Plan actual: <b>{customerError?'No disponible':(customerProfile?.plan_name||'No disponible')}</b> · Fecha del reporte: {stamp(ticket.created_at)}</p>
+      {historyEnabled&&<p className="muted"><b>Plan al crear el ticket:</b> {history?.error?'No disponible':(history?.data?.plan_at_creation||'Sin registro histórico (ticket anterior)')} · <b>Plan vigente:</b> {customerError?'No disponible':(customerProfile?.plan_name||'No disponible')}</p>}
       <p><b>Módulo afectado:</b> {supportModuleLabel(ticket.affected_module)}</p>
       {ticket.evidence_path && <a className="btn secondary" href={"/api/support/tickets/"+ticket.id+"/evidence"} target="_blank" rel="noopener noreferrer">Ver captura adjunta</a>}
       <div className="grid grid2">
