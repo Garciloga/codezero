@@ -1,0 +1,50 @@
+.root{
+ --tree-paper:var(--user-surface,#fff);--tree-ink:var(--user-text,#152033);
+ --tree-muted:var(--user-muted,#475467);--tree-border:var(--user-border,#cbd5e1);
+ --tree-tint:var(--user-tint,#eaf1ef);--tree-accent:var(--user-accent,#09634d);
+ max-width:100%;min-width:0;overflow-wrap:anywhere;border:1px solid var(--tree-border);
+ border-radius:1.1rem;padding:clamp(.8rem,2vw,1.5rem);background:var(--tree-paper);color:var(--tree-ink)
+}
+:global(html[data-appearance="dark"]) .root,:global([data-theme="dark"]) .root{--tree-accent:#6ce9a6}
+.root *{box-sizing:border-box}
+.heading h2{font-size:clamp(1.4rem,2.5vw,2rem);margin:.4rem 0}
+.heading p{line-height:1.6;max-width:72ch}
+.kicker{font-size:.76rem;font-weight:800;letter-spacing:.11em;color:var(--tree-accent)}
+.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;margin-top:1.1rem}
+.root button{font:inherit;min-height:44px;max-width:100%;white-space:normal;border-radius:.65rem;cursor:pointer}
+.toolbar button,.textPagination button{padding:.6rem .8rem;color:var(--tree-ink);background:var(--tree-paper);border:1px solid var(--tree-border)}
+.toolbar button:hover:not(:disabled),.textPagination button:hover:not(:disabled),.causeButton:hover{background:var(--tree-tint);border-color:var(--tree-accent)}
+.root button:disabled{opacity:.5;cursor:not-allowed}
+.root :focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+.toolbar output{min-width:3.4rem;text-align:center;font-variant-numeric:tabular-nums}
+.help,.windowCounter,.disclaimer{font-size:.875rem;color:var(--tree-muted);line-height:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;margin:.9rem 0;font-size:.82rem;color:var(--tree-ink)}
+.legend span{display:flex;align-items:center;gap:.45rem}
+.pathKey,.causalKey{width:28px;border-top:3px solid var(--tree-accent);display:inline-block}
+.causalKey{border-top-style:dashed}
+.viewport{max-width:100%;min-width:0;width:100%;height:clamp(240px,44vw,380px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--tree-border);border-radius:.8rem;background:var(--tree-tint);scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+.scaledFrame{position:relative;max-width:none}
+.world{position:absolute;top:0;left:0;transform-origin:top left}
+.connections{position:absolute;inset:0;pointer-events:none;width:100%;height:100%}
+.pathLine{stroke:var(--tree-accent);stroke-width:3.4;stroke-linecap:round}
+.causalLine{stroke:var(--tree-accent);stroke-dasharray:7 5;stroke-width:2.5;stroke-linecap:round}
+.arrow{fill:var(--tree-accent)}
+.node{position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:.5rem;padding:.9rem;text-align:left;color:var(--tree-ink);background:var(--tree-paper);border:2px solid var(--tree-border);box-shadow:0 6px 18px rgba(0,0,0,.075);overflow:hidden}
+.node strong{width:100%;font-size:.95rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ordinal{font-size:.75rem;font-weight:700;color:var(--tree-muted)}
+.choice{font-size:.78rem;line-height:1.2;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.node[data-active="true"]{border-color:var(--tree-accent);box-shadow:inset 0 0 0 1px var(--tree-accent),0 8px 20px rgba(0,0,0,.12)}
+.node[data-current="true"] .ordinal{color:var(--tree-accent)}
+.details{border-left:4px solid var(--tree-accent);padding:.75rem clamp(.75rem,2vw,1.25rem);margin-top:1rem;min-width:0}
+.details h3,.details h4{margin:.5rem 0;font-size:1rem}
+.details p,.details li{line-height:1.55}
+.details ul{padding-inline-start:1.4rem}
+.causeButton{background:var(--tree-paper);color:var(--tree-accent);border:1px solid var(--tree-border);padding:.35rem .65rem;text-decoration:underline}
+.textAlternative{margin-top:1rem;border-top:1px solid var(--tree-border);padding-top:.6rem}
+.textAlternative summary{cursor:pointer;min-height:44px;padding:.5rem 0;font-weight:700}
+.textAlternative li{line-height:1.55;margin:.8rem 0;padding-left:.35rem}
+.textPagination{display:flex;gap:.5rem;flex-wrap:wrap}
+.disclaimer{padding-top:.6rem}
+.empty{background:var(--tree-tint);border:1px dashed var(--tree-border);padding:1rem;border-radius:.7rem}
+@media(max-width:560px){.root{padding:.75rem}.toolbar button{flex:1 1 42%;min-width:0}.toolbar output{flex:0 0 auto}.viewport{height:320px}}
+@media(prefers-reduced-motion:reduce){.root *,.root *::before,.root *::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
