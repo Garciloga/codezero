@@ -496,3 +496,18 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Para maestro 4:** modelo de presentación = `TeamRecommendationReport`. Mostrar `status: 'suppressed'` como "datos insuficientes para proteger la privacidad", nunca como cero.
 
 **BLOCKED:** adaptador SQL de `getSealedTeamReviews`, sello inmutable, RLS por equipo y prueba de revocación concurrente. Sin migraciones remotas.
+
+## Integración local 03 + 04 — team-recommendations v2 (27 oct 2026)
+
+**Rama:** `local/detroid-integracion-03-04` (solo local, **no empujada**). Parte de `04` en `05b7420` y fusiona `03` en `fca5096`, sin conflictos. Ninguna de las dos ramas originales fue modificada.
+
+**Conexión:** `lib/detroid/enterprise/team-recommendations.ts` añade `enrichTeamRecommendations` y `teamRecommendationServiceV2` (contrato `detroid.enterprise.team-recommendations/v2`). v1 queda intacta.
+- v2 toma el reporte v1 ya autorizado y k-seguro y agrega `competencyKeys` resueltas por `CompetencyCatalogPort` desde la matriz canónica. No hay copia de la matriz.
+- Las actividades que el catálogo de competencias ya no resuelve se descartan; nunca se inventan.
+- Un puerto de otra organización o con revisiones inconsistentes se rechaza.
+- `assertCurrent` detecta deriva entre lectura y respuesta. Hay una tercera revalidación del permiso `review` del equipo después de leer el puerto.
+- La salida mantiene `awardsCompetency:false` y marca `provenance` (contrato, `matrixRevision`, `catalogRevision`).
+
+**Pruebas en árbol integrado:** `tests/detroid-integration-team-recommendations-v2.test.mjs` **6/6 PASS**. Suites Detroid combinadas **644/644 PASS** (los archivos compartidos cuentan una vez). `tsc` 0 errores.
+
+**Pendiente para fusionar de verdad:** decidir la estrategia (merge de 03 en 04, o ambas hacia una rama de integración en remoto) y correr CI. **BLOCKED:** lectores SQL/RLS de revisiones selladas y catálogo por organización, y la prueba de revocación concurrente. Sin migraciones remotas.

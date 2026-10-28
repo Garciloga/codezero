@@ -157,3 +157,56 @@ export function teamRecommendationService(deps: {
     },
   };
 }
+
+// ---------------------------------------------------------------------------
+// v2: enrich v1 items with canonical competencies through the competencias port.
+// v1 is unchanged; v2 is an additive, separately versioned contract.
+// ---------------------------------------------------------------------------
+import type {CompetencyCatalogPort} from '../competency-catalog-port.ts';
+import type {CompetencyKey} from '../../competency-matrix.ts';
+
+export const TEAM_RECOMMENDATIONS_CONTRACT_V2 = 'detroid.enterprise.team-recommendations/v2' as const;
+export type TeamRecommendationItemV2 = TeamRecommendationItem & {
+  /** Canonical keys for formative context only. NEVER evidence or a competency award. */
+  competencyKeys: CompetencyKey[];
+};
+export type TeamRecommendationReportV2 = Omit<TeamRecommendationReport, 'contract' | 'items'> & {
+  contract: typeof TEAM_RECOMMENDATIONS_CONTRACT_V2;
+  items: TeamRecommendationItemV2[];
+  provenance: {competencyContract: string; matrixRevision: string; catalogRevision: string};
+};
+
+/** Pure. Items the port cannot resolve are dropped (withdrawn since the review); never invented. */
+export function enrichTeamRecommendations(report: TeamRecommendationReport, port: CompetencyCatalogPort): TeamRecommendationReportV2 {
+  if (!report || report.contract !== TEAM_RECOMMENDATIONS_CONTRACT || !port ||
+    port.organizationId !== report.organizationId) throw new Error('TEAM_RECOMMENDATIONS_PORT_MISMATCH');
+  const items: TeamRecommendationItemV2[] = [];
+  for (const item of report.items) {
+    const resolved = port.resolve(item.activityKey);
+    if (!resolved) continue;
+    if (resolved.isEvidence !== false || resolved.matrixRevision !== port.matrixRevision ||
+      resolved.catalogRevision !== port.catalogRevision) throw new Error('TEAM_RECOMMENDATIONS_PORT_MISMATCH');
+    items.push({activityKey: item.activityKey, share: {...item.share}, competencyKeys: [...resolved.competencyKeys]});
+  }
+  return {...report, contract: TEAM_RECOMMENDATIONS_CONTRACT_V2, status: items.length ? 'released' : 'suppressed', items,
+    provenance: {competencyContract: port.contract, matrixRevision: port.matrixRevision, catalogRevision: port.catalogRevision}};
+}
+
+/** v2 service: same authorization as v1, plus drift check of matrix/catalog before responding. */
+export function teamRecommendationServiceV2(deps: Parameters<typeof teamRecommendationService>[0] & {
+  competencyPort: (organizationId: string) => Promise<CompetencyCatalogPort>;
+}) {
+  const v1 = teamRecommendationService(deps);
+  return {
+    async report(actorId: string, organizationId: string, teamId: string, month: string): Promise<TeamRecommendationReportV2> {
+      const base = await v1.report(actorId, organizationId, teamId, month); // authorizes before and after its read
+      let port: CompetencyCatalogPort;
+      try { port = await deps.competencyPort(organizationId); } catch { throw new Error('TEAM_RECOMMENDATIONS_UNAVAILABLE'); }
+      const out = enrichTeamRecommendations(base, port);
+      port.assertCurrent(out.provenance.matrixRevision, out.provenance.catalogRevision);
+      // Final re-check: the port read happened after v1's last authorization.
+      await requireLaboratoryPermission(deps.access, actorId, {organizationId, teamId}, 'review');
+      return out;
+    },
+  };
+}
