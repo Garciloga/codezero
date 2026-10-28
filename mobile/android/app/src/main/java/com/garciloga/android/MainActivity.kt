@@ -103,7 +103,7 @@ class MainActivity : Activity() {
         }
     }
 
-    /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
+    /** Colores nativos adaptables; no reiniciar la WebView durante un cambio de tema. */
     private class Palette(
         val ink: Int, val canvas: Int, val canvasEnd: Int, val text: Int, val muted: Int,
         val action: Int, val onAction: Int, val coral: Int,
@@ -119,27 +119,28 @@ class MainActivity : Activity() {
         const val EXTRA_HREF = "garciloga_href"
     }
 
+    /** Resolve native colors from current values/values-night without recreating WebView. */
+    private fun readNativePalette(): Palette = Palette(
+        ink = getColor(R.color.garciloga_ink),
+        canvas = getColor(R.color.garciloga_canvas),
+        canvasEnd = getColor(R.color.garciloga_canvas_end),
+        text = getColor(R.color.garciloga_text),
+        muted = getColor(R.color.garciloga_muted),
+        action = getColor(R.color.garciloga_action),
+        onAction = getColor(R.color.garciloga_on_action),
+        coral = getColor(R.color.garciloga_coral),
+        surfaceDay = getColor(R.color.garciloga_surface_day),
+        surfaceNight = getColor(R.color.garciloga_surface_night)
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        // El tema (values / values-night) ya siguió al sistema; aquí se leen sus colores una
-        // sola vez. Un cambio claro/oscuro con la app abierta NO recrea la pantalla (se
-        // perdería una evaluación en curso): la app lo adopta en su siguiente apertura.
+        // Keep the active WebView/session and re-resolve palette on uiMode change.
         systemNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        palette = Palette(
-            ink = getColor(R.color.garciloga_ink),
-            canvas = getColor(R.color.garciloga_canvas),
-            canvasEnd = getColor(R.color.garciloga_canvas_end),
-            text = getColor(R.color.garciloga_text),
-            muted = getColor(R.color.garciloga_muted),
-            action = getColor(R.color.garciloga_action),
-            onAction = getColor(R.color.garciloga_on_action),
-            coral = getColor(R.color.garciloga_coral),
-            surfaceDay = getColor(R.color.garciloga_surface_day),
-            surfaceNight = getColor(R.color.garciloga_surface_night)
-        )
+        palette = readNativePalette()
         if (Build.VERSION.SDK_INT < 35) {
             @Suppress("DEPRECATION")
             window.statusBarColor = palette.ink
@@ -1030,7 +1031,32 @@ class MainActivity : Activity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Mantener WebView viva para no perder las actividades ni la sesión.
+        // Orientation changes also require recalculating the Android 15+ insets.
+        if (::root.isInitialized) root.requestApplyInsets()
+        val newNight = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        if (newNight == systemNight) return
+        systemNight = newNight
+        palette = readNativePalette()
+        // Update the native shell without destroying WebView, its route or session.
+        if (::root.isInitialized) root.background =
+            GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(palette.canvas, palette.canvasEnd))
+        if (::browser.isInitialized) browser.setBackgroundColor(palette.canvas)
+        if (::progress.isInitialized) progress.progressTintList =
+            ColorStateList.valueOf(palette.action)
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            window.statusBarColor = palette.ink
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = palette.ink
+        } else {
+            topScrim?.setBackgroundColor(if (webViewSupportsSafeArea) Color.TRANSPARENT else palette.ink)
+            val url = if (::browser.isInitialized) browser.url else null
+            if (url != null && isTrustedOrigin(Uri.parse(url)))
+                syncChromeWithPage(browser, url)
+            else applyPageTheme(systemNight)
+        }
     }
 
     override fun onDestroy() {
