@@ -398,3 +398,30 @@ test("F1 repository CSS import declarations retain their Orbit X integration con
   assert.ok(importedCss.length >= 24);
   assert.equal(layoutCss.at(-1)?.[1], "./orbit-x-design-system.css");
 });
+
+
+test("F1 consolidates shadowed Executive radii without changing logo or the final cascade", async () => {
+ const layout=read("app/layout.tsx");
+ const structure=read("app/executive-structure-20261022.css");
+ const refinement=read("app/executive-refinement.css");
+ const unified=read("app/garciloga-unified-experience-20261024.css");
+ const orbit=read("app/orbit-x-design-system.css");
+ const {scanDeclarations} = await import("../scripts/orbit-x-style-audit.mjs");
+ const a=scanDeclarations(structure,"executive-structure");
+ const b=scanDeclarations(refinement,"executive-refinement");
+ const same=(rules,selector)=>rules.filter(d=>
+  d.selector==='html[data-design="vivo"] '+selector
+  &&d.property==="border-radius"&&d.context==="");
+ assert.equal(same(a,".gx-kpi").length,0,"old KPI radius should not conflict with the later rule");
+ assert.equal(same(a,".gx-mission").length,0,"old mission radius should not conflict with the later rule");
+ assert.deepEqual(same(b,".gx-kpi").map(d=>d.value),["14px"]);
+ assert.deepEqual(same(b,".gx-mission").map(d=>d.value),["16px"]);
+ const order=["executive-structure-20261022.css","executive-refinement.css",
+  "garciloga-unified-experience-20261024.css","orbit-x-design-system.css"].map(x=>layout.indexOf(x));
+ assert.ok(order.every(x=>x>=0),"all cascade owners must be imported");
+ assert.ok(order.every((x,i)=>i===0||x>order[i-1]),"owners must load in stable precedence order");
+ assert.match(unified,/--g26-card-radius:/);
+ assert.match(orbit,/--ox-radius-card:\\s*var\\(--radio-tarjeta/);
+ assert.match(structure,/\.vivo-sidebar \.vivo-logo, html\[data-design="vivo"\] \.vivo-logo \\{ font-family: var\\(--exec-serif\\)/,
+  "historical Garciloga logo treatment is out of scope");
+});
