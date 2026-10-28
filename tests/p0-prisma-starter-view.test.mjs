@@ -56,3 +56,32 @@ test('rejects Free/Pro masquerading as Starter or duplicate chapter ids',()=>{
  assert.throws(()=>starterPrismaDashboardView({...base,chapters:[chapters[0],chapters[0]]}));
  assert.throws(()=>starterPrismaDashboardView({...base,identity:{...base.identity,userId:'invalid'}}));
 });
+
+test('future-dated stages and evidence cannot inflate verified Starter progress',()=>{
+ const view=starterPrismaDashboardView({...base,
+  completedStageRecords:[{...scope,stageId:'request',status:'completed',completedAt:'2099-01-01T00:00:00Z'}],
+  evidenceRecords:[{...scope,id:'future1',competency:'planning',observedAt:'2099-01-01T00:00:00Z',review:'reviewed',level:4}]
+ });
+ assert.equal(view.evidence.completedStages,0);
+ assert.equal(view.evidence.evidenceEntries,0);
+ assert.equal(view.evidence.updatedAt,null);
+});
+test('missing or invalid tenant scope is denied rather than treated as personal progress',()=>{
+ assert.throws(()=>starterPrismaDashboardView({...base,identity:{userId:user,plan:'starter'}}));
+ assert.throws(()=>starterPrismaDashboardView({...base,identity:{userId:user,plan:'starter',organizationId:'invalid'}}));
+ const view=starterPrismaDashboardView({...base,identity:{userId:user,plan:'starter',organizationId:null},
+  completedStageRecords:[{userId:user,chapterId:'account-in-risk',stageId:'request',status:'completed',completedAt:'2026-10-27T12:00:00Z'}],
+  evidenceRecords:[{userId:user,chapterId:'account-in-risk',id:'e1',competency:'diagnosis',observedAt:'2026-10-27T12:00:00Z',review:'reviewed',level:4}]
+ });
+ assert.equal(view.evidence.completedStages,0);
+ assert.equal(view.evidence.evidenceEntries,0);
+});
+test('duplicate evidence IDs use latest reviewed observation, not input ordering',()=>{
+ const newer={...scope,id:'same',competency:'diagnosis',competencyLabel:'Diagnóstico',observedAt:'2026-10-27T14:00:00Z',review:'reviewed',level:3};
+ const older={...newer,observedAt:'2026-10-27T12:00:00Z',level:1};
+ for(const observations of [[newer,older],[older,newer]]){
+  const view=starterPrismaDashboardView({...base,evidenceRecords:observations});
+  assert.deepEqual(view.evidence.strengths,[{key:'diagnosis',title:'Diagnóstico',level:3}]);
+  assert.equal(view.evidence.evidenceEntries,1);
+ }
+});
