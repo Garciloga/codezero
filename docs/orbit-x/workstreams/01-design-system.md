@@ -154,3 +154,10 @@
 - Dos nuevos tests Node redactados (total **30**): separación de `@scope` y reconocimiento de selectores padres. El resultado son candidatos de colisión textual, no CSS computado ni verificación del navegador.
 - No se cambian reglas de estilo visual, navegación, Prisma, Android ni datos remotos. Queda pendiente suite Node completa, build y prueba visual.
 - Frente 1: **92% estimado (+2 pp respecto a 90%)**, sujeto a certificación real en checkout y navegador. Progreso maestro Orbit X sin cambios.
+### Cierre del corte 10 · validación aislada y reconciliación con maestro
+
+- Commit de corrección: `3a8d75cc359ed3bd294875ab2c369239ff152062`. `@scope` ya diferencia contextos de CSS distintos y `nestingPath` separa reglas anidadas bajo padres diferentes. Se añaden dos contratos de regresión, para **30 redactados**.
+- En un harness V8 de pruebas adaptadas, usando los archivos reales obtenidos de GitHub y un sistema de archivos simulado, **29/30 casos PASS**. El caso de inventario global `auditRepository` permanece **BLOQUEADO**, pues requiere CSS histórico que no está disponible íntegramente en el entorno de ejecución. No confundir con Node `--test` nativo.
+- Reconciliación exclusiva del F1: merge de dos padres `0394ca665b4838e78b9677d25334766bbee23c75` al snapshot maestro `314c7d286998b0e7b447edbeb2d5ecf30c522979`. 28 commits adicionales del maestro, con 13 rutas modificadas distintas de los ocho archivos F1. Sin merge a master ni `main`.
+- Validaciones todavía requeridas antes de certificar: checkout real con CSS completo, `node --test tests/orbit-x-design-system.test.mjs`, `node scripts/orbit-x-style-audit.mjs --json`, `node scripts/orbit-x-contrast-audit.mjs --json`, TypeScript/Next build y navegador/WebView con temas y preferencias.
+- Avance **F1 92% (+2 pp desde 90%)**. Es estimación de preparación técnica y no certificación final; avance global Orbit X no modificado.
