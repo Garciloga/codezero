@@ -143,3 +143,16 @@ La prueba `tests/orbit-x-crossfront-imports.test.mjs` contiene un repositorio te
 ## Entrega de Analytics de esta continuación
 
 Se añadió la comparativa de organización completa en `Analytics → Tendencias` basada en `OrbitBusinessView` (cuatro indicadores agregados y dos ventanas UTC comparables). Evidencia en `docs/orbit-x/ORG-COMPARISON-20261028.md`. OX-44 cambia de `missing` a `partial`; falta autorización anti-inferencia para equipos. Conteo: **29 implementados, 7 parciales y 2 pendientes (76,3%)**.
+
+
+## Analytics empresarial: tarjetas móviles y mapa diario agregado
+
+Se amplió la sección `Analytics → Tendencias` del maestro, **sin cambiar los permisos**, para ofrecer:
+
+- **Comparativa en tarjetas móviles:** la misma proyección `organizationComparisonRows(data)` alimenta una tabla de seis columnas en PC y cuatro tarjetas equivalentes en móvil (hasta 640 px). Ambas contienen las mismas medidas, estados y cobertura; la tabla se conserva al imprimir. Archivos: `app/components/orbit-business-comparison.tsx`, `app/components/orbit-surface.module.css`, `tests/orbit-x-business-comparison.test.mjs`.
+- **Mapa de calor diario de toda la organización:** `organizationActivityHeatmap(data)` transforma la serie `activity_events` ya disponible en el BI en vivo y autorizada al nivel de la organización en celdas de cinco niveles (0–4) o `null` si falta observación. No publica valores absolutos, identidades ni segmentación. Componente, estilos y cinco pruebas nuevas en `lib/orbit-business-heatmap.ts`, `app/components/orbit-business-heatmap.tsx`, `app/components/orbit-surface.module.css`, `tests/orbit-x-business-heatmap.test.mjs`. Traducciones EN/PT/FR completas.
+- La regla de privacidad es innegociable: **NO** extender el mapa a equipos, grupos pequeños, usuarios, posiciones o decisiones sin una fuente agregada con comprobaciones RLS y protección frente a inferencias/diferencias. Esta nueva superficie es únicamente el agregado organizacional que ya estaba habilitado para el trend chart. No afirma anonimato.
+
+**Pruebas de revisión:** 11/11 contratos estáticos de vista móvil; 10/10 controles aislados del mapa; 11/11 del cableado/CSS/idiomas; 9/9 comprobaciones de integración aislada `generateReport → orbitBusinessView → organizationActivityHeatmap` usando las funciones obtenidas de GitHub. **No** se ha ejecutado el build Next, la batería de Node, los escenarios E2E reales ni Android WebView.
+
+**Catálogo actualizado:** OX-30 pasa de `missing` a `partial`; quedan pendientes la visualización segura por grupos y certificación. Total **29 implementados, 8 parciales, 1 faltante** = **76,3% de entregables completos (+0,0 pp)**.
