@@ -7,6 +7,8 @@ import FocusSession from '../components/focus-session';
 import LineIcon from '../components/line-icon';
 import HomePersonalizer from '../components/home-personalizer';
 import {situationSimulatorEnabled} from '../../lib/situation-simulator';
+import FunctionalCard from '../components/experience/functional-card';
+import {detroidEnabled} from '../../lib/detroid/server';
 
 export default function FocusHome({data,details,dashboard}:{data:StudentHomeData;details:ReactNode;dashboard?:ReactNode}){
   const position=data.position;
@@ -25,6 +27,29 @@ export default function FocusHome({data,details,dashboard}:{data:StudentHomeData
       <section className="gx-mission" aria-labelledby="mission-title"><span className="gx-mission-icon"><LineIcon kind="task"/></span><p className="gx-eyebrow">{position?'CONTINÚA TU RUTA':'EMPIEZA AQUÍ'}</p><h2 id="mission-title" tabIndex={-1}>{title}</h2><p>{unavailable?'El avance no está disponible en este momento. Abre tu ruta para volver a consultarlo.':position?'Un paso a la vez. Aprende, practica y construye evidencia de lo que sabes hacer.':'Selecciona el puesto para el que te quieres preparar y descubre su programa.'}</p><Link prefetch={false} className="gx-button" href={href}>{unavailable?'Ver mi ruta':position?.nextTitle?'Continuar':'Explorar mi ruta'} <span aria-hidden="true">→</span></Link></section>
       <FocusSession routeHref={href} simulatorEnabled={situationSimulatorEnabled()}/>
     </div>
+    <section className="gx-experience" aria-labelledby="gx-experience-title">
+      <div className="gx-experience-intro">
+        <p className="gx-experience-label">GARCILOGA · DESARROLLO PROFESIONAL</p>
+        <h2 id="gx-experience-title">Tus herramientas, conectadas con tu puesto</h2>
+        <p>Decide, practica y consulta la evidencia de tu avance. En PC profundizas; en Android continúas.</p>
+      </div>
+      <div className="gx-experience-grid">
+        {detroidEnabled() && <FunctionalCard eyebrow="PRISMA · SIMULACIONES" title="Decisiones con consecuencias"
+          description="Explora un escenario profesional simulado, sus decisiones y el análisis disponible para tu cuenta y plan."
+          href="/detroid" action="Abrir Prisma" tone="prisma"/>}
+        <FunctionalCard eyebrow="RUTA POR PUESTO" title={position?.title??'Construye tu ruta profesional'}
+          description={unavailable?'Consulta tu ruta para recuperar la información actual.':position?'Continúa con tu siguiente actividad y conserva tu progreso en la plataforma.':'Elige el puesto que quieres desarrollar y revisa los pasos habilitados.'}
+          metric={typeof position?.percent==='number'?position.percent+'% completado':undefined}
+          href={href} action={position?'Continuar mi ruta':'Elegir un puesto'}/>
+        <FunctionalCard eyebrow="INTELIGENCIA DE COMPETENCIAS" title="Evidencias y fortalezas"
+          description={data.evidenceUnavailable?'No pudimos consultar las competencias ahora. Vuelve a intentarlo desde el panel.':'Consulta únicamente competencias respaldadas por evidencia revisada y descubre qué reforzar.'}
+          metric={data.evidenceUnavailable?undefined:data.strengths.length+' fortalezas revisadas'}
+          href="/competencies" action="Ver mis competencias"/>
+        {!mobileToolboxPaused() && <FunctionalCard eyebrow="ANDROID · CONTINUIDAD" title="Sigue desde tu móvil"
+          description="Utiliza las herramientas móviles y retoma actividades autorizadas sin sustituir el análisis profundo de PC."
+          href="/mobile" action="Abrir Centro móvil"/>}
+      </div>
+    </section>
     <section className="gx-progress" aria-labelledby="focus-progress-title"><div><h2 id="focus-progress-title">Tu avance, a tu ritmo</h2><p>{position?.done!=null?`${position.done} de ${position.total} lecciones completadas`:position?'Avance no disponible':'Tu progreso aparecerá al comenzar una ruta.'}</p></div>{typeof position?.percent==='number'?<><strong>{position.percent}%</strong><progress max={100} value={position.percent} aria-label="Lecciones completadas de tu ruta"/></>:null}</section>
     <nav className="gx-destinations" aria-label="Tus espacios de aprendizaje"><Link prefetch={false} href="/practicar"><span className="gx-icon"><LineIcon kind="task"/></span><div><h2>Practicar</h2><p>Casos, decisiones y nuevas perspectivas.</p></div><span aria-hidden="true">↗</span></Link><Link prefetch={false} href="/pasaporte"><span className="gx-icon"><LineIcon kind="certificate"/></span><div><h2>Mi desarrollo</h2><p>Habilidades, proyectos y evidencias.</p></div><span aria-hidden="true">↗</span></Link></nav>
     <nav className="gx-executive-links" aria-label="Explora tu desarrollo"><Link href="/competencies"><span className="gx-icon"><LineIcon kind="learning"/></span><div><strong>Mis competencias</strong><small>Descubre tus fortalezas</small></div><span aria-hidden="true">→</span></Link><Link href="/oportunidades"><span className="gx-icon"><LineIcon kind="task"/></span><div><strong>Mis oportunidades</strong><small>Encuentra tu próximo paso</small></div><span aria-hidden="true">→</span></Link><Link href="/certificates"><span className="gx-icon"><LineIcon kind="certificate"/></span><div><strong>Mis certificados</strong><small>Comparte tus logros</small></div><span aria-hidden="true">→</span></Link></nav>
