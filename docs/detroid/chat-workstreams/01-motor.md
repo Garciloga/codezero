@@ -879,3 +879,41 @@ El manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json` se refrescó, p
 - **NOT RUN**: tests originales `detroid-attempt-service.test.mjs` ejecutados sobre el checkout real tras el parche, `npm test` global, typecheck de Next.js completo, build, CI, Auth/JWT real, SQL/RLS/multitenant en QA, web y Android. No afirmar QA integral ni preparación para despliegue.
 
 **Resultado:** defecto real de autorización de la ruta de exploración existente corregido, con evidencia roja/verde y entrega selectiva registrada. La rama 06, PR #262 y producción permanecen intactos. Avance histórico base de Detroid **27% conservado**, alcance ampliado N/D.
+
+
+## Bloque 21 — revalidación del acceso después de cargar escenarios (2026-10-27)
+
+**Alcance:** `feat/detroid-chat-01-motor`, branch-head inicial del bloque `e93d543aeed9e07202d6db00e954820757df47aa`. Base de PR #262 DRAFT `detroid@fd8be3ca651be71040e143ce688a525cc404cf45`. Ninguna edición en `main`, rama `detroid`, Frente 6, Supabase remoto, Stripe, rutas públicas o producción.
+
+### Defecto reproduccible en servicio existente
+
+`attemptService.load` comprobaba `deps.access(...).read` **antes** de esperar la carga asíncrona `deps.scenario`, pero no después. Si durante esta espera expiraba membresía, se revocaba acceso, cambiaba identidad/actividad o se mutaba una referencia almacenada, las rutas basadas en `load` (`resume`, `history`, `journey` y otros usos) podían devolver datos con permisos obsoletos. Paralelamente, `attemptService.start` autorizaba la creación **antes** de cargar/validar escenario, pero no reconfirmaba permisos `read`, `decide`, `configure` justo antes del INSERT. Tanto `active` como `read` en servicio base utilizaban truthiness en vez de booleanos estrictos.
+
+### Cambios mínimos en código
+
+- `lib/detroid/attempt-service.ts` cambia de blob `f7fb12c083ea09dcee56754a34daddfcd90348ad` (bloque 20) a **`6e67c6fe8d490a53c89a5d20decc81d08764c5de`** (bloque 21). El método de exploración protegido del bloque 20 permanece intacto.
+- `active(actor)` exige ahora `actor.id` como string no vacío y `actor.active===true`; rechaza valores truthy como `'yes'`.
+- `load`: captura identidad del actor, exige primera lectura `access.read===true`, conserva una huella estructural de intento vía `comparisonSnapshot`, espera el escenario, vuelve a validar identidad/actividad, exige nueva lectura en vivo `access.read===true`, vuelve a validar identidad y confirma que la huella no cambió. Devuelve el objeto de acceso **revalidado**, también utilizado para autorización posterior de `submit`, `rename` y otras rutas.
+- `start`: exige `read/decide/configure===true` estrictos, fija el dueño del nuevo intento, vuelve a validar actor e identidad y ejecuta una **segunda comprobación de acceso después de `scenario` + `validateScenario` y antes del INSERT**. Sin nuevas dependencias ni nuevas llamadas de escritura.
+- La huella solo detecta mutación in-place de referencias reusadas. Sin una segunda lectura de registro ni transacción SQL, no prueba que una copia ya cargada sea la versión más reciente: **aún se necesita el control CAS/RLS del adaptador**. La autorización también puede revocarse después del último `access`, por lo que no se afirma aislamiento transaccional.
+
+### Evidencia roja/verde
+
+- Nuevo `tests/detroid-attempt-lifecycle-access.test.mjs`, 12 casos: uso normal y sin escrituras, revocación durante `scenario` en `resume`, `history` y `journey`, cambio de identidad/actividad, actor no booleano, modificación in-place de propietario/historial/revisión, revocación durante segundo `access`, y denegación de `start` ante revocación de lectura, decisión, configuración o actividad con prueba de que **no hay INSERT**. El test importa `FIRST_CHAPTER` del repositorio.
+- **RED**: `node --experimental-strip-types --test tests/detroid-attempt-lifecycle-access.test.mjs` con servicio anterior de hash exacto `f7fb12...`: **0 PASS / 12 FAIL**. Archivo `/mnt/data/detroid21/red-final.log`.
+- **GREEN**: mismo test con servicio nuevo de hash exacto `6e67c6...`: **12 PASS / 0 FAIL**. Archivo `/mnt/data/detroid21/green-final.log`.
+- **PASS typecheck focalizado**: `tsc --noEmit --module nodenext --moduleResolution nodenext --target es2022 --allowImportingTsExtensions --skipLibCheck lib/detroid/attempt-service.ts`, Node v22.16.0 y TypeScript 5.8.3.
+- **Limitación del arnés**, no ocultar: servicio y `comparisonSnapshot` son blobs reales cotejados con GitHub; las dependencias `engine`, `campaign`, `retrospective`, `academic-evidence` y otros auxiliares se sustituían localmente en esta regresión, aunque la nueva prueba **importa** el módulo `FIRST_CHAPTER` normal en GitHub. No se ha ejecutado dicha prueba en checkout completo con el escenario real ni se han reejecutado `tests/detroid-attempt-service.test.mjs`/suite Detroid original en este bloque. Se validó la semántica de la autorización del servicio mediante callbacks, **no** el replay completo del motor.
+- Código fuente publicado y cotejado exactamente contra el archivo ejecutado, blob `6e67c6fe8d490a53c89a5d20decc81d08764c5de`. Archivo de pruebas publicado, blob `7a5373bb10b40c8072ca64210eb89bf8a79c2436`; su contenido fue revisado, con formato ligeramente distinto del test local equivalente ejecutado, por lo que **no se atribuye al blob del test una ejecución de hash idéntico**.
+- Commits: `68385488f71167a15545a7ce35a99581167c7ff0` (corrección del servicio), `5df292f458190032d222ce63d5a634875da444d9` (nuevo test).
+
+### Handoff a Frente 6
+
+Se renovó el manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json`, fijando la fuente `5df292f458190032d222ce63d5a634875da444d9` y manteniendo el destino `c887e158fea1507315d1b719d70140f016e52a84`. Inventario del Frente 1 versus rama base: **37 paths**, **20 ya idénticos** en Frente 6, **12 ausentes** y **5 divergentes**. Los ausentes incluyen documentos y scripts opcionales; no son 12 módulos de producto.
+
+- El nuevo `attempt-service.ts` sustituye al blob y la instrucción de los bloques 20/21: incorporar **las dos correcciones** y la prueba respectiva, sin aplicar `update_file` directamente sobre Frente 6 desde este workstream.
+- El responsable del Frente 6 debe ejecutar `tests/detroid-attempt-service.test.mjs`, `tests/detroid-legacy-exploration-access.test.mjs`, `tests/detroid-attempt-lifecycle-access.test.mjs` y las demás regresiones con dependencias reales, junto a `npm run typecheck`, `npm run build`, sesión real y revocación de membresía/RLS en PostgreSQL de QA. Si una prueba falla, reparar la incompatibilidad **antes** de incorporar a PR #262.
+- `compareAndSwap` e `insert` necesitan controles de acceso a nivel DB atómicos; los rechecks de JS reducen carreras pero **no** son garantías de seguridad transaccional.
+- **NOT RUN:** CI de este SHA, suite completa, build de Next.js, esquema remoto Supabase/RLS, navegación web/Android, certificación. **No desplegar**.
+
+**Resultado:** corrección puntual con regresión roja/verde del servicio original; integración pendiente. Porcentaje histórico base Detroid **27% conservado**, alcance ampliado N/D.
