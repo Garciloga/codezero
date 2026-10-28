@@ -282,6 +282,9 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     white-space:normal;
     overflow-wrap:anywhere;
     text-wrap:balance;
+    /* Keep the dock stable with long FR/PT labels. Full text stays in aria-label/title. */
+    max-height:2.5em;
+    overflow:hidden;
   }
   html[data-design="vivo"] .vivo-content main.wrap,
   html[data-design="vivo"] .vivo-content main.wrap.inicio-page {
