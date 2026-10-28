@@ -1,0 +1,20 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(.85rem,2vw,1.35rem);
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.root > * {min-width:0;max-width:100%}
+.status {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid var(--user-border,#cbd5e1);
+  border-radius: .8rem;
+  background: var(--user-surface,#fff);
+  color: var(--user-text,#152033);
+  padding: 1rem 1.2rem;
+  line-height: 1.55;
+}
+.status p {margin:.3rem 0}

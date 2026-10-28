@@ -66,6 +66,16 @@ export function replay(s: Scenario, commands: Command[]): State {
   validateScenario(s); if (commands.length > s.nodes.length) fail('TOO_MANY_COMMANDS');
   return commands.reduce((state,c)=>apply(s,state,c),initial(s));
 }
+/** Apply one command to a state previously produced by replay/advance on the
+ * same validated scenario. Equivalent to decide(s, commandsOf(state), command)
+ * without re-validating and re-replaying the prefix; callers that loop over
+ * many commands (exploration) stay linear instead of quadratic.
+ */
+export function advance(s: Scenario, state: State, command: Command): State {
+  if (state.scenario !== s.id || state.version !== s.version) fail('STATE_SCENARIO_MISMATCH');
+  if (state.events.length > s.nodes.length) fail('TOO_MANY_COMMANDS');
+  return apply(s,state,command);
+}
 export function decide(s: Scenario, commands: Command[], command: Command): State {
   const state = replay(s,commands); return apply(s,state,command);
 }
