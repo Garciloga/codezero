@@ -28,3 +28,34 @@ No se introducen rutas futuras, decisiones disponibles no autorizadas, motores n
 ## Progreso exclusivo del Frente 2
 
 Estimación propia por ocho objetivos funcionales, no relacionada con el avance maestro: **18% (+18 puntos porcentuales desde el inicio de este frente)**. Se atribuye solo a la auditoría y entrega parcial de navegación espacial; no certifica producción. Pendientes: pruebas integradas del minimapa, zoom centrado en cursor, vistas plegables ampliadas, detalles de riesgo y experiencia móvil real.
+
+
+## Segunda entrega: zoom espacial e inspector plegable
+
+Rama: \`feat/orbit-x-f2-prisma-experience\`. Commit de cámara \`704d821cbd3d227e16632eb4e12696df76ee1762\`; integración del componente \`dff3255cc333e87ab868240caa04a0b6032d998e\`.
+
+### Código conectado
+
+- \`tree-zoom.ts\`: escala mínima .05 y máxima 1.5, encaje en ambos ejes y preservación del punto debajo del cursor al hacer zoom. La cámara limita su desplazamiento al lienzo realmente escalado y rechaza entradas no finitas. No toca proyecciones ni narrativas.
+- \`decision-tree.tsx\`: el zoom de la barra y las teclas +/− emplean la misma cámara. El atajo **Alt + rueda** ajusta el zoom bajo el cursor; **Ctrl/Meta + rueda no se intercepta** para mantener el zoom de página del navegador. \`useLayoutEffect\` actualiza el desplazamiento tras aplicar la escala; la selección deja de recentrarse por cada cambio de zoom. El botón de regreso conserva su centrado explícito del punto actual.
+- \`tree-copy.ts\`: ayuda de las teclas y la rueda en es/en/pt/fr.
+- \`decision-inspector.tsx\` y CSS encapsulado: indicadores y efectos causales pasan a controles nativos \`details/summary\`, abiertos de forma predeterminada para no ocultar observaciones ni navegación causal. Las alternativas se pliegan por defecto, sin cargar ni deducir opciones históricas. Riesgo narrativo y ausencia de una asociación de competencias permanecen visibles.
+- \`tree-zoom.test.mjs\`: diez regresiones independientes de la cámara, incluidas escala, coordenadas, valores extremos, redimensionamiento y vuelta a la posición.
+
+### Evidencia de verificación ejecutada
+
+- \`node --experimental-strip-types --test tree-zoom.test.mjs minimap-viewport.test.mjs\`: **19 PASS / 0 FAIL**, Node 22.16.0, en una carpeta aislada con ambos módulos y pruebas.
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext tree-zoom.ts minimap-viewport.ts\`: **PASS**, TypeScript aislado de las utilidades (no TypeScript semántico de todo Next).
+- \`git hash-object\` de los cuatro archivos aislados comparado con los blob SHA de GitHub: coincidencia exacta para las utilidades y sus tests (por ejemplo \`tree-zoom.ts\` = \`1bcd158f7316bb8f1332be877753df48ffc9c7ca\`; \`tree-zoom.test.mjs\` = \`89739696b6a7f2652ea6a5d0269c8b28084a8e9d\`).
+- **16/16 verificaciones estáticas** sobre los archivos reales leídos de GitHub: anclaje, enfoque, accesibilidad, cierre de escuchas, controles nativos, límites de acceso y cuatro idiomas. No sustituyen ejecución de React ni de navegador real.
+- **PENDIENTES/BLOCKED:** compilación Next.js y TS del checkout completo, eventos ReactDOM/teclado reales, capturas de contraste, Android real, checks de integración/CI de esta rama. No declarar certificación.
+
+### Decisiones y riesgos
+
+Se conserva el motor, el estado y el registro autorizados. La cámara no cambia selecciones ni escribe decisiones; eventos del teclado dentro de los nodos no activan el atajo del viewport. El inspector no calcula ni atribuye nuevas puntuaciones. Simulación, evidencia académica revisada y desempeño profesional observado siguen siendo conceptos separados. **Bloqueo vigente:** no hay fuente autorizada que asigne competencias a una decisión individual.
+
+El cambio no implica ajuste de \`main\`, PR #262, rama maestra de #284, tablas, permisos, endpoints, dashboard Analytics ni Android. **NO MERGE / NO DEPLOY**.
+
+### Avance del Frente 2 (indicador aislado)
+
+**32% (+14 puntos porcentuales frente al 18% anterior).** Es una estimación del desarrollo de este frente, no la métrica maestra ni aceptación de producción. Falta refinar indicadores espaciales y de riesgo, probar la interacción integrada, mejorar los escenarios vacíos/error y certificar comportamiento responsive/teclado con sesiones autorizadas.
