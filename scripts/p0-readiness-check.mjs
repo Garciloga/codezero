@@ -65,9 +65,11 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
  if(full){
   if(!deps||!lockfile){
    evidence.results.push({check:'TypeScript project',status:'BLOCKED',reason:'Dependencies missing; run npm ci in isolated local checkout'});
+   evidence.results.push({check:'Disposable PostgreSQL P0 integration',status:'BLOCKED',reason:'PGlite dependency missing; run npm ci in isolated checkout'});
    evidence.results.push({check:'Next.js production build',status:'BLOCKED',reason:'Dependencies missing'});
   }else{
    check('TypeScript project','npm',['run','typecheck']);
+   check('Disposable PostgreSQL P0 integration','node',['scripts/p0-draft-db-check.mjs']);
    // Next.js may import .env files during build; block execution when a real
    // local configuration is present. Use a disposable clean checkout instead.
    const localEnvFiles=['.env','.env.local','.env.production','.env.production.local','.env.test','.env.test.local'];
