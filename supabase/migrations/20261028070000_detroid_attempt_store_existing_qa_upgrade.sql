@@ -18,6 +18,8 @@ declare
 $new_guard$;
  v_new_body_md5 text;
  v_count integer;
+ v_attempt_cols_md5 text;
+ v_academic_cols_md5 text;
 begin
  perform set_config('lock_timeout','3s',true);
  v_oid := to_regprocedure('public.detroid_attempt_store(uuid,text,text,bigint,jsonb)');
@@ -36,6 +38,35 @@ begin
                 'detroid_attempt_index_qa_20261026');
  if v_count <> 3 then
   raise exception 'DETROID_QA_UPGRADE_HISTORY_DRIFT' using errcode='55000';
+ end if;
+ -- Reject silent QA schema drift before replacing any function:
+ -- compare the ordered typed column inventories audited on 27 Oct 2026.
+ select md5(jsonb_agg(jsonb_build_object(
+   'name',a.attname,'type',format_type(a.atttypid,a.atttypmod),
+   'not_null',a.attnotnull) order by a.attnum)::text)
+ into v_attempt_cols_md5
+ from pg_attribute a
+ where a.attrelid=to_regclass('codezero_private.detroid_attempts')
+   and a.attnum>0 and not a.attisdropped;
+ select md5(jsonb_agg(jsonb_build_object(
+   'name',a.attname,'type',format_type(a.atttypid,a.atttypmod),
+   'not_null',a.attnotnull) order by a.attnum)::text)
+ into v_academic_cols_md5
+ from pg_attribute a
+ where a.attrelid=to_regclass('codezero_private.detroid_academic_submissions')
+   and a.attnum>0 and not a.attisdropped;
+ if v_attempt_cols_md5 is distinct from '33ada2e574a26cc2127a807fc54928e7'
+    or v_academic_cols_md5 is distinct from '6af45dc8a9b028dee5b7a8a630fc4327' then
+  raise exception 'DETROID_QA_UPGRADE_COLUMN_DRIFT' using errcode='55000';
+ end if;
+ if not exists (select 1 from pg_class
+      where oid=to_regclass('codezero_private.detroid_attempts') and relrowsecurity)
+    or not exists (select 1 from pg_class
+      where oid=to_regclass('codezero_private.detroid_academic_submissions') and relrowsecurity)
+    or not exists (select 1 from pg_constraint
+      where conrelid=to_regclass('codezero_private.detroid_academic_submissions')
+        and contype='u' and pg_get_constraintdef(oid)='UNIQUE (attempt_id)') then
+  raise exception 'DETROID_QA_UPGRADE_SECURITY_DRIFT' using errcode='55000';
  end if;
  select prosrc,pg_get_functiondef(oid) into v_body,v_ddl
  from pg_proc where oid=v_oid
