@@ -8,6 +8,7 @@ const Heatmap=load(base+'/app/components/orbit-heatmap.tsx').default;
 const Mobility=load(base+'/app/components/orbit-mobility.tsx').default;
 const Activity=load(base+'/app/components/orbit-activity-charts.tsx').default;
 const Trends=load(base+'/app/components/orbit-business-trends.tsx').default;
+const Chart=load(base+'/app/components/orbit-chart.tsx').default;
 const {personalMobility}=load(base+'/lib/orbit-analytics-view.ts');
 const checks=[];const check=async(label,fn)=>{await fn();checks.push({label,status:'PASS'});};
 const cells=[{key:'communication',name:'Comunicación QA',count:3,level:3,expected:2},{key:'data',name:'Datos QA',count:1,level:null,expected:3}];
@@ -68,6 +69,24 @@ const renderMob=(props={})=>dom.renderToStaticMarkup(React.createElement(Mob,{da
   assert.ok(html.includes("Événements d'activité"));
   assert.ok(html.includes('Évolution quotidienne'));
   assert.ok(html.includes('2026-10-01'),'authorized date is unmodified');
+  currentLocale='es';
+ });
+
+ await check('Chart SVG and accessible table share sanitized readings and keep real zero',()=>{
+  currentLocale='en';
+  const html=dom.renderToStaticMarkup(React.createElement(Chart,{
+   title:'QA trend',unit:'events',max:0,points:[
+    {label:'valid-zero',value:0},{label:'bad-nan',value:NaN},
+    {label:'bad-infinity',value:Infinity},{label:'bad-negative',value:-3},
+    {label:'valid-positive',value:4}
+   ]
+  }));
+  assert.ok(html.includes('QA trend'));
+  assert.ok(!html.includes('NaN')&&!html.includes('Infinity'),'SVG must not contain invalid numbers');
+  assert.ok(html.includes('No data'),'invalid values are missing, not zero');
+  assert.ok(html.includes('0 events'),'a valid zero remains visible');
+  assert.ok(html.includes('View chart data'),'chart disclosure is localized');
+  assert.ok(!/d="[^"]*(?:NaN|Infinity)/.test(html),'SVG path must remain finite');
   currentLocale='es';
  });
  await check('Mobility disables its destination filter when the personal source is absent',()=>{
