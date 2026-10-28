@@ -6,7 +6,8 @@ const script=readFileSync(new URL('../scripts/detroid-dba-disposable-postgres.sh
 
 test('Detroid DBA PostgreSQL runner isolates disposable container and refuses network exposure',()=>{
  assert.match(script,/--network none/);
- assert.match(script,/-v "\$repo_root:\$repo_root:ro"/);
+ assert.match(script,/-v "\$repo_root\/supabase\/migrations:\$repo_root\/supabase\/migrations:ro"/);
+ assert.doesNotMatch(script,/-v "\\$repo_root:\\$repo_root:ro"/);
  assert.match(script,/postgres:17-alpine/);
  assert.match(script,/docker image inspect/);
  assert.match(script,/docker rm -f "\$container"/);
