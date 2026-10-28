@@ -14,7 +14,7 @@ const ZIP_FIXTURE='UEsDBBQAAAAAACC0XF1saxBhDgAAAA4AAAATAAAAQW5kcm9pZE1hbmlmZXN0L
 function fakeAapt(sdk,packageName='com.garciloga.android.review'){
  const bin=join(sdk,'build-tools','36.0.0');mkdirSync(bin,{recursive:true});
  writeFileSync(join(bin,'aapt'),
-   "#!/bin/sh\\ncat <<'EOF'\\npackage: name='"+packageName+"' versionCode='11' versionName='1.3.0-review-orbit-f3'\\nEOF\\n",
+   "#!/bin/sh\ncat <<'EOF'\npackage: name='"+packageName+"' versionCode='11' versionName='1.3.0-review-orbit-f3'\nEOF\n",
    {mode:0o755});
 }
 function fakeGradle(root,apkContent){
