@@ -22,6 +22,9 @@ export async function personalReportResponse(url:URL,read:(filters:Filters)=>Pro
  }catch{return Response.json({error:'Filtros no válidos para el informe personal.'},{status:400,headers});}
  try{
   const report=await read(filters);
+  // The reader is session-bound, but a missing self row or degraded source
+  // must never be packaged as a successful downloadable report.
+  if(!report?.row||!report.progressAvailable||!report.evidenceAvailable)throw new OrbitReportError(503);
   if(format==='xlsx'){
    const rows=personalAnalyticsRows(report);
    // Keep the same columns/data whitelist as CSV. A literal inlineStr never
