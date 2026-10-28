@@ -123,10 +123,6 @@
     line-height: 1.25;
     text-wrap: balance;
   }
-  /* The native app already reserves system-bar margins; do not add them twice. */
-  html[data-design="vivo"][data-native-insets="true"] .vivo-shell .garciloga-mobile-tabs {
-    padding-bottom: 4px;
-  }
 }
 @media (max-width: 360px) {
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
