@@ -610,3 +610,21 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Versionado:** 6 con `contractVersion` (dos con discriminador `kind`), 1 con `contract` (puerto de catálogo) y 3 sin versión marcados como hueco explícito (recomendaciones, señales, vínculos revisados). No se cambió la forma de ninguna salida.
 
 **Pruebas:** `tests/detroid-presentation-contracts.test.mjs` **4/4**; fallan si una entrada apunta a un export inexistente, si `contractVersion` o el discriminador no aparecen en el productor, si el contrato del puerto difiere del valor real o si aparece una salida sin versión no declarada. Suite Detroid **377/377**, `tsc` 0 errores.
+
+## Maestro 3 · 27 oct 2026 — rutas entre posiciones (punto 6 de la auditoría)
+
+**Antes:** solo existía `career-ladder.ts` (etapas dentro de un puesto, usado en `app/role-training/career-map`) y comparaciones hipotéticas de actividades en el gemelo. No había rutas entre **posiciones**.
+
+**Nuevo:** `lib/detroid/position-routes.ts` → `projectPositionRoutes` (`contractVersion 1`, `kind 'position_route_what_if'`). Compara el puesto actual con hasta 4 puestos publicados (`JobProfile`) sobre el perfil de la matriz canónica (`competencyProfile`), sin copiarla:
+- Por competencia: nivel actual, nivel que pide el destino y el actual, y un estado honesto: `covered`, `gap_with_evidence`, `insufficient_evidence` (menos de 3 evidencias, el mismo umbral que `careerLadder`) o `no_evidence`.
+- Señala lo que el puesto actual ya exige al mismo nivel (transferible).
+- Etapa del destino mediante el `careerLadder` existente: hito formativo, no título.
+- Oportunidades: hasta 5 actividades **publicadas** que atienden brechas abiertas, resueltas con `CompetencyCatalogPort`; borradores y retiradas nunca aparecen.
+- Falla cerrada ante perfiles o resúmenes alterados, destinos duplicados o iguales al actual, y claves de candidatos inválidas; verifica que la matriz y el catálogo no cambiaron antes de responder.
+- Garantías en la salida: hipotético; no clasifica personas, no predice contratación, no otorga título ni competencia.
+
+**Pruebas:** `tests/detroid-position-routes.test.mjs` **7/7**. Añadido al índice de contratos del maestro 4. Suite Detroid **384/384**, `tsc` 0 errores.
+
+**Pendiente:** lectura servidor de los perfiles de puesto publicados por organización (hoy se usan `DEFAULT_JOB_PROFILES` en pruebas) y exposición en una ruta.
+
+**Corrección (mismo día):** el commit `b5296b2` se publicó con **383/384**, no 384/384 como decía la línea anterior. La prueba del índice de contratos solo reconocía `contractVersion` literal o una constante concreta, y `position-routes` usa su propia constante. Ahora la prueba resuelve el valor declarado de cualquier constante nombrada (sigue fallando si el valor difiere). Tras la corrección: **384/384**.
