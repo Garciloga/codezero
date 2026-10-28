@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {changedPaths,overlappingPaths,ORBIT_X_REFS,workstreamPreflight} from '../scripts/orbit-x-workstream-preflight.mjs';
+import {changedPaths,overlappingPaths,integrationWarnings,ORBIT_X_REFS,workstreamPreflight} from '../scripts/orbit-x-workstream-preflight.mjs';
 
 test('reads new, modified, deleted and BOTH paths of renamed files',()=>{
  const lines='M\tapp/analytics/analytics-screen.tsx\nA\ttests/new.test.mjs\nD\tapp/old.tsx\nR096\tapp/components/old.tsx\tapp/components/new.tsx\nC100\tdocs/original.md\tdocs/copy.md\n';
@@ -24,6 +24,19 @@ test('detects shared-file edits across independent branches without duplicating 
  });
  assert.deepEqual(overlaps,[{file:'app/components/shared.css',fronts:['design','mobile','prisma']}]);
  assert.deepEqual(overlappingPaths({master:['a'],design:['b'],prisma:[],mobile:[]}),[]);
+});
+
+test('non-overlapping CSS and mobile modules still produce explicit semantic review warnings',()=>{
+ const warnings=integrationWarnings({
+  master:['app/analytics/analytics-screen.tsx','lib/orbit-report.ts'],
+  design:['app/layout.tsx','app/orbit-x-design-system.css'],
+  prisma:['app/components/detroid/experience/decision-tree.tsx'],
+  mobile:['app/mobile-viewport.css','app/components/orbit-navigation.tsx','app/components/vivo-shell.tsx']
+ });
+ assert.deepEqual(warnings.map(w=>w.code),[
+  'CSS_CASCADE_REVIEW','ANALYTICS_NAVIGATION_SMOKE','PRISMA_MOBILE_INTERACTION'
+ ]);
+ assert.deepEqual(integrationWarnings({master:[],design:[],prisma:[],mobile:[]}),[]);
 });
 
 test('preflight uses fetched remote commits, detects conflicts, and never edits git refs',()=>{
@@ -55,6 +68,7 @@ test('preflight uses fetched remote commits, detects conflicts, and never edits 
   const before=git('show-ref');
   const first=workstreamPreflight(base,refs);
   assert.equal(first.status,'FILE_DISJOINT');
+  assert.deepEqual(first.warnings,[],'non-overlapping temporary fixtures do not introduce cross-file semantics');
   assert.equal(first.changed.design,1,'must use remote SHA, not stale local branch');
   assert.ok(first.resolvedHeads.design.source.startsWith('refs/remotes/origin/'));
   assert.notEqual(first.resolvedHeads.design.sha,base);
