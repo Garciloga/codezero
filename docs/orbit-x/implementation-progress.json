@@ -44,9 +44,12 @@
         "app/executive-structure-20261022.css (F1 branch)",
         "scripts/orbit-x-style-audit.mjs (F1 branch)",
         "tests/orbit-x-design-system.test.mjs (F1 branch)",
-        "docs/orbit-x/workstreams/01-design-system.md (F1 branch)"
+        "docs/orbit-x/workstreams/01-design-system.md (F1 branch)",
+        "app/vivo.css (F1 branch)",
+        "app/custom-appearance.css (F1 branch, no edits)",
+        "docs/orbit-x/workstreams/01-ox06-cascade-review-20261028.md (F1 branch)"
       ],
-      "note": "Consolidación conservadora iniciada en PR #285 DRAFT: se eliminaron dos radios redundantes de .gx-kpi y .gx-mission en Executive Structure, preservando las declaraciones posteriores, temas, accesibilidad y logotipo. Auditor CSS ampliado para distinguir valores idénticos y overrides; muestra de 8 hojas/608 declaraciones con 9/9 verificaciones aisladas. Pendientes: auditoría total, pruebas de cascada computada PC/Android/WebView y certificación de integración; el cambio de F1 NO está fusionado a maestro."
+      "note": "Consolidación CSS real en PR #285 DRAFT, rama F1 todavía sin fusionar: dos radios de tarjetas Executive y tres colores de Vivo antiguos retirados al verificarse capas posteriores, preservando fondos, paletas personalizadas y logotipo. Auditor CSS ahora separa repetidos idénticos de conflictos y muestra línea, valor y prioridad de cada aparición. En muestra de 8 hojas: 605 declaraciones, 2 conflictos restantes (logotipo y menú activo) y 1 coincidencia de valor. Dos nuevos contratos probados aisladamente 2/2; faltan prueba visual de cascada PC/Android, auditoría de todas las hojas, Node/Next y certificación. Estado partial."
     },
     {
       "id": "OX-07",
