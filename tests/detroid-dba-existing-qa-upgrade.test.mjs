@@ -74,8 +74,8 @@ test('QA incremental upgrade preserves real existing attempts, privileges and RP
   await db.query(`insert into codezero_private.detroid_academic_submissions
    (submission_id,attempt_id,owner_id,source_revision,source_commands,scenario_id,
     scenario_version,activity_key,observation_mapping_version)
-   values ($1,$2,$3,1,$4,'account-in-risk',1,'detroid-cs-am-renewal-adoption','v1')`,
-   [evidenceId,id,actor,stored.commands]);
+   values ($1,$2,$3,1,$4::jsonb,'account-in-risk',1,'detroid-cs-am-renewal-adoption','v1')`,
+   [evidenceId,id,actor,JSON.stringify(stored.commands)]);
   const evidenceBefore=(await db.query('select * from codezero_private.detroid_academic_submissions where submission_id=$1',[evidenceId])).rows[0];
   const academicOid=(await db.query("select 'codezero_private.detroid_academic_submissions'::regclass::oid as oid")).rows[0].oid;
   await db.exec(migration);
