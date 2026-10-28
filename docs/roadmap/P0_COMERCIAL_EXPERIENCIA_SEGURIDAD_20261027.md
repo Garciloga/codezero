@@ -150,3 +150,27 @@
 **Estado de certificación:** 0/5 P0 completos para Zona de abordaje. No desplegar, no modificar Stripe Live, no ejecutar migraciones ni fusionar a main hasta demostrar QA por SHA.
 
 **Cierre adicional de perfiles mixtos:** en los cuatro puntos de entrada `app/api/positions/route.ts`, `app/positions/page.tsx`, `app/role-training/page.tsx` y `app/api/role-training/route.ts`, la consulta de bypass sin `organization_id` ahora abarca `role='learner'` **o cualquier membresía activa con `learning_position_key` configurada**, incluidos líderes con puesto de aprendizaje asignado. En `weekly_assign` y `reinforce`, un destinatario con puesto configurado tampoco recibe por API una actividad heredada sin clasificación por rol. Se verificaron directamente los cuatro guards sobre el HEAD de GitHub; pruebas E2E pendientes. SQL DRAFT sin aplicar.
+
+
+## Continuación · Pruebas SQL reales preparadas para PostgreSQL descartable
+
+Se añadió `scripts/p0-draft-db-check.mjs`, un verificador **aislado** basado en `@electric-sql/pglite` (ya declarado como devDependency del proyecto), siguiendo el patrón de `scripts/position-db-check.mjs`. No toma DSN ni credenciales de Supabase, no contacta Stripe ni lee datos de usuarios; crea roles, tablas y usuarios ficticios en memoria, ejecuta ambos borradores SQL, comprueba permisos y destruye el motor al concluir.
+
+Cubre:
+- carga real de `p0_commercial_tickets.DRAFT.sql` y `p0_position_assignment_guard.DRAFT.sql` sobre un PostgreSQL descartable;
+- crear un descuento solo como owner, auditoría una vez, reintento idempotente, conflicto de payload, porcentajes fuera de rango, dueño inactivo, organización desactivada;
+- revocación idempotente, denegación a no propietarios, imposible reactivar un ID revocado;
+- tickets anteriores a la migración permanecen sin snapshot, nuevos tickets capturan el plan histórico, modificaciones de plan/autor son rechazadas;
+- empresa: colaborador o propietario no se autoasignan, manager autorizado asigna a otro, equipo ajeno rechazado, elección individual preservada;
+- roles `authenticated` y `anon` no pueden leer grants ni invocar funciones privilegiadas.
+
+**Invocación:** `npm ci && npm run test:p0:db` desde un checkout del PR en un equipo aislado. `npm run test:p0:readiness` incluye pruebas Node, compilación TypeScript, SQL PGlite y build Next.js sin archivos .env reales. Se añadió el paso `npm run test:p0:db` al workflow `.github/workflows/ci.yml` tras `position-db-check.mjs` para impedir una integración no certificada.
+
+**Evidencia efectiva en esta conversación:**
+- `node --test tests/p0-*.test.mjs` de la copia local de políticas puras: **31/31 PASS**.
+- sintaxis JavaScript del nuevo verificador: **PASS**.
+- 8/8 checks de su cableado a CI/paquetes y alcance estático: **PASS**.
+- **BLOCKED:** ejecutar PGlite con migraciones, SQL/RLS reales, `npm run typecheck`, build y QA E2E, porque el checkout completo con las dependencias no está disponible en este entorno y las ejecuciones GitHub Actions carecen de steps.
+- **No declarar las pruebas SQL PGlite como PASS hasta ejecutar el comando.** El borrador sigue sin aplicarse a Supabase QA ni producción.
+
+Zona de abordaje: **0/5 P0 certificados**. Mantener PR #274 DRAFT, sin producción ni PR #262.
