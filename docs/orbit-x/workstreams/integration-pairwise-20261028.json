@@ -1,67 +1,67 @@
 {
   "schemaVersion": 1,
   "observedOn": "2026-10-28",
-  "source": "Read-only GitHub compare at the exact following commit SHAs",
+  "source": "Read-only GitHub compare pinned to four SHA; 2026-10-28 second snapshot after BI report hardening. Recheck when commits change.",
   "outcome": "FILE_DISJOINT_PAIRWISE_NOT_MERGED",
   "heads": {
     "master": {
       "pr": 284,
-      "sha": "2a87b054406f709b7e6b4fcb4daa8e8922b516b1"
+      "sha": "4a688fdba752e57f44edc27bb6091b260ce75eff"
     },
     "design": {
       "pr": 285,
-      "sha": "04813016f987ed6204d3a9e8ffec40c3048be721"
+      "sha": "f15fd5d0e63b305e3c283ac50880e89fbc218dad"
     },
     "prisma": {
       "pr": 286,
-      "sha": "c7f8ae82917a0186592a955a478245b803ac69be"
+      "sha": "821c82bbadd25ca8b0292fe548cfbbf9da392950"
     },
     "mobile": {
       "pr": 287,
-      "sha": "f390f1ab4b2c0783cd1746e8a7e0bcdca0c05f4f"
+      "sha": "0a930d5874b8ddd0f403a3bc3568308e3dfacb6f"
     }
   },
   "pairwise": [
     {
       "pair": "master:design",
-      "mergeBase": "392b4afddd41e7f5434a04661f1882c0e81e5f1a",
-      "leftChangedFiles": 9,
-      "rightChangedFiles": 7,
+      "mergeBase": "693401578e0709549f97e8369d82701f185505e9",
+      "leftChangedFiles": 6,
+      "rightChangedFiles": 8,
       "overlap": []
     },
     {
       "pair": "master:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 25,
-      "rightChangedFiles": 21,
+      "leftChangedFiles": 26,
+      "rightChangedFiles": 23,
       "overlap": []
     },
     {
       "pair": "master:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 25,
-      "rightChangedFiles": 17,
+      "leftChangedFiles": 26,
+      "rightChangedFiles": 19,
       "overlap": []
     },
     {
       "pair": "design:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 31,
-      "rightChangedFiles": 21,
+      "leftChangedFiles": 34,
+      "rightChangedFiles": 23,
       "overlap": []
     },
     {
       "pair": "design:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 31,
-      "rightChangedFiles": 17,
+      "leftChangedFiles": 34,
+      "rightChangedFiles": 19,
       "overlap": []
     },
     {
       "pair": "prisma:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 21,
-      "rightChangedFiles": 17,
+      "leftChangedFiles": 23,
+      "rightChangedFiles": 19,
       "overlap": []
     }
   ],
@@ -69,7 +69,7 @@
     "F1/design synced some master history; comparing every front from the launch SHA inflates apparent overlaps.",
     "Every pair was compared from its most recent Git merge-base; no independent filename overlap was observed at these SHAs.",
     "A disjoint file set cannot prove a successful merge, TypeScript/Next compilation or integration tests.",
-    "This snapshot is immutable and must be refreshed when any branch head changes."
+    "This second snapshot rechecks 6 pairs. No independent path overlap at the pinned SHA, but no actual merge/build/CI certification."
   ],
   "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY"
 }
