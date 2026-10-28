@@ -62,3 +62,15 @@ Al corte del 28/10/2026, GitHub devolvió los siguientes PR abiertos como borrad
 | Móvil | #287 | `bf04f2147476e7efcba043e9f59642c12b4fcc42` | 21 | 12 |
 
 Resultado para **exactamente esos cuatro SHA**: cero archivos en común cambiados desde el SHA base y ninguna divergencia ancestral. **No se realizaron fusiones.** Los agentes pueden continuar haciendo commits; ese resultado caduca al cambiar cualquier SHA y debe volver a comprobarse inmediatamente antes de una integración. No acredita pruebas de regresión, compilación, permisos, traducciones, Android ni funcionamiento visual conjunto.
+
+## Alertas semánticas entre archivos (sin bloqueo automático)
+
+`scripts/orbit-x-workstream-preflight.mjs` devuelve `FILE_DISJOINT` cuando no hay archivos compartidos y, por separado, incluye `warnings` sobre integraciones funcionales que **no pueden deducirse de nombres de archivo**.
+
+- `CSS_CASCADE_REVIEW`: Design System y CSS de viewport/áreas seguras en móvil deben revisarse juntos en claro y oscuro.
+- `ANALYTICS_NAVIGATION_SMOKE`: sidebar, pestañas, filtros y descargas CSV/Excel deben comprobarse en el nuevo shell móvil.
+- `PRISMA_MOBILE_INTERACTION`: probar minimapa, zoom, inspector, teclado y áreas seguras en navegador móvil y WebView Android.
+
+Estos tres avisos fueron identificados en la comparación de las ramas disponibles; **son escenarios de prueba pendientes, no errores constatados**. Los SHA exactos, archivos y resultado sin conflictos directos se guardaron en `docs/orbit-x/workstreams/integration-snapshot-20261028.json`.
+
+La prueba `tests/orbit-x-workstream-preflight.test.mjs` contiene un repositorio Git temporal totalmente local: verifica selección del `origin/` actualizado frente a rama local vieja, detección de solapamientos, rechazo de ramas ausentes y que la lectura no modifique refs. Estas pruebas están escritas, pero **no se han ejecutado aquí como suite Node**.
