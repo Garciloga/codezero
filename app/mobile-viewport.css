@@ -1,4 +1,6 @@
-/* Shared browser/WebView geometry. CSS env remains the owner of modern safe areas. */
+/* Shared browser/WebView geometry. CSS env owns modern safe areas; older
+ * WebViews already offset native bars and use env(...,0px)=0. Keyboard state
+ * must retain priority over orientation-specific dock padding. */
 @media(max-width:900px){
  html{scroll-padding-top:calc(76px + env(safe-area-inset-top,0px));scroll-padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  html[data-design="vivo"] .vivo-content main.wrap{padding-left:max(clamp(10px,3.5vw,16px),env(safe-area-inset-left,0px));padding-right:max(clamp(10px,3.5vw,16px),env(safe-area-inset-right,0px))}
@@ -15,7 +17,6 @@
 @media(max-width:900px) and (max-height:500px){
  html[data-design="vivo"] .vivo-shell>.vivo-sidebar{padding-block:4px}
  html[data-design="vivo"] .vivo-shell>.vivo-sidebar{padding-top:calc(4px + env(safe-area-inset-top,0px))}
- html[data-design="vivo"][data-native-insets="true"] .vivo-shell>.vivo-sidebar{padding-top:4px}
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{min-height:44px;gap:1px;padding-block:2px}
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a svg{width:18px;height:18px}
 }
@@ -24,5 +25,4 @@
    physical system-bar insets on older engines, CSS env() on modern engines. */
 @media (max-width:900px) and (max-height:500px) {
  html[data-design="vivo"] .vivo-shell {padding-bottom:calc(58px + env(safe-area-inset-bottom,0px))}
- html[data-design="vivo"][data-native-insets="true"] .vivo-shell {padding-bottom:58px}
 }
