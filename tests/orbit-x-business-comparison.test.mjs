@@ -47,11 +47,52 @@ test('whole-organization comparison refuses unauthorized source and tenant and n
  const compared=organizationComparisonRows(changed);
  assert.equal(compared[2].previous,null);
  assert.equal(compared[2].changePct,null,'missing baseline never yields an arbitrary percentage');
+ // Defensive display check: even if a stale source marks bad ratios
+ // "valid", zero denominators and impossible losses never show a delta.
+ const invalidRatios=[{previous:0,change:100},{previous:2,change:-101},
+  {previous:2,change:Number.POSITIVE_INFINITY}];
+ const reasons=['zero_baseline','unsafe_ratio','unsafe_ratio'];
+ for(const [index,ratio] of invalidRatios.entries()){
+  const tampered={...data,measures:data.measures.map(m=>m.key==='activity_events'
+   ?{...m,status:'valid',...ratio}:m)};
+  const current=organizationComparisonRows(tampered)[2];
+  assert.equal(current.changePct,null);
+  assert.equal(current.comparisonStatus,reasons[index],
+   'an unavailable variation must never be labelled Comparable');
+ }
+ const noCurrent={...data,measures:data.measures.map(m=>m.key==='activity_events'
+  ?{...m,status:'valid',value:null,change:50}:m)};
+ assert.equal(organizationComparisonRows(noCurrent)[2].comparisonStatus,'missing_current');
  const bad={...data,measures:[...data.measures,{...data.measures[0],key:'user_private_data'}]};
  assert.deepEqual(organizationComparisonRows(bad),[]);
  assert.deepEqual(organizationComparisonRows({...data,measures:data.measures.slice(0,3)}),[]);
  assert.deepEqual(organizationComparisonRows({...data,measures:[...data.measures.slice(0,3),data.measures[0]]}),[]);
 });
+test('overview and trends share honest BI comparison reasons on invalid upstream data',()=>{
+ const original=generateReport(samples(),{organizationId:org,from:'2026-10-02',to:'2026-10-02',source:'live'});
+ const variants=[
+  [{previous:0,changePct:100,comparisonStatus:'valid'},'zero_baseline'],
+  [{previous:3,changePct:-150,comparisonStatus:'valid'},'unsafe_ratio'],
+  [{previous:3,changePct:Infinity,comparisonStatus:'valid'},'unsafe_ratio'],
+  [{previous:null,changePct:40,comparisonStatus:'valid'},'missing_previous'],
+  [{value:null,changePct:40,comparisonStatus:'valid'},'missing_current'],
+ ];
+ for(const [edit,expected] of variants){
+  const tampered={...original,measures:original.measures.map(m=>m.key==='activity_events'
+   ?{...m,...edit}:m)};
+  const safe=orbitBusinessView(tampered,org);
+  assert.ok(safe);
+  assert.equal(safe.measures[2].status,expected);
+  assert.equal(safe.measures[2].change,null);
+  const compared=organizationComparisonRows(safe)[2];
+  assert.equal(compared.comparisonStatus,expected);
+  assert.equal(compared.changePct,null);
+ }
+ const valid=orbitBusinessView(original,org);
+ assert.equal(valid.measures[2].status,'valid');
+ assert.equal(valid.measures[2].change,40);
+});
+
 test('corporate comparisons remain presentation only and are shown on Trends',()=>{
  const table=readFileSync('app/components/orbit-business-comparison.tsx','utf8');
  const panel=readFileSync('app/components/orbit-business-panel.tsx','utf8');
@@ -59,6 +100,9 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
  assert.match(panel,/section==='trends'&&<OrbitBusinessComparison data=\{data\} locale=\{locale\}/);
  assert.match(table,/organizationComparisonRows\(data\)/);
  assert.match(table,/await serverTranslator\(\)/,'comparison locale must come from server session');
+ assert.match(table,/const comparable=rows\.filter\(row=>row\.changePct!==null\)\.length/);
+ assert.match(table,/coverage\(row\.previousCoverage\)/);
+ assert.match(table,/coverage\(row\.currentCoverage\)/);
  assert.match(table,/<th scope="col">/);
  assert.match(table,/<th scope="row">/);
  assert.match(table,/BI_COMPARISON_REASONS\[row\.comparisonStatus\]/);
@@ -71,7 +115,10 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
   '«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.',
   'Comparable','Sin datos actuales','Sin datos anteriores','Corte actual desactualizado',
   'Corte anterior desactualizado','Base anterior igual a cero',
-  'Variación fuera del rango de precisión seguro'];
+  'Variación fuera del rango de precisión seguro',
+  'Indicadores con variación comparable:',
+  'Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.',
+  'Sin cobertura disponible'];
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
   for(const key of newLabels)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);

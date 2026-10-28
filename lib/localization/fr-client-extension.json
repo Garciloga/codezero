@@ -750,5 +750,8 @@
   "Sin datos anteriores": "Aucune donnée précédente",
   "Corte actual desactualizado": "Date d’arrêt actuelle obsolète",
   "Corte anterior desactualizado": "Date d’arrêt précédente obsolète",
-  "Base anterior igual a cero": "Référence précédente égale à zéro"
+  "Base anterior igual a cero": "Référence précédente égale à zéro",
+  "Indicadores con variación comparable:": "Indicateurs avec variation comparable :",
+  "Las comparaciones no disponibles muestran su motivo; nunca se sustituyen por cero.": "Les comparaisons indisponibles indiquent la raison ; les valeurs manquantes ne sont jamais remplacées par zéro.",
+  "Sin cobertura disponible": "Aucune donnée de couverture disponible"
 }

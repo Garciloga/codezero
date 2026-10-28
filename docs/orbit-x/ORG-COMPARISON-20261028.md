@@ -30,3 +30,24 @@ La presentación `OrbitBusinessComparison` es un componente servidor, con encabe
 **No se considera completo OX-44.** La comparación agrupada por equipos sigue bloqueada hasta contar con un contrato corporativo expreso contra inferencias, poblaciones pequeñas y comparaciones diferenciales. No se ha habilitado una forma alternativa de visualizar personas o revelar información de otros usuarios.
 
 **No hay merge, despliegue ni cambio en Stripe o Supabase remoto.** La compilación Next, la suite Node y CI siguen pendientes de ejecución.
+
+
+## Refuerzo de exportaciones empresariales
+
+Se revisó el adaptador HTTP de `/api/bi/[organizationId]/export` para aplicar dos condiciones adicionales sin crear rutas nuevas:
+
+- **Denegar antes de leer:** las solicitudes `scope=detail&mode=live` que carezcan de los permisos de segmentos de la organización reciben `403 LIVE_DETAIL_NOT_APPROVED` **antes de invocar** `loadBIReport`. No evita la autorización obligatoria de sesión en el servicio; es un rechazo adicional que previene lecturas innecesarias.
+- **Contrato temporal completo:** tanto CSV como Excel requieren que la fuente devuelva el mismo `from`, `to`, `days`, `previousFrom` y `previousTo` calculados por `periodBounds()`. Si divergen, se devuelve `503 REPORT_UNAVAILABLE` sin enviar un archivo que mezcle periodos.
+
+Se ampliaron pruebas en `tests/business-intelligence-http.test.mjs` que comprueban que la denegación no llama al lector y que alteraciones de la ventana temporal no producen descargas, también en CSV de tendencias y Excel de resumen.
+
+Se evaluaron bloques del adaptador HTTP obtenidos directamente de GitHub con fuentes y respuestas simuladas: **3 de 3** solicitudes sin permiso negadas sin lectura y **9 de 9** coincidencias/discordancias de fechas, fuente, tenant y segmento clasificadas como se esperaba. **No se ejecutó el `node --test` completo, ni un Postgres real, ni el build Next.**
+
+La funcionalidad de comparativas corporativas sigue basada en el agregado organizacional certificado; estos cambios no habilitan segmentos, cohortes ni información individual.
+
+
+## Validación adicional de variaciones
+
+La proyección `organizationComparisonRows` impide mostrar variaciones porcentuales si una fuente BI defectuosa devuelve `comparisonStatus='valid'` con **base anterior cero**, cambio no finito o una caída inferior a -100% para conteos no negativos. Los valores de conteo originales no se alteran y la variación pasa a `—` para evitar explicaciones aritméticas falsas. Se añadieron pruebas de regresión; **6 de 6** escenarios aislados de la función real pasaron, entre ellos la caída legítima del -100%.
+
+En conjunto, el adaptador de exportación rechaza detalle sin permiso antes de la lectura, valida ambos rangos UTC antes de generar archivos y no envía `Content-Disposition` ante datos inválidos. La interfaz de comparativas y las descargas **no añaden** acceso por equipo ni personal. La suite completa, el build Next, Postgres y Android siguen pendientes de ejecución.

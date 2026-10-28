@@ -25,8 +25,15 @@ export function organizationComparisonRows(data:OrbitBusinessView):ComparisonRow
   seen.add(metric.key);
   const number=(v:number|null)=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:null;
   const current=number(metric.value),previous=number(metric.previous);
-  const valid=metric.status==='valid'&&current!==null&&previous!==null&&
-   typeof metric.change==='number'&&Number.isFinite(metric.change);
+  // Never show "Comparable" when the displayed change is unavailable.
+  // This is a defensive presentation status; percentages are NOT recalculated.
+  const status=metric.status==='valid'&&current===null?'missing_current'
+   :metric.status==='valid'&&previous===null?'missing_previous'
+   :metric.status==='valid'&&previous===0?'zero_baseline'
+   :metric.status==='valid'&&
+     (typeof metric.change!=='number'||!Number.isFinite(metric.change)||metric.change< -100)
+    ?'unsafe_ratio':metric.status;
+  const valid=status==='valid';
   const coverage=(covered:number|null,expected:number|null)=>{
    const have=number(covered),need=number(expected);
    return have===null||need===null||have>need?null:have+' / '+need;
@@ -35,7 +42,7 @@ export function organizationComparisonRows(data:OrbitBusinessView):ComparisonRow
   const prev=coverage(metric.previousCoveredDays,metric.previousExpectedDays);
   rows.push({
    key:metric.key as ComparisonRow['key'],label:metric.label,unit:metric.unit,kind:metric.kind,
-   current,previous,changePct:valid?metric.change:null,comparisonStatus:metric.status,
+   current,previous,changePct:valid?metric.change:null,comparisonStatus:status,
    currentCoverage:curr??'—',previousCoverage:prev??'—'
   });
  }
