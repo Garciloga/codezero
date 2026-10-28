@@ -529,3 +529,22 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 - Prueba de revocación concurrente con dos conexiones reales; PGlite es de una sola conexión.
 - El servidor debe llamar con el JWT del usuario, nunca con `service_role`.
 - Revisión por un DBA.
+
+## Maestro 3 · 27 oct 2026 — RPCs de escritura (draft, validado localmente)
+
+**Mismo draft** `supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql`; sigue fuera de `migrations/`.
+
+**Corrección de seguridad en la revisión:** `detroid_record_evaluation_review` aceptaba que un revisor con permiso revisara su propia entrega, y revisiones sin entrega pendiente (TypeScript sí lo impedía). Ahora recibe `p_participant`, rechaza autorrevisión y exige que el último evento de ese participante sea `submit`. La auditoría guarda `participant_id`.
+
+**Nuevo:**
+- `lab_team_member`: membresía activa al equipo (perfil, organización, membresía y fila en `organization_team_members`).
+- `detroid_team_assignments` + `detroid_team_assignment_seats` + `detroid_team_assignment_audit`, con RLS: lectores del laboratorio ven las asignaciones del equipo; un participante ve solo las suyas y solo su asiento. Asientos y auditoría inmutables.
+- `detroid_apply_team_command` (`create`/`activate`/`decide`/`close`): bloqueo por equipo y por asignación; `assign` para gestionar, asiento + membresía activa para decidir; máquina de estados en SQL; el agregado enviado por TS debe coincidir con estado, revisión y alcance; mes de cohorte con reloj del servidor; idempotencia y compare-and-swap; cohorte sellada inmutable; asientos revalidados al crear y activar.
+- `detroid_submit_evaluation`: solo quien tiene asiento en una asignación cerrada, para sí mismo; una vez, y reenvío solo tras `needs_changes`.
+- `detroid_seal_team_cohort`: solo owner/admin activos, mes UTC ya terminado, sin asignaciones abiertas; sellar dos veces falla.
+
+**Reparto de responsabilidades:** TS valida el grafo del escenario con el motor compartido y el contenido de entregas/revisiones; SQL garantiza aislamiento, permisos, estado, versiones, idempotencia y auditoría bajo concurrencia.
+
+**Validación:** `npm run test:detroid-db` → **24/24 PASS** (PGlite en memoria). Durante el ciclo, una prueba propia estaba mal planteada (cerrar una asignación activa de un mes sin sellar es válido); se corrigió para atacar el mes sellado.
+
+**Sigue BLOCKED:** el adaptador TS que llame a estos RPC con el JWT del usuario, la prueba de revocación concurrente con dos conexiones reales y la revisión de un DBA.
