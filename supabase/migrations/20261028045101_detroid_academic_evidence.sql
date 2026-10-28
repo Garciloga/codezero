@@ -92,7 +92,7 @@ declare link codezero_private.detroid_academic_submissions%rowtype;
 begin
  perform 1 from public.profiles where id=p_actor and status='active' for share;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
- perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor for share;
+ perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
  select * into link from codezero_private.detroid_academic_submissions where attempt_id=p_attempt and owner_id=p_actor;
  if not found then return null;end if;
@@ -111,7 +111,7 @@ declare link codezero_private.detroid_academic_submissions%rowtype; entries json
 begin
  perform 1 from public.profiles where id=p_actor and status='active';
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
- perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor for share;
+ perform 1 from codezero_private.detroid_attempts where id=p_attempt and owner_id=p_actor;
  if not found then raise exception 'FORBIDDEN' using errcode='42501';end if;
  if (p_before_at is null) <> (p_before_id is null) or (p_before_at is not null and not isfinite(p_before_at)) then raise exception 'INVALID_FEEDBACK_CURSOR';end if;
  select * into link from codezero_private.detroid_academic_submissions where attempt_id=p_attempt and owner_id=p_actor;

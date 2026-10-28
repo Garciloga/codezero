@@ -35,7 +35,8 @@
     "test:p0:readiness": "node scripts/p0-readiness-check.mjs --full",
     "test:p0:offline": "node scripts/p0-manual-qa.mjs",
     "test:p0:concurrency": "node scripts/p0-postgres-concurrency-check.mjs",
-    "test:p0:concurrency:docker": "node scripts/p0-docker-concurrency-check.mjs"
+    "test:p0:concurrency:docker": "node scripts/p0-docker-concurrency-check.mjs",
+    "p0:boarding": "node --experimental-strip-types scripts/p0-boarding-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

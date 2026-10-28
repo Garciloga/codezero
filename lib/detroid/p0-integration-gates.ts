@@ -111,3 +111,25 @@ export function assessP0Integration(
     gates,
   };
 }
+
+/** Boarding is a development review, not release certification. Keep the legacy
+ * validation assessment intact: missing QA/E2E must never become fabricated PASS.
+ * Records are prepared by the release owner from the pinned Git diff.
+ */
+export const BOARDING_DELIVERABLES = [
+ 'code','integration','contracts','migrations','architecture','known_errors',
+ 'commits','branch','draft_pr','installation','rollback','external_pending','safe_flags',
+] as const;
+export type BoardingDeliverable=typeof BOARDING_DELIVERABLES[number];
+export function assessP0Boarding(candidateRevision:string,records:readonly {
+ deliverable:BoardingDeliverable;revision:string;complete:boolean;reference:string;
+}[],validation:readonly unknown[]=[],now=new Date()){
+ const certification=assessP0Integration(candidateRevision,validation,now);
+ const invalid=!SHA.test(candidateRevision)||records.some(row=>!row||
+  !BOARDING_DELIVERABLES.includes(row.deliverable)||row.revision!==candidateRevision||
+  typeof row.reference!=='string'||!row.reference.trim()||typeof row.complete!=='boolean')||
+  new Set(records.map(row=>row.deliverable)).size!==records.length;
+ const pending=BOARDING_DELIVERABLES.filter(key=>!records.some(row=>row.deliverable===key&&row.complete===true));
+ return {candidateRevision,readyForBoarding:!invalid&&pending.length===0,
+  invalidInput:invalid,pending,certification,productionApproved:false as const};
+}

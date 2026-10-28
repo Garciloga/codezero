@@ -39,7 +39,7 @@ try {
   create table public.learning_evidence(organization_id uuid not null, user_id uuid not null, activity_key text not null,
     completed boolean not null, observed_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
   grant usage on schema public to authenticated, anon;`);
-  await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261027220000_detroid_laboratory_rls.sql', import.meta.url), 'utf8'));
 
   for (const u of [OWNER, REVIEWER, READER, MEMBER, OUTSIDER, SUSPENDED]) await db.query('insert into auth.users values ($1)', [u]);
   for (const u of [OWNER, REVIEWER, READER, MEMBER, OUTSIDER]) await db.query(`insert into public.profiles values ($1,'active')`, [u]);
@@ -334,5 +334,12 @@ try {
     let err; try { await db.query('select public.detroid_sealed_team_reviews($1,$2,$3)', [ORG_A, TEAM_A, '2026-09']); } catch (e) { err = e; }
     await db.exec('rollback'); assert.ok(err);
   });
-  console.log(`detroid laboratory draft: ${passed} checks PASS (local PGlite only)`);
+  await check('server authorization snapshot excludes other tenants and revoked actors; JWT clients cannot impersonate actors', async () => {
+    const snapshot=async(actor,org)=>asService(()=>db.query('select public.detroid_laboratory_access_snapshot($1,$2) as r',[actor,org]).then(r=>r.rows[0].r));
+    assert.equal((await snapshot(OWNER,ORG_A)).membership.userId,OWNER);
+    assert.equal(await snapshot(OUTSIDER,ORG_A),null);
+    assert.equal(await snapshot(SUSPENDED,ORG_A),null);
+    await rejects(()=>as(MEMBER,()=>db.query('select public.detroid_laboratory_access_snapshot($1,$2)',[OWNER,ORG_A])),'permission denied');
+  });
+  console.log(`detroid laboratory prepared migration: ${passed} checks PASS (local PGlite only)`);
 } finally { await db.close(); }

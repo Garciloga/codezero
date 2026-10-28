@@ -1,0 +1,13 @@
+# Evidencia y validaciones pendientes
+
+QA/E2E no son requisito obligatorio para preparar Sala de abordaje. La ausencia de pruebas no se convierte en fallo de desarrollo ni en certificación.
+
+Ver validation.json y logs asociados cuando estén registrados. Sólo las ejecuciones sobre este checkout corresponden a este lote; números históricos de PR 262/272/274/276 no se suman.
+
+Ejecuciones locales realizadas: TypeScript, build Next.js, tests Node, SQL del laboratorio PGlite y SQL snapshot de soporte; inspección binaria de APK. Los resultados exactos y la identidad del árbol se registran al cerrar CHECKPOINT.
+
+Primera batería conjunta encontró fallos de fixture SQL histórica, mocks de página desactualizados y exec Git restringido. Se restauró la fixture DBA, se actualizaron los mocks sin retirar los controles de acceso y se ejecutaron pruebas con permisos de proceso disponibles. No se presentan aquellas ejecuciones fallidas como PASS.
+
+No realizadas: JWT/Auth/RLS con Supabase real, transacciones/revocación con conexiones PostgreSQL independientes, E2E navegador, dispositivos Android físicos, firma/certificado del APK final, Xcode/iOS, tiendas, recuperación de CI ni certificación formal. La inspección del APK no verifica firma.
+
+Código pendiente (no confundir con QA): progresión y publicación de los otros capítulos, gates narrativos finales versionados, mapeos académicos adicionales, gestión corporativa HTTP/UI completa y widgets Prisma nativos. Ver tasks.json. Mientras existan, el PR es candidato parcial de desarrollo y no acredita cumplimiento integral del prompt.

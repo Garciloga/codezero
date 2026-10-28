@@ -84,7 +84,7 @@ test.before(async () => {
    create table public.learning_evidence(organization_id uuid not null, user_id uuid not null, activity_key text not null,
      completed boolean not null, observed_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
    grant usage on schema public to authenticated, anon, service_role;`);
-  await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
+  await db.exec(readFileSync(new URL('../supabase/migrations/20261027220000_detroid_laboratory_rls.sql', import.meta.url), 'utf8'));
   for (const u of [ADMIN, LEAD, ANALYST, MANAGER, OUTSIDER]) {
     await db.query('insert into auth.users values ($1)', [u]); await db.query(`insert into public.profiles values ($1,'active')`, [u]);
   }

@@ -1,4 +1,5 @@
 'use client';
+import type {CorporateAnalyticsReport,CorporateMetricKey} from '../../../../lib/detroid/enterprise/analytics';
 
 import {useId,useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
@@ -77,5 +78,30 @@ export default function DetroidEnterpriseDashboard({view,locale}:{view:Enterpris
    </div>
    <footer className={styles.footer}><p>{t.privacy}</p><p>{t.collectionHint}</p></footer>
   </>:<p className={styles.empty} role={view.kind==='denied'||view.kind==='error'||view.kind==='ready'?'alert':'status'}>{message}</p>}
+ </section>;
+}
+
+/** Sealed corporate v1 uses coarse percentages, never the legacy exact-count
+ * DTO. Do not reverse-engineer a denominator from the privacy-safe report. */
+export function SealedCorporateDashboard({report,locale}:{report:CorporateAnalyticsReport;locale:Locale}){
+ const title=useId(),t=copyForEnterprise(locale);
+ const labels:Record<CorporateMetricKey,string>={decisionParticipation:t.participation,trainingCoverage:t.coverage,
+  scenarioCompletion:locale==='es'?'Escenarios completados':'Scenario completion',
+  humanReview:locale==='es'?'Revisión humana':'Human review',
+  trainingCompletion:locale==='es'?'Formación completada':'Training completion'};
+ const keys=Object.keys(labels) as CorporateMetricKey[];
+ if(report.contract!=='detroid.enterprise.analytics/v1'||report.privacy.threshold!==5||report.privacy.percentageGranularity!==10||
+  !/^\d{4}-(0[1-9]|1[0-2])$/.test(report.cohortMonth)||keys.some(key=>{
+   const value=report.metrics[key];
+   const percent=value?.percent;
+   return !value||(value.status==='suppressed'?value.percent!==null:
+    value.status!=='released'||typeof percent!=='number'||!Number.isInteger(percent)||percent<=0||percent>=100||percent%10!==0);
+  }))return null;
+ return <section className={styles.root} lang={locale} aria-labelledby={title}>
+  <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · PRISMA</p><h2 id={title}>{t.title}</h2>
+   <p>{t.subtitle} · {report.cohortMonth}</p></header>
+  <div className={styles.summary}>{keys.map(key=><article key={key}><h3>{labels[key]}</h3>
+   <p>{report.metrics[key].status==='released'?report.metrics[key].percent+' %':t.notEnough}</p>
+  </article>)}</div>
  </section>;
 }

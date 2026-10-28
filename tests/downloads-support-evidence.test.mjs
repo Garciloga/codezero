@@ -7,9 +7,10 @@ import {SUPPORT_MODULES,isSupportModule,supportModuleLabel} from "../lib/support
 const source = p => readFileSync(new URL("../"+p,import.meta.url),"utf8");
 const env = {GARCILOGA_ANDROID_APK_PUBLISHED:"1",GARCILOGA_ANDROID_APK_URL:"https://example.org/releases/garciloga.apk",
  GARCILOGA_ANDROID_APK_VERSION:"1.0.4",GARCILOGA_ANDROID_APK_SHA256:"a".repeat(64)};
-test("Android uses the owner-approved fallback; explicit releases still require TLS, version and hash", () => {
-  assert.deepEqual(getAndroidApkRelease({}),APPROVED_ANDROID_RELEASE);
-  assert.deepEqual(getAndroidApkRelease(env),{url:env.GARCILOGA_ANDROID_APK_URL,version:"1.0.4",sha256:"a".repeat(64)});
+test("Android quarantine cannot be bypassed by release metadata or environment flags", () => {
+  assert.equal(getAndroidApkRelease({}),null);
+  assert.equal(APPROVED_ANDROID_RELEASE.distributable,false);
+  assert.equal(getAndroidApkRelease(env),null);
   for(const changes of [{GARCILOGA_ANDROID_APK_PUBLISHED:"0"},{GARCILOGA_ANDROID_APK_URL:"http://example.org/a.apk"},{GARCILOGA_ANDROID_APK_URL:"https://user:pass@example.org/a.apk"},
     {GARCILOGA_ANDROID_APK_SHA256:"invalid"},{GARCILOGA_ANDROID_APK_VERSION:"debug"}]) {
     assert.equal(getAndroidApkRelease({...env,...changes}),null);

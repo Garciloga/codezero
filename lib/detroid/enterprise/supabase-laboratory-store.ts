@@ -8,7 +8,7 @@ import type {CompanyAggregate, CompanyLibraryRepository, CompanyScope} from './c
 import type {MonthlyLaboratoryFacts, SealedCorporateAnalyticsSource} from './analytics.ts';
 
 /**
- * Durable adapters over supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql.
+ * Durable adapters over supabase/migrations/20261027220000_detroid_laboratory_rls.sql.
  *
  * The client MUST be created with the signed-in user's JWT (never service_role), so that
  * auth.uid() in SQL is the actor and RLS applies. Server handlers should wrap this module
@@ -270,7 +270,7 @@ export function supabaseParticipantPublishedScenarioSource(serviceDb: Laboratory
  * Server-only (service_role): the facts contain per-person rows and must never leave the server;
  * the only thing a handler may return is corporateAnalyticsProjection's k-safe report.
  */
-export function supabaseSealedAnalyticsSource(serviceDb: LaboratoryDbClient, actorId: string): SealedCorporateAnalyticsSource {
+export function supabaseSealedAnalyticsSource(serviceDb: Pick<LaboratoryDbClient,'rpc'>, actorId: string): SealedCorporateAnalyticsSource {
   if (!UUID.test(actorId)) fail('INVALID_ACTOR');
   return {
     async getSealedCohort(organizationId, cohortMonth) {

@@ -5,10 +5,10 @@
     "public": 193408,
     "focus": 152410,
     "learning": 189940,
-    "teams": 198767,
+    "teams": 198400,
     "internal": 157474,
-    "admin": 140899,
-    "help": 105881
+    "admin": 140927,
+    "help": 105633
   },
   "pt": {
     "before": 725961,
@@ -16,10 +16,10 @@
     "public": 200398,
     "focus": 157624,
     "learning": 197070,
-    "teams": 206894,
+    "teams": 206520,
     "internal": 163598,
-    "admin": 146688,
-    "help": 109672
+    "admin": 146716,
+    "help": 109422
   },
   "fr": {
     "before": 758611,
@@ -27,9 +27,9 @@
     "public": 208366,
     "focus": 163275,
     "learning": 204527,
-    "teams": 215919,
+    "teams": 215528,
     "internal": 169163,
-    "admin": 152143,
-    "help": 113205
+    "admin": 152174,
+    "help": 112936
   }
 }

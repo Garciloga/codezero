@@ -10,7 +10,7 @@ import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
-const ALLOWED_BRANCHES=new Set(['feat/detroid-chat-06-integracion','feat/detroid-chat-06-reconciled-dba']);
+const ALLOWED_BRANCHES=new Set(['feat/detroid-chat-06-integracion','feat/detroid-chat-06-reconciled-dba','integration/p0-prisma-mobile-support-20261028']);
 const tests=[
  'tests/detroid-causal-analysis.test.mjs',
  'tests/detroid-scenarios-batch-06.test.mjs',

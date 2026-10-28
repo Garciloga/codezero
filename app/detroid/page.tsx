@@ -5,6 +5,8 @@ import {presentJourney} from '../../lib/detroid/presentation-server';
 import {localeContext} from '../../lib/localization/server';
 import {detroidCopy} from '../../lib/localization/detroid';
 import DetroidPlayer from '../components/detroid-player';
+import PrismaStarterDashboard from '../components/p0/prisma-starter-dashboard';
+import {personalStarterDashboard} from '../../lib/detroid/starter-dashboard';
 export const dynamic='force-dynamic';
 export const metadata={title:'Prisma · Garciloga',robots:{index:false,follow:false}};
 export default async function DetroidPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
@@ -18,5 +20,8 @@ export default async function DetroidPage({searchParams}:{searchParams:Promise<R
   try{initial=presentJourney(await session.service.journey(session.actor,params.attempt as string),locale);}
   catch(error){if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();throw error;}
  }
- return <main className="wrap"><DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
+ const submission=session.plan==='starter'&&initial?.finished?await session.service.submission(session.actor,initial.id):null;
+ const dashboard=session.plan==='starter'?personalStarterDashboard(initial,submission):null;
+ if(!await session.revalidate())notFound();
+ return <main className="wrap">{dashboard&&<PrismaStarterDashboard {...dashboard} chapterHref={initial?'/detroid?attempt='+encodeURIComponent(initial.id):'/detroid'}/>}<DetroidPlayer key={session.actor.id+':'+(initial?.id??'new')} initial={initial} experienceEnabled={prismaExperienceEnabled()} locale={locale} copy={detroidCopy(locale)}/></main>;
 }

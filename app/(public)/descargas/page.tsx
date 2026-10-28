@@ -2,12 +2,13 @@ import Link from "next/link";
 import LocalizedContent from "../../components/localization/server";
 import { translatedMetadata } from "../../../lib/localization/metadata";
 import { publicMetadata } from "../../../lib/public-metadata";
-import { getAndroidApkRelease } from "../../../lib/mobile-downloads.mjs";
+import { verifiedAndroidRelease } from "../../../lib/verified-mobile-release";
+export const dynamic = "force-dynamic";
 export async function generateMetadata() {
   return translatedMetadata(publicMetadata("Descarga Garciloga", "Android, Google Play y App Store: canales oficiales y estado de disponibilidad.", "/descargas"));
 }
-export default function DownloadsPage() {
-  const apk = getAndroidApkRelease();
+export default async function DownloadsPage() {
+  const apk = await verifiedAndroidRelease();
   return <LocalizedContent><main className="wrap">
     <section className="public-section">
       <span className="pill">GARCILOGA EN TU TELÉFONO</span>
@@ -18,7 +19,7 @@ export default function DownloadsPage() {
           <span className="pill">Android</span><h2>APK oficial</h2>
           {apk ? <>
             <p>Versión {apk.version}. Versión aprobada para distribución directa. Instalación manual desde este sitio.</p>
-            <a className="btn accent" href="/descargas/android.apk" download="Garciloga-1.2.0.apk">Descargar APK para Android</a>
+            <a className="btn accent" href="/descargas/android.apk" download={`Garciloga-${apk.version}.apk`}>Descargar APK para Android</a>
             <p className="muted" style={{fontSize:12,overflowWrap:"anywhere"}}>SHA-256: <code>{apk.sha256}</code></p>
           </> : <>
             <p>La descarga directa se habilitará cuando el archivo haya superado las verificaciones de seguridad, firma e instalación.</p>
