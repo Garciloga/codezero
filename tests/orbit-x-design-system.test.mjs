@@ -444,5 +444,5 @@ test("F1 distinguishes identical CSS declarations from true conflicts before pro
   {filename:"y.css",content:".card{color:green;}"}
  ]);
  assert.equal(noFalse.repeatedValueCandidates,0,"different importance must never be auto-deduplicated");
- assert.equal(noFalse.collisionCandidates,0,"same authored value alone is not a differing-value conflict");
+ assert.equal(noFalse.collisionCandidates,1,"importance is a real priority difference and remains a review candidate");
 });
