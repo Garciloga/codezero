@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../scripts/p0-docker-concurrency-check.mjs',import.meta.url),'utf8');
 const p=JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8'));
+
+test('bootstrap waits for final TCP server rather than temporary initialization socket',()=>{
+ assert.match(source,/pg_isready','-h','127\.0\.0\.1','-U'/);
+});
 test('Docker bootstrap exposes no PG ports or network and creates unique throwaway container',()=>{
  assert.match(source,/--network','none'/);
  assert.match(source,/--rm','--pull=missing'/);
