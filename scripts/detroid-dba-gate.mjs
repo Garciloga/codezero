@@ -9,7 +9,8 @@ const tests=[
  'tests/detroid-academic-evidence.test.mjs',
  'tests/detroid-dba-migration-contract.test.mjs',
  'tests/detroid-dba-preflight-contract.test.mjs',
- 'tests/detroid-dba-existing-qa-upgrade.test.mjs'
+ 'tests/detroid-dba-existing-qa-upgrade.test.mjs',
+ 'tests/detroid-dba-upgrade-routing.test.mjs'
 ];
 
 function run(args){

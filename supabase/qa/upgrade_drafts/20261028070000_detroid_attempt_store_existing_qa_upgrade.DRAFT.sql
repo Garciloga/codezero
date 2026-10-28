@@ -1,4 +1,5 @@
--- Detroid: narrow existing-QA upgrade. REVIEW ONLY; do not auto-apply.
+-- Detroid: narrow existing-QA upgrade. MANUAL DBA DRAFT; do not auto-apply.
+-- Intentionally outside supabase/migrations/: this is the QA-existing-schema route.
 -- This is NOT the initial installation: prior QA migrations already created the
 -- Detroid tables/functions. Preserve all existing rows, indexes, grants and RPCs.
 -- Do NOT run 'supabase db push': the preceding fresh-install Detroid migrations

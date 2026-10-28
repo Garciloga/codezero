@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 
 const baseline=await readFile(new URL('./fixtures/detroid_attempt_store_qa_before_upgrade.sql',import.meta.url),'utf8');
-const migration=await readFile(new URL('../supabase/migrations/20261028070000_detroid_attempt_store_existing_qa_upgrade.sql',import.meta.url),'utf8');
+const migration=await readFile(new URL('../supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql',import.meta.url),'utf8');
 const rollback=await readFile(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url),'utf8');
 const actor='00000000-0000-4000-8000-000000000071';
 const id='qa-upgrade-fixture-71';

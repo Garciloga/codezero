@@ -89,7 +89,7 @@ El runner de concurrencia independiente ahora se niega a utilizar **cualquier ba
 
 ## Migración incremental existente de QA — 28/10/2026, revisión preparada
 **Archivos:**
-- `supabase/migrations/20261028070000_detroid_attempt_store_existing_qa_upgrade.sql`: migra exclusivamente la validación `requestId` de `public.detroid_attempt_store` mediante `CREATE OR REPLACE FUNCTION`. No DML ni DDL de tablas; preserva OID, grants, índices y filas. No altera RPC académicas.
+- `supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql`: migra exclusivamente la validación `requestId` de `public.detroid_attempt_store` mediante `CREATE OR REPLACE FUNCTION`. No DML ni DDL de tablas; preserva OID, grants, índices y filas. No altera RPC académicas.
 - `tests/fixtures/detroid_attempt_store_qa_before_upgrade.sql`: copia de esquema heredado del padre `detroid`; no desplegar.
 - `tests/detroid-dba-existing-qa-upgrade.test.mjs`: comprueba preservación de intentos previos, OID/permisos, rechazo de IDs inválidos, re-ejecución denegada y rechazo ante historial incompleto o falta de tablas. **NOT RUN**, pendiente de dependencias PGlite.
 **Comparación ejecutada en QA usando SELECT:**
@@ -121,3 +121,9 @@ El runner de concurrencia independiente ahora se niega a utilizar **cualquier ba
 - Esta comprobación confirma **sintaxis**, no prueba comportamientos de SQL, ejecución del runner ni semántica PGlite.
 - QA: simulación SQL de transformación y rollback (SELECT solamente) `source_matches=true`, `upgrade_target_matches=true`, `rollback_restores_exact_original=true`, `rollback_guard_unique=true`. No DDL ni datos escritos.
 - Runtime Node disponible en el entorno de trabajo, **pero faltan las dependencias del repositorio, incluido `@electric-sql/pglite`, el checkout y una base PostgreSQL local con `psql`**, y la red saliente para instalarlos. Test suite y smoke de Postgres: siguen NOT RUN.
+
+## Separación de rutas de migración — corrección de secuencia
+- La instalación *fresh* de Detroid permanece en `supabase/migrations/20261028045100_detroid_attempt_store.sql` y `supabase/migrations/20261028045101_detroid_academic_evidence.sql`.
+- La actualización incremental destinada **solo a QA preexistente** fue aislada en `supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql` para impedir que el runner de migraciones de una instalación nueva ejecute un upgrade incompatible al final de la secuencia.
+- No mover directamente este draft a `supabase/migrations/` ni ejecutarlo como `db push`. Requiere homologación del historial, DBA y ejecución manual controlada en un clon desechable de QA antes de tocar la DB remota.
+- Prueba de contrato añadida para comprobar que el upgrade no entra en `migrations/` y que el draft sí conserva las protecciones de huella.

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 const attempt=await readFile(new URL('../supabase/migrations/20261028045100_detroid_attempt_store.sql',import.meta.url),'utf8');
 const academic=await readFile(new URL('../supabase/migrations/20261028045101_detroid_academic_evidence.sql',import.meta.url),'utf8');
-const incremental=await readFile(new URL('../supabase/migrations/20261028070000_detroid_attempt_store_existing_qa_upgrade.sql',import.meta.url),'utf8');
+const incremental=await readFile(new URL('../supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_upgrade.DRAFT.sql',import.meta.url),'utf8');
 const rollback=await readFile(new URL('../supabase/qa/rollback_drafts/detroid_attempt_store_qa_upgrade_rollback.DRAFT.sql',import.meta.url),'utf8');
 test('Detroid migrated SQL preserves safety boundaries and atomic write semantics',()=>{
   assert.match(attempt,/create table if not exists codezero_private\.detroid_attempts/i);
