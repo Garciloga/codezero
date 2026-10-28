@@ -18,3 +18,7 @@ La base Android fuente es 1.2.1: no se la presenta como APK compilado. Base iOS 
 - Matriz posterior: PC 1440/1024, Android 360/390/412, claro/oscuro, zoom 200%, navegación/reanudar/entregar/reintentar/comparar; accesibilidad, safe areas y ausencia de overflow horizontal.
 
 Pendiente código: wiring de widgets nativos específicos de Prisma. Pendiente externo: firma/release APK aprobado, Xcode/SDKs/certificados, tiendas y certificación/dispositivos físicos. Nada de esto se presenta como PASS ni bloquea documentar un candidato de desarrollo.
+
+## Actualización de la continuación
+
+Launchers Prisma preparados en Android/iOS: Android usa -PprismaWidgetPreview=true sólo en debug; release conserva PRISMA_WIDGET_PREVIEW=false. Swift requiere DEBUG y PRISMA_WIDGET_PREVIEW en app y extensión; no se añade por defecto a project.yml. La URI iOS exacta garciloga://prisma se valida sin usuario, contraseña, puerto, query ni fragmento; la apertura en frío se conserva hasta crear WKWebView. Ambos abren /detroid/experiencia sin IDs ni nuevos datos privados. Esto no es un APK/App Store distribuible: Gradle/Kotlin, Swift/Xcode y dispositivos no se ejecutaron.

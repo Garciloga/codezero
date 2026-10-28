@@ -19,3 +19,7 @@ El ingreso a Sala usa `assessP0Boarding`: entregables de código/documentación/
 Pendiente de código: runtime de 23 capítulos y transición entre etapas, reglas finales versionadas sin invalidar historiales, interfaces corporativas de escritura, mapeos académicos adicionales y composición adaptativa completa. No está autorizado publicar estas superficies incompletas.
 
 Herramienta de inventario: npm run p0:boarding. Sale 2 mientras falte código/integración o referencia de PR DRAFT; no exige QA/E2E para evaluar Sala.
+
+## Actualización de la continuación
+
+Nueva composición: personal-learning-reader → planAdaptiveAcademy/competencyEvolution → DTO por allowlist → /api/detroid/academy y /detroid/academia. Catálogo activo compatible con fuentes canónicas, permisos de plan existentes y bloqueo de rutas genéricas para empleados con puesto asignado. No hay nuevos permisos de escritura ni un segundo sistema de formación.

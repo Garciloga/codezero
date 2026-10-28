@@ -38,9 +38,10 @@
     },
     {
       "task": "Composición adaptativa completa en Prisma",
-      "reference": "lib/detroid/adaptive-learning-pipeline.ts",
-      "developed": false,
-      "integrated": false
+      "reference": "lib/detroid/personal-learning-reader.ts",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Academia personal D/E con catálogo registrado, historial paginado, API/UI y guardas de puesto. Los empleados conservan /positions; no se añade un motor corporativo de recomendaciones ni escrituras automáticas."
     },
     {
       "task": "Gestión corporativa fuente y persistencia",
@@ -180,9 +181,10 @@
     },
     {
       "task": "Composición completa academia/evolución en Prisma",
-      "reference": "lib/detroid/competency-intelligence-reader.ts",
-      "developed": false,
-      "integrated": false
+      "reference": "app/detroid/academia/page.tsx",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Vista personal de academia, fortalezas/brechas suficientes y seis meses de evolución canónica; sin respuestas ni IDs de evidencia en DTO público."
     }
   ],
   "Prisma: preparación PC/Android": [
@@ -230,9 +232,10 @@
     },
     {
       "task": "Widgets nativos Prisma",
-      "reference": "mobile/android",
-      "developed": false,
-      "integrated": false
+      "reference": "mobile/ios/Shared/PrismaWidgetRoute.swift",
+      "developed": true,
+      "integrated": true,
+      "acceptance": "Launcher fijo Android/iOS opt-in DEBUG; no datos de intentos ni permisos adicionales; release desactivado. Build nativo y dispositivo pendientes, separados del desarrollo."
     },
     {
       "task": "Scripts y matriz de certificación",
@@ -242,9 +245,10 @@
     },
     {
       "task": "Base iOS preservada",
-      "reference": "mobile/ios",
+      "reference": "mobile/ios/Garciloga/BrowserContainer.swift",
       "developed": true,
-      "integrated": false
+      "integrated": true,
+      "acceptance": "La base SwiftUI/WKWebView preserva origen, autenticación y apertura por widget incluso antes de crear la WebView. Compilación Apple pendiente."
     }
   ],
   "Descargas APK/iOS": [

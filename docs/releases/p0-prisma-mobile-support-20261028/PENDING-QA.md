@@ -13,3 +13,7 @@ No realizadas: JWT/Auth/RLS con Supabase real, transacciones/revocación con con
 Código pendiente (no confundir con QA): progresión y publicación de los otros capítulos, gates narrativos finales versionados, mapeos académicos adicionales, gestión corporativa HTTP/UI completa y widgets Prisma nativos. Ver tasks.json. Mientras existan, el PR es candidato parcial de desarrollo y no acredita cumplimiento integral del prompt.
 
 Resultados de cierre: 1868/1868 tests Node PASS, 37 checks SQL lab PASS, TypeScript PASS y build PASS (224 páginas). Fuente fijada y logs: validation.json/evidence. La evaluación de Sala sigue pendiente por código restante, no por esas validaciones externas.
+
+## Actualización de la continuación
+
+Actualización de pendientes de código: la academia/evolución personal y los launchers nativos quedaron conectados en esta continuación. Siguen pendientes progresión transversal/gates versionados, rúbricas adicionales y gestión corporativa HTTP/UI. Validación nativa real (Gradle/Xcode/dispositivos), remota y E2E permanece NOT RUN; no impide desarrollo ni suma certificación.

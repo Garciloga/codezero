@@ -14,3 +14,7 @@ Los registros académicos y de soporte se preservan; no DROP CASCADE ni borrar d
 Conservar plan_at_creation y sus valores. Para volver a activar la inmutabilidad reinstalar el SQL canónico después de revisión. El laboratorio permanece inaccesible por flag; conservar tablas/grants/eventos para no perder auditoría. Restituir esquema sólo desde snapshot de la base aislada, no ejecutar rollback genérico destructivo sobre clientes.
 
 La cuarentena del APK debug NO debe revertirse para habilitar descargas. Se necesita un artefacto release firmado/verificado y aprobación nueva. Google Play/iOS permanecen Próximamente.
+
+## Actualización de la continuación
+
+Para retirar sólo esta continuación: mantener CODEZERO_DETROID_ACADEMY ausente/0; no compilar el flag Prisma de preview nativo. No hay migraciones nuevas ni datos que borrar. El APK histórico permanece en cuarentena.

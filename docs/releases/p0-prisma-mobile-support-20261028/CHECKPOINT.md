@@ -6,14 +6,14 @@ Denominador: 10 tareas de desarrollo por P0 (60 total), peso uniforme; integraci
 
 | P0 | Desarrollo | Integración | Estado |
 |---|---:|---:|---|
-| Prisma: seis frentes | 80% | 70% | Código pendiente declarado |
+| Prisma: seis frentes | 90% | 80% | Código pendiente declarado |
 | Prisma: seguridad/RLS | 90% | 80% | Código pendiente declarado |
-| Prisma: evidencia académica | 80% | 80% | Código pendiente declarado |
-| Prisma: preparación PC/Android | 90% | 80% | Código pendiente declarado |
+| Prisma: evidencia académica | 90% | 90% | Código pendiente declarado |
+| Prisma: preparación PC/Android | 100% | 100% | Preparación de código; certificación pendiente |
 | Descargas APK/iOS | 100% | 100% | Código integrado, activación externa pendiente |
 | Soporte y capturas | 100% | 100% | Código integrado, activación externa pendiente |
 
-Global desarrollo: 90.0%; integración: 85.0%.
+Global desarrollo: 95.0%; integración: 91.7%.
 
 Base: 616b58be362b22cdba9400e3757fc87427ab0dbe. Rama: integration/p0-prisma-mobile-support-20261028.
 SHA de código y cierre: ver validation.json y el commit que contiene este archivo. No existe un SHA que pueda contener literalmente su propio hash; el cierre documental y el SHA candidato se enlazan por Git/PR.
@@ -50,3 +50,9 @@ No se reconstruyen porcentajes históricos por bloque: no había un denominador 
 - `p0:boarding`: exit 2 por código/integración/contratos incompletos; QA/E2E no exigidos.
 - GitHub PR: mergeable=true, sin conflictos Git. El estado unstable no es certificación CI.
 - `validation.json` fija SHA/árboles de ejecución y hashes de logs. El commit de cierre sólo añade documentación/evidencia; el SHA final de la entrega se registra en el PR y en el reporte final.
+
+## Continuación: academia personal y launchers nativos
+
+Se conservó el avance documental ajeno del Frente 06 (829e9389) sin cambios de entorno. Se conectaron los selectores D/E y evolución canónica mediante lectura personal JWT/RLS, catálogo registrado y controles de puesto/plan. API y UI nuevas permanecen opt-in (`CODEZERO_DETROID_ACADEMY`) sandbox; no se añaden certificados ni escrituras académicas. Launchers Android/iOS sólo en preview DEBUG; tokens y conteos existentes inalterados.
+
+Cuatro tareas de integración y tres de desarrollo se cierran sobre el mismo denominador de 60; acceptance en tasks.json concreta sus límites. No representa el porcentaje histórico general de Prisma ni certificación nativa. Permanecen pendientes progresión/gates entre capítulos, mapeos académicos adicionales y gestión corporativa HTTP/UI. La evidencia anterior es histórica; ver CONTINUATION.md y continuation-validation.json para esta continuación.

@@ -11,3 +11,7 @@ No se activan públicamente flags. Se conservaron CODEZERO_ENVIRONMENT=sandbox y
 Validación local de SQL del laboratorio y evidencias está descrita en PENDING-QA.md. No equivale a seguridad multiempresa formalmente verificada. Pendiente: JWT/sesiones y revocación real, esquemas completos instalados, conexiones independientes y revisión DBA, pruebas de bypass desde navegador y de todas las interfaces corporativas futuras.
 
 No se alteraron Stripe Live, secretos, clientes reales ni producción.
+
+## Actualización de la continuación
+
+El nuevo GET academy rechaza cualquier parámetro de identidad/contexto y limita frecuencia por usuario verificado antes de las lecturas. La composición usa el cliente JWT existente, comprueba sesión/plan/rol antes y después y detecta nueva asignación organizacional durante la lectura. El DTO elimina respuestas, notas e identificadores privados de evidencia/submission. No se modificó la autorización de tokens de widget.
