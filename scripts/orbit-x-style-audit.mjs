@@ -50,7 +50,8 @@ function parseDeclaration(piece, frame, filename, line) {
   if (!value || (!properties.has(property) && !property.startsWith("--"))) return null;
   return {
     filename, selector: frame.name, property, value,
-    context: frame.context, line, important: /!\s*important\s*$/i.test(value)
+    context: frame.context, nestingPath: frame.nestingPath, line,
+    important: /!\s*important\s*$/i.test(value)
   };
 }
 
@@ -85,10 +86,12 @@ export function scanDeclarations(content, filename) {
       const name = buffer.trim().replace(/\s+/g, " ");
       const ancestor = stack.at(-1);
       const keyframes = Boolean(ancestor?.keyframes || /^@(?:-[a-z]+-)?keyframes\b/i.test(name));
-      const isCondition = /^@(media|supports|container|layer)\b/i.test(name);
+      const isCondition = /^@(media|supports|container|layer|scope)\b/i.test(name);
+      const nestingPath = stack.filter((frame) => frame.kind === "selector" && !frame.keyframes)
+        .map((frame) => frame.name).join(" > ");
       stack.push({
         kind: isCondition ? "condition" : name.startsWith("@") ? "at-rule" : "selector",
-        name, context: currentScope(stack), keyframes
+        name, context: currentScope(stack), nestingPath, keyframes
       });
       buffer = ""; segmentLine = line;
     } else if (parens === 0 && ch === ";") {
@@ -141,7 +144,7 @@ export function analyzeSources(sources) {
   const groups = new Map();
   for (const item of all) {
     for (const selector of splitSelectorList(item.selector)) {
-      const key = [item.context, selector, item.property].join("\u0000");
+      const key = [item.context, item.nestingPath, selector, item.property].join("\u0000");
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push({...item, selector});
     }
@@ -153,7 +156,8 @@ export function analyzeSources(sources) {
     if (files.length < 2 || values.length < 2) continue;
     hotspots.push({
       selector: group[0].selector, property: group[0].property,
-      context: group[0].context, files, values: values.length,
+      context: group[0].context, nestingPath: group[0].nestingPath,
+      files, values: values.length,
       occurrences: group.length,
       important: group.some((item) => item.important)
     });

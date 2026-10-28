@@ -331,3 +331,39 @@ test("F1 importer ignores commented and stringified CSS imports and de-duplicate
     rmSync(root, {recursive:true, force:true});
   }
 });
+
+
+test("F1 distinguishes CSS @scope contexts instead of inventing collisions", async () => {
+  const {analyzeSources, scanDeclarations} = await import("../scripts/orbit-x-style-audit.mjs");
+  const sources = [
+    {filename:"company.css",content:"@scope (.company) { .card { color:#111; } }"},
+    {filename:"personal.css",content:"@scope (.personal) { .card { color:#fff; } }"}
+  ];
+  const separate = analyzeSources(sources);
+  assert.equal(separate.collisionCandidates, 0);
+  const scoped = scanDeclarations(sources[0].content, "company.css");
+  assert.equal(scoped[0].context, "@scope (.company)");
+  const sameScope = analyzeSources([
+    sources[0],
+    {filename:"other.css",content:"@scope (.company) { .card { color:#fff; } }"}
+  ]);
+  assert.equal(sameScope.collisionCandidates, 1);
+});
+
+test("F1 tracks nested selector parent to prevent unrelated collisions", async () => {
+  const {scanDeclarations, analyzeSources} = await import("../scripts/orbit-x-style-audit.mjs");
+  const one = ".team { .status { color:#111; } }";
+  const two = ".person { .status { color:#fff; } }";
+  assert.equal(analyzeSources([
+    {filename:"team.css",content:one}, {filename:"person.css",content:two}
+  ]).collisionCandidates, 0);
+  const nested = scanDeclarations(one,"team.css");
+  assert.equal(nested[0].selector, ".status");
+  assert.equal(nested[0].nestingPath, ".team");
+  const collision = analyzeSources([
+    {filename:"team.css",content:one},
+    {filename:"another.css",content:".team { .status { color:#fff; } }"}
+  ]);
+  assert.equal(collision.collisionCandidates, 1);
+  assert.equal(collision.hotspots[0].nestingPath, ".team");
+});

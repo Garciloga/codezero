@@ -148,3 +148,9 @@
 - Ejecutar en checkout real (sin Actions): `node --test tests/orbit-x-design-system.test.mjs`; `node scripts/orbit-x-style-audit.mjs --json`; `node scripts/orbit-x-contrast-audit.mjs --json`; `npm run typecheck`. No se han corrido aún y por tanto no se certifican.
 - Estimación de implementación F1: **90% (+5 pp desde 85%)**. Falta Node nativo, compilación Next.js, QA visual de tema programado/paletas personalizadas/Windows High Contrast y Android WebView.
 - Seguridad operativa: rama F1 exclusivamente, PR #285 DRAFT, **NO MERGE / NO DEPLOY**; sin alterar progreso global Orbit X ni `main` ni producción.
+## Continuación 10 — anidamiento CSS y `@scope`
+
+- `scripts/orbit-x-style-audit.mjs` conserva la ruta de selectores padres (`nestingPath`) y reconoce `@scope` como contexto condicional. El auditor ya no mezcla `.status` anidados dentro de `.team` y `.person`, ni `.card` bajo distintos scopes; sigue identificando valores incompatibles cuando los contextos y padres sí coinciden.
+- Dos nuevos tests Node redactados (total **30**): separación de `@scope` y reconocimiento de selectores padres. El resultado son candidatos de colisión textual, no CSS computado ni verificación del navegador.
+- No se cambian reglas de estilo visual, navegación, Prisma, Android ni datos remotos. Queda pendiente suite Node completa, build y prueba visual.
+- Frente 1: **92% estimado (+2 pp respecto a 90%)**, sujeto a certificación real en checkout y navegador. Progreso maestro Orbit X sin cambios.
