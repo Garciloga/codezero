@@ -90,3 +90,36 @@
  .distribution{justify-content:center}
  .barRow{grid-template-columns:minmax(0,1fr) minmax(50px,1.3fr) auto;gap:8px}
 }
+
+
+/* Executive BI: keep the detailed accessible table on desktop and present the
+ * same four authorized organization totals as readable cards on phones. */
+.comparisonMobileCards,.comparisonMobilePeriod{display:none}
+.comparisonDesktop{max-width:100%;overflow-x:auto}
+@media(max-width:640px){
+ .comparisonDesktop{display:none}
+ .comparisonMobilePeriod{display:block;color:var(--user-muted,var(--vivo-muted));font-size:.85rem;line-height:1.5;margin-block:12px}
+ .comparisonMobileCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;list-style:none;margin:12px 0;padding:0}
+ .comparisonMobileCard{min-width:0;padding:16px;border:1px solid var(--orbit-border);border-radius:18px;background:var(--orbit-paper);overflow-wrap:anywhere}
+ .comparisonCardHeader{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:12px}
+ .comparisonCardHeader h3{margin:0;font-size:1.06rem;line-height:1.35}
+ .comparisonCardHeader small{color:var(--user-muted,var(--vivo-muted));line-height:1.4;text-align:end}
+ .comparisonCardMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+ .comparisonCardMetrics>div{min-width:0;display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--vivo-soft)}
+ .comparisonCardMetrics>div:last-child{grid-column:1/-1}
+ .comparisonCardMetrics dt{font-size:.8rem;color:var(--user-muted,var(--vivo-muted));line-height:1.4}
+ .comparisonCardMetrics dd{margin:0;min-width:0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .comparisonCardMetrics dd strong{display:block;font:700 clamp(1.2rem,5vw,1.6rem)/1.2 var(--font-orbit-heading),var(--fuente-titulo),sans-serif}
+ .comparisonCardMetrics dd small{display:block;margin-top:6px;font-size:.75rem;line-height:1.5;color:var(--user-muted,var(--vivo-muted))}
+ .comparisonCardDelta{font-weight:700;font-size:1.2rem}
+ .comparisonCardDelta[data-available="false"]{color:var(--user-muted,var(--vivo-muted))}
+ .comparisonCardState{margin:12px 0 0;padding:10px 12px;border-inline-start:3px solid var(--orbit-accent);background:var(--vivo-soft);border-radius:8px;line-height:1.5;font-size:.85rem}
+}
+@media(max-width:380px){
+ .comparisonCardMetrics{grid-template-columns:minmax(0,1fr)}
+ .comparisonCardMetrics>div:last-child{grid-column:auto}
+}
+@media print{
+ .comparisonDesktop{display:block!important}
+ .comparisonMobileCards,.comparisonMobilePeriod{display:none!important}
+}
