@@ -34,5 +34,11 @@ else
   exit 2
 fi
 "${runner[@]}" --no-daemon --stacktrace -PgarcilogaReview=true :app:testDebugUnitTest :app:assembleDebug
+# Successful Gradle exit alone is not evidence that the requested debug APK exists.
+apk_path='app/build/outputs/apk/debug/app-debug.apk'
+if [ ! -s "$apk_path" ]; then
+  echo 'BLOCKED: debug APK is missing or empty after the Gradle build.' >&2
+  exit 2
+fi
 echo 'Candidate: mobile/android/app/build/outputs/apk/debug/app-debug.apk'
 echo 'Review application ID: com.garciloga.android.review. No public artifact was replaced.'
