@@ -1,0 +1,61 @@
+{
+  "projectId": "prj_98HENNhh3gpkmSIHoultulZIz2Hq",
+  "teamId": "team_PKeGpyEciQp8ytan7ib1AMtJ",
+  "deploymentId": "dpl_ATFhfozxAQVB9oUCjYFYNYq3Wfti",
+  "codeSha": "0e66913546aa15685df88cf8892b6e370976d2d9",
+  "branch": "feat/detroid-chat-06-integracion",
+  "environment": "preview (Vercel API target staging)",
+  "buildStatus": "READY",
+  "clientReady": false,
+  "applicationStatus": "BLOCKED: Invalid API key on server-side QA access; login returns 500",
+  "baseUrl": "https://codezero-jnt9srtak-codezerov1.vercel.app",
+  "qaProject": "lfbviwinvgcydgcpfezp",
+  "authenticatedE2E": "DEFERRED_BY_USER; not PASS",
+  "productionChanged": false,
+  "remoteSchemaChanged": false,
+  "sourceBranchesModified": false,
+  "branchScopedVariablesCreated": [
+    "NEXT_PUBLIC_SUPABASE_URL",
+    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
+    "CODEZERO_ENVIRONMENT",
+    "CODEZERO_SANDBOX_PROJECT_REF",
+    "CODEZERO_WORKSPACE_SANDBOX",
+    "CODEZERO_WORKSPACE_PRODUCTION",
+    "CODEZERO_DETROID",
+    "CODEZERO_DETROID_EXPERIENCE",
+    "CODEZERO_ROLE_TRAINING",
+    "CODEZERO_ROLE_TRAINING_PRODUCTION"
+  ],
+  "serverSecretRetrieved": false,
+  "serverSecretConfiguredForBranch": false,
+  "sharing": "Protected preview; temporary share capability not committed or distributed",
+  "smoke": {
+    "deployment": "dpl_ATFhfozxAQVB9oUCjYFYNYq3Wfti",
+    "base": "https://codezero-jnt9srtak-codezerov1.vercel.app",
+    "landing": {
+      "status": 200,
+      "host": "codezero-jnt9srtak-codezerov1.vercel.app",
+      "path": "/"
+    },
+    "anonymousApi": {
+      "status": 401,
+      "unauthenticated": true
+    },
+    "invalidLogin": {
+      "status": 500,
+      "invalidCredentials": false
+    },
+    "experience": {
+      "status": 200,
+      "path": "/detroid/experiencia",
+      "loginRedirect": true
+    },
+    "tlsVerification": true,
+    "authenticatedE2E": "NOT RUN (deferred by user)",
+    "status": "FAIL"
+  },
+  "progress": {
+    "historicalPercent": 27,
+    "certified": false
+  }
+}

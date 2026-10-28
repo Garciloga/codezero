@@ -78,3 +78,7 @@ La primera transacción intentó usar membresías learner, encontró la invarian
 Verificación remota: dos perfiles confirmados/activos/global user, cero filas de acceso entre usuarios. Probes de RLS bajo rol authenticated y claims de cada cuenta: ambas ven sólo su empresa y no la organización ni membresías de la otra (2/2 PASS). Son pruebas de base de datos con contexto de rol, no login/JWT real.
 
 Estado: fixtures de QA listas. Login y recorrido autenticado aún BLOCKED hasta configurar SUPABASE_SECRET_KEY y las cuatro variables PRISMA_QA_* del entorno. No se aumenta el 27% histórico ni se certifica el producto por esta preparación.
+
+## Decisión posterior: piloto manual sin E2E autenticadas
+
+El usuario decidió permitir experimentación del cliente y posponer las E2E autenticadas. Se dejaron pendientes, sin convertirlas en PASS. Se preparó un Preview protegido en Vercel y la guía CLIENT-PILOT-20261028.md. El build está READY, pero el acceso devuelve 500 por Invalid API key en la configuración servidor de QA; no se entrega como funcional. Sólo falta configurar SUPABASE_SECRET_KEY para Preview/rama 06 y desplegar de nuevo. Las variables de contraseñas del arnés E2E ya no son un requisito del piloto manual. Producción, protección del proyecto y esquema remoto permanecen sin cambios.
