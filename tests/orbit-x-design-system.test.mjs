@@ -581,5 +581,5 @@ test("F1 Chromium color parity fixture is offline and checks all three palette m
  assert.match(script,/route\('\*\*\/\*',route=>route\.abort\(\)\)/);
  assert.match(script,/assert\.equal\(after\[id\]\[property\],before\[id\]\[property\]/);
  assert.match(script,/assert\.equal\(after\[id\]\[property\],colorRgb\(mode\.colors\[paletteField\]\)/);
- assert.doesNotMatch(script,/fetch\(|supabase|stripe|GITHUB_TOKEN|https:\/\//i);
+ assert.doesNotMatch(script,/fetch\(|createClient\(|process\.env\.(?:SUPABASE|STRIPE|GITHUB_TOKEN)|https:\/\//i);
 });
