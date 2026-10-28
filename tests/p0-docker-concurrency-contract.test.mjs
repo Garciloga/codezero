@@ -14,7 +14,7 @@ test('Docker bootstrap exposes no PG ports or network and creates unique throwaw
 test('only locally configured Docker contexts are accepted',()=>{
  assert.match(source,/BLOCKED_REMOTE_DOCKER_CONTEXT/);
  assert.match(source,/BLOCKED_DOCKER_ENV_OVERRIDE/);
- assert.match(source,/unix:\\\/\\\/|npipe:\\\/\\\//);
+ assert.ok(source.includes('unix:')&&source.includes('npipe:'));
  assert.match(source,/image!=='postgres:17-alpine'/);
 });
 test('twenty independent exec processes contend and capacity invariants must hold',()=>{
