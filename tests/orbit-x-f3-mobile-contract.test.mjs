@@ -220,3 +220,14 @@ test("F3: dock remains hidden between editor focus events while IME is visible",
  assert.match(regression,/blur followed by visible viewport recovery reveals dock/);
  assert.match(regression,/an already-open IME scrolls each newly focused hidden field/);
 });
+
+test("F3: Android Back does not consume hidden SSR disclosure and supports legacy focus",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const browser=source("tests/orbit-x-f3-android-back-js.test.mjs");
+ assert.match(native,/menu\.dataset\.navigationReady !== 'true'/);
+ assert.match(native,/try \{trigger\.focus\(\{preventScroll:true\}\);\}/);
+ assert.match(native,/try \{trigger\.focus\(\);\} catch \(_\) \{\}/);
+ assert.match(browser,/invisible SSR-open menu does not consume Android Back/);
+ assert.match(browser,/legacy focus API falls back to parameterless focus/);
+ assert.match(browser,/runInNewContext\(closeMenu/);
+});
