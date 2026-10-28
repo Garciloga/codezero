@@ -133,3 +133,10 @@
 - Se registró un merge exclusivo en F1, commit `03fd3f113fa051e25e169e1346ad25ccb9f79785`, desde el SHA maestro congelado `4524137c12efb2417f4842b5c8156800924d0bbe`, incorporando 18 commits posteriores al último punto integrado. Comparación entre ese rango y los ocho archivos F1: **cero rutas coincidentes**.
 - No se ejecutaron GitHub Actions ni se modificó `main`/producción/Stripe/Supabase. El maestro puede avanzar después de esta fotografía; revisar SHA antes de nueva integración.
 - Progreso Frente 1 **85% (+5 puntos desde 80%)**, estimación de implementación; suite nativa Node, build Next, navegador claro/oscuro/custom y Android WebView pendientes. Avance global Orbit X intacto.
+## Continuación 9 — importaciones reales y lexer seguro
+
+- `stripCommentsPreservingLines` ahora distingue comentarios CSS verdaderos de `/* ... */` literales en `url("...")`, conservando offsets y números de línea. Evita que una URL válida se corrompa en la auditoría.
+- `collectStyles` filtra comentarios y reconoce `@import` CSS **al inicio de línea**, para no seguir imports ficticios dentro de `content` ni en bloques comentados. El alcance continúa siendo imports CSS relativos entre comillas; `url(...)` o variantes no compatibles no se consideran cubiertas.
+- Dos casos Node nuevos: preservar `/*literal*/` dentro de URL + líneas y recorrer un repositorio temporal de tres hojas con import duplicado, ciclo implícito, comentarios y strings. No hay efectos fuera del directorio temporal.
+- La suite F1 cuenta ahora con **28 contratos**. El inventario de CSS histórico completo sigue pendiente de ejecución en un checkout; se incorpora una prueba autocontenida de `collectStyles` que sí puede ejecutarse sin toda la colección heredada.
+- Avance estimado exclusivo Frente 1: **90% (+5 pp sobre 85%)** tras nuevas verificaciones; no modifica el avance global Orbit X.

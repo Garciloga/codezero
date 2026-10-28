@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import {readFileSync, mkdtempSync, mkdirSync, rmSync, writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
@@ -292,4 +294,40 @@ test("F1 detects grouped selector conflicts while ignoring commas within :is()",
   ]);
   assert.equal(groupedPseudo.collisionCandidates,0,
     "a matching element is not proof of identical CSS selectors");
+});
+
+
+test("F1 CSS comments in URL strings remain literal and line evidence stable", async () => {
+  const {scanDeclarations} = await import("../scripts/orbit-x-style-audit.mjs");
+  const rules = scanDeclarations(
+    '/* first comment */\n.card {background:url("data:image/svg+xml;/*literal*/img");}\n/* last comment */',
+    "fixture.css"
+  );
+  assert.equal(rules.length, 1);
+  assert.equal(rules[0].line, 2);
+  assert.equal(rules[0].value, 'url("data:image/svg+xml;/*literal*/img")');
+});
+
+test("F1 importer ignores commented and stringified CSS imports and de-duplicates cycles", async () => {
+  const {collectStyles, auditRepository} = await import("../scripts/orbit-x-style-audit.mjs");
+  const root = mkdtempSync(join(tmpdir(), "orbit-x-f1-audit-"));
+  const app = join(root, "app");
+  try {
+    mkdirSync(app);
+    writeFileSync(join(app, "layout.tsx"), 'import "./globals.css";\n');
+    writeFileSync(join(app, "globals.css"),
+      '@import "./one.css";\n@import "./one.css";\n/* @import "./ghost.css"; */\n');
+    writeFileSync(join(app, "one.css"),
+      '@import "./two.css";\n.card {color:#111;content:"@import \\\\"./ghost.css\\\\";";}\n');
+    writeFileSync(join(app, "two.css"),
+      '@import "./one.css";\n/* @import "./ghost.css"; */\n.card {color:#fff;}\n');
+    const graph = collectStyles(root);
+    assert.equal(graph.directLayoutImports, 1);
+    assert.equal(graph.cssImports, 4);
+    assert.equal(graph.sources.length, 3);
+    const report = auditRepository(root);
+    assert.equal(report.collisionCandidates, 1);
+  } finally {
+    rmSync(root, {recursive:true, force:true});
+  }
 });

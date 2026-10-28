@@ -14,8 +14,27 @@ const properties = new Set([
 ]);
 
 function stripCommentsPreservingLines(text) {
-  // Preserve positions and newline numbers for accurate source evidence.
-  return text.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\r\n]/g, " "));
+  // CSS comment delimiters in strings are literal; preserve their contents,
+  // plus every original line and character position for evidence.
+  let output = "", quote = "", escaped = false, comment = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i + 1];
+    if (comment) {
+      if (ch === "*" && next === "/") {
+        output += "  "; i++; comment = false;
+      } else output += ch === "\n" || ch === "\r" ? ch : " ";
+    } else if (quote) {
+      output += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") {
+      quote = ch; output += ch;
+    } else if (ch === "/" && next === "*") {
+      comment = true; output += "  "; i++;
+    } else output += ch;
+  }
+  return output;
 }
 
 function currentScope(stack) {
@@ -164,8 +183,8 @@ export function collectStyles(repoRoot) {
     if (!isLayout) sources.push({filename:relative(root,path).replaceAll(sep,"/"),content});
     const regex = isLayout
       ? /import\s+["'](\.\/[^"']+\.css)["']\s*;?/g
-      : /@import\s+["'](\.\/[^"']+\.css)["']\s*;?/g;
-    for (const match of content.matchAll(regex)) {
+      : /^[\t ]*@import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;/gm;
+    for (const match of (isLayout ? content : stripCommentsPreservingLines(content)).matchAll(regex)) {
       if (isLayout) directLayoutImports++;
       else cssImports++;
       const target = resolve(dirname(path),match[1]);
