@@ -36,6 +36,19 @@ export function personalMobility(cells:readonly CompetencyCell[],available:boole
   unknown:targets.filter(c=>c.gap===null).length};
 }
 
+/** Compare the SAME authorized personal evidence with an editorial destination profile.
+ * A destination is not a role assignment, hiring decision, endorsement or certification.
+ * Unknown observations stay unknown; no Prisma decisions are promoted to evidence. */
+export function destinationMobility(
+ cells:readonly CompetencyCell[],
+ expected:Readonly<Record<string,number>>|null,
+ available:boolean
+){
+ return personalMobility(expected===null?cells:cells.map(c=>({
+  ...c,expected:Object.hasOwn(expected,c.key)?expected[c.key]:null
+ })),available);
+}
+
 /** Fixed personal filters only. Corporate segmentation remains in its approved service. */
 export function parseOrbitAnalyticsQuery(query:Record<string,string|string[]|undefined>){
  const allowed=['empresa','periodo','competencia','equipo','programa'];
