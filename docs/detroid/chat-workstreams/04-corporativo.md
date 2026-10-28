@@ -552,3 +552,21 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 2. RPC de lectura que devuelva al participante un agregado redactado y suficiente para el motor (requiere revisar qué necesita `decide`/`replay`).
 
 **Totales:** suite Detroid **403/403 PASS**; checks SQL **24/24**; `tsc` 0 errores.
+
+## Maestro 3 · 27 oct 2026 — participantes por vía de servidor (opción 1, decidida por Isaac)
+
+**Decisión:** los flujos de participante (decidir, ver, entregar) usan el patrón ya existente de `detroid_attempt_store`: RPC solo para `service_role`, con `p_actor` obtenido en el servidor de `getUser()`/`workspaceUser()` y verificado en SQL. Gestión y revisión siguen con el JWT del usuario.
+
+**SQL (draft):**
+- Lógica única en funciones privadas `codezero_private.*_as(p_actor, …)` (`lab_may_actor`, `detroid_apply_team_command_as`, `detroid_submit_evaluation_as`); rechazan `p_actor` nulo.
+- Dos entradas por operación: `public.detroid_*` (JWT, actor = `auth.uid()`) y `public.detroid_service_*` (solo `service_role`, actor = `p_actor`). Ningún usuario autenticado puede llamar a las versiones de servicio ni a las privadas.
+- Lecturas de servidor: `detroid_service_read_team_assignment` y `detroid_service_read_evaluation` devuelven el registro solo si `p_actor` es lector/revisor del laboratorio o tiene asiento activo; si no, `null` (indistinguible de inexistente).
+- La tabla cruda sigue sin ser legible por participantes con su JWT.
+
+**TS:** `supabaseParticipantTeamJournalRepository`, `supabaseParticipantEvaluationRepository` (solo entrega; la revisión no existe en esta vía) y `supabaseParticipantAssignmentSource`. Mismas validaciones que el adaptador JWT (tenencia del JSON, un solo paso nuevo, revisión exacta).
+
+**Pruebas reales:** checks SQL **27/27** (nuevos: lectura de servidor por asiento, bloqueo de entradas de servicio y privadas para `authenticated`, actor falsificado rechazado). Integración TS↔SQL **7/7**: cinco decisiones alternadas de dos participantes por vía de servidor hasta terminar el escenario, cierre por el admin, la vista del participante no revela compañeros, entrega por el participante, revisión por el gerente con JWT y auditoría con actor y participante correctos. Suite Detroid **404/404**, `tsc` 0 errores.
+
+**Regla obligatoria para el handler:** el agregado o diario crudo devuelto por la vía de servicio nunca se reenvía al navegador; solo se entrega lo que producen `view`/receipts. El cliente `service_role` vive solo en el servidor (`import 'server-only'`).
+
+**Sigue BLOCKED:** handlers Next.js que conecten esto, prueba de revocación concurrente con dos conexiones reales y revisión de un DBA antes de mover el draft a `migrations/`.

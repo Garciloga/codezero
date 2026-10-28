@@ -45,13 +45,8 @@ async function readRow<T>(db: LaboratoryDbClient, table: string, column: string,
     .eq('organization_id', scope.organizationId).eq('team_id', scope.teamId).eq('assignment_id', scope.assignmentId)
     .maybeSingle();
   if (error) dbError(error, fallback);
-  if (data === null || data === undefined) return null; // RLS-hidden and missing look the same
-  const value = (data as Record<string, unknown>)[column];
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(fallback);
-  const row = value as {organizationId?: unknown; teamId?: unknown; assignmentId?: unknown};
-  // Never trust stored JSON to carry its own tenancy: it must match the keyed row.
-  if (row.organizationId !== scope.organizationId || row.teamId !== scope.teamId || row.assignmentId !== scope.assignmentId) fail(fallback);
-  return structuredClone(value) as T;
+  // RLS-hidden and missing look the same; stored JSON must carry the same tenancy as the row key.
+  return checkStored<T>(data === null || data === undefined ? null : (data as Record<string, unknown>)[column], scope, fallback);
 }
 type Step = {revision: number; requestId: string; fingerprint: string};
 /** The single new audit event the pure service appended, and its idempotency fingerprint. */
@@ -74,48 +69,103 @@ async function callRevision(db: LaboratoryDbClient, fn: string, args: Record<str
   if (data !== expected) fail(fallback);
 }
 
-export function supabaseTeamJournalRepository(db: LaboratoryDbClient): TeamJournalRepository {
+type Loader<T> = (scope: TeamScope) => Promise<T | null>;
+type Writer = (fn: string, args: Record<string, unknown>, expected: number) => Promise<void>;
+function checkStored<T>(value: unknown, scope: TeamScope, fallback: string): T | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== 'object' || Array.isArray(value)) fail(fallback);
+  const row = value as {organizationId?: unknown; teamId?: unknown; assignmentId?: unknown};
+  if (row.organizationId !== scope.organizationId || row.teamId !== scope.teamId || row.assignmentId !== scope.assignmentId) fail(fallback);
+  return structuredClone(value) as T;
+}
+function teamRepository(load: Loader<TeamAggregate>, write: Writer, fnName: string): TeamJournalRepository {
   const FALLBACK = 'TEAM_STORE_UNAVAILABLE';
   return {
-    read: scope => { assertScope(scope); return readRow<TeamAggregate>(db, 'detroid_team_assignments', 'aggregate', scope, FALLBACK); },
+    read: scope => { assertScope(scope); return load(scope); },
     async transaction<T>(scope: TeamScope, work: (current: TeamAggregate | null) => Promise<{next: TeamAggregate; result: T}>): Promise<T> {
       assertScope(scope);
-      const current = await readRow<TeamAggregate>(db, 'detroid_team_assignments', 'aggregate', scope, FALLBACK);
+      const current = await load(scope);
       const {next, result} = await work(current ? structuredClone(current) : null);
       const step = newStep(current, next, FALLBACK);
       if (!step) return result;
       const audit = next.audit[next.audit.length - 1];
       if (next.organizationId !== scope.organizationId || next.teamId !== scope.teamId || next.assignmentId !== scope.assignmentId) fail(FALLBACK);
-      await callRevision(db, 'detroid_apply_team_command', {
+      await write(fnName, {
         p_org: scope.organizationId, p_team: scope.teamId, p_assignment: scope.assignmentId, p_action: audit.action,
         p_expected_revision: step.revision - 1, p_request_id: step.requestId, p_fingerprint: step.fingerprint,
         p_seats: audit.action === 'create' ? next.seats.map(seat => seat.userId) : null, p_next: next,
-      }, step.revision, FALLBACK);
+      }, step.revision);
       return result;
     },
   };
 }
-
-export function supabaseEvaluationRepository(db: LaboratoryDbClient): EvaluationRepository {
+function evaluationRepository(load: Loader<EvaluationJournal>, write: Writer, fns: {submit: string; review: string | null}): EvaluationRepository {
   const FALLBACK = 'EVALUATION_STORE_UNAVAILABLE';
   return {
-    read: scope => { assertScope(scope); return readRow<EvaluationJournal>(db, 'detroid_evaluation_journals', 'journal', scope, FALLBACK); },
+    read: scope => { assertScope(scope); return load(scope); },
     async transaction<T>(scope: TeamScope, work: (current: EvaluationJournal | null) => Promise<{next: EvaluationJournal; receipt: T}>): Promise<T> {
       assertScope(scope);
-      const current = await readRow<EvaluationJournal>(db, 'detroid_evaluation_journals', 'journal', scope, FALLBACK);
+      const current = await load(scope);
       const {next, receipt} = await work(current ? structuredClone(current) : null);
       const step = newStep(current, next, FALLBACK);
       if (!step) return receipt;
       const event = next.audit[next.audit.length - 1];
       const common = {p_org: scope.organizationId, p_team: scope.teamId, p_assignment: scope.assignmentId,
         p_expected_revision: step.revision - 1, p_request_id: step.requestId, p_fingerprint: step.fingerprint, p_next: next};
-      if (event.action === 'submit') await callRevision(db, 'detroid_submit_evaluation', common, step.revision, FALLBACK);
-      else if (event.action === 'review')
-        await callRevision(db, 'detroid_record_evaluation_review', {...common, p_participant: event.participantId}, step.revision, FALLBACK);
+      if (event.action === 'submit') await write(fns.submit, common, step.revision);
+      else if (event.action === 'review' && fns.review) await write(fns.review, {...common, p_participant: event.participantId}, step.revision);
       else fail(FALLBACK);
       return receipt;
     },
   };
+}
+
+/** Lab/manager flows with the signed-in user's JWT (RLS applies). */
+export function supabaseTeamJournalRepository(db: LaboratoryDbClient): TeamJournalRepository {
+  const FALLBACK = 'TEAM_STORE_UNAVAILABLE';
+  return teamRepository(scope => readRow<TeamAggregate>(db, 'detroid_team_assignments', 'aggregate', scope, FALLBACK),
+    (fn, args, expected) => callRevision(db, fn, args, expected, FALLBACK), 'detroid_apply_team_command');
+}
+export function supabaseEvaluationRepository(db: LaboratoryDbClient): EvaluationRepository {
+  const FALLBACK = 'EVALUATION_STORE_UNAVAILABLE';
+  return evaluationRepository(scope => readRow<EvaluationJournal>(db, 'detroid_evaluation_journals', 'journal', scope, FALLBACK),
+    (fn, args, expected) => callRevision(db, fn, args, expected, FALLBACK),
+    {submit: 'detroid_submit_evaluation', review: 'detroid_record_evaluation_review'});
+}
+
+/**
+ * Participant flows (decide, view, submit) — option 1, same convention as detroid_attempt_store.
+ * `serviceDb` is a service_role client that MUST stay on the server; `actorId` MUST come from
+ * getUser()/workspaceUser(), never from request JSON. SQL re-verifies every right of the actor.
+ * The raw aggregate/journal returned here must only feed the service (learnerView), never the browser.
+ */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+function serviceLoader<T>(db: LaboratoryDbClient, actorId: string, fn: string, fallback: string): Loader<T> {
+  return async scope => {
+    const {data, error} = await db.rpc(fn, {p_actor: actorId, p_org: scope.organizationId, p_team: scope.teamId, p_assignment: scope.assignmentId});
+    if (error) dbError(error, fallback);
+    return checkStored<T>(data, scope, fallback);
+  };
+}
+function serviceWriter(db: LaboratoryDbClient, actorId: string, fallback: string): Writer {
+  return (fn, args, expected) => callRevision(db, fn.replace(/^detroid_/, 'detroid_service_'), {p_actor: actorId, ...args}, expected, fallback);
+}
+export function supabaseParticipantTeamJournalRepository(serviceDb: LaboratoryDbClient, actorId: string): TeamJournalRepository {
+  if (!UUID.test(actorId)) fail('INVALID_ACTOR');
+  return teamRepository(serviceLoader<TeamAggregate>(serviceDb, actorId, 'detroid_service_read_team_assignment', 'TEAM_STORE_UNAVAILABLE'),
+    serviceWriter(serviceDb, actorId, 'TEAM_STORE_UNAVAILABLE'), 'detroid_apply_team_command');
+}
+export function supabaseParticipantEvaluationRepository(serviceDb: LaboratoryDbClient, actorId: string): EvaluationRepository {
+  if (!UUID.test(actorId)) fail('INVALID_ACTOR');
+  // Reviews are a manager flow and stay on the JWT path; participants can only submit.
+  return evaluationRepository(serviceLoader<EvaluationJournal>(serviceDb, actorId, 'detroid_service_read_evaluation', 'EVALUATION_STORE_UNAVAILABLE'),
+    serviceWriter(serviceDb, actorId, 'EVALUATION_STORE_UNAVAILABLE'), {submit: 'detroid_submit_evaluation', review: null});
+}
+/** ClosedTeamAssignmentSource for the evaluation service on the participant path. */
+export function supabaseParticipantAssignmentSource(serviceDb: LaboratoryDbClient, actorId: string): {read(scope: TeamScope): Promise<TeamAggregate | null>} {
+  if (!UUID.test(actorId)) fail('INVALID_ACTOR');
+  const load = serviceLoader<TeamAggregate>(serviceDb, actorId, 'detroid_service_read_team_assignment', 'TEAM_STORE_UNAVAILABLE');
+  return {read: scope => { assertScope(scope); return load(scope); }};
 }
 
 export function supabaseSealedTeamReviewSource(db: LaboratoryDbClient): SealedTeamReviewSource {
