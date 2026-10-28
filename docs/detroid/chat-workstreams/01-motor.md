@@ -988,3 +988,37 @@ Tras el bloque 22 el gate del bloque 18 bloqueaba correctamente (`SOURCE_UNREVIE
 **Uso para Frente 6:** `node scripts/detroid-front1-handoff-manifest.mjs` (stdout) o `--write`; después `node scripts/detroid-front1-handoff-check.mjs`. Regenerar ante cualquier movimiento de fuente o destino. `REVIEW_REQUIRED` nunca equivale a aprobación.
 
 **Avance base Detroid 27% conservado; alcance ampliado N/D.**
+
+
+## Bloque 24 — revisión y cierre del trabajo paralelo de bloques 20–21 (2026-10-27)
+
+**Alcance:** solo `feat/detroid-chat-01-motor`. Revisión del código publicado en paralelo por otra sesión (`c0c3778`…`2b22b91`). A partir de aquí esta rama tiene un solo escritor.
+
+### Revisión de `attempt-service.ts` (bloques 20–21)
+
+| Cambio de la otra sesión | Veredicto |
+| --- | --- |
+| `active()` estricto (`id` string, `active===true`) | Correcto; se conserva |
+| Re-verificación de acceso y huella tras el `await` del escenario en `load()` y antes del INSERT en `start()` | Correcto; se conserva |
+| `explore` legado: dos políticas, relectura, revisión y huella; política ausente → `EXPLORATION_FORBIDDEN` | Correcto y **sin cambio de contrato**: `retrospective.explore` ya lanzaba `EXPLORATION_FORBIDDEN` con `allowed=false`, y `http.ts` ya lo mapea a 403 |
+| `load()` no validaba la estructura del escenario recibido del registro | **Defecto.** Un escenario corrupto filtraba errores crudos del motor en `resume`, `history`, `journey`, `submit`, etc. Corregido aquí |
+| Bloque 21 rompió el test del bloque 20 (`accesses:3` vs. 4 reales) | **Defecto de QA**: el bloque 21 reportó solo su propio test 12/12 y no re-ejecutó el del bloque 20; la rama quedó publicada con 1 FAIL. Corregido en `d48d840` (bloque 22) |
+| Manifiesto editado a mano en `93ac3d5` | Reemplazado por el generador del bloque 23 |
+
+### Corrección
+
+- `load()` aplica el `validateScenario` existente tras la identidad/versión y responde `SCENARIO_UNAVAILABLE` ante cualquier escenario inválido. `start()` se deja igual: ya responde un error de contrato (`INVALID_SCENARIO`) y cambiarlo alteraría su contrato.
+- Prueba roja→verde en `tests/detroid-attempt-lifecycle-access.test.mjs`: cinco escenarios corruptos × cuatro operaciones (`resume`, `history`, `journey`, `submit`) fallan cerrado sin escrituras. **RED** 12/13 antes del fix, **GREEN** 13/13 después.
+- Manifiesto regenerado con el generador: fuente `3d167a19b3637889aa33d072a6ddb7a25a532ae9`, 39 archivos (20/14/5), `rereview` = `attempt-service.ts`, su test y este diario. Gate **REVIEW_REQUIRED sin issues**.
+
+### Evidencia (checkout completo)
+
+| Verificación | Estado |
+| --- | --- |
+| Detroid completo | **PASS 351/351** |
+| `tsc --noEmit` | **PASS** |
+| `npm test` global | **2088/2092**; los 4 FAIL preexistentes ajenos a Detroid |
+| `npx next build` | **PASS** |
+| PostgreSQL/RLS, HTTP con sesión, CI, navegador, Android | **NOT RUN** |
+
+**Estado del frente:** motor, comparación, causalidad, exploración y fachada privada validados contra fuentes reales. Pendiente fuera de este frente: aplicación selectiva en la rama 06, adaptador transaccional con RLS, y QA web/Android. **Avance base Detroid 27% conservado; alcance ampliado N/D.**
