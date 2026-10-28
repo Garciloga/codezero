@@ -18,14 +18,15 @@ const LABELS={
   fr:["Accueil","Cours","Mon parcours","Communauté","Réglages"],
 } as const;
 
-export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=true}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean}) {
+export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
   const labels=LABELS[locale as keyof typeof LABELS]??LABELS.es;
   // Courses may be disabled on an account; never send the tab to an unavailable module.
   const courseHref=coursesEnabled?"/courses":"/practicar";
   const routeHref=roleTrainingActive?"/positions"+(orgId?"?organization_id="+encodeURIComponent(orgId):""):"/pasaporte";
-  // An organization alone does not grant team visibility; the shell supplies the server-filtered role gate.
+  // Fail closed when reused outside the shell: organization membership alone never grants team navigation.
+  // The shell must explicitly supply the server-filtered role gate.
   const showTeams=Boolean(orgId&&teamTabAllowed);
   const links=[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
