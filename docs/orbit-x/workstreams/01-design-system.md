@@ -55,3 +55,12 @@
 - Candidato 1: `html[data-design="vivo"] .vivo-content` color redefinido por Unified, Living y la nueva capa F1; se elimina el color explícito de F1 para conservar la precedencia del tema histórico y las preferencias de usuario.
 - Candidatos 2 y 3: tipografía `font-size` y `line-height` del selector de tabs móviles entre `garciloga-unified-experience-20261024.css` e `inicio-legibility-20261024.css`. **Dependencia F3 Android/móvil**: no se cambian selectores ni archivo de navegación.
 - Los resultados corresponden a muestra de 13 hojas, no a todas las importaciones. Es necesario ejecutar el auditor completo y contrastar el navegador en escritorio/WebView antes de eliminar overrides.
+## Continuación 3 · auditoría de condiciones CSS
+
+- El auditor pasa de regex de bloques planos a recorrido por llaves y delimitadores, conservando strings, paréntesis y líneas originales. Trata `@media`, `@supports`, `@container` y `@layer` como contextos de comparación distintos.
+- Excluye declaraciones de `@keyframes` y comentarios, y cuenta `!important` como prioridad real en declaraciones, no apariciones textuales.
+- `hotspots` incluye `context` y `important`; sigue siendo inventario de candidatos, no CSS computado ni demostración de contraste WCAG.
+- Se añaden tres casos Node: líneas y URLs con `;`, dos temas con media queries distintas, y conteo de `!important` sin comentarios.
+- Dependencias F3: diferencias de fuentes en tabs móviles quedan documentadas, sin edición de sus archivos.
+- Avance Frente 1 estimado: **45 % (+10 pp desde 35 %)**. No modifica porcentaje global de Orbit X.
+- Bloqueado: ejecución de Node en checkout íntegro, compilación Next y QA visual de navegador/WebView.

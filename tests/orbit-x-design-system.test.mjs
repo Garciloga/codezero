@@ -88,3 +88,48 @@ test("F1 avoids overriding inherited container theme foreground", () => {
   assert.match(root, /--ox-ink:\s*var\(--vivo-text\)/);
   assert.doesNotMatch(root, /^\s*color\s*:/m);
 });
+
+
+test("F1 parser preserves line numbers and excludes comments and @keyframes", async () => {
+  const {scanDeclarations} = await import("../scripts/orbit-x-style-audit.mjs");
+  const css = [
+    "/* comment containing !important",
+    "   and curly braces {} */",
+    ".card {",
+    "  color: #142b24;",
+    "  background: url('data:image/svg+xml;a=b');",
+    "}",
+    "@keyframes shimmer { from { opacity: 0; } to { opacity: 1; } }"
+  ].join("\n");
+  const rules = scanDeclarations(css, "test.css");
+  assert.equal(rules.length, 2);
+  assert.equal(rules[0].line, 4);
+  assert.equal(rules[0].property, "color");
+  assert.equal(rules[1].property, "background");
+  assert.equal(rules[1].value, "url('data:image/svg+xml;a=b')");
+});
+
+test("F1 cascade audit compares only equivalent @media contexts", async () => {
+  const {analyzeSources, scanDeclarations} = await import("../scripts/orbit-x-style-audit.mjs");
+  const light = "@media (prefers-color-scheme: light) { .card {color:#142b24;} }";
+  const dark = "@media (prefers-color-scheme: dark) { .card {color:#eef6f2;} }";
+  assert.equal(analyzeSources([{filename:"a.css",content:light},{filename:"b.css",content:dark}]).collisionCandidates,0);
+  const combined = analyzeSources([
+    {filename:"a.css",content:light},
+    {filename:"b.css",content:"@media (prefers-color-scheme: light) { .card {color:#52665d;} }"}
+  ]);
+  assert.equal(combined.collisionCandidates,1);
+  assert.match(combined.hotspots[0].context,/prefers-color-scheme: light/);
+  assert.equal(scanDeclarations(dark,"dark.css")[0].context,"@media (prefers-color-scheme: dark)");
+});
+
+test("F1 audit counts only real !important declarations", async () => {
+  const {analyzeSources} = await import("../scripts/orbit-x-style-audit.mjs");
+  const result = analyzeSources([
+    {filename:"old.css", content:"/* color: red !important; */ .card {color:blue !important;}"},
+    {filename:"new.css", content:".card {color:green;}"}
+  ]);
+  assert.equal(result.important,1);
+  assert.equal(result.collisionCandidates,1);
+  assert.equal(result.hotspots[0].important,true);
+});

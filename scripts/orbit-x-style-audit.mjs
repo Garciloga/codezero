@@ -1,7 +1,7 @@
 /**
- * Orbit X F1 - read-only inventory; duplicate candidates are not proof of
- * computed CSS conflicts (media, specificity and DOM are not evaluated).
- * Usage: node scripts/orbit-x-style-audit.mjs --json
+ * Orbit X F1: read-only CSS candidate inventory, not a computed-style engine.
+ * Track @media/@supports/@container/@layer scopes to avoid cross-context noise.
+ * Run: node scripts/orbit-x-style-audit.mjs --json
  */
 import {existsSync, readFileSync} from "node:fs";
 import {dirname, relative, resolve, sep} from "node:path";
@@ -13,20 +13,76 @@ const properties = new Set([
   "line-height", "opacity", "text-shadow"
 ]);
 
+function stripCommentsPreservingLines(text) {
+  // Preserve positions and newline numbers for accurate source evidence.
+  return text.replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\r\n]/g, " "));
+}
+
+function currentScope(stack) {
+  return stack.filter((frame) => frame.kind === "condition").map((frame) => frame.name).join(" | ");
+}
+
+function parseDeclaration(piece, frame, filename, line) {
+  if (!frame || frame.kind !== "selector" || frame.keyframes) return null;
+  const colon = piece.indexOf(":");
+  if (colon <= 0) return null;
+  const property = piece.slice(0, colon).trim().toLowerCase();
+  const value = piece.slice(colon + 1).trim();
+  if (!value || (!properties.has(property) && !property.startsWith("--"))) return null;
+  return {
+    filename, selector: frame.name, property, value,
+    context: frame.context, line, important: /!\s*important\s*$/i.test(value)
+  };
+}
+
 export function scanDeclarations(content, filename) {
-  const source = content.replace(/\/\*[\s\S]*?\*\//g, "");
+  const source = stripCommentsPreservingLines(content);
   const result = [];
-  for (const rule of source.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const selector = rule[1].trim().replace(/\s+/g, " ");
-    if (!selector || selector.startsWith("@") || /^(from|to|\d+%)$/.test(selector)) continue;
-    const line = source.slice(0, rule.index).split("\n").length;
-    for (const piece of rule[2].split(";")) {
-      const colon = piece.indexOf(":");
-      if (colon < 1) continue;
-      const property = piece.slice(0, colon).trim().toLowerCase();
-      const value = piece.slice(colon + 1).trim();
-      if ((!properties.has(property) && !property.startsWith("--")) || !value) continue;
-      result.push({filename, selector, property, value, line});
+  const stack = [];
+  let buffer = "", line = 1, segmentLine = 1, quote = "", escape = false, parens = 0;
+  // CSS strings and parentheses may contain punctuation that is not a rule delimiter.
+  const flush = () => {
+    if (buffer.trim()) {
+      const declaration = parseDeclaration(buffer, stack.at(-1), filename, segmentLine);
+      if (declaration) result.push(declaration);
+    }
+    buffer = "";
+    segmentLine = line;
+  };
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (quote) {
+      buffer += ch;
+      if (escape) escape = false;
+      else if (ch === "\\") escape = true;
+      else if (ch === quote) quote = "";
+    } else if (ch === '"' || ch === "'") {
+      quote = ch; buffer += ch;
+    } else if (ch === "(" || ch === "[") {
+      parens++; buffer += ch;
+    } else if ((ch === ")" || ch === "]") && parens > 0) {
+      parens--; buffer += ch;
+    } else if (parens === 0 && ch === "{") {
+      const name = buffer.trim().replace(/\s+/g, " ");
+      const ancestor = stack.at(-1);
+      const keyframes = Boolean(ancestor?.keyframes || /^@(?:-[a-z]+-)?keyframes\b/i.test(name));
+      const isCondition = /^@(media|supports|container|layer)\b/i.test(name);
+      stack.push({
+        kind: isCondition ? "condition" : name.startsWith("@") ? "at-rule" : "selector",
+        name, context: currentScope(stack), keyframes
+      });
+      buffer = ""; segmentLine = line;
+    } else if (parens === 0 && ch === ";") {
+      flush();
+    } else if (parens === 0 && ch === "}") {
+      flush();
+      stack.pop();
+    } else {
+      buffer += ch;
+    }
+    if (ch === "\n") {
+      line++;
+      if (!buffer.trim()) segmentLine = line;
     }
   }
   return result;
@@ -35,24 +91,31 @@ export function scanDeclarations(content, filename) {
 export function analyzeSources(sources) {
   const all = sources.flatMap(({filename, content}) => scanDeclarations(content, filename));
   const groups = new Map();
-  for (const declaration of all) {
-    const key = declaration.selector + "\u0000" + declaration.property;
+  for (const item of all) {
+    const key = [item.context, item.selector, item.property].join("\u0000");
     if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(declaration);
+    groups.get(key).push(item);
   }
   const hotspots = [];
   for (const group of groups.values()) {
-    const files = [...new Set(group.map(item => item.filename))];
-    const values = [...new Set(group.map(item => item.value))];
+    const files = [...new Set(group.map((item) => item.filename))];
+    const values = [...new Set(group.map((item) => item.value))];
     if (files.length < 2 || values.length < 2) continue;
-    hotspots.push({selector:group[0].selector,property:group[0].property,
-      files,values:values.length,occurrences:group.length});
+    hotspots.push({
+      selector: group[0].selector, property: group[0].property,
+      context: group[0].context, files, values: values.length,
+      occurrences: group.length,
+      important: group.some((item) => item.important)
+    });
   }
-  hotspots.sort((a,b)=>b.files.length-a.files.length||b.occurrences-a.occurrences||
-    a.selector.localeCompare(b.selector)||a.property.localeCompare(b.property));
-  return {cssFiles:sources.length, declarations:all.length,
-    important:sources.reduce((n,item)=>n+(item.content.match(/!important\b/g)||[]).length,0),
-    collisionCandidates:hotspots.length, hotspots:hotspots.slice(0,30)};
+  hotspots.sort((a,b) => b.files.length - a.files.length ||
+    b.occurrences - a.occurrences ||
+    a.selector.localeCompare(b.selector) || a.property.localeCompare(b.property));
+  return {
+    cssFiles: sources.length, declarations: all.length,
+    important: all.filter((item) => item.important).length,
+    collisionCandidates: hotspots.length, hotspots: hotspots.slice(0, 30)
+  };
 }
 
 export function collectStyles(repoRoot) {
@@ -64,7 +127,7 @@ export function collectStyles(repoRoot) {
     const path = queue.shift();
     if (seen.has(path)) continue;
     seen.add(path);
-    if (!existsSync(path)) throw Error("Missing CSS or layout: "+relative(root,path));
+    if (!existsSync(path)) throw Error("Missing CSS or layout: " + relative(root,path));
     const content = readFileSync(path,"utf8");
     const isLayout = path.endsWith(".tsx");
     if (!isLayout) sources.push({filename:relative(root,path).replaceAll(sep,"/"),content});
@@ -74,9 +137,9 @@ export function collectStyles(repoRoot) {
     for (const match of content.matchAll(regex)) {
       if (isLayout) directLayoutImports++;
       else cssImports++;
-      const pathToAdd = resolve(dirname(path),match[1]);
-      if (!pathToAdd.startsWith(root+sep)) throw Error("Import outside repository");
-      queue.push(pathToAdd);
+      const target = resolve(dirname(path),match[1]);
+      if (!target.startsWith(root+sep)) throw Error("Import outside repository");
+      queue.push(target);
     }
   }
   return {sources,directLayoutImports,cssImports};
@@ -93,7 +156,7 @@ if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)
   const report = auditRepository(root);
   if (process.argv.includes("--json")) console.log(JSON.stringify(report,null,2));
   else console.log("Orbit X CSS: "+report.cssFiles+" files, "+
-    report.directLayoutImports+" direct imports, "+report.cssImports+
-    " nested imports, "+report.important+" !important, "+
-    report.collisionCandidates+" duplicate candidates.");
+    report.directLayoutImports+" layout imports, "+report.cssImports+
+    " nested imports, "+report.important+" !important declarations, "+
+    report.collisionCandidates+" same-context candidates.");
 }
