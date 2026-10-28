@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **77% (+4 puntos porcentuales desde la entrega anterior de 73%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **80% (+3 puntos porcentuales desde la entrega anterior de 77%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -183,3 +183,15 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Contrato de fuente adicional:** `tests/orbit-x-f3-mobile-contract.test.mjs` ahora verifica el nuevo cálculo y prohíbe el borrado de la referencia al desenfocar.
 
 **Progreso estimado F3: 77% (+4 pp desde 73%)**. Sigue DRAFT, sin fusionar ni desplegar. No cambió el avance global Orbit X.
+
+## Continuación F3 · eliminar destello del dock durante IME (28/10/2026)
+
+- **Defecto funcional identificado:** el cambio anterior guardaba `baselineHeight` al perder el foco, pero `mobileViewportState` apaga intencionalmente `keyboard` cuando `editing=false`. Por ello `MobileViewport` seguía borrando `data-mobile-keyboard` en el hueco entre `focusout` y `focusin`, aunque el teclado continuara ocupando espacio. El dock podía reaparecer brevemente.
+- **Corrección:** `lib/mobile-viewport.ts` incorpora la función pura `shouldHideMobileDock`, que conserva oculto el dock *solo* cuando previamente había teclado y la oclusión visual continúa. No interpreta un desenfoque o un redimensionamiento por sí solos como teclado. Al recuperarse el viewport, girar a tamaño de escritorio o recibir medidas inválidas, deja de ocultarlo.
+- **Enfoque de formularios:** `app/components/mobile-viewport.tsx` comprueba cada `focusin`, además de la apertura inicial del teclado, y ejecuta `scrollIntoView` para un nuevo campo que quede detrás del IME. Se eliminan los escuchadores al desmontar.
+- **Pruebas nuevas:** cinco casos puros del estado del dock y dos simulaciones del efecto React en `tests/orbit-x-f3-viewport.test.mjs` y `tests/orbit-x-f3-viewport-client.test.mjs`. La suite pura sube a **20 tests** y el efecto a **6 tests**.
+- **Ejecución aislada real:** `node --test` → **26/26 PASS** (viewport + efecto React). En la misma entrega se ejecutaron **11/11 PASS** del gate Gradle simulado y **3/3 PASS** del control del runner Chromium: **40/40 PASS** combinados. `tsc --strict --noEmit --target ES2022 --lib ES2022,DOM lib/mobile-viewport.ts` → **PASS**. Se ejecutaron copias locales cuyo `git hash-object` coincide con los cuatro blobs remotos: `b1622767a462701c1e86fb53372acad133881121`, `57ff98417a70d5aa9537e0194f36aa513107d2b1`, `6b3091578070e0d346d3b0169a5dddf8286a5af4`, `b6325bfed030abe2c9ff107269a096e5bdd87843`.
+- **Nuevo contrato de regresión** añadido a `tests/orbit-x-f3-mobile-contract.test.mjs`; debe repetirse sobre checkout completo. Los resultados de esta entrega no acreditan WebView físico, TalkBack, Next.js integrado ni un APK compilado.
+- **Diagnóstico visual:** Chromium headless continúa agotando su tiempo incluso con una página `data:` mínima en este contenedor, sin devolver DOM. `BLOCKED` por entorno, no fallo confirmado de UI.
+
+**Progreso estimado F3: 80% (+3 pp desde 77%)**. La implementación de UI continúa; validación de integración y dispositivo siguen pendientes. PR #287 DRAFT, sin merge, despliegue, firma ni distribución. El porcentaje global Orbit X permanece sin modificaciones.
