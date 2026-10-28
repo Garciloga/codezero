@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-26",
+  "scope": "production Academy and published practice courses, excluding finance/email/iOS",
+  "qaEnvironmentUsed": false,
+  "userInstruction": "continúa sin Qa",
+  "codeCommit": "b5e8e25d28ce04738fcbadd8a58a88f0e8f2086f",
+  "deployment": {
+    "id": "dpl_5hKoAHP3oMNhj7vr1vzZBUMev5M2",
+    "url": "https://codezero-nine.vercel.app",
+    "immutableUrl": "https://codezero-q57g7if4d-codezerov1.vercel.app",
+    "status": "READY",
+    "environment": "production"
+  },
+  "localValidation": {
+    "selectedTestFiles": 98,
+    "typecheck": "passed",
+    "pulseInstalledSchemaCases": 2
+  },
+  "realSessionAcceptance": {
+    "schemaVersion": 1,
+    "scope": "deployed production application + real GoTrue sessions + real PostgREST profiles; no academic activation",
+    "transport": "Browser requests forwarded unchanged through the TLS-verified Playwright APIRequestContext; no response mocks and no certificate verification disabled",
+    "base": "https://codezero-6trvs7ltu-codezerov1.vercel.app",
+    "startedAt": "2026-10-26T14:53:23.982Z",
+    "checks": [
+      {
+        "name": "incorrect password rejected by the deployed login form",
+        "status": "PASS"
+      },
+      {
+        "name": "real learner authenticates through the deployed login form",
+        "status": "PASS"
+      },
+      {
+        "name": "real session cookies exist and survive reload",
+        "status": "PASS"
+      },
+      {
+        "name": "profile renders the signed-in real identity",
+        "status": "PASS"
+      },
+      {
+        "name": "second real identity remains isolated in another browser context",
+        "status": "PASS"
+      },
+      {
+        "name": "ordinary learner receives a server denial or redirect from administration",
+        "status": "PASS"
+      },
+      {
+        "name": "foreign origin cannot mutate a signed-in profile",
+        "status": "PASS"
+      },
+      {
+        "name": "private production pages fit desktop and Android viewport widths",
+        "status": "PASS"
+      },
+      {
+        "name": "real logout removes the application session and private pages redirect",
+        "status": "PASS"
+      }
+    ],
+    "academicFlow": "not-tested-feature-disabled",
+    "status": "passed",
+    "finishedAt": "2026-10-26T14:54:21.768Z"
+  },
+  "realAcademyAcceptance": {
+    "schemaVersion": 1,
+    "scope": "production application, real GoTrue/PostgREST/Storage, isolated organizations; email/finance/iOS excluded",
+    "transport": "same-origin browser requests forwarded unchanged through TLS-verified APIRequestContext; no mock responses",
+    "startedAt": "2026-10-26T15:51:44.271Z",
+    "checks": [
+      {
+        "name": "five real roles authenticate through the deployed login form",
+        "status": "PASS"
+      },
+      {
+        "name": "owner activates modules only for isolated organizations; learner cannot administer flags",
+        "status": "PASS"
+      },
+      {
+        "name": "owner creates knowledge content using the rendered form",
+        "status": "PASS"
+      },
+      {
+        "name": "draft content stays hidden from learners; author cannot approve themselves",
+        "status": "PASS"
+      },
+      {
+        "name": "independent reviewer publishes and learner renders the published content",
+        "status": "PASS"
+      },
+      {
+        "name": "Pulse stores and renders preferences through the installed non-email RPC",
+        "status": "PASS"
+      },
+      {
+        "name": "published microlearning accepts a real learner answer",
+        "status": "PASS"
+      },
+      {
+        "name": "Live requires attendance before recording completed progress",
+        "status": "PASS"
+      },
+      {
+        "name": "partner portal membership and offline download are scoped and revocable",
+        "status": "PASS"
+      },
+      {
+        "name": "real Storage upload, authorized download and foreign-company denial",
+        "status": "PASS"
+      },
+      {
+        "name": "public Guild permits another organization while private content and partners remain denied",
+        "status": "PASS"
+      },
+      {
+        "name": "AI and language starter content is created as drafts without external providers",
+        "status": "PASS"
+      },
+      {
+        "name": "Launchpad starts a plan from a published template",
+        "status": "PASS"
+      },
+      {
+        "name": "assigned course renders reading and five practices; unassigned identity sees no course",
+        "status": "PASS"
+      },
+      {
+        "name": "real practice submissions require independent human review and unlock the next unit",
+        "status": "PASS"
+      },
+      {
+        "name": "uploaded Storage object can be removed through the authorized application endpoint",
+        "status": "PASS"
+      }
+    ],
+    "artifacts": {
+      "article": "d250cee9-8ed0-4dc4-a490-ac1df45319e1",
+      "live": "21890bf4-cce5-4a2c-87d6-17df844bc13d",
+      "portal": "0f829d3b-2900-4d46-9262-bbd5c3d5c16c",
+      "cohort": "624ac600-cdad-4773-ac46-9139db715065",
+      "publicGuild": "f06066a8-57c2-4b37-a8c1-2145631e25fc",
+      "privateGuild": "fc3326a6-a9e4-4e3a-8bc0-a6d85b428cce",
+      "template": "988270a6-1e1c-49a9-b5bc-af54be8f62e9",
+      "assignment": "14397338-5770-48e6-bbc8-ad2df607782d"
+    },
+    "status": "passed",
+    "finishedAt": "2026-10-26T15:53:56.452Z"
+  },
+  "publication": {
+    "courses": 19,
+    "units": 351,
+    "approval": "approved_by_owner",
+    "hashesRechecked": true,
+    "access": "active organization assignment required"
+  },
+  "activation": {
+    "ecosystemRoutes": true,
+    "draftPracticeRoutes": true,
+    "existingOrganizationModulesEnabled": 0,
+    "ecoDailyEnabled": false
+  },
+  "cleanup": {
+    "auth_users_total": 9,
+    "active_profiles": 1,
+    "active_fixture_profiles": 0,
+    "retired_auth_fixtures": 5,
+    "fixture_sessions": 0,
+    "fixture_organizations": 0,
+    "storage_objects": 2,
+    "modules_enabled": 0,
+    "jobs_enabled": 0,
+    "approved_published": 19,
+    "published_units": 351,
+    "mode": "fixture organizations and objects removed; five Auth identities retained as disabled history",
+    "authPhysicalDeletion": false,
+    "physicalDeletionFailure": "MCP Invalid or expired requestState; deletion did not apply",
+    "fixturePasswordsRemoved": true,
+    "fixtureBannedForYears": 100,
+    "temporaryCredentialFilesRemaining": 0,
+    "finalDeploymentShareRevoked": true
+  },
+  "health": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "database": true,
+      "latencyMs": 737
+    }
+  },
+  "observability": {
+    "recentErrorFatalScan": "no matching logs, last 10 minutes",
+    "fullHourScan": "unavailable: plan retention boundary rejected the request",
+    "drainsConfigured": false
+  },
+  "remaining": [
+    "12 courses / 246 units without EN/PT/FR translations",
+    "physical Android, commercial signing and distribution",
+    "full Auth/Storage recovery exercise",
+    "GitHub Actions account billing/spending-limit block",
+    "QA administrative credential not repaired because QA was excluded by the user"
+  ],
+  "excluded": [
+    "finance",
+    "email",
+    "ios"
+  ]
+}
