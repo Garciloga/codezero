@@ -169,16 +169,16 @@ test("F1 WCAG contrast math is deterministic and rejects unsupported colors", as
   assert.throws(() => contrastRatio("#fff", "#ffffff"), TypeError);
 });
 
-test("F1 approved Executive light/dark palette passes 12 contrast gates", async () => {
+test("F1 approved Executive light/dark palette passes 14 contrast gates", async () => {
   const {loadExecutivePalette, auditExecutiveContrast} =
     await import("../scripts/orbit-x-contrast-audit.mjs");
   const loaded = loadExecutivePalette(fileURLToPath(new URL("../", import.meta.url)));
   const result = auditExecutiveContrast(loaded);
-  assert.equal(result.total, 12);
-  assert.equal(result.passed, 12, JSON.stringify(result.checks.filter((item) => !item.pass)));
+  assert.equal(result.total, 14);
+  assert.equal(result.passed, 14, JSON.stringify(result.checks.filter((item) => !item.pass)));
   assert.equal(result.failed, 0);
   assert.equal(result.checks.filter((item) => item.minimum === 4.5).length, 10);
-  assert.equal(result.checks.filter((item) => item.minimum === 3).length, 2);
+  assert.equal(result.checks.filter((item) => item.minimum === 3).length, 4);
 });
 
 test("F1 contrast audit catches regressions instead of always reporting PASS", async () => {
@@ -201,7 +201,7 @@ test("F1 keyboard focus respects custom palette token before default focus color
   assert.match(read("app/custom-appearance.css"), /--vivo-focus,var\(--user-accent\)/);
 });
 
-test("F1 resolved custom palette validates 22 light/dark contrast relationships", async () => {
+test("F1 resolved custom palette validates 24 light/dark contrast relationships", async () => {
   const {auditResolvedPalette} = await import("../scripts/orbit-x-contrast-audit.mjs");
   const mode = {
     bg: "#ffffff", surface: "#ffffff", text: "#000000", muted: "#000000",
@@ -212,8 +212,8 @@ test("F1 resolved custom palette validates 22 light/dark contrast relationships"
     focus: "#000000"
   };
   const report = auditResolvedPalette({light: mode, dark: mode});
-  assert.equal(report.total, 22);
-  assert.equal(report.passed, 22);
+  assert.equal(report.total, 24);
+  assert.equal(report.passed, 24);
   assert.equal(report.failed, 0);
 });
 
@@ -445,4 +445,32 @@ test("F1 distinguishes identical CSS declarations from true conflicts before pro
  ]);
  assert.equal(noFalse.repeatedValueCandidates,0,"different importance must never be auto-deduplicated");
  assert.equal(noFalse.collisionCandidates,1,"importance is a real priority difference and remains a review candidate");
+});
+
+
+test("F1 Executive focus contrasts with canvas and card in both themes", async () => {
+  const {loadExecutivePalette, auditExecutiveContrast} =
+    await import("../scripts/orbit-x-contrast-audit.mjs");
+  const palette = loadExecutivePalette(fileURLToPath(new URL("../", import.meta.url)));
+  const result = auditExecutiveContrast(palette);
+  assert.equal(result.total, 14);
+  assert.ok(result.checks.some(c => c.label === "light focus / canvas" && c.pass));
+  assert.ok(result.checks.some(c => c.label === "dark focus / canvas" && c.pass));
+  const bad = auditExecutiveContrast({...palette, lightFocus:palette.colors.canvasLight});
+  assert.ok(bad.checks.some(c => c.label === "light focus / canvas" && !c.pass));
+});
+
+test("F1 custom focus remains visible on canvas independently of card contrast", async () => {
+  const {auditResolvedPalette} = await import("../scripts/orbit-x-contrast-audit.mjs");
+  const light = {
+    bg:"#ffffff",surface:"#ffffff",text:"#000000",muted:"#000000",
+    sidebar:"#000000","sidebar-text":"#ffffff","sidebar-muted":"#ffffff",
+    primary:"#000000","button-text":"#ffffff",accent:"#000000",
+    "selected-text":"#ffffff",selection:"#000000","selection-text":"#ffffff",
+    "alert-bg":"#ffffff","alert-text":"#000000",focus:"#000000"
+  };
+  const report = auditResolvedPalette({light,dark:{...light,surface:"#000000",focus:"#ffffff"}});
+  assert.equal(report.total, 24);
+  assert.ok(report.checks.some(c => c.label === "dark focus / canvas" && !c.pass));
+  assert.ok(report.checks.some(c => c.label === "dark focus / card" && c.pass));
 });

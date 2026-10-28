@@ -203,3 +203,11 @@ En **ocho hojas CSS reales** de este corte, extraídas de GitHub, el auditor ins
 Se amplió `tests/orbit-x-design-system.test.mjs` para exigir orden de hojas, ausencia de ambos radios antiguos, presencia de los valores de Refinement, preservación del logotipo y clasificación correcta de declaraciones idénticas frente a diferentes prioridades. La función real del auditor obtenida de GitHub fue evaluada aisladamente en V8: **9 de 9** comprobaciones de fixtures y contenido real resultaron conformes. **No se ejecutó la suite `node --test`, Next build ni QA visual** sobre el conjunto de los cuatro PR.
 
 **Estado de OX-06:** de `missing` a `partial` en el catálogo maestro después de esta entrega, condicionado a conservar la referencia a este PR. La consolidación general de hojas históricas continúa; retirar más reglas exige prueba de cascada calculada y revisión en claro/oscuro, paletas personalizadas y Android WebView.
+
+
+## Continuación 13 — foco de teclado contra fondos generales y tarjetas
+
+- Se amplió `orbit-x-contrast-audit.mjs` para auditar el foco sobre canvas y tarjeta, en claro y oscuro. Son **14 comparaciones oficiales** y **24 comparaciones de paleta personalizada resuelta**. No se cambian colores visuales ni logo.
+- Verificado en V8 ejecutando código real del auditor: contraste oficial foco/canvas **4.62:1 claro**, **10.62:1 oscuro**, ambos superiores a 3:1. `14/14` Executive y `24/24` fixture de paleta personalizada; un foco blanco sobre canvas blanco falla aunque resalte sobre tarjeta negra.
+- Añadidos **2 tests Node** de regresión. Las verificaciones V8 no sustituyen `node --test`, compilación Next, CSS calculado, Android WebView ni QA visual.
+- **Avance estimado F1 permanece 94% (+0)** hasta ejecutar certificados nativos y visuales. Rama DRAFT, sin fusión ni despliegue.

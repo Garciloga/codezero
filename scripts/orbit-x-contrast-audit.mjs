@@ -58,7 +58,9 @@ export function auditExecutiveContrast({colors, lightFocus, darkFocus}) {
     ["dark muted / card", colors.mutedDark, colors.cardDark, 4.5],
     ["light action text / action", colors.onActionLight, colors.actionLight, 4.5],
     ["dark action text / action", colors.onActionDark, colors.actionDark, 4.5],
+    ["light focus / canvas", lightFocus, colors.canvasLight, 3],
     ["light focus / card", lightFocus, colors.cardLight, 3],
+    ["dark focus / canvas", darkFocus, colors.canvasDark, 3],
     ["dark focus / card", darkFocus, colors.cardDark, 3]
   ];
   const checks = pairs.map(([label, foreground, background, minimum]) => {
@@ -88,6 +90,7 @@ export function auditResolvedPalette(palette) {
     ["selected text / accent", "selected-text", "accent", 4.5],
     ["selected text / selection", "selection-text", "selection", 4.5],
     ["alert text / alert", "alert-text", "alert-bg", 4.5],
+    ["focus / canvas", "focus", "bg", 3],
     ["focus / card", "focus", "surface", 3]
   ];
   if (!palette || typeof palette !== "object" || Array.isArray(palette)) {
