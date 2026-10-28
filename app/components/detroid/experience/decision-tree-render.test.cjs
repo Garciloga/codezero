@@ -128,6 +128,25 @@ test('SSR stage rail works from the same authorized window without future labels
  assert.doesNotMatch(html,/Visible choice|SECRET_FUTURE_ROUTE/);
 });
 
+test('SSR accessible history links to the observed-effects disclosure',()=>{
+ const html=render(Tree,{journey:journey(),locale:'es'});
+ const summary=html.match(/<summary id="([^"]+)">Consecuencias diferidas observadas/);
+ assert.ok(summary,'Observed effects must have a focusable summary ID');
+ assert.ok(html.includes('aria-controls="'+summary[1]+'"'),
+  'History action must point to the exact effects disclosure');
+});
+
+test('SSR inspector bounds recorded effects to four per page',()=>{
+ const fixture=journey();
+ fixture.nodes[1].decision.effects=Array.from({length:9},(_,n)=>({
+  key:'observed-effect-'+n,causeSequence:1,observedSequence:2,delta:{risk:n+1}
+ }));
+ const html=render(Inspector,{journey:fixture,selected:1,locale:'en',id:'details',onCause:()=>{}});
+ assert.match(html,/Visible effects/);
+ assert.match(html,/1–4/);
+ assert.doesNotMatch(html,/SECRET_FUTURE_ROUTE/);
+});
+
 test('SSR renders supported locales with localized headings and no future leakage',()=>{
  for(const locale of ['es','en','pt','fr']){
   const html=render(Tree,{journey:journey(),locale});
