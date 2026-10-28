@@ -119,3 +119,10 @@
 - Los **24 tests nativos Node están escritos pero no ejecutados** en un checkout del repositorio; no se declara PASS de suite, compilación Next, screenshots, CSS computado ni Android WebView. No se iniciaron Actions de pago.
 - Preflight local para uso futuro: `node --test tests/orbit-x-design-system.test.mjs`, `node scripts/orbit-x-contrast-audit.mjs --json` y `node scripts/orbit-x-style-audit.mjs --json`.
 - Avance F1 estimado en **80 % (+5 pp)**. Para cierre: ejecución nativa en checkout real, temas personalizados/alto contraste con navegador, revisión visual y reconciliación final después de congelar el maestro.
+## Continuación 8 — conflictos CSS de selectores agrupados
+
+- `scripts/orbit-x-style-audit.mjs` ahora expande selectores unidos por comas al comparar declaraciones por selector y propiedad. La función `splitSelectorList` reconoce comas escapadas, selectores de atributos y funciones CSS (`:is`, `:where`, `:not`) para no producir coincidencias falsas.
+- Se mantienen el conteo `declarations` sobre declaraciones de origen y los filtros de contexto de `@media`; solo se amplía el análisis de `hotspots`. Los resultados todavía son candidatos, nunca prueba de estilo computado.
+- Dos contratos Node nuevos prueban agrupación, comas internas, escapes y no equivalencia de `:is(...)` con sus alternativas en un selector textual.
+- Ejecución controlada previa sobre 12 archivos obtenidos de GitHub: **23/24 contratos F1 PASS en un intérprete JavaScript V8 aislado** con archivos simulados. El contrato de recorrido completo de 69 hojas quedó BLOQUEADO por límite de consultas; **no se ejecutó la suite nativa Node**. No elevar a certificado ese resultado.
+- Progreso Frente 1 estimado **85% (+5 pp sobre 80%)**, pendiente suite nativa, QA visual, sincronización final y pruebas de integración. Progreso global Orbit X intacto.

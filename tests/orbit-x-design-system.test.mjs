@@ -268,3 +268,28 @@ test("F1 forced-colors focus outranks historical user-palette important rule", (
   const orbit = read("app/orbit-x-design-system.css");
   assert.doesNotMatch(orbit, /outline-color:\s*Highlight/);
 });
+
+
+test("F1 splits selector lists only at top-level commas", async () => {
+  const {splitSelectorList} = await import("../scripts/orbit-x-style-audit.mjs");
+  assert.deepEqual(splitSelectorList('.card, .gx-panel, :is(.inicio-card, .orbit-panel)'),
+    ['.card', '.gx-panel', ':is(.inicio-card, .orbit-panel)']);
+  assert.deepEqual(splitSelectorList('[data-title="old,new"], .card\\,legacy, .gx-kpi'),
+    ['[data-title="old,new"]', '.card\\,legacy', '.gx-kpi']);
+});
+
+test("F1 detects grouped selector conflicts while ignoring commas within :is()", async () => {
+  const {analyzeSources} = await import("../scripts/orbit-x-style-audit.mjs");
+  const report = analyzeSources([
+    {filename:"legacy.css", content:".card, .gx-panel { color: #111; }"},
+    {filename:"orbit.css", content:".gx-panel { color: #fff; }"}
+  ]);
+  assert.equal(report.collisionCandidates,1);
+  assert.equal(report.hotspots[0].selector,".gx-panel");
+  const groupedPseudo = analyzeSources([
+    {filename:"legacy.css",content:":is(.card, .gx-panel) { color: #111; }"},
+    {filename:"orbit.css",content:".gx-panel { color: #fff; }"}
+  ]);
+  assert.equal(groupedPseudo.collisionCandidates,0,
+    "a matching element is not proof of identical CSS selectors");
+});

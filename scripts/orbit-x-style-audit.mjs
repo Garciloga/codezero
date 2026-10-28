@@ -88,13 +88,44 @@ export function scanDeclarations(content, filename) {
   return result;
 }
 
+/**
+ * A selector list uses top-level commas only. Never split :is(), :where(),
+ * :not(), attribute strings, or escaped commas in identifiers.
+ */
+export function splitSelectorList(selector) {
+  const result = [];
+  let buffer = "", parens = 0, brackets = 0, quote = "", escaped = false;
+  for (const ch of selector) {
+    if (escaped) { buffer += ch; escaped = false; continue; }
+    if (ch === "\\") { buffer += ch; escaped = true; continue; }
+    if (quote) {
+      buffer += ch;
+      if (ch === quote) quote = "";
+      continue;
+    }
+    if (ch === '"' || ch === "'") { quote = ch; buffer += ch; continue; }
+    if (ch === "(") parens++;
+    else if (ch === ")") parens = Math.max(0, parens - 1);
+    else if (ch === "[") brackets++;
+    else if (ch === "]") brackets = Math.max(0, brackets - 1);
+    if (ch === "," && parens === 0 && brackets === 0) {
+      if (buffer.trim()) result.push(buffer.trim());
+      buffer = "";
+    } else buffer += ch;
+  }
+  if (buffer.trim()) result.push(buffer.trim());
+  return result;
+}
+
 export function analyzeSources(sources) {
   const all = sources.flatMap(({filename, content}) => scanDeclarations(content, filename));
   const groups = new Map();
   for (const item of all) {
-    const key = [item.context, item.selector, item.property].join("\u0000");
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(item);
+    for (const selector of splitSelectorList(item.selector)) {
+      const key = [item.context, selector, item.property].join("\u0000");
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push({...item, selector});
+    }
   }
   const hotspots = [];
   for (const group of groups.values()) {
