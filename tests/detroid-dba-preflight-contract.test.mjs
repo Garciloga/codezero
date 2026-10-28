@@ -17,5 +17,9 @@ test('independent-connection harness refuses remote or nonempty databases',()=>{
   assert.match(harness,/\^detroid_test_/);
   assert.match(harness,/localhost/);
   assert.match(harness,/Refusing non-empty database/);
+  assert.match(harness,/DETROID_PG_DOCKER_CONTAINER/);
+  assert.match(harness,/Refusing unexpected Docker container name/);
+  assert.match(harness,/\/detroid-migrations\/20261028045100_detroid_attempt_store\.sql/);
+  assert.match(harness,/\['exec','-i',dockerContainer,'psql'/);
   assert.match(harness,/Array\.from\(\{length:12\}/);
 });
