@@ -510,3 +510,31 @@ El gesto de arrastre con mouse capturaba el puntero sobre el lienzo, pero guarda
 El trabajo continúa solo en \`feat/orbit-x-f2-prisma-experience\`, PR #286 DRAFT. No se hicieron merge/rebase, Actions, cambios en F1/F3/maestro, motor Detroid, RLS/Supabase remoto, Stripe, APK ni despliegues.
 
 **Estimación independiente F2: 94% (+1 pp desde el 93% anterior).** Mide desarrollo y verificación aislada; falta aceptación real de React/Android y reconciliación antes de considerar el frente concluido. La métrica del maestro no se altera.
+
+
+## Decimonovena entrega · visibilidad de opciones coherente entre lienzo, etapas e inspector (2026-10-28)
+
+### Fallo corregido
+
+El botón «Ocultar opciones conocidas» en el árbol afectaba a las etiquetas dibujadas en el lienzo y a la lista de etapas móviles, pero **no** se propagaba al \`DecisionInspector\`, que seguía mostrando las alternativas actuales y sus controles de paginación. Era una inconsistencia de preferencia visual, no una prueba de vulneración de autorización.
+
+- \`decision-tree.tsx\`: transmite \`showChoices\` a \`DecisionInspector\` junto con la página compartida.
+- \`decision-inspector.tsx\`: nuevo prop opcional \`showChoices=true\` para mantener compatibilidad de usos autónomos. Proyecta opciones visibles mediante \`projectPresentedChoicePage\` con el guard \`model.current\`. Al ocultarlas no renderiza etiquetas, totales ni paginación; muestra una explicación localizada. Las selecciones históricas conservan el mensaje de que sus alternativas no están autorizadas.
+- \`choice-presentation.ts\`: combinación pura entre preferencia de visualización, validación de nodo actual y el límite existente de 6 etiquetas por página de \`projectChoicePage\`. El helper no sustituye los permisos/RLS ni reconstruye transiciones.
+- \`inspector-copy.ts\`: mensaje «opciones ocultas en esta vista» en ES, EN, PT y FR.
+- \`choice-presentation.test.mjs\`: 9 regresiones de visibilidad, ocultamiento incluso desde página avanzada, vista histórica, ausencia de metadatos de futuros escenarios, restauración, conjuntos vacíos, inmutabilidad y límites.
+- \`decision-tree-render.test.cjs\`: añadida una prueba SSR que comprobará la ausencia de \`Visible choice\` del inspector cuando \`showChoices=false\`. Total **11 smoke tests preparados, aún no ejecutados**.
+
+### Evidencia local y límites
+
+- En \`/mnt/data/orbit-f2-check\`, \`node --experimental-strip-types --test ./*.test.mjs\`: **151 PASS / 0 FAIL** (142 existentes + 9 nuevos), Node v22.16.0.
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck --allowImportingTsExtensions choice-presentation.ts\`: **PASS aislado**, usando el módulo \`choice-page.ts\` disponible localmente. No es un typecheck del repositorio Next.js.
+- Los blobs GitHub de los archivos ejecutados coinciden con \`git hash-object\` local: \`choice-presentation.ts\` = \`0167cd4f2b5e11cc4cdf0e277972a584334798ea\`; \`choice-presentation.test.mjs\` = \`0474fe5bc9eaa01e1596e9eba774e0d9f5086196\`.
+- **15/15 verificaciones estáticas PASS** de las seis rutas publicadas, incluyendo propagación de \`showChoices\`, semántica de ausencia de opciones y traducciones. Se verificó sintaxis del test CJS, **no su ejecución ReactDOMServer**.
+- Permanece sin ejecutar el build Next.js, typecheck completo, SSR con React/ReactDOM, interacciones navegador/Android real y smoke cruzado con F1/F3. Este contenedor sigue sin paquetes React/ReactDOM/Next. No se afirma aprobación de producción.
+
+### Estado
+
+PR #286 en DRAFT, sin merge, rebase, GitHub Actions ni despliegues. Sin cambios de \`main\`, maestro #284, F1/F3, Detroid #262, Stripe, datos Supabase remotos o RLS.
+
+**Progreso estimado exclusivo F2: 95% (+1 pp desde 94%)**. La cifra es un seguimiento interno de desarrollo y pruebas aisladas; el 5% restante incluye validaciones de integración que aún no pueden certificarse. El panel maestro no cambia.
