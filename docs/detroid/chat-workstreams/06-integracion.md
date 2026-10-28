@@ -1,3 +1,11 @@
+# Corte 2026-10-28 · Bloques 1–4 ejecutados localmente
+
+Candidato `ee4065848837bc9e18d0a55ac0b3bbefaa5ec519`, integración `6ccd4be8749348eb33adabae491209099036f4b6`. Selección explícita de contribuciones, nueva ruta `/detroid/experiencia` bajo flags sandbox y sesión, 1252/1252 tests (115 archivos), TypeScript/lint y build PASS (225 páginas). Navegador de experiencia 43 comprobaciones y jugador 207; identidad simulada y PostgreSQL local. Next real comprueba denegación anónima con configuración publicable de garciloga-qa; no sesión de usuario autenticado ni instalación remota. 27% histórico, sin incremento global certificado. PR #262 DRAFT, no merge/deploy.
+
+Informe y límites: [BLOCK-1-4-20261028.md](../BLOCK-1-4-20261028.md). Evidencias: [BLOCK-1-4-EVIDENCE-20261028.json](../BLOCK-1-4-EVIDENCE-20261028.json). Diferencias pendientes del destino y fuentes: [RECONCILIATION-BLOCK-1-4-20261028.json](../RECONCILIATION-BLOCK-1-4-20261028.json).
+
+Los apartados siguientes son históricos; sus estados NOT RUN no sustituyen este corte.
+
 # Detroid · Frente 6 — integración candidata y reconciliación técnica
 
 ## Undécimo bloque · proyecciones seguras, nuevas reglas de acceso y 62 suites
