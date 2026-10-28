@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const components=['app/components/orbit-heatmap.tsx','app/components/orbit-mobility.tsx','app/components/orbit-activity-charts.tsx','app/components/orbit-business-trends.tsx'];
+const components=['app/components/orbit-heatmap.tsx','app/components/orbit-mobility.tsx','app/components/orbit-activity-charts.tsx','app/components/orbit-business-trends.tsx','app/components/orbit-chart.tsx'];
 const keys=[...new Set(components.flatMap(path=>[...read(path).matchAll(/\bt\('([^']+)'\)/g)].map(match=>match[1])))];
 const languages=['en','pt','fr'];
 
 test('mobile analytics translate all authored client labels in EN, PT and FR',()=>{
- assert.ok(keys.length>=65,'all interactive and accessible controls remain in scope');
+ assert.ok(keys.length>=74,'all interactive and accessible controls remain in scope');
  for(const path of components){
   assert.match(read(path),/useLanguage/,'interactive UI must consume the real language provider');
  }
@@ -39,6 +39,10 @@ test('canonical BI and activity labels render in the selected locale without rel
  const bi=read('app/components/orbit-business-trends.tsx');
  assert.match(bi,/t\(measure\.label\)/);
  assert.match(bi,/t\(selected\.unit\)/);
+ const chart=read('app/components/orbit-chart.tsx');
+ assert.match(chart,/chartObservations\(points\)/);
+ assert.match(chart,/const scale=Number\.isFinite\(max\)&&max>0\?max:1/);
+ assert.match(chart,/useLanguage/);
  assert.doesNotMatch(bi,/createAdminSupabase|\.rpc\(/);
 });
 test('localized personal labels never translate or reinterpret private evidence',()=>{
