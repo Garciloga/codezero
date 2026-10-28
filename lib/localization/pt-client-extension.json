@@ -766,5 +766,6 @@
   "Actividad moderada": "Atividade moderada",
   "Actividad alta": "Atividade alta",
   "Actividad máxima": "Atividade máxima",
-  "No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.": "Não há observações de atividade para este período. Nenhuma intensidade fictícia é exibida."
+  "No hay observaciones de actividad para este periodo. No se dibuja una intensidad ficticia.": "Não há observações de atividade para este período. Nenhuma intensidade fictícia é exibida.",
+  "Cada columna representa una semana; las filas van de lunes a domingo.": "Cada coluna representa uma semana; as linhas vão de segunda-feira a domingo."
 }
