@@ -9,7 +9,7 @@ import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-tra
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
-import {assignedPositionAccess} from '../../../lib/p0/assigned-position-access.mjs';
+import {legacyOrganizationAction} from '../../../lib/p0/enterprise-action-policy.mjs';
 import {positionLockEnabled} from '../../../lib/p0/position-lock-server';
 
 export async function POST(req:Request){
@@ -20,24 +20,36 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,60000);}catch{return new Response(null,{status:413});}
  const action=String(f.get('action')??''),orgRaw=String(f.get('organization_id')??''),org=orgRaw||null;
  if(org&&!isUuid(org))return new Response(null,{status:400});
- if(!org&&positionLockEnabled()&&['submit','diploma','position'].includes(action)){
-  const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
-   .select('organization_id').eq('user_id',session.user.id).eq('active',true)
-   .not('learning_position_key','is',null).limit(1);
-  if(teamsError||teams?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
- }
- // Legacy route training does not carry role-to-activity guarantees. In sandbox,
- // an employee with a verified company assignment must use /positions instead.
- // Manager-to-employee assignment is retained and DB still decides authority.
- if(org&&positionLockEnabled()){
-  const {data:membership,error:membershipError}=await session.supabase.from('organization_memberships')
-    .select('user_id,organization_id,active,learning_position_key')
+ // The legacy route is not scoped by enterprise position; forbid learning
+ // actions for company learners, including requests without organization_id.
+ if(positionLockEnabled()){
+  const membershipAction=['submit','diploma','position','weekly_assign','reinforce'].includes(action);
+  if(!org&&membershipAction){
+   const {data:companyLearners,error:learnerError}=await session.supabase
+    .from('organization_memberships').select('organization_id')
+    .eq('user_id',session.user.id).eq('active',true).eq('role','learner').limit(1);
+   if(learnerError)return Response.json({error:'MEMBERSHIP_UNAVAILABLE'},{status:503});
+   if(companyLearners?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
+  }
+  if(org){
+   const {data:membership,error:membershipError}=await session.supabase
+    .from('organization_memberships')
+    .select('user_id,organization_id,active,role,learning_position_key')
     .eq('user_id',session.user.id).eq('organization_id',org).eq('active',true).maybeSingle();
-  if(membershipError||!membership)return new Response(null,{status:403});
-  const assigned=assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key});
-  if(assigned.authorized){
-   if(action==='submit'||action==='diploma'||(action==='position'&&String(f.get('user_id')??session.user.id)===session.user.id))
-    return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY',destination:'/positions?organization_id='+org},{status:403});
+   if(membershipError||!membership)return Response.json({error:'MEMBERSHIP_REQUIRED'},{status:403});
+   const target=action==='position'?String(f.get('user_id')??session.user.id):null;
+   const access=legacyOrganizationAction({action,actorId:session.user.id,targetId:target,membership});
+   if(!access.allowed)return Response.json({error:access.reason},{status:403});
+   // General case assignments do not carry a position key; do not assign
+   // them to learners through this legacy API in the sandbox.
+   if(action==='weekly_assign'||action==='reinforce'){
+    const targetUser=String(f.get('user_id')??'');
+    if(!isUuid(targetUser))return Response.json({error:'INVALID_TARGET'},{status:400});
+    const {data:targetMember,error:targetError}=await session.supabase.from('organization_memberships')
+     .select('role').eq('organization_id',org).eq('user_id',targetUser).eq('active',true).maybeSingle();
+    if(targetError||!targetMember)return Response.json({error:'TARGET_MEMBERSHIP_REQUIRED'},{status:403});
+    if(targetMember.role==='learner')return Response.json({error:'ASSIGNED_POSITION_ROUTE_ONLY'},{status:403});
+   }
   }
  }
  const admin=createAdminSupabase();let error;
