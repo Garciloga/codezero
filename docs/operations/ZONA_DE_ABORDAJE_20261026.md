@@ -77,3 +77,11 @@ Instrucción del propietario: fusionar e integrar lo pendiente de Zona y no desp
 - Riesgos pendientes: cobertura de traducción, aceptación física/firma Android, recuperación integral y CI por facturación. La aprobación manual de Prisma no demuestra todos los casos de aislamiento. Sin certificación de release del lote combinado.
 
 **Estado: código disponible integrado en Zona; lote completo NO listo para liberación.** No desplegar. Reversión antes del lanzamiento: retirar el merge Android y/o volver al HEAD documental `b7b70b14b216085f18387dc3b8f3536f9e913b2d`, sin alterar main ni bases remotas. El 27% histórico no cambia.
+
+## Cierre local posterior · sin Actions
+
+Validación técnica local resuelta: 3231 pruebas PASS, cero fallos/skips; tipos, build, SQL aislado, respaldo/restauración local y dos navegadores PASS. Seguridad local PASS: seis reglas Semgrep, fixtures, escaneo de secretos y audit npm de todas las severidades. Se corrigieron las causas del control de localización y el inventario antiguo de cursos.
+
+Matriz reconciliada de 42 controles PASS con procedencia por corte 0acf9b95 y corrección 8344868b; no se afirma ejecución uniforme en una única SHA ni se relabelan los barridos anteriores. Evidencia: LOCAL_VALIDATION_FINAL_20261028.json y QA_LOCAL_SIN_ACTIONS_20261028.md.
+
+ZA-01 (12 cursos/246 unidades) y ZA-03 (recuperación real DB/Auth/Storage) siguen pendientes por contenido/acceso, no por GitHub Actions. Los capítulos inéditos continúan sin activar. El lote completo sigue sin certificación de publicación. NO DESPLEGAR hasta nueva instrucción del propietario.

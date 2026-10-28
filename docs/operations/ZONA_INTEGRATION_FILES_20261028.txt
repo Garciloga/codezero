@@ -1,3 +1,5 @@
+.security/semgrep.tsx
+.security/semgrep.yml
 app/(public)/como-funciona/page.tsx
 app/(public)/descargas/page.tsx
 app/(public)/page.tsx
@@ -127,7 +129,12 @@ docs/detroid/chat-workstreams/03-competencias.md
 docs/detroid/chat-workstreams/04-corporativo.md
 docs/detroid/chat-workstreams/06-integracion.md
 docs/localization-section-sizes.json
+docs/operations/LOCAL_VALIDATION_FINAL_20261028.json
+docs/operations/QA_LOCAL_SIN_ACTIONS_20261028.md
+docs/operations/SECURITY_FINDING_REVIEW_20261028.json
 docs/operations/ZONA_DE_ABORDAJE_20261026.md
+docs/operations/ZONA_INTEGRATION_20261028.json
+docs/operations/ZONA_INTEGRATION_FILES_20261028.txt
 lib/android-approved-release.mjs
 lib/android-engagement-server.ts
 lib/android-engagement.ts
@@ -255,6 +262,7 @@ lib/detroid/supabase-attempt-repository.ts
 lib/detroid/utc-precision.ts
 lib/firebase-android-config.mjs
 lib/localization/competency-provenance.ts
+lib/localization/complete-source.json
 lib/localization/detroid-attempts.ts
 lib/localization/detroid-feedback.ts
 lib/localization/detroid-practice.ts
@@ -309,9 +317,14 @@ scripts/detroid-journey-browser-qa.mjs
 scripts/detroid-laboratory-db-check.mjs
 scripts/detroid-player-browser-qa.mjs
 scripts/detroid-workstreams-gate.mjs
+scripts/localization-audit.mjs
+scripts/localization-coverage.mjs
 scripts/localization-secret-allowlist.json
 scripts/prisma-authenticated-qa.mjs
 scripts/prisma-experience-browser-qa.mjs
+scripts/roadmap-draft-gate.mjs
+scripts/zona-ci-local-checks.mjs
+scripts/zona-local-qa.mjs
 supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql
 supabase/drafts/android-engagement/README.md
 supabase/local_qa_drafts/detroid_academic_evidence.DRAFT.sql
@@ -421,6 +434,7 @@ tests/detroid-workstreams-gate.test.mjs
 tests/firebase-android-config.test.mjs
 tests/garciloga-proposal-f-brand.test.mjs
 tests/helpers/detroid-academic-db.mjs
+tests/localization-coverage.test.mjs
 tests/localization-quality.test.mjs
 tests/mobile-downloads.test.mjs
 tests/mobile-server-integrations.test.mjs

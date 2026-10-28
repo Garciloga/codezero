@@ -1,3 +1,7 @@
+## Cierre local sin GitHub Actions · 28/oct/2026
+
+3231 pruebas PASS; 42 controles locales reconciliados PASS, con procedencia 0acf9b95/8344868b. Tipos, build, seguridad, SQL, dump/restore y navegadores locales ejecutados. Cero faltantes activos del auditor; capítulos inéditos y 12 cursos sin traducciones siguen pendientes. Recuperación real Auth/Storage no acreditada. Sin deploy, sin main/detroid, sin SQL remoto o Stripe. E2E autenticadas pendientes no obligatorias por decisión del propietario. Evidencia: docs/operations/LOCAL_VALIDATION_FINAL_20261028.json y QA_LOCAL_SIN_ACTIONS_20261028.md. No confundir con certificación uniforme de una SHA ni permiso de publicación.
+
 # Resolución de bloqueos · 2026-10-28
 
 Candidato `e06d2c6937411223061fb7659f3700cc38fde53e`: 1444/1444 tests PASS, TypeScript/build PASS, 225 páginas. Reconciliación explícita con detroid 616b58be: 40 archivos seleccionados y cierre del único conflicto conservando el editor más estricto. Destino ancestro de 06, cero archivos del destino eliminados.

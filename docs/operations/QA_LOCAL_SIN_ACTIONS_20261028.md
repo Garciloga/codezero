@@ -40,3 +40,15 @@ Persisten EN/PT/FR de 12 cursos / 246 unidades, recuperación real DB/Auth/Stora
 El primer corte eba21a99 tuvo 3228/3231 pruebas PASS: los tres fallos eran el manifiesto de fuentes sin las 53 adiciones; sus seis regresiones se corrigieron sin cambiar ni relajar las aserciones. Tipos, build, SQL, dump/restore y dos pruebas de navegador pasaron. No se relabela ese barrido como PASS. El cierre requiere nueva evidencia del corte corregido.
 
 No se despliega, no se modifica main/detroid, no se aplican migraciones remotas, no se activa una función pública y no se modifica Stripe. El PR de Zona y el PR principal conservan DRAFT.
+
+## Cierre técnico local
+
+Corte 0acf9b95: 3231/3231 pruebas PASS, sin skips; los diez controles de qa:zona:local PASS, con checkout limpio al inicio y al final. El recorrido CI local tuvo 31/32 controles PASS y detectó el inventario histórico de doce cursos.
+
+Corrección 8344868b: el checker ahora valida explícitamente los 19 programas, 117 etapas, 351 unidades y 1755 prácticas, conservando el subconjunto original 12/246/1230 y los requisitos de revisión/publicación inactiva. Se corrigió también un Link de Descargas sin prefetch=false. El checker, once regresiones focales, build Next y seguridad de los archivos cambiados pasaron. No se repitieron controles de datos no afectados ni se alteró el resultado original fallido.
+
+Resultado reconciliado: 42 controles técnicos locales aprobados. No todos se ejecutaron en una única SHA: la procedencia de cada uno y las dos rutas modificadas están registradas en LOCAL_VALIDATION_FINAL_20261028.json. Los datos, APIs, pruebas, reglas de seguridad y dependencias del corte base no cambiaron en la corrección, salvo la página y checker indicados. Semgrep global: seis reglas y 1080 objetivos, cero hallazgos; secretos: cero alertas pendientes; npm audit: cero vulnerabilidades en todas las severidades.
+
+Auditoría activa: cero faltantes; 7092 hallazgos narrativos de capítulos aún no alcanzables conservados como pendientes, sin certificar su traducción. Las 1179 traducciones del inventario de interfaz académica conservan PASS técnico. Los dos navegadores usan identidad simulada. El dump/restore es local y conserva ACL/RLS; no certifica una recuperación real de Supabase Auth/Storage.
+
+Siguen pendientes las traducciones EN/PT/FR de doce cursos/246 unidades y la recuperación integral del proyecto real. La firma comercial/aceptación física Android y la autorización de publicación son independientes. No hubo despliegue, migración remota, cambios Stripe, ni cambios a main/detroid.
