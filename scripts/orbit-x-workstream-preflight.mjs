@@ -86,7 +86,7 @@ export function workstreamPreflight(base,refs=ORBIT_X_REFS){
  // Compare every pair from its most recent UNIQUE merge-base, pinned to SHAs.
  const conflictOwners=new Map(),pairwiseBases={},ambiguousBases=[];
  const heads=Object.entries(resolvedHeads);
- if(!missing.length&&!diverged.length)for(let i=0;i<heads.length;i++){
+ for(let i=0;i<heads.length;i++){
   for(let j=i+1;j<heads.length;j++){
    const [left,first]=heads[i],[right,second]=heads[j];
    const pair=left+':'+right;
