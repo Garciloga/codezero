@@ -81,3 +81,23 @@ test('existing business XLSX paths still encode summary and trend sheets',()=>{
  assert.match(sheet,/r="B2"/);
  assert.throws(()=>xlsxTable([['A','B']],{sheetName:'Bad',widths:[20]}),/INVALID_EXPORT_WIDTHS/);
 });
+
+test('incomplete or filtered-out personal data cannot produce successful CSV or Excel files',async()=>{
+ for(const suffix of ['?format=csv','?format=xlsx']){
+  for(const broken of [
+   {...own(),row:undefined},
+   {...own(),progressAvailable:false},
+   {...own(),evidenceAvailable:false},
+   {...own(),row:null},
+  ]){
+   let reads=0;
+   const response=await personalReportResponse(url(suffix),async()=>{reads++;return broken;});
+   assert.equal(reads,1);
+   assert.equal(response.status,503,suffix);
+   assert.match(response.headers.get('content-type'),/application\/json/);
+   assert.equal(response.headers.get('cache-control'),'private, no-store, max-age=0');
+   assert.equal(response.headers.get('content-disposition'),null);
+   assert.ok(!(await response.text()).includes('DO_NOT_EXPORT'));
+  }
+ }
+});
