@@ -148,3 +148,34 @@ La composición del servidor existente (\`experience-surface.tsx\`, sólo lectur
 Los smoke usan fixtures artificiales, nunca un acceso real a datos. No prueban autorización RLS; esta sigue en el servidor como condición preexistente. Las etiquetas no incluyen transiciones futuras ni evidencias académicas. Persisten bloqueados el enlace de competencias por decisión, la validación de dispositivos y la reconciliación del PR maestro (que avanza de forma independiente).
 
 **Avance independiente estimado de F2: 60% (+5 pp frente al 55% anterior).** Es implementación y preparación de regresión; no equivale a certificación, CI o despliegue. PR #286 DRAFT, sin merge ni deploy, métricas maestras intactas.
+
+
+## Sexta entrega · opciones visibles en móvil y tolerancia WebView (2026-10-28)
+
+### Auditoría de la rama
+
+- Al comenzar esta entrega, el PR #286 estaba DRAFT, fusionable y 41 commits por detrás de la rama maestra Orbit X. \`compare_commits\` desde el SHA inicial \`22ba9176203ed9fb70023a228a993e559875f3e1\` al master actual devolvió **cero modificaciones** en los archivos exclusivos \`app/components/detroid/experience/\` y esta documentación. Por tanto, no se realizó un merge/rebase de master sobre la rama aislada.
+- Confirmado: \`experience-surface.tsx\` ya monta los componentes únicamente con vista \`ready\` y después del gate servidor; la clave por \`journey.id:revision\` fuerza remount del árbol en cambio de intento/revisión. La nueva utilidad de presentación no sustituye el control de acceso del servidor.
+
+### Implementación
+
+1. \`choice-visibility.ts\`: guardia de **presentación**, no de autorización, para permitir opciones del punto actual solo cuando el recorrido está activo, el índice corresponde al último nodo, el identificador coincide con \`journey.current\`, el estado es \`current\` y \`decision === null\`. Si falta alguna condición, no muestra etiquetas.
+2. \`choice-visibility.test.mjs\`: ocho casos de regresión para históricos, intento terminado, ID incorrecto, decisión registrada, estado cambiado, índices inválidos, vacíos y ausencia indefinida de decisión.
+3. \`decision-tree.tsx\`: la vista por etapas recibe un panel contiguo con las **seis opciones conocidas actuales** por página, paginación y conteos. El panel depende de la guardia anterior y solo representa \`id\` y \`label\` ya incluidos en la proyección personal pública autorizada. La selección de página sigue sincronizada con el lienzo y el inspector.
+4. Compatibilidad Android WebView: el listener de \`matchMedia\` tiene fallback a \`document.documentElement.clientWidth\` y \`resize\`; el cálculo del viewport usa \`ResizeObserver\` si está disponible, con fallback a \`resize\` y cleanup simétrico. El lienzo declara \`touch-action: pan-x pan-y pinch-zoom\`, sin interceptar gestos de zoom nativo de navegador ni modificar código Android.
+5. \`decision-tree.module.css\`: layout de opciones por tarjetas móviles, contenedor responsive, bordes con la paleta Orbit X heredada. Sin cambios globales ni exposición de contenidos ocultos.
+
+### Evidencia verificable
+
+- Ejecutadas **48/48 pruebas Node PASS** en \`/mnt/data/orbit-f2-check\`: 40 regresiones anteriores y 8 nuevas de la guardia. \`node --experimental-strip-types --test ./*.test.mjs\`; Node v22.16.0.
+- Hash local \`git hash-object\` contra blob SHA GitHub: \`choice-visibility.ts\` = \`086cda6b13559798123812314dfd778aaa4ae4ec\`; \`choice-visibility.test.mjs\` = \`ab33573916a8b2d3f8fd076b83de58e5f81cdfc0\`. Coinciden; pruebas hechas sobre los mismos bytes.
+- **16/16 comprobaciones estáticas** sobre archivos publicados: gate de opciones, panel móvil, paginación, ausencia de resultados futuros, listener fallback, CSS pinch, persistencia de pruebas de SSR.
+- TypeScript aislado de la nueva utilidad: **transpilación sintáctica PASS**. No equivale al \`typecheck\` completo.
+- Las **7 pruebas ReactDOMServer** de la entrega anterior siguen sin ejecutarse: el contenedor no tiene React/ReactDOM y no puede resolver el registro npm (\`EAI_AGAIN\`); no se iniciaron Actions para evitar costos. Build Next, pruebas ReactDOM, vistas móviles y Android reales permanecen pendientes. Esta ausencia **no** debe etiquetarse PASS.
+
+### Condiciones de integración
+
+- El indicador comercial sigue Prisma; Detroid permanece técnico interno. No se alteró contenido narrativo, árboles futuros, motores, seguridad/RLS, competencias, certificación, empresa, finanzas, app Android ni rama maestra.
+- No se aprueba el despliegue hasta verificar las interacciones reales y resolver la reconciliación con el master. El bloqueo de competencias por decisión continúa por falta de contrato canónico.
+
+**Avance estimado propio F2: 66% (+6 pp desde el 60% anterior)**. Los indicadores maestros se mantienen. **PR #286 DRAFT — NO MERGE — NO DEPLOY.**
