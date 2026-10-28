@@ -205,7 +205,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
    <div className={styles.canvasLayout}>
    {presentation==='stages'?<DecisionStages window={window} selected={selected} locale={locale} detailId={detailId}
-    onSelect={index=>navigate(index)} onKey={handleKey} buttonRefs={stageRefs}/>:<div className={styles.canvasArea}>
+    onSelect={index=>navigate(index,true)} onKey={handleKey} buttonRefs={stageRefs}/>:<div className={styles.canvasArea}>
    <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}
     onKeyDown={viewportKey} onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
     <div className={styles.scaledFrame} style={{width:boardWidth*zoom,height:boardHeight*zoom}}>
@@ -236,7 +236,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
         aria-pressed={index===selected} aria-current={node.status==='current'?'step':undefined}
         aria-controls={detailId} tabIndex={index===selected?0:-1}
         ref={el=>{if(el)nodeRefs.current.set(index,el);else nodeRefs.current.delete(index);}}
-        onClick={()=>navigate(index)} onKeyDown={event=>handleKey(event,index)}>
+        onClick={()=>navigate(index,true)} onKeyDown={event=>handleKey(event,index)}>
         <span className={styles.ordinal}>{index+1} · {status(node.status)}</span>
         <strong>{node.title}</strong>
         {node.decision&&<span className={styles.choice}>{node.decision.label}</span>}

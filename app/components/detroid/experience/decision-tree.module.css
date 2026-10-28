@@ -100,3 +100,11 @@
  .choicePager button{flex:1 1 30%}
  .choicePager output{order:-1;flex:1 1 100%;text-align:center}
 }
+
+/* Keep focus visible when a keyboard or touch selection crosses the bounded window. */
+.stage{scroll-margin-inline:12px}
+.stage:focus-visible,.node:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+@media (hover:none) and (pointer:coarse){
+ .stage,.node{touch-action:manipulation}
+ .stages ol{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
+}
