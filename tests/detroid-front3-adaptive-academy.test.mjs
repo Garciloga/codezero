@@ -357,3 +357,19 @@ test('E: recommendation may only demand an explicit true user-action marker',()=
  f.recommendations=[rec(item('a'),{requiresUserAction:'true'})];
  assert.throws(()=>plan(f),/STALE_RECOMMENDATIONS/);
 });
+
+test('E: history rejects revisions one microsecond beyond authorized read',()=>{
+ const f=fixture();
+ f.history.events=[event('a',{changedAt:'2026-10-26T20:00:00.000001Z'})];
+ assert.throws(()=>plan(f),/INVALID_ACADEMIC_HISTORY/);
+});
+test('E: microsecond correction chronology cannot move backwards within one millisecond',()=>{
+ const f=fixture();
+ f.history.events=[
+   event('a',{revision:1,changedAt:'2026-10-26T19:59:59.123900Z'}),
+   event('a',{revision:2,changedAt:'2026-10-26T19:59:59.123100Z',state:'under_review'}),
+ ];
+ assert.throws(()=>plan(f),/INCONSISTENT_ACADEMIC_CHRONOLOGY/);
+ f.history.events[1].changedAt='2026-10-26T19:59:59.123901Z';
+ assert.equal(plan(f).nextSteps.length,0);
+});
