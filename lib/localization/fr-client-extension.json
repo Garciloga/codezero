@@ -733,5 +733,22 @@
   "Filtros no válidos para el informe personal.": "Filtres non valides pour le rapport personnel.",
   "El informe personal no está disponible.": "Le rapport personnel est indisponible.",
   "Descargar informe personal CSV →": "Télécharger le rapport personnel CSV →",
-  "Descargar informe personal Excel →": "Télécharger le rapport personnel Excel →"
+  "Descargar informe personal Excel →": "Télécharger le rapport personnel Excel →",
+  "Comparativa empresarial autorizada": "Comparaison d’entreprise autorisée",
+  "Comparativa organizacional · dos periodos UTC": "Comparaison organisationnelle · deux périodes UTC",
+  "Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.": "Indicateurs de l’organisation entière uniquement, sans équipes, cohortes ni individus. La variation n’apparaît que si la source juge les deux périodes comparables.",
+  "Ventana anterior:": "Période précédente :",
+  "Ventana actual:": "Période actuelle :",
+  "Unidad": "Unité",
+  "Periodo anterior": "Période précédente",
+  "Periodo actual": "Période actuelle",
+  "Variación": "Variation",
+  "Estado": "État",
+  "«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.": "« Aucune donnée » ne signifie pas zéro. Les effectifs quotidiens ne s’additionnent pas d’un jour à l’autre et ces chiffres ne certifient aucune compétence professionnelle.",
+  "Comparable": "Comparable",
+  "Sin datos actuales": "Aucune donnée actuelle",
+  "Sin datos anteriores": "Aucune donnée précédente",
+  "Corte actual desactualizado": "Date d’arrêt actuelle obsolète",
+  "Corte anterior desactualizado": "Date d’arrêt précédente obsolète",
+  "Base anterior igual a cero": "Référence précédente égale à zéro"
 }

@@ -118,3 +118,42 @@ test('unchanged baseline consumers of renamed files are scanned across four work
   assert.equal(report.baselineImportersChecked,1);
  }finally{process.chdir(cwd);rmSync(temp,{recursive:true,force:true});}
 });
+
+test('cross-front import scan avoids counting inherited master sources twice after design synced master',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'orbit-synced-imports-')),original=process.cwd();
+ const git=(...args)=>{
+  const r=spawnSync('git',args,{cwd:dir,encoding:'utf8'});
+  assert.equal(r.status,0,'git '+args.join(' ')+' '+r.stderr);return r.stdout.trim();
+ };
+ try{
+  git('init','-b','main');git('config','user.email','qa@example.invalid');git('config','user.name','Orbit QA');
+  mkdirSync(join(dir,'src'));
+  writeFileSync(join(dir,'src','root.ts'),'export const root=1;\n');
+  git('add','.');git('commit','-m','shared base');
+  const base=git('rev-parse','HEAD');
+  const refs={master:'feat/orbit-x-integral-20261028',design:'feat/orbit-x-f1-design-system',
+   prisma:'feat/orbit-x-f2-prisma-experience',mobile:'feat/orbit-x-f3-mobile-android'};
+  git('checkout','-b',refs.master,base);
+  writeFileSync(join(dir,'src','inherited.ts'),'export const inherited=1;\n');
+  git('add','.');git('commit','-m','master source inherited');
+  git('checkout','-b',refs.design,git('rev-parse','HEAD'));
+  writeFileSync(join(dir,'src','design.css'),':root{--orbit:1}\n');
+  git('add','.');git('commit','-m','design own CSS');
+  git('update-ref','refs/remotes/origin/'+refs.design,git('rev-parse','HEAD'));
+  git('checkout',refs.master);
+  writeFileSync(join(dir,'src','master-only.ts'),'export const later=1;\n');
+  git('add','.');git('commit','-m','master continues');
+  git('update-ref','refs/remotes/origin/'+refs.master,git('rev-parse','HEAD'));
+  for(const front of ['prisma','mobile']){
+   git('checkout','-b',refs[front],base);
+   writeFileSync(join(dir,'src',front+'.ts'),'export const '+front+'=1;\n');
+   git('add','.');git('commit','-m',front);
+   git('update-ref','refs/remotes/origin/'+refs[front],git('rev-parse','HEAD'));
+  }
+  git('checkout','main');process.chdir(dir);
+  const report=crossfrontImports(base);
+  assert.equal(report.status,'IMPORTS_RESOLVED');
+  assert.equal(report.sourceFilesChecked,5,'two master files, one design stylesheet, Prisma and mobile once each');
+  assert.equal(report.baselineImportersChecked,0);
+ }finally{process.chdir(original);rmSync(dir,{recursive:true,force:true});}
+});

@@ -81,11 +81,37 @@ export function workstreamPreflight(base,refs=ORBIT_X_REFS){
   if(diff===null)throw Error('DIFF_UNAVAILABLE_'+front);
   changes[front]=changedPaths(diff);
  }
- const conflicts=overlappingPaths(changes);
+ // Branches may have synced with the master after their common launch SHA.
+ // Their shared master commits are NOT independent changes or merge conflicts.
+ // Compare every pair from its most recent UNIQUE merge-base, pinned to SHAs.
+ const conflictOwners=new Map(),pairwiseBases={},ambiguousBases=[];
+ const heads=Object.entries(resolvedHeads);
+ for(let i=0;i<heads.length;i++){
+  for(let j=i+1;j<heads.length;j++){
+   const [left,first]=heads[i],[right,second]=heads[j];
+   const pair=left+':'+right;
+   const bases=git('merge-base','--all',first.sha,second.sha)?.split(/\r?\n/).filter(Boolean)??[];
+   if(bases.length!==1){ambiguousBases.push(pair);continue;}
+   const ancestor=bases[0];pairwiseBases[pair]=ancestor;
+   const leftDiff=git('diff','--name-status','-M',ancestor,first.sha);
+   const rightDiff=git('diff','--name-status','-M',ancestor,second.sha);
+   if(leftDiff===null||rightDiff===null){ambiguousBases.push(pair);continue;}
+   const pairConflicts=overlappingPaths({[left]:changedPaths(leftDiff),[right]:changedPaths(rightDiff)});
+   for(const item of pairConflicts){
+    const parties=conflictOwners.get(item.file)??new Set();
+    for(const front of item.fronts)parties.add(front);
+    conflictOwners.set(item.file,parties);
+   }
+  }
+ }
+ const conflicts=[...conflictOwners].map(([file,fronts])=>({file,fronts:[...fronts].sort()}))
+  .sort((a,b)=>a.file.localeCompare(b.file));
  const warnings=integrationWarnings(changes);
- const status=missing.length||diverged.length?'BLOCKED':conflicts.length?'CONFLICT':'FILE_DISJOINT';
- return {status,base,refs,resolvedHeads,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts,warnings,
-  caveat:'No file overlap proves neither typecheck nor runtime compatibility. Run full integration tests before any merge.'};
+ const status=missing.length||diverged.length||ambiguousBases.length?'BLOCKED':conflicts.length?'CONFLICT':'FILE_DISJOINT';
+ return {status,base,refs,resolvedHeads,pairwiseBases,ambiguousBases,
+  changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),
+  missing,diverged,conflicts,warnings,
+  caveat:'Pairwise file-disjointness is not a successful merge, typecheck or runtime acceptance. Run full integration tests before merging.'};
 }
 function runCli(){
  const args=process.argv.slice(2);
@@ -102,6 +128,7 @@ function runCli(){
   for(const [front,n] of Object.entries(report.changed))console.log(front+': '+n+' touched paths');
   for(const item of report.missing)console.log('BLOCKED missing '+item.front+': '+item.ref);
   for(const item of report.diverged)console.log('BLOCKED diverged '+item.front+': '+item.ref);
+  for(const pair of report.ambiguousBases)console.log('BLOCKED ambiguous merge-base '+pair);
   for(const item of report.conflicts)console.log('CONFLICT '+item.file+' · '+item.fronts.join(' / '));
   for(const item of report.warnings)console.log('REVIEW '+item.code+' · '+item.detail);
  }

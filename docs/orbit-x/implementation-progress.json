@@ -8,8 +8,8 @@
   "totalCodeDeliverables": 38,
   "counts": {
     "implemented": 29,
-    "partial": 6,
-    "missing": 3
+    "partial": 7,
+    "missing": 2
   },
   "codeCoveragePercentage": 76.3,
   "excludedReviewDocumentationAndValidationCheckpoints": [
@@ -431,11 +431,16 @@
       "id": "OX-44",
       "phase": "Equipos",
       "deliverable": "Comparativas autorizadas sin inferencia",
-      "implementation": "missing",
+      "implementation": "partial",
       "evidence": [
-        "app/analytics/analytics-screen.tsx"
+        "app/analytics/analytics-screen.tsx",
+        "lib/orbit-business-comparison.ts",
+        "app/components/orbit-business-comparison.tsx",
+        "app/components/orbit-business-panel.tsx",
+        "tests/orbit-x-business-comparison.test.mjs",
+        "docs/orbit-x/ORG-COMPARISON-20261028.md"
       ],
-      "note": "Comparativas empresariales/grupales seguras pendientes."
+      "note": "Comparativa de periodos UTC de cuatro indicadores agregados organizacionales conectada a Analytics → Tendencias, usando el contrato BI actual autorizado, sin datos de equipos, personas ni decisiones Prisma. Estados comparables y cobertura explícita, con traducción en EN/PT/FR. Comparativas autorizadas por equipo y validación integral continúan pendientes."
     },
     {
       "id": "OX-45",

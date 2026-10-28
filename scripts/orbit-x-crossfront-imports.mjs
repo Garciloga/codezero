@@ -107,7 +107,12 @@ export function crossfrontImports(base){
  const virtual=new Set(requiredGit('ls-tree','-r','--name-only',base).trim().split(/\r?\n/).filter(Boolean));
  const sources=[],removedPaths=new Set();
  for(const [front,head] of Object.entries(preflight.resolvedHeads)){
-  const diff=requiredGit('diff','--name-status','-M',base+'...'+head.sha);
+  // If F1/F2/F3 has synced commits from master, those inherited files are
+  // already represented by the master's own snapshot. Inspect only the
+  // changes authored by each front since its most recent master merge-base.
+  const scanBase=front==='master'?base:preflight.pairwiseBases['master:'+front];
+  if(!scanBase)throw Error('WORKSTREAM_MERGE_BASE_UNAVAILABLE_'+front);
+  const diff=requiredGit('diff','--name-status','-M',scanBase,head.sha);
   for(const line of diff.split(/\r?\n/)){
    if(!line)continue;
    const [status,...names]=line.split('\t');

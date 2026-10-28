@@ -733,5 +733,22 @@
   "Filtros no válidos para el informe personal.": "Invalid filters for the personal report.",
   "El informe personal no está disponible.": "The personal report is unavailable.",
   "Descargar informe personal CSV →": "Download personal CSV report →",
-  "Descargar informe personal Excel →": "Download personal Excel report →"
+  "Descargar informe personal Excel →": "Download personal Excel report →",
+  "Comparativa empresarial autorizada": "Authorized company comparison",
+  "Comparativa organizacional · dos periodos UTC": "Organization comparison · two UTC periods",
+  "Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.": "Organization-wide metrics only: no teams, cohorts or individuals. Change appears only when the source deems both periods comparable.",
+  "Ventana anterior:": "Previous window:",
+  "Ventana actual:": "Current window:",
+  "Unidad": "Unit",
+  "Periodo anterior": "Previous period",
+  "Periodo actual": "Current period",
+  "Variación": "Change",
+  "Estado": "Status",
+  "«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.": "“No data” is not zero. Daily population snapshots must not be added across days, and these figures do not certify professional skills.",
+  "Comparable": "Comparable",
+  "Sin datos actuales": "No current data",
+  "Sin datos anteriores": "No previous data",
+  "Corte actual desactualizado": "Current cutoff is stale",
+  "Corte anterior desactualizado": "Previous cutoff is stale",
+  "Base anterior igual a cero": "Previous baseline is zero"
 }

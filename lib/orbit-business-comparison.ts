@@ -27,10 +27,10 @@ export function organizationComparisonRows(data:OrbitBusinessView):ComparisonRow
   const current=number(metric.value),previous=number(metric.previous);
   const valid=metric.status==='valid'&&current!==null&&previous!==null&&
    typeof metric.change==='number'&&Number.isFinite(metric.change);
-  const coverage=(covered:number|null,expected:number|null)=>
-   number(covered)===null||number(expected)===null||covered! > expected!
-    ? null
-    : covered+' / '+expected;
+  const coverage=(covered:number|null,expected:number|null)=>{
+   const have=number(covered),need=number(expected);
+   return have===null||need===null||have>need?null:have+' / '+need;
+  };
   const curr=coverage(metric.coveredDays,metric.expectedDays);
   const prev=coverage(metric.previousCoveredDays,metric.previousExpectedDays);
   rows.push({

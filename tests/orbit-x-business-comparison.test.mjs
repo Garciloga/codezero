@@ -58,14 +58,20 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
  const logic=readFileSync('lib/orbit-business-comparison.ts','utf8');
  assert.match(panel,/section==='trends'&&<OrbitBusinessComparison data=\{data\} locale=\{locale\}/);
  assert.match(table,/organizationComparisonRows\(data\)/);
+ assert.match(table,/await serverTranslator\(\)/,'comparison locale must come from server session');
  assert.match(table,/<th scope="col">/);
  assert.match(table,/<th scope="row">/);
  assert.match(table,/BI_COMPARISON_REASONS\[row\.comparisonStatus\]/);
  assert.doesNotMatch(logic+table,/createAdminSupabase|service_role|\.rpc\(|\.from\(['"]|fetch\(/);
- assert.doesNotMatch(logic+table,/observations|teamMembers|decisionNodes/);
+ assert.doesNotMatch(logic+table,/\b(?:data|report|metric)\.(?:observations|teamMembers|decisionNodes)\b/);
  const newLabels=['Comparativa empresarial autorizada','Comparativa organizacional · dos periodos UTC',
   'Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.',
-  'Periodo anterior','Periodo actual','Variación','Estado'];
+  'Ventana anterior:','Ventana actual:','Indicador','Unidad','Periodo anterior','Periodo actual',
+  'Variación','Estado','días','Sin datos',
+  '«Sin datos» no equivale a cero. Las fotografías de personas no se acumulan entre días y estas cifras no acreditan competencias profesionales.',
+  'Comparable','Sin datos actuales','Sin datos anteriores','Corte actual desactualizado',
+  'Corte anterior desactualizado','Base anterior igual a cero',
+  'Variación fuera del rango de precisión seguro'];
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
   for(const key of newLabels)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);

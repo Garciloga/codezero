@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "observedOn": "2026-10-28",
+  "source": "Read-only GitHub compare at the exact following commit SHAs",
+  "outcome": "FILE_DISJOINT_PAIRWISE_NOT_MERGED",
+  "heads": {
+    "master": {
+      "pr": 284,
+      "sha": "2a87b054406f709b7e6b4fcb4daa8e8922b516b1"
+    },
+    "design": {
+      "pr": 285,
+      "sha": "04813016f987ed6204d3a9e8ffec40c3048be721"
+    },
+    "prisma": {
+      "pr": 286,
+      "sha": "c7f8ae82917a0186592a955a478245b803ac69be"
+    },
+    "mobile": {
+      "pr": 287,
+      "sha": "f390f1ab4b2c0783cd1746e8a7e0bcdca0c05f4f"
+    }
+  },
+  "pairwise": [
+    {
+      "pair": "master:design",
+      "mergeBase": "392b4afddd41e7f5434a04661f1882c0e81e5f1a",
+      "leftChangedFiles": 9,
+      "rightChangedFiles": 7,
+      "overlap": []
+    },
+    {
+      "pair": "master:prisma",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 25,
+      "rightChangedFiles": 21,
+      "overlap": []
+    },
+    {
+      "pair": "master:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 25,
+      "rightChangedFiles": 17,
+      "overlap": []
+    },
+    {
+      "pair": "design:prisma",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 31,
+      "rightChangedFiles": 21,
+      "overlap": []
+    },
+    {
+      "pair": "design:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 31,
+      "rightChangedFiles": 17,
+      "overlap": []
+    },
+    {
+      "pair": "prisma:mobile",
+      "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
+      "leftChangedFiles": 21,
+      "rightChangedFiles": 17,
+      "overlap": []
+    }
+  ],
+  "comments": [
+    "F1/design synced some master history; comparing every front from the launch SHA inflates apparent overlaps.",
+    "Every pair was compared from its most recent Git merge-base; no independent filename overlap was observed at these SHAs.",
+    "A disjoint file set cannot prove a successful merge, TypeScript/Next compilation or integration tests.",
+    "This snapshot is immutable and must be refreshed when any branch head changes."
+  ],
+  "releaseStatus": "DRAFT_NO_MERGE_NO_DEPLOY"
+}
