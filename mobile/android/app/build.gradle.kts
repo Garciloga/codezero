@@ -82,6 +82,18 @@ android {
         }
     }
 
+    // Explicit owner-approved production preview, separate from the installed app.
+    val productionPreview = providers.gradleProperty("garcilogaProductionPreview").orNull == "true"
+    require(!(productionPreview && reviewBuild)) { "Choose QA review or production preview" }
+    if (productionPreview) {
+        defaultConfig {
+            applicationId = "com.garciloga.android.preview"
+            versionNameSuffix = "-preview"
+            resValue("string", "production_preview_name", "Garciloga Prueba")
+            manifestPlaceholders["garcilogaAppLabel"] = "@string/production_preview_name"
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", (optionalProperty("prismaWidgetPreview") == "true").toString())
