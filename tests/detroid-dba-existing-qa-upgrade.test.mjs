@@ -141,3 +141,16 @@ test('QA upgrade rejects disabled academic RLS and missing unique ownership key'
   assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
  }finally{await db.close();}
 });
+
+test('QA upgrade rejects elevated client RPC/table grants without changing a function',async()=>{
+ const db=await dbFixture();
+ try{
+  await db.exec("grant execute on function public.detroid_attempt_store(uuid,text,text,bigint,jsonb) to authenticated");
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_PRIVILEGE_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+  await db.exec("revoke execute on function public.detroid_attempt_store(uuid,text,text,bigint,jsonb) from authenticated");
+  await db.exec("grant select on codezero_private.detroid_attempts to anon");
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_PRIVILEGE_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+ }finally{await db.close();}
+});
