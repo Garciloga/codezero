@@ -69,6 +69,10 @@ test("F3: test APK script is review-only and never signs or uploads builds",()=>
  assert.match(script,/:app:testDebugUnitTest :app:assembleDebug/);
  assert.match(script,/gradle\/wrapper\/gradle-wrapper\.jar/);
  assert.doesNotMatch(script,/:app:assembleRelease|:app:publish|:app:bundleRelease|signingConfig/);
+ assert.match(script,/unzip -tqq "\$apk_path"/);
+ assert.match(script,/aapt_bin/);
+ assert.match(script,/dump badging "\$apk_path"/);
+ assert.match(script,/package: name='com\.garciloga\.android\.review'/);
 });
 
 
