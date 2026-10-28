@@ -98,3 +98,59 @@
     transition:none!important;animation:none!important;transform:none!important;
   }
 }
+
+
+/* Hierarchical leadership dashboard: same language as functional cards. */
+.gx-leadership-dashboard,.gx-peer-section,.gx-sharing-admin{
+  --ge-surface:var(--vivo-surface,var(--user-surface,#fff));
+  --ge-text:var(--vivo-text,var(--user-text,#143027));
+  --ge-muted:var(--vivo-muted,var(--user-muted,#4c625a));
+  --ge-border:var(--vivo-border,var(--user-border,#c9d9d0));
+  --ge-soft:var(--vivo-soft,var(--user-tint,#edf6f0));
+  --ge-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  display:grid;gap:1rem;min-width:0;color:var(--ge-text);
+}
+.gx-leadership-head,.gx-peer-section>header{display:grid;gap:.4rem;max-width:80ch}
+.gx-leadership-head :is(h2,p),.gx-peer-section>header :is(h2,p){margin:0}
+.gx-leadership-head h2,.gx-peer-section h2,.gx-sharing-admin h2{
+  font-family:var(--fuente-titulo,inherit);font-size:clamp(1.3rem,2.2vw,1.85rem);line-height:1.2;
+}
+.gx-leadership-head>p:last-child,.gx-peer-section>header>p:last-child{color:var(--ge-muted);line-height:1.55}
+.gx-leadership-stats,.gx-leadership-team-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:1rem;
+}
+.gx-leadership-card,.gx-peer-team,.gx-sharing-admin{
+  min-width:0;border:1px solid var(--ge-border);border-radius:var(--ge-radius,1.3rem);
+  padding:clamp(1rem,2vw,1.4rem);background:var(--ge-surface);
+}
+.gx-leadership-card{display:grid;gap:.65rem;align-content:start}
+.gx-leadership-card :is(h4,p){margin:0}
+.gx-leadership-card>small{font-size:.75rem;font-weight:750;letter-spacing:.05em;color:var(--ge-muted)}
+.gx-leadership-card>strong{font-family:var(--fuente-titulo,inherit);font-size:clamp(1.8rem,3vw,2.6rem);font-variant-numeric:tabular-nums}
+.gx-leadership-card a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;color:var(--ge-accent)}
+.gx-leadership-note{font-size:.83rem;color:var(--ge-muted)}
+.gx-leadership-teams{display:grid;gap:.85rem}
+.gx-leadership-teams h3{margin:0}
+.gx-peer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,105px),1fr));gap:.85rem}
+.gx-peer-card{display:flex;flex-direction:column;align-items:center;gap:.65rem;justify-content:center;
+  border-radius:1rem;border:1px solid var(--ge-border);padding:1rem .65rem;min-width:0;background:var(--ge-soft)}
+.gx-peer-card :is(img,.gx-peer-photo-placeholder){
+  display:block;width:64px;height:64px;object-fit:cover;border-radius:50%;background:var(--ge-border);
+}
+.gx-peer-card strong{font-size:1.4rem;font-variant-numeric:tabular-nums}
+.gx-peer-team{display:grid;gap:1rem}
+.gx-peer-team h3{margin:0;font-size:1rem}
+.gx-sharing-admin{gap:1rem}
+.gx-sharing-admin p{margin:0;color:var(--ge-muted)}
+.gx-sharing-admin ul{display:grid;gap:.7rem;list-style:none;padding:0;margin:0}
+.gx-sharing-admin li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem;
+  padding:.9rem;border:1px solid var(--ge-border);border-radius:.8rem}
+.gx-sharing-admin li>span{flex:1 1 180px;font-weight:700}
+.gx-sharing-admin button{min-height:44px;min-width:110px;padding:.6rem .85rem;background:var(--ge-accent);
+  color:var(--user-accent-foreground,#fff);font:inherit;font-weight:700;border:0;border-radius:.7rem;cursor:pointer}
+.gx-sharing-admin button[aria-pressed=true]{background:var(--ge-soft);color:var(--ge-text);border:1px solid var(--ge-border)}
+.gx-sharing-admin button:disabled{opacity:.6;cursor:wait}
+.gx-sharing-admin li>small{width:100%;color:var(--ge-muted)}
+.gx-sharing-admin button:focus-visible,.gx-leadership-dashboard a:focus-visible{outline:3px solid var(--ge-accent);outline-offset:3px}
+@media(max-width:420px){.gx-leadership-stats,.gx-leadership-team-grid{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.gx-peer-card,.gx-leadership-card{animation:none!important;transition:none!important}}
