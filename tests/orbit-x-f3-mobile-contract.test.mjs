@@ -116,7 +116,8 @@ test("F3: rapid Android Back gestures are coalesced while the trusted page is ev
  assert.match(native,/private var backDecisionPending = false/);
  assert.match(block,/if \(backDecisionPending\) return/);
  assert.match(block,/backDecisionPending = true/);
- assert.match(block,/browser\.evaluateJavascript\(closeMenu\) \{ result ->\s*backDecisionPending = false/);
+ assert.match(block,/browser\.evaluateJavascript\(closeMenu\) \{ result ->[\s\S]*?if \(token != backDecisionToken\) return@evaluateJavascript/);
+ assert.match(block,/backDecisionTimeout\?\.let \{ chromeHandler\.removeCallbacks\(it\) \}/);
  assert.match(block,/if \(browser\.url != currentUrl\) return@evaluateJavascript/);
  assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);
 });
@@ -152,4 +153,24 @@ test("F3: mobile SSR menu stays hidden until the viewport hydration gate is read
  assert.match(shell,/menu\.current\.dataset\.navigationReady = "true"/);
  assert.match(mobile,/\.vivo-mobile-navigation:not\(\[data-navigation-ready="true"\]\) > nav\s*\{\s*display:none!important;/);
  assert.match(mobile,/@media \(max-width:900px\)/);
+});
+
+
+test("F3: each Android Back response is owned by a request token and a timeout",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const block=native.slice(native.indexOf("private fun navigateBack()"),native.indexOf("@Deprecated(\"Usado para Android 12"));
+ assert.match(native,/private var backDecisionToken = 0L/);
+ assert.match(native,/private var backDecisionTimeout: Runnable\?/);
+ assert.match(block,/val token = \+\+backDecisionToken/);
+ assert.match(block,/chromeHandler\.postDelayed\(timeout, 1500L\)/);
+ assert.match(block,/if \(token == backDecisionToken\) invalidateBackDecision\(\)/);
+ assert.match(block,/if \(token != backDecisionToken\) return@evaluateJavascript/);
+});
+
+test("F3: native and SPA navigation invalidate stale Back decisions",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ assert.match(native,/override fun onPageStarted[\s\S]{0,230}invalidateBackDecision\(\)/);
+ assert.match(native,/override fun doUpdateVisitedHistory[\s\S]{0,230}invalidateBackDecision\(\)/);
+ assert.match(native,/override fun onDestroy\(\) \{\s*invalidateBackDecision\(\)/);
+ assert.match(native,/private fun invalidateBackDecision\(\) \{\s*backDecisionToken \+= 1\s*backDecisionPending = false/);
 });
