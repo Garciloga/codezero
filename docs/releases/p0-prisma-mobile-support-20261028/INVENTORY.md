@@ -31,3 +31,5 @@ El base_sha anunciado por #262 era otro (`6554070…`): no se usó como HEAD de 
 - Snapshot de soporte extraído del borrador comercial #274; no instala descuentos, Stripe ni otro sistema de tickets.
 
 No hay conflictos Git sin resolver. Los pendientes funcionales anteriores son código pendiente, no QA pendiente.
+
+Relectura de PR: pr-sources.json. Durante esta sesión #267 avanzó de fbf6fb247b5d26c77e53945d6ef01b7221d2c770 a b7b70b14b216085f18387dc3b8f3536f9e913b2d por trabajo ajeno; no se modificó ni se incorporó su nueva documentación. Su vínculo se conserva sin sobrescrituras.

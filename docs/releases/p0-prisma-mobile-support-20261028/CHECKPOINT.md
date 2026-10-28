@@ -39,3 +39,14 @@ No se reconstruyen porcentajes históricos por bloque: no había un denominador 
 - Obtener APK release no-debug, firma/fingerprint/hash aprobados; mantener cuarentena actual.
 - Revisar/instalar migraciones sólo en entorno aislado autorizado y completar certificación posteriormente.
 - Revisión del PR DRAFT y coordinación con #267; no fusionar fuentes automáticamente.
+
+## Cierre verificable
+
+- SHA final de código: `660818ec432c2f32cea7c415206b2489243f5104`.
+- PR DRAFT: https://github.com/Garciloga/codezero/pull/280 (base detroid; vínculo #267).
+- Tests Node: 1868 PASS, 0 FAIL, 0 SKIP sobre ese SHA.
+- Laboratorio SQL: 37 comprobaciones PASS en PGlite sobre ese SHA; snapshot soporte incluido en batería Node.
+- TypeScript PASS; build Next.js PASS, 224/224 páginas generadas.
+- `p0:boarding`: exit 2 por código/integración/contratos incompletos; QA/E2E no exigidos.
+- GitHub PR: mergeable=true, sin conflictos Git. El estado unstable no es certificación CI.
+- `validation.json` fija SHA/árboles de ejecución y hashes de logs. El commit de cierre sólo añade documentación/evidencia; el SHA final de la entrega se registra en el PR y en el reporte final.
