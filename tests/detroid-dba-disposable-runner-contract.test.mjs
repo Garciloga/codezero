@@ -15,6 +15,8 @@ test('Detroid DBA PostgreSQL runner isolates disposable container and refuses ne
  assert.match(script,/postgres:17-alpine/);
  assert.match(script,/docker image inspect/);
  assert.match(script,/docker rm -f "\$container"/);
+ assert.match(script,/container="detroid-dba-test-\$\{BASHPID\}"/);
+ assert.doesNotMatch(script,/container="detroid-dba-test-\$"/);
  assert.doesNotMatch(script,/docker pull/);
  assert.doesNotMatch(script,/--publish|--net(?:work)?=host/);
 });
