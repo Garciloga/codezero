@@ -77,7 +77,9 @@ try{
  started=true;
  let ready=false;
  for(let i=0;i<50;i++){
-  const r=await docker(['exec',name,'pg_isready','-U','postgres','-d',database]);
+  // The image first starts a socket-only bootstrap server, then stops it.
+  // Wait for the final TCP listener to avoid accepting that temporary server.
+  const r=await docker(['exec',name,'pg_isready','-h','127.0.0.1','-U','postgres','-d',database]);
   if(r.code===0){ready=true;break;}
   await new Promise(resolveDelay=>setTimeout(resolveDelay,350));
  }
