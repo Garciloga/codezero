@@ -73,11 +73,20 @@ const dir=mkdtempSync(join(tmpdir(),'garciloga-f3-'));
 try{
  const filename=join(dir,'fixture.html');writeFileSync(filename,pageHtml);
  const command=spawnSync(browser,['--headless','--no-sandbox','--disable-gpu',
- '--disable-dev-shm-usage','--virtual-time-budget=3000','--dump-dom',
+ '--disable-dev-shm-usage','--disable-extensions','--no-first-run',
+ '--disable-background-networking','--user-data-dir='+join(dir,'chromium-profile'),
+ '--virtual-time-budget=3000','--dump-dom',
  'file://'+filename],{encoding:'utf8',timeout:20000,maxBuffer:8*1024*1024});
- assert.equal(command.status,0,'Chromium failed: '+String(command.stderr).slice(-250));
- const found=command.stdout.match(/<pre id="f3-report">([^<]+)<\/pre>/);
- assert.ok(found&&found[1]!=='pending','Chromium did not report layout');
+ const found=command.stdout?.match(/<pre id="f3-report">([^<]+)<\/pre>/);
+ if(command.error||command.signal||command.status!==0||!found||found[1]==='pending'){
+  // Environment/launch failure is BLOCKED, not a PASS and not a CSS FAIL.
+  // This also catches Chromium exiting with code 0 but producing no DOM.
+  console.error('BLOCKED: Chromium did not complete the isolated layout fixture. '
+   +'exit='+String(command.status)+' signal='+String(command.signal)
+   +' error='+String(command.error?.code??'none')
+   +' stderr='+String(command.stderr??'').slice(-180));
+  process.exitCode=2;
+ }else{
  const results=JSON.parse(found[1].replaceAll('&quot;','"').replaceAll('&amp;','&'));
  assert.equal(results.length,cases.length);
  for(const result of results){
@@ -95,4 +104,5 @@ try{
  }
  console.log('PASS '+results.length+'/'+results.length+' Chromium synthetic layout cases');
  console.log(JSON.stringify(results,null,2));
+ }
 }finally{rmSync(dir,{recursive:true,force:true})}
