@@ -1,6 +1,6 @@
 # Garciloga Orbit X — Zona de abordaje
 
-**Corte actual: 38% (19/50 checkpoints).** Código: `b990522b39c9af1970cf8936b1343465d3653a27`. Ver [Analítica empresarial e informes](BI-20261028.md). PR #284 continúa DRAFT, sin merge/deploy. Se mantienen pendientes los criterios de sesiones reales, build, navegador y dispositivo.
+**Implementación por conteo: 76,3% (29/38 entregables de código conectados); seis parciales y tres pendientes.** Verificación histórica: 38% (19/50 checkpoints originales). Son indicadores distintos, sin ponderación por tamaño y sin equivalencia a horas o preparación para producción. Ver [panel Equipos y nuevo seguimiento](TEAMS-20261028.md) e [inventario de implementación](implementation-progress.json). Código: `ea179d941cb653057e4845f772097eabb3dc9742`. PR #284 DRAFT, sin merge/deploy.
 
 ## Corte inicial histórico — 30%
 

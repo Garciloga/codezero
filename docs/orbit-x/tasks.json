@@ -1,5 +1,5 @@
 {
-  "scope": "Prompt maestro Orbit X 2026-10-28; no representa el porcentaje histórico de Prisma",
+  "scope": "Checkpoints originales de Orbit X; sus estados incluyen verificación y no representan avance de código.",
   "definition": "Checkpoint verificado, no estimación de horas ni certificación de producción. Partial y blocked no suman.",
   "total": 50,
   "verified": 19,
@@ -9,318 +9,371 @@
       "id": "OX-01",
       "phase": "Inventario y arquitectura",
       "title": "main y PR #262 verificados",
-      "status": "done"
+      "status": "done",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-02",
       "phase": "Inventario y arquitectura",
       "title": "Inventario de rutas, componentes, estilos y Android con SHA",
-      "status": "done"
+      "status": "done",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-03",
       "phase": "Inventario y arquitectura",
       "title": "Fuentes reutilizables de navegación, competencias, BI y Prisma identificadas",
-      "status": "done"
+      "status": "done",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-04",
       "phase": "Inventario y arquitectura",
       "title": "Reconciliación completa de PR abiertos",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-05",
       "phase": "Inventario y arquitectura",
       "title": "Auditoría funcional de todas las rutas y permisos",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-06",
       "phase": "Inventario y arquitectura",
       "title": "Consolidación del CSS histórico duplicado",
-      "status": "open"
+      "status": "open",
+      "implementation": "missing"
     },
     {
       "id": "OX-07",
       "phase": "Orbit X Design System",
       "title": "Tokens oficiales reutilizados sin cambiar logotipo",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-08",
       "phase": "Orbit X Design System",
       "title": "Superficies nuevas aisladas en CSS Modules",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-09",
       "phase": "Orbit X Design System",
       "title": "Tipografía global y jerarquía completa",
       "status": "partial",
-      "evidence": "Token global de titulares cambiado a Outfit; logo vectorial intacto. QA visual y fuentes compiladas pendientes."
+      "evidence": "Token global de titulares cambiado a Outfit; logo vectorial intacto. QA visual y fuentes compiladas pendientes.",
+      "implementation": "partial"
     },
     {
       "id": "OX-10",
       "phase": "Orbit X Design System",
       "title": "Accesibilidad integral y auditoría de contraste",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-11",
       "phase": "Orbit X Design System",
       "title": "Verificación visual de ambos temas",
-      "status": "blocked"
+      "status": "blocked",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-12",
       "phase": "Orbit X Design System",
       "title": "Sistema completo de animación entre módulos",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "partial"
     },
     {
       "id": "OX-13",
       "phase": "Navegación",
       "title": "Clasificación modular de destinos existentes",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-14",
       "phase": "Navegación",
       "title": "Conservación de enlaces históricos y condiciones de visibilidad",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-15",
       "phase": "Navegación",
       "title": "Selección activa con query/hash y ruta más específica",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-16",
       "phase": "Navegación",
       "title": "Búsqueda existente reutilizada con grupos autorizados",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-17",
       "phase": "Navegación",
       "title": "Persistencia e hidratación de menús en navegador",
       "status": "partial",
-      "evidence": "Persistencia corregida: solo las activaciones de summary escriben; restauración y cambio de ruta no escriben. Hidratación/alcances probados con ReactDOM + DOM simulado; navegador real pendiente."
+      "evidence": "Persistencia corregida: solo las activaciones de summary escriben; restauración y cambio de ruta no escriben. Hidratación/alcances probados con ReactDOM + DOM simulado; navegador real pendiente.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-18",
       "phase": "Navegación",
       "title": "Breadcrumbs y navegación contextual en ejecución integrada",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-19",
       "phase": "Navegación",
       "title": "Drawer, sidebar compacto y teclado en dispositivos",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented",
+      "evidence": "Panel Equipos añadido al sidebar y pestaña móvil para cuentas con organización; cuentas individuales conservan Mi ruta. Validación real en dispositivo pendiente."
     },
     {
       "id": "OX-20",
       "phase": "Inicio",
       "title": "Portada personal compacta",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-21",
       "phase": "Inicio",
       "title": "Portada de líder y empresa compacta",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-22",
       "phase": "Inicio",
       "title": "Portada operativa de plataforma compacta",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-23",
       "phase": "Inicio",
       "title": "Herramientas históricas conservadas mediante disclosures",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-24",
       "phase": "Inicio",
       "title": "Continuidad, pendientes y actividad móvil integrada",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-25",
       "phase": "Analítica",
       "title": "Siete secciones conectadas y compiladas en Next",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-26",
       "phase": "Analítica",
       "title": "Lecturas personales canónicas verificadas con sesiones",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-27",
       "phase": "Analítica",
       "title": "BI empresarial real integrado y verificado",
       "status": "partial",
-      "evidence": "BI live existente integrado con cuatro indicadores, cobertura, cortes y comparaciones canónicas; tendencia seleccionable. Pruebas aisladas con motor real y fuente/sesión sustituidas; validación con sesión y vista remotas pendiente."
+      "evidence": "BI live existente integrado con cuatro indicadores, cobertura, cortes y comparaciones canónicas; tendencia seleccionable. Pruebas aisladas con motor real y fuente/sesión sustituidas; validación con sesión y vista remotas pendiente.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-28",
       "phase": "Analítica",
       "title": "Ausencias de datos no convertidas en cero",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-29",
       "phase": "Analítica",
       "title": "Validación de secciones y periodos",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-30",
       "phase": "Analítica",
       "title": "Mapa de calor corporativo con protección contra inferencias",
-      "status": "open"
+      "status": "open",
+      "implementation": "missing"
     },
     {
       "id": "OX-31",
       "phase": "Analítica",
       "title": "Filtros autorizados por equipo, programa y posición",
       "status": "partial",
-      "evidence": "Filtros personales por equipo/programa implementados; segmentación corporativa sigue restringida."
+      "evidence": "Filtros personales por equipo/programa implementados; segmentación corporativa sigue restringida.",
+      "implementation": "partial"
     },
     {
       "id": "OX-32",
       "phase": "Analítica",
       "title": "Tendencias comparables, barras, apiladas y circular",
       "status": "done",
-      "evidence": "Gráficas personales, comparación canónica a 90 días, barras, apiladas y circular; pruebas dirigidas y SSR."
+      "evidence": "Gráficas personales, comparación canónica a 90 días, barras, apiladas y circular; pruebas dirigidas y SSR.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-33",
       "phase": "Analítica",
       "title": "Informes y exportación completa",
       "status": "partial",
-      "evidence": "CSV personal y cuatro exportaciones BI existentes (resumen/tendencia CSV/Excel) conectadas conservando el periodo; informes avanzados por equipo pendientes."
+      "evidence": "CSV personal y cuatro exportaciones BI existentes (resumen/tendencia CSV/Excel) conectadas conservando el periodo; informes avanzados por equipo pendientes.",
+      "implementation": "partial"
     },
     {
       "id": "OX-34",
       "phase": "Prisma",
       "title": "Panel con capítulos e intentos reales",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-35",
       "phase": "Prisma",
       "title": "Reutilización de proyección autorizada acotada",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-36",
       "phase": "Prisma",
       "title": "Lienzo, zoom, minimapa y arrastre con interacción validada",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented"
     },
     {
       "id": "OX-37",
       "phase": "Prisma",
       "title": "Inspector y opciones conocidas plegables",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "partial"
     },
     {
       "id": "OX-38",
       "phase": "Prisma",
       "title": "Rediseño completo del comparador existente",
       "status": "done",
-      "evidence": "Comparador reorganizado con filtros, métricas pareadas y contratos redactados; pruebas de privacidad y SSR."
+      "evidence": "Comparador reorganizado con filtros, métricas pareadas y contratos redactados; pruebas de privacidad y SSR.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-39",
       "phase": "Prisma",
       "title": "Rediseño completo del laboratorio corporativo",
       "status": "done",
-      "evidence": "Laboratorio legado/sellado y gestión con áreas navegables; cohortes protegidas, validación estricta y SSR."
+      "evidence": "Laboratorio legado/sellado y gestión con áreas navegables; cohortes protegidas, validación estricta y SSR.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-40",
       "phase": "Prisma",
       "title": "Experiencia táctil por etapas en dispositivos",
       "status": "partial",
-      "evidence": "Vista por etapas implementada sobre la proyección autorizada, rail táctil, selección/inspector compartidos y modo lienzo conservado. ReactDOM y teclado sintético PASS; validación en dispositivos pendiente."
+      "evidence": "Vista por etapas implementada sobre la proyección autorizada, rail táctil, selección/inspector compartidos y modo lienzo conservado. ReactDOM y teclado sintético PASS; validación en dispositivos pendiente.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-41",
       "phase": "Equipos",
       "title": "Roles simultáneos y lectores actuales preservados",
-      "status": "done"
+      "status": "done",
+      "implementation": "implemented"
     },
     {
       "id": "OX-42",
       "phase": "Equipos",
       "title": "Visibilidad de pares y controles en nueva experiencia",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "implemented",
+      "evidence": "Controles y tarjetas reutilizados dentro del panel Equipos; CSS compartido aislado. Estado de controles renovado al cambiar empresa/opciones; respuestas tardías no afectan al contexto nuevo. QA aislada PASS, backend remoto pendiente."
     },
     {
       "id": "OX-43",
       "phase": "Equipos",
       "title": "Dashboards jerárquicos completos Orbit X",
       "status": "done",
-      "evidence": "Jerarquía autorizada plegable con alternativa en lista; ciclos/profundidad acotados y pruebas de alcance."
+      "evidence": "Jerarquía autorizada plegable con alternativa en lista; ciclos/profundidad acotados y pruebas de alcance.",
+      "implementation": "implemented"
     },
     {
       "id": "OX-44",
       "phase": "Equipos",
       "title": "Comparativas autorizadas sin inferencia",
-      "status": "open"
+      "status": "open",
+      "implementation": "missing"
     },
     {
       "id": "OX-45",
       "phase": "Android",
       "title": "Superficies y navegación web adaptadas a móvil",
       "status": "partial",
-      "evidence": "Prisma elige etapas en ancho compacto y conserva elección manual; faltan layout/scroll medidos y pruebas Android."
+      "evidence": "Prisma elige etapas en ancho compacto y conserva elección manual; faltan layout/scroll medidos y pruebas Android.",
+      "implementation": "partial"
     },
     {
       "id": "OX-46",
       "phase": "Android",
       "title": "APK candidata compilada sin sustituir la oficial",
-      "status": "blocked"
+      "status": "blocked",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-47",
       "phase": "Android",
       "title": "Validación nativa y táctil en dispositivos",
-      "status": "blocked"
+      "status": "blocked",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-48",
       "phase": "Integración",
       "title": "Pruebas dirigidas PASS y comprobación sintáctica",
       "status": "done",
-      "evidence": "158 Node PASS; 19 SSR/adaptadores anteriores + 14 ReactDOM anteriores repetidos; 13 comprobaciones nuevas BI SSR/cliente simulado PASS. No es build ni E2E integrado."
+      "evidence": "163 Node PASS; 11 nuevas comprobaciones SSR/ReactDOM aisladas del módulo Equipos PASS; sintaxis/imports PASS. No es build ni navegador nativo.",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-49",
       "phase": "Integración",
       "title": "Capturas y QA visual integrada",
-      "status": "blocked"
+      "status": "blocked",
+      "implementation": "review_documentation_or_validation"
     },
     {
       "id": "OX-50",
       "phase": "Integración",
       "title": "Build, TypeScript integral y reconciliación final",
-      "status": "partial"
+      "status": "partial",
+      "implementation": "review_documentation_or_validation"
     }
   ],
   "previousCut": {
-    "sha": "a1c94bf8405b7f84d2320b490cc0fe7c684c0ed3",
+    "sha": "9e78ad3fdc4f97dec3762e845fea33e902c14473",
     "verified": 19,
     "percentage": 38
-  }
+  },
+  "implementationTracking": "implementation-progress.json"
 }

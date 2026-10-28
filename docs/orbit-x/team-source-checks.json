@@ -1,0 +1,27 @@
+{
+  "base": "9e78ad3fdc4f97dec3762e845fea33e902c14473",
+  "changed": [
+    "app/components/experience/orbit-team-hub.tsx",
+    "app/components/experience/peer-progress-section.tsx",
+    "app/components/experience/team-peer-visibility-control.tsx",
+    "app/components/experience/team-sharing.module.css",
+    "app/components/mobile-tabs.tsx",
+    "app/components/vivo-shell.tsx",
+    "app/teams/[organizationId]/page.tsx",
+    "docs/orbit-x/CHECKPOINT.md",
+    "docs/orbit-x/TEAMS-20261028.md",
+    "docs/orbit-x/implementation-progress.json",
+    "docs/orbit-x/qa/README.md",
+    "docs/orbit-x/qa/team-hub-qa.cjs",
+    "docs/orbit-x/tasks.json",
+    "docs/orbit-x/team-hub-qa.json",
+    "docs/orbit-x/team-source-checks.json",
+    "docs/orbit-x/team-tests.log",
+    "lib/orbit-team-hub.ts",
+    "tests/orbit-team-hub.test.mjs"
+  ],
+  "parsed": 7,
+  "status": "PASS",
+  "failures": [],
+  "limits": "Syntax/import existence and selected use-before-declaration checks only; not TypeScript semantic checking or Next build."
+}
