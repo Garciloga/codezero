@@ -1,14 +1,14 @@
 {
   "projectId": "prj_98HENNhh3gpkmSIHoultulZIz2Hq",
   "teamId": "team_PKeGpyEciQp8ytan7ib1AMtJ",
-  "deploymentId": "dpl_ATFhfozxAQVB9oUCjYFYNYq3Wfti",
-  "codeSha": "0e66913546aa15685df88cf8892b6e370976d2d9",
+  "deploymentId": "dpl_2BP69hcLnco7v8CgwjCMtwiSNT3o",
+  "codeSha": "f5a1d52f5770cb5efd4fe141fbad088095fa08db",
   "branch": "feat/detroid-chat-06-integracion",
   "environment": "preview (Vercel API target staging)",
   "buildStatus": "READY",
-  "clientReady": false,
-  "applicationStatus": "BLOCKED: Invalid API key on server-side QA access; login returns 500",
-  "baseUrl": "https://codezero-jnt9srtak-codezerov1.vercel.app",
+  "clientReady": true,
+  "applicationStatus": "READY_FOR_MANUAL_PILOT: basic anonymous/invalid-credential smoke PASS; real-account flow unverified",
+  "baseUrl": "https://codezero-b06mw2u7t-codezerov1.vercel.app",
   "qaProject": "lfbviwinvgcydgcpfezp",
   "authenticatedE2E": "DEFERRED_BY_USER; not PASS",
   "productionChanged": false,
@@ -27,35 +27,34 @@
     "CODEZERO_ROLE_TRAINING_PRODUCTION"
   ],
   "serverSecretRetrieved": false,
-  "serverSecretConfiguredForBranch": false,
-  "sharing": "Protected preview; temporary share capability not committed or distributed",
+  "serverSecretConfiguredForBranch": true,
+  "sharing": "Protected preview; temporary share URL delivered privately to owner, not committed",
   "smoke": {
-    "deployment": "dpl_ATFhfozxAQVB9oUCjYFYNYq3Wfti",
-    "base": "https://codezero-jnt9srtak-codezerov1.vercel.app",
-    "landing": {
-      "status": 200,
-      "host": "codezero-jnt9srtak-codezerov1.vercel.app",
-      "path": "/"
-    },
+    "deployment": "dpl_2BP69hcLnco7v8CgwjCMtwiSNT3o",
+    "base": "https://codezero-b06mw2u7t-codezerov1.vercel.app",
     "anonymousApi": {
       "status": 401,
       "unauthenticated": true
     },
     "invalidLogin": {
-      "status": 500,
-      "invalidCredentials": false
+      "status": 401,
+      "invalidCredentials": true
     },
     "experience": {
       "status": 200,
-      "path": "/detroid/experiencia",
       "loginRedirect": true
     },
     "tlsVerification": true,
     "authenticatedE2E": "NOT RUN (deferred by user)",
-    "status": "FAIL"
+    "status": "PASS (basic unauthenticated smoke only)"
   },
   "progress": {
     "historicalPercent": 27,
     "certified": false
+  },
+  "priorDeployment": {
+    "id": "dpl_ATFhfozxAQVB9oUCjYFYNYq3Wfti",
+    "loginStatus": 500,
+    "cause": "Invalid API key; resolved in new deployment after owner configured branch-scoped QA secret"
   }
 }
