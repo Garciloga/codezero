@@ -1,5 +1,8 @@
 const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs');
-const {load,React,dom,vendor}=require('./source-runtime.cjs');
+const {load,React,dom,vendor,override}=require('./source-runtime.cjs');
+let currentLocale='es';
+const messages=Object.fromEntries(['en','pt','fr'].map(locale=>[locale,require('../../../lib/localization/'+locale+'-client-extension.json')]));
+override('./localization/provider',{useLanguage:()=>({locale:currentLocale,t:text=>messages[currentLocale]?.[text]??text})});
 const base=path.resolve(__dirname,'../../..');
 const Heatmap=load(base+'/app/components/orbit-heatmap.tsx').default;
 const Mobility=load(base+'/app/components/orbit-mobility.tsx').default;
@@ -26,6 +29,19 @@ const renderMob=(props={})=>dom.renderToStaticMarkup(React.createElement(Mob,{da
   assert.match(html,/<table/);assert.match(html,/mobilityCards/);
   assert.match(html,/<dl>/);assert.match(html,/Comunicación QA/);assert.match(html,/No evaluable/);
   assert.ok(!html.includes('PRIVATE_PEER'));
+ });
+ await check('English, Portuguese and French render translated controls without altering personal evidence',()=>{
+  for(const [locale,expectedHeading] of [['en','My competency heatmap'],['pt','Meu mapa de competências'],['fr','Ma carte thermique des compétences']]){
+   currentLocale=locale;
+   const heat=renderHeat(),mob=renderMob();
+   assert.ok(heat.includes(expectedHeading),locale+': heatmap heading');
+   assert.ok(heat.includes(messages[locale]['Insuficiente QA']??messages[locale]['Sin evidencia suficiente']),locale+': unknown evidence');
+   assert.ok(mob.includes(messages[locale]['Puesto de referencia']),locale+': reference role label');
+   assert.ok(mob.includes(messages[locale]['Objetivos y brechas observadas']),locale+': mobility heading');
+   assert.ok(heat.includes('Comunicación QA')&&mob.includes('Comunicación QA'),locale+': personal skill names are never translated');
+   assert.ok(mob.includes('3/4'),locale+': level is unchanged');
+  }
+  currentLocale='es';
  });
  await check('Mobility disables its destination filter when the personal source is absent',()=>{
   const html=renderMob({data:null});
