@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const components=['app/components/orbit-heatmap.tsx','app/components/orbit-mobility.tsx'];
+const components=['app/components/orbit-heatmap.tsx','app/components/orbit-mobility.tsx','app/components/orbit-activity-charts.tsx','app/components/orbit-business-trends.tsx'];
 const keys=[...new Set(components.flatMap(path=>[...read(path).matchAll(/\bt\('([^']+)'\)/g)].map(match=>match[1])))];
 const languages=['en','pt','fr'];
 
 test('mobile analytics translate all authored client labels in EN, PT and FR',()=>{
- assert.ok(keys.length>=40,'all interactive and accessible controls remain in scope');
+ assert.ok(keys.length>=65,'all interactive and accessible controls remain in scope');
  for(const path of components){
   assert.match(read(path),/useLanguage/,'interactive UI must consume the real language provider');
  }
@@ -26,6 +26,20 @@ test('mobile analytics translate all authored client labels in EN, PT and FR',()
    assert.deepEqual(translatedTokens,sourceTokens,locale+': translated placeholder mismatch: '+key);
   }
  }
+});
+test('canonical BI and activity labels render in the selected locale without relabeling arbitrary user data',()=>{
+ const fixed=['Completadas','Pendientes','Sin clasificación canónica','Usuarios activos al corte','Usuarios registrados al corte','Eventos de actividad','Personas activas en plantilla','personas','eventos'];
+ for(const locale of languages){
+  const dict=JSON.parse(read('lib/localization/'+locale+'-client-extension.json'));
+  for(const label of fixed)assert.ok(typeof dict[label]==='string'&&dict[label].trim(),locale+': '+label);
+ }
+ const activity=read('app/components/orbit-activity-charts.tsx');
+ assert.match(activity,/g\.key==='unclassified'\?t\('Sin clasificación canónica'\):g\.label/);
+ assert.match(activity,/count>0\?group\.completed\/count\*100:0/,'zero-count buckets must have a finite width');
+ const bi=read('app/components/orbit-business-trends.tsx');
+ assert.match(bi,/t\(measure\.label\)/);
+ assert.match(bi,/t\(selected\.unit\)/);
+ assert.doesNotMatch(bi,/createAdminSupabase|\.rpc\(/);
 });
 test('localized personal labels never translate or reinterpret private evidence',()=>{
  const heat=read(components[0]),mob=read(components[1]);
