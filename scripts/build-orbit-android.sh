@@ -41,5 +41,30 @@ if [ ! -s "$apk_path" ]; then
   echo 'BLOCKED: debug APK is missing or empty after the Gradle build.' >&2
   exit 2
 fi
+# Verify the APK structure and declared package rather than trusting a nonempty file.
+if ! command -v unzip >/dev/null 2>&1; then
+  echo 'BLOCKED: unzip is needed to validate the debug APK archive.' >&2
+  exit 2
+fi
+if ! unzip -tqq "$apk_path" >/dev/null 2>&1; then
+  echo 'BLOCKED: generated debug APK is not a readable ZIP archive.' >&2
+  exit 2
+fi
+aapt_bin=''
+for candidate in "$sdk_root"/build-tools/*/aapt "$sdk_root"/build-tools/*/aapt.exe; do
+  if [ -x "$candidate" ]; then aapt_bin="$candidate"; fi
+done
+if [ -z "$aapt_bin" ]; then
+  echo 'BLOCKED: Android SDK build-tools/aapt is required to verify APK identity.' >&2
+  exit 2
+fi
+if ! package_info=$("$aapt_bin" dump badging "$apk_path" 2>/dev/null); then
+  echo 'BLOCKED: aapt could not inspect the debug APK manifest.' >&2
+  exit 2
+fi
+if ! printf '%s\n' "$package_info" | grep -q "^package: name='com.garciloga.android.review' "; then
+  echo 'BLOCKED: APK does not declare the isolated com.garciloga.android.review package.' >&2
+  exit 2
+fi
 echo 'Candidate: mobile/android/app/build/outputs/apk/debug/app-debug.apk'
 echo 'Review application ID: com.garciloga.android.review. No public artifact was replaced.'
