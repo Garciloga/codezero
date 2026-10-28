@@ -42,6 +42,7 @@ begin
  then raise exception 'INVALID_RESERVATION_REQUEST' using errcode='22023'; end if;
 
  -- All reservations sharing the same grant serialize on this row lock.
+ -- Checkout reservation never outlives the discount grant's own expiry.
  -- Recheck grant, membership, expiry and cap after the lock is acquired.
  select * into g from public.p0_discount_grants where id=p_grant_id for update;
  if not found then raise exception 'DISCOUNT_GRANT_NOT_FOUND' using errcode='22023'; end if;
@@ -87,7 +88,9 @@ begin
   (checkout_request_id,grant_id,user_id,plan_name,created_at,expires_at,updated_at)
  values
   (p_checkout_request_id,p_grant_id,p_actor,p_plan,
-   present_time,present_time+interval '15 minutes',present_time)
+   present_time,
+   least(present_time+interval '15 minutes',coalesce(g.expires_at,'infinity'::timestamptz)),
+   present_time)
  returning id into r.id;
  return r.id;
 end;
