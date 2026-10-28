@@ -243,3 +243,15 @@ test("F3: modified link clicks preserve the current disclosure and keyboard focu
  assert.match(testSource,/new tab \(Ctrl\)/);
  assert.match(testSource,/keyboard activation without pointer detail/);
 });
+
+
+test("F3: system Back does not touch destroyed Activity WebView and Kotlin compilation is covered",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const smoke=source("tests/orbit-x-f3-kotlin-back.test.mjs");
+ const method=native.slice(native.indexOf("private fun navigateBack()"),native.indexOf("@Deprecated(\"Usado para Android 12"));
+ assert.match(method,/if \(isFinishing \|\| isDestroyed\) return\s*if \(!::browser\.isInitialized\)/);
+ assert.match(smoke,/const methods=source\.slice\(start,end\)/);
+ assert.match(smoke,/spawnSync\('kotlinc'/);
+ assert.match(smoke,/KOTLIN_BACK_PASS=12/);
+ assert.match(smoke,/destroyed activity ignores new Back callback/);
+});
