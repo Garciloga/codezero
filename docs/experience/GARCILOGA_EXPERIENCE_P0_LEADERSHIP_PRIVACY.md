@@ -52,3 +52,27 @@ Una foto permite reconocer a la persona; el propietario debe actualizar el aviso
 
 ## Control de publicación
 QA/E2E completos no son exigencia de entrada a Sala, **pero no publicar visibilidad de datos entre compañeros sin validar controles de autorización y consentimiento/aviso de privacidad**. PR #282 permanece DRAFT, sin fusionar a #267 ni main y sin tocar Supabase remoto/Stripe/producción.
+
+## Ejecución real 28-oct-2026 · entorno de pruebas, no producción
+
+### Supabase QA
+- Proyecto `garciloga-qa` (ref `lfbviwinvgcydgcpfezp`). Migración aplicada correctamente con nombre `garciloga_experience_team_peer_progress_visibility`, versión `20261028105117`.
+- Lectura después de aplicar: columnas `peer_progress_visible` (NOT NULL, DEFAULT FALSE), `peer_progress_changed_by`, `peer_progress_changed_at` presentes. Ambas funciones registradas, configuración `search_path=''`, ejecución `authenticated=true`, `anon=false`. Lectura sin sesión: cero filas.
+- Prueba transaccional SQL sobre un equipo temporal de QA: **PASS sin errores** para apagado inicial, activación por owner, lectura por compañero del mismo equipo, ausencia de acceso de otro equipo, denegación de cambio por tercero y revocación al desactivar.
+- Ejecución contenida en `BEGIN`/ `ROLLBACK`; comprobación independiente posterior: **0 equipos de QA** (los registros de prueba no persistieron).
+- Esta prueba es de contrato SQL con JWT simulado desde el propio Postgres. No sustituye pruebas HTTP con sesiones reales ni auditoría de RLS sobre todos los perfiles.
+
+### Advertencias de seguridad abiertas
+- Supabase Security Advisor informó **2 advertencias `authenticated_security_definer_function_executable`** en las dos funciones RPC. El acceso `authenticated` es deliberado y cada función valida autorización, pero su combinación con `SECURITY DEFINER` requiere revisión de seguridad y prueba de acceso real antes de activar la función públicamente.
+- Guía del asesor: https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
+- Mantener este punto como bloqueo de publicación; no suprimir, no dar por aprobado implícitamente.
+
+### Preparación de compilación
+- Script sin GitHub Actions: `node scripts/garciloga-experience-p0-build.mjs`, opcional `--web-only` o `--android-only`.
+- Ejecuta contratos Node, TypeScript y `next build`; Android `testDebugUnitTest` y `assembleDebug`, emite `reports/experience-p0/build-report.json` y SHA256 de APK debug, sin copiar binarios a carpeta pública.
+- `lib/leadership-progress.ts` original de rama: comprobación `tsc --noEmit --strict` **PASS** en entorno local aislado y las cuatro pruebas de jerarquía **4/4 PASS**, verificada huella git de fichero original.
+- **NO ejecutados aún** el typecheck completo, `next build`, Gradle, APK ni tests HTTP: el entorno local de este chat no puede clonar el repositorio privado (DNS bloqueado), no dispone del checkout completo ni SDK Android. No hay nuevo APK válido para distribuir.
+- CI de GitHub no reporta ejecuciones asociadas al HEAD del PR #282; no confundir con PASS.
+
+### Política
+No aplicar migración en proyecto `codezero` de producción, no fusionar #282, no hacer deploy de Vercel ni reemplazar la APK 1.3.0 sin autorización de publicación. Los controles de privacidad y firma nativa son puertas de salida aunque QA/E2E integrales no sean requisito de Sala.
