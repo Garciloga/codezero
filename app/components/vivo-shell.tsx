@@ -347,7 +347,7 @@ export default function VivoShell({
         <OrbitContext groups={groups} path={path}/>
         <PageMotion>{children}</PageMotion>
       </div>
-      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} />
+      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
     </div>
   );
 }
