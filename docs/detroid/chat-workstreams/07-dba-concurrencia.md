@@ -180,3 +180,22 @@ node .\scripts\detroid-dba-gate.mjs --contracts-only
 - **Corrección en la rama:** `container="detroid-dba-test-${BASHPID}"`; Bash define `BASHPID` como identificador numérico de proceso, de modo que se respeta el patrón `detroid-dba-test-[0-9]+` que exige el validador de conexiones del runner.
 - Se agregaron asserts de regresión para requerir el identificador de proceso y rechazar la versión terminada en `$`. Los **dos casos** de la suite de aislamiento fueron re-ejecutados en un evaluador JavaScript sobre el contenido actual de GitHub y dieron **2/2 PASS**. No equivalen a ejecutar Docker.
 - **Siguiente prueba pendiente:** `git pull --ff-only` y lanzar el runner desde la carpeta `garciloga-qa-local/codezero` de PowerShell. Conservar PR DRAFT hasta pruebas de SQL/PGlite independientes.
+
+## Evidencia confirmada por ejecución local Windows · 28/10/2026
+
+**Fuente de evidencia:** captura de PowerShell compartida por el usuario tras ejecutar `bash ./scripts/detroid-dba-disposable-postgres.sh` desde `garciloga-qa-local/codezero`. Esta ejecución se hizo en la máquina del usuario, no en el entorno del asistente; el registro corresponde a la salida visible del terminal, no a una reejecución independiente por CI.
+
+| Puerta | Salida visible | Estado |
+| --- | --- | --- |
+| PGlite / Node test runner | `tests 39`, `pass 39`, `fail 0`, `cancelled 0`, `skipped 0` | **PASS (captura local)** |
+| Guardas de upgrade QA | Preserva intentos y permisos, rechaza historial incompleto, drift de columnas, RLS desactivado y grants inesperados | **PASS (tests incluidos)** |
+| Reversión | Rechaza función no actualizada; prueba de upgrade/rollback y preservación de evidencia incluida en suite | **PASS (tests incluidos)** |
+| PostgreSQL 17 local / `psql` procesos independientes | `PASS: independent psql processes; 1/12 insert, 1/12 CAS, single revision and command, invalid requestId rejected` | **PASS (captura local)** |
+| Ejecutador total | `PASS: local disposable PostgreSQL and PGlite gates completed` | **PASS (captura local)** |
+| CI en GitHub Actions | No se ejecutó; la evidencia proviene de ejecución local | **NOT RUN** |
+| Migración sobre Supabase QA remoto | No se aplicó actualización ni se reparó historial | **NOT RUN / pendiente reconciliación** |
+| Producción, Stripe, `main`, PR #262 | No se autorizó cambio alguno | **SIN CAMBIOS** |
+
+Se observaron warnings Node `MODULE_TYPELESS_PACKAGE_JSON` en TypeScript; **no** detuvieron las pruebas y no equivalen a un error de runtime del módulo.
+
+**Criterio de avance:** se levanta el bloqueo de ejecución de PGlite y PostgreSQL local independientes. Se mantiene pendiente el control DBA de compatibilidad de historial de migraciones ya existente en QA, el plan validado de upgrade remoto y el permiso expreso para aplicarlo; **no** afirmar que se certificó la aplicación de la migración en QA ni adelantar despliegue. PR #276 y PR principal #262 se conservan en DRAFT.
