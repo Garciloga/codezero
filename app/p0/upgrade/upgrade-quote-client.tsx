@@ -36,7 +36,7 @@ export default function UpgradeQuoteClient(){
   {quote&&!loading&&<div style={{display:'grid',gap:14}}>
    <p><span className="pill">Starter → Pro</span> · Sin cambio de periodo de facturación</p>
    <div className="grid grid2">
-    <div className="card"><p className="muted">Crédito estimado por plan actual</p><h3>{toMoney(quote.creditCents,quote.currency)}</h3></div>
+    <div className="card"><p className="muted">Crédito estimado por plan actual</p><h3>{toMoney(Math.abs(quote.creditCents),quote.currency)}</h3><p className="muted">Este importe se descuenta de la factura estimada.</p></div>
     <div className="card"><p className="muted">Cargo proporcional del nuevo plan</p><h3>{toMoney(quote.additionalChargeCents,quote.currency)}</h3></div>
     <div className="card"><p className="muted">Total de factura estimada</p><h3>{toMoney(quote.totalCents,quote.currency)}</h3></div>
     <div className="card"><p className="muted">Importe estimado a pagar</p><h3>{toMoney(quote.amountDueCents,quote.currency)}</h3></div>
