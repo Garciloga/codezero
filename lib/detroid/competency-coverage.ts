@@ -2,6 +2,7 @@ import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {canonicalCompetencyView} from './competency-view.ts';
 import type {DecisionSignalScope} from './decision-signals.ts';
 import type {ReviewedCompetencyLink} from './reviewed-competency-links.ts';
+import {utcAfter} from './utc-precision.ts';
 export type CoverageState='sufficient'|'incomplete'|'pending_review'|'no_evidence';
 const isTimestamp=(value:unknown):value is string=>
  typeof value==='string'&&
@@ -36,7 +37,7 @@ export function diagnoseCompetencyCoverage(
       ? link.reviewId!==null||link.reviewRevision!==null||link.reviewedAt!==null
       : !link.reviewId?.trim()||!Number.isSafeInteger(link.reviewRevision)||
         (link.reviewRevision??0)<1||!isTimestamp(link.reviewedAt)||
-        Date.parse(link.reviewedAt)>Date.parse(view.readAt)))
+        utcAfter(link.reviewedAt,view.readAt)))
    throw Error('INVALID_DETROID_COVERAGE_LINK');
   candidateKeys.add(link.candidateKey);
  }
@@ -62,7 +63,7 @@ export function diagnoseCompetencyCoverage(
     row.evidenceCount!==row.sourceRefs.length||
     row.independentCaseCount>row.evidenceCount||
     (row.lastReviewedAt!==null&&(!isTimestamp(row.lastReviewedAt)||
-      Date.parse(row.lastReviewedAt)>Date.parse(view.readAt)))||
+      utcAfter(row.lastReviewedAt,view.readAt)))||
     (row.validatedLevel!==null&&row.validatedLevel>=3&&
       (row.independentCaseCount<3||row.lastReviewedAt===null)))
     throw Error('INVALID_CANONICAL_VIEW');
