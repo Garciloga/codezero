@@ -71,7 +71,7 @@ export function csvCell(value:string|number|null){
  const safe=/^\s*[=+@-]/u.test(clean)?"'"+clean:clean;
  return '"'+safe.replace(/"/g,'""')+'"';
 }
-export function personalAnalyticsCsv({readAt,progressAvailable,evidenceAvailable,row}:{readAt:string;progressAvailable:boolean;evidenceAvailable:boolean;row:PersonalRow|undefined}){
+export function personalAnalyticsRows({readAt,progressAvailable,evidenceAvailable,row}:{readAt:string;progressAvailable:boolean;evidenceAvailable:boolean;row:PersonalRow|undefined}){
  const rows:(string|number|null)[][]=[['Garciloga · informe personal autorizado'],['Fecha de consulta',readAt],
   ['Alcance','Mi información personal; no incluye datos de compañeros ni decisiones privadas de Prisma'],
   ['Indicador','Valor'],['Actividades asignadas',progressAvailable&&row?row.total:null],
@@ -79,5 +79,11 @@ export function personalAnalyticsCsv({readAt,progressAvailable,evidenceAvailable
   [],['Competencia','Nivel con evidencia suficiente /4','Evidencias consideradas','Nivel objetivo /4']];
  if(evidenceAvailable&&row)for(const c of row.competencies)rows.push([c.name,c.count>=3?c.level:null,c.count,c.expected]);
  rows.push([],['Nota','Los valores vacíos no equivalen a cero. La formación y la simulación no constituyen una certificación ni una decisión laboral.']);
+ return rows;
+}
+
+/** Spreadsheet and CSV exports share a single explicit personal-data allowlist. */
+export function personalAnalyticsCsv(input:Parameters<typeof personalAnalyticsRows>[0]){
+ const rows=personalAnalyticsRows(input);
  return '\ufeff'+rows.map(values=>values.map(csvCell).join(',')).join('\r\n')+'\r\n';
 }
