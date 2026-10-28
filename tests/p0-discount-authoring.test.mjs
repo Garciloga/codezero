@@ -26,3 +26,12 @@ test('authoring rejects unsupported values, spoofed target scopes and stale date
  {...grant,maxRedemptions:0}
  ])assert.throws(()=>parseDiscountAuthoringInput(candidate,now));
 });
+
+test('owner authoring requires complete canonical 36-character UUID for request and recipient',()=>{
+ const valid=parseDiscountAuthoringInput(grant,now);
+ assert.equal(valid.requestId,a);
+ assert.equal(valid.userId,b);
+ const truncated='11111111-1111-4111-111111111111';
+ assert.throws(()=>parseDiscountAuthoringInput({...grant,requestId:truncated},now),/INVALID_REQUEST_ID/);
+ assert.throws(()=>parseDiscountAuthoringInput({...grant,userId:truncated},now),/INVALID_RECIPIENT/);
+});
