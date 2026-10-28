@@ -27,6 +27,7 @@ create table if not exists public.p0_discount_grants (
 );
 alter table public.p0_discount_grants enable row level security;
 revoke all on table public.p0_discount_grants from anon, authenticated;
+grant select, insert, update on table public.p0_discount_grants to service_role;
 create index if not exists p0_discount_user_idx on public.p0_discount_grants (target_user_id, plan_name, starts_at) where active;
 create index if not exists p0_discount_team_idx on public.p0_discount_grants (organization_id, plan_name, starts_at) where active;
 -- Intentional zero user-facing policies: owner-only trusted service adapter (not implemented).
@@ -76,6 +77,8 @@ create table if not exists public.p0_discount_grant_events (
 );
 alter table public.p0_discount_grant_events enable row level security;
 revoke all on table public.p0_discount_grant_events from anon, authenticated;
+grant select, insert on table public.p0_discount_grant_events to service_role;
+grant usage, select on sequence public.p0_discount_grant_events_id_seq to service_role;
 
 create or replace function public.p0_discount_grant_create(
  p_actor uuid,p_grant_id uuid,p_scope text,p_user uuid,p_organization uuid,p_plan text,
@@ -110,13 +113,13 @@ begin
  get diagnostics changed = row_count;
  if changed=0 then
    if not exists(select 1 from public.p0_discount_grants g
-    where g.id=p_grant_id and g.created_by=p_actor and g.scope=p_scope
+    where g.id=p_grant_id and g.active=true and g.created_by=p_actor and g.scope=p_scope
      and g.target_user_id is not distinct from p_user
      and g.organization_id is not distinct from p_organization
      and g.plan_name=p_plan and g.percent_off=p_percent and g.stripe_coupon_id=p_coupon
      and g.starts_at=p_start and g.expires_at is not distinct from p_end
      and g.max_redemptions is not distinct from p_max)
-   then raise exception 'IDEMPOTENCY_PAYLOAD_CONFLICT' using errcode='23505'; end if;
+   then raise exception 'IDEMPOTENCY_PAYLOAD_CONFLICT_OR_REVOKED' using errcode='23505'; end if;
    return p_grant_id;
  end if;
  insert into public.p0_discount_grant_events(grant_id,actor_id,action)
