@@ -1,22 +1,39 @@
-import {parseOrbitAnalyticsQuery,personalAnalyticsCsv} from './orbit-analytics-view.ts';
+import {parseOrbitAnalyticsQuery,personalAnalyticsCsv,personalAnalyticsRows} from './orbit-analytics-view.ts';
+import {xlsxTable} from './business-intelligence/export.mjs';
 type Filters=ReturnType<typeof parseOrbitAnalyticsQuery>;
 type PersonalReport=Parameters<typeof personalAnalyticsCsv>[0];
 export class OrbitReportError extends Error{
  status:401|403|503;
  constructor(status:401|403|503){super('PERSONAL_REPORT_UNAVAILABLE');this.status=status;}
 }
-/** No user/org identities are accepted here. The reader must derive the actor from its live session. */
+/** The same session-derived, self-only reader feeds CSV and real XLSX.
+ * A caller may choose only format and personal filters, never user/tenant IDs. */
 export async function personalReportResponse(url:URL,read:(filters:Filters)=>Promise<PersonalReport>){
- const headers={'Cache-Control':'private, no-store, max-age=0','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff'};
- let filters:Filters;
+ const headers={'Cache-Control':'private, no-store, max-age=0','Vary':'Cookie','X-Robots-Tag':'noindex, nofollow, noarchive','X-Content-Type-Options':'nosniff'};
+ let filters:Filters,format:'csv'|'xlsx';
  try{
   const query:Record<string,string|string[]>={};
   for(const [key,value] of url.searchParams){if(Object.hasOwn(query,key))throw Error('DUPLICATE_FILTER');query[key]=value;}
+  const requested=query.format??'csv';
+  if(requested!=='csv'&&requested!=='xlsx')throw Error('INVALID_REPORT_FORMAT');
+  format=requested;
+  delete query.format;
   filters=parseOrbitAnalyticsQuery(query);if(filters.company)throw Error('PERSONAL_SCOPE_ONLY');
  }catch{return Response.json({error:'Filtros no válidos para el informe personal.'},{status:400,headers});}
  try{
   const report=await read(filters);
-  return new Response(personalAnalyticsCsv(report),{headers:{...headers,'Content-Type':'text/csv; charset=utf-8','Content-Disposition':'attachment; filename="garciloga-informe-personal.csv"'}});
+  if(format==='xlsx'){
+   const rows=personalAnalyticsRows(report);
+   // Keep the same columns/data whitelist as CSV. A literal inlineStr never
+   // becomes a formula even if a competency title begins with =,+,- or @.
+   const body=xlsxTable(rows,{sheetName:'Informe personal',widths:[50,72,30,32]});
+   return new Response(new Uint8Array(body),{headers:{...headers,
+    'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'Content-Disposition':'attachment; filename="garciloga-informe-personal.xlsx"'}});
+  }
+  return new Response(personalAnalyticsCsv(report),{headers:{...headers,
+   'Content-Type':'text/csv; charset=utf-8',
+   'Content-Disposition':'attachment; filename="garciloga-informe-personal.csv"'}});
  }catch(error){const status=error instanceof OrbitReportError?error.status:503;
   return Response.json({error:'El informe personal no está disponible.'},{status,headers});
  }
