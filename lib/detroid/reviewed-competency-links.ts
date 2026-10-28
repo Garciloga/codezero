@@ -22,11 +22,14 @@ export type ReviewedCompetencyLink={
 };
 const sameScope=(userId:string,organizationId:string|null,scope:DecisionSignalScope)=>
  userId===scope.userId&&organizationId===scope.organizationId;
+// Date.parse truncates microseconds; normalize to six digits before comparison.
+const preciseTime=(value:string)=>value.replace(/(?:\.(\d{1,6}))?Z$/,
+ (_full, fraction:string|undefined)=>`.${(fraction??'').padEnd(6,'0')}Z`);
 const validDate=(value:string,now:Date)=>typeof value==='string'
  &&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?Z$/.test(value)
  &&!value.startsWith('0000')&&Number.isFinite(Date.parse(value))
  &&new Date(value).toISOString().slice(0,19)===value.slice(0,19)
- &&Date.parse(value)<=now.getTime();
+ &&preciseTime(value)<=preciseTime(now.toISOString());
 
 /** Latest human correction wins. Reviewed-for-consideration is NOT a score:
  * only the existing academic pipeline may persist valid CompetencyEvidence. */
@@ -78,7 +81,7 @@ export function reviewedCompetencyLinks(
  for(const [key,history] of revisions){
   const ordered=[...history.values()].sort((a,b)=>a.revision-b.revision);
   for(let i=1;i<ordered.length;i++){
-   if(Date.parse(ordered[i].reviewedAt)<Date.parse(ordered[i-1].reviewedAt))
+   if(preciseTime(ordered[i].reviewedAt)<preciseTime(ordered[i-1].reviewedAt))
     throw Error('INCONSISTENT_REVIEW_CHRONOLOGY');
   }
   latest.set(key,ordered[ordered.length-1]);
