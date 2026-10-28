@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "ea1b090ad3701d36a2dde236d64fca4b63e7e8c3"
+    "commit": "5df292f458190032d222ce63d5a634875da444d9"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -18,9 +18,9 @@
   },
   "proof": {
     "method": "SHA-exact recursive GitHub trees at untruncated pinned commits",
-    "changed": 36,
+    "changed": 37,
     "same": 20,
-    "missing": 11,
+    "missing": 12,
     "divergent": 5,
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
@@ -30,13 +30,13 @@
   "missing": [
     {
       "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
-      "from": "63ec84e4a2ff09476ed520be544028a94020c508",
+      "from": "dbdd001c83bc3bc361f704e8f5c8c59a7c2cfff7",
       "action": "PRESERVE_AS_PROVENANCE_ONLY",
       "reason": "This frozen manifest is not a source artifact for runtime integration."
     },
     {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "56254db15d804a340905a224a182c961a495bc85",
+      "from": "4713766251013f83f02abd1f4bef5eef5c5aae35",
       "action": "COPY_AS_REPORT",
       "reason": "Handoff provenance and original tests"
     },
@@ -57,6 +57,12 @@
       "from": "29e51ee1a06b92fe9b05faab4c84b9236dad9585",
       "action": "OPTIONAL_DEVELOPER_GATE",
       "reason": "Read-only SHA preflight for integration; do not ship to public runtime."
+    },
+    {
+      "path": "tests/detroid-attempt-lifecycle-access.test.mjs",
+      "from": "7a5373bb10b40c8072ca64210eb89bf8a79c2436",
+      "action": "IMPORT_WITH_LIVE_ACCESS_RECHECK",
+      "reason": "Twelve regression cases for read revocation and start authorization across asynchronous scenario resolution; QA locally used small auxiliary stubs."
     },
     {
       "path": "tests/detroid-comparison-final-access.test.mjs",
@@ -98,9 +104,9 @@
   "different": [
     {
       "path": "lib/detroid/attempt-service.ts",
-      "from": "f7fb12c083ea09dcee56754a34daddfcd90348ad",
-      "action": "RECONCILE_LEGACY_EXPLORE_AUTH",
-      "reason": "Existing live exploration route must revalidate read, decide, actor and stored snapshot after asynchronous allowExploration policy. Keep original route shape.",
+      "from": "6e67c6fe8d490a53c89a5d20decc81d08764c5de",
+      "action": "RECONCILE_LIVE_ACCESS_AND_LEGACY_EXPLORATION",
+      "reason": "Supersedes prior front1 attempt-service fix; now strict active/read checks and post-scenario authorization plus legacy exploration rechecks. Do not override unrelated modifications in front6 without diff.",
       "destination": "dfb69b45c796862bad9573f39b07b33186fb01db"
     },
     {
