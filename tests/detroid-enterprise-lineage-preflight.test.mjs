@@ -13,7 +13,7 @@ function fixture(){
   decisions:[{userId:'member_1',command:{requestId:'decision_a'}},{userId:'member_2',command:{requestId:'decision_b'}}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',submissions:[
   {participantId:'member_1',status:'reviewed',deliverables:[{id:'del_1',kind:'analysis',body:'Reviewed fictional decision and context.',decisionSequences:[1]}],
-   review:{outcome:'reviewed',reviewerId:'reviewer_1',rubricFindings:[{rubricId:'reasoning'}]}},
+   review:{outcome:'reviewed',reviewerId:'reviewer_1',notes:'Fictional coaching feedback after human review.',rubricFindings:[{rubricId:'reasoning',finding:'supported',observation:'Fictional evidence supports this decision.'}],learningNotes:['Refine communication during handoff.'],developmentActions:[{activityKey:'training_1',rationale:'Practice coordination consistently.'}]}},
   {participantId:'member_2',status:'submitted',deliverables:[{id:'del_2',kind:'action_plan',body:'Reviewed fictional follow-up and next steps.',decisionSequences:[2]}],review:null}
  ]};
  return {editorial,assignment,evaluation};
@@ -112,4 +112,47 @@ test('rejects a persisted evaluation journal without any participant submission'
 test('rejects an empty evaluation journal instead of treating it as missing evaluation',()=>{
  const f=fixture();f.evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',submissions:[]};
  assert.equal(result(f).status,'blocked');
+});
+
+
+test('review without substantive notes is rejected before interpreting human approval',()=>{
+ const f=fixture();delete f.evaluation.submissions[0].review.notes;
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('review with invalid notes or personal contacts is rejected',()=>{
+ for(const notes of ['short','Feedback shared at https://example.com','A'.repeat(1201)]){
+  const f=fixture();f.evaluation.submissions[0].review.notes=notes;
+  assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+ }
+});
+test('forged rubric finding without observation or recognized finding is rejected',()=>{
+ for(const patch of [{observation:undefined},{finding:'certified'},{observation:'brief'},{observation:'Reach me at help@example.com'}]){
+  const f=fixture();Object.assign(f.evaluation.submissions[0].review.rubricFindings[0],patch);
+  assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+ }
+});
+test('review learning notes must be a bounded privacy-safe array',()=>{
+ for(const notes of [undefined,['too short'],['This is my employee review at jane@example.com'],Array(9).fill('Fictional development action')]){
+  const f=fixture();f.evaluation.submissions[0].review.learningNotes=notes;
+  assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+ }
+});
+test('review development recommendations reject invented identifiers and duplicate actions',()=>{
+ for(const actions of [undefined,[{activityKey:'unsafe activity',rationale:'Practice coordination consistently.'}],[{activityKey:'training_1',rationale:'too short'}],Array(9).fill({activityKey:'different_1',rationale:'Practice coordination consistently.'})]){
+  const f=fixture();f.evaluation.submissions[0].review.developmentActions=actions;
+  assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+ }
+});
+test('duplicate training activity suggestions cannot be stored in a human review',()=>{
+ const f=fixture();const actions=f.evaluation.submissions[0].review.developmentActions;
+ actions.push({...actions[0]});
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
+});
+test('complete human review with training and learning notes remains compatible',()=>{
+ const f=fixture();assert.deepEqual(result(f),{status:'compatible',failures:[]});
+});
+test('needs_changes review also requires complete rubric content and coaching notes',()=>{
+ const f=fixture();const s=f.evaluation.submissions[0];s.status='needs_changes';s.review.outcome='needs_changes';
+ assert.deepEqual(result(f),{status:'compatible',failures:[]});s.review.rubricFindings[0].finding='certified';
+ assert.ok(result(f).failures.includes('INVALID_REVIEW_RUBRICS'));
 });
