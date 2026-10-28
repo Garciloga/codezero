@@ -41,3 +41,8 @@ El proyecto aislado **garciloga-qa** tiene `organizations`, `organization_member
 ## Evidencia y puerta
 
 El adaptador cumple pruebas unitarias de contrato en copia aislada. Esto NO acredita compilación de Next, acceso Prisma server-only ni QA end-to-end. **Zona de abordaje: todavía bloqueada.**
+
+
+## Refinamiento de integridad de indicadores
+
+El view model Starter bloquea además evidencias sin `organizationId` explícito, identidad de empresa inválida, completaciones/observaciones fechadas en el futuro y deduplicados inestables de evidencias académicas. El contador de capítulos se mantiene basado solo en contenido realmente publicado, nunca en índices editoriales. Tres pruebas regresivas adicionales PASS en Node aislado. Esto sigue siendo un adaptador puro, **no integrado aún a la sesión server-only de PR #262**.
