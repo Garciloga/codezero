@@ -1,0 +1,81 @@
+{
+  "scope": "Actual React SSR with Next Link/icons and server dependencies stubbed; no browser hydration, real sessions, database or Android.",
+  "checks": [
+    {
+      "name": "React SSR: management has four synchronized areas without running actions",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: comparator ready uses redacted DTO and descriptive controls",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: denied comparator with stale payload exposes no prior attempt identifiers",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: invalid raw reason is not serialized",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: suppressed sealed cohort draws no numerical progress or hidden identifiers",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: only released coarse metric receives a progress control",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: malformed sealed data fail closed with accessible status",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: unknown mobility remains unavailable",
+      "status": "PASS"
+    },
+    {
+      "name": "React SSR: no assignments do not produce an empty denominator ring",
+      "status": "PASS"
+    },
+    {
+      "name": "Server adapter: unauthenticated export is denied before data read",
+      "status": "PASS"
+    },
+    {
+      "name": "Server adapter: inactive export is denied before data read",
+      "status": "PASS"
+    },
+    {
+      "name": "Server adapter: only the actor from the session can populate the report",
+      "status": "PASS"
+    },
+    {
+      "name": "Server adapter: partial source does not return a downloadable complete report",
+      "status": "PASS"
+    },
+    {
+      "name": "Server adapter: corporate scope cannot enter personal export",
+      "status": "PASS"
+    },
+    {
+      "name": "Analytics SSR: scope switching is separate from personal team/program filters",
+      "status": "PASS"
+    },
+    {
+      "name": "Analytics SSR: missing personal row does not claim zero overdue work",
+      "status": "PASS"
+    },
+    {
+      "name": "Analytics SSR: unauthorized corporate scope fails before personal data read",
+      "status": "PASS"
+    },
+    {
+      "name": "Analytics SSR: real corporate source failure stays unavailable and never becomes a demonstration",
+      "status": "PASS"
+    },
+    {
+      "name": "Leadership SSR: own route stays separate and only authorized people are rendered",
+      "status": "PASS"
+    }
+  ]
+}

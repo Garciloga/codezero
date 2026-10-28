@@ -2,8 +2,8 @@
   "scope": "Prompt maestro Orbit X 2026-10-28; no representa el porcentaje histórico de Prisma",
   "definition": "Checkpoint verificado, no estimación de horas ni certificación de producción. Partial y blocked no suman.",
   "total": 50,
-  "verified": 15,
-  "percentage": 30,
+  "verified": 19,
+  "percentage": 38,
   "tasks": [
     {
       "id": "OX-01",
@@ -57,7 +57,8 @@
       "id": "OX-09",
       "phase": "Orbit X Design System",
       "title": "Tipografía global y jerarquía completa",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "Token global de titulares cambiado a Outfit; logo vectorial intacto. QA visual y fuentes compiladas pendientes."
     },
     {
       "id": "OX-10",
@@ -189,19 +190,22 @@
       "id": "OX-31",
       "phase": "Analítica",
       "title": "Filtros autorizados por equipo, programa y posición",
-      "status": "open"
+      "status": "partial",
+      "evidence": "Filtros personales por equipo/programa implementados; segmentación corporativa sigue restringida."
     },
     {
       "id": "OX-32",
       "phase": "Analítica",
       "title": "Tendencias comparables, barras, apiladas y circular",
-      "status": "open"
+      "status": "done",
+      "evidence": "Gráficas personales, comparación canónica a 90 días, barras, apiladas y circular; pruebas dirigidas y SSR."
     },
     {
       "id": "OX-33",
       "phase": "Analítica",
       "title": "Informes y exportación completa",
-      "status": "partial"
+      "status": "partial",
+      "evidence": "CSV personal protegido implementado; informes empresariales reutilizan BI. Informes avanzados por equipo pendientes."
     },
     {
       "id": "OX-34",
@@ -231,13 +235,15 @@
       "id": "OX-38",
       "phase": "Prisma",
       "title": "Rediseño completo del comparador existente",
-      "status": "open"
+      "status": "done",
+      "evidence": "Comparador reorganizado con filtros, métricas pareadas y contratos redactados; pruebas de privacidad y SSR."
     },
     {
       "id": "OX-39",
       "phase": "Prisma",
       "title": "Rediseño completo del laboratorio corporativo",
-      "status": "open"
+      "status": "done",
+      "evidence": "Laboratorio legado/sellado y gestión con áreas navegables; cohortes protegidas, validación estricta y SSR."
     },
     {
       "id": "OX-40",
@@ -261,7 +267,8 @@
       "id": "OX-43",
       "phase": "Equipos",
       "title": "Dashboards jerárquicos completos Orbit X",
-      "status": "partial"
+      "status": "done",
+      "evidence": "Jerarquía autorizada plegable con alternativa en lista; ciclos/profundidad acotados y pruebas de alcance."
     },
     {
       "id": "OX-44",
@@ -290,8 +297,9 @@
     {
       "id": "OX-48",
       "phase": "Integración",
-      "title": "54 pruebas dirigidas PASS y comprobación sintáctica",
-      "status": "done"
+      "title": "Pruebas dirigidas PASS y comprobación sintáctica",
+      "status": "done",
+      "evidence": "144 pruebas Node PASS; 19 comprobaciones React SSR/adaptadores simulados PASS; no es E2E integrado."
     },
     {
       "id": "OX-49",
@@ -305,5 +313,10 @@
       "title": "Build, TypeScript integral y reconciliación final",
       "status": "partial"
     }
-  ]
+  ],
+  "previousCut": {
+    "sha": "14163b6de962255c8f0bd3dbfc1064f4a30789a9",
+    "verified": 15,
+    "percentage": 30
+  }
 }

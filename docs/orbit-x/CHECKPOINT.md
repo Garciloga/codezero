@@ -1,5 +1,9 @@
 # Garciloga Orbit X — Zona de abordaje
 
+**Corte actual: 38% (19/50 checkpoints).** Ver [continuación y validación](CONTINUATION-20261028.md). PR #284 continúa DRAFT, sin merge/deploy.
+
+## Corte inicial histórico — 30%
+
 Fecha: 28 de octubre de 2026, America/Mexico_City.
 Rama: `feat/orbit-x-integral-20261028`.
 Base remota: `59387850a9ace2fa2a8c97e5a95df7294fa77a31`.

@@ -88,6 +88,9 @@ export default function ManagementWorkbench({organizations,initial}:{organizatio
  const formatted=(value:unknown,keys:string[])=>rows(value).map(r=>keys.map(k=>text(r[k])).join('|')).join('\n');
  return <LocalizedContent><div className={styles.root}>
   <header><p>GARCILOGA · PRISMA</p><h1>Laboratorio corporativo</h1><p>Casos ficticios, revisión humana y acceso por organización. Publicar aquí no concede competencias ni certificaciones.</p></header>
+  <nav className={styles.areas} aria-label="Áreas del laboratorio">
+   {([['company','Empresas ficticias','Contexto y retos del caso'],['scenario','Escenarios','Diseño y revisión humana'],['team','Simulaciones de equipo','Asignaciones y decisiones propias'],['evaluation','Entregables y revisión','Evidencias y devolución humana']] as const).map(([value,title,description])=><button type="button" key={value} disabled={blocked} aria-pressed={kind===value} onClick={()=>changeKind(value)}><strong>{title}</strong><small>{description}</small></button>)}
+  </nav>
   <p role="status" aria-live="polite">{message}</p>
   {pending&&!busy&&<div className={styles.card}><p>Hay una solicitud sin confirmación.</p><button type="button" onClick={()=>void run(pending)}>Reintentar la misma operación</button></div>}
   <form onSubmit={submit}><fieldset disabled={blocked} className={styles.card}>

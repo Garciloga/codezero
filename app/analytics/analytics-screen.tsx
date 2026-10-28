@@ -4,10 +4,15 @@ import {accountNavigation} from '../../lib/organization-server';
 import {loadHomeInsights} from '../../lib/home-insights-server';
 import {localeContext} from '../../lib/localization/server';
 import {dashboardAvailability} from '../../lib/dashboard-availability';
-import {ANALYTICS_SECTIONS,analyticsPeriod,type AnalyticsSection} from '../../lib/orbit-analytics';
+import {ANALYTICS_SECTIONS,type AnalyticsSection} from '../../lib/orbit-analytics';
 import {COMPETENCIES} from '../../lib/competency-matrix';
 import {loadBIReport,parseBIQuery,BIRequestError} from '../../lib/business-intelligence/source';
 import type {BIReport} from '../../lib/business-intelligence/engine.mjs';
+import {parseOrbitAnalyticsQuery,personalActivityCharts,personalMobility} from '../../lib/orbit-analytics-view';
+import {positionProgram} from '../../lib/position-curriculum';
+import OrbitActivityCharts from '../components/orbit-activity-charts';
+import OrbitMobility from '../components/orbit-mobility';
+import ReviewedComparison from '../components/reviewed-comparison';
 import OrbitChart from '../components/orbit-chart';
 import OrbitHeatmap from '../components/orbit-heatmap';
 import LocalizedContent from '../components/localization/server';
@@ -19,14 +24,16 @@ export type AnalyticsQuery=Record<string,string|string[]|undefined>;
 export default async function AnalyticsScreen({section,query}:{section:AnalyticsSection;query:AnalyticsQuery}){
  const account=await accountNavigation();if(!account)redirect('/login');if(account.profile?.status!=='active')redirect('/profile');
  const {locale}=await localeContext();
- const period=analyticsPeriod(query.periodo);
- const company=typeof query.empresa==='string'?query.empresa:'';
+ let filters:ReturnType<typeof parseOrbitAnalyticsQuery>;
+ try{filters=parseOrbitAnalyticsQuery(query);}catch{notFound();}
+ const {period,company,competency,team,program}=filters;
+ if(competency&&!Object.hasOwn(COMPETENCIES,competency))notFound();
  const org=company?account.organizations.find(o=>o.organization_id===company):null;
  if(company&&(!org||!['owner','admin'].includes(org.role)))notFound();
  const current=account.organization?.organization_id??null;
  const companies=account.organizations.filter(o=>['owner','admin'].includes(o.role));
  const title=ANALYTICS_SECTIONS.find(([key])=>key===section)![1];
- const params=new URLSearchParams({periodo:period,...(company?{empresa:company}:{}),...(typeof query.competencia==='string'?{competencia:query.competencia}:{})});
+ const params=new URLSearchParams({periodo:period,...(company?{empresa:company}:{}),...(competency?{competencia:competency}:{}),...(team?{equipo:team}:{}),...(program?{programa:program}:{})});
  const href=(key:string)=>'/analytics/'+key+'?'+params.toString();
  let personal:Awaited<ReturnType<typeof loadHomeInsights>>|null=null;
  let report:BIReport|null=null,unavailable:string|null=null;
@@ -37,12 +44,14 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
    report=(await loadBIReport(org.organization_id,biQuery)).report;
   }catch(error){if(!(error instanceof BIRequestError))throw error;unavailable=error.status===404?'Acceso restringido':'Los datos empresariales autorizados no están disponibles.';}
  }else{
-  try{personal=await loadHomeInsights(current,'self',[{user_id:account.user.id,display_name:account.profile.full_name??'Mi progreso',learning_position_key:null}],{period,competency:typeof query.competencia==='string'&&Object.hasOwn(COMPETENCIES,query.competencia)?query.competencia:undefined});}
+  try{personal=await loadHomeInsights(current,'self',[{user_id:account.user.id,display_name:account.profile.full_name??'Mi progreso',learning_position_key:null}],{period,competency:competency||undefined,team:team||undefined,program:program||undefined});}
   catch{unavailable='No fue posible consultar la información personal.';}
  }
  const availability=dashboardAvailability(personal?.errors??['assignments','results','history','profiles','members']);
  const own=personal?.rows.find(r=>r.user_id===account.user.id);
  const cells=availability.evidence?(own?.competencies??[]).map(c=>({key:c.key,name:c.name,count:c.count,expected:c.expected,level:c.count>=3?c.level:null})):[];
+ const activityCharts=personalActivityCharts(own,availability.progress);
+ const mobility=personalMobility(cells,availability.evidence&&!!own);
  const safeProgress=availability.progress?own?.percent??null:null;
  const display=(v:number|null|undefined)=>v==null?'—':v.toLocaleString(locale);
  const corporateMetric=(key:string)=>report?.measures.find(m=>m.key===key);
@@ -54,19 +63,26 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
  ]:[
   ['Avance asignado',safeProgress===null?'—':safeProgress+'%','Actividades completadas / asignadas'],
   ['Actividades completadas',availability.progress?display(own?.completed):'—','Dentro de las asignaciones del periodo'],
-  ['Competencias con evidencia',availability.evidence?String(cells.filter(c=>c.level!==null).length):'—','Modelo canónico; no incluye Prisma'],
+  ['Competencias con evidencia',availability.evidence&&own?String(cells.filter(c=>c.level!==null).length):'—','Modelo canónico; no incluye Prisma'],
   ['Actividades pendientes',availability.progress?display(own?.pending.length):'—','Pendientes observables, sin diagnóstico'],
  ];
  return <LocalizedContent><main className={'wrap '+styles.surface} style={{paddingBlock:24}}>
   <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA · ORBIT X · ANALÍTICA</p><h1>{title}</h1><p className={styles.muted}>{org?org.name:'Mi desarrollo profesional'} · Información real dentro de tu alcance autorizado.</p></header>
   <nav className={styles.tabs} aria-label="Secciones de Analítica">{ANALYTICS_SECTIONS.map(([key,label])=><Link prefetch={false} className={styles.button} key={key} href={href(key)} aria-current={key===section?'page':undefined}>{label}</Link>)}</nav>
-  <form className={styles.filters} method="get">
+  <form className={styles.filters} method="get" aria-label="Cambiar alcance">
    <label>Alcance<select name="empresa" defaultValue={company}><option value="">Mi información personal</option>{companies.map(o=><option key={o.organization_id} value={o.organization_id}>{o.name} · Empresa</option>)}</select></label>
+   <input type="hidden" name="periodo" value={period}/><button className={styles.button} type="submit">Cambiar alcance</button>
+  </form>
+  <form className={styles.filters} method="get" aria-label="Filtros del alcance actual">
+   {company&&<input type="hidden" name="empresa" value={company}/>}
    <label>Periodo<select name="periodo" defaultValue={period}><option value="all">Historial personal / 30 días BI</option><option value="30">Últimos 30 días</option><option value="90">Últimos 90 días</option></select></label>
-   {!org&&<label>Competencia<select name="competencia" defaultValue={typeof query.competencia==='string'?query.competencia:''}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>}
+   {!org&&<label>Competencia<select name="competencia" defaultValue={competency}><option value="">Todas</option>{Object.entries(COMPETENCIES).map(([key,name])=><option key={key} value={key}>{name}</option>)}</select></label>}
+   {!org&&<label>Mi equipo (solo mi información)<select name="equipo" defaultValue={team}><option value="">Todos mis equipos autorizados</option>{personal?.teams.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>}
+   {!org&&<label>Puesto / programa asignado<select name="programa" defaultValue={program}><option value="">Mi programa asignado</option>{personal?.programs.map(key=><option key={key} value={key}>{positionProgram(key)?.title??key}</option>)}</select></label>}
    <button className={styles.button} type="submit">Aplicar filtros</button>
   </form>
   <p className={styles.muted}>{org?'BI usa días UTC cerrados y conserva su contrato de privacidad existente.':'El periodo filtra la creación de asignaciones y planes. Las competencias usan evidencia acumulada al corte; el progreso indica su estado actual.'}</p>
+  {!org&&personal&&!own&&<p className={styles.notice} role="status">Sin información personal para los filtros seleccionados. No se amplía el alcance de la consulta.</p>}
   {(unavailable||personal?.errors.length)?<p className={styles.notice} role="status">{unavailable??'Lectura parcial. Los indicadores afectados no están disponibles.'}</p>:null}
   {(section==='overview'||section==='participation')&&<section className={styles.metrics} aria-label="Indicadores autorizados">{progressMetrics.map(([label,value,note])=><article key={label} className={styles.metric}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}</section>}
   {(section==='overview'||section==='trends')&&(org?<>
@@ -76,11 +92,13 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
    <OrbitChart title="Nivel medio de competencias con evidencia al corte" unit="nivel /4" max={4} points={availability.evidence?own?.timeline.map(p=>({label:p.at.slice(0,10),value:p.level}))??[]:[]}/>
    <p className={styles.muted}>El conjunto de competencias con evidencia suficiente puede variar entre cortes. Esta serie descriptiva no calcula crecimiento comparable ni certifica competencias.</p>
   </>)}
+  {!org&&(section==='overview'||section==='trends'||section==='participation')&&activityCharts&&<OrbitActivityCharts {...activityCharts}/>}
+  {!org&&section==='trends'&&own&&<><p className={styles.notice}>La comparación a 90 días corresponde a evidencias de aprendizaje simulado revisadas por personas. No convierte el resultado numérico de un intento de Prisma en competencia validada ni demuestra impacto laboral real.</p><ReviewedComparison report={own.comparison} locale={locale} unavailable={!availability.evidence}/></>}
   {(section==='heatmap'||section==='competencies')&&(org?<section className={styles.panel}><h2>Mapa de competencias por equipos</h2><p>Acceso restringido: el contrato empresarial actual solo entrega agregados de toda la organización. No se exponen cohortes, grupos pequeños ni datos individuales mediante filtros.</p><p>La matriz de equipos queda pendiente de un contrato autorizado que evite inferencias por comparación.</p></section>:<OrbitHeatmap cells={cells}/>)}
-  {section==='participation'&&<section className={styles.panel}><h2>Indicadores observables</h2>{org?<p>Sin fuente autorizada de participación de aprendizaje y alertas por equipo en el contrato actual.</p>:availability.progress?<><p>{own?.overdue.length??0} actividades vencidas registradas.</p><ul>{own?.overdue.slice(0,10).map(p=><li key={p.activity_key}>{p.title} · Fecha límite: {p.due_at?.slice(0,10)}</li>)}</ul><p>Revisa plazos y necesidades de apoyo. Estos indicadores no constituyen diagnósticos sobre personas.</p></>:<p>Sin datos disponibles.</p>}</section>}
-  {section==='mobility'&&<section className={styles.panel}><h2>Desarrollo hacia tu siguiente posición</h2><p>Consulta los objetivos y brechas del modelo canónico en tu mapa de carrera. La preparación estimada no es una certificación ni una decisión laboral.</p><Link prefetch={false} className={styles.button} href="/role-training/career-map">Abrir mapa de carrera →</Link><Link prefetch={false} className={styles.button} href="/competencies">Consultar evidencias →</Link></section>}
-  {section==='reports'&&<section className={styles.panel}><h2>Informes y evidencia</h2>{org?<><p>El informe empresarial conserva las restricciones y exportación del servicio BI existente.</p><Link prefetch={false} className={styles.button} href={'/bi/'+org.organization_id+'?mode=live'}>Abrir informe empresarial autorizado →</Link></>:<><p>Resumen personal y evidencia académica disponible. La exportación empresarial permanece en su servicio autorizado.</p><Link prefetch={false} className={styles.button} href="/pasaporte">Abrir mi pasaporte →</Link></>}</section>}
-  {section==='reports'&&personal&&<EvidencePanel data={personal} view="alumno" base={current?'/teams/'+current:''} accountKey={account.user.id} locale={locale} filters={{period}}/>}
+  {section==='participation'&&<section className={styles.panel}><h2>Indicadores observables</h2>{org?<p>Sin fuente autorizada de participación de aprendizaje y alertas por equipo en el contrato actual.</p>:availability.progress&&own?<><p>{own.overdue.length} actividades vencidas registradas.</p><ul>{own?.overdue.slice(0,10).map(p=><li key={p.activity_key}>{p.title} · Fecha límite: {p.due_at?.slice(0,10)}</li>)}</ul><p>Revisa plazos y necesidades de apoyo. Estos indicadores no constituyen diagnósticos sobre personas.</p></>:<p>Sin datos disponibles.</p>}</section>}
+  {section==='mobility'&&(org?<section className={styles.panel}><h2>Movilidad profesional</h2><p>El contrato empresarial no expone perfiles individuales ni permite inferir preparación laboral de personas.</p></section>:<OrbitMobility data={mobility}/>)}
+  {section==='reports'&&<section className={styles.panel}><h2>Informes y evidencia</h2>{org?<><p>El informe empresarial conserva las restricciones y exportación del servicio BI existente.</p><Link prefetch={false} className={styles.button} href={'/bi/'+org.organization_id+'?mode=live'}>Abrir informe empresarial autorizado →</Link></>:<><p>Resumen personal y evidencia académica disponible. La exportación empresarial permanece en su servicio autorizado.</p><Link prefetch={false} className={styles.button} href="/pasaporte">Abrir mi pasaporte →</Link>{availability.progress&&availability.evidence&&own?<a className={styles.button} href={"/analytics/export?"+params.toString()}>Descargar informe personal CSV →</a>:<p>La exportación estará disponible cuando haya información personal suficiente y las fuentes puedan consultarse.</p>}</>}</section>}
+  {section==='reports'&&personal&&<EvidencePanel data={personal} view="alumno" base={current?'/teams/'+current:''} accountKey={account.user.id} locale={locale} filters={{period,team:team||undefined,program:program||undefined,competency:competency||undefined}}/>}
   {section==='overview'&&<section className={styles.panel}><h2>Profundiza en tu desarrollo</h2><nav className={styles.actions}>{ANALYTICS_SECTIONS.slice(1).map(([key,label])=><Link className={styles.button} prefetch={false} key={key} href={href(key)}>{label} →</Link>)}</nav></section>}
  </main></LocalizedContent>;
 }

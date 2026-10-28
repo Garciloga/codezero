@@ -1,3 +1,4 @@
+import orbit from '../../components/orbit-surface.module.css';
 import LocalizedContent from '../../components/localization/server';
 import {prismaManagementEnabled} from '../../../lib/detroid/enterprise/management-server';
 import {notFound,redirect} from 'next/navigation';
@@ -14,7 +15,7 @@ export default async function PrismaLaboratory({searchParams}:{searchParams:Prom
  const session=await corporatePrismaSession();if(!session)redirect('/login');
  try{
   const [report,{locale}]=await Promise.all([session.analytics.report(session.actorId,org,month),localeContext()]);
-  return <LocalizedContent><main className="wrap">{prismaManagementEnabled()&&<a href="/detroid/gestion">Gestionar laboratorio y asignaciones</a>}<SealedCorporateDashboard report={report} locale={locale}/></main></LocalizedContent>;
+  return <LocalizedContent><main className={"wrap "+orbit.surface} style={{paddingBlock:24}}><form action="/detroid/laboratorio" method="get" className={orbit.filters}><input type="hidden" name="organization_id" value={org}/><label>Cohorte mensual sellada<input name="month" type="month" defaultValue={month} required/></label><button type="submit" className={orbit.button}>Consultar cohorte</button></form>{prismaManagementEnabled()&&<a href="/detroid/gestion">Gestionar laboratorio y asignaciones</a>}<SealedCorporateDashboard report={report} locale={locale}/></main></LocalizedContent>;
  }catch(error){
   if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();
   return <LocalizedContent><main className="wrap"><p role="status">El informe sellado no está disponible. Vuelve a consultar más tarde.</p></main></LocalizedContent>;

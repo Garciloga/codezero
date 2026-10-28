@@ -41,3 +41,17 @@
 @media(max-width:1000px){.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 20px}.surface{gap:18px}.metric,.panel{padding:16px}.tabs{flex-wrap:nowrap;overflow:auto}.tabs a{white-space:nowrap}.filters label{min-width:130px}.shortcut{padding:16px}}
 @media(prefers-reduced-motion:reduce){.shortcut{transition:none}.shortcut:hover{transform:none}}
+
+.distribution{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.donut{width:160px;height:160px;flex:none;color:var(--orbit-accent)}
+.chartLegend{display:grid;gap:12px;margin:0}.chartLegend div{display:grid;gap:4px}.chartLegend dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.barList{display:grid;gap:18px;margin-top:20px}.barRow{display:grid;grid-template-columns:minmax(90px,1fr) minmax(60px,2fr) auto;gap:12px;align-items:center}
+.barTrack{height:12px;border-radius:10px;background:var(--vivo-soft);overflow:hidden}.barTrack i{display:block;height:100%;background:var(--orbit-accent);border-radius:10px}
+.stack{display:flex;height:18px;overflow:hidden;border:1px solid var(--orbit-border);border-radius:10px;margin:8px 0}.stack span{background:var(--orbit-accent)}.stack i{background:var(--vivo-soft);background-image:repeating-linear-gradient(45deg,transparent,transparent 4px,color-mix(in srgb,var(--orbit-accent) 25%,transparent) 4px,color-mix(in srgb,var(--orbit-accent) 25%,transparent) 6px)}
+.hierarchyList{list-style:none;display:grid;gap:16px;padding:0;margin:16px 0}
+.hierarchyList .hierarchyList{border-inline-start:1px solid var(--orbit-border);padding-inline-start:clamp(8px,2vw,20px);margin-inline-start:8px}
+.hierarchyList>li{padding:14px;border:1px solid var(--orbit-border);border-radius:14px;min-width:0;overflow-wrap:anywhere}
+.hierarchyList summary,.hierarchyPerson{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;min-height:44px}
+.hierarchyList summary{cursor:pointer}.hierarchyList a{display:inline-flex;align-items:center;min-height:44px;color:var(--orbit-accent)}
+.hierarchyList strong{font-size:.85rem;font-variant-numeric:tabular-nums}
+.barRow[data-selected=true]{outline:2px solid var(--orbit-accent);outline-offset:6px;border-radius:6px}

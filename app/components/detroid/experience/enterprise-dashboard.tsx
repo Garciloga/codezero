@@ -1,6 +1,7 @@
 'use client';
 import type {CorporateAnalyticsReport,CorporateMetricKey} from '../../../../lib/detroid/enterprise/analytics';
 
+import {validSealedCorporateReport} from './sealed-report-presentation';
 import {useId,useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
 import {enterpriseMetricRate,enterprisePage,validEnterpriseSnapshot,
@@ -16,7 +17,7 @@ function Metric({cell,label,t,locale}:{cell:SafeEnterpriseMetric;label:string;t:
     cell.reason==='complementary'?t.complementary:t.unavailableMetric):t.unavailableMetric}</strong></div>;
  return <div className={styles.metric}><span>{label}</span><strong>{new Intl.NumberFormat(locale,{
   maximumFractionDigits:1}).format(rate)}%</strong>
-  <small>{t.metricDetail}: {cell.numerator} / {cell.denominator}</small></div>;
+  <progress max={100} value={rate} aria-label={label+": "+rate+"%"}/><small>{t.metricDetail}: {cell.numerator} / {cell.denominator}</small></div>;
 }
 function Pager({index,pages,onChange,t}:{index:number;pages:number;onChange:(next:number)=>void;t:Copy}){
  if(pages<=1)return null;
@@ -88,18 +89,18 @@ export function SealedCorporateDashboard({report,locale}:{report:CorporateAnalyt
  const labels:Record<CorporateMetricKey,string>={decisionParticipation:t.participation,trainingCoverage:t.coverage,
   ...({es:{scenarioCompletion:'Escenarios completados',humanReview:'Revisión humana',trainingCompletion:'Formación completada'},en:{scenarioCompletion:'Scenario completion',humanReview:'Human review',trainingCompletion:'Training completion'},pt:{scenarioCompletion:'Cenários concluídos',humanReview:'Revisão humana',trainingCompletion:'Formação concluída'},fr:{scenarioCompletion:'Scénarios terminés',humanReview:'Révision humaine',trainingCompletion:'Formation terminée'}})[locale]};
  const keys=Object.keys(labels) as CorporateMetricKey[];
- if(report.contract!=='detroid.enterprise.analytics/v1'||report.privacy.threshold!==5||report.privacy.percentageGranularity!==10||
-  !/^\d{4}-(0[1-9]|1[0-2])$/.test(report.cohortMonth)||keys.some(key=>{
-   const value=report.metrics[key];
-   const percent=value?.percent;
-   return !value||(value.status==='suppressed'?value.percent!==null:
-    value.status!=='released'||typeof percent!=='number'||!Number.isInteger(percent)||percent<=0||percent>=100||percent%10!==0);
-  }))return null;
+ if(!validSealedCorporateReport(report))return <section className={styles.root} lang={locale}><p role="alert">{t.invalid}</p></section>;
  return <section className={styles.root} lang={locale} aria-labelledby={title}>
   <header className={styles.header}><p className={styles.eyebrow}>GARCILOGA · PRISMA</p><h2 id={title}>{t.title}</h2>
-   <p>{t.subtitle} · {report.cohortMonth}</p></header>
-  <div className={styles.summary}>{keys.map(key=><article key={key}><h3>{labels[key]}</h3>
-   <p>{report.metrics[key].status==='released'?report.metrics[key].percent+' %':t.notEnough}</p>
-  </article>)}</div>
+   <p>{t.subtitle}</p><div className={styles.cohortHead}><span>{t.sealedCohort}</span><strong>{report.cohortMonth}</strong></div></header>
+  <p className={styles.note}>{t.sealedPrivacy}</p>
+  <div className={styles.sealedGrid}>{keys.map(key=>{
+   const cell=report.metrics[key],trend=report.trends[key];
+   return <article key={key} className={styles.sealedMetric} data-withheld={cell.status==='suppressed'}><h3>{labels[key]}</h3>
+    {cell.status==='released'?<><strong>{new Intl.NumberFormat(locale).format(cell.percent!)} %</strong><progress max={100} value={cell.percent!} aria-label={labels[key]+': '+cell.percent+'%'}/></>:<p role="status">{t.notEnough}</p>}
+    <p className={styles.trend}>{trend==='up'?t.trendUp:trend==='down'?t.trendDown:trend==='flat'?t.trendFlat:t.trendUnknown}</p>
+   </article>;
+  })}</div>
+  <footer className={styles.footer}><p>{t.simulationScope}</p><p>{t.reviewScope}</p><p>{t.sealedPrivacy}</p></footer>
  </section>;
 }
