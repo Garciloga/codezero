@@ -38,3 +38,21 @@
 - Fortalecimiento SQL: `requestId` de nuevo comando debe coincidir con `^[a-zA-Z0-9_-]{1,100}$`, consistente con `lib/detroid/engine.ts`; se añadieron casos nulo, vacío, espacios, barra, longitud 101 y numérico.
 - Dos casos PGlite preparados para competir con 12 llamadas académicas de igual UUID y 12 UUID distintos, exigiendo un único registro académico. PGlite usa una conexión virtual y **no constituye validación de concurrencia entre sesiones independientes**.
 - Todas las nuevas pruebas de código y la migración modificada permanecen **NOT RUN** hasta contar con runner y una base desechable. No se desplegó el nuevo SQL en QA.
+
+## Revisión de catálogo y plan de consultas — 27/10
+- QA tiene índices `detroid_attempts_pkey`, `detroid_attempts_owner`, `detroid_attempts_owner_created` y en evidencia `submission_id PK`, `attempt_id UNIQUE`, `(owner_id,submitted_at)`. Restricciones de `revision`, `commands`, propietario y claves foráneas detectadas. No se observaron errores evidentes de definición en esos objetos.
+- En `EXPLAIN (ANALYZE, BUFFERS)` del listado personal de QA, se observó uso de `detroid_attempts_owner_created` (Bitmap Index Scan) y duración de ejecución ~0.883 ms para **0 filas devueltas**. Es una verificación del plan, **no** una estimación de capacidad/rendimiento con carga real.
+- QA tiene bloqueo `FOR UPDATE`, pero `current_sql_has_new_request_id_guard=false`: la mejora SQL recién versionada todavía no está instalada en QA. **No atribuir las pruebas de QA al SQL nuevo**.
+- Se añadió `scripts/detroid-postgres-concurrency-check.mjs`: harness para Postgres real con 12 procesos `psql`/conexiones independientes; exige base vacía local llamada `detroid_test_*` y `DETROID_PG_TEST_DISPOSABLE=YES`, crea fixture y aplica solo la migración de intentos. Verifica inserción, CAS, historial y requestId inválido; al final elimina exclusivamente su fila sintética. **NOT RUN** porque no hay `psql` ni instancia Postgres desechable en esta sesión.
+- Esta prueba adicional tampoco cubre evidencias académicas multi-sesión. Ejecutarla en un Postgres desechable con el baseline académico completo antes de aprobar el cambio.
+
+### Ejecución controlada pendiente
+```bash
+# Solo en PostgreSQL local desechable con la base detroid_test_cas YA creada:
+DETROID_PG_TEST_DSN='postgresql://postgres:***@127.0.0.1:54322/detroid_test_cas' \
+DETROID_PG_TEST_DISPOSABLE=YES \
+node scripts/detroid-postgres-concurrency-check.mjs
+```
+El DSN anterior es ilustrativo; sustituir credenciales localmente, nunca introducirlas en un commit ni en logs.
+
+**Estado final de este corte:** CAS QA 12-way PASS, catálogo y plan de consulta inspeccionados, harness multi-conexión creado y nuevas regresiones PGlite preparadas. No se ejecutaron los nuevos tests o la migración actualizada. PR DRAFT, sin merge y sin cambios en producción.
