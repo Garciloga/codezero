@@ -35,7 +35,7 @@ test('versioned entries match what the producers actually emit', () => {
 });
 test('unversioned outputs are listed explicitly as gaps (not silently assumed stable)', () => {
   const gaps = ENTERPRISE_PRESENTATION_CONTRACTS.filter(c => c.versioning.kind === 'unversioned').map(c => c.id);
-  assert.deepEqual(gaps, ['enterprise.team-view', 'enterprise.team-contributions', 'enterprise.evaluation-receipt', 'enterprise.editorial-receipt']);
+  assert.deepEqual(gaps, ['enterprise.team-view', 'enterprise.team-contributions', 'enterprise.evaluation-receipt', 'enterprise.company-library', 'enterprise.editorial-receipt']);
 });
 test('suppressed states are never presented as zero', () => {
   for (const id of ['enterprise.analytics', 'enterprise.team-recommendations']) {

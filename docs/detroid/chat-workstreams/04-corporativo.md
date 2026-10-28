@@ -616,3 +616,21 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Versionado:** con contrato, la analítica (`analytics/v1`) y las recomendaciones de equipo (`team-recommendations/v1`; v2 en integración). Sin versión, y marcados como hueco explícito: vista del equipo, contribuciones, recibo de evaluación y recibo editorial. No se les añadió campo para no alterar formas que el maestro 4 pudiera estar consumiendo; agregarlo es decisión conjunta.
 
 **Pruebas:** `tests/detroid-enterprise-presentation-contracts.test.mjs` **4/4**. Fallan si una entrada apunta a un export inexistente, si el valor de contrato difiere del que emite el productor, si aparece una salida sin versión no declarada o si un estado suprimido no tiene instrucción de presentación. Suite Detroid **410/410**.
+
+## Maestro 3 · 27 oct 2026 — biblioteca de empresas ficticias con versiones (punto 1 de la auditoría)
+
+**Antes:** `synthetic-company.ts` solo validaba en memoria (sin guardar, sin versiones, sin vínculo con escenarios). El patrón automático detecta correos, URLs y teléfonos, pero no otros datos reales en texto libre.
+
+**Nuevo:** `lib/detroid/enterprise/company-library.ts` → `companyLibraryService`, por organización:
+- Ciclo: borrador → en revisión → aprobación por **otra persona** con revisión de privacidad → publicada → archivada. Cambiar una publicada exige bifurcar una versión nueva; la anterior queda intacta.
+- Reutiliza `configureSyntheticCompany` (sin segundo validador), con hash de contenido canónico, idempotencia y compare-and-swap.
+- Detecta contenido alterado en almacenamiento (`COMPANY_STORE_CORRUPT`).
+- `resolve` entrega a un escenario solo una versión **publicada** con el hash exacto (`CompanyReference`).
+
+**SQL (draft):** `detroid_company_library` / `_versions` / `_audit` con RLS de lectura organizacional y `detroid_apply_company_action` (bloqueo, permiso por acción, máquina de estados, separación de funciones, contenido inmutable fuera de `save`, ninguna otra versión alterada, `CHECK` de tabla para publicar). Reutiliza el trigger de inmutabilidad editorial. Todas las transiciones usan `IS NOT TRUE` (lección del ciclo editorial).
+
+**TS:** `supabaseCompanyLibraryRepository`.
+
+**Pruebas:** servicio **8/8** (`tests/detroid-enterprise-company-library.test.mjs`). Integración real TS↔SQL **10/10**: ciclo completo, autoaprobación rechazada, resolución por hash, un grant de equipo no basta (TS y RLS), y la base rechaza por sí sola publicar contenido alterado, que un participante archive y editar versiones publicadas. Índice del maestro 4 actualizado. Suite Detroid **419/419**, checks SQL **36/36**, `tsc` 0 errores (verificado antes del commit).
+
+**Pendiente:** que el editor de escenarios guarde un `CompanyReference` en su contenido; hoy la biblioteca existe y resuelve, pero los escenarios aún no la citan. Cambiarlo altera el hash de los escenarios, así que conviene hacerlo como versión nueva del contenido editorial.
