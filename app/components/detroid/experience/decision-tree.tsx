@@ -363,7 +363,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </div>}
    <DecisionInspector id={detailId} journey={journey} selected={selected} locale={locale}
     stageTitle={stageTitle} metricNames={metricNames} onCause={focusCause}
-    effectsId={effectSummaryId} choicePage={knownChoicePage.page} onChoicePage={setChoicePage}/>
+    effectsId={effectSummaryId} showChoices={showChoices} choicePage={knownChoicePage.page} onChoicePage={setChoicePage}/>
    </div>
    <details className={styles.textAlternative}><summary>{t.showText}</summary>
     <p>{t.page}: {window.start+1}–{window.end} {t.of} {total}</p>

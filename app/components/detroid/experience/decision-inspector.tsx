@@ -8,17 +8,17 @@ import {comparisonMetricBars} from './comparison-view-model';
 import {copyForInspector,inspectorMetricLabel} from './inspector-copy';
 import {copyForTree} from './tree-copy';
 import {riskDirection} from './risk-indicator';
-import {projectChoicePage} from './choice-page';
+import {projectPresentedChoicePage} from './choice-presentation';
 import {summarizeObservedMetricChanges} from './metric-change-summary';
 import {projectObservedEffectsPage} from './observed-effects-page';
 import {projectMetricPage} from './metric-page';
 import {pagesForSelectedNode,selectInspectorPage} from './inspector-paging';
 import styles from './decision-inspector.module.css';
 
-export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,effectsId,choicePage=0,onChoicePage}:{
+export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,effectsId,showChoices=true,choicePage=0,onChoicePage}:{
  journey:Journey;selected:number;locale:Locale;id:string;stageTitle?:string;
  metricNames?:Readonly<Record<string,string>>;onCause:(sequence:number)=>void;
- effectsId?:string;choicePage?:number;onChoicePage?:(page:number)=>void;
+ effectsId?:string;showChoices?:boolean;choicePage?:number;onChoicePage?:(page:number)=>void;
 }){
  const [pageState,setPageState]=useState(()=>({selected,metricsPage:0,effectsPage:0}));
  const alignedPages=pagesForSelectedNode(pageState,selected);
@@ -32,7 +32,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  const metricView=projectMetricPage(model.metrics,alignedPages.metricsPage);
  const previews=metricView.items.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
  const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
- const knownChoicePage=projectChoicePage(model.current?model.choices:[],choicePage);
+ const knownChoicePage=projectPresentedChoicePage(model.choices,choicePage,model.current,showChoices);
  const metricSummary=summarizeObservedMetricChanges(model.metrics);
  const effectView=projectObservedEffectsPage(model.effects,alignedPages.effectsPage);
  return <section id={id} className={styles.root} aria-live="off" aria-labelledby={id+'-heading'}>
@@ -103,9 +103,10 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </dl>
   </div>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
   <h4>{t.skills}</h4><p>{t.noSkills}</p><Link prefetch={false} href="/competencies">{t.openSkills} →</Link>
-  <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&<small>({knownChoicePage.total})</small>}</summary>
-   {model.current?(knownChoicePage.items.length?<ul className={styles.knownChoices}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
-   {model.current&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={tree.choicePages}>
+  <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&showChoices&&<small>({knownChoicePage.total})</small>}</summary>
+   {model.current&&!showChoices?<p>{t.choicesHidden}</p>:
+    model.current?(knownChoicePage.items.length?<ul className={styles.knownChoices}>{knownChoicePage.items.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
+   {model.current&&showChoices&&knownChoicePage.pages>1&&<nav className={styles.choicePager} aria-label={tree.choicePages}>
     <button type="button" disabled={!knownChoicePage.hasPrevious||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page-1)}>{tree.choicePrevious}</button>
     <output aria-live="polite">{tree.choiceRange}: {knownChoicePage.start+1}–{knownChoicePage.end} {tree.of} {knownChoicePage.total}</output>
     <button type="button" disabled={!knownChoicePage.hasNext||!onChoicePage} onClick={()=>onChoicePage?.(knownChoicePage.page+1)}>{tree.choiceNext}</button>

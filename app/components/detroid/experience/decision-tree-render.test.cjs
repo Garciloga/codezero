@@ -160,6 +160,13 @@ test('SSR inspector draws only the first twelve simulated metric snapshots',()=>
  assert.doesNotMatch(html,/SECRET_FUTURE_ROUTE/);
 });
 
+test('SSR inspector respects tree choice visibility and hides known labels',()=>{
+ const html=render(Inspector,{journey:journey(),selected:2,locale:'en',id:'details',
+  showChoices:false,onCause:()=>{}});
+ assert.match(html,/Known options are hidden in this view/);
+ assert.doesNotMatch(html,/Visible choice [0-9]|SECRET_FUTURE_ROUTE|9000/);
+});
+
 test('SSR renders supported locales with localized headings and no future leakage',()=>{
  for(const locale of ['es','en','pt','fr']){
   const html=render(Tree,{journey:journey(),locale});
