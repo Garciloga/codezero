@@ -1,66 +1,66 @@
 {
   "schemaVersion": 1,
   "observedOn": "2026-10-28",
-  "source": "Read-only GitHub compare pinned to four SHA; 2026-10-28 second snapshot after BI report hardening. Recheck when commits change.",
+  "source": "Read-only GitHub compare at explicitly pinned four PR HEAD SHAs, captured 2026-10-28 following BI comparison quality changes. The manifest commit itself advances master after this historical cut.",
   "outcome": "FILE_DISJOINT_PAIRWISE_NOT_MERGED",
   "heads": {
     "master": {
       "pr": 284,
-      "sha": "4a688fdba752e57f44edc27bb6091b260ce75eff"
+      "sha": "155502c5ca63f74125c0abb16dfcb1867239ee2c"
     },
     "design": {
       "pr": 285,
-      "sha": "f15fd5d0e63b305e3c283ac50880e89fbc218dad"
+      "sha": "c77dec1f436fd85656869ad2861fdfbb46767174"
     },
     "prisma": {
       "pr": 286,
-      "sha": "821c82bbadd25ca8b0292fe548cfbbf9da392950"
+      "sha": "ecce64bb0592f5ba877981d0705e240773997074"
     },
     "mobile": {
       "pr": 287,
-      "sha": "0a930d5874b8ddd0f403a3bc3568308e3dfacb6f"
+      "sha": "c87d8e81db60bc1bab339c58d16a533caca8f68d"
     }
   },
   "pairwise": [
     {
       "pair": "master:design",
-      "mergeBase": "693401578e0709549f97e8369d82701f185505e9",
-      "leftChangedFiles": 6,
+      "mergeBase": "4524137c12efb2417f4842b5c8156800924d0bbe",
+      "leftChangedFiles": 2,
       "rightChangedFiles": 8,
       "overlap": []
     },
     {
       "pair": "master:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 26,
-      "rightChangedFiles": 23,
+      "leftChangedFiles": 27,
+      "rightChangedFiles": 25,
       "overlap": []
     },
     {
       "pair": "master:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 26,
+      "leftChangedFiles": 27,
       "rightChangedFiles": 19,
       "overlap": []
     },
     {
       "pair": "design:prisma",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 34,
-      "rightChangedFiles": 23,
+      "leftChangedFiles": 35,
+      "rightChangedFiles": 25,
       "overlap": []
     },
     {
       "pair": "design:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 34,
+      "leftChangedFiles": 35,
       "rightChangedFiles": 19,
       "overlap": []
     },
     {
       "pair": "prisma:mobile",
       "mergeBase": "22ba9176203ed9fb70023a228a993e559875f3e1",
-      "leftChangedFiles": 23,
+      "leftChangedFiles": 25,
       "rightChangedFiles": 19,
       "overlap": []
     }
