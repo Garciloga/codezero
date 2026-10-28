@@ -233,3 +233,26 @@ En la comparación inicial de la entrega, la rama maestra estaba **61 commits po
 La base maestra avanza en paralelo. PR F2 #286 permanece DRAFT y sin fusión o despliegue. No cambió el motor de simulación, el contrato de permisos, Supabase, Stripe, PR #262, Analytics, los demás frentes ni archivos de la rama maestra.
 
 **Avance estimado F2: 77% (+5 pp desde el 72% anterior)**. El avance es del código y de validación aislada. No certifica una entrega en producción ni altera métricas del PR maestro.
+
+
+## Novena entrega · significado visual de rutas y opciones (28/10/2026)
+
+### Defecto de UX corregido
+
+El lienzo dibujaba líneas de **opciones actuales aún no seleccionadas** con \`styles.causalLine\`, el mismo estilo que los vínculos \`observed_cause\` realmente registrados. Esta representación podía dar a entender, incorrectamente, que existían consecuencias ya observadas para alternativas no elegidas.
+
+- \`decision-tree.tsx\`: los conectores de alternativas usan exclusivamente \`styles.choiceLine\`, separado de las rutas \`path\` y de las causas \`observed_cause\`. Se añadió leyenda explícita solo cuando existen opciones actuales autorizadas. No se dibuja flecha de causalidad en conectores de alternativas.
+- \`decision-tree.module.css\`: línea punteada neutral y leyenda \`choiceKey\`, sin aplicar colores de severidad ni resultados. Se contempla preferencia de mayor contraste.
+- \`tree-copy.ts\`: aclaración «opción conocida, resultado no observado» en ES/EN/PT/FR.
+- \`decision-tree.tsx\`: el botón de mostrar/ocultar opciones conocidas se ofrece tanto en modo lienzo como en etapas, únicamente cuando el nodo es el actual y las opciones fueron autorizadas. Así se puede revertir un ocultamiento iniciado en la vista de PC tras cambiar a móvil.
+- Las instrucciones de zoom y leyenda del gráfico se presentan exclusivamente en modo lienzo; la vista por etapas conserva su ayuda accesible propia, evitando instrucciones inválidas para móvil.
+
+### Evidencia y límites
+
+- **66/66 PASS** en la regresión Node de utilidades puras existente, reejecutada localmente tras el commit con Node v22.16.0. No se modificaron estos módulos, por lo que se preserva la validez de sus pruebas.
+- \`tsc --noEmit --strict\` en utilidades aisladas \`tree-zoom\`, \`minimap-viewport\`, \`choice-page\`, \`risk-indicator\` y \`tree-jump\`: **PASS** con TypeScript 5.8.3. No constituye typecheck de TSX ni de Next.js.
+- **16/16 verificaciones estáticas sobre TSX/CSS/copy actuales de GitHub: PASS**, incluyendo estilos de clase para alternativas y vínculos observados, contenido traducido, ámbito de visibilidad, botón en ambas presentaciones y ausencia de efectos futuros inferidos.
+- El contrato del servidor, motor, competencias, certificaciones y RLS no se tocaron. Los siete smoke tests ReactDOMServer siguen **no ejecutados**, por ausencia local de dependencias React y bloqueo DNS del registry npm. No se activó CI de GitHub Actions, ni se validaron navegador, Android o producción.
+- La rama maestra cambia en paralelo y necesita reconciliación antes de integrar. No se realizó merge, rebase ni despliegue.
+
+**Avance estimado propio de F2: 80% (+3 pp desde 77%).** Es progreso funcional aislado, no certificación ni indicador maestro. PR #286 permanece DRAFT.
