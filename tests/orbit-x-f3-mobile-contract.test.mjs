@@ -96,3 +96,16 @@ test("F3: keyboard state is not undone by compact landscape dock styles",()=>{
  const shell=source("app/f6-mobile-shell-20261022.css");
  assert.doesNotMatch(shell,/\[data-native-insets="true"\] \.vivo-shell/);
 });
+
+
+test("F3: dock keeps readable labels and visible keyboard focus on narrow phones",()=>{
+ const css=source("app/f6-mobile-shell-20261022.css");
+ assert.match(css,/\.garciloga-mobile-tabs a:focus-visible\s*\{\s*outline:3px solid var\(--vivo-focus,var\(--vivo-primary\)\)/);
+ assert.match(css,/@media\(max-width:360px\)[\s\S]*?\.garciloga-mobile-tabs a > span \{font-size:12px;/);
+});
+
+test("F3: the opened module menu is bounded by the visual viewport when IME appears",()=>{
+ const viewport=source("app/mobile-viewport.css");
+ assert.match(viewport,/\[data-mobile-keyboard="true"\] \.vivo-shell \.vivo-mobile-navigation\[open\]>nav\{max-height:max\(112px,min\(68dvh/);
+ assert.match(viewport,/var\(--gx-visible-height,100dvh\) - 116px/);
+});
