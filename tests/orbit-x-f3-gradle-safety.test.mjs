@@ -14,7 +14,7 @@ const ZIP_FIXTURE='UEsDBBQAAAAAACC0XF1saxBhDgAAAA4AAAATAAAAQW5kcm9pZE1hbmlmZXN0L
 function fakeAapt(sdk,packageName='com.garciloga.android.review'){
  const bin=join(sdk,'build-tools','36.0.0');mkdirSync(bin,{recursive:true});
  writeFileSync(join(bin,'aapt'),
-   "#!/bin/sh\ncat <<'EOF'\npackage: name='"+packageName+"' versionCode='11' versionName='1.3.0-review-orbit-f3'\nEOF\n",
+   "#!/bin/sh\ncat <<'EOF'\npackage: name='"+packageName+"' versionCode='11' versionName='1.3.0-review-orbit-f3'\napplication-debuggable\nEOF\n",
    {mode:0o755});
 }
 function fakeGradle(root,apkContent){
@@ -142,7 +142,7 @@ test('F3 Gradle: no SDK aapt is BLOCKED even if a ZIP exists',()=>{
   const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
   const result=call({PATH:bin+':'+process.env.PATH});
   assert.equal(result.status,2,result.stderr);
-  assert.match(result.stderr,/build-tools\/aapt is required/);
+  assert.match(result.stderr,/build-tools 36\.0\.0\/aapt is required/);
   assert.doesNotMatch(result.stdout,/Candidate/);
  });
 });
@@ -154,5 +154,44 @@ test('F3 Gradle: a nonempty Android path without API 36 is BLOCKED',()=>{
   assert.equal(result.status,2,result.stderr);
   assert.match(result.stderr,/Android SDK platform 36 is required/);
   assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: wrong Orbit X QA version is BLOCKED before announcing APK',()=>{
+ scenario(({root,sdk,call})=>{
+  fakeAapt(sdk);
+  const aapt=join(sdk,'build-tools','36.0.0','aapt');
+  const body=readFileSync(aapt,'utf8').replace("versionName='1.3.0-review-orbit-f3'","versionName='1.2.0-review-orbit-f3'");
+  writeFileSync(aapt,body,{mode:0o755});
+  const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/package\/version does not match/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: non-debuggable artifact cannot be labeled a review candidate',()=>{
+ scenario(({root,sdk,call})=>{
+  fakeAapt(sdk);
+  const aapt=join(sdk,'build-tools','36.0.0','aapt');
+  const body=readFileSync(aapt,'utf8').replace("application-debuggable\\n","");
+  writeFileSync(aapt,body,{mode:0o755});
+  const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/not marked debuggable/);
+  assert.doesNotMatch(result.stdout,/Candidate/);
+ });
+});
+
+test('F3 Gradle: old build-tools cannot impersonate SDK 36 validation',()=>{
+ scenario(({root,sdk,call})=>{
+  const old=join(sdk,'build-tools','35.0.0');mkdirSync(old,{recursive:true});
+  writeFileSync(join(old,'aapt'),"#!/bin/sh\\necho fake\\n",{mode:0o755});
+  const {bin}=fakeGradle(root,Buffer.from(ZIP_FIXTURE,'base64'));
+  const result=call({PATH:bin+':'+process.env.PATH});
+  assert.equal(result.status,2,result.stderr);
+  assert.match(result.stderr,/build-tools 36\.0\.0\/aapt is required/);
  });
 });
