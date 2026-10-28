@@ -44,3 +44,17 @@ test('rejects partial Stripe invoice lines and inconsistent currency',()=>{
  assert.throws(()=>summarizeStripeUpgradePreview(p,'usd'));
  assert.throws(()=>summarizeStripeUpgradePreview({...p,lines:{...p.lines,has_more:true}},'mxn'));
 });
+
+test('rejects malformed and foreign-currency invoice line items rather than showing partial credits',()=>{
+ const basic={currency:'mxn',amount_due:18000,total:18000,lines:{has_more:false,data:[
+  {amount:-5000,currency:'mxn',proration:true},
+  {amount:23000,currency:'mxn',proration:true}
+ ]}};
+ assert.equal(summarizeStripeUpgradePreview(basic,'mxn').creditCents,-5000);
+ for(const bad of [
+  {...basic,lines:{...basic.lines,data:[...basic.lines.data,{amount:'12',currency:'mxn'}]}},
+  {...basic,lines:{...basic.lines,data:[{amount:50,currency:'usd',proration:true}]}},
+  {...basic,lines:{...basic.lines,data:[null]}},
+  {...basic,amount_due:-1}
+ ])assert.throws(()=>summarizeStripeUpgradePreview(bad,'mxn'),/STRIPE_PREVIEW_INVALID_LINES/);
+});
