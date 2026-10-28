@@ -3,6 +3,9 @@
  * Replace stacked mobile chrome with a compact, accessible single-row header.
  * Preserve full enterprise navigation in a bounded disclosure panel.
  * Loaded after previous mobile design layers; no changes to desktop or business logic.
+ * Safe areas: env() is nonzero on modern edge-to-edge WebViews; older native
+ * WebViews own system-bar margins and expose a zero env() fallback.
+ * Do NOT branch on data-native-insets: it marks both types of Android client.
  */
 html[data-design="vivo"] .vivo-mobile-header-actions,
 html[data-design="vivo"] .vivo-mobile-menu-language,
@@ -32,9 +35,6 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     padding:calc(10px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 10px max(12px,env(safe-area-inset-left,0px));
     border-bottom:1px solid color-mix(in srgb,#fff 11%,transparent);
     box-shadow:none;
-  }
-  html[data-design="vivo"][data-native-insets="true"] .vivo-shell > .vivo-sidebar {
-    padding-top:10px;
   }
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar > :is(img,.vivo-position,.vivo-account,.vivo-menu-toggle) {
     display:none;
@@ -250,12 +250,6 @@ html[data-design="vivo"] .vivo-mobile-menu-short { display:none; }
     padding-bottom:calc(5px + env(safe-area-inset-bottom,0px));
     min-height:0;
     box-shadow:0 -4px 20px -15px #0008;
-  }
-  html[data-design="vivo"][data-native-insets="true"] .vivo-shell {
-    padding-bottom:76px;
-  }
-  html[data-design="vivo"][data-native-insets="true"] .vivo-shell .garciloga-mobile-tabs {
-    padding-bottom:5px;
   }
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a {
     display:flex;
