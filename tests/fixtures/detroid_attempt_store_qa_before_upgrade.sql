@@ -64,6 +64,9 @@ begin
     if jsonb_array_length(next_commands)<>jsonb_array_length(saved.commands)+1
      or (next_commands-(jsonb_array_length(next_commands)-1)) is distinct from saved.commands
      or p_attempt->>'company' is distinct from saved.company then raise exception 'HISTORY_CONFLICT'; end if;
+    if jsonb_typeof(next_commands->-1->'requestId') is distinct from 'string'
+      or (next_commands->-1->>'requestId' ~ '^[a-zA-Z0-9_-]{1,100}$') is not true
+      then raise exception 'INVALID_REQUEST_ID'; end if;
     if exists(select 1 from jsonb_array_elements(saved.commands) cmd where cmd->>'requestId'=next_commands->-1->>'requestId') then raise exception 'IDEMPOTENCY_CONFLICT'; end if;
    end if;
    update codezero_private.detroid_attempts set company=p_attempt->>'company',commands=next_commands,revision=revision+1,updated_at=now()

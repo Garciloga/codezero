@@ -1,5 +1,5 @@
 import {practiceActions} from './practice-actions.ts';
-import {decide, learnerView, replay, type Command, type Metrics, type Scenario} from './engine.ts';
+import {advance, learnerView, replay, type Command, type Metrics, type Scenario} from './engine.ts';
 
 export type ObservedEffect = {key:string; causeSequence:number; observedSequence:number; delta:Metrics};
 export type JourneyNode = {
@@ -72,7 +72,8 @@ export function explore(scenario:Scenario,original:Command[],input:ExplorationIn
   if(!command||typeof command!=='object')throw Error('INVALID_EXPLORATION');
   if(ids.has(command.requestId))throw Error('EXPLORATION_REQUEST_REUSED');
   ids.add(command.requestId);
-  alternative=decide(scenario,commands,command);commands.push(clean(command));
+  // Incremental: one engine step per command instead of a full prefix replay.
+  alternative=advance(scenario,alternative,command);commands.push(clean(command));
  }
  if(input.commands.length&&input.commands[0].choice===baseline.events[input.forkSequence-1].choice)throw Error('UNCHANGED_FORK');
  const comparison=alternative.finished?Object.keys(baseline.metrics).map(metric=>{

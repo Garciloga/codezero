@@ -145,3 +145,15 @@ test('HTTP handlers run the real service and SQL store: save, retry, resume, con
   assert.equal((await get()).status,403);
  }finally{await db.close();}
 });
+
+test('private RPC rejects malformed request identity without persisting a partial revision',async()=>{
+ const db=await fixture();try{
+  await db.exec('set role service_role');await store(db,owner,'insert');
+  for(const requestId of [undefined,null,42,{},[],true,'../private','a'.repeat(101)]){
+   await assert.rejects(store(db,owner,'compare_and_swap',{...initial,revision:1,commands:[{...command,requestId}]},0),/INVALID_REQUEST_ID/);
+   const saved=(await store(db,owner,'read')).attempt;
+   assert.equal(saved.revision,0);assert.deepEqual(saved.commands,[]);
+  }
+  assert.equal((await store(db,owner,'compare_and_swap',{...initial,revision:1,commands:[command]},0)).applied,true);
+ }finally{await db.close();}
+});

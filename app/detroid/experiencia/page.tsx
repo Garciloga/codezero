@@ -1,0 +1,52 @@
+import Link from 'next/link';
+import styles from './page.module.css';
+import {notFound,redirect} from 'next/navigation';
+import {prismaExperienceEnabled,personalDetroidSession} from '../../../lib/detroid/server';
+import {readPrismaExperience} from '../../../lib/detroid/experience-reader';
+import {attemptListCursor} from '../../../lib/detroid/attempt-list';
+import {attemptId} from '../../../lib/detroid/http';
+import {localeContext} from '../../../lib/localization/server';
+import DetroidExperienceSurface from '../../components/detroid/experience/experience-surface';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Prisma · Garciloga',robots:{index:false,follow:false}};
+const copy={
+ es:{title:'Tu experiencia profesional',back:'Continuar simulación',choose:'Selecciona dos intentos terminados de la misma versión para comparar.',left:'Intento principal',right:'Comparar con',none:'Sin comparación',open:'Abrir experiencia',empty:'Aún no hay intentos guardados.',error:'No pudimos cargar la experiencia. Reintenta desde tus intentos.',skills:'Mis competencias',passport:'Mi pasaporte profesional',learning:'Mi formación'},
+ en:{title:'Your professional experience',back:'Continue simulation',choose:'Select two completed attempts of the same version to compare.',left:'Main attempt',right:'Compare with',none:'No comparison',open:'Open experience',empty:'No saved attempts yet.',error:'We could not load the experience. Retry from your attempts.',skills:'My competencies',passport:'My professional passport',learning:'My learning'},
+ pt:{title:'Sua experiência profissional',back:'Continuar simulação',choose:'Selecione duas tentativas concluídas da mesma versão para comparar.',left:'Tentativa principal',right:'Comparar com',none:'Sem comparação',open:'Abrir experiência',empty:'Ainda não há tentativas salvas.',error:'Não foi possível carregar a experiência. Tente novamente.',skills:'Minhas competências',passport:'Meu passaporte profissional',learning:'Minha formação'},
+ fr:{title:'Votre expérience professionnelle',back:'Continuer la simulation',choose:'Sélectionnez deux essais terminés de la même version à comparer.',left:'Essai principal',right:'Comparer avec',none:'Sans comparaison',open:'Ouvrir l’expérience',empty:'Aucun essai enregistré.',error:'Impossible de charger l’expérience. Réessayez depuis vos essais.',skills:'Mes compétences',passport:'Mon passeport professionnel',learning:'Ma formation'},
+} as const;
+export default async function PrismaExperience({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ if(!prismaExperienceEnabled())notFound();
+ const params={...await searchParams};
+ if(params.compare==='')delete params.compare;
+ if(params.before!==undefined&&!attemptListCursor(params.before))notFound();
+ if(Object.keys(params).some(key=>!['attempt','compare','before'].includes(key))||['attempt','compare'].some(key=>params[key]!==undefined&&!attemptId(params[key])))notFound();
+ const session=await personalDetroidSession();if(!session)redirect('/login');
+ const {locale}=await localeContext(),t=copy[locale];
+ // Every record is filtered by the existing personal service, not browser claims.
+ const records=await session.service.attempts(session.actor,params.before as string??null);
+ let data=null,unavailable=false;
+ if(params.attempt){
+  try{data=await readPrismaExperience(session,{attemptId:params.attempt as string,compareId:params.compare as string|undefined,locale});}
+  catch(error){if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();unavailable=true;}
+ }
+ if(!await session.revalidate())notFound();
+ return <main className="wrap" lang={locale}>
+  <header><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
+  <nav aria-label={t.title} style={{display:'flex',gap:'1rem',flexWrap:'wrap',marginBlock:'1rem'}}>
+   <Link href={params.attempt?'/detroid?attempt='+encodeURIComponent(params.attempt as string):'/detroid'}>{t.back}</Link>
+   <Link href="/competencies">{t.skills}</Link><Link href="/pasaporte">{t.passport}</Link><Link href="/role-training">{t.learning}</Link>
+  </nav>
+  <p>{t.choose}</p>
+  <form action="/detroid/experiencia" className={styles.form}>
+   <label>{t.left}<select name="attempt" required defaultValue={params.attempt as string??''}><option value="" disabled>{t.left}</option>{records.attempts.filter(r=>r.available).map(r=><option key={r.id} value={r.id}>{r.company} · {r.createdAt.slice(0,10)} · {r.id.slice(-6)}</option>)}</select></label>
+   <label>{t.right}<select name="compare" defaultValue={params.compare as string??''}><option value="">{t.none}</option>{records.attempts.filter(r=>r.available&&r.id!==params.attempt).map(r=><option key={r.id} value={r.id}>{r.company} · {r.createdAt.slice(0,10)} · {r.id.slice(-6)}</option>)}</select></label>
+   <button type="submit">{t.open}</button>
+  </form>
+  {records.nextCursor&&<p><Link href={'/detroid/experiencia?'+new URLSearchParams({before:records.nextCursor,...(params.attempt?{attempt:params.attempt as string}:{}),...(params.compare?{compare:params.compare as string}:{})})}>→ {({es:'Más intentos',en:'More attempts',pt:'Mais tentativas',fr:'Autres essais'})[locale]}</Link></p>}
+  {!records.attempts.length&&<p role="status">{t.empty}</p>}
+  {unavailable&&<p role="alert">{t.error}</p>}
+  {data&&<DetroidExperienceSurface {...data} locale={locale}/>}
+ </main>;
+}

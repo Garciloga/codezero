@@ -7,7 +7,7 @@ const side=(sequence,choice,assistance='independent')=>({
  sequence,choice,label:'Choice '+choice,confidenceDeclared:65,assistance
 });
 const diff=(choiceChanged,assistanceChanged,reasonChanged)=>({
- choiceChanged,assistanceChanged,reasonChanged,confidenceDelta:null,sequenceDelta:null
+ choiceChanged,assistanceChanged,reasonChanged,confidenceDelta:choiceChanged===null?null:0,sequenceDelta:choiceChanged===null?null:0
 });
 const effects={left:null,right:null};
 const row=(node,left,right,differences)=>({

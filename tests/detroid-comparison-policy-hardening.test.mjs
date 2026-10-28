@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {savedComparisonService} from '../lib/detroid/saved-comparison-service.ts';
+const scenario={id:'sample',version:1,start:'request',initial:{trust:0},nodes:[
+ {id:'request',title:'Request',choices:[{id:'promise',label:'Promise',next:'end',delta:{trust:1}}]},
+ {id:'end',title:'End',terminal:true,choices:[]}
+]};
 const input={leftId:'left',rightId:'right',expectedLeftRevision:2,expectedRightRevision:2};
 const cmd=(id)=>({requestId:id,node:'request',choice:'promise',reason:'Reviso el contexto profesional antes de decidir.',confidence:72,assistance:'independent'});
 const make=(id)=>({id,ownerId:'owner',organizationId:null,scenarioId:'sample',scenarioVersion:1,company:'Fictional company',revision:2,commands:[cmd(id)]});
@@ -10,7 +14,7 @@ function fixture(){
  let access=async()=>({read:true,decide:false,configure:false});
  let policy=async()=>true;
  let calls=0;
- const deps={repository:{async read(id){return rows.get(id)??null;}},access:(...args)=>access(...args),scenario:async()=>({id:'sample',version:1}),allowSavedComparison:async(...args)=>{calls++;return policy(...args,calls)}};
+ const deps={repository:{async read(id){return rows.get(id)??null;}},access:(...args)=>access(...args),scenario:async()=>structuredClone(scenario),allowSavedComparison:async(...args)=>{calls++;return policy(...args,calls)}};
  return {actor,rows,deps,service:savedComparisonService(deps),setAccess:fn=>access=fn,setPolicy:fn=>policy=fn};
 }
 test('true read and true policy on both checks return authorized comparison',async()=>{

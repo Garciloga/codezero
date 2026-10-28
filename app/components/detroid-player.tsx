@@ -11,7 +11,7 @@ import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
 import './detroid-player.css';
 
-export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy}){
+export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean}){
  const [attempt,setAttempt]=useState(initial),[company,setCompany]=useState(initial?.company??'Horizonte');
  const [choice,setChoice]=useState(''),[reason,setReason]=useState(''),[confidence,setConfidence]=useState('50'),[assistance,setAssistance]=useState<'independent'|'guided'>('independent');
  const [pending,setPending]=useState<WriteRequest|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null),[confirmed,setConfirmed]=useState(false);
@@ -62,6 +62,7 @@ export default function DetroidPlayer({initial,locale,copy:t}:{initial:AttemptJo
   {needsReload&&attempt&&!busy&&<button type="button" onClick={()=>void run(null)}>{t.reload}</button>}
   {!attempt?<form onSubmit={start}><fieldset disabled={blocked}><legend>{t.start}</legend><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.start}</button></fieldset></form>:<>
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
+   {experienceEnabled&&<p><a href={'/detroid/experiencia?attempt='+encodeURIComponent(attempt.id)}>Prisma · {({es:'Ver mi experiencia',en:'View my experience',pt:'Ver minha experiência',fr:'Voir mon expérience'})[locale]}</a></p>}
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
    <details><summary>{t.company}</summary><form onSubmit={event=>{event.preventDefault();send({action:'rename',id:attempt.id,revision:attempt.revision,company});}}><fieldset disabled={blocked}><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.rename}</button></fieldset></form></details>
    {attempt.finished?<section><h2 ref={completeHeading} tabIndex={-1}>{t.complete}</h2><p>{t.review}</p><DetroidSubmission key={attempt.id} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/><DetroidAnalysis key={attempt.id+':'+attempt.revision} attempt={attempt} locale={locale} copy={t} onAccessLost={loseAccess}/></section>:<form ref={form} onSubmit={submit}><fieldset disabled={blocked}>

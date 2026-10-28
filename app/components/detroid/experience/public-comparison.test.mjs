@@ -28,18 +28,16 @@ test('never forwards nonenumerable private reason text from the comparison root'
  const input=fixture();
  Object.defineProperty(input.comparison,'privateReason',{value:'TOP_SECRET',enumerable:false});
  const out=publicComparisonView(input);
- assert.equal(out.kind,'ready');
- assert.equal('privateReason' in out.comparison,false);
+ assert.deepEqual(out,{kind:'denied'});
  assert.equal(JSON.stringify(out).includes('TOP_SECRET'),false);
 });
-test('removes nonenumerable and symbol private properties at nested nodes',()=>{
+test('rejects nonenumerable and symbol private properties at nested nodes',()=>{
  const input=fixture(),privateSymbol=Symbol('server-user');
  Object.defineProperty(input.comparison.nodes[0].left,'reason',{value:'private reason',enumerable:false});
  input.comparison.nodes[0].left[privateSymbol]='SECRET';
  const out=publicComparisonView(input);
- assert.equal(out.kind,'ready');
- assert.equal(Object.hasOwn(out.comparison.nodes[0].left,'reason'),false);
- assert.equal(Object.getOwnPropertySymbols(out.comparison.nodes[0].left).length,0);
+ assert.deepEqual(out,{kind:'denied'});
+ assert.equal(JSON.stringify(out).includes('SECRET'),false);
 });
 test('rejects enumerable private text attached to presented decision',()=>{
  const input=fixture();

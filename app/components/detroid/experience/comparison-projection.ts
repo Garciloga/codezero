@@ -90,7 +90,7 @@ export function validComparison(value:unknown):value is SavedComparison{
     ||!Array.isArray(value.metrics)||value.metrics.length>128
     ||!exact(value.assistance,['left','right'])||!assistance(value.assistance.left)
     ||!assistance(value.assistance.right)
-    ||!exact(value.summary,summaryKeys)||!summaryKeys.every(k=>count(value.summary[k],1024)))return false;
+    ||!exact(value.summary,summaryKeys)||!summaryKeys.every(k=>count((value.summary as Record<string,unknown>)[k],1024)))return false;
   const nodes=new Set<string>();let totalEffects=0;
   for(const row of value.nodes){
    if(!exact(row,['node','title','presence','left','right','differences','consequences'])

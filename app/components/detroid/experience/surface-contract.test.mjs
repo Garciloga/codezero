@@ -22,8 +22,8 @@ test('the tree is mounted exclusively with gated, ready personal attempt data',(
   assert.match(source,/journey=\{publicExperience\.journey\}/);
 });
 test('comparison needs a selected pair and exact protected read',()=>{
-  assert.match(source,/lease\.scope\.comparisonPair&&safe\.comparison\.kind!=='empty'/);
-  assert.match(source,/view=\{safe\.comparison\}/);
+  assert.match(source,/lease\.scope\.comparisonPair&&publicComparison\.kind!=='empty'/);
+  assert.match(source,/view=\{publicComparison\}/);
 });
 test('corporate view uses only gated aggregate and cannot mount personal decision tree',()=>{
   const corporateStart=source.indexOf('return <div className={styles.root} lang={locale}>',source.indexOf('if(lease.scope.kind'));
@@ -31,7 +31,8 @@ test('corporate view uses only gated aggregate and cannot mount personal decisio
   assert.ok(lastStart>corporateStart);
   const segment=source.slice(lastStart);
   assert.match(segment,/<DetroidEnterpriseDashboard/);
-  assert.match(segment,/view=\{safe\.enterprise\}/);
+  assert.match(segment,/view=\{publicEnterprise\}/);
+  assert.doesNotMatch(segment,/view=\{safe\.enterprise\}/);
   assert.doesNotMatch(segment,/<DetroidDecisionTree|<SavedAttemptComparison|<DetroidExperienceCenter/);
 });
 test('existing center, comparison, competencies and enterprise readers are reused',()=>{

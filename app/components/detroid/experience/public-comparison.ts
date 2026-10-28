@@ -2,9 +2,8 @@ import {
   validComparison,
   type ComparisonView,
   type SavedComparison,
-  type PresentedDecision,
-  type PresentedConsequences,
 } from './comparison-projection.ts';
+import type {PresentedDecision,PresentedConsequences} from '../../../../lib/detroid/comparison-presentation';
 
 /** This projection deliberately constructs fresh objects before RSC serializes
  * the saved comparison. A validator alone does not remove non-enumerable,

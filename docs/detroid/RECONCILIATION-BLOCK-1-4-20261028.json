@@ -1,0 +1,1234 @@
+{
+  "codeSha": "ee4065848837bc9e18d0a55ac0b3bbefaa5ec519",
+  "baseSha": "711ad36d927840cb02615eb6869d950534c5c0ae",
+  "method": "Selected blobs with explicit type/privacy reconciliations. No branch history merges.",
+  "integratedFiles": [
+    "app/components/detroid-player.tsx",
+    "app/components/detroid/experience/causal-effect-id.test.mjs",
+    "app/components/detroid/experience/causal-effect-id.ts",
+    "app/components/detroid/experience/comparison-copy.ts",
+    "app/components/detroid/experience/competency-public.ts",
+    "app/components/detroid/experience/engine-to-ui.test.mjs",
+    "app/components/detroid/experience/enterprise-public-status.test.mjs",
+    "app/components/detroid/experience/enterprise-public.test.mjs",
+    "app/components/detroid/experience/enterprise-public.ts",
+    "app/components/detroid/experience/enterprise-surface.test.mjs",
+    "app/components/detroid/experience/experience-surface.tsx",
+    "app/components/detroid/experience/journey-input-guards.test.mjs",
+    "app/components/detroid/experience/journey-input-guards.ts",
+    "app/components/detroid/experience/journey-input-surface.test.mjs",
+    "app/components/detroid/experience/metric-names-public.test.mjs",
+    "app/components/detroid/experience/metric-names-public.ts",
+    "app/components/detroid/experience/metric-names-surface.test.mjs",
+    "app/components/detroid/experience/public-comparison-surface.test.mjs",
+    "app/components/detroid/experience/public-comparison.test.mjs",
+    "app/components/detroid/experience/public-comparison.ts",
+    "app/components/detroid/experience/public-experience-causality.test.mjs",
+    "app/components/detroid/experience/public-experience.test.mjs",
+    "app/components/detroid/experience/public-experience.ts",
+    "app/components/detroid/experience/public-view-kind.test.mjs",
+    "app/components/detroid/experience/public-view-kind.ts",
+    "app/components/detroid/experience/public-view-projections.test.mjs",
+    "app/components/detroid/experience/public-view-ready.test.mjs",
+    "app/components/detroid/experience/surface-contract.test.mjs",
+    "app/detroid/experiencia/error.tsx",
+    "app/detroid/experiencia/loading.tsx",
+    "app/detroid/experiencia/page.module.css",
+    "app/detroid/experiencia/page.tsx",
+    "app/detroid/page.tsx",
+    "lib/detroid/attempt-service.ts",
+    "lib/detroid/causal-audit-service.ts",
+    "lib/detroid/competency-catalog-port.ts",
+    "lib/detroid/competency-catalog-reader.ts",
+    "lib/detroid/competency-evolution.ts",
+    "lib/detroid/competency-intelligence-reader.ts",
+    "lib/detroid/development-plan-draft.ts",
+    "lib/detroid/engine.ts",
+    "lib/detroid/experience-reader.ts",
+    "lib/detroid/exploration-presentation-service.ts",
+    "lib/detroid/position-routes.ts",
+    "lib/detroid/presentation-contracts.ts",
+    "lib/detroid/presentation-server.ts",
+    "lib/detroid/private-read-services.ts",
+    "lib/detroid/retrospective.ts",
+    "lib/detroid/saved-comparison-service.ts",
+    "lib/detroid/scenarios/editorial-chapters/role-references.ts",
+    "lib/detroid/scenarios/editorial-role-typecheck.ts",
+    "lib/detroid/scenarios/index.ts",
+    "lib/detroid/scenarios/public-catalog.ts",
+    "lib/detroid/scenarios/types.ts",
+    "lib/detroid/server.ts",
+    "lib/detroid/utc-precision.ts",
+    "scripts/detroid-integration-qa.mjs",
+    "scripts/detroid-player-browser-qa.mjs",
+    "scripts/prisma-experience-browser-qa.mjs",
+    "tests/detroid-attempt-lifecycle-access.test.mjs",
+    "tests/detroid-comparison-final-access.test.mjs",
+    "tests/detroid-competency-catalog-port.test.mjs",
+    "tests/detroid-competency-catalog-reader.test.mjs",
+    "tests/detroid-competency-evolution.test.mjs",
+    "tests/detroid-competency-intelligence-reader.test.mjs",
+    "tests/detroid-development-plan-draft.test.mjs",
+    "tests/detroid-experience-page.test.mjs",
+    "tests/detroid-experience-reader.test.mjs",
+    "tests/detroid-exploration-presentation-service.test.mjs",
+    "tests/detroid-http.test.mjs",
+    "tests/detroid-legacy-exploration-access.test.mjs",
+    "tests/detroid-motor-scale.test.mjs",
+    "tests/detroid-page.test.mjs",
+    "tests/detroid-position-routes.test.mjs",
+    "tests/detroid-presentation-contracts.test.mjs",
+    "tests/detroid-private-boundary-matrix.test.mjs",
+    "tests/detroid-private-read-services.test.mjs",
+    "tests/detroid-scenarios-batch-13.test.mjs"
+  ],
+  "selection": [
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/attempt-service.ts",
+      "previousBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+      "newBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+      "finalBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/engine.ts",
+      "previousBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+      "newBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+      "finalBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/retrospective.ts",
+      "previousBlob": "9e19e4e7f973b38201217d9bde85be80bc09864e",
+      "newBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+      "finalBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/causal-audit-service.ts",
+      "previousBlob": "c6615b232905bc847c8dc567ff58f2db6b96b412",
+      "newBlob": "1b7969ee77ed00f19c56f186bcec4faec9ea9b02",
+      "finalBlob": "1b7969ee77ed00f19c56f186bcec4faec9ea9b02",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/saved-comparison-service.ts",
+      "previousBlob": "15db4f9ba5e745a5efeb8e73e2508b278d3e4126",
+      "newBlob": "332f1567a4a0e16b308970703dad815b6bbc09b0",
+      "finalBlob": "332f1567a4a0e16b308970703dad815b6bbc09b0",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/private-read-services.ts",
+      "previousBlob": null,
+      "newBlob": "c39fa3a84726259f73269328b22367ebd6f168d4",
+      "finalBlob": "c39fa3a84726259f73269328b22367ebd6f168d4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "lib/detroid/exploration-presentation-service.ts",
+      "previousBlob": null,
+      "newBlob": "befeb1a216b54dc0938950a53159e8791facb13d",
+      "finalBlob": "befeb1a216b54dc0938950a53159e8791facb13d",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-attempt-lifecycle-access.test.mjs",
+      "previousBlob": null,
+      "newBlob": "7ee68969cb9131bf856ae759f6c83a8048f6d9a7",
+      "finalBlob": "7ee68969cb9131bf856ae759f6c83a8048f6d9a7",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-comparison-final-access.test.mjs",
+      "previousBlob": null,
+      "newBlob": "9c4fcb723eac4c25b902cd6a0f020c35de8866dd",
+      "finalBlob": "9c4fcb723eac4c25b902cd6a0f020c35de8866dd",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-exploration-presentation-service.test.mjs",
+      "previousBlob": null,
+      "newBlob": "eef6e84519a953d1e6195a11f19ed5c798417c6f",
+      "finalBlob": "eef6e84519a953d1e6195a11f19ed5c798417c6f",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-front1-handoff-check.test.mjs",
+      "previousBlob": null,
+      "newBlob": "fefa941baebee7058360ddd914cc69a1b19a423e",
+      "finalBlob": null,
+      "outcome": "deferred_authoring_tool_test"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-front1-handoff-manifest.test.mjs",
+      "previousBlob": null,
+      "newBlob": "d05d2debc9656cb70d4cfd33e5add7728c2ba219",
+      "finalBlob": null,
+      "outcome": "deferred_authoring_tool_test"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-legacy-exploration-access.test.mjs",
+      "previousBlob": null,
+      "newBlob": "14e93767af4f37e7dd2f564522ba4f78d3449c62",
+      "finalBlob": "14e93767af4f37e7dd2f564522ba4f78d3449c62",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-motor-scale.test.mjs",
+      "previousBlob": null,
+      "newBlob": "f0646e063ad6e3ea35375fda14742a2f841081f9",
+      "finalBlob": "f0646e063ad6e3ea35375fda14742a2f841081f9",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-private-boundary-matrix.test.mjs",
+      "previousBlob": null,
+      "newBlob": "3dc8f4f4b78b64414cfbd493626cc41b102f0359",
+      "finalBlob": "3dc8f4f4b78b64414cfbd493626cc41b102f0359",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "path": "tests/detroid-private-read-services.test.mjs",
+      "previousBlob": null,
+      "newBlob": "a968c43b5d7379586a496bd3c35f32602ca80a62",
+      "finalBlob": "a968c43b5d7379586a496bd3c35f32602ca80a62",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/causal-effect-id.test.mjs",
+      "previousBlob": null,
+      "newBlob": "2f15aa130810aa7978c4d4e49354e5901564b5a0",
+      "finalBlob": "2f15aa130810aa7978c4d4e49354e5901564b5a0",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/causal-effect-id.ts",
+      "previousBlob": null,
+      "newBlob": "632d57fc0301d8b0f6d415f624bf5fe5ee1d90ae",
+      "finalBlob": "632d57fc0301d8b0f6d415f624bf5fe5ee1d90ae",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/competency-public.ts",
+      "previousBlob": "1bfbfa7957d208f0838d2052e3cd693c23e35f4d",
+      "newBlob": "6c1b170e04d38bf2165304468e5db1e035a8ce7e",
+      "finalBlob": "6c1b170e04d38bf2165304468e5db1e035a8ce7e",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/engine-to-ui.test.mjs",
+      "previousBlob": null,
+      "newBlob": "a49044b0d04bb2b994ab377502bcb9534f48fa54",
+      "finalBlob": "a49044b0d04bb2b994ab377502bcb9534f48fa54",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/enterprise-public-status.test.mjs",
+      "previousBlob": null,
+      "newBlob": "064fae5f02c11921b32caf578ea0c6f4ea23d196",
+      "finalBlob": "064fae5f02c11921b32caf578ea0c6f4ea23d196",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/enterprise-public.test.mjs",
+      "previousBlob": null,
+      "newBlob": "bf5dd3861702a9938fb6283045c30c51343b58f7",
+      "finalBlob": "bf5dd3861702a9938fb6283045c30c51343b58f7",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/enterprise-public.ts",
+      "previousBlob": null,
+      "newBlob": "f335f35263dba974218475bfa6c3d287a59d727b",
+      "finalBlob": "f335f35263dba974218475bfa6c3d287a59d727b",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/enterprise-surface.test.mjs",
+      "previousBlob": null,
+      "newBlob": "88b7629dcc06d96400eaedaa49870a08df8ece35",
+      "finalBlob": "88b7629dcc06d96400eaedaa49870a08df8ece35",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/experience-surface.tsx",
+      "previousBlob": "7a98c3e1b9d8e3931b8e23fb2d92fe2f369a6556",
+      "newBlob": "f91427445667e2b84a49ca5e6bc0cc7c7a03c0c4",
+      "finalBlob": "f91427445667e2b84a49ca5e6bc0cc7c7a03c0c4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/journey-input-guards.test.mjs",
+      "previousBlob": null,
+      "newBlob": "c9f5a363162c4d422cf4438e7a8d6f2ccb2e70f5",
+      "finalBlob": "c9f5a363162c4d422cf4438e7a8d6f2ccb2e70f5",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/journey-input-guards.ts",
+      "previousBlob": null,
+      "newBlob": "c4d7257c232de0428ff90840440ec38776a04b5d",
+      "finalBlob": "c4d7257c232de0428ff90840440ec38776a04b5d",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/journey-input-surface.test.mjs",
+      "previousBlob": null,
+      "newBlob": "6b44cf95fc79418dd1518715b1f668c3f7fbf2a6",
+      "finalBlob": "6b44cf95fc79418dd1518715b1f668c3f7fbf2a6",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/metric-names-public.test.mjs",
+      "previousBlob": null,
+      "newBlob": "7e8b37d8b9e9122af3fccf7d94853abbd6967471",
+      "finalBlob": "7e8b37d8b9e9122af3fccf7d94853abbd6967471",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/metric-names-public.ts",
+      "previousBlob": null,
+      "newBlob": "e3e1f72cecaf796459f106b580bc693b94b7af7b",
+      "finalBlob": "e3e1f72cecaf796459f106b580bc693b94b7af7b",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/metric-names-surface.test.mjs",
+      "previousBlob": null,
+      "newBlob": "62534116c05cb59bb23b7c6336d10184e694e46b",
+      "finalBlob": "62534116c05cb59bb23b7c6336d10184e694e46b",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-comparison-surface.test.mjs",
+      "previousBlob": null,
+      "newBlob": "d8637b85724506d18a85df88c64d5e4693f111cc",
+      "finalBlob": "d8637b85724506d18a85df88c64d5e4693f111cc",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-comparison.test.mjs",
+      "previousBlob": null,
+      "newBlob": "0ed02db6660c4108ac6ece9fce8c1fabf6dd4dce",
+      "finalBlob": "e0f8e1dff762fba2b53ebfe4b28deb3e4398ace6",
+      "outcome": "explicit_reconciliation"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-comparison.ts",
+      "previousBlob": null,
+      "newBlob": "25a4434bc39aeb100c01974ba3a55b40186ec146",
+      "finalBlob": "3e7fd84ce36ee8bd52e5e18e9365cc286aaa9a49",
+      "outcome": "explicit_reconciliation"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-experience-causality.test.mjs",
+      "previousBlob": null,
+      "newBlob": "41995d9d16ae74cbc0d5da0cf4952a5d9659635b",
+      "finalBlob": "41995d9d16ae74cbc0d5da0cf4952a5d9659635b",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-experience.test.mjs",
+      "previousBlob": "b2a403f9e730bc5eb45145dc41ac763f9d9e0f17",
+      "newBlob": "50802a514c5fd4fefc5308bdae368db7f34b328d",
+      "finalBlob": "50802a514c5fd4fefc5308bdae368db7f34b328d",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-experience.ts",
+      "previousBlob": "faafc95edd47643fb7cb9e0b37a0c911fd8707b3",
+      "newBlob": "8c98f3c637fd4376241e6846194d2a130f3f8a0c",
+      "finalBlob": "8c98f3c637fd4376241e6846194d2a130f3f8a0c",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-view-kind.test.mjs",
+      "previousBlob": null,
+      "newBlob": "2a66ff587a3bd8d975d9cd1c920cc0bcdbfa8e12",
+      "finalBlob": "2a66ff587a3bd8d975d9cd1c920cc0bcdbfa8e12",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-view-kind.ts",
+      "previousBlob": null,
+      "newBlob": "6f687bbcf58e65e4ff74c8f79b1588d3e1a76860",
+      "finalBlob": "6f687bbcf58e65e4ff74c8f79b1588d3e1a76860",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-view-projections.test.mjs",
+      "previousBlob": null,
+      "newBlob": "86a8ea8ca9edaf656f354f2c13174bc17b194f65",
+      "finalBlob": "86a8ea8ca9edaf656f354f2c13174bc17b194f65",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/public-view-ready.test.mjs",
+      "previousBlob": null,
+      "newBlob": "93966ce633bf0da01e7c3776b192693430cdaea1",
+      "finalBlob": "93966ce633bf0da01e7c3776b192693430cdaea1",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "path": "app/components/detroid/experience/surface-contract.test.mjs",
+      "previousBlob": "b8f950d5e61b1e311497992a6e43bba58348541c",
+      "newBlob": "06ce486257c38e1832fe7ba59cfcc57eb360a9de",
+      "finalBlob": "06ce486257c38e1832fe7ba59cfcc57eb360a9de",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "lib/detroid/scenarios/index.ts",
+      "previousBlob": "7373ed3da5d93a2812ff4b86b123cd1806abf979",
+      "newBlob": "98ef7a0958dcaa973cd0a40db134dc3a03b5fea4",
+      "finalBlob": "98ef7a0958dcaa973cd0a40db134dc3a03b5fea4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "lib/detroid/scenarios/public-catalog.ts",
+      "previousBlob": "8f7e024f2c74562c86b360c13eac21e190ff44ed",
+      "newBlob": "0332c153dc380253606a0d6b6a8533b1f7ebba7b",
+      "finalBlob": "0332c153dc380253606a0d6b6a8533b1f7ebba7b",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "lib/detroid/scenarios/types.ts",
+      "previousBlob": "dab715a3cdb0d557e71337585eb26b4def2fdd6a",
+      "newBlob": "881be8495caf1f7df7a1cdee4d86ae00944a4a29",
+      "finalBlob": "881be8495caf1f7df7a1cdee4d86ae00944a4a29",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "lib/detroid/scenarios/editorial-role-typecheck.ts",
+      "previousBlob": null,
+      "newBlob": "c2890aeace06d9c80ecf2c7c2cec07522eca12b4",
+      "finalBlob": "c2890aeace06d9c80ecf2c7c2cec07522eca12b4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "lib/detroid/scenarios/editorial-chapters/role-references.ts",
+      "previousBlob": null,
+      "newBlob": "6e3df7dce595a96aef512bd16ba80b8afd951255",
+      "finalBlob": "6e3df7dce595a96aef512bd16ba80b8afd951255",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "path": "tests/detroid-scenarios-batch-13.test.mjs",
+      "previousBlob": null,
+      "newBlob": "db5939096befa746ecedaa0f2fab4dd99912fe29",
+      "finalBlob": "db5939096befa746ecedaa0f2fab4dd99912fe29",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/competency-catalog-port.ts",
+      "previousBlob": null,
+      "newBlob": "117dfd0c8f53bf4e19d3fe630d2ac53a02d70488",
+      "finalBlob": "117dfd0c8f53bf4e19d3fe630d2ac53a02d70488",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/competency-catalog-reader.ts",
+      "previousBlob": null,
+      "newBlob": "8ab08e8f28ba9683a9ad1fa03165635b8f02d20a",
+      "finalBlob": "8ab08e8f28ba9683a9ad1fa03165635b8f02d20a",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/competency-evolution.ts",
+      "previousBlob": null,
+      "newBlob": "87298be78d77ec286fb531c4c217145cd6b8127a",
+      "finalBlob": "87298be78d77ec286fb531c4c217145cd6b8127a",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/competency-intelligence-reader.ts",
+      "previousBlob": null,
+      "newBlob": "061dbd81566c5f74187de1ce6ac5d7e827b2ae99",
+      "finalBlob": "061dbd81566c5f74187de1ce6ac5d7e827b2ae99",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/development-plan-draft.ts",
+      "previousBlob": null,
+      "newBlob": "0d713783f878c50ec2d48ceb327171dc1170df29",
+      "finalBlob": "0d713783f878c50ec2d48ceb327171dc1170df29",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/position-routes.ts",
+      "previousBlob": null,
+      "newBlob": "911a0709c7548a32219187994c7c02c3b3512f21",
+      "finalBlob": "911a0709c7548a32219187994c7c02c3b3512f21",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/presentation-contracts.ts",
+      "previousBlob": null,
+      "newBlob": "211ac0e9266d8f75cdfe980598ea49fcbd259881",
+      "finalBlob": "211ac0e9266d8f75cdfe980598ea49fcbd259881",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "lib/detroid/utc-precision.ts",
+      "previousBlob": null,
+      "newBlob": "28d489452abf287c28712a6836e54cad35b27fe4",
+      "finalBlob": "28d489452abf287c28712a6836e54cad35b27fe4",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-competency-catalog-port.test.mjs",
+      "previousBlob": null,
+      "newBlob": "f2f669c5507cba32a3a53037add3234893a0097d",
+      "finalBlob": "f2f669c5507cba32a3a53037add3234893a0097d",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-competency-catalog-reader.test.mjs",
+      "previousBlob": null,
+      "newBlob": "76998c6dca811557c1a85e2203b7f6a4af5642ca",
+      "finalBlob": "76998c6dca811557c1a85e2203b7f6a4af5642ca",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-competency-evolution.test.mjs",
+      "previousBlob": null,
+      "newBlob": "0f3189beb8bfec0035a9b9c23cc7d4e71e7ff3d5",
+      "finalBlob": "0f3189beb8bfec0035a9b9c23cc7d4e71e7ff3d5",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-competency-intelligence-reader.test.mjs",
+      "previousBlob": null,
+      "newBlob": "442fa5f2f1a9e03732eca90763cd2e1d9b7f4f37",
+      "finalBlob": "442fa5f2f1a9e03732eca90763cd2e1d9b7f4f37",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-development-plan-draft.test.mjs",
+      "previousBlob": null,
+      "newBlob": "72a1821dfdd7d5c252116287496aa327a8f91d50",
+      "finalBlob": "72a1821dfdd7d5c252116287496aa327a8f91d50",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-position-routes.test.mjs",
+      "previousBlob": null,
+      "newBlob": "f9856ab18121752a798941755cbd453f188a8f7f",
+      "finalBlob": "f9856ab18121752a798941755cbd453f188a8f7f",
+      "outcome": "source_blob"
+    },
+    {
+      "sourceSha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "path": "tests/detroid-presentation-contracts.test.mjs",
+      "previousBlob": null,
+      "newBlob": "e7d44ef99c6bd49b373c7a3efe2e3cd74f9fe725",
+      "finalBlob": "e7d44ef99c6bd49b373c7a3efe2e3cd74f9fe725",
+      "outcome": "source_blob"
+    }
+  ],
+  "comparisons": [
+    {
+      "ref": "origin/detroid",
+      "sha": "616b58be362b22cdba9400e3757fc87427ab0dbe",
+      "equivalentFiles": 31,
+      "remainingDifferences": [
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/adaptive-academy.ts",
+          "sourceBlob": "30b9ba64543bb3c50277665eaa0d158540078220",
+          "integrationBlob": "f45809d06dbab642cf5d647d24e875e2de86a716",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-coverage.ts",
+          "sourceBlob": "b71fefa655d03efafd185600bbf57f35308590d0",
+          "integrationBlob": "487d06fd94a561a95fb1dc207ef3bf6bc304ab13",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-twin-cohort.ts",
+          "sourceBlob": "3beb750962fbc91e7a01f5f3660010202773c2d9",
+          "integrationBlob": "d643c9736ad7b5f2e3de1cedb55dba05d114c98a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-twin.ts",
+          "sourceBlob": "e308320c3cbeb5a39814c294f873f7a8f106e817",
+          "integrationBlob": "19e092540f2b8824ec90ebe10d9fb877af2e2e7a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/decision-signals.ts",
+          "sourceBlob": "c04c32c104764a2948a8e0d152025f9473238093",
+          "integrationBlob": "f27045157ce69c6d0b1f1587028ab926624fffb9",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/access.ts",
+          "sourceBlob": "c59c5bb2886984e6dccae63f83c49c4e81694d08",
+          "integrationBlob": "97337dff79193435318db29e2981290585296561",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/analytics.ts",
+          "sourceBlob": "92ff4d67e08391e6f3b80dd06dac160cca5de21b",
+          "integrationBlob": "b5c5ea0dc4fce39333fccedeaae5a03ecb84ee48",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/audit-timeline.ts",
+          "sourceBlob": "19a38607491baf806d90085d6debb65781941bd0",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/company-library.ts",
+          "sourceBlob": "c4ba3d182f9c0397659e26d1e67ecc037338757a",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/editor.ts",
+          "sourceBlob": "3a2c5b0dd5849a039974650156bb3c3e24165f38",
+          "integrationBlob": "e185d2ba679422bf699b031636864a75e1b40fdb",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/integrity-gate.ts",
+          "sourceBlob": "901cd1f3b79c1ec2b751f0f1224790437fd20f3c",
+          "integrationBlob": "8c37dafb9fb22b15b9b666503f949d10a05053c4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/lineage-preflight.ts",
+          "sourceBlob": "d3e2340040145d1697fee84a9b38e7f0fc01ef0b",
+          "integrationBlob": "db8742681c98eada5522d7048da952acd29d98fb",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/presentation-contracts.ts",
+          "sourceBlob": "2e861d27aca3fbec6895159080bf51938d671127",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/role-coverage.ts",
+          "sourceBlob": "8edd5e29dddc1d83c080e7aa6843227ab02b2c3d",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/supabase-laboratory-store.ts",
+          "sourceBlob": "dfc5b75136979ea1bdf1581c175af9ad86c6a0dd",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/team-recommendations.ts",
+          "sourceBlob": "e99144b32143359a555115bbd48e8a04e135f522",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/team-simulation.ts",
+          "sourceBlob": "e60814623d5ace3b2ded68ff1fd602f9956794c2",
+          "integrationBlob": "a6dd8c63be2e1ce20d29c8f34a47da13a6ee2687",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/learning-recommendations.ts",
+          "sourceBlob": "b8731fd20d95479b958407c6418054989fc8d819",
+          "integrationBlob": "555320b5fb1394efb89c62e5a77496da0ee58883",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/passport-projection.ts",
+          "sourceBlob": "5cf11a6d5b42103d28e851588be874f48b2b39d3",
+          "integrationBlob": "a195f2099d6b2726b47128ca1050b1530083d5af",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/reviewed-competency-links.ts",
+          "sourceBlob": "420eb14b1f3869d60fda67b042ea4591e6b0855e",
+          "integrationBlob": "de81e5c09d6a491e58cf0e6dc0b57e94f8e718c6",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    },
+    {
+      "ref": "origin/feat/detroid-chat-01-motor",
+      "sha": "793c929521108dd3cf44e6ad2239806ce8bc76a6",
+      "equivalentFiles": 30,
+      "remainingDifferences": [
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    },
+    {
+      "ref": "origin/feat/detroid-chat-02-capitulos",
+      "sha": "bb612d358ffd220ae1861c7f7ff9b856b5f17182",
+      "equivalentFiles": 69,
+      "remainingDifferences": [
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    },
+    {
+      "ref": "origin/feat/detroid-chat-03-competencias",
+      "sha": "c23ede2f39b5ae9da5e0742d9c2559e4ad956e17",
+      "equivalentFiles": 25,
+      "remainingDifferences": [
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/adaptive-academy.ts",
+          "sourceBlob": "30b9ba64543bb3c50277665eaa0d158540078220",
+          "integrationBlob": "f45809d06dbab642cf5d647d24e875e2de86a716",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-coverage.ts",
+          "sourceBlob": "b71fefa655d03efafd185600bbf57f35308590d0",
+          "integrationBlob": "487d06fd94a561a95fb1dc207ef3bf6bc304ab13",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-twin-cohort.ts",
+          "sourceBlob": "3beb750962fbc91e7a01f5f3660010202773c2d9",
+          "integrationBlob": "d643c9736ad7b5f2e3de1cedb55dba05d114c98a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/competency-twin.ts",
+          "sourceBlob": "e308320c3cbeb5a39814c294f873f7a8f106e817",
+          "integrationBlob": "19e092540f2b8824ec90ebe10d9fb877af2e2e7a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/decision-signals.ts",
+          "sourceBlob": "c04c32c104764a2948a8e0d152025f9473238093",
+          "integrationBlob": "f27045157ce69c6d0b1f1587028ab926624fffb9",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/learning-recommendations.ts",
+          "sourceBlob": "b8731fd20d95479b958407c6418054989fc8d819",
+          "integrationBlob": "555320b5fb1394efb89c62e5a77496da0ee58883",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/passport-projection.ts",
+          "sourceBlob": "5cf11a6d5b42103d28e851588be874f48b2b39d3",
+          "integrationBlob": "a195f2099d6b2726b47128ca1050b1530083d5af",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/reviewed-competency-links.ts",
+          "sourceBlob": "420eb14b1f3869d60fda67b042ea4591e6b0855e",
+          "integrationBlob": "de81e5c09d6a491e58cf0e6dc0b57e94f8e718c6",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    },
+    {
+      "ref": "origin/feat/detroid-chat-04-corporativo",
+      "sha": "7f48119515a045c5703dd7015d44505b78d8536f",
+      "equivalentFiles": 22,
+      "remainingDifferences": [
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/access.ts",
+          "sourceBlob": "c59c5bb2886984e6dccae63f83c49c4e81694d08",
+          "integrationBlob": "97337dff79193435318db29e2981290585296561",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/analytics.ts",
+          "sourceBlob": "92ff4d67e08391e6f3b80dd06dac160cca5de21b",
+          "integrationBlob": "b5c5ea0dc4fce39333fccedeaae5a03ecb84ee48",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/audit-timeline.ts",
+          "sourceBlob": "19a38607491baf806d90085d6debb65781941bd0",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/company-library.ts",
+          "sourceBlob": "c4ba3d182f9c0397659e26d1e67ecc037338757a",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/editor.ts",
+          "sourceBlob": "3a2c5b0dd5849a039974650156bb3c3e24165f38",
+          "integrationBlob": "e185d2ba679422bf699b031636864a75e1b40fdb",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/integrity-gate.ts",
+          "sourceBlob": "901cd1f3b79c1ec2b751f0f1224790437fd20f3c",
+          "integrationBlob": "8c37dafb9fb22b15b9b666503f949d10a05053c4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/lineage-preflight.ts",
+          "sourceBlob": "d3e2340040145d1697fee84a9b38e7f0fc01ef0b",
+          "integrationBlob": "db8742681c98eada5522d7048da952acd29d98fb",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/presentation-contracts.ts",
+          "sourceBlob": "2e861d27aca3fbec6895159080bf51938d671127",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/role-coverage.ts",
+          "sourceBlob": "8edd5e29dddc1d83c080e7aa6843227ab02b2c3d",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/supabase-laboratory-store.ts",
+          "sourceBlob": "dfc5b75136979ea1bdf1581c175af9ad86c6a0dd",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/team-recommendations.ts",
+          "sourceBlob": "ff1ea02fb4bcbd99e7b7f4fd42f6f1c9d9d3e212",
+          "integrationBlob": null,
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/enterprise/team-simulation.ts",
+          "sourceBlob": "e60814623d5ace3b2ded68ff1fd602f9956794c2",
+          "integrationBlob": "a6dd8c63be2e1ce20d29c8f34a47da13a6ee2687",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    },
+    {
+      "ref": "origin/feat/detroid-chat-05-experiencia",
+      "sha": "235d6d8484eef8e85d6214f6562b510fc15c0830",
+      "equivalentFiles": 74,
+      "remainingDifferences": [
+        {
+          "path": "app/components/detroid/experience/comparison-copy.ts",
+          "sourceBlob": "716988c0b0e89bdfee153cca3e01e98afcc716ac",
+          "integrationBlob": "e6a598d0dd15846ab44f5ddffe44c9110fb37275",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-projection.test.mjs",
+          "sourceBlob": "7707e822ae7ac6051aa2533f3956fb92f6b9ad9e",
+          "integrationBlob": "ad810646eb16992746d19a4bb68b41a6bb7f1d40",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/components/detroid/experience/comparison-projection.ts",
+          "sourceBlob": "e11401c8b84378be917f52261ce5e7e57b062744",
+          "integrationBlob": "18b5b091e90d05479f98a430fc746faf15ec189e",
+          "decision": "preserve_integration_guard",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/components/detroid/experience/public-comparison.test.mjs",
+          "sourceBlob": "0ed02db6660c4108ac6ece9fce8c1fabf6dd4dce",
+          "integrationBlob": "e0f8e1dff762fba2b53ebfe4b28deb3e4398ace6",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/components/detroid/experience/public-comparison.ts",
+          "sourceBlob": "25a4434bc39aeb100c01974ba3a55b40186ec146",
+          "integrationBlob": "3e7fd84ce36ee8bd52e5e18e9365cc286aaa9a49",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/components/detroid/experience/saved-attempt-comparison.tsx",
+          "sourceBlob": "c5c17f8ca0dfe9e83ca4a0752aa75e5b629d128f",
+          "integrationBlob": "24d932f0edf73d232f7ce81316ce5f3bbd7c3cdc",
+          "decision": "preserve_integration_guard",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "app/detroid/page.tsx",
+          "sourceBlob": "1ebf6700eb4fb8f24c09c75e8892099f64a009bb",
+          "integrationBlob": "d569de972f0285f0fae23f7d4bf4e0f3e97b8f13",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/attempt-service.ts",
+          "sourceBlob": "dfb69b45c796862bad9573f39b07b33186fb01db",
+          "integrationBlob": "ecfbc519ef7cb74abab1e43ffc8debe5a20dcc3a",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/engine.ts",
+          "sourceBlob": "c39e8338ec4011bb26877fd21563c11308b58c10",
+          "integrationBlob": "372a2737abf67cdc645087520cb770769ad0d133",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/presentation-server.ts",
+          "sourceBlob": "37195da91904499030e612f14895c11cffca09a2",
+          "integrationBlob": "6fc01778bab2e24f06eacb2af9c358efd88ffea8",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/retrospective.ts",
+          "sourceBlob": "6556b8689b1e92f5e344ffbec9ea339ccd8a4de5",
+          "integrationBlob": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/saved-comparison.ts",
+          "sourceBlob": "5fa6aaea5ec4a2d5e5853d4828a462daf95de6b7",
+          "integrationBlob": "84dccdb61955ad157dabf3ef94d50f4e1d4e38e3",
+          "decision": "deferred_independent_reconciliation",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        },
+        {
+          "path": "lib/detroid/server.ts",
+          "sourceBlob": "aeda04cce460e4cce8ca400dcdb8973b8e46a216",
+          "integrationBlob": "093a7785782056362ba140c578459d00e18c5a95",
+          "decision": "selected_composition",
+          "reason": "Not required to activate the single personal path; no blind history/tree merge."
+        }
+      ]
+    }
+  ],
+  "notModified": [
+    "detroid",
+    "main",
+    "feat/detroid-chat-05-experiencia",
+    "remote database",
+    "Stripe",
+    "production"
+  ],
+  "releaseStatus": "NOT_CERTIFIED",
+  "integrationSha": "6ccd4be8749348eb33adabae491209099036f4b6",
+  "polish": "Localized unavailable comparison conditions in ES/EN/PT/FR"
+}
