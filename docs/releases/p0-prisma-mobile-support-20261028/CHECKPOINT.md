@@ -40,7 +40,7 @@ No se reconstruyen porcentajes históricos por bloque: no había un denominador 
 - Revisar/instalar migraciones sólo en entorno aislado autorizado y completar certificación posteriormente.
 - Revisión del PR DRAFT y coordinación con #267; no fusionar fuentes automáticamente.
 
-## Cierre verificable
+## Cierre inicial verificable
 
 - SHA final de código: `660818ec432c2f32cea7c415206b2489243f5104`.
 - PR DRAFT: https://github.com/Garciloga/codezero/pull/280 (base detroid; vínculo #267).
@@ -56,3 +56,7 @@ No se reconstruyen porcentajes históricos por bloque: no había un denominador 
 Se conservó el avance documental ajeno del Frente 06 (829e9389) sin cambios de entorno. Se conectaron los selectores D/E y evolución canónica mediante lectura personal JWT/RLS, catálogo registrado y controles de puesto/plan. API y UI nuevas permanecen opt-in (`CODEZERO_DETROID_ACADEMY`) sandbox; no se añaden certificados ni escrituras académicas. Launchers Android/iOS sólo en preview DEBUG; tokens y conteos existentes inalterados.
 
 Cuatro tareas de integración y tres de desarrollo se cierran sobre el mismo denominador de 60; acceptance en tasks.json concreta sus límites. No representa el porcentaje histórico general de Prisma ni certificación nativa. Permanecen pendientes progresión/gates entre capítulos, mapeos académicos adicionales y gestión corporativa HTTP/UI. La evidencia anterior es histórica; ver CONTINUATION.md y continuation-validation.json para esta continuación.
+
+## Cierre de continuación
+
+SHA de código actual: `e769dfebd1be1bc971d97ef3854842a14d73c5c9`. 1923/1923 tests Node PASS; TypeScript/build PASS (224 páginas). Android XML sintáctico PASS; Kotlin/Gradle y Swift/Xcode NO RUN. Desarrollo 57/60 (95%); integración 55/60 (91,7%). Evidencia: continuation-validation.json. No hay certificado, APK release nuevo ni despliegue.

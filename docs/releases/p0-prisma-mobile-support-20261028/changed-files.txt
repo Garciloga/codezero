@@ -6,6 +6,7 @@ A	app/admin/p0-discounts/page.tsx
 M	app/admin/support/[id]/page.tsx
 M	app/admin/support/page.tsx
 A	app/api/admin/p0-discounts/route.ts
+A	app/api/detroid/academy/route.ts
 A	app/api/detroid/laboratory/route.ts
 A	app/api/p0/discount-preview/route.ts
 A	app/api/p0/upgrade-preview/route.ts
@@ -81,9 +82,13 @@ A	app/components/detroid/experience/surface-contract.test.mjs
 A	app/components/detroid/experience/tree-copy.ts
 A	app/components/detroid/experience/tree-projection.test.mjs
 A	app/components/detroid/experience/tree-projection.ts
+A	app/components/detroid/prisma-learning-panel.module.css
+A	app/components/detroid/prisma-learning-panel.tsx
 M	app/components/enterprise/competency-panel.tsx
 A	app/components/p0/prisma-starter-dashboard.module.css
 A	app/components/p0/prisma-starter-dashboard.tsx
+A	app/detroid/academia/error.tsx
+A	app/detroid/academia/page.tsx
 A	app/detroid/experiencia/error.tsx
 A	app/detroid/experiencia/loading.tsx
 A	app/detroid/experiencia/page.module.css
@@ -132,6 +137,7 @@ A	docs/qa/academy-360/RECONCILIATION_20261026.md
 A	docs/qa/academy-360/reconciliation-source-hashes.json
 A	docs/releases/p0-prisma-mobile-support-20261028/ACADEMIC-EVIDENCE.md
 A	docs/releases/p0-prisma-mobile-support-20261028/CHECKPOINT.md
+A	docs/releases/p0-prisma-mobile-support-20261028/CONTINUATION.md
 A	docs/releases/p0-prisma-mobile-support-20261028/INTEGRATION.md
 A	docs/releases/p0-prisma-mobile-support-20261028/INVENTORY.md
 A	docs/releases/p0-prisma-mobile-support-20261028/MIGRATIONS.md
@@ -143,8 +149,13 @@ A	docs/releases/p0-prisma-mobile-support-20261028/SECURITY.md
 A	docs/releases/p0-prisma-mobile-support-20261028/SUPPORT.md
 A	docs/releases/p0-prisma-mobile-support-20261028/android-artifact-audit.json
 A	docs/releases/p0-prisma-mobile-support-20261028/changed-files.txt
+A	docs/releases/p0-prisma-mobile-support-20261028/continuation-validation.json
 A	docs/releases/p0-prisma-mobile-support-20261028/evidence/boarding.json
 A	docs/releases/p0-prisma-mobile-support-20261028/evidence/candidate-tests.log
+A	docs/releases/p0-prisma-mobile-support-20261028/evidence/continuation-android-xml.json
+A	docs/releases/p0-prisma-mobile-support-20261028/evidence/continuation-boarding.json
+A	docs/releases/p0-prisma-mobile-support-20261028/evidence/continuation-next-build.log
+A	docs/releases/p0-prisma-mobile-support-20261028/evidence/continuation-node-tests.log
 A	docs/releases/p0-prisma-mobile-support-20261028/evidence/laboratory-sql.log
 A	docs/releases/p0-prisma-mobile-support-20261028/evidence/next-build.log
 A	docs/releases/p0-prisma-mobile-support-20261028/evidence/typecheck.log
@@ -160,6 +171,7 @@ A	docs/roadmap/P0_QA_MANUAL_SIN_ACTIONS_20261027.md
 M	lib/advanced-assessment-server.ts
 A	lib/android-approved-release.d.mts
 M	lib/android-approved-release.mjs
+M	lib/competency-matrix.ts
 M	lib/detroid/attempt-service.ts
 A	lib/detroid/causal-analysis.ts
 A	lib/detroid/causal-audit-service.ts
@@ -174,8 +186,11 @@ M	lib/detroid/enterprise/supabase-laboratory-store.ts
 A	lib/detroid/experience-reader.ts
 A	lib/detroid/exploration-presentation-service.ts
 A	lib/detroid/exploration-presentation.ts
+A	lib/detroid/learning-server.ts
 A	lib/detroid/p0-integration-gates.ts
 A	lib/detroid/personal-entitlement.ts
+A	lib/detroid/personal-learning-reader.ts
+A	lib/detroid/personal-learning-view.ts
 M	lib/detroid/presentation-server.ts
 A	lib/detroid/private-read-services.ts
 M	lib/detroid/retrospective.ts
@@ -295,9 +310,20 @@ A	lib/p0/support-ticket-history.d.mts
 A	lib/p0/support-ticket-history.mjs
 A	lib/p0/upgrade-proration.mjs
 A	lib/verified-mobile-release.ts
+M	mobile/android/app/build.gradle.kts
+M	mobile/android/app/src/main/java/com/garciloga/android/GarcilogaWidgetProvider.kt
+M	mobile/android/app/src/main/res/layout/widget_garciloga.xml
+M	mobile/android/app/src/main/res/values-en/strings.xml
+M	mobile/android/app/src/main/res/values-fr/strings.xml
+M	mobile/android/app/src/main/res/values-pt/strings.xml
+M	mobile/android/app/src/main/res/values/strings.xml
 M	mobile/android/gradlew
 M	mobile/android/tools/prepare-wrapper.ps1
 R100	public/downloads/garciloga-1.2.0.apk	mobile/artifacts/quarantine/garciloga-1.2.0.apk
+M	mobile/ios/Garciloga/BrowserContainer.swift
+M	mobile/ios/Garciloga/GarcilogaApp.swift
+M	mobile/ios/GarcilogaWidget/GarcilogaLauncherWidget.swift
+A	mobile/ios/Shared/PrismaWidgetRoute.swift
 M	package.json
 A	scripts/academy-reconciliation-plan.mjs
 A	scripts/android-artifact-audit.py
@@ -349,6 +375,7 @@ A	supabase/qa/upgrade_drafts/20261028070000_detroid_attempt_store_existing_qa_up
 A	tests/academy-pulse-installed-schema.test.mjs
 M	tests/approved-android-artifact.test.mjs
 M	tests/detroid-academic-evidence.test.mjs
+A	tests/detroid-academy-http.test.mjs
 A	tests/detroid-attempt-comparison-lifecycle.test.mjs
 A	tests/detroid-attempt-lifecycle-access.test.mjs
 M	tests/detroid-attempt-list.test.mjs
@@ -388,6 +415,7 @@ A	tests/detroid-legacy-exploration-access.test.mjs
 A	tests/detroid-motor-scale.test.mjs
 A	tests/detroid-p0-integration-gates.test.mjs
 M	tests/detroid-page.test.mjs
+A	tests/detroid-personal-learning-reader.test.mjs
 A	tests/detroid-private-boundary-matrix.test.mjs
 A	tests/detroid-private-read-services.test.mjs
 A	tests/detroid-reconciled-candidate-contract.test.mjs
@@ -442,3 +470,4 @@ A	tests/p0-stripe-test-coupon.test.mjs
 A	tests/p0-stripe-upgrade-quote.test.mjs
 A	tests/p0-support-snapshot.test.mjs
 A	tests/p0-support-ticket-history.test.mjs
+A	tests/prisma-native-widget.test.mjs

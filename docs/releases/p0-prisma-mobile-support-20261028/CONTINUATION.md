@@ -32,3 +32,7 @@ API/UI: en sandbox aislado con las migraciones existentes instaladas, establecer
 Android: preview sólo con build debug y -PprismaWidgetPreview=true, URL sandbox autorizada y token privado ya optado. No distribuir ese build. Release siempre conserva el launcher Prisma desactivado.
 
 iOS: previsualización local mediante compilación DEBUG y PRISMA_WIDGET_PREVIEW en app y extensión, tras configurar un origen aislado autorizado por el responsable de la base iOS. El código de este lote no cambia el dominio de WebOrigin ni activa esos flags. Retirarlos revierte el launcher sin borrar datos.
+
+## Evidencia fijada
+
+SHA de código: `e769dfebd1be1bc971d97ef3854842a14d73c5c9`. 1923/1923 pruebas Node PASS, 0 fallos/omisiones; build Next.js PASS, TypeScript PASS y 224 páginas generadas. Sintaxis de 21 recursos XML PASS; no es compilación de recursos Android. `p0:boarding` termina con exit 2 por código/integración/contratos restantes. Logs y hashes en continuation-validation.json. El cierre documental posterior conserva los mismos árboles de ejecución.

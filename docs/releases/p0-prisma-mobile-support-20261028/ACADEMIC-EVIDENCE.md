@@ -6,7 +6,7 @@ Account-in-risk@1 tiene registro de decisiones, causas, consecuencias, progreso,
 
 Completar una simulación NO concede certificación ni nivel profesional automáticamente. Datos simulados del motor no son desempeño laboral real ni evidencia independiente por repetir.
 
-Pendiente de código: mapeos/rúbricas aprobadas de otros capítulos y composición completa de academia adaptativa/evolución en la experiencia Prisma. Pendiente externo: revisión editorial/rúbricas humanas; QA PostgreSQL real/Auth y validación formal.
+Pendiente de código: mapeos/rúbricas aprobadas de otros capítulos. Academia/evolución personal ya conectadas; la formación corporativa conserva su ruta por puesto. Pendiente externo: revisión editorial/rúbricas humanas; QA PostgreSQL real/Auth y validación formal.
 
 ## Actualización de la continuación
 

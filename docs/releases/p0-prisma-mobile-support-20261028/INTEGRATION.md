@@ -16,7 +16,7 @@ El motor reconstruye decisiones desde comandos, registra idempotencia y revision
 
 El ingreso a Sala usa `assessP0Boarding`: entregables de código/documentación/commits/migraciones/flags. La evaluación histórica `assessP0Integration` conserva los estados reales de pruebas y certificación. QA/E2E ausentes nunca se convierten en PASS ni bloquean por sí solos el ingreso. Código pendiente sí impide afirmar alcance completo.
 
-Pendiente de código: runtime de 23 capítulos y transición entre etapas, reglas finales versionadas sin invalidar historiales, interfaces corporativas de escritura, mapeos académicos adicionales y composición adaptativa completa. No está autorizado publicar estas superficies incompletas.
+Pendiente de código: runtime de 23 capítulos y transición entre etapas, reglas finales versionadas sin invalidar historiales, interfaces corporativas de escritura, mapeos académicos adicionales y cierre de la gestión corporativa. No está autorizado publicar estas superficies incompletas.
 
 Herramienta de inventario: npm run p0:boarding. Sale 2 mientras falte código/integración o referencia de PR DRAFT; no exige QA/E2E para evaluar Sala.
 

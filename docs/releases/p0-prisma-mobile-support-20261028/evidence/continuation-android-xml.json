@@ -1,0 +1,6 @@
+{
+  "codeRevision": "e769dfebd1be1bc971d97ef3854842a14d73c5c9",
+  "status": "PASS",
+  "files": 21,
+  "method": "Python ElementTree syntax parsing; not Android resource compilation"
+}

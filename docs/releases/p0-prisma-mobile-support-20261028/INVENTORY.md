@@ -8,7 +8,7 @@ El base_sha anunciado por #262 era otro (`6554070…`): no se usó como HEAD de 
 |---|---|---|
 | Motor 01 | engine, attempt-service, causal-audit, saved-comparison, retrospectivas | Integrado; replay determinista y privacidad de comparación conservados |
 | Narrativa 02 | 24 escenarios, editorial, rutas, translations, ending-gates | Fuente integrada; sólo capítulo inicial ejecutable. 23 capítulos sin publicación, gates finales sin cableado/versionado de runtime, progresión transversal pendiente |
-| Competencias 03 | competency-view/intelligence-reader, adaptive academy, passport, evolution | Ya contenido en detroid; conservado. Formación/pasaporte actuales usan evidencia canónica; falta cerrar toda composición adaptativa en Prisma |
+| Competencias 03 | competency-view/intelligence-reader, adaptive academy, passport, evolution | Ya contenido en detroid; conservado. Formación/pasaporte actuales usan evidencia canónica; composición adaptativa/evolución personal conectada; empleados conservan /positions |
 | Corporativo 04 | team-simulation, editor, versioning, evaluation, company-library, analytics, SQL/RLS | Ya contenido en detroid; persistencia preparada y analítica conectada detrás de bandera. Gestión/editor/asignaciones carecen de interfaces HTTP/UI completas |
 | Experiencia 05 | experience-surface, árbol, comparación, competencias, enterprise-dashboard | Integrada en experiencia personal y dashboard corporativo sellado. Porcentajes gruesos corporativos no se convierten en conteos ficticios |
 | Integración 06 | experience-reader, presentation, player, orquestación | Reconciliada con fuente posterior y DBA; no se copian versiones antiguas de 03/04 |

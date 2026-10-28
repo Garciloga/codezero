@@ -17,7 +17,7 @@ La base Android fuente es 1.2.1: no se la presenta como APK compilado. Base iOS 
 - scripts/android-physical-evidence.mjs, herramientas Gradle y mobile/ios/build-ios.sh siguen disponibles.
 - Matriz posterior: PC 1440/1024, Android 360/390/412, claro/oscuro, zoom 200%, navegación/reanudar/entregar/reintentar/comparar; accesibilidad, safe areas y ausencia de overflow horizontal.
 
-Pendiente código: wiring de widgets nativos específicos de Prisma. Pendiente externo: firma/release APK aprobado, Xcode/SDKs/certificados, tiendas y certificación/dispositivos físicos. Nada de esto se presenta como PASS ni bloquea documentar un candidato de desarrollo.
+Código preparado: launchers Prisma nativos Android/iOS, opt-in sólo de desarrollo; no se transmiten progresos privados al widget. Pendiente externo: firma/release APK aprobado, Xcode/SDKs/certificados, tiendas y certificación/dispositivos físicos. Nada de esto se presenta como PASS ni bloquea documentar un candidato de desarrollo.
 
 ## Actualización de la continuación
 

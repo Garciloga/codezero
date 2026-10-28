@@ -10,7 +10,7 @@ Primera batería conjunta encontró fallos de fixture SQL histórica, mocks de p
 
 No realizadas: JWT/Auth/RLS con Supabase real, transacciones/revocación con conexiones PostgreSQL independientes, E2E navegador, dispositivos Android físicos, firma/certificado del APK final, Xcode/iOS, tiendas, recuperación de CI ni certificación formal. La inspección del APK no verifica firma.
 
-Código pendiente (no confundir con QA): progresión y publicación de los otros capítulos, gates narrativos finales versionados, mapeos académicos adicionales, gestión corporativa HTTP/UI completa y widgets Prisma nativos. Ver tasks.json. Mientras existan, el PR es candidato parcial de desarrollo y no acredita cumplimiento integral del prompt.
+Código pendiente (no confundir con QA): progresión y publicación de los otros capítulos, gates narrativos finales versionados, mapeos académicos adicionales y gestión corporativa HTTP/UI completa. Ver tasks.json. Mientras existan, el PR es candidato parcial de desarrollo y no acredita cumplimiento integral del prompt.
 
 Resultados de cierre: 1868/1868 tests Node PASS, 37 checks SQL lab PASS, TypeScript PASS y build PASS (224 páginas). Fuente fijada y logs: validation.json/evidence. La evaluación de Sala sigue pendiente por código restante, no por esas validaciones externas.
 
