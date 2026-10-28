@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **55% (+5 puntos porcentuales desde la entrega anterior de 50%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **60% (+5 puntos porcentuales desde la entrega anterior de 55%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -34,7 +34,7 @@
 Desde un checkout actualizado de esta rama:
 
 ```bash
-node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs
+node --test tests/orbit-x-f3-mobile-contract.test.mjs tests/orbit-x-f3-viewport.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/orbit-x-f3-gradle-safety.test.mjs
 node --test tests/mobile-toolkit-contract.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs
 npm run typecheck
 ```
@@ -114,3 +114,13 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - En el entorno aislado disponible se repitió la prueba pura de viewport **8/8 PASS** sobre el blob original de GitHub y el ejecutor de pestañas **7/7 PASS**. Estas pruebas no incluyen las nuevas correcciones de Kotlin ni el sistema completo de estilos.
 
 **Cierre de esta entrega:** **F3 55% (+5 pp desde 50%)** como estimación conservadora. Pendientes principales: prueba del smoke sobre checkout completo, suite Node, typecheck/build Next, compilación y prueba física de APK, orientación/teclado/TalkBack y reconciliación con el PR maestro. Sin modificar el porcentaje global Orbit X ni desplegar.
+
+
+## Continuación F3 · gate de compilación Android y carrera de retorno (28 octubre 2026)
+
+- **Gate Gradle:** `scripts/build-orbit-android.sh` ahora comprueba la suma SHA-256 del JAR de Gradle Wrapper contra la publicada y fijada en `mobile/android/gradlew` (`81a82aaea5abcc8ff68b3dfcb58b3c3c429378efd98e7433460610fecd7ae45f`). Si falla la verificación, la compilación se bloquea antes de ejecutar Java. Cuando se usa Gradle externo se requiere exactamente la versión **8.13**. Tras una ejecución supuestamente exitosa, el script exige un APK de prueba no vacío antes de anunciar un candidato. Se mantienen exclusivamente tareas `testDebugUnitTest` y `assembleDebug`, con la variante `garcilogaReview`.
+- **Pruebas de seguridad reales:** `tests/orbit-x-f3-gradle-safety.test.mjs` contiene **7 pruebas Node**, ejecutadas en una copia local aislada de tres archivos cuyo Git blob coincide con el repositorio: script `e809a5191b3131a84380c82777bc410a34f43874`, `gradlew` `d556d2ba5f1bef273cfec9d1123ba9f18cf6ee18`, test `663e53d3564414266a6723eb2244b5840dee82d7`. **Resultado: 7 PASS, 0 FAIL**. Incluyen SDK ausente, JAR inválido, Gradle 8.12, falsa compilación sin APK y transmisión exclusiva de tareas debug. Los ejecutables Gradle de estas pruebas son deliberadamente sintéticos: **no demuestran compilación Android**.
+- **Kotlin:** el bloqueo de gestos Atrás simultáneos ahora se libera al empezar una navegación de WebView o al actualizar el historial de navegación de Next.js, para no quedar bloqueado si la página anterior nunca entrega su respuesta. Se conserva el retorno de foco y el aislamiento por origen autorizado; falta validarlo físicamente.
+- **Pendientes:** smoke de Chromium con CSS real ejecutado en checkout, tests completos de Next/TypeScript, SDK/Gradle y dispositivos Android, modo claro/oscuro, TalkBack, IME, captura de pantallas y reconciliación final. Sin ejecución de GitHub Actions, merge, deploy o firma/publicación de APK.
+
+**Avance estimado Frente 3: 60% (+5 pp desde 55%)**; avance global Orbit X sin modificaciones.
