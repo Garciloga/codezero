@@ -7,6 +7,7 @@
 import {spawnSync} from 'node:child_process';
 import {readdirSync,existsSync,readFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
+import {manualGateStatus} from '../lib/p0/manual-gate-status.mjs';
 
 const root=resolve(import.meta.dirname,'..');
 const results=[];
@@ -49,7 +50,7 @@ const draftSafety=existing.length===drafts.length&&existing.every(f=>{
  const sql=readFileSync(join(root,'supabase/local_qa_drafts',f),'utf8');
  return /DRAFT ONLY/i.test(sql)&&/^\s*begin;/im.test(sql)&&/^\s*commit;/im.test(sql);
 });
-results.push({gate:'All SQL changes confined to local QA drafts',status:existing.length===drafts.length&&draftSafety?'PASS':'BLOCKED',
+results.push({gate:'All SQL changes confined to local QA drafts',status:existing.length!==drafts.length?'BLOCKED':draftSafety?'PASS':'FAIL',
  missing:drafts.filter(f=>!existing.includes(f)),note:'Does not validate SQL execution'});
 const dirty=git('status','--porcelain');
 results.push({gate:'Exact checkout SHA and clean tree',status:sha&&branch&&dirty!==null&&dirty.length===0?'PASS':'BLOCKED',
@@ -63,10 +64,8 @@ results.push({gate:'No production Stripe or migration changes',status:diff===nul
 const unresolved=['Disposable PostgreSQL execution and RLS','TypeScript/build with full checkout dependencies',
  'Stripe Test payment and webhook reconciliation','Prisma #262 server-only entitlement integration',
  'Desktop and Android end-to-end QA','GitHub CI/Security/Release exact-SHA certification'];
-const summary={pass:results.filter(r=>r.status==='PASS').length,
- fail:results.filter(r=>r.status==='FAIL').length,
- blocked:results.filter(r=>r.status==='BLOCKED').length};
+const {summary,exitCode,arrivalEligible}=manualGateStatus(results,unresolved);
 process.stdout.write(JSON.stringify({protocol:'garciloga-p0-manual-qa-v1',sha,branch,
  timestamp:new Date().toISOString(),mode:'offline-no-actions',results,unresolved,
- summary,arrivalEligible:false},null,2)+'\n');
-process.exitCode=summary.fail?1:summary.blocked?2:0;
+ summary,arrivalEligible},null,2)+'\n');
+process.exitCode=exitCode;
