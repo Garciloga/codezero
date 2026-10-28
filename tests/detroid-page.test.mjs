@@ -14,7 +14,7 @@ function fixture(){
  const path={id:'attempt-1',revision:0,company:'Horizonte',...journey(FIRST_CHAPTER,[])};
  const mocks={
   'next/navigation':{notFound(){throw Error('PAGE_NOT_FOUND');},redirect(url){throw Error('REDIRECT:'+url);}},
-  '../../lib/detroid/server':{detroidEnabled:()=>enabled,personalDetroidSession:async()=>signed?{actor:{id:'owner'},service:{journey:async()=>{reads++;if(error)throw Error(error);return path;}}}:null},
+  '../../lib/detroid/server':{detroidEnabled:()=>enabled,prismaExperienceEnabled:()=>false,personalDetroidSession:async()=>signed?{actor:{id:'owner'},service:{journey:async()=>{reads++;if(error)throw Error(error);return path;}}}:null},
   '../../lib/localization/server':{localeContext:async()=>({locale:'en'})},
   '../../lib/detroid/presentation-server':{presentJourney},
   '../../lib/detroid/http':loadTs('lib/detroid/http.ts'),

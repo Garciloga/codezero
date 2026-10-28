@@ -9,8 +9,8 @@ import android.widget.RemoteViews
 import java.util.Calendar
 
 /**
- * Launcher widget. Public mode shows a rotating public prompt. Private mode (PR #220 · M7, opt-in from
- * /mobile) shows only counts fetched with the widget's own scoped token: no names, titles or grades.
+ * Both sizes render exclusively from the encrypted local download. No network work in the receiver.
+ * Download consent includes the visible study summary; no account or organization names are displayed.
  */
 class GarcilogaWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -19,29 +19,30 @@ class GarcilogaWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         render(context, appWidgetManager, appWidgetIds, null)
-        if (GarcilogaWidgetData.token(context) == null) return
-        val pending = goAsyncSafely()
-        val app = context.applicationContext
-        Thread {
-            try {
-                val summary = GarcilogaWidgetData.fetch(app)
-                render(app, appWidgetManager, appWidgetIds, summary)
-            } finally {
-                pending?.finish()
-            }
-        }.start()
     }
 
-    private fun goAsyncSafely(): PendingResult? = try { goAsync() } catch (_: IllegalStateException) { null }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: android.os.Bundle) {
+        render(context, manager, intArrayOf(id), null)
+    }
 
     private fun render(context: Context, manager: AppWidgetManager, ids: IntArray, summary: GarcilogaWidgetData.Summary?) {
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val cached = EngagementStore.read(context)
+        val lessons = cached?.let { EngagementStore.lessons(it) }.orEmpty()
+        val resume = cached?.optJSONObject("account")?.optJSONArray("checkpoints")?.let { EngagementStore.objects(it) }?.maxByOrNull { it.optLong("sequence") }
+        val next = lessons.find { !it.optBoolean("completed") && it.optString("key") == resume?.optString("item") && EngagementStore.scope(it) == resume?.optString("scope") }
+            ?: lessons.firstOrNull { !it.optBoolean("completed") } ?: lessons.firstOrNull()
+        val intent = Intent(context, EngagementActivity::class.java).apply {
+            next?.let { putExtra("lesson", EngagementStore.cacheKey(it)) }
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val open = PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         for (id in ids) {
-            val views = RemoteViews(context.packageName, R.layout.widget_garciloga)
-            if (summary != null) {
+            val width = manager.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
+            val views = RemoteViews(context.packageName, if (width < 180) R.layout.widget_garciloga_small else R.layout.widget_garciloga)
+            if (cached != null && next != null) {
+                views.setTextViewText(R.id.widget_title, context.getString(R.string.eng_widget_stats, EngagementStore.streak(cached), EngagementStore.today(cached), EngagementPreferences.goal(context)))
+                views.setTextViewText(R.id.widget_subtitle, next.getString("title"))
+            } else if (summary != null) {
                 views.setTextViewText(R.id.widget_title, context.getString(R.string.widget_private_title, summary.pending))
                 views.setTextViewText(R.id.widget_subtitle, context.getString(R.string.widget_private_detail, summary.dueSoon, summary.unread))
             } else {

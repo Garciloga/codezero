@@ -14,7 +14,9 @@ test('desktop-specific fix is loaded after glass theme layers',()=>{
 });
 
 test('compact menu has the real mark and an icon-only search control',()=>{
-  assert.match(shell,/import BrandMark from "\.\/brand-mark"/);
+  assert.match(shell,/import AnimatedBrand from "\.\/animated-brand"/);
+  assert.match(shell,/<AnimatedBrand key=\{path\} compact\/>/);
+  assert.match(readFileSync(new URL('../app/components/animated-brand.tsx',import.meta.url),'utf8'),/BrandMark/);
   assert.match(shell,/className="vivo-compact-mark"/);
   assert.match(css,/\[data-menu-density="compact"\] \.vivo-logo > \.brand-logo/);
   assert.match(css,/\[data-menu-density="compact"\] \.vivo-search-slot \.gx-search-trigger > span:not\(\.gx-search-icon\)/);

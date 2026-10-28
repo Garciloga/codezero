@@ -123,12 +123,43 @@ export function validateEditorContent(input: ScenarioEditorInput, approved: Appr
       return {id: node.id, title: text(node.title, 1600), terminal: node.terminal === true, choices};
     }),
   };
-  // Retain every approved anchor: authors can extend the graph but cannot replace the template.
-  const byId = new Map(scenario.nodes.map(node => [node.id, node]));
-  for (const node of approved.scenario.nodes) {
-    if (!byId.has(node.id) || Boolean(byId.get(node.id)?.terminal) !== Boolean(node.terminal)) invalid();
-  }
+  // Retain the shared engine's native invalid-transition/cycle errors before
+  // applying the stricter cross-front causal template rules.
   validateScenario(scenario); // existing deterministic Detroid graph validator
+  // Reconcile approved template anchors with permitted editorial extensions.
+  // An approved choice keeps its metrics and delayed rule prefix. Its target
+  // may be rerouted only through NEW intermediate nodes, and every resulting
+  // path must eventually reach the original approved target. Existing targets
+  // cannot be swapped: that silently changes the template's causal contract.
+  const sameDelta = (a: Metrics, b: Metrics) => {
+    const aKeys = Object.keys(a), bKeys = Object.keys(b);
+    return aKeys.length === bKeys.length && aKeys.every(key => Object.hasOwn(b,key) && a[key] === b[key]);
+  };
+  const byId = new Map(scenario.nodes.map(node => [node.id,node]));
+  const approvedIds = new Set(approved.scenario.nodes.map(node => node.id));
+  const preservesDestination = (actual: string, expected: string, visited = new Set<string>()): boolean => {
+    if (actual === expected) return true;
+    if (approvedIds.has(actual) || visited.has(actual)) return false;
+    const node = byId.get(actual);
+    if (!node || node.terminal || node.choices.length === 0) return false;
+    const nextVisited = new Set(visited);
+    nextVisited.add(actual);
+    return node.choices.every(choice => preservesDestination(choice.next,expected,nextVisited));
+  };
+  for (const node of approved.scenario.nodes) {
+    const draftNode = byId.get(node.id);
+    if (!draftNode || Boolean(draftNode.terminal) !== Boolean(node.terminal)) invalid();
+    for (const approvedChoice of node.choices) {
+      const draftChoice = draftNode.choices.find(choice => choice.id === approvedChoice.id);
+      if (!draftChoice || !preservesDestination(draftChoice.next,approvedChoice.next) ||
+          !sameDelta(draftChoice.delta,approvedChoice.delta)) invalid();
+      const earlier = approvedChoice.later ?? [], actual = draftChoice.later ?? [];
+      // Additional delayed observations are allowed at draft stage only if the
+      // engine's reachability rule accepts them; existing effects stay immutable.
+      if (actual.length < earlier.length || earlier.some((effect,index) =>
+        effect.at !== actual[index]?.at || !sameDelta(effect.delta,actual[index].delta))) invalid();
+    }
+  }
   // A later effect cannot target a sibling branch or an already-passed node.
   const nodes = new Map(scenario.nodes.map(node => [node.id, node]));
   for (const node of scenario.nodes) for (const choice of node.choices) {

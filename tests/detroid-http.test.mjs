@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {decodeWrite,failure} from '../lib/detroid/http.ts';
 import {loadTs} from './helpers/load-typescript.mjs';
-const {detroidEnabled}=loadTs('lib/detroid/server.ts',{'../workspace-server':{},'../admin':{}});
+const {detroidEnabled,prismaExperienceEnabled}=loadTs('lib/detroid/server.ts',{'../workspace-server':{},'../admin':{}});
 const command={requestId:'r1',node:'request',choice:'promise',reason:'Consideré el impacto y la capacidad.',confidence:70,assistance:'independent'};
 test('wire accepts clean commands and rejects scores, actor IDs, scopes and malformed values',()=>{
  const request={action:'submit',id:'attempt-1',revision:0,command};
@@ -22,4 +22,10 @@ test('failures preserve conflict status and do not publish database messages',as
  assert.equal(failure(Error('NOT_FOUND')).status,404);
  const response=failure(Error('database host private detail'));assert.equal(response.status,503);
  assert.deepEqual(await response.json(),{error:'DETROID_UNAVAILABLE'});
+});
+
+test('Prisma experience is opt-in and inherits all sandbox/production restrictions',()=>{
+ const env={CODEZERO_DETROID:'1',CODEZERO_DETROID_EXPERIENCE:'1',CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_ENVIRONMENT:'sandbox',CODEZERO_SANDBOX_PROJECT_REF:'local',NEXT_PUBLIC_SUPABASE_URL:'http://localhost:54321'};
+ assert.equal(prismaExperienceEnabled(env),true);
+ for(const patch of [{CODEZERO_DETROID_EXPERIENCE:undefined},{CODEZERO_DETROID:'0'},{VERCEL_ENV:'production'},{CODEZERO_ENVIRONMENT:'production'},{NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'}])assert.equal(prismaExperienceEnabled({...env,...patch}),false);
 });

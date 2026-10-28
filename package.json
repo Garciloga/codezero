@@ -30,7 +30,9 @@
     "test:review:auth": "playwright test --config=playwright.review.config.mjs",
     "test:review:database": "node scripts/draft-course-import-db-check.mjs && node scripts/draft-course-practice-db-check.mjs && node scripts/draft-course-production-migration-db-check.mjs && node scripts/draft-course-assignment-db-check.mjs && node scripts/academic-activity-db-check.mjs && node scripts/people-development-db-check.mjs",
     "test:review:restore": "node scripts/review-course-restore.mjs",
-    "test:detroid-db": "node scripts/detroid-laboratory-db-check.mjs"
+    "test:detroid-db": "node scripts/detroid-laboratory-db-check.mjs",
+    "qa:zona:local": "node scripts/zona-local-qa.mjs",
+    "qa:zona:ci-local": "node scripts/zona-ci-local-checks.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

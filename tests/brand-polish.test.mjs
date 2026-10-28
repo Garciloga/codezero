@@ -5,7 +5,6 @@ import fs from 'node:fs';
 const read = (path) => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const layer = read('app/garciloga-pulido-20261021.css');
 const declared = layer.replace(/\/\*[\s\S]*?\*\//g, '');
-const ISO_RING = 'M78.64 19.86A40.5 40.5 0 1 0 62.5 87V67.8A23 23 0 1 1 66.26 32.24Z';
 
 // Public marketing sheets (#160–#162) come after but only style public pages; among app-wide layers, polish stays last.
 const PUBLIC_ONLY = /^public-[a-z-]+-\d{8}\.css$/;
@@ -38,10 +37,16 @@ test('colours derive from Vivo tokens; the only literals are light, shade and th
 });
 
 test('the approved isotype is used for the mark, the app icons and the hero watermark', () => {
-  assert.ok(read('app/components/brand-mark.tsx').includes(ISO_RING));
-  assert.ok(read('app/components/brand-logo.tsx').includes(ISO_RING));
-  assert.ok(read('app/icon.svg').includes(ISO_RING));
-  assert.ok(layer.includes(ISO_RING), 'hero watermark uses the approved outline');
+  // Proposal F superseded the circular mark on 24 October; compare the canonical
+  // approved vector with each current surface instead of requiring the retired G.
+  const paths = [...read('public/brand-g.svg').matchAll(/<path [^>]*d="([^"]+)"\/>/g)].map(m => m[1]);
+  assert.equal(paths.length, 2);
+  for (const path of paths) {
+    assert.ok(read('app/components/brand-mark.tsx').includes(path));
+    assert.ok(read('app/icon.svg').includes(path));
+  }
+  assert.match(read('app/components/brand-logo.tsx'), /<BrandGlyph\/>/);
+  assert.match(read('app/garciloga-proposal-f-brand.css'), /url\("\/brand-g\.svg"\)/);
   for (const icon of ['app/apple-icon.png', 'public/icon-192.png', 'public/icon-512.png', 'public/icon-maskable-512.png']) assert.ok(fs.statSync(new URL('../' + icon, import.meta.url)).size > 0, icon);
   const manifest = read('app/manifest.ts');
   assert.match(manifest, /purpose: "maskable"/);
