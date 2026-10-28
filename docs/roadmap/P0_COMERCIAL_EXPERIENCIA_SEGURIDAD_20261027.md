@@ -250,3 +250,21 @@ Mantener PR #274 en DRAFT, sin fusionar ni tocar Stripe Live, QA remoto, producc
 - **BLOCKED:** SQL PostgreSQL/RLS, typecheck Next, Playwright, Android, Stripe Test y runners de GitHub.
 
 Las restricciones P0 siguen siendo **sandbox-only** hasta reconciliar las RPC y RLS de QA. No declarar posición empresarial certificada sin ejecutar ataques de bypass con un usuario QA real. **Zona de abordaje: 0/5 certificados**. Nada desplegado ni aplicado en Supabase remoto, Stripe Live o PR #262.
+
+
+## Continuación · SQL fail-closed y cupones reales de Stripe Test (27/10)
+
+**Seguridad de puestos y aislamiento multiempresa (P0):**
+- Se corrigió el borrador `supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql`: si el actor es un aprendiz con membresía empresarial activa o tiene un puesto asignado, `set_training_position(..., p_org := null, ...)` devuelve `COMPANY_POSITION_REQUIRES_ORGANIZATION`, incluso si se invoca mediante service_role. El control no depende exclusivamente del formulario.
+- La función también exige que **el destinatario** esté activo y no eliminado antes de asignar posición (no basta con que el manager esté activo).
+- `scripts/p0-draft-db-check.mjs` ahora usa dos identidades distintas: empleado empresarial (rechazado sin organización) e individuo real sin membresía (puede autoelegir posición), además de un destinatario suspendido que se rechaza. Tests estructurales ampliados en `tests/p0-position-sql-guard.test.mjs`.
+- Los SQL siguen **DRAFT** y las nuevas pruebas de DB **no se han ejecutado en PostgreSQL**; no reclamar RLS o concurrencia PASS.
+
+**Descuentos privados (P0):**
+- Nuevo `lib/p0/stripe-test-coupon.mjs` y declaración TS: valida porcentaje autorizado en saltos de 5, duración de una sola factura, vigencia, cupos, precio mensual activo y que el producto de Stripe Test sea exactamente el del plan elegido cuando el cupón tiene restricciones de producto.
+- `app/api/admin/p0-discounts/route.ts` recupera cupón y precio configurado únicamente usando `GARCILOGA_STRIPE_TEST_SECRET_KEY` con prefijo `sk_test_`, valida el precio de catálogo esperado con `monthlyAmount` y solo entonces ejecuta `p0_discount_grant_create`. Sin cobro, checkout o webhook.
+- `app/admin/p0-discounts/discount-editor.tsx` explica la falta de precio Test y las diferencias frente al precio comercial.
+- `tests/p0-stripe-test-coupon.test.mjs` 4 pruebas Node **PASS** en copia local, incluidas restricciones de producto, cupón vencido, cuota agotada y factura recurrente incompatible. `tests/p0-stripe-coupon-route-guards.test.mjs` contiene 3 pruebas estáticas adicionales pendientes de ejecución en checkout completo.
+- Ambas suites incluidas en los controles manuales y de readiness, sin usar GitHub Actions.
+
+**Evidencia:** `node --test tests/p0-*.test.mjs` en copia parcial: **53/53 PASS**; no constituye revisión SQL, compilación completa, integración Stripe ni E2E. Mantener **0/5 P0 certificados**. Ningún cambio en producción, Stripe Live, migraciones remotas ni Prisma/Detroid PR #262.
