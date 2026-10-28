@@ -270,9 +270,11 @@
         "app/components/orbit-business-panel.tsx",
         "app/components/orbit-surface.module.css",
         "tests/orbit-x-business-heatmap.test.mjs",
-        "docs/orbit-x/ORG-HEATMAP-20261028.md"
+        "docs/orbit-x/ORG-HEATMAP-20261028.md",
+        "scripts/orbit-x-local-analytics-check.mjs",
+        "docs/orbit-x/qa/ACTIONS-NO-RUNNER-20261028.md"
       ],
-      "note": "Mapa de calor de intensidad relativa por día UTC conectado a Analytics → Tendencias con actividad empresarial de toda la organización ya autorizada en BI. Diferencia días sin observación de ceros, sin datos personales, fuentes nuevas ni segmentos. Pendientes: mapa por equipos con protección explícita contra inferencias/diferencias y RLS verificada, pruebas de navegador/Android y certificación; no se declara completado."
+      "note": "Mapa de calor de intensidad relativa por día UTC conectado a Analytics → Tendencias con actividad empresarial de toda la organización ya autorizada en BI. Diferencia días sin observación de ceros, sin datos personales, fuentes nuevas ni segmentos. Pendientes: mapa por equipos con protección explícita contra inferencias/diferencias y RLS verificada, pruebas de navegador/Android y certificación; no se declara completado. Se reforzó la coherencia estricta de rangos UTC y se añadió estado sin observaciones y calendario semanal compacto de 7 filas accesible por teclado; queda pendiente verificación en navegador y autorización anti-inferencia por equipos."
     },
     {
       "id": "OX-31",
