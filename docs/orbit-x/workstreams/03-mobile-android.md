@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **50% (+10 puntos porcentuales desde la entrega anterior de 40%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **55% (+5 puntos porcentuales desde la entrega anterior de 50%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -103,3 +103,14 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **BLOCKED:** Android SDK, emulator/terminal físico, TalkBack, teclado real, WebView real, capturas nativas y APK de prueba. No se afirma compatibilidad visual final.
 
 **Progreso F3: 50% (+10 pp desde 40%)**, sin cambiar avance global Orbit X. El PR #287 sigue DRAFT; no fusionar, no desplegar, no firmar ni distribuir APK.
+
+
+## Continuación F3 · estabilidad del dock y del botón Atrás (28/10/2026)
+
+- **Android:** se añadió `backDecisionPending` para impedir dos retrocesos consecutivos cuando el segundo gesto llega antes del resultado de `evaluateJavascript`. Se libera en el callback, se conserva la validación de origen HTTPS, la restitución del foco y el bloqueo de respuestas pertenecientes a otra URL. No se añadió ningún puente JavaScript a Android ni dependencias nuevas. Pendiente de verificación con gestos en dispositivo.
+- **Dock de cinco destinos:** se limita a dos líneas la representación visual de nombres largos en francés/portugués y se preserva el nombre completo en `aria-label`/`title`, sin alterar el texto, los permisos ni el logotipo.
+- **Suite de contratos:** `tests/orbit-x-f3-mobile-contract.test.mjs` ahora define **12 pruebas** (antes 10). Se revisaron **14 invariantes de fuente: 14/14 PASS** contra los archivos de GitHub, incluyendo la guarda anti-reentrada y la semántica accesible. Esto NO acredita la ejecución del archivo de test Node.
+- **Smoke de Chromium:** se añadió `scripts/orbit-x-f3-browser-smoke.mjs`. Utiliza las hojas CSS reales y un fixture sintético sin credenciales, consulta seis tamaños/estados (320, 360, 390, 430, horizontal 667 y teclado 390), mide columnas, límites, desbordamiento, dock y reserva inferior. **PREPARADO, sin ejecución acreditada contra un checkout íntegro**. Se ejecuta manualmente con `node scripts/orbit-x-f3-browser-smoke.mjs` cuando esté disponible Chromium. No necesita CI de pago.
+- En el entorno aislado disponible se repitió la prueba pura de viewport **8/8 PASS** sobre el blob original de GitHub y el ejecutor de pestañas **7/7 PASS**. Estas pruebas no incluyen las nuevas correcciones de Kotlin ni el sistema completo de estilos.
+
+**Cierre de esta entrega:** **F3 55% (+5 pp desde 50%)** como estimación conservadora. Pendientes principales: prueba del smoke sobre checkout completo, suite Node, typecheck/build Next, compilación y prueba física de APK, orientación/teclado/TalkBack y reconciliación con el PR maestro. Sin modificar el porcentaje global Orbit X ni desplegar.
