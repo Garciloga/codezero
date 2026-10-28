@@ -91,3 +91,35 @@ Fecha: 2026-10-28. Rama `feat/orbit-x-f2-prisma-experience`. Sin alteraciones a 
 ### Avance exclusivo del Frente 2
 
 **44% (+12 puntos porcentuales desde el 32% anterior).** Estimación funcional interna, no indicador maestro ni certificación. Siguientes actividades: prueba DOM y de dispositivos, estados vacíos/error, interacción responsive y reconciliación con la rama maestra.
+
+
+## Cuarta entrega · opciones paginadas y métricas móviles (28/10/2026)
+
+**Problema auditado:** el contrato público permite hasta 1,000 etiquetas de opciones actuales. La presentación del lienzo y el inspector anterior las representaban todas simultáneamente, con alturas considerables, saturación visual y carga de DOM en móvil. La tabla de métricas también necesitaba desplazamiento horizontal en pantallas pequeñas.
+
+### Código real y propiedad aislada
+
+- `choice-page.ts`: proyección visual pura, máximo **6** etiquetas autorizadas por página (con límite máximo absoluto de 12 ante entradas de tamaño incorrectas), posiciones acotadas, páginas vacías estables y copia exclusivamente de `id/label` sin transiciones, consecuencias ni datos privados.
+- `choice-page.test.mjs`: 8 pruebas Node para 1,000 opciones, última página, límites, valores inválidos, metadatos privados, ausencias y no desbordamiento.
+- `decision-tree.tsx` + `decision-tree.module.css`: paginación del nodo actual en el lienzo, conteo visible y controles anterior/siguiente accesibles; no se vuelve a expandir todo el conjunto oculto. Se conservan el minimapa y el recorrido autorizado.
+- `decision-inspector.tsx` + `decision-inspector.module.css`: consume la **misma página** desde el árbol, con controles propios cuando está desplegada la sección de alternativas. Las tarjetas de métricas móviles emplean `dl/dt/dd` y etiquetas localizadas; la tabla semántica original permanece para escritorio. Los estados de ausencia se representan sin convertirlos en cero.
+- `tree-copy.ts`: términos nuevos de paginación para ES/EN/PT/FR. Estilos limitados a CSS Modules, breakpoint de 640 px para métricas y ajustes de tarjetas de etapas desde 480 px.
+
+### Verificación real
+
+- **40/40 PASS** ejecutadas con `node --experimental-strip-types --test` en Node v22.16.0 sobre módulos locales de utilidad: 8 paginación, 9 minimapa, 10 zoom, 8 causalidad y 5 riesgo.
+- **TypeScript 5.8.3 PASS** aislado para cinco utilidades puras, con los stubs locales de tipos usados para referencias externas. Esto no es TypeScript semántico del repositorio completo.
+- **Hashes verificados:** `choice-page.ts` = `bb940c2698318e083b00e4fc206775f2de7e8a7c`, `choice-page.test.mjs` = `5f4a62b2e3f44e83878067045c9ec228fe3a2ac4`; ambos idénticos a los blobs publicados y a los archivos probados localmente.
+- **16/16** verificaciones estáticas sobre los archivos reales de GitHub: conexión de estado compartido, límites de DOM, semántica de datos, controles, copys multilingües y CSS.
+- **PENDIENTE:** ejecución integral Next/build, typecheck completo, SSR/ReactDOM del árbol actualizado, capturas de móvil, comportamiento real de puntero/teclado y Android. No se contabiliza CI como aprobado y no se lanza una ejecución de Actions por el costo.
+- Los controles de elección **no confirman decisiones**: únicamente muestran información autorizada; no hay acción de mutación ni petición API.
+
+### Riesgos pendientes y restricciones
+
+El enlace de competencias por decisión sigue **bloqueado** por ausencia de contrato canónico. Las métricas de simulación no representan evidencia académica revisada, certificaciones, resultados profesionales observados ni diagnósticos reales. Se siguen reutilizando los lectores y permisos actuales sin exponer escenarios futuros.
+
+El PR #286 continúa DRAFT y separado de #284. No hay merge, deploy, cambios a main, PR #262, Stripe, Supabase remoto, fuentes canónicas, Analytics ni Android.
+
+### Indicador aislado Frente 2
+
+**55% (+11 puntos porcentuales desde el 44% anterior).** Es un porcentaje estimado de implementación de este frente; no representa aprobación, aceptación visual, seguridad de producción ni modifica los indicadores maestros. Próximo paso: pruebas ReactDOM/SSR y reconciliación segura con la rama maestra, además de estados vacíos/errores y QA móvil.
