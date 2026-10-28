@@ -231,3 +231,22 @@ Zona de abordaje: **0/5 P0 certificados**. Mantener PR #274 DRAFT, sin producci�
 **Evidencia honesta actual:** 48/48 pruebas unitarias Node PASS (copia parcial), 0 FAIL. En esa copia, el script offline tuvo 2 checks PASS y 4 BLOCKED porque no contenía Git y los tres SQL completos; no es una evaluación del checkout completo. 12/12 comprobaciones estructurales de integración del código conformes. **PostgreSQL PGlite, typecheck, build, Stripe Test, E2E PC/Android y CI siguen sin ejecutar:** 0/5 P0 certificados.
 
 Mantener PR #274 en DRAFT, sin fusionar ni tocar Stripe Live, QA remoto, producción o PR #262.
+
+
+## Continuación sin GitHub Actions · Cierre de accesos empresariales alternativos
+
+**Cambios reales del PR #274 DRAFT:**
+
+1. `lib/p0/enterprise-action-policy.mjs`: los cambios globales de perfil de puesto, asignaciones semanales y refuerzos de una empresa requieren ahora `owner/admin/manager/supervisor`; acciones heredadas no reconocidas se deniegan por defecto. `app/api/role-training/route.ts` también incluye `profile` en el bloqueo de solicitudes que omiten `organization_id`.
+2. `app/api/role-training/review/route.ts`: POST a revisión humana comprueba membresía activa y rol de responsable en la empresa **antes** de cargar rúbrica, consultar evidencia o llamar el RPC con service_role. Deniega autocalificación; la página de revisión ya estaba restringida.
+3. `app/api/role-training/mixed/route.ts` y `app/role-training/mixed/page.tsx`: prácticas mixtas heredadas carecen de alcance por puesto; bajo `GARCILOGA_P0_POSITION_LOCK` + sandbox, se bloquean para cuentas empresariales con puesto o rol learner, y cualquier solicitud con empresa. Omitir el parámetro de empresa deja de servir como bypass.
+4. `app/api/role-training/approval-flow/route.ts`: verifica actor miembro activo del equipo y rol `owner/admin/manager/supervisor` antes de guardar configuración de aprobación con service_role.
+5. `lib/advanced-assessment-server.ts`: el cargador común `advancedLearner` bloquea la simulación avanzada no asociada al puesto empresarial; sus consumidores `/decisions`, `/api/decisions/step` y `/api/decisions/submit` comparten la misma autorización.
+
+**QA:**
+- `tests/p0-enterprise-action-policy.test.mjs`: nueva autorización de perfil/asignaciones y denegación de acciones desconocidas. **49/49 tests Node ejecutados PASS** en la copia parcial de políticas de este turno (no incluye pruebas de rutas TS).
+- `tests/p0-review-route-guards.test.mjs` (3 verificaciones), `tests/p0-mixed-route-guards.test.mjs` (3), `tests/p0-advanced-route-guards.test.mjs` (2), todos añadidos al `npm run test:p0:offline` y al `scripts/p0-readiness-check.mjs`. **Ninguno se ha ejecutado en checkout íntegro todavía**.
+- Comprobación de readback de GitHub: 9/9 invariantes de posición de guardias y orden de autorización correctas. Es validación estructural, **no** una ejecución E2E de APIs.
+- **BLOCKED:** SQL PostgreSQL/RLS, typecheck Next, Playwright, Android, Stripe Test y runners de GitHub.
+
+Las restricciones P0 siguen siendo **sandbox-only** hasta reconciliar las RPC y RLS de QA. No declarar posición empresarial certificada sin ejecutar ataques de bypass con un usuario QA real. **Zona de abordaje: 0/5 certificados**. Nada desplegado ni aplicado en Supabase remoto, Stripe Live o PR #262.
