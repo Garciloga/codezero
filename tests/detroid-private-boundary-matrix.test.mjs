@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
 import {savedComparisonService} from '../lib/detroid/saved-comparison-service.ts';
 import {causalAuditService} from '../lib/detroid/causal-audit-service.ts';
 import {explorationPresentationService} from '../lib/detroid/exploration-presentation-service.ts';
 
-const attempt=(id,revision)=>({id,ownerId:'owner',organizationId:null,scenarioId:'account-in-risk',scenarioVersion:1,company:'Fictional organization',revision,commands:[{requestId:'r1',node:'request',choice:'promise',reason:'Private reflection on customer priorities.',confidence:72,assistance:'independent'}]});
+const attempt=(id,revision)=>({id,ownerId:'owner',organizationId:null,scenarioId:'account-in-risk',scenarioVersion:1,company:'Fictional organization',revision,commands:[{requestId:'r1',node:'request',choice:'promise',reason:'Private reflection on customer priorities.',confidence:72,assistance:'independent'},{requestId:'r2',node:'commitment',choice:'check',reason:'Private reflection on customer priorities.',confidence:72,assistance:'independent'},{requestId:'r3',node:'review',choice:'recover',reason:'Private reflection on customer priorities.',confidence:72,assistance:'independent'}]});
 const compareRequest={leftId:'left',rightId:'right',expectedLeftRevision:3,expectedRightRevision:4};
 const auditRequest={attemptId:'left',expectedRevision:3};
 const explorationRequest={attemptId:'left',expectedRevision:3,exploration:{forkSequence:1,commands:[]}};
@@ -19,7 +20,7 @@ function fixture(){
  const deps={
   repository:{async read(id){reads++;return clone?structuredClone(rows.get(id)??null):rows.get(id)??null;}},
   async access(ident,row){accesses++;onAccess({ident,row,accesses,policyHits});return {read:access.read,decide:access.decide,configure:false}},
-  async scenario(id,version){return id==='account-in-risk'&&version===1?{id,version}:null},
+  async scenario(id,version){return id==='account-in-risk'&&version===1?FIRST_CHAPTER:null},
   async allowSavedComparison(ident,left,right){policyHits.comparison++;onPolicy({service:'comparison',count:policyHits.comparison,ident,left,right,access,policy});return policy.comparison},
   async allowCausalAudit(ident,row){policyHits.audit++;onPolicy({service:'audit',count:policyHits.audit,ident,row,access,policy});return policy.audit},
   async allowExploration(ident,row){policyHits.exploration++;onPolicy({service:'exploration',count:policyHits.exploration,ident,row,access,policy});return policy.exploration},
@@ -111,4 +112,30 @@ test('concurrent cross-service authorized reads never write or leak records',asy
  assert.ok(results.every(row=>JSON.stringify(row)===JSON.stringify(results[0])));
  assert.equal(JSON.stringify([...f.rows.values()]),before);
  assert.equal(f.counts().writes,0);
+});
+
+// Corrupted registry entries must fail closed with a contract error at every
+// boundary: no TypeError, no partial projection, no repository writes.
+test('structurally corrupt registry scenarios fail closed as SCENARIO_UNAVAILABLE',async()=>{
+ const corrupt=[
+  {id:'account-in-risk',version:1},
+  {...FIRST_CHAPTER,initial:null},
+  {...FIRST_CHAPTER,nodes:[]},
+  {...FIRST_CHAPTER,start:'missing-node'},
+  {...FIRST_CHAPTER,initial:{trust:Infinity}},
+  {...FIRST_CHAPTER,nodes:FIRST_CHAPTER.nodes.map(n=>({...n,choices:n.choices.map(c=>({...c,next:'nowhere'}))}))},
+ ];
+ for(const bad of corrupt){
+  const f=fixture();f.deps.scenario=async()=>bad;
+  const before=JSON.stringify([...f.rows.values()]);
+  for(const fn of Object.values(actions(f)))await assert.rejects(fn(actor()),/SCENARIO_UNAVAILABLE/);
+  assert.equal(JSON.stringify([...f.rows.values()]),before);
+  assert.equal(f.counts().writes,0);
+ }
+});
+test('valid registry scenario yields deterministic, identical projections on repeated reads',async()=>{
+ const f=fixture(),a=actions(f);
+ const one=await Promise.all([a.comparison(actor()),a.audit(actor()),a.exploration(actor())]);
+ const two=await Promise.all([a.comparison(actor()),a.audit(actor()),a.exploration(actor())]);
+ assert.equal(JSON.stringify(one),JSON.stringify(two));
 });
