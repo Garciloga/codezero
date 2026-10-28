@@ -12,7 +12,7 @@ const compiled=ts.transpileModule(input,{compilerOptions:{
 assert.deepEqual(compiled.diagnostics?.filter(d=>d.category===ts.DiagnosticCategory.Error)??[],[]);
 const exposed={};
 new Function('exports',compiled.outputText)(exposed);
-const {mobileViewportState,nextMobileViewportBaseline}=exposed;
+const {mobileViewportState,nextMobileViewportBaseline,shouldHideMobileDock}=exposed;
 const state=(changes={})=>mobileViewportState({
  layoutHeight:800,visibleHeight:800,offsetTop:0,scale:1,baselineHeight:800,editing:false,...changes
 });
@@ -92,4 +92,32 @@ test('F3 viewport: late browser expansion updates to the greater usable height',
 test('F3 viewport: invalid new geometry does not corrupt baseline reference',()=>{
  assert.deepEqual(baseline({width:NaN}),{height:800,width:390});
  assert.deepEqual(baseline({visibleHeight:-1}),{height:800,width:390});
+});
+
+const dock=(changes={})=>shouldHideMobileDock({
+ keyboard:false,previousKeyboard:false,editing:false,
+ baselineHeight:800,visibleHeight:800,width:390,...changes
+});
+
+test('F3 dock: blur with visible IME keeps bottom navigation hidden',()=>{
+ assert.equal(dock({previousKeyboard:true,visibleHeight:520}),true);
+});
+
+test('F3 dock: focus transfer with visible IME remains hidden',()=>{
+ assert.equal(dock({keyboard:true,previousKeyboard:true,editing:true,visibleHeight:520}),true);
+});
+
+test('F3 dock: actual viewport recovery reveals bottom navigation',()=>{
+ assert.equal(dock({previousKeyboard:true,visibleHeight:800}),false);
+ assert.equal(dock({previousKeyboard:true,visibleHeight:740}),false);
+});
+
+test('F3 dock: unrelated viewport resize never fakes an open keyboard',()=>{
+ assert.equal(dock({previousKeyboard:false,visibleHeight:520}),false);
+ assert.equal(dock({editing:true,previousKeyboard:false,visibleHeight:520}),false);
+});
+
+test('F3 dock: landscape and invalid geometry do not keep dock hidden',()=>{
+ assert.equal(dock({keyboard:true,previousKeyboard:true,width:960,visibleHeight:520}),false);
+ assert.equal(dock({previousKeyboard:true,visibleHeight:NaN}),false);
 });
