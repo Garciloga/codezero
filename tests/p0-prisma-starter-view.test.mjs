@@ -103,3 +103,18 @@ test('Starter has no playable chapter when every stage is still a draft',()=>{
   {id:'future-only',chapterId:'account-in-risk',title:'No visible',status:'draft'}
  ]}),/STARTER_CHAPTER_STAGES_UNAVAILABLE/);
 });
+
+
+test('Starter evidence tie-breaking is deterministic for equivalent UTC timestamp formats and reverse row order',()=>{
+ const observations=[
+  {...scope,id:'equivalent',competency:'planning',competencyLabel:'Planeación',
+   observedAt:'2026-10-27T14:00:00Z',review:'reviewed',level:4},
+  {...scope,id:'equivalent',competency:'planning',competencyLabel:'Planeación',
+   observedAt:'2026-10-27T14:00:00.000+00:00',review:'reviewed',level:1}
+ ];
+ for(const evidenceRecords of [observations,[...observations].reverse()]){
+  const v=starterPrismaDashboardView({...base,evidenceRecords});
+  assert.equal(v.evidence.evidenceEntries,1);
+  assert.deepEqual(v.evidence.strengths,[{key:'planning',title:'Planeación',level:1}]);
+ }
+});
