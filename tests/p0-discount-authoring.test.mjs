@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {parseDiscountAuthoringInput} from '../lib/p0/discount-authoring.mjs';
+const a='11111111-1111-4111-8111-111111111111';
+const b='22222222-2222-4222-8222-222222222222';
+const now='2026-10-27T21:00:00Z';
+const grant={action:'create',requestId:a,scope:'user',userId:b,plan:'pro',percentOff:15,couponId:'coupon_15',startsAt:'2026-10-27T21:00:00Z',expiresAt:'2026-12-27T21:00:00Z',maxRedemptions:1};
+test('owner grant builder only outputs whitelisted fields and normalizes nullable scopes',()=>{
+ const p=parseDiscountAuthoringInput(grant,now);
+ assert.equal(p.userId,b);assert.equal(p.organizationId,null);assert.equal(p.percentOff,15);
+ assert.equal(Object.hasOwn(p,'created_by'),false);
+ assert.equal(Object.hasOwn(p,'active'),false);
+});
+test('owner grant builder accepts teams, 80 percent and open-ended expiry',()=>{
+ const p=parseDiscountAuthoringInput({...grant,scope:'team',userId:undefined,organizationId:b,percentOff:80,expiresAt:null,maxRedemptions:null},now);
+ assert.equal(p.organizationId,b);assert.equal(p.userId,null);assert.equal(p.expiresAt,null);
+});
+test('authoring rejects unsupported values, spoofed target scopes and stale dates',()=>{
+ for(const candidate of [
+ {...grant,percentOff:3},{...grant,percentOff:85},{...grant,percentOff:10.5},
+ {...grant,scope:'team',organizationId:b},{...grant,requestId:'bad'},
+ {...grant,startsAt:'2026-09-01T00:00:00Z'},
+ {...grant,expiresAt:'2026-10-27T20:00:00Z'},
+ {...grant,scope:'user',organizationId:b},
+ {...grant,couponId:'../../exploit'},
+ {...grant,maxRedemptions:0}
+ ])assert.throws(()=>parseDiscountAuthoringInput(candidate,now));
+});
