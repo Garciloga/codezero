@@ -26,7 +26,7 @@ node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a9
 node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1 --json
 ```
 
-El preflight es **solo lectura**; prioriza las referencias `origin/*` recién actualizadas sobre ramas locales potencialmente obsoletas, fija el SHA de cada lectura, compara cada rama por separado con la misma base, conserva nombres originales y nuevos en renombres/copias, y detecta archivos modificados por dos o más frentes. No crea commits, no fusiona, no ejecuta pipelines ni consulta servicios externos.
+El preflight es **solo lectura**; exige las referencias `origin/*` obtenidas por `git fetch` (sin aceptar ramas locales sin publicar), fija el SHA de cada lectura, compara cada rama por separado con la misma base, conserva nombres originales y nuevos en renombres/copias, y detecta archivos modificados por dos o más frentes. No crea commits, no fusiona, no ejecuta pipelines ni consulta servicios externos.
 
 - **FILE_DISJOINT (exit 0):** las cuatro ramas están accesibles, descienden de la base y no modifican archivos idénticos. **No es un PASS de compilación o aceptación**; solo significa que la integración puede pasar a revisión funcional.
 - **CONFLICT (exit 1):** hay al menos un archivo modificado por varios frentes; exige revisión manual antes de reconciliar.
@@ -86,7 +86,7 @@ node scripts/orbit-x-crossfront-imports.mjs --base 22ba9176203ed9fb70023a228a993
 node --test tests/orbit-x-workstream-preflight.test.mjs tests/orbit-x-crossfront-imports.test.mjs
 ```
 
-- `IMPORTS_RESOLVED` (exit 0): todas las importaciones **relativas y literales** inspeccionadas apuntan a una ruta presente en la unión virtual; no certifica módulos dinámicos calculados, dependencias externas, compilación, CSS, RLS ni funcionamiento visual.
+- `IMPORTS_RESOLVED` (exit 0): todas las importaciones **relativas y literales de TypeScript/JavaScript y @import de CSS** inspeccionadas apuntan a una ruta presente en la unión virtual; no certifica módulos dinámicos calculados, dependencias externas, compilación, CSS, RLS ni funcionamiento visual.
 - `MISSING_IMPORTS` (exit 1): hay al menos una dependencia relativa inexistente y se informa el archivo/importación.
 - `BLOCKED` (exit 2): existe conflicto, faltan ramas, las ramas divergen o no puede leerse la base.
 - No ejecuta GitHub Actions, no altera refs ni directorio de trabajo, no realiza merges ni despliegues. Es necesario un checkout Git que contenga las cuatro referencias remotas y dependencias locales instaladas.
@@ -99,3 +99,10 @@ Los chequeos de código y la compilación real con las cuatro ramas reunidas sig
 `lib/business-intelligence/http-export.mjs` ahora acepta únicamente `from`, `to`, `mode`, `segment`, `scope` y `format`. Se rechazan `user_id`, `organization_id`, `team`, `lang` y cualquier parámetro extraño **antes de llamar al lector** con HTTP 400 `INVALID_QUERY`. Se mantiene HTTP 400 `AMBIGUOUS_QUERY` para filtros admitidos repetidos. La identidad y pertenencia organizacional siguen derivándose exclusivamente de `companyContext`, nunca de parámetros del cliente.
 
 Se añadieron casos a `tests/business-intelligence-http.test.mjs`. Diez escenarios de esa lógica de entrada, evaluados de forma aislada directamente desde el código remoto, produjeron el resultado esperado. **No equivale a ejecutar la suite Node completa**, el build ni las comprobaciones de permisos RLS.
+
+## Endurecimiento del gate y fallos previos al runner
+
+- El gate de cuatro ramas **no admite una rama local como sustituto de la referencia remota**. Debe existir `refs/remotes/origin/<rama>`; si falta, responde `BLOCKED`. Un conflicto detectado no oculta la ausencia de otra rama. Prueba añadida para ambas condiciones.
+- La unión virtual elimina la **ruta anterior de los renombres**, pero la conserva para las copias. Esto evita dar por válidas importaciones de archivos que desaparecieron al combinar los frentes. La prueba crea un repositorio Git temporal con cuatro ramas, renombra un módulo en Diseño y exige que el import del maestro quede marcado `MISSING_IMPORTS`.
+- Los archivos CSS modificados se inspeccionan para detectar `@import` relativos locales; se omiten los enlaces externos y los ejemplos en comentarios. Esta validación de rutas **no sustituye** una revisión visual de la cascada CSS entre Diseño y Móvil.
+- Los seis trabajos de GitHub CI, Security y certificación analizados en el corte `24ffba12d8f7174d33372ec84371568f925e4834` terminaron sin runner asignado y con cero pasos. El check independiente de GitGuardian fue satisfactorio. Evidencia, implicaciones y comprobaciones de solo lectura en `docs/orbit-x/qa/ACTIONS-NO-RUNNER-20261028.md`. **No es un PASS de CI/Security/Release ni autoriza despliegues.**
