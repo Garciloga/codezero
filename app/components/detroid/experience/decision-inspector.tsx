@@ -8,6 +8,7 @@ import {copyForInspector,inspectorMetricLabel} from './inspector-copy';
 import {copyForTree} from './tree-copy';
 import {riskDirection} from './risk-indicator';
 import {projectChoicePage} from './choice-page';
+import {summarizeObservedMetricChanges} from './metric-change-summary';
 import styles from './decision-inspector.module.css';
 
 export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause,choicePage=0,onChoicePage}:{
@@ -23,6 +24,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
  const previews=model.metrics.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
  const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
  const knownChoicePage=projectChoicePage(model.current?model.choices:[],choicePage);
+ const metricSummary=summarizeObservedMetricChanges(model.metrics);
  return <section id={id} className={styles.root} aria-live="off" aria-labelledby={id+'-heading'}>
   <p className={styles.kicker}>{tree.simulation}</p><h3 id={id+'-heading'}>{tree.selected}</h3>
   <h4>{t.description}</h4><p role="status" aria-live="polite">{model.selected+1} · {model.title}</p><p>{status}</p>
@@ -32,6 +34,16 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    <p>{tree.confidence}: {model.decision.confidence}% · {model.decision.assistance==='guided'?tree.guided:tree.independent}</p><p className={styles.note}>{t.declared}</p>
   </>:<p>{t.noDecision}</p>}
   <details className={styles.disclosure} open><summary>{t.metrics} <small>({model.metrics.length})</small></summary><p className={styles.note}>{t.policy}</p>
+  {metricSummary.total>0&&<section className={styles.changeSummary} aria-label={t.summaryTitle}>
+   <h5>{t.summaryTitle}</h5>
+   <dl className={styles.changeFacts}>
+    <div><dt>{t.summaryIncreased}</dt><dd>{metricSummary.increased}</dd></div>
+    <div><dt>{t.summaryDecreased}</dt><dd>{metricSummary.decreased}</dd></div>
+    <div><dt>{t.summaryUnchanged}</dt><dd>{metricSummary.unchanged}</dd></div>
+    <div><dt>{t.summaryUnavailable}</dt><dd>{metricSummary.unavailable}</dd></div>
+   </dl>
+   <p className={styles.note}>{t.summaryNote}</p>
+  </section>}
   {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
    <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
    <tbody>{model.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>

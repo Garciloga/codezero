@@ -62,3 +62,12 @@
  .metricCard dd{margin:5px 0 0;font-size:.85rem;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 }
 @media(max-width:370px){.metricCard dl{grid-template-columns:minmax(0,1fr)}}
+
+/* Counts only observed metric directions, never a score or a claim of improvement. */
+.changeSummary{margin-block:12px;border:1px solid var(--tree-border);border-radius:12px;padding:12px;background:var(--tree-tint);min-width:0}
+.changeSummary h5{font-size:.83rem;margin:0 0 10px;line-height:1.4;color:var(--tree-ink)}
+.changeFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0}
+.changeFacts>div{border:1px solid var(--tree-border);background:var(--tree-paper);padding:9px 7px;border-radius:9px;min-width:0}
+.changeFacts dt{font-size:.73rem;line-height:1.35;color:var(--tree-muted);overflow-wrap:anywhere}
+.changeFacts dd{font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums;color:var(--tree-ink);margin:6px 0 0}
+@media(max-width:500px){.changeFacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
