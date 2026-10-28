@@ -147,6 +147,19 @@ test('SSR inspector bounds recorded effects to four per page',()=>{
  assert.doesNotMatch(html,/SECRET_FUTURE_ROUTE/);
 });
 
+test('SSR inspector draws only the first twelve simulated metric snapshots',()=>{
+ const fixture=journey();
+ const before={risk:3},after={risk:2};
+ for(let n=0;n<24;n++){before['metric_'+n]=n;after['metric_'+n]=n+1;}
+ fixture.nodes[0].decision.before=before;fixture.nodes[0].decision.after=after;
+ const html=render(Inspector,{journey:fixture,selected:0,locale:'en',id:'details',onCause:()=>{}});
+ assert.match(html,/Visible indicators/);
+ assert.match(html,/1–12/);
+ assert.match(html,/metric_0/);
+ assert.doesNotMatch(html,/metric_20/);
+ assert.doesNotMatch(html,/SECRET_FUTURE_ROUTE/);
+});
+
 test('SSR renders supported locales with localized headings and no future leakage',()=>{
  for(const locale of ['es','en','pt','fr']){
   const html=render(Tree,{journey:journey(),locale});
