@@ -258,3 +258,16 @@ test("F3: system Back does not touch destroyed Activity WebView and Kotlin compi
  assert.match(smoke,/KOTLIN_BACK_PASS=12/);
  assert.match(smoke,/destroyed activity ignores new Back callback/);
 });
+
+
+test("F3: live system theme uses shared Kotlin palette and package-isolated QA shortcuts",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const suite=source("tests/orbit-x-f3-theme-shortcuts.test.mjs");
+ const kotlin=source("tests/orbit-x-f3-kotlin-palette.test.mjs");
+ assert.match(native,/private fun readNativePalette\(\): Palette = Palette\(/);
+ assert.match(native,/override fun onConfigurationChanged\(newConfig: Configuration\) \{/);
+ assert.match(native,/refreshOfflinePanelTheme\(\)/);
+ assert.match(suite,/QA shortcuts target the distinct installed QA package/);
+ assert.match(kotlin,/KOTLIN_PALETTE_PASS=3/);
+ assert.doesNotMatch(native,/la app lo adopta en su siguiente apertura/);
+});
