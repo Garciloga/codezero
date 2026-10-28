@@ -415,3 +415,42 @@ La paginación previa vinculaba cada estado de página a su nodo seleccionado, p
 - La rama maestra avanza en paralelo. Se mantiene PR #286 en DRAFT sin fusión, rebase o despliegue.
 
 **Estimación de avance exclusiva de F2: 91% (+1 pp desde 90%).** La estimación solo refleja desarrollo y regresión aislada, no aprobación de producción ni incremento del indicador maestro.
+
+
+## Decimosexta entrega · rendimiento del viewport y preflight cruzado (2026-10-28)
+
+### Corrección funcional real
+
+El árbol recreaba \`projectTreeWindow(journey,selected)\` en **cada** cambio de estado visual y, como consecuencia, volvía a generar las conexiones de causalidad y la lista navegable incluso al hacer scroll en el minimapa. Esta repetición es particularmente costosa cuando un intento autorizado contiene miles de nodos/aristas y el usuario interactúa con Chrome móvil o Android WebView.
+
+- \`decision-tree.tsx\`: \`useMemo\` con dependencias exactas \`[journey,selected]\` para la ventana autorizada; memoriza también la página de opciones, las conexiones causales y la alternativa textual causal, con sus respectivas dependencias. **Cambiar de nodo, intento, modo causal o página de opciones sigue recalculando lo necesario.** El \`Journey\` continúa siendo el objeto público autorizado del servidor; el código no crea rutas futuras.
+- \`visible-tree-area.ts\`: \`sameVisibleTreeArea\` comprueba posición, altura y ancho finitos, permitiendo ignorar muestras repetidas o variaciones subpíxel de hasta 0.25 unidades de mundo. El listener \`scroll\` y el \`ResizeObserver\` existente conservan sus mecanismos de actualización/cleanup; \`setVisibleArea\` devuelve el objeto anterior cuando no hay cambios relevantes, evitando rerenders completos del árbol y el inspector.
+- \`visible-tree-area.test.mjs\`: 9 nuevos escenarios sobre igualdad, ruido subpíxel, desplazamientos vertical/horizontal relevantes, redimensionamiento/zoom, no-finitos, tolerancia estricta, inmutabilidad y rechazo de tolerancia negativa.
+
+### Evidencia ejecutada
+
+- Regresión local real en \`/mnt/data/orbit-f2-check\`, Node v22.16.0: \`node --experimental-strip-types --test ./*.test.mjs\` → **122 PASS / 0 FAIL** (113 existentes + 9 nuevos).
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck visible-tree-area.ts\` → **PASS** para la utilidad aislada. No es un \`tsc\` de la aplicación Next.js ni valida el TSX.
+- Blobs de los dos archivos probados comprobados contra \`git hash-object\` locales: helper \`c83e7bfc30f0a321fee61159349d49553927136d\`; tests \`63892e50c37f374772aac05b8657f65bc69b210c\`. **Ambos coinciden exactamente con GitHub.**
+- **14/14 verificaciones estáticas PASS** sobre los archivos recuperados de la rama publicada: dependencias de memoización, actualización de scroll, retención de límites y seguridad de proyección, limpieza de listeners. No se ejecutaron ReactDOMServer, tests reales de interacción móvil ni build integrado.
+
+### Preflight read-only, con SHA inmutables
+
+Se consultaron por GitHub cuatro PR DRAFT y se compararon **desde la base compartida** \`22ba9176203ed9fb70023a228a993e559875f3e1\`. Estos son snapshots, no promesas de que los heads seguirán fijos:
+
+| Frente | PR | SHA fijado | Commits desde base | Rutas distintas |
+| --- | --- | --- | ---: | ---: |
+| Maestro | #284 | \`c6b23a7acd98b20fb349643939afcf0ce1e399db\` | 117 | 33 |
+| Diseño | #285 | \`95c1b7d47c91b7d79751c3b933ba289e7368791e\` | 137 (incluye historia maestra heredada) | 40 |
+| Prisma | #286 | \`897eaaaae3d8e6d20a41f7fb5220f0b047983f34\` | 41 | 37 |
+| Móvil | #287 | \`22b84596d3050f4dfa39a09bdc01312191c97100\` | 93 | 26 |
+
+- Comparación de listas de archivos F2 frente a Maestro, Diseño y Móvil: **0 solapamientos** en cada pareja a estos SHA. \`merge-base\` de F2 frente a cada frente coincidió con el SHA compartido original.
+- Las 40 rutas del frente Diseño incluyen archivos heredados del maestro, por lo que **no deben contabilizarse como 40 cambios independientes de Diseño**.
+- La comprobación de nombres de archivo **no verifica la cascada CSS**, los imports de un árbol fusionado ni rutas del shell móvil y Android WebView. El maestro ya identifica la revisión semántica \`PRISMA_MOBILE_INTERACTION\`; siguen pendientes pruebas de zoom, pan, foco, menu, zonas seguras y contraste combinados. Los manifests anteriores del maestro eran snapshots más viejos y no deben presentarse como cobertura actual.
+
+### Bloqueos y estado
+
+- **10 smoke tests ReactDOMServer preparados, no ejecutados**: en este contenedor no están instalados \`react\`, \`react-dom/server\` ni \`next\`. Tampoco es posible confirmar build Next, typecheck TSX integrado, Android real, CSS cruzado o RLS remoto.
+- No se invocaron GitHub Actions ni se creó checkout de integración, merge, rebase o despliegue. Prisma y los demás frentes permanecen autónomos.
+- **Avance estimado exclusivo F2: 92% (+1 pp desde 91%)** por menor coste de renderizado y evidencia de preflight, **sin** certificación de integración, sin mover el indicador maestro.
