@@ -2,8 +2,9 @@
 set -euo pipefail
 # Candidate only. Uses the existing QA review variant and never publishes APK.
 cd "$(dirname "$0")/../mobile/android"
-if [ -z "${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}" ]; then
-  echo 'BLOCKED: Android SDK 36 is required.' >&2
+sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+if [ -z "$sdk_root" ] || [ ! -d "$sdk_root/platforms/android-36" ]; then
+  echo 'BLOCKED: Android SDK platform 36 is required (ANDROID_HOME / ANDROID_SDK_ROOT).' >&2
   exit 2
 fi
 # Official Gradle v8.13.0 wrapper JAR checksum pinned by gradlew and README.
