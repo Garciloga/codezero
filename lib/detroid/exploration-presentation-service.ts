@@ -1,4 +1,5 @@
 import type {Actor,Attempt,Dependencies} from './attempt-service.ts';
+import {validateScenario} from './engine.ts';
 import {comparisonSnapshot} from './comparison-snapshot.ts';
 import {presentExploration,type ExplorationPresentation} from './exploration-presentation.ts';
 import type {ExplorationInput} from './retrospective.ts';
@@ -42,6 +43,7 @@ export function explorationPresentationService(deps:SavedExplorationDependencies
    const scenario=await deps.scenario(first.scenarioId,first.scenarioVersion);
    if(!scenario||scenario.id!==first.scenarioId||scenario.version!==first.scenarioVersion)
     throw Error('SCENARIO_UNAVAILABLE');
+   trustedScenario(scenario);
    const second=await verify(await deps.repository.read(input.attemptId));
    if(second.revision!==input.expectedRevision||comparisonSnapshot(second)!==fingerprint)
     throw Error('REVISION_CONFLICT');
@@ -58,4 +60,10 @@ export function explorationPresentationService(deps:SavedExplorationDependencies
     ...presentExploration(scenario,second.commands,input.exploration,true)};
   },
  };
+}
+
+/** A registry entry that is not a structurally valid scenario fails closed with a
+ * contract error instead of leaking a TypeError from the engine. */
+function trustedScenario(scenario:unknown):void{
+ try{validateScenario(scenario as Parameters<typeof validateScenario>[0]);}catch{throw Error('SCENARIO_UNAVAILABLE');}
 }

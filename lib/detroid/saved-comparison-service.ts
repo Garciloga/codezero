@@ -1,4 +1,5 @@
 import type {Actor,Attempt,Dependencies} from './attempt-service.ts';
+import {validateScenario} from './engine.ts';
 import {compareSavedAttempts,type ComparisonAttempt} from './saved-comparison.ts';
 import {comparisonSnapshot} from './comparison-snapshot.ts';
 
@@ -43,6 +44,7 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
    if(!deps.allowSavedComparison||(await deps.allowSavedComparison(actor,first[0],first[1]))!==true)throw Error('COMPARISON_FORBIDDEN');
    const scenario=await deps.scenario(first[0].scenarioId,first[0].scenarioVersion);
    if(!scenario||scenario.id!==first[0].scenarioId||scenario.version!==first[0].scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+   trustedScenario(scenario);
    // Detect changes and revoked access while async policy/scenario resolution ran.
    // Production adapters must still enforce snapshot reads and RLS in the database.
    const second=await verify(await Promise.all(requested.map(id=>deps.repository.read(id))));
@@ -65,4 +67,10 @@ export function savedComparisonService(deps:SavedComparisonDependencies){
    return compareSavedAttempts(scenario,project(second[0]),project(second[1]));
   },
  };
+}
+
+/** A registry entry that is not a structurally valid scenario fails closed with a
+ * contract error instead of leaking a TypeError from the engine. */
+function trustedScenario(scenario:unknown):void{
+ try{validateScenario(scenario as Parameters<typeof validateScenario>[0]);}catch{throw Error('SCENARIO_UNAVAILABLE');}
 }

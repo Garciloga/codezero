@@ -1,4 +1,5 @@
 import type {Actor,Attempt,Dependencies} from './attempt-service.ts';
+import {validateScenario} from './engine.ts';
 import {auditObservedCausality,type CausalAudit} from './causal-audit.ts';
 import {comparisonSnapshot} from './comparison-snapshot.ts';
 
@@ -32,6 +33,7 @@ export function causalAuditService(deps:CausalAuditDependencies){
    if(!deps.allowCausalAudit||(await deps.allowCausalAudit(actor,first))!==true)throw Error('CAUSAL_AUDIT_FORBIDDEN');
    const scenario=await deps.scenario(first.scenarioId,first.scenarioVersion);
    if(!scenario||scenario.id!==first.scenarioId||scenario.version!==first.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+   trustedScenario(scenario);
    const second=await verify(await deps.repository.read(input.attemptId));
    if(second.revision!==input.expectedRevision||comparisonSnapshot(second)!==fingerprint)throw Error('REVISION_CONFLICT');
    if((await deps.allowCausalAudit(actor,second))!==true)throw Error('CAUSAL_AUDIT_FORBIDDEN');
@@ -44,4 +46,10 @@ export function causalAuditService(deps:CausalAuditDependencies){
    return auditObservedCausality(scenario,second.commands);
   },
  };
+}
+
+/** A registry entry that is not a structurally valid scenario fails closed with a
+ * contract error instead of leaking a TypeError from the engine. */
+function trustedScenario(scenario:unknown):void{
+ try{validateScenario(scenario as Parameters<typeof validateScenario>[0]);}catch{throw Error('SCENARIO_UNAVAILABLE');}
 }
