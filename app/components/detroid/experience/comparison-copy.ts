@@ -7,7 +7,7 @@ export const comparisonCopy = {
     loading:'Cargando comparación autorizada…', empty:'Todavía no hay dos intentos disponibles para comparar.',
     error:'No fue posible cargar la comparación. Vuelve a consultar desde el flujo autorizado.',
     denied:'El acceso a uno o ambos intentos ya no está disponible.',
-    unavailable:'La comparación de intentos guardados aún no está conectada al servicio.',
+    unavailable:'La comparación no está disponible. Usa dos intentos terminados de la misma versión.',
     invalid:'La comparación recibida no cumple el contrato. Actualiza el estado autorizado.',
     scenario:'Escenario', version:'Versión', left:'Intento A', right:'Intento B', revision:'Revisión',
     outcomes:'Indicadores finales simulados', metric:'Indicador', difference:'Diferencia B − A',

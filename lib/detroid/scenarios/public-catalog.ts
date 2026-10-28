@@ -27,16 +27,16 @@ const STAGE_OUTLINE = [
 
 /** No scenario IDs, versions, nodes, choices, metrics or editor-only secrets. */
 export const DETROID_PUBLIC_CHAPTER_CATALOG: readonly DetroidPublicChapter[] =
-  STAGE_OUTLINE.flatMap((stage, stageIndex) =>
+  Object.freeze(STAGE_OUTLINE.flatMap((stage, stageIndex) =>
     stage.chapters.map((title, chapterIndex) => {
       const chapterNumber = stageIndex * 3 + chapterIndex + 1;
-      return {
+      return Object.freeze({
         chapterNumber,
         stageId: stage.id,
         stageTitle: stage.title,
         title,
         locale: 'es' as const,
         availability: chapterNumber === 1 ? 'sandbox' as const : 'unreleased' as const,
-      };
+      });
     }),
-  );
+  ));

@@ -6,82 +6,23 @@
  * NEVER treat this script alone as evidence of browser, JWT/RLS or database QA.
  */
 import {spawnSync} from 'node:child_process';
-import {existsSync, mkdirSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, writeFileSync, readdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 
 const BRANCH='feat/detroid-chat-06-integracion';
 const tests=[
- 'tests/detroid-causal-analysis.test.mjs',
- 'tests/detroid-scenarios-batch-06.test.mjs',
- 'tests/detroid-comparison-snapshot.test.mjs',
- 'tests/detroid-comparison-snapshot-service.test.mjs',
- 'tests/detroid-enterprise-analytics.test.mjs',
- 'app/components/detroid/experience/integration-gates.test.mjs',
- 'tests/detroid-front1-crossmodule-contracts.test.mjs',
- 'tests/detroid-scenarios-batch-05.test.mjs',
- 'tests/detroid-front3-adaptive-pipeline.test.mjs',
- 'tests/detroid-enterprise-evaluation.test.mjs',
- 'app/components/detroid/experience/enterprise-projection.test.mjs',
- 'tests/detroid-causal-audit.test.mjs',
- 'tests/detroid-comparison-presentation.test.mjs',
- 'tests/detroid-comparison-presentation-service.test.mjs',
- 'tests/detroid-scenarios-batch-04.test.mjs',
- 'tests/detroid-front3-passport.test.mjs',
- 'tests/detroid-front3-competency-twin.test.mjs',
- 'tests/detroid-front3-competency-twin-cohort.test.mjs',
- 'tests/detroid-enterprise-team-simulation.test.mjs',
- 'tests/detroid-comparison-wire-integration.test.mjs',
- 'app/components/detroid/experience/competency-projection.test.mjs',
- 'tests/detroid-comparison-signals.test.mjs',
- 'tests/detroid-saved-comparison-service.test.mjs',
- 'tests/detroid-scenarios-batch-01.test.mjs',
- 'tests/detroid-scenarios-batch-02.test.mjs',
- 'tests/detroid-scenarios-batch-03.test.mjs',
- 'tests/detroid-front3-competencies.test.mjs',
- 'tests/detroid-front3-recommendations.test.mjs',
- 'tests/detroid-front3-adaptive-academy.test.mjs',
- 'tests/detroid-enterprise-contracts.test.mjs',
- 'tests/detroid-enterprise-editor.test.mjs',
- 'tests/detroid-enterprise-versioning.test.mjs',
- 'tests/detroid-enterprise-anchor-integration.test.mjs',
- 'tests/detroid-exploration-presentation.test.mjs',
- 'tests/detroid-integration-contracts.test.mjs',
- 'tests/detroid-workstreams-gate.test.mjs',
- 'app/components/detroid/experience/contracts.test.mjs',
- 'app/components/detroid/experience/tree-projection.test.mjs',
- 'app/components/detroid/experience/comparison-projection.test.mjs',
- 'tests/detroid-scenarios-batch-07.test.mjs',
- 'tests/detroid-comparison-snapshot-structure.test.mjs',
- 'tests/detroid-enterprise-lineage-preflight.test.mjs',
- 'app/components/detroid/experience/integration-real-contracts.test.mjs',
- 'app/components/detroid/experience/surface-contract.test.mjs',
- 'tests/detroid-scenarios-batch-08.test.mjs',
- 'tests/detroid-comparison-policy-hardening.test.mjs',
- 'tests/detroid-enterprise-integrity-gate.test.mjs',
- 'app/components/detroid/experience/comparison-front5-wire-contract.test.mjs',
- 'tests/detroid-scenarios-batch-09.test.mjs',
- 'app/components/detroid/experience/aggregate-privacy.test.mjs',
- 'app/components/detroid/experience/comparison-differences.test.mjs',
- 'tests/detroid-causal-audit-service.test.mjs',
- 'tests/detroid-attempt-comparison-lifecycle.test.mjs',
- 'tests/detroid-scenarios-batch-10.test.mjs',
- 'tests/detroid-scenarios-batch-11.test.mjs',
- 'tests/detroid-scenarios-batch-12.test.mjs',
- 'tests/detroid-enterprise-read-guard.test.mjs',
- 'tests/detroid-enterprise-seat-visibility.test.mjs',
- 'app/components/detroid/experience/public-experience.test.mjs',
- 'app/components/detroid/experience/competency-public.test.mjs',
- 'app/components/detroid/experience/competency-surface.test.mjs',
- 'app/components/detroid/experience/public-experience-surface.test.mjs',
-];
+ ...readdirSync(new URL('../tests/',import.meta.url)).filter(name=>/^detroid-.*\.test\.mjs$/.test(name)).map(name=>'tests/'+name),
+ ...readdirSync(new URL('../app/components/detroid/experience/',import.meta.url)).filter(name=>name.endsWith('.test.mjs')).map(name=>'app/components/detroid/experience/'+name),
+ 'tests/competency-matrix.test.mjs',
+].sort();
 const args=new Set(process.argv.slice(2));
 if([...args].some(arg=>!['--full','--help'].includes(arg))){
  console.error('Usage: node scripts/detroid-integration-qa.mjs [--full]');
  process.exit(2);
 }
 if(args.has('--help')){
- console.log('Run 62 Detroid test files in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
+ console.log('Run all Detroid and experience test files plus competency-matrix in the local integration checkout. --full also runs npm run typecheck and npm run build. No deploy. Artifacts go to OS temp.');
  process.exit(0);
 }
 function git(...params){
