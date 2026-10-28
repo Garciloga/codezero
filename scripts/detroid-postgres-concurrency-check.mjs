@@ -34,8 +34,10 @@ async function rpc(action,expected,body){
 }
 let applied=false;
 try{
- assert.equal(await psql("select to_regclass('public.profiles') is not null or to_regclass('codezero_private.detroid_attempts') is not null"),'f',
-  'Database must be empty; do not use an existing test/project DB');
+ // Refuse any user relation, not just Detroid tables: protects other local databases
+ // that happen to match the naming convention.
+ const nonEmpty=await psql("select exists (select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','f') and n.nspname not in ('pg_catalog','information_schema') and n.nspname not like 'pg_toast%' and n.nspname not like 'pg_temp_%')");
+ assert.equal(nonEmpty,'f','Refusing non-empty database: use a fresh disposable local database');
  await psql("DO $$ BEGIN IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon; END IF; IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='authenticated') THEN CREATE ROLE authenticated; END IF; IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='service_role') THEN CREATE ROLE service_role BYPASSRLS; END IF; END $$;"+
   " CREATE TABLE public.profiles(id uuid primary key,status text not null);"+
   " GRANT USAGE ON SCHEMA public TO service_role; GRANT SELECT,UPDATE ON public.profiles TO service_role;"+
