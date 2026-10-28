@@ -60,7 +60,8 @@ create table public.detroid_evaluation_audit (
  organization_id uuid not null, team_id uuid not null, assignment_id text not null,
  sequence integer not null check (sequence >= 1),
  request_id text not null check (request_id ~ '^[A-Za-z0-9_-]{1,100}$'),
- actor_id uuid not null, action text not null check (action in ('submit','review')),
+ actor_id uuid not null, participant_id uuid not null,
+ action text not null check (action in ('submit','review')),
  fingerprint text not null, at timestamptz not null default now(),
  primary key (organization_id,team_id,assignment_id,sequence),
  unique (organization_id,team_id,assignment_id,request_id),
@@ -106,12 +107,12 @@ create trigger detroid_evaluation_journals_sealed before update or delete on pub
 -- 6. Review RPC: authorization, lock, compare-and-swap, idempotency and audit in ONE transaction.
 -- The TypeScript service validates the payload shape; this function enforces tenancy and atomicity.
 create function public.detroid_record_evaluation_review(
- p_org uuid, p_team uuid, p_assignment text, p_expected_revision integer,
+ p_org uuid, p_team uuid, p_assignment text, p_participant uuid, p_expected_revision integer,
  p_request_id text, p_fingerprint text, p_next jsonb)
 returns integer language plpgsql security definer set search_path='' as $$
-declare v_row public.detroid_evaluation_journals; v_prev public.detroid_evaluation_audit;
+declare v_row public.detroid_evaluation_journals; v_prev public.detroid_evaluation_audit; v_last text;
 begin
- if p_org is null or p_team is null or p_assignment is null or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$'
+ if p_participant is null or p_org is null or p_team is null or p_assignment is null or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$'
    or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
    or p_next is null or jsonb_typeof(p_next)<>'object' then
   raise exception 'INVALID_REVIEW_REQUEST' using errcode='22023';
@@ -134,15 +135,21 @@ begin
  if v_row.revision<>p_expected_revision then
   raise exception 'REVISION_CONFLICT' using errcode='40001';
  end if;
+ -- Human review of someone else's pending submission only: never self-review.
+ if p_participant=auth.uid() then raise exception 'EVALUATION_REVIEW_DENIED' using errcode='42501'; end if;
+ select a.action into v_last from public.detroid_evaluation_audit a
+  where a.organization_id=p_org and a.team_id=p_team and a.assignment_id=p_assignment and a.participant_id=p_participant
+  order by a.sequence desc limit 1;
+ if v_last is distinct from 'submit' then raise exception 'EVALUATION_REVIEW_DENIED' using errcode='42501'; end if;
  update public.detroid_evaluation_journals
   set revision=revision+1, journal=p_next, updated_at=now()
   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
- insert into public.detroid_evaluation_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,action,fingerprint)
-  values (p_org,p_team,p_assignment,v_row.revision+1,p_request_id,auth.uid(),'review',p_fingerprint);
+ insert into public.detroid_evaluation_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,participant_id,action,fingerprint)
+  values (p_org,p_team,p_assignment,v_row.revision+1,p_request_id,auth.uid(),p_participant,'review',p_fingerprint);
  return v_row.revision+1;
 end $$;
-revoke all on function public.detroid_record_evaluation_review(uuid,uuid,text,integer,text,text,jsonb) from public, anon;
-grant execute on function public.detroid_record_evaluation_review(uuid,uuid,text,integer,text,text,jsonb) to authenticated;
+revoke all on function public.detroid_record_evaluation_review(uuid,uuid,text,uuid,integer,text,text,jsonb) from public, anon;
+grant execute on function public.detroid_record_evaluation_review(uuid,uuid,text,uuid,integer,text,text,jsonb) to authenticated;
 
 -- 7. Sealed team facts for team-recommendations (SealedTeamReviewSource). Returns null unless
 -- the cohort is sealed AND the caller holds team-scoped 'review'. Active members only.
@@ -170,8 +177,256 @@ end $$;
 revoke all on function public.detroid_sealed_team_reviews(uuid,uuid,text) from public, anon;
 grant execute on function public.detroid_sealed_team_reviews(uuid,uuid,text) to authenticated;
 
+-- 8. Active team membership (participants). Mirrors TeamRosterSource.requireMember.
+create function codezero_private.lab_team_member(p_org uuid, p_team uuid, p_user uuid)
+returns boolean language sql stable security definer set search_path='' as $$
+ select exists (
+  select 1 from public.profiles p
+  join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org and m.active
+  join public.organizations o on o.id=p_org and o.active
+  join public.organization_team_members tm on tm.organization_id=p_org and tm.team_id=p_team and tm.user_id=p.id
+  where p.id=p_user and p.status='active')
+$$;
+revoke all on function codezero_private.lab_team_member(uuid,uuid,uuid) from public, anon;
+grant execute on function codezero_private.lab_team_member(uuid,uuid,uuid) to authenticated;
+
+-- 9. Team assignments. The TS service replays the scenario graph with the shared engine and
+-- passes the resulting aggregate; SQL owns tenancy, actor rights, state machine, CAS and audit.
+create table public.detroid_team_assignments (
+ organization_id uuid not null, team_id uuid not null,
+ assignment_id text not null check (assignment_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+ cohort_month text not null check (cohort_month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+ status text not null check (status in ('pending','active','closed')),
+ revision integer not null check (revision >= 1),
+ aggregate jsonb not null check (jsonb_typeof(aggregate)='object'),
+ updated_at timestamptz not null default now(),
+ primary key (organization_id,team_id,assignment_id),
+ foreign key (organization_id,team_id) references public.organization_teams(organization_id,id) on delete cascade
+);
+create table public.detroid_team_assignment_seats (
+ organization_id uuid not null, team_id uuid not null, assignment_id text not null, user_id uuid not null,
+ primary key (organization_id,team_id,assignment_id,user_id),
+ foreign key (organization_id,team_id,assignment_id)
+  references public.detroid_team_assignments(organization_id,team_id,assignment_id) on delete restrict,
+ foreign key (organization_id,team_id,user_id)
+  references public.organization_team_members(organization_id,team_id,user_id) on delete restrict
+);
+create table public.detroid_team_assignment_audit (
+ organization_id uuid not null, team_id uuid not null, assignment_id text not null,
+ sequence integer not null check (sequence >= 1),
+ request_id text not null check (request_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+ actor_id uuid not null, action text not null check (action in ('create','activate','decide','close')),
+ fingerprint text not null, at timestamptz not null default now(),
+ primary key (organization_id,team_id,assignment_id,sequence),
+ unique (organization_id,team_id,assignment_id,request_id),
+ foreign key (organization_id,team_id,assignment_id)
+  references public.detroid_team_assignments(organization_id,team_id,assignment_id) on delete restrict
+);
+alter table public.detroid_team_assignments enable row level security;
+alter table public.detroid_team_assignment_seats enable row level security;
+alter table public.detroid_team_assignment_audit enable row level security;
+-- Lab readers see the team's assignments; a participant sees only assignments where they hold a seat.
+create policy detroid_team_assignments_read on public.detroid_team_assignments for select to authenticated using (
+ codezero_private.lab_may(organization_id,team_id,'read') or
+ (codezero_private.lab_team_member(organization_id,team_id,auth.uid()) and exists (
+   select 1 from public.detroid_team_assignment_seats s where s.organization_id=detroid_team_assignments.organization_id
+    and s.team_id=detroid_team_assignments.team_id and s.assignment_id=detroid_team_assignments.assignment_id and s.user_id=auth.uid())));
+create policy detroid_team_assignment_seats_read on public.detroid_team_assignment_seats for select to authenticated using (
+ codezero_private.lab_may(organization_id,team_id,'read') or
+ (user_id=auth.uid() and codezero_private.lab_team_member(organization_id,team_id,auth.uid())));
+create policy detroid_team_assignment_audit_read on public.detroid_team_assignment_audit for select to authenticated using (
+ codezero_private.lab_may(organization_id,team_id,'read'));
+revoke insert, update, delete on public.detroid_team_assignments, public.detroid_team_assignment_seats,
+ public.detroid_team_assignment_audit from authenticated, anon;
+grant select on public.detroid_team_assignments, public.detroid_team_assignment_seats,
+ public.detroid_team_assignment_audit to authenticated;
+create trigger detroid_team_assignment_audit_no_update before update or delete on public.detroid_team_assignment_audit
+ for each row execute function codezero_private.detroid_audit_immutable();
+create trigger detroid_team_assignment_seats_no_update before update or delete on public.detroid_team_assignment_seats
+ for each row execute function codezero_private.detroid_audit_immutable();
+
+create function public.detroid_apply_team_command(
+ p_org uuid, p_team uuid, p_assignment text, p_action text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_seats uuid[], p_next jsonb)
+returns integer language plpgsql security definer set search_path='' as $$
+declare v_row public.detroid_team_assignments; v_prev public.detroid_team_assignment_audit;
+ v_status text; v_month text; v_seat uuid; v_revision integer;
+begin
+ if p_org is null or p_team is null or p_assignment !~ '^[A-Za-z0-9_-]{1,100}$'
+   or p_action not in ('create','activate','decide','close') or p_expected_revision is null or p_expected_revision<0
+   or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$' or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
+   or p_next is null or jsonb_typeof(p_next)<>'object' then
+  raise exception 'INVALID_TEAM_REQUEST' using errcode='22023';
+ end if;
+ -- Serialize per team (create) or per assignment (others), then authorize under the lock.
+ perform 1 from public.organization_teams where organization_id=p_org and id=p_team for update;
+ if not found then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ select * into v_row from public.detroid_team_assignments
+  where organization_id=p_org and team_id=p_team and assignment_id=p_assignment for update;
+ if p_action='decide' then
+  if v_row is null or not codezero_private.lab_team_member(p_org,p_team,auth.uid()) or not exists (
+    select 1 from public.detroid_team_assignment_seats s where s.organization_id=p_org and s.team_id=p_team
+     and s.assignment_id=p_assignment and s.user_id=auth.uid()) then
+   raise exception 'NOT_FOUND' using errcode='42501';
+  end if;
+ elsif not codezero_private.lab_may(p_org,p_team,'assign') then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ if v_row is not null then
+  select * into v_prev from public.detroid_team_assignment_audit
+   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment and request_id=p_request_id;
+  if found then
+   if v_prev.actor_id<>auth.uid() or v_prev.fingerprint<>p_fingerprint or v_prev.action<>p_action then
+    raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001';
+   end if;
+   return v_prev.sequence;
+  end if;
+ end if;
+ if coalesce(v_row.revision,0)<>p_expected_revision then
+  raise exception 'REVISION_CONFLICT' using errcode='40001';
+ end if;
+ v_revision := coalesce(v_row.revision,0)+1;
+ if p_action='create' then
+  if v_row is not null then raise exception 'TEAM_ASSIGNMENT_EXISTS' using errcode='23505'; end if;
+  if p_seats is null or cardinality(p_seats)=0 or cardinality(p_seats)>50
+    or cardinality(p_seats)<>(select count(distinct x) from unnest(p_seats) x) then
+   raise exception 'INVALID_TEAM_REQUEST' using errcode='22023';
+  end if;
+  v_status := 'pending';
+  v_month := to_char(now() at time zone 'UTC','YYYY-MM'); -- server clock, never client-supplied
+ else
+  if v_row is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+  if p_seats is not null then raise exception 'INVALID_TEAM_REQUEST' using errcode='22023'; end if;
+  v_month := v_row.cohort_month;
+  if exists (select 1 from public.detroid_team_review_seals s
+    where s.organization_id=p_org and s.team_id=p_team and s.cohort_month=v_month) then
+   raise exception 'COHORT_SEALED' using errcode='42501';
+  end if;
+  v_status := case p_action
+   when 'activate' then case when v_row.status='pending' then 'active' end
+   when 'decide' then case when v_row.status='active' then 'active' end
+   when 'close' then case when v_row.status='active' then 'closed' end end;
+  if v_status is null then raise exception 'INVALID_TEAM_TRANSITION' using errcode='22023'; end if;
+ end if;
+ -- The aggregate written must agree with the state machine computed here.
+ if p_next->>'status' is distinct from v_status or (p_next->>'revision')::integer is distinct from v_revision
+   or p_next->>'organizationId' is distinct from p_org::text or p_next->>'teamId' is distinct from p_team::text
+   or p_next->>'assignmentId' is distinct from p_assignment then
+  raise exception 'INCONSISTENT_TEAM_AGGREGATE' using errcode='22023';
+ end if;
+ if p_action='create' then
+  foreach v_seat in array p_seats loop
+   if not codezero_private.lab_team_member(p_org,p_team,v_seat) then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+  end loop;
+  insert into public.detroid_team_assignments values (p_org,p_team,p_assignment,v_month,v_status,v_revision,p_next,now());
+  insert into public.detroid_team_assignment_seats select p_org,p_team,p_assignment,x from unnest(p_seats) x;
+ else
+  if p_action='activate' and exists (select 1 from public.detroid_team_assignment_seats s
+    where s.organization_id=p_org and s.team_id=p_team and s.assignment_id=p_assignment
+     and not codezero_private.lab_team_member(p_org,p_team,s.user_id)) then
+   raise exception 'NOT_FOUND' using errcode='42501';
+  end if;
+  update public.detroid_team_assignments set status=v_status, revision=v_revision, aggregate=p_next, updated_at=now()
+   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
+ end if;
+ insert into public.detroid_team_assignment_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,action,fingerprint)
+  values (p_org,p_team,p_assignment,v_revision,p_request_id,auth.uid(),p_action,p_fingerprint);
+ return v_revision;
+end $$;
+revoke all on function public.detroid_apply_team_command(uuid,uuid,text,text,integer,text,text,uuid[],jsonb) from public, anon;
+grant execute on function public.detroid_apply_team_command(uuid,uuid,text,text,integer,text,text,uuid[],jsonb) to authenticated;
+
+-- 10. Participant submission: only a seat holder of a CLOSED assignment, for themself.
+create function public.detroid_submit_evaluation(
+ p_org uuid, p_team uuid, p_assignment text, p_expected_revision integer,
+ p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language plpgsql security definer set search_path='' as $$
+declare v_assign public.detroid_team_assignments; v_row public.detroid_evaluation_journals;
+ v_prev public.detroid_evaluation_audit; v_last text; v_revision integer;
+begin
+ if p_org is null or p_team is null or p_assignment is null or p_expected_revision is null or p_expected_revision<0
+   or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$' or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
+   or p_next is null or jsonb_typeof(p_next)<>'object' then
+  raise exception 'INVALID_EVALUATION_REQUEST' using errcode='22023';
+ end if;
+ select * into v_assign from public.detroid_team_assignments
+  where organization_id=p_org and team_id=p_team and assignment_id=p_assignment for update;
+ if v_assign is null or v_assign.status<>'closed' or not codezero_private.lab_team_member(p_org,p_team,auth.uid())
+   or not exists (select 1 from public.detroid_team_assignment_seats s where s.organization_id=p_org
+     and s.team_id=p_team and s.assignment_id=p_assignment and s.user_id=auth.uid()) then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ if exists (select 1 from public.detroid_team_review_seals s
+   where s.organization_id=p_org and s.team_id=p_team and s.cohort_month=v_assign.cohort_month) then
+  raise exception 'COHORT_SEALED' using errcode='42501';
+ end if;
+ select * into v_row from public.detroid_evaluation_journals
+  where organization_id=p_org and team_id=p_team and assignment_id=p_assignment for update;
+ if v_row is not null then
+  select * into v_prev from public.detroid_evaluation_audit
+   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment and request_id=p_request_id;
+  if found then
+   if v_prev.actor_id<>auth.uid() or v_prev.fingerprint<>p_fingerprint or v_prev.action<>'submit' then
+    raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001';
+   end if;
+   return v_prev.sequence;
+  end if;
+ end if;
+ if coalesce(v_row.revision,0)<>p_expected_revision then raise exception 'REVISION_CONFLICT' using errcode='40001'; end if;
+ -- First submission, or resubmission only after a human asked for changes.
+ select a.action into v_last from public.detroid_evaluation_audit a
+  where a.organization_id=p_org and a.team_id=p_team and a.assignment_id=p_assignment and a.participant_id=auth.uid()
+  order by a.sequence desc limit 1;
+ if v_last='submit' or (v_last='review' and not exists (select 1 from public.detroid_evaluation_journals j,
+   jsonb_array_elements(j.journal->'submissions') sub where j.organization_id=p_org and j.team_id=p_team
+   and j.assignment_id=p_assignment and sub->>'participantId'=auth.uid()::text and sub->>'status'='needs_changes')) then
+  raise exception 'EVALUATION_ALREADY_SUBMITTED' using errcode='23505';
+ end if;
+ v_revision := coalesce(v_row.revision,0)+1;
+ if v_row is null then
+  insert into public.detroid_evaluation_journals values (p_org,p_team,p_assignment,v_assign.cohort_month,v_revision,p_next,now());
+ else
+  update public.detroid_evaluation_journals set revision=v_revision, journal=p_next, updated_at=now()
+   where organization_id=p_org and team_id=p_team and assignment_id=p_assignment;
+ end if;
+ insert into public.detroid_evaluation_audit(organization_id,team_id,assignment_id,sequence,request_id,actor_id,participant_id,action,fingerprint)
+  values (p_org,p_team,p_assignment,v_revision,p_request_id,auth.uid(),auth.uid(),'submit',p_fingerprint);
+ return v_revision;
+end $$;
+revoke all on function public.detroid_submit_evaluation(uuid,uuid,text,integer,text,text,jsonb) from public, anon;
+grant execute on function public.detroid_submit_evaluation(uuid,uuid,text,integer,text,text,jsonb) to authenticated;
+
+-- 11. Sealing: organization owner/admin only, month fully elapsed (UTC), no open assignments.
+create function public.detroid_seal_team_cohort(p_org uuid, p_team uuid, p_month text)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+ if p_org is null or p_team is null or p_month !~ '^\d{4}-(0[1-9]|1[0-2])$' then
+  raise exception 'INVALID_SEAL_REQUEST' using errcode='22023';
+ end if;
+ perform 1 from public.organization_teams where organization_id=p_org and id=p_team for update;
+ if not found or not exists (select 1 from public.profiles p
+   join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org and m.active
+    and m.role in ('owner','admin')
+   join public.organizations o on o.id=p_org and o.active
+   where p.id=auth.uid() and p.status='active') then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ if now() < (to_date(p_month,'YYYY-MM') + interval '1 month') at time zone 'UTC' then
+  raise exception 'SEAL_PERIOD_OPEN' using errcode='22023';
+ end if;
+ if exists (select 1 from public.detroid_team_assignments a where a.organization_id=p_org and a.team_id=p_team
+   and a.cohort_month=p_month and a.status<>'closed') then
+  raise exception 'SEAL_OPEN_ASSIGNMENTS' using errcode='22023';
+ end if;
+ insert into public.detroid_team_review_seals(organization_id,team_id,cohort_month,sealed_at,sealed_by)
+  values (p_org,p_team,p_month,now(),auth.uid()); -- duplicate seal fails on primary key
+end $$;
+revoke all on function public.detroid_seal_team_cohort(uuid,uuid,text) from public, anon;
+grant execute on function public.detroid_seal_team_cohort(uuid,uuid,text) to authenticated;
+
 -- Pending before any real migration (BLOCKED):
--- * Writer RPCs for submit, team assignment create/activate/decide/close, and sealing (owner/admin only).
 -- * Concurrent-revocation test with two real connections (PGlite is single-connection).
 -- * Server must call with the user's JWT (never service_role) so auth.uid() is the actor.
+-- * Scenario graph validity stays in TS (shared engine); SQL trusts it only for content, not for
+--   tenancy, rights, status or revision. Evaluation journal content likewise.
 -- * Review by a real DBA before moving anything into supabase/migrations.
