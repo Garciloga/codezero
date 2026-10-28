@@ -174,3 +174,20 @@ Cubre:
 - **No declarar las pruebas SQL PGlite como PASS hasta ejecutar el comando.** El borrador sigue sin aplicarse a Supabase QA ni producción.
 
 Zona de abordaje: **0/5 P0 certificados**. Mantener PR #274 DRAFT, sin producción ni PR #262.
+
+
+## Continuación · Integración obligatoria PGlite y límites comprobados
+
+**Se creó:**
+- `scripts/p0-draft-db-check.mjs`: harness desechable PGlite de **ambos borradores SQL**, con roles `anon`, `authenticated`, `service_role` y datos ficticios. Valida grants y revocaciones de descuentos, snapshot de tickets, permisos por posición, cross-org, históricos sin backfill, idempotencia y prohibición de acceso público.
+- Comandos `npm run test:p0:db` y `npm run test:p0:readiness` en `package.json`. `scripts/p0-readiness-check.mjs --full` ahora ejecuta PGlite además de typecheck y build.
+- `.github/workflows/ci.yml`: paso obligatorio `npm run test:p0:db` en job build, después de las pruebas previas de puestos.
+- El harness diferencia errores esperados de SQL: **18 casos negativos** verifican explícitamente códigos como `OWNER_REQUIRED`, `INVALID_TEAM`, `TICKET_HISTORY_IMMUTABLE` y `COMPANY_POSITION_MANAGER_REQUIRED`, o `permission denied` para roles sin permisos. No cuenta como PASS un error arbitrario.
+
+**Verificación realizada ahora:**
+- **31/31 pruebas Node** en la copia local aislada: PASS. Son solo políticas puras, sin dependencias externas.
+- Sintaxis JavaScript del script `p0-draft-db-check.mjs`: PASS mediante parseo aislado; 8/8 comprobaciones de su configuración e integración CI/paquetes: PASS.
+- PGlite SQL: **BLOCKED, no ejecutado**. En este contenedor no está instalada la dependencia `@electric-sql/pglite@0.5.8`, y el host de npm no resuelve. No crear resultados de PostgreSQL sin haberlos ejecutado.
+- GitHub Actions en este PR sigue con jobs `steps=[]`; los runs CI, Security y Release terminan en failure sin runner ejecutado. Esto impide pruebas del checkout completo y certificación SHA.
+
+**Próximo test certificador:** obtener un checkout aislado del PR con Node 24, `npm ci`, `npm run test:p0:db`, `npm run typecheck`, `npm run build`. En caso de falla, corregir por archivo + commit y repetir. Luego ejecutar QA RLS/RPC contra Postgres desechable, Stripe Test y PC/Android. **Zona de abordaje continúa 0/5 certificados.**
