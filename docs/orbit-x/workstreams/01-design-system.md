@@ -112,3 +112,10 @@
 - Se elimina la declaración redundante e inefectiva de foco `Highlight` en `app/orbit-x-design-system.css`; sigue habiendo `CanvasText` para bordes en forced-colors.
 - Se añade un contrato Node de prioridad CSS; queda **24 contratos Node** redactados. La validación completa de navegador/Windows High Contrast sigue pendiente.
 - Progreso F1 provisional **80 % (+5 pp sobre 75 %)**, no es certificación de UI ni progreso global de Orbit X.
+### Reconciliación adicional y verificaciones de Continuación 7
+
+- Rama F1 sincronizada con 15 commits del maestro al SHA `693401578e0709549f97e8369d82701f185505e9` mediante commit merge `8b81edf7323695e235802d8ab91460cca6518eeb`. Aplicación sin conflictos de nombres: 8 archivos exclusivos al F1; el maestro puede seguir avanzando después de este punto.
+- Después del merge se realizaron **15/15 comprobaciones de código y ejecuciones funcionales aisladas en V8** sobre archivos reales consultados de GitHub. La paleta ejecutiva oficial conserva **12/12 contrastes PASS**, una paleta resuelta sintética **22/22 PASS**, y se detectaron **2 fallas intencionales** al degradar su color secundario.
+- Los **24 tests nativos Node están escritos pero no ejecutados** en un checkout del repositorio; no se declara PASS de suite, compilación Next, screenshots, CSS computado ni Android WebView. No se iniciaron Actions de pago.
+- Preflight local para uso futuro: `node --test tests/orbit-x-design-system.test.mjs`, `node scripts/orbit-x-contrast-audit.mjs --json` y `node scripts/orbit-x-style-audit.mjs --json`.
+- Avance F1 estimado en **80 % (+5 pp)**. Para cierre: ejecución nativa en checkout real, temas personalizados/alto contraste con navegador, revisión visual y reconciliación final después de congelar el maestro.
