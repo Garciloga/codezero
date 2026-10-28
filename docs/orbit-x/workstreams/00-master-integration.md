@@ -74,3 +74,28 @@ Resultado para **exactamente esos cuatro SHA**: cero archivos en común cambiado
 Estos tres avisos fueron identificados en la comparación de las ramas disponibles; **son escenarios de prueba pendientes, no errores constatados**. Los SHA exactos, archivos y resultado sin conflictos directos se guardaron en `docs/orbit-x/workstreams/integration-snapshot-20261028.json`.
 
 La prueba `tests/orbit-x-workstream-preflight.test.mjs` contiene un repositorio Git temporal totalmente local: verifica selección del `origin/` actualizado frente a rama local vieja, detección de solapamientos, rechazo de ramas ausentes y que la lectura no modifique refs. Estas pruebas están escritas, pero **no se han ejecutado aquí como suite Node**.
+
+## Comprobación de dependencias (sin fusionar ramas)
+
+El verificador de archivos compartidos no detecta una importación rota si una rama usa un componente o un módulo que otra rama todavía no aporta. El comando nuevo recorre las referencias Git fijadas, construye la **unión virtual de rutas de archivos**, abre los archivos TypeScript/JavaScript modificados con `git show SHA:ruta` y extrae importaciones literales mediante el parser AST de TypeScript.
+
+```bash
+git fetch origin
+node scripts/orbit-x-workstream-preflight.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1 --json
+node scripts/orbit-x-crossfront-imports.mjs --base 22ba9176203ed9fb70023a228a993e559875f3e1 --json
+node --test tests/orbit-x-workstream-preflight.test.mjs tests/orbit-x-crossfront-imports.test.mjs
+```
+
+- `IMPORTS_RESOLVED` (exit 0): todas las importaciones **relativas y literales** inspeccionadas apuntan a una ruta presente en la unión virtual; no certifica módulos dinámicos calculados, dependencias externas, compilación, CSS, RLS ni funcionamiento visual.
+- `MISSING_IMPORTS` (exit 1): hay al menos una dependencia relativa inexistente y se informa el archivo/importación.
+- `BLOCKED` (exit 2): existe conflicto, faltan ramas, las ramas divergen o no puede leerse la base.
+- No ejecuta GitHub Actions, no altera refs ni directorio de trabajo, no realiza merges ni despliegues. Es necesario un checkout Git que contenga las cuatro referencias remotas y dependencias locales instaladas.
+- Las cuatro ramas tienen PR DRAFT independientes; el maestro no debe extraer conclusiones de los SHA anteriores cuando cualquiera de ellas avance.
+
+Los chequeos de código y la compilación real con las cuatro ramas reunidas siguen pendientes: la prueba de importaciones es una **barrera previa**, no el certificado final.
+
+## Protección de exportaciones BI
+
+`lib/business-intelligence/http-export.mjs` ahora acepta únicamente `from`, `to`, `mode`, `segment`, `scope` y `format`. Se rechazan `user_id`, `organization_id`, `team`, `lang` y cualquier parámetro extraño **antes de llamar al lector** con HTTP 400 `INVALID_QUERY`. Se mantiene HTTP 400 `AMBIGUOUS_QUERY` para filtros admitidos repetidos. La identidad y pertenencia organizacional siguen derivándose exclusivamente de `companyContext`, nunca de parámetros del cliente.
+
+Se añadieron casos a `tests/business-intelligence-http.test.mjs`. Diez escenarios de esa lógica de entrada, evaluados de forma aislada directamente desde el código remoto, produjeron el resultado esperado. **No equivale a ejecutar la suite Node completa**, el build ni las comprobaciones de permisos RLS.
