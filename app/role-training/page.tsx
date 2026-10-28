@@ -31,11 +31,14 @@ export default async function RoleTraining({searchParams}:{searchParams:Promise<
  if(org){const {data:m}=await session.supabase.from('organization_memberships').select('user_id').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();if(!m)notFound();}
  if(org&&positionLockEnabled()){
   const {data:membership,error:membershipError}=await session.supabase.from('organization_memberships')
-   .select('user_id,organization_id,active,learning_position_key')
+   .select('user_id,organization_id,active,role,learning_position_key')
    .eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();
   if(membershipError||!membership)notFound();
-  if(assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key}).authorized)
-   redirect('/positions?organization_id='+org);
+  const scope=assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key});
+  // Without a manager-assigned position, company learners cannot browse the
+  // legacy catalog as a workaround; managers retain administrative tools.
+  if(membership.role==='learner'&&!scope.authorized)notFound();
+  if(scope.authorized)redirect('/positions?organization_id='+org);
  }
  if(!org&&positionLockEnabled()){
   const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
