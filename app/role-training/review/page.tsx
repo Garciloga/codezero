@@ -15,14 +15,30 @@ import {localeContext} from '../../../lib/localization/server';
 import Link from 'next/link';
 import {mobileEvidenceEnabled} from '../../../lib/mobile-evidence';
 import {reviewerMobileEvidence} from '../../../lib/mobile-evidence-review';
+import {learningReviewerAccess} from '../../../lib/p0/learning-reviewer-access.mjs';
 type Submission={id:string;user_id:string;organization_id:string|null;activity_id:number;draft:string;assistance:string;created_at:string};
 export default async function TrainingReview({searchParams}:{searchParams:Promise<{organization_id?:string}>}){
  if(!roleTrainingEnabled())notFound();const session=await roleTrainingSession();if(!session)redirect('/login');
  const org=(await searchParams).organization_id??null,privileged=['owner','admin'].includes(session.profile.role);
  const {locale}=await localeContext();
  const advanced=advancedCopyFor(locale);
- if(org&&!isUuid(org))notFound();let leader=privileged;
- if(!privileged){if(!org)notFound();const {data:m}=await session.supabase.from('organization_memberships').select('role').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).single();if(!m)notFound();leader=['owner','admin','manager','supervisor'].includes(m.role);}
+ if(org&&!isUuid(org))notFound();
+ // Enforce reviewer authorization BEFORE querying submission content.
+ // A learner's active membership is not equivalent to reviewer permission.
+ let membership=null;
+ if(!privileged&&org){
+  const {data,error}=await session.supabase.from('organization_memberships')
+    .select('user_id,organization_id,active,role')
+    .eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();
+  if(error)notFound();
+  membership=data;
+ }
+ const access=learningReviewerAccess({
+  platformRole:session.profile.role,organizationId:org,
+  membership,userId:session.user.id
+ });
+ if(!access.allowed)notFound();
+ const leader=true;
  const reader=privileged?createAdminSupabase():session.supabase;
  const [r,history,runs,votes,catalogResult]=await Promise.all([
  readWorkspacePages<Submission>((a,b)=>{let q=reader.from('learning_practice_submissions').select('id,user_id,organization_id,activity_id,draft,assistance,created_at');if(org)q=q.eq('organization_id',org);return q.order('created_at').order('id').range(a,b);}),
