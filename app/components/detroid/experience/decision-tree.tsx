@@ -14,6 +14,7 @@ import {recordedTreeJump} from './tree-jump';
 import {recordedCausalNavigation} from './causal-navigation';
 import {sameVisibleTreeArea} from './visible-tree-area';
 import {choiceSelectionForNode,selectChoicePage} from './choice-selection';
+import {beginCanvasPan,moveCanvasPan,finishCanvasPan,type CanvasPan} from './canvas-pan';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -51,7 +52,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const [jumpInvalid,setJumpInvalid]=useState(false);
  const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
- const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
+ const drag=useRef<CanvasPan|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const choiceState=choiceSelectionForNode(choiceSelection,selected);
  useEffect(()=>{setChoiceSelection(previous=>choiceSelectionForNode(previous,selected));},[selected]);
@@ -113,10 +114,21 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   else if(event.key==='-'){event.preventDefault();requestZoom(zoom-.25);}
  }
  function startPan(event:PointerEvent<HTMLDivElement>){
-  if(event.pointerType!=='mouse'||event.button!==0||(event.target as Element).closest('button'))return;
-  const surface=event.currentTarget;drag.current={x:event.clientX,y:event.clientY,left:surface.scrollLeft,top:surface.scrollTop};surface.setPointerCapture(event.pointerId);
+  if(event.pointerType!=='mouse'||event.button!==0||drag.current||
+     (event.target as Element).closest('button'))return;
+  const surface=event.currentTarget;
+  const start=beginCanvasPan(event.pointerId,event.clientX,event.clientY,surface.scrollLeft,surface.scrollTop);
+  if(!start)return;
+  drag.current=start;surface.setPointerCapture(event.pointerId);
  }
- function pan(event:PointerEvent<HTMLDivElement>){const start=drag.current;if(!start)return;event.currentTarget.scrollLeft=start.left-event.clientX+start.x;event.currentTarget.scrollTop=start.top-event.clientY+start.y;}
+ function pan(event:PointerEvent<HTMLDivElement>){
+  const next=moveCanvasPan(drag.current,event.pointerId,event.clientX,event.clientY);
+  if(!next)return;
+  event.currentTarget.scrollLeft=next.left;event.currentTarget.scrollTop=next.top;
+ }
+ function stopPan(event:PointerEvent<HTMLDivElement>){
+  drag.current=finishCanvasPan(drag.current,event.pointerId);
+ }
 
 
  useEffect(()=>{
@@ -294,7 +306,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     </section>}
    </div>:<div className={styles.canvasArea}>
    <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label={t.viewport}
-    onKeyDown={viewportKey} onPointerDown={startPan} onPointerMove={pan} onPointerUp={()=>{drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onLostPointerCapture={()=>{drag.current=null;}}>
+    onKeyDown={viewportKey} onPointerDown={startPan} onPointerMove={pan} onPointerUp={stopPan} onPointerCancel={stopPan} onLostPointerCapture={stopPan}>
     <div className={styles.scaledFrame} style={{width:boardWidth*zoom,height:boardHeight*zoom}}>
      <div className={styles.world} style={{width:boardWidth,height:boardHeight,transform:'scale('+zoom+')'}}>
       <svg className={styles.connections} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
