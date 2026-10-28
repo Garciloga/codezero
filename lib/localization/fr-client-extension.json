@@ -717,5 +717,21 @@
   "Sin evidencia suficiente para dibujar esta serie.": "Preuves insuffisantes pour tracer cette série.",
   "Consultar datos de la gráfica": "Consulter les données du graphique",
   "Periodo": "Période",
-  "Sin datos": "Aucune donnée"
+  "Sin datos": "Aucune donnée",
+  "Garciloga · informe personal autorizado": "Garciloga · rapport personnel autorisé",
+  "Fecha de consulta": "Date de consultation",
+  "Mi información personal; no incluye datos de compañeros ni decisiones privadas de Prisma": "Mes informations personnelles ; n'inclut pas les données des collègues ni les décisions privées de Prisma",
+  "Actividades asignadas": "Activités attribuées",
+  "Actividades completadas": "Activités terminées",
+  "Avance porcentual": "Pourcentage d'avancement",
+  "Nivel con evidencia suficiente /4": "Niveau avec preuves suffisantes /4",
+  "Evidencias consideradas": "Preuves prises en compte",
+  "Nivel objetivo /4": "Niveau cible /4",
+  "Nota": "Remarque",
+  "Los valores vacíos no equivalen a cero. La formación y la simulación no constituyen una certificación ni una decisión laboral.": "Les valeurs vides ne valent pas zéro. La formation et la simulation ne constituent ni une certification ni une décision professionnelle.",
+  "Informe personal": "Rapport personnel",
+  "Filtros no válidos para el informe personal.": "Filtres non valides pour le rapport personnel.",
+  "El informe personal no está disponible.": "Le rapport personnel est indisponible.",
+  "Descargar informe personal CSV →": "Télécharger le rapport personnel CSV →",
+  "Descargar informe personal Excel →": "Télécharger le rapport personnel Excel →"
 }
