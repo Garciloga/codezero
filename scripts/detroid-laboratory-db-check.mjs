@@ -128,7 +128,11 @@ try {
   // ---- team assignments, submission and sealing ----
   await db.query(`insert into public.organization_team_members values ($1,$2,$3)`, [ORG_A, TEAM_A, OWNER]);
   await db.query(`insert into codezero_private.laboratory_grants values ($1,$2,'assign',$3,true)`, [ORG_A, REVIEWER, TEAM_A]);
-  const agg = (assignment, status, revision) => JSON.stringify({ organizationId: ORG_A, teamId: TEAM_A, assignmentId: assignment, status, revision });
+  const HASH = 'a'.repeat(64);
+  await db.query(`insert into public.detroid_editorial_scenarios values ($1,'case_1',null,5,'{}'::jsonb,now())`, [ORG_A]);
+  await db.query(`insert into public.detroid_editorial_versions values ($1,'case_1',1,'published',$2,$3,$3,$4,'approve',true)`, [ORG_A, HASH, OWNER, REVIEWER]);
+  const agg = (assignment, status, revision, extra = {}) => JSON.stringify({ organizationId: ORG_A, teamId: TEAM_A, assignmentId: assignment, status, revision,
+    scenarioId: 'case_1', scenarioVersion: 1, scenarioHash: HASH, ...extra });
   const cmd = (user, assignment, action, expected, req, status, seats = null, revision = expected + 1, fp = 'c'.repeat(32)) =>
     as(user, () => db.query('select public.detroid_apply_team_command($1,$2,$3,$4,$5,$6,$7,$8::uuid[],$9::jsonb) as r',
       [ORG_A, TEAM_A, assignment, action, expected, req, fp, seats, agg(assignment, status, revision)]).then(x => x.rows[0].r));
@@ -136,6 +140,13 @@ try {
     assert.equal(await cmd(REVIEWER, 'team_1', 'create', 0, 'c1', 'pending', [MEMBER, OWNER]), 1);
     const row = await db.query(`select status, cohort_month from public.detroid_team_assignments where assignment_id='team_1'`);
     assert.equal(row.rows[0].status, 'pending'); assert.match(row.rows[0].cohort_month, /^\d{4}-\d{2}$/);
+  });
+  await check('create requires the exact published scenario snapshot', async () => {
+    const raw = (assignment, extra) => as(REVIEWER, () => db.query('select public.detroid_apply_team_command($1,$2,$3,$4,$5,$6,$7,$8::uuid[],$9::jsonb)',
+      [ORG_A, TEAM_A, assignment, 'create', 0, 'cp_' + assignment, 'c'.repeat(32), [MEMBER], agg(assignment, 'pending', 1, extra)]));
+    await rejects(() => raw('np_1', {scenarioHash: 'b'.repeat(64)}), 'SCENARIO_NOT_PUBLISHED');
+    await rejects(() => raw('np_2', {scenarioVersion: 2}), 'SCENARIO_NOT_PUBLISHED');
+    await rejects(() => raw('np_3', {scenarioId: 'other'}), 'SCENARIO_NOT_PUBLISHED');
   });
   await check('create rejects non-team seats, duplicates, readers and other organizations', async () => {
     await rejects(() => cmd(REVIEWER, 'team_x', 'create', 0, 'c2', 'pending', [MEMBER, READER]), 'NOT_FOUND');
@@ -200,6 +211,52 @@ try {
     assert.deepEqual(await rows(OUTSIDER), []);
     const seats = await as(MEMBER, () => db.query(`select user_id from public.detroid_team_assignment_seats`));
     assert.deepEqual(seats.rows.map(r => r.user_id), [MEMBER]);
+  });
+  // ---- editorial cycle ----
+  await db.query(`insert into codezero_private.laboratory_grants values ($1,$2,'edit',null,true),($1,$3,'review',null,true),($1,$3,'publish',null,true)`, [ORG_A, READER, REVIEWER]);
+  let erev = 0;
+  const ver = (state, extra = {}) => ({version: 1, state, contentHash: 'd'.repeat(64), createdBy: READER, lastEditedBy: READER, review: null, ...extra});
+  const ed = (user, action, state, extra = {}, opts = {}) => as(user, () => db.query(
+    'select public.detroid_apply_editorial_action($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb) as r',
+    [ORG_A, null, 'case_ed', opts.version ?? 1, action, opts.expected ?? erev, opts.req ?? ('e_' + action + erev), 'e'.repeat(32),
+     JSON.stringify({organizationId: ORG_A, scenarioId: 'case_ed', teamId: null, revision: (opts.expected ?? erev) + 1,
+       versions: opts.versions ?? [ver(state, extra)]})]).then(r => r.rows[0].r));
+  await check('editorial: edit grant saves, validates and submits; read-only and other org cannot', async () => {
+    await rejects(() => as(MEMBER, () => ed(MEMBER, 'save', 'draft')), 'NOT_FOUND');
+    erev = await ed(READER, 'save', 'draft');
+    erev = await ed(READER, 'validate', 'validated');
+    erev = await ed(READER, 'submit_review', 'in_review');
+    assert.equal(erev, 3);
+    await rejects(() => ed(OUTSIDER, 'validate', 'validated'), 'NOT_FOUND');
+  });
+  await check('editorial: no skipping states and no content change after validation', async () => {
+    await rejects(() => ed(REVIEWER, 'publish', 'published'), 'HUMAN_APPROVAL_REQUIRED');
+    await rejects(() => ed(READER, 'validate', 'validated'), 'INVALID_EDITORIAL_TRANSITION');
+    await rejects(() => ed(REVIEWER, 'review', 'in_review', {contentHash: 'f'.repeat(64), review: {reviewerId: REVIEWER, decision: 'approve', privacyReviewed: true}}), 'IMMUTABLE_EDITORIAL_VERSION');
+  });
+  await check('editorial: author cannot review own scenario; approval needs privacy review', async () => {
+    await db.query(`insert into codezero_private.laboratory_grants values ($1,$2,'review',null,true)`, [ORG_A, READER]);
+    await rejects(() => ed(READER, 'review', 'in_review', {review: {reviewerId: READER, decision: 'approve', privacyReviewed: true}}), 'SEPARATION_OF_DUTIES');
+    await rejects(() => ed(REVIEWER, 'review', 'in_review', {review: {reviewerId: REVIEWER, decision: 'approve', privacyReviewed: false}}), 'INCONSISTENT_EDITORIAL_AGGREGATE');
+    erev = await ed(REVIEWER, 'review', 'in_review', {review: {reviewerId: REVIEWER, decision: 'approve', privacyReviewed: true}});
+  });
+  await check('editorial: publish after human approval; published content is immutable; archive is terminal', async () => {
+    const rv = {review: {reviewerId: REVIEWER, decision: 'approve', privacyReviewed: true}};
+    erev = await ed(REVIEWER, 'publish', 'published', rv);
+    await rejects(() => ed(READER, 'save', 'draft'), 'IMMUTABLE_EDITORIAL_VERSION');
+    await rejects(() => db.query(`update public.detroid_editorial_versions set content_hash=$1 where scenario_id='case_ed'`, ['0'.repeat(64)]), 'IMMUTABLE_EDITORIAL_VERSION');
+    await rejects(() => db.query(`delete from public.detroid_editorial_versions where scenario_id='case_ed'`), 'IMMUTABLE_EDITORIAL_VERSION');
+    erev = await ed(REVIEWER, 'archive', 'archived', rv);
+    await rejects(() => db.query(`update public.detroid_editorial_versions set state='published' where scenario_id='case_ed'`), 'IMMUTABLE_EDITORIAL_VERSION');
+  });
+  await check('editorial: fork only from published/archived; other versions cannot be altered on the way', async () => {
+    const v1 = ver('archived', {review: {reviewerId: REVIEWER, decision: 'approve', privacyReviewed: true}});
+    await rejects(() => ed(READER, 'fork', 'draft', {}, {version: 2, versions: [{...v1, state: 'published'}, {...ver('draft'), version: 2}]}), 'INCONSISTENT_EDITORIAL_AGGREGATE');
+    await rejects(() => ed(READER, 'save', 'draft', {}, {version: 2, versions: [v1, {...ver('draft'), version: 2}]}), 'FORK_REQUIRED');
+    erev = await ed(READER, 'fork', 'draft', {}, {version: 2, versions: [v1, {...ver('draft'), version: 2}]});
+    assert.equal(erev, 7);
+    const audit = await db.query(`select action from public.detroid_editorial_audit where scenario_id='case_ed' order by sequence`);
+    assert.deepEqual(audit.rows.map(r => r.action), ['save', 'validate', 'submit_review', 'review', 'publish', 'archive', 'fork']);
   });
   // ---- option 1: service_role entry points with server-verified p_actor ----
   const asService = async fn => { await db.exec('begin; set local role service_role;');

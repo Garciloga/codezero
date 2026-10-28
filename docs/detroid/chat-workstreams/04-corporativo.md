@@ -570,3 +570,25 @@ El código de `integrity-gate.ts` no cambia: sigue fallando cerrado.
 **Regla obligatoria para el handler:** el agregado o diario crudo devuelto por la vía de servicio nunca se reenvía al navegador; solo se entrega lo que producen `view`/receipts. El cliente `service_role` vive solo en el servidor (`import 'server-only'`).
 
 **Sigue BLOCKED:** handlers Next.js que conecten esto, prueba de revocación concurrente con dos conexiones reales y revisión de un DBA antes de mover el draft a `migrations/`.
+
+## Maestro 3 · 27 oct 2026 — ciclo editorial en SQL (punto 4 de la auditoría)
+
+**SQL (draft):** `detroid_editorial_scenarios` (agregado), `detroid_editorial_versions` (proyección para hacer cumplir reglas) y `detroid_editorial_audit`, con RLS de lectura para `read` del laboratorio. `detroid_apply_editorial_action` (JWT) aplica bajo bloqueo:
+- Permiso por acción, igual que `permissionFor`: `edit` (guardar, validar, enviar, bifurcar), `review`, `publish` (publicar, archivar).
+- Máquina de estados: borrador → validado → en revisión → publicado → archivado; `request_changes` regresa a borrador.
+- Separación de funciones: quien creó o editó no puede revisar. Aprobar exige revisión de privacidad. Publicar exige aprobación humana previa.
+- Solo `save` cambia contenido; todas las demás acciones conservan el hash exacto. Ninguna otra versión puede alterarse de paso. Bifurcar solo desde una versión publicada o archivada.
+- Versiones publicadas o archivadas inmutables por trigger; archivar es terminal; un `CHECK` de tabla impide publicar sin aprobación válida aunque falle la función.
+- `detroid_service_read_published_scenario` entrega al servidor la versión publicada solo a lectores del laboratorio o miembros activos del equipo.
+
+**Conexión con equipos:** `detroid_apply_team_command` ya no acepta crear una asignación si el escenario no está publicado en SQL con la misma organización, el mismo equipo (si aplica), la misma versión y el **mismo hash**.
+
+**Hallazgos durante el ciclo:**
+- En PL/pgSQL, la condición de un `IF` termina en el primer `THEN`, así que un `CASE WHEN … THEN` dentro la rompía: error de sintaxis, corregido.
+- Lógica de `NULL`: `IF NOT (… decision='approve' …)` no rechazaba publicar si no existía decisión, porque la expresión daba `NULL`. El `CHECK` de la tabla lo detuvo; se cambió a `IS NOT TRUE` en todas las transiciones.
+
+**TS:** `supabaseEditorialRepository`, `supabasePublishedScenarioSource` (JWT) y `supabaseParticipantPublishedScenarioSource` (servidor).
+
+**Pruebas reales:** checks SQL **33/33**. Integración **8/8**, incluido el recorrido editorial real por SQL (guardar, validar, enviar, autoaprobación rechazada, revisión del gerente, publicación) seguido de crear, activar y decidir sobre ese mismo escenario publicado. Suite Detroid **405/405**, `tsc` 0 errores.
+
+**Límite:** SQL valida el formato del hash, no lo recalcula. El hash canónico lo verifica TS (`integrity()` y `integrity-gate`).
