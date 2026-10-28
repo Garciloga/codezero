@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **85% (+2 puntos porcentuales desde la entrega anterior de 83%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **87% (+2 puntos porcentuales desde la entrega anterior de 85%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -217,3 +217,15 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Bloqueos restantes:** falta instalación/configuración de Android SDK API 36 y Gradle 8.13 para compilar la APK de revisión, instalación y prueba física, compatibilidad de gestos/teclado/TalkBack, comprobación Next.js `typecheck`/`build` e inspección visual responsive real. La compilación aislada de dos métodos Kotlin **no** es una APK certificada.
 
 **Avance estimado del Frente 3: 85% (+2 pp desde 83%)**. Se conserva el progreso global Orbit X, PR #287 DRAFT, sin fusionar, desplegar, firmar ni publicar una APK.
+
+## Continuación F3 · límites responsive, APK QA y runner de GitHub (28/10/2026)
+
+- **Bloqueo de integración detectado en GitHub:** el workflow existente `Garciloga Android APK (test)` tenía ejecuciones fallidas recurrentes para este PR, incluida `40784681300` en el SHA `22b84596…`. Los registros de job devolvieron `404 BlobNotFound`, así que **no existe evidencia suficiente para atribuir el fallo a Kotlin, SDK, Gradle u otra causa concreta**. Tampoco debe interpretarse el estado `mergeable=true` como certificación.
+- **Prevención de gasto y artefactos erróneos:** `.github/workflows/android-apk.yml` ahora salta exclusivamente el job Android cuando `github.event_name == 'pull_request'` y `github.head_ref == 'feat/orbit-x-f3-mobile-android'`. No cambia otras ramas, PR o disparadores manuales, ni el comando histórico de ensamblaje debug. El run `40786602927` concluyó **skipped**, demostrando que en esa ejecución no se lanzó el job de compilación. La omisión es consciente y no equivale a un build aprobado. No se relanzaron Jobs/Actions.
+- **Corrección responsive:** `app/mobile-viewport.css` elimina el mínimo forzado de 112 px en el menú abierto con teclado y acota también la regla normal a `max(0px,min(580px,68dvh,calc(...)))`. Evita alturas máximas negativas o un panel que invada el teclado en paisaje bajo. Pruebas de fuente no sustituyen el navegador real, todavía bloqueado.
+- **Validación de APK QA endurecida:** `scripts/build-orbit-android.sh` exige `aapt` de build-tools `36.0.0` (sin aceptar versiones anteriores), además de archivo ZIP íntegro, `applicationId` `com.garciloga.android.review`, `versionCode=11`, `versionName=1.3.0-review-orbit-f3` y marcador de artefacto `application-debuggable`. Nunca firma ni publica APK. Ante cualquier contradicción devuelve `BLOCKED`.
+- **Evidencia real local:** `node --test tests/orbit-x-f3-gradle-safety.test.mjs` → **14/14 PASS, 0 FAIL** tras corregir dos expectativas antiguas de test. Se compararon los hashes Git de las dos copias ejecutadas contra GitHub: script `fdacc5c7dc96237b79512753920ed193e3ba3c87`, test `1fedebc3c625b2fa0a965a8956c768b057bf0a93`. El caso positivo usa ZIP mínimo y `aapt` simulado: **no es compilación real**.
+- **Evidencia adicional de regresión:** seis comprobaciones de selectores CSS y política CI superadas en V8 sobre fuentes de GitHub; 24/24 aserciones de contrato fuente F3 superadas después de reconciliar dos expectativas antiguas. `tests/orbit-x-f3-mobile-height-ci.test.mjs` quedó añadido y `scripts/orbit-x-f3-verify.sh` incluye su ejecución. No se ha ejecutado el conjunto Next.js integrado.
+- **Acción de cierre pendiente:** compilar `-PgarcilogaReview=true` en máquina con Android SDK 36.0.0/Gradle 8.13, verificar `aapt`, ejecutar Next `typecheck/build`, revisar en teléfono la navegación, rotación, teclado y TalkBack, y reproducir/diagnosticar el CI fallido solo tras autorización de recursos. Se mantiene separación del producto comercial.
+
+**F3 87% (+2 pp desde 85%) como estimación de implementación de código**; la certificación funcional de Android permanece BLOQUEADA. El avance global Orbit X no se modifica. PR #287 DRAFT, sin merge, despliegue ni APK de distribución.
