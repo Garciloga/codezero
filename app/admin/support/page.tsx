@@ -4,6 +4,7 @@ import {createServerSupabase} from '../../../lib/supabase-server';
 import {createAdminSupabase,requireAdmin} from '../../../lib/admin';
 import {localeContext} from '../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities,ticketStatuses} from '../../../lib/localization/support-ops-copy';
+import {supportTicketPlanHistory} from '../../../lib/p0/support-ticket-history.mjs';
 
 type Props={searchParams:Promise<{status?:string;priority?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
@@ -64,6 +65,11 @@ export default async function OperatorTickets({searchParams}:Props){
         {(tickets??[]).map(ticket=>{
           const responseLate=!ticket.first_response_at&&overdue(ticket.first_response_due_at);
           const resolutionLate=!['resolved','closed'].includes(ticket.status)&&overdue(ticket.resolution_due_at);
+          const plan=supportTicketPlanHistory({
+            historyEnabled,historyError:Boolean(history?.error),
+            planAtCreation:historicPlans.get(ticket.id),
+            currentPlan:customerError?null:byCustomer.get(ticket.user_id)?.plan_name
+          });
           return <Link prefetch={false} key={ticket.id} href={'/admin/support/'+ticket.id}
             className="card" style={{display:'block'}}>
             <b>#{ticket.id} · <span translate="no">{ticket.subject}</span></b>
@@ -71,9 +77,9 @@ export default async function OperatorTickets({searchParams}:Props){
               {' · '}{t.priority}: {t[ticket.priority as keyof typeof t]??ticket.priority}
               {' · '}{t.assigned}: {ticket.assigned_to?t.assigned:t.unassigned}</p>
             <p className="muted">Reportado por: <span translate="no">{customerError?'No disponible':(byCustomer.get(ticket.user_id)?.full_name||byCustomer.get(ticket.user_id)?.email||ticket.user_id)}</span>
-              {' · '}Plan actual: {customerError?'No disponible':(byCustomer.get(ticket.user_id)?.plan_name||'No disponible')}
+              {' · '}Plan actual: {plan.currentLabel}
               {' · '}Fecha de reporte: {stamp(ticket.created_at)}
-              {historyEnabled&&<> {' · '}Plan al reportar: {history?.error?'No disponible':(historicPlans.get(ticket.id)||'Sin registro histórico')}</>}</p>
+              {historyEnabled&&<> {' · '}Plan al reportar: {plan.historicalLabel}</>}</p>
             <p className="muted">{t.updated}: {stamp(ticket.updated_at)}
               {(responseLate||resolutionLate)&&<strong> · {t.overdue}</strong>}</p>
             <span className="muted">{t.detail} →</span>
