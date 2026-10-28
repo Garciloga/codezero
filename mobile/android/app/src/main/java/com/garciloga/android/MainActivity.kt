@@ -910,11 +910,16 @@ class MainActivity : Activity() {
                 "if (window.innerWidth > 900) return false;" +
                 "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
                 "if (!menu) return false;" +
-                "menu.open = false; return true;" +
+                "menu.open = false;" +
+                "var trigger = menu.querySelector('summary');" +
+                "if (trigger) trigger.focus({preventScroll:true});" +
+                "return true;" +
                 "})()"
             browser.evaluateJavascript(closeMenu) { result ->
                 if (isFinishing || isDestroyed) return@evaluateJavascript
                 if (result?.trim() == "true") return@evaluateJavascript
+                // Ignore an outdated callback if the user navigated while JS evaluated.
+                if (browser.url != currentUrl) return@evaluateJavascript
                 if (browser.canGoBack()) browser.goBack() else finish()
             }
             return
