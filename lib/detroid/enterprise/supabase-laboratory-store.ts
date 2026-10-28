@@ -4,6 +4,7 @@ import type {SealedTeamReviewFacts, SealedTeamReviewSource} from './team-recomme
 import type {EditorialAggregate, EditorialJournalRepository, EditorialVersion} from './versioning.ts';
 import type {PublishedCorporateScenarioSource} from './team-simulation.ts';
 import type {ScopedResource} from './contracts.ts';
+import type {MonthlyLaboratoryFacts, SealedCorporateAnalyticsSource} from './analytics.ts';
 
 /**
  * Durable adapters over supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql.
@@ -32,7 +33,7 @@ const KNOWN = new Set([
   'COHORT_SEALED', 'INCONSISTENT_TEAM_AGGREGATE', 'EVALUATION_REVIEW_DENIED', 'EVALUATION_ALREADY_SUBMITTED',
   'INVALID_TEAM_REQUEST', 'INVALID_EVALUATION_REQUEST', 'INVALID_REVIEW_REQUEST', 'SCENARIO_NOT_PUBLISHED',
   'INVALID_EDITORIAL_REQUEST', 'INCONSISTENT_EDITORIAL_AGGREGATE', 'IMMUTABLE_EDITORIAL_VERSION', 'INVALID_EDITORIAL_TRANSITION',
-  'SEPARATION_OF_DUTIES', 'HUMAN_APPROVAL_REQUIRED', 'FORK_REQUIRED', 'INVALID_FORK',
+  'SEPARATION_OF_DUTIES', 'HUMAN_APPROVAL_REQUIRED', 'FORK_REQUIRED', 'INVALID_FORK', 'SEAL_TEAMS_OPEN', 'SEAL_PERIOD_OPEN',
 ]);
 function fail(code: string): never { throw new Error(code); }
 /** Map DB errors to service codes without leaking SQL text; unknown errors fail closed. */
@@ -258,6 +259,25 @@ export function supabaseParticipantPublishedScenarioSource(serviceDb: Laboratory
         {p_actor: actorId, p_org: scope.organizationId, p_team: scope.teamId, p_scenario: scenarioId, p_version: scenarioVersion});
       if (error) dbError(error, 'SCENARIO_UNAVAILABLE');
       return publishedOnly(data, scenarioVersion);
+    },
+  };
+}
+
+/**
+ * Organization analytics facts frozen at seal time (detroid_seal_org_analytics).
+ * Server-only (service_role): the facts contain per-person rows and must never leave the server;
+ * the only thing a handler may return is corporateAnalyticsProjection's k-safe report.
+ */
+export function supabaseSealedAnalyticsSource(serviceDb: LaboratoryDbClient, actorId: string): SealedCorporateAnalyticsSource {
+  if (!UUID.test(actorId)) fail('INVALID_ACTOR');
+  return {
+    async getSealedCohort(organizationId, cohortMonth) {
+      const {data, error} = await serviceDb.rpc('detroid_service_sealed_org_cohort', {p_actor: actorId, p_org: organizationId, p_month: cohortMonth});
+      if (error) dbError(error, 'ANALYTICS_UNAVAILABLE');
+      if (data === null || data === undefined) return null;
+      if (typeof data !== 'object' || Array.isArray(data)) fail('ANALYTICS_UNAVAILABLE');
+      // Shape, tenancy and time window are re-validated by aggregateFacts in analytics.ts.
+      return data as MonthlyLaboratoryFacts;
     },
   };
 }

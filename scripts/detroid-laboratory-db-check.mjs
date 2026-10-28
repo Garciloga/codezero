@@ -34,6 +34,10 @@ try {
     role text not null, active boolean not null default true, primary key(organization_id,user_id));
   create table public.organization_teams(id uuid primary key, organization_id uuid not null references public.organizations, unique(organization_id,id));
   create table public.organization_team_members(organization_id uuid, team_id uuid, user_id uuid, primary key(organization_id,team_id,user_id));
+  create table public.learning_assignments(organization_id uuid not null, user_id uuid not null, activity_key text not null,
+    created_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
+  create table public.learning_evidence(organization_id uuid not null, user_id uuid not null, activity_key text not null,
+    completed boolean not null, observed_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
   grant usage on schema public to authenticated, anon;`);
   await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
 
@@ -289,6 +293,41 @@ try {
     await rejects(() => svcDecide(null, 3, 'sd3'), 'NOT_FOUND');
     const audit = await db.query(`select actor_id from public.detroid_team_assignment_audit where assignment_id='svc_1'`);
     assert.deepEqual(audit.rows.map(r => r.actor_id), [MEMBER]);
+  });
+  // ---- organization analytics: materialized at seal time ----
+  await db.query(`insert into public.detroid_team_assignments values ($1,$2,'june_1','2026-06','closed',4,$3::jsonb,now())`,
+    [ORG_A, TEAM_A, agg('june_1', 'closed', 4)]);
+  await db.query(`insert into public.detroid_team_assignment_seats values ($1,$2,'june_1',$3)`, [ORG_A, TEAM_A, MEMBER]);
+  await db.query(`insert into public.learning_assignments values ($1,$2,'lesson:7','2026-06-15T00:00:00Z'),($1,$3,'lesson:7','2026-06-16T00:00:00Z')`, [ORG_A, MEMBER, REVIEWER]);
+  await db.query(`insert into public.learning_evidence values ($1,$2,'lesson:7',true,'2026-06-20T00:00:00Z')`, [ORG_A, MEMBER]);
+  const sealOrg = (u, m) => as(u, () => db.query('select public.detroid_seal_org_analytics($1,$2)', [ORG_A, m]));
+  const svcCohort = (actor, m) => asService(() => db.query('select public.detroid_service_sealed_org_cohort($1,$2,$3) as r', [actor, ORG_A, m]).then(r => r.rows[0].r));
+  await check('org analytics seal: owner/admin only, month elapsed, every active team sealed first', async () => {
+    await rejects(() => sealOrg(REVIEWER, '2026-06'), 'NOT_FOUND');
+    await rejects(() => sealOrg(OWNER, '2099-01'), 'SEAL_PERIOD_OPEN');
+    await rejects(() => sealOrg(OWNER, '2026-06'), 'SEAL_TEAMS_OPEN');
+    await as(OWNER, () => db.query('select public.detroid_seal_team_cohort($1,$2,$3)', [ORG_A, TEAM_A, '2026-06']));
+    await sealOrg(OWNER, '2026-06');
+    await rejects(() => sealOrg(OWNER, '2026-06'));
+  });
+  await check('sealed facts are frozen: later evidence changes or deletions do not alter them', async () => {
+    const before = await svcCohort(OWNER, '2026-06');
+    assert.deepEqual(before.trainingAssignments.map(t => [t.userId, t.activityKey, t.completed]).sort(),
+      [[MEMBER, 'lesson_7', true], [REVIEWER, 'lesson_7', false]].sort());
+    assert.deepEqual(before.assignments.map(a => a.assignmentId), ['june_1']);
+    assert.ok(before.activeMemberIds.includes(MEMBER));
+    await db.query(`update public.learning_evidence set completed=false where user_id=$1`, [MEMBER]);
+    await db.query(`insert into public.learning_evidence values ($1,$2,'lesson:7',true,now())`, [ORG_A, REVIEWER]);
+    assert.deepEqual(await svcCohort(OWNER, '2026-06'), before);
+    await rejects(() => db.query(`update public.detroid_org_analytics_cohorts set facts='{}'::jsonb`), 'AUDIT_IMMUTABLE');
+  });
+  await check('cohort facts: server path with org-wide read only; no direct table or JWT access', async () => {
+    assert.equal(await svcCohort(OWNER, '2026-05'), null); // not sealed
+    await rejects(() => svcCohort(REVIEWER, '2026-06'), 'NOT_FOUND'); // team-scoped grants only
+    await rejects(() => svcCohort(OUTSIDER, '2026-06'), 'NOT_FOUND');
+    assert.equal((await svcCohort(READER, '2026-06')).cohortMonth, '2026-06'); // org-wide read grant
+    await rejects(() => as(OWNER, () => db.query('select * from public.detroid_org_analytics_cohorts')));
+    await rejects(() => as(OWNER, () => db.query('select public.detroid_service_sealed_org_cohort($1,$2,$3)', [OWNER, ORG_A, '2026-06'])));
   });
   await check('anon role cannot execute RPCs', async () => {
     await db.exec('begin; set local role anon;');

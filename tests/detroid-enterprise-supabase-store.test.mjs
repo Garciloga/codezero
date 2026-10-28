@@ -10,9 +10,11 @@ import {corporateTeamService} from '../lib/detroid/enterprise/team-simulation.ts
 import {teamRecommendationService} from '../lib/detroid/enterprise/team-recommendations.ts';
 import {corporateEvaluationService} from '../lib/detroid/enterprise/evaluation.ts';
 import {editorialService} from '../lib/detroid/enterprise/versioning.ts';
+import {corporateAnalyticsService} from '../lib/detroid/enterprise/analytics.ts';
 import {supabaseTeamJournalRepository, supabaseEvaluationRepository, supabaseSealedTeamReviewSource,
   supabaseParticipantTeamJournalRepository, supabaseParticipantEvaluationRepository, supabaseParticipantAssignmentSource,
-  supabaseEditorialRepository, supabasePublishedScenarioSource, supabaseParticipantPublishedScenarioSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
+  supabaseEditorialRepository, supabasePublishedScenarioSource, supabaseParticipantPublishedScenarioSource,
+  supabaseSealedAnalyticsSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG = id(1), ORG_B = id(2), TEAM = id(11), TEAM_B = id(21);
@@ -76,6 +78,10 @@ test.before(async () => {
      role text not null, active boolean not null default true, primary key(organization_id,user_id));
    create table public.organization_teams(id uuid primary key, organization_id uuid not null references public.organizations, unique(organization_id,id));
    create table public.organization_team_members(organization_id uuid, team_id uuid, user_id uuid, primary key(organization_id,team_id,user_id));
+   create table public.learning_assignments(organization_id uuid not null, user_id uuid not null, activity_key text not null,
+     created_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
+   create table public.learning_evidence(organization_id uuid not null, user_id uuid not null, activity_key text not null,
+     completed boolean not null, observed_at timestamptz not null default now(), primary key(organization_id,user_id,activity_key));
    grant usage on schema public to authenticated, anon, service_role;`);
   await db.exec(readFileSync(new URL('../supabase/drafts/2026-10/20261027220000_detroid_laboratory_rls_draft.sql', import.meta.url), 'utf8'));
   for (const u of [ADMIN, LEAD, ANALYST, MANAGER, OUTSIDER]) {
@@ -258,4 +264,32 @@ test('sealed source adapter feeds team recommendations end to end, k-safe', asyn
   assert.ok(!JSON.stringify(report).includes(members[0]));
   await assert.rejects(teamRecommendationService({access, source: supabaseSealedTeamReviewSource(clientFor(OUTSIDER)),
     catalog: {async findActivity() { return null; }}}).report(OUTSIDER, ORG, TEAM, '2026-09'), /NOT_FOUND/);
+});
+
+test('org analytics: seal in SQL, then the real analytics service emits only k-safe rounded metrics', async () => {
+  const people = Array.from({length: 12}, (_, i) => id(500 + i));
+  for (const u of people) {
+    await db.query('insert into auth.users values ($1)', [u]); await db.query(`insert into public.profiles values ($1,'active')`, [u]);
+    await db.query(`insert into public.organization_memberships values ($1,$2,'learner',true)`, [ORG, u]);
+    await db.query(`insert into public.organization_team_members values ($1,$2,$3)`, [ORG, TEAM, u]);
+  }
+  const aggregate = {organizationId: ORG, teamId: TEAM, assignmentId: 'aug_1', scenarioId: 'corp_case', scenarioVersion: 1, scenarioHash: 'x',
+    revision: 2, status: 'closed', seats: people.map(u => ({userId: u, fictionalActorId: 'lead'})),
+    decisions: people.slice(0, 6).map((u, i) => ({userId: u, command: {requestId: 'aug_d' + i, node: 'request', choice: 'investigate', reason: 'r', confidence: 80, assistance: 'independent'}})),
+    audit: [{sequence: 1, actorId: ADMIN, action: 'create', requestId: 'aug_c', scenarioVersion: 1, at: '2026-08-03T10:00:00.000Z'}], requests: {}};
+  await db.query(`insert into public.detroid_team_assignments values ($1,$2,'aug_1','2026-08','closed',2,$3::jsonb,now())`, [ORG, TEAM, JSON.stringify(aggregate)]);
+  for (const u of people) await db.query(`insert into public.detroid_team_assignment_seats values ($1,$2,'aug_1',$3)`, [ORG, TEAM, u]);
+  const sealTeam = m => as(ADMIN, () => db.query('select public.detroid_seal_team_cohort($1,$2,$3)', [ORG, TEAM, m]));
+  const sealOrg = m => as(ADMIN, () => db.query('select public.detroid_seal_org_analytics($1,$2)', [ORG, m]));
+  await sealTeam('2026-08'); await sealOrg('2026-08'); await sealOrg('2026-07'); // July: no activity, still sealable
+  const {access} = teamService(ADMIN);
+  const svc = corporateAnalyticsService({access, source: supabaseSealedAnalyticsSource(clientFor(null), ADMIN)});
+  const report = await svc.report(ADMIN, ORG, '2026-08');
+  assert.equal(report.metrics.decisionParticipation.percent, 50); // 6 of 12, both sides >= 5
+  assert.equal(report.metrics.scenarioCompletion.status, 'suppressed'); // 100% is suppressed by design
+  assert.equal(report.trends.decisionParticipation, 'suppressed'); // July had no comparable data
+  const json = JSON.stringify(report);
+  for (const secret of [...people, 'aug_1', TEAM]) assert.ok(!json.includes(secret), secret);
+  // A team-scoped reviewer cannot reach organization analytics.
+  await assert.rejects(corporateAnalyticsService({access, source: supabaseSealedAnalyticsSource(clientFor(null), MANAGER)}).report(MANAGER, ORG, '2026-08'), /NOT_FOUND/);
 });

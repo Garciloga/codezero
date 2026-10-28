@@ -718,6 +718,87 @@ end $$;
 revoke all on function public.detroid_service_read_published_scenario(uuid,uuid,uuid,text,integer) from public, anon, authenticated;
 grant execute on function public.detroid_service_read_published_scenario(uuid,uuid,uuid,text,integer) to service_role;
 
+-- 15. Organization analytics cohorts (analytics.ts SealedCorporateAnalyticsSource).
+-- learning_evidence is a mutable one-row-per-activity table (and owner resets delete it), so
+-- reading live tables at report time would let a "sealed" month drift. The seal therefore
+-- MATERIALIZES the facts once and stores them immutably.
+create table public.detroid_org_analytics_cohorts (
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ cohort_month text not null check (cohort_month ~ '^\d{4}-(0[1-9]|1[0-2])$'),
+ sealed_at timestamptz not null, sealed_by uuid not null,
+ facts jsonb not null check (jsonb_typeof(facts)='object'),
+ primary key (organization_id,cohort_month)
+);
+alter table public.detroid_org_analytics_cohorts enable row level security;
+-- No direct reads: the facts include per-person rows. Only the k-safe TS projection is exposed.
+revoke all on public.detroid_org_analytics_cohorts from authenticated, anon;
+create trigger detroid_org_analytics_cohorts_immutable before update or delete on public.detroid_org_analytics_cohorts
+ for each row execute function codezero_private.detroid_audit_immutable();
+
+create function public.detroid_seal_org_analytics(p_org uuid, p_month text)
+returns void language plpgsql security definer set search_path='' as $$
+declare v_at timestamptz := now(); v_facts jsonb;
+begin
+ if p_org is null or p_month !~ '^\d{4}-(0[1-9]|1[0-2])$' then raise exception 'INVALID_SEAL_REQUEST' using errcode='22023'; end if;
+ perform 1 from public.organizations where id=p_org for update;
+ if not found or not exists (select 1 from public.profiles p
+   join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org and m.active and m.role in ('owner','admin')
+   join public.organizations o on o.id=p_org and o.active
+   where p.id=auth.uid() and p.status='active') then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ if v_at < (to_date(p_month,'YYYY-MM') + interval '1 month') at time zone 'UTC' then
+  raise exception 'SEAL_PERIOD_OPEN' using errcode='22023';
+ end if;
+ -- Every team that ran assignments that month must already be sealed (evaluations frozen).
+ if exists (select 1 from public.detroid_team_assignments a where a.organization_id=p_org and a.cohort_month=p_month
+   and not exists (select 1 from public.detroid_team_review_seals s where s.organization_id=p_org and s.team_id=a.team_id and s.cohort_month=p_month)) then
+  raise exception 'SEAL_TEAMS_OPEN' using errcode='22023';
+ end if;
+ with seats as (
+   select distinct s.user_id from public.detroid_team_assignment_seats s
+   join public.detroid_team_assignments a using (organization_id,team_id,assignment_id)
+   where a.organization_id=p_org and a.cohort_month=p_month),
+ training as (
+   select la.user_id, replace(la.activity_key,':','_') as activity_key,
+    coalesce(le.completed and le.observed_at<=v_at,false) as completed
+   from public.learning_assignments la
+   left join public.learning_evidence le using (organization_id,user_id,activity_key)
+   where la.organization_id=p_org and to_char(la.created_at at time zone 'UTC','YYYY-MM')=p_month),
+ members as (
+   select user_id from public.organization_memberships where organization_id=p_org and active
+   union select user_id from seats union select user_id from training)
+ select jsonb_build_object(
+   'organizationId',p_org,'cohortMonth',p_month,
+   'sealedAt',to_char(v_at at time zone 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'),
+   'activeMemberIds',coalesce((select jsonb_agg(user_id order by user_id) from members),'[]'::jsonb),
+   'assignments',coalesce((select jsonb_agg(a.aggregate order by a.team_id,a.assignment_id) from public.detroid_team_assignments a
+     where a.organization_id=p_org and a.cohort_month=p_month),'[]'::jsonb),
+   'evaluations',coalesce((select jsonb_agg(j.journal order by j.team_id,j.assignment_id) from public.detroid_evaluation_journals j
+     where j.organization_id=p_org and j.cohort_month=p_month),'[]'::jsonb),
+   'trainingAssignments',coalesce((select jsonb_agg(jsonb_build_object('userId',user_id,'activityKey',activity_key,'completed',completed)
+     order by user_id,activity_key) from training),'[]'::jsonb))
+ into v_facts;
+ insert into public.detroid_org_analytics_cohorts values (p_org,p_month,v_at,auth.uid(),v_facts); -- second seal fails on PK
+end $$;
+revoke all on function public.detroid_seal_org_analytics(uuid,text) from public, anon;
+grant execute on function public.detroid_seal_org_analytics(uuid,text) to authenticated;
+
+-- Organization-scoped 'read' only (owner/admin or an org-wide grant; a team grant is not enough).
+-- Returns per-person facts to the trusted server, which must only emit corporateAnalyticsProjection.
+create function public.detroid_service_sealed_org_cohort(p_actor uuid, p_org uuid, p_month text)
+returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare v jsonb;
+begin
+ if p_actor is null or not codezero_private.lab_may_actor(p_actor,p_org,null,'read') then
+  raise exception 'NOT_FOUND' using errcode='42501';
+ end if;
+ select facts into v from public.detroid_org_analytics_cohorts where organization_id=p_org and cohort_month=p_month;
+ return v;
+end $$;
+revoke all on function public.detroid_service_sealed_org_cohort(uuid,uuid,text) from public, anon, authenticated;
+grant execute on function public.detroid_service_sealed_org_cohort(uuid,uuid,text) to service_role;
+
 -- Pending before any real migration (BLOCKED):
 -- * Participant flows use the detroid_service_* functions (service_role, p_actor from getUser()).
 --   The server must never forward the raw aggregate/journal to the browser.
