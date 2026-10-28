@@ -186,9 +186,11 @@ export function collectStyles(repoRoot) {
     const isLayout = path.endsWith(".tsx");
     if (!isLayout) sources.push({filename:relative(root,path).replaceAll(sep,"/"),content});
     const regex = isLayout
-      ? /import\s+["'](\.\/[^"']+\.css)["']\s*;?/g
+      ? /^[\t ]*import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;?/gm
       : /^[\t ]*@import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;/gm;
-    for (const match of (isLayout ? content : stripCommentsPreservingLines(content)).matchAll(regex)) {
+    // Layout imports inside TSX block comments must not enter the CSS graph.
+    // Anchoring the rule also ignores line comments and inline string literals.
+    for (const match of stripCommentsPreservingLines(content).matchAll(regex)) {
       if (isLayout) directLayoutImports++;
       else cssImports++;
       const target = resolve(dirname(path),match[1]);

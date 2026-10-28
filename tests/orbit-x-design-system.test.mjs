@@ -79,9 +79,8 @@ test("F1 read-only auditor detects only cross-file differing declarations", asyn
   assert.equal(data.important,1);
   assert.equal(data.collisionCandidates,1);
   assert.equal(data.hotspots[0].property,"color");
-  const graph = auditRepository(fileURLToPath(new URL("../", import.meta.url)));
-  assert.ok(graph.directLayoutImports>=44);
-  assert.ok(graph.cssImports>=24);
+  // End-to-end CSS graph traversal is a separate CLI check on a full checkout.
+  // This contract stays hermetic even when a repository copy is incomplete.
 });
 
 
@@ -366,4 +365,36 @@ test("F1 tracks nested selector parent to prevent unrelated collisions", async (
   ]);
   assert.equal(collision.collisionCandidates, 1);
   assert.equal(collision.hotspots[0].nestingPath, ".team");
+});
+
+
+test("F1 stylesheet graph ignores commented TSX imports without needing historical CSS", async () => {
+  const {auditRepository} = await import("../scripts/orbit-x-style-audit.mjs");
+  const root = mkdtempSync(join(tmpdir(), "orbit-x-f1-layout-"));
+  try {
+    mkdirSync(join(root, "app"));
+    writeFileSync(join(root, "app", "layout.tsx"),
+      '/*\nimport "./ghost-block.css";\n*/\n' +
+      '// import "./ghost-line.css";\n' +
+      'const fixture = \'import "./ghost-string.css";\';\n' +
+      'import "./globals.css";\n');
+    writeFileSync(join(root, "app", "globals.css"), '.card { color:#142b24; }\n');
+    const report = auditRepository(root);
+    assert.equal(report.cssFiles, 1);
+    assert.equal(report.directLayoutImports, 1);
+    assert.equal(report.cssImports, 0);
+    assert.equal(report.collisionCandidates, 0);
+  } finally {
+    rmSync(root, {recursive:true, force:true});
+  }
+});
+
+test("F1 repository CSS import declarations retain their Orbit X integration contract", () => {
+  const layout = read("app/layout.tsx");
+  const globals = read("app/globals.css");
+  const layoutCss = [...layout.matchAll(/^[\t ]*import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;?/gm)];
+  const importedCss = [...globals.matchAll(/^[\t ]*@import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;/gm)];
+  assert.ok(layoutCss.length >= 44);
+  assert.ok(importedCss.length >= 24);
+  assert.equal(layoutCss.at(-1)?.[1], "./orbit-x-design-system.css");
 });

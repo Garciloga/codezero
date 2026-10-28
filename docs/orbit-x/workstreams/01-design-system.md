@@ -161,3 +161,10 @@
 - Reconciliación exclusiva del F1: merge de dos padres `0394ca665b4838e78b9677d25334766bbee23c75` al snapshot maestro `314c7d286998b0e7b447edbeb2d5ecf30c522979`. 28 commits adicionales del maestro, con 13 rutas modificadas distintas de los ocho archivos F1. Sin merge a master ni `main`.
 - Validaciones todavía requeridas antes de certificar: checkout real con CSS completo, `node --test tests/orbit-x-design-system.test.mjs`, `node scripts/orbit-x-style-audit.mjs --json`, `node scripts/orbit-x-contrast-audit.mjs --json`, TypeScript/Next build y navegador/WebView con temas y preferencias.
 - Avance **F1 92% (+2 pp desde 90%)**. Es estimación de preparación técnica y no certificación final; avance global Orbit X no modificado.
+## Continuación 11 — pruebas herméticas y parsing de imports TSX
+
+- El auditor ignora `import './ghost.css'` dentro de comentarios `/* ... */`, líneas `// ...` y cadenas TSX al exigir `import` al inicio de línea y eliminar comentarios preservando líneas.
+- El contrato que antes mezclaba pruebas unitarias y el recorrido completo de más de 60 hojas CSS quedó desacoplado. `auditRepository` permanece disponible como auditor de integración mediante CLI, pero su recorrido total ya no bloquea una suite de diseño ejecutada sobre una copia parcial.
+- Dos contratos nuevos: fixture autocontenido en directorio temporal con imports TSX comentados/stringificados; conteo y orden de imports del `layout.tsx` / `globals.css` reales. **32 contratos Node redactados**.
+- El cambio no certifica Next build, CSS computado ni WebView. Se requiere ejecutar `node --test tests/orbit-x-design-system.test.mjs` en un checkout íntegro antes de cerrar el PR.
+- Avance del Frente 1: **94% (+2 pp)** estimados de implementación, con validaciones de integración y render visual pendientes. Porcentaje global Orbit X sin cambios.
