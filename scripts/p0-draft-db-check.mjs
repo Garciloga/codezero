@@ -1,0 +1,145 @@
+/**
+ * P0 SQL integration gate on a disposable, in-memory PostgreSQL (PGlite).
+ * Never connects to Supabase QA/production or Stripe. No real customer data.
+ * Usage after npm ci: node scripts/p0-draft-db-check.mjs
+ */
+import {PGlite} from '@electric-sql/pglite';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const db=new PGlite();
+const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
+const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5);
+const org=uuid(20),closedOrg=uuid(21),grantId=uuid(30),teamGrantId=uuid(31);
+const query=(sql,args=[])=>db.query(sql,args);
+const expectDenied=async (description,action)=>{
+ await assert.rejects(action,undefined,description);
+ checks++;console.log('PASS',description);
+};
+let checks=0;
+const pass=(description)=>{checks++;console.log('PASS',description);};
+const createGrant=(actor,id,scope='user',user=learner,organization=null,percent=20,plan='starter')=>
+ query('select public.p0_discount_grant_create($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) as id',[
+  actor,id,scope,user,organization,plan,percent,'test_coupon_20',
+  '2030-01-01T00:00:00Z','2030-12-01T00:00:00Z',1]);
+const assign=(actor,target,organization,position='account_manager')=>
+ query('select public.set_training_position($1,$2,$3,$4)',[actor,target,organization,position]);
+
+try{
+ await db.exec(`
+  create role anon;create role authenticated;create role service_role bypassrls;
+  create schema auth;create schema codezero_private;
+  grant usage on schema public,auth,codezero_private to authenticated,service_role;
+  create table auth.users(id uuid primary key);
+  create table public.profiles(
+   id uuid primary key references auth.users(id),
+   role text not null,status text not null,plan_name text not null,
+   deleted_at timestamptz,learning_position_key text
+  );
+  create table public.organizations(id uuid primary key,active boolean not null);
+  create table public.organization_memberships(
+   organization_id uuid references public.organizations(id),
+   user_id uuid references auth.users(id),role text not null,
+   active boolean not null,learning_position_key text,
+   primary key(organization_id,user_id)
+  );
+  create table public.learning_job_profiles(position_key text primary key);
+  create table codezero_private.organization_access(
+   organization_id uuid,viewer_id uuid,target_id uuid,
+   primary key(organization_id,viewer_id,target_id)
+  );
+  create table public.support_tickets(
+   id bigint generated always as identity primary key,
+   user_id uuid not null references auth.users(id),
+   created_at timestamptz not null default now(),status text not null default 'open'
+  );
+  insert into auth.users(id) values
+   ('${owner}'),('${manager}'),('${learner}'),('${outsider}'),('${inactive}');
+  insert into public.profiles(id,role,status,plan_name) values
+   ('${owner}','owner','active','pro'),
+   ('${manager}','admin','active','pro'),
+   ('${learner}','student','active','starter'),
+   ('${outsider}','student','active','starter'),
+   ('${inactive}','owner','suspended','pro');
+  insert into public.organizations(id,active) values
+   ('${org}',true),('${closedOrg}',false);
+  insert into public.organization_memberships(organization_id,user_id,role,active) values
+   ('${org}','${owner}','owner',true),
+   ('${org}','${manager}','manager',true),
+   ('${org}','${learner}','learner',true),
+   ('${closedOrg}','${outsider}','learner',true);
+  insert into public.learning_job_profiles values('account_manager'),('customer_success');
+  insert into codezero_private.organization_access values
+   ('${org}','${owner}','${learner}'),
+   ('${org}','${manager}','${learner}');
+  insert into public.support_tickets(user_id) values('${learner}');
+  -- Service adapters use security-invoker SQL; explicitly grant fake baseline tables.
+  grant select,insert,update,delete on all tables in schema public to service_role;
+  grant select on all tables in schema codezero_private to service_role;
+  grant select on auth.users to service_role;
+  grant usage,select on all sequences in schema public to service_role;
+  create function public.set_training_position(p_actor uuid,p_user uuid,p_org uuid,p_position text)
+   returns void language plpgsql security invoker as $$begin null;end$$;
+  grant execute on function public.set_training_position(uuid,uuid,uuid,text) to service_role;
+ `);
+ await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_commercial_tickets.DRAFT.sql',import.meta.url),'utf8'));
+ await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql',import.meta.url),'utf8'));
+ pass('both SQL drafts load successfully in disposable PostgreSQL');
+
+ await db.exec('set role service_role');
+ const first=(await createGrant(owner,grantId)).rows[0].id;
+ assert.equal(first,grantId);
+ assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
+ pass('owner creates discount with exactly one audit event');
+
+ assert.equal((await createGrant(owner,grantId)).rows[0].id,grantId);
+ assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events')).rows[0].n,1);
+ pass('idempotent retry creates no duplicate event');
+
+ await expectDenied('replayed identifier with changed grant percent fails',()=>createGrant(owner,grantId,'user',learner,null,35));
+ await expectDenied('non-owner cannot issue discount',()=>createGrant(manager,uuid(33)));
+ await expectDenied('suspended owner cannot issue discount',()=>createGrant(inactive,uuid(34)));
+ await expectDenied('team grant cannot target inactive organization',()=>createGrant(owner,uuid(35),'team',null,closedOrg));
+ await expectDenied('invalid percentage cannot be issued',()=>createGrant(owner,uuid(36),'user',learner,null,81));
+
+ assert.equal((await createGrant(owner,teamGrantId,'team',null,org)).rows[0].id,teamGrantId);
+ pass('active-organization team grant is accepted');
+
+ const revoked=await query('select public.p0_discount_grant_revoke($1,$2) as revoked',[owner,grantId]);
+ assert.equal(revoked.rows[0].revoked,true);
+ await query('select public.p0_discount_grant_revoke($1,$2)',[owner,grantId]);
+ assert.equal((await query('select count(*)::int n from public.p0_discount_grant_events where grant_id=$1',[grantId])).rows[0].n,2);
+ pass('revocation is atomic and idempotent without repeat audit');
+ await expectDenied('revoked ID cannot silently be reactivated',()=>createGrant(owner,grantId));
+
+ await query('insert into public.support_tickets(user_id) values ($1)',[learner]);
+ assert.equal((await query('select plan_at_creation from public.support_tickets order by id desc limit 1')).rows[0].plan_at_creation,'starter');
+ await query('update public.profiles set plan_name=$1 where id=$2',['pro',learner]);
+ assert.equal((await query('select plan_at_creation from public.support_tickets order by id desc limit 1')).rows[0].plan_at_creation,'starter');
+ pass('ticket plan snapshot remains the creation-time plan after upgrade');
+ await expectDenied('ticket plan history cannot be overwritten',()=>query('update public.support_tickets set plan_at_creation=$1',['pro']));
+ await expectDenied('ticket author cannot be overwritten',()=>query('update public.support_tickets set user_id=$1',[outsider]));
+
+ await expectDenied('company learner cannot self-reassign',()=>assign(learner,learner,org));
+ await expectDenied('company owner cannot self-reassign',()=>assign(owner,owner,org));
+ await expectDenied('nonmanager cannot reassign colleagues',()=>assign(learner,owner,org));
+ await expectDenied('cross-company manager is blocked',()=>assign(manager,outsider,closedOrg));
+ await assign(manager,learner,org);
+ assert.equal((await query('select learning_position_key from public.organization_memberships where organization_id=$1 and user_id=$2',[org,learner])).rows[0].learning_position_key,'account_manager');
+ pass('authorized manager assigns colleague with explicit org authorization');
+ await assign(learner,learner,null,'customer_success');
+ assert.equal((await query('select learning_position_key from public.profiles where id=$1',[learner])).rows[0].learning_position_key,'customer_success');
+ pass('personal position selection remains self-service outside organization');
+
+ await db.exec('reset role;set role authenticated');
+ await expectDenied('authenticated cannot list private grants',()=>query('select * from public.p0_discount_grants'));
+ await expectDenied('authenticated cannot issue private grants',()=>createGrant(owner,uuid(40)));
+ await expectDenied('authenticated cannot call position assignment',()=>assign(manager,learner,org));
+ await db.exec('reset role;set role anon');
+ await expectDenied('anonymous cannot call assignment',()=>assign(manager,learner,org));
+ await db.exec('reset role');
+
+ console.log(JSON.stringify({suite:'garciloga-p0-sql-disposable-v1',checks,pass:checks,fail:0,environment:'in-memory-PGlite',remoteWrites:0}));
+}finally{
+ await db.close();
+}
