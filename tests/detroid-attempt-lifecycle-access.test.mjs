@@ -84,3 +84,18 @@ test('start rejects a nonboolean active actor before any DB access or scenario l
   assert.equal(f.counts().checks,0);assert.equal(f.counts().inserts,0);
  }
 });
+
+// A corrupt registry entry must fail closed with a contract error on every
+// load()-based operation, never as a TypeError from the engine, and never write.
+test('corrupt registry scenario fails closed on every load-based operation without writes',async()=>{
+ const corrupt=[{id:scenario.id,version:scenario.version},{...scenario,initial:null},{...scenario,nodes:[]},{...scenario,start:'missing'},
+  {...scenario,nodes:scenario.nodes.map(n=>({...n,choices:n.choices.map(c=>({...c,next:'nowhere'}))}))}];
+ for(const bad of corrupt){
+  const f=setup();f.deps.scenario=async()=>bad;const s=attemptService(f.deps);
+  const before=JSON.stringify([...f.rows.values()]);
+  const ops=[()=>s.resume(f.actor,basic.id),()=>s.history(f.actor,basic.id),()=>s.journey(f.actor,basic.id),
+   ()=>s.submit(f.actor,basic.id,2,{requestId:'r9',node:'commitment',choice:'check',reason:'Checking the plan before acting.',confidence:50,assistance:'independent'})];
+  for(const op of ops)await assert.rejects(op(),/SCENARIO_UNAVAILABLE/);
+  assert.equal(JSON.stringify([...f.rows.values()]),before);assert.equal(f.counts().inserts,0);
+ }
+});
