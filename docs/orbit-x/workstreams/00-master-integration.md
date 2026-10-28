@@ -106,3 +106,22 @@ Se añadieron casos a `tests/business-intelligence-http.test.mjs`. Diez escenari
 - La unión virtual elimina la **ruta anterior de los renombres**, pero la conserva para las copias. Esto evita dar por válidas importaciones de archivos que desaparecieron al combinar los frentes. La prueba crea un repositorio Git temporal con cuatro ramas, renombra un módulo en Diseño y exige que el import del maestro quede marcado `MISSING_IMPORTS`.
 - Los archivos CSS modificados se inspeccionan para detectar `@import` relativos locales; se omiten los enlaces externos y los ejemplos en comentarios. Esta validación de rutas **no sustituye** una revisión visual de la cascada CSS entre Diseño y Móvil.
 - Los seis trabajos de GitHub CI, Security y certificación analizados en el corte `24ffba12d8f7174d33372ec84371568f925e4834` terminaron sin runner asignado y con cero pasos. El check independiente de GitGuardian fue satisfactorio. Evidencia, implicaciones y comprobaciones de solo lectura en `docs/orbit-x/qa/ACTIONS-NO-RUNNER-20261028.md`. **No es un PASS de CI/Security/Release ni autoriza despliegues.**
+
+
+## Escaneo de consumidores heredados
+
+Una revisión adicional detectó que examinar solo archivos cambiados **no descubre un import roto en un archivo del SHA base que nadie editó**. Por ejemplo, si Diseño renombra `src/original.ts` y el maestro conserva `src/consumer.ts` sin cambios, el consumidor puede fallar al construir la aplicación aunque la comparación de archivos siga indicando `FILE_DISJOINT`.
+
+El gate `scripts/orbit-x-crossfront-imports.mjs` ahora:
+
+1. Registra las rutas eliminadas o antiguas de renombres entre los cuatro frentes (y excluye las que siguen existiendo en la unión virtual).
+2. Forma una búsqueda conservadora de nombres de módulos eliminados, incluida la convención `index.ts` → nombre del directorio.
+3. Consulta con `git grep -l -F` los **consumidores candidatos de la base** que no figuran entre los archivos modificados.
+4. Analiza también sus importaciones con AST/CSS y bloquea las referencias rotas. Distingue `git grep` sin coincidencias de un error real de Git; no interpreta errores de lectura como éxito.
+5. Reporta por separado `baselineImportersChecked` y `deletedPathsChecked` para evitar confundir el alcance de la prueba con una compilación.
+
+La prueba `tests/orbit-x-crossfront-imports.test.mjs` contiene un repositorio temporal de **cuatro ramas**, donde un consumidor original permanece sin cambios y otro frente renombra su dependencia; exige `MISSING_IMPORTS` con `front: baseline`.
+
+**Validaciones realizadas en esta conversación:** 6/6 escenarios aislados de la función real `removedImportNeedles`; tres comportamientos de `baselineImporters` verificados con un `spawnSync` simulado (coincidencias, sin coincidencias y error de Git). También se verificó con Git local el formato de salida SHA:ruta y el estado `R100` de un renombre. La prueba completa del repositorio de Garciloga, la prueba Node del fixture y el build Next **aún no se ejecutaron**.
+
+**Límites vigentes:** solo rutas literales relativas (TypeScript/JavaScript/CSS) y búsqueda de consumidores base por nombre. Los aliases, imports dinámicos calculados, imports no relativos, contratos de tipos, CSS real y RLS requieren validaciones adicionales. Los PR #285–#287 siguen independientes y en borrador.
