@@ -1,4 +1,4 @@
-export type TestStripeCoupon={id:string;valid:boolean;percent_off:number;duration:string;
+export type TestStripeCoupon={id:string;valid:boolean;percent_off:number|null;duration:string;
  redeem_by?:number|null;max_redemptions?:number|null;times_redeemed?:number;
  applies_to?:{products?:string[]}|null};
 export type TestStripePrice={id:string;active:boolean;product:string|{id:string};
