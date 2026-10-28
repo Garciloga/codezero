@@ -239,3 +239,13 @@ test('F: private passport permissions require literal true booleans',()=>{
  f.scope.canReadDetroidReviews='true';
  assert.throws(()=>projection(f),/FORBIDDEN/);
 });
+
+test('F: microsecond timestamps after the common read barrier cannot form canonical proof',()=>{
+ const f=fixture();
+ f.canonical.competencies.find(row=>row.key==='diagnosis').lastReviewedAt=
+   '2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>projection(f),/INVALID_CANONICAL_PASSPORT_VIEW/);
+ const g=fixture();
+ g.academic.records[0].observed_at='2026-10-27T05:00:00.000001Z';
+ assert.throws(()=>projection(g),/INVALID_PASSPORT_EVIDENCE/);
+});
