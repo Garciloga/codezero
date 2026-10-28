@@ -62,3 +62,19 @@ Cada P0 exige sus casos de prueba ejecutados realmente, validación de acceso y 
 - Ejecutar `tests/p0-position-sql-guard.test.mjs` y `scripts/p0-draft-db-check.mjs` tras instalar PGlite en checkout limpio: separar identidad empresarial de personal, denegar `p_org=null` para aprendiz con equipo y denegar destinatario suspendido. **Pendiente de ejecución SQL**.
 - Ejecutar `tests/p0-stripe-test-coupon.test.mjs` (valida producto, vigencia y elegibilidad de cupón sin red); `tests/p0-stripe-coupon-route-guards.test.mjs` (verifica el orden del guard en la ruta privada). El primer archivo **4/4 PASS** en copia local; el segundo está escrito pero requiere repositorio íntegro para acceder a la ruta TypeScript.
 - Previo a cualquier compra real, validar con Stripe **Test** un cupón de una factura con `applies_to.products` y el `price_id` configurado para Starter/Pro. Registrar valor, moneda, id del producto (sin secretos), resultado y SHA; verificar restricciones antes de crear cualquier grant. No usar Stripe Live.
+
+
+## Bloque siguiente · exit codes y vigencia RFC3339
+
+**Corrección de QA:** `manualGateStatus(results, unresolved)` obliga a que el comando `npm run test:p0:offline` devuelva:
+- `0`: todos los controles locales PASS **y** ninguna dependencia externa pendiente (el informe continúa con `arrivalEligible:false`).
+- `1`: existe al menos un FAIL, que prevalece sobre BLOCKED.
+- `2`: no hay FAIL, pero hay uno o más BLOCKED o certificaciones externas sin resolver.
+
+Si existen todos los archivos de SQL DRAFT pero falta una protección o marcador de seguridad, el control SQL ahora emite **FAIL**, no BLOCKED. Un checkout parcial sigue emitiendo BLOCKED y nunca debe confundirse con una aprobación.
+
+**Validación de fechas:** nuevo `strict-timestamp.mjs` utilizado por `discount-authoring.mjs` y `commercial-policy.mjs`: exige zona horaria explícita, descarta calendarios imposibles y acepta microsegundos de PostgreSQL. Se añadió regresión para `Z`, `+05:30`, `-06:00`, registros de seis decimales, hora 24 y fechas inválidas.
+
+**Referencia auditada en el entorno local aislado:** `node --test /mnt/data/p0-garciloga/tests/*.test.mjs` = **64 PASS / 0 FAIL**. `node scripts/p0-manual-qa.mjs` sobre esa copia = **2 PASS / 4 BLOCKED / 6 pendientes externos; exit 2; arrivalEligible false**. El espejo no tiene `.git` ni los SQL del repositorio completo; por tanto este informe no certifica el HEAD de GitHub.
+
+**Próximas verificaciones obligatorias en checkout íntegro:** `npm ci`, `npm run test:p0:offline`, `npm run test:p0:db` (PGlite), `npm run typecheck`, `npm run build` y QA externa PostgreSQL concurrente, Stripe Test y PC/Android. Registrar SHA y resultados, no contabilizar BLOCKED como PASS.
