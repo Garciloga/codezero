@@ -1,0 +1,91 @@
+#!/usr/bin/env node
+/**
+ * Read-only reproducible P0 gate. Never calls production APIs or deploys.
+ *
+ * Usage:
+ *   node scripts/p0-readiness-check.mjs
+ *   node scripts/p0-readiness-check.mjs --full
+ *
+ * --full enables npm run typecheck and npm run build with inert placeholder env;
+ * it still cannot certify RLS, Stripe Test, Android or production.
+ */
+import {spawnSync} from 'node:child_process';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import process from 'node:process';
+
+const root=resolve(import.meta.dirname,'..');
+const full=process.argv.includes('--full');
+if(process.argv.slice(2).some(arg=>arg!=='--full')){
+ console.error('Usage: node scripts/p0-readiness-check.mjs [--full]');
+ process.exitCode=2;
+}else{
+ const git=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'});
+ const branch=spawnSync('git',['branch','--show-current'],{cwd:root,encoding:'utf8'});
+ const evidence={
+  protocol:'garciloga-p0-qa-v1',sha:git.status===0?git.stdout.trim():null,
+  branch:branch.status===0?branch.stdout.trim():null,
+  timestamp:new Date().toISOString(),full,
+  results:[],
+  pendingExternalGates:[
+   'SQL RPCs/RLS on disposable PostgreSQL',
+   'Stripe Test invoice and coupon redemptions (no live charges)',
+   'Prisma #262 server-side entitlements and chapter authorization',
+   'Desktop/Android visual and interaction review',
+   'GitHub CI, Security and Release evidence PASS for exact SHA'
+  ]
+ };
+ const check=(name,cmd,args,env=process.env)=>{
+  const r=spawnSync(cmd,args,{cwd:root,env,encoding:'utf8',timeout:180000, maxBuffer:8*1024*1024});
+  const result={check:name,status:r.status===0?'PASS':'FAIL',exitCode:r.status,stderr:(r.stderr??'').slice(-1200),stdout:(r.stdout??'').slice(-1200)};
+  if(r.error){result.status='BLOCKED';result.error=String(r.error);}
+  evidence.results.push(result);
+ };
+ const lockfile=existsSync(resolve(root,'package-lock.json'));
+ const deps=existsSync(resolve(root,'node_modules','next'));
+ const changedFiles=spawnSync('git',['diff','--name-only','main...HEAD'],{cwd:root,encoding:'utf8'});
+ const paths=changedFiles.status===0?changedFiles.stdout.split('\n').filter(Boolean):[];
+ const productionFiles=paths.filter(p=>p==='app/api/stripe/checkout/route.ts'||p==='app/api/stripe/webhook/route.ts'||p.startsWith('supabase/migrations/')||p.startsWith('app/api/stripe/webhooks/'));
+ evidence.results.push({check:'Production payment and migration isolation',
+  status:changedFiles.status!==0?'BLOCKED':productionFiles.length?'FAIL':'PASS',
+  unexpectedFiles:productionFiles});
+ evidence.results.push({check:'Node installed',
+  status:process.versions.node?'PASS':'BLOCKED',
+  nodeVersion:process.versions.node});
+ check('P0 unit and SQL draft static tests','node',['--test',
+  'tests/p0-commercial-policy.test.mjs',
+  'tests/p0-assigned-position-access.test.mjs',
+  'tests/p0-discount-authoring.test.mjs',
+  'tests/p0-stripe-upgrade-quote.test.mjs',
+  'tests/p0-sql-draft-structure.test.mjs']);
+ if(full){
+  if(!deps||!lockfile){
+   evidence.results.push({check:'TypeScript project',status:'BLOCKED',reason:'Dependencies missing; run npm ci in isolated local checkout'});
+   evidence.results.push({check:'Next.js production build',status:'BLOCKED',reason:'Dependencies missing'});
+  }else{
+   check('TypeScript project','npm',['run','typecheck']);
+   check('Next.js production build','npm',['run','build'],{
+     ...process.env,NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',
+     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_qa_placeholder',
+     SUPABASE_SECRET_KEY:'sb_secret_qa_placeholder',
+     CODEZERO_ENVIRONMENT:'sandbox',
+     CODEZERO_WORKSPACE_SANDBOX:'0',
+     GARCILOGA_P0_DISCOUNT_OWNER:'0',
+     GARCILOGA_P0_DISCOUNT_PREVIEW:'0',
+     GARCILOGA_P0_UPGRADE_PREVIEW:'0',
+     GARCILOGA_P0_POSITION_LOCK:'0',
+   });
+  }
+ }else{
+  evidence.results.push({check:'TypeScript project',status:'BLOCKED',reason:'Use --full in isolated checkout'});
+  evidence.results.push({check:'Next.js production build',status:'BLOCKED',reason:'Use --full in isolated checkout'});
+ }
+ evidence.summary={
+  pass:evidence.results.filter(r=>r.status==='PASS').length,
+  fail:evidence.results.filter(r=>r.status==='FAIL').length,
+  blocked:evidence.results.filter(r=>r.status==='BLOCKED').length,
+  arrivalEligible:false
+ };
+ if(evidence.results.some(r=>r.status==='FAIL'))process.exitCode=1;
+ console.log(JSON.stringify(evidence,null,2));
+}
