@@ -20,7 +20,7 @@ function fixture(){
    {sequence:4,action:'close',actorId:'admin_1',requestId:'close_1',scenarioVersion:1,at:'2026-10-27T20:25:00.000Z'}]};
  const evaluation={organizationId:'org_a',teamId:'team_a',assignmentId:'assignment_a',revision:2,
  audit:[{sequence:1,requestId:'eval_1',actorId:'member_1',action:'submit',participantId:'member_1',reviewOutcome:null,at:'2026-10-27T20:30:00.000Z'},{sequence:2,requestId:'review_1',actorId:'reviewer_1',action:'review',participantId:'member_1',reviewOutcome:'reviewed',at:'2026-10-27T20:40:00.000Z'}],
- submissions:[{participantId:'member_1',revision:2,status:'reviewed',submittedAt:'2026-10-27T20:30:00.000Z',deliverables:[{id:'evidence_1',kind:'analysis',body:'A fictional explanation of the decision with supporting context.',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',reviewedAt:'2026-10-27T20:40:00.000Z',rubricFindings:[{rubricId:'r1'}]}}]};
+ submissions:[{participantId:'member_1',revision:2,status:'reviewed',submittedAt:'2026-10-27T20:30:00.000Z',deliverables:[{id:'evidence_1',kind:'analysis',body:'A fictional explanation of the decision with supporting context.',decisionSequences:[1]}],review:{outcome:'reviewed',reviewerId:'reviewer_1',reviewedAt:'2026-10-27T20:40:00.000Z',notes:'Fictional review findings after human discussion.',rubricFindings:[{rubricId:'r1',finding:'supported',observation:'The fictional decision supports the required rationale.'}],learningNotes:['Improve fictional follow-up communication.'],developmentActions:[{activityKey:'training_1',rationale:'Practice decision handoffs carefully.'}]}}]};
  return {editorial,assignment,evaluation};
 }
 const errors=x=>verifyCorporateIntegrity(x).failures;
