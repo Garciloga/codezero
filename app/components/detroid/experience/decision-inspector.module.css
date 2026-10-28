@@ -30,3 +30,12 @@
 .disclosure summary:hover{background:var(--tree-tint);border-radius:8px}
 .disclosure summary small{font-weight:500;font-variant-numeric:tabular-nums;color:var(--tree-muted)}
 .disclosure[open]>summary{color:var(--tree-accent)}
+
+/* Risk is a descriptive fictional balance, without severity colors or rating. */
+.riskPanel{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-tint);padding:12px;min-width:0}
+.riskStatus{font-weight:750;color:var(--tree-ink);margin:0 0 10px}
+.riskFacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+.riskFacts>div{min-width:0;border:1px solid var(--tree-border);border-radius:9px;padding:9px;background:var(--tree-paper)}
+.riskFacts dt{font-size:.76rem;color:var(--tree-muted);line-height:1.4}
+.riskFacts dd{margin:4px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:420px){.riskFacts{grid-template-columns:1fr}}

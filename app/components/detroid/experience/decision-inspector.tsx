@@ -6,6 +6,7 @@ import {decisionInspector} from './decision-inspector-model';
 import {comparisonMetricBars} from './comparison-view-model';
 import {copyForInspector,inspectorMetricLabel} from './inspector-copy';
 import {copyForTree} from './tree-copy';
+import {riskDirection} from './risk-indicator';
 import styles from './decision-inspector.module.css';
 
 export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause}:{
@@ -44,7 +45,16 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
   </li>)}</ul>:<p>{tree.noEffects}</p>}
   </details>
-  <h4>{t.risk}</h4>{model.risk?<p>{t.before}: {number(model.risk.before)} · {t.after}: {number(model.risk.after)} · {t.change}: {change(model.risk.change)}</p>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
+  <h4>{t.risk}</h4>{model.risk?<div className={styles.riskPanel} role="group" aria-label={t.risk}>
+   <p className={styles.riskStatus}>{riskDirection(model.risk)==='increased'?t.riskUp:
+    riskDirection(model.risk)==='decreased'?t.riskDown:
+    riskDirection(model.risk)==='unchanged'?t.riskSteady:t.riskUnavailable}</p>
+   <dl className={styles.riskFacts}>
+    <div><dt>{t.before}</dt><dd>{number(model.risk.before)}</dd></div>
+    <div><dt>{t.after}</dt><dd>{number(model.risk.after)}</dd></div>
+    <div><dt>{t.change}</dt><dd>{change(model.risk.change)}</dd></div>
+   </dl>
+  </div>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
   <h4>{t.skills}</h4><p>{t.noSkills}</p><Link prefetch={false} href="/competencies">{t.openSkills} →</Link>
   <details className={styles.disclosure}><summary>{t.alternatives} {model.current&&<small>({model.choices.length})</small>}</summary>{model.current?(model.choices.length?<ul>{model.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}</details>
  </section>;

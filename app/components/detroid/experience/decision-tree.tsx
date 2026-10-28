@@ -7,6 +7,7 @@ import {clampTreeIndex,indexForRecordedSequence,projectTreeWindow} from './tree-
 import {copyForTree} from './tree-copy';
 import {minimapFraction,minimapTarget,minimapKeyboardTarget} from './minimap-viewport';
 import {clampTreeZoom,fitTreeZoom,zoomAroundPointer,type ZoomAnchor} from './tree-zoom';
+import {projectCausalPresentation,type CausalPresentation} from './causal-visual';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -32,12 +33,19 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);
  },[]);
  const [showChoices,setShowChoices]=useState(true);
+ const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const window=journey?projectTreeWindow(journey,selected):null;
  const width=48+(window?.nodes.length??0)*STEP_X,isCurrent=selected===total-1;
- const knownChoices=isCurrent&&!journey?.finished&&showChoices?journey?.choices??[]:[];
+ // Current choices must match the authorized current node, not merely the last index.
+ const currentNode=journey?.nodes[total-1];
+ const canShowChoices=isCurrent&&!journey?.finished&&currentNode?.id===journey?.current&&
+  currentNode?.status==='current'&&!currentNode?.decision;
+ const knownChoices=canShowChoices&&showChoices?(journey?.choices??[]).map(({id,label})=>({id,label})):[];
+ const causalView=window?projectCausalPresentation(window,selected,causalMode):{total:0,related:0,connections:[]};
+
  const boardHeight=Math.max(BOARD_HEIGHT,80+knownChoices.length*70);
  const boardWidth=width+(knownChoices.length?STEP_X:0);
  function requestZoom(value:number,anchor?:{x:number;y:number}){
@@ -180,6 +188,12 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     </>}
     {presentation==='canvas'&&<button type="button" aria-pressed={showChoices} onClick={()=>setShowChoices(v=>!v)}>{showChoices?t.collapse:t.expand}</button>}
    </div>
+   {presentation==='canvas'&&<div className={styles.causalFilters} role="group" aria-label={t.causalFilters}>
+    <button type="button" aria-pressed={causalMode==='all'} onClick={()=>setCausalMode('all')}>{t.causalAll}</button>
+    <button type="button" aria-pressed={causalMode==='focused'} onClick={()=>setCausalMode('focused')}>{t.causalFocused}</button>
+    <button type="button" aria-pressed={causalMode==='hidden'} onClick={()=>setCausalMode('hidden')}>{t.causalHidden}</button>
+    <output aria-live="polite">{t.causal}: {causalView.connections.length} / {causalView.total}</output>
+   </div>}
    <p className={styles.help}>{t.keyHelp}</p>
    <div className={styles.legend} aria-label={t.path}>
     <span><i className={styles.pathKey} aria-hidden="true"/> {t.path}</span>
@@ -196,13 +210,15 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
       <svg className={styles.connections} viewBox={'0 0 '+boardWidth+' '+boardHeight} aria-hidden="true" focusable="false">
        <defs><marker id={markerId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
         <path d="M 0 0 L 10 5 L 0 10 z" className={styles.arrow}/></marker></defs>
-       {window.links.map(link=>{
+       {window.links.filter(link=>link.kind==='path').concat(causalView.connections.map(({from,to,causeSequence})=>({
+        from,to,causeSequence,kind:'observed_cause' as const
+       }))).map(link=>{
         const a=point(link.from-window.start),b=point(link.to-window.start),cause=link.kind==='observed_cause';
         const x1=cause?a.x+NODE_WIDTH/2:a.x+NODE_WIDTH,y1=cause?a.y:a.y+NODE_HEIGHT/2;
         const x2=cause?b.x+NODE_WIDTH/2:b.x,y2=cause?b.y:b.y+NODE_HEIGHT/2;
         const d=cause?'M '+x1+' '+y1+' C '+x1+' 24, '+x2+' 24, '+x2+' '+y2:
          'M '+x1+' '+y1+' C '+(x1+24)+' '+y1+', '+(x2-24)+' '+y2+', '+x2+' '+y2;
-        return <path key={link.kind+':'+link.from+':'+link.to} className={cause?styles.causalLine:styles.pathLine} d={d} fill="none" markerEnd={'url(#'+markerId+')'}/>;
+        return <path key={link.kind+':'+link.from+':'+link.to} className={cause?(link.from===selected||link.to===selected?styles.causalSelected:styles.causalLine):styles.pathLine} d={d} fill="none" markerEnd={'url(#'+markerId+')'}/>;
        })}
        {knownChoices.map((choice,index)=>{const from=point(total-1-window.start);return <path key={'choice:'+choice.id} className={styles.causalLine}
         d={'M '+(from.x+NODE_WIDTH)+' '+(from.y+NODE_HEIGHT/2)+' C '+width+' '+(from.y+NODE_HEIGHT/2)+', '+width+' '+(100+index*70)+', '+(width+20)+' '+(100+index*70)} fill="none"/>;})}
@@ -213,6 +229,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
        return <button type="button" key={index+':'+node.id} className={styles.node}
         style={{left:p.x,top:p.y,width:NODE_WIDTH,height:NODE_HEIGHT}}
         data-active={index===selected} data-current={node.status==='current'}
+        data-causal-related={causalView.connections.some(link=>link.from===index||link.to===index)?'true':undefined}
         aria-pressed={index===selected} aria-current={node.status==='current'?'step':undefined}
         aria-controls={detailId} tabIndex={index===selected?0:-1}
         ref={el=>{if(el)nodeRefs.current.set(index,el);else nodeRefs.current.delete(index);}}

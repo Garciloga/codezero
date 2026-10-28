@@ -78,3 +78,12 @@
 /* Spatial focus without new global tokens or preference overrides. */
 .node:hover:not(:disabled){border-color:var(--tree-accent);box-shadow:0 12px 24px color-mix(in srgb,var(--tree-accent) 16%,transparent)}
 .minimap .minimapControl:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+
+/* Recorded causal links are visually distinct; highlighting never implies severity. */
+.causalFilters{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+.causalFilters button{padding:.55rem .75rem;border:1px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.causalFilters button[aria-pressed=true]{border-color:var(--tree-accent);background:var(--tree-tint);box-shadow:inset 0 -3px var(--tree-accent);font-weight:700}
+.causalFilters output{margin-inline-start:auto;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.causalSelected{stroke:var(--tree-accent);stroke-width:4.2;stroke-dasharray:9 4;stroke-linecap:round;filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--tree-accent) 30%,transparent))}
+.node[data-causal-related=true]:not([data-active=true]){border-style:dashed;border-color:var(--tree-accent)}
+@media(max-width:560px){.causalFilters button{flex:1 1 28%;min-width:0}.causalFilters output{width:100%;text-align:start}}
