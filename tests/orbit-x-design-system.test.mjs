@@ -421,7 +421,7 @@ test("F1 consolidates shadowed Executive radii without changing logo or the fina
  assert.ok(order.every(x=>x>=0),"all cascade owners must be imported");
  assert.ok(order.every((x,i)=>i===0||x>order[i-1]),"owners must load in stable precedence order");
  assert.match(unified,/--g26-card-radius:/);
- assert.match(orbit,/--ox-radius-card:\\s*var\\(--radio-tarjeta/);
- assert.match(structure,/\.vivo-sidebar \.vivo-logo, html\[data-design="vivo"\] \.vivo-logo \\{ font-family: var\\(--exec-serif\\)/,
+ assert.ok(orbit.includes("--ox-radius-card: var(--radio-tarjeta"));
+ assert.ok(structure.includes('html[data-design="vivo"] .vivo-sidebar .vivo-logo, html[data-design="vivo"] .vivo-logo { font-family: var(--exec-serif)'),
   "historical Garciloga logo treatment is out of scope");
 });
