@@ -16,7 +16,7 @@ export async function POST(req:Request){
  if(!org&&positionLockEnabled()){
   const {data:teams,error:teamsError}=await session.supabase.from('organization_memberships')
    .select('organization_id').eq('user_id',session.user.id).eq('active',true)
-   .not('learning_position_key','is',null).limit(1);
+   .eq('role','learner').limit(1);
   if(teamsError||teams?.length)return Response.json({error:'ORGANIZATION_POSITION_REQUIRED'},{status:403});
  }
  const admin=createAdminSupabase(),action=f.get('action');let result='saved',attempt='';
