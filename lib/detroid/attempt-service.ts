@@ -45,6 +45,9 @@ export function attemptService(deps:Dependencies){
   const fingerprint=comparisonSnapshot(attempt);
   const scenario=await deps.scenario(attempt.scenarioId,attempt.scenarioVersion);
   if(!scenario||scenario.id!==attempt.scenarioId||scenario.version!==attempt.scenarioVersion)throw Error('SCENARIO_UNAVAILABLE');
+  // A structurally corrupt registry entry fails closed as a contract error,
+  // instead of surfacing an engine TypeError from replay/learnerView.
+  try{validateScenario(scenario);}catch{throw Error('SCENARIO_UNAVAILABLE');}
   // Scenario lookup may await a remote registry while membership is revoked.
   // Revalidate live read rights after that await, not only before it.
   active(actor);if(actor.id!==actorId)throw Error('FORBIDDEN');
