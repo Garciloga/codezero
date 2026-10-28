@@ -22,7 +22,7 @@ test("rail compacto mantiene texto de enlaces en el árbol accesible",()=>{
   assert.match(shell,/aria-current=\{active \? "page"/);
   // Orbit X moved the accessible group summary into its own component.
   assert.match(shell,/<OrbitModule/);
-  assert.match(orbitNavigation,/aria-label=\\{group.title\\}/);
+  assert.ok(orbitNavigation.includes('aria-label={group.title}'));
 });
 
 test("panel móvil desplegado gana prioridad sin afectar dock ni safe-areas",()=>{
