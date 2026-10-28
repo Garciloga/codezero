@@ -36,8 +36,27 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
    'GitHub CI, Security and Release evidence PASS for exact SHA'
   ]
  };
+ // Windows npm is typically a .cmd shim; spawnSync('npm') cannot resolve it
+ // without a shell. Prefer the actual npm CLI launched by Node, including
+ // when running under npm run test:p0:readiness (npm_execpath is supplied).
+ // The cmd.exe fallback only receives fixed internal npm script arguments.
+ const spawnChecked=(cmd,args,env=process.env)=>{
+  const options={cwd:root,env,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024};
+  if(cmd==='npm'){
+   const npmCli=process.env.npm_execpath;
+   if(npmCli&&existsSync(npmCli))
+    return spawnSync(process.execPath,[npmCli,...args],options);
+   if(process.platform==='win32'){
+    if(args.length!==2||args[0]!=='run'||!['typecheck','build'].includes(args[1]))
+     throw Error('UNSUPPORTED_NPM_SCRIPT');
+    return spawnSync(process.env.ComSpec||'cmd.exe',
+     ['/d','/s','/c','npm run '+args[1]],options);
+   }
+  }
+  return spawnSync(cmd,args,options);
+ };
  const check=(name,cmd,args,env=process.env)=>{
-  const r=spawnSync(cmd,args,{cwd:root,env,encoding:'utf8',timeout:180000, maxBuffer:8*1024*1024});
+  const r=spawnChecked(cmd,args,env);
   const result={check:name,status:r.status===0?'PASS':'FAIL',exitCode:r.status,stderr:(r.stderr??'').slice(-1200),stdout:(r.stdout??'').slice(-1200)};
   if(r.error){result.status='BLOCKED';result.error=String(r.error);}
   evidence.results.push(result);
