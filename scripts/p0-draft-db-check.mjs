@@ -10,7 +10,7 @@ import {qaGrantWindow} from './p0-qa-fixtures.mjs';
 
 const db=new PGlite();
 const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
-const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5);
+const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5),personal=uuid(6);
 const org=uuid(20),closedOrg=uuid(21),grantId=uuid(30),teamGrantId=uuid(31);
 const {startsAt,endsAt}=qaGrantWindow();
 const query=(sql,args=[])=>db.query(sql,args);
@@ -64,13 +64,14 @@ try{
    created_at timestamptz not null default now(),status text not null default 'open'
   );
   insert into auth.users(id) values
-   ('${owner}'),('${manager}'),('${learner}'),('${outsider}'),('${inactive}');
+   ('${owner}'),('${manager}'),('${learner}'),('${outsider}'),('${inactive}'),('${personal}');
   insert into public.profiles(id,role,status,plan_name) values
    ('${owner}','owner','active','pro'),
    ('${manager}','admin','active','pro'),
    ('${learner}','student','active','starter'),
    ('${outsider}','student','active','starter'),
-   ('${inactive}','owner','suspended','pro');
+   ('${inactive}','owner','suspended','pro'),
+   ('${personal}','student','active','starter');
   insert into public.organizations(id,active) values
    ('${org}',true),('${closedOrg}',false);
   insert into public.organization_memberships(organization_id,user_id,role,active) values
@@ -95,7 +96,7 @@ try{
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_commercial_tickets.DRAFT.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_discount_checkout_reservations.DRAFT.sql',import.meta.url),'utf8'));
  await db.exec(readFileSync(new URL('../supabase/local_qa_drafts/p0_position_assignment_guard.DRAFT.sql',import.meta.url),'utf8'));
- pass('both SQL drafts load successfully in disposable PostgreSQL');
+ pass('three SQL drafts load successfully in disposable PostgreSQL');
  assert.equal((await query('select count(*)::int n from public.support_tickets where plan_at_creation is null')).rows[0].n,1);
  pass('pre-existing tickets remain historically unknown, never backfilled from current plans');
 
@@ -182,9 +183,11 @@ try{
  await assign(manager,learner,org);
  assert.equal((await query('select learning_position_key from public.organization_memberships where organization_id=$1 and user_id=$2',[org,learner])).rows[0].learning_position_key,'account_manager');
  pass('authorized manager assigns colleague with explicit org authorization');
- await assign(learner,learner,null,'customer_success');
- assert.equal((await query('select learning_position_key from public.profiles where id=$1',[learner])).rows[0].learning_position_key,'customer_success');
- pass('personal position selection remains self-service outside organization');
+ await expectDenied('enterprise learner cannot choose another role by omitting organization',
+  ()=>assign(learner,learner,null,'customer_success'),'COMPANY_POSITION_REQUIRES_ORGANIZATION');
+ await assign(personal,personal,null,'customer_success');
+ assert.equal((await query('select learning_position_key from public.profiles where id=$1',[personal])).rows[0].learning_position_key,'customer_success');
+ pass('true individual without company membership may self-select profession');
 
  await db.exec('reset role;set role authenticated');
  await expectDenied('authenticated cannot list private grants',()=>query('select * from public.p0_discount_grants'),'permission denied');
