@@ -312,8 +312,13 @@ export default function VivoShell({
           >
             <summary aria-label="Menú de Garciloga"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span></summary>
             <nav aria-label="Navegación de Garciloga" onClick={event => {
+              // New-tab/download gestures must not collapse the current menu or
+              // steal its focus. Keyboard activation still has button === 0.
+              if (event.defaultPrevented || event.button !== 0 ||
+                  event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              const target = event.target;
               if (matchMedia("(max-width:900px)").matches &&
-                  (event.target as Element).closest("a") && menu.current) {
+                  target instanceof Element && target.closest("a") && menu.current) {
                 menu.current.open = false;
                 // Route transitions keep the shell mounted; move focus to its
                 // stable main landmark instead of leaving it in hidden navigation.
