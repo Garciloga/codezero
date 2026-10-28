@@ -6,7 +6,7 @@
   "repository": "Garciloga/codezero",
   "source": {
     "branch": "feat/detroid-chat-01-motor",
-    "commit": "3d167a19b3637889aa33d072a6ddb7a25a532ae9"
+    "commit": "38cbdb050c4847337086f24a7ebd95bc49519470"
   },
   "destination": {
     "branch": "feat/detroid-chat-06-integracion",
@@ -18,14 +18,12 @@
   },
   "proof": {
     "method": "Generated from local Git trees by scripts/detroid-front1-handoff-manifest.mjs",
-    "changed": 39,
-    "same": 20,
-    "missing": 14,
-    "divergent": 5,
+    "changed": 41,
+    "same": 19,
+    "missing": 15,
+    "divergent": 7,
     "rereview": [
-      "docs/detroid/chat-workstreams/01-motor.md",
-      "lib/detroid/attempt-service.ts",
-      "tests/detroid-attempt-lifecycle-access.test.mjs"
+      "docs/detroid/chat-workstreams/01-motor.md"
     ],
     "CI": "NOT_VERIFIED",
     "runtime": "NOT_VERIFIED",
@@ -35,15 +33,15 @@
   "missing": [
     {
       "path": "docs/detroid/chat-workstreams/01-handoff-06.json",
-      "from": "bd37f75a1cda3464d5a1cddbb252b2026f19d15d",
+      "from": "2a840507359fc9562ca990d05f578c6be5730feb",
       "action": "PRESERVE_AS_PROVENANCE_ONLY",
       "reason": "This frozen manifest is not a source artifact for runtime integration."
     },
     {
       "path": "docs/detroid/chat-workstreams/01-motor.md",
-      "from": "0c59bd17028a5c2895440faacbc8018cf30a8498",
+      "from": "5523bb8cfe22265274d9f99840c8c8b1ff9532ff",
       "action": "COPY_AS_REPORT",
-      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (90c54ce -> 0c59bd1); re-review required. Previous note: Handoff provenance and original tests"
+      "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (0c59bd1 -> 5523bb8); re-review required. Previous note: Handoff provenance and original tests"
     },
     {
       "path": "lib/detroid/exploration-presentation-service.ts",
@@ -106,6 +104,12 @@
       "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (98eb37b -> 14e9376); re-review required. Previous note: 13 regression tests use completed FIRST_CHAPTER and the original attemptService; red 2/13 before, green 13/13 after the fix with local auxiliary stubs."
     },
     {
+      "path": "tests/detroid-motor-scale.test.mjs",
+      "from": "f0646e063ad6e3ea35375fda14742a2f841081f9",
+      "action": "IMPORT_TEST_AFTER_REVIEW",
+      "reason": "Regression for front1 code; import together with the code it covers."
+    },
+    {
       "path": "tests/detroid-private-boundary-matrix.test.mjs",
       "from": "3dc8f4f4b78b64414cfbd493626cc41b102f0359",
       "action": "IMPORT_AFTER_REVIEW",
@@ -132,6 +136,20 @@
       "action": "APPLY_STRICT_ACTOR_FIX",
       "reason": "SOURCE BLOB CHANGED SINCE PREVIOUS MANIFEST (620c090 -> 1b7969e); re-review required. Previous note: Destination accepts truthy actor.active, source enforces ===true",
       "destination": "c6615b232905bc847c8dc567ff58f2db6b96b412"
+    },
+    {
+      "path": "lib/detroid/engine.ts",
+      "from": "372a2737abf67cdc645087520cb770769ad0d133",
+      "action": "RECONCILE_AFTER_REVIEW",
+      "reason": "Destination holds a different blob; diff both sides and preserve unrelated front6 work.",
+      "destination": "c39e8338ec4011bb26877fd21563c11308b58c10"
+    },
+    {
+      "path": "lib/detroid/retrospective.ts",
+      "from": "0e7e3cb6dc013eb43cead258373feffa91e586b4",
+      "action": "RECONCILE_AFTER_REVIEW",
+      "reason": "Destination holds a different blob; diff both sides and preserve unrelated front6 work.",
+      "destination": "9e19e4e7f973b38201217d9bde85be80bc09864e"
     },
     {
       "path": "lib/detroid/saved-comparison-service.ts",
@@ -162,7 +180,6 @@
     "lib/detroid/comparison-presentation.ts",
     "lib/detroid/comparison-snapshot.ts",
     "lib/detroid/exploration-presentation.ts",
-    "lib/detroid/retrospective.ts",
     "lib/detroid/saved-comparison.ts",
     "tests/detroid-attempt-comparison-lifecycle.test.mjs",
     "tests/detroid-causal-analysis.test.mjs",
