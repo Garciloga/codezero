@@ -1,0 +1,28 @@
+✔ Historical APKs retain original bytes in quarantine and neither debug artifact is publicly distributed (6.826133ms)
+✔ every production relation is classified with owner, data level, role and retention (2.980766ms)
+✔ no critical findings: RLS everywhere, nothing exposed without session, no client writes on protected data (2.17933ms)
+✔ every table in the snapshot has RLS enabled (0.215274ms)
+✔ only public catalogs are visible to anon (0.316917ms)
+✔ finance, billing logs and audit logs never accept client writes (0.809839ms)
+✔ own-row client writes require an explicit grant and stay on personal tables (0.648806ms)
+✔ no anon grant remains on personal data (revoked in Cierre C.5), and the rule still flags one if it reappears (1.34864ms)
+✔ new tables are caught: an unknown relation is unclassified and critical (0.636859ms)
+✔ F12 free-text history is sensitive, account-retained and server-write only (0.559021ms)
+✔ every command-center metric reads only inventoried, classified sources (0.582827ms)
+✔ every migration-created public table is in the snapshot or explicitly newer (6.895938ms)
+✔ F8 notification data is explicitly classified without hiding future tables (0.206371ms)
+✔ Prisma candidate journals, provenance and audits are classified without implicitly approving future tables (0.156094ms)
+✔ Quarantined debug release cannot be enabled by defaults or environment flags (0.137007ms)
+✔ Rejects insecure and incomplete APK releases (0.431369ms)
+✔ HTTPS metadata cannot approve a replacement APK (0.090226ms)
+✔ Android Prisma launcher remains opt-in debug only and carries a fixed relative route without private payloads (0.485311ms)
+✔ iOS launcher validates exact URI with no query or credentials and stays absent from release (0.253522ms)
+✔ preview labels exist in all supported Android locales and mobile token contract remains unchanged (0.259481ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 731.766223

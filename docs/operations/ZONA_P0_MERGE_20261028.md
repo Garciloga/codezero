@@ -34,3 +34,11 @@ Las 60 tareas del lote P0 no equivalen a 100% del proyecto Zona o Prisma histór
 Los logs anteriores de cada rama conservan sus SHA originales. La evidencia del árbol combinado se registra separadamente en ZONA_P0_MERGE_VALIDATION_20261028.json. No se atribuye certificación ni despliegue a este merge. QA/E2E no son requisitos obligatorios para la fusión autorizada.
 
 Rollback preparado: desactivar banderas P0 afectadas; revertir el merge con `git revert -m 1 <SHA_MERGE>` mediante revisión, preservando el historial del destino. No ejecutar reset/force push ni borrar intentos, evidencia, tickets o artefactos históricos. No hay rollback remoto de base de datos que ejecutar porque no se aplicaron migraciones remotas.
+
+## Resultado de la batería combinada
+
+La primera ejecución completa obtuvo 3.687 PASS, 2 FAIL y 0 SKIP (3.689 comprobaciones). Uno de los fallos señaló las relaciones Prisma ausentes del clasificador; se corrigió y la ejecución posterior de 20 regresiones pasó, incluyendo la clasificación y los conflictos APK/widget. No se reetiqueta la ejecución completa fallida como PASS.
+
+El auditor final de traducciones sigue en FAIL: 11.559 ocurrencias sin traducción entre 15.995 revisadas, cero warnings. Incluye interfaces P0 nuevas y fuentes de capítulos/rúbricas no publicados que ahora resultan alcanzables para el analizador estático. No se deshabilitó el auditor, no se añadieron excepciones ni se generaron traducciones ficticias para convertirlo en PASS. Se registra como pendiente explícito de localización del árbol combinado, además de las traducciones de cursos ya pendientes en Zona. No autoriza activar estos flujos para otros idiomas ni publicar capítulos.
+
+La fusión continúa por autorización expresa del propietario y la directriz de que QA/E2E no son requisitos obligatorios para Zona. Build, tipos, regresiones y SQL locales se registran con su procedencia separada; no representan certificación formal ni QA integral aprobada.
