@@ -1281,5 +1281,6 @@
         "different": 8
       }
     }
-  ]
+  ],
+  "scopeNote": "01 and 03 include all source lib/detroid files; counts overlap and are not functionality totals."
 }
