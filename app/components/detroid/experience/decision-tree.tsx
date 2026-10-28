@@ -224,7 +224,7 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
     <button type="button" aria-pressed={causalMode==='hidden'} onClick={()=>setCausalMode('hidden')}>{t.causalHidden}</button>
     <output aria-live="polite">{t.causal}: {causalView.connections.length} / {causalView.total}</output>
    </div>}
-   <p className={styles.help}>{t.keyHelp}</p>
+   {presentation==='canvas'&&<p className={styles.help}>{t.keyHelp}</p>}
    <details className={styles.causalNavigator}>
     <summary>{t.causalNavigate} ({causalItems.length})</summary>
     <p>{t.causalNavigateHelp}</p>
@@ -241,11 +241,11 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
      </li>)}
     </ol>:<p>{t.noObservedCausalLinks}</p>}
    </details>
-   <div className={styles.legend} aria-label={t.path}>
+   {presentation==='canvas'&&<div className={styles.legend} aria-label={t.path}>
     <span><i className={styles.pathKey} aria-hidden="true"/> {t.path}</span>
     <span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>
     {canShowChoices&&knownChoicePage.total>0&&<span><i className={styles.choiceKey} aria-hidden="true"/> {t.choiceUnobserved}</span>}
-   </div>
+   </div>}
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
    <div className={styles.canvasLayout}>
    {presentation==='stages'?<div className={styles.stageStack}>
