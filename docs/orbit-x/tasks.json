@@ -240,7 +240,7 @@
       "phase": "Analítica",
       "title": "Informes y exportación completa",
       "status": "partial",
-      "evidence": "CSV personal y cuatro exportaciones BI existentes (resumen/tendencia CSV/Excel) conectadas conservando el periodo; informes avanzados por equipo pendientes.",
+      "evidence": "CSV y Excel XLSX personales con alcance propio y fuente canónica única; BI mantiene cuatro exportaciones CSV/XLSX. Segregación personal, rechazo de filtros corporativos y fórmula inocua en Excel cubiertos por pruebas dirigidas; informes de equipo requieren contrato anti-inferencia y siguen pendientes.",
       "implementation": "partial"
     },
     {
