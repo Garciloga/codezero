@@ -3,6 +3,7 @@
 Fecha: 28 de octubre de 2026, America/Mexico_City.
 Rama: `feat/orbit-x-integral-20261028`.
 Base remota: `59387850a9ace2fa2a8c97e5a95df7294fa77a31`.
+SHA de código: `a19fe742f4c3749ae333ea0fe956a6edbe35a490`.
 Estado: candidato parcial DRAFT. Sin fusión, despliegue ni cambios de datos remotos.
 
 ## Estado real de la base
