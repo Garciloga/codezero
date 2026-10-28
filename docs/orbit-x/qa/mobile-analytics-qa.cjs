@@ -35,7 +35,7 @@ const renderMob=(props={})=>dom.renderToStaticMarkup(React.createElement(Mob,{da
    currentLocale=locale;
    const heat=renderHeat(),mob=renderMob();
    assert.ok(heat.includes(expectedHeading),locale+': heatmap heading');
-   assert.ok(heat.includes(messages[locale]['Insuficiente QA']??messages[locale]['Sin evidencia suficiente']),locale+': unknown evidence');
+   assert.ok(heat.includes(messages[locale]['Sin evidencia suficiente']),locale+': unknown evidence');
    assert.ok(mob.includes(messages[locale]['Puesto de referencia']),locale+': reference role label');
    assert.ok(mob.includes(messages[locale]['Objetivos y brechas observadas']),locale+': mobility heading');
    assert.ok(heat.includes('Comunicación QA')&&mob.includes('Comunicación QA'),locale+': personal skill names are never translated');
