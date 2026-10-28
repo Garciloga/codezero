@@ -4,7 +4,8 @@ import {trustedWorkspaceMutation,isUuid} from '../../../lib/workspace-sandbox';
 import {createAdminSupabase} from '../../../lib/admin';
 import {positionItem,positionGrade,positionProgram} from '../../../lib/position-curriculum';
 import {consumeRateLimit} from '../../../lib/rate-limit';
-import {assignedPositionAccess,positionLockEnabled} from '../../../lib/p0/assigned-position-access.mjs';
+import {assignedPositionAccess} from '../../../lib/p0/assigned-position-access.mjs';
+import {positionLockEnabled} from '../../../lib/p0/position-lock-server';
 export async function POST(req:Request){
  if(!roleTrainingEnabled())return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req))return new Response(null,{status:403});
