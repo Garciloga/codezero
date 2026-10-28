@@ -1,6 +1,6 @@
 'use client';
 import {useEffect} from 'react';
-import {isKeyboardEditor,mobileViewportState} from '../../lib/mobile-viewport';
+import {isKeyboardEditor,mobileViewportState,nextMobileViewportBaseline} from '../../lib/mobile-viewport';
 /** Shared by browsers, Android WebView and WKWebView. No native bridge, storage or network. */
 export default function MobileViewport(){
  useEffect(()=>{
@@ -8,11 +8,22 @@ export default function MobileViewport(){
   let frame=0,baselineHeight=window.innerHeight,baselineWidth=window.innerWidth,wasKeyboard=false;
   const update=()=>{
    const editing=isKeyboardEditor(document.activeElement),width=window.innerWidth;
-   if(Math.abs(width-baselineWidth)>40){baselineWidth=width;baselineHeight=window.innerHeight;}
-   else if(!editing)baselineHeight=window.innerHeight;
-   else baselineHeight=Math.max(baselineHeight,window.innerHeight);
+   const baseline=nextMobileViewportBaseline({
+    baselineHeight,baselineWidth,layoutHeight:window.innerHeight,
+    visibleHeight:viewport?.height??window.innerHeight,width
+   });
+   baselineHeight=baseline.height;
+   baselineWidth=baseline.width;
    const state=mobileViewportState({layoutHeight:window.innerHeight,visibleHeight:viewport?.height??window.innerHeight,offsetTop:viewport?.offsetTop??0,scale:viewport?.scale??1,baselineHeight,editing});
-   if(!state){if(!editing){delete root.dataset.mobileKeyboard;wasKeyboard=false;}return;}
+   if(!state){
+    // Pinch-zoom also reduces the visual viewport; never keep a stale IME
+    // marker when zoomed, even if the focused editor has not blurred.
+    if(!editing||Math.abs((viewport?.scale??1)-1)>.05){
+     delete root.dataset.mobileKeyboard;
+     wasKeyboard=false;
+    }
+    return;
+   }
    const keyboard=width<=900&&state.keyboard;
    root.style.setProperty('--gx-visible-height',state.height+'px');root.style.setProperty('--gx-visible-top',state.top+'px');
    if(keyboard)root.dataset.mobileKeyboard='true';else delete root.dataset.mobileKeyboard;
