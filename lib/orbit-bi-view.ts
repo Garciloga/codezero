@@ -26,8 +26,17 @@ export function orbitBusinessView(report:BIReport,organizationId:string){
   const matches=report.measures.filter(m=>m.key===key);
   const metric=matches.length===1&&matches[0].kind===kind?matches[0]:undefined;
   const value=count(metric?.value),previous=count(metric?.previous);
-  const status:MeasureSummary['comparisonStatus']=metric&&Object.hasOwn(BI_COMPARISON_REASONS,metric.comparisonStatus)?metric.comparisonStatus:'missing_current';
-  const change=status==='valid'&&value!==null&&previous!==null&&typeof metric?.changePct==='number'&&Number.isFinite(metric.changePct)?metric.changePct:null;
+  let status:MeasureSummary['comparisonStatus']=metric&&Object.hasOwn(BI_COMPARISON_REASONS,metric.comparisonStatus)?metric.comparisonStatus:'missing_current';
+  // Keep the overview cards and Trends table consistent if an upstream BI
+  // adapter incorrectly marks an impossible percentage as comparable.
+  if(status==='valid'){
+   if(value===null)status='missing_current';
+   else if(previous===null)status='missing_previous';
+   else if(previous===0)status='zero_baseline';
+   else if(typeof metric?.changePct!=='number'||!Number.isFinite(metric.changePct)||metric.changePct< -100)
+    status='unsafe_ratio';
+  }
+  const change=status==='valid'&&typeof metric?.changePct==='number'?metric.changePct:null;
   return {key,label,unit,kind,value,previous,change,status,
    coveredDays:count(metric?.coveredDays),expectedDays:count(metric?.expectedDays),
    previousCoveredDays:count(metric?.previousCoveredDays),previousExpectedDays:count(metric?.previousExpectedDays),
