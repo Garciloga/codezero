@@ -1,6 +1,7 @@
 import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {DevelopmentGoal} from '../development-plan.ts';
 import type {diagnoseCompetencyCoverage} from './competency-coverage.ts';
+import {utcAfter,utcBefore} from './utc-precision.ts';
 
 /** Pure recommendation contract. Its snapshots MUST be built by trusted, live
  * academic catalog, entitlement and enrollment readers, never request JSON.
@@ -84,7 +85,8 @@ const stamp = (v: unknown): v is string =>
 const scopeEquals = (scope: LearningRecommendationScope, userId: string, org: string | null) =>
   scope.subjectUserId === userId && scope.organizationId === org;
 const snapshotCurrent = (at: string, now: Date) =>
-  stamp(at) && Date.parse(at) <= now.getTime() && now.getTime() - Date.parse(at) <= 120000;
+  stamp(at) && !utcAfter(at,now.toISOString()) &&
+  !utcBefore(at,new Date(now.getTime()-120000).toISOString());
 
 /** Deterministic, no writes. Suggestions are NOT assignments or enrollment.
  * If either snapshot is unavailable, expired, or cross-context: fail closed. */
@@ -188,8 +190,8 @@ export function recommendLearningActivities(input: LearningRecommendationInput):
     item.access.enrollment !== 'denied' &&
     (item.kind === 'course' ? item.access.enrollment === 'eligible' :
       item.access.enrollment === 'not_required') &&
-    (item.availableFrom === null || Date.parse(item.availableFrom) <= now.getTime()) &&
-    (item.availableUntil === null || Date.parse(item.availableUntil) > now.getTime()) &&
+    (item.availableFrom === null || !utcAfter(item.availableFrom,now.toISOString())) &&
+    (item.availableUntil === null || utcAfter(item.availableUntil,now.toISOString())) &&
     !completed.has(item.id) && item.prerequisiteIds.every(id => completed.has(id) && allItems.has(id)));
 
   const options = eligible.flatMap(item => {
