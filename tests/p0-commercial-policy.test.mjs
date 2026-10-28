@@ -54,3 +54,16 @@ test('team position only shows exact published assigned-position activities',()=
  assert.equal(authorizedPositionScope(assignment,{...identity,membershipActive:false}),null);
  assert.deepEqual(filterAssignedPositionActivities(null,[{id:1,positionKey:'account_manager',status:'published'}]),[]);
 });
+
+test('upgrade rejects Stripe IDs with valid-looking but wrong object prefixes',()=>{
+ const invalid=[
+  [{...snapshot,subscriptionId:'price_wrongtype'},target],
+  [{...snapshot,subscriptionId:'si_wrongtype'},target],
+  [{...snapshot,baseItemId:'sub_wrongtype',items:[{id:'sub_wrongtype',priceId:'price_starter',quantity:1}]},target],
+  [snapshot,{...target,priceId:'si_wrongtype'}],
+  [{...snapshot,items:[{id:'si_one',priceId:'sub_wrongtype',quantity:1}]},target],
+  [{...snapshot,items:[{id:'price_wrongtype',priceId:'price_starter',quantity:1},{id:'si_one',priceId:'price_starter',quantity:1}]},target]
+ ];
+ for(const [source,upgrade] of invalid)
+  assert.throws(()=>buildUpgradePreviewIntent(source,upgrade),/INVALID_STRIPE_REFERENCE|INVALID_SUBSCRIPTION_ITEMS/);
+});
