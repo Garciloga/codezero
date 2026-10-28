@@ -568,3 +568,14 @@ Validar los scripts efectivos en `package.json` antes de correr el build; cubrir
 **Sin cambios funcionales** en matriz canónica, motor académico ni escenarios del maestro 1. Sin migraciones, SQL remoto, RLS, merges ni despliegues. PR #262 sigue DRAFT.
 
 **Contrato pendiente con Frente 04:** la rama 04 no contiene `adaptive-academy`, `learning-recommendations`, `competency-coverage`, `competency-twin*`, `passport-projection`, `decision-signals` ni `reviewed-competency-links`. Las recomendaciones formativas por equipo (04) deben consumir estos módulos mediante un contrato versionado que se documente antes de conectar las ramas; no se duplicaron.
+
+## Contrato de integración con Frente 04 — `CompetencyCatalogPort` (propuesto, no conectado)
+
+Frente 04 publicó `detroid.enterprise.team-recommendations/v1` (commit `05b7420` en `feat/detroid-chat-04-corporativo`), que entrega `activityKey` + porcentaje k-seguro **sin competencias**. Para una v2, esta rama sería la única fuente de competencias:
+
+- Puerto de solo lectura `CompetencyCatalogPort.resolve(activityKey) → { competencyKeys: CompetencyKey[]; matrixRevision: string } | null`, implementado aquí sobre la matriz canónica (`COMPETENCIES`) y el catálogo ya usado por `learning-recommendations` / `adaptive-academy`. Sin copia de la matriz en 04.
+- 04 debe rechazar claves fuera de la matriz y revisiones de matriz distintas entre lectura y respuesta (mismo patrón `catalogRevision` que `adaptive-academy`).
+- Una sugerencia de equipo **no** es evidencia: no entra en pasaporte, gemelo ni cobertura verificada. Como mucho, señal candidata (`evidence-candidates`) sujeta a revisión humana.
+- Agregados de equipo nunca vuelven a perfiles individuales (evita reidentificación).
+
+Estado: **documentado, sin implementación**. Conectar requiere integrar ambas ramas en un mismo árbol y ejecutar las dos suites juntas.
