@@ -3,6 +3,14 @@ export type AnalyticsSection=typeof ANALYTICS_SECTIONS[number][0];
 export function analyticsSection(value:string):AnalyticsSection|null{return ANALYTICS_SECTIONS.some(([key])=>key===value)?value as AnalyticsSection:null;}
 export function analyticsPeriod(value:unknown){return value==='30'||value==='90'?value:'all';}
 export function finitePercent(value:unknown):number|null{return typeof value==='number'&&Number.isFinite(value)&&value>=0&&value<=100?value:null;}
+/** Presentation-only sanitization: missing, invalid or negative observations
+ * are gaps, not zero. Do not alter authorized source rows or time ranges. */
+export function chartObservations<T extends {label:string;value:number|null}>(points:readonly T[]){
+ return points.map(point=>({
+  ...point,
+  value:typeof point.value==='number'&&Number.isFinite(point.value)&&point.value>=0?point.value:null
+ }));
+}
 /** SVG path preserves missing observations as gaps, rather than connecting across them. */
 export function chartPath(values:(number|null)[],max:number){
  const scale=Number.isFinite(max)&&max>0?max:1;let result='',previous=false;
