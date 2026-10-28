@@ -7,12 +7,20 @@ const layer = read('app/tactile-system-20261011.css');
 const globals = read('app/globals.css');
 const depth = read('app/visual-depth-20261011.css');
 
-test('tactile layer loads after every earlier layer, followed only by the brand polish layer', () => {
-  // Public-only sheets (#160–#162) load later; they style public pages and are checked in brand-polish.test.mjs.
-  const imports = [...globals.matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]).filter((f) => !/^public-[a-z-]+-\d{8}\.css$/.test(f));
-  assert.deepEqual(imports.slice(-2), ['tactile-system-20261011.css', 'garciloga-pulido-20261021.css']);
+test('tactile layer retains order before polish, public-only and scoped experience layers',()=>{
+  const imports=[...globals.matchAll(/@import "\.\/([^"]+)";/g)].map(m=>m[1]);
+  const tactile=imports.indexOf('tactile-system-20261011.css');
+  const polish=imports.indexOf('garciloga-pulido-20261021.css');
+  assert.ok(tactile>=0 && polish===tactile+1,'brand polish follows tactile system');
+  const remaining=imports.slice(polish+1);
+  assert.deepEqual(remaining,[
+    'public-marketing-revamp-20261021.css','public-editorial-20261021.css',
+    'public-mobile-spacing-20261021.css','garciloga-experience-p0.css',
+  ],'later imports are public-only styles followed by opt-in P0 experience');
+  const p0=read('app/garciloga-experience-p0.css');
+  assert.match(p0,/:where\(\.gx-home,\.detroid-player,\.mobile-lab-page\)/);
+  assert.doesNotMatch(p0,/(?:^|\n)\s*(?:html|body|:root)\s*\{/);
 });
-
 test('shadows use an ink token that turns black in dark mode instead of the light text colour', () => {
   assert.match(layer, /--tinta-sombra:\s*var\(--vivo-text\)/);
   assert.match(layer, /\[data-appearance="dark"\]\s*\{[^}]*--tinta-sombra:\s*#000/s);
