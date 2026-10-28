@@ -247,3 +247,11 @@ test("F1 test harness resolves real filesystem paths with fileURLToPath", () => 
   assert.ok(typeof root === "string" && root.length > 2);
   assert.match(readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8"), /orbit-x-design-system\.css/);
 });
+
+
+test("F1 stronger borders override the dark-theme token inside prefers-contrast", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const media = css.match(/@media \(prefers-contrast: more\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(media, /html\[data-design="vivo"\]\[data-appearance="dark"\] \.vivo-content/);
+  assert.match(media, /--ox-line:\s*color-mix\(in srgb, var\(--ox-ink\) 42%/);
+});

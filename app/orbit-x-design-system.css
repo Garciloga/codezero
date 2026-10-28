@@ -97,7 +97,8 @@ html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinatio
 
 /* Higher-contrast preferences strengthen card edges without changing palette. */
 @media (prefers-contrast: more) {
-  html[data-design="vivo"] .vivo-content {
+  html[data-design="vivo"] .vivo-content,
+  html[data-design="vivo"][data-appearance="dark"] .vivo-content {
     --ox-line: color-mix(in srgb, var(--ox-ink) 42%, var(--ox-surface));
   }
 }

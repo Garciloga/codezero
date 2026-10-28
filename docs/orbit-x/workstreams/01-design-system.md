@@ -98,3 +98,10 @@
 - Comprobación funcional aislada del contenido JS real a través de V8, no suite Node: **6/6 contratos del contraste y 6/6 del auditor CSS PASS**. Las 22 comparaciones custom PASS se realizaron sobre una paleta artificial válida; al simular texto secundario igual al fondo se detectaron 2 fallas correctamente.
 - La suite completa F1 sigue pendiente de `node --test` en un checkout. Se preparan **22 pruebas**; no se declaran PASS sin ejecutarlas.
 - El avance del Frente 1 se mantiene **65% (+10 pp desde 55%)** para no confundir pruebas aisladas con certificación global.
+## Continuación 6 — reconciliación real y selector de alto contraste
+
+- Se incorporó el HEAD del PR maestro #284 `9199ecc3498a456ff3910be7d9ae6639e58ba59a` mediante **merge de dos padres exclusivamente en la rama F1**. SHA de merge: `3a3325018d1936d32fedaa7052aa85e8f7525bbc`. El árbol se creó a partir del árbol completo del maestro y se conservaron los siete blobs propios del F1, que no se solapaban por ruta.
+- Post-merge `compare`: `status=ahead`, 10 commits delante y **0 detrás**, con únicamente los siete archivos F1 en la diferencia del PR. Se preservan ambos padres en la historia de Git. DRAFT, sin merge a main ni despliegue.
+- Corregido un caso real de especificidad: en `prefers-contrast: more` el selector sin `data-appearance=dark` no sobreescribía `--ox-line` del bloque oscuro más específico. La versión nueva usa ambos selectores para que el contraste reforzado también funcione en tema oscuro.
+- Añadido contrato de regresión de especificidad oscura. Este control sigue siendo estático; hace falta validar CSS calculado en navegador/WebView.
+- **Frente 1 estimado: 75 % (+10 pp respecto a 65 %)**. El indicador global Orbit X permanece sin cambios.
