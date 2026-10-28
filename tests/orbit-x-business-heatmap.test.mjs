@@ -1,0 +1,87 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {generateReport} from '../lib/business-intelligence/engine.mjs';
+import {orbitBusinessView} from '../lib/orbit-bi-view.ts';
+import {organizationActivityHeatmap} from '../lib/orbit-business-heatmap.ts';
+
+const org='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const from='2026-10-06',to='2026-10-10';
+const make=(values)=>{
+ const rows=values.flatMap(([day,value])=>value===null?[]:[{
+  organization_id:org,day,metric:'activity_events',segment:'overall',value
+ }]);
+ const report=generateReport(rows,{organizationId:org,from,to,source:'live'});
+ return orbitBusinessView(report,org);
+};
+const daily=[
+ ['2026-10-06',null],['2026-10-07',0],['2026-10-08',2],
+ ['2026-10-09',6],['2026-10-10',12]
+];
+
+test('heatmap reuses authorized whole-company daily trend without private events',()=>{
+ const data=make(daily);
+ assert.ok(data);
+ const projection=organizationActivityHeatmap(data);
+ assert.ok(projection);
+ assert.equal(projection.observedDays,4);
+ assert.deepEqual(projection.cells,[
+  {day:'2026-10-06',level:null},
+  {day:'2026-10-07',level:0},
+  {day:'2026-10-08',level:1},
+  {day:'2026-10-09',level:2},
+  {day:'2026-10-10',level:4},
+ ]);
+ assert.ok(!JSON.stringify(projection).includes(org));
+ assert.ok(!JSON.stringify(projection).includes('user_id'));
+ assert.ok(!JSON.stringify(projection).includes('team_id'));
+ assert.ok(!JSON.stringify(projection).includes('segment'));
+ assert.ok(!JSON.stringify(projection).includes('value'));
+});
+test('unknown activity never becomes zero, and zero events remain measurable',()=>{
+ const empty=make(daily.map(([day])=>[day,null]));
+ const zero=make(daily.map(([day])=>[day,0]));
+ assert.deepEqual(organizationActivityHeatmap(empty).cells.map(x=>x.level),[null,null,null,null,null]);
+ assert.equal(organizationActivityHeatmap(empty).observedDays,0);
+ assert.deepEqual(organizationActivityHeatmap(zero).cells.map(x=>x.level),[0,0,0,0,0]);
+ assert.equal(organizationActivityHeatmap(zero).observedDays,5);
+});
+test('relative bands do not pretend to compare absolute magnitude across periods',()=>{
+ const original=organizationActivityHeatmap(make(daily));
+ const doubled=organizationActivityHeatmap(make(daily.map(([day,v])=>[day,v===null?null:v*2])));
+ assert.deepEqual(original,doubled);
+});
+test('strict UTC day sequence and invalid facts fail closed instead of drawing misleading cells',()=>{
+ const data=make(daily);
+ assert.equal(organizationActivityHeatmap({...data,period:{...data.period,days:181}}),null);
+ assert.equal(organizationActivityHeatmap({...data,trend:data.trend.slice(1)}),null);
+ assert.equal(organizationActivityHeatmap({...data,trend:[data.trend[1],data.trend[0],...data.trend.slice(2)]}),null);
+ assert.equal(organizationActivityHeatmap({...data,trend:[...data.trend.slice(0,4),{...data.trend[4],day:'2026-10-11'}]}),null);
+ const tampered={...data,trend:data.trend.map((v,i)=>i===2
+  ?{...v,values:{...v.values,activity_events:Number.POSITIVE_INFINITY}}:v)};
+ assert.equal(organizationActivityHeatmap(tampered).cells[2].level,null);
+});
+test('heatmap remains accessible, translated, responsive and restricted to Trends',()=>{
+ const component=readFileSync('app/components/orbit-business-heatmap.tsx','utf8');
+ const panel=readFileSync('app/components/orbit-business-panel.tsx','utf8');
+ const css=readFileSync('app/components/orbit-surface.module.css','utf8');
+ const projection=readFileSync('lib/orbit-business-heatmap.ts','utf8');
+ assert.match(panel,/section==='trends'&&<OrbitBusinessHeatmap data=\{data\}\/>/);
+ assert.match(component,/organizationActivityHeatmap\(data\)/);
+ assert.match(component,/<ul className=\{styles\.organizationHeatmapGrid\}/);
+ assert.match(component,/<time dateTime=\{cell\.day\}>/);
+ assert.match(component,/data-level=\{cell\.level===null\?'missing':cell\.level\}/);
+ assert.match(component,/await serverTranslator\(\)/);
+ assert.match(css,/\.organizationHeatmapCell\[data-level='missing'\]/);
+ assert.match(css,/@media\(max-width:640px\)\{[\s\S]*?\.organizationHeatmapGrid\{/);
+ assert.doesNotMatch(component+projection,/fetch\(|\.rpc\(|createAdminSupabase|service_role|\.observations|teamMembers|decisionNodes/);
+ const keys=['Mapa de calor de actividad empresarial','Intensidad relativa de eventos diarios de toda la organización, sin desglose por equipos ni personas.',
+  'Días con observación:','Un día sin observación no se interpreta como cero eventos.',
+  'Actividad diaria en el periodo UTC',
+  'La escala es relativa al periodo seleccionado; no permite comparar intensidades entre periodos ni medir competencias profesionales.',
+  'Sin observación','Sin eventos','Actividad baja','Actividad moderada','Actividad alta','Actividad máxima'];
+ for(const locale of ['en','pt','fr']){
+  const dict=JSON.parse(readFileSync('lib/localization/'+locale+'-client-extension.json','utf8'));
+  for(const key of keys)assert.ok(typeof dict[key]==='string'&&dict[key].trim(),locale+': '+key);
+ }
+});
