@@ -25,7 +25,20 @@ async function dbFixture(){
  await db.exec(baseline);
  // The academic QA schema already exists; the incremental migration must
  // NEVER change it or depend on recreating the academic tables.
- await db.exec('create table codezero_private.detroid_academic_submissions(synthetic_id int primary key);');
+ await db.exec(`create table public.learning_practice_submissions(id uuid primary key);
+ create table codezero_private.detroid_academic_submissions (
+  submission_id uuid primary key references public.learning_practice_submissions(id),
+  attempt_id text not null unique references codezero_private.detroid_attempts(id),
+  owner_id uuid not null references public.profiles(id),
+  source_revision bigint not null check(source_revision between 0 and 9007199254740991),
+  source_commands jsonb not null check(jsonb_typeof(source_commands)='array'),
+  scenario_id text not null,
+  scenario_version integer not null,
+  activity_key text not null,
+  observation_mapping_version text not null,
+  submitted_at timestamptz not null default now()
+ );
+ alter table codezero_private.detroid_academic_submissions enable row level security;`);
  return db;
 }
 async function query(db,action,body,expected=null){
@@ -55,6 +68,15 @@ test('QA incremental upgrade preserves real existing attempts, privileges and RP
    assert.equal((await query(db,'compare_and_swap',{...initial,revision:1,commands:[command]},0)).applied,true);
    return (await query(db,'read',null)).attempt;
   });
+  // Persist an academic record tied to the attempt before upgrading.
+  const evidenceId='77777777-7777-4777-8777-777777777777';
+  await db.query('insert into public.learning_practice_submissions(id) values($1)',[evidenceId]);
+  await db.query(`insert into codezero_private.detroid_academic_submissions
+   (submission_id,attempt_id,owner_id,source_revision,source_commands,scenario_id,
+    scenario_version,activity_key,observation_mapping_version)
+   values ($1,$2,$3,1,$4,'account-in-risk',1,'detroid-cs-am-renewal-adoption','v1')`,
+   [evidenceId,id,actor,stored.commands]);
+  const evidenceBefore=(await db.query('select * from codezero_private.detroid_academic_submissions where submission_id=$1',[evidenceId])).rows[0];
   const academicOid=(await db.query("select 'codezero_private.detroid_academic_submissions'::regclass::oid as oid")).rows[0].oid;
   await db.exec(migration);
   const post=await fingerprint(db);
@@ -62,6 +84,7 @@ test('QA incremental upgrade preserves real existing attempts, privileges and RP
   assert.equal(post.hash,'d84a4900c9e0caa68b070a4221a46db1');
   assert.equal(post.prosecdef,false);
   assert.equal((await db.query("select 'codezero_private.detroid_academic_submissions'::regclass::oid as oid")).rows[0].oid,academicOid);
+  assert.deepEqual((await db.query('select * from codezero_private.detroid_academic_submissions where submission_id=$1',[evidenceId])).rows[0],evidenceBefore);
   assert.equal((await db.query("select has_function_privilege('anon','public.detroid_attempt_store(uuid,text,text,bigint,jsonb)','EXECUTE') as v")).rows[0].v,false);
   assert.equal((await db.query("select has_function_privilege('authenticated','public.detroid_attempt_store(uuid,text,text,bigint,jsonb)','EXECUTE') as v")).rows[0].v,false);
   assert.equal((await db.query("select has_function_privilege('service_role','public.detroid_attempt_store(uuid,text,text,bigint,jsonb)','EXECUTE') as v")).rows[0].v,true);
@@ -93,6 +116,28 @@ test('QA incremental upgrade refuses schema drift and does not create new tables
  try{
   await db.exec('drop table codezero_private.detroid_academic_submissions');
   await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_SCHEMA_MISSING/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+ }finally{await db.close();}
+});
+
+test('QA upgrade rejects unexpected typed columns without changing the old function',async()=>{
+ const db=await dbFixture();
+ try{
+  await db.exec('alter table codezero_private.detroid_attempts add column extraneous text');
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_COLUMN_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+ }finally{await db.close();}
+});
+
+test('QA upgrade rejects disabled academic RLS and missing unique ownership key',async()=>{
+ const db=await dbFixture();
+ try{
+  await db.exec('alter table codezero_private.detroid_academic_submissions disable row level security');
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_SECURITY_DRIFT/);
+  assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
+  await db.exec('alter table codezero_private.detroid_academic_submissions enable row level security');
+  await db.exec('alter table codezero_private.detroid_academic_submissions drop constraint detroid_academic_submissions_attempt_id_key');
+  await assert.rejects(()=>db.exec(migration),/DETROID_QA_UPGRADE_SECURITY_DRIFT/);
   assert.equal((await fingerprint(db)).hash,'4f2611ad6bd3459f304ed001f7e0c3e3');
  }finally{await db.close();}
 });
