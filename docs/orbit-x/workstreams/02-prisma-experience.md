@@ -313,3 +313,30 @@ El contrato público autoriza como máximo 4,096 efectos diferidos ya registrado
 El PR #286 sigue DRAFT. No se modificaron el motor Detroid, rutas futuras, competencias, RLS, Stripe, Supabase remoto, Android nativo, otras ramas ni la rama maestra. No se hizo merge, rebase, despliegue ni ejecución de GitHub Actions.
 
 **Estimación exclusiva Frente 2: 87% (+3 pp respecto del 84% anterior).** La cifra representa desarrollo funcional y pruebas aisladas, no aprobación de producción ni progreso del PR maestro.
+
+
+
+## Duodécima entrega · foco a efectos desde historial accesible (2026-10-28)
+
+### Corrección real
+
+La alternativa textual del árbol contenía un botón para seleccionar un nodo con consecuencias observadas, pero su controlador hacía \`navigate(index,true)\`, moviendo el foco al nodo gráfico o al carrusel de etapas. Esto interrumpía el recorrido de usuarios de teclado y lectores de pantalla justo antes de mostrar el detalle esperado.
+
+- \`decision-tree.tsx\` genera \`effectSummaryId\` con \`useId\` y se lo entrega al inspector, y lo coloca en \`aria-controls\` del botón del historial. La acción \`inspectRecordedEffects(index)\` selecciona exclusivamente un nodo del recorrido autorizado, no modifica ninguna decisión.
+- Cuando cambia la selección, \`pendingEffectInspection\` espera a que React haya confirmado el render correspondiente y dirige el foco al \`summary\` de efectos; cuando ya es el nodo seleccionado, lo hace inmediatamente. Abre primero el \`details\` si estaba cerrado, luego enfoca con \`preventScroll\` y desplaza la sección a una zona visible. No altera la paginación de cuatro efectos ni la ventana histórica.
+- \`decision-inspector.tsx\` admite \`effectsId\` opcional y asigna el identificador al \`summary\` nativo de la sección de efectos. Los usos autónomos del inspector mantienen un identificador por defecto.
+- \`decision-tree-render.test.cjs\` añade **dos** casos al smoke pendiente: correspondencia de \`aria-controls\` con el \`summary\` de efectos y SSR inicial de nueve efectos con cuatro por página. Total: **9 tests ReactDOMServer preparados**.
+
+### Comprobaciones verificadas
+
+- Se reejecutó localmente \`node --experimental-strip-types --test /mnt/data/orbit-f2-check/*.test.mjs\`: **85 PASS / 0 FAIL** (utilidades existentes; no se modificaron en esta entrega).
+- \`tsc --noEmit --target es2022 --module nodenext --moduleResolution nodenext --strict --skipLibCheck /mnt/data/orbit-f2-check/observed-effects-page.ts\`: **PASS aislado**.
+- **19/19 verificaciones estáticas** ejecutadas sobre código TSX y pruebas recuperado directamente de GitHub: ID generado, \`aria-controls\`, foco después del commit, manejo del mismo nodo, apertura de \`details\`, preservación de paginación e integridad de la suite SSR. Análisis sintáctico del CJS nuevo: PASS.
+- Las **9 pruebas ReactDOMServer NO están ejecutadas**: \`require('react-dom/server')\` da \`MODULE_NOT_FOUND\` en este contenedor. No debe interpretarse como renderizado certificado, test DOM de foco o QA Android. Tampoco se ha ejecutado el build/typecheck global ni CI.
+- Al inicio de esta entrega la diferencia con la rama maestra era 99 commits detrás, con cero solapamientos en rutas exclusivas detectados mediante comparación de la base; sin merge/rebase. Comparación sujeta al avance concurrente del maestro.
+
+### Estado
+
+Se mantiene el aislamiento en el PR #286 DRAFT. Ningún cambio a la rama maestra, motores, permisos/RLS, Stripe, Supabase remoto, Android nativo, PR #262, rutas futuras ni producción.
+
+**Avance independiente estimado: F2 88% (+1 pp desde el 87% anterior).** El aumento se limita a la corrección funcional y la preparación de pruebas; sigue bloqueada la validación ReactDOM/Next/Android antes de cerrar.
