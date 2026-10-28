@@ -41,7 +41,7 @@ test("Analytics routes use their own localized client bundle rather than the pub
     assert.equal(messageSection(route),"analytics",route);
   }
   const groups=script.match(/analytics:\[([^\]]+)\]/)?.[1]??"";
-  for(const component of ["orbit-heatmap.tsx","orbit-mobility.tsx","orbit-activity-charts.tsx","orbit-business-trends.tsx"]){
+  for(const component of ["orbit-heatmap.tsx","orbit-mobility.tsx","orbit-activity-charts.tsx","orbit-business-trends.tsx","orbit-chart.tsx"]){
     assert.ok(groups.includes(component),component+" must contribute authored client strings");
   }
   assert.ok(script.includes("ANALYTICS_DTO_LABELS"));
