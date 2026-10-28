@@ -63,11 +63,17 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
  };
  const lockfile=existsSync(resolve(root,'package-lock.json'));
  const deps=existsSync(resolve(root,'node_modules','next'));
- const changedFiles=spawnSync('git',['diff','--name-only','main...HEAD'],{cwd:root,encoding:'utf8'});
+ // Isolated worktrees may have no local 'main' branch at all.
+ // Compare against the PR's remote-tracking base, never the current branch
+ // or an implicit empty diff. Missing remote reference stays BLOCKED.
+ const isolationBase='refs/remotes/origin/main';
+ const changedFiles=spawnSync('git',['diff','--name-only',isolationBase+'...HEAD'],{cwd:root,encoding:'utf8'});
  const paths=changedFiles.status===0?changedFiles.stdout.split('\n').filter(Boolean):[];
  const productionFiles=paths.filter(p=>p==='app/api/stripe/checkout/route.ts'||p==='app/api/stripe/webhook/route.ts'||p.startsWith('supabase/migrations/')||p.startsWith('app/api/stripe/webhooks/'));
  evidence.results.push({check:'Production payment and migration isolation',
   status:changedFiles.status!==0?'BLOCKED':productionFiles.length?'FAIL':'PASS',
+  comparisonBase:isolationBase,
+  ...(changedFiles.status!==0?{reason:'BASE_COMPARISON_UNAVAILABLE',stderr:(changedFiles.stderr??'').slice(-500)}:{}),
   unexpectedFiles:productionFiles});
  evidence.results.push({check:'Node installed',
   status:process.versions.node?'PASS':'BLOCKED',
