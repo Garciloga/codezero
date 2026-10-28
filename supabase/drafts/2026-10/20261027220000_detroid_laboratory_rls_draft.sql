@@ -799,6 +799,137 @@ end $$;
 revoke all on function public.detroid_service_sealed_org_cohort(uuid,uuid,text) from public, anon, authenticated;
 grant execute on function public.detroid_service_sealed_org_cohort(uuid,uuid,text) to service_role;
 
+-- 16. Fictional company library (company-library.ts). Same lifecycle as the editorial cycle,
+-- minus validation: draft -> in_review -> (approved by a different person with privacy review)
+-- -> published -> archived; edits fork a new version. Organization-scoped.
+create table public.detroid_company_library (
+ organization_id uuid not null references public.organizations(id) on delete cascade,
+ company_id text not null check (company_id ~ '^[A-Za-z0-9_-]{1,100}$'),
+ revision integer not null check (revision >= 1),
+ aggregate jsonb not null check (jsonb_typeof(aggregate)='object'),
+ updated_at timestamptz not null default now(),
+ primary key (organization_id,company_id)
+);
+create table public.detroid_company_versions (
+ organization_id uuid not null, company_id text not null,
+ version integer not null check (version between 1 and 100),
+ state text not null check (state in ('draft','in_review','published','archived')),
+ content_hash text not null check (content_hash ~ '^[0-9a-f]{64}$'),
+ created_by uuid not null, last_edited_by uuid not null,
+ reviewer_id uuid, decision text check (decision in ('approve','request_changes')), privacy_reviewed boolean,
+ primary key (organization_id,company_id,version),
+ foreign key (organization_id,company_id) references public.detroid_company_library(organization_id,company_id) on delete restrict,
+ check ((state in ('published','archived')) <= (decision='approve' and privacy_reviewed is true and reviewer_id is not null
+   and reviewer_id<>created_by and reviewer_id<>last_edited_by))
+);
+create table public.detroid_company_audit (
+ organization_id uuid not null, company_id text not null, sequence integer not null check (sequence >= 1),
+ request_id text not null check (request_id ~ '^[A-Za-z0-9_-]{1,100}$'), actor_id uuid not null,
+ action text not null check (action in ('save','submit_review','review','publish','archive','fork')),
+ version integer not null, from_state text, to_state text not null, content_hash text not null,
+ fingerprint text not null, at timestamptz not null default now(),
+ primary key (organization_id,company_id,sequence), unique (organization_id,company_id,request_id),
+ foreign key (organization_id,company_id) references public.detroid_company_library(organization_id,company_id) on delete restrict
+);
+alter table public.detroid_company_library enable row level security;
+alter table public.detroid_company_versions enable row level security;
+alter table public.detroid_company_audit enable row level security;
+create policy detroid_company_library_read on public.detroid_company_library for select to authenticated using (codezero_private.lab_may(organization_id,null,'read'));
+create policy detroid_company_versions_read on public.detroid_company_versions for select to authenticated using (codezero_private.lab_may(organization_id,null,'read'));
+create policy detroid_company_audit_read on public.detroid_company_audit for select to authenticated using (codezero_private.lab_may(organization_id,null,'read'));
+revoke insert, update, delete on public.detroid_company_library, public.detroid_company_versions, public.detroid_company_audit from authenticated, anon;
+grant select on public.detroid_company_library, public.detroid_company_versions, public.detroid_company_audit to authenticated;
+create trigger detroid_company_audit_no_update before update or delete on public.detroid_company_audit
+ for each row execute function codezero_private.detroid_audit_immutable();
+create trigger detroid_company_versions_guard before update or delete on public.detroid_company_versions
+ for each row execute function codezero_private.detroid_editorial_version_guard();
+
+create function public.detroid_apply_company_action(p_org uuid, p_company text, p_version integer, p_action text,
+ p_expected_revision integer, p_request_id text, p_fingerprint text, p_next jsonb)
+returns integer language plpgsql security definer set search_path='' as $$
+declare v_actor uuid := auth.uid(); v_lib public.detroid_company_library; v_old public.detroid_company_versions;
+ v_prev public.detroid_company_audit; v_new jsonb; v_state text; v_hash text; v_review jsonb; v_rev integer; v_perm text;
+begin
+ if v_actor is null or p_org is null or p_company !~ '^[A-Za-z0-9_-]{1,100}$' or p_version is null or p_version not between 1 and 100
+   or p_action not in ('save','submit_review','review','publish','archive','fork') or p_expected_revision is null or p_expected_revision<0
+   or p_request_id !~ '^[A-Za-z0-9_-]{1,100}$' or p_fingerprint is null or length(p_fingerprint) not between 16 and 128
+   or p_next is null or jsonb_typeof(p_next)<>'object' then
+  raise exception 'INVALID_COMPANY_REQUEST' using errcode='22023';
+ end if;
+ v_perm := case when p_action='review' then 'review' when p_action in ('publish','archive') then 'publish' else 'edit' end;
+ perform 1 from public.organizations where id=p_org for update;
+ if not found or not codezero_private.lab_may_actor(v_actor,p_org,null,v_perm) then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+ select * into v_lib from public.detroid_company_library where organization_id=p_org and company_id=p_company for update;
+ if v_lib is not null then
+  select * into v_prev from public.detroid_company_audit where organization_id=p_org and company_id=p_company and request_id=p_request_id;
+  if found then
+   if v_prev.actor_id<>v_actor or v_prev.fingerprint<>p_fingerprint or v_prev.action<>p_action then raise exception 'IDEMPOTENCY_CONFLICT' using errcode='40001'; end if;
+   return v_prev.sequence;
+  end if;
+ end if;
+ if coalesce(v_lib.revision,0)<>p_expected_revision then raise exception 'REVISION_CONFLICT' using errcode='40001'; end if;
+ v_rev := coalesce(v_lib.revision,0)+1;
+ if p_next->>'organizationId' is distinct from p_org::text or p_next->>'companyId' is distinct from p_company
+   or (p_next->>'revision')::integer is distinct from v_rev then raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+ select x into v_new from jsonb_array_elements(p_next->'versions') x where (x->>'version')::integer=p_version;
+ if v_new is null or v_new#>>'{company,dataClassification}' is distinct from 'synthetic' then raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+ v_state := v_new->>'state'; v_hash := v_new->>'contentHash'; v_review := v_new->'review';
+ if v_hash !~ '^[0-9a-f]{64}$' then raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+ select * into v_old from public.detroid_company_versions where organization_id=p_org and company_id=p_company and version=p_version for update;
+ if exists (select 1 from public.detroid_company_versions o where o.organization_id=p_org and o.company_id=p_company and o.version<>p_version
+    and not exists (select 1 from jsonb_array_elements(p_next->'versions') x where (x->>'version')::integer=o.version and x->>'state'=o.state and x->>'contentHash'=o.content_hash))
+   or (select count(*) from jsonb_array_elements(p_next->'versions'))
+    <> (select count(*) from public.detroid_company_versions o where o.organization_id=p_org and o.company_id=p_company) + (v_old is null)::integer then
+  raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023';
+ end if;
+ if p_action='save' then
+  if v_old is null and (p_version<>1 or exists (select 1 from public.detroid_company_versions o where o.organization_id=p_org and o.company_id=p_company)) then
+   raise exception 'FORK_REQUIRED' using errcode='22023'; end if;
+  if v_old is not null and v_old.state<>'draft' then raise exception 'IMMUTABLE_COMPANY_VERSION' using errcode='42501'; end if;
+  if (v_state='draft' and (v_new->>'lastEditedBy')=v_actor::text and jsonb_typeof(v_review)='null'
+    and (v_new->>'createdBy')=coalesce(v_old.created_by,v_actor)::text) is not true then
+   raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+ elsif p_action='fork' then
+  if v_old is not null or p_version<2 or not exists (select 1 from public.detroid_company_versions o where o.organization_id=p_org
+    and o.company_id=p_company and o.version=p_version-1 and o.state in ('published','archived') and o.content_hash=v_hash) then
+   raise exception 'INVALID_FORK' using errcode='22023'; end if;
+  if (v_state='draft' and (v_new->>'createdBy')=v_actor::text and jsonb_typeof(v_review)='null') is not true then
+   raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+ else
+  if v_old is null then raise exception 'NOT_FOUND' using errcode='42501'; end if;
+  if (v_hash=v_old.content_hash and (v_new->>'createdBy')=v_old.created_by::text and (v_new->>'lastEditedBy')=v_old.last_edited_by::text) is not true then
+   raise exception 'IMMUTABLE_COMPANY_VERSION' using errcode='42501'; end if;
+  if p_action='submit_review' and (v_old.state='draft' and v_state='in_review') is not true then raise exception 'INVALID_COMPANY_TRANSITION' using errcode='22023'; end if;
+  if p_action='review' then
+   if v_old.state<>'in_review' or v_old.decision is not distinct from 'approve' then raise exception 'INVALID_COMPANY_TRANSITION' using errcode='22023'; end if;
+   if v_actor in (v_old.created_by,v_old.last_edited_by) then raise exception 'SEPARATION_OF_DUTIES' using errcode='42501'; end if;
+   if ((v_review->>'reviewerId')=v_actor::text and v_review->>'decision' in ('approve','request_changes')
+     and (v_review->>'decision'<>'approve' or (v_review->>'privacyReviewed')::boolean is true)
+     and v_state=(array['draft','in_review'])[1+(v_review->>'decision'='approve')::integer]) is not true then
+    raise exception 'INCONSISTENT_COMPANY_AGGREGATE' using errcode='22023'; end if;
+  end if;
+  if p_action='publish' and (v_old.state='in_review' and v_old.decision='approve' and v_old.privacy_reviewed and v_state='published') is not true then
+   raise exception 'HUMAN_APPROVAL_REQUIRED' using errcode='42501'; end if;
+  if p_action='archive' and (v_old.state='published' and v_state='archived') is not true then raise exception 'INVALID_COMPANY_TRANSITION' using errcode='22023'; end if;
+ end if;
+ if v_lib is null then insert into public.detroid_company_library values (p_org,p_company,v_rev,p_next,now());
+ else update public.detroid_company_library set revision=v_rev, aggregate=p_next, updated_at=now() where organization_id=p_org and company_id=p_company; end if;
+ if v_old is null then
+  insert into public.detroid_company_versions values (p_org,p_company,p_version,v_state,v_hash,v_actor,v_actor,null,null,null);
+ else
+  update public.detroid_company_versions set state=v_state, content_hash=v_hash, last_edited_by=(v_new->>'lastEditedBy')::uuid,
+   reviewer_id=case when p_action='save' then null when p_action='review' then v_actor else reviewer_id end,
+   decision=case when p_action='save' then null when p_action='review' then v_review->>'decision' else decision end,
+   privacy_reviewed=case when p_action='save' then null when p_action='review' then (v_review->>'privacyReviewed')::boolean else privacy_reviewed end
+   where organization_id=p_org and company_id=p_company and version=p_version;
+ end if;
+ insert into public.detroid_company_audit(organization_id,company_id,sequence,request_id,actor_id,action,version,from_state,to_state,content_hash,fingerprint)
+  values (p_org,p_company,v_rev,p_request_id,v_actor,p_action,p_version,v_old.state,v_state,v_hash,p_fingerprint);
+ return v_rev;
+end $$;
+revoke all on function public.detroid_apply_company_action(uuid,text,integer,text,integer,text,text,jsonb) from public, anon;
+grant execute on function public.detroid_apply_company_action(uuid,text,integer,text,integer,text,text,jsonb) to authenticated;
+
 -- Pending before any real migration (BLOCKED):
 -- * Participant flows use the detroid_service_* functions (service_role, p_actor from getUser()).
 --   The server must never forward the raw aggregate/journal to the browser.

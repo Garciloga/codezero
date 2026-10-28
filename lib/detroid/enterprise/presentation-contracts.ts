@@ -75,6 +75,15 @@ export const ENTERPRISE_PRESENTATION_CONTRACTS: readonly PresentationContract[] 
     presentation: ["'needs_changes' is formative feedback, not a failing grade"],
   },
   {
+    id: 'enterprise.company-library',
+    producer: 'lib/detroid/enterprise/company-library.ts#companyLibraryService',
+    payloadType: 'CompanyReceipt',
+    versioning: {kind: 'unversioned', gap: 'Receipt and resolved SimulatedCompany are untagged.'},
+    audience: "Organization-wide laboratory 'edit', 'review' or 'publish'; 'read' to resolve a published snapshot.",
+    privacy: ["fictional companies only (dataClassification 'synthetic'); a different person must approve with a privacy review"],
+    presentation: ['show the reviewer step as required before use; published versions are read-only (edit = new version)'],
+  },
+  {
     id: 'enterprise.editorial-receipt',
     producer: 'lib/detroid/enterprise/versioning.ts#editorialService',
     payloadType: 'EditorialReceipt',

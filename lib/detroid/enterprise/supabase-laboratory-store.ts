@@ -4,6 +4,7 @@ import type {SealedTeamReviewFacts, SealedTeamReviewSource} from './team-recomme
 import type {EditorialAggregate, EditorialJournalRepository, EditorialVersion} from './versioning.ts';
 import type {PublishedCorporateScenarioSource} from './team-simulation.ts';
 import type {ScopedResource} from './contracts.ts';
+import type {CompanyAggregate, CompanyLibraryRepository, CompanyScope} from './company-library.ts';
 import type {MonthlyLaboratoryFacts, SealedCorporateAnalyticsSource} from './analytics.ts';
 
 /**
@@ -33,7 +34,8 @@ const KNOWN = new Set([
   'COHORT_SEALED', 'INCONSISTENT_TEAM_AGGREGATE', 'EVALUATION_REVIEW_DENIED', 'EVALUATION_ALREADY_SUBMITTED',
   'INVALID_TEAM_REQUEST', 'INVALID_EVALUATION_REQUEST', 'INVALID_REVIEW_REQUEST', 'SCENARIO_NOT_PUBLISHED',
   'INVALID_EDITORIAL_REQUEST', 'INCONSISTENT_EDITORIAL_AGGREGATE', 'IMMUTABLE_EDITORIAL_VERSION', 'INVALID_EDITORIAL_TRANSITION',
-  'SEPARATION_OF_DUTIES', 'HUMAN_APPROVAL_REQUIRED', 'FORK_REQUIRED', 'INVALID_FORK', 'SEAL_TEAMS_OPEN', 'SEAL_PERIOD_OPEN',
+  'SEPARATION_OF_DUTIES', 'HUMAN_APPROVAL_REQUIRED', 'FORK_REQUIRED', 'INVALID_FORK', 'SEAL_TEAMS_OPEN', 'SEAL_PERIOD_OPEN', 'INVALID_COMPANY_REQUEST',
+  'INCONSISTENT_COMPANY_AGGREGATE', 'IMMUTABLE_COMPANY_VERSION', 'INVALID_COMPANY_TRANSITION',
 ]);
 function fail(code: string): never { throw new Error(code); }
 /** Map DB errors to service codes without leaking SQL text; unknown errors fail closed. */
@@ -278,6 +280,38 @@ export function supabaseSealedAnalyticsSource(serviceDb: LaboratoryDbClient, act
       if (typeof data !== 'object' || Array.isArray(data)) fail('ANALYTICS_UNAVAILABLE');
       // Shape, tenancy and time window are re-validated by aggregateFacts in analytics.ts.
       return data as MonthlyLaboratoryFacts;
+    },
+  };
+}
+
+/** Fictional company library with the user's JWT (RLS: organization-wide lab read). */
+export function supabaseCompanyLibraryRepository(db: LaboratoryDbClient): CompanyLibraryRepository {
+  const FALLBACK = 'COMPANY_STORE_UNAVAILABLE';
+  async function load(r: CompanyScope): Promise<CompanyAggregate | null> {
+    if (!r || !ID.test(r.organizationId) || !ID.test(r.companyId)) fail('INVALID_COMPANY_SCOPE');
+    const {data, error} = await db.from('detroid_company_library').select('aggregate')
+      .eq('organization_id', r.organizationId).eq('company_id', r.companyId).maybeSingle();
+    if (error) dbError(error, FALLBACK);
+    const value = data === null || data === undefined ? null : (data as Record<string, unknown>).aggregate;
+    if (value === null || value === undefined) return null;
+    if (typeof value !== 'object' || Array.isArray(value)) fail(FALLBACK);
+    const agg = value as CompanyAggregate;
+    if (agg.organizationId !== r.organizationId || agg.companyId !== r.companyId) fail(FALLBACK);
+    return structuredClone(agg);
+  }
+  return {
+    read: load,
+    async transaction<T>(r: CompanyScope, work: (current: CompanyAggregate | null) => Promise<{next: CompanyAggregate; receipt: T}>): Promise<T> {
+      const current = await load(r);
+      const {next, receipt} = await work(current ? structuredClone(current) : null);
+      const step = newStep(current, next as never, FALLBACK);
+      if (!step) return receipt;
+      const event = next.audit[next.audit.length - 1];
+      if (next.organizationId !== r.organizationId || next.companyId !== r.companyId) fail(FALLBACK);
+      await callRevision(db, 'detroid_apply_company_action', {p_org: r.organizationId, p_company: r.companyId, p_version: event.version,
+        p_action: event.action, p_expected_revision: step.revision - 1, p_request_id: step.requestId, p_fingerprint: step.fingerprint, p_next: next},
+        step.revision, FALLBACK);
+      return receipt;
     },
   };
 }

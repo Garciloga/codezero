@@ -11,15 +11,16 @@ import {teamRecommendationService} from '../lib/detroid/enterprise/team-recommen
 import {corporateEvaluationService} from '../lib/detroid/enterprise/evaluation.ts';
 import {editorialService} from '../lib/detroid/enterprise/versioning.ts';
 import {corporateAnalyticsService} from '../lib/detroid/enterprise/analytics.ts';
+import {companyLibraryService} from '../lib/detroid/enterprise/company-library.ts';
 import {supabaseTeamJournalRepository, supabaseEvaluationRepository, supabaseSealedTeamReviewSource,
   supabaseParticipantTeamJournalRepository, supabaseParticipantEvaluationRepository, supabaseParticipantAssignmentSource,
   supabaseEditorialRepository, supabasePublishedScenarioSource, supabaseParticipantPublishedScenarioSource,
-  supabaseSealedAnalyticsSource} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
+  supabaseSealedAnalyticsSource, supabaseCompanyLibraryRepository} from '../lib/detroid/enterprise/supabase-laboratory-store.ts';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const ORG = id(1), ORG_B = id(2), TEAM = id(11), TEAM_B = id(21);
 const ADMIN = id(101), LEAD = id(102), ANALYST = id(103), MANAGER = id(104), OUTSIDER = id(201);
-const CASTS = {p_version: 'integer', p_scenario: 'text', p_actor: 'uuid', p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
+const CASTS = {p_company: 'text', p_version: 'integer', p_scenario: 'text', p_actor: 'uuid', p_org: 'uuid', p_team: 'uuid', p_participant: 'uuid', p_seats: 'uuid[]', p_next: 'jsonb',
   p_expected_revision: 'integer', p_assignment: 'text', p_action: 'text', p_request_id: 'text', p_fingerprint: 'text', p_month: 'text'};
 
 let db;
@@ -292,4 +293,39 @@ test('org analytics: seal in SQL, then the real analytics service emits only k-s
   for (const secret of [...people, 'aug_1', TEAM]) assert.ok(!json.includes(secret), secret);
   // A team-scoped reviewer cannot reach organization analytics.
   await assert.rejects(corporateAnalyticsService({access, source: supabaseSealedAnalyticsSource(clientFor(null), MANAGER)}).report(MANAGER, ORG, '2026-08'), /NOT_FOUND/);
+});
+
+test('fictional company library: full lifecycle through SQL; DB refuses bypasses', async () => {
+  const {access} = teamService(ADMIN);
+  const svcFor = u => companyLibraryService({repository: supabaseCompanyLibraryRepository(clientFor(u)), access, clock: () => new Date().toISOString()});
+  // ADMIN authors; a second admin approves (separation of duties).
+  const ADMIN2 = id(150);
+  await db.query('insert into auth.users values ($1)', [ADMIN2]); await db.query(`insert into public.profiles values ($1,'active')`, [ADMIN2]);
+  await db.query(`insert into public.organization_memberships values ($1,$2,'admin',true)`, [ORG, ADMIN2]);
+  const req = (rev, rid, version = 1) => ({organizationId: ORG, companyId: 'andina', version, expectedRevision: rev, requestId: rid});
+  const input = {name: 'Ficticia Andina', sector: 'Logística', context: 'Empresa ficticia que distribuye repuestos en tres regiones.',
+    challenges: ['Retrasos en entregas'], resources: ['Equipo de soporte de 5 personas'], objectives: ['Reducir quejas un 20 %']};
+  await svcFor(ADMIN).save(ADMIN, req(0, 'cs1'), input);
+  await svcFor(ADMIN).submitForReview(ADMIN, req(1, 'csub'));
+  await assert.rejects(svcFor(ADMIN).review(ADMIN, req(2, 'cself'), 'approve', true), /SEPARATION_OF_DUTIES/);
+  await svcFor(ADMIN2).review(ADMIN2, req(2, 'crev'), 'approve', true);
+  const pub = await svcFor(ADMIN2).publish(ADMIN2, req(3, 'cpub'));
+  assert.equal(pub.state, 'published');
+  assert.equal((await svcFor(ADMIN).resolve(ADMIN, ORG, {companyId: 'andina', version: 1, contentHash: pub.contentHash})).name, 'Ficticia Andina');
+  // A team-scoped grant is not organization-wide read: blocked in TS, and RLS hides the row too.
+  await assert.rejects(svcFor(MANAGER).resolve(MANAGER, ORG, {companyId: 'andina', version: 1, contentHash: pub.contentHash}), /NOT_FOUND/);
+  assert.equal(await supabaseCompanyLibraryRepository(clientFor(MANAGER)).read({organizationId: ORG, companyId: 'andina'}), null);
+  // Direct RPC bypass attempts (as if TS were skipped): self-approval and tampering a published version.
+  const rpc = (u, action, rev, rid, next) => clientFor(u).rpc('detroid_apply_company_action', {p_org: ORG, p_company: 'andina', p_version: 1,
+    p_action: action, p_expected_revision: rev, p_request_id: rid, p_fingerprint: 'z'.repeat(32), p_next: next});
+  const stored = (await db.query(`select aggregate from public.detroid_company_library where company_id='andina'`)).rows[0].aggregate;
+  const tampered = structuredClone(stored); tampered.revision = 5;
+  tampered.versions[0].contentHash = 'a'.repeat(64); tampered.versions[0].state = 'published';
+  const {error: e1} = await rpc(ADMIN, 'publish', 4, 'tamper', tampered);
+  assert.match(e1.message, /IMMUTABLE_COMPANY_VERSION|HUMAN_APPROVAL_REQUIRED/);
+  const {error: e2} = await rpc(LEAD, 'archive', 4, 'learner', {...stored, revision: 5});
+  assert.match(e2.message, /NOT_FOUND/);
+  await assert.rejects(db.query(`update public.detroid_company_versions set content_hash=$1 where company_id='andina'`, ['b'.repeat(64)]), /IMMUTABLE_EDITORIAL_VERSION/);
+  const audit = (await db.query(`select action, actor_id from public.detroid_company_audit where company_id='andina' order by sequence`)).rows;
+  assert.deepEqual(audit.map(a => [a.action, a.actor_id]), [['save', ADMIN], ['submit_review', ADMIN], ['review', ADMIN2], ['publish', ADMIN2]]);
 });
