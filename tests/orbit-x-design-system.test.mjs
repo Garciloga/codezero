@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import {fileURLToPath} from "node:url";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 
@@ -76,7 +77,7 @@ test("F1 read-only auditor detects only cross-file differing declarations", asyn
   assert.equal(data.important,1);
   assert.equal(data.collisionCandidates,1);
   assert.equal(data.hotspots[0].property,"color");
-  const graph = auditRepository(new URL("..",import.meta.url).pathname);
+  const graph = auditRepository(fileURLToPath(new URL("../", import.meta.url)));
   assert.ok(graph.directLayoutImports>=44);
   assert.ok(graph.cssImports>=24);
 });
@@ -170,7 +171,7 @@ test("F1 WCAG contrast math is deterministic and rejects unsupported colors", as
 test("F1 approved Executive light/dark palette passes 12 contrast gates", async () => {
   const {loadExecutivePalette, auditExecutiveContrast} =
     await import("../scripts/orbit-x-contrast-audit.mjs");
-  const loaded = loadExecutivePalette(new URL("..", import.meta.url).pathname);
+  const loaded = loadExecutivePalette(fileURLToPath(new URL("../", import.meta.url)));
   const result = auditExecutiveContrast(loaded);
   assert.equal(result.total, 12);
   assert.equal(result.passed, 12, JSON.stringify(result.checks.filter((item) => !item.pass)));
@@ -182,7 +183,7 @@ test("F1 approved Executive light/dark palette passes 12 contrast gates", async 
 test("F1 contrast audit catches regressions instead of always reporting PASS", async () => {
   const {loadExecutivePalette, auditExecutiveContrast} =
     await import("../scripts/orbit-x-contrast-audit.mjs");
-  const loaded = loadExecutivePalette(new URL("..", import.meta.url).pathname);
+  const loaded = loadExecutivePalette(fileURLToPath(new URL("../", import.meta.url)));
   const broken = auditExecutiveContrast({
     ...loaded,
     colors: {...loaded.colors, mutedLight: loaded.colors.cardLight}
@@ -238,4 +239,11 @@ test("F1 print and user high contrast remove elevation without hiding content", 
   assert.match(css, /@media print\s*\{[\s\S]*?box-shadow:\s*none/);
   assert.match(css, /@media \(forced-colors: active\)\s*\{[\s\S]*?outline-color:\s*Highlight/);
   assert.doesNotMatch(css, /!important/);
+});
+
+
+test("F1 test harness resolves real filesystem paths with fileURLToPath", () => {
+  const root = fileURLToPath(new URL("../", import.meta.url));
+  assert.ok(typeof root === "string" && root.length > 2);
+  assert.match(readFileSync(new URL("../app/layout.tsx", import.meta.url), "utf8"), /orbit-x-design-system\.css/);
 });

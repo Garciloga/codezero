@@ -91,3 +91,10 @@
 - Las preferencias personalizadas pueden ser inseguras: este auditor las **reporta**, no fuerza colores sin autorización. No se modifica la lógica de cuentas, el editor de paletas ni datos de usuarios.
 - Avance F1 estimado: **65% (+10 pp sobre 55%)**, sin modificar la métrica global Orbit X.
 - Pendiente ejecutar suite completa y revisar CSS calculado en PC/Android, y reconciliar rama del PR #285 con #284.
+### Compatibilidad con Windows y preflight por SHA (continuación 5)
+
+- Los tests F1 reemplazan tres usos de `new URL(...).pathname` por `fileURLToPath(new URL(...))`, compatible con rutas Windows/PowerShell y caracteres escapados; prueba de regresión para resolver correctamente la raíz del proyecto.
+- Comparación de GitHub basada en SHA original `22ba9176203ed9fb70023a228a993e559875f3e1`: maestro #284 en `1266564ae74e5a4631c225fb92cedc38342500b3` (39 commits, 20 archivos modificados), rama F1 en `7e033ec9c6e88a9fbb6faf639eea0d8e0a454c87` (8 commits, 7 archivos). **0 archivos con ruta coincidente**. Es un snapshot: no garantiza ausencia de conflictos semánticos/CSS en ejecución y caduca con nuevos commits.
+- Comprobación funcional aislada del contenido JS real a través de V8, no suite Node: **6/6 contratos del contraste y 6/6 del auditor CSS PASS**. Las 22 comparaciones custom PASS se realizaron sobre una paleta artificial válida; al simular texto secundario igual al fondo se detectaron 2 fallas correctamente.
+- La suite completa F1 sigue pendiente de `node --test` en un checkout. Se preparan **22 pruebas**; no se declaran PASS sin ejecutarlas.
+- El avance del Frente 1 se mantiene **65% (+10 pp desde 55%)** para no confundir pruebas aisladas con certificación global.
