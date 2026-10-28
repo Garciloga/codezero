@@ -70,3 +70,13 @@
 - Permanecen intactos los tokens Executive claro/oscuro, la personalización, botones y los estilos de foco. Se incorpora regresión de presencia del reemplazo y ausencia del bloque anterior.
 - No se modifica `app/design-system-20261022.css`: sus reglas existentes sirven de fallback y requieren pruebas de cascada antes de su consolidación.
 - El ajuste no modifica estilos ni componentes de Prisma, Analytics, navegación móvil o Android.
+## Continuación 4 — contraste oficial y radio semántico
+
+- `app/orbit-x-design-system.css`: `--ox-radius-card` ahora reutiliza `--radio-tarjeta` de `lib/vivo-design.ts` (20px), en vez de mantener otro número independiente. Ninguna regla nueva toca el logo.
+- `scripts/orbit-x-contrast-audit.mjs`: verificador de solo lectura, sin dependencias ni Actions, que lee colores oficiales `mobile/shared/executive-tokens.json` y colores reales del foco en `app/design-system-20261022.css`.
+- 12 comparaciones de luminancia sRGB / WCAG: 10 para texto normal (mínimo 4.5:1) y 2 para indicador de foco no textual (mínimo 3:1); cubre claro y oscuro, canvas y tarjetas, textos principales/secundarios y acciones.
+- Comprobación de datos reales de GitHub en este corte: **12/12 PASS**. No implica que una paleta personalizada o un componente renderizado tenga ese contraste.
+- Añadidos cuatro contratos Node: reutilización de radio, matemáticas WCAG, 12 pares oficiales y simulación de fallo cuando un muted coincide con el fondo. Total F1: **17 tests** escritos.
+- Ejecución en checkout: `node scripts/orbit-x-contrast-audit.mjs --json` y `node --test tests/orbit-x-design-system.test.mjs`.
+- Avance operativo estimado exclusivo F1: **55 % (+10 pp vs. 45 %)**. No cambia el avance global del PR #284.
+- Bloqueos: ejecución de Node sobre checkout completo, CSS calculado en browser, custom palette, Android WebView y reconciliación con avances concurrentes del maestro.

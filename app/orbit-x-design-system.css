@@ -10,7 +10,7 @@ html[data-design="vivo"] .vivo-content {
   --ox-ink-secondary: var(--vivo-muted);
   --ox-surface: var(--vivo-surface);
   --ox-line: color-mix(in srgb, var(--ox-ink) 16%, var(--ox-surface));
-  --ox-radius-card: 19px;
+  --ox-radius-card: var(--radio-tarjeta, 20px);
   --ox-shadow-card:
     0 2px 5px color-mix(in srgb, var(--ox-ink) 7%, transparent),
     0 14px 34px -21px color-mix(in srgb, var(--ox-ink) 26%, transparent);

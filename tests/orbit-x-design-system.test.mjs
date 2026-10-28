@@ -147,3 +147,46 @@ test("F1 removes only the shadow/border duplicate from Executive legacy layer", 
   assert.match(orbit, /border-color:\s*var\(--ox-line\)/);
   assert.match(orbit, /box-shadow:\s*var\(--ox-shadow-card\)/);
 });
+
+
+test("F1 reuses the canonical card radius without changing the Garciloga mark", () => {
+  const css = read("app/orbit-x-design-system.css");
+  const tokens = read("lib/vivo-design.ts");
+  assert.match(tokens, /"--radio-tarjeta":\s*"20px"/);
+  assert.match(css, /--ox-radius-card:\s*var\(--radio-tarjeta,\s*20px\)/);
+  assert.doesNotMatch(css, /\.vivo-logo|\.g-brand-motion|\.brand-logo/);
+});
+
+test("F1 WCAG contrast math is deterministic and rejects unsupported colors", async () => {
+  const {luminance, contrastRatio} = await import("../scripts/orbit-x-contrast-audit.mjs");
+  assert.equal(luminance("#000000"), 0);
+  assert.equal(luminance("#FFFFFF"), 1);
+  assert.ok(Math.abs(contrastRatio("#000000", "#ffffff") - 21) < 1e-8);
+  assert.equal(contrastRatio("#142b24", "#142b24"), 1);
+  assert.throws(() => contrastRatio("transparent", "#ffffff"), TypeError);
+  assert.throws(() => contrastRatio("#fff", "#ffffff"), TypeError);
+});
+
+test("F1 approved Executive light/dark palette passes 12 contrast gates", async () => {
+  const {loadExecutivePalette, auditExecutiveContrast} =
+    await import("../scripts/orbit-x-contrast-audit.mjs");
+  const loaded = loadExecutivePalette(new URL("..", import.meta.url).pathname);
+  const result = auditExecutiveContrast(loaded);
+  assert.equal(result.total, 12);
+  assert.equal(result.passed, 12, JSON.stringify(result.checks.filter((item) => !item.pass)));
+  assert.equal(result.failed, 0);
+  assert.equal(result.checks.filter((item) => item.minimum === 4.5).length, 10);
+  assert.equal(result.checks.filter((item) => item.minimum === 3).length, 2);
+});
+
+test("F1 contrast audit catches regressions instead of always reporting PASS", async () => {
+  const {loadExecutivePalette, auditExecutiveContrast} =
+    await import("../scripts/orbit-x-contrast-audit.mjs");
+  const loaded = loadExecutivePalette(new URL("..", import.meta.url).pathname);
+  const broken = auditExecutiveContrast({
+    ...loaded,
+    colors: {...loaded.colors, mutedLight: loaded.colors.cardLight}
+  });
+  assert.ok(broken.failed >= 1);
+  assert.ok(broken.checks.some((item) => item.label === "light muted / card" && !item.pass));
+});
