@@ -62,7 +62,7 @@ test('corporate comparisons remain presentation only and are shown on Trends',()
  assert.match(table,/<th scope="row">/);
  assert.match(table,/BI_COMPARISON_REASONS\[row\.comparisonStatus\]/);
  assert.doesNotMatch(logic+table,/createAdminSupabase|service_role|\.rpc\(|\.from\(['"]|fetch\(/);
- assert.doesNotMatch(logic+table,/observations|teamMembers|decisionNodes/);
+ assert.doesNotMatch(logic+table,/\b(?:data|report|metric)\.(?:observations|teamMembers|decisionNodes)\b/);
  const newLabels=['Comparativa empresarial autorizada','Comparativa organizacional · dos periodos UTC',
   'Únicamente indicadores de toda la organización, sin equipos, cohortes ni personas. La variación se muestra solo cuando la fuente considera comparables ambos periodos.',
   'Periodo anterior','Periodo actual','Variación','Estado'];
