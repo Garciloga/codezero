@@ -71,7 +71,8 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
   'tests/p0-advanced-route-guards.test.mjs',
   'tests/p0-stripe-test-coupon.test.mjs',
   'tests/p0-stripe-coupon-route-guards.test.mjs',
-  'tests/p0-manual-gate-status.test.mjs']);
+  'tests/p0-manual-gate-status.test.mjs',
+  'tests/p0-strict-timestamp.test.mjs']);
  if(full){
   if(!deps||!lockfile){
    evidence.results.push({check:'TypeScript project',status:'BLOCKED',reason:'Dependencies missing; run npm ci in isolated local checkout'});
