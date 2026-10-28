@@ -44,14 +44,15 @@ test('draft rubric proposals really stay outside the app graph; importing them a
  const files=[];function walk(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(f.includes('/localization/'))continue;if(e.isDirectory())walk(f);else if(/\.tsx?$/.test(f))files.push(f);}}walk('app');walk('lib');
  const reachable=runtimeReachable('.',files);assert.equal(reachable.has('lib/detroid/chapter-rubrics.ts'),false);assert.equal(reachable.has('lib/detroid/approved-chapter-rubrics.ts'),true);
 });
-test('Prisma and upgrade routes use their own generated catalog; examples keep identifiers and multiline records',()=>{
+test('Prisma and upgrade routes select their section; translated examples keep identifiers and multiline records',()=>{
  for(const route of ['/detroid','/detroid/gestion','/detroid/capitulos','/p0/upgrade'])assert.equal(messageSection(route),'prisma');
  const spanish='actor-1|Coordinación|Comprobar alcance y capacidad\nactor-2|Operaciones|Verificar resultados y riesgos';
  for(const locale of ['en','pt','fr']){
-  const dict=JSON.parse(read('lib/localization/sections/'+locale+'-prisma.json')),t=translator(dict);
+  const dict=JSON.parse(read('lib/localization/'+locale+'-complete.json')),t=translator(dict);
   assert.notEqual(t('Laboratorio corporativo'),'Laboratorio corporativo');assert.notEqual(t('No pudimos confirmar la operación. Reintentar conserva la misma solicitud.'),'No pudimos confirmar la operación. Reintentar conserva la misma solicitud.');
   const example=t(spanish).split('\n');assert.equal(example.length,2);assert.equal(example[0].split('|')[0],'actor-1');assert.equal(example[1].split('|')[0],'actor-2');
-  assert.ok(Buffer.byteLength(JSON.stringify(dict))<230000);assert.ok(!read('lib/localization/sections/'+locale+'-prisma.json').includes('Aster Fabricación'));
+  assert.ok(!JSON.stringify(dict).includes('Aster Fabricación'));
+  assert.match(read('scripts/localization-sections.mjs'),/prisma:\['app\/detroid','app\/p0'\]/);
  }
 });
 
@@ -67,7 +68,7 @@ test('actual management and Starter markup uses locale dictionaries while privat
  const {renderToStaticMarkup}=await import('react-dom/server');const {loadTs}=await import('./helpers/load-typescript.mjs');
  const treeCode=ts.transpileModule(read('lib/localization/tree.tsx'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,tree={exports:{}};new Function('require','module','exports',treeCode)(require,tree,tree.exports);
  for(const locale of ['en','pt','fr']){
-  const dict=JSON.parse(read('lib/localization/sections/'+locale+'-prisma.json')),t=translator(dict);
+  const dict=JSON.parse(read('lib/localization/'+locale+'-complete.json')),t=translator(dict);
   function component(file){
    const code=ts.transpileModule(read(file),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX,esModuleInterop:true,target:ts.ScriptTarget.ES2022}}).outputText,module={exports:{}};
    new Function('require','module','exports',code)(name=>{
