@@ -70,7 +70,7 @@ test("F1 cards expose keyboard focus regardless of animation setting", () => {
 test("F1 read-only auditor detects only cross-file differing declarations", async () => {
   const {scanDeclarations, analyzeSources, auditRepository} = await import("../scripts/orbit-x-style-audit.mjs");
   const a = ".card {color:#111; border-radius:12px}";
-  const b = ".card {color:#fff; border-radius:12px !important}";
+  const b = ".card {color:#fff !important; border-radius:12px}";
   assert.equal(scanDeclarations(a,"old.css").length,2);
   const data = analyzeSources([{filename:"old.css",content:a},{filename:"new.css",content:b}]);
   assert.equal(data.important,1);
