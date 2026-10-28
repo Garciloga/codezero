@@ -6,13 +6,13 @@
 import {PGlite} from '@electric-sql/pglite';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {qaGrantWindow} from './p0-qa-fixtures.mjs';
 
 const db=new PGlite();
 const uuid=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const owner=uuid(1),manager=uuid(2),learner=uuid(3),outsider=uuid(4),inactive=uuid(5);
 const org=uuid(20),closedOrg=uuid(21),grantId=uuid(30),teamGrantId=uuid(31);
-const startsAt=new Date(Date.now()-60000).toISOString();
-const endsAt=new Date(Date.now()+30*86400000).toISOString();
+const {startsAt,endsAt}=qaGrantWindow();
 const query=(sql,args=[])=>db.query(sql,args);
 const expectDenied=async (description,action,expected)=>{
  if(typeof expected!=='string'||!expected.trim())throw Error('EXPECTED_SQL_ERROR_REQUIRED');
