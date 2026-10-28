@@ -32,14 +32,14 @@ Escala: **Implementado** (lógica completa con pruebas) · **Parcial** (existe, 
 | 5 | Participación por equipos y puestos | Implementado + SQL | `team-simulation.ts`, `role-coverage.ts`, draft SQL | Revisión DBA, concurrencia real |
 | 6 | Permisos por organización, rol y equipo | Implementado + SQL | `access.ts`, `lab_may_actor` | Revisión DBA |
 | 7 | Evaluación humana de entregables | Implementado + SQL | `evaluation.ts`, RPCs de entrega y revisión | Revisión DBA |
-| 8 | Analítica agregada con privacidad | **Parcial** | `analytics.ts` (k=5) | Fuente SQL sellada `SealedCorporateAnalyticsSource` |
+| 8 | Analítica agregada con privacidad | Implementado + SQL | `analytics.ts` (k=5), `detroid_seal_org_analytics` (hechos materializados) | Revisión DBA (cerrado el 27 oct: antes era Parcial) |
 | 9 | Recomendaciones formativas por equipo | Implementado + SQL | `team-recommendations.ts` v1/v2, `detroid_sealed_team_reviews` | Revisión DBA |
 | 10 | Contratos para dashboards empresariales | **Parcial** | `contracts.ts`, `CorporateAnalyticsReport`, `TeamRecommendationReport` | Índice versionado de contratos para el maestro 4 |
 
 ## Resumen
 
 - Competencias: 6 implementados, 3 parciales, 1 falta.
-- Corporativo: 7 implementados (5 con SQL draft), 3 parciales.
+- Corporativo: 8 implementados (6 con SQL draft), 2 parciales.
 - Ninguno expuesto a usuarios; ninguno pasó por CI oficial; el SQL sigue en `supabase/drafts`.
 
 ## Prioridades sugeridas
