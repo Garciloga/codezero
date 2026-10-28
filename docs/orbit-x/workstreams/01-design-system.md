@@ -218,3 +218,11 @@ Se amplió `tests/orbit-x-design-system.test.mjs` para exigir orden de hojas, au
 - Foco visible de 3px en enlaces, botones, inputs, selects, textarea, summary, roles ARIA button/tab/switch y tabindex, limitado a .vivo-content. No se modifica logo ni páginas públicas.
 - Dos contratos nuevos sobre foco y reduced-motion / forced-colors. Total redactados: 40.
 - Sigue sin ejecutarse la suite Node nativa, build Next o CSS calculado en PC/Android. F1 permanece **94% (+0 pp)**, PR DRAFT sin fusión ni despliegue.
+
+## Continuación 16 — prueba Chromium de CSS calculado y teclado
+
+- Se preparó `scripts/orbit-x-browser-focus-check.mjs` como smoke reproducible sin backend, ejecutable en checkout con Playwright Chromium ya instalado: `node scripts/orbit-x-browser-focus-check.mjs`. Usa `CODEZERO_BROWSER_EXECUTABLE` opcional para el binario.
+- Comprobación local aislada ejecutada con **Chromium real por Playwright Python** y CSS Orbit X cotejado byte a byte mediante FNV-1a con `app/orbit-x-design-system.css` del commit `fcb5899bfd27f74299dae0694a36bebae810b3c3`: **12/12 PASS** a 1 viewport en foco de tarjeta, botón, input, tab, link; foco fuera del workspace; temas claro/oscuro; reduced-motion; forced-colors. Orden Tab nativo comprobado adicionalmente: Sidebar→Card→Button→Input→Tab→Link→Public.
+- Esta prueba de navegador es un fixture aislado: **NO es la plataforma Next.js completa** ni Android WebView. El script Node nuevo requiere ejecución en checkout con `@playwright/test` y Chromium y todavía no se ha ejecutado como Node; el script fuente se añade para reproducir un smoke similar en ambos anchos (375/1280).
+- Pendiente: ejecución Node nativa de 40 contratos, script de navegador en checkout, `npm run typecheck`, build Next y QA final en app real. **F1 se mantiene 94% (+0 pp)** por prudencia hasta resultados completos.
+- No se modificó el logo, prod, Stripe ni Supabase; PR #285 sigue DRAFT, sin fusión/despliegue.
