@@ -7,6 +7,12 @@ if ! command -v node >/dev/null 2>&1; then
   echo 'BLOCKED: Node.js is required for the F3 source and behavior suite.' >&2
   exit 2
 fi
+# The Kotlin test skips when kotlinc is absent. For the complete gate, fail
+# closed rather than reporting a green aggregate with a skipped native test.
+if ! command -v kotlinc >/dev/null 2>&1 || ! command -v java >/dev/null 2>&1; then
+  echo 'BLOCKED: Kotlin compiler and Java runtime required for the full F3 gate.' >&2
+  exit 2
+fi
 # This runs against actual repository sources. Run npm ci locally first when
 # dependencies (including TypeScript) are not installed.
 node --test \
