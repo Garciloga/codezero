@@ -41,3 +41,10 @@ test('replay requires identical active reservation and request is globally uniqu
  assert.match(sql,/r\.grant_id=p_grant_id and r\.user_id=p_actor and r\.plan_name=p_plan/);
  assert.match(sql,/DISCOUNT_CHECKOUT_REQUEST_CONFLICT/);
 });
+
+
+test('reservation lifetime is capped at both 15 minutes and grant expiry',()=>{
+ assert.match(sql,/least\(present_time\+interval '15 minutes',coalesce\(g\.expires_at,'infinity'::timestamptz\)\)/);
+ assert.match(sql,/g\.expires_at<=present_time/);
+ assert.match(sql,/constraint p0_checkout_reservation_window check \(expires_at > created_at\)/);
+});
