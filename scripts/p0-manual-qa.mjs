@@ -63,7 +63,9 @@ const protectedChanges=diff===null?[]:diff.split('\n').filter(p=>
  p==='app/api/stripe/webhook/route.ts'||p.startsWith('app/api/stripe/webhooks/'));
 results.push({gate:'No production Stripe or migration changes',status:diff===null?'BLOCKED':protectedChanges.length?'FAIL':'PASS',
  protectedChanges});
-const unresolved=['Disposable PostgreSQL execution and RLS','TypeScript/build with full checkout dependencies',
+const unresolved=['Disposable PostgreSQL execution and RLS',
+ 'Real 20-client PostgreSQL reservation contention on a disposable local cluster',
+ 'TypeScript/build with full checkout dependencies',
  'Stripe Test payment and webhook reconciliation','Prisma #262 server-only entitlement integration',
  'Desktop and Android end-to-end QA','GitHub CI/Security/Release exact-SHA certification'];
 const {summary,exitCode,arrivalEligible}=manualGateStatus(results,unresolved);
