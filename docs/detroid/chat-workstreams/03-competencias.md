@@ -614,3 +614,18 @@ Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere inte
 **Pendiente:** lectura servidor de los perfiles de puesto publicados por organización (hoy se usan `DEFAULT_JOB_PROFILES` en pruebas) y exposición en una ruta.
 
 **Corrección (mismo día):** el commit `b5296b2` se publicó con **383/384**, no 384/384 como decía la línea anterior. La prueba del índice de contratos solo reconocía `contractVersion` literal o una constante concreta, y `position-routes` usa su propia constante. Ahora la prueba resuelve el valor declarado de cualquier constante nombrada (sigue fallando si el valor difiere). Tras la corrección: **384/384**.
+
+## Maestro 3 · 27 oct 2026 — evolución longitudinal (punto 9 de la auditoría)
+
+**Antes:** no había ningún módulo. Existía `lib/assessment-90day-comparison.ts`, que compara **dos** momentos promediando puntajes revisados; no se duplica: aquí se trata de una serie de niveles canónicos.
+
+**Nuevo:** `lib/detroid/competency-evolution.ts` → `competencyEvolution` (`contractVersion 1`, `kind 'competency_level_evolution'`, `visibility 'owner_private'`).
+- Cortes mensuales (máx. 24); el mes en curso se corta en "ahora" y no se aceptan meses que aún no empiezan.
+- Cada punto recalcula el `competencyProfile` existente con esa fecha, así que coincide exactamente con lo que el sistema habría mostrado ese día (la prueba lo verifica punto por punto). Sin segunda matriz ni puntaje nuevo.
+- Cada cambio de nivel trae su dirección y las evidencias observadas en ese intervalo que lo explican; una bajada por error crítico queda trazada.
+- Una persona y un contexto: evidencia de otra persona, de otro contexto o con id duplicado aborta la proyección (no se filtra).
+- Garantías: descriptivo; sin pronósticos, clasificación de personas, afirmaciones causales ni inferencias laborales.
+
+**Pruebas:** `tests/detroid-competency-evolution.test.mjs` **6/6**. Hallazgo durante el ciclo: el primer diseño recortaba meses futuros a "ahora" y repetía puntos; ahora los rechaza. Añadido al índice de contratos del maestro 4. Suite Detroid **390/390**, `tsc` 0 errores (verificado antes del commit).
+
+**Pendiente:** lector servidor de evidencia por persona y contexto (hoy solo pruebas) y exposición en una ruta.
