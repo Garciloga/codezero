@@ -578,4 +578,13 @@ Frente 04 publicó `detroid.enterprise.team-recommendations/v1` (commit `05b7420
 - Una sugerencia de equipo **no** es evidencia: no entra en pasaporte, gemelo ni cobertura verificada. Como mucho, señal candidata (`evidence-candidates`) sujeta a revisión humana.
 - Agregados de equipo nunca vuelven a perfiles individuales (evita reidentificación).
 
-Estado: **documentado, sin implementación**. Conectar requiere integrar ambas ramas en un mismo árbol y ejecutar las dos suites juntas.
+Estado: **implementado en esta rama; no conectado a 04**. Conectar requiere integrar ambas ramas en un mismo árbol y ejecutar las dos suites juntas.
+
+### Implementación `competency-catalog-port.ts` (contrato `detroid.competencies.catalog-port/v1`)
+- `MATRIX_REVISION`: huella SHA-256 (32 hex) de las claves de `COMPETENCIES` en `lib/competency-matrix.ts`; cambia si la matriz cambia. No hay copia de la matriz.
+- `createCompetencyCatalogPort(catalog, organizationId, now)`: exige snapshot completo de la misma organización, revisión válida y lectura de ≤2 min (mismo criterio que `learning-recommendations`). Cualquier clave fuera de la matriz, duplicados, competencias vacías o publicación desconocida rechazan **todo** el snapshot.
+- `resolve(activityKey)`: solo actividades `published` + `featureEnabled`; devuelve claves canónicas ordenadas, ambas revisiones, `kind:'formative_context'`, `isEvidence:false`. Borradores, archivadas, deshabilitadas o desconocidas → `null`.
+- `assertCurrent(matrixRevision, catalogRevision)`: el consumidor lo llama antes de responder para detectar deriva entre lectura y respuesta.
+- Objeto congelado y copias defensivas.
+- Pruebas: `tests/detroid-competency-catalog-port.test.mjs` **7/7 PASS**; suite Detroid **373/373 PASS**; `tsc` 0 errores.
+- **BLOCKED:** lector SQL/RLS del catálogo por organización. Sin migraciones remotas.
