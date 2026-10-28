@@ -9,7 +9,8 @@ import {findTrainingActivity,gradeTrainingDecisions} from '../../../lib/role-tra
 import {COMPETENCIES,validScores} from '../../../lib/competency-matrix';
 import {PROFESSIONAL_ROUTES} from '../../../lib/professional-route-content';
 import {consumeRateLimit} from '../../../lib/rate-limit';
-import {positionLockEnabled,assignedPositionAccess} from '../../../lib/p0/assigned-position-access.mjs';
+import {assignedPositionAccess} from '../../../lib/p0/assigned-position-access.mjs';
+import {positionLockEnabled} from '../../../lib/p0/position-lock-server';
 
 export async function POST(req:Request){
  if(!roleTrainingEnabled())return new Response(null,{status:404});
