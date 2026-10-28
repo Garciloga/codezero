@@ -31,3 +31,12 @@ El borrador `supabase/local_qa_drafts/p0_discount_checkout_reservations.DRAFT.sq
 **Evidencia obtenida al escribir:** 31/31 pruebas unitarias puras Node PASS; 13/13 verificaciones estructurales de código/alcance PASS, y parseo del harness JavaScript PASS. **Las pruebas PostgreSQL del harness aún no se han ejecutado:** no está disponible PGlite ni el registro de npm, y GitHub Actions no asigna runners en el PR. No publicar cifras inventadas de concurrencia ni de RLS.
 
 **Puerta de lanzamiento:** 0/5 P0 certificados; mantener SQL DRAFT, PR DRAFT y todos los flags de compra desactivados.
+
+
+## Continuación · vigencia transaccional y autorización de descuentos
+
+- El vencimiento de `p0_discount_reserve_checkout` se calcula en el borrador como `least(present_time + interval '15 minutes', coalesce(g.expires_at, 'infinity'::timestamptz))`: la reserva no puede prolongar una promoción que finalice antes. La tabla mantiene `expires_at > created_at` y la función valida `g.expires_at > present_time` antes del INSERT.
+- El harness `scripts/p0-draft-db-check.mjs` ahora exige **900 segundos exactos** para una promoción de larga vigencia y un TTL **menor o igual a 90 segundos** para la que está por terminar; además comprueba que la expiración no supere `g.expires_at`. `tests/p0-discount-reservation-sql.test.mjs` protege la expresión de límite.
+- En `p0_commercial_tickets.DRAFT.sql`, `p0_discount_grant_create` rechaza `p_end <= clock_timestamp()`. El adaptador JS `parseDiscountAuthoringInput` también rechaza promociones ya expiradas antes de invocar el RPC. El harness prueba una ventana que comenzó y acabó antes de la llamada; la suite Node incluye una regresión de fecha vencida.
+- **Ejecución real disponible:** 55/55 pruebas unitarias locales Node PASS en espejo aislado de funciones JavaScript, 0 FAIL. Las pruebas PostgreSQL y las verificaciones SQL estáticas que necesitan el checkout completo permanecen **pendientes**, no PASS. La reserva/captura/webhook Stripe NO están integrados ni activos.
+- PR #274 DRAFT; sin Stripe Live, checkout real, migraciones QA remotas, producción o edición de PR #262.
