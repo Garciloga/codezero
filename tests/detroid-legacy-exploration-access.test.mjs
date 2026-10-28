@@ -27,7 +27,7 @@ test('authorized original exploration remains compatible and read-only',async()=
  const report=await f.service.explore(actor(),'attempt-1',input);
  assert.equal(report.kind,'exploration');assert.equal(report.grantsIndependentEvidence,false);
  assert.equal(report.journey.nodes[0].decision.reason,commands[0].reason);assert.equal(report.revision,3);
- assert.deepEqual(f.counts(),{reads:2,accesses:3,policies:2,writes:0});
+ assert.deepEqual(f.counts(),{reads:2,accesses:4,policies:2,writes:0});
  assert.equal(JSON.stringify([...f.rows.values()]),before);
 });
 test('absent exploration policy fails closed',async()=>{

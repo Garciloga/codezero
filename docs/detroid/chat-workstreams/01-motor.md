@@ -917,7 +917,8 @@ Se renovó el manifiesto `docs/detroid/chat-workstreams/01-handoff-06.json`, fij
 - **NOT RUN:** CI de este SHA, suite completa, build de Next.js, esquema remoto Supabase/RLS, navegación web/Android, certificación. **No desplegar**.
 
 **Resultado:** corrección puntual con regresión roja/verde del servicio original; integración pendiente. Porcentaje histórico base Detroid **27% conservado**, alcance ampliado N/D.
-## Bloque 20 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
+## Bloque 22 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
+## Bloque 22 — primera regresión en checkout completo y escenario corrupto fail-closed (2026-10-27)
 
 **Alcance:** solo `feat/detroid-chat-01-motor`. PR #262 sigue DRAFT. Sin tocar `detroid`, `main`, Frente 6, Supabase remoto, Stripe ni producción.
 
@@ -937,9 +938,9 @@ Commits: `2aa0217` (fix), `f9bf43d` (tests).
 
 | Verificación | Estado |
 | --- | --- |
-| `node --experimental-strip-types --test tests/detroid-*.test.mjs` (39 archivos) | **PASS 318/318** |
+| `node --experimental-strip-types --test tests/detroid-*.test.mjs` | **PASS 318/318** antes del rebase; **343/343** después |
 | `npx tsc --noEmit` (typecheck integral del repo) | **PASS** (exit 0) |
-| `npm test` global | **2055/2059** — 4 FAIL **preexistentes y ajenos a Detroid** (isotipo de marca, menú compacto, traducciones, CTA Android). Antes del cambio: 8 FAIL (estos 4 + los 4 de la matriz) |
+| `npm test` global | **2080/2084** tras rebase (2055/2059 antes) — 4 FAIL **preexistentes y ajenos a Detroid** (isotipo de marca, menú compacto, traducciones, CTA Android). Antes del cambio: 8 FAIL (estos 4 + los 4 de la matriz) |
 | `npx next build` (tras generar `scripts/localization-sections.mjs`) | **PASS**, 225 páginas |
 | `npm run build` con `prebuild` completo | **BLOCKED** por los 4 tests ajenos incluidos en `prebuild` |
 | PostgreSQL/RLS, HTTP con sesión, CI remoto, navegador, Android | **NOT RUN** |
@@ -950,3 +951,5 @@ Commits: `2aa0217` (fix), `f9bf43d` (tests).
 - El manifiesto `01-handoff-06.json` (corte `4764b09`) **queda desactualizado**: tres servicios entregables cambiaron. El gate del bloque 18 lo bloqueará correctamente (`SOURCE_UNREVIEWED_CHANGE`) hasta refrescarlo.
 
 **Avance base Detroid 27% conservado; alcance ampliado N/D.**
+
+**Adenda tras rebase sobre `93ac3d5`:** la rama remota avanzó en paralelo (bloque 20 de exploración legada y re-verificación de acceso tras `await` del escenario, `6838548`). Ese HEAD remoto **ya estaba en rojo**: `6838548` añade un `access()` extra que contradice el conteo `accesses:3` fijado en `312595b`. Se ajustó la expectativa a `accesses:4` (el control adicional es intencional y más estricto; no se tocó código). Tras rebase: **Detroid 343/343 PASS**, `tsc --noEmit` PASS. Este bloque se renumera como 22 (los bloques 20 y 21 los publicó en paralelo otra sesión).
