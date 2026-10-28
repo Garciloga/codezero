@@ -24,16 +24,23 @@ if ! docker image inspect "$image" >/dev/null 2>&1; then
   echo "BLOCKED: Docker image $image is not cached; review before pulling it" >&2
   exit 2
 fi
-container="detroid-dba-test-$$"
-shimdir="$(mktemp -d)"
+container="detroid-dba-test-$"
 cleanup() {
   docker rm -f "$container" >/dev/null 2>&1 || true
-  rm -rf "$shimdir"
 }
 trap cleanup EXIT INT TERM
-# No published host port and no external network. Mount only versioned SQL in read-only mode; never mount .env or app secrets.
+host_sql_dir="$repo_root/supabase/migrations"
+case "$(uname -s)" in
+  MINGW*|MSYS*)
+    # Docker Desktop accepts native Windows sources. Prevent Git Bash from
+    # rewriting the Linux container destination /detroid-migrations.
+    host_sql_dir="$(cygpath -m "$host_sql_dir")"
+    export MSYS_NO_PATHCONV=1
+    ;;
+esac
+# No published host port or external network; mount ONLY SQL read-only.
 docker run -d --rm --name "$container" --network none \
-  -v "$repo_root/supabase/migrations:$repo_root/supabase/migrations:ro" \
+  -v "$host_sql_dir:/detroid-migrations:ro" \
   -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=detroid_test_cas \
   "$image" postgres -c port=54322 -c listen_addresses=127.0.0.1 >/dev/null
 for i in $(seq 1 60); do
@@ -46,12 +53,7 @@ for i in $(seq 1 60); do
   fi
   sleep 1
 done
-cat > "$shimdir/psql" <<EOF
-#!/usr/bin/env bash
-exec docker exec -i "$container" psql "\$@"
-EOF
-chmod 700 "$shimdir/psql"
-export PATH="$shimdir:$PATH"
+export DETROID_PG_DOCKER_CONTAINER="$container"
 export DETROID_PG_TEST_DISPOSABLE=YES
 export DETROID_PG_TEST_DSN="postgresql://postgres@127.0.0.1:54322/detroid_test_cas"
 node scripts/detroid-dba-gate.mjs
