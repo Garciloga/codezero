@@ -16,8 +16,9 @@ export function validSealedCorporateReport(value:unknown):value is CorporateAnal
    !exact(value.privacy,['threshold','percentageGranularity','breakdowns'])||value.privacy.threshold!==5||
    value.privacy.percentageGranularity!==10||value.privacy.breakdowns!=='disabled'||
    !exact(value.metrics,SEALED_METRIC_KEYS)||!exact(value.trends,SEALED_METRIC_KEYS))return false;
+  const metrics=value.metrics,trends=value.trends;
   return SEALED_METRIC_KEYS.every(key=>{
-   const cell=value.metrics[key],trend=value.trends[key];
+   const cell=metrics[key],trend=trends[key];
    if(!exact(cell,['status','percent'])||!['up','flat','down','suppressed'].includes(String(trend)))return false;
    if(cell.status==='suppressed')return cell.percent===null&&trend==='suppressed';
    return cell.status==='released'&&typeof cell.percent==='number'&&Number.isInteger(cell.percent)&&cell.percent>0&&cell.percent<100&&cell.percent%10===0;
