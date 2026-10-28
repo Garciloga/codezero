@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,7 +17,11 @@ require(garcilogaUrl.removePrefix("https://").substringBefore('/').isNotBlank())
 
 // PR #220 · M2: Firebase Cloud Messaging se configura por propiedades de Gradle (no secretas):
 // -PfcmProjectId=… -PfcmAppId=… -PfcmApiKey=… -PfcmSenderId=…  Sin ellas el push queda apagado.
-fun optionalProperty(name: String) = providers.gradleProperty(name).orElse("").get()
+val localFcm = Properties().apply {
+    val file = rootProject.file("fcm.local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+fun optionalProperty(name: String) = providers.gradleProperty(name).orElse(localFcm.getProperty(name, "")).get()
 val fcmProjectId = optionalProperty("fcmProjectId")
 val fcmAppId = optionalProperty("fcmAppId")
 val fcmApiKey = optionalProperty("fcmApiKey")
@@ -27,13 +33,14 @@ listOf(fcmProjectId, fcmAppId, fcmApiKey, fcmSenderId).forEach {
 android {
     namespace = "com.garciloga.android"
     compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.garciloga.android"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.2.1"
+        versionCode = 11
+        versionName = "1.3.0"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
         buildConfigField("String", "FCM_PROJECT_ID", "\"$fcmProjectId\"")
         buildConfigField("String", "FCM_APP_ID", "\"$fcmAppId\"")
@@ -44,6 +51,9 @@ android {
 
     buildFeatures {
         buildConfig = true
+    }
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
     }
 
     compileOptions {
@@ -72,4 +82,16 @@ android {
 // y se inicializa únicamente si la compilación incluye la configuración FCM.
 dependencies {
     implementation("com.google.firebase:firebase-messaging:24.1.0")
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+}
+
+// Robolectric's resolver needs a writable home in sandboxed CI. Pass only non-secret network settings.
+tasks.withType<Test>().configureEach {
+    val testHome = layout.buildDirectory.dir("test-home").get().asFile
+    doFirst { testHome.mkdirs() }
+    systemProperty("user.home", testHome.absolutePath)
+    listOf("https.proxyHost", "https.proxyPort", "http.proxyHost", "http.proxyPort", "javax.net.ssl.trustStore").forEach { name ->
+        System.getProperty(name)?.let { value -> systemProperty(name, value) }
+    }
 }

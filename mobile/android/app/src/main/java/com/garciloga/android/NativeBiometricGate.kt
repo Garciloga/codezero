@@ -21,7 +21,7 @@ import android.widget.Toast
  * Fail closed for local UI if user opted in. Device security must remain configured.
  */
 internal class NativeBiometricGate(private val activity: Activity, private val root: FrameLayout,
-    private val sensitiveContent: View) {
+    private val sensitiveContent: View, private val afterUnlock: () -> Unit = {}) {
     private val preferences = activity.getSharedPreferences("garciloga-mobile-privacy", Context.MODE_PRIVATE)
     private var authorizedForeground = false
     private var promptActive = false
@@ -125,6 +125,7 @@ internal class NativeBiometricGate(private val activity: Activity, private val r
         sensitiveContent.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
         overlay?.let { root.removeView(it) }
         overlay = null
+        afterUnlock()
     }
 
     private fun authenticate(onSuccess: () -> Unit) {
