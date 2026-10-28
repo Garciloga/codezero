@@ -916,6 +916,9 @@ class MainActivity : Activity() {
     }
 
     private fun navigateBack() {
+        // A queued system Back callback can arrive while Activity/WebView is
+        // being destroyed. Do not query an already-disposed WebView.
+        if (isFinishing || isDestroyed) return
         if (!::browser.isInitialized) {
             finish()
             return
