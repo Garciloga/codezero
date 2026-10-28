@@ -21,6 +21,11 @@ begin
       select 1 from public.learning_job_profiles j
        where j.position_key = p_position
     )
+    or not exists (
+      select 1 from public.profiles target
+       where target.id = p_user
+         and target.status = 'active' and target.deleted_at is null
+    )
  then
   raise exception 'FORBIDDEN' using errcode='42501';
  end if;
