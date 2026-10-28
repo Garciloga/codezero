@@ -42,29 +42,37 @@ function git(...args){
  const output=spawnSync('git',args,{encoding:'utf8',maxBuffer:2*1024*1024});
  return output.status===0?output.stdout.trim():null;
 }
+/** Prefer the just-fetched origin ref. A local topic branch may be older
+ * than the other agent's actual remote HEAD, even after `git fetch`. */
 function resolveRef(name){
- const direct=git('rev-parse','--verify',name+'^{commit}');
- if(direct)return name;
- const remote='origin/'+name;
- return git('rev-parse','--verify',remote+'^{commit}')?remote:null;
+ const remote='refs/remotes/origin/'+name;
+ const remoteSha=git('rev-parse','--verify',remote+'^{commit}');
+ if(remoteSha)return {name:remote,sha:remoteSha};
+ const local='refs/heads/'+name;
+ const localSha=git('rev-parse','--verify',local+'^{commit}');
+ return localSha?{name:local,sha:localSha}:null;
 }
 export function workstreamPreflight(base,refs=ORBIT_X_REFS){
  if(!/^[a-f0-9]{40}$/i.test(base))throw Error('INVALID_BASE_SHA');
  if(!git('rev-parse','--verify',base+'^{commit}'))throw Error('BASE_NOT_FETCHED');
- const changes={},missing=[],diverged=[];
+ const changes={},missing=[],diverged=[],resolvedHeads={};
  for(const [front,name] of Object.entries(refs)){
   const resolved=resolveRef(name);
   if(!resolved){missing.push({front,ref:name});continue;}
-  if(git('merge-base','--is-ancestor',base,resolved)===null){
-   diverged.push({front,ref:name});continue;
+  // Pin each analysis to the immutable SHA actually fetched, never a moving
+  // branch name that another parallel worker could advance mid-check.
+  resolvedHeads[front]={requested:name,source:resolved.name,sha:resolved.sha};
+  if(git('merge-base','--is-ancestor',base,resolved.sha)===null){
+   diverged.push({front,ref:name,sha:resolved.sha});continue;
   }
-  const diff=git('diff','--name-status','-M',base+'...'+resolved);
+  const diff=git('diff','--name-status','-M',base+'...'+resolved.sha);
   if(diff===null)throw Error('DIFF_UNAVAILABLE_'+front);
   changes[front]=changedPaths(diff);
  }
  const conflicts=overlappingPaths(changes);
- const status=conflicts.length?'CONFLICT':missing.length||diverged.length?'BLOCKED':'PASS';
- return {status,base,refs,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts};
+ const status=conflicts.length?'CONFLICT':missing.length||diverged.length?'BLOCKED':'FILE_DISJOINT';
+ return {status,base,refs,resolvedHeads,changed:Object.fromEntries(Object.entries(changes).map(([k,v])=>[k,v.length])),missing,diverged,conflicts,
+  caveat:'No file overlap proves neither typecheck nor runtime compatibility. Run full integration tests before any merge.'};
 }
 function runCli(){
  const args=process.argv.slice(2);
@@ -83,7 +91,7 @@ function runCli(){
   for(const item of report.diverged)console.log('BLOCKED diverged '+item.front+': '+item.ref);
   for(const item of report.conflicts)console.log('CONFLICT '+item.file+' · '+item.fronts.join(' / '));
  }
- process.exitCode=report.status==='PASS'?0:report.status==='CONFLICT'?1:2;
+ process.exitCode=report.status==='FILE_DISJOINT'?0:report.status==='CONFLICT'?1:2;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  try{runCli();}catch(error){console.error('Orbit X preflight error: '+error.message);process.exitCode=2;}
