@@ -16,6 +16,7 @@ import {COMPETENCIES} from '../../lib/competency-matrix';
 import {advancedCopyFor} from '../../lib/localization/advanced-assessment';
 import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 import {isUuid} from '../../lib/workspace-sandbox';
+import {assignedPositionAccess,positionLockEnabled} from '../../lib/p0/assigned-position-access.mjs';
 import ProjectReviewProgress from '../components/enterprise/project-review-progress';
 import {readWorkspacePages} from '../../lib/workspace-pages';
 import type {ReviewRun,ReviewVote} from '../../lib/project-review-flow';
@@ -27,6 +28,14 @@ export default async function RoleTraining({searchParams}:{searchParams:Promise<
  const params=await searchParams,org=params.organization_id??null;
  if(org&&!isUuid(org))notFound();
  if(org){const {data:m}=await session.supabase.from('organization_memberships').select('user_id').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();if(!m)notFound();}
+ if(org&&positionLockEnabled()){
+  const {data:membership,error:membershipError}=await session.supabase.from('organization_memberships')
+   .select('user_id,organization_id,active,learning_position_key')
+   .eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle();
+  if(membershipError||!membership)notFound();
+  if(assignedPositionAccess({organizationId:org,userId:session.user.id,membership,positionKey:membership.learning_position_key}).authorized)
+   redirect('/positions?organization_id='+org);
+ }
  const p=await trainingPerson(session.user.id,org);if(!p)notFound();
  const mixed=await mixedReleaseEnabled();
  const availableCS=hasCustomerSuccessCourse(session.profile);
