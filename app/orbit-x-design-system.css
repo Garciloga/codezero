@@ -114,8 +114,4 @@ html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinatio
   }
 }
 
-@media (forced-colors: active) {
-  html[data-design="vivo"] .vivo-content :is(a.card, a.orbit-panel, .gx-destinations > a, .gx-executive-links > a):focus-visible {
-    outline-color: Highlight;
-  }
-}
+/* Forced-colors focus is owned by the higher-priority custom-appearance layer. */

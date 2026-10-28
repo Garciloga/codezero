@@ -105,3 +105,10 @@
 - Corregido un caso real de especificidad: en `prefers-contrast: more` el selector sin `data-appearance=dark` no sobreescribía `--ox-line` del bloque oscuro más específico. La versión nueva usa ambos selectores para que el contraste reforzado también funcione en tema oscuro.
 - Añadido contrato de regresión de especificidad oscura. Este control sigue siendo estático; hace falta validar CSS calculado en navegador/WebView.
 - **Frente 1 estimado: 75 % (+10 pp respecto a 65 %)**. El indicador global Orbit X permanece sin cambios.
+## Continuación 7 — precedencia del foco en Windows High Contrast / forced colors
+
+- Auditoría de cascada: `app/custom-appearance.css` tiene una asignación global `outline-color:var(--vivo-focus,var(--user-accent)) !important` que gana a la regla anterior sin prioridad de `app/orbit-x-design-system.css` cuando `forced-colors: active`.
+- Solución mínima: en `app/custom-appearance.css` se añade una excepción acotada a `html[data-design="vivo"] .vivo-content :focus-visible` y a `@media (forced-colors: active)` con `outline-color: Highlight !important`. Su especificidad supera la regla heredada. No afecta a páginas públicas, logo, ni colores de preferencia fuera de ese modo.
+- Se elimina la declaración redundante e inefectiva de foco `Highlight` en `app/orbit-x-design-system.css`; sigue habiendo `CanvasText` para bordes en forced-colors.
+- Se añade un contrato Node de prioridad CSS; queda **24 contratos Node** redactados. La validación completa de navegador/Windows High Contrast sigue pendiente.
+- Progreso F1 provisional **80 % (+5 pp sobre 75 %)**, no es certificación de UI ni progreso global de Orbit X.

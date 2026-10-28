@@ -237,7 +237,7 @@ test("F1 print and user high contrast remove elevation without hiding content", 
   assert.match(css, /@media \(prefers-contrast: more\)/);
   assert.match(css, /--ox-line:\s*color-mix\(in srgb, var\(--ox-ink\) 42%/);
   assert.match(css, /@media print\s*\{[\s\S]*?box-shadow:\s*none/);
-  assert.match(css, /@media \(forced-colors: active\)\s*\{[\s\S]*?outline-color:\s*Highlight/);
+  assert.match(read("app/custom-appearance.css"), /@media \(forced-colors: active\)\s*\{[\s\S]*?outline-color:\s*Highlight\s*!important/);
   assert.doesNotMatch(css, /!important/);
 });
 
@@ -254,4 +254,17 @@ test("F1 stronger borders override the dark-theme token inside prefers-contrast"
   const media = css.match(/@media \(prefers-contrast: more\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
   assert.match(media, /html\[data-design="vivo"\]\[data-appearance="dark"\] \.vivo-content/);
   assert.match(media, /--ox-line:\s*color-mix\(in srgb, var\(--ox-ink\) 42%/);
+});
+
+
+test("F1 forced-colors focus outranks historical user-palette important rule", () => {
+  const legacy = read("app/custom-appearance.css");
+  const baseFocus = /html\[data-design="vivo"\] :focus-visible,[^{]+\{outline-color:var\(--vivo-focus,var\(--user-accent\)\) !important\}/;
+  assert.match(legacy, baseFocus, "the original custom focus preference remains intact");
+  const forced = legacy.match(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(forced, /html\[data-design="vivo"\] \.vivo-content :focus-visible\s*\{/);
+  assert.match(forced, /outline-color:\s*Highlight !important/);
+  assert.doesNotMatch(forced, /vivo-logo|brand-logo|public-site/);
+  const orbit = read("app/orbit-x-design-system.css");
+  assert.doesNotMatch(orbit, /outline-color:\s*Highlight/);
 });

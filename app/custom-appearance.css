@@ -24,3 +24,13 @@ html[data-design="vivo"] .public-site .public-dark .btn.secondary {color:var(--v
 
 html[data-design="vivo"] .vivo-kpis .positive {color:var(--vivo-positive-text,#fff)}
 html[data-design="vivo"] .public-site .btn.accent {background:var(--vivo-accent);color:var(--vivo-selected-text,var(--vivo-sidebar))}
+
+
+/* Orbit X F1: system focus color wins inside the workspace in forced colors.
+   The earlier user-palette focus rule is !important, so this guarded rule
+   requires the same priority and higher specificity; it changes no branding. */
+@media (forced-colors: active) {
+  html[data-design="vivo"] .vivo-content :focus-visible {
+    outline-color: Highlight !important;
+  }
+}
