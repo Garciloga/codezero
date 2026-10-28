@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {starterPrismaDashboardView} from '../lib/p0/prisma-starter-view.mjs';
+const user='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222';
+const org='33333333-3333-4333-8333-333333333333';
+const chapters=[
+ {id:'account-in-risk',status:'published',title:'Cuenta en riesgo',summary:'Decide con evidencia'},
+ {id:'advanced',status:'published',title:'Reservado',summary:'No divulgar'},
+ {id:'future',status:'draft',title:'Editorial sin publicar',summary:'No divulgar'}
+];
+const scope={userId:user,organizationId:org,chapterId:'account-in-risk'};
+const base={identity:{userId:user,organizationId:org,plan:'starter'},chapters,
+ starterChapterId:'account-in-risk',
+ stages:[{id:'request',chapterId:'account-in-risk',title:'Solicitud'},{id:'review',chapterId:'account-in-risk',title:'Revisión'},
+ {id:'locked',chapterId:'advanced',title:'No divulgable'}],
+ completedStageRecords:[],decisionRecords:[],evidenceRecords:[]};
+test('Starter uses one executable chapter with truthful zero progress, no locked titles',()=>{
+ const view=starterPrismaDashboardView(base);
+ assert.equal(view.unlockedChapterId,'account-in-risk');
+ assert.equal(view.hiddenChapterCount,1);
+ assert.equal(view.evidence.completedStages,0);
+ assert.equal(view.evidence.totalStages,2);
+ assert.equal(view.evidence.reviewedDecisions,0);
+ assert.equal(view.evidence.evidenceEntries,0);
+ assert.equal(view.evidence.nextStageTitle,'Solicitud');
+ assert.doesNotMatch(JSON.stringify(view),/Reservado|Editorial sin publicar|No divulgable/);
+});
+test('only reviewed decisions, distinct evidence and authorized current-organization progress count',()=>{
+ const view=starterPrismaDashboardView({...base,
+  completedStageRecords:[
+   {...scope,stageId:'request',status:'completed',completedAt:'2026-10-27T12:00:00Z'},
+   {...scope,stageId:'request',status:'completed',completedAt:'2026-10-27T12:00:00Z'},
+   {...scope,stageId:'locked',status:'completed',completedAt:'2026-10-27T12:00:00Z'},
+   {...scope,userId:other,stageId:'review',status:'completed',completedAt:'2026-10-27T12:00:00Z'},
+   {...scope,organizationId:null,stageId:'review',status:'completed',completedAt:'2026-10-27T12:00:00Z'}
+  ],
+  decisionRecords:[{...scope,id:'d1',reviewed:true},{...scope,id:'d1',reviewed:true},{...scope,id:'d2',reviewed:false},{...scope,userId:other,id:'d3',reviewed:true}],
+  evidenceRecords:[
+   {...scope,id:'e1',competency:'diagnosis',competencyLabel:'Diagnóstico',observedAt:'2026-10-27T13:00:00Z',review:'reviewed',level:2},
+   {...scope,id:'e1',competency:'diagnosis',competencyLabel:'Diagnóstico',observedAt:'2026-10-27T13:00:00Z',review:'reviewed',level:2},
+   {...scope,id:'e2',competency:'planning',observedAt:'2026-10-27T14:00:00Z',review:'pending',level:4},
+   {...scope,userId:other,id:'e3',competency:'planning',observedAt:'2026-10-27T14:00:00Z',review:'reviewed',level:4}
+  ]});
+ assert.equal(view.evidence.completedStages,1);
+ assert.equal(view.evidence.reviewedDecisions,1);
+ assert.equal(view.evidence.evidenceEntries,1);
+ assert.deepEqual(view.evidence.strengths,[{key:'diagnosis',title:'Diagnóstico',level:2}]);
+ assert.equal(view.evidence.updatedAt,'2026-10-27T13:00:00Z');
+});
+test('returns no dashboard when first chapter is not actually published',()=>{
+ const missing=starterPrismaDashboardView({...base,chapters:chapters.map(c=>({...c,status:c.id==='account-in-risk'?'draft':c.status}))});
+ assert.equal(missing,null);
+});
+test('rejects Free/Pro masquerading as Starter or duplicate chapter ids',()=>{
+ assert.throws(()=>starterPrismaDashboardView({...base,identity:{...base.identity,plan:'free'}}));
+ assert.throws(()=>starterPrismaDashboardView({...base,chapters:[chapters[0],chapters[0]]}));
+ assert.throws(()=>starterPrismaDashboardView({...base,identity:{...base.identity,userId:'invalid'}}));
+});
