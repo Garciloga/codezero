@@ -144,7 +144,12 @@ export default function VivoShell({
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
       if (matchMedia("(max-width:900px)").matches && menu.current?.open &&
-          !menu.current.contains(event.target as Node)) menu.current.open = false;
+          !menu.current.contains(event.target as Node)) {
+        // Do not strand keyboard/screen-reader focus inside a collapsed panel.
+        const focusWasInside = menu.current.contains(document.activeElement);
+        menu.current.open = false;
+        if (focusWasInside) menu.current.querySelector("summary")?.focus({preventScroll:true});
+      }
     };
     document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
@@ -308,7 +313,12 @@ export default function VivoShell({
             <summary aria-label="Menú de Garciloga"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span></summary>
             <nav aria-label="Navegación de Garciloga" onClick={event => {
               if (matchMedia("(max-width:900px)").matches &&
-                  (event.target as Element).closest("a") && menu.current) menu.current.open = false;
+                  (event.target as Element).closest("a") && menu.current) {
+                menu.current.open = false;
+                // Route transitions keep the shell mounted; move focus to its
+                // stable main landmark instead of leaving it in hidden navigation.
+                document.getElementById("main-content")?.focus({preventScroll:true});
+              }
             }}>
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")}>
