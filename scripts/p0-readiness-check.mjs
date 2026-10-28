@@ -10,7 +10,7 @@
  * it still cannot certify RLS, Stripe Test, Android or production.
  */
 import {spawnSync} from 'node:child_process';
-import {existsSync,readFileSync} from 'node:fs';
+import {existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import process from 'node:process';
 
@@ -64,8 +64,18 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
    evidence.results.push({check:'Next.js production build',status:'BLOCKED',reason:'Dependencies missing'});
   }else{
    check('TypeScript project','npm',['run','typecheck']);
+   // Next.js may import .env files during build; block execution when a real
+   // local configuration is present. Use a disposable clean checkout instead.
+   const localEnvFiles=['.env','.env.local','.env.production','.env.production.local','.env.test','.env.test.local'];
+   const foundEnvFiles=localEnvFiles.filter(p=>existsSync(resolve(root,p)));
+   if(foundEnvFiles.length){
+    evidence.results.push({check:'Next.js production build',status:'BLOCKED',reason:'Environment files present; use a disposable checkout without real credentials',foundEnvFiles});
+   }else{
+   // Explicitly neutralize credential variables inherited from the shell.
+   const buildEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!/^(STRIPE_|GARCILOGA_STRIPE_|SUPABASE_|NEXT_PUBLIC_SUPABASE_|DATABASE_URL$|POSTGRES_|SERVICE_ROLE_|OPENAI_API_KEY$)/.test(k)));
    check('Next.js production build','npm',['run','build'],{
-     ...process.env,NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',
+     ...buildEnv,STRIPE_SECRET_KEY:'sk_test_p0_placeholder',
+     NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',
      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_qa_placeholder',
      SUPABASE_SECRET_KEY:'sb_secret_qa_placeholder',
      CODEZERO_ENVIRONMENT:'sandbox',
@@ -75,6 +85,7 @@ if(process.argv.slice(2).some(arg=>arg!=='--full')){
      GARCILOGA_P0_UPGRADE_PREVIEW:'0',
      GARCILOGA_P0_POSITION_LOCK:'0',
    });
+   }
   }
  }else{
   evidence.results.push({check:'TypeScript project',status:'BLOCKED',reason:'Use --full in isolated checkout'});
