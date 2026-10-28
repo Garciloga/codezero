@@ -37,7 +37,7 @@ Un `compare` contra `detroid` reportó 176 archivos de Front 06: **138** no modi
 
 ```powershell
 cd "$HOME\OneDrive\Desktop\garciloga-qa-local\codezero"
-git fetch origin feat/detroid-chat-06-reconciled-dba
+git fetch origin feat/detroid-chat-06-reconciled-dba:refs/remotes/origin/feat/detroid-chat-06-reconciled-dba
 git switch --track origin/feat/detroid-chat-06-reconciled-dba
 npm ci
 node .\scripts\detroid-integration-qa.mjs --full
