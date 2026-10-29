@@ -34,7 +34,7 @@ test('manager review and exact idempotent replay never duplicate audit',async()=
  const store=db();await openPendingSkillProof(store,principal(user),openInput);
  const a=await decideSkillProof(store,principal(manager),decision());
  assert.equal(a.ok,true);assert.equal(store.record.revision,2);assert.equal(store.record.events.length,1);
- const b=await decideSkillProof(store,principal(manager),decision());
+ const b=await decideSkillProof(store,principal(manager),decision('approve',{now:'2026-10-28T12:00:12Z'}));
  assert.equal(b.ok,true);assert.equal(store.writes,2);
 });
 test('concurrent decisions lose CAS (one winner)',async()=>{
