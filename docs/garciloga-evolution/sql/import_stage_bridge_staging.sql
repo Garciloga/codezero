@@ -123,6 +123,9 @@ begin
    or v_replay.expected_revision<>2 or v_replay.fingerprint<>v_hash
    or v_intent.status<>'staged' or v_intent.canonical_batch_id is null
   then raise exception 'IMPORT_REQUEST_CONFLICT' using errcode='23505';end if;
+  if (select pg_catalog.count(*) from codezero_private.evolution_import_row_links
+      where organization_id=p_org and batch_id=p_batch)<>v_intent.row_count
+  then raise exception 'IMPORT_POSITION_MAPPING_CHANGED' using errcode='23514';end if;
   return pg_catalog.jsonb_build_object(
    'status','staged','revision',3,'batchId',p_batch,
    'canonicalBatchId',v_intent.canonical_batch_id,'queued',false,'invited',0);
