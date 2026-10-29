@@ -7,6 +7,13 @@ create role authenticated nologin;
 create role service_role nologin bypassrls;
 create schema auth;
 create schema codezero_private;
+-- Minimal prerequisite ONLY: the real published catalog is defined by
+-- 20261009051500_position_programs.sql. This fixture does not claim to load
+-- that full learning migration or award credentials.
+create table codezero_private.position_programs(position_key text primary key);
+insert into codezero_private.position_programs(position_key)
+ values('customer_success'),('account_manager');
+
 create function auth.uid() returns uuid language sql stable set search_path='' as
 $$select nullif(pg_catalog.current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 grant usage on schema auth to authenticated,service_role;
