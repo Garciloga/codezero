@@ -101,7 +101,7 @@ export function approveStaffImportPlan(input:{
   if(current.approval?.actionId===command.actionId){
     return current.approval.reviewerUserId===actor.userId&&
       current.approval.fingerprint===command.confirmedFingerprint&&
-      current.approval.decidedAt===command.decidedAt&&
+      command.expectedRevision===current.revision-1&&
       current.status===(command.decision==='approve'?'approved':'rejected')
       ?pass(current):deny('CONFLICT');
   }
