@@ -1,5 +1,5 @@
 import 'server-only';
-import {workspaceSandboxEnabled} from '../workspace-sandbox.ts';
+import {evolutionFeatureEnabled} from '../roadmap-foundations/evolution-feature-policy.ts';
 import {roleTrainingSession} from '../role-training-server.ts';
 import {readTrainingPerson} from '../role-training-reader.ts';
 import {readCompetencyCatalogPort} from '../detroid/competency-catalog-reader.ts';
@@ -16,7 +16,7 @@ import {accessibleCareerActivities} from './career-gps-access.ts';
  * No service-role client, new SQL schema, or personal-evidence export.
  */
 export function careerGPSSandboxEnabled(env:Record<string,string|undefined>=process.env){
-  return workspaceSandboxEnabled(env)&&env.GARCILOGA_EVOLUTION_CAREER_GPS==='1';
+  return evolutionFeatureEnabled('F2',env);
 }
 
 export async function readCareerGPSSandbox(input:{
