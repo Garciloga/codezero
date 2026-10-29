@@ -17,17 +17,19 @@ export function careerGPSSandboxEnabled(env:Record<string,string|undefined>=proc
 }
 
 export async function readCareerGPSSandbox(input:{
-  organizationId:string;targetPositionKey?:string;
+  organizationId:string|null;targetPositionKey?:string;
 }){
   if(!careerGPSSandboxEnabled())return {ok:false as const,reason:'DISABLED' as const};
   const session=await roleTrainingSession();
   if(!session)return {ok:false as const,reason:'FORBIDDEN' as const};
   const now=new Date();
-  return readOwnCareerGPS(session,{...input,now},{
+  const scope=input.organizationId??'personal';
+  return readOwnCareerGPS(session,{organizationId:scope,
+    ...(input.targetPositionKey?{targetPositionKey:input.targetPositionKey}:{}),now},{
     // This reader verifies active membership and source-history RLS for the
     // CURRENT user and organization; we never accept another subject ID.
-    readPerson:(s,user,org,time)=>readTrainingPerson(s,user,org,time),
-    readCatalog:(s,org,time)=>readCompetencyCatalogPort(s,org,{now:time}),
+    readPerson:(s,user,org,time)=>readTrainingPerson(s,user,org==='personal'?null:org,time),
+    readCatalog:(s,org,time)=>readCompetencyCatalogPort(s,org==='personal'?null:org,{now:time}),
     activities:time=>[...TRAINING_ACTIVITIES,...PROFESSIONAL_ACTIVITIES,
       ...publishedWeeklyCases(time)].map(item=>({
         key:item.key,title:item.title,competencies:item.competencies,
