@@ -30,9 +30,10 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       const nextDock=document.querySelector('.garciloga-mobile-tabs');
       if(nextDock!==dock){if(dock)size.unobserve(dock);dock=nextDock;if(dock)size.observe(dock);}
       // Dock the Help button on mobile instead of painting it over page content.
+      const slot=document.querySelector('.gx-support-dock-slot');
       const inMobileDock=window.matchMedia('(max-width:900px)').matches
-        && Boolean(dock?.getClientRects().length);
-      setDockTarget(inMobileDock?dock:null);
+        && Boolean(slot?.getClientRects().length);
+      setDockTarget(inMobileDock?slot:null);
       const height=dock?.getBoundingClientRect().height??0;
       setDockHeight(height);
       const editing=document.activeElement instanceof HTMLElement && !dialog.current?.contains(document.activeElement)
@@ -59,7 +60,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
   },[]);
 
   useEffect(()=>{dialog.current?.close();setOpen(false);
-    const next=document.querySelector('.garciloga-mobile-tabs');
+    const next=document.querySelector('.gx-support-dock-slot');
     setDockTarget(window.matchMedia('(max-width:900px)').matches&&next?.getClientRects().length?next:null);
   },[path]);
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
