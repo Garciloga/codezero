@@ -44,3 +44,19 @@ Alcance: experiencia compartida en /inicio; no altera backend, RLS, Stripe, base
 5. Revisar Vercel preview antes de fusionar; ningún despliegue a producción se ha autorizado en este PR.
 
 Estado: **desarrollado en rama, no desplegado ni certificado en dispositivos**.
+
+## Desarrollo adicional en el mismo PR DRAFT (29-oct)
+- **Modo Focus**: /positions y /learn con control visible de salida en móvil; no altera borradores, progreso ni permisos.
+- **Onboarding gamificado**: wizard opcional y reabrible, persistencia local por usuario, selección de objetivo, enlaces a rutas y preferencias. No activa notificaciones ni biometría sin consentimiento. Configuración nativa Android permanece en sus controles existentes.
+- **Microinteracciones**: confirmaciones para saved, passed y diploma en flujos reales; celebración por botón, vibración opcional y reducción de movimiento, sin inventar puntos ni rachas.
+- **Reconocimientos**: UI privada de equipo, API, tags fijos, opt-in expreso, revocación y eliminación, rate limit, validación de empresa activa y pertenencia al equipo, prohibición de auto-respaldo y duplicación. La migración supabase/migrations/20261029030000_orbit_x_peer_endorsements.sql NO se ha aplicado. Revisar RLS, auditoría y concurrencia.
+- **Notificaciones Android**: abrir reto offline con comprobación de cuenta y biometría, responder, recordar 20 min mediante alarma inexacta y acceso rápido seguro. Conserva isotipo G aprobado 1.3.1. El código de futura APK 1.3.2 aún NO se ha compilado ni instalado.
+- **Pruebas**: npm run test:orbit-x-3 se ejecuta en prebuild.
+- **Despliegue**: solo vistas previas Vercel; PR #302 sigue DRAFT. Ninguna fusión a main. La APK 1.3.1 aprobada permanece intacta en Biblioteca.
+
+### Puertas de integración FINAL, aún no ejecutadas
+1. Compilar y verificar APK Android 1.3.2 con JDK 17/21 en Windows e instalar sin borrar datos.
+2. Validar migración con PostgreSQL desechable y dos sesiones de empresas distintas; demostrar aislamiento y límites de concurrencia.
+3. Revisar experiencia visual responsive y permisos con roles alumno, team leader, empresa y owner en tema claro/oscuro.
+4. Reconciliar PR #299 con #302 y preservar APK aprobada 1.3.1 como punto de retorno.
+5. Solo integrar, fusionar y desplegar cuando se dé la orden final.
