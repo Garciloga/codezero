@@ -2,6 +2,7 @@
 
 import {useRef,useState} from 'react';
 import styles from './import-preview.module.css';
+import ImportActivationPreviewClient from './import-activation-preview-client';
 
 type HandoffStatus='not_prepared'|'pending_review'|'approved_for_future_activation'|'rejected'|'voided';
 type Review={
@@ -35,8 +36,8 @@ function safe(value:unknown):Review|null{
   activationEnabled:false,invited:0,assigned:0};
 }
 
-export default function ImportHandoffClient({organizationId,batchId}:{
- organizationId:string;batchId:string;
+export default function ImportHandoffClient({organizationId,batchId,allowActivationPreview}:{
+ organizationId:string;batchId:string;allowActivationPreview:boolean;
 }){
  const actionIds=useRef<Record<string,string>>({});
  const [review,setReview]=useState<Review|null>(null);
@@ -135,6 +136,9 @@ export default function ImportHandoffClient({organizationId,batchId}:{
     El staging original cambió o ya no está disponible. La aprobación previa
     no puede usarse para activar colaboradores.
    </p>}
+  {allowActivationPreview&&review?.status==='approved_for_future_activation'&&
+    review.reviewValid&&<ImportActivationPreviewClient
+      organizationId={organizationId} batchId={batchId}/>}
   {message&&<p role="status" className={styles.notice}>{message}</p>}
   {error&&<p role="alert" className={styles.error}>{error}</p>}
   <p className={styles.disclaimer}>
