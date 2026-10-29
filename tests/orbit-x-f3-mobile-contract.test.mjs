@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 
 const source=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
-test("F3: five dock links share five CSS tracks in both mobile layers",()=>{
+test("F3: four active tabs override legacy five-track styles while respecting native insets",()=>{
  const tabs=source("app/components/mobile-tabs.tsx");
  const breathing=source("app/mobile-nav-breathing-20261022.css");
  const shell=source("app/f6-mobile-shell-20261022.css");
@@ -13,6 +13,9 @@ test("F3: five dock links share five CSS tracks in both mobile layers",()=>{
  assert.match(shell,/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/);
  assert.doesNotMatch(breathing,/grid-template-columns:\s*repeat\(4/);
  assert.doesNotMatch(shell,/grid-template-columns:\s*repeat\(4/);
+ const premium=source("app/orbit-x-premium-all-modules-20261028.css");
+ assert.match(premium,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.doesNotMatch(tabs,/href:"\/profile"/);
  assert.match(shell,/min-height:60px;/);
 });
 
