@@ -47,7 +47,7 @@
     {
       "id": "F2",
       "name": "Career GPS",
-      "done": 2,
+      "done": 3,
       "total": 5,
       "milestones": [
         {
@@ -66,17 +66,20 @@
           "id": "F2-03",
           "name": "Enlaces editoriales verificados a rutas y prácticas",
           "status": "partial",
-          "note": "Adapter a catálogo editorial publicado + pruebas; pendiente lectura autenticada y UI."
+          "note": "Sugerencias desde actividades publicadas del catálogo versionado implementadas; enlaces directos por actividad aún requieren validar entitlement/positionLock del usuario."
         },
         {
           "id": "F2-04",
           "name": "Servicio autenticado y permisos personales/corporativos",
-          "status": "pending"
+          "status": "done",
+          "source": "Nuevo servicio + integración autenticada existente",
+          "note": "readOwnCareerGPS + readCareerGPSSandbox usa roleTrainingSession, readTrainingPerson y catálogo bajo sesión del usuario; incluye modo personal y organización, sin nuevas APIs públicas ni service_role. Falta validación real de RLS pero el cableado de código está implementado."
         },
         {
           "id": "F2-05",
           "name": "Pantallas Orbit X PC/Android",
-          "status": "pending"
+          "status": "partial",
+          "note": "Página Orbit X SSR responsive y enlace de navegación limitado a sandbox implementados. Faltan build integrado y comprobaciones visuales PC/Android."
         }
       ]
     },
@@ -190,12 +193,12 @@
     "rule": "No desarrollar ni desplegar hasta futuro frente separado"
   },
   "totals": {
-    "done": 7,
+    "done": 8,
     "total": 25,
-    "percent": 28,
-    "deltaFromMasterStartPoints": 28,
-    "partial": 2,
-    "deltaSincePreviousCompletedPoints": 0
+    "percent": 32,
+    "deltaFromMasterStartPoints": 32,
+    "partial": 3,
+    "deltaSincePreviousCompletedPoints": 4
   },
   "validation": {
     "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
@@ -203,9 +206,13 @@
     "isolatedWork": "13/13 pruebas Node focales PASS en /mnt/data/evolution-local: 6 SkillProof servicio, 4 adaptador RPC, 3 Career GPS catálogo. TypeScript 5.8.3 strict PASS para tres módulos nuevos, pero con stubs locales de dependencias; no Next build ni auth/RLS real.",
     "gitHubCI": "NOT_RUN",
     "repoTypecheck": "NOT_RUN (solo strict TypeScript focal local)",
-    "repoBuild": "NOT_RUN",
+    "repoBuild": "NOT_RUN: no checkout íntegro / runner pagado no activado",
     "serverAuthRLS": "PARTIAL: endpoint sandbox con auth/origin/rate-limits; RPC SQL no instalado, operativa real BLOCKED",
     "prod": "UNCHANGED",
-    "databaseTransaction": "NOT_RUN; contract-only"
+    "databaseTransaction": "NOT_RUN; contract-only",
+    "careerGPSService": "6/6 casos focales PASS en entorno Node local con módulos de prueba; TypeScript strict focal PASS con contratos simulados. No equivalen a dependencias completas de repositorio.",
+    "careerGPSUI": "15/15 comprobaciones estáticas previas de GitHub PASS; nuevos tests UI de contratos guardados, no ejecutados como suite del repositorio.",
+    "enterpriseRLS": "NOT_RUN contra Supabase real; usa lector existente bajo sesión.",
+    "individualScope": "Implementado en código y probado en sesión simulada; no prueba real."
   }
 }
