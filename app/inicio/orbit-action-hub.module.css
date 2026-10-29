@@ -150,6 +150,19 @@
 .prismaPanel h2{margin:6px 0 8px}
 .prismaPanel p:not(.kicker){line-height:1.5;color:var(--hub-muted);margin:0;max-width:66ch}
 .prismaPanel>a{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--hub-green);color:var(--user-accent-foreground,#fff);border-radius:12px;min-height:44px;text-decoration:none;font-weight:750;white-space:nowrap}
+
+/* The exact Prisma launch action is brand green with readable white text.
+ * Stale per-account text settings and dark-mode rules cannot override it. */
+:global(html[data-design="vivo"]) .prismaPanel>a.prismaLaunch {
+  background:#09634d !important;
+  color:#fff !important;
+  -webkit-text-fill-color:#fff;
+}
+:global(html[data-design="vivo"]) .prismaPanel>a.prismaLaunch svg {
+  color:#fff !important;
+  stroke:currentColor;
+}
+
 .detail>summary{cursor:pointer;font-weight:750}
 @media (max-width:1180px){
  .actionHub{grid-template-columns:1.15fr 1fr 1fr}

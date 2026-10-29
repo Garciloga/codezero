@@ -125,7 +125,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
    </section>
   </div>
 
-  {prisma&&<section className={hub.prismaPanel}><div><p className={hub.kicker}>GARCILOGA PRISMA</p><h2>Aprende de tus decisiones</h2><p>Explora experiencias de práctica y revisa sus consecuencias. Las simulaciones no certifican competencias por sí mismas.</p></div><Link prefetch={false} href="/detroid">Abrir Prisma <LineIcon kind="navigate" size={16}/></Link></section>}
+  {prisma&&<section className={hub.prismaPanel}><div><p className={hub.kicker}>GARCILOGA PRISMA</p><h2>Aprende de tus decisiones</h2><p>Explora experiencias de práctica y revisa sus consecuencias. Las simulaciones no certifican competencias por sí mismas.</p></div><Link prefetch={false} href="/detroid" data-orbit-cta="prisma" className={hub.prismaLaunch}>Abrir Prisma <LineIcon kind="navigate" size={16}/></Link></section>}
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
  </div>;
 }
