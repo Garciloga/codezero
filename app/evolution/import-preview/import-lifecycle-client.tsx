@@ -241,7 +241,8 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
    <div className={styles.fileBox}>
      <label htmlFor="evolution-lifecycle-file" className={styles.fileLabel}>CSV para preparar o vincular el lote</label>
      <input id="evolution-lifecycle-file" ref={file} type="file"
-       accept=".csv,text/csv" disabled={busy} onChange={reset}/>
+       accept=".csv,text/csv" disabled={busy}
+       onChange={()=>{setVerifiedForDecision(false);setMessage('');setProblem('');}}/>
      <p className={styles.help}>Máximo 48 KB y 100 registros. El archivo se usa únicamente en la solicitud iniciada.</p>
      <div className={styles.actions}>
        <button className={styles.primary} type="button" disabled={busy}
