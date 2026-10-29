@@ -13,11 +13,11 @@ export type CareerGPSAuthorizedPerson = {
   readonly profiles:readonly JobProfile[];
   readonly competencyView:ReturnType<typeof canonicalCompetencyView>;
 };
-export type CareerGPSActivity = {readonly key:string;readonly title:string;readonly competencies:readonly string[]};
+export type CareerGPSActivity = {readonly key:string;readonly title:string;readonly competencies:readonly string[];readonly href?:string};
 export type CareerGPSDependencies<S> = {
   readPerson:(session:S,subjectUserId:string,organizationId:string,now:Date)=>Promise<CareerGPSAuthorizedPerson|null>;
   readCatalog:(session:S,organizationId:string,now:Date)=>Promise<CompetencyCatalogPort|null>;
-  activities:(now:Date)=>readonly CareerGPSActivity[];
+  activities:(session:S,organizationId:string,now:Date)=>Promise<readonly CareerGPSActivity[]>|readonly CareerGPSActivity[];
 };
 export type CareerGPSView = {
   readonly positionKey:string;
@@ -30,7 +30,7 @@ export type CareerGPSView = {
     readonly competencyId:string;readonly targetLevel:number;
     readonly currentVerifiedLevel:number|null;readonly gap:number|null;
     readonly explanation:'UNKNOWN_EVIDENCE'|'BELOW_TARGET'|'TARGET_MET';
-    readonly activities:readonly {key:string;title:string}[];
+    readonly activities:readonly {key:string;title:string;href:string|null}[];
   }[];
   readonly isHiringRecommendation:false;
   readonly awardsCompetency:false;
@@ -82,12 +82,14 @@ export async function readOwnCareerGPS<S extends {user:{id:string}}>(
     if(!projection.ok)return fail('INVALID_EVIDENCE');
     const catalog=await deps.readCatalog(session,input.organizationId,now);
     if(!catalog||catalog.organizationId!==input.organizationId)return fail('UNAVAILABLE');
-    const activities=deps.activities(now);
+    const activities=await deps.activities(session,input.organizationId,now);
     if(!Array.isArray(activities)||activities.length>MAX_ACTIVITIES)return fail('UNAVAILABLE');
     const byKey=new Map<string,CareerGPSActivity>();
     for(const a of activities){
       if(!a||!validId(a.key)||typeof a.title!=='string'||a.title.trim().length===0||
-         a.title.length>160||!Array.isArray(a.competencies)||byKey.has(a.key))return fail('UNAVAILABLE');
+         a.title.length>160||!Array.isArray(a.competencies)||byKey.has(a.key)||
+         (a.href!==undefined&&(typeof a.href!=='string'||!a.href.startsWith('/role-training?')||
+          a.href.length>500)))return fail('UNAVAILABLE');
       byKey.set(a.key,a);
     }
     const suggestions=careerGPSLearningSuggestions({
@@ -106,7 +108,8 @@ export async function readOwnCareerGPS<S extends {user:{id:string}}>(
         currentVerifiedLevel:gap.currentVerifiedLevel,gap:gap.gap,
         explanation:gap.explanation,
         activities:(suggestedByKey.get(gap.competencyId)?.activities??[])
-          .map(key=>({key,title:byKey.get(key)?.title??key})),
+          .map(key=>({key,title:byKey.get(key)?.title??key,
+            href:byKey.get(key)?.href??null})),
       })),
       isHiringRecommendation:false,awardsCompetency:false,
     }};
