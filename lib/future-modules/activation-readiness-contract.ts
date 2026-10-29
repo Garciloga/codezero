@@ -50,6 +50,8 @@ export function parseActivationReadiness(
   o.positionGroups.length>100||!Array.isArray(o.blockers)||
   o.blockers.length<3||o.blockers.length>7)return null;
  const groups:ActivationReadiness['positionGroups'][number][]=[];
+ const groupKeys=new Set<string>();
+ let displayedPeople=0;
  for(const g of o.positionGroups){
   if(!g||typeof g!=='object'||Array.isArray(g))return null;
   const v=g as Record<string,unknown>;
@@ -57,6 +59,10 @@ export function parseActivationReadiness(
     !/^[a-z0-9_]{1,80}$/.test(v.positionKey)||
     typeof v.count!=='number'||!Number.isSafeInteger(v.count)||
     v.count<5||v.count>100)return null;
+  if(groupKeys.has(v.positionKey))return null;
+  groupKeys.add(v.positionKey);
+  displayedPeople+=v.count;
+  if(displayedPeople>o.rowCount)return null;
   groups.push({positionKey:v.positionKey,count:v.count});
  }
  const blockers:ReadinessBlocker[]=[];
@@ -75,10 +81,10 @@ export function parseActivationReadiness(
   o.contractValid&&o.capacitySufficient;
  if(o.readyForFutureWorkflow!==calculated)return null;
  if(o.availableSeatsSnapshot<o.rowCount&&o.capacitySufficient)return null;
- if(!o.reviewApproved&&!blockers.includes('HANDOFF_NOT_APPROVED'))return null;
- if(!o.reviewValid&&!blockers.includes('STAGING_CHANGED'))return null;
- if(!o.contractValid&&!blockers.includes('CONTRACT_UNAVAILABLE'))return null;
- if(o.contractValid&&!o.capacitySufficient&&!blockers.includes('CAPACITY_CHANGED'))return null;
+ if(blockers.includes('HANDOFF_NOT_APPROVED')===o.reviewApproved)return null;
+ if(blockers.includes('STAGING_CHANGED')===o.reviewValid)return null;
+ if(blockers.includes('CONTRACT_UNAVAILABLE')===o.contractValid)return null;
+ if(blockers.includes('CAPACITY_CHANGED')!==(o.contractValid&&!o.capacitySufficient))return null;
  return {
   batchId:expectedBatchId,rowCount:o.rowCount as number,
   availableSeatsSnapshot:o.availableSeatsSnapshot as number,
