@@ -1,0 +1,273 @@
+/* Garciloga · Orbit X access — dedicated sign-in and registration surface.
+ * Preserve actual form/auth/consent flows. Brand glyph unchanged, with a subtle glow.
+ * Scoped to /login so public pages, enterprise dashboards and tenant palettes stay intact. */
+html[data-design="vivo"] .public-site:has(.public-login-orbit) {
+  --access-bg:#f3f8f4;
+  --access-panel:#ffffff;
+  --access-panel-strong:#f4faf7;
+  --access-ink:#092d24;
+  --access-muted:#426257;
+  --access-border:rgba(11,88,68,.20);
+  --access-primary:#09634d;
+  --access-primary-text:#ffffff;
+  --access-focus:#0caa80;
+  background:radial-gradient(ellipse at 48% 0%,rgba(72,199,144,.11),transparent 60%),var(--access-bg);
+  color:var(--access-ink);
+  min-height:100vh;
+}
+html[data-design="vivo"][data-appearance="dark"] .public-site:has(.public-login-orbit) {
+  --access-bg:#061b15;
+  --access-panel:#10251d;
+  --access-panel-strong:#0a2119;
+  --access-ink:#f3faf6;
+  --access-muted:#bbd4c9;
+  --access-border:rgba(151,215,185,.24);
+  --access-primary:#56e0ab;
+  --access-primary-text:#05251c;
+  --access-focus:#78f4c2;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(29,155,110,.18),transparent 65%),
+    linear-gradient(165deg,#05251b 0%,#061811 68%,#06231a 100%);
+}
+html[data-design="vivo"] .public-site .public-login-orbit {
+  position:relative;
+  width:min(100%,520px);
+  max-width:520px;
+  margin:clamp(16px,4vw,48px) auto;
+  padding:clamp(22px,4.5vw,40px);
+  border:1px solid var(--access-border);
+  border-radius:30px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(54,209,152,.10),transparent 65%),
+    var(--access-panel);
+  color:var(--access-ink);
+  box-shadow:0 25px 65px rgba(4,34,24,.13),0 2px 10px rgba(2,20,14,.07);
+  isolation:isolate;
+  overflow:visible;
+}
+html[data-design="vivo"][data-appearance="dark"] .public-site .public-login-orbit{
+  box-shadow:0 18px 55px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.045);
+}
+html[data-design="vivo"] .public-site .public-login-orbit .document-brand{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:0 0 26px;
+  padding:5px 0;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .document-brand .brand-logo{
+  height:clamp(38px,8vw,53px);
+  max-width:100%;
+  filter:drop-shadow(0 0 9px rgba(78,225,168,.26));
+}
+html[data-design="vivo"] .public-site .public-login-orbit .document-brand .brand-logo-leaf {
+  filter:drop-shadow(0 0 5px rgba(96,240,177,.28));
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-login-tabs {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  padding:5px;
+  border-radius:20px;
+  border:1px solid var(--access-border);
+  background:var(--access-panel-strong);
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-login-tabs .btn {
+  min-height:52px;
+  border:1px solid transparent;
+  border-radius:16px;
+  background:transparent !important;
+  color:var(--access-muted) !important;
+  box-shadow:none;
+  font-weight:750;
+  font-size:clamp(.9rem,3.5vw,1rem);
+  transition:background-color .18s,border-color .18s,box-shadow .18s;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-login-tabs .btn[aria-selected="true"]{
+  color:var(--access-primary-text) !important;
+  background:var(--access-primary) !important;
+  border-color:color-mix(in srgb,var(--access-primary) 60%,white);
+  box-shadow:0 5px 18px rgba(22,147,104,.18);
+}
+html[data-design="vivo"] .public-site .public-login-orbit .auth-orbit-eyebrow {
+  margin:clamp(26px,5vw,34px) 0 7px;
+  color:var(--access-primary);
+  font-size:11px;
+  letter-spacing:.13em;
+  font-weight:800;
+}
+html[data-design="vivo"] .public-site .public-login-orbit #account-panel h1{
+  font-family:var(--font-orbit-heading),var(--fuente-titulo),system-ui,sans-serif;
+  font-size:clamp(30px,7.3vw,44px);
+  line-height:1.08;
+  letter-spacing:-.045em;
+  color:var(--access-ink);
+  margin:0 0 10px;
+  overflow-wrap:normal;
+}
+html[data-design="vivo"] .public-site .public-login-orbit #account-panel > .muted{
+  color:var(--access-muted);
+  font-size:clamp(15px,4vw,17px);
+  line-height:1.5;
+  margin:0 0 25px;
+}
+html[data-design="vivo"] .public-site .public-login-orbit form.grid{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+}
+html[data-design="vivo"] .public-site .public-login-orbit form.grid > div {min-width:0;}
+html[data-design="vivo"] .public-site .public-login-orbit form.grid label:not(.public-checkbox){
+  display:block;
+  font-size:.94rem;
+  color:var(--access-ink);
+  margin-bottom:7px;
+}
+html[data-design="vivo"] .public-site .public-login-orbit form.grid label b{font-weight:750;}
+html[data-design="vivo"] .public-site .public-login-orbit :is(
+  input:not([type="checkbox"]),select
+){
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:52px;
+  padding:11px 15px;
+  border:1px solid var(--access-border);
+  border-radius:16px;
+  background:var(--access-panel-strong) !important;
+  color:var(--access-ink) !important;
+  -webkit-text-fill-color:var(--access-ink);
+  caret-color:var(--access-primary);
+  font:500 16px/1.35 var(--fuente-cuerpo),system-ui,sans-serif;
+}
+html[data-design="vivo"] .public-site .public-login-orbit input::placeholder {
+  color:var(--access-muted) !important;
+  opacity:.9;
+}
+html[data-design="vivo"] .public-site .public-login-orbit :is(input,select,button,a):focus-visible{
+  outline:3px solid var(--access-focus) !important;
+  outline-offset:2px;
+}
+html[data-design="vivo"] .public-site .public-login-orbit :is(input,select)[aria-invalid="true"] {
+  border-color:#f59d88 !important;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-password {
+  display:flex;
+  flex-wrap:nowrap;
+  gap:0;
+  position:relative;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-password input {
+  padding-right:100px;
+  flex:1 1 auto;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-password .btn{
+  position:absolute;
+  right:5px;
+  top:5px;
+  bottom:5px;
+  display:grid;
+  place-items:center;
+  min-height:42px;
+  padding:0 12px;
+  border:0 !important;
+  border-left:1px solid var(--access-border) !important;
+  border-radius:0 12px 12px 0;
+  background:transparent !important;
+  color:var(--access-primary) !important;
+  box-shadow:none;
+  font-size:.85rem;
+  font-weight:750;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-field-help {
+  color:var(--access-muted);
+  font-size:.8rem;
+  line-height:1.45;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-field-error{
+  color:var(--vivo-reinforce,#c83e2a);
+  font-size:.85rem;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-checkbox{
+  display:flex;
+  gap:12px;
+  align-items:flex-start;
+  color:var(--access-muted);
+  line-height:1.5;
+  font-size:.85rem;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-checkbox input{
+  width:19px;
+  height:19px;
+  margin:2px 0 0;
+  accent-color:var(--access-primary);
+  flex:none;
+}
+html[data-design="vivo"] .public-site .public-login-orbit :is(.public-checkbox a,.public-field-help a) {
+  color:var(--access-primary) !important;
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+html[data-design="vivo"] .public-site .public-login-orbit form.grid > button.btn[type="submit"]{
+  width:100%;
+  min-height:54px;
+  margin-top:7px;
+  border:1px solid color-mix(in srgb,var(--access-primary) 65%,white);
+  border-radius:17px;
+  background:var(--access-primary) !important;
+  color:var(--access-primary-text) !important;
+  -webkit-text-fill-color:var(--access-primary-text);
+  font-size:1rem;
+  font-weight:800;
+  box-shadow:0 10px 25px rgba(17,150,103,.13);
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-forgot{
+  width:100%;
+  min-height:43px;
+  margin-top:12px;
+  border:1px solid var(--access-border);
+  border-radius:14px;
+  background:transparent !important;
+  color:var(--access-primary) !important;
+  box-shadow:none;
+  font-weight:700;
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-form-message{
+  color:var(--access-ink);
+  border:1px solid var(--access-border);
+  border-radius:14px;
+  padding:12px 15px;
+  background:var(--access-panel-strong);
+}
+html[data-design="vivo"] .public-site .public-login-orbit .public-field-help:last-child{
+  margin-top:18px;
+  font-size:.8rem;
+}
+@media(max-width:600px){
+  html[data-design="vivo"] .public-site .public-login-orbit {
+    width:100%;
+    margin:12px auto 24px;
+    padding:24px 18px 28px;
+    border-radius:26px;
+  }
+  html[data-design="vivo"] .public-site .public-login-orbit #account-panel h1{
+    font-size:clamp(30px,8vw,39px);
+  }
+  html[data-design="vivo"] .public-site .public-login-orbit .public-login-tabs .btn{
+    font-size:14px;
+    min-height:49px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site .public-login-orbit :is(button,input,a){
+    transition:none !important;
+  }
+}
+@media(forced-colors:active){
+  html[data-design="vivo"] .public-site .public-login-orbit :is(form.grid > button.btn[type="submit"],.public-login-tabs .btn[aria-selected="true"]){
+    background:ButtonFace !important;
+    color:ButtonText !important;
+    border:2px solid ButtonText !important;
+  }
+}
