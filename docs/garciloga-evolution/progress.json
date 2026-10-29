@@ -99,12 +99,14 @@
         {
           "id": "F3-02",
           "name": "Lectura canonizada e aislamiento de cohortes",
-          "status": "pending"
+          "status": "partial",
+          "note": "Contrato de cohortes fijas previamente aprobadas, membresía de owner/admin y recolección completa de pares verificados; falta un adaptador a fuente de evaluaciones humanas comprobada y RLS en Postgres."
         },
         {
           "id": "F3-03",
           "name": "Servicio de medición y metodología explícita",
-          "status": "pending"
+          "status": "partial",
+          "note": "Servicio readAuthorizedLearningImpact y agregación de diferencia en puntos porcentuales sin causalidad/ROI; no activo ni conectado a fuente real."
         },
         {
           "id": "F3-04",
@@ -144,7 +146,8 @@
         {
           "id": "F4-04",
           "name": "API admin con autorización actual",
-          "status": "pending"
+          "status": "partial",
+          "note": "API POST de previsualización exclusiva de sandbox: login vigente, membresía owner/admin, org activa, origen/cuerpo/tamaño y limitación de solicitudes; no dispone de ejecutor de altas."
         },
         {
           "id": "F4-05",
@@ -156,7 +159,7 @@
     {
       "id": "F5",
       "name": "Bases de módulos futuros",
-      "done": 1,
+      "done": 2,
       "total": 5,
       "milestones": [
         {
@@ -174,8 +177,9 @@
         {
           "id": "F5-03",
           "name": "Registro de feature flags OFF y dependencias",
-          "status": "partial",
-          "note": "Registro de estado OFF/future por frente, sin cambios de producción; no se ha consolidado en un único gate compartido por todos los módulos."
+          "status": "done",
+          "note": "Política central evolutionFeatureEnabled conectada a SkillProof, Career GPS y preview de importación; F3/F5/F6 permanecen apagados y toda opción exige sandbox exacto.",
+          "source": "Nuevo policy gate común + tests"
         },
         {
           "id": "F5-04",
@@ -197,11 +201,11 @@
     "rule": "No desarrollar ni desplegar hasta futuro frente separado"
   },
   "totals": {
-    "done": 9,
+    "done": 10,
     "total": 25,
-    "percent": 36,
-    "deltaFromMasterStartPoints": 36,
-    "partial": 5,
+    "percent": 40,
+    "deltaFromMasterStartPoints": 40,
+    "partial": 7,
     "deltaSincePreviousCompletedPoints": 4
   },
   "validation": {
@@ -222,6 +226,15 @@
     "bulkPlan": "6/6 PASS local, npm test repo NOT RUN; tsc focal Node types unresolved in isolated fixture, not claimed PASS",
     "careerGPSAccess": "4/4 PASS local; links generated only for common or entitled routes and suppressed by position lock; actual subscription/RLS/Android NOT RUN",
     "evolutionRegistry": "Source committed + regression tests authored; NOT RUN repo",
-    "skillProofProvenance": "BLOCKED: no trusted source yet verified for reviewerId+status+revision from learning_evidence_history; RPCs not installed"
+    "skillProofProvenance": "BLOCKED: no trusted source yet verified for reviewerId+status+revision from learning_evidence_history; RPCs not installed",
+    "evolutionCut5": {
+      "tests": "33/33 PASS con Node 22.16 en suite local aislada: SkillProof, Career GPS, import plan y nuevos servicios de impacto/feature flags; copias y dependencias simuladas, no suite completa del repo.",
+      "impact": "4/4 PASS en contrato focal, TypeScript --strict focal PASS. Lector real de cohortes aprobado pendiente.",
+      "featurePolicy": "3/3 PASS focal para sandbox y bloqueos de producción, contratos instalados en la rama.",
+      "importPreview": "Guardas de servidor codificadas y comprobadas por inspección; sin llamadas reales de Next/Supabase ni ensayo de sesión.",
+      "postgres": "NOT RUN; no migration applied",
+      "build": "NOT RUN; no GitHub Actions paid",
+      "production": "UNCHANGED"
+    }
   }
 }
