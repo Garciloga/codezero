@@ -1,5 +1,4 @@
 import 'server-only';
-import {randomUUID} from 'node:crypto';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
 import {evolutionFeatureEnabled} from '../../../../lib/roadmap-foundations/evolution-feature-policy';
@@ -58,8 +57,12 @@ function safeReceipt(value:unknown){
      !/^[a-f0-9]{64}$/.test(r.fingerprint)||
      typeof r.revision!=='number'||!Number.isSafeInteger(r.revision)||
      r.revision<1||r.revision>3)return null;
+  // The database owns expiry. Never echo a caller supplied timestamp or
+  // imply that an idempotent retry extended the prepared batch lifetime.
+  const expiresAt=typeof r.expiresAt==='string'&&r.expiresAt.length<=50&&
+    Number.isFinite(Date.parse(r.expiresAt))?r.expiresAt:null;
   return {batchId:r.batchId,fingerprint:r.fingerprint,
-    status:r.status,revision:r.revision,writeEnabled:false as const};
+    status:r.status,revision:r.revision,writeEnabled:false as const,expiresAt};
 }
 export async function GET(req:Request){
   if(!durableEnabled())return fail('NOT_FOUND',404);
@@ -112,22 +115,24 @@ export async function POST(req:Request){
     const preview=previewStaffImport({organizationId:body.organizationId,rows:raw as StaffImportRow[]});
     if(!preview.ok||preview.value.errors.length||preview.value.accepted.length!==raw.length)
       return fail('INVALID_ROWS',422);
+    // The caller generates a stable UUID once for this logical intent and must
+    // reuse it on retries (e.g. crypto.randomUUID in a private admin UI).
+    // No server-generated replacement: otherwise a lost response can create
+    // a second batch on retry.
+    if(!isUuid(body.batchId)||Object.prototype.hasOwnProperty.call(body,'expiresAt'))
+      return fail('INVALID_REQUEST',400);
+    const batch=body.batchId;
     const fingerprint=previewFingerprint(preview.value);
-    const batch=isUuid(body.batchId)?body.batchId:randomUUID();
-    // Server determines the TTL; return it verbatim to clients. For idempotent
-    // retries, callers may pass the previously returned server expiry, but only
-    // if it remains within the bounded window.
-    const now=Date.now();
-    const expiry=typeof body.expiresAt==='string'&&Date.parse(body.expiresAt)>now&&
-      Date.parse(body.expiresAt)<=now+3600000
-      ?body.expiresAt:new Date(now+3600000).toISOString();
+    // Each RPC argument uses a newly bounded server timestamp, but the SQL
+    // preserves and returns the ORIGINAL expiry when batchId already exists.
+    const expiry=new Date(Date.now()+3600000).toISOString();
     const {data,error}=await session.supabase.rpc('evolution_import_batch_prepare',{
       p_org:body.organizationId,p_batch:batch,
       p_fingerprint:fingerprint,p_rows:raw.length,p_expires_at:expiry,
     });
     if(error)return safeRpcError(error);
     const safe=safeReceipt(data);
-    return safe?reply({...safe,expiresAt:expiry,approvalSaved:false},201):fail('UNAVAILABLE',503);
+    return safe?.expiresAt?reply({...safe,approvalSaved:false},201):fail('UNAVAILABLE',503);
   }
 
   // An approval is a durable INTENT, not an authorization to import accounts.
