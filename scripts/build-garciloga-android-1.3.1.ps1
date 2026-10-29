@@ -76,18 +76,15 @@ Write-Host ('SHA-256: ' + (Get-FileHash -Path $dest -Algorithm SHA256).Hash)
 Write-Warning 'Es una APK debug. Para distribución pública, usa firma release y pruebas en un Android físico.'
 
 if ($Install) {
-    $adb = Get-Command adb.exe -ErrorAction SilentlyContinue
-    if (-not $adb) {
-        $adbPath = Join-Path $sdk 'platform-tools\adb.exe'
-        if (Test-Path $adbPath) { $adb = Get-Item $adbPath }
-    }
-    if (-not $adb) { throw 'APK compilada, pero falta adb. Instala Android SDK Platform-Tools.' }
-    $deviceLines = @(& $adb.Source devices)
+    $adbCommand = Get-Command adb.exe -ErrorAction SilentlyContinue
+    $adbPath = if ($adbCommand) { $adbCommand.Source } else { Join-Path $sdk 'platform-tools\adb.exe' }
+    if (-not (Test-Path $adbPath)) { throw 'APK compilada, pero falta adb. Instala Android SDK Platform-Tools.' }
+    $deviceLines = @(& $adbPath devices)
     $deviceCount = @($deviceLines | Where-Object { $_ -match '^[^\s]+\s+device$' }).Count
     if ($deviceCount -ne 1) {
         throw "APK compilada. Para instalar, conecta exactamente un teléfono autorizado por USB (detectados: $deviceCount)."
     }
-    & $adb.Source install -r $dest
+    & $adbPath install -r $dest
     if ($LASTEXITCODE -ne 0) {
         throw 'No se instaló la APK. Una firma diferente requiere recuperar la clave original; no desinstales ni borres datos automáticamente.'
     }
