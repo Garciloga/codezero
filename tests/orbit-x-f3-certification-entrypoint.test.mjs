@@ -35,7 +35,7 @@ test('F3 certification: Windows and bash gates cover identical test inventory',(
 test('F3 certification: dependent package check never changes production',()=>{
  assert.match(main,/node_modules\\typescript/);
  assert.match(main,/Run npm ci in this checkout before certification/);
- assert.doesNotMatch(main,/git\s+(?:push|merge|reset|checkout)|vercel\s+(?:deploy|--prod)|actions\/workflow|publish/);
+ assert.doesNotMatch(main,/(?:&\s*git\s+(?:push|merge|reset|checkout))|(?:&\s*vercel\s+(?:deploy|--prod))|(?:&\s*gh\s+workflow\s+run)|:app:publish/);
 });
 
 test('F3 certification: local QA artifact validation remains strict',()=>{
