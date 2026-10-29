@@ -70,7 +70,7 @@ export default async function CareerGPSPage({searchParams}:{searchParams:Promise
           </dl>
           {g.activities.length>0?<div>
             <p className={own.label}>Prácticas publicadas relacionadas</p>
-            <ul className={own.activities}>{g.activities.map(a=><li key={a.key}>{a.title}</li>)}</ul>
+            <ul className={own.activities}>{g.activities.map(a=><li key={a.key}>{a.href?<Link prefetch={false} href={a.href}>{a.title}</Link>:a.title}</li>)}</ul>
           </div>:<p className={styles.muted}>No hay prácticas publicadas correspondientes en el catálogo actual.</p>}
         </li>)}
       </ul>
