@@ -21,10 +21,10 @@ test('public catalog has 24 ordered stage chapter cards with real title and stag
  }
 });
 
-test('only original chapter 1 is sandbox; authored future chapters are not released',()=>{
+test('chapter 1 remains sandbox; approved chapters 2-24 match released server status',()=>{
  assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG[0].availability,'sandbox');
- for(const c of DETROID_PUBLIC_CHAPTER_CATALOG.slice(1))assert.equal(c.availability,'unreleased');
- assert.deepEqual(DETROID_PUBLIC_CHAPTER_CATALOG.map(c=>c.availability),DETROID_CHAPTER_INVENTORY.map(c=>c.state==='active_sandbox'?'sandbox':'unreleased'));
+ for(const c of DETROID_PUBLIC_CHAPTER_CATALOG.slice(1))assert.equal(c.availability,'released');
+ assert.deepEqual(DETROID_PUBLIC_CHAPTER_CATALOG.map(c=>c.availability),DETROID_CHAPTER_INVENTORY.map(c=>c.state==='active_sandbox'?'sandbox':'released'));
 });
 
 test('public catalog exposes no unpublished scenario IDs, commands, metrics or editorial keys',()=>{
@@ -57,5 +57,5 @@ test('public catalog and each chapter card are frozen against accidental runtime
  assert.throws(()=>{DETROID_PUBLIC_CHAPTER_CATALOG[1].availability='sandbox';},TypeError);
  assert.throws(()=>{DETROID_PUBLIC_CHAPTER_CATALOG.push({chapterNumber:25});},TypeError);
  assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG.length,24);
- assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG[1].availability,'unreleased');
+ assert.equal(DETROID_PUBLIC_CHAPTER_CATALOG[1].availability,'released');
 });

@@ -11,7 +11,7 @@ export type DetroidPublicChapter = Readonly<{
   stageTitle: string;
   title: string;
   locale: 'es';
-  availability: 'sandbox' | 'unreleased';
+  availability: 'sandbox' | 'released' | 'unreleased';
 }>;
 
 const STAGE_OUTLINE = [
@@ -36,7 +36,7 @@ export const DETROID_PUBLIC_CHAPTER_CATALOG: readonly DetroidPublicChapter[] =
         stageTitle: stage.title,
         title,
         locale: 'es' as const,
-        availability: chapterNumber === 1 ? 'sandbox' as const : 'unreleased' as const,
+        availability: chapterNumber === 1 ? 'sandbox' as const : 'released' as const,
       });
     }),
   ));

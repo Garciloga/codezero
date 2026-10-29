@@ -38,7 +38,7 @@ export const DETROID_BATCH_07_SCENARIOS: readonly Scenario[] = Object.freeze([CH
 export const DETROID_BATCH_08_SCENARIOS: readonly Scenario[] = Object.freeze([CHAPTER_23,CHAPTER_24]);
 export const DETROID_AUTHORED_SCENARIOS: readonly Scenario[] = Object.freeze([FIRST_CHAPTER,...DETROID_BATCH_01_SCENARIOS,...DETROID_BATCH_02_SCENARIOS,...DETROID_BATCH_03_SCENARIOS,...DETROID_BATCH_04_SCENARIOS,...DETROID_BATCH_05_SCENARIOS,...DETROID_BATCH_06_SCENARIOS,...DETROID_BATCH_07_SCENARIOS,...DETROID_BATCH_08_SCENARIOS]);
 
-/** Inventory is editorial progress, NOT product availability or certification. */
+/** Release inventory mirrors the owner-approved chapter manifest; access still requires server entitlement. */
 export const DETROID_CHAPTER_INVENTORY = Object.freeze(DETROID_STAGES.flatMap((stage, stageIndex)=>
   stage.chapters.map((title,chapterIndex)=>{
     const chapterNumber=stageIndex*3+chapterIndex+1;
@@ -46,7 +46,7 @@ export const DETROID_CHAPTER_INVENTORY = Object.freeze(DETROID_STAGES.flatMap((s
       chapterNumber,
       stageId:stage.id,
       title,
-      state:chapterNumber===1?'active_sandbox':'candidate_unwired',
+      state:chapterNumber===1?'active_sandbox':'released',
       scenarioId:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.id??null,
       scenarioVersion:DETROID_AUTHORED_SCENARIOS[chapterNumber-1]?.version??null,
     } as const);
