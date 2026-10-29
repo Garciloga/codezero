@@ -25,6 +25,7 @@ function fixture(){
    approved:{organizationId:org,batchId:batch,fingerprint:previewFingerprint(preview.value),
      rowCount:2,revision:2,status:'approved',expiresAt:'2026-10-29T15:00:00Z'},
    activeTeamNames:['SALES','SUPPORT'],
+   publishedPositionKeys:['account_manager','customer_success'],
  };
 }
 test('DB-compatible preimage uses SHA256 exact UTF8 bytes, not HTTP-supplied hash',()=>{
@@ -44,6 +45,19 @@ test('approved plan stages canonical learner only; no role grants, mail or job-t
  assert.equal(r.value.writeEnabled,false);
  assert.equal(r.value.invitationsSent,0);
  assert.equal(r.value.requiresDbCommit,true);
+});
+test('unpublished professional position blocks whole imported batch',()=>{
+ const f=fixture();f.publishedPositionKeys=['account_manager'];
+ assert.deepEqual(planApprovedImportStaging(f),{ok:false,reason:'UNKNOWN_POSITION'});
+});
+test('position and external key are linked without claiming job title or assigning training',()=>{
+ const p=planApprovedImportStaging(fixture());
+ assert.equal(p.ok,true);
+ assert.deepEqual(p.value.positionLinks,[
+  {externalEmployeeId:'e001',email:'a@example.com',teamCode:'SALES',positionKey:'account_manager'},
+  {externalEmployeeId:'e002',email:'b@example.com',teamCode:'SUPPORT',positionKey:'customer_success'},
+ ]);
+ assert.equal(p.value.canonicalRows.every(r=>r.role==='learner'&&r.job_title===null),true);
 });
 test('no cross-tenant staging even with valid approval hash',()=>{
  const f=fixture();f.scope.organizationId='22222222-2222-4222-8222-222222222222';
