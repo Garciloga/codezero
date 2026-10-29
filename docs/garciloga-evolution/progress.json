@@ -150,13 +150,13 @@
           "id": "F4-04",
           "name": "API admin con autorización actual",
           "status": "partial",
-          "note": "API privadas de aprobación del CSV, staging y nueva segunda autorización de incorporación con idempotencia, CAS, revisión del snapshot real, permisos owner/admin y cuarta bandera independiente OFF. Servicio NO activa usuarios ni asigna rutas. QA/E2E/PG/API funcional al final; PARCIAL."
+          "note": "API y permisos multiempresa de import-plan/stage/handoff más una nueva lectura de requisitos de activación futura, detrás de quinta bandera OFF. Revalida aprobación, digest, cupos y roles; no hay POST ni ejecutor de alta. QA/E2E/RLS final pendiente, PARCIAL."
         },
         {
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
           "status": "partial",
-          "note": "Panel Orbit X de gestión, auditoría y resumen anónimo por equipo/posición ampliado con tarjeta de segunda autorización (preparar/aprobar/rechazar/anular). Sin invitaciones o asignaciones efectivas. 9 contratos de QA autorados, no ejecutados. PARCIAL."
+          "note": "Panel Orbit X de auditoría/segunda aprobación, ahora con diagnóstico de preparación futura, cupos snapshot, bloqueos y grupos profesionales de 5+ sin PII. No activa cuentas, invitaciones o rutas. Pruebas finales escritas, no ejecutadas, PARCIAL."
         }
       ]
     },
@@ -381,6 +381,16 @@
       "finalQA": "9 contratos escritos en tests/evolution-import-handoff-contract.test.mjs, script canónico real ampliado, PowerShell apuntando al futuro gate. No se ejecutaron pruebas, Node, PostgreSQL, E2E, builds ni QA en esta entrega.",
       "release": "PR #293 DRAFT, Sin merge/deploy, flags OFF, SQL en docs, sin Supabase remoto/Stripe ni usuarios.",
       "totals": "11/25=44%, +0pp, 8 hitos parciales; F4-04/F4-05 siguen parciales."
+    },
+    "increment21": {
+      "development": "SQL de solo lectura activation preview sobre handoff aprobado, digest de staging, contrato vigente y seats; quinta bandera sandbox OFF.",
+      "api": "GET owner/admin para el lote exacto con session fresh, rate limit, service_role RPC y resultado validado; sin POST ni DML.",
+      "frontend": "Nueva tarjeta de requisitos/posiciones/cupos de activación futura para segunda aprobación vigente; nunca da botón de activar.",
+      "privacy": "Agrupaciones de posición solo con >=5, sin PII; se distinguen posiciones propuestas de cuentas y cursos efectivamente asignados.",
+      "catalog": "Fixtures descartables alineados a position_programs canónico publicado (customer_success/onboarding); account_manager requiere publicación formal antes de importaciones.",
+      "deferredQA": "8 tests de parser y 8 de contratos AUTORADOS para cierre, integrados en PowerShell+comprobador canónico, NO EJECUTADOS; no DB, build, QA ni E2E.",
+      "release": "PR #293 DRAFT, sin merge/deploy ni SQL remoto, cinco banderas OFF, no Auth/users/invitaciones/cupos reservados/Stripe.",
+      "progress": "11/25 hitos completos=44%, +0 pp, 8 parciales, F4-03/04/05 parcial."
     }
   }
 }
