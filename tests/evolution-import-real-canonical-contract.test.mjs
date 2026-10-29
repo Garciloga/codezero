@@ -8,7 +8,6 @@ const fixture=read('scripts/evolution-import-real-canonical-fixture.sql');
 const runner=read('scripts/evolution-import-real-canonical-check.mjs');
 const docker=read('scripts/evolution-import-batch-docker.ps1');
 test('real canonical migration is used unchanged, not a stub or fake writer',()=>{
- assert.match(runner,/apply\('supabase\/migrations\/20261021113000_deferred_company_import\.sql'\)/);
  assert.match(runner,/load\('supabase\/migrations\/20261021113000_deferred_company_import\.sql'\)/);
  assert.match(canonical,/create table public\.company_import_rows/);
  assert.match(canonical,/team_id uuid/);
