@@ -50,4 +50,7 @@
     <string name="eng_save_draft">Enregistrer le brouillon</string>
     <string name="eng_mark_read">Marquer comme lue</string>
     <string name="eng_notification_permission">Autoriser les notifications sur ce téléphone</string>
+    <string name="eng_open_challenge">Ouvrir le défi</string>
+    <string name="eng_snooze">Rappeler dans 20 min</string>
+    <string name="eng_open_notice">Ouvrir l'avis</string>
 </resources>

@@ -37,7 +37,7 @@ class EngagementActivity : Activity() {
         val root = FrameLayout(this).apply { addView(scroll) }
         setContentView(root)
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        pendingLesson = intent.getStringExtra("lesson")
+        pendingLesson = pendingLessonForAccount(intent)
         biometric = NativeBiometricGate(this, root, scroll) { openPendingLesson() }
         scroll.setOnApplyWindowInsetsListener { view, insets ->
             if (Build.VERSION.SDK_INT >= 30) {
@@ -51,6 +51,17 @@ class EngagementActivity : Activity() {
             insets
         }
         render()
+        if (!biometric.enabled()) openPendingLesson()
+    }
+    private fun pendingLessonForAccount(input: Intent): String? {
+        val expected = input.getStringExtra("accountId")
+        if (expected != null && (expected.isBlank() || expected != EngagementStore.read(this)?.optString("accountId"))) return null
+        return input.getStringExtra("lesson")
+    }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        pendingLesson = pendingLessonForAccount(intent)
         if (!biometric.enabled()) openPendingLesson()
     }
     private fun openPendingLesson() {

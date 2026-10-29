@@ -22,6 +22,19 @@ class StudyReminderReceiver : BroadcastReceiver() {
             if (EngagementStore.microAnswer(context, text)) context.getSystemService(NotificationManager::class.java).cancel(1201)
             return
         }
+        if (intent?.action == "com.garciloga.android.SNOOZE") {
+            if (!EngagementPreferences.allowed(context)) return
+            val accountId = EngagementStore.read(context)?.optString("accountId") ?: return
+            if (accountId.isBlank() || intent.getStringExtra("accountId") != accountId) return
+            val reminder = Intent(context, StudyReminderReceiver::class.java)
+                .putExtra("kind", "snooze").putExtra("accountId", accountId)
+            val pending = PendingIntent.getBroadcast(context, 1203, reminder,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            context.getSystemService(AlarmManager::class.java)
+                .setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + 20L*60*1000, pending)
+            context.getSystemService(NotificationManager::class.java).cancel(1201)
+            return
+        }
         if (!EngagementPreferences.allowed(context)) return
         val kind = intent?.getStringExtra("kind")
         val dataForReply = EngagementStore.read(context)
@@ -50,24 +63,37 @@ class StudyReminderReceiver : BroadcastReceiver() {
                 NotificationChannel(channelId,context.getString(R.string.eng_channel),
                     NotificationManager.IMPORTANCE_DEFAULT))
         }
+        val firstLesson = dataForReply?.let { data ->
+            EngagementStore.lessons(data).firstOrNull()?.let { EngagementStore.cacheKey(it) }
+        }
         val open=PendingIntent.getActivity(context,1201,Intent(context,EngagementActivity::class.java).apply {
             flags=Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            if (firstLesson != null) putExtra("lesson", firstLesson)
+            if (dataForReply != null) putExtra("accountId", dataForReply.optString("accountId"))
         },PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val replyIntent = PendingIntent.getBroadcast(context, 1202, Intent(context, StudyReminderReceiver::class.java).setAction("com.garciloga.android.REPLY").putExtra("accountId", dataForReply?.optString("accountId")),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
         val reply = RemoteInput.Builder("reflection").setLabel(context.getString(R.string.eng_question)).build()
         val action = Notification.Action.Builder(android.R.drawable.ic_menu_edit, context.getString(R.string.eng_reply), replyIntent).addRemoteInput(reply).setAllowGeneratedReplies(false)
         if (Build.VERSION.SDK_INT >= 31) action.setAuthenticationRequired(true)
+        val openChallenge = Notification.Action.Builder(android.R.drawable.ic_media_play, context.getString(R.string.eng_open_challenge), open)
+        if (Build.VERSION.SDK_INT >= 31) openChallenge.setAuthenticationRequired(true)
+        val snooze = PendingIntent.getBroadcast(context,1204,
+            Intent(context,StudyReminderReceiver::class.java).setAction("com.garciloga.android.SNOOZE")
+                .putExtra("accountId",dataForReply?.optString("accountId")),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val notification=Notification.Builder(context,channelId)
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(R.drawable.ic_stat_garciloga)
             .setContentTitle("Garciloga")
             .setContentText(context.getString(when (kind) { "risk" -> R.string.eng_risk_notice; "calendar" -> R.string.eng_calendar_notice; else -> R.string.eng_daily_notice }))
             .setContentIntent(open)
             .setStyle(Notification.BigTextStyle().bigText(context.getString(R.string.eng_question)))
             .setAutoCancel(true)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(Notification.Builder(context,channelId).setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle("Garciloga").setContentText(context.getString(R.string.push_generic_body)).build())
+            .setPublicVersion(Notification.Builder(context,channelId).setSmallIcon(R.drawable.ic_stat_garciloga).setContentTitle("Garciloga").setContentText(context.getString(R.string.push_generic_body)).build())
+            .addAction(openChallenge.build())
             .addAction(action.build())
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_lock_idle_alarm, context.getString(R.string.eng_snooze), snooze).build())
             .build()
         manager.notify(1201,notification)
     }

@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('notifications reuse the 1.3.1-approved G and add authenticated quick navigation',()=>{
+ const root='mobile/android/app/src/main/';
+ const receiver=read(root+'java/com/garciloga/android/StudyReminderReceiver.kt');
+ const push=read(root+'java/com/garciloga/android/GarcilogaMessagingService.kt');
+ const act=read(root+'java/com/garciloga/android/EngagementActivity.kt');
+ const manifest=read(root+'AndroidManifest.xml');
+ for(const s of [receiver,push]){assert.match(s,/R\.drawable\.ic_stat_garciloga/);assert.doesNotMatch(s,/android\.R\.drawable\.ic_dialog_info/);}
+ assert.match(receiver,/eng_open_challenge/);assert.match(receiver,/eng_snooze/);
+ assert.match(receiver,/SNOOZE/);assert.match(receiver,/EngagementPreferences\.allowed\(context\)/);
+ assert.match(receiver,/accountId\.isBlank\(\)/);
+ assert.match(receiver,/setAndAllowWhileIdle/);
+ assert.match(receiver,/setAuthenticationRequired\(true\)/);
+ assert.match(push,/eng_open_notice/);assert.match(push,/safeHref\(message\.data\["href"\]\)/);
+ assert.match(act,/pendingLessonForAccount/);assert.match(act,/onNewIntent/);
+ assert.match(manifest,/default_notification_icon.*ic_stat_garciloga/);
+ const icon=read(root+'res/drawable/ic_stat_garciloga.xml');
+ assert.match(icon,/viewportWidth="24"/);
+});
+test('new native actions are translated and staged for a NEW 1.3.2 APK',()=>{
+ for(const lng of ['', '-en','-fr','-pt']){
+  const content=read('mobile/android/app/src/main/res/values'+lng+'/engagement.xml');
+  for(const name of ['eng_open_challenge','eng_snooze','eng_open_notice'])assert.ok(content.includes('name="'+name+'"'),lng+':'+name);
+ }
+ const build=read('mobile/android/app/build.gradle.kts');
+ assert.match(build,/versionCode = 13/);assert.match(build,/versionName = "1\.3\.2"/);
+});

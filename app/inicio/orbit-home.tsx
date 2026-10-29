@@ -25,6 +25,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
+  ...((data.organizationId)?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
  return <div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
