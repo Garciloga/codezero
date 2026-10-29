@@ -46,7 +46,7 @@ export function destinationMobility(
  available:boolean
 ){
  return personalMobility(expected===null?cells:cells.map(c=>({
-  ...c,expected:Object.hasOwn(expected,c.key)?expected[c.key as CompetencyKey]:null
+  ...c,expected:Object.hasOwn(expected,c.key)?(expected[c.key as CompetencyKey]??null):null
  })),available);
 }
 
