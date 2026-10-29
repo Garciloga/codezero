@@ -142,7 +142,9 @@
         {
           "id": "F4-03",
           "name": "Escritura transaccional protegida por RLS",
-          "status": "pending"
+          "status": "partial",
+          "note": "Puente SQL de escritura transaccional hacia company_import_staging/company_import_rows canónicos codificado, aprobación SHA revalidada en PostgreSQL, admin multiempresa y contrato de asientos, rol learner exclusivo, compensación antes de queue. API con triple gate OFF. Pruebas contrato 9/9 V8 PASS; Node/PG del nuevo puente, migración QA y E2E no ejecutados. No crea cuentas ni invita usuarios.",
+          "source": "Nuevo puente SQL aislado + API server-only + contratos + tests F4-03"
         },
         {
           "id": "F4-04",
@@ -207,8 +209,8 @@
     "total": 25,
     "percent": 44,
     "deltaFromMasterStartPoints": 44,
-    "partial": 7,
-    "deltaSincePreviousCompletedPoints": 4
+    "partial": 8,
+    "deltaSincePreviousCompletedPoints": 0
   },
   "validation": {
     "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
@@ -312,6 +314,16 @@
       "limitation": "Evidencia de ejecución local usuario, NO CI/QA Supabase; SQL no instalado remotamente, API real no ensayada, no escritor de usuarios",
       "release": "NO MERGE, NO DEPLOY, approval flag OFF",
       "milestone": "F4-02 DONE para implementación/certificación local; no autoriza producción"
+    },
+    "increment14": {
+      "reuse": "Se detectó el pipeline canónico existente en supabase/migrations/20261021113000_deferred_company_import.sql; se usará para staging, queue e invitaciones, sin plataforma paralela.",
+      "code": "Bridge SQL transactional stage + prequeue rollback, servicio puro, RPC server-only triple gate, contrato SHA256 exacto, cupos y membresía bajo lock; todo en PR #293 DRAFT.",
+      "staticValidation": "9/9 aserciones de test de contratos ejecutadas con source GitHub en V8 aislado: PASS; sintaxis JS del runner PG local: PASS.",
+      "newNodeTests": "tests/evolution-import-stage.test.mjs 8 tests y tests/evolution-import-stage-contract.test.mjs 9 tests autorados; Node test runner en checkout real NOT RUN.",
+      "disposablePG": "NOT RUN. El comprobador local tiene fixture canónico mínimo y no reemplaza integración con migración real.",
+      "scopedEffects": "No Auth users, no organization_memberships ni invitaciones/colas; solo canonical staging después de triple feature gate actualmente OFF.",
+      "roadmap": "F4-03 PARTIAL, 11/25 DONE, 44% +0 completed points, 8 partial",
+      "release": "NO MERGE, NO DEPLOY, no Supabase QA/prod, no Stripe"
     }
   }
 }
