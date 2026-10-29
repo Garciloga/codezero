@@ -13,6 +13,9 @@ type Receipt={
 };
 type HistoryEvent={action:AuditAction;revision:number;actorId:string;recordedAt:string};
 type BatchHistory={batchId:string;events:HistoryEvent[]};
+type MappingSummary={batchId:string;status:'staged'|'rolled_back';
+ mappedRows:number;groupThreshold:5;
+ groups:{team:string;positionKey:string;count:number}[]};
 const batchPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const states:Record<Status,string>={
  prepared:'Pendiente de aprobación',approved:'Aprobación registrada',
@@ -99,6 +102,7 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
  const [lookup,setLookup]=useState('');
  const [receipt,setReceipt]=useState<Receipt|null>(null);
  const [history,setHistory]=useState<HistoryEvent[]>([]);
+ const [mapping,setMapping]=useState<MappingSummary|null>(null);
  const [verifiedForDecision,setVerifiedForDecision]=useState(false);
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState('');
@@ -110,7 +114,7 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
  };
  const reset=()=>{
   batchRef.current=null;actionsRef.current={};
-  setReceipt(null);setHistory([]);setVerifiedForDecision(false);
+  setReceipt(null);setHistory([]);setMapping(null);setVerifiedForDecision(false);
   setMessage('');setProblem('');
  };
  async function csvRows(){
@@ -132,6 +136,32 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
   const result=safeHistory(data);
   if(result&&result.batchId===id)setHistory(result.events);
  }
+async function mappingSummary(id:string){
+  if(!allowStaging)return;
+  const response=await fetch('/api/evolution/import-stage?'+
+   new URLSearchParams({organization_id:organizationId,batch_id:id}),{
+   credentials:'same-origin',cache:'no-store'});
+  if(!response.ok)return;
+  const data:unknown=await response.json().catch(()=>null);
+  if(!data||typeof data!=='object'||Array.isArray(data))return;
+  const raw=data as Record<string,unknown>;
+  if(raw.batchId!==id||!['staged','rolled_back'].includes(String(raw.status))||
+    typeof raw.mappedRows!=='number'||!Number.isSafeInteger(raw.mappedRows)||
+    raw.mappedRows<0||raw.mappedRows>100||raw.groupThreshold!==5||
+    !Array.isArray(raw.groups)||raw.groups.length>100)return;
+  const groups:MappingSummary['groups']=[];
+  for(const g of raw.groups){
+    if(!g||typeof g!=='object'||Array.isArray(g))return;
+    const cell=g as Record<string,unknown>;
+    if(typeof cell.team!=='string'||cell.team.length>120||
+       typeof cell.positionKey!=='string'||!/^[a-z0-9_]{1,80}$/.test(cell.positionKey)||
+       typeof cell.count!=='number'||!Number.isSafeInteger(cell.count)||
+       cell.count<5||cell.count>100)return;
+    groups.push({team:cell.team,positionKey:cell.positionKey,count:cell.count});
+  }
+  setMapping({batchId:id,status:raw.status as MappingSummary['status'],
+   mappedRows:raw.mappedRows,groupThreshold:5,groups});
+ }
  async function current(id:string){
   const response=await fetch('/api/evolution/import-plan?'+new URLSearchParams({
    organization_id:organizationId,batch_id:id,
@@ -143,7 +173,10 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
   if(!record||record.batchId!==id)throw Error('El estado del lote no se pudo verificar.');
   setReceipt(record);
   setLookup(id);batchRef.current=id;
+  setMapping(null);
   await audit(id);
+  if(record.status==='staged'||record.status==='rolled_back')
+   await mappingSummary(id);
   return record;
  }
  async function run(operation:()=>Promise<void>){
@@ -304,6 +337,32 @@ export default function ImportLifecycleClient({organizationId,allowStaging}:{
        Para aprobar o rechazar, selecciona el CSV original y pulsa «Preparar intención».
        Los controles no se activan solo por conocer el identificador del lote.</p>}
      <p className={styles.disclaimer}>Estado administrativo, no ejecución de altas. Invitaciones enviadas por este flujo: 0.</p>
+   </section>}
+   {mapping&&<section className={styles.report} aria-label="Resumen de equipos y posiciones del lote">
+     <div className={styles.reportHeader}>
+       <h3>Vinculación de equipos y posiciones</h3>
+       <span className={styles.state}>{mapping.mappedRows} registros vinculados</span>
+     </div>
+     {mapping.status==='rolled_back'?
+       <p className={styles.help}>El staging fue revertido. No quedan vínculos pendientes.</p>:
+       <p className={styles.help}>
+         Cada fila preparada conserva su equipo y su ruta profesional aprobada,
+         sin asignar todavía cargos, cuentas ni certificaciones.
+       </p>}
+     {mapping.groups.length>0&&<div className={styles.tableScroll} role="region"
+       tabIndex={0} aria-label="Grupos agregados por equipo y posición">
+       <table><thead><tr><th>Equipo</th><th>Posición</th><th>Personas</th></tr></thead>
+         <tbody>{mapping.groups.map(g=><tr key={g.team+':'+g.positionKey}>
+           <td>{g.team}</td><td>{g.positionKey.replaceAll('_',' ')}</td>
+           <td>{g.count}</td></tr>)}</tbody>
+       </table>
+     </div>}
+     {mapping.status==='staged'&&mapping.groups.length===0&&
+       <p className={styles.help}>Los grupos pequeños se mantienen privados.</p>}
+     <p className={styles.disclaimer}>
+       Se muestran únicamente grupos de al menos cinco personas.
+       No se publican correos ni identificadores individuales.
+     </p>
    </section>}
    {history.length>0&&<section className={styles.report} aria-label="Historial administrativo del lote">
      <div className={styles.reportHeader}><h3>Auditoría</h3>
