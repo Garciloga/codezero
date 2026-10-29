@@ -101,6 +101,7 @@ assert.doesNotMatch(cols,/(^|\n)team(\n|$)/);
 load('docs/garciloga-evolution/sql/import_batch_staging.sql');
 load('docs/garciloga-evolution/sql/import_stage_bridge_staging.sql');
 load('docs/garciloga-evolution/sql/import_handoff_review_staging.sql');
+load('docs/garciloga-evolution/sql/import_activation_preview_staging.sql');
 assert.equal(ok("select has_function_privilege('authenticated','public.evolution_import_stage(uuid,uuid,uuid,uuid,text)','EXECUTE')",'browser RPC'),'f');
 assert.equal(ok("select has_table_privilege('authenticated','public.company_import_rows','INSERT')",'browser INSERT'),'f');
 assert.equal(receipt(ok(owner(prepare(BATCH)),'prepare')).status,'prepared');
@@ -134,6 +135,9 @@ const handoffPrepare=(actor,action)=>
 const handoffDecide=(action,decision,rev)=>
  'select public.evolution_import_handoff_decide('+[ORG,OWNER,BATCH,action].map(quote).join(',')+
  ','+quote(decision)+','+rev+');';
+const previewRead=(actor=OWNER)=>
+ 'select public.evolution_import_activation_preview('+
+ [ORG,actor,BATCH].map(quote).join(',')+');';
 const handoffRead=()=>'select public.evolution_import_handoff_read('+
  [ORG,OWNER,BATCH].map(quote).join(',')+');';
 denied(service(handoffPrepare(MANAGER,HANDOFF_PREP)),'42501','manager cannot review handoff');
@@ -142,8 +146,33 @@ assert.equal(receipt(ok(service(handoffPrepare(OWNER,HANDOFF_PREP)),'handoff ide
 assert.equal(receipt(ok(service(handoffDecide(HANDOFF_APPROVE,'approve',1)),'handoff approval')).status,
  'approved_for_future_activation');
 assert.equal(receipt(ok(service(handoffRead()),'handoff freshness')).reviewValid,true);
+denied(service(previewRead(MANAGER)),'42501','manager preview denied');
+denied(service(previewRead(OTHER)),'42501','other tenant preview denied');
+assert.equal(ok("select has_function_privilege('authenticated','public.evolution_import_activation_preview(uuid,uuid,uuid)','EXECUTE')",'preview browser privilege'),'f');
+const future=receipt(ok(service(previewRead()),'future readiness preview'));
+assert.equal(future.reviewApproved,true);
+assert.equal(future.reviewValid,true);
+assert.equal(future.capacitySufficient,true);
+assert.equal(future.readyForFutureWorkflow,true);
+assert.equal(future.activationEnabled,false);
+assert.equal(future.invitationsSent,0);
+assert.equal(future.accountsCreated,0);
+assert.equal(future.positionsAssigned,0);
+assert.equal(future.seatsReserved,0);
+assert.deepEqual(future.positionGroups,[],'position cohorts under five must be hidden');
+assert.ok(future.blockers.includes('ACCOUNT_ACCEPTANCE_REQUIRED'));
+assert.ok(future.blockers.includes('ACTIVATION_WORKER_DISABLED'));
+// A temporary contract reduction must remove planning readiness without
+// writing invitations, reserving seats, or invalidating the handoff itself.
+ok('update public.organization_contracts set seat_limit=4 where organization_id='+quote(ORG),'reduce planning capacity');
+const tight=receipt(ok(service(previewRead()),'future preview with insufficient seats'));
+assert.equal(tight.capacitySufficient,false);
+assert.equal(tight.readyForFutureWorkflow,false);
+assert.ok(tight.blockers.includes('CAPACITY_CHANGED'));
+ok('update public.organization_contracts set seat_limit=6 where organization_id='+quote(ORG),'restore planning capacity');
 assert.equal(receipt(ok(service(handoffDecide(HANDOFF_APPROVE,'approve',1)),'handoff approval retry')).revision,2);
 assert.equal(receipt(ok(service(handoffDecide(HANDOFF_VOID,'void',2)),'handoff void')).status,'voided');
+assert.equal(receipt(ok(service(previewRead()),'future preview voided')).reviewApproved,false);
 assert.equal(ok('select count(*) from public.organization_invitations','no handoff invitations'),'0');
 assert.equal(ok('select count(*) from auth.users','no handoff Auth activation'),'4');
 assert.equal(ok('select count(*) from public.organization_memberships','no handoff membership writes'),'4');
@@ -151,6 +180,10 @@ assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback')).status,'r
 assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback replay')).revision,4);
 assert.equal(ok('select count(*) from public.company_import_rows','rows after rollback'),'0');
 assert.equal(receipt(ok(service(handoffRead()),'invalidated after rollback')).reviewValid,false);
+const stalePreview=receipt(ok(service(previewRead()),'future preview after rollback'));
+assert.equal(stalePreview.reviewValid,false);
+assert.equal(stalePreview.readyForFutureWorkflow,false);
+assert.ok(stalePreview.blockers.includes('STAGING_CHANGED'));
 assert.equal(ok('select count(*) from codezero_private.evolution_import_row_links','no orphan links'),'0');
 assert.equal(ok("select string_agg(action||':'||revision,',' order by revision) from codezero_private.evolution_import_audit where batch_id="+quote(BATCH),'audit'),'prepare:1,approve:2,stage:3,rollback:4');
 // Synthetic entitlement usage = three active org members. Two new rows need
