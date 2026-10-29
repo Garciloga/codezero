@@ -109,7 +109,10 @@ if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar el Gradle Wrapper.' }
 Write-Host '[3/4] Compilando APK debug 1.3.2 + Android Lint...' -ForegroundColor Cyan
 Push-Location $android
 try {
-    & (Join-Path $android 'gradlew.bat') '--no-daemon' "-Dorg.gradle.java.home=$selectedJava" ':app:assembleDebug' ':app:lintDebug'
+    # Gradle Wrapper honors JAVA_HOME already set above. Do NOT pass a -D
+    # value containing Program Files through a .bat invocation: Windows
+    # PowerShell 5.1 splits/quotes it and Gradle treats task names as a path.
+    & (Join-Path $android 'gradlew.bat') '--no-daemon' ':app:assembleDebug' ':app:lintDebug'
     if ($LASTEXITCODE -ne 0) { throw 'Gradle no terminó correctamente. No se publicó ningún APK.' }
 } finally { Pop-Location }
 
