@@ -108,12 +108,25 @@ const [a,b]=await Promise.all([
 for(const r of [a,b]){assert.equal(r.code,0,r.stderr);assert.equal(parsed(r.stdout).status,'staged')}
 const current=await success("select count(*) from public.company_import_rows where organization_id="+quote(ORG));
 assert.equal(current.trim(),'2','stage must write all two rows exactly once');
+const mappings=await success(
+ "select l.external_employee_id||':'||l.position_key||':'||t.name from codezero_private.evolution_import_row_links l join public.organization_teams t on t.id=l.team_id and t.organization_id=l.organization_id where l.organization_id="+quote(ORG)+" and l.batch_id="+quote(BATCH)+" order by l.external_employee_id"
+);
+assert.deepEqual(mappings.trim().split(/\r?\n/),[
+ 'e001:account_manager:SALES','e002:customer_success:SUPPORT'
+]);
+const summary=parsed(await success(
+ "select public.evolution_import_stage_summary("+[ORG,OWNER,BATCH].map(quote).join(',')+");"
+));
+assert.equal(summary.mappedRows,2);
+assert.deepEqual(summary.groups,[],'small team/position cohorts must be suppressed');
 const roles=await success("select string_agg(distinct role,',') from public.company_import_rows");
 assert.equal(roles.trim(),'learner','no elevated roles');
 await denied(asService(qStage(BATCH,OTHER_ACTION)),'40001');
 await success(asService(qRollback(BATCH,ROLLBACK)));
 await success(asService(qRollback(BATCH,ROLLBACK)));
 assert.equal((await success("select count(*) from public.company_import_rows")).trim(),'0');
+assert.equal((await success("select count(*) from codezero_private.evolution_import_row_links")).trim(),'0',
+ 'private mapping rows must cascade on rollback');
 const journal=await success("select string_agg(action||':'||revision,',' order by revision) from codezero_private.evolution_import_audit where batch_id="+quote(BATCH));
 assert.equal(journal.trim(),'prepare:1,approve:2,stage:3,rollback:4');
 await denied(asService(qStage(BATCH,OTHER_ACTION)),'40001');
