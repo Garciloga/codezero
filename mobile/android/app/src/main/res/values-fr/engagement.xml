@@ -52,5 +52,5 @@
     <string name="eng_notification_permission">Autoriser les notifications sur ce téléphone</string>
     <string name="eng_open_challenge">Ouvrir le défi</string>
     <string name="eng_snooze">Rappeler dans 20 min</string>
-    <string name="eng_open_notice">Ouvrir l'avis</string>
+    <string name="eng_open_notice">Ouvrir l\'avis</string>
 </resources>
