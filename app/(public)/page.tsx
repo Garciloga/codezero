@@ -2,7 +2,9 @@ import {publishedCatalogCounts} from '../../lib/published-catalog-server';
 import ProductOverview from '../components/product-overview';
 import ProductWalkthrough from '../components/product-walkthrough';
 import ProductPillars from '../components/product-pillars';
+import PublicMobileLanding from '../components/public-mobile-landing';
 import './launch.css';
+import './orbit-x-mobile-home.css';
 import {PUBLIC_JOB_CASES} from '../../lib/public-job-cases';
 import { translatedMetadata } from '../../lib/localization/metadata';
 import LocalizedContent from "../components/localization/server";
@@ -13,6 +15,7 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 export default async function Home() {
   const counts=await publishedCatalogCounts();
   return <LocalizedContent><main className="wrap public-home">
+    <PublicMobileLanding counts={counts}/>
     <section className="public-hero">
       <div>
         <p className="public-eyebrow">Workforce Development &amp; Skills Intelligence Suite</p><h1>Desarrolla habilidades para el trabajo real, desde tu primer puesto.</h1>
