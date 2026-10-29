@@ -4,14 +4,14 @@ import Link from "next/link";
 import LineIcon from "./line-icon";
 import {createPortal} from "react-dom";
 import {useRouter} from "next/navigation";
-import {useEffect, useMemo, useRef, useState, type KeyboardEvent} from "react";
+import {useDeferredValue, useEffect, useMemo, useRef, useState, type KeyboardEvent} from "react";
 import {useLanguage} from "./localization/provider";
 
 type Group = {title:string;items:string[][]};
 type Destination = {label:string;href:string;category:string};
 
 const WORDS = {
-  es:{open:"Buscar",title:"Encuentra tu espacio",hint:"Busca una sección del menú",empty:"No hay opciones con ese nombre.",shortcuts:"También puedes usar Ctrl o ⌘ + K",close:"Cerrar",results:"Resultados de navegación"},
+  es:{open:"Buscar",title:"Buscar en Garciloga",hint:"Cursos, competencias, Prisma, equipos...",empty:"No hay opciones disponibles con ese nombre.",shortcuts:"Módulos y accesos permitidos · Ctrl o ⌘ + K",close:"Cerrar",results:"Resultados autorizados"},
   en:{open:"Search",title:"Find your space",hint:"Search menu destinations",empty:"No matching destinations.",shortcuts:"You can also press Ctrl or ⌘ + K",close:"Close",results:"Navigation results"},
   pt:{open:"Buscar",title:"Encontre seu espaço",hint:"Busque seções do menu",empty:"Nenhum destino encontrado.",shortcuts:"Você também pode usar Ctrl ou ⌘ + K",close:"Fechar",results:"Resultados de navegação"},
   fr:{open:"Rechercher",title:"Trouvez votre espace",hint:"Rechercher dans le menu",empty:"Aucun résultat.",shortcuts:"Vous pouvez aussi utiliser Ctrl ou ⌘ + K",close:"Fermer",results:"Résultats de navigation"},
@@ -27,6 +27,7 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
   const [open,setOpen]=useState(false);
   const [query,setQuery]=useState("");
   const [selected,setSelected]=useState(0);
+  const deferredQuery=useDeferredValue(query);
   const trigger=useRef<HTMLButtonElement>(null);
   const input=useRef<HTMLInputElement>(null);
   const modal=useRef<HTMLElement>(null);
@@ -35,9 +36,9 @@ export default function NavigationSearch({groups}:{groups:Group[]}){
     .filter(item=>item.length>=2)
     .map(([label,href]):Destination=>({label,href,category:g.title}))),[groups]);
   const results=useMemo(()=>{
-    const search=normalize(query.trim());
+    const search=normalize(deferredQuery.trim());
     return destinations.filter(item=>!search||normalize(item.label+" "+item.category).includes(search)).slice(0,10);
-  },[destinations,query]);
+  },[destinations,deferredQuery]);
   const active=Math.min(selected,Math.max(0,results.length-1));
   const close=()=>{
     setOpen(false);
