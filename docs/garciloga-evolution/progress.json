@@ -274,12 +274,13 @@
     },
     "increment10": {
       "code": "Comprobador de PostgreSQL real ampliado con reintentos exactos, 23505 para intentos alterados y 2 aprobaciones idénticas concurrentes; PowerShell Docker one-command añadido.",
-      "githubReadback": "18/18 comprobaciones estáticas PASS sobre repositorio GitHub; sintaxis V8 del runner PASS (no ejecución SQL).",
+      "githubReadback": "15/15 comprobaciones estáticas finales PASS sobre fuente GitHub; sintaxis V8 runner PASS, adaptada solo para parseo.",
       "idempotencyDb": "NOT RUN en versión ampliada, a la espera de ejecución local en Docker del usuario.",
       "previousCAS": "PASS anterior (1 approved, 1 SQLSTATE 40001, 2 audit), captura del usuario en conversación anterior.",
       "unitTests": "Nueva regresión de contrato escrita; npm/node --test en checkout real NOT RUN.",
       "production": "UNCHANGED, no merge/deploy, second approval feature flag OFF",
-      "milestone": "F4-02 PARTIAL, 10/25 = 40%, +0 puntos"
+      "milestone": "F4-02 PARTIAL, 10/25 = 40%, +0 puntos",
+      "contractFix": "Test de contrato actualizado para 4 verificaciones de autorización SQL (prepare 1, decide 2, read 1)."
     }
   }
 }
