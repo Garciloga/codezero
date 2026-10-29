@@ -53,6 +53,10 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
  const [causalMode,setCausalMode]=useState<CausalPresentation>('all');
  const [visibleArea,setVisibleArea]=useState({left:0,top:0,width:0,height:0});
  const drag=useRef<CanvasPan|null>(null);
+ // Canvas pointer gestures must not survive the canvas-to-stages transition.
+ useEffect(()=>{
+  if(presentation!=='canvas'){drag.current=null;pendingZoom.current=null;}
+ },[presentation]);
  const total=journey?.nodes.length??0,selected=clampTreeIndex(selectedIndex,total);
  const choiceState=choiceSelectionForNode(choiceSelection,selected);
  useEffect(()=>{setChoiceSelection(previous=>choiceSelectionForNode(previous,selected));},[selected]);
@@ -287,8 +291,8 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
    </details>
    {presentation==='canvas'&&<div className={styles.legend} aria-label={t.path}>
     <span><i className={styles.pathKey} aria-hidden="true"/> {t.path}</span>
-    <span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>
-    {canShowChoices&&knownChoicePage.total>0&&<span><i className={styles.choiceKey} aria-hidden="true"/> {t.choiceUnobserved}</span>}
+    {causalView.connections.length>0&&<span><i className={styles.causalKey} aria-hidden="true"/> {t.causal}</span>}
+    {knownChoices.length>0&&<span><i className={styles.choiceKey} aria-hidden="true"/> {t.choiceUnobserved}</span>}
    </div>}
    <p className={styles.windowCounter} role="status" aria-live="polite">{t.page}: {window.start+1}–{window.end} {t.of} {window.total}</p>
    <div className={styles.canvasLayout}>

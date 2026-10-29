@@ -167,6 +167,20 @@ test('SSR inspector respects tree choice visibility and hides known labels',()=>
  assert.doesNotMatch(html,/Visible choice [0-9]|SECRET_FUTURE_ROUTE|9000/);
 });
 
+test('SSR canvas legend only describes rendered causes and current choices',()=>{
+ const known=render(Tree,{journey:journey(),locale:'en'});
+ assert.match(known,/class="choiceKey"/);
+ assert.match(known,/class="causalKey"/);
+ const noCause=journey();
+ noCause.nodes[1].decision.effects=[];
+ const noCauseHtml=render(Tree,{journey:noCause,locale:'en'});
+ assert.doesNotMatch(noCauseHtml,/class="causalKey"/);
+ assert.match(noCauseHtml,/class="choiceKey"/);
+ const noChoices=journey();noChoices.choices=[];
+ const noChoicesHtml=render(Tree,{journey:noChoices,locale:'en'});
+ assert.doesNotMatch(noChoicesHtml,/class="choiceKey"/);
+});
+
 test('SSR renders supported locales with localized headings and no future leakage',()=>{
  for(const locale of ['es','en','pt','fr']){
   const html=render(Tree,{journey:journey(),locale});
