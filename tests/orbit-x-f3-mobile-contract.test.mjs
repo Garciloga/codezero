@@ -280,13 +280,26 @@ test("F3: Android native appearance ignores stale and foreign WebView replies",(
  assert.match(native,/private var chromeQueryToken = 0L/);
  assert.match(native,/private fun invalidateChromeQuery\(\)/);
  assert.match(native,/val token = \+\+chromeQueryToken/);
- assert.match(native,/if \(token != chromeQueryToken \|\| isFinishing \|\| isDestroyed/);
+ assert.match(native,/if \(token != chromeQueryToken \|\| !chromePollingActive \|\| isFinishing \|\| isDestroyed/);
  assert.match(native,/browser !== view \|\| browser\.url != url/);
- assert.match(native,/override fun onPause\(\) \{\s*invalidateChromeQuery\(\)/);
- assert.match(native,/override fun onDestroy\(\) \{\s*invalidateChromeQuery\(\)/);
+ assert.match(native,/override fun onPause\(\) \{\s*chromePollingActive = false\s*invalidateChromeQuery\(\)/);
+ assert.match(native,/override fun onDestroy\(\) \{\s*chromePollingActive = false\s*invalidateChromeQuery\(\)/);
  assert.match(native,/if \(newNight == systemNight\) return\s*invalidateChromeQuery\(\)/);
  assert.match(native,/override fun onPageStarted[\s\S]{0,200}invalidateChromeQuery\(\)/);
  assert.match(native,/override fun doUpdateVisitedHistory[\s\S]{0,220}invalidateChromeQuery\(\)/);
- assert.match(jvm,/KOTLIN_CHROME_PASS=10/);
+ assert.match(jvm,/KOTLIN_CHROME_PASS=12/);
  assert.match(verifier,/tests\/orbit-x-f3-kotlin-chrome\.test\.mjs/);
+});
+
+
+test("F3: Android chrome polling stops on pause and resumes only in foreground",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const kotlin=source("tests/orbit-x-f3-kotlin-chrome.test.mjs");
+ assert.match(native,/private var chromePollingActive = false/);
+ assert.match(native,/if \(!chromePollingActive \|\| isFinishing \|\| isDestroyed\) return/);
+ assert.match(native,/if \(chromePollingActive && !isFinishing && !isDestroyed\)/);
+ assert.match(native,/override fun onResume\(\)[\s\S]{0,120}chromePollingActive = true/);
+ assert.match(native,/private fun syncChromeWithPage[\s\S]{0,200}!chromePollingActive/);
+ assert.match(kotlin,/paused activity rejects both new queries and late replies/);
+ assert.match(kotlin,/resuming foreground permits a fresh trusted sample/);
 });
