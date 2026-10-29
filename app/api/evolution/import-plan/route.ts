@@ -14,6 +14,9 @@ const reply=(value:Record<string,unknown>,status=200)=>Response.json(value,{
   status,headers:{'Cache-Control':'private, no-store', 'X-Content-Type-Options':'nosniff'},
 });
 const fail=(reason:string,status:number)=>reply({error:reason},status);
+// Separate opt-in: preview access never implicitly enables durable approval.
+const durableEnabled=()=>evolutionFeatureEnabled('F4')&&
+  process.env.GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL==='1';
 
 /** This endpoint remains OFF unless both the verified sandbox and F4 flag are
  * enabled. It CANNOT import employees: the SQL stores only a fingerprint,
@@ -59,7 +62,7 @@ function safeReceipt(value:unknown){
     status:r.status,revision:r.revision,writeEnabled:false as const};
 }
 export async function GET(req:Request){
-  if(!evolutionFeatureEnabled('F4'))return fail('NOT_FOUND',404);
+  if(!durableEnabled())return fail('NOT_FOUND',404);
   let org:string|null,batch:string|null;
   try{
     const url=new URL(req.url);
@@ -79,7 +82,7 @@ export async function GET(req:Request){
 }
 
 export async function POST(req:Request){
-  if(!evolutionFeatureEnabled('F4'))return fail('NOT_FOUND',404);
+  if(!durableEnabled())return fail('NOT_FOUND',404);
   if(!trustedWorkspaceMutation(req)||req.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase()!=='application/json')
     return fail('FORBIDDEN',403);
   let json:unknown;
