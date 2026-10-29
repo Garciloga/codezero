@@ -17,7 +17,9 @@ test('mobile nav groups remain scrollable, accessible and separated without hidi
 });
 test('bottom nav keeps four distinct destinations with avatar access to profile',()=>{
   assert.match(css,/min-height: 60px/);
-  assert.match(css,/data-native-insets="true"/);
+  // Native inset ownership lives in Enfoque; the dock styles only consume it.
+  const nativeInsetsCss=fs.readFileSync(new URL('../app/enfoque-experience.css',import.meta.url),'utf8');
+  assert.match(nativeInsetsCss,/data-native-insets="true"/);
   const html=renderMobileTabs({pathname:'/community'});
   assert.equal((html.match(/<a /g)??[]).length,4);
   assert.match(html,/href="\/community"[^>]*aria-current="page"/);
