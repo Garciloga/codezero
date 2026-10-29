@@ -47,7 +47,7 @@
     {
       "id": "F2",
       "name": "Career GPS",
-      "done": 3,
+      "done": 4,
       "total": 5,
       "milestones": [
         {
@@ -65,8 +65,9 @@
         {
           "id": "F2-03",
           "name": "Enlaces editoriales verificados a rutas y prácticas",
-          "status": "partial",
-          "note": "Sugerencias desde actividades publicadas del catálogo versionado implementadas; enlaces directos por actividad aún requieren validar entitlement/positionLock del usuario."
+          "status": "done",
+          "note": "Filtro server-only del plan, rutas publicadas y posición bloqueada; enlaces internos por actividad bajo revalidación del destino. Falta QA integrado pero hito de lógica funcional completado.",
+          "source": "Nuevo código Career GPS acceso"
         },
         {
           "id": "F2-04",
@@ -132,7 +133,8 @@
         {
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
-          "status": "pending"
+          "status": "partial",
+          "note": "SHA256 de lote normalizado, intención versionada, aprobación admin e idempotencia de dominio; aprobación durable y CAS PostgreSQL aún no implementados."
         },
         {
           "id": "F4-03",
@@ -166,12 +168,14 @@
         {
           "id": "F5-02",
           "name": "Mapa de duplicados y contratos compartidos con main",
-          "status": "pending"
+          "status": "partial",
+          "note": "Registro de contratos canónicos por 6 frentes creado y pruebas añadidas; auditoría exhaustiva de duplicaciones y reconciliación de interfaces aún pendientes."
         },
         {
           "id": "F5-03",
           "name": "Registro de feature flags OFF y dependencias",
-          "status": "pending"
+          "status": "partial",
+          "note": "Registro de estado OFF/future por frente, sin cambios de producción; no se ha consolidado en un único gate compartido por todos los módulos."
         },
         {
           "id": "F5-04",
@@ -193,11 +197,11 @@
     "rule": "No desarrollar ni desplegar hasta futuro frente separado"
   },
   "totals": {
-    "done": 8,
+    "done": 9,
     "total": 25,
-    "percent": 32,
-    "deltaFromMasterStartPoints": 32,
-    "partial": 3,
+    "percent": 36,
+    "deltaFromMasterStartPoints": 36,
+    "partial": 5,
     "deltaSincePreviousCompletedPoints": 4
   },
   "validation": {
@@ -213,6 +217,11 @@
     "careerGPSService": "6/6 casos focales PASS en entorno Node local con módulos de prueba; TypeScript strict focal PASS con contratos simulados. No equivalen a dependencias completas de repositorio.",
     "careerGPSUI": "15/15 comprobaciones estáticas previas de GitHub PASS; nuevos tests UI de contratos guardados, no ejecutados como suite del repositorio.",
     "enterpriseRLS": "NOT_RUN contra Supabase real; usa lector existente bajo sesión.",
-    "individualScope": "Implementado en código y probado en sesión simulada; no prueba real."
+    "individualScope": "Implementado en código y probado en sesión simulada; no prueba real.",
+    "currentCut": "26/26 Node tests PASS focales, sobre copias locales de los módulos y dobles de dependencias: 6 SkillProof aplicación, 4 adaptador, 6 Career GPS servicio, 4 acceso y 6 import plan. No equivalen a repo test suite.",
+    "bulkPlan": "6/6 PASS local, npm test repo NOT RUN; tsc focal Node types unresolved in isolated fixture, not claimed PASS",
+    "careerGPSAccess": "4/4 PASS local; links generated only for common or entitled routes and suppressed by position lock; actual subscription/RLS/Android NOT RUN",
+    "evolutionRegistry": "Source committed + regression tests authored; NOT RUN repo",
+    "skillProofProvenance": "BLOCKED: no trusted source yet verified for reviewerId+status+revision from learning_evidence_history; RPCs not installed"
   }
 }
