@@ -52,3 +52,7 @@ El script inicia un PostgreSQL 17 **local descartable** y comprueba contrato, co
 ## Avance
 
 **10/25 = 40% (incremento +0 puntos completos)**, F4-02 aún PARCIAL. No hubo merge, despliegue ni activación de bandera; F4-03 sigue pendiente y no existe ejecutor de altas de personal.
+
+## Robustez del comprobador PowerShell/psql
+
+El lector de recibos JSON en el comprobador PostgreSQL se actualizó para aceptar mensajes de estado `SET` previos a la respuesta JSON que puede imprimir `psql` al establecer rol y usuario. La ejecución de las aserciones de contrato del propio repositorio en V8 aislado alcanzó **10/10 PASS**; la sintaxis del runner se analizó sin errores y el parser de recibos pasó un ejemplo simulado con `SET`, `SET` y JSON. **Ninguna de estas comprobaciones sustituye PostgreSQL real.**
