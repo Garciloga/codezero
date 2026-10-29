@@ -26,7 +26,7 @@ test('Orbit X cards and module links are responsive and accessible',()=>{
  assert.match(page,/view\.availablePositions\.map/);
  assert.match(page,/view\.gaps\.map/);
  assert.match(page,/Sin evidencia suficiente/);
- assert.match(page,/No se ha/);
+ assert.match(page,/no se evalúa empleabilidad/);
  assert.match(css,/@media\(max-width:700px\)/);
  assert.match(css,/@media\(max-width:400px\)/);
  assert.match(map,/careerGPSSandboxEnabled\(\)/);
