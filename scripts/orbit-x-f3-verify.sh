@@ -29,7 +29,8 @@ node --test \
   tests/orbit-x-f3-review-config.test.mjs \
   tests/orbit-x-f3-tabs.test.mjs \
   tests/mobile-toolkit-contract.test.mjs \
-  tests/orbit-x-f3-kotlin-back.test.mjs
+  tests/orbit-x-f3-kotlin-back.test.mjs \
+  tests/orbit-x-f3-kotlin-chrome.test.mjs
 echo 'F3 source/behavior suites PASS (see Node counts above).'
 if [ "${F3_BROWSER_SMOKE:-0}" = '1' ]; then
   # Optional synthetic Chromium fixture; a missing/unusable browser reports
