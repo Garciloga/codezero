@@ -3,6 +3,7 @@
 import {useRef,useState} from 'react';
 import {parseStaffImportCsv} from '../../../lib/future-modules/staff-import-csv';
 import styles from './import-preview.module.css';
+import ImportHandoffClient from './import-handoff-client';
 
 type Status='prepared'|'approved'|'rejected'|'voided'|'staged'|'rolled_back';
 type Decision='approve'|'reject'|'void';
@@ -93,8 +94,8 @@ async function api(path:string,body:Record<string,unknown>){
  * explicit prepare/stage action and never saved in React state/localStorage.
  * Retried operations reuse the same batch/action UUIDs until file reset.
  */
-export default function ImportLifecycleClient({organizationId,allowStaging}:{
- organizationId:string;allowStaging:boolean;
+export default function ImportLifecycleClient({organizationId,allowStaging,allowHandoff}:{
+ organizationId:string;allowStaging:boolean;allowHandoff:boolean;
 }){
  const file=useRef<HTMLInputElement>(null);
  const batchRef=useRef<string|null>(null);
@@ -338,6 +339,8 @@ async function mappingSummary(id:string){
        Los controles no se activan solo por conocer el identificador del lote.</p>}
      <p className={styles.disclaimer}>Estado administrativo, no ejecución de altas. Invitaciones enviadas por este flujo: 0.</p>
    </section>}
+   {allowHandoff&&receipt?.status==='staged'&&<ImportHandoffClient
+     key={receipt.batchId} organizationId={organizationId} batchId={receipt.batchId}/>} 
    {mapping&&<section className={styles.report} aria-label="Resumen de equipos y posiciones del lote">
      <div className={styles.reportHeader}>
        <h3>Vinculación de equipos y posiciones</h3>
