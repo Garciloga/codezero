@@ -136,7 +136,7 @@
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
           "status": "partial",
-          "note": "DDL privado de lotes/aprobaciones/auditoría versionada con CAS e idempotencia + API JWT codificada en staging SQL (docs). Sin ejecución en Postgres descartable ni migración QA; no contar como completado."
+          "note": "SQL de intención durable, auditoría y CAS preparado, y corregido orden de locks de prepare/decide; harness real de dos conexiones en PostgreSQL local escrito pero NO EJECUTADO por falta de motor. Hito PARCIAL hasta DB PASS."
         },
         {
           "id": "F4-03",
@@ -253,6 +253,15 @@
       "importWrites": "DISABLED: zero staff created/invited; no user writer exists.",
       "testSuite": "NOT RUN: full repo/Next build/RLS QA",
       "production": "UNCHANGED"
+    },
+    "increment8": {
+      "source": "SQL de aprobación corregido para adquirir autorización FOR SHARE antes que batch FOR UPDATE, en prepare y decide; README de gate actualizado.",
+      "raceRunner": "scripts/evolution-import-batch-parallel-postgres-check.mjs creado, solo localhost y DB desechable; ejecutor psql ausente.",
+      "regression": "Chequeo en GitHub: orden anterior FAIL esperado y corregido PASS; 12/12 inspecciones estáticas PASS.",
+      "runtime": "POSTGRES TWO-BACKEND NOT RUN: sin psql, postgres, Docker, PGlite, ni acceso npm; no afirmar concurrencia real.",
+      "qa": "Sin RLS QA, build Next, E2E, pruebas reales",
+      "activation": "GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL permanece OFF; no migración aplicada.",
+      "progress": "10/25 = 40%, +0"
     }
   }
 }
