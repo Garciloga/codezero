@@ -1,6 +1,7 @@
 import 'server-only';
 import {createServerSupabase} from '../../../../lib/supabase-server';
-import {workspaceSandboxEnabled, trustedWorkspaceMutation, isUuid} from '../../../../lib/workspace-sandbox';
+import {trustedWorkspaceMutation, isUuid} from '../../../../lib/workspace-sandbox';
+import {evolutionFeatureEnabled} from '../../../../lib/roadmap-foundations/evolution-feature-policy';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {boundedJson} from '../../../../lib/bounded-json';
 import {openPendingSkillProof, decideSkillProof} from '../../../../lib/future-modules/skillproof-application';
@@ -9,7 +10,7 @@ import {supabaseSkillProofRepository} from '../../../../lib/future-modules/skill
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const respond=(body:Record<string,unknown>,status:number)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
-const enabled=()=>workspaceSandboxEnabled()&&process.env.GARCILOGA_EVOLUTION_SKILLPROOF==='1';
+const enabled=()=>evolutionFeatureEnabled('F1');
 
 /** Sandbox-only, strictly off by default; SQL must be installed and verified
  * in a disposable test database before feature activation is considered. */
