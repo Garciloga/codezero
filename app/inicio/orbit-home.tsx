@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type {CSSProperties} from 'react';
 import type {StudentHomeData} from './student-home';
 import LineIcon from '../components/line-icon';
 import {detroidEnabled} from '../../lib/detroid/server';
@@ -18,15 +19,25 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
    <div className={styles.actions}><Link className={styles.button} prefetch={false} href={href}>{position?.nextTitle?'Continuar aprendizaje':'Explorar mi ruta'} →</Link><Link prefetch={false} className={styles.button} href="/analytics">Ver mi avance</Link></div>
   </header>
   <section className={styles.metrics} aria-label="Indicadores personales">
+   <Link prefetch={false} href={href} className={`${styles.metric} ${styles.metricLink} ${styles.metricFeature}`} aria-label="Consultar avance y continuar mi ruta">
+    <div className={styles.metricTitle}><span>Mi avance de ruta</span><span className={styles.metricIcon}><LineIcon kind="progress"/></span></div>
+    <div className={styles.metricFeaturedContent}>
+     <div className={styles.metricRing} style={{'--orbit-percent':`${percent??0}%`} as CSSProperties} role="img" aria-label={percent===null?'Avance no disponible':`Avance de ruta: ${percent}%`}>
+      <strong>{percent===null?'—':percent+'%'}</strong>
+     </div>
+     <div className={styles.metricFeatureDetails}><strong>{position?.title??'Sin ruta asignada'}</strong><small>{position?.done===null||!position?'Consulta las lecciones de tu ruta':`${position.done} de ${position.total} lecciones`}</small></div>
+     <LineIcon kind="navigate"/>
+    </div>
+   </Link>
    {[
-    {label:'Avance de mi ruta',value:percent===null?'—':percent+'%',note:position?.title??'Sin ruta asignada',icon:'progress'},
-    {label:'Lecciones',value:position?.done==null?'—':position.done+'/'+position.total,note:'Completadas en tu ruta',icon:'learning'},
-    {label:'Competencias',value:data.evidenceUnavailable?'—':String(data.strengths.length),note:'Fortalezas con evidencia revisada',icon:'competency'},
-    {label:'Certificados',value:data.certificates===null?'—':String(data.certificates),note:'Consulta sus requisitos y vigencia',icon:'certificate'},
-   ].map(({label,value,note,icon})=><article className={styles.metric} key={label}>
+    {label:'Lecciones',value:position?.done==null?'—':position.done+'/'+position.total,note:'Completadas en tu ruta',icon:'learning',to:href},
+    {label:'Competencias',value:data.evidenceUnavailable?'—':String(data.strengths.length),note:'Fortalezas con evidencia revisada',icon:'competency',to:'/competencies'},
+    {label:'Certificados',value:data.certificates===null?'—':String(data.certificates),note:'Obtenidos en tu ruta',icon:'certificate',to:'/certificates'},
+    ...(prisma?[{label:'Prisma',value:'Continuar',note:'Explora tus decisiones',icon:'progress',to:'/detroid'}]:[]),
+   ].map(({label,value,note,icon,to})=><Link prefetch={false} className={`${styles.metric} ${styles.metricLink}`} href={to} key={label}>
     <div className={styles.metricTitle}><span>{label}</span><span className={styles.metricIcon}><LineIcon kind={icon}/></span></div>
-    <strong>{value}</strong><small>{note}</small>
-   </article>)}
+    <strong>{value}</strong><small>{note}</small><span className={styles.metricChevron}><LineIcon kind="navigate" size={16}/></span>
+   </Link>)}
   </section>
   <div className={styles.grid}>
    <section className={styles.panel}><p className={styles.eyebrow}>CONTINUAR DONDE QUEDASTE</p><h2>{position?.nextTitle??(data.learningUnavailable?'Ruta no disponible':'Tu siguiente actividad')}</h2><p className={styles.muted}>{position?.title??'Elige el puesto que quieres desarrollar.'}</p>
