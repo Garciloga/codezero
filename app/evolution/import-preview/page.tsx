@@ -36,6 +36,7 @@ export default async function ImportPreviewPage({searchParams}:{
   // a third separate flag is explicitly set inside the sandbox.
   const allowIntents=process.env.GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL==='1';
   const allowStaging=allowIntents&&process.env.GARCILOGA_EVOLUTION_IMPORT_STAGE_WRITES==='1';
+  const allowHandoff=allowStaging&&process.env.GARCILOGA_EVOLUTION_IMPORT_HANDOFF_REVIEW==='1';
   return <main className={styles.surface+' '+own.root}>
     <section className={styles.hero}>
       <p className={styles.eyebrow}>Garciloga · Operación empresarial · Evolution</p>
@@ -54,7 +55,7 @@ export default async function ImportPreviewPage({searchParams}:{
         Aprobar una intención no crea usuarios ni envía invitaciones.
         El historial conserva revisiones sin mostrar datos personales del CSV.</p>
       <span className={own.tag}>Laboratorio · Operación controlada</span>
-      <ImportLifecycleClient organizationId={q.organization_id} allowStaging={allowStaging}/>
+      <ImportLifecycleClient organizationId={q.organization_id} allowStaging={allowStaging} allowHandoff={allowHandoff}/>
     </section>}
     <section className={styles.panel}>
       <h2>Protección de datos</h2>
