@@ -36,7 +36,7 @@ export function OrbitContext({groups,path}:{groups:NavigationGroup[];path:string
  },[path,active?.group,active?.item[1]]);
  // The desktop keeps the full contextual route; mobile hides it with a media query.
  if(!active)return null;
- return <div className={styles.context}>
+ return <div className={styles.context} data-orbit-context="navigation">
   <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
    <Link prefetch={false} href="/inicio">Inicio</Link><span aria-hidden="true">/</span>
    <span>{active.group}</span><span aria-hidden="true">/</span><span aria-current="page">{active.item[0]}</span>
