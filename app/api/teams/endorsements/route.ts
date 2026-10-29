@@ -1,9 +1,9 @@
-import {createAdminSupabase} from '../../../../../lib/admin';
-import {workspaceUser} from '../../../../../lib/workspace-server';
-import {isUuid,trustedWorkspaceMutation} from '../../../../../lib/workspace-sandbox';
-import {consumeRateLimit} from '../../../../../lib/rate-limit';
-import {boundedForm} from '../../../../../lib/bounded-form';
-import {SKILL_ENDORSEMENT_TAGS} from '../../../../../lib/orbit-skill-endorsements';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
+import {consumeRateLimit} from '../../../../lib/rate-limit';
+import {boundedForm} from '../../../../lib/bounded-form';
+import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
 
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
