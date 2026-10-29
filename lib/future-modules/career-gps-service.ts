@@ -22,6 +22,7 @@ export type CareerGPSDependencies<S> = {
 export type CareerGPSView = {
   readonly positionKey:string;
   readonly positionVersion:number;
+  readonly availablePositions:readonly {key:string;version:number}[];
   readonly readAt:string;
   readonly matrixRevision:string;
   readonly catalogRevision:string;
@@ -95,6 +96,7 @@ export async function readOwnCareerGPS<S extends {user:{id:string}}>(
     const suggestedByKey=new Map(suggestions.map(x=>[x.competencyId,x]));
     return {ok:true,value:{
       positionKey:target.position_key,positionVersion:target.version,
+      availablePositions:[...profiles.values()].map(p=>({key:p.position_key,version:p.version})).sort((a,b)=>a.key.localeCompare(b.key,'en')),
       readAt:person.competencyView.readAt,matrixRevision:catalog.matrixRevision,
       catalogRevision:catalog.catalogRevision,
       gaps:projection.value.gaps.map(gap=>({
