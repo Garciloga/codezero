@@ -34,7 +34,8 @@ export function OrbitContext({groups,path}:{groups:NavigationGroup[];path:string
    tabs.scrollTo({left:Math.max(0,left),behavior:'auto'});
   }
  },[path,active?.group,active?.item[1]]);
- if(!active)return null;
+ // Inicio has the bottom navigation and the role switcher; remove duplicated breadcrumbs/tabs.
+ if(path==='/inicio'||!active)return null;
  return <div className={styles.context}>
   <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
    <Link prefetch={false} href="/inicio">Inicio</Link><span aria-hidden="true">/</span>
