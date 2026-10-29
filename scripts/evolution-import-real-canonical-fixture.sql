@@ -107,6 +107,6 @@ insert into public.organization_teams(organization_id,name) values
 insert into public.organization_contracts(
  organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by
 ) values (
- '11111111-1111-4111-8111-111111111111','evolution-real-migration-test',4,'pro',
+ '11111111-1111-4111-8111-111111111111','evolution-real-migration-test',6,'pro',
  now()+interval '1 month',true,'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
 commit;
