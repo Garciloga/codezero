@@ -274,3 +274,11 @@ node scripts/orbit-x-browser-active-nav-check.mjs
 ```
 
 El auditor CSS ya no debería reportar colisión de `color` del enlace activo en esta muestra; la discrepancia de `font-family` del logotipo se mantiene expresamente excluida de limpieza automática. Continúan pendientes el `node --test` integral, estilo computado en la aplicación completa, Android WebView y Next build. OX-06 sigue **partial** y el avance global de elementos completos no cambia.
+
+
+## Continuación 18 — borde de tarjeta seguro en colores forzados
+
+- Corregida colisión de prioridad: `html[data-design="vivo"][data-custom-palette="true"] .card {border:... !important}` podía impedir que el borde del sistema en `orbit-x-design-system.css` prevaleciera durante `forced-colors: active`. Ahora `app/custom-appearance.css` define un `CanvasText !important` más específico, dentro de `.vivo-content` y solamente en paletas custom y colores forzados.
+- Reproducción dirigida en Chromium headless usando reglas de la cascada real: antes de la corrección, un borde heredado de 3px discontinuo conserva su prioridad; después, bajo colores forzados, toma 1px sólido del sistema. La reproducción es aislada y **no** sustituye QA de la app.
+- Ampliado `scripts/orbit-x-browser-focus-check.mjs` para comparar la prioridad normal frente a `forced-colors`. Añadido test de regresión estático (total de contratos F1 en este corte: **45**).
+- Estado F1: **94% (+0 puntos)** hasta `node --test`, compilación Next y QA visual real. PR DRAFT; no merge, no deploy, no edición de Stripe/Supabase/producción.

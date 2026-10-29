@@ -654,3 +654,19 @@ test("F1 selected navigation browser fixture compares computed CSS without remot
  assert.match(script,/assert\.equal\(current\.shadow,old\.shadow/);
  assert.doesNotMatch(script,/fetch\(|https:\/\/|createClient\(|writeFileSync|process\.env\.(?:SUPABASE|STRIPE|GITHUB_TOKEN)/);
 });
+
+
+test("F1 system border wins against important custom-card edges in forced colors", () => {
+  const custom = read("app/custom-appearance.css");
+  const orbit = read("app/orbit-x-design-system.css");
+  assert.match(custom,/html\[data-design="vivo"\]\[data-custom-palette="true"\] \.card \{border:1px solid var\(--borde\) !important\}/);
+  const forced = custom.match(/@media \(forced-colors: active\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? "";
+  assert.match(forced,/html\[data-design="vivo"\]\[data-custom-palette="true"\] \.vivo-content \.card\s*\{\s*border:\s*1px solid CanvasText !important/);
+  assert.match(forced,/outline-color:\s*Highlight !important/);
+  assert.doesNotMatch(forced,/\.vivo-logo|\.public-site/);
+  assert.match(orbit,/@media \(forced-colors: active\)/);
+  const browser = read("scripts/orbit-x-browser-focus-check.mjs");
+  assert.match(browser,/border:3px dashed var\(--borde\) !important/);
+  assert.match(browser,/getComputedStyle\(el\)\.borderTopWidth/);
+  assert.match(browser,/getComputedStyle\(el\)\.borderTopStyle/);
+});

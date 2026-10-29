@@ -86,7 +86,24 @@ try {
       assert.equal(await page.locator("#card").evaluate(
         el=>getComputedStyle(el).outlineWidth),"3px");
       passed+=2;
+      // Simulate a stronger historical !important edge in a custom palette.
+      // Before forced-colors it is retained; with forced-colors the system edge wins.
+      await page.locator("html").evaluate(el=>{
+        el.dataset.customPalette="true";
+        el.style.setProperty("--borde","#c00");
+      });
+      await page.addStyleTag({content:
+        'html[data-design="vivo"][data-custom-palette="true"] .card '+
+        '{border:3px dashed var(--borde) !important}'});
+      assert.equal(await page.locator("#card").evaluate(
+        el=>getComputedStyle(el).borderTopWidth),"3px");
+      passed++;
       await page.emulateMedia({forcedColors:"active"});
+      assert.equal(await page.locator("#card").evaluate(
+        el=>getComputedStyle(el).borderTopWidth),"1px");
+      assert.equal(await page.locator("#card").evaluate(
+        el=>getComputedStyle(el).borderTopStyle),"solid");
+      passed+=2;
       await page.locator("#button").focus();
       assert.equal(await page.locator("#button").evaluate(
         el=>getComputedStyle(el).outlineWidth),"3px");
