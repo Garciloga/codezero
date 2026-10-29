@@ -138,3 +138,57 @@ export async function POST(req:Request){
   const safe=receipt(data);
   return safe?json({...safe,emailsSent:0},201):fail('UNAVAILABLE',503);
 }
+
+
+/** Private aggregate-only view of canonical team/position mappings.
+ * Each group is suppressed when fewer than five employees share it. No
+ * employee IDs, emails, job titles or individual learning paths are returned.
+ * Uses a service-role RPC only AFTER validating the live admin session.
+ */
+export async function GET(req:Request){
+ if(!stageEnabled())return fail('NOT_FOUND',404);
+ let org:string|null,batch:string|null;
+ try{
+  const url=new URL(req.url);
+  org=url.searchParams.get('organization_id');
+  batch=url.searchParams.get('batch_id');
+ }catch{return fail('INVALID_REQUEST',400)}
+ if(!isUuid(org)||!isUuid(batch))return fail('INVALID_REQUEST',400);
+ let session:Awaited<ReturnType<typeof activeAdmin>>;
+ try{session=await activeAdmin(org)}catch{return fail('UNAVAILABLE',503)}
+ if(!session)return fail('NOT_FOUND',404);
+ const limiter=await consumeRateLimit('evolution-import-stage-summary:'+session.user.id,12,300)
+  .catch(()=>null);
+ if(!limiter)return fail('UNAVAILABLE',503);
+ if(!limiter.allowed)return fail('RATE_LIMITED',429);
+ const {data,error}=await createAdminSupabase().rpc('evolution_import_stage_summary',{
+  p_org:org,p_actor:session.user.id,p_batch:batch,
+ });
+ if(error)return safeError(error);
+ if(!data||typeof data!=='object'||Array.isArray(data))
+  return fail('UNAVAILABLE',503);
+ const result=data as Record<string,unknown>;
+ if(result.batchId!==batch||!['staged','rolled_back'].includes(String(result.status))||
+  typeof result.mappedRows!=='number'||!Number.isSafeInteger(result.mappedRows)||
+  result.mappedRows<0||result.mappedRows>100||result.groupThreshold!==5||
+  !Array.isArray(result.groups)||result.groups.length>100)
+  return fail('UNAVAILABLE',503);
+ const groups:{team:string;positionKey:string;count:number}[]=[];
+ for(const item of result.groups){
+  if(!item||typeof item!=='object'||Array.isArray(item))
+   return fail('UNAVAILABLE',503);
+  const group=item as Record<string,unknown>;
+  if(typeof group.team!=='string'||group.team.length>120||
+   /[\u0000-\u001f\u007f]/.test(group.team)||
+   typeof group.positionKey!=='string'||
+   !/^[a-z0-9_]{1,80}$/.test(group.positionKey)||
+   typeof group.count!=='number'||!Number.isSafeInteger(group.count)||
+   group.count<5||group.count>100)
+    return fail('UNAVAILABLE',503);
+  groups.push({team:group.team,positionKey:group.positionKey,count:group.count});
+ }
+ return json({
+  batchId:batch,status:result.status,mappedRows:result.mappedRows,
+  groupThreshold:5,groups,
+ });
+}
