@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import ProfilePhotoSettings from "../components/profile-photo-settings";
 import AppearanceSettings from "../components/appearance-settings";
+import SignOutButton from "../components/signout-button";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 
@@ -140,6 +141,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
           <Link prefetch={false} className="btn secondary" href="/portfolio">Mi portafolio público</Link>
           <a className="btn secondary" href="/api/profile/export">Descargar mis datos</a>
         </div>
+        <SignOutButton placement="profile"/>
       </div>
     {cloudAppearance&&<>
       {avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
