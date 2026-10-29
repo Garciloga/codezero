@@ -271,3 +271,22 @@ test("F3: live system theme uses shared Kotlin palette and package-isolated QA s
  assert.match(kotlin,/KOTLIN_PALETTE_PASS=3/);
  assert.doesNotMatch(native,/la app lo adopta en su siguiente apertura/);
 });
+
+
+test("F3: Android native appearance ignores stale and foreign WebView replies",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const jvm=source("tests/orbit-x-f3-kotlin-chrome.test.mjs");
+ const verifier=source("scripts/orbit-x-f3-verify.sh");
+ assert.match(native,/private var chromeQueryToken = 0L/);
+ assert.match(native,/private fun invalidateChromeQuery\(\)/);
+ assert.match(native,/val token = \+\+chromeQueryToken/);
+ assert.match(native,/if \(token != chromeQueryToken \|\| isFinishing \|\| isDestroyed/);
+ assert.match(native,/browser !== view \|\| browser\.url != url/);
+ assert.match(native,/override fun onPause\(\) \{\s*invalidateChromeQuery\(\)/);
+ assert.match(native,/override fun onDestroy\(\) \{\s*invalidateChromeQuery\(\)/);
+ assert.match(native,/if \(newNight == systemNight\) return\s*invalidateChromeQuery\(\)/);
+ assert.match(native,/override fun onPageStarted[\s\S]{0,200}invalidateChromeQuery\(\)/);
+ assert.match(native,/override fun doUpdateVisitedHistory[\s\S]{0,220}invalidateChromeQuery\(\)/);
+ assert.match(jvm,/KOTLIN_CHROME_PASS=10/);
+ assert.match(verifier,/tests\/orbit-x-f3-kotlin-chrome\.test\.mjs/);
+});
