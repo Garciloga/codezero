@@ -12,7 +12,7 @@ test('mobile offers persistent focus exit without changing persistence of drafts
  const css=read('app/focus-mode-20261022.css');
  assert.match(shell,/ox3-focus-mobile-control/);
  assert.match(shell,/focusAvailable && <div className="ox3-focus-mobile-control"/);
- assert.match(css,/@media\\(max-width:900px\\)/);
+ assert.match(css,/@media\(max-width:900px\)/);
  assert.match(css,/data-focus-mode="on"/);
- assert.match(read('app/components/draft-autosave.tsx'),/24\\*60\\*60\\*1000/);
+ assert.match(read('app/components/draft-autosave.tsx'),/24\*60\*60\*1000/);
 });
