@@ -41,6 +41,12 @@ async function denied(sql,code){
  assert.match(r.stderr,new RegExp(code),r.stderr);
 }
 function quote(s){return "'"+s.replaceAll("'","''")+"'";}
+function uuid(value,label){
+ // Fail BEFORE making any SQL request when a fixture ID is malformed.
+ assert.match(value,/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+   'INVALID_FIXTURE_UUID '+label+': '+value);
+ return quote(value);
+}
 function parsed(result){
  const line=result.split(/\r?\n/).findLast(x=>x.trim().startsWith('{'));
  assert.ok(line,'Missing JSON receipt: '+result);
@@ -62,10 +68,10 @@ const hash=createHash('sha256').update(approvedPayload).digest('hex');
 const expire=new Date(Date.now()+3600000).toISOString();
 const asOwner=q=>"set role authenticated; set request.jwt.claim.sub='"+OWNER+"'; "+q;
 const asService=q=>"set role service_role; "+q;
-const qPrepare=batch=>"select public.evolution_import_batch_prepare("+[quote(ORG),quote(batch),quote(hash),2,quote(expire)].join(',')+");";
-const qApprove=(batch,action)=>"select public.evolution_import_batch_decide("+[quote(ORG),quote(batch),quote(action),'\'approve\'',1,quote(hash)].join(',')+");";
-const qStage=(batch,action,actor=OWNER,payload=approvedPayload)=>"select public.evolution_import_stage("+[quote(ORG),quote(actor),quote(batch),quote(action),quote(payload)].join(',')+");";
-const qRollback=(batch,action,actor=OWNER)=>"select public.evolution_import_rollback_stage("+[quote(ORG),quote(actor),quote(batch),quote(action)].join(',')+");";
+const qPrepare=batch=>"select public.evolution_import_batch_prepare("+[uuid(ORG,'org'),uuid(batch,'batch'),quote(hash),2,quote(expire)].join(',')+");";
+const qApprove=(batch,action)=>"select public.evolution_import_batch_decide("+[uuid(ORG,'org'),uuid(batch,'batch'),uuid(action,'action'),'\'approve\'',1,quote(hash)].join(',')+");";
+const qStage=(batch,action,actor=OWNER,payload=approvedPayload)=>"select public.evolution_import_stage("+[uuid(ORG,'org'),uuid(actor,'actor'),uuid(batch,'batch'),uuid(action,'action'),quote(payload)].join(',')+");";
+const qRollback=(batch,action,actor=OWNER)=>"select public.evolution_import_rollback_stage("+[uuid(ORG,'org'),uuid(actor,'actor'),uuid(batch,'batch'),uuid(action,'action')].join(',')+");";
 
 // Prior F4 test must already have created its base schema.
 assert.equal((await success("select count(*) from pg_catalog.pg_class where relname='evolution_import_batches'")).trim(),'1');
