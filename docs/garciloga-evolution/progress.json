@@ -150,13 +150,13 @@
           "id": "F4-04",
           "name": "API admin con autorización actual",
           "status": "partial",
-          "note": "API /api/evolution/import-plan (prepare/decide/read) protegida por sesión owner/admin + doble flag de sandbox. RPCs SQL están solo propuestas/no instaladas; llamada real falla cerrada."
+          "note": "API privadas de aprobación, estado, staging y auditoría por lote codificadas con sesión owner/admin y flags sandbox; módulo de gestión integrado. QA/E2E/RLS y certificación final diferidos a petición del propietario. Código aún en PR DRAFT, SQL no instalado; hito PARCIAL."
         },
         {
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
           "status": "partial",
-          "note": "UI CSV preview + SQL de auditoría append-only, anulación de intención aprobada y rollback de laboratorio. No reversión de usuarios (no existe writer), ni validación DB/visual real."
+          "note": "Interfaz Orbit X para preparar/consultar/aprobar/rechazar/anular intenciones, staging y reversión condicional, historial redactado de auditoría y estados responsive; control por banderas y archivos efímeros. QA/visual PC/Android y flujo real se realizarán al final. Hito PARCIAL."
         }
       ]
     },
@@ -353,6 +353,16 @@
       "limitation": "Prerequisitos Auth/organización y contrato sintéticos; no todas las migraciones históricas ni Supabase RLS/Next API real.",
       "release": "PR #293 DRAFT; sin merge/deploy ni SQL remoto ni flags activados.",
       "progress": "F4-03 partial, 11/25 = 44%, delta +0 pp"
+    },
+    "increment18": {
+      "request": "El propietario pidió dejar QA hasta la etapa final; no detener implementación por certificación incremental.",
+      "code": "Panel de ciclo de vida en import-preview SSR, frontend con UUIDs estables, relectura de CSV por acción, decisiones y staging condicional; historial SQL/GET read-only con membresía owner/admin.",
+      "files": "app/evolution/import-preview/import-lifecycle-client.tsx, page.tsx, CSS, app/api/evolution/import-audit/route.ts, docs/garciloga-evolution/sql/import_batch_history_staging.sql, import-plan bounded rowCount",
+      "security": "Sin PII de empleados en auditoría, archivos no persistidos en navegador; aprobación doble gate y staging triple gate OFF; sin email ni Auth writes",
+      "authoredTests": "tests/evolution-import-lifecycle-contract.test.mjs incluido para etapa de QA final. NO EJECUTADO en esta entrega.",
+      "qaPolicy": "DEFERRED BY USER until final integration. No Node test, Next build, RLS/PG checks, E2E PC/Android performed this cut.",
+      "release": "PR DRAFT, no merge/deploy, SQL en docs, sin Supabase remoto/Stripe/pagos.",
+      "totals": "11/25=44%, +0 pp, 8 parciales; F4-04 y F4-05 siguen parciales."
     }
   }
 }
