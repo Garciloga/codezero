@@ -93,6 +93,10 @@ const decide=(who,id)=>role(who,"select public.evolution_import_batch_decide('"+
 // relying on clock coincidence. A third independent PostgreSQL connection
 // holds the batch lock until both calls are started.
 const holder=spawn('psql',args,{env,stdio:['pipe','pipe','pipe']});
+const holderFinished=new Promise((resolve,reject)=>{
+  holder.once('close',code=>code===0?resolve():reject(Error('LOCK_HOLDER_FAILED '+code)));
+  holder.once('error',reject);
+});
 let logs='',errors='';
 holder.stdout.on('data',b=>logs+=String(b));
 holder.stderr.on('data',b=>errors+=String(b));
@@ -113,7 +117,7 @@ const right=run(decide(ADMIN,REQUEST_B),'admin-approval');
 await new Promise(r=>setTimeout(r,400));
 holder.stdin.end('commit;\n');
 const [a,b]=await Promise.all([left,right]);
-await new Promise(r=>holder.once('close',r));
+await holderFinished;
 const successes=[a,b].filter(x=>x.code===0),conflicts=[a,b].filter(x=>x.code!==0);
 assert.equal(successes.length,1,JSON.stringify({a,b}));
 assert.equal(conflicts.length,1,JSON.stringify({a,b}));
