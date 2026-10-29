@@ -52,11 +52,11 @@ function safeRpcError(error:{code?:string}|null|undefined){
 function safeReceipt(value:unknown){
   if(!value||typeof value!=='object'||Array.isArray(value))return null;
   const r=value as Record<string,unknown>;
-  if(!['prepared','approved','rejected','voided'].includes(String(r.status))||
+  if(!['prepared','approved','rejected','voided','staged','rolled_back'].includes(String(r.status))||
      !isUuid(r.batchId)||typeof r.fingerprint!=='string'||
      !/^[a-f0-9]{64}$/.test(r.fingerprint)||
      typeof r.revision!=='number'||!Number.isSafeInteger(r.revision)||
-     r.revision<1||r.revision>3)return null;
+     r.revision<1||r.revision>4)return null;
   // The database owns expiry. Never echo a caller supplied timestamp or
   // imply that an idempotent retry extended the prepared batch lifetime.
   const expiresAt=typeof r.expiresAt==='string'&&r.expiresAt.length<=50&&
