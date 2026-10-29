@@ -54,7 +54,7 @@ for(const [key,value] of Object.entries({OWNER,MANAGER,OTHER,ORG,BATCH,BATCH2,AC
  assert.match(value,UUID,'INVALID_CANONICAL_FIXTURE_UUID '+key);
 const EXPIRES=new Date(Date.now()+3_600_000).toISOString();
 const payload=JSON.stringify({version:1,organizationId:ORG,rows:[
-  [0,'e001','a@example.com','SALES','account_manager'],
+  [0,'e001','a@example.com','SALES','onboarding'],
   [1,'e002','b@example.com','SUPPORT','customer_success']
 ]});
 const hash=createHash('sha256').update(payload).digest('hex');
@@ -119,7 +119,7 @@ const positionLinks=ok(
  "select l.external_employee_id||':'||l.position_key||':'||t.name from codezero_private.evolution_import_row_links l join public.organization_teams t on t.id=l.team_id and t.organization_id=l.organization_id where l.batch_id="+quote(BATCH)+" and l.organization_id="+quote(ORG)+" order by l.external_employee_id",
  'canonical team/position links');
 assert.deepEqual(positionLinks.split(/\r?\n/),[
- 'e001:account_manager:SALES','e002:customer_success:SUPPORT'
+ 'e001:onboarding:SALES','e002:customer_success:SUPPORT'
 ]);
 const summary=receipt(ok(
  "select public.evolution_import_stage_summary("+[ORG,OWNER,BATCH].map(quote).join(',')+");",
