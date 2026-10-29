@@ -169,3 +169,12 @@ Frente Diseño (PR #285, rama `feat/orbit-x-f1-design-system`) realizó una cons
 - Las colisiones restantes incluyen identidad del logotipo y colores de selección/acento; son dependientes de tema y no se tocan sin revisar estilos calculados reales en claro, oscuro, paletas personalizadas y WebView.
 
 Por eso el catálogo `docs/orbit-x/implementation-progress.json` modifica **OX-06: missing → partial**, referenciando explícitamente el PR #285 y sus archivos en **otra rama**, sin afirmar que sus commits se hayan incorporado al PR maestro. El total es **29 completos, 9 parciales y 0 completamente ausentes**, con **76,3 % (+0,0 puntos)** de implementación completa. Esta métrica sigue sin certificar un merge, build, navegador, Android o GitHub Actions; no se autoriza producción.
+
+
+## OX-06 · F1 active nav token and CSS partial reconciliation
+
+F1 PR #285 continúa su consolidación de estilos históricos, **sin fusionarse ni desplegarse**. El CSS del enlace activo de navegación lateral tenía un `color:#fff` en `executive-structure-20261022.css`, cargado después de `custom-appearance.css`, con idéntico selector y prioridad. En pantallas móviles podía anular `--vivo-selected-text`. Se quitó **solo** el color fijo tardío; fondo y marcador lateral permanecen. `custom-appearance.css` conserva el valor semántico `var(--vivo-selected-text,var(--vivo-sidebar-text,#fff))`; escritorio mantiene su regla posterior Unified. Logotipo intacto.
+
+Un smoke reproducible `scripts/orbit-x-browser-active-nav-check.mjs` compara CSS computado en **375/1280 px y claro/oscuro/paleta personalizada**, sin backend ni red. El smoke **no ha sido ejecutado**; su contrato fue verificado aisladamente junto con la prueba de cascada **2/2 PASS**. El auditor del frente Diseño inspeccionó **ocho hojas con 604 declaraciones**: de dos colisiones de valores anteriores quedó **una**, relativa a la fuente histórica del logotipo protegida, más una coincidencia exacta entre hojas. Es una muestra, no auditoría total.
+
+La fuente de estos cambios es PR #285: **no** se han copiado CSS o tests al maestro #284. OX-06 **continúa partial**, como el resto de entregables incompletos, hasta ejecutar CI/build y QA calculado sobre el checkout íntegro. El catálogo maestro conserva **29 implementados, 9 parciales, 0 missing = 76,3% (+0,0 pp completos)**.
