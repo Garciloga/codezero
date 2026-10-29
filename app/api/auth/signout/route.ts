@@ -9,7 +9,7 @@ async function handlePOST(req: Request) {
   }
 
   const supabase = await createServerSupabase();
-  const { error } = await supabase.auth.signOut({ scope: 'global' });
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) return Response.json({ error: 'SIGNOUT_UNAVAILABLE' }, {
     status: 503, headers: { 'Cache-Control': 'private, no-store', 'Retry-After': '5' },
   });
