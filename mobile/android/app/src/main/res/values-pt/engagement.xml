@@ -50,4 +50,7 @@
     <string name="eng_save_draft">Salvar rascunho</string>
     <string name="eng_mark_read">Marcar como lida</string>
     <string name="eng_notification_permission">Permitir notificações neste telefone</string>
+    <string name="eng_open_challenge">Abrir desafio</string>
+    <string name="eng_snooze">Lembrar em 20 min</string>
+    <string name="eng_open_notice">Abrir aviso</string>
 </resources>

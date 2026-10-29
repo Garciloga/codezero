@@ -262,7 +262,7 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
 }
 
 
-export default function StudentHome(props: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
-  return <OrbitHome data={props.data} details={<><DetailedStudentHome {...props} evidence={undefined}/>{props.evidence}</>}/>;
+export default function StudentHome(props: {data: StudentHomeData;userId?:string;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
+  return <OrbitHome data={props.data} userId={props.userId} details={<><DetailedStudentHome {...props} evidence={undefined}/>{props.evidence}</>}/>;
 }
 

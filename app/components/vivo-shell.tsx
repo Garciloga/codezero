@@ -163,6 +163,7 @@ export default function VivoShell({
     return (
       <div id="main-content" tabIndex={-1}>
         {!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
+        {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
         <PageMotion>{children}</PageMotion>
       </div>
     );

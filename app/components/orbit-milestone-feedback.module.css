@@ -1,0 +1,7 @@
+.banner{position:relative;display:flex;align-items:center;gap:13px;margin:12px 0;padding:16px;border:1px solid color-mix(in srgb,var(--user-accent,var(--vivo-primary)) 28%,transparent);background:color-mix(in srgb,var(--user-accent,var(--vivo-primary)) 10%,var(--user-surface,var(--vivo-surface)));color:var(--user-text,var(--vivo-text));border-radius:18px;overflow:hidden}
+.icon{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--user-accent,var(--vivo-primary));color:var(--user-accent-foreground,#fff);font-size:1.2rem;flex:none}
+.banner>div:nth-child(2){flex:1;min-width:0}.banner strong{font-weight:800}.banner p{line-height:1.45;margin:4px 0 0;color:var(--user-muted,var(--vivo-muted));font-size:.87rem}
+.banner button{border:1px solid var(--user-accent,var(--vivo-primary));border-radius:10px;min-height:44px;padding:8px 13px;background:transparent;color:inherit;font-weight:750;cursor:pointer}.banner button:disabled{opacity:.78;cursor:default}
+.sparkle{position:absolute;right:15%;top:0;color:var(--user-accent,var(--vivo-primary));font-weight:900;pointer-events:none;animation:orbit-spark 0.65s ease-out both}@keyframes orbit-spark{from{transform:translateY(32px) scale(.5);opacity:0}50%{opacity:1}to{transform:translateY(-9px);opacity:0}}
+@media(max-width:540px){.banner{flex-wrap:wrap}.banner button{width:100%}}
+@media(prefers-reduced-motion:reduce){.sparkle{animation:none;display:none}}

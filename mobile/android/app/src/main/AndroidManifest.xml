@@ -51,6 +51,9 @@
         <service android:name=".GarcilogaMessagingService" android:exported="false">
             <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT" /></intent-filter>
         </service>
+        <!-- Monochrome Garciloga G even for FCM auto-rendered notification payloads. -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_garciloga" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/garciloga_green" />
         <!-- Sin configuración FCM no se recolecta nada: el token solo se pide tras el consentimiento en /mobile. -->
         <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
         <meta-data android:name="firebase_analytics_collection_enabled" android:value="false" />

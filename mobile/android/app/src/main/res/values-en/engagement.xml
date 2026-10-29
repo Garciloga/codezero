@@ -50,4 +50,7 @@
     <string name="eng_save_draft">Save draft</string>
     <string name="eng_mark_read">Mark as read</string>
     <string name="eng_notification_permission">Allow notifications on this phone</string>
+    <string name="eng_open_challenge">Open challenge</string>
+    <string name="eng_snooze">Remind in 20 min</string>
+    <string name="eng_open_notice">Open notice</string>
 </resources>
