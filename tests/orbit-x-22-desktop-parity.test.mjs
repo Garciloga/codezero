@@ -21,7 +21,7 @@ test('desktop Orbit X 2.2 loads after approved mobile and 2.1 layers',()=>{
 test('desktop toolbar exposes avatar profile shortcut, existing real notices and language without duplicating search',()=>{
  assert.match(shell,/className="ox22-desktop-account"/);
  assert.match(shell,/href="\/profile" aria-label="Abrir mi perfil y ajustes"/);
- assert.match(shell,/className="ox22-desktop-toolbar-label"/);
+ assert.doesNotMatch(shell,/className="ox22-desktop-toolbar-label"|ESPACIO DE TRABAJO/);
  assert.match(shell,/className="vivo-toolbar" aria-label="Herramientas de escritorio"/);
  assert.match(shell,/<NotificationBell\/>/);
  assert.match(shell,/<NavigationSearch groups=\{groups\}\/>/);
