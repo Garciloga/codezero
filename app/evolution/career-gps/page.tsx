@@ -20,10 +20,10 @@ const levelText=(v:number|null)=>v===null?'Sin evidencia suficiente':v+'/4';
 export default async function CareerGPSPage({searchParams}:{searchParams:Promise<Query>}){
   if(!careerGPSSandboxEnabled())notFound();
   const query=await searchParams;
-  if(!isUuid(query?.organization_id))notFound();
+  if(query?.organization_id!==undefined&&!isUuid(query.organization_id))notFound();
   if(query.position!==undefined&&(!/^[a-z0-9_]{1,80}$/.test(query.position)))notFound();
   const result=await readCareerGPSSandbox({
-    organizationId:query.organization_id,
+    organizationId:query.organization_id??null,
     ...(query.position?{targetPositionKey:query.position}:{}),
   });
   if(!result.ok)notFound();
@@ -38,7 +38,7 @@ export default async function CareerGPSPage({searchParams}:{searchParams:Promise
       <p className={styles.muted}>Explora las brechas de aprendizaje frente a un puesto de referencia. Solo se utiliza la evidencia profesional autorizada para tu cuenta; no se evalúa empleabilidad, se asignan puestos ni se emiten competencias.</p>
       <p className={own.preview}>Vista previa privada de laboratorio · No disponible en producción</p>
       <form method="get" className={own.controls}>
-        <input type="hidden" name="organization_id" value={query.organization_id}/>
+        {query.organization_id&&<input type="hidden" name="organization_id" value={query.organization_id}/>}
         <label htmlFor="career-gps-target">Puesto de referencia</label>
         <select id="career-gps-target" name="position" defaultValue={view.positionKey}>
           {view.availablePositions.map(p=><option key={p.key} value={p.key}>{positionName(p.key)}</option>)}
@@ -76,7 +76,7 @@ export default async function CareerGPSPage({searchParams}:{searchParams:Promise
       </ul>
     </section>
     <nav className={own.footer} aria-label="Continuar aprendizaje">
-      <Link prefetch={false} className={styles.button} href={'/role-training/career-map?organization_id='+encodeURIComponent(query.organization_id)}>Mapa de carrera</Link>
+      <Link prefetch={false} className={styles.button} href={'/role-training/career-map'+(query.organization_id?'?organization_id='+encodeURIComponent(query.organization_id):'')}>Mapa de carrera</Link>
       <Link prefetch={false} className={styles.button} href="/competencies">Evidencia de competencias</Link>
     </nav>
     <p className={styles.muted}>Consulta generada de forma privada. Los resultados son recomendaciones formativas, no evaluaciones laborales ni decisiones automáticas.</p>
