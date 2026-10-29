@@ -28,3 +28,11 @@ test('new native actions are translated and staged for a NEW 1.3.2 APK',()=>{
  const build=read('mobile/android/app/build.gradle.kts');
  assert.match(build,/versionCode = 13/);assert.match(build,/versionName = "1\.3\.2"/);
 });
+
+test('Windows local build uses selected JAVA_HOME without fragile Gradle -D quoting',()=>{
+ const ps=read('scripts/build-garciloga-android-1.3.2.ps1');
+ assert.match(ps,/\$env:JAVA_HOME = \$selectedJava/);
+ assert.match(ps,/\$env:PATH = \(Join-Path \$selectedJava 'bin'\)/);
+ assert.match(ps,/& \(Join-Path \$android 'gradlew\.bat'\) '--no-daemon' ':app:assembleDebug' ':app:lintDebug'/);
+ assert.doesNotMatch(ps,/"-Dorg\.gradle\.java\.home=\$selectedJava"/);
+});
