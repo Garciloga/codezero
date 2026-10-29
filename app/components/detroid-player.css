@@ -99,3 +99,7 @@
 }
 @media(prefers-reduced-motion:reduce){.detroid-player :is(button,input){transition:none!important}}
 @media(forced-colors:active){.detroid-player .detroid-start-button{border:2px solid ButtonText;background:ButtonFace;color:ButtonText}}
+
+.detroid-player .detroid-scenario-context{margin:.45rem 0 0;max-width:46rem}
+.detroid-player .detroid-scenario-context>summary{display:inline-flex;align-items:center;min-height:44px;color:var(--detroid-ui-accent);font-size:.86rem;font-weight:650;cursor:pointer}
+.detroid-player .detroid-scenario-context>p{max-width:65ch;font-size:.88rem;color:var(--detroid-ui-muted);line-height:1.5;margin:.25rem 0 .6rem}
