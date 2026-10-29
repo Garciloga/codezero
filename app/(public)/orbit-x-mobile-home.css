@@ -52,7 +52,8 @@
   }
   html[data-design="vivo"] .g26-mobile-hero-art{
     position:absolute;inset:5px 0 16px auto;width:40%;
-    overflow:hidden;opacity:.9;pointer-events:none;
+    overflow:hidden;opacity:.95;pointer-events:none;
+    background:url("/garciloga-mobile-professional.svg") center bottom/contain no-repeat;
   }
   html[data-design="vivo"] .g26-mobile-hero-halo{
     position:absolute;right:-90px;top:50px;width:225px;height:255px;
