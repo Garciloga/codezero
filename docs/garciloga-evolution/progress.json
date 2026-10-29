@@ -152,7 +152,8 @@
         {
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
-          "status": "pending"
+          "status": "partial",
+          "note": "Vista Orbit X SSR owner/admin con CSV estricto, prevalidación cliente, API sandbox, errores por fila, navegación desde Mis equipos y mensajes sin PII. No hay aún auditoría, persistencia, ejecución/reversión ni QA visual real."
         }
       ]
     },
@@ -205,8 +206,8 @@
     "total": 25,
     "percent": 40,
     "deltaFromMasterStartPoints": 40,
-    "partial": 7,
-    "deltaSincePreviousCompletedPoints": 4
+    "partial": 8,
+    "deltaSincePreviousCompletedPoints": 0
   },
   "validation": {
     "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
@@ -235,6 +236,14 @@
       "postgres": "NOT RUN; no migration applied",
       "build": "NOT RUN; no GitHub Actions paid",
       "production": "UNCHANGED"
+    },
+    "increment6": {
+      "parser": "13/13 casos aislados Node 22.16 PASS; TypeScript strict focal PASS, copia de modulo local, no suite repo.",
+      "ui": "Archivos React/CSS y dos suites de pruebas guardados en GitHub. Tests UI y API no ejecutados desde checkout completo.",
+      "backend": "La previsualización empresarial actual sigue sin guardar ni invitar. El nuevo cliente solo permite POST sin capacidad de ejecución.",
+      "scope": "No main, prod, Stripe, Supabase remoto, pagos, APK ni Actions.",
+      "build": "NOT RUN",
+      "postgres": "NOT RUN"
     }
   }
 }
