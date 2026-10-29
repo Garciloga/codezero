@@ -1,5 +1,12 @@
 # Garciloga Android · Código fuente
 
+## Identidad de notificaciones · 1.3.1 (29 octubre 2026)
+
+Las notificaciones FCM, los recordatorios de estudio y sus versiones de pantalla bloqueada utilizan `@drawable/ic_stat_garciloga`, una versión **monocromática de la G oficial** optimizada para el área de 24dp de Android. El ícono temático del launcher se conserva sin cambios. El manifest fija el ícono y el color predeterminados para avisos FCM mostrados automáticamente por Android. El sistema puede colorear de blanco u otro tono el ícono pequeño según su tema; no admite el isotipo multicolor en la barra de estado.
+
+Cambio nativo: `versionCode=12`, `versionName=1.3.1`. Requiere generar, instalar y validar una **APK nueva**. No se ha generado ni distribuido desde este cambio; las notificaciones ya mostradas y las versiones instaladas previamente conservarán su apariencia anterior hasta instalar y recibir un nuevo aviso.
+
+
 ## Estado verificado · Garciloga 360° · ciclo 6 · 24 octubre 2026
 
 El código de PR #220 ya está fusionado en main; eso no acredita una nueva publicación de Android. En este ciclo se adapta la **web compartida**, sin cambiar Kotlin, permisos, dominio o versión nativa. No requiere un APK nuevo por sí solo, pero su compatibilidad física sigue pendiente. No se declara un despliegue web ni una app actualizada en teléfonos.

@@ -40,8 +40,8 @@ android {
         manifestPlaceholders["garcilogaAppLabel"] = "@string/app_name"
         minSdk = 26
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.3.0"
+        versionCode = 12
+        versionName = "1.3.1"
         buildConfigField("String", "APP_URL", "\"$garcilogaUrl\"")
         // Fixed Prisma launcher only. Never enabled in a distributable release.
         buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", "false")
@@ -75,7 +75,7 @@ android {
         sourceSets.getByName("debug").res.srcDir("src/review/res")
         defaultConfig {
             applicationId = "com.garciloga.android.review"
-            // Isolated Orbit X F3 review build; official 1.3.0 version remains unchanged.
+            // Isolated Orbit X F3 review build; official 1.3.1 version remains unchanged.
             versionNameSuffix = "-review-orbit-f3"
             resValue("string", "review_app_name", "Garciloga Orbit X F3")
             manifestPlaceholders["garcilogaAppLabel"] = "@string/review_app_name"
