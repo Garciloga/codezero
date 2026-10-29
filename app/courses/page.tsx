@@ -24,16 +24,17 @@ export default async function PublishedCourses(){
  const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
  return <LocalizedContent><main className="wrap published-courses">
   <span className="pill">ACADEMIA</span><h1>Cursos publicados</h1>
-  <p>Cursos revisados y aprobados por el equipo académico. Tu avance de lectura es privado. Leer no acredita competencias ni emite certificados.</p>
+  <p className="oxp-summary">Cursos aprobados por el equipo académico. Leer no acredita competencias ni emite certificados.</p>
+  <details className="oxp-intro"><summary>Privacidad y seguimiento de lectura</summary><p>Tu avance de lectura es privado. Los cursos son revisados y aprobados por el equipo académico. La lectura no acredita competencias ni emite certificados.</p></details>
   {(!courses||reads?.error)&&<p role="alert">No pudimos cargar los cursos. Inténtalo de nuevo.</p>}
-  {courses&&!courses.length&&<p className="published-courses-empty">Todavía no hay cursos publicados.</p>}
+  {courses&&!courses.length&&<div className="published-courses-empty oxp-empty" role="status"><LineIcon kind="course" size={24}/><strong>Sin cursos publicados</strong><p>Cuando el equipo académico publique contenido aprobado, aparecerá aquí.</p></div>}
   {ordered&&!reads?.error&&<div className="grid grid2 published-courses-list">{ordered.map(c=>{
    const p=courseProgress(c.content,(reads?.data??[]).filter(r=>r.version_id===c.versionId).map(r=>({module:r.module_index,lesson:r.lesson_index})));
    const due=dueByCourse.get(c.courseId);
    return <article className="card published-course-card" key={c.slug} data-assigned={due?'true':undefined}>
     <div className="garciloga-course-art" aria-hidden="true"><LineIcon kind="learning"/></div>
     {due&&<span className="pill published-course-assigned">Asignado por tu organización · fecha objetivo {fmt(due)}</span>}
-    <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><p>{c.content.summary}</p>
+    <h2>{c.content.title}</h2><p className="muted">{c.content.audience}</p><details className="oxp-disclosure"><summary>Acerca de este curso</summary><p>{c.content.summary}</p></details>
     <p className="published-course-meta">{c.content.modules.length} módulos · {p.total} lecciones · {totalMinutes(c.content)} min</p>
     <p className="published-course-progress" data-percent={p.percent}><progress max={100} value={p.percent} aria-label={'Avance de lectura de '+c.content.title}/> {p.read} de {p.total} lecciones leídas</p>
     <Link prefetch={false} className="btn" href={'/courses/'+c.slug+(p.next&&p.read?'?m='+p.next.module+'&l='+p.next.lesson:'')}>{p.read===0?'Empezar':p.next?'Continuar':'Repasar'}</Link>

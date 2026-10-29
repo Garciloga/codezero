@@ -310,7 +310,7 @@ export default function VivoShell({
               }
             }}
           >
-            <summary aria-label="Abrir menú y perfil de usuario"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span><span className="vivo-mobile-menu-avatar"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/></span></summary>
+            <summary aria-label="Abrir menú de navegación, ajustes y perfil de usuario"><span className="vivo-mobile-menu-short">Menú</span><span className="vivo-mobile-menu-long">Menú de Garciloga</span><span className="vivo-mobile-menu-avatar"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/></span></summary>
             <nav aria-label="Navegación de Garciloga" onClick={event => {
               // New-tab/download gestures must not collapse the current menu or
               // steal its focus. Keyboard activation still has button === 0.
@@ -346,9 +346,12 @@ export default function VivoShell({
                 </OrbitModule>
               ))}
               <div className="vivo-mobile-menu-account">
-                <span translate="no">{name}</span>
+                <Link prefetch={false} className="vivo-mobile-profile-shortcut" href="/profile" aria-label="Abrir ajustes y mi perfil">
+                  <ProfileAvatar name={name} version={avatarVersion} userId={userId}/>
+                  <span><strong>Ajustes y mi perfil</strong><small translate="no">{name}</small></span>
+                  <LineIcon kind="navigate" size={20}/>
+                </Link>
                 <small>{org ? org.name + " · " : ""}{plan.charAt(0).toUpperCase() + plan.slice(1)}</small>
-                <Link prefetch={false} href="/profile">Ver mi perfil</Link>
               </div>
               <div className="vivo-mobile-menu-language"><LanguageSelector id="codezero-language-mobile"/></div>
             </nav>

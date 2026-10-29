@@ -68,6 +68,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
  return <LocalizedContent><main className={'wrap '+styles.surface} style={{paddingBlock:24}}>
   <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA · ORBIT X · ANALÍTICA</p><h1>{title}</h1><p className={styles.muted}>{org?org.name:'Mi desarrollo profesional'} · Información real dentro de tu alcance autorizado.</p></header>
   <nav className={styles.tabs} aria-label="Secciones de Analítica">{ANALYTICS_SECTIONS.map(([key,label])=><Link prefetch={false} className={styles.button} key={key} href={href(key)} aria-current={key===section?'page':undefined}>{label}</Link>)}</nav>
+  <details className="oxp-disclosure" open={section!=='overview'}><summary>Filtros y alcance del análisis</summary>
   <form className={styles.filters} method="get" aria-label="Cambiar alcance">
    <label>Alcance<select name="empresa" defaultValue={company}><option value="">Mi información personal</option>{companies.map(o=><option key={o.organization_id} value={o.organization_id}>{o.name} · Empresa</option>)}</select></label>
    <input type="hidden" name="periodo" value={period}/><button className={styles.button} type="submit">Cambiar alcance</button>
@@ -80,7 +81,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
    {!org&&<label>Puesto / programa asignado<select name="programa" defaultValue={program}><option value="">Mi programa asignado</option>{personal?.programs.map(key=><option key={key} value={key}>{positionProgram(key)?.title??key}</option>)}</select></label>}
    <button className={styles.button} type="submit">Aplicar filtros</button>
   </form>
-  <p className={styles.muted}>{org?'BI usa días UTC cerrados y conserva su contrato de privacidad existente.':'El periodo filtra la creación de asignaciones y planes. Las competencias usan evidencia acumulada al corte; el progreso indica su estado actual.'}</p>
+  <p className={styles.muted}>{org?'BI usa días UTC cerrados y conserva su contrato de privacidad existente.':'El periodo filtra la creación de asignaciones y planes. Las competencias usan evidencia acumulada al corte; el progreso indica su estado actual.'}</p></details>
   {!org&&personal&&!own&&<p className={styles.notice} role="status">Sin información personal para los filtros seleccionados. No se amplía el alcance de la consulta.</p>}
   {(unavailable||personal?.errors.length)?<p className={styles.notice} role="status">{unavailable??'Lectura parcial. Los indicadores afectados no están disponibles.'}</p>:null}
   {org&&business&&<OrbitBusinessPanel data={business} section={section} locale={locale}/>}

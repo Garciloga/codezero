@@ -12,10 +12,10 @@ function softTap(){
 }
 
 const LABELS={
-  es:["Inicio","Cursos","Mi ruta","Comunidad","Ajustes"],
-  en:["Home","Courses","My path","Community","Settings"],
-  pt:["Início","Cursos","Minha rota","Comunidade","Ajustes"],
-  fr:["Accueil","Cours","Mon parcours","Communauté","Réglages"],
+  es:["Inicio","Cursos","Mi ruta","Comunidad"],
+  en:["Home","Courses","My path","Community"],
+  pt:["Início","Cursos","Minha rota","Comunidade"],
+  fr:["Accueil","Cours","Mon parcours","Communauté"],
 } as const;
 
 export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean}) {
@@ -33,7 +33,6 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:coursesEnabled?pathname==="/courses"||pathname.startsWith("/courses/"):["/practicar","/simulator","/weekly-cases","/decisions","/tool-labs"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
     {href:showTeams?"/teams/"+encodeURIComponent(orgId!):routeHref,label:showTeams?({es:"Equipos",en:"Teams",pt:"Equipes",fr:"Équipes"}[locale]??"Equipos"):labels[2],icon:showTeams?"people":"route",selected:showTeams?(pathname==="/teams/"+orgId||pathname.startsWith("/teams/"+orgId+"/")):["/positions","/pasaporte","/learn","/role-training","/competencies","/certificates","/growth","/diplomas","/role-skills"].some(p=>pathname===p||pathname.startsWith(p+"/"))},
     prismaActive?{href:"/detroid",label:"Prisma",icon:"prisma",selected:pathname==="/detroid"||pathname.startsWith("/detroid/")}:{href:"/community",label:labels[3],icon:"people",selected:pathname==="/community"||pathname.startsWith("/community/")},
-    {href:"/profile",label:labels[4],icon:"settings",selected:pathname==="/profile"||pathname.startsWith("/profile/")},
   ];
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
     {links.map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}

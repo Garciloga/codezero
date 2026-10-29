@@ -15,11 +15,15 @@ test('mobile nav groups remain scrollable, accessible and separated without hidi
   assert.match(css,/min-height: 46px/);
   assert.doesNotMatch(css,/display:\s*none[^;]*;\s*\/\* hide navigation/i);
 });
-test('bottom nav keeps five reachable targets and preserves native system insets',()=>{
+test('bottom nav keeps four distinct destinations with avatar access to profile',()=>{
   assert.match(css,/min-height: 60px/);
-  assert.match(css,/data-native-insets="true"/);
+  // Native inset ownership lives in Enfoque; the dock styles only consume it.
+  const nativeInsetsCss=fs.readFileSync(new URL('../app/enfoque-experience.css',import.meta.url),'utf8');
+  assert.match(nativeInsetsCss,/data-native-insets="true"/);
   const html=renderMobileTabs({pathname:'/community'});
-  assert.equal((html.match(/<a /g)??[]).length,5);
+  assert.equal((html.match(/<a /g)??[]).length,4);
   assert.match(html,/href="\/community"[^>]*aria-current="page"/);
-  assert.match(html,/href="\/profile"/);
+  assert.doesNotMatch(html,/href="\/profile"/);
+  const premium=fs.readFileSync(new URL("../app/orbit-x-premium-all-modules-20261028.css",import.meta.url),"utf8");
+  assert.match(premium,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
