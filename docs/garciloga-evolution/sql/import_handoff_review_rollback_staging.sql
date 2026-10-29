@@ -12,6 +12,8 @@ begin
  then raise exception 'HANDOFF_HISTORY_PRESENT_REFUSE_SCHEMA_ROLLBACK'
   using errcode='55000';end if;
 end $safe$;
+-- The activation preview is read-only but depends on the handoff snapshot.
+drop function if exists public.evolution_import_activation_preview(uuid,uuid,uuid);
 drop function if exists public.evolution_import_handoff_read(uuid,uuid,uuid);
 drop function if exists public.evolution_import_handoff_decide(uuid,uuid,uuid,uuid,text,integer);
 drop function if exists public.evolution_import_handoff_prepare(uuid,uuid,uuid,uuid);
