@@ -34,7 +34,7 @@ export interface CanonicalStageRow {
 export type StagePlan =
  | {readonly ok:false;readonly reason:
     'INVALID_INPUT'|'FORBIDDEN'|'TENANT_MISMATCH'|'STALE_PREVIEW'|
-    'NOT_APPROVED'|'EXPIRED'|'TEAM_MAPPING_REQUIRED'|'CAPACITY_CHANGED'}
+    'NOT_APPROVED'|'EXPIRED'|'TEAM_MAPPING_REQUIRED'|'UNKNOWN_POSITION'|'CAPACITY_CHANGED'}
  | {readonly ok:true;readonly value:{
      readonly organizationId:string;
      readonly batchId:string;
@@ -43,6 +43,10 @@ export type StagePlan =
      /** Confidential canonical preimage, sent server-to-DB only. Never log. */
      readonly payload:string;
      readonly canonicalRows:readonly CanonicalStageRow[];
+     /** Internal-only linkage: no account, role or course assignment. */
+     readonly positionLinks:readonly {
+       externalEmployeeId:string;email:string;teamCode:string;positionKey:string;
+     }[];
      readonly rowCount:number;
      readonly writeEnabled:false;
      readonly requiresDbCommit:true;
@@ -63,10 +67,11 @@ export function planApprovedImportStaging(input:{
   readonly approved:ApprovedImportReceipt;
   readonly rows:readonly StaffImportRow[];
   readonly activeTeamNames:readonly string[];
+  readonly publishedPositionKeys:readonly string[];
 }):StagePlan{
   if(!input||!input.scope||!input.approved||!Array.isArray(input.rows)||
-     !Array.isArray(input.activeTeamNames))return deny('INVALID_INPUT');
-  const {scope,approved,rows,activeTeamNames}=input;
+     !Array.isArray(input.activeTeamNames)||!Array.isArray(input.publishedPositionKeys))return deny('INVALID_INPUT');
+  const {scope,approved,rows,activeTeamNames,publishedPositionKeys}=input;
   if(!uuid.test(scope.organizationId)||!uuid.test(scope.actorId)||
      !uuid.test(approved.batchId)||!uuid.test(approved.organizationId)||
      !hash.test(approved.fingerprint)||!Number.isSafeInteger(approved.rowCount)||
@@ -89,6 +94,12 @@ export function planApprovedImportStaging(input:{
   const teams=new Set(activeTeamNames);
   if(preview.value.accepted.some(row=>!teams.has(row.teamCode)))
     return deny('TEAM_MAPPING_REQUIRED');
+  // Position keys MUST be verified against the published professional
+  // catalog by the server, and then independently checked in PostgreSQL.
+  // They are only proposed learning tracks, never an employment title.
+  const positions=new Set(publishedPositionKeys);
+  if(preview.value.accepted.some(row=>!positions.has(row.positionKey)))
+    return deny('UNKNOWN_POSITION');
   if(scope.availableSeats<rows.length)return deny('CAPACITY_CHANGED');
   const payload=previewFingerprintPayload(preview.value);
   if(new TextEncoder().encode(payload).length>64000)return deny('INVALID_INPUT');
@@ -100,6 +111,10 @@ export function planApprovedImportStaging(input:{
     organizationId:scope.organizationId,batchId:approved.batchId,
     expectedRevision:2,fingerprint:digest,payload,canonicalRows,
     rowCount:rows.length,writeEnabled:false,requiresDbCommit:true,
+    positionLinks:preview.value.accepted.map(row=>({
+      externalEmployeeId:row.externalEmployeeId,email:row.email,
+      teamCode:row.teamCode,positionKey:row.positionKey,
+    })),
     invitationsSent:0,
   }};
 }
