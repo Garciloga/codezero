@@ -366,7 +366,7 @@ export default function VivoShell({
         </aside>
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1}>
-        <div className="vivo-toolbar">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /></div>
+        <div className="vivo-toolbar" aria-label="Herramientas de escritorio"><span className="ox22-desktop-toolbar-label">ESPACIO DE TRABAJO</span>{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <OrbitContext groups={groups} path={path}/>
         <PageMotion>{children}</PageMotion>
       </div>
