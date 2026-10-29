@@ -45,6 +45,10 @@ const ACTION='aaaaaaab-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ROLLBACK='bbbbbbbc-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const STAGE2='cccccccd-cccc-4ccc-8ccc-cccccccccccc';
 const APPROVE2='ddddddde-dddd-4ddd-8ddd-dddddddddddd';
+// Fail before creating a database if any hardcoded test action is malformed.
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+for(const [key,value] of Object.entries({OWNER,MANAGER,OTHER,ORG,BATCH,BATCH2,ACTION,ROLLBACK,STAGE2,APPROVE2}))
+ assert.match(value,UUID,'INVALID_CANONICAL_FIXTURE_UUID '+key);
 const EXPIRES=new Date(Date.now()+3_600_000).toISOString();
 const payload=JSON.stringify({version:1,organizationId:ORG,rows:[
   [0,'e001','a@example.com','SALES','account_manager'],
