@@ -52,7 +52,8 @@ try {
     if (-not (Test-Path -LiteralPath $apk -PathType Leaf) -or (Get-Item -LiteralPath $apk).Length -eq 0) {
         Fail-Build 'QA debug APK is missing or empty.'
     }
-    Add-Type -AssemblyName System.IO.Compression
+    # Windows PowerShell 5.1 defines ZipFile in the FileSystem assembly.
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
     $archive = $null
     try {
         $archive = [System.IO.Compression.ZipFile]::OpenRead($apk)
