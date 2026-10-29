@@ -25,7 +25,7 @@ test('staggered home entrance and live icons are genuine animations',()=>{
 });
 test('routing becomes visible without a readability fade',()=>{
   assert.match(pageMotion, /translateY\(14px\)/);
-  assert.match(pageMotion, /duration:360/);
+  assert.match(pageMotion, /duration:180/);
   assert.match(pageMotion, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(pageMotion, /opacity:/);
 });
