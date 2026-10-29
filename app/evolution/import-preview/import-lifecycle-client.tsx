@@ -94,8 +94,8 @@ async function api(path:string,body:Record<string,unknown>){
  * explicit prepare/stage action and never saved in React state/localStorage.
  * Retried operations reuse the same batch/action UUIDs until file reset.
  */
-export default function ImportLifecycleClient({organizationId,allowStaging,allowHandoff}:{
- organizationId:string;allowStaging:boolean;allowHandoff:boolean;
+export default function ImportLifecycleClient({organizationId,allowStaging,allowHandoff,allowActivationPreview}:{
+ organizationId:string;allowStaging:boolean;allowHandoff:boolean;allowActivationPreview:boolean;
 }){
  const file=useRef<HTMLInputElement>(null);
  const batchRef=useRef<string|null>(null);
@@ -340,7 +340,8 @@ async function mappingSummary(id:string){
      <p className={styles.disclaimer}>Estado administrativo, no ejecución de altas. Invitaciones enviadas por este flujo: 0.</p>
    </section>}
    {allowHandoff&&receipt?.status==='staged'&&<ImportHandoffClient
-     key={receipt.batchId} organizationId={organizationId} batchId={receipt.batchId}/>} 
+     key={receipt.batchId} organizationId={organizationId} batchId={receipt.batchId}
+      allowActivationPreview={allowActivationPreview}/>} 
    {mapping&&<section className={styles.report} aria-label="Resumen de equipos y posiciones del lote">
      <div className={styles.reportHeader}>
        <h3>Vinculación de equipos y posiciones</h3>
