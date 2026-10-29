@@ -197,7 +197,9 @@
  .surface{
   gap:clamp(22px,2vw,34px);
   --orbit-border:color-mix(in srgb,var(--orbit-ink) 16%,var(--orbit-paper));
+  --orbit-cta-ink:var(--user-accent-foreground,#fff);
  }
+ :global(html[data-appearance="dark"]) .surface{--orbit-cta-ink:#08271d;}
  .heroDesktop{
   display:grid;
   grid-template-columns:minmax(0,1.35fr) minmax(250px,.75fr);
@@ -231,7 +233,7 @@
  .heroCopy>.muted{max-width:56ch;font-size:1.04rem;line-height:1.65;margin:0}
  .heroCopy .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:21px}
  .heroCopy .actions .button:first-child{
-  background:var(--orbit-accent);color:var(--user-accent-foreground,#fff);
+  background:var(--orbit-accent);color:var(--orbit-cta-ink);
   border-color:var(--orbit-accent);
   box-shadow:0 11px 27px -18px var(--orbit-accent);
  }
@@ -265,7 +267,7 @@
   display:inline-flex;align-items:center;gap:10px;
   min-height:45px;padding:11px 16px;border-radius:12px;
   border:1px solid var(--orbit-accent);
-  background:var(--orbit-accent);color:var(--user-accent-foreground,#fff);
+  background:var(--orbit-accent);color:var(--orbit-cta-ink);
   text-decoration:none;font-weight:750;font-size:.9rem;
  }
  .metrics{gap:17px}
