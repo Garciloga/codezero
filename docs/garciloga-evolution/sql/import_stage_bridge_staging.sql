@@ -1,6 +1,9 @@
 -- EVOLUTION F4-03 · TRANSACTIONAL STAGE ONLY; NOT A DEPLOYABLE MIGRATION.
 -- Depends on existing canonical company import (20261021113000) and F4
 -- import_batch_staging.sql. Do NOT apply to Supabase QA/prod.
+-- SECURITY: bridge RPCs are callable ONLY by service_role, never the
+-- authenticated HTTP Data API directly. A triple-flag server route supplies
+-- a server-authenticated actor UUID; SQL also verifies live membership.
 -- This never inserts into auth.users or organization_memberships, queues
 -- invitations, sends emails, or grants a staff/admin role.
 --
@@ -15,8 +18,8 @@ begin
    or to_regclass('public.company_import_rows') is null
    or to_regprocedure('public.stage_company_import(uuid,uuid,uuid,text,text,jsonb)') is null
  then raise exception 'EVOLUTION_OR_CANONICAL_IMPORT_SCHEMA_REQUIRED' using errcode='55000';end if;
- if to_regprocedure('public.evolution_import_stage(uuid,uuid,uuid,text)') is not null
-   or to_regprocedure('public.evolution_import_rollback_stage(uuid,uuid,uuid)') is not null
+ if to_regprocedure('public.evolution_import_stage(uuid,uuid,uuid,uuid,text)') is not null
+   or to_regprocedure('public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid)') is not null
  then raise exception 'EVOLUTION_IMPORT_BRIDGE_PREEXISTS_RECONCILE_FIRST' using errcode='55000';end if;
 end $preflight$;
 
@@ -54,10 +57,10 @@ alter table codezero_private.evolution_import_audit
 -- persist in the existing canonical company_import_* staging tables.
 -- A previously approved fingerprint is the commitment to the exact bytes.
 create function public.evolution_import_stage(
- p_org uuid,p_batch uuid,p_action uuid,p_payload text
+ p_org uuid,p_actor uuid,p_batch uuid,p_action uuid,p_payload text
 ) returns jsonb language plpgsql security definer set search_path='' as $$
 declare
- v_actor uuid:=auth.uid();
+ v_actor uuid:=p_actor;
  v_intent codezero_private.evolution_import_batches%rowtype;
  v_payload jsonb;v_rows jsonb;v_row jsonb;v_canonical jsonb:='[]'::jsonb;
  v_team text;v_email text;v_hash text;v_count integer;v_limit integer;
@@ -154,19 +157,19 @@ begin
   'status','staged','revision',3,'batchId',p_batch,
   'canonicalBatchId',v_canonical_id,'queued',false,'invited',0);
 end $$;
-revoke all on function public.evolution_import_stage(uuid,uuid,uuid,text)
+revoke all on function public.evolution_import_stage(uuid,uuid,uuid,uuid,text)
  from public,anon,authenticated;
-grant execute on function public.evolution_import_stage(uuid,uuid,uuid,text)
- to authenticated;
+grant execute on function public.evolution_import_stage(uuid,uuid,uuid,uuid,text)
+ to service_role;
 
 -- Compensating rollback is ONLY for pending rows without invitations.
 -- It cannot reverse an Auth account or any queued/sent invitation. A
 -- distinct future offboarding flow must handle those irreversible events.
 create function public.evolution_import_rollback_stage(
- p_org uuid,p_batch uuid,p_action uuid
+ p_org uuid,p_actor uuid,p_batch uuid,p_action uuid
 ) returns jsonb language plpgsql security definer set search_path='' as $$
 declare
- v_actor uuid:=auth.uid();
+ v_actor uuid:=p_actor;
  v_intent codezero_private.evolution_import_batches%rowtype;
  v_rows integer;v_bad integer;v_replay codezero_private.evolution_import_audit%rowtype;
 begin
@@ -221,10 +224,10 @@ begin
  return pg_catalog.jsonb_build_object('status','rolled_back',
    'revision',4,'batchId',p_batch,'invited',0);
 end $$;
-revoke all on function public.evolution_import_rollback_stage(uuid,uuid,uuid)
+revoke all on function public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid)
  from public,anon,authenticated;
-grant execute on function public.evolution_import_rollback_stage(uuid,uuid,uuid)
- to authenticated;
+grant execute on function public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid)
+ to service_role;
 
 -- These functions are not invoked by public routes yet.
 -- Activation requires a separate disabled-by-default feature gate AND
