@@ -37,12 +37,8 @@ html[data-design="vivo"][data-appearance="dark"]:not([data-custom-palette="true"
 html[data-design="vivo"]:not([data-custom-palette="true"]) body {
   background: linear-gradient(180deg, var(--vivo-theme-bg) 0%, var(--exec-canvas-end) 100%) fixed;
 }
-html[data-design="vivo"] .vivo-content .card,
-html[data-design="vivo"] .vivo-content .gx-panel {
-  background: var(--vivo-surface);
-  border: 1px solid var(--vivo-border, var(--gx-line));
-  box-shadow: var(--ds-elevation-1);
-}
+/* Card surface/border/elevation rules migrated to the Unified/Orbit X layers.
+   Keep this file focused on theme tokens, button accent and focus compatibility. */
 html[data-design="vivo"] .vivo-sidebar { background: var(--vivo-sidebar); }
 html[data-design="vivo"] .vivo-content h1,
 html[data-design="vivo"] .vivo-content h2 { letter-spacing: -0.01em; color: var(--vivo-text); }

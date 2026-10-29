@@ -94,3 +94,12 @@ test('chart projections keep valid zeros but never plot invalid or negative obse
  assert.equal((path.match(/L /g)??[]).length,1,'only adjacent valid readings connect');
  assert.deepEqual(chartObservations([{label:'negative',value:-1}]),[{label:'negative',value:null}]);
 });
+
+test('destination explorer converts missing editorial targets into null rather than undefined',()=>{
+ const cells=[{key:'communication',name:'Comunicación',expected:3,level:3,count:3},{key:'data',name:'Datos',expected:2,level:2,count:3}];
+ const editorial={communication:undefined,data:4};
+ const result=destinationMobility(cells,editorial,true);
+ assert.deepEqual(result.targets.map(c=>({key:c.key,expected:c.expected})),[{key:'data',expected:4}]);
+ assert.equal(cells[0].expected,3,'assigned targets remain unchanged');
+ assert.equal(result.gaps,1);
+});

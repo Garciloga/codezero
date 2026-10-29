@@ -58,9 +58,10 @@ html[data-design="vivo"] .btn.secondary {
 html[data-design="vivo"] .btn.secondary:hover {
   background: var(--vivo-soft);
 }
+/* Accent foreground is owned by custom-appearance.css, which follows this
+ * base sheet and respects --vivo-selected-text with a safe fallback. */
 html[data-design="vivo"] .btn.accent {
   background: var(--vivo-accent);
-  color: var(--vivo-sidebar);
 }
 html[data-design="vivo"] .pill {
   border-radius: var(--radio-pill);
@@ -87,9 +88,10 @@ html[data-design="vivo"] textarea {
 html[data-design="vivo"] :focus-visible {
   outline: 3px solid var(--vivo-primary);
 }
+/* Retain the dark surface; its accessible foreground belongs to the later
+ * --vivo-sidebar-text custom-appearance layer. */
 html[data-design="vivo"] .public-dark {
   background: var(--vivo-sidebar);
-  color: #fff;
 }
 html[data-design="vivo"] .public-dark p,
 html[data-design="vivo"] .public-dark li {
@@ -242,7 +244,6 @@ html[data-design="vivo"] .vivo-kpis .primary {
 }
 html[data-design="vivo"] .vivo-kpis .accent {
   background: var(--vivo-accent);
-  color: var(--vivo-sidebar);
 }
 html[data-design="vivo"] .vivo-kpis .positive {
   background: var(--vivo-positive);
