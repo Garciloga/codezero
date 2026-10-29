@@ -39,7 +39,7 @@
     "test:p0:concurrency": "node scripts/p0-postgres-concurrency-check.mjs",
     "test:p0:concurrency:docker": "node scripts/p0-docker-concurrency-check.mjs",
     "p0:boarding": "node --experimental-strip-types scripts/p0-boarding-check.mjs",
-    "test:orbit-x-3": "node --test tests/orbit-x-3-integral-home.test.mjs tests/orbit-x-3-focus-access.test.mjs tests/orbit-x-3-welcome-milestones.test.mjs tests/orbit-x-3-peer-endorsement.test.mjs tests/orbit-x-3-android-quick-actions.test.mjs"
+    "test:orbit-x-3": "node --test tests/orbit-x-3-integral-home.test.mjs tests/orbit-x-3-focus-access.test.mjs tests/orbit-x-3-welcome-milestones.test.mjs tests/orbit-x-3-peer-endorsement.test.mjs tests/orbit-x-3-android-quick-actions.test.mjs tests/android-notification-branding.test.mjs tests/orbit-x-3-peer-feature-guard.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

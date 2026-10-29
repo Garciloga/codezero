@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type {TeamPerson} from './manager-home';
 import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
+import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
 /** Retains existing authorized management views without making them the home cover. */
 export default function OrbitTeamHome({name,greeting,organizationName,base,people,unavailable,children}:{name:string;greeting:string;organizationName:string;base:string;people:TeamPerson[];unavailable?:boolean;children:React.ReactNode}){
  const completed=people.reduce((sum,p)=>sum+p.completed,0),total=people.reduce((sum,p)=>sum+p.total,0);
@@ -45,7 +46,7 @@ export default function OrbitTeamHome({name,greeting,organizationName,base,peopl
   </nav>
  </section>}
  {unavailable&&<p className={styles.notice} role="status">Información no disponible. No se sustituyen lecturas fallidas por ceros.</p>}
- <section className={styles.panel}><h2>Gestiona desde cada módulo</h2><nav className={styles.actions}>{[['Personas',base+'/people'],['Equipos y jerarquía',base+'/organization'],['Asignaciones',base+'/assign'],['Competencias',base+'/skills'],['Reconocimientos',base+'/endorsements'],['Analítica','/analytics']].map(([label,href])=><Link prefetch={false} className={styles.button} key={href} href={href}>{label} →</Link>)}</nav></section>
+ <section className={styles.panel}><h2>Gestiona desde cada módulo</h2><nav className={styles.actions}>{[['Personas',base+'/people'],['Equipos y jerarquía',base+'/organization'],['Asignaciones',base+'/assign'],['Competencias',base+'/skills'],...(orbitPeerEndorsementsEnabled()?[['Reconocimientos',base+'/endorsements']]:[]),['Analítica','/analytics']].map(([label,href])=><Link prefetch={false} className={styles.button} key={href} href={href}>{label} →</Link>)}</nav></section>
  <details className={styles.panel}><summary>Abrir gestión detallada y configuración de visibilidad</summary>{children}</details>
  </div>;
 }

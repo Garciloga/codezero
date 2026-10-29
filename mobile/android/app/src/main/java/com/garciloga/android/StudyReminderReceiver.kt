@@ -38,6 +38,8 @@ class StudyReminderReceiver : BroadcastReceiver() {
         if (!EngagementPreferences.allowed(context)) return
         val kind = intent?.getStringExtra("kind")
         val dataForReply = EngagementStore.read(context)
+        // Prevent a scheduled reminder from one account appearing after switching accounts.
+        if (kind == "snooze" && (dataForReply == null || intent.getStringExtra("accountId") != dataForReply.optString("accountId"))) return
         if (kind != null) {
             EngagementPreferences.reschedule(context)
             if (!EngagementPreferences.allowed(context)) return

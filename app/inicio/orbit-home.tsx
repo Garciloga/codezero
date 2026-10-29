@@ -6,6 +6,7 @@ import {detroidEnabled} from '../../lib/detroid/server';
 import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
 import OrbitWelcomeWizard from '../components/orbit-welcome-wizard';
+import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
 
 /** Orbit X 3.0: private, evidence-driven executive home shared by PC and Android WebView. */
 export default function OrbitHome({data,userId,details}:{data:StudentHomeData;userId?:string;details:React.ReactNode}){
@@ -25,7 +26,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
-  ...((data.organizationId)?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
+  ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
  return <div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">

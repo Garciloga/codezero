@@ -4,6 +4,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
+import {orbitPeerEndorsementsEnabled} from '../../../../lib/orbit-peer-feature';
 
 export const dynamic='force-dynamic';
 type TeamMember={team_id:string;user_id:string};
@@ -11,7 +12,7 @@ type Member={user_id:string;display_name:string;active:boolean};
 
 export default async function Endorsements({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{status?:string}>}){
  const {organizationId:org}=await params,q=await searchParams;
- if(!isUuid(org))notFound();
+ if(!orbitPeerEndorsementsEnabled()||!isUuid(org))notFound();
  const ctx=await workspaceUser();if(!ctx)redirect('/login');
  const admin=createAdminSupabase();
  // This filter MUST precede every administrative read of peers.

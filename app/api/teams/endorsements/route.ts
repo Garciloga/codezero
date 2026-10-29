@@ -4,8 +4,10 @@ import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
+import {orbitPeerEndorsementsEnabled} from '../../../../lib/orbit-peer-feature';
 
 export async function POST(req:Request){
+ if(!orbitPeerEndorsementsEnabled())return new Response(null,{status:404});
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const ctx=await workspaceUser();if(!ctx)return new Response(null,{status:401});
  const rate=await consumeRateLimit('skill-endorsement:'+ctx.user.id,15,600);
