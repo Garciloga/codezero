@@ -124,18 +124,28 @@ begin
    or p_expected is null or p_expected not between 1 and 2
    or p_fingerprint is null or p_fingerprint !~ '^[0-9a-f]{64}$'
  then raise exception 'IMPORT_INVALID_REQUEST' using errcode='22023'; end if;
- -- Lock batch before checking revision and action id. Concurrent approvals
- -- serialize here; the second sees the new revision and returns CONFLICT.
- select * into v_row from codezero_private.evolution_import_batches
-  where organization_id=p_org and batch_id=p_batch for update;
- -- Authorization must be checked after lock to avoid stale permissions.
+ -- Both prepare and decide lock the live actor/membership/organization
+ -- FOR SHARE before acquiring the batch FOR UPDATE row. FOR SHARE prevents
+ -- a concurrent role revocation from committing before this decision commits.
+ -- This common lock order eliminates the prepare/decide cycle.
  perform 1 from public.profiles p
   join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org
   join public.organizations o on o.id=p_org
   where p.id=v_actor and p.status='active' and m.active and o.active
    and m.role in ('owner','admin') for share of p,m,o;
- if not found or v_row.batch_id is null then
-  raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ if not found then raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ -- The row lock serializes simultaneous decisions and CAS retries.
+ select * into v_row from codezero_private.evolution_import_batches
+  where organization_id=p_org and batch_id=p_batch for update;
+ if not found then raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ -- Recheck after lock. The FOR SHARE locks above remain held to transaction
+ -- end, so an admin cannot be revoked between validation and audit.
+ perform 1 from public.profiles p
+  join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org
+  join public.organizations o on o.id=p_org
+  where p.id=v_actor and p.status='active' and m.active and o.active
+   and m.role in ('owner','admin');
+ if not found then raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
  select * into v_previous from codezero_private.evolution_import_audit
   where organization_id=p_org and batch_id=p_batch and action_id=p_action;
  if found then
