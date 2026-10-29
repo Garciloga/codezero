@@ -81,11 +81,16 @@
  display:flex;align-items:center;justify-content:center;gap:.75rem;
  min-height:52px;width:100%;padding:.75rem 1rem;border-radius:13px;
  border:1px solid color-mix(in srgb,var(--detroid-ui-accent) 70%,transparent);
- background:var(--vivo-positive,#5fe0bc);color:#08271d;
+ /* Keep the background and ink as one accessible brand pair.
+    Using --vivo-positive with hardcoded dark ink caused black-on-dark-green
+    in Android light theme when the positive token resolves to a deep green. */
+ background:#09634d !important;
+ color:#ffffff !important;
+ -webkit-text-fill-color:#ffffff;
  font-size:.98rem;font-weight:800;line-height:1.3;
  box-shadow:0 8px 24px -19px var(--detroid-ui-accent);
 }
-.detroid-start-button svg{flex:none}
+.detroid-start-button svg{flex:none;color:inherit;stroke:currentColor}
 .detroid-player .detroid-start-button:hover{filter:brightness(1.05);box-shadow:0 10px 26px -18px var(--detroid-ui-accent)}
 .detroid-player .detroid-start-button:disabled{cursor:not-allowed;opacity:.6}
 @media(max-width:900px){

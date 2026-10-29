@@ -109,3 +109,26 @@ test('login and registration use the same Orbit X access surface with genuine si
   assert.match(css,/prefers-reduced-motion/);
   assert.match(css,/forced-colors/);
 });
+
+
+test('Prisma Comenzar mi historia stays legible on the deep green button',()=>{
+  const css=read('app/components/detroid-player.css');
+  const player=read('app/components/detroid-player.tsx');
+  assert.match(player,/className="detroid-start-button"/);
+  assert.match(css,/\.detroid-player \.detroid-start-button\{/);
+  assert.match(css,/background:#09634d !important;\s*color:#ffffff !important;/);
+  assert.match(css,/-webkit-text-fill-color:#ffffff/);
+  assert.match(css,/\.detroid-start-button svg\{flex:none;color:inherit;stroke:currentColor\}/);
+  assert.doesNotMatch(css,/background:var\(--vivo-positive,#5fe0bc\);color:#08271d/);
+  const luminance=hex=>{
+    const rgb=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255)
+      .map(v=>v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+    return rgb[0]*0.2126+rgb[1]*0.7152+rgb[2]*0.0722;
+  };
+  const dark=luminance('#09634d'),white=luminance('#ffffff');
+  assert.ok((white+0.05)/(dark+0.05)>=4.5);
+  // The alternate mint-filled CTA intentionally keeps dark ink on a LIGHT
+  // background. Do not blanket-force white text on every green surface.
+  const starter=read('app/components/p0/prisma-starter-dashboard.module.css');
+  assert.match(starter,/\.primary\{background:#b7f9d4;color:#053b2b\}/);
+});
