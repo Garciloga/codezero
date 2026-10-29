@@ -12,10 +12,11 @@ Abrir PowerShell dentro de una copia local del repositorio `codezero`:
 ```powershell
 git fetch origin fix/android-notification-icon-20261029
 git switch fix/android-notification-icon-20261029
+git pull --ff-only origin fix/android-notification-icon-20261029
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\build-garciloga-android-1.3.1.ps1
 ```
 
-Necesita Android Studio SDK Platform 36 + Build-tools 36.0.0, JDK y acceso a Internet para obtener Gradle. El script verifica los recursos, compila `assembleDebug`, ejecuta Android Lint y copia el resultado a `Downloads\Garciloga-Android-1.3.1-debug.apk`. No pide credenciales, no altera producción, no publica y no desinstala datos del teléfono.
+Necesita Android Studio SDK Platform 36 + Build-tools 36.0.0, un JDK **17 o 21**, y acceso a Internet para obtener Gradle. El script comprueba los JDK instalados y elige Java 17 o 21 en esta sesión, aunque el Java global en PATH sea 25. Java 25 no es compatible con Gradle 8.13 (Gradle admite Java 25 para ejecución desde 9.1). Si no encuentra uno compatible, detiene el proceso e indica instalar Temurin JDK 17. El script verifica los recursos, compila `assembleDebug`, ejecuta Android Lint y copia el resultado a `Downloads\Garciloga-Android-1.3.1-debug.apk`. No pide credenciales, no altera producción, no publica y no desinstala datos del teléfono.
 
 Opcionalmente, en un PC con exactamente un dispositivo Android autorizado por USB y con `adb`:
 
