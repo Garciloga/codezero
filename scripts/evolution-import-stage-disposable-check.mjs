@@ -61,7 +61,7 @@ const STAGE='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaab';
 const ROLLBACK='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbc';
 const OTHER_ACTION='cccccccc-cccc-4ccc-8ccc-cccccccccccd';
 const approvedPayload=JSON.stringify({version:1,organizationId:ORG,rows:[
-  [0,'e001','a@example.com','SALES','account_manager'],
+  [0,'e001','a@example.com','SALES','onboarding'],
   [1,'e002','b@example.com','SUPPORT','customer_success'],
 ]});
 const hash=createHash('sha256').update(approvedPayload).digest('hex');
@@ -78,7 +78,7 @@ assert.equal((await success("select count(*) from pg_catalog.pg_class where reln
 await success([
  "create table public.organization_teams(organization_id uuid not null,id uuid not null default gen_random_uuid(),name text not null,primary key(organization_id,id),unique(organization_id,name));",
  "create table codezero_private.position_programs(position_key text primary key);",
- "insert into codezero_private.position_programs values('account_manager'),('customer_success');",
+ "insert into codezero_private.position_programs values('onboarding'),('customer_success');",
  "insert into public.organization_teams(organization_id,name) values('"+ORG+"','SALES'),('"+ORG+"','SUPPORT');",
  "create table public.organization_contracts(organization_id uuid primary key,seat_limit integer not null,active boolean not null,valid_until timestamptz not null);",
  "insert into public.organization_contracts values('"+ORG+"',5, true,now()+interval '1 year');",
@@ -112,7 +112,7 @@ const mappings=await success(
  "select l.external_employee_id||':'||l.position_key||':'||t.name from codezero_private.evolution_import_row_links l join public.organization_teams t on t.id=l.team_id and t.organization_id=l.organization_id where l.organization_id="+quote(ORG)+" and l.batch_id="+quote(BATCH)+" order by l.external_employee_id"
 );
 assert.deepEqual(mappings.trim().split(/\r?\n/),[
- 'e001:account_manager:SALES','e002:customer_success:SUPPORT'
+ 'e001:onboarding:SALES','e002:customer_success:SUPPORT'
 ]);
 const summary=parsed(await success(
  "select public.evolution_import_stage_summary("+[ORG,OWNER,BATCH].map(quote).join(',')+");"
