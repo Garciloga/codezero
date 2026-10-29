@@ -111,7 +111,7 @@ export default function ImportHandoffClient({organizationId,batchId}:{
     Consultar segunda revisión
    </button>
    {review?.status==='not_prepared'&&
-    <button type="button" disabled={busy||!review.reviewValid}
+    <button type="button" disabled={busy}
      className={styles.primary} onClick={prepare}>Preparar revisión</button>}
    {review?.status==='pending_review'&&review.reviewValid&&<>
     <button type="button" disabled={busy} className={styles.primary}
