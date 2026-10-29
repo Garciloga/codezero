@@ -136,7 +136,7 @@
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
           "status": "partial",
-          "note": "SHA256 de lote normalizado, intención versionada, aprobación admin e idempotencia de dominio; aprobación durable y CAS PostgreSQL aún no implementados."
+          "note": "DDL privado de lotes/aprobaciones/auditoría versionada con CAS e idempotencia + API JWT codificada en staging SQL (docs). Sin ejecución en Postgres descartable ni migración QA; no contar como completado."
         },
         {
           "id": "F4-03",
@@ -147,13 +147,13 @@
           "id": "F4-04",
           "name": "API admin con autorización actual",
           "status": "partial",
-          "note": "API POST de previsualización exclusiva de sandbox: login vigente, membresía owner/admin, org activa, origen/cuerpo/tamaño y limitación de solicitudes; no dispone de ejecutor de altas."
+          "note": "API /api/evolution/import-plan (prepare/decide/read) protegida por sesión owner/admin + doble flag de sandbox. RPCs SQL están solo propuestas/no instaladas; llamada real falla cerrada."
         },
         {
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
           "status": "partial",
-          "note": "Vista Orbit X SSR owner/admin con CSV estricto, prevalidación cliente, API sandbox, errores por fila, navegación desde Mis equipos y mensajes sin PII. No hay aún auditoría, persistencia, ejecución/reversión ni QA visual real."
+          "note": "UI CSV preview + SQL de auditoría append-only, anulación de intención aprobada y rollback de laboratorio. No reversión de usuarios (no existe writer), ni validación DB/visual real."
         }
       ]
     },
@@ -244,6 +244,15 @@
       "scope": "No main, prod, Stripe, Supabase remoto, pagos, APK ni Actions.",
       "build": "NOT RUN",
       "postgres": "NOT RUN"
+    },
+    "increment7": {
+      "github": "SQL staging, API de intención y decisión, comprobador PGlite, rollback de laboratorio y pruebas estáticas guardados en PR #293.",
+      "sourceReview": "18/18 invariantes estructurales en read-back GitHub PASS, antes de añadir segundo flag; flag confirmado después en código.",
+      "postgres": "BLOCKED / NOT RUN: no psql/postgres/PGlite local; npm registry inaccessible EAI_AGAIN. Concurrent backend race NOT RUN.",
+      "approval": "PARTIAL: source code prepared; RPCs not deployed; GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL remains OFF.",
+      "importWrites": "DISABLED: zero staff created/invited; no user writer exists.",
+      "testSuite": "NOT RUN: full repo/Next build/RLS QA",
+      "production": "UNCHANGED"
     }
   }
 }
