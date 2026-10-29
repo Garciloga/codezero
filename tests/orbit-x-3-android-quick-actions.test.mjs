@@ -36,3 +36,17 @@ test('Windows local build uses selected JAVA_HOME without fragile Gradle -D quot
  assert.match(ps,/& \(Join-Path \$android 'gradlew\.bat'\) '--no-daemon' ':app:assembleDebug' ':app:lintDebug'/);
  assert.doesNotMatch(ps,/"-Dorg\.gradle\.java\.home=\$selectedJava"/);
 });
+
+test('Android AAPT2 resource strings escape ASCII apostrophes in all new localized actions',()=>{
+ for(const locale of ['', '-en', '-fr', '-pt']){
+  const xml=read('mobile/android/app/src/main/res/values'+locale+'/engagement.xml');
+  for(const name of ['eng_open_challenge','eng_snooze','eng_open_notice']){
+   const line=xml.split('\n').find(value=>value.includes('name="'+name+'"'));
+   assert.ok(line,locale+':'+name);
+   const value=line.slice(line.indexOf('>')+1,line.lastIndexOf('<'));
+   assert.doesNotMatch(value,/(?<!\\)'/,locale+':'+name+' has an unescaped apostrophe');
+  }
+ }
+ const french=read('mobile/android/app/src/main/res/values-fr/engagement.xml');
+ assert.ok(french.includes(String.raw`Ouvrir l\'avis`), 'French action escapes apostrophe for AAPT2');
+});
