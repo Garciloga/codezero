@@ -110,7 +110,7 @@ export function transitionSkillProofReview(
   const previous = current.events.find(e => e.actionId === command.actionId);
   if (previous) {
     return previous.kind === command.kind && previous.reviewerUserId === command.reviewerUserId &&
-      previous.decidedAt === command.decidedAt && previous.expectedRevision === command.expectedRevision &&
+      previous.expectedRevision === command.expectedRevision &&
       previous.reasonCode === command.reasonCode ? pass(current) : deny('DUPLICATE_ACTION');
   }
   if (command.expectedRevision !== current.revision) return deny('STALE_REVISION');
