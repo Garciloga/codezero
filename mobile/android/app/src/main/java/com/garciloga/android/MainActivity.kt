@@ -95,12 +95,16 @@ class MainActivity : Activity() {
     // colors while foregrounded; never expose a JavaScript-to-native bridge.
     // Only the newest trusted-page appearance sample may update system bars.
     private var chromeQueryToken = 0L
+    private var chromePollingActive = false
     private val chromeHandler = Handler(Looper.getMainLooper())
     private val chromeSync = object : Runnable {
         override fun run() {
+            // A queued callback must never restart sampling after onPause/onDestroy.
+            if (!chromePollingActive || isFinishing || isDestroyed) return
             if (Build.VERSION.SDK_INT >= 35 && ::browser.isInitialized) {
                 browser.url?.let { syncChromeWithPage(browser, it) }
-                chromeHandler.postDelayed(this, 1500L)
+                if (chromePollingActive && !isFinishing && !isDestroyed)
+                    chromeHandler.postDelayed(this, 1500L)
             }
         }
     }
@@ -615,14 +619,14 @@ class MainActivity : Activity() {
     }
 
     private fun syncChromeWithPage(view: WebView, url: String) {
-        if (Build.VERSION.SDK_INT < 35 || isFinishing || isDestroyed ||
+        if (Build.VERSION.SDK_INT < 35 || !chromePollingActive || isFinishing || isDestroyed ||
             !::browser.isInitialized || view !== browser || !isTrustedOrigin(Uri.parse(url))) return
         val token = ++chromeQueryToken
         val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
             " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
         view.evaluateJavascript(chromeQuery) { value ->
             // Older WebView callbacks can race with SPA navigation, pause or theme changes.
-            if (token != chromeQueryToken || isFinishing || isDestroyed ||
+            if (token != chromeQueryToken || !chromePollingActive || isFinishing || isDestroyed ||
                 !::browser.isInitialized || browser !== view || browser.url != url) return@evaluateJavascript
             val fields = value?.trim('"')?.split('|').orEmpty()
             val dark = when (fields.firstOrNull()) {
@@ -1010,6 +1014,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        chromePollingActive = false
         invalidateChromeQuery()
         chromeHandler.removeCallbacks(chromeSync)
         engagementNetwork?.let { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(it) }
@@ -1022,6 +1027,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        chromePollingActive = true
         EngagementSync.run(this)
         EngagementPreferences.reschedule(this)
         if (engagementNetwork == null) {
@@ -1098,6 +1104,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        chromePollingActive = false
         invalidateChromeQuery()
         invalidateBackDecision()
         pendingAudioPermission?.deny()
