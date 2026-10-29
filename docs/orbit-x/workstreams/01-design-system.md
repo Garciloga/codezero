@@ -245,3 +245,11 @@ Los tres **fondos originales siguen en Vivo**, y los colores dependen de la capa
 Además, `scripts/orbit-x-browser-color-cascade-check.mjs` incorpora una prueba opcional, **sin red ni datos**, que usa Chromium y `getComputedStyle` para comparar la versión anterior recreada en un fixture con el CSS ya consolidado. Valida color de texto/fondo de 3 superficies × 3 paletas (claro, oscuro, personalizada) × 2 anchos (375/1280), con **72 aserciones previstas**. Su sintaxis y contrato estático se revisaron: **12/12 verificaciones** y **1/1 prueba de contrato aislada**, pero **el script Chromium todavía no se ha ejecutado desde un checkout completo**. No se declara ningún PASS real de Chromium, Android, Next build o QA visual.
 
 El estado del frente se mantiene **94% estimado (+0 puntos)**, y OX-06 permanece **partial**. No se fusionó ni desplegó.
+
+
+## Continuación 17 — imports falsos en plantillas TSX
+
+- El colector CSS ahora ignora declaraciones aparentes dentro de comentarios JS/TSX y cadenas multilínea de plantillas, conservando posiciones de línea. Las importaciones CSS estáticas reales quedan intactas.
+- Caso Node nuevo hermético con import real y tres rutas falsas dentro de una plantilla y comentarios. Total de contratos redactados: 42.
+- Esta lectura acotada no reemplaza un parser general de TypeScript; no pretende analizar imports dinámicos ni render de JSX.
+- **F1 permanece 94% (+0 pp)** hasta Node nativo, build y QA visual completo. PR DRAFT, no merge/no deploy.

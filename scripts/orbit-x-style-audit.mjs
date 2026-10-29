@@ -199,6 +199,58 @@ export function analyzeSources(sources) {
   };
 }
 
+
+/**
+ * Mask comments and template bodies in layout.tsx without shifting offsets
+ * or destroying ordinary static import string literals. Not a TS parser.
+ */
+export function stripTsxImportsNoisePreservingLines(text) {
+  let output = "", state = "code", escaped = false;
+  const blank = ch => ch === "\n" || ch === "\r" ? ch : " ";
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], next = text[i+1];
+    if (state === "line-comment") {
+      if (ch === "\n" || ch === "\r") {
+        state = "code"; output += ch;
+      } else output += " ";
+      continue;
+    }
+    if (state === "block-comment") {
+      if (ch === "*" && next === "/") {
+        output += "  "; i++; state = "code";
+      } else output += blank(ch);
+      continue;
+    }
+    if (state === "template") {
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if (ch.charCodeAt(0) === 96) state = "code";
+      output += blank(ch);
+      continue;
+    }
+    if (state === "single" || state === "double") {
+      output += ch;
+      if (escaped) escaped = false;
+      else if (ch === "\\") escaped = true;
+      else if ((state === "single" && ch === "'") ||
+               (state === "double" && ch === '"')) state = "code";
+      continue;
+    }
+    if (ch === "/" && next === "/") {
+      output += "  "; i++; state = "line-comment";
+    } else if (ch === "/" && next === "*") {
+      output += "  "; i++; state = "block-comment";
+    } else if (ch.charCodeAt(0) === 96) {
+      output += " "; state = "template";
+    } else if (ch === "'") {
+      output += ch; state = "single";
+    } else if (ch === '"') {
+      output += ch; state = "double";
+    } else output += ch;
+  }
+  return output;
+}
+
 export function collectStyles(repoRoot) {
   const root = resolve(repoRoot);
   const queue = [resolve(root,"app/layout.tsx")];
@@ -217,7 +269,9 @@ export function collectStyles(repoRoot) {
       : /^[\t ]*@import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;/gm;
     // Layout imports inside TSX block comments must not enter the CSS graph.
     // Anchoring the rule also ignores line comments and inline string literals.
-    for (const match of stripCommentsPreservingLines(content).matchAll(regex)) {
+    const importSource = isLayout ? stripTsxImportsNoisePreservingLines(content)
+      : stripCommentsPreservingLines(content);
+    for (const match of importSource.matchAll(regex)) {
       if (isLayout) directLayoutImports++;
       else cssImports++;
       const target = resolve(dirname(path),match[1]);

@@ -583,3 +583,33 @@ test("F1 Chromium color parity fixture is offline and checks all three palette m
  assert.match(script,/assert\.equal\(after\[id\]\[property\],colorRgb\(mode\.colors\[paletteField\]\)/);
  assert.doesNotMatch(script,/fetch\(|createClient\(|process\.env\.(?:SUPABASE|STRIPE|GITHUB_TOKEN)|https:\/\//i);
 });
+
+
+test("F1 ignores CSS import-looking text inside TSX templates", async () => {
+  const {collectStyles,stripTsxImportsNoisePreservingLines} =
+    await import("../scripts/orbit-x-style-audit.mjs");
+  const root = mkdtempSync(join(tmpdir(), "orbit-x-f1-template-"));
+  try {
+    mkdirSync(join(root,"app"));
+    const tick = String.fromCharCode(96);
+    const layout = [
+      '/* import "./false-block.css"; */',
+      'const fixture = '+tick,
+      'import "./false-template.css";',
+      tick+';',
+      'const text = "escaped tick '+tick+' inside normal string";',
+      '// import "./false-line.css";',
+      'import "./globals.css";'
+    ].join("\n");
+    writeFileSync(join(root,"app","layout.tsx"),layout);
+    writeFileSync(join(root,"app","globals.css"),".card {color:#142b24;}");
+    const clean = stripTsxImportsNoisePreservingLines(layout);
+    assert.equal(clean.length,layout.length);
+    assert.equal(clean.split("\n").length,layout.split("\n").length);
+    assert.ok(clean.includes('import "./globals.css";'));
+    assert.doesNotMatch(clean,/false-template|false-block|false-line/);
+    const graph = collectStyles(root);
+    assert.equal(graph.directLayoutImports,1);
+    assert.equal(graph.sources.length,1);
+  } finally {rmSync(root,{recursive:true,force:true});}
+});
