@@ -8,6 +8,7 @@ const route=read('app/api/evolution/import-handoff/route.ts');
 const page=read('app/evolution/import-preview/page.tsx');
 const panel=read('app/evolution/import-preview/import-lifecycle-client.tsx');
 const client=read('app/evolution/import-preview/import-handoff-client.tsx');
+const rollback=read('docs/garciloga-evolution/sql/import_handoff_review_rollback_staging.sql');
 
 test('handoff is a separate durable approval, never the same import approval',()=>{
  assert.match(sql,/create table codezero_private\.evolution_import_handoffs/);
@@ -112,4 +113,11 @@ test('handoff status must be invalidated logically after rollback or queued stag
  assert.match(client,/review\.reviewValid/);
  assert.match(client,/no puede usarse para activar colaboradores/);
  assert.match(client,/Activaciones: 0/);
+});
+
+test('schema rollback only exists for empty disposable handoff histories',()=>{
+ assert.match(rollback,/HANDOFF_HISTORY_PRESENT_REFUSE_SCHEMA_ROLLBACK/);
+ assert.match(rollback,/exists\(select 1 from codezero_private\.evolution_import_handoff_audit\)/);
+ assert.match(rollback,/exists\(select 1 from codezero_private\.evolution_import_handoffs\)/);
+ assert.match(rollback,/begin;[\s\S]*commit;\s*$/);
 });
