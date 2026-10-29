@@ -47,12 +47,23 @@ export interface ImportApprovalCommand {
 }
 const hex=/^[a-f0-9]{64}$/;
 const DAY=24*3600*1000;
-export function previewFingerprint(preview:StaffImportPreview):string {
-  // The hash is an integrity check, not a secret signature or authorization.
-  return createHash('sha256').update(JSON.stringify({
+/**
+ * Canonical preimage for the F4 approval fingerprint. Keeping the bytes in one
+ * place means a later SQL writer can verify SHA256(payload) itself, instead
+ * of trusting the digest supplied by an HTTP client.
+ * Contains PII: NEVER log/store this outside the existing canonical company
+ * import staging tables and never return it in API responses.
+ */
+export function previewFingerprintPayload(preview:StaffImportPreview):string {
+  return JSON.stringify({
     version:1,organizationId:preview.organizationId,
     rows:preview.accepted.map(r=>[r.index,r.externalEmployeeId,r.email,r.teamCode,r.positionKey]),
-  })).digest('hex');
+  });
+}
+export function previewFingerprint(preview:StaffImportPreview):string {
+  // Hash integrity is not authentication: persisted approval and live RLS
+  // membership must still be independently checked in the transaction.
+  return createHash('sha256').update(previewFingerprintPayload(preview)).digest('hex');
 }
 export function prepareStaffImportPlan(input:{
   batchId:string;organizationId:string;requestedByUserId:string;
