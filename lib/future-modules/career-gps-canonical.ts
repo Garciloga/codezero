@@ -18,8 +18,13 @@ export function proposeCareerGPSFromCanonical(input: {
       !input.profile || !validId(input.profile.position_key) ||
       !input.view || !validTimestamp(input.view.readAt) ||
       !Array.isArray(input.view.competencies)) return blocked('INVALID_INPUT');
-  if (input.view.context?.kind !== 'organization' ||
-      input.view.context.id !== input.organizationId) return blocked('TENANT_MISMATCH');
+  // Personal evidence has no tenant ID; never allow an enterprise view to
+  // masquerade as personal, or allow an individual view inside an organization.
+  const personal = input.organizationId === 'personal';
+  if (personal
+      ? input.view.context?.kind !== 'individual' || input.view.context.id !== null
+      : input.view.context?.kind !== 'organization' || input.view.context.id !== input.organizationId
+  ) return blocked('TENANT_MISMATCH');
   const keys = Object.keys(COMPETENCIES) as CompetencyKey[];
   const viewByKey = new Map(input.view.competencies.map(row => [row?.key, row]));
   if (viewByKey.size !== keys.length || input.view.competencies.length !== keys.length ||
