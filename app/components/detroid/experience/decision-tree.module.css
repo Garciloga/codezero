@@ -27,7 +27,9 @@
 .viewport{position:relative;max-width:100%;min-width:0;width:100%;height:clamp(360px,46vw,560px);overflow:auto;overscroll-behavior:contain;border:1px solid var(--tree-border);border-radius:1rem;background:radial-gradient(circle,var(--tree-border) 1px,transparent 1px) 0 0/20px 20px,var(--tree-tint);scrollbar-width:thin;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;cursor:grab}
 .viewport:active{cursor:grabbing}
 .minimap{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--tree-border);padding:10px;border-radius:12px;margin-top:10px;font-size:.75rem}
-.overview{width:min(240px,100%);height:90px;color:var(--tree-accent);border:1px solid var(--tree-border);border-radius:10px;background:var(--tree-tint)}
+.minimap .minimapControl{flex:0 1 240px;width:min(240px,100%);height:96px;min-height:96px;padding:0;overflow:hidden;cursor:crosshair;border:1px solid var(--tree-border);background:var(--tree-tint);border-radius:10px}
+.minimap .minimapControl:hover{border-color:var(--tree-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--tree-accent) 15%,transparent)}
+.overview{display:block;width:100%;height:100%;color:var(--tree-accent);border:0;background:var(--tree-tint)}
 .minimap>div{display:flex;gap:6px;overflow:auto;max-width:100%}
 .minimap button{flex:0 0 44px;width:44px;padding:4px;border:1px solid var(--tree-border);background:var(--tree-tint);color:var(--tree-ink)}
 .minimap button[aria-pressed=true]{border-color:var(--tree-accent);box-shadow:inset 0 -3px var(--tree-accent)}
@@ -72,3 +74,72 @@
 
 @keyframes orbitConnectionReveal{from{opacity:0}to{opacity:1}}
 @keyframes orbitNodeReveal{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Spatial focus without new global tokens or preference overrides. */
+.node:hover:not(:disabled){border-color:var(--tree-accent);box-shadow:0 12px 24px color-mix(in srgb,var(--tree-accent) 16%,transparent)}
+.minimap .minimapControl:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+
+/* Recorded causal links are visually distinct; highlighting never implies severity. */
+.causalFilters{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap;margin:.65rem 0}
+.causalFilters button{padding:.55rem .75rem;border:1px solid var(--tree-border);background:var(--tree-paper);color:var(--tree-ink)}
+.causalFilters button[aria-pressed=true]{border-color:var(--tree-accent);background:var(--tree-tint);box-shadow:inset 0 -3px var(--tree-accent);font-weight:700}
+.causalFilters output{margin-inline-start:auto;color:var(--tree-muted);font-size:.82rem;font-variant-numeric:tabular-nums}
+.causalSelected{stroke:var(--tree-accent);stroke-width:4.2;stroke-dasharray:9 4;stroke-linecap:round;filter:drop-shadow(0 1px 3px color-mix(in srgb,var(--tree-accent) 30%,transparent))}
+.node[data-causal-related=true]:not([data-active=true]){border-style:dashed;border-color:var(--tree-accent)}
+@media(max-width:560px){.causalFilters button{flex:1 1 28%;min-width:0}.causalFilters output{width:100%;text-align:start}}
+
+/* Shared page selection with inspector; show only authorized current labels. */
+.choicePager{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px;border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper)}
+.choicePager button{padding:.55rem .8rem;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint)}
+.choicePager button:not(:disabled):hover{border-color:var(--tree-accent)}
+.choicePager output{font-size:.83rem;color:var(--tree-muted);font-variant-numeric:tabular-nums}
+@media(max-width:480px){
+ .stages{padding:.55rem}
+ .stages ol{grid-auto-columns:minmax(82%,1fr);gap:8px}
+ .stage{padding:12px;gap:10px}
+ .choicePager button{flex:1 1 30%}
+ .choicePager output{order:-1;flex:1 1 100%;text-align:center}
+}
+
+/* Keep focus visible when a keyboard or touch selection crosses the bounded window. */
+.stage{scroll-margin-inline:12px}
+.stage:focus-visible,.node:focus-visible{outline:3px solid var(--tree-accent);outline-offset:3px}
+@media (hover:none) and (pointer:coarse){
+ .stage,.node{touch-action:manipulation}
+ .stages ol{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
+}
+
+/* Mobile stage view includes only the current, server-authorized choice labels. */
+.stageStack{display:grid;gap:12px;min-width:0}
+.stageChoices{border:1px solid var(--tree-border);border-radius:14px;padding:clamp(12px,2vw,18px);background:var(--tree-paper);min-width:0}
+.stageChoices header{margin-bottom:12px}
+.stageChoices h3{font-size:1rem;margin:0 0 4px;line-height:1.4}
+.stageChoices header p{font-size:.82rem;color:var(--tree-muted);margin:0;line-height:1.5}
+.stageChoices ol{list-style:decimal;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 12px;padding-inline-start:24px;margin:0}
+.stageChoices li{min-width:0;overflow-wrap:anywhere;border:1px dashed var(--tree-border);padding:10px;border-radius:9px;line-height:1.5}
+.viewport{touch-action:pan-x pan-y pinch-zoom}
+
+/* Direct navigation touches only already-authorized node indices. */
+.jumpForm{display:flex;gap:7px;align-items:center;flex-wrap:wrap;border:1px solid var(--tree-border);border-radius:12px;padding:6px;background:var(--tree-paper);min-width:0}
+.jumpForm label{font-size:.78rem;font-weight:650;color:var(--tree-muted);line-height:1.35}
+.jumpForm input{font:inherit;font-variant-numeric:tabular-nums;flex:0 1 86px;min-width:0;max-width:112px;min-height:44px;border:1px solid var(--tree-border);border-radius:8px;background:var(--tree-paper);color:var(--tree-ink);padding:8px}
+.jumpForm input[aria-invalid=true]{border-width:2px;border-color:var(--tree-accent)}
+.jumpForm button{border-color:var(--tree-border);background:var(--tree-tint);color:var(--tree-ink)}
+.jumpForm .jumpError{flex-basis:100%;font-size:.78rem;color:var(--tree-ink);font-weight:700}
+@media(max-width:560px){.jumpForm{flex:1 1 100%;gap:10px}.jumpForm label{flex:1 1 100%}.jumpForm input{flex:1 1 80px}.jumpForm button{flex:1 0 80px}}
+
+/* Keyboard/touch alternative to the SVG-only observed causal lines. */
+.causalNavigator{border:1px solid var(--tree-border);border-radius:12px;background:var(--tree-paper);padding:5px 10px;margin:.75rem 0}
+.causalNavigator summary{cursor:pointer;font-weight:750;min-height:44px;display:list-item;padding:10px;line-height:1.45}
+.causalNavigator>p{color:var(--tree-muted);font-size:.84rem;line-height:1.5;margin:4px 10px 10px}
+.causalNavigator ol{display:grid;gap:8px;list-style:decimal;margin:4px 10px 10px;padding-inline-start:25px}
+.causalNavigator li{padding:10px;border:1px solid var(--tree-border);border-radius:9px;line-height:1.5;overflow-wrap:anywhere}
+.causalNavigator button{min-height:44px;color:var(--tree-ink);border:1px solid var(--tree-border);background:var(--tree-tint);padding:6px 10px;text-align:start;margin:3px;border-radius:9px}
+.causalNavigator button:hover{border-color:var(--tree-accent)}
+@media(max-width:560px){.causalNavigator button{width:100%;margin:4px 0}.causalNavigator li>span[aria-hidden]{display:none}}
+
+/* A possible choice is NOT an observed cause. Use a neutral dotted connector,
+ * with no causal arrowhead, severity color or implied future outcome. */
+.choiceLine{stroke:var(--tree-muted);stroke-width:2.1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.8}
+.choiceKey{width:28px;display:inline-block;border-top:3px dotted var(--tree-muted)}
+@media(prefers-contrast:more){.choiceLine{stroke-width:3;opacity:1}.choiceKey{border-top-width:4px}}
