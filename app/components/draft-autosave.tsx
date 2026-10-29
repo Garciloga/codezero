@@ -12,7 +12,7 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
 }){
  const element=useRef<HTMLSpanElement>(null);
  const [available,setAvailable]=useState(false);
- const [status,setStatus]=useState('Guardado local disponible');
+ const [status,setStatus]=useState('Borrador local activo');
  const key='garciloga:draft:v1:'+userId+':'+draftId+':'+field;
  useEffect(()=>{
    const form=element.current?.closest('form');
@@ -37,7 +37,7 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
      const value=textarea.value;
      try{
        if(value.trim()){
-         localStorage.setItem(key,JSON.stringify({value:value.slice(0,12000),at:Date.now()}));
+         localStorage.setItem(key,JSON.stringify({value:value.slice(0,24000),at:Date.now()}));
          setStatus('Borrador guardado solo en este dispositivo');
        }else{
          localStorage.removeItem(key);
@@ -70,7 +70,7 @@ export default function DraftAutosave({userId,draftId,field='draft',submitted=fa
  };
  const discard=()=>{try{localStorage.removeItem(key);}catch{}setAvailable(false);setStatus('Borrador local descartado');};
  return <span ref={element} className="ox21-draft-recovery" data-draft-scope="local">
-  <small role="status">{status}. No se sincroniza con la nube. Se elimina después de 24 horas.</small>
+  <small role="status">{status}. No se sincroniza con la nube. Expira tras 24 horas; evita datos confidenciales en equipos compartidos.</small>
   {available&&<span className="ox21-draft-actions"><button type="button" onClick={recover}>Recuperar borrador</button><button type="button" onClick={discard}>Descartar</button></span>}
  </span>;
 }
