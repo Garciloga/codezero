@@ -199,7 +199,7 @@
   --orbit-border:color-mix(in srgb,var(--orbit-ink) 16%,var(--orbit-paper));
   --orbit-cta-ink:var(--user-accent-foreground,#fff);
  }
- :global(html[data-appearance="dark"]) .surface{--orbit-cta-ink:#08271d;}
+ :global(html[data-appearance="dark"]) .surface{--orbit-cta-ink:var(--vivo-positive-text,#08271d);}
  .heroDesktop{
   display:grid;
   grid-template-columns:minmax(0,1.35fr) minmax(250px,.75fr);

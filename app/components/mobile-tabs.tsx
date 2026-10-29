@@ -39,6 +39,8 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
       aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
       <LineIcon kind={item.icon}/><span>{item.label}</span>
     </Link>)}
+    {/* The SupportLauncher owns this dedicated slot. No floating overlay on mobile. */}
+    <div className="gx-support-dock-slot" aria-hidden={false}/>
   </nav>;
 }
 

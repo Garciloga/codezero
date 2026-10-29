@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { ACCENTS, PALETTE_FIELDS, readableForeground, appearanceStorageKey, parseAppearance, resolveDarkMode } from "../../lib/user-appearance";
+import { ACCENTS, PALETTE_FIELDS, contrastRatio, readableForeground, appearanceStorageKey, parseAppearance, resolveDarkMode } from "../../lib/user-appearance";
 import { VIVO_CSS_VARIABLES } from "../../lib/vivo-design";
 export const APPEARANCE_EVENT = "codezero-appearance-changed";
 export default function AppearanceProvider({ userId, serverPreference }: { userId: string | null; serverPreference?: unknown }) {
@@ -31,7 +31,12 @@ export default function AppearanceProvider({ userId, serverPreference }: { userI
       const accent = colors.primary ?? ACCENTS[preference.accent][dark ? "dark" : "light"];
       root.style.setProperty("--vivo-positive-text", readableForeground(colors.positive ?? (dark ? "#73D5BF" : "#0B7567")));
       root.style.setProperty("--user-accent", accent);
-      root.style.setProperty("--user-accent-foreground", colors["button-text"] ?? readableForeground(accent));
+      // A user-saved button-text override must not make an action illegible.
+      // Guard both light and dark palettes, including Android WebView themes.
+      const requestedButtonText = colors["button-text"];
+      const buttonText = requestedButtonText && contrastRatio(accent, requestedButtonText) >= 4.5
+        ? requestedButtonText : readableForeground(accent);
+      root.style.setProperty("--user-accent-foreground", buttonText);
       const chromeColor = getComputedStyle(root).getPropertyValue("--vivo-bg").trim() || (dark ? "#0B1512" : "#F6F5F0");
       document.querySelectorAll('meta[name="theme-color"]').forEach(meta => meta.setAttribute("content",chromeColor));
     }
