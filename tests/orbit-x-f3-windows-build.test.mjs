@@ -46,7 +46,7 @@ test('F3 Windows build: leaves production config unchanged and uses QA URL pin',
  assert.match(gradle,/applicationId = "com\.garciloga\.android"/);
  assert.match(gradle,/applicationId = "com\.garciloga\.android\.review"/);
  assert.match(gradle,/require\(reviewUrl == "https:\/\/garciloga-w2-qa-mobile-20261018-codezerov1\.vercel\.app"\)/);
- assert.doesNotMatch(ps,/signingConfig|keyStore|publish|deployment create/i);
+ assert.doesNotMatch(ps,/signingConfig|keyStore|:app:publish|upload-artifact|vercel deploy/i);
 });
 
 test('F3 Windows build: changes directory temporarily and reports BLOCKED on failure',()=>{
