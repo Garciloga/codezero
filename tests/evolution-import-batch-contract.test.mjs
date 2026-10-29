@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+// Git may checkout SQL/TS sources as CRLF on Windows; contract assertions
+// compare source semantics, not platform-specific line terminators.
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8').replace(/\r\n?/g,'\n');
 const sql=read('docs/garciloga-evolution/sql/import_batch_staging.sql');
 const route=read('app/api/evolution/import-plan/route.ts');
 const check=(label,regexp)=>assert.match(sql,regexp,label);
@@ -105,6 +107,12 @@ test('durable idempotency regression: identical concurrent actions and misuse of
  assert.ok(decide.indexOf('v_previous.actor_id is distinct from v_actor')<
     decide.indexOf('IMPORT_REVISION_CONFLICT'),
   'reused action ID by a different actor must not be silently accepted');
+});
+
+test('line-ending normalization is portable across Windows CRLF and Unix LF',()=>{
+ const sample='-- preflight\r\nbegin;\r\ncreate function f();\r\ncommit;\r\n';
+ assert.match(sample.replace(/\r\n?/g,'\n'),/\nbegin;\n/);
+ assert.match(sample.replace(/\r\n?/g,'\n'),/commit;\n$/);
 });
 
 test('atomic DDL and fixed expiry on idempotent prepared batches',()=>{
