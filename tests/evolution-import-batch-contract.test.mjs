@@ -82,3 +82,27 @@ test('two-backend runner targets only localhost disposable PostgreSQL',()=>{
  assert.match(runner,/audit\.trim\(\)\.split/);
  assert.doesNotMatch(runner,/supabase\.co|execute_sql|apply_migration/);
 });
+
+test('durable idempotency regression: identical concurrent actions and misuse of action IDs',()=>{
+ const runner=read('scripts/evolution-import-batch-parallel-postgres-check.mjs');
+ assert.match(runner,/REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS/);
+ assert.match(runner,/decide\(winner\.actor,winner\.action\)/);
+ assert.match(runner,/action id reused for reject/);
+ assert.match(runner,/action id stolen by another admin/);
+ assert.match(runner,/action id with changed revision/);
+ assert.match(runner,/action id with changed fingerprint/);
+ assert.match(runner,/same batch id with changed fingerprint/);
+ assert.match(runner,/batch id stolen by another admin/);
+ assert.match(runner,/Promise\.all\(\[\s*run\(identicalSql/);
+ assert.match(runner,/two identical concurrent calls must append ONE approval/);
+ assert.match(runner,/afterRetryAudit\.trim\(\)\.split/);
+ assert.match(runner,/identicalAudit\.trim\(\)\.split/);
+ assert.ok(runner.indexOf("REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS")>
+  runner.indexOf("no direct DML"),'PASS must print only after permissions checks');
+ const decide=sql.slice(sql.indexOf('create function public.evolution_import_batch_decide('));
+ assert.ok(decide.indexOf('action_id=p_action')<decide.indexOf('IMPORT_REVISION_CONFLICT'),
+  'exact action ID replay must be checked before stale revision');
+ assert.ok(decide.indexOf('v_previous.actor_id is distinct from v_actor')<
+    decide.indexOf('IMPORT_REVISION_CONFLICT'),
+  'reused action ID by a different actor must not be silently accepted');
+});
