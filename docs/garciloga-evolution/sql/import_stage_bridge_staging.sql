@@ -275,6 +275,12 @@ begin
  where organization_id=p_org and batch_id=v_intent.canonical_batch_id;
  if v_rows<>v_intent.row_count or v_bad<>0
  then raise exception 'IMPORT_ALREADY_QUEUED_OR_CHANGED' using errcode='42501';end if;
+ -- The private mapping MUST match the pending canonical batch. Deleting
+ -- canonical rows cascades to their mapping rows in this SAME transaction;
+ -- never leave orphan external identifiers or unpublished positions.
+ if (select pg_catalog.count(*) from codezero_private.evolution_import_row_links
+    where organization_id=p_org and batch_id=p_batch)<>v_rows
+ then raise exception 'IMPORT_POSITION_MAPPING_CHANGED' using errcode='23514';end if;
  delete from public.company_import_rows
   where organization_id=p_org and batch_id=v_intent.canonical_batch_id;
  delete from public.company_import_staging
