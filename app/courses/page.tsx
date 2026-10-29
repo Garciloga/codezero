@@ -23,9 +23,13 @@ export default async function PublishedCourses(){
  const dueByCourse=new Map<string,string>();for(const a of assigned?.error?[]:assigned?.data??[]){const prev=dueByCourse.get(a.course_id);if(!prev||a.due_at<prev)dueByCourse.set(a.course_id,a.due_at);}
  const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
  return <LocalizedContent><main className="wrap published-courses">
-  <span className="pill">ACADEMIA</span><h1>Cursos publicados</h1>
-  <p className="oxp-summary">Cursos aprobados por el equipo académico. Leer no acredita competencias ni emite certificados.</p>
-  <details className="oxp-intro"><summary>Privacidad y seguimiento de lectura</summary><p>Tu avance de lectura es privado. Los cursos son revisados y aprobados por el equipo académico. La lectura no acredita competencias ni emite certificados.</p></details>
+  <header className="ox23-academy-hero" aria-label="Biblioteca de aprendizaje">
+   <div className="ox23-academy-copy"><span className="pill">ACADEMIA · BIBLIOTECA PROFESIONAL</span><h1>Cursos publicados</h1>
+    <p className="oxp-summary">Aprende a tu ritmo con contenido aprobado. Tu siguiente lección está a un clic.</p>
+    <details className="oxp-intro"><summary>Privacidad y alcance de los cursos</summary><p>Tu avance de lectura es privado. Los cursos son revisados y aprobados por el equipo académico. Leer no acredita competencias ni emite certificados.</p></details>
+   </div>
+   <aside className="ox23-academy-overview" aria-label="Cursos disponibles"><LineIcon kind="learning" size={24}/><span>DISPONIBLES</span><strong>{courses===null?'—':courses.length}</strong><p>Cursos publicados y aprobados para explorar</p></aside>
+  </header>
   {(!courses||reads?.error)&&<p role="alert">No pudimos cargar los cursos. Inténtalo de nuevo.</p>}
   {courses&&!courses.length&&<div className="published-courses-empty oxp-empty" role="status"><LineIcon kind="course" size={24}/><strong>Sin cursos publicados</strong><p>Cuando el equipo académico publique contenido aprobado, aparecerá aquí.</p></div>}
   {ordered&&!reads?.error&&<div className="grid grid2 published-courses-list">{ordered.map(c=>{

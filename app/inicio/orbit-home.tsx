@@ -13,11 +13,11 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
  const prisma=detroidEnabled();
  const links=[['Academia',data.pickPositionHref,'learning','Continúa tu formación'],['Personas','/pasaporte','people','Tu desarrollo y evidencias'],['Equipos','/teams','people','Tu estructura autorizada'],['Analítica','/analytics','learning','Comprende tu avance'],...(prisma?[['Prisma','/detroid','learning','Explora decisiones simuladas']]:[])];
  return <div className={styles.surface} data-experience="orbit-x">
-  <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
+  <header className={`${styles.hero} ${styles.heroDesktop}`}><div className={styles.heroCopy}><p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
    <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
    <p className={styles.muted}>Tu próximo paso conecta aprendizaje, práctica y desarrollo profesional.</p>
    <div className={styles.actions}><Link className={styles.button} prefetch={false} href={href}>{position?.nextTitle?'Continuar aprendizaje':'Explorar mi ruta'} →</Link><Link prefetch={false} className={styles.button} href="/analytics">Ver mi avance</Link></div>
-  </header>
+   </div><aside className={styles.heroSpotlight} aria-label="Tu siguiente paso"><span className={styles.heroSpotlightLabel}>TU AVANCE PROFESIONAL</span><strong>{percent===null?'—':percent+'%'}</strong><p>{percent===null?'Avance de ruta no disponible':position?.title??'Mi ruta de desarrollo'}</p><Link prefetch={false} href={href}>Continuar ahora <LineIcon kind="navigate" size={16}/></Link></aside></header>
   <section className={styles.metrics} aria-label="Indicadores personales">
    <Link prefetch={false} href={href} className={`${styles.metric} ${styles.metricLink} ${styles.metricFeature}`} aria-label="Consultar avance y continuar mi ruta">
     <div className={styles.metricTitle}><span>Mi avance de ruta</span><span className={styles.metricIcon}><LineIcon kind="progress"/></span></div>

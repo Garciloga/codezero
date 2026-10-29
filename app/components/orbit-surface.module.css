@@ -185,3 +185,157 @@
 }
 @media(max-width:380px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metricLink{padding:12px 10px}}
 @media(prefers-reduced-motion:reduce){.metricLink{transition:none}.metricLink:hover{transform:none}}
+
+/*
+ * Orbit X PC · direct component-level redesign.
+ * This module owns the real Inicio cards; legacy global .card rules did not.
+ * Use existing theme colors and keep phone layout unchanged.
+ */
+.heroCopy{min-width:0}
+.heroSpotlight{display:none}
+@media screen and (min-width:901px){
+ .surface{
+  gap:clamp(22px,2vw,34px);
+  --orbit-border:color-mix(in srgb,var(--orbit-ink) 16%,var(--orbit-paper));
+  --orbit-cta-ink:var(--user-accent-foreground,#fff);
+ }
+ :global(html[data-appearance="dark"]) .surface{--orbit-cta-ink:#08271d;}
+ .heroDesktop{
+  display:grid;
+  grid-template-columns:minmax(0,1.35fr) minmax(250px,.75fr);
+  gap:clamp(22px,3vw,58px);
+  align-items:stretch;
+  min-height:320px;
+  padding:clamp(32px,3.5vw,56px);
+  border-radius:28px;
+  background:
+   radial-gradient(ellipse at 4% 100%,color-mix(in srgb,var(--orbit-accent) 15%,transparent),transparent 46%),
+   linear-gradient(120deg,color-mix(in srgb,var(--orbit-accent) 8%,var(--orbit-paper)) 0%,var(--orbit-paper) 65%);
+  border-color:color-mix(in srgb,var(--orbit-accent) 29%,var(--orbit-paper));
+  box-shadow:0 17px 42px -34px color-mix(in srgb,var(--orbit-ink) 32%,transparent);
+ }
+ .heroCopy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:9px}
+ .heroCopy .eyebrow{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:.76rem;letter-spacing:.17em;font-weight:800;
+  color:var(--orbit-accent);
+ }
+ .heroCopy .eyebrow::before{
+  content:"";display:inline-block;flex:0 0 8px;width:8px;height:8px;
+  background:var(--orbit-accent);border-radius:50%;
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--orbit-accent) 13%,transparent);
+ }
+ .heroCopy h1{
+  margin:12px 0 8px;
+  font-size:clamp(2.3rem,3.2vw,4rem);
+  letter-spacing:-.045em;max-width:20ch;line-height:1.08;
+ }
+ .heroCopy>.muted{max-width:56ch;font-size:1.04rem;line-height:1.65;margin:0}
+ .heroCopy .actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:21px}
+ .heroCopy .actions .button:first-child{
+  background:var(--orbit-accent);color:var(--orbit-cta-ink);
+  border-color:var(--orbit-accent);
+  box-shadow:0 11px 27px -18px var(--orbit-accent);
+ }
+ .heroCopy .actions .button:not(:first-child){background:var(--orbit-paper)}
+ .heroSpotlight{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;align-content:center;justify-items:start;gap:16px;
+  padding:clamp(24px,2.6vw,37px);
+  border:1px solid color-mix(in srgb,var(--orbit-accent) 28%,var(--orbit-paper));
+  border-radius:24px;
+  background:
+   radial-gradient(circle at 100% 0%,color-mix(in srgb,var(--orbit-accent) 28%,transparent),transparent 55%),
+   color-mix(in srgb,var(--orbit-accent) 13%,var(--orbit-paper));
+ }
+ .heroSpotlight::before{
+  content:"";position:absolute;z-index:-1;right:-60px;top:-80px;
+  width:200px;height:200px;border:1px solid color-mix(in srgb,var(--orbit-accent) 30%,transparent);border-radius:50%;
+  box-shadow:0 0 0 35px color-mix(in srgb,var(--orbit-accent) 5%,transparent);
+ }
+ .heroSpotlightLabel{
+  letter-spacing:.15em;color:var(--orbit-accent);
+  font-size:.75rem;font-weight:800;
+ }
+ .heroSpotlight>strong{
+  font:750 clamp(3.2rem,5.3vw,6rem)/.95 var(--font-orbit-heading),sans-serif;
+  letter-spacing:-.06em;
+  font-variant-numeric:tabular-nums;
+ }
+ .heroSpotlight>p{margin:0;color:var(--orbit-ink);font-size:.94rem;line-height:1.5;max-width:27ch}
+ .heroSpotlight>a{
+  display:inline-flex;align-items:center;gap:10px;
+  min-height:45px;padding:11px 16px;border-radius:12px;
+  border:1px solid var(--orbit-accent);
+  background:var(--orbit-accent);color:var(--orbit-cta-ink);
+  text-decoration:none;font-weight:750;font-size:.9rem;
+ }
+ .metrics{gap:17px}
+ .metric,.panel,.shortcut{
+  border:1px solid var(--orbit-border);
+  border-radius:22px;
+  background:var(--orbit-paper);
+  box-shadow:
+    0 2px 8px color-mix(in srgb,var(--orbit-ink) 6%,transparent),
+    0 17px 38px -30px color-mix(in srgb,var(--orbit-ink) 26%,transparent);
+ }
+ .metric{
+  position:relative;overflow:hidden;min-height:154px;
+  padding:clamp(19px,2vw,28px);
+  gap:13px;
+ }
+ .metric::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;
+  width:4px;background:var(--orbit-accent);
+  opacity:.55;
+ }
+ .metricFeature{
+  grid-column:span 2;
+  background:linear-gradient(122deg,color-mix(in srgb,var(--orbit-accent) 12%,var(--orbit-paper)),var(--orbit-paper));
+ }
+ .metric strong{
+  font-weight:750;font-size:clamp(1.85rem,2.4vw,2.9rem);
+  line-height:1.12;
+ }
+ .metricTitle{font-size:.95rem;font-weight:700}
+ .metricTitle .metricIcon{
+  flex-basis:44px;height:44px;width:44px;
+  border-radius:14px;
+ }
+ .metric small{font-size:.85rem;line-height:1.5}
+ .grid{gap:17px}
+ .panel{padding:clamp(22px,2vw,32px)}
+ .shortcut{
+  min-height:145px;padding:21px;align-content:start;gap:11px;
+  transition:transform .18s,border-color .18s,box-shadow .18s;
+ }
+ .shortcut:hover,.metricLink:hover{
+  border-color:var(--orbit-accent);
+  box-shadow:0 17px 38px -26px color-mix(in srgb,var(--orbit-accent) 42%,transparent);
+  transform:translateY(-2px);
+ }
+ .shortcut strong{font:700 1.03rem/1.3 var(--font-orbit-heading),sans-serif}
+ .shortcut small{font-size:.84rem;line-height:1.45}
+ .button{
+  padding:12px 18px;min-height:46px;
+  border-radius:12px;font-weight:700;
+  transition:border-color .18s,transform .18s,box-shadow .18s;
+ }
+ .button:hover{border-color:var(--orbit-accent);transform:translateY(-1px)}
+ .panel>summary{
+  cursor:pointer;min-height:48px;display:flex;align-items:center;
+  font-weight:700;font-size:1rem;
+ }
+ .surface :is(a,button,summary):focus-visible{outline:3px solid var(--orbit-accent);outline-offset:3px}
+}
+@media screen and (min-width:901px) and (max-width:1170px){
+ .heroDesktop{grid-template-columns:minmax(0,1fr) minmax(215px,.8fr);gap:18px;padding:28px}
+ .heroCopy h1{font-size:clamp(2rem,3.25vw,2.8rem)}
+ .heroSpotlight{padding:20px}
+ .heroSpotlight>strong{font-size:3.6rem}
+ .shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+ .metricLink,.shortcut,.button{transition:none!important}
+ .metricLink:hover,.shortcut:hover,.button:hover{transform:none!important}
+}
