@@ -71,11 +71,12 @@ try{
    checks++;
    assert.equal(current.shadow,old.shadow,'active marker stable '+mode.name+' '+width);
    checks++;
-   if(mode.selected&&width<901){
-    assert.notEqual(current.color,old.color,'mobile custom selected text is no longer hardcoded white');
+   if(width<901 && (mode.selected||mode.sidebarText!=='#ffffff')){
+    assert.notEqual(current.color,old.color,
+     'mobile honors configured selected/sidebar text instead of legacy white');
     checks++;
    }else{
-    assert.equal(current.color,old.color,'default/desktop text is unchanged');
+    assert.equal(current.color,old.color,'default light/desktop text is unchanged');
     checks++;
    }
   }
