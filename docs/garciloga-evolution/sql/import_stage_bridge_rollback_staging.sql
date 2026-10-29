@@ -12,6 +12,7 @@ begin
  ) then raise exception 'BRIDGE_AUDIT_HISTORY_PRESENT_NO_SCHEMA_ROLLBACK'
    using errcode='55000';end if;
 end $safe$;
+drop function if exists public.evolution_import_stage_summary(uuid,uuid,uuid);
 drop function if exists public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid);
 drop function if exists public.evolution_import_stage(uuid,uuid,uuid,uuid,text);
 -- This is permitted only when the audit has no stage/rollback events.
