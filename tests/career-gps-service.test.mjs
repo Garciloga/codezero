@@ -37,7 +37,7 @@ test('Career GPS uses own RLS subject and highest authorized profile version',as
  const second=r.value.gaps.find(g=>g.competencyId===keys[1]);
  assert.equal(first.gap,0);assert.deepEqual(first.activities,[]);
  assert.equal(second.currentVerifiedLevel,null);
- assert.deepEqual(second.activities,[{key:'lesson_1',title:'Práctica publicada'}]);
+ assert.deepEqual(second.activities,[{key:'lesson_1',title:'Práctica publicada',href:null}]);
  assert.equal('evidence' in r.value,false);
 });
 test('unauthenticated and arbitrary target requests denied without reads',async()=>{
