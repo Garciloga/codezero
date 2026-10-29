@@ -80,3 +80,32 @@ test('regression: mobile Support is a fifth dock action instead of covering card
   assert.match(style,/position:static !important/);
   assert.match(style,/\[hidden\]\{/);
 });
+
+test('specific Prisma launcher stays white on brand green in light, dark and Android',()=>{
+  const home=read('app/inicio/orbit-home.tsx');
+  const css=read('app/inicio/orbit-action-hub.module.css');
+  assert.match(home,/data-orbit-cta="prisma" className=\{hub\.prismaLaunch\}/);
+  assert.match(css,/\.prismaPanel>a\.prismaLaunch/);
+  assert.match(css,/background:#09634d !important/);
+  assert.match(css,/color:#fff !important/);
+  assert.match(css,/-webkit-text-fill-color:#fff/);
+});
+test('login and registration use the same Orbit X access surface with genuine signup validation',()=>{
+  const page=read('app/(public)/login/page.tsx');
+  const layout=read('app/(public)/login/layout.tsx');
+  const css=read('app/(public)/login/login-orbit-x.css');
+  assert.match(layout,/import "\.\/login-orbit-x\.css"/);
+  assert.match(page,/public-login-orbit/);
+  assert.match(page,/confirm_password/);
+  assert.match(page,/password !== confirmPassword/);
+  assert.match(page,/eligible|eligibilityConfirmed/);
+  assert.match(page,/legalAccepted/);
+  assert.match(page,/supabase\.auth\.signUp/);
+  assert.match(page,/\/api\/auth\/login/);
+  assert.match(css,/\.brand-logo-leaf/);
+  assert.match(css,/rgba\(96,240,177,\.28\)/);
+  assert.match(css,/--access-primary-text:#ffffff/);
+  assert.match(css,/--access-primary-text:#05251c/);
+  assert.match(css,/prefers-reduced-motion/);
+  assert.match(css,/forced-colors/);
+});
