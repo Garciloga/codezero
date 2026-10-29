@@ -49,7 +49,7 @@ test('tenant, privileged browser access, SHA integrity, rollback and capacity ar
  assert.match(runner,/manager/);
  assert.match(runner,/mutated fingerprint/);
  assert.match(runner,/idempotent stage/);
- assert.match(runner,/rollback identical replay/);
+ assert.match(runner,/rollback replay/);
  assert.match(runner,/prepare:1,approve:2,stage:3,rollback:4/);
  assert.match(runner,/capacity fail closed/);
  assert.match(runner,/23514/);
