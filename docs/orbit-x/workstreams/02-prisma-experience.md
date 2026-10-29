@@ -560,3 +560,28 @@ PR #286 en DRAFT, sin merge, rebase, GitHub Actions ni despliegues. Sin cambios 
 PR #286 continúa DRAFT hacia \`feat/orbit-x-integral-20261028\`. No se cambian PR maestro #284, F1, F3, main, motor Detroid #262, RLS/Stripe/Supabase remoto ni producción. No hubo merge, rebase, acciones ni despliegue.
 
 **Avance estimado F2: 95% (+0 pp).** Sin evidencia de ReactDOM, Next y Android real no se incrementa el porcentaje por ajustes menores. El panel maestro continúa sin cambios.
+
+
+## Vigesimoprimera entrega · captura segura en WebView sin gesto residual (2026-10-28)
+
+### Hallazgo y solución
+
+\`startPan\` guardaba \`drag.current\` **antes** de que \`setPointerCapture(pointerId)\` hubiera terminado correctamente. En un navegador o Android WebView, la captura puede fallar si el puntero ha sido cancelado/desmontado o si la implementación no la soporta. En ese escenario, el gesto quedaba marcado como activo y bloqueaba capturas posteriores.
+
+- \`canvas-pan.ts\`: nueva función pura \`captureCanvasPan(pointerId,x,y,left,top,capture)\`. Primero comprueba la geometría/identificador con \`beginCanvasPan\`; solo devuelve un estado activo después de que la función de captura recibida complete sin excepción. Si falla, devuelve \`null\`, sin gesto residual.
+- \`decision-tree.tsx\`: delega el inicio al helper con \`pointerId=>surface.setPointerCapture(pointerId)\`; asigna \`drag.current=start\` exclusivamente cuando la captura ha tenido éxito. Se mantienen los límites de mouse primario, identidad exclusiva del puntero, liberación al cancelar/perder la captura y desplazamiento táctil nativo.
+- \`canvas-capture.test.mjs\`: 8 regresiones nuevas sobre éxito/fallo simulado de captura (incluido TypeError de WebView), entrada inválida sin invocar captura, ausencia de movimiento tras fallo, identidad del puntero, liberación correcta e inmutabilidad. **No se simula ni certifica un dispositivo Android real.**
+
+### Evidencia verificable de esta entrega
+
+- Ejecutado en contenedor aislado (Node 22.16.0) \`node --experimental-strip-types --test *.test.mjs\` sobre \`/mnt/data/prisma-f2-21\`: **8/8 PASS**, 0 FAIL.
+- \`tsc --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext --strict --skipLibCheck canvas-pan.ts\`: **PASS** sobre la utilidad aislada. No equivale al typecheck integral.
+- Hashes del archivo probado localmente y del archivo publicado en GitHub idénticos: \`canvas-pan.ts\` = \`ba9408d747a373bcf0470312321dfb22bef2fdba\`; \`canvas-capture.test.mjs\` = \`1fd71ff8a80010a9c37afbed702c19210452a72e\`.
+- **12/12 comprobaciones estáticas PASS** sobre la última revisión GitHub: guardia previa a la captura, orden de activación de \`drag\`, liberación de puntero original, traducción/guarda de alternativas y ausencia de cambios de datos remotos.
+- La ejecución de 151 pruebas unitarias anteriores sigue siendo evidencia **histórica** de entregas anteriores; **no se reejecutaron como conjunto** sobre este nuevo HEAD. Las 12 pruebas ReactDOMServer del frente **siguen preparadas, 0 ejecutadas**; faltan React/ReactDOM/Next, checkout, build Next y QA WebView/Android. No ejecutar GitHub Actions.
+
+### Integración y avance
+
+El PR #286 permanece DRAFT hacia \`feat/orbit-x-integral-20261028\`, sin merge/rebase/despliegue. Ninguna modificación al maestro #284, los demás frentes, Detroid #262, permisos/RLS, Stripe, Supabase remoto ni producción.
+
+**F2 estimado: 95% (+0 pp)**. Corrección funcional validada aisladamente; las aprobaciones React/Next/Android siguen bloqueadas. No se actualiza el indicador maestro.
