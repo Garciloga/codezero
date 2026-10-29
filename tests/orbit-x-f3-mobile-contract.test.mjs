@@ -303,3 +303,19 @@ test("F3: Android chrome polling stops on pause and resumes only in foreground",
  assert.match(kotlin,/paused activity rejects both new queries and late replies/);
  assert.match(kotlin,/resuming foreground permits a fresh trusted sample/);
 });
+
+
+test("F3: Kotlin native polling Runnable cannot restart after pause or destruction",()=>{
+ const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
+ const runnable=source("tests/orbit-x-f3-kotlin-chrome-polling.test.mjs");
+ const offline=source("scripts/orbit-x-f3-verify.sh");
+ assert.match(native,/private val chromeSync = object : Runnable/);
+ assert.match(native,/if \(!chromePollingActive \|\| isFinishing \|\| isDestroyed\) return/);
+ assert.match(native,/if \(chromePollingActive && !isFinishing && !isDestroyed\)/);
+ assert.match(native,/override fun onPause\(\) \{\s*chromePollingActive = false/);
+ assert.match(native,/override fun onDestroy\(\) \{\s*chromePollingActive = false/);
+ assert.match(native,/override fun onResume\(\)[\s\S]{0,170}chromePollingActive = true/);
+ assert.match(runnable,/KOTLIN_POLLING_PASS=8/);
+ assert.match(runnable,/already-dispatched callback cannot requeue after pause/);
+ assert.match(offline,/tests\/orbit-x-f3-kotlin-chrome-polling\.test\.mjs/);
+});
