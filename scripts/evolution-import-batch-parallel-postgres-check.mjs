@@ -128,6 +128,63 @@ const audit=ok(await run("select action||':'||revision from codezero_private.evo
 assert.match(audit,/prepare:1/);
 assert.match(audit,/approve:2/);
 assert.equal(audit.trim().split('\n').length,2,'no duplicate approval audit');
+// --- Durable idempotency gate (REAL PostgreSQL, not a mocked contract) ---
+// Replaying EXACTLY the winning request must return the persisted receipt, not
+// create a new audit row or advance the revision.
+const winner=a.code===0?{actor:OWNER,action:REQUEST_A}:{actor:ADMIN,action:REQUEST_B};
+const other=winner.actor===OWNER?ADMIN:OWNER;
+const retry=ok(await run(decide(winner.actor,winner.action),'idempotent retry'),'idempotent retry');
+assert.match(retry,/"status": "approved"/,'exact retry must stay approved');
+assert.match(retry,/"revision": 2/,'exact retry must return revision 2');
+const conflictingDecision=(actor,action,kind,revision,fingerprint)=>role(actor,
+  "select public.evolution_import_batch_decide('"+ORG+"','"+BATCH+"','"+action+"','"+kind+"',"+revision+",'"+fingerprint+"');");
+await denied(conflictingDecision(winner.actor,winner.action,'reject',1,HASH),'23505','action id reused for reject');
+await denied(conflictingDecision(other,winner.action,'approve',1,HASH),'23505','action id stolen by another admin');
+await denied(conflictingDecision(winner.actor,winner.action,'approve',2,HASH),'23505','action id with changed revision');
+await denied(conflictingDecision(winner.actor,winner.action,'approve',1,'b'.repeat(64)),'23505','action id with changed fingerprint');
+const afterRetry=ok(await run(
+  "select status||':'||revision from codezero_private.evolution_import_batches where batch_id='"+BATCH+"'",
+  'retry state'),'retry state');
+assert.match(afterRetry,/approved:2/);
+const afterRetryAudit=ok(await run(
+  "select action||':'||revision from codezero_private.evolution_import_audit where batch_id='"+BATCH+"' order by revision",
+  'retry audit'),'retry audit');
+assert.equal(afterRetryAudit.trim().split('\n').length,2,'a replay must not append audit events');
+
+// A second isolated batch checks TWO simultaneous, byte-identical approval
+// requests. Unlike the first race (different action IDs -> 1 CAS conflict),
+// these must BOTH succeed but create exactly ONE approval audit event.
+const identicalBatch='66666666-6666-4666-8666-666666666666';
+const identicalAction='77777777-7777-4777-8777-777777777777';
+const identicalPrepare="select public.evolution_import_batch_prepare('"+ORG+"','"+identicalBatch+"','"+HASH+"',3,'"+expires+"');";
+ok(await run(role(OWNER,identicalPrepare),'prepare identical batch'),'prepare identical batch');
+ok(await run(role(OWNER,identicalPrepare),'replay prepare'),'replay prepare');
+await denied(role(OWNER,"select public.evolution_import_batch_prepare('"+ORG+"','"+identicalBatch+"','"+('b'.repeat(64))+"',3,'"+expires+"');"),'23505','same batch id with changed fingerprint');
+await denied(role(ADMIN,identicalPrepare),'23505','batch id stolen by another admin');
+const identicalSql=role(OWNER,
+  "select public.evolution_import_batch_decide('"+ORG+"','"+identicalBatch+"','"+identicalAction+"','approve',1,'"+HASH+"');");
+const [same1,same2]=await Promise.all([
+  run(identicalSql,'same action concurrent A'),
+  run(identicalSql,'same action concurrent B'),
+]);
+ok(same1,'same action concurrent A');
+ok(same2,'same action concurrent B');
+for(const receipt of [same1.out,same2.out]){
+  assert.match(receipt,/"status": "approved"/,'both identical requests must succeed');
+  assert.match(receipt,/"revision": 2/,'identical retries must return same revision');
+}
+const identicalState=ok(await run(
+  "select status||':'||revision from codezero_private.evolution_import_batches where batch_id='"+identicalBatch+"'",
+  'same action state'),'same action state');
+assert.match(identicalState,/approved:2/);
+const identicalAudit=ok(await run(
+  "select action||':'||revision from codezero_private.evolution_import_audit where batch_id='"+identicalBatch+"' order by revision",
+  'same action audit'),'same action audit');
+assert.equal(identicalAudit.trim().split('\n').length,2,'two identical concurrent calls must append ONE approval');
+assert.match(identicalAudit,/prepare:1/);
+assert.match(identicalAudit,/approve:2/);
+console.log('REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS (exact retries unchanged, mismatched action IDs 23505, concurrent identical approvals 1 event)');
+
 await denied(role(STAFF,"select public.evolution_import_batch_read('"+ORG+"','"+BATCH+"');"),'42501','staff cannot read');
 await denied(role(OWNER,"select public.evolution_import_batch_read('"+ORG_B+"','"+BATCH+"');"),'42501','cross-tenant cannot read');
 await denied(role(OWNER,"update codezero_private.evolution_import_batches set status='rejected'"),'42501','no direct DML');
