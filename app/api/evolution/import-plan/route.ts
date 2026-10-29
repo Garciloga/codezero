@@ -61,8 +61,11 @@ function safeReceipt(value:unknown){
   // imply that an idempotent retry extended the prepared batch lifetime.
   const expiresAt=typeof r.expiresAt==='string'&&r.expiresAt.length<=50&&
     Number.isFinite(Date.parse(r.expiresAt))?r.expiresAt:null;
+  const rowCount=typeof r.rowCount==='number'&&Number.isSafeInteger(r.rowCount)&&
+    r.rowCount>=1&&r.rowCount<=100?r.rowCount:null;
   return {batchId:r.batchId,fingerprint:r.fingerprint,
-    status:r.status,revision:r.revision,writeEnabled:false as const,expiresAt};
+    status:r.status,revision:r.revision,writeEnabled:false as const,
+    expiresAt,rowCount};
 }
 export async function GET(req:Request){
   if(!durableEnabled())return fail('NOT_FOUND',404);
