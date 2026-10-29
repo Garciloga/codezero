@@ -54,6 +54,7 @@ import "./orbit-x-premium-all-modules-20261028.css";
 import "./orbit-x-21-experience.css";
 import "./orbit-x-22-desktop-parity.css";
 import "./orbit-x-desktop-navigation-20261029.css";
+import "./garciloga-global-aurora-20261029.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';

@@ -369,8 +369,8 @@ export default function VivoShell({
           </div>
         </aside>
       </LocalizedContent>
-      <div className="vivo-content" id="main-content" tabIndex={-1}>
-        <div className="vivo-toolbar" aria-label="Herramientas de escritorio"><span className="ox22-desktop-toolbar-label">ESPACIO DE TRABAJO</span>{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
+      <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
+        <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <PageMotion>{children}</PageMotion>
       </div>
       <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
