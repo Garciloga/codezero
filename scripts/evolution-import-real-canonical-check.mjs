@@ -110,6 +110,17 @@ const replay=receipt(ok(service(stage(BATCH,ACTION)),'idempotent stage'));
 assert.equal(replay.canonicalBatchId,result.canonicalBatchId);
 const rows=ok("select r.email||':'||r.role||':'||coalesce(t.name,'') from public.company_import_rows r left join public.organization_teams t on t.id=r.team_id and t.organization_id=r.organization_id order by r.email",'real canonical rows');
 assert.deepEqual(rows.split(/\r?\n/),['a@example.com:learner:SALES','b@example.com:learner:SUPPORT']);
+const positionLinks=ok(
+ "select l.external_employee_id||':'||l.position_key||':'||t.name from codezero_private.evolution_import_row_links l join public.organization_teams t on t.id=l.team_id and t.organization_id=l.organization_id where l.batch_id="+quote(BATCH)+" and l.organization_id="+quote(ORG)+" order by l.external_employee_id",
+ 'canonical team/position links');
+assert.deepEqual(positionLinks.split(/\r?\n/),[
+ 'e001:account_manager:SALES','e002:customer_success:SUPPORT'
+]);
+const summary=receipt(ok(
+ "select public.evolution_import_stage_summary("+[ORG,OWNER,BATCH].map(quote).join(',')+");",
+ 'private aggregate summary'));
+assert.equal(summary.mappedRows,2);
+assert.deepEqual(summary.groups,[],'groups under five persons must be hidden');
 assert.equal(ok('select count(*) from public.company_import_rows','rows'),'2');
 assert.equal(ok('select count(*) from public.organization_invitations','invitations'),'0');
 assert.equal(ok('select count(*) from auth.users','Auth users'),'4');
@@ -117,6 +128,7 @@ assert.equal(ok('select count(*) from public.organization_memberships','membersh
 assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback')).status,'rolled_back');
 assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback replay')).revision,4);
 assert.equal(ok('select count(*) from public.company_import_rows','rows after rollback'),'0');
+assert.equal(ok('select count(*) from codezero_private.evolution_import_row_links','no orphan links'),'0');
 assert.equal(ok("select string_agg(action||':'||revision,',' order by revision) from codezero_private.evolution_import_audit where batch_id="+quote(BATCH),'audit'),'prepare:1,approve:2,stage:3,rollback:4');
 // Synthetic entitlement usage = three active org members. Two new rows need
 // five seats; after reducing limit to four, the whole stage must fail.
