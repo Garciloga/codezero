@@ -123,7 +123,7 @@
     {
       "id": "F4",
       "name": "Importación masiva",
-      "done": 1,
+      "done": 2,
       "total": 5,
       "milestones": [
         {
@@ -135,8 +135,9 @@
         {
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
-          "status": "partial",
-          "note": "CAS concurrente PostgreSQL 17 PASS de versión anterior (captura usuario). Nueva corrección: SQL DDL BEGIN/COMMIT + prepare reintentable sin extender expiración, batchId estable obligatorio API, casos añadidos al comprobador. 10/10 aserciones de contrato en V8 aislado PASS; SQL modificado NO EJECUTADO aún en Postgres, faltan idempotencia real y revisión QA."
+          "status": "done",
+          "note": "11/11 Node tests PASS; REAL_POSTGRES_IMPORT_IDEMPOTENCY PASS y REAL_POSTGRES_TWO_CONNECTION_CAS PASS (1 approved, SQLSTATE 40001, 2 audit events) en PostgreSQL 17 descartable; SQLSTATE 23505 y reintentos exactos sin duplicados. Hito de implementación/certificación LOCAL completo; QA remoto, migración aplicada, integración API y writer de altas permanecen pendientes y NO listos para producción.",
+          "source": "Implementación SQL local + API, evidencia de PostgreSQL 17 Docker del usuario (corte 13)"
         },
         {
           "id": "F4-03",
@@ -202,12 +203,12 @@
     "rule": "No desarrollar ni desplegar hasta futuro frente separado"
   },
   "totals": {
-    "done": 10,
+    "done": 11,
     "total": 25,
-    "percent": 40,
+    "percent": 44,
     "deltaFromMasterStartPoints": 40,
-    "partial": 8,
-    "deltaSincePreviousCompletedPoints": 0
+    "partial": 7,
+    "deltaSincePreviousCompletedPoints": 4
   },
   "validation": {
     "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
@@ -301,6 +302,16 @@
       "nodeRepo": "NOT RUN complete Node test runner in checkout; no PostgreSQL retest.",
       "production": "UNCHANGED. Approval durable OFF. PR DRAFT.",
       "milestone": "F4-02 PARTIAL, 10/25 40%, +0 completed points"
+    },
+    "increment13": {
+      "source": "Captura PowerShell usuario, 29/10/2026; registrada en INCREMENT_13_POSTGRES_IDEMPOTENCY_PASS.md",
+      "contract": "11/11 PASS en node --test tests/evolution-import-batch-contract.test.mjs; fail 0",
+      "idempotency": "REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS (exact retries unchanged, mismatched action IDs 23505, concurrent identical approvals 1 event)",
+      "cas": "REAL_POSTGRES_TWO_CONNECTION_CAS: PASS (1 approved, 1 SQLSTATE 40001, 2 audited events)",
+      "ephemeralDb": "Docker PostgreSQL temporal eliminado según consola",
+      "limitation": "Evidencia de ejecución local usuario, NO CI/QA Supabase; SQL no instalado remotamente, API real no ensayada, no escritor de usuarios",
+      "release": "NO MERGE, NO DEPLOY, approval flag OFF",
+      "milestone": "F4-02 DONE para implementación/certificación local; no autoriza producción"
     }
   }
 }
