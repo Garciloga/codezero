@@ -41,6 +41,14 @@ function ok(r,label){
   assert.equal(r.code,0,label+': '+r.err);
   return r.out;
 }
+function jsonReceipt(r,label){
+  // psql -c with SET ROLE + SET claim + SELECT may emit command tags
+  // (SET) before the JSON value. Parse the JSON line, not entire stdout.
+  const lines=ok(r,label).split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const line=lines.findLast(x=>x.startsWith('{')&&x.includes('"status"'));
+  assert.ok(line,label+': receipt JSON missing from psql output');
+  return JSON.parse(line);
+}
 async function denied(sql,sqlstate,label){
   const r=await run(sql,label);
   assert.notEqual(r.code,0,label+' unexpectedly succeeded');
@@ -87,12 +95,12 @@ const applied=spawnSync('psql',[...args,'-f',migration],{env,encoding:'utf8',tim
 assert.equal(applied.status,0,'SQL staging failed: '+applied.stderr);
 const expires=new Date(Date.now()+3600000).toISOString();
 const prepare="select public.evolution_import_batch_prepare('"+ORG+"','"+BATCH+"','"+HASH+"',3,'"+expires+"');";
-const originalPrepareReceipt=JSON.parse(ok(await run(role(OWNER,prepare),'prepare'),'prepare').trim());
+const originalPrepareReceipt=jsonReceipt(await run(role(OWNER,prepare),'prepare'),'prepare');
 assert.equal(originalPrepareReceipt.status,'prepared');
 assert.equal(originalPrepareReceipt.revision,1);
 const shiftedExpiry=new Date(Date.now()+7200000).toISOString();
 const changedExpiryPrepare="select public.evolution_import_batch_prepare('"+ORG+"','"+BATCH+"','"+HASH+"',3,'"+shiftedExpiry+"');";
-const replayReceipt=JSON.parse(ok(await run(role(OWNER,changedExpiryPrepare),'prepare replay different TTL'),'prepare replay different TTL').trim());
+const replayReceipt=jsonReceipt(await run(role(OWNER,changedExpiryPrepare),'prepare replay different TTL'),'prepare replay different TTL');
 // Stable same-identity replays do NOT modify the stored expiry or create
 // another prepare event, even if the server's current clock has advanced.
 assert.equal(replayReceipt.expiresAt,originalPrepareReceipt.expiresAt);
