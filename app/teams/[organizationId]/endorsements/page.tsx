@@ -1,0 +1,73 @@
+import {notFound,redirect} from 'next/navigation';
+import Link from 'next/link';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import {SKILL_ENDORSEMENT_TAGS} from '../../../../lib/orbit-skill-endorsements';
+
+export const dynamic='force-dynamic';
+type TeamMember={team_id:string;user_id:string};
+type Member={user_id:string;display_name:string;active:boolean};
+
+export default async function Endorsements({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{status?:string}>}){
+ const {organizationId:org}=await params,q=await searchParams;
+ if(!isUuid(org))notFound();
+ const ctx=await workspaceUser();if(!ctx)redirect('/login');
+ const admin=createAdminSupabase();
+ // This filter MUST precede every administrative read of peers.
+ const [membership,orgData]=await Promise.all([
+  admin.from('organization_memberships').select('user_id').eq('organization_id',org).eq('user_id',ctx.user.id).eq('active',true).maybeSingle(),
+  admin.from('organizations').select('id').eq('id',org).eq('active',true).maybeSingle(),
+ ]);
+ if(membership.error||!membership.data||orgData.error||!orgData.data)notFound();
+ const mine=await admin.from('organization_team_members').select('team_id,user_id').eq('organization_id',org).eq('user_id',ctx.user.id);
+ if(mine.error)return <main className="wrap"><h1>Reconocimientos</h1><p role="status">No se pudo comprobar tu equipo.</p></main>;
+ const ids=[...new Set((mine.data??[]).map(x=>x.team_id))];
+ if(!ids.length)return <main className="wrap"><h1>Reconocimientos</h1><p>Para reconocer competencias necesitas pertenecer a un equipo dentro de tu empresa.</p></main>;
+ const [members,consents,self,summary,teams]=await Promise.all([
+  admin.from('organization_team_members').select('team_id,user_id').eq('organization_id',org).in('team_id',ids),
+  admin.from('orbit_skill_endorsement_consent').select('user_id,enabled').eq('organization_id',org).eq('enabled',true),
+  admin.from('orbit_skill_endorsement_consent').select('enabled').eq('organization_id',org).eq('user_id',ctx.user.id).maybeSingle(),
+  admin.rpc('orbit_my_skill_endorsements',{p_org:org,p_actor:ctx.user.id}),
+  admin.from('organization_teams').select('id,name').eq('organization_id',org).in('id',ids),
+ ]);
+ const notReady=Boolean(members.error||consents.error||self.error||summary.error||teams.error);
+ if(notReady)return <main className="wrap"><h1>Reconocimientos entre compañeros</h1><p role="status">El módulo está preparado, pero la migración segura de reconocimientos aún no está disponible. No se ha modificado ningún dato.</p><Link prefetch={false} href="/inicio">Volver a Inicio</Link></main>;
+ const membersData=(members.data??[]) as TeamMember[];
+ const opted=new Set((consents.data??[]).map(x=>x.user_id));
+ const peers=membersData.filter(m=>m.user_id!==ctx.user.id&&opted.has(m.user_id));
+ const peerIds=[...new Set(peers.map(x=>x.user_id))];
+ const profiles=peerIds.length?await admin.from('organization_memberships').select('user_id,display_name,active').eq('organization_id',org).eq('active',true).in('user_id',peerIds):{data:[] as Member[],error:null};
+ if(profiles.error)return <main className="wrap"><h1>Reconocimientos</h1><p role="status">No fue posible cargar las personas de tu equipo.</p></main>;
+ const people=new Map(((profiles.data??[]) as Member[]).map(x=>[x.user_id,x.display_name]));
+ const visible=peers.filter(p=>people.has(p.user_id));
+ const teamNames=new Map((teams.data??[]).map(x=>[x.id,x.name]));
+ const counts=new Map(((summary.data??[]) as {skill:string;endorsements:number}[]).map(x=>[x.skill,x.endorsements]));
+ return <main className="wrap gx-page" data-orbit-peer-endorsements>
+  <header className="gx-heading"><h1>Reconocimientos profesionales</h1><p>Reconoce conductas de trabajo con etiquetas positivas y consentimiento explícito. Un respaldo no certifica una competencia.</p></header>
+  {q.status&&<p role="status">{q.status==='saved'?'Preferencia actualizada.':q.status==='sent'?'Reconocimiento registrado.':q.status==='existing'?'Ya habías reconocido esa habilidad en este equipo.':'No se pudo realizar la operación; verifica permisos y consentimiento.'}</p>}
+  <section className="card"><h2>Mi privacidad</h2><p>Los respaldos recibidos solo se muestran en tu resumen privado. Puedes desactivar la participación y eliminar los respaldos recibidos.</p>
+   <form action="/api/teams/endorsements" method="post"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="consent"/>
+    <label><input type="checkbox" name="enabled" value="yes" defaultChecked={Boolean(self.data?.enabled)}/> Acepto recibir reconocimientos de mis compañeros de equipo.</label>
+    <button type="submit" className="btn secondary">Guardar consentimiento</button>
+   </form>
+  </section>
+  <section className="card"><h2>Mis reconocimientos recibidos</h2>
+   <div className="gx-dashboard-metrics">{SKILL_ENDORSEMENT_TAGS.map(tag=><div key={tag.key} className="gx-dashboard-metric"><strong>{counts.get(tag.key)??0}</strong><span>{tag.label}</span></div>)}</div>
+   <p>Estas cantidades no se suman a tu avance académico ni a tu certificación.</p>
+  </section>
+  <section className="card"><h2>Reconocer a mis compañeros</h2>
+   {visible.length===0?<p>Actualmente no hay compañeros de tus equipos que hayan activado su participación.</p>:
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,270px),1fr))',gap:12}}>
+     {visible.map(p=><form key={p.team_id+':'+p.user_id} action="/api/teams/endorsements" method="post" className="card">
+      <h3 translate="no">{people.get(p.user_id)}</h3><p>{teamNames.get(p.team_id)??'Tu equipo'}</p>
+      <input type="hidden" name="action" value="give"/><input type="hidden" name="organization_id" value={org}/>
+      <input type="hidden" name="team_id" value={p.team_id}/><input type="hidden" name="subject_id" value={p.user_id}/>
+      <label>Habilidad observada<select name="skill" required>{SKILL_ENDORSEMENT_TAGS.map(t=><option key={t.key} value={t.key}>{t.label}</option>)}</select></label>
+      <button className="btn" type="submit">Dar reconocimiento</button>
+     </form>)}
+    </div>}
+  </section>
+  <Link prefetch={false} className="btn secondary" href="/inicio">Regresar a Inicio</Link>
+ </main>;
+}
