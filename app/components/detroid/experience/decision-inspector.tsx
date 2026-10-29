@@ -54,7 +54,7 @@ export default function DecisionInspector({journey,selected,locale,id,stageTitle
    </dl>
    <p className={styles.note}>{t.summaryNote}</p>
   </section>}
-  {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
+  {model.metrics.length?<><div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
    <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
    <tbody>{metricView.items.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
   </table></div>
