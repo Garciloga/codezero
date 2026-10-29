@@ -399,7 +399,7 @@
 .courseList a{font-weight:700;color:var(--orbit-ink);text-decoration:none}
 .courseList a:hover{text-decoration:underline}
 .courseList .actionProgress progress{accent-color:var(--orbit-accent)}
-.surface[data-action-hub="personal"] .gx-focus{background:transparent;border:0;padding:0;margin:0;box-shadow:none}
+.surface[data-action-hub="personal"] :global(.gx-focus){background:transparent;border:0;padding:0;margin:0;box-shadow:none}
 @media(max-width:1100px){.actionGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.actionPrimary{grid-column:1/-1}.skillsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:900px){.hubColumns{grid-template-columns:minmax(0,1fr)}.actionGrid{gap:10px}.actionPrimary,.actionSecondary{border-radius:18px;padding:17px}}
 @media(max-width:600px){
