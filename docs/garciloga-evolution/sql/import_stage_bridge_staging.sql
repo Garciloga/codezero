@@ -302,6 +302,59 @@ revoke all on function public.evolution_import_rollback_stage(uuid,uuid,uuid,uui
 grant execute on function public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid)
  to service_role;
 
+-- Optional ADMIN-ONLY read of aggregate mappings. No CSV/email/external ID
+-- or per-person data is ever returned. Small (<5) position/team cells are
+-- suppressed to prevent exposing individuals in small teams.
+create function public.evolution_import_stage_summary(
+ p_org uuid,p_actor uuid,p_batch uuid
+) returns jsonb language plpgsql security definer set search_path='' as $$
+declare
+ v_batch codezero_private.evolution_import_batches%rowtype;
+ v_count integer;
+ v_groups jsonb;
+begin
+ if p_org is null or p_actor is null or p_batch is null then
+  raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ perform 1 from public.profiles p
+  join public.organization_memberships m on m.user_id=p.id and m.organization_id=p_org
+  join public.organizations o on o.id=p_org
+  where p.id=p_actor and p.status='active' and m.active and o.active
+   and m.role in ('owner','admin');
+ if not found then raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ select * into v_batch from codezero_private.evolution_import_batches
+  where organization_id=p_org and batch_id=p_batch
+    and status in ('staged','rolled_back');
+ if not found then raise exception 'IMPORT_NOT_FOUND' using errcode='42501';end if;
+ select pg_catalog.count(*) into v_count
+ from codezero_private.evolution_import_row_links l
+ where l.organization_id=p_org and l.batch_id=p_batch;
+ if v_batch.status='staged' and v_count<>v_batch.row_count then
+  raise exception 'IMPORT_MAPPING_INCOMPLETE' using errcode='23514';end if;
+ if v_batch.status='rolled_back' and v_count<>0 then
+  raise exception 'IMPORT_MAPPING_NOT_REMOVED' using errcode='23514';end if;
+ select pg_catalog.coalesce(pg_catalog.jsonb_agg(
+  pg_catalog.jsonb_build_object(
+   'team',groups.team_name,'positionKey',groups.position_key,
+   'count',groups.members) order by groups.team_name,groups.position_key
+ ),'[]'::jsonb) into v_groups
+ from (
+  select t.name as team_name,l.position_key,pg_catalog.count(*)::integer as members
+  from codezero_private.evolution_import_row_links l
+  join public.organization_teams t on
+    t.id=l.team_id and t.organization_id=l.organization_id
+  where l.organization_id=p_org and l.batch_id=p_batch
+  group by t.name,l.position_key
+  having pg_catalog.count(*)>=5
+ ) groups;
+ return pg_catalog.jsonb_build_object('batchId',p_batch,
+  'status',v_batch.status,'mappedRows',v_count,
+  'groupThreshold',5,'groups',v_groups);
+end $$;
+revoke all on function public.evolution_import_stage_summary(uuid,uuid,uuid)
+ from public,anon,authenticated;
+grant execute on function public.evolution_import_stage_summary(uuid,uuid,uuid)
+ to service_role;
+
 -- These functions are not invoked by public routes yet.
 -- Activation requires a separate disabled-by-default feature gate AND
 -- QA RLS, PostgreSQL concurrency and canonical contract checks.
