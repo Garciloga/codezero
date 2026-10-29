@@ -638,3 +638,19 @@ test("F1 selected sidebar link respects custom color and safe fallback without h
  assert.match(structure,/\.vivo-sidebar \.vivo-logo, html\[data-design="vivo"\] \.vivo-logo/,
   "brand font and logo are unchanged");
 });
+
+
+test("F1 selected navigation browser fixture compares computed CSS without remote calls",()=>{
+ const script=read("scripts/orbit-x-browser-active-nav-check.mjs");
+ assert.match(script,/chromium\.launch/);
+ assert.match(script,/getComputedStyle\(element\)/);
+ assert.match(script,/page\.route\('\*\*\/\*',route=>route\.abort\(\)\)/);
+ assert.match(script,/for\(const width of \[375,1280\]\)/);
+ assert.match(script,/selected:'#ffe1ae'/);
+ assert.match(script,/sidebarText:'#ecf5f0'/);
+ assert.match(script,/originalHardcode/);
+ assert.match(script,/assert\.notEqual\(current\.color,old\.color/);
+ assert.match(script,/assert\.equal\(current\.background,old\.background/);
+ assert.match(script,/assert\.equal\(current\.shadow,old\.shadow/);
+ assert.doesNotMatch(script,/fetch\(|https:\/\/|createClient\(|writeFileSync|process\.env\.(?:SUPABASE|STRIPE|GITHUB_TOKEN)/);
+});
