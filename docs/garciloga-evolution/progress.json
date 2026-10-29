@@ -292,6 +292,15 @@
       "progress": "40% (10/25) +0, F4-02 sigue partial.",
       "psqlReader": "Corregido parser de salida psql (permite líneas SET antes de JSON); mock de recibo SET/SET/JSON PASS en V8.",
       "finalVerification": "10/10 callbacks de contratos PASS en V8 aislado, parser de mock psql PASS, sintaxis JS PASS. SQL actual en PostgreSQL real: NOT RUN."
+    },
+    "increment12": {
+      "userEvidence": "Windows PowerShell Docker: 10 tests, 9 PASS, 1 FAIL. Screenshot omits subtest name/error. PostgreSQL stage NOT RUN due to && short-circuit.",
+      "diagnosis": "Suspected line-endings CRLF on Windows Git checkout: SQL test regex requires literal LF around BEGIN.",
+      "fix": "tests/evolution-import-batch-contract.test.mjs now normalizes CRLF/CR to LF at source read; added regression.",
+      "isolation": "11/11 static contract assertions PASS for LF and synthetic CRLF with current GitHub files in V8; Node22.16 synthetic CRLF regression PASS.",
+      "nodeRepo": "NOT RUN complete Node test runner in checkout; no PostgreSQL retest.",
+      "production": "UNCHANGED. Approval durable OFF. PR DRAFT.",
+      "milestone": "F4-02 PARTIAL, 10/25 40%, +0 completed points"
     }
   }
 }
