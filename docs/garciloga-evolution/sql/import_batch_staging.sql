@@ -4,6 +4,9 @@
 -- Stores NO raw staff emails/rows, NO entitlement or invite data.
 -- Existing dependencies: public.profiles(id,status), public.organizations(id,active),
 -- public.organization_memberships(organization_id,user_id,role,active), auth.uid().
+-- Atomic DDL: prevent a window where new SECURITY DEFINER functions still
+-- have PostgreSQL's default PUBLIC execute grant before our REVOKE applies.
+begin;
 create schema if not exists codezero_private;
 do $preflight$
 begin
@@ -94,8 +97,10 @@ begin
   if v_row.requested_by is distinct from v_actor
     or v_row.fingerprint is distinct from p_fingerprint
     or v_row.row_count is distinct from p_rows
-    or v_row.expires_at is distinct from p_expires_at
    then raise exception 'IMPORT_REQUEST_CONFLICT' using errcode='23505';end if;
+  -- Idempotency: the already-stored expiry remains immutable. The caller
+  -- supplies a freshly bounded expiry on each retry, but it cannot extend
+  -- an existing batch's lifetime; return the ORIGINAL expires_at instead.
   return pg_catalog.jsonb_build_object('status',v_row.status,'revision',v_row.revision,
    'batchId',v_row.batch_id,'fingerprint',v_row.fingerprint,'expiresAt',v_row.expires_at);
  end if;
@@ -207,3 +212,6 @@ grant execute on function public.evolution_import_batch_read(uuid,uuid) to authe
 -- are persisted; no user creation, invitations, role grants or import writer.
 -- All actions require a live active org admin and are audited in one SQL tx.
 -- 'void' revokes an approved *intent*, NOT a real user import or event history.
+
+-- All grants and function definitions become visible atomically.
+commit;
