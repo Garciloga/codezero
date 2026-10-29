@@ -75,8 +75,9 @@ android {
         sourceSets.getByName("debug").res.srcDir("src/review/res")
         defaultConfig {
             applicationId = "com.garciloga.android.review"
-            versionNameSuffix = "-review-pr282"
-            resValue("string", "review_app_name", "Garciloga Revision PR282")
+            // Isolated Orbit X F3 review build; official 1.3.0 version remains unchanged.
+            versionNameSuffix = "-review-orbit-f3"
+            resValue("string", "review_app_name", "Garciloga Orbit X F3")
             manifestPlaceholders["garcilogaAppLabel"] = "@string/review_app_name"
             buildConfigField("String", "APP_URL", "\"$reviewUrl\"")
         }

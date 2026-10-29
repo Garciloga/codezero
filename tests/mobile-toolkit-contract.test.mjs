@@ -67,7 +67,7 @@ test("Authenticated Inicio links to mobile toolkit while five tabs retain course
   const tabs=file("app/components/mobile-tabs.tsx");
   assert.match(home,/href="\/mobile"/);
   assert.match(css,/\.gx-mobile-hub-entry/);
-  const html=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,orgId:'00000000-0000-4000-8000-000000000001'});
+  const html=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,teamTabAllowed:true,orgId:'00000000-0000-4000-8000-000000000001'});
   assert.equal((html.match(/<a /g)??[]).length,5);
   assert.match(html,/href="\/courses"/);
   // Organization accounts use the Orbit X Teams tab; individual routes remain available.

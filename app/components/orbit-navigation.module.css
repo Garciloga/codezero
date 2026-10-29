@@ -11,3 +11,11 @@
 .tabs a[aria-current=page]{background:var(--vivo-soft);color:var(--vivo-text);box-shadow:inset 0 -2px var(--vivo-primary)}
 .tabs a:focus-visible,.module summary:focus-visible{outline:3px solid var(--vivo-focus);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.module summary::after{transition:none}}
+
+/* Orbit X F3: only the authenticated mobile subnavigation receives touch scrolling. */
+@media (max-width: 900px) {
+ .context {min-width:0;max-width:100%;padding-inline:max(12px,env(safe-area-inset-left,0px)) max(12px,env(safe-area-inset-right,0px))}
+ .breadcrumbs {min-width:0;overflow-wrap:anywhere;gap:6px}
+ .tabs {max-width:100%;min-width:0;scroll-padding-inline:12px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+ .tabs a {scroll-snap-align:center;white-space:nowrap;min-width:44px;min-height:48px}
+}
