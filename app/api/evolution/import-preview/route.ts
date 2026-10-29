@@ -1,7 +1,8 @@
 import 'server-only';
 import {randomUUID} from 'node:crypto';
 import {workspaceUser} from '../../../../lib/workspace-server';
-import {workspaceSandboxEnabled,trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
+import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
+import {evolutionFeatureEnabled} from '../../../../lib/roadmap-foundations/evolution-feature-policy';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {boundedJson} from '../../../../lib/bounded-json';
 import {previewStaffImport,type StaffImportRow} from '../../../../lib/future-modules/bulk-import';
@@ -10,7 +11,7 @@ import {prepareStaffImportPlan} from '../../../../lib/future-modules/bulk-import
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const response=(error:string,status:number)=>Response.json({error},{status,headers:{'Cache-Control':'no-store'}});
-const enabled=()=>workspaceSandboxEnabled()&&process.env.GARCILOGA_EVOLUTION_IMPORT_PREVIEW==='1';
+const enabled=()=>evolutionFeatureEnabled('F4');
 /** Sandbox-only preview; no invitations, user creation, persistence or grants.
  * A fingerprint documents proposal integrity; it is never an approval token.
  */
