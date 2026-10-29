@@ -57,6 +57,21 @@ test('stale snapshot or inadequate capacity blocks planning',()=>{
  b.readyForFutureWorkflow=false;b.blockers=['CAPACITY_CHANGED',...pending];
  assert.equal(parseActivationReadiness(b,batch)?.capacitySufficient,false);
 });
+test('duplicate or impossible aggregate group totals are not exposed',()=>{
+ const a=valid();a.positionGroups=[
+  {positionKey:'customer_success',count:5},{positionKey:'customer_success',count:5},
+ ];
+ assert.equal(parseActivationReadiness(a,batch),null);
+ const b=valid();b.positionGroups=[{positionKey:'customer_success',count:7}];
+ assert.equal(parseActivationReadiness(b,batch),null);
+});
+test('contradictory blockers cannot overstate a readiness snapshot',()=>{
+ const a=valid();a.blockers=['HANDOFF_NOT_APPROVED',...pending];
+ assert.equal(parseActivationReadiness(a,batch),null);
+ const b=valid();b.contractValid=false;b.capacitySufficient=false;
+ b.readyForFutureWorkflow=false;b.blockers=['CAPACITY_CHANGED',...pending];
+ assert.equal(parseActivationReadiness(b,batch),null);
+});
 test('contract disabled or account writer flag is not allowed to become true',()=>{
  const a=valid();a.contractValid=false;a.capacitySufficient=false;
  a.readyForFutureWorkflow=false;
