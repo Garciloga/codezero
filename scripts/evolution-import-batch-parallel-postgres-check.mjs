@@ -87,7 +87,19 @@ const applied=spawnSync('psql',[...args,'-f',migration],{env,encoding:'utf8',tim
 assert.equal(applied.status,0,'SQL staging failed: '+applied.stderr);
 const expires=new Date(Date.now()+3600000).toISOString();
 const prepare="select public.evolution_import_batch_prepare('"+ORG+"','"+BATCH+"','"+HASH+"',3,'"+expires+"');";
-ok(await run(role(OWNER,prepare),'prepare'),'prepare');
+const originalPrepareReceipt=JSON.parse(ok(await run(role(OWNER,prepare),'prepare'),'prepare').trim());
+assert.equal(originalPrepareReceipt.status,'prepared');
+assert.equal(originalPrepareReceipt.revision,1);
+const shiftedExpiry=new Date(Date.now()+7200000).toISOString();
+const changedExpiryPrepare="select public.evolution_import_batch_prepare('"+ORG+"','"+BATCH+"','"+HASH+"',3,'"+shiftedExpiry+"');";
+const replayReceipt=JSON.parse(ok(await run(role(OWNER,changedExpiryPrepare),'prepare replay different TTL'),'prepare replay different TTL').trim());
+// Stable same-identity replays do NOT modify the stored expiry or create
+// another prepare event, even if the server's current clock has advanced.
+assert.equal(replayReceipt.expiresAt,originalPrepareReceipt.expiresAt);
+assert.equal(replayReceipt.revision,1);
+const prepAudit=ok(await run("select action||':'||revision from codezero_private.evolution_import_audit where batch_id='"+BATCH+"' order by revision",'prepare replay audit'),'prepare replay audit');
+assert.equal(prepAudit.trim(),'prepare:1','retry may not append prepare audit');
+
 const decide=(who,id)=>role(who,"select public.evolution_import_batch_decide('"+ORG+"','"+BATCH+"','"+id+"','approve',1,'"+HASH+"');");
 // Ensure the two decisions truly contend on the SAME locked row, rather than
 // relying on clock coincidence. A third independent PostgreSQL connection
