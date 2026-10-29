@@ -613,3 +613,28 @@ test("F1 ignores CSS import-looking text inside TSX templates", async () => {
     assert.equal(graph.sources.length,1);
   } finally {rmSync(root,{recursive:true,force:true});}
 });
+
+
+test("F1 selected sidebar link respects custom color and safe fallback without hardcoded mobile white",async()=>{
+ const layout=read("app/layout.tsx");
+ const globals=read("app/globals.css");
+ const custom=read("app/custom-appearance.css");
+ const structure=read("app/executive-structure-20261022.css");
+ const unified=read("app/garciloga-unified-experience-20261024.css");
+ const {scanDeclarations,splitSelectorList}=await import("../scripts/orbit-x-style-audit.mjs");
+ const target='html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"]';
+ const value=(sheet,file,property)=>scanDeclarations(sheet,file)
+  .filter(d=>d.property===property&&d.context===""&&splitSelectorList(d.selector).includes(target))
+  .map(d=>d.value);
+ assert.ok(globals.indexOf('@import "./custom-appearance.css"')>globals.indexOf('@import "./vivo.css"'));
+ assert.ok(layout.indexOf('executive-structure-20261022.css')>layout.indexOf('globals.css'));
+ assert.equal(value(structure,"executive-structure.css","color").length,0,
+  "later legacy file must never force white over a custom selected-text color");
+ assert.deepEqual(value(structure,"executive-structure.css","background"),["var(--vivo-sidebar-card)"]);
+ assert.deepEqual(value(custom,"custom-appearance.css","color"),
+  ["var(--vivo-selected-text,var(--vivo-sidebar-text,#fff))"]);
+ assert.match(unified,/color:var\(--vivo-sidebar-text,#fff\)/,
+  "desktop contrast remains with its existing later Unified rule");
+ assert.match(structure,/\.vivo-sidebar \.vivo-logo, html\[data-design="vivo"\] \.vivo-logo/,
+  "brand font and logo are unchanged");
+});
