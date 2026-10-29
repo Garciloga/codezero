@@ -12,10 +12,10 @@ function softTap(){
 }
 
 const LABELS={
-  es:["Inicio","Cursos","Mi ruta","Comunidad","Ajustes"],
-  en:["Home","Courses","My path","Community","Settings"],
-  pt:["Início","Cursos","Minha rota","Comunidade","Ajustes"],
-  fr:["Accueil","Cours","Mon parcours","Communauté","Réglages"],
+  es:["Inicio","Cursos","Mi ruta","Comunidad"],
+  en:["Home","Courses","My path","Community"],
+  pt:["Início","Cursos","Minha rota","Comunidade"],
+  fr:["Accueil","Cours","Mon parcours","Communauté"],
 } as const;
 
 export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean}) {
