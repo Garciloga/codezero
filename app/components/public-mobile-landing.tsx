@@ -1,0 +1,120 @@
+import Link from "next/link";
+import LineIcon from "./line-icon";
+
+type Counts = {
+  levels: number;
+  lessons: number;
+  technicalProjects: number;
+  roleProjects: number;
+} | null;
+
+const features = [
+  {
+    title: "Rutas por puesto",
+    description: "Aprende según tu función, objetivos y nivel.",
+    href: "/programas",
+    icon: "route",
+    color: "mint",
+  },
+  {
+    title: "Casos y decisiones",
+    description: "Practica situaciones profesionales con contexto.",
+    href: "/como-funciona",
+    icon: "decision",
+    color: "peach",
+  },
+  {
+    title: "Evidencias y certificados",
+    description: "Consulta tus entregas y logros desde tu cuenta.",
+    href: "/inicio",
+    icon: "certificate",
+    color: "green",
+  },
+  {
+    title: "Prisma y analíticas",
+    description: "Explora decisiones e indicadores según tu acceso.",
+    href: "/inicio",
+    icon: "analytics",
+    color: "violet",
+  },
+  {
+    title: "Progreso individual y de equipo",
+    description: "Da seguimiento a las personas dentro de tus permisos.",
+    href: "/companies",
+    icon: "team",
+    color: "blue",
+  },
+] as const;
+
+/** Public Android-first editorial landing. Never fabricate personal metrics. */
+export default function PublicMobileLanding({ counts }: { counts: Counts }) {
+  const metrics = [
+    { label: "Niveles del catálogo", value: counts?.levels ?? "—", icon: "learning" },
+    { label: "Lecciones publicadas", value: counts?.lessons ?? "—", icon: "course" },
+    { label: "Aprendizaje por puesto", value: "A tu ritmo", icon: "route" },
+  ] as const;
+  const navigation = [
+    { href: "/", label: "Inicio", icon: "home" },
+    { href: "/programas", label: "Aprender", icon: "course" },
+    { href: "/como-funciona", label: "Casos", icon: "decision" },
+    { href: "/companies", label: "Equipos", icon: "team" },
+    { href: "/inicio", label: "Mi panel", icon: "person" },
+  ] as const;
+
+  return <div className="g26-mobile-home">
+    <section className="g26-mobile-hero" aria-labelledby="g26-mobile-hero-title">
+      <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
+      <div className="g26-mobile-hero-copy">
+        <h1 id="g26-mobile-hero-title">Desarrolla habilidades para el trabajo real.</h1>
+        <p>Aprende por puesto, practica decisiones y reúne evidencias para avanzar profesionalmente.</p>
+      </div>
+      <div className="g26-mobile-hero-art" aria-hidden="true">
+        <div className="g26-mobile-hero-halo"/>
+        <span className="g26-mobile-hero-mark"/>
+        <span className="g26-mobile-data-card"><LineIcon kind="analytics" size={24}/><i/><i/><i/></span>
+        <span className="g26-mobile-hero-spark"><LineIcon kind="competency" size={24}/></span>
+      </div>
+      <div className="g26-mobile-hero-actions">
+        <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
+        <Link prefetch={false} href="/programas" className="g26-mobile-action secondary">Explorar <span aria-hidden="true">→</span></Link>
+      </div>
+      <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Accesos según tu plan y permisos</p>
+    </section>
+
+    <section className="g26-mobile-metrics" aria-label="Catálogo de aprendizaje">
+      {metrics.map(metric=><div className="g26-mobile-metric" key={metric.label}>
+        <span className="g26-mobile-metric-icon"><LineIcon kind={metric.icon}/></span>
+        <strong>{metric.value}</strong>
+        <small>{metric.label}</small>
+      </div>)}
+    </section>
+
+    <section className="g26-mobile-benefits" aria-labelledby="g26-mobile-benefits-title">
+      <div className="g26-mobile-section-title"><h2 id="g26-mobile-benefits-title">¿Qué puedes hacer en Garciloga?</h2><Link prefetch={false} href="/como-funciona">Ver todo <span aria-hidden="true">→</span></Link></div>
+      <div className="g26-mobile-feature-grid">
+        {features.map((feature,index)=><Link prefetch={false} key={feature.title}
+          className={"g26-mobile-feature g26-feature-"+feature.color+(index===4?" full":"")}
+          href={feature.href}>
+          <span className="g26-mobile-feature-icon"><LineIcon kind={feature.icon} size={24}/></span>
+          <span className="g26-mobile-feature-copy"><strong>{feature.title}</strong><small>{feature.description}</small></span>
+          <span className="g26-mobile-feature-arrow" aria-hidden="true">›</span>
+        </Link>)}
+      </div>
+    </section>
+
+    <section className="g26-mobile-continue" aria-labelledby="g26-mobile-continue-title">
+      <div className="g26-mobile-section-title"><h2 id="g26-mobile-continue-title">Continúa tu desarrollo</h2><Link prefetch={false} href="/inicio">Ver mi ruta <span aria-hidden="true">→</span></Link></div>
+      <Link prefetch={false} href="/inicio" className="g26-mobile-resume">
+        <span className="g26-mobile-resume-symbol"><LineIcon kind="course" size={24}/></span>
+        <span><small>Tu espacio personal</small><strong>Retoma tu ruta y revisa tu avance</strong><span>El progreso real se muestra al iniciar sesión.</span></span>
+        <span aria-hidden="true" className="g26-mobile-resume-arrow">→</span>
+      </Link>
+    </section>
+    <nav className="g26-mobile-bottom-nav" aria-label="Accesos rápidos de Garciloga">
+      {navigation.map((item,index)=><Link prefetch={false} key={item.href} href={item.href}
+        aria-current={index===0?"page":undefined}>
+        <LineIcon kind={item.icon} size={20}/><span>{item.label}</span>
+      </Link>)}
+    </nav>
+  </div>;
+}
