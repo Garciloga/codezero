@@ -36,6 +36,7 @@ test('atomic audit has immutable trigger and CAS row lock',()=>{
 });
 test('plan API is sandbox-only, never grants staff access, and binds JWT session',()=>{
  assert.match(route,/evolutionFeatureEnabled\('F4'\)/);
+ assert.match(route,/GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL==='1'/);
  assert.match(route,/trustedWorkspaceMutation\(req\)/);
  assert.match(route,/await workspaceUser\(\)/);
  assert.match(route,/\.eq\('user_id',session\.user.id\)/);
