@@ -41,7 +41,7 @@ export default async function ImportPreviewPage({searchParams}:{
       <p className={styles.eyebrow}>Garciloga · Operación empresarial · Evolution</p>
       <h1>Previsualizar importación</h1>
       <p className={styles.muted}>Verifica usuarios y equipos antes de realizar cualquier alta. Esta vista solo revisa datos: no guarda el archivo, no invita personas ni cambia permisos.</p>
-      <span className={own.tag}>Laboratorio privado · Sin escrituras</span>
+      <span className={own.tag}>Laboratorio privado · Previsualización sin escrituras</span>
     </section>
     <section className={styles.panel}>
       <h2>Archivo de personal</h2>
