@@ -538,3 +538,25 @@ El botón «Ocultar opciones conocidas» en el árbol afectaba a las etiquetas d
 PR #286 en DRAFT, sin merge, rebase, GitHub Actions ni despliegues. Sin cambios de \`main\`, maestro #284, F1/F3, Detroid #262, Stripe, datos Supabase remotos o RLS.
 
 **Progreso estimado exclusivo F2: 95% (+1 pp desde 94%)**. La cifra es un seguimiento interno de desarrollo y pruebas aisladas; el 5% restante incluye validaciones de integración que aún no pueden certificarse. El panel maestro no cambia.
+
+
+## Vigésima entrega · ciclo de vida de puntero y leyendas fieles al lienzo (2026-10-28)
+
+### Hallazgos reales y código implementado
+
+1. **Leyenda no sincronizada con el dibujo.** El lienzo mostraba la clave «opción conocida» incluso al ocultar las opciones, y mostraba la clave causal incluso cuando el filtro no dejaba conexiones visibles. Se ajustó el renderizado de ambas claves en \`decision-tree.tsx\` para depender de \`knownChoices.length>0\` y \`causalView.connections.length>0\`, respectivamente. La línea histórica de ruta mantiene su leyenda y la alternativa textual de conexiones registradas permanece disponible.
+2. **Arrastre de canvas al alternar modos.** El puntero capturado podía dejar una referencia \`drag.current\` pendiente al sustituir el lienzo por la vista de etapas. Se añadió limpieza declarativa con \`useEffect([presentation])\` que anula ese gesto y el zoom pendiente al abandonar el canvas. Al volver al lienzo no se recupera una captura o zoom obsoletos. No modifica la política nativa de scroll táctil.
+3. **Regresión preparada:** \`decision-tree-render.test.cjs\` incluye un caso adicional que verificará claves de opciones y conexiones causales del HTML estático en tres escenarios. **Total: 12 pruebas ReactDOMServer preparadas, NO ejecutadas.**
+
+### Verificación y límites
+
+- El commit \`13811828c21bfc21c4969770e66e38cd84eb24c8\` modificó exclusivamente \`app/components/detroid/experience/decision-tree.tsx\` y \`decision-tree-render.test.cjs\`. Hashes GitHub posteriores: TSX \`c13300aa333b3278aeb6706a3652a0d63d9ddbaf\`, test CJS \`fe0df85c005d7a2ddd1340c21cdd99ef2a57bcee\`.
+- **13/13 verificaciones estáticas PASS** sobre los blobs recuperados de GitHub: dependencia de los indicadores visibles, limpieza al cambiar presentación, conservación de protección de punteros, control de acceso de opciones, retención del minimapa y sintaxis CJS. Estas revisiones NO demuestran ejecución interactiva ni render SSR.
+- En el contenedor actual \`/mnt/data/orbit-f2-check\` NO EXISTE y \`require.resolve('react')\`, \`require.resolve('react-dom/server')\` y \`require.resolve('next')\` fallan. El repositorio remoto no es descargable desde este contenedor: el acceso DNS a \`github.com\` está bloqueado. Por tanto **NO se volvieron a ejecutar las 151 pruebas Node registradas en la entrega anterior**, ni los 12 casos ReactDOMServer, ni build/typecheck completo, ni QA Chrome/Android. Mantener el último conjunto previamente comprobado como evidencia histórica, sin atribuirlo a esta entrega.
+- Para completar verificación en un checkout con dependencias instaladas, ejecutar directamente sin GitHub Actions: \`npm ci\`; \`node --test app/components/detroid/experience/decision-tree-render.test.cjs\`; \`npx tsc --noEmit\`; y revisar pan/minimapa/zoom en navegador y Android. Este bloque **no se ejecutó**.
+
+### Integración
+
+PR #286 continúa DRAFT hacia \`feat/orbit-x-integral-20261028\`. No se cambian PR maestro #284, F1, F3, main, motor Detroid #262, RLS/Stripe/Supabase remoto ni producción. No hubo merge, rebase, acciones ni despliegue.
+
+**Avance estimado F2: 95% (+0 pp).** Sin evidencia de ReactDOM, Next y Android real no se incrementa el porcentaje por ajustes menores. El panel maestro continúa sin cambios.
