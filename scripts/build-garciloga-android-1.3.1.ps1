@@ -29,16 +29,64 @@ if (-not $sdk) {
 $env:ANDROID_HOME = $sdk
 $env:ANDROID_SDK_ROOT = $sdk
 
-# Use an installed JDK 17 (or Android Studio's JBR compatible with Gradle 8.13).
-$javaCommand = Get-Command java.exe -ErrorAction SilentlyContinue
-if (-not $javaCommand -and -not ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe')))) {
-    $studioJbr = Join-Path $env:ProgramFiles 'Android\Android Studio\jbr'
-    if (Test-Path (Join-Path $studioJbr 'bin\java.exe')) {
-        $env:JAVA_HOME = $studioJbr
-    } else {
-        throw 'Falta Java/JDK. Instala Android Studio con JDK 17 o configura JAVA_HOME.'
+# Gradle 8.13 cannot run on Java 25. A Java executable on PATH alone is
+# insufficient: inspect the version and select a compatible JDK for this process.
+function Get-JavaMajor([string]$homePath) {
+    if (-not $homePath) { return $null }
+    $exe = Join-Path $homePath 'bin\java.exe'
+    if (-not (Test-Path $exe)) { return $null }
+    $proc = New-Object System.Diagnostics.Process
+    try {
+        $proc.StartInfo.FileName = $exe
+        $proc.StartInfo.Arguments = '-version'
+        $proc.StartInfo.UseShellExecute = $false
+        $proc.StartInfo.RedirectStandardError = $true
+        $proc.StartInfo.RedirectStandardOutput = $true
+        if (-not $proc.Start()) { return $null }
+        $info = $proc.StandardError.ReadToEnd() + [Environment]::NewLine + $proc.StandardOutput.ReadToEnd()
+        $proc.WaitForExit()
+        if ($proc.ExitCode -ne 0) { return $null }
+        if ($info -match 'version\s+"(\d+)') { return [int]$Matches[1] }
+        return $null
+    } catch {
+        return $null
+    } finally {
+        $proc.Dispose()
     }
 }
+
+$javaHomes = @()
+if ($env:JAVA_HOME) { $javaHomes += $env:JAVA_HOME }
+if ($env:ProgramFiles) {
+    $javaHomes += (Join-Path $env:ProgramFiles 'Android\Android Studio\jbr')
+    foreach ($vendor in @('Eclipse Adoptium', 'Microsoft', 'Java', 'Zulu')) {
+        $vendorDir = Join-Path $env:ProgramFiles $vendor
+        if (Test-Path $vendorDir) {
+            $javaHomes += @(Get-ChildItem -LiteralPath $vendorDir -Directory -ErrorAction SilentlyContinue |
+                Select-Object -ExpandProperty FullName)
+        }
+    }
+}
+$javaCommand = Get-Command java.exe -ErrorAction SilentlyContinue
+if ($javaCommand) {
+    $javaHomes += (Split-Path -Parent (Split-Path -Parent $javaCommand.Source))
+}
+$selectedJava = $null
+foreach ($requiredMajor in @(17, 21)) {
+    foreach ($homePath in @($javaHomes | Select-Object -Unique)) {
+        if ((Get-JavaMajor $homePath) -eq $requiredMajor) {
+            $selectedJava = $homePath
+            break
+        }
+    }
+    if ($selectedJava) { break }
+}
+if (-not $selectedJava) {
+    throw 'No se encontró un JDK compatible (17 o 21). Java 25 no funciona con Gradle 8.13. Instala JDK 17 (Temurin) o el JBR 21 de Android Studio y vuelve a ejecutar el script.'
+}
+$env:JAVA_HOME = $selectedJava
+$env:PATH = (Join-Path $selectedJava 'bin') + ';' + $env:PATH
+Write-Host ("Gradle 8.13 usará Java {0}: {1}" -f (Get-JavaMajor $selectedJava), $selectedJava) -ForegroundColor Green
 
 Write-Host '[1/4] Revisando el branding de las notificaciones...' -ForegroundColor Cyan
 $node = Get-Command node.exe -ErrorAction SilentlyContinue
@@ -59,7 +107,7 @@ if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar el Gradle Wrapper.' }
 Write-Host '[3/4] Compilando APK debug 1.3.1 + Android Lint...' -ForegroundColor Cyan
 Push-Location $android
 try {
-    & (Join-Path $android 'gradlew.bat') '--no-daemon' ':app:assembleDebug' ':app:lintDebug'
+    & (Join-Path $android 'gradlew.bat') '--no-daemon' "-Dorg.gradle.java.home=$selectedJava" ':app:assembleDebug' ':app:lintDebug'
     if ($LASTEXITCODE -ne 0) { throw 'Gradle no terminó correctamente. No se publicó ningún APK.' }
 } finally { Pop-Location }
 
