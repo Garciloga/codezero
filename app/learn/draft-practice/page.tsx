@@ -67,7 +67,7 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
        {sub&&<p>Estado: {statusLabel[sub.status]??sub.status} · intento {sub.revision}</p>}
        {editable&&<form action="/api/learn/draft-practice" method="post">
         <input type="hidden" name="assignment_id" value={assignment.id}/><input type="hidden" name="practice_id" value={practice.id}/>
-        <label>Tu respuesta<textarea name="answer" minLength={400} maxLength={12000} required rows={10}/></label><DraftAutosave userId={ctx.user.id} draftId={assignment.id+":"+practice.id} field="answer" submitted={Boolean(query.submitted)}/>
+        <label>Tu respuesta<textarea name="answer" minLength={400} maxLength={12000} required rows={10}/></label><DraftAutosave userId={ctx.user.id} draftId={assignment.id+":"+practice.id} field="answer" submitted={false}/>
         <label>Referencia verificable de evidencia<input type="text" name="evidence_reference" minLength={8} maxLength={300} required placeholder="ID de evidencia sintética, sin datos de clientes"/></label>
         <button className="btn">{sub?"Reenviar corrección":"Enviar práctica"}</button>
        </form>}
