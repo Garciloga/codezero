@@ -9,11 +9,12 @@ test("Mobile dashboard reads actual progress and routes instead of fabricated me
   assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
-test("Mobile nav keeps practice, development and profile routes with accessible active state",()=>{
+test("Mobile dock keeps practice and development while profile remains in the avatar menu",()=>{
   const nav=read("app/components/mobile-tabs.tsx");
   assert.match(nav,/\/weekly-cases/);
   assert.match(nav,/\/competencies/);
-  assert.match(nav,/\/profile/);
+  assert.doesNotMatch(nav,/href:"\/profile"/);
+  assert.match(read("app/components/vivo-shell.tsx"),/className="vivo-mobile-profile-shortcut" href="\/profile"/);
   assert.match(nav,/aria-current=/);
 });
 test("Android marker is presentation-only; share is guarded by trusted HTTPS origin",()=>{
