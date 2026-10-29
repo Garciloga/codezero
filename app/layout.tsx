@@ -32,6 +32,7 @@ import "./skills-universe.css";
 import "./learning-route-map.css";
 import "./dashboard-360.css";
 import "./organization-command.css";
+import "./orbit-x-mobile-finish-20261028.css";
 import GlassEffects from './components/glass-effects';
 import "./glass-enterprise.css";
 import MobileViewport from './components/mobile-viewport';
