@@ -29,7 +29,7 @@ export type ActivationReadiness={
 };
 const allowed=new Set<string>(readinessBlockers);
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const uint=(x:unknown)=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=100000;
+const uint=(x:unknown):x is number=>typeof x==='number'&&Number.isSafeInteger(x)&&x>=0&&x<=100000;
 export function parseActivationReadiness(
  data:unknown,expectedBatchId:string,
 ):ActivationReadiness|null {
