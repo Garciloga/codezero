@@ -1,5 +1,6 @@
 import 'server-only';
 import {workspaceUser} from '../../../../lib/workspace-server';
+import {createAdminSupabase} from '../../../../lib/admin';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
 import {evolutionFeatureEnabled} from '../../../../lib/roadmap-foundations/evolution-feature-policy';
 import {boundedJson} from '../../../../lib/bounded-json';
@@ -16,7 +17,9 @@ const fail=(reason:string,status:number)=>json({error:reason},status);
 
 /** Separate third lock: durable APPROVAL is not permission to STAGE anything.
  * This never sends invitations or creates Auth users, even when enabled.
- * SQL staging bridge is NOT installed: until a reviewed QA migration and
+ * SQL staging bridge uses server-only service_role RPC after this route's
+ * live session check; it has NO grant to authenticated clients directly.
+ * It is NOT installed: until a reviewed QA migration and
  * explicit operator opt-in this route returns 404 for all callers.
  */
 const stageEnabled=()=>evolutionFeatureEnabled('F4')&&
@@ -87,8 +90,8 @@ export async function POST(req:Request){
   if(body.action==='rollback'){
     if(Object.prototype.hasOwnProperty.call(body,'rows'))
       return fail('INVALID_REQUEST',400);
-    const {data,error}=await session.supabase.rpc('evolution_import_rollback_stage',{
-      p_org:body.organizationId,p_batch:body.batchId,p_action:body.actionId,
+    const {data,error}=await createAdminSupabase().rpc('evolution_import_rollback_stage',{
+      p_org:body.organizationId,p_actor:session.user.id,p_batch:body.batchId,p_action:body.actionId,
     });
     if(error)return safeError(error);
     const safe=receipt(data);
@@ -127,8 +130,8 @@ export async function POST(req:Request){
   const canonicalPayload=previewFingerprintPayload(preview.value);
   if(new TextEncoder().encode(canonicalPayload).length>64000)
     return fail('TOO_LARGE',413);
-  const {data,error}=await session.supabase.rpc('evolution_import_stage',{
-    p_org:body.organizationId,p_batch:body.batchId,
+  const {data,error}=await createAdminSupabase().rpc('evolution_import_stage',{
+    p_org:body.organizationId,p_actor:session.user.id,p_batch:body.batchId,
     p_action:body.actionId,p_payload:canonicalPayload,
   });
   if(error)return safeError(error);
