@@ -32,7 +32,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       // Dock the Help button on mobile instead of painting it over page content.
       const slot=document.querySelector('.gx-support-dock-slot');
       const inMobileDock=window.matchMedia('(max-width:900px)').matches
-        && Boolean(slot?.getClientRects().length);
+        && Boolean(slot);
       setDockTarget(inMobileDock?slot:null);
       const height=dock?.getBoundingClientRect().height??0;
       setDockHeight(height);
@@ -61,7 +61,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
 
   useEffect(()=>{dialog.current?.close();setOpen(false);
     const next=document.querySelector('.gx-support-dock-slot');
-    setDockTarget(window.matchMedia('(max-width:900px)').matches&&next?.getClientRects().length?next:null);
+    setDockTarget(window.matchMedia('(max-width:900px)').matches&&next?next:null);
   },[path]);
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
   if(!host)return null;
