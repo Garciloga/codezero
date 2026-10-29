@@ -282,3 +282,12 @@ El auditor CSS ya no debería reportar colisión de `color` del enlace activo en
 - Reproducción dirigida en Chromium headless usando reglas de la cascada real: antes de la corrección, un borde heredado de 3px discontinuo conserva su prioridad; después, bajo colores forzados, toma 1px sólido del sistema. La reproducción es aislada y **no** sustituye QA de la app.
 - Ampliado `scripts/orbit-x-browser-focus-check.mjs` para comparar la prioridad normal frente a `forced-colors`. Añadido test de regresión estático (total de contratos F1 en este corte: **45**).
 - Estado F1: **94% (+0 puntos)** hasta `node --test`, compilación Next y QA visual real. PR DRAFT; no merge, no deploy, no edición de Stripe/Supabase/producción.
+
+### Evidencia verificada · Continuación 18 (28/10/2026)
+
+- Corrección confirmada en commit `b6f21fedb5d59227e91236fc455272ff7d934a87`; blob actual de `app/custom-appearance.css`: `a8660b1eb0473367082d2be828264a2f2af80fd4`.
+- **45/45 contratos PASS** en ejecución adaptada V8 contra 18 archivos reales recuperados de GitHub con FS virtual para fixtures. La suite nativa `node --test` del repositorio completo todavía **no** se ejecutó.
+- **24/24 comprobaciones PASS en Chromium headless real** con Python Playwright, dos anchos 375/1280, modos light/dark, y una reproducción autónoma de las reglas relevantes, con una declaración importante de 3px `dashed` inyectada deliberadamente como prueba de estrés. Antes de colores forzados el borde conserva 3px `dashed`; en `forced-colors: active` pasa a 1px `solid` del sistema. Se verificó además que el estilo no afecta al enlace público fuera de `.vivo-content`.
+- **Alcance del test Chromium:** fixture reducido con fragmentos exactos de CSS del repositorio; no ejecuta la app Next, WebView Android, cadena completa de CSS ni ningún servicio remoto. El script de GitHub `scripts/orbit-x-browser-focus-check.mjs` ahora contiene una comprobación equivalente para un checkout íntegro, pero no se ha ejecutado con Node/Playwright del repositorio en esta sesión.
+- Reconciliación maestra sin rutas superpuestas: merge `881b994ae4a89485a300515d0b55ff31087cfb22`, snapshot master `145b190c7eaebb075ae0cd6a248a32d889c30bcd`, conservando las 14 rutas del Frente 1.
+- **Progreso estimado F1 94% (+0 pp)** hasta suite nativa completa, build Next, QA PC/Android en la aplicación real. PR #285 permanece DRAFT y sin despliegue.
