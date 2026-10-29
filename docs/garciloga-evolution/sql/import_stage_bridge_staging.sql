@@ -93,7 +93,9 @@ declare
  v_actor uuid:=p_actor;
  v_intent codezero_private.evolution_import_batches%rowtype;
  v_payload jsonb;v_rows jsonb;v_row jsonb;v_canonical jsonb:='[]'::jsonb;
- v_team text;v_email text;v_hash text;v_count integer;v_limit integer;
+ v_team text;v_team_id uuid;v_position text;v_external text;
+ v_canonical_row_id uuid;v_actual_team_id uuid;
+ v_email text;v_hash text;v_count integer;v_limit integer;
  v_available integer;v_canonical_id uuid;v_replay codezero_private.evolution_import_audit%rowtype;
 begin
  if v_actor is null or p_org is null or p_batch is null or p_action is null
@@ -153,15 +155,26 @@ begin
  for v_row in select value from pg_catalog.jsonb_array_elements(v_rows) loop
   if pg_catalog.jsonb_typeof(v_row)<>'array'
     or pg_catalog.jsonb_array_length(v_row)<>5
+    or pg_catalog.jsonb_typeof(v_row->1)<>'string'
     or pg_catalog.jsonb_typeof(v_row->2)<>'string'
     or pg_catalog.jsonb_typeof(v_row->3)<>'string'
+    or pg_catalog.jsonb_typeof(v_row->4)<>'string'
   then raise exception 'IMPORT_INVALID_ROW' using errcode='22023';end if;
   v_email:=v_row->>2;
   if v_email is null or pg_catalog.length(v_email)>200
     or v_email<>pg_catalog.lower(pg_catalog.btrim(v_email))
     or v_email !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
   then raise exception 'IMPORT_INVALID_EMAIL' using errcode='22023';end if;
-  select name into v_team from public.organization_teams
+  v_external:=v_row->>1;v_position:=v_row->>4;
+  if pg_catalog.length(v_external) not between 1 and 120
+    or v_external !~ '^[A-Za-z0-9][A-Za-z0-9:_-]*$'
+  then raise exception 'IMPORT_EXTERNAL_ID_INVALID' using errcode='22023';end if;
+  if pg_catalog.length(v_position) not between 1 and 80
+    or v_position !~ '^[a-z0-9_]+$'
+    or not exists(select 1 from codezero_private.position_programs
+      where position_key=v_position)
+  then raise exception 'IMPORT_UNKNOWN_POSITION' using errcode='22023';end if;
+  select id,name into v_team_id,v_team from public.organization_teams
    where organization_id=p_org and name=v_row->>3;
   if not found then raise exception 'IMPORT_TEAM_MAPPING_REQUIRED' using errcode='22023';end if;
   v_canonical:=v_canonical || pg_catalog.jsonb_build_array(
@@ -177,6 +190,30 @@ begin
  if (select pg_catalog.count(*) from public.company_import_rows
     where organization_id=p_org and batch_id=v_canonical_id)<>v_count
  then raise exception 'IMPORT_INCOMPLETE_CANONICAL_STAGE' using errcode='23514';end if;
+
+ -- Pair each approved external ID and published position to the EXACT
+ -- canonical row, scoped by org, batch, email and TEAM UUID. Never promote
+ -- a training position to a job title, certificate or membership property.
+ -- Any mismatch aborts both the canonical staging and these links.
+ for v_row in select value from pg_catalog.jsonb_array_elements(v_rows) loop
+  v_email:=v_row->>2;v_external:=v_row->>1;v_position:=v_row->>4;
+  select t.id into v_team_id from public.organization_teams t
+   where t.organization_id=p_org and t.name=v_row->>3;
+  select r.id,r.team_id into v_canonical_row_id,v_actual_team_id
+   from public.company_import_rows r
+   where r.organization_id=p_org and r.batch_id=v_canonical_id
+     and r.email=v_email and r.role='learner';
+  if not found or v_canonical_row_id is null
+     or v_actual_team_id is distinct from v_team_id
+  then raise exception 'IMPORT_CANONICAL_TEAM_MISMATCH' using errcode='23514';end if;
+  insert into codezero_private.evolution_import_row_links
+   (organization_id,batch_id,canonical_row_id,external_employee_id,
+    position_key,team_id)
+  values(p_org,p_batch,v_canonical_row_id,v_external,v_position,v_team_id);
+ end loop;
+ if (select pg_catalog.count(*) from codezero_private.evolution_import_row_links
+     where organization_id=p_org and batch_id=p_batch)<>v_count
+ then raise exception 'IMPORT_INCOMPLETE_POSITION_MAPPING' using errcode='23514';end if;
  update codezero_private.evolution_import_batches set
   canonical_batch_id=v_canonical_id,status='staged',revision=3,updated_at=pg_catalog.clock_timestamp()
  where organization_id=p_org and batch_id=p_batch;
