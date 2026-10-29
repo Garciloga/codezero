@@ -324,6 +324,15 @@
       "scopedEffects": "No Auth users, no organization_memberships ni invitaciones/colas; solo canonical staging después de triple feature gate actualmente OFF.",
       "roadmap": "F4-03 PARTIAL, 11/25 DONE, 44% +0 completed points, 8 partial",
       "release": "NO MERGE, NO DEPLOY, no Supabase QA/prod, no Stripe"
+    },
+    "increment15": {
+      "userScreenshot": "Windows Docker PostgreSQL: F4-03 exited at script line 93 with SQLSTATE 22P02. Prior F4-02 gate status unchanged.",
+      "confirmedCause": "Three malformed UUID action literals in F4-03 disposable runner (38,37,37 chars instead of 36).",
+      "codeFix": "Corrected three UUID literals, added fail-fast UUID guard to all qPrepare/qApprove/qStage/qRollback builders, new three-test suite, wired into Docker PowerShell.",
+      "verified": "12/12 literal UUIDs valid in GitHub readback; 3/3 fixture regression callbacks PASS in isolated JS execution.",
+      "postgres": "NOT RUN after correction. Awaiting new user-run Docker evidence.",
+      "release": "No merge, no deployment, no Supabase remote, no user writes.",
+      "milestone": "F4-03 partial, 11/25 = 44%, +0 pp"
     }
   }
 }
