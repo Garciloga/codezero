@@ -11,7 +11,7 @@ import { registrationDetails, validRegistrationAge } from "../../../lib/registra
 import { useLanguage } from "../../components/localization/provider";
 import { useRouter, useSearchParams } from "next/navigation";
 
-type Field = "full_name" | "age" | "email" | "password" | "eligibility" | "legal";
+type Field = "full_name" | "age" | "email" | "password" | "confirm_password" | "eligibility" | "legal";
 function LoginForm() {
   const { locale } = useLanguage();
   const searchParams = useSearchParams();
@@ -20,6 +20,7 @@ function LoginForm() {
   const requestedMode = searchParams.get("modo");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [age, setAge] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -55,13 +56,14 @@ function LoginForm() {
     // This is validation copy, not a credential. Reviewed false positive for Secret Keyword.
     if (password.length < 8) nextErrors.password = "Escribe una contraseña de al menos 8 caracteres."; // pragma: allowlist secret
     if (mode === "signup") {
+      if (password !== confirmPassword) nextErrors.confirm_password = "Las contraseñas no coinciden.";
       if (fullName.trim().length < 2 || fullName.trim().length > 100) nextErrors.full_name = "Escribe tu nombre, entre 2 y 100 caracteres.";
       if (!validRegistrationAge(age)) nextErrors.age = "Escribe tu edad en años completos o deja el campo vacío.";
       if (!eligibilityConfirmed) nextErrors.eligibility = "Confirma que eres mayor de 18 años o que tienes autorización de tu madre, padre o tutor.";
       if (!legalAccepted) nextErrors.legal = "Acepta los Términos y confirma que leíste el Aviso de privacidad.";
     }
     setErrors(nextErrors);
-    const fieldOrder: Field[] = mode === "signup" ? ["full_name", "age", "email", "password", "eligibility", "legal"] : ["email", "password"];
+    const fieldOrder: Field[] = mode === "signup" ? ["full_name", "age", "email", "password", "confirm_password", "eligibility", "legal"] : ["email", "password"];
     const firstError = fieldOrder.find(field => nextErrors[field]);
     if (firstError) { event.currentTarget.querySelector<HTMLInputElement>("#" + firstError)?.focus(); return; }
     setBusy(true);
@@ -88,7 +90,7 @@ function LoginForm() {
       });
       if (result.error) return setMsg("No pudimos crear tu cuenta. Revisa tus datos e intenta de nuevo. Si ya tienes cuenta, entra o restablece tu contraseña.");
       if (!result.data.session) {
-        setPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
+        setPassword(""); setConfirmPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
       try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}
@@ -109,8 +111,8 @@ function LoginForm() {
   }
 
   return <LocalizedContent><main className="wrap">
-    <div className="card public-login">
-      <p className="document-brand"><BrandLogo /></p>
+    <div className="card public-login public-login-orbit">
+      <p className="document-brand" aria-label="Garciloga"><BrandLogo /></p>
       {confirmationEmail ? <section aria-labelledby="confirmation-title">
         <h1 id="confirmation-title">Revisa tu correo</h1>
         <p role="status">Revisa <b>{confirmationEmail}</b> y sigue las instrucciones de confirmación para continuar.</p>
@@ -130,8 +132,9 @@ function LoginForm() {
             }}>{tab === "login" ? "Entrar" : "Crear cuenta"}</button>)}
         </div>
         <div id="account-panel" role="tabpanel" aria-labelledby={mode + "-tab"}>
-          <h1>{mode === "login" ? "Iniciar sesión" : "Crear cuenta"}</h1>
-          <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje." : "Empieza gratis con el Nivel 1. Puedes cambiar de plan después."}</p>
+          <p className="auth-orbit-eyebrow">{mode === "login" ? "BIENVENIDO DE NUEVO" : "EMPIEZA TU DESARROLLO"}</p>
+          <h1>{mode === "login" ? "Iniciar sesión" : "Crea tu cuenta"}</h1>
+          <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje en Garciloga." : "Únete y desarrolla tus habilidades con aprendizaje y práctica profesional."}</p>
 
           <form onSubmit={submit} className="grid" noValidate aria-busy={busy}>
             {mode === "signup" && <>
@@ -158,6 +161,16 @@ function LoginForm() {
               </div>
               <p id="password-help" className="public-field-help">{mode === "signup" ? (password.length >= 8 ? "Cumple: al menos 8 caracteres." : "Requisito: al menos 8 caracteres.") : "Usa la contraseña de tu cuenta."}</p>{fieldError("password")}
             </div>
+            {mode === "signup" && <div>
+              <label htmlFor="confirm_password"><b>Confirmar contraseña</b></label>
+              <input id="confirm_password" name="confirm_password" type={showPassword ? "text" : "password"}
+                autoComplete="new-password" value={confirmPassword}
+                onChange={e => { setConfirmPassword(e.target.value); clearError("confirm_password"); }}
+                required minLength={8} disabled={busy}
+                aria-invalid={!!errors.confirm_password}
+                aria-describedby={errors.confirm_password ? "confirm_password-error" : undefined}/>
+              {fieldError("confirm_password")}
+            </div>}
             {mode === "signup" && <>
               <div><label className="public-checkbox" htmlFor="eligibility"><input id="eligibility" type="checkbox" checked={eligibilityConfirmed} onChange={e => { setEligibilityConfirmed(e.target.checked); clearError("eligibility"); }} required disabled={busy} aria-invalid={!!errors.eligibility} aria-describedby={errors.eligibility ? "eligibility-error" : undefined} />
                 <span>Soy mayor de 18 años o cuento con autorización de mi madre, padre o tutor legal para usar Garciloga.</span></label>{fieldError("eligibility")}
