@@ -12,7 +12,7 @@ create schema codezero_private;
 -- that full learning migration or award credentials.
 create table codezero_private.position_programs(position_key text primary key);
 insert into codezero_private.position_programs(position_key)
- values('customer_success'),('account_manager');
+ values('customer_success'),('onboarding');
 
 create function auth.uid() returns uuid language sql stable set search_path='' as
 $$select nullif(pg_catalog.current_setting('request.jwt.claim.sub',true),'')::uuid$$;
