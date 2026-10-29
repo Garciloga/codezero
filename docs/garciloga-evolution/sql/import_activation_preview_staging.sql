@@ -53,10 +53,10 @@ begin
  -- team UUIDs, canonical row IDs, employee external keys and position keys.
  begin
   v_snapshot:=codezero_private.evolution_handoff_snapshot(p_org,p_batch);
-  v_valid:=
+  v_valid:=pg_catalog.coalesce(
    v_review.canonical_batch_id=(v_snapshot->>'canonicalBatchId')::uuid
    and v_review.mapping_digest=v_snapshot->>'mappingDigest'
-   and v_review.row_count=(v_snapshot->>'rowCount')::integer;
+   and v_review.row_count=(v_snapshot->>'rowCount')::integer,false);
  exception when sqlstate '40001' then v_valid:=false;
  end;
  if not v_approved then
@@ -78,7 +78,7 @@ begin
  if v_contract_valid then
   v_used:=public.company_seat_usage(p_org);
   v_remaining:=pg_catalog.greatest(v_contract_limit-v_used,0);
-  v_capacity_ok:=v_remaining>=v_count;
+  v_capacity_ok:=pg_catalog.coalesce(v_remaining>=v_count,false);
  end if;
  if not v_contract_valid then
   v_blockers:=v_blockers || pg_catalog.jsonb_build_array('CONTRACT_UNAVAILABLE');
