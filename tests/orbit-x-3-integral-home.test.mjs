@@ -14,7 +14,7 @@ test('Orbit X 3.0 uses real personal data and safe fallbacks',()=>{
  assert.match(home,/percent===null\?'—':percent\+'%'/);
  assert.match(home,/data\.certificates===null/);
  assert.match(home,/detroidEnabled\(\)/);
- assert.match(home,/route.*does not/i.test(home)?/route.*does not/i:/no estimamos niveles/i);
+ assert.match(home,/No estimamos niveles/i);
  assert.doesNotMatch(home,/7 días|\+10 puntos|Alejandra|Mariana|Math\.random/);
  assert.doesNotMatch(home,/createAdminSupabase|\.from\(|fetch\(/);
  for(const anchor of home.match(/<Link\b[^>]*>/g)??[])assert.match(anchor,/prefetch=\{false\}/);
