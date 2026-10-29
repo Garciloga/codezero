@@ -93,7 +93,7 @@ export default function ImportActivationPreviewClient({
     <p className={styles.disclaimer}>
      Activaciones: {preview.accountsCreated} · Invitaciones enviadas: {preview.invitationsSent}
      · Asignaciones efectivas: {preview.positionsAssigned} · Cupos reservados:
-     {preview.seatsReserved}. **Ninguna activación se puede ejecutar desde esta pantalla.**
+     {preview.seatsReserved}. <strong>Ninguna activación se puede ejecutar desde esta pantalla.</strong>
     </p>
    </>}
   </section>;
