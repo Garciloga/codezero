@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **89% (+2 puntos porcentuales desde la entrega anterior de 87%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **90% (+1 punto porcentual desde la entrega anterior de 89%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -241,3 +241,13 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Bloqueos vigentes:** los runs históricos del workflow Android fallaron y sus registros no están disponibles; F3 tiene exclusión explícita del job Android y el resultado `skipped` no certifica nada. Siguen pendientes `npm run typecheck`/`next build`, Gradle con Android SDK 36, una APK debug de QA comprobada, Android/WebView físico, TalkBack y verificación visual de la transición claro/oscuro.
 
 **Avance estimado F3: 89% (+2 pp desde 87%)**, exclusivamente de implementación; certificación Android aún BLOQUEADA. Orbit X global no cambia. PR #287 permanece DRAFT; sin fusionar, desplegar, firmar o distribuir APK.
+
+## Continuación F3 · coherencia del tema Android bajo navegación asíncrona (28/10/2026)
+
+- **Defecto funcional localizado:** `syncChromeWithPage()` consulta cada cierto tiempo la apariencia web para colorear la barra superior/inferior de Android 15+. La respuesta de `evaluateJavascript` era asíncrona y carecía de cancelación, lo que permitía que una respuesta atrasada de otra ruta o de un tema anterior sobrescribiera los colores recién aplicados.
+- **Solución en `MainActivity.kt`:** `chromeQueryToken` identifica de forma creciente las consultas. Cada cambio de documento, ruta SPA, pausa, destrucción y cambio de tema del sistema invalida consultas anteriores. El callback exige token vigente, Activity viva, vista original y URL exacta actual antes de llamar a `applyPageTheme`. No añade puentes JS, no modifica autenticación, navegación, permisos o RLS.
+- **Prueba de Kotlin compilado:** `tests/orbit-x-f3-kotlin-chrome.test.mjs` extrae literalmente `invalidateChromeQuery()` y `syncChromeWithPage()` del Kotlin de producción, sustituye solo Android SDK por dobles JVM y compila con Kotlin 1.9/Java 21. La ejecución local del fixture generado con esas funciones pasó **10/10 escenarios**, incluyendo tema claro/oscuro, respuestas fuera de orden, invalidación, cambios URL, página externa, Activity destruida/finalizando, WebView diferente y API Android 14. Fuente Kotlin remota Git `402f327e9c70d1a22d06619960a1e23277bd8231`. La creación del fixture desde la prueba publicada (`e33cb62a1b46727747e7ea69bb7b243d7e98367e`) se validó con JS sobre esos blobs.
+- **Cobertura y herramienta offline:** `tests/orbit-x-f3-mobile-contract.test.mjs` incorpora un contrato de ciclo de vida y coherencia de URL; verificadas **12/12 condiciones nuevas** contra los archivos de GitHub. `scripts/orbit-x-f3-verify.sh` ahora incluye el test de Kotlin de apariencia. La suite completa de contratos se debe repetir en checkout íntegro: no se declara `node --test` global PASS en esta entrega.
+- **Entorno de compilación:** verificado: Kotlin JVM 1.9 y Java 21 disponibles; no hay `ANDROID_HOME`, `ANDROID_SDK_ROOT` ni plataforma API 36 configurados. Por tanto **no se ha generado un APK** ni ejecutado Gradle real. Chromium visual, Next typecheck/build, emulador y TalkBack también permanecen pendientes.
+
+**Avance estimado de implementación F3: 90% (+1 pp desde 89%)**. Es un indicador de código, no certificación de Android. PR #287 DRAFT, sin merge, publicación, firma, migraciones o despliegue. El avance global Orbit X permanece intacto.
