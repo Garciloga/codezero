@@ -37,3 +37,22 @@
 .ox21-notice-card footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ox21-notice-card footer a{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-shell>.vivo-sidebar{transition:none}}
+
+/* Local draft feedback is not a remote synchronization indicator. */
+.ox21-draft-recovery{display:grid;gap:.4rem;margin:7px 0 12px;min-width:0;line-height:1.4}
+.ox21-draft-recovery small{font-size:.77rem;color:var(--vivo-muted);overflow-wrap:break-word}
+.ox21-draft-actions{display:flex;gap:8px;flex-wrap:wrap}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button{
+ min-height:44px;padding:8px 12px;font-weight:650;font-size:.85rem;line-height:1.35;
+ color:var(--vivo-text);background:var(--vivo-surface);
+ border:1px solid color-mix(in srgb,var(--vivo-text) 20%,transparent);border-radius:12px;
+ cursor:pointer;
+}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button:first-child{
+ border-color:var(--vivo-primary);
+ background:color-mix(in srgb,var(--vivo-primary) 10%,var(--vivo-surface));
+}
+html[data-design="vivo"] .vivo-content .ox21-draft-actions button:focus-visible{
+ outline:3px solid var(--vivo-primary);outline-offset:2px;
+}
+@media(max-width:360px){.ox21-team-metrics{grid-template-columns:minmax(0,1fr)}}
