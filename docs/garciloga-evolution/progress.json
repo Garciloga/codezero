@@ -136,7 +136,7 @@
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
           "status": "partial",
-          "note": "CAS de dos conexiones PostgreSQL 17 en contenedor local ejecutado por el usuario: PASS (1 approved, 1 SQLSTATE 40001, 2 audit events); evidencia en INCREMENT_09. Idempotencia de reintentos idénticos, migración/RLS QA y contrato del endpoint aún pendientes, por eso el hito sigue PARCIAL."
+          "note": "CAS de dos conexiones PostgreSQL 17 PASS aportado en captura anterior. Gate nuevo de idempotencia: reintento exacto, actionId alterado y 2 aprobaciones iguales simultáneas implementado y comando PowerShell creado; NO EJECUTADO todavía con PostgreSQL. Revisión migración/privilegios QA pendiente."
         },
         {
           "id": "F4-03",
@@ -271,6 +271,15 @@
       "migrations": "SQL sigue solo en docs, no aplicado a QA ni producción",
       "release": "NO MERGE, NO DEPLOY, feature flag OFF",
       "overall": "F4-02 PARTIAL; 10/25 = 40%, +0 puntos completos"
+    },
+    "increment10": {
+      "code": "Comprobador de PostgreSQL real ampliado con reintentos exactos, 23505 para intentos alterados y 2 aprobaciones idénticas concurrentes; PowerShell Docker one-command añadido.",
+      "githubReadback": "18/18 comprobaciones estáticas PASS sobre repositorio GitHub; sintaxis V8 del runner PASS (no ejecución SQL).",
+      "idempotencyDb": "NOT RUN en versión ampliada, a la espera de ejecución local en Docker del usuario.",
+      "previousCAS": "PASS anterior (1 approved, 1 SQLSTATE 40001, 2 audit), captura del usuario en conversación anterior.",
+      "unitTests": "Nueva regresión de contrato escrita; npm/node --test en checkout real NOT RUN.",
+      "production": "UNCHANGED, no merge/deploy, second approval feature flag OFF",
+      "milestone": "F4-02 PARTIAL, 10/25 = 40%, +0 puntos"
     }
   }
 }
