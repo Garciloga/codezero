@@ -23,7 +23,7 @@ test('only authenticated may execute, every SQL request identifies auth.uid',()=
  }
  assert.equal((sql.match(/v_actor:=auth\.uid\(\);/g)||[]).length,3);
  assert.equal((sql.match(/security definer set search_path=''/g)||[]).length,3);
- assert.equal((sql.match(/m\.role in \('owner','admin'\)/g)||[]).length,3);
+ assert.equal((sql.match(/m\.role in \('owner','admin'\)/g)||[]).length,4, 'prepare + decide twice + read');
 });
 test('atomic audit has immutable trigger and CAS row lock',()=>{
  check('audit trigger',/create trigger evolution_import_audit_no_mutation/);
