@@ -43,7 +43,7 @@ export default async function CompetencyPanel({evidence,profile,org,userId,canAs
      <ul>{suggestedUnits(c.key).map(u=><li key={u.key}><Link prefetch={false} href={'/role-training?'+(org?'organization_id='+encodeURIComponent(org)+'&':'')+'activity='+encodeURIComponent(u.key)}>{u.title}</Link></li>)}</ul>
     </details>}
     <div className="orbit-competency-actions">
-     <Link prefetch={false} href="#evidence-history" className="orbit-competency-secondary">Ver historial</Link>
+     <details className="orbit-competency-secondary"><summary>Ver detalle</summary><p>Nivel validado {c.level}/4 · esperado {c.expected??"sin definir"}/4 · {c.count} evidencias.</p><EvidenceReferences records={c.evidence}/></details>
      {!scopedPositionOnly&&suggestedUnits(c.key)[0]&&<Link prefetch={false} className="orbit-competency-primary" href={'/role-training?'+(org?'organization_id='+encodeURIComponent(org)+'&':'')+'activity='+encodeURIComponent(suggestedUnits(c.key)[0].key)}>Cómo mejorar <ArrowRight size={16} aria-hidden="true"/></Link>}
     </div>
    </article>):<p className="orbit-competency-no-gap">{profile?'No hay brechas calculables con las evidencias disponibles.':'Selecciona una ruta para conocer los niveles esperados.'}</p>}
