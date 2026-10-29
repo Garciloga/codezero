@@ -143,7 +143,7 @@
           "id": "F4-03",
           "name": "Escritura transaccional protegida por RLS",
           "status": "partial",
-          "note": "Puente transaccional F4-03 a staging existente, SHA256, privilegios learner y rollback pre-queue. Usuario ejecutó Docker/PostgreSQL 17: 20/20 tests PASS y EVOLUTION_F4_STAGE_BRIDGE: PASS con stub local de importador. Integración con migración empresarial real, RLS QA, concurrencia de cupos, colas e API Next aún NO PROBADOS, por tanto permanece PARCIAL.",
+          "note": "F4-03 bridge con PostgreSQL local stub PASS (20/20); implementado gate adicional que carga migración real 20261021113000_deferred_company_import.sql y funciones canónicas reales de cupos/permisos desde 20261008062034, con prerequisitos sintéticos en base Docker separada. 6/6 verificaciones de contrato PASS en V8; nuevo gate PostgreSQL real aún NO EJECUTADO. QA Supabase, RLS, HTTP y cola de invitaciones pendientes.",
           "source": "Nuevo puente SQL aislado + API server-only + contratos + tests F4-03"
         },
         {
@@ -343,6 +343,16 @@
       "limitations": "El importador canónico es un STUB local; full actual migration integration/RLS NOT TESTED. Tampoco API Next/RLS QA/real writer/producción.",
       "milestone": "F4-03 PARTIAL con gate local stub aprobado; 11/25 hitos = 44%, +0 pp.",
       "release": "PR #293 DRAFT. No se aplicaron SQL remotos, sin merge, despliegue, Stripe ni cuentas creadas."
+    },
+    "increment17": {
+      "evidence": "Se inspeccionaron las migraciones canónicas 20261008062034_company_teams_entitlements.sql y 20261021113000_deferred_company_import.sql de GitHub.",
+      "implementation": "Nuevo runner scripts/evolution-import-real-canonical-check.mjs carga SQL original real en base disposable independiente + fixture solo de prerequisitos; cubre SHA, multiempresa, cupos, team_id, learner, rollback, idempotencia, no invitaciones.",
+      "docker": "scripts/evolution-import-batch-docker.ps1 ampliado para ejecutar 6 nuevas pruebas de contrato y nueva integración real canónica después de gates F4-02 y F4-03 stub.",
+      "checks": "6/6 callbacks de contrato PASS en JS aislado, sintaxis V8 del nuevo script PASS; 3 funciones reales localizadas y extraíbles.",
+      "runtime": "Nueva suite PostgreSQL NOT RUN. No se afirma EVOLUTION_F4_REAL_CANONICAL PASS.",
+      "limitation": "Prerequisitos Auth/organización y contrato sintéticos; no todas las migraciones históricas ni Supabase RLS/Next API real.",
+      "release": "PR #293 DRAFT; sin merge/deploy ni SQL remoto ni flags activados.",
+      "progress": "F4-03 partial, 11/25 = 44%, delta +0 pp"
     }
   }
 }
