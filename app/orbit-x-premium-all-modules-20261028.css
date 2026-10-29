@@ -59,7 +59,7 @@ html[data-design="vivo"] .vivo-content :is(fieldset){
 }
 html[data-design="vivo"] .vivo-content :is(legend,label){overflow-wrap:break-word}
 /* Accessible native disclosure: substantive information is not removed. */
-html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget,.orbit-panel,.gx-mission) details:not(.detroid-journey details){
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget,.orbit-panel,.gx-mission) details{
   min-width:0;max-width:100%;
 }
 html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro){
@@ -97,6 +97,7 @@ html[data-design="vivo"] .vivo-content .oxp-empty p{max-width:42ch;font-size:.89
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{
    grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
    padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px));
+   padding-bottom:calc(2px + env(safe-area-inset-bottom,0px));
  }
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs>a{
    min-height:52px;min-width:0;padding-inline:3px;
