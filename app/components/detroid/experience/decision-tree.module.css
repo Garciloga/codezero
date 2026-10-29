@@ -143,3 +143,21 @@
 .choiceLine{stroke:var(--tree-muted);stroke-width:2.1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.8}
 .choiceKey{width:28px;display:inline-block;border-top:3px dotted var(--tree-muted)}
 @media(prefers-contrast:more){.choiceLine{stroke-width:3;opacity:1}.choiceKey{border-top-width:4px}}
+
+/* Phone controls stay tappable but never inherit oversized dashboard typography. */
+.root button{font-family:var(--font-ui),var(--fuente-cuerpo),sans-serif;font-size:.875rem;line-height:1.35;overflow-wrap:normal;word-break:normal}
+@media(max-width:560px){
+ .root{font-size:.9375rem}
+ .heading h2{font-size:clamp(1.25rem,5vw,1.6rem)}
+ .toolbar,.viewSwitcher{gap:.45rem}
+ .toolbar>button{flex:1 1 calc(50% - .45rem);min-width:0;padding:.55rem .6rem}
+ .viewSwitcher button{flex:1 1 45%;padding:.55rem .65rem}
+ .causalFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:stretch}
+ .causalFilters button{flex:none;width:100%;min-width:0;padding:.55rem .45rem;font-size:.8rem;white-space:normal}
+ .causalFilters button:nth-of-type(3){grid-column:1/-1}
+ .causalFilters output{grid-column:1/-1;width:100%;margin:0;line-height:1.4}
+ .jumpForm button{flex:0 0 auto;min-width:80px}
+ .minimap button{font-size:.8rem}
+ .stage{padding:12px;gap:10px}
+ .stageContent{line-height:1.4}
+}
