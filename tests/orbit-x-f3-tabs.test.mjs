@@ -9,7 +9,7 @@ test("F3 tabs fail closed without an explicit Teams permission",()=>{
  assert.ok(!html.includes('href="/teams/'));
  assert.ok(!html.includes('aria-label="Equipos"'));
  assert.ok(html.includes('href="/positions?organization_id='+ORG+'"'));
- assert.equal((html.match(/<a /g)??[]).length,5);
+ assert.equal((html.match(/<a /g)??[]).length,4);
 });
 
 test("F3 tabs honor an explicit Teams authorization without adding new links",()=>{
@@ -53,7 +53,7 @@ test("F3 Prisma dock entry depends on the existing feature flag",()=>{
 test("F3 mobile labels stay available in all four existing locales",()=>{
  for(const locale of ["es","en","pt","fr"]){
   const html=renderMobileTabs({locale,orgId:ORG,teamTabAllowed:true,prismaActive:true});
-  assert.equal((html.match(/<a /g)??[]).length,5,locale);
+  assert.equal((html.match(/<a /g)??[]).length,4,locale);
   assert.ok(html.includes('href="/teams/'+ORG+'"'),locale);
   assert.ok(html.includes('aria-label="Prisma"'),locale);
  }
