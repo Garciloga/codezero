@@ -22,7 +22,7 @@ test('every SQL request validates UUIDs BEFORE reaching psql',()=>{
   assert.match(source,/INVALID_FIXTURE_UUID/);
 });
 test('the three action identifiers which previously caused 22P02 are valid',()=>{
-  const m=[...source.matchAll(/'([d]{8}-[d]{4}-4[d]{3}-8[d]{3}-[d]{10}[abc])'/g)];
+  const m=[...source.matchAll(/'([d]{8}-[d]{4}-4[d]{3}-8[d]{3}-[d]{11}[abc])'/g)];
   assert.equal(m.length,3,'approve/stage test action IDs must be present');
   for(const x of m)assert.match(x[1],UUID);
 });
