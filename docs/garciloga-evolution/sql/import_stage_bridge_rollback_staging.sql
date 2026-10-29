@@ -14,6 +14,9 @@ begin
 end $safe$;
 drop function if exists public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid);
 drop function if exists public.evolution_import_stage(uuid,uuid,uuid,uuid,text);
+-- This is permitted only when the audit has no stage/rollback events.
+-- Otherwise historical employee/position links must never be discarded.
+drop table if exists codezero_private.evolution_import_row_links;
 alter table codezero_private.evolution_import_batches
  drop constraint evolution_import_batches_status_check;
 alter table codezero_private.evolution_import_batches
