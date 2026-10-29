@@ -289,7 +289,9 @@
       "rollback": "SQL aún en docs, no convertido en migración ni instalado en QA.",
       "noWrites": "No cuentas, invitaciones, Stripe, producción ni Supabase remoto.",
       "next": "Ejecutar scripts/evolution-import-batch-docker.ps1 en PC para idempotencia y nueva carrera real; después revisar migración y privilegios.",
-      "progress": "40% (10/25) +0, F4-02 sigue partial."
+      "progress": "40% (10/25) +0, F4-02 sigue partial.",
+      "psqlReader": "Corregido parser de salida psql (permite líneas SET antes de JSON); mock de recibo SET/SET/JSON PASS en V8.",
+      "finalVerification": "10/10 callbacks de contratos PASS en V8 aislado, parser de mock psql PASS, sintaxis JS PASS. SQL actual en PostgreSQL real: NOT RUN."
     }
   }
 }
