@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LineIcon from '../../components/line-icon';
 import {prismaAcademyEnabled} from '../../../lib/detroid/learning-server';
 import styles from './page.module.css';
 import {notFound,redirect} from 'next/navigation';
@@ -33,11 +34,19 @@ export default async function PrismaExperience({searchParams}:{searchParams:Prom
   catch(error){if(error instanceof Error&&['NOT_FOUND','FORBIDDEN'].includes(error.message))notFound();unavailable=true;}
  }
  if(!await session.revalidate())notFound();
- return <main className="wrap" lang={locale}>
-  <header><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
-  <nav aria-label={t.title} style={{display:'flex',gap:'1rem',flexWrap:'wrap',marginBlock:'1rem'}}>
-   <Link href={params.attempt?'/detroid?attempt='+encodeURIComponent(params.attempt as string):'/detroid'}>{t.back}</Link>
-   {prismaAcademyEnabled()&&<Link href="/detroid/academia">{({es:'Academia y evolución',en:'Academy and evolution',pt:'Academia e evolução',fr:'Académie et évolution'})[locale]}</Link>}<Link href="/detroid/capitulos">{({es:'Capítulos',en:'Chapters',pt:'Capítulos',fr:'Chapitres'})[locale]}</Link><Link href="/competencies">{t.skills}</Link><Link href="/pasaporte">{t.passport}</Link><Link href="/role-training">{t.learning}</Link>
+ return <main className={`wrap ${styles.page}`} lang={locale}>
+  <header className={styles.pageHeader}><p>GARCILOGA · PRISMA</p><h1>{t.title}</h1></header>
+  <nav aria-label={t.title} className={styles.quickLinks}>
+   {[
+    {href:params.attempt?'/detroid?attempt='+encodeURIComponent(params.attempt as string):'/detroid',label:t.back,icon:'progress'},
+    ...(prismaAcademyEnabled()?[{href:'/detroid/academia',label:({es:'Academia y evolución',en:'Academy and evolution',pt:'Academia e evolução',fr:'Académie et évolution'})[locale],icon:'learning'}]:[]),
+    {href:'/detroid/capitulos',label:({es:'Capítulos',en:'Chapters',pt:'Capítulos',fr:'Chapitres'})[locale],icon:'learning'},
+    {href:'/competencies',label:t.skills,icon:'competency'},
+    {href:'/pasaporte',label:t.passport,icon:'certificate'},
+    {href:'/role-training',label:t.learning,icon:'learning'},
+   ].map(item=><Link prefetch={false} className={styles.quickLink} key={item.href} href={item.href}>
+    <LineIcon kind={item.icon}/><span>{item.label}</span><LineIcon kind="navigate"/>
+   </Link>)}
   </nav>
   <p>{t.choose}</p>
   <form action="/detroid/experiencia" className={styles.form}>
