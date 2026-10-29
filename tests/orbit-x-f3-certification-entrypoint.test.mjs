@@ -1,3 +1,10 @@
+test('F3 certification: native prerequisites are checked before costly web build',()=>{
+ const android=c=>main.indexOf(c);
+ assert.ok(android("platforms\\android-36")<android('& npm run typecheck'));
+ assert.ok(android("build-tools\\36.0.0\\aapt.exe")<android('& npm run build'));
+ assert.match(main,/Stop-Gate 'Android SDK platform 36 is missing/);
+});
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
