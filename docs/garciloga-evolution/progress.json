@@ -29,7 +29,8 @@
         {
           "id": "F1-03",
           "name": "Servicio autenticado y autorización viva por tenant",
-          "status": "pending"
+          "status": "partial",
+          "note": "API autenticada solo sandbox y repositorio RPC escrito; la evidencia SQL real y transacciones no están instaladas."
         },
         {
           "id": "F1-04",
@@ -64,7 +65,8 @@
         {
           "id": "F2-03",
           "name": "Enlaces editoriales verificados a rutas y prácticas",
-          "status": "pending"
+          "status": "partial",
+          "note": "Adapter a catálogo editorial publicado + pruebas; pendiente lectura autenticada y UI."
         },
         {
           "id": "F2-04",
@@ -191,16 +193,19 @@
     "done": 7,
     "total": 25,
     "percent": 28,
-    "deltaFromMasterStartPoints": 28
+    "deltaFromMasterStartPoints": 28,
+    "partial": 2,
+    "deltaSincePreviousCompletedPoints": 0
   },
   "validation": {
     "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
     "sourcePR200": "Tests importados, no ejecutados en checkout real",
-    "isolatedWork": "8 pruebas de SkillProof + 3 de Career GPS ejecutadas con dobles locales; no es prueba de integración",
+    "isolatedWork": "13/13 pruebas Node focales PASS en /mnt/data/evolution-local: 6 SkillProof servicio, 4 adaptador RPC, 3 Career GPS catálogo. TypeScript 5.8.3 strict PASS para tres módulos nuevos, pero con stubs locales de dependencias; no Next build ni auth/RLS real.",
     "gitHubCI": "NOT_RUN",
-    "repoTypecheck": "NOT_RUN",
+    "repoTypecheck": "NOT_RUN (solo strict TypeScript focal local)",
     "repoBuild": "NOT_RUN",
-    "serverAuthRLS": "BLOCKED",
-    "prod": "UNCHANGED"
+    "serverAuthRLS": "PARTIAL: endpoint sandbox con auth/origin/rate-limits; RPC SQL no instalado, operativa real BLOCKED",
+    "prod": "UNCHANGED",
+    "databaseTransaction": "NOT_RUN; contract-only"
   }
 }
