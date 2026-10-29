@@ -20,6 +20,17 @@ try {
     }
     $sha = (& git rev-parse HEAD).Trim()
     if ($LASTEXITCODE -ne 0) { Stop-Gate 'Could not read Git commit SHA.' }
+    # Fail early when native prerequisites are absent: do not spend minutes on
+    # the web build only to discover that QA Android cannot be assembled.
+    $sdk = $env:ANDROID_HOME
+    if ([string]::IsNullOrWhiteSpace($sdk)) { $sdk = $env:ANDROID_SDK_ROOT }
+    if ([string]::IsNullOrWhiteSpace($sdk)) { Stop-Gate 'Android SDK 36 is not configured (ANDROID_HOME / ANDROID_SDK_ROOT).' }
+    if (-not (Test-Path -LiteralPath (Join-Path $sdk 'platforms\android-36') -PathType Container)) {
+        Stop-Gate 'Android SDK platform 36 is missing.'
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $sdk 'build-tools\36.0.0\aapt.exe') -PathType Leaf)) {
+        Stop-Gate 'Android SDK build-tools 36.0.0/aapt.exe is missing.'
+    }
     if (-not (Test-Path -LiteralPath 'node_modules\typescript' -PathType Container)) {
         Stop-Gate 'Run npm ci in this checkout before certification (dependencies are not installed).'
     }
