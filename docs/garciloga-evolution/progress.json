@@ -150,13 +150,13 @@
           "id": "F4-04",
           "name": "API admin con autorización actual",
           "status": "partial",
-          "note": "API privadas de aprobación, estado, staging y auditoría por lote codificadas con sesión owner/admin y flags sandbox; módulo de gestión integrado. QA/E2E/RLS y certificación final diferidos a petición del propietario. Código aún en PR DRAFT, SQL no instalado; hito PARCIAL."
+          "note": "API privadas de aprobación del CSV, staging y nueva segunda autorización de incorporación con idempotencia, CAS, revisión del snapshot real, permisos owner/admin y cuarta bandera independiente OFF. Servicio NO activa usuarios ni asigna rutas. QA/E2E/PG/API funcional al final; PARCIAL."
         },
         {
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
           "status": "partial",
-          "note": "Gestión Orbit X y auditoría, ahora resumen admin de vínculos por equipo/posición con grupos de 5+ y sin PII; consulta server-only con triple flag y SQL autorizado. Retención de claves externas solo en tabla privada. Faltan flujos y QA integral al final; PARCIAL."
+          "note": "Panel Orbit X de gestión, auditoría y resumen anónimo por equipo/posición ampliado con tarjeta de segunda autorización (preparar/aprobar/rechazar/anular). Sin invitaciones o asignaciones efectivas. 9 contratos de QA autorados, no ejecutados. PARCIAL."
         }
       ]
     },
@@ -372,6 +372,15 @@
       "confidential": "external_employee_id guardado exclusivamente en staging privado con RLS y sin grants a anon/authenticated; se elimina con rollback pending de canonical row.",
       "release": "PR #293 DRAFT; sin merge, despliegue, Supabase remoto, Stripe, cuentas ni invitaciones.",
       "milestones": "F4-03/F4-05 PARTIAL; 11/25 = 44%, +0 pp, 8 parciales."
+    },
+    "increment20": {
+      "instruction": "Usuario solicitó continuar la incorporación administrativa manteniendo QA y E2E hasta el final.",
+      "security": "Nuevo SQL borrador import_handoff_review_staging.sql: revisión durable independiente con F4 staging, validación org+actor owner/admin+snapshot, SHA256 de los vínculos, CAS, UUID idempotente, auditoría inmutable, sin activación/invitaciones/asignaciones.",
+      "backend": "app/api/evolution/import-handoff/route.ts GET/POST, cuarta bandera independiente OFF, rate-limit, same-origin en POST, datos acotados y servidor verifica rol y actor; RPC service_only.",
+      "frontend": "Tarjeta ImportHandoffClient solo cuando lote staged y cuatro banderas habilitadas. Confirmaciones explícitas y estados de revisión, no concede accesos.",
+      "finalQA": "9 contratos escritos en tests/evolution-import-handoff-contract.test.mjs, script canónico real ampliado, PowerShell apuntando al futuro gate. No se ejecutaron pruebas, Node, PostgreSQL, E2E, builds ni QA en esta entrega.",
+      "release": "PR #293 DRAFT, Sin merge/deploy, flags OFF, SQL en docs, sin Supabase remoto/Stripe ni usuarios.",
+      "totals": "11/25=44%, +0pp, 8 hitos parciales; F4-04/F4-05 siguen parciales."
     }
   }
 }
