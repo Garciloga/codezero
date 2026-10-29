@@ -253,3 +253,24 @@ El estado del frente se mantiene **94% estimado (+0 puntos)**, y OX-06 permanece
 - Caso Node nuevo hermético con import real y tres rutas falsas dentro de una plantilla y comentarios. Total de contratos redactados: 42.
 - Esta lectura acotada no reemplaza un parser general de TypeScript; no pretende analizar imports dinámicos ni render de JSX.
 - **F1 permanece 94% (+0 pp)** hasta Node nativo, build y QA visual completo. PR DRAFT, no merge/no deploy.
+
+
+## OX-06 · Reconciliación del color del enlace activo móvil
+
+**Corte del 28/10/2026 · PR #285 DRAFT**, trabajo exclusivo de `feat/orbit-x-f1-design-system` y no fusionado.
+
+Se detectó que `app/custom-appearance.css` (importado por `globals.css`) define `color:var(--vivo-selected-text,var(--vivo-sidebar))` para `html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"]`, pero la hoja posterior `app/executive-structure-20261022.css` volvía a forzar `color:#fff` con el mismo selector y especificidad. En el rango de escritorio (>=901 px), `garciloga-unified-experience-20261024.css` tiene una regla aún posterior que define `var(--vivo-sidebar-text,#fff)`. Por tanto, el blanco fijo de Executive afectaba especialmente el menú móvil y la personalización de texto seleccionado.
+
+Se corrigió de manera acotada:
+
+- La fuente configurable temprana en `custom-appearance.css` ahora usa `color:var(--vivo-selected-text,var(--vivo-sidebar-text,#fff))`. De esta forma un tema sin `--vivo-selected-text` usa el texto del menú, con fallback blanco seguro, en lugar del color oscuro del fondo lateral.
+- `executive-structure-20261022.css` conserva exactamente su fondo e indicador de selección, pero **elimina solo** `color:#fff` del enlace activo. No se cambia ningún componente React, rol, permiso, menú, logo, variable de empresa o ruta.
+- La regla posterior Unified de escritorio permanece intacta. El diseño de marca, SVG, tipografía y animación del logo no se modifican.
+
+`tests/orbit-x-design-system.test.mjs` incorpora un contrato de orden, selector y valores sobre los CSS reales; se ejecutó ese cuerpo de prueba en V8 y dio **1/1 PASS aislado**. `scripts/orbit-x-browser-active-nav-check.mjs` proporciona un smoke offline de **dos anchos (375 y 1280 px) × tres modos (claro, oscuro, personalizado)**, con comparaciones de color calculado, fondo y marca lateral frente al CSS legado simulado. El test de contrato del script pasó **1/1** y su sintaxis ES module es válida, pero el **smoke Chromium no se ha ejecutado**. Comando reproducible en checkout con `@playwright/test` y Chromium disponibles:
+
+```sh
+node scripts/orbit-x-browser-active-nav-check.mjs
+```
+
+El auditor CSS ya no debería reportar colisión de `color` del enlace activo en esta muestra; la discrepancia de `font-family` del logotipo se mantiene expresamente excluida de limpieza automática. Continúan pendientes el `node --test` integral, estilo computado en la aplicación completa, Android WebView y Next build. OX-06 sigue **partial** y el avance global de elementos completos no cambia.
