@@ -106,3 +106,38 @@ test('durable idempotency regression: identical concurrent actions and misuse of
     decide.indexOf('IMPORT_REVISION_CONFLICT'),
   'reused action ID by a different actor must not be silently accepted');
 });
+
+test('atomic DDL and fixed expiry on idempotent prepared batches',()=>{
+ // Entire security-definer creation + revoke/grant must be one transaction;
+ // PostgreSQL grants EXECUTE to PUBLIC by default until REVOKE.
+ const statements=sql.trim();
+ assert.match(statements,/^--[\s\S]*?\nbegin;\n/);
+ assert.match(statements,/commit;\s*$/);
+ assert.ok(statements.indexOf('begin;')<
+   statements.indexOf('create function public.evolution_import_batch_prepare('));
+ assert.ok(statements.lastIndexOf('commit;')>
+   statements.lastIndexOf('grant execute on function public.evolution_import_batch_read('));
+ const prepare=statements.slice(
+   statements.indexOf('create function public.evolution_import_batch_prepare('),
+   statements.indexOf('create function public.evolution_import_batch_decide('));
+ assert.doesNotMatch(prepare,/v_row\.expires_at is distinct from p_expires_at/);
+ assert.match(prepare,/v_row\.expires_at/);
+ assert.match(prepare,/v_row\.requested_by is distinct from v_actor/);
+ assert.match(prepare,/v_row\.fingerprint is distinct from p_fingerprint/);
+ assert.match(prepare,/v_row\.row_count is distinct from p_rows/);
+});
+
+test('stable batch identity from admin and original expiry returned by server',()=>{
+ assert.doesNotMatch(route,/import \{randomUUID\}/);
+ assert.match(route,/if\(!isUuid\(body\.batchId\)/);
+ assert.match(route,/hasOwnProperty\.call\(body,'expiresAt'\)/);
+ assert.match(route,/const batch=body\.batchId;/);
+ assert.match(route,/const expiry=new Date\(Date\.now\(\)\+3600000\)\.toISOString\(\)/);
+ assert.match(route,/typeof r\.expiresAt==='string'/);
+ assert.match(route,/safe\?\.expiresAt\?reply\(\{\.\.\.safe,approvalSaved:false\}/);
+ assert.doesNotMatch(route,/expiresAt:expiry,approvalSaved:false/);
+ const runner=read('scripts/evolution-import-batch-parallel-postgres-check.mjs');
+ assert.match(runner,/prepare replay different TTL/);
+ assert.match(runner,/replayReceipt\.expiresAt,originalPrepareReceipt\.expiresAt/);
+ assert.match(runner,/prepAudit\.trim\(\),'prepare:1'/);
+});
