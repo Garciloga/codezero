@@ -30,3 +30,39 @@ export function orbitNavigation(groups:NavigationGroup[],extras:string[][]=[]):N
  }
  return [...buckets].filter(([,items])=>items.length).map(([title,items])=>({title,items}));
 }
+
+/** Icon selection is presentational; routes and authorization remain unchanged. */
+export const ORBIT_GROUP_ICONS: Record<string,string> = {
+ INICIO:'home', ACADEMIA:'academy', PERSONAS:'person', EQUIPOS:'team',
+ PRISMA:'prisma', 'ANALÍTICA':'analytics', 'OPERACIÓN':'operation',
+ 'ADMINISTRACIÓN':'administration'
+};
+export function orbitGroupIcon(title:string):string {
+ return ORBIT_GROUP_ICONS[title]??'compass';
+}
+const ORBIT_DESTINATION_ICONS:Record<string,string>={
+ 'Inicio':'home','Practicar':'task','Mi ruta':'route',
+ 'Mapa de carrera':'map','Formación por puesto':'academy',
+ 'Cursos publicados':'library','Talleres guiados':'presentation',
+ 'Mis certificados':'certificate','Programación · ruta técnica':'code',
+ 'Recursos':'help','Mi pasaporte':'passport','Mis competencias':'competency',
+ 'Panel de equipos':'team','Personas':'person','Organigrama':'hierarchy',
+ 'Avance':'progress','Fortalezas y áreas de mejora':'competency',
+ 'Asignar aprendizaje':'assignment','Asignar cursos':'course',
+ 'Aprobación de proyectos':'approval','Invitar personas':'invite',
+ 'Puestos y permisos':'permissions','Datos y continuidad':'database',
+ 'Módulos':'modules','Historial de cambios':'history',
+ 'Facturación':'billing','Novedades':'news','Soporte':'support',
+ 'Ajustes':'settings','Comunicador':'messages','Compañía y equipos':'company',
+ 'Mis oportunidades':'opportunities','Módulos opcionales':'modules',
+ 'Panel de control':'dashboard','Clientes':'company','Uso por persona':'analytics',
+ 'Playbooks de la empresa':'bookmarked','Academia 360°':'academy',
+ 'Reto semanal y liga':'trophy','Comunidad':'community','Mentorías':'mentoring',
+ 'Mis tareas':'task','Revisar proyectos':'review',
+ 'Centro de análisis':'analytics','Notificaciones':'bell','Descargas móviles':'download',
+ 'Panel Prisma':'prisma','Capítulos y escenarios':'chapters',
+ 'Árbol, retrospectivas y comparador':'decision','Evidencia académica Prisma':'certificate'
+};
+export function orbitItemIcon(label:string,fallback:string):string {
+ return ORBIT_DESTINATION_ICONS[label]??fallback;
+}
