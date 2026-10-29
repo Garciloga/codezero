@@ -44,10 +44,13 @@ const BATCH2='99999999-9999-4999-8999-999999999999';
 const ACTION='aaaaaaab-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const ROLLBACK='bbbbbbbc-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const STAGE2='cccccccd-cccc-4ccc-8ccc-cccccccccccc';
+const HANDOFF_PREP='12345678-1234-4234-8234-123456789012';
+const HANDOFF_APPROVE='12345679-1234-4234-8234-123456789012';
+const HANDOFF_VOID='1234567a-1234-4234-8234-123456789012';
 const APPROVE2='ddddddde-dddd-4ddd-8ddd-dddddddddddd';
 // Fail before creating a database if any hardcoded test action is malformed.
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-for(const [key,value] of Object.entries({OWNER,MANAGER,OTHER,ORG,BATCH,BATCH2,ACTION,ROLLBACK,STAGE2,APPROVE2}))
+for(const [key,value] of Object.entries({OWNER,MANAGER,OTHER,ORG,BATCH,BATCH2,ACTION,ROLLBACK,STAGE2,APPROVE2,HANDOFF_PREP,HANDOFF_APPROVE,HANDOFF_VOID}))
  assert.match(value,UUID,'INVALID_CANONICAL_FIXTURE_UUID '+key);
 const EXPIRES=new Date(Date.now()+3_600_000).toISOString();
 const payload=JSON.stringify({version:1,organizationId:ORG,rows:[
@@ -97,6 +100,7 @@ assert.match(cols,/\bteam_id\b/);
 assert.doesNotMatch(cols,/(^|\n)team(\n|$)/);
 load('docs/garciloga-evolution/sql/import_batch_staging.sql');
 load('docs/garciloga-evolution/sql/import_stage_bridge_staging.sql');
+load('docs/garciloga-evolution/sql/import_handoff_review_staging.sql');
 assert.equal(ok("select has_function_privilege('authenticated','public.evolution_import_stage(uuid,uuid,uuid,uuid,text)','EXECUTE')",'browser RPC'),'f');
 assert.equal(ok("select has_table_privilege('authenticated','public.company_import_rows','INSERT')",'browser INSERT'),'f');
 assert.equal(receipt(ok(owner(prepare(BATCH)),'prepare')).status,'prepared');
@@ -125,9 +129,28 @@ assert.equal(ok('select count(*) from public.company_import_rows','rows'),'2');
 assert.equal(ok('select count(*) from public.organization_invitations','invitations'),'0');
 assert.equal(ok('select count(*) from auth.users','Auth users'),'4');
 assert.equal(ok('select count(*) from public.organization_memberships','memberships'),'4');
+const handoffPrepare=(actor,action)=>
+ 'select public.evolution_import_handoff_prepare('+[ORG,actor,BATCH,action].map(quote).join(',')+');';
+const handoffDecide=(action,decision,rev)=>
+ 'select public.evolution_import_handoff_decide('+[ORG,OWNER,BATCH,action].map(quote).join(',')+
+ ','+quote(decision)+','+rev+');';
+const handoffRead=()=>'select public.evolution_import_handoff_read('+
+ [ORG,OWNER,BATCH].map(quote).join(',')+');';
+denied(service(handoffPrepare(MANAGER,HANDOFF_PREP)),'42501','manager cannot review handoff');
+assert.equal(receipt(ok(service(handoffPrepare(OWNER,HANDOFF_PREP)),'handoff prepare')).status,'pending_review');
+assert.equal(receipt(ok(service(handoffPrepare(OWNER,HANDOFF_PREP)),'handoff idempotent prepare')).revision,1);
+assert.equal(receipt(ok(service(handoffDecide(HANDOFF_APPROVE,'approve',1)),'handoff approval')).status,
+ 'approved_for_future_activation');
+assert.equal(receipt(ok(service(handoffRead()),'handoff freshness')).reviewValid,true);
+assert.equal(receipt(ok(service(handoffDecide(HANDOFF_APPROVE,'approve',1)),'handoff approval retry')).revision,2);
+assert.equal(receipt(ok(service(handoffDecide(HANDOFF_VOID,'void',2)),'handoff void')).status,'voided');
+assert.equal(ok('select count(*) from public.organization_invitations','no handoff invitations'),'0');
+assert.equal(ok('select count(*) from auth.users','no handoff Auth activation'),'4');
+assert.equal(ok('select count(*) from public.organization_memberships','no handoff membership writes'),'4');
 assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback')).status,'rolled_back');
 assert.equal(receipt(ok(service(rollback(BATCH,ROLLBACK)),'rollback replay')).revision,4);
 assert.equal(ok('select count(*) from public.company_import_rows','rows after rollback'),'0');
+assert.equal(receipt(ok(service(handoffRead()),'invalidated after rollback')).reviewValid,false);
 assert.equal(ok('select count(*) from codezero_private.evolution_import_row_links','no orphan links'),'0');
 assert.equal(ok("select string_agg(action||':'||revision,',' order by revision) from codezero_private.evolution_import_audit where batch_id="+quote(BATCH),'audit'),'prepare:1,approve:2,stage:3,rollback:4');
 // Synthetic entitlement usage = three active org members. Two new rows need
