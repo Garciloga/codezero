@@ -93,6 +93,8 @@ class MainActivity : Activity() {
     private lateinit var nativeTools: NativeTools
     // The WebView changes themes without a page navigation. Refresh native gesture-bar
     // colors while foregrounded; never expose a JavaScript-to-native bridge.
+    // Only the newest trusted-page appearance sample may update system bars.
+    private var chromeQueryToken = 0L
     private val chromeHandler = Handler(Looper.getMainLooper())
     private val chromeSync = object : Runnable {
         override fun run() {
@@ -340,7 +342,8 @@ class MainActivity : Activity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                // Cancel old menu decisions before the new document loads.
+                // Invalidate pending responses from the document being replaced.
+                invalidateChromeQuery()
                 invalidateBackDecision()
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
@@ -359,7 +362,8 @@ class MainActivity : Activity() {
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
-                // Next.js route changes invalidate older menu callbacks too.
+                // Next.js SPA route changes also invalidate old chrome samples.
+                invalidateChromeQuery()
                 invalidateBackDecision()
                 if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
                 super.doUpdateVisitedHistory(view, url, isReload)
@@ -606,11 +610,20 @@ class MainActivity : Activity() {
      * Lectura de un solo atributo de presentación desde el origen propio; no es un puente
      * JavaScript ni permite que la página llame a código Android.
      */
+    private fun invalidateChromeQuery() {
+        chromeQueryToken += 1
+    }
+
     private fun syncChromeWithPage(view: WebView, url: String) {
-        if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
+        if (Build.VERSION.SDK_INT < 35 || isFinishing || isDestroyed ||
+            !::browser.isInitialized || view !== browser || !isTrustedOrigin(Uri.parse(url))) return
+        val token = ++chromeQueryToken
         val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
             " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
         view.evaluateJavascript(chromeQuery) { value ->
+            // Older WebView callbacks can race with SPA navigation, pause or theme changes.
+            if (token != chromeQueryToken || isFinishing || isDestroyed ||
+                !::browser.isInitialized || browser !== view || browser.url != url) return@evaluateJavascript
             val fields = value?.trim('"')?.split('|').orEmpty()
             val dark = when (fields.firstOrNull()) {
                 "dark" -> true
@@ -997,6 +1010,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        invalidateChromeQuery()
         chromeHandler.removeCallbacks(chromeSync)
         engagementNetwork?.let { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(it) }
         engagementNetwork = null
@@ -1058,6 +1072,7 @@ class MainActivity : Activity() {
         val newNight = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
         if (newNight == systemNight) return
+        invalidateChromeQuery()
         systemNight = newNight
         palette = readNativePalette()
         refreshOfflinePanelTheme()
@@ -1083,6 +1098,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        invalidateChromeQuery()
         invalidateBackDecision()
         pendingAudioPermission?.deny()
         pendingAudioPermission = null
