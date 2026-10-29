@@ -10,6 +10,10 @@
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .metric,.panel,.shortcut{border:1px solid var(--orbit-border);background:var(--orbit-paper);border-radius:20px;padding:20px;min-width:0}
 .metric{display:grid;gap:8px;align-content:start}
+.metricTitle{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:1rem;font-weight:600;line-height:1.35}
+.metricIcon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;color:var(--orbit-accent);background:color-mix(in srgb,var(--orbit-accent) 11%,var(--orbit-paper));border:1px solid color-mix(in srgb,var(--orbit-accent) 18%,var(--orbit-paper))}
+.metricIcon svg{width:20px;height:20px}
+@media(max-width:600px){.metricTitle{font-size:.94rem}.metricIcon{width:34px;height:34px;flex-basis:34px}}
 .metric strong{font:600 clamp(1.65rem,2.8vw,2.5rem)/1.1 var(--font-orbit-heading),sans-serif;font-variant-numeric:tabular-nums}
 .metric small{color:var(--vivo-muted);line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
