@@ -20,7 +20,7 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
  const recent=data.academic?.recent?.slice(0,3)??[];
  const shortcuts=[
   {label:'Mis rutas',href:data.pickPositionHref,icon:'route',description:'Continuar aprendizaje'},
-  {label:'Entregables',href:'/learn/draft-practice',icon:'assignment',description:'Mis borradores'},
+  {label:'Portafolio',href:'/portfolio',icon:'passport',description:'Mis evidencias'},
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
