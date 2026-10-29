@@ -18,7 +18,15 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
    <div className={styles.actions}><Link className={styles.button} prefetch={false} href={href}>{position?.nextTitle?'Continuar aprendizaje':'Explorar mi ruta'} →</Link><Link prefetch={false} className={styles.button} href="/analytics">Ver mi avance</Link></div>
   </header>
   <section className={styles.metrics} aria-label="Indicadores personales">
-   {[['Avance de mi ruta',percent===null?'—':percent+'%',position?.title??'Sin ruta asignada'],['Lecciones',position?.done==null?'—':position.done+'/'+position.total,'Completadas en tu ruta'],['Competencias',data.evidenceUnavailable?'—':String(data.strengths.length),'Fortalezas con evidencia revisada'],['Certificados',data.certificates===null?'—':String(data.certificates),'Consulta sus requisitos y vigencia']].map(([label,value,note])=><article className={styles.metric} key={label}><span>{label}</span><strong>{value}</strong><small>{note}</small></article>)}
+   {[
+    {label:'Avance de mi ruta',value:percent===null?'—':percent+'%',note:position?.title??'Sin ruta asignada',icon:'progress'},
+    {label:'Lecciones',value:position?.done==null?'—':position.done+'/'+position.total,note:'Completadas en tu ruta',icon:'learning'},
+    {label:'Competencias',value:data.evidenceUnavailable?'—':String(data.strengths.length),note:'Fortalezas con evidencia revisada',icon:'competency'},
+    {label:'Certificados',value:data.certificates===null?'—':String(data.certificates),note:'Consulta sus requisitos y vigencia',icon:'certificate'},
+   ].map(({label,value,note,icon})=><article className={styles.metric} key={label}>
+    <div className={styles.metricTitle}><span>{label}</span><span className={styles.metricIcon}><LineIcon kind={icon}/></span></div>
+    <strong>{value}</strong><small>{note}</small>
+   </article>)}
   </section>
   <div className={styles.grid}>
    <section className={styles.panel}><p className={styles.eyebrow}>CONTINUAR DONDE QUEDASTE</p><h2>{position?.nextTitle??(data.learningUnavailable?'Ruta no disponible':'Tu siguiente actividad')}</h2><p className={styles.muted}>{position?.title??'Elige el puesto que quieres desarrollar.'}</p>
