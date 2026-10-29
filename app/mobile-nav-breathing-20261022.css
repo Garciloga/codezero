@@ -1,5 +1,5 @@
 /* Garciloga mobile navigation: calm rhythm, preserved content and safe areas.
- * Loaded after Enfoque so the four-tab dock and Android insets have one owner. */
+ * Loaded after Enfoque so the five-tab dock and Android insets have one owner. */
 @media (max-width: 900px) {
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
     gap: 16px;
@@ -96,9 +96,9 @@
   html[data-design="vivo"] .vivo-shell .vivo-navigation-group a > span {
     min-width: 0;
   }
-  /* The fixed dock has four even tap targets, never a fifth phantom column. */
+  /* The fixed dock has five even tap targets matching the five rendered links. */
   html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     column-gap: 6px;
     padding-top: 6px;
   }
@@ -122,10 +122,6 @@
     font-size: .7rem;
     line-height: 1.25;
     text-wrap: balance;
-  }
-  /* The native app already reserves system-bar margins; do not add them twice. */
-  html[data-design="vivo"][data-native-insets="true"] .vivo-shell .garciloga-mobile-tabs {
-    padding-bottom: 4px;
   }
 }
 @media (max-width: 360px) {

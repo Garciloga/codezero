@@ -78,6 +78,10 @@ class MainActivity : Activity() {
     private var pendingReminderAt: Long? = null
     private var engagementNetwork: android.net.ConnectivityManager.NetworkCallback? = null
     private var systemBack: OnBackInvokedCallback? = null
+    // Ignore duplicate Back gestures while evaluating the trusted WebView menu state.
+    private var backDecisionPending = false
+    private var backDecisionToken = 0L
+    private var backDecisionTimeout: Runnable? = null
     private var topScrim: View? = null
     private var bottomScrim: View? = null
     private var firstPageShown = false
@@ -89,17 +93,23 @@ class MainActivity : Activity() {
     private lateinit var nativeTools: NativeTools
     // The WebView changes themes without a page navigation. Refresh native gesture-bar
     // colors while foregrounded; never expose a JavaScript-to-native bridge.
+    // Only the newest trusted-page appearance sample may update system bars.
+    private var chromeQueryToken = 0L
+    private var chromePollingActive = false
     private val chromeHandler = Handler(Looper.getMainLooper())
     private val chromeSync = object : Runnable {
         override fun run() {
+            // A queued callback must never restart sampling after onPause/onDestroy.
+            if (!chromePollingActive || isFinishing || isDestroyed) return
             if (Build.VERSION.SDK_INT >= 35 && ::browser.isInitialized) {
                 browser.url?.let { syncChromeWithPage(browser, it) }
-                chromeHandler.postDelayed(this, 1500L)
+                if (chromePollingActive && !isFinishing && !isDestroyed)
+                    chromeHandler.postDelayed(this, 1500L)
             }
         }
     }
 
-    /** Colores resueltos una vez al crear la pantalla (claro u oscuro según el sistema). */
+    /** Colores nativos adaptables; no reiniciar la WebView durante un cambio de tema. */
     private class Palette(
         val ink: Int, val canvas: Int, val canvasEnd: Int, val text: Int, val muted: Int,
         val action: Int, val onAction: Int, val coral: Int,
@@ -115,27 +125,28 @@ class MainActivity : Activity() {
         const val EXTRA_HREF = "garciloga_href"
     }
 
+    /** Resolve native colors from current values/values-night without recreating WebView. */
+    private fun readNativePalette(): Palette = Palette(
+        ink = getColor(R.color.garciloga_ink),
+        canvas = getColor(R.color.garciloga_canvas),
+        canvasEnd = getColor(R.color.garciloga_canvas_end),
+        text = getColor(R.color.garciloga_text),
+        muted = getColor(R.color.garciloga_muted),
+        action = getColor(R.color.garciloga_action),
+        onAction = getColor(R.color.garciloga_on_action),
+        coral = getColor(R.color.garciloga_coral),
+        surfaceDay = getColor(R.color.garciloga_surface_day),
+        surfaceNight = getColor(R.color.garciloga_surface_night)
+    )
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        // El tema (values / values-night) ya siguió al sistema; aquí se leen sus colores una
-        // sola vez. Un cambio claro/oscuro con la app abierta NO recrea la pantalla (se
-        // perdería una evaluación en curso): la app lo adopta en su siguiente apertura.
+        // Keep the active WebView/session and re-resolve palette on uiMode change.
         systemNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        palette = Palette(
-            ink = getColor(R.color.garciloga_ink),
-            canvas = getColor(R.color.garciloga_canvas),
-            canvasEnd = getColor(R.color.garciloga_canvas_end),
-            text = getColor(R.color.garciloga_text),
-            muted = getColor(R.color.garciloga_muted),
-            action = getColor(R.color.garciloga_action),
-            onAction = getColor(R.color.garciloga_on_action),
-            coral = getColor(R.color.garciloga_coral),
-            surfaceDay = getColor(R.color.garciloga_surface_day),
-            surfaceNight = getColor(R.color.garciloga_surface_night)
-        )
+        palette = readNativePalette()
         if (Build.VERSION.SDK_INT < 35) {
             @Suppress("DEPRECATION")
             window.statusBarColor = palette.ink
@@ -335,6 +346,9 @@ class MainActivity : Activity() {
             }
 
             override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                // Invalidate pending responses from the document being replaced.
+                invalidateChromeQuery()
+                invalidateBackDecision()
                 isMainFrameUnavailable = false
                 errorPanel.visibility = View.GONE
                 showProgress(5)
@@ -352,6 +366,9 @@ class MainActivity : Activity() {
 
             // Next.js cambia de pantalla sin recargar: aquí también se revisa el tema.
             override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) {
+                // Next.js SPA route changes also invalidate old chrome samples.
+                invalidateChromeQuery()
+                invalidateBackDecision()
                 if (isTrustedOrigin(Uri.parse(url)) && Uri.parse(url).path in listOf("/login", "/logout")) EngagementStore.clear(this@MainActivity)
                 super.doUpdateVisitedHistory(view, url, isReload)
                 syncChromeWithPage(view, url)
@@ -597,11 +614,20 @@ class MainActivity : Activity() {
      * Lectura de un solo atributo de presentación desde el origen propio; no es un puente
      * JavaScript ni permite que la página llame a código Android.
      */
+    private fun invalidateChromeQuery() {
+        chromeQueryToken += 1
+    }
+
     private fun syncChromeWithPage(view: WebView, url: String) {
-        if (Build.VERSION.SDK_INT < 35 || !isTrustedOrigin(Uri.parse(url))) return
+        if (Build.VERSION.SDK_INT < 35 || !chromePollingActive || isFinishing || isDestroyed ||
+            !::browser.isInitialized || view !== browser || !isTrustedOrigin(Uri.parse(url))) return
+        val token = ++chromeQueryToken
         val chromeQuery = "(document.documentElement.getAttribute('data-appearance') || '')" +
             " + '|' + (document.querySelector('.vivo-sidebar') ? 'private' : 'public')"
         view.evaluateJavascript(chromeQuery) { value ->
+            // Older WebView callbacks can race with SPA navigation, pause or theme changes.
+            if (token != chromeQueryToken || !chromePollingActive || isFinishing || isDestroyed ||
+                !::browser.isInitialized || browser !== view || browser.url != url) return@evaluateJavascript
             val fields = value?.trim('"')?.split('|').orEmpty()
             val dark = when (fields.firstOrNull()) {
                 "dark" -> true
@@ -894,7 +920,64 @@ class MainActivity : Activity() {
             .show()
     }
 
+    /**
+     * Android's system Back should dismiss the mobile navigation disclosure
+     * before changing WebView history. This is Android -> trusted WebView only:
+     * no JavaScript bridge and no changes to role-based navigation permissions.
+     */
+    /** Invalidates callbacks from pages that have navigated or gone away. UI thread only. */
+    private fun invalidateBackDecision() {
+        backDecisionToken += 1
+        backDecisionPending = false
+        backDecisionTimeout?.let { chromeHandler.removeCallbacks(it) }
+        backDecisionTimeout = null
+    }
+
     private fun navigateBack() {
+        // A queued system Back callback can arrive while Activity/WebView is
+        // being destroyed. Do not query an already-disposed WebView.
+        if (isFinishing || isDestroyed) return
+        if (!::browser.isInitialized) {
+            finish()
+            return
+        }
+        if (backDecisionPending) return
+        val currentUrl = browser.url
+        if (currentUrl != null && isTrustedOrigin(Uri.parse(currentUrl))) {
+            backDecisionPending = true
+            val token = ++backDecisionToken
+            // A stalled WebView callback must not disable Android Back indefinitely.
+            val timeout = Runnable {
+                if (token == backDecisionToken) invalidateBackDecision()
+            }
+            backDecisionTimeout = timeout
+            chromeHandler.postDelayed(timeout, 1500L)
+            val closeMenu = "(function() {" +
+                "if (window.innerWidth > 900) return false;" +
+                "var menu = document.querySelector('details.vivo-mobile-navigation[open]');" +
+                // SSR keeps details open for desktop; mobile CSS hides it until hydration.
+                "if (!menu || menu.dataset.navigationReady !== 'true') return false;" +
+                "menu.open = false;" +
+                "var trigger = menu.querySelector('summary');" +
+                // Legacy WebViews may reject FocusOptions; closing the menu must still return true.
+                "if (trigger) {try {trigger.focus({preventScroll:true});}" +
+                "catch (_) {try {trigger.focus();} catch (_) {}}}" +
+                "return true;" +
+                "})()"
+            browser.evaluateJavascript(closeMenu) { result ->
+                // Ignore responses from earlier documents or expired requests.
+                if (token != backDecisionToken) return@evaluateJavascript
+                backDecisionTimeout?.let { chromeHandler.removeCallbacks(it) }
+                backDecisionTimeout = null
+                backDecisionPending = false
+                if (isFinishing || isDestroyed) return@evaluateJavascript
+                if (result?.trim() == "true") return@evaluateJavascript
+                // Ignore an outdated callback if the user navigated while JS evaluated.
+                if (browser.url != currentUrl) return@evaluateJavascript
+                if (browser.canGoBack()) browser.goBack() else finish()
+            }
+            return
+        }
         if (browser.canGoBack()) browser.goBack() else finish()
     }
 
@@ -931,6 +1014,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        chromePollingActive = false
+        invalidateChromeQuery()
         chromeHandler.removeCallbacks(chromeSync)
         engagementNetwork?.let { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(it) }
         engagementNetwork = null
@@ -942,6 +1027,7 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         browser.onResume()
+        chromePollingActive = true
         EngagementSync.run(this)
         EngagementPreferences.reschedule(this)
         if (engagementNetwork == null) {
@@ -963,12 +1049,64 @@ class MainActivity : Activity() {
         super.onStop()
     }
 
+    /** Re-theme offline controls without interrupting the underlying WebView session. */
+    private fun refreshOfflinePanelTheme() {
+        if (!::root.isInitialized || !::errorPanel.isInitialized) return
+        val previous = errorPanel
+        val index = root.indexOfChild(previous)
+        if (index < 0) return
+        val visibility = previous.visibility
+        val alpha = previous.alpha
+        val hadFocus = previous.hasFocus()
+        val layout = previous.layoutParams
+        previous.animate().cancel()
+        val replacement = buildOfflinePanel()
+        replacement.visibility = visibility
+        replacement.alpha = alpha
+        root.removeView(previous)
+        root.addView(replacement, index, layout)
+        errorPanel = replacement
+        // Screen-reader/keyboard focus must not be stranded on a removed view.
+        if (hadFocus) replacement.getChildAt(3)?.requestFocus()
+        root.requestApplyInsets()
+    }
+
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        // Mantener WebView viva para no perder las actividades ni la sesión.
+        // Orientation changes also require recalculating the Android 15+ insets.
+        if (::root.isInitialized) root.requestApplyInsets()
+        val newNight = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        if (newNight == systemNight) return
+        invalidateChromeQuery()
+        systemNight = newNight
+        palette = readNativePalette()
+        refreshOfflinePanelTheme()
+        // Update the native shell without destroying WebView, its route or session.
+        if (::root.isInitialized) root.background =
+            GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(palette.canvas, palette.canvasEnd))
+        if (::browser.isInitialized) browser.setBackgroundColor(palette.canvas)
+        if (::progress.isInitialized) progress.progressTintList =
+            ColorStateList.valueOf(palette.action)
+        if (Build.VERSION.SDK_INT < 35) {
+            @Suppress("DEPRECATION")
+            window.statusBarColor = palette.ink
+            @Suppress("DEPRECATION")
+            window.navigationBarColor = palette.ink
+        } else {
+            topScrim?.setBackgroundColor(if (webViewSupportsSafeArea) Color.TRANSPARENT else palette.ink)
+            val url = if (::browser.isInitialized) browser.url else null
+            if (url != null && isTrustedOrigin(Uri.parse(url)))
+                syncChromeWithPage(browser, url)
+            else applyPageTheme(systemNight)
+        }
     }
 
     override fun onDestroy() {
+        chromePollingActive = false
+        invalidateChromeQuery()
+        invalidateBackDecision()
         pendingAudioPermission?.deny()
         pendingAudioPermission = null
         pendingCameraPermission?.deny()

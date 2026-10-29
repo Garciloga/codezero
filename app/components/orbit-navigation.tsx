@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import LineIcon from './line-icon';
 import {activeDestination,navigationPath,type NavigationGroup} from '../../lib/orbit-navigation';
@@ -20,13 +20,27 @@ export function OrbitModule({group,active,path,accountKey,children}:{group:Navig
  </details>;
 }
 export function OrbitContext({groups,path}:{groups:NavigationGroup[];path:string}){
- const active=activeDestination(groups,path);if(!active)return null;
+ const active=activeDestination(groups,path);
+ const tabsRef=useRef<HTMLElement>(null);
+ useEffect(()=>{
+  const tabs=tabsRef.current;
+  if(!tabs||!window.matchMedia('(max-width: 900px)').matches)return;
+  const current=tabs.querySelector<HTMLAnchorElement>('a[aria-current="page"]');
+  if(!current)return;
+  const bounds=tabs.getBoundingClientRect(),item=current.getBoundingClientRect();
+  // Horizontal-only: avoid scrollIntoView moving the whole document under the mobile header.
+  if(item.left<bounds.left||item.right>bounds.right){
+   const left=tabs.scrollLeft+item.left-bounds.left-(tabs.clientWidth-current.clientWidth)/2;
+   tabs.scrollTo({left:Math.max(0,left),behavior:'auto'});
+  }
+ },[path,active?.group,active?.item[1]]);
+ if(!active)return null;
  return <div className={styles.context}>
   <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
    <Link prefetch={false} href="/inicio">Inicio</Link><span aria-hidden="true">/</span>
    <span>{active.group}</span><span aria-hidden="true">/</span><span aria-current="page">{active.item[0]}</span>
   </nav>
-  <nav className={styles.tabs} aria-label={'Navegación de '+active.group}>
+  <nav ref={tabsRef} className={styles.tabs} aria-label={'Navegación de '+active.group}>
    {groups.find(g=>g.title===active.group)?.items.map(([label,href,icon])=><Link prefetch={false} key={href} href={href}
     aria-current={navigationPath(active.item[1])===navigationPath(href)?'page':undefined}><LineIcon kind={icon}/>{label}</Link>)}
   </nav>

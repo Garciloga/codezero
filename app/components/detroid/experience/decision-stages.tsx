@@ -17,7 +17,7 @@ export default function DecisionStages({window,selected,locale,detailId,onSelect
  const t=copyForTree(locale);
  return <nav className={styles.stages} aria-label={t.stages}>
   <p className={styles.stageIntro}>{t.stageHelp}</p>
-  <ol start={window.start+1}>
+  <ol start={window.start+1} aria-label={t.stageHelp}>
    {window.nodes.map(({index,node})=><li key={index+':'+node.id}>
     <button type="button" className={styles.stage} aria-controls={detailId}
      aria-pressed={index===selected} aria-current={node.status==='current'?'step':undefined}
