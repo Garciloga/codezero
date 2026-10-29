@@ -169,6 +169,10 @@ begin
   where p.id=p_actor and p.status='active' and m.active
     and m.role in ('owner','admin') for share of p,m;
  if not found then raise exception 'HANDOFF_NOT_FOUND' using errcode='42501';end if;
+ -- Match stage/rollback lock ordering: org -> original batch ->
+ -- canonical staging -> handoff. Do not lock the handoff row first,
+ -- or concurrent rollback/decision can introduce a lock cycle.
+ v_snapshot:=codezero_private.evolution_handoff_snapshot(p_org,p_batch);
  select * into v_review from codezero_private.evolution_import_handoffs
   where organization_id=p_org and batch_id=p_batch for update;
  if not found then raise exception 'HANDOFF_NOT_FOUND' using errcode='42501';end if;
@@ -191,7 +195,7 @@ begin
      (v_review.status<>'approved_for_future_activation' or p_expected_revision<>2))
  then raise exception 'HANDOFF_INVALID_TRANSITION' using errcode='40001';end if;
  -- A decision is NEVER valid for a rolled-back, queued or changed staging.
- v_snapshot:=codezero_private.evolution_handoff_snapshot(p_org,p_batch);
+ -- Snapshot was locked and verified before the handoff row.
  if v_review.canonical_batch_id<>((v_snapshot->>'canonicalBatchId')::uuid)
    or v_review.mapping_digest<>v_snapshot->>'mappingDigest'
    or v_review.row_count<>(v_snapshot->>'rowCount')::integer
