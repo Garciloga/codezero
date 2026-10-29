@@ -78,23 +78,16 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
   </section>
 
   <section className={styles.metrics} aria-label="Indicadores personales verificables">
-   <Link prefetch={false} href={href} className={`${styles.metric} ${styles.metricLink} ${styles.metricFeature}`} aria-label="Consultar avance y continuar mi ruta">
-    <div className={styles.metricTitle}><span>Mi avance de ruta</span><span className={styles.metricIcon}><LineIcon kind="progress"/></span></div>
-    <div className={styles.metricFeaturedContent}>
-     <div className={styles.metricRing} style={{'--orbit-percent':`${percent??0}%`} as CSSProperties} role="img" aria-label={percent===null?'Avance no disponible':`Avance de ruta: ${percent}%`}><strong>{percent===null?'—':percent+'%'}</strong></div>
-     <div className={styles.metricFeatureDetails}><strong>{position?.title??'Sin ruta asignada'}</strong><small>{position?.done===null||!position?'Consulta las lecciones de tu ruta':`${position.done} de ${position.total} lecciones`}</small></div>
-     <LineIcon kind="navigate"/>
-    </div>
-   </Link>
    {[
+    {label:'Cursos en lectura',value:data.courses?.status==='ready'?String(data.courses.active):'—',note:'Versiones publicadas en progreso',icon:'course',to:'/courses'},
     {label:'Competencias',value:data.evidenceUnavailable?'—':String(data.strengths.length),note:'Fortalezas con evidencia revisada',icon:'competency',to:'/competencies'},
-    {label:'Certificados',value:data.certificates===null?'—':String(data.certificates),note:'Conseguidos con los requisitos aplicables',icon:'certificate',to:'/certificates'},
+    {label:'Certificados',value:data.certificates===null?'—':String(data.certificates),note:'Con los requisitos aplicables',icon:'certificate',to:'/certificates'},
+    {label:'Entregables por revisar',value:data.academic?String(data.academic.projects.pending):'—',note:'En espera de validación',icon:'assignment',to:href},
    ].map(({label,value,note,icon,to})=><Link prefetch={false} className={`${styles.metric} ${styles.metricLink}`} href={to} key={label}>
     <div className={styles.metricTitle}><span>{label}</span><span className={styles.metricIcon}><LineIcon kind={icon}/></span></div>
     <strong>{value}</strong><small>{note}</small><span className={styles.metricChevron}><LineIcon kind="navigate" size={16}/></span>
    </Link>)}
   </section>
-
   <div className={styles.hubColumns}>
    <section className={styles.panel} aria-labelledby="ox3-skills-title">
     <div className={styles.sectionHeading}><h2 id="ox3-skills-title">Tus competencias</h2><Link prefetch={false} href="/competencies" className={styles.sectionLink}>Ver todas <LineIcon kind="navigate" size={16}/></Link></div>
