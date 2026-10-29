@@ -14,7 +14,7 @@ import {recordedTreeJump} from './tree-jump';
 import {recordedCausalNavigation} from './causal-navigation';
 import {sameVisibleTreeArea} from './visible-tree-area';
 import {choiceSelectionForNode,selectChoicePage} from './choice-selection';
-import {beginCanvasPan,moveCanvasPan,finishCanvasPan,type CanvasPan} from './canvas-pan';
+import {captureCanvasPan,moveCanvasPan,finishCanvasPan,type CanvasPan} from './canvas-pan';
 import DecisionStages from './decision-stages';
 import DecisionInspector from './decision-inspector';
 import styles from './decision-tree.module.css';
@@ -121,9 +121,10 @@ export default function DetroidDecisionTree({journey,locale,stageTitle,metricNam
   if(event.pointerType!=='mouse'||event.button!==0||drag.current||
      (event.target as Element).closest('button'))return;
   const surface=event.currentTarget;
-  const start=beginCanvasPan(event.pointerId,event.clientX,event.clientY,surface.scrollLeft,surface.scrollTop);
+  const start=captureCanvasPan(event.pointerId,event.clientX,event.clientY,surface.scrollLeft,surface.scrollTop,
+   pointerId=>surface.setPointerCapture(pointerId));
   if(!start)return;
-  drag.current=start;surface.setPointerCapture(event.pointerId);
+  drag.current=start;
  }
  function pan(event:PointerEvent<HTMLDivElement>){
   const next=moveCanvasPan(drag.current,event.pointerId,event.clientX,event.clientY);
