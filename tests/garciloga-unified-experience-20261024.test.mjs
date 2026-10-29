@@ -26,12 +26,13 @@ test('reference surfaces are consistent across six core areas',()=>{
   assert.match(css,/\.published-courses-list\s*\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/s);
 });
 
-test('five accessible mobile tabs preserve feature gates, route selection and native safe areas',()=>{
+test('four active tabs retain feature gates and account settings via avatar menu',()=>{
   assert.match(nav,/const links=\[/);
   assert.match(nav,/coursesEnabled\?"\/courses":"\/practicar"/);
   assert.match(nav,/roleTrainingActive\?"\/positions"/);
   assert.match(nav,/href:"\/community"/);
-  assert.match(nav,/href:"\/profile"/);
+  assert.doesNotMatch(nav,/href:"\/profile"/);
+  assert.match(shell,/className="vivo-mobile-profile-shortcut" href="\/profile"/);
   assert.match(nav,/aria-current=\{item\.selected\?"page":undefined\}/);
   assert.match(shell,/coursesEnabled=\{academyLinks\.courses\}/);
   assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
