@@ -46,7 +46,7 @@ try {
       "-e", "EVOLUTION_IMPORT_DISPOSABLE_DB_URL=$url",
       "node:22-bookworm",
       "bash", "-lc",
-      "apt-get update -qq && apt-get install -y -qq postgresql-client >/dev/null && node --test tests/evolution-import-batch-contract.test.mjs && node scripts/evolution-import-batch-parallel-postgres-check.mjs"
+      "apt-get update -qq && apt-get install -y -qq postgresql-client >/dev/null && node --test tests/evolution-import-batch-contract.test.mjs && node scripts/evolution-import-batch-parallel-postgres-check.mjs && node --test tests/evolution-import-stage.test.mjs tests/evolution-import-stage-contract.test.mjs && node scripts/evolution-import-stage-disposable-check.mjs"
     )
     Write-Host "Ejecutando pruebas en PostgreSQL 17 descartable..." -ForegroundColor Cyan
     & docker @nodeArgs
