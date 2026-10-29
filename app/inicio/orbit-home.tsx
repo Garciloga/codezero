@@ -5,9 +5,10 @@ import LineIcon from '../components/line-icon';
 import {detroidEnabled} from '../../lib/detroid/server';
 import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
+import OrbitWelcomeWizard from '../components/orbit-welcome-wizard';
 
 /** Orbit X 3.0: private, evidence-driven executive home shared by PC and Android WebView. */
-export default function OrbitHome({data,details}:{data:StudentHomeData;details:React.ReactNode}){
+export default function OrbitHome({data,userId,details}:{data:StudentHomeData;userId?:string;details:React.ReactNode}){
  const position=data.position,progress=position?.percent;
  const percent=typeof progress==='number'&&Number.isFinite(progress)&&progress>=0&&progress<=100?progress:null;
  const href=position?.nextHref??data.pickPositionHref;
@@ -27,6 +28,7 @@ export default function OrbitHome({data,details}:{data:StudentHomeData;details:R
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
  return <div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
+  {userId && <OrbitWelcomeWizard userId={userId}/> }
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
     <p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
