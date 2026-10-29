@@ -20,6 +20,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
   const [open,setOpen]=useState(false);
   const [obstructed,setObstructed]=useState(false);
   const [dockHeight,setDockHeight]=useState(0);
+  const [dockTarget,setDockTarget]=useState<Element|null>(null);
 
   useEffect(()=>{
     let frame=0;
@@ -28,6 +29,10 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
     const update=()=>{
       const nextDock=document.querySelector('.garciloga-mobile-tabs');
       if(nextDock!==dock){if(dock)size.unobserve(dock);dock=nextDock;if(dock)size.observe(dock);}
+      // Dock the Help button on mobile instead of painting it over page content.
+      const inMobileDock=window.matchMedia('(max-width:900px)').matches
+        && Boolean(dock?.getClientRects().length);
+      setDockTarget(inMobileDock?dock:null);
       const height=dock?.getBoundingClientRect().height??0;
       setDockHeight(height);
       const editing=document.activeElement instanceof HTMLElement && !dialog.current?.contains(document.activeElement)
@@ -53,15 +58,24 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
     return ()=>{observer.disconnect();size.disconnect();cancelAnimationFrame(frame);document.removeEventListener('toggle',schedule,true);document.removeEventListener('focusin',schedule);document.removeEventListener('focusout',schedule);document.removeEventListener('fullscreenchange',fullscreen);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);};
   },[]);
 
-  useEffect(()=>{dialog.current?.close();setOpen(false);},[path]);
+  useEffect(()=>{dialog.current?.close();setOpen(false);
+    const next=document.querySelector('.garciloga-mobile-tabs');
+    setDockTarget(window.matchMedia('(max-width:900px)').matches&&next?.getClientRects().length?next:null);
+  },[path]);
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
   if(!host)return null;
-  return createPortal(<div className="gx-support" style={{'--support-dock-height':String(dockHeight)+'px'} as React.CSSProperties}>
-    <button ref={trigger} type="button" className="gx-support-trigger" aria-label={words.title} title={words.title}
+  const mobileDock=host===document.body?dockTarget:null;
+  const dockLabel=({es:'Soporte',en:'Help',pt:'Ajuda',fr:'Aide'} as const)[locale]??'Soporte';
+  const triggerButton=<button ref={trigger} type="button" className="gx-support-trigger" aria-label={words.title} title={words.title}
       aria-haspopup="dialog" aria-expanded={open} aria-controls="garciloga-support-panel" hidden={obstructed}
       onClick={()=>{if(!dialog.current?.open){dialog.current?.showModal();setOpen(true);}}}>
       <SupportIcon kind="help"/>
-    </button>
+      {mobileDock&&<span>{dockLabel}</span>}
+    </button>;
+  return <>
+    {mobileDock&&createPortal(triggerButton,mobileDock)}
+    {createPortal(<div className="gx-support" style={{'--support-dock-height':String(dockHeight)+'px'} as React.CSSProperties}>
+    {!mobileDock&&triggerButton}
     <dialog ref={dialog} id="garciloga-support-panel" className="gx-support-panel" aria-labelledby="garciloga-support-title"
       aria-describedby="garciloga-support-intro"
       onClose={()=>setOpen(false)} onClick={event=>{
@@ -114,7 +128,8 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       </nav>
       <p className="gx-support-footnote">{words.footnote}</p>
     </dialog>
-  </div>,host);
+  </div>,host)}
+  </>;
 }
 
 function SupportIcon({kind}:{kind:'help'|'ticket'|'history'|'whatsapp'|'email'}){
