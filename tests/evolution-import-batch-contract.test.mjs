@@ -55,3 +55,30 @@ test('status receipts never expose emails, rows or a claim of execution',()=>{
  assert.match(sql,/fingerprint text not null/);
  assert.doesNotMatch(route,/return.*?staff/);
 });
+
+test('prepare and decide lock authorization rows before batch rows (deadlock regression)',()=>{
+ const names=['prepare','decide'];
+ for(const name of names){
+   const start=sql.indexOf('create function public.evolution_import_batch_'+name+'(');
+   const end=sql.indexOf('end $$;',start);
+   assert.ok(start>=0&&end>start,'missing '+name+' SQL body');
+   const body=sql.slice(start,end);
+   const firstAuthLock=body.indexOf('for share of p,m,o;');
+   const batchLock=body.indexOf('for update;');
+   assert.ok(firstAuthLock>=0&&batchLock>firstAuthLock,
+     name+' must lock membership BEFORE acquiring batch row');
+ }
+ const decide=sql.slice(sql.indexOf('create function public.evolution_import_batch_decide('));
+ assert.match(decide,/-- Recheck after lock/);
+});
+
+test('two-backend runner targets only localhost disposable PostgreSQL',()=>{
+ const runner=read('scripts/evolution-import-batch-parallel-postgres-check.mjs');
+ assert.match(runner,/evolution_import_disposable_/);
+ assert.match(runner,/localhost/);
+ assert.match(runner,/Promise\.all\(\[left,right\]\)/);
+ assert.match(runner,/LOCK_HELD/);
+ assert.match(runner,/40001/);
+ assert.match(runner,/audit\.trim\(\)\.split/);
+ assert.doesNotMatch(runner,/supabase\.co|execute_sql|apply_migration/);
+});
