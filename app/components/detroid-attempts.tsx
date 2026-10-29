@@ -5,6 +5,7 @@ import type {AttemptsCopy} from '../../lib/localization/detroid-attempts';
 import type {PersonalAttempts} from '../../lib/detroid/attempt-list';
 import {DetroidRequestError,readAttempts,type FlowProblem} from '../../lib/detroid/client';
 import DetroidAttemptRecords from './detroid-attempt-records';
+import {History, ArrowRight, Info} from 'lucide-react';
 
 export default function DetroidAttempts({currentId,locale,copy:t,onAccessLost}:{currentId:string|null;locale:Locale;copy:AttemptsCopy;onAccessLost:()=>void}){
  const [page,setPage]=useState<PersonalAttempts|null>(null),[before,setBefore]=useState<string|null>(null),[busy,setBusy]=useState(false),[problem,setProblem]=useState<FlowProblem|null>(null);
@@ -22,11 +23,14 @@ export default function DetroidAttempts({currentId,locale,copy:t,onAccessLost}:{
    if(kind==='access')onAccessLost();
   }finally{clearTimeout(timer);if(controller.current===abort){flight.current=false;setBusy(false);}}
  }
- return <section aria-labelledby={prefix+'-title'} aria-busy={busy}>
-  <h2 ref={heading} id={prefix+'-title'} tabIndex={-1}>{t.title}</h2><p>{t.notice}</p>
+ return <section className="detroid-attempts" aria-labelledby={prefix+'-title'} aria-busy={busy}>
+  <h2 className="detroid-visually-hidden" ref={heading} id={prefix+'-title'} tabIndex={-1}>{t.title}</h2>
+  <button className="detroid-history-action" type="button" disabled={busy} onClick={()=>void run(null)}>
+   <History size={20} aria-hidden="true"/><span>{page||problem?t.refresh:t.load}</span><ArrowRight size={18} aria-hidden="true"/>
+  </button>
+  <details className="detroid-attempts-notice"><summary><Info size={16} aria-hidden="true"/>{t.title}</summary><p>{t.notice}</p></details>
   {busy&&<p role="status" aria-live="polite">{t.loading}</p>}
   {problem&&<><p role="alert">{t.failed}</p><button type="button" disabled={busy} onClick={()=>void run(before)}>{t.retry}</button></>}
-  <button type="button" disabled={busy} onClick={()=>void run(null)}>{page||problem?t.refresh:t.load}</button>
   {page&&<><DetroidAttemptRecords attempts={page.attempts} currentId={currentId} locale={locale} copy={t}/>{page.nextCursor&&<button type="button" disabled={busy} onClick={()=>void run(page.nextCursor)}>{t.older}</button>}</>}
  </section>;
 }
