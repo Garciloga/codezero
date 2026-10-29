@@ -1,0 +1,95 @@
+[CmdletBinding()]
+param([switch]$Install)
+
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$repo = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$android = Join-Path $repo 'mobile\android'
+$gradleFile = Join-Path $android 'app\build.gradle.kts'
+$gradleText = Get-Content -Raw -Path $gradleFile
+if (-not $gradleText.Contains('versionName = "1.3.1"') -or
+    -not $gradleText.Contains('versionCode = 12') -or
+    -not (Test-Path (Join-Path $android 'app\src\main\res\drawable\ic_stat_garciloga.xml'))) {
+    throw 'El checkout actual no contiene los cambios Android 1.3.1 del PR #299.'
+}
+
+# Find Android SDK 36 without altering system-wide settings.
+$candidates = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT)
+if ($env:LOCALAPPDATA) {
+    $candidates += (Join-Path $env:LOCALAPPDATA 'Android\Sdk')
+}
+$sdk = $candidates | Where-Object {
+    $_ -and (Test-Path (Join-Path $_ 'platforms\android-36\android.jar')) -and
+    (Test-Path (Join-Path $_ 'build-tools\36.0.0'))
+} | Select-Object -First 1
+if (-not $sdk) {
+    throw 'Falta Android SDK Platform 36 o Build-tools 36.0.0. Instálalos en Android Studio > SDK Manager.'
+}
+$env:ANDROID_HOME = $sdk
+$env:ANDROID_SDK_ROOT = $sdk
+
+# Use an installed JDK 17 (or Android Studio's JBR compatible with Gradle 8.13).
+$javaCommand = Get-Command java.exe -ErrorAction SilentlyContinue
+if (-not $javaCommand -and -not ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe')))) {
+    $studioJbr = Join-Path $env:ProgramFiles 'Android\Android Studio\jbr'
+    if (Test-Path (Join-Path $studioJbr 'bin\java.exe')) {
+        $env:JAVA_HOME = $studioJbr
+    } else {
+        throw 'Falta Java/JDK. Instala Android Studio con JDK 17 o configura JAVA_HOME.'
+    }
+}
+
+Write-Host '[1/4] Revisando el branding de las notificaciones...' -ForegroundColor Cyan
+$node = Get-Command node.exe -ErrorAction SilentlyContinue
+if ($node) {
+    Push-Location $repo
+    try {
+        & node.exe --test 'tests/android-notification-branding.test.mjs'
+        if ($LASTEXITCODE -ne 0) { throw 'Falló la prueba de branding Android.' }
+    } finally { Pop-Location }
+} else {
+    Write-Warning 'Node.js no está disponible; se ejecutará la compilación y Android Lint.'
+}
+
+Write-Host '[2/4] Preparando el Gradle Wrapper oficial verificado...' -ForegroundColor Cyan
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $android 'tools\prepare-wrapper.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'No se pudo verificar el Gradle Wrapper.' }
+
+Write-Host '[3/4] Compilando APK debug 1.3.1 + Android Lint...' -ForegroundColor Cyan
+Push-Location $android
+try {
+    & (Join-Path $android 'gradlew.bat') '--no-daemon' ':app:assembleDebug' ':app:lintDebug'
+    if ($LASTEXITCODE -ne 0) { throw 'Gradle no terminó correctamente. No se publicó ningún APK.' }
+} finally { Pop-Location }
+
+$apk = Join-Path $android 'app\build\outputs\apk\debug\app-debug.apk'
+if (-not (Test-Path $apk)) { throw 'Gradle terminó sin generar el APK esperado.' }
+$downloads = Join-Path $env:USERPROFILE 'Downloads'
+if (-not (Test-Path $downloads)) { New-Item -ItemType Directory -Path $downloads | Out-Null }
+$dest = Join-Path $downloads 'Garciloga-Android-1.3.1-debug.apk'
+Copy-Item -Path $apk -Destination $dest -Force
+
+Write-Host '[4/4] APK generada y copiada:' -ForegroundColor Green
+Write-Host $dest
+Write-Host ('SHA-256: ' + (Get-FileHash -Path $dest -Algorithm SHA256).Hash)
+Write-Warning 'Es una APK debug. Para distribución pública, usa firma release y pruebas en un Android físico.'
+
+if ($Install) {
+    $adb = Get-Command adb.exe -ErrorAction SilentlyContinue
+    if (-not $adb) {
+        $adbPath = Join-Path $sdk 'platform-tools\adb.exe'
+        if (Test-Path $adbPath) { $adb = Get-Item $adbPath }
+    }
+    if (-not $adb) { throw 'APK compilada, pero falta adb. Instala Android SDK Platform-Tools.' }
+    $deviceLines = @(& $adb.Source devices)
+    $deviceCount = @($deviceLines | Where-Object { $_ -match '^[^\s]+\s+device$' }).Count
+    if ($deviceCount -ne 1) {
+        throw "APK compilada. Para instalar, conecta exactamente un teléfono autorizado por USB (detectados: $deviceCount)."
+    }
+    & $adb.Source install -r $dest
+    if ($LASTEXITCODE -ne 0) {
+        throw 'No se instaló la APK. Una firma diferente requiere recuperar la clave original; no desinstales ni borres datos automáticamente.'
+    }
+    Write-Host 'APK 1.3.1 instalada correctamente en el dispositivo conectado.' -ForegroundColor Green
+}
