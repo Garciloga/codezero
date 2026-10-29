@@ -2,10 +2,10 @@
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import LineIcon from './line-icon';
-import {activeDestination,navigationPath,type NavigationGroup} from '../../lib/orbit-navigation';
+import {activeDestination,navigationPath,orbitGroupIcon,type NavigationGroup} from '../../lib/orbit-navigation';
 import styles from './orbit-navigation.module.css';
 
-export function OrbitModule({group,active,path,accountKey,children}:{group:NavigationGroup;active:boolean;path:string;accountKey:string;children:React.ReactNode}){
+export function OrbitModule({group,active,path,accountKey,compact=false,onExpand,children}:{group:NavigationGroup;active:boolean;path:string;accountKey:string;compact?:boolean;onExpand?:()=>void;children:React.ReactNode}){
  const storageKey='garciloga.orbit.modules.v1:'+accountKey+':'+group.title;
  const [state,setState]=useState({key:storageKey,open:active});
  const open=state.key===storageKey?state.open:active;
@@ -14,9 +14,16 @@ export function OrbitModule({group,active,path,accountKey,children}:{group:Navig
  return <details className={'vivo-navigation-group '+styles.module} open={open}>
   <summary title={group.title} aria-label={group.title} data-active={active} onClick={event=>{
    // Summary click covers pointer, Enter and Space. Only this user action persists state.
-   event.preventDefault();const next=!open;setState({key:storageKey,open:next});
+   event.preventDefault();
+   if(compact&&window.matchMedia('(min-width: 901px)').matches){
+    setState({key:storageKey,open:true});
+    try{localStorage.setItem(storageKey,'1');}catch{}
+    onExpand?.();
+    return;
+   }
+   const next=!open;setState({key:storageKey,open:next});
    try{localStorage.setItem(storageKey,next?'1':'0');}catch{}
-  }}>{group.title}</summary>{children}
+  }}><span className={styles.groupIcon}><LineIcon kind={orbitGroupIcon(group.title)} size={20}/></span><span className={styles.groupLabel}>{group.title}</span></summary>{children}
  </details>;
 }
 export function OrbitContext({groups,path}:{groups:NavigationGroup[];path:string}){

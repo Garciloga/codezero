@@ -1,6 +1,6 @@
 "use client";
-import {orbitNavigation,activeDestination} from "../../lib/orbit-navigation";
-import {OrbitModule,OrbitContext} from "./orbit-navigation";
+import {orbitNavigation,activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
+import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
@@ -270,7 +270,7 @@ export default function VivoShell({
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}
             aria-expanded={!desktopCompact}>
-            <span aria-hidden="true">{desktopCompact ? "»" : "«"}</span>
+            <LineIcon kind={desktopCompact ? "expand-sidebar" : "collapse-sidebar"} size={20}/>
           </button>
           {org?.logo_version&&<img decoding="async" alt={org.name} width={64} height={64} style={{objectFit:"contain"}} src={`/api/company/${org.organization_id}/brand?kind=logo&v=${org.logo_version}`}/>}
           {org?.cover_version&&<img loading="lazy" decoding="async" alt="Imagen de compañía" width={220} height={80} style={{objectFit:"cover",maxWidth:"100%"}} src={`/api/company/${org.organization_id}/brand?kind=cover&v=${org.cover_version}`}/>}
@@ -326,7 +326,10 @@ export default function VivoShell({
               }
             }}>
               {groups.map((g) => (
-                <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")}>
+                <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
+                  setDesktopCompact(false);
+                  try{window.localStorage.setItem("garciloga.sidebar.compact.v1","0");}catch{}
+                }}>
                   {g.items.map(([label, href, icon]) => {
                     // A sub-page keeps its section highlighted unless another menu entry matches the address more closely.
                     const active=currentDestination?.item[1]===href;
@@ -338,7 +341,7 @@ export default function VivoShell({
                         href={href}
                         aria-current={active ? "page" : undefined}
                       >
-                        <LineIcon kind={icon} />
+                        <LineIcon kind={orbitItemIcon(label,icon)} />
                         <span>{label}</span>{href==="/news"&&read!==LATEST_RELEASE&&<span className="news-dot" aria-label="Hay novedades">●</span>}
                       </Link>
                     );
@@ -367,7 +370,6 @@ export default function VivoShell({
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1}>
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio"><span className="ox22-desktop-toolbar-label">ESPACIO DE TRABAJO</span>{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
-        <OrbitContext groups={groups} path={path}/>
         <PageMotion>{children}</PageMotion>
       </div>
       <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
