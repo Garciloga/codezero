@@ -1,0 +1,144 @@
+/*
+ * Garciloga · Orbit X · módulo premium transversal
+ * Shared private workspace only: does not restyle the public site, dialogs,
+ * the brand mark, graph edges, table data, or warning text semantics.
+ * Uses the current light/dark palette and never truncates actual content.
+ */
+html[data-design="vivo"] .vivo-content{
+  --oxp-text:var(--user-text,var(--vivo-text));
+  --oxp-muted:var(--user-muted,var(--vivo-muted));
+  --oxp-surface:var(--user-surface,var(--vivo-surface));
+  --oxp-accent:var(--user-accent,var(--vivo-primary));
+  --oxp-soft:var(--user-tint,var(--vivo-soft));
+  --oxp-stroke:color-mix(in srgb,var(--oxp-text) 16%,var(--oxp-surface));
+  --oxp-elevated:0 2px 8px color-mix(in srgb,var(--oxp-text) 6%,transparent),
+    0 17px 34px -24px color-mix(in srgb,var(--oxp-text) 26%,transparent);
+}
+/* Calm, reusable surfaces throughout Inicio, Personas, Equipos, Academia,
+   Mi ruta, Prisma, Analytics, Administración and Operación. */
+html[data-design="vivo"] .vivo-content :is(
+  .card,.gx-panel,.gx-kpi,.inicio-card,.inicio-kpi,.orbit-panel,.gx-dashboard-widget,
+  .gx-dashboard-settings,.published-course-card,.gx-mission,.g26-certificate-card,
+  .gx-route-node,.gx-command-person,.gx-destinations>a,.gx-executive-links>a
+){
+  min-width:0;
+  border:1px solid var(--oxp-stroke);
+  border-radius:18px;
+  box-shadow:var(--oxp-elevated);
+}
+/* Premium button hierarchy. Preserve inherited contrast tokens, state and behavior. */
+html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn,button[type="submit"].btn){
+  display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:44px;max-width:100%;padding:.65rem 1rem;
+  border-radius:13px;font-weight:700;line-height:1.35;
+  text-align:center;text-decoration:none;white-space:normal;overflow-wrap:normal;
+  transition:box-shadow .18s ease,filter .18s ease,background-color .18s ease,border-color .18s ease;
+}
+html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn):not(.secondary){
+  box-shadow:0 7px 21px -18px var(--oxp-accent);
+}
+html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn):is(:disabled,[aria-disabled="true"]){
+  opacity:.65;cursor:not-allowed;box-shadow:none;
+}
+html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn):hover:not(:disabled):not([aria-disabled="true"]){
+  box-shadow:0 9px 24px -18px var(--oxp-accent);
+}
+/* Form quality on legacy modules — do not change hidden, radio or checkbox inputs. */
+html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]):not([type="range"]):not([type="color"]):not([type="file"]),textarea,select){
+  min-width:0;max-width:100%;border-radius:12px;
+  border:1px solid var(--oxp-stroke);
+  font-size:inherit;line-height:1.4;
+  color:var(--oxp-text);background:var(--oxp-surface);
+}
+html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]):not([type="range"]),textarea,select):focus-visible{
+  border-color:var(--oxp-accent);outline:2px solid var(--oxp-accent);outline-offset:2px;
+}
+html[data-design="vivo"] .vivo-content :is(fieldset){
+  min-width:0;max-width:100%;
+  border-color:var(--oxp-stroke);border-radius:15px;
+}
+html[data-design="vivo"] .vivo-content :is(legend,label){overflow-wrap:break-word}
+/* Accessible native disclosure: substantive information is not removed. */
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget,.orbit-panel,.gx-mission) details:not(.detroid-journey details){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro){
+  min-width:0;border:1px solid var(--oxp-stroke);background:var(--oxp-surface);
+  border-radius:14px;padding:.25rem .9rem;margin:.6rem 0;
+}
+html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro)>summary{
+  display:flex;align-items:center;gap:.55rem;min-height:44px;
+  padding:.55rem .05rem;cursor:pointer;color:var(--oxp-text);
+  font-weight:700;line-height:1.35;font-size:.92rem;
+}
+html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro)[open]{
+  border-color:color-mix(in srgb,var(--oxp-accent) 34%,var(--oxp-stroke));
+}
+html[data-design="vivo"] .vivo-content :is(details.oxp-disclosure,details.oxp-intro)>:not(summary){
+  max-width:100%;min-width:0;overflow-wrap:break-word;
+}
+html[data-design="vivo"] .vivo-content .oxp-summary{
+  font-size:.9rem;line-height:1.5;color:var(--oxp-muted);
+}
+html[data-design="vivo"] .vivo-content .oxp-section-label{
+  display:inline-flex;align-items:center;gap:.4rem;
+  color:var(--oxp-accent);font-weight:750;letter-spacing:.1em;font-size:.76rem;
+}
+html[data-design="vivo"] .vivo-content .oxp-empty{
+  display:grid;justify-items:center;text-align:center;gap:.65rem;
+  border:1px solid var(--oxp-stroke);border-radius:18px;
+  background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--oxp-accent) 9%,transparent),transparent 70%),var(--oxp-surface);
+  padding:clamp(20px,4vw,34px);
+}
+html[data-design="vivo"] .vivo-content .oxp-empty svg{color:var(--oxp-accent)}
+html[data-design="vivo"] .vivo-content .oxp-empty p{max-width:42ch;font-size:.89rem;line-height:1.5;margin:0;color:var(--oxp-muted)}
+/* Compact responsive layouts: retain all tap targets and full values. */
+@media(max-width:900px){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{
+   grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;
+   padding-inline:max(9px,env(safe-area-inset-left,0px)) max(9px,env(safe-area-inset-right,0px));
+ }
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs>a{
+   min-height:52px;min-width:0;padding-inline:3px;
+ }
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs>a>span{
+   font-size:clamp(.69rem,2.9vw,.78rem);overflow-wrap:normal;word-break:normal;
+ }
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-menu-account .vivo-mobile-profile-shortcut{
+   display:flex;align-items:center;gap:10px;min-height:58px;text-decoration:none;
+   padding:8px;border:1px solid color-mix(in srgb,#fff 23%,transparent);
+   border-radius:14px;color:var(--vivo-sidebar-text,#fff);
+   background:color-mix(in srgb,#fff 7%,transparent);
+ }
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut .vivo-avatar{
+   width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;
+ }
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut .vivo-avatar img{width:100%;height:100%;object-fit:cover}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut>span{flex:1;display:grid;gap:2px;min-width:0}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut strong{font-size:.92rem;line-height:1.3}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut small{font-size:.75rem;color:var(--vivo-sidebar-muted)}
+ html[data-design="vivo"] .vivo-shell .vivo-mobile-profile-shortcut svg{flex:none}
+ html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget,.gx-mission,.published-course-card){
+   border-radius:17px;
+ }
+ html[data-design="vivo"] .vivo-content main.wrap > :is(h1,h2){
+   line-height:1.2;overflow-wrap:break-word;
+ }
+ html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card) :is(p,li){
+   font-size:clamp(.87rem,3.6vw,.97rem);line-height:1.5;overflow-wrap:break-word;
+ }
+ html[data-design="vivo"] .vivo-content :is(input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]),select,textarea){
+   font-size:16px;max-width:100%;
+ }
+ html[data-design="vivo"] .vivo-content .oxp-summary{font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-design="vivo"] .vivo-content :is(.btn,.gx-button,.inicio-btn){transition:none}
+}
+@media(forced-colors:active){
+ html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,details.oxp-disclosure,details.oxp-intro,.oxp-empty){border:1px solid CanvasText;box-shadow:none}
+ html[data-design="vivo"] .vivo-content .vivo-mobile-profile-shortcut{border:1px solid CanvasText}
+}
+@media print{
+ html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.inicio-card,.gx-dashboard-widget){box-shadow:none}
+}
