@@ -90,7 +90,7 @@ assert.equal(applied.status,0,applied.stderr);
 const privateFnPerm=await success("select has_function_privilege('authenticated','public.evolution_import_stage(uuid,uuid,uuid,uuid,text)','EXECUTE')");
 assert.equal(privateFnPerm.trim(),'f','Browser role must not execute stage RPC directly');
 await success(asOwner(qPrepare(BATCH)));
-await success(asOwner(qApprove(BATCH,'dddddddd-dddd-4ddd-8ddd-ddddddddddddda')));
+await success(asOwner(qApprove(BATCH,'dddddddd-dddd-4ddd-8ddd-ddddddddddda')));
 await denied(asService(qStage(BATCH,STAGE,STAFF)),'42501');
 await denied(asService(qStage(BATCH,STAGE,OWNER,approvedPayload+' ')),'22023');
 const [a,b]=await Promise.all([
@@ -110,8 +110,8 @@ const journal=await success("select string_agg(action||':'||revision,',' order b
 assert.equal(journal.trim(),'prepare:1,approve:2,stage:3,rollback:4');
 await denied(asService(qStage(BATCH,OTHER_ACTION)),'40001');
 await success(asOwner(qPrepare(BATCH2)));
-await success(asOwner(qApprove(BATCH2,'dddddddd-dddd-4ddd-8ddd-ddddddddddddb')));
-await success(asService(qStage(BATCH2,'dddddddd-dddd-4ddd-8ddd-ddddddddddddc')));
+await success(asOwner(qApprove(BATCH2,'dddddddd-dddd-4ddd-8ddd-dddddddddddb')));
+await success(asService(qStage(BATCH2,'dddddddd-dddd-4ddd-8ddd-dddddddddddc')));
 const id=await success("select canonical_batch_id::text from codezero_private.evolution_import_batches where batch_id="+quote(BATCH2));
 await success("update public.company_import_rows set state='queued' where batch_id="+quote(id.trim()));
 await denied(asService(qRollback(BATCH2,'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee')),'42501');
