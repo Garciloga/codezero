@@ -19,7 +19,7 @@ export function careerGPSLearningSuggestions(input:{
      !Array.isArray(input.draft.gaps)||input.draft.isHiringRecommendation!==false||
      input.draft.manualDecisionRequired!==true||!input.catalog||
      input.catalog.organizationId!==input.organizationId||
-     !Array.isArray(input.candidateActivityKeys)||input.candidateActivityKeys.length>100||
+     !Array.isArray(input.candidateActivityKeys)||input.candidateActivityKeys.length>500||
      new Set(input.candidateActivityKeys).size!==input.candidateActivityKeys.length||
      !input.candidateActivityKeys.every(validId))throw Error('CAREER_CATALOG_INVALID');
   input.catalog.assertCurrent(input.matrixRevision,input.catalogRevision);
