@@ -54,4 +54,5 @@ test('F3 Windows build: changes directory temporarily and reports BLOCKED on fai
  assert.match(ps,/finally \{ Pop-Location \}/);
  assert.match(ps,/function Fail-Build/);
  assert.match(ps,/Write-Output "PASS: \$apk"/);
+ assert.match(ps,/APK SHA-256: \$apkSha256/);
 });
