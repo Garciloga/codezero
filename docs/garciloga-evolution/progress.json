@@ -143,7 +143,7 @@
           "id": "F4-03",
           "name": "Escritura transaccional protegida por RLS",
           "status": "partial",
-          "note": "F4-03 bridge con PostgreSQL local stub PASS (20/20); implementado gate adicional que carga migración real 20261021113000_deferred_company_import.sql y funciones canónicas reales de cupos/permisos desde 20261008062034, con prerequisitos sintéticos en base Docker separada. 6/6 verificaciones de contrato PASS en V8; nuevo gate PostgreSQL real aún NO EJECUTADO. QA Supabase, RLS, HTTP y cola de invitaciones pendientes.",
+          "note": "SQL de staging canónico amplió transacción con vínculos privados org+fila canónica+team_id+external_employee_id+position_key publicado. Rechaza posición/equipo erróneos, evita duplicados, aborta íntegro y limpia vínculos en rollback pending. TypeScript valida posiciones, scripts preparados. QA/PG/E2E diferidos al final; PARCIAL.",
           "source": "Nuevo puente SQL aislado + API server-only + contratos + tests F4-03"
         },
         {
@@ -156,7 +156,7 @@
           "id": "F4-05",
           "name": "Interfaz Orbit X, auditoría y reversión",
           "status": "partial",
-          "note": "Interfaz Orbit X para preparar/consultar/aprobar/rechazar/anular intenciones, staging y reversión condicional, historial redactado de auditoría y estados responsive; control por banderas y archivos efímeros. QA/visual PC/Android y flujo real se realizarán al final. Hito PARCIAL."
+          "note": "Gestión Orbit X y auditoría, ahora resumen admin de vínculos por equipo/posición con grupos de 5+ y sin PII; consulta server-only con triple flag y SQL autorizado. Retención de claves externas solo en tabla privada. Faltan flujos y QA integral al final; PARCIAL."
         }
       ]
     },
@@ -363,6 +363,15 @@
       "qaPolicy": "DEFERRED BY USER until final integration. No Node test, Next build, RLS/PG checks, E2E PC/Android performed this cut.",
       "release": "PR DRAFT, no merge/deploy, SQL en docs, sin Supabase remoto/Stripe/pagos.",
       "totals": "11/25=44%, +0 pp, 8 parciales; F4-04 y F4-05 siguen parciales."
+    },
+    "increment19": {
+      "implementation": "SQL privado evolution_import_row_links con FKs a canonical company_import_rows y organization_teams y position_programs; mapeo verificado por SHA y team UUID; rollback cascada con control de completitud.",
+      "domain": "Adapter TS valida publishedPositionKeys del catálogo aprobado y prepara positionLinks internos, sin job title ni learning_position_key automáticos.",
+      "admin": "SQL summary GET server-only con autorización actual, triple gate OFF, grupos team/position solo si 5+; UI móvil muestra totales sin PII.",
+      "finalQA": "Pruebas de contrato y fixtures de importador canónico editadas y agregadas al PowerShell final. Por instrucción del usuario, NO SE EJECUTARON tests, DB, builds, QA o E2E en este corte.",
+      "confidential": "external_employee_id guardado exclusivamente en staging privado con RLS y sin grants a anon/authenticated; se elimina con rollback pending de canonical row.",
+      "release": "PR #293 DRAFT; sin merge, despliegue, Supabase remoto, Stripe, cuentas ni invitaciones.",
+      "milestones": "F4-03/F4-05 PARTIAL; 11/25 = 44%, +0 pp, 8 parciales."
     }
   }
 }
