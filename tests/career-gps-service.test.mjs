@@ -65,3 +65,18 @@ test('missing profiles, invalid clock and catalog failure are fail-closed',async
  assert.equal((await readOwnCareerGPS(session,{organizationId:'org_1',now},
   deps({readCatalog:async()=>{throw Error('DB_UNAVAILABLE')}}))).reason,'UNAVAILABLE');
 });
+
+test('personal scope uses only individual evidence without borrowing a company view',async()=>{
+ const individual=person();
+ individual.competencyView.context={kind:'individual',id:null};
+ const personalDeps=deps({
+   readPerson:async(s,user,scope)=>{assert.equal(s.user.id,user);assert.equal(scope,'personal');return individual;},
+   readCatalog:async(_s,scope)=>({organizationId:scope,matrixRevision:'matrix_1',
+     catalogRevision:'catalog_1',assertCurrent(){},resolve:()=>null}),
+ });
+ const personal=await readOwnCareerGPS(session,{organizationId:'personal',now},personalDeps);
+ assert.equal(personal.ok,true);assert.equal(personal.value.isHiringRecommendation,false);
+ const injected=await readOwnCareerGPS(session,{organizationId:'personal',now},
+   deps({readPerson:async()=>person()}));
+ assert.equal(injected.reason,'INVALID_EVIDENCE');
+});
