@@ -36,7 +36,7 @@ Requiere Docker Desktop y acceso a descargar/usar las imágenes `postgres:17` y 
 
 ## Evidencia y límites del corte
 
-- Lectura de fuente GitHub post-commit: **18/18 invariantes estáticas PASS**.
+- Lectura de fuente GitHub tras corrección del test de autorización: **15/15 comprobaciones estáticas PASS**. El contrato SQL revalida el rol cuatro veces (prepare, dos veces decide y read), y el test se actualizó para reflejarlo.
 - El programa ampliado pasó una comprobación sintáctica V8 después de adaptar las declaraciones de importación para inspección. **No** es ejecución del programa en PostgreSQL.
 - Se añadió regresión de contrato en `tests/evolution-import-batch-contract.test.mjs` para la nueva cobertura; suite de test de Node **NO EJECUTADA** todavía en checkout íntegro.
 - Se intentó obtener PostgreSQL desde `apt-get` en el entorno del asistente: falla DNS `deb.debian.org`; no hay binarios `psql`, `postgres`, Docker ni PGlite. **El nuevo gate SQL de idempotencia NO HA SIDO EJECUTADO**.
