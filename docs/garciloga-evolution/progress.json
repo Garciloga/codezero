@@ -136,7 +136,7 @@
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
           "status": "partial",
-          "note": "CAS de dos conexiones PostgreSQL 17 PASS aportado en captura anterior. Gate nuevo de idempotencia: reintento exacto, actionId alterado y 2 aprobaciones iguales simultáneas implementado y comando PowerShell creado; NO EJECUTADO todavía con PostgreSQL. Revisión migración/privilegios QA pendiente."
+          "note": "CAS concurrente PostgreSQL 17 PASS de versión anterior (captura usuario). Nueva corrección: SQL DDL BEGIN/COMMIT + prepare reintentable sin extender expiración, batchId estable obligatorio API, casos añadidos al comprobador. 10/10 aserciones de contrato en V8 aislado PASS; SQL modificado NO EJECUTADO aún en Postgres, faltan idempotencia real y revisión QA."
         },
         {
           "id": "F4-03",
@@ -281,6 +281,15 @@
       "production": "UNCHANGED, no merge/deploy, second approval feature flag OFF",
       "milestone": "F4-02 PARTIAL, 10/25 = 40%, +0 puntos",
       "contractFix": "Test de contrato actualizado para 4 verificaciones de autorización SQL (prepare 1, decide 2, read 1)."
+    },
+    "increment11": {
+      "code": "SQL de staging con BEGIN/COMMIT atómico que incluye CREATE FUNCTION y REVOKE; reintento de prepare conserva expiresAt original; API exige batchId estable y rechaza expiresAt del cliente.",
+      "tests": "10/10 casos de contrato extraídos del test GitHub, ejecutados en JS V8 aislado con asserts equivalentes: PASS. No equivale a node --test del repositorio.",
+      "postgres": "NOT RUN para SQL actual (la evidencia anterior de carrera PASS correspondió al SQL previo).",
+      "rollback": "SQL aún en docs, no convertido en migración ni instalado en QA.",
+      "noWrites": "No cuentas, invitaciones, Stripe, producción ni Supabase remoto.",
+      "next": "Ejecutar scripts/evolution-import-batch-docker.ps1 en PC para idempotencia y nueva carrera real; después revisar migración y privilegios.",
+      "progress": "40% (10/25) +0, F4-02 sigue partial."
     }
   }
 }
