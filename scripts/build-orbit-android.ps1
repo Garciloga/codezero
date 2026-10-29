@@ -78,6 +78,8 @@ try {
     if ($badgingText -notmatch '(?m)^application-debuggable\s*$') {
         Fail-Build 'APK is not debuggable; refusing a release artifact.'
     }
+    $apkSha256 = (Get-FileHash -LiteralPath $apk -Algorithm SHA256).Hash.ToLowerInvariant()
     Write-Output "PASS: $apk"
+    Write-Output "APK SHA-256: $apkSha256"
     Write-Output "QA package: $qaPackage — $qaVersion. No release signing, upload or deployment performed."
 } finally { Pop-Location }
