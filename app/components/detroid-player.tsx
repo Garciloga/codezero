@@ -57,8 +57,9 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
  return <section className="detroid-player" lang={locale} aria-busy={busy}>
   <header className="detroid-start-header">
     <span className="detroid-eyebrow"><Play size={15} aria-hidden="true"/>{({es:'SIMULACIONES',en:'SIMULATIONS',pt:'SIMULAÇÕES',fr:'SIMULATIONS'})[locale]}</span>
-    <h1>{t.heading}</h1>
-    <p>{t.intro}</p>
+    <h1>{attempt?t.heading:({es:'Convierte la teoría en experiencia',en:'Turn theory into experience',pt:'Transforme teoria em experiência',fr:'Transformez la théorie en expérience'})[locale]}</h1>
+    <p>{attempt?t.intro:({es:'Toma decisiones y desarrolla tus competencias a través de escenarios profesionales.',en:'Make decisions and develop your skills through professional scenarios.',pt:'Tome decisões e desenvolva suas competências em cenários profissionais.',fr:'Prenez des décisions et développez vos compétences à travers des scénarios professionnels.'})[locale]}</p>
+    {!attempt&&<details className="detroid-scenario-context"><summary>{({es:'Sobre este escenario',en:'About this scenario',pt:'Sobre este cenário',fr:'À propos de ce scénario'})[locale]}</summary><p>{t.heading}. {t.intro}</p></details>}
    </header>
   <DetroidAttempts currentId={attempt?.id??null} locale={locale} copy={t.attempts} onAccessLost={loseAccess}/>
   <p role="status" aria-live="polite">{busy?t.saving:confirmed?t.saved:''}</p>
