@@ -9,6 +9,7 @@ import DetroidJourney from './detroid-journey';
 import DetroidAnalysis from './detroid-analysis';
 import DetroidSubmission from './detroid-submission';
 import DetroidAttempts from './detroid-attempts';
+import {ArrowRight, Building2, Info, Play} from 'lucide-react';
 import './detroid-player.css';
 
 export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=false,chapter=1}:{initial:AttemptJourney|null;locale:Locale;copy:DetroidCopy;experienceEnabled?:boolean;chapter?:number}){
@@ -54,13 +55,24 @@ export default function DetroidPlayer({initial,locale,copy:t,experienceEnabled=f
  const message=problem==='retry'?t.retryNotice:problem==='conflict'?t.conflict:problem==='access'?t.access:problem==='invalid'?t.invalid:null;
  if(problem==='access')return <section className="detroid-player"><p role="alert">{t.access}</p><a href="/login">{t.login}</a></section>;
  return <section className="detroid-player" lang={locale} aria-busy={busy}>
-  <header><h1>{t.heading}</h1><p>{t.intro}</p></header>
+  <header className="detroid-start-header">
+    <span className="detroid-eyebrow"><Play size={15} aria-hidden="true"/>{({es:'SIMULACIONES',en:'SIMULATIONS',pt:'SIMULAÇÕES',fr:'SIMULATIONS'})[locale]}</span>
+    <h1>{t.heading}</h1>
+    <p>{t.intro}</p>
+   </header>
   <DetroidAttempts currentId={attempt?.id??null} locale={locale} copy={t.attempts} onAccessLost={loseAccess}/>
   <p role="status" aria-live="polite">{busy?t.saving:confirmed?t.saved:''}</p>
   {message&&<p role="alert">{message}</p>}
   {pending&&!busy&&<button type="button" onClick={()=>void run(pending)}>{t.retry}</button>}
   {needsReload&&attempt&&!busy&&<button type="button" onClick={()=>void run(null)}>{t.reload}</button>}
-  {!attempt?<form onSubmit={start}><fieldset disabled={blocked}><legend>{t.start}</legend><label htmlFor={prefix+'-company'}>{t.company}</label><input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/><button type="submit">{t.start}</button></fieldset></form>:<>
+  {!attempt?<form className="detroid-start-form" onSubmit={start}><fieldset disabled={blocked}>
+     <legend><span className="detroid-start-legend-icon"><Building2 size={24} aria-hidden="true"/></span><span>{t.start}</span></legend>
+     <p className="detroid-start-description">{({es:'Define el nombre de tu empresa simulada y prepárate para el reto.',en:'Name your simulated company and get ready for the challenge.',pt:'Defina o nome da sua empresa simulada e prepare-se para o desafio.',fr:'Nommez votre entreprise simulée et préparez-vous au défi.'})[locale]}</p>
+     <label className="detroid-start-label" htmlFor={prefix+'-company'}>{t.company}</label>
+     <input id={prefix+'-company'} value={company} onChange={event=>setCompany(event.target.value)} required maxLength={80}/>
+     <p className="detroid-start-hint"><Info size={16} aria-hidden="true"/>{({es:'Puedes utilizar un nombre real o inventado.',en:'You can use a real or fictional name.',pt:'Você pode usar um nome real ou inventado.',fr:'Vous pouvez choisir un nom réel ou fictif.'})[locale]}</p>
+     <button className="detroid-start-button" type="submit"><span>{t.start}</span><ArrowRight size={20} aria-hidden="true"/></button>
+    </fieldset></form>:<>
    <a href={'/detroid?attempt='+encodeURIComponent(attempt.id)}>{t.resumeLink}</a>
    {experienceEnabled&&<p><a href={'/detroid/experiencia?attempt='+encodeURIComponent(attempt.id)}>Prisma · {({es:'Ver mi experiencia',en:'View my experience',pt:'Ver minha experiência',fr:'Voir mon expérience'})[locale]}</a></p>}
    <DetroidJourney key={attempt.id+':'+attempt.revision} journey={attempt} company={attempt.company} labels={t.journey} lang={locale}/>
