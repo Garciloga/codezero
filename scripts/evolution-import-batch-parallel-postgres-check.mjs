@@ -183,10 +183,10 @@ const identicalAudit=ok(await run(
 assert.equal(identicalAudit.trim().split('\n').length,2,'two identical concurrent calls must append ONE approval');
 assert.match(identicalAudit,/prepare:1/);
 assert.match(identicalAudit,/approve:2/);
-console.log('REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS (exact retries unchanged, mismatched action IDs 23505, concurrent identical approvals 1 event)');
 
 await denied(role(STAFF,"select public.evolution_import_batch_read('"+ORG+"','"+BATCH+"');"),'42501','staff cannot read');
 await denied(role(OWNER,"select public.evolution_import_batch_read('"+ORG_B+"','"+BATCH+"');"),'42501','cross-tenant cannot read');
 await denied(role(OWNER,"update codezero_private.evolution_import_batches set status='rejected'"),'42501','no direct DML');
+console.log('REAL_POSTGRES_IMPORT_IDEMPOTENCY: PASS (exact retries unchanged, mismatched action IDs 23505, concurrent identical approvals 1 event)');
 console.log('REAL_POSTGRES_TWO_CONNECTION_CAS: PASS (1 approved, 1 SQLSTATE 40001, 2 audited events)');
 console.log('Disposable local DB remains for manual inspection; never run against remote or production.');
