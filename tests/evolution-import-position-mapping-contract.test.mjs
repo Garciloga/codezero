@@ -47,7 +47,7 @@ test('exact SQL canonical row ID, tenant, team UUID and email are checked before
 });
 
 test('rollback cascades private links only for complete, unqueued canonical staging',()=>{
- assert.match(bridge,/canonical_row_id uuid not null references public\.company_import_rows\(id\) on delete cascade/);
+ assert.match(bridge,/canonical_row_id uuid not null references public\.company_import_rows\(id\)\s+on delete cascade/);
  assert.match(bridge,/state<>'pending' or invitation_id is not null/);
  assert.match(bridge,/IMPORT_POSITION_MAPPING_CHANGED/);
  assert.match(bridge,/delete from public\.company_import_rows/);
