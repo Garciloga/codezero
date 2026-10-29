@@ -88,7 +88,7 @@ export default function ImportPreviewClient({organizationId}:{organizationId:str
     }catch{
       setMessage('No se pudo procesar el archivo. Comprueba que esté en UTF-8 y vuelve a intentarlo.');
     }finally{
-      // No file or raw employee row is persisted in React state or localStorage.
+      // File bytes and employee rows are not persisted in state or browser storage.
       setBusy(false);
     }
   }
