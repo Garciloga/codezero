@@ -1,5 +1,6 @@
 'use client';
 
+import {comparisonRows,comparisonMetricBars,type ComparisonFilter} from './comparison-view-model';
 import {useEffect,useId,useState} from 'react';
 import type {Locale} from '../../../../lib/localization/shared';
 import {comparisonPage,validComparison,type ComparisonView,
@@ -34,6 +35,15 @@ function ObservedConsequences({outcome,t,heading,number}:{
  </section>;
 }
 
+function MetricComparison({row,label,t,number}:{row:SavedComparison['metrics'][number];label:string;t:ComparisonCopy;number:Intl.NumberFormat}){
+ const bars=comparisonMetricBars(row.left,row.right);
+ const sides=bars?[{key:'left',label:t.left,value:row.left,bar:bars.left},{key:'right',label:t.right,value:row.right,bar:bars.right}]:[];
+ return <article className={styles.metricCard}><h4>{label}</h4><p className={styles.metricDelta}>{t.difference}: <strong>{row.difference>0?'+':''}{number.format(row.difference)}</strong></p>
+  {bars&&<div className={styles.metricBars} role="img" aria-label={label+': '+t.left+' '+number.format(row.left)+'; '+t.right+' '+number.format(row.right)}>{sides.map(side=><div className={styles.metricBarRow} key={side.key}><span>{side.label}</span><div className={styles.metricPlot}><span className={styles.metricZero}/><i data-side={side.key} style={{left:side.bar.left+'%',width:side.bar.width+'%'}}/></div><strong>{number.format(side.value)}</strong></div>)}</div>}
+  <small>{t.metricScale}</small>
+ </article>;
+}
+
 /** Consumes ONLY redacted presentSavedComparison DTO (Front 1).
  * The raw comparison engine result includes free-text reasons and MUST NEVER
  * reach this component or be serialized to the browser.
@@ -43,12 +53,14 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
 }){
  const t=copyForComparison(locale), headingId=useId();
  const [pageIndex,setPageIndex]=useState(0);
+ const [filter,setFilter]=useState<ComparisonFilter>('all');
  const result=view.kind==='ready'&&view.source==='authorized_personal_comparison'&&
   validComparison(view.comparison)?view.comparison:null;
  const key=result?[result.scenario,result.version,result.left.id,result.left.revision,
   result.right.id,result.right.revision].join(':'):'';
- useEffect(()=>setPageIndex(0),[key]);
- const page=result?comparisonPage(result.nodes,pageIndex):null;
+ useEffect(()=>{setPageIndex(0);setFilter('all');},[key]);
+ const filtered=result?comparisonRows(result.nodes,filter):[];
+ const page=result?comparisonPage(filtered,pageIndex):null;
  const state=view.kind==='loading'?t.loading:view.kind==='empty'?t.empty:
   view.kind==='error'?t.error:view.kind==='denied'?t.denied:
   view.kind==='unavailable'?t.unavailable:t.invalid;
@@ -66,8 +78,12 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
     <p><span>{t.left}</span><strong>{result.left.id}</strong><small>{t.revision}: {result.left.revision}</small></p>
     <p><span>{t.right}</span><strong>{result.right.id}</strong><small>{t.revision}: {result.right.revision}</small></p>
    </div>
+   <section className={styles.routeSummary} aria-label={t.routeSummary}>
+    {[[t.sharedNodes,result.summary.sharedNodes],[t.changedNodes,result.summary.changedChoices],[t.routeOnlyNodes,result.summary.leftOnlyNodes+result.summary.rightOnlyNodes]].map(([label,value])=><article key={label}><span>{label}</span><strong>{value}</strong></article>)}
+   </section>
    <section className={styles.section} aria-label={t.outcomes}>
     <h3>{t.outcomes}</h3>
+    <div className={styles.metricGrid}>{result.metrics.map(row=><MetricComparison key={row.metric} row={row} label={metric(row.metric)} t={t} number={number}/>)}</div>
     {result.metrics.length?<div className={styles.tableScroll} tabIndex={0} role="region" aria-label={t.outcomes}>
      <table><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.left}</th>
       <th scope="col">{t.right}</th><th scope="col">{t.difference}</th></tr></thead>
@@ -88,6 +104,9 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
     <div className={styles.sectionHeading}><h3>{t.decisions}</h3>
      <p role="status" aria-live="polite">{t.page} {page.page+1} {t.of} {page.pageCount} · {page.total}</p>
     </div>
+    <div className={styles.filters} role="group" aria-label={t.filterTitle}>
+     {([['all',t.allNodes],['changed',t.changedNodes],['route_only',t.routeOnlyNodes]] as const).map(([value,label])=><button type="button" key={value} aria-pressed={filter===value} onClick={()=>{setFilter(value);setPageIndex(0);}}>{label}</button>)}
+    </div>
     {page.rows.length?<ol className={styles.decisionList} start={page.start+1}>{page.rows.map(row=>
      <li key={row.node}><article className={styles.decisionCard}>
       <div className={styles.decisionHeading}><h4>{row.title}</h4>
@@ -105,7 +124,7 @@ export default function SavedAttemptComparison({view,locale,metricNames}:{
        <ObservedConsequences outcome={row.consequences.left} heading={t.left} t={t} number={number}/>
        <ObservedConsequences outcome={row.consequences.right} heading={t.right} t={t} number={number}/>
       </div>
-     </article></li>)}</ol>:<p>{t.noDecisions}</p>}
+     </article></li>)}</ol>:<p role="status">{t.noMatchingNodes}</p>}
     {page.pageCount>1&&<div className={styles.pageControls} role="group" aria-label={t.decisions}>
      <button type="button" disabled={page.page===0} onClick={()=>setPageIndex(page.page-1)}>{t.previous}</button>
      <button type="button" disabled={page.page+1>=page.pageCount} onClick={()=>setPageIndex(page.page+1)}>{t.next}</button>

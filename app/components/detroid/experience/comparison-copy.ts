@@ -2,6 +2,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 
 export const comparisonCopy = {
   es: {
+    routeSummary:'Resumen descriptivo de rutas',sharedNodes:'Nodos compartidos',changedNodes:'Elecciones distintas',routeOnlyNodes:'Solo una ruta',filterTitle:'Filtrar decisiones conocidas',allNodes:'Todas las decisiones',noMatchingNodes:'No hay decisiones conocidas para este filtro.',metricScale:'Escala visual compartida solo por este indicador; cero en el centro. No es una puntuación de éxito.',
     reasonChanged:'Cambió la justificación (texto privado oculto)',reasonUnchanged:'Justificación sin cambios (texto privado oculto)',observedConsequences:'Efectos diferidos observados',observedAt:'Observado en decisión',reasonsRedacted:'Las justificaciones escritas se ocultan por privacidad. Solo se muestra si cambiaron.',
     title:'Comparador de intentos', subtitle:'Contrasta dos recorridos terminados del mismo escenario y versión.',
     loading:'Cargando comparación autorizada…', empty:'Todavía no hay dos intentos disponibles para comparar.',
@@ -24,6 +25,7 @@ export const comparisonCopy = {
     noRanking:'No se asignan ganadores ni se infiere idoneidad profesional.',
   },
   en: {
+    routeSummary:'Descriptive route summary',sharedNodes:'Shared nodes',changedNodes:'Different choices',routeOnlyNodes:'One route only',filterTitle:'Filter known decisions',allNodes:'All decisions',noMatchingNodes:'No known decisions match this filter.',metricScale:'Shared visual scale for this metric only; zero at the center. Not a success score.',
     reasonChanged:'Reasoning changed (private text hidden)',reasonUnchanged:'Reasoning unchanged (private text hidden)',observedConsequences:'Observed delayed effects',observedAt:'Observed at decision',reasonsRedacted:'Written reasoning is withheld for privacy. Only the change indicator is shown.',
     title:'Attempt comparison', subtitle:'Contrast two completed routes from the same scenario and version.',
     loading:'Loading authorized comparison…', empty:'Two attempts are not available for comparison yet.',
@@ -46,6 +48,7 @@ export const comparisonCopy = {
     noRanking:'No winner or professional suitability is inferred.',
   },
   pt: {
+    routeSummary:'Resumo descritivo dos percursos',sharedNodes:'Nós compartilhados',changedNodes:'Escolhas diferentes',routeOnlyNodes:'Apenas um percurso',filterTitle:'Filtrar decisões conhecidas',allNodes:'Todas as decisões',noMatchingNodes:'Nenhuma decisão conhecida neste filtro.',metricScale:'Escala visual compartilhada apenas neste indicador; zero no centro. Não é pontuação de sucesso.',
     reasonChanged:'Justificativa alterada (texto privado oculto)',reasonUnchanged:'Justificativa sem mudanças (texto privado oculto)',observedConsequences:'Efeitos tardios observados',observedAt:'Observado na decisão',reasonsRedacted:'Justificativas escritas são ocultadas por privacidade. Apenas a mudança é indicada.',
     title:'Comparação de tentativas', subtitle:'Compare dois percursos concluídos do mesmo cenário e versão.',
     loading:'Carregando comparação autorizada…', empty:'Ainda não há duas tentativas disponíveis para comparar.',
@@ -68,6 +71,7 @@ export const comparisonCopy = {
     noRanking:'Não há vencedores nem inferências sobre aptidão profissional.',
   },
   fr: {
+    routeSummary:'Résumé descriptif des parcours',sharedNodes:'Nœuds communs',changedNodes:'Choix différents',routeOnlyNodes:'Un seul parcours',filterTitle:'Filtrer les décisions connues',allNodes:'Toutes les décisions',noMatchingNodes:'Aucune décision connue pour ce filtre.',metricScale:'Échelle visuelle commune à cet indicateur uniquement ; zéro au centre. Aucun score de réussite.',
     reasonChanged:'Justification modifiée (texte privé masqué)',reasonUnchanged:'Justification inchangée (texte privé masqué)',observedConsequences:'Effets différés observés',observedAt:'Observé à la décision',reasonsRedacted:'Les justifications écrites sont masquées. Seul le changement est indiqué.',
     title:'Comparateur de tentatives', subtitle:'Comparez deux parcours terminés du même scénario et de la même version.',
     loading:'Chargement de la comparaison autorisée…', empty:'Deux tentatives ne sont pas encore disponibles.',

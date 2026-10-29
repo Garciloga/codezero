@@ -1,0 +1,74 @@
+{
+  "date": "2026-10-28",
+  "timezone": "America/Mexico_City",
+  "branch": "feat/orbit-x-integral-20261028",
+  "parent": "9e78ad3fdc4f97dec3762e845fea33e902c14473",
+  "codeSha": "ea179d941cb653057e4845f772097eabb3dc9742",
+  "mainObserved": "59387850a9ace2fa2a8c97e5a95df7294fa77a31",
+  "checks": {
+    "nodeDirected": {
+      "status": "PASS",
+      "pass": 163,
+      "fail": 0,
+      "skip": 0,
+      "new": 5
+    },
+    "teamModuleIsolated": {
+      "status": "PASS",
+      "pass": 11,
+      "SSR": 8,
+      "ReactDOM": 3
+    },
+    "syntaxAndImports": {
+      "status": "PASS",
+      "typedFiles": 7
+    },
+    "cssModules": {
+      "status": "PASS",
+      "references": 20,
+      "tsxFiles": 6
+    },
+    "scriptSyntax": "PASS",
+    "whitespace": "PASS",
+    "progressInventoryConsistency": "PASS",
+    "fullBuildAndSemanticTypecheck": "BLOCKED",
+    "realSessionsRPCAndRLS": "NOT_RUN",
+    "screenshotsNativeBrowserAndAPK": "BLOCKED"
+  },
+  "sourceSha256": {
+    "app/teams/[organizationId]/page.tsx": "79a8caefe9695b866af61ca9a32972d56de4c8d3a702e9be8590ac4d44423c47",
+    "app/components/experience/orbit-team-hub.tsx": "fe6489de2a4ef70bb4e3c2e72eb542ed37ba02636f697d29edcd6aedaec60696",
+    "app/components/experience/team-peer-visibility-control.tsx": "a14a3a659492759a1e68268e568b8f77a74d005cb86d90ce6d35e4d382872633",
+    "app/components/experience/peer-progress-section.tsx": "28182a825408601f2528ed1060412138f827ebcaf5a6359a5ad00451a50261cc",
+    "app/components/experience/team-sharing.module.css": "ace0eb7d1f926cd80604c1f262a62c847c0e8f8e8b6d40cef5c539fe80ae4b1d",
+    "app/components/vivo-shell.tsx": "ab94aa504efb50f67ebca78ee6032b28bad1f39094eca8deb485afe237c39871",
+    "app/components/mobile-tabs.tsx": "6f8f5fe49966b43e9543a2c5c5ac7f1f079de27caac203c90f895e05137f8a31",
+    "lib/orbit-team-hub.ts": "57d6980ce27d1c50c8f830edddbac98a32abb810e2b5810ad72c611c89a06ba5"
+  },
+  "implementation": {
+    "catalogVersion": 1,
+    "implemented": 29,
+    "partial": 6,
+    "missing": 3,
+    "total": 38,
+    "coveragePercent": 76.3,
+    "limits": "Unweighted code checkpoint count; neither hours nor integrated acceptance. Retrospective baseline established now."
+  },
+  "legacyVerification": {
+    "verified": 19,
+    "total": 50,
+    "percentage": 38
+  },
+  "limits": [
+    "Organization guard, visibility options, peer reader and fetch substituted in QA",
+    "No real session or remote query/write",
+    "ReactDOM/LinkeDOM fixture has no native layout; no Android validation",
+    "No integrated Next build or target lockfile compatibility claim"
+  ],
+  "productionChanged": false,
+  "remoteSupabaseChanged": false,
+  "migrationsChanged": false,
+  "billingChanged": false,
+  "publicAPKReplaced": false,
+  "mergeOrDeploy": false
+}

@@ -1,22 +1,28 @@
-import { redirect } from "next/navigation";
-import { requireOrganization } from "../../../lib/organization-server";
-export default async function TeamHome({
-  params,
-  searchParams,
-}: {
-  params: Promise<{ organizationId: string }>;
-  searchParams: Promise<{ result?: string }>;
-}) {
-  const { organizationId } = await params;
-  const d = await requireOrganization(organizationId, [
-    "owner",
-    "admin",
-    "manager",
-    "supervisor",
-    "learner",
-  ]);
-  const { result } = await searchParams;
-  redirect(
-    `/teams/${organizationId}/${d.own.role === "learner" ? "tasks" : "people"}${result ? "?result=" + encodeURIComponent(result) : ""}`,
-  );
+import {Suspense} from 'react';
+import {requireOrganization} from '../../../lib/organization-server';
+import {controllablePeerTeams} from '../../../lib/team-peer-visibility-server';
+import LocalizedContent from '../../components/localization/server';
+import OrbitTeamHub from '../../components/experience/orbit-team-hub';
+import TeamPeerVisibilityControl from '../../components/experience/team-peer-visibility-control';
+import PeerProgressSection from '../../components/experience/peer-progress-section';
+import styles from '../../components/orbit-surface.module.css';
+
+/** Stable historical URL now hosts the module; child tools keep their routes. */
+export default async function TeamHome({params,searchParams}:{
+ params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string}>;
+}){
+ const {organizationId}=await params;
+ const d=await requireOrganization(organizationId,['owner','admin','manager','supervisor','learner']);
+ const query=await searchParams;
+ const own=d.people.find(person=>person.user_id===d.user.id);
+ const management=['owner','admin','manager','supervisor'].includes(d.own.role);
+ let sharing:Awaited<ReturnType<typeof controllablePeerTeams>>=[];
+ if(management){try{sharing=await controllablePeerTeams(d,organizationId);}catch{/* Unavailable controls never grant access. */}}
+ const controls=management?<section className={styles.panel} aria-label="Visibilidad entre compañeros">
+  {sharing.length?<TeamPeerVisibilityControl key={d.user.id+':'+organizationId} organizationId={organizationId} options={sharing}/>:<p role="status">No hay controles de visibilidad disponibles para mostrar.</p>}
+ </section>:null;
+ return <LocalizedContent><OrbitTeamHub organizationId={organizationId} organizationName={d.organization.name} role={d.own.role}
+  own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
+  result={typeof query.result==='string'?query.result:undefined} controls={controls}
+  peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/></LocalizedContent>;
 }

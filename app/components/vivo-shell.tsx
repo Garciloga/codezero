@@ -1,4 +1,6 @@
 "use client";
+import {orbitNavigation,activeDestination} from "../../lib/orbit-navigation";
+import {OrbitModule,OrbitContext} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
@@ -62,6 +64,9 @@ export default function VivoShell({
   authenticated,
   roleTrainingActive=false,
   academyLinks={workshops:false,courses:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false},
+  prismaActive=false,
+  prismaExperienceActive=false,
+  prismaAcademyActive=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -75,6 +80,9 @@ export default function VivoShell({
   authenticated: boolean;
   roleTrainingActive?:boolean;
   academyLinks?:{workshops:boolean;courses:boolean;courseAssignments?:boolean;playbooks?:boolean;league?:boolean;ecosystem?:boolean};
+  prismaActive?:boolean;
+  prismaExperienceActive?:boolean;
+  prismaAcademyActive?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -162,7 +170,7 @@ export default function VivoShell({
   const team = role && (role !== "learner" || org?.can_view_teams),
     company = role === "owner" || role === "admin";
   const home = "/inicio";
-  const groups = [
+  const legacyGroups = [
     ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning']]:[])]}] : []),
     {
       title: "YO APRENDO",
@@ -229,6 +237,16 @@ export default function VivoShell({
       ],
     },
   ];
+  const groups=orbitNavigation(legacyGroups,[
+    ...(org?[["Panel de equipos",base,"people"]]:[]),
+    ["Centro de análisis","/analytics","learning"],
+    ["Notificaciones","/notifications","help"],
+    ["Descargas móviles","/descargas","help"],
+    ...(prismaActive?[["Panel Prisma","/detroid","learning"],["Capítulos y escenarios","/detroid/capitulos","learning"]]:[]),
+    ...(prismaExperienceActive?[["Árbol, retrospectivas y comparador","/detroid/experiencia","learning"]]:[]),
+    ...(prismaAcademyActive?[["Evidencia académica Prisma","/detroid/academia","certificate"]]:[]),
+  ]);
+  const currentDestination=activeDestination(groups,path);
   const scopes = {
     owner: "Ves toda la organización, incluida la facturación.",
     admin: "Ves toda la organización. Sin acceso a facturación.",
@@ -289,12 +307,10 @@ export default function VivoShell({
                   (event.target as Element).closest("a") && menu.current) menu.current.open = false;
             }}>
               {groups.map((g) => (
-                <details className="vivo-navigation-group" key={g.title} open={g.title === "YO APRENDO" || g.items.some(([,href])=>path===href||path.startsWith(href+"/"))}>
-                  <summary title={g.title} aria-label={g.title}>{g.title}</summary>
+                <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")}>
                   {g.items.map(([label, href, icon]) => {
                     // A sub-page keeps its section highlighted unless another menu entry matches the address more closely.
-                    const nested = (h: string) => !h.includes("#") && h !== "/" && path.startsWith(h + "/");
-                    const active = !href.includes("#") && (path === href || (nested(href) && !groups.some(group => group.items.some(([, other]) => other !== href && (other === path || (nested(other) && other.length > href.length))))));
+                    const active=currentDestination?.item[1]===href;
                     return (
                       <Link
                         prefetch={false}
@@ -308,7 +324,7 @@ export default function VivoShell({
                       </Link>
                     );
                   })}
-                </details>
+                </OrbitModule>
               ))}
               <div className="vivo-mobile-menu-account">
                 <span translate="no">{name}</span>
@@ -328,12 +344,14 @@ export default function VivoShell({
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1}>
         <div className="vivo-toolbar">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /></div>
+        <OrbitContext groups={groups} path={path}/>
         <PageMotion>{children}</PageMotion>
       </div>
-      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} />
+      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} />
     </div>
   );
 }
+
 
 
 

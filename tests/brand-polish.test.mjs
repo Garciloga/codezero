@@ -6,16 +6,27 @@ const read = (path) => fs.readFileSync(new URL('../' + path, import.meta.url), '
 const layer = read('app/garciloga-pulido-20261021.css');
 const declared = layer.replace(/\/\*[\s\S]*?\*\//g, '');
 
-// Public marketing sheets (#160–#162) come after but only style public pages; among app-wide layers, polish stays last.
+// The later P0 experience layer is opt-in to authenticated surfaces.
 const PUBLIC_ONLY = /^public-[a-z-]+-\d{8}\.css$/;
-test('the polish layer is the last app-wide sheet globals.css imports', () => {
-  const imports = [...read('app/globals.css').matchAll(/@import "\.\/([^"]+)";/g)].map((m) => m[1]);
-  assert.equal(imports.filter((f) => !PUBLIC_ONLY.test(f)).at(-1), 'garciloga-pulido-20261021.css');
-  for (const f of imports.slice(imports.indexOf('garciloga-pulido-20261021.css') + 1)) {
-    assert.match(f, PUBLIC_ONLY, f + ' after the polish layer must be a public-only sheet');
-    const rules = read('app/' + f).replace(/\/\*[\s\S]*?\*\//g, '').match(/^[^{}@]+(?=\{)/gm) ?? [];
-    for (const r of rules.filter((x) => x.trim().startsWith('html'))) assert.match(r, /\.(public|editorial|company-public)/, f + ': ' + r.trim().slice(0, 80));
+const EXPERIENCE_LAYER = 'garciloga-experience-p0.css';
+test('brand polish precedes public styles and the opt-in P0 experience layer', () => {
+  const imports = [...read('app/globals.css').matchAll(/@import "\.\/([^"]+)";/g)].map(m=>m[1]);
+  const polish=imports.indexOf('garciloga-pulido-20261021.css');
+  const experience=imports.indexOf(EXPERIENCE_LAYER);
+  assert.ok(polish>imports.indexOf('tactile-system-20261011.css'));
+  assert.equal(experience,imports.length-1,'P0 experience remains last');
+  assert.ok(polish<experience,'approved brand polish remains loaded');
+  for(const f of imports.slice(polish+1,experience)){
+    assert.match(f,PUBLIC_ONLY,'only public-only layers can sit between brand polish and opt-in experience');
+    const rules=read('app/'+f).replace(/\/\*[\s\S]*?\*\//g,'').match(/^[^{}@]+(?=\{)/gm)??[];
+    for(const r of rules.filter(x=>x.trim().startsWith('html')))assert.match(r,/\.(public|editorial|company-public)/,f+': '+r.trim().slice(0,80));
   }
+  const experienceCss=read('app/'+EXPERIENCE_LAYER);
+  assert.match(experienceCss,/:where\(\.gx-home,\.detroid-player,\.mobile-lab-page\)/);
+  assert.match(experienceCss,/\.gx-home \.gx-function-card/);
+  assert.match(experienceCss,/\.detroid-player/);
+  assert.match(experienceCss,/\.mobile-lab-page/);
+  assert.doesNotMatch(experienceCss,/(?:^|\n)\s*(?:html|body|:root)\s*\{/,'P0 must not redefine app-wide roots');
 });
 
 test('only transform and box-shadow animate, and reveals never start transparent', () => {

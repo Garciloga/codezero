@@ -1,8 +1,9 @@
 'use client';
 import {useState} from 'react';
+import styles from './team-sharing.module.css';
 import type {VisibilityOption} from '../../../lib/team-peer-visibility-server';
 
-export default function TeamPeerVisibilityControl({
+function VisibilityControls({
  organizationId,options,
 }:{organizationId:string;options:VisibilityOption[]}){
  const [items,setItems]=useState(options);
@@ -24,7 +25,7 @@ export default function TeamPeerVisibilityControl({
    finally {setBusy(null);}
  }
  if(!options.length)return null;
- return <section className="gx-sharing-admin" aria-labelledby="gx-sharing-title">
+ return <section className={"gx-sharing-admin "+styles.controls} aria-labelledby="gx-sharing-title">
    <h2 id="gx-sharing-title">Tarjetas de progreso entre compañeros</h2>
    <p>Apagadas por defecto. Cada equipo verá solo foto y porcentaje; nunca decisiones, árbol Prisma, evidencia ni resultados detallados. Puedes desactivarlo de nuevo.</p>
    <ul>{items.map(team=><li key={team.id}>
@@ -38,4 +39,12 @@ export default function TeamPeerVisibilityControl({
    </li>)}</ul>
    <p role="status" aria-live="polite">{notice}</p>
  </section>;
+}
+
+
+/** Reset transient state when the server changes the authorized scope/options.
+ * Responses belonging to the previous mounted scope cannot update the new one. */
+export default function TeamPeerVisibilityControl(props:{organizationId:string;options:VisibilityOption[]}){
+ const revision=JSON.stringify([props.organizationId,props.options.map(team=>[team.id,team.name,team.enabled])]);
+ return <VisibilityControls key={revision} {...props}/>;
 }

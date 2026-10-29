@@ -35,3 +35,18 @@ test("catalog and detail routes share the learning dictionary", () => {
   assert.equal(messageSection("/courses/customer-success"), "learning");
   assert.equal(messageSection("/growth/mobility"), "learning");
 });
+
+test("Analytics routes use their own localized client bundle rather than the public or learning catalog",()=>{
+  for(const route of ["/analytics","/analytics/heatmap","/analytics/mobility","/analytics/trends","/analytics/reports"]){
+    assert.equal(messageSection(route),"analytics",route);
+  }
+  const groups=script.match(/analytics:\[([^\]]+)\]/)?.[1]??"";
+  for(const component of ["orbit-heatmap.tsx","orbit-mobility.tsx","orbit-activity-charts.tsx","orbit-business-trends.tsx","orbit-chart.tsx"]){
+    assert.ok(groups.includes(component),component+" must contribute authored client strings");
+  }
+  assert.ok(script.includes("ANALYTICS_DTO_LABELS"));
+  assert.match(script,/if\(group==='analytics'\)/);
+  const api=readFileSync("app/api/localization/section/route.ts","utf8");
+  assert.ok(api.includes("'analytics'"),"bounded section endpoint must accept Analytics");
+  assert.ok(!script.includes("analytics:['app/components']"),"avoid unbounded global client bundle");
+});

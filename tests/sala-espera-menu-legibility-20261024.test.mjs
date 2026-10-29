@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 const css=readFileSync(new URL("../app/sala-espera-menu-legibility-20261024.css",import.meta.url),"utf8");
 const layout=readFileSync(new URL("../app/layout.tsx",import.meta.url),"utf8");
 const shell=readFileSync(new URL("../app/components/vivo-shell.tsx",import.meta.url),"utf8");
+const orbitNavigation=readFileSync(new URL("../app/components/orbit-navigation.tsx",import.meta.url),"utf8");
 const base=readFileSync(new URL("../app/desktop-readability-fix-20261024.css",import.meta.url),"utf8");
 
 test("nueva capa se carga después del arreglo desktop y solo en shell autenticado",()=>{
@@ -19,7 +20,9 @@ test("rail compacto mantiene texto de enlaces en el árbol accesible",()=>{
   assert.match(css,/\[data-menu-density="compact"\] \.vivo-sidebar nav a > span\s*\{[^}]*display: block;[^}]*clip-path: inset\(50%\)/s);
   assert.match(shell,/title=\{label\}/);
   assert.match(shell,/aria-current=\{active \? "page"/);
-  assert.match(shell,/aria-label=\{g.title\}/);
+  // Orbit X moved the accessible group summary into its own component.
+  assert.match(shell,/<OrbitModule/);
+  assert.ok(orbitNavigation.includes('aria-label={group.title}'));
 });
 
 test("panel móvil desplegado gana prioridad sin afectar dock ni safe-areas",()=>{

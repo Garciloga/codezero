@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import LocalizedContent from '../components/localization/server';
 import Radar from './radar';
-import FocusHome from './focus-home';
+import OrbitHome from './orbit-home';
 import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learning';
 
 export type StudentHomeData = {
@@ -263,5 +263,6 @@ function DetailedStudentHome({data,evidence,translate=(s:string)=>s}: {data: Stu
 
 
 export default function StudentHome(props: {data: StudentHomeData;evidence?:React.ReactNode;translate?:(s:string)=>string}) {
-  return <FocusHome data={props.data} dashboard={props.evidence} details={<DetailedStudentHome {...props} evidence={undefined}/>}/>;
+  return <OrbitHome data={props.data} details={<><DetailedStudentHome {...props} evidence={undefined}/>{props.evidence}</>}/>;
 }
+

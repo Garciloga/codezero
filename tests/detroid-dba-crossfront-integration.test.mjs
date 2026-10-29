@@ -34,7 +34,11 @@ test('academic evidence RPC arguments match adapter and require human review',()
 });
 
 test('sandbox and personal-only gates remain in place; no client DB exposure',()=>{
- assert.match(server,/env\.CODEZERO_DETROID==='1'&&workspaceSandboxEnabled\(env\)/);
+ // A released candidate is allowed only in sandbox, OR in explicitly enabled production.
+ // Keep BOTH branches fail-closed and never weaken the service-role-only RPC contracts.
+ assert.ok(server.includes("env.CODEZERO_DETROID==='1'&&(workspaceSandboxEnabled(env)||"),'master flag and sandbox gate are required');
+ assert.ok(server.includes("env.CODEZERO_DETROID_PRODUCTION==='1'&&workspaceProductionEnabled(env)"),'production requires its own flag and production gate');
+ assert.ok(server.includes("personalChapterEntitled(identity,FIRST_CHAPTER.id,FIRST_CHAPTER.version)"),'personal entitlement must be enforced');
  assert.match(server,/FIRST_CHAPTER/);
  assert.match(route,/if\(!detroidEnabled\(\)\)return privateJson\(\{error:'NOT_FOUND'\},404\)/);
  assert.match(attemptSQL,/p_attempt->'organizationId' is distinct from 'null'::jsonb/);

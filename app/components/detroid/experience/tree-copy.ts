@@ -1,7 +1,7 @@
 import type {Locale} from '../../../../lib/localization/shared';
 
 export const treeCopy = {
-  es: {title:'Árbol de decisiones',intro:'Ruta recorrida, decisiones conocidas y consecuencias observadas. Las ramas futuras permanecen ocultas.',
+  es: {view:'Presentación de la ruta',stages:'Por etapas',canvas:'Lienzo completo',stageHelp:'Explora las etapas de tu recorrido registrado. Selecciona una para consultar su contexto; esta vista no toma decisiones ni revela etapas futuras.',simulation:'Consecuencias e indicadores simulados',fit:'Ajustar al lienzo',center:'Centrar punto actual',collapse:'Ocultar opciones conocidas',expand:'Mostrar opciones conocidas',knownOption:'Opción disponible · resultado no revelado',minimap:'Minimapa de la ruta autorizada',title:'Árbol de decisiones',intro:'Ruta recorrida, decisiones conocidas y consecuencias observadas. Las ramas futuras permanecen ocultas.',
     previous:'Decisión anterior',next:'Decisión siguiente',current:'Ir al punto actual',zoomIn:'Acercar',zoomOut:'Alejar',
     viewport:'Mapa interactivo de decisiones',page:'Nodos visibles',of:'de',selected:'Decisión seleccionada',
     visited:'Recorrida',active:'Actual',done:'Terminada',path:'Ruta registrada',causal:'Consecuencia causal observada',
@@ -12,7 +12,7 @@ export const treeCopy = {
     noNodes:'No hay nodos autorizados para mostrar.',review:'La simulación no certifica competencias.',
     keyHelp:'Usa las flechas izquierda/derecha, Inicio y Fin para cambiar la selección.',
   },
-  en: {title:'Decision tree',intro:'Recorded route, known choices and observed effects. Future branches remain hidden.',
+  en: {view:'Route presentation',stages:'Step by step',canvas:'Full canvas',stageHelp:'Explore steps in your recorded route. Select one to inspect its context; this view does not make decisions or reveal future steps.',simulation:'Simulated consequences and indicators',fit:'Fit canvas',center:'Center current point',collapse:'Hide known choices',expand:'Show known choices',knownOption:'Available choice · outcome hidden',minimap:'Authorized route minimap',title:'Decision tree',intro:'Recorded route, known choices and observed effects. Future branches remain hidden.',
     previous:'Previous decision',next:'Next decision',current:'Go to current point',zoomIn:'Zoom in',zoomOut:'Zoom out',
     viewport:'Interactive decision map',page:'Visible nodes',of:'of',selected:'Selected decision',
     visited:'Visited',active:'Current',done:'Completed',path:'Recorded route',causal:'Observed causal effect',
@@ -23,7 +23,7 @@ export const treeCopy = {
     noNodes:'No authorized nodes to display.',review:'Simulation does not certify skills.',
     keyHelp:'Use left/right arrows, Home and End to change selection.',
   },
-  pt: {title:'Árvore de decisões',intro:'Percurso registrado, escolhas conhecidas e efeitos observados. Ramos futuros ficam ocultos.',
+  pt: {view:'Apresentação do percurso',stages:'Por etapas',canvas:'Mapa completo',stageHelp:'Explore as etapas do percurso registrado. Selecione uma para consultar seu contexto; esta vista não toma decisões nem revela etapas futuras.',simulation:'Consequências e indicadores simulados',fit:'Ajustar ao mapa',center:'Centralizar ponto atual',collapse:'Ocultar escolhas conhecidas',expand:'Mostrar escolhas conhecidas',knownOption:'Escolha disponível · resultado oculto',minimap:'Minimapa do percurso autorizado',title:'Árvore de decisões',intro:'Percurso registrado, escolhas conhecidas e efeitos observados. Ramos futuros ficam ocultos.',
     previous:'Decisão anterior',next:'Próxima decisão',current:'Ir ao ponto atual',zoomIn:'Aproximar',zoomOut:'Afastar',
     viewport:'Mapa interativo de decisões',page:'Nós visíveis',of:'de',selected:'Decisão selecionada',
     visited:'Percorrida',active:'Atual',done:'Concluída',path:'Percurso registrado',causal:'Efeito causal observado',
@@ -34,7 +34,7 @@ export const treeCopy = {
     noNodes:'Sem nós autorizados para mostrar.',review:'A simulação não certifica competências.',
     keyHelp:'Use as setas esquerda/direita, Home e End para mudar a seleção.',
   },
-  fr: {title:'Arbre de décisions',intro:'Parcours enregistré, choix connus et effets observés. Les branches futures sont masquées.',
+  fr: {view:'Présentation du parcours',stages:'Par étapes',canvas:'Canevas complet',stageHelp:'Explorez les étapes de votre parcours enregistré. Sélectionnez une étape pour consulter son contexte ; cette vue ne prend aucune décision et ne révèle pas les étapes futures.',simulation:'Conséquences et indicateurs simulés',fit:'Ajuster au canevas',center:'Centrer le point actuel',collapse:'Masquer les choix connus',expand:'Afficher les choix connus',knownOption:'Choix disponible · résultat masqué',minimap:'Minicarte du parcours autorisé',title:'Arbre de décisions',intro:'Parcours enregistré, choix connus et effets observés. Les branches futures sont masquées.',
     previous:'Décision précédente',next:'Décision suivante',current:'Aller au point actuel',zoomIn:'Agrandir',zoomOut:'Réduire',
     viewport:'Carte interactive des décisions',page:'Nœuds visibles',of:'sur',selected:'Décision sélectionnée',
     visited:'Parcourue',active:'Actuelle',done:'Terminée',path:'Parcours enregistré',causal:'Effet causal observé',
@@ -47,3 +47,4 @@ export const treeCopy = {
   },
 } as const;
 export function copyForTree(locale: Locale) { return treeCopy[locale] ?? treeCopy.es; }
+

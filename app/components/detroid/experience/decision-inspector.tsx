@@ -1,0 +1,49 @@
+'use client';
+import Link from 'next/link';
+import type {Journey} from '../../../../lib/detroid/retrospective';
+import type {Locale} from '../../../../lib/localization/shared';
+import {decisionInspector} from './decision-inspector-model';
+import {comparisonMetricBars} from './comparison-view-model';
+import {copyForInspector,inspectorMetricLabel} from './inspector-copy';
+import {copyForTree} from './tree-copy';
+import styles from './decision-inspector.module.css';
+
+export default function DecisionInspector({journey,selected,locale,id,stageTitle,metricNames,onCause}:{
+ journey:Journey;selected:number;locale:Locale;id:string;stageTitle?:string;
+ metricNames?:Readonly<Record<string,string>>;onCause:(sequence:number)=>void;
+}){
+ const model=decisionInspector(journey,selected);if(!model)return null;
+ const t=copyForInspector(locale),tree=copyForTree(locale);
+ const number=(value:number|null)=>value===null?t.unknown:String(value);
+ const change=(value:number|null)=>value===null?t.unknown:(value>0?'+':'')+String(value);
+ const metric=(key:string)=>inspectorMetricLabel(key,locale,metricNames);
+ const previews=model.metrics.flatMap(row=>{if(row.before===null||row.after===null)return [];const bars=comparisonMetricBars(row.before,row.after);return bars?[{row,bars}]:[];});
+ const status=model.status==='current'?tree.active:model.status==='completed'?tree.done:tree.visited;
+ return <section id={id} className={styles.root} aria-live="off" aria-labelledby={id+'-heading'}>
+  <p className={styles.kicker}>{tree.simulation}</p><h3 id={id+'-heading'}>{tree.selected}</h3>
+  <h4>{t.description}</h4><p role="status" aria-live="polite">{model.selected+1} · {model.title}</p><p>{status}</p>
+  <p><strong>{t.stage}:</strong> {stageTitle??t.noStage}</p>{stageTitle&&<p className={styles.note}>{t.stageNote}</p>}
+  {model.decision?<>
+   <p><strong>{model.decision.label}</strong></p><h4>{tree.reason}</h4><p>{model.decision.reason}</p>
+   <p>{tree.confidence}: {model.decision.confidence}% · {model.decision.assistance==='guided'?tree.guided:tree.independent}</p><p className={styles.note}>{t.declared}</p>
+  </>:<p>{t.noDecision}</p>}
+  <h4>{t.metrics}</h4><p className={styles.note}>{t.policy}</p>
+  {model.metrics.length?<div className={styles.scroll} role="region" aria-label={t.metrics} tabIndex={0}><table>
+   <caption>{t.metrics}</caption><thead><tr><th scope="col">{t.metric}</th><th scope="col">{t.before}</th><th scope="col">{t.after}</th><th scope="col">{t.change}</th></tr></thead>
+   <tbody>{model.metrics.map(row=><tr key={row.metric}><th scope="row">{metric(row.metric)}</th><td>{number(row.before)}</td><td>{number(row.after)}</td><td>{change(row.change)}</td></tr>)}</tbody>
+  </table></div>:<p>{t.noMetrics}</p>}
+  {previews.length>0&&<details className={styles.preview}><summary>{t.visual}</summary><p className={styles.note}>{t.visualPolicy}</p>
+   {previews.map(({row,bars})=><div key={row.metric} className={styles.previewItem} role="img" aria-label={metric(row.metric)+': '+t.before+' '+number(row.before)+', '+t.after+' '+number(row.after)}>
+    <strong>{metric(row.metric)}</strong><small>{t.before}: {number(row.before)}</small><div className={styles.track} aria-hidden="true"><i className={styles.before} style={{left:bars.left.left+'%',width:bars.left.width+'%'}}/><span/></div>
+    <small>{t.after}: {number(row.after)}</small><div className={styles.track} aria-hidden="true"><i className={styles.after} style={{left:bars.right.left+'%',width:bars.right.width+'%'}}/><span/></div>
+   </div>)}
+  </details>}
+  <h4>{tree.effects}</h4>{model.effects.length?<ul>{model.effects.map(effect=><li key={effect.key}>
+   {tree.effectFrom} <button type="button" onClick={()=>onCause(effect.causeSequence)}>{effect.causeSequence}</button>; {tree.effectNow} {effect.observedSequence}
+   <ul>{effect.delta.map(row=><li key={row.metric}>{metric(row.metric)}: {change(row.value)}</li>)}</ul>
+  </li>)}</ul>:<p>{tree.noEffects}</p>}
+  <h4>{t.risk}</h4>{model.risk?<p>{t.before}: {number(model.risk.before)} · {t.after}: {number(model.risk.after)} · {t.change}: {change(model.risk.change)}</p>:<p>{t.noRisk}</p>}<p className={styles.note}>{t.riskNote}</p>
+  <h4>{t.skills}</h4><p>{t.noSkills}</p><Link prefetch={false} href="/competencies">{t.openSkills} →</Link>
+  <h4>{t.alternatives}</h4>{model.current?(model.choices.length?<ul>{model.choices.map(choice=><li key={choice.id}>{choice.label}</li>)}</ul>:<p>{tree.noChoices}</p>):<p>{t.noHistorical}</p>}
+ </section>;
+}

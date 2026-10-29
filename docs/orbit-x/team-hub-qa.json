@@ -1,0 +1,49 @@
+{
+  "scope": "Actual React SSR and ReactDOM in LinkeDOM; organization guard, peer reader, visibility options and fetch replaced. No session, RLS or remote write.",
+  "checks": [
+    {
+      "name": "Personal hub preserves missing progress and hides management for learners",
+      "status": "PASS"
+    },
+    {
+      "name": "Leaders have separate personal and operational areas without tenant administration",
+      "status": "PASS"
+    },
+    {
+      "name": "Result query is not echoed as arbitrary user-controlled text",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile navigation opens the selected organization module and marks its nested routes",
+      "status": "PASS"
+    },
+    {
+      "name": "Individual account retains personal route instead of a tenant destination",
+      "status": "PASS"
+    },
+    {
+      "name": "Server page renders only own progress and avoids controls read for learner",
+      "status": "PASS"
+    },
+    {
+      "name": "Server page uses authorized visibility options for leader without enabling them",
+      "status": "PASS"
+    },
+    {
+      "name": "Access denial stops module rendering and control queries",
+      "status": "PASS"
+    },
+    {
+      "name": "Visibility control performs no write on mount, only after explicit activation",
+      "status": "PASS"
+    },
+    {
+      "name": "Revoked server options immediately remove old team labels and controls",
+      "status": "PASS"
+    },
+    {
+      "name": "A late previous-scope response cannot change the new company controls",
+      "status": "PASS"
+    }
+  ]
+}

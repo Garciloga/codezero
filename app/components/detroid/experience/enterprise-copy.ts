@@ -2,6 +2,7 @@ import type {Locale} from '../../../../lib/localization/shared';
 
 export const enterpriseCopy = {
  es:{
+  sealedCohort:'Cohorte mensual sellada',sealedPrivacy:'Porcentajes protegidos en tramos de 10 puntos; no se muestran recuentos, denominadores ni desgloses. Los datos suprimidos permanecen ocultos.',trendUp:'Dirección ascendente frente a la cohorte anterior',trendDown:'Dirección descendente frente a la cohorte anterior',trendFlat:'Mismo tramo que la cohorte anterior',trendUnknown:'Comparación no disponible por protección de datos',simulationScope:'La participación y finalización de escenarios describen actividad en experiencias simuladas, no competencias validadas ni certificaciones.',reviewScope:'La revisión humana y la formación conservan sus registros y criterios actuales. No se infiere el desempeño de una persona a partir de estos agregados.',
   title:'Laboratorio corporativo',subtitle:'Campañas y escenarios de simulación con métricas empresariales protegidas.',
   loading:'Cargando vista empresarial autorizada…',empty:'No hay campañas o escenarios disponibles todavía.',
   error:'No se pudo consultar el laboratorio corporativo.',denied:'Tu acceso a este laboratorio empresarial no está disponible.',
@@ -19,6 +20,7 @@ export const enterpriseCopy = {
   notEnough:'Los valores de participación o cobertura no están disponibles para esta selección.',
  },
  en:{
+  sealedCohort:'Sealed monthly cohort',sealedPrivacy:'Protected percentages in 10-point bands; no counts, denominators or breakdowns. Suppressed data remain hidden.',trendUp:'Upward direction versus the previous cohort',trendDown:'Downward direction versus the previous cohort',trendFlat:'Same band as the previous cohort',trendUnknown:'Comparison unavailable for data protection',simulationScope:'Scenario participation and completion describe simulated experiences, not validated skills or certifications.',reviewScope:'Human review and training retain their existing records and criteria. Aggregates do not establish individual performance.',
   title:'Corporate laboratory',subtitle:'Enterprise campaigns and simulation scenarios with privacy-protected metrics.',
   loading:'Loading authorized enterprise view…',empty:'No campaigns or scenarios are available yet.',
   error:'Could not retrieve the corporate laboratory.',denied:'Access to this corporate laboratory is not available.',
@@ -36,6 +38,7 @@ export const enterpriseCopy = {
   notEnough:'Participation or coverage values are not available for this selection.',
  },
  pt:{
+  sealedCohort:'Coorte mensal selada',sealedPrivacy:'Percentuais protegidos em faixas de 10 pontos; sem contagens, denominadores ou detalhamentos. Dados suprimidos permanecem ocultos.',trendUp:'Direção ascendente em relação à coorte anterior',trendDown:'Direção descendente em relação à coorte anterior',trendFlat:'Mesma faixa da coorte anterior',trendUnknown:'Comparação indisponível por proteção de dados',simulationScope:'Participação e conclusão de cenários descrevem experiências simuladas, não competências validadas ou certificações.',reviewScope:'Revisão humana e formação mantêm seus registros e critérios. Agregados não determinam desempenho individual.',
   title:'Laboratório corporativo',subtitle:'Campanhas e cenários simulados com métricas empresariais protegidas.',
   loading:'Carregando visualização empresarial autorizada…',empty:'Ainda não há campanhas ou cenários disponíveis.',
   error:'Não foi possível consultar o laboratório corporativo.',denied:'O acesso a este laboratório não está disponível.',
@@ -53,6 +56,7 @@ export const enterpriseCopy = {
   notEnough:'Os valores de participação ou cobertura não estão disponíveis.',
  },
  fr:{
+  sealedCohort:'Cohorte mensuelle scellée',sealedPrivacy:'Pourcentages protégés par tranches de 10 points ; aucun effectif, dénominateur ou détail. Les données supprimées restent masquées.',trendUp:'Direction ascendante par rapport à la cohorte précédente',trendDown:'Direction descendante par rapport à la cohorte précédente',trendFlat:'Même tranche que la cohorte précédente',trendUnknown:'Comparaison indisponible pour protéger les données',simulationScope:'Participation et achèvement des scénarios décrivent des expériences simulées, sans valider de compétences ou certifications.',reviewScope:'La révision humaine et la formation conservent leurs critères et registres. Les agrégats ne déterminent pas la performance individuelle.',
   title:'Laboratoire d’entreprise',subtitle:'Campagnes et scénarios simulés avec indicateurs protégés.',
   loading:'Chargement de la vue autorisée…',empty:'Aucune campagne ou aucun scénario disponible.',
   error:'Impossible de consulter le laboratoire d’entreprise.',denied:'Accès indisponible à ce laboratoire.',
