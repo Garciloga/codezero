@@ -7,7 +7,8 @@
 /* Solid green actions require the light foreground, never inherited body ink.
  * Coral/accent and outlined controls keep their own semantics. */
 html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline),
-html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .inicio-page .inicio-hero .inicio-btn:not(.ghost),
+html[data-design="vivo"]:not([data-appearance="dark"]) .vivo-content .orbit-competency-actions > a.orbit-competency-primary {
   color:#fff !important;
 }
 
