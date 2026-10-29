@@ -31,6 +31,7 @@ const prefix=[
 ' var isDestroyed=false',
 ' var systemNight=false',
 ' private var chromeQueryToken=0L',
+' private var chromePollingActive=true',
 ' private lateinit var browser:WebView',
 ' val applied=mutableListOf<Pair<Boolean,Boolean>>()',
 ' fun connect(url:String="https://garciloga.test/dashboard"):WebView {',
@@ -38,6 +39,8 @@ const prefix=[
 ' }',
 ' fun sample(view:WebView,url:String)=syncChromeWithPage(view,url)',
 ' fun invalidate()=invalidateChromeQuery()',
+' fun pause(){chromePollingActive=false;invalidateChromeQuery()}',
+' fun resume(){chromePollingActive=true}',
 ' private fun isTrustedOrigin(uri:Uri)=uri.value.startsWith("https://garciloga.test/")',
 ' private fun applyPageTheme(dark:Boolean,onDarkHeader:Boolean=false){',
 '  applied.add(Pair(dark,onDarkHeader))',
@@ -101,6 +104,17 @@ const suffix=[
 '  h.sample(w,w.url!!);check(w.callbacks.isEmpty())',
 '  Build.VERSION.SDK_INT=35',
 ' }',
+' verify("paused activity rejects both new queries and late replies"){',
+'  val h=Harness();val w=h.connect();h.sample(w,w.url!!)',
+'  h.pause();w.respond(0,"\\"dark|private\\"")',
+'  h.sample(w,w.url!!)',
+'  check(h.applied.isEmpty() && w.callbacks.size==1)',
+' }',
+' verify("resuming foreground permits a fresh trusted sample"){',
+'  val h=Harness();val w=h.connect();h.pause();h.resume()',
+'  h.sample(w,w.url!!);w.respond(0,"\\"light|public\\"")',
+'  check(h.applied==listOf(Pair(false,false)))',
+' }',
 ' println("KOTLIN_CHROME_PASS="+count)',
 '}'
 ].join('\n');
@@ -122,7 +136,7 @@ test('F3 Kotlin: compiled production appearance callbacks reject stale responses
   assert.equal(compile.status,0,'Compile failed:\n'+compile.stderr);
   const result=spawnSync('java',['-jar',jar],{encoding:'utf8',timeout:15000});
   assert.equal(result.status,0,'Native chrome state test failed:\n'+result.stderr+'\n'+result.stdout);
-  assert.match(result.stdout,/KOTLIN_CHROME_PASS=10/);
-  assert.equal((result.stdout.match(/^PASS /gm)??[]).length,10);
+  assert.match(result.stdout,/KOTLIN_CHROME_PASS=12/);
+  assert.equal((result.stdout.match(/^PASS /gm)??[]).length,12);
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
