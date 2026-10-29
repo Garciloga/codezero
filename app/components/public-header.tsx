@@ -5,7 +5,7 @@ import LanguageSelector from "./localization/language-selector";
 import Link from "next/link";
 import AnimatedBrand from "./animated-brand";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const links = [
   { label: "Sobre Garciloga", href: "/about" },
@@ -25,6 +25,25 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
   const mobileMenu = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => { if (mobileMenu.current) mobileMenu.current.open = false; };
   useEffect(() => { if (mobileMenu.current) mobileMenu.current.open = false; }, [pathname]);
+  const isMobileHome = pathname === "/";
+  const [glass,setGlass] = useState(false);
+  useEffect(() => {
+    if (!isMobileHome) return;
+    let frame = 0;
+    const update = () => {
+      if(frame) return;
+      frame = window.requestAnimationFrame(() => {
+        setGlass(window.scrollY > 42);
+        frame = 0;
+      });
+    };
+    update();
+    window.addEventListener("scroll", update, {passive:true});
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [isMobileHome]);
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
       if (mobileMenu.current?.open && !mobileMenu.current.contains(event.target as Node)) closeMenu();
@@ -34,7 +53,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
   }, []);
   const navigation = <LocalizedContent><>{links.map(link => <Link prefetch={false} href={link.href} key={link.href}
     aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}</></LocalizedContent>;
-  return <LocalizedContent><header className="public-header">
+  return <LocalizedContent><header className={"public-header"+(isMobileHome?" public-header--orbit-home":"")} data-home-scrolled={isMobileHome && glass ? "true" : undefined}>
     <div className="public-header-inner public-header-layout">
       <Link prefetch={false} className="public-brand g-brand-interactive" href="/" aria-label="Garciloga · Inicio"><AnimatedBrand key={pathname}/></Link>
       <nav className="public-nav public-desktop-nav" aria-label="Navegación pública">{navigation}</nav>
