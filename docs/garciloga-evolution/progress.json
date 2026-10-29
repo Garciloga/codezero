@@ -136,7 +136,7 @@
           "id": "F4-02",
           "name": "Plan de lote aprobado e idempotencia",
           "status": "partial",
-          "note": "SQL de intención durable, auditoría y CAS preparado, y corregido orden de locks de prepare/decide; harness real de dos conexiones en PostgreSQL local escrito pero NO EJECUTADO por falta de motor. Hito PARCIAL hasta DB PASS."
+          "note": "CAS de dos conexiones PostgreSQL 17 en contenedor local ejecutado por el usuario: PASS (1 approved, 1 SQLSTATE 40001, 2 audit events); evidencia en INCREMENT_09. Idempotencia de reintentos idénticos, migración/RLS QA y contrato del endpoint aún pendientes, por eso el hito sigue PARCIAL."
         },
         {
           "id": "F4-03",
@@ -262,6 +262,15 @@
       "qa": "Sin RLS QA, build Next, E2E, pruebas reales",
       "activation": "GARCILOGA_EVOLUTION_IMPORT_DURABLE_APPROVAL permanece OFF; no migración aplicada.",
       "progress": "10/25 = 40%, +0"
+    },
+    "increment9": {
+      "realPostgresRace": "PASS — salida en captura de PowerShell aportada por usuario: REAL_POSTGRES_TWO_CONNECTION_CAS: PASS (1 approved, 1 SQLSTATE 40001, 2 audited events). Ejecutado por usuario en Docker PostgreSQL 17 local descartable, no en infraestructura del asistente.",
+      "backend": "Se confirmó contra el código del runner del PR que el PASS requiere una sola aprobación, conflicto SQLSTATE 40001, exactamente dos eventos de auditoría y denegación a rol insuficiente/cross-tenant/direct DML.",
+      "idempotentReplay": "NOT RUN en la evidencia recibida. El comprobador de carrera no reintenta la MISMA acción después de la aprobación.",
+      "pglite": "NOT RUN",
+      "migrations": "SQL sigue solo en docs, no aplicado a QA ni producción",
+      "release": "NO MERGE, NO DEPLOY, feature flag OFF",
+      "overall": "F4-02 PARTIAL; 10/25 = 40%, +0 puntos completos"
     }
   }
 }
