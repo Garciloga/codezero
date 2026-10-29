@@ -143,7 +143,7 @@
           "id": "F4-03",
           "name": "Escritura transaccional protegida por RLS",
           "status": "partial",
-          "note": "Puente SQL de escritura transaccional hacia company_import_staging/company_import_rows canónicos codificado, aprobación SHA revalidada en PostgreSQL, admin multiempresa y contrato de asientos, rol learner exclusivo, compensación antes de queue. API con triple gate OFF. Pruebas contrato 9/9 V8 PASS; Node/PG del nuevo puente, migración QA y E2E no ejecutados. No crea cuentas ni invita usuarios.",
+          "note": "Puente transaccional F4-03 a staging existente, SHA256, privilegios learner y rollback pre-queue. Usuario ejecutó Docker/PostgreSQL 17: 20/20 tests PASS y EVOLUTION_F4_STAGE_BRIDGE: PASS con stub local de importador. Integración con migración empresarial real, RLS QA, concurrencia de cupos, colas e API Next aún NO PROBADOS, por tanto permanece PARCIAL.",
           "source": "Nuevo puente SQL aislado + API server-only + contratos + tests F4-03"
         },
         {
@@ -333,6 +333,16 @@
       "postgres": "NOT RUN after correction. Awaiting new user-run Docker evidence.",
       "release": "No merge, no deployment, no Supabase remote, no user writes.",
       "milestone": "F4-03 partial, 11/25 = 44%, +0 pp"
+    },
+    "increment16": {
+      "source": "Captura PowerShell proporcionada por el usuario el 29/10/2026; evidencia registrada en docs/garciloga-evolution/INCREMENT_16_F403_DISPOSABLE_POSTGRES_PASS.md.",
+      "tests": "20/20 PASS, 0 FAIL, 0 cancelled, 0 skipped.",
+      "bridge": "EVOLUTION_F4_STAGE_BRIDGE: PASS (canonical staged exactly once, learner only, prequeue rollback, no privileged RPC access).",
+      "execution": "Docker PostgreSQL local descartable; según consola contenedor eliminado tras prueba.",
+      "priorGates": "Lanzador completó la cadena que requiere CAS e idempotencia anteriores antes de F4-03.",
+      "limitations": "El importador canónico es un STUB local; full actual migration integration/RLS NOT TESTED. Tampoco API Next/RLS QA/real writer/producción.",
+      "milestone": "F4-03 PARTIAL con gate local stub aprobado; 11/25 hitos = 44%, +0 pp.",
+      "release": "PR #293 DRAFT. No se aplicaron SQL remotos, sin merge, despliegue, Stripe ni cuentas creadas."
     }
   }
 }
