@@ -6,7 +6,7 @@
 - **Rama exclusiva:** `feat/orbit-x-f3-mobile-android`
 - **Base inmutable:** `22ba9176203ed9fb70023a228a993e559875f3e1`
 - **PR de destino:** `feat/orbit-x-integral-20261028` (#284, DRAFT)
-- **Progreso F3 estimado:** **90% (+1 punto porcentual desde la entrega anterior de 89%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
+- **Progreso F3 estimado:** **91% (+1 punto porcentual desde la entrega anterior de 90%)**. Es seguimiento del trabajo local, **no del proyecto global Orbit X**.
 
 ## Defectos confirmados en el código base
 
@@ -251,3 +251,13 @@ La ejecución se efectuó en una reproducción mínima de la fuente cuyo blob co
 - **Entorno de compilación:** verificado: Kotlin JVM 1.9 y Java 21 disponibles; no hay `ANDROID_HOME`, `ANDROID_SDK_ROOT` ni plataforma API 36 configurados. Por tanto **no se ha generado un APK** ni ejecutado Gradle real. Chromium visual, Next typecheck/build, emulador y TalkBack también permanecen pendientes.
 
 **Avance estimado de implementación F3: 90% (+1 pp desde 89%)**. Es un indicador de código, no certificación de Android. PR #287 DRAFT, sin merge, publicación, firma, migraciones o despliegue. El avance global Orbit X permanece intacto.
+
+## Continuación F3 · cancelación del sondeo de apariencia en segundo plano (28/10/2026)
+
+- **Fallo de ciclo de vida corregido:** `chromeSync` consultaba cada 1500 ms la apariencia web. `onPause()` eliminaba el callback pendiente, pero una ejecución ya despachada todavía podía programar otro sondeo. El nuevo estado `chromePollingActive` se activa únicamente en `onResume()` y se desactiva antes de limpiar callbacks en `onPause()`/`onDestroy()`. Tanto el Runnable como `syncChromeWithPage()` (inicio y devolución de `evaluateJavascript`) requieren actividad en primer plano y viva. Se preservan el token de navegación y la comprobación de origen.
+- **Prueba Kotlin de sondeo existente ampliada:** `tests/orbit-x-f3-kotlin-chrome.test.mjs` incluye casos de actividad pausada y reanudación: **12/12 PASS** en Kotlin/JVM 1.9 compilado con métodos productivos y dobles Android.
+- **Nueva prueba ejecutable:** `tests/orbit-x-f3-kotlin-chrome-polling.test.mjs` extrae el `Runnable` real de `MainActivity.kt`. Una compilación Kotlin 1.9 del fragmento y su ejecución local aprobaron **8/8 escenarios**, incluidos callbacks en vuelo al pausar, reanudación, destrucción, finalización, API 34 y pulsaciones repetidas de resume. La generación exacta del fixture a partir de blobs actuales de GitHub se verificó. Total del desarrollo de esta entrega: **20/20 escenarios Kotlin PASS**; no es `assembleDebug` de Android.
+- **Suite y contratos:** `scripts/orbit-x-f3-verify.sh` incluye ambas comprobaciones JVM; `tests/orbit-x-f3-mobile-contract.test.mjs` amplía a 28 contratos; las dos nuevas aserciones relacionadas con el sondeo se ejecutaron en V8 con contenido original del repositorio y **pasaron**. No se ha corrido esta suite completa contra un checkout Next.js íntegro.
+- **Bloqueos sin cambios:** `npm run typecheck`/`next build` reales, Android SDK API 36/Gradle para generar APK QA, WebView y Android físico, TalkBack/gestos y revisión visual Chrome. No se activaron Actions, no hubo despliegues ni se generó APK.
+
+**Avance F3 estimado: 91% (+1 pp desde 90%)**. Se refiere a implementación de código, no a certificación Android; Orbit X global no se modifica. PR #287 DRAFT, sin merge o publicación.
