@@ -16,12 +16,42 @@ begin
    or to_regclass('codezero_private.evolution_import_audit') is null
    or to_regclass('public.company_import_staging') is null
    or to_regclass('public.company_import_rows') is null
+   or to_regclass('public.organization_teams') is null
+   or to_regclass('codezero_private.position_programs') is null
    or to_regprocedure('public.stage_company_import(uuid,uuid,uuid,text,text,jsonb)') is null
  then raise exception 'EVOLUTION_OR_CANONICAL_IMPORT_SCHEMA_REQUIRED' using errcode='55000';end if;
  if to_regprocedure('public.evolution_import_stage(uuid,uuid,uuid,uuid,text)') is not null
    or to_regprocedure('public.evolution_import_rollback_stage(uuid,uuid,uuid,uuid)') is not null
  then raise exception 'EVOLUTION_IMPORT_BRIDGE_PREEXISTS_RECONCILE_FIRST' using errcode='55000';end if;
 end $preflight$;
+
+-- Only private, approved staging links; NEVER a company employee account,
+-- role assignment, certificate or automatically activated position.
+create table codezero_private.evolution_import_row_links(
+ organization_id uuid not null,
+ batch_id uuid not null,
+ canonical_row_id uuid not null references public.company_import_rows(id) on delete cascade,
+ external_employee_id text not null
+  check(pg_catalog.length(external_employee_id) between 1 and 120
+    and external_employee_id ~ '^[A-Za-z0-9][A-Za-z0-9:_-]*$'),
+ position_key text not null references codezero_private.position_programs(position_key)
+  on delete restrict,
+ team_id uuid not null,
+ created_at timestamptz not null default pg_catalog.now(),
+ primary key(organization_id,batch_id,canonical_row_id),
+ unique(canonical_row_id),
+ unique(organization_id,external_employee_id),
+ foreign key(organization_id,batch_id)
+  references codezero_private.evolution_import_batches(organization_id,batch_id)
+  on delete restrict,
+ foreign key(organization_id,team_id)
+  references public.organization_teams(organization_id,id) on delete restrict
+);
+create index evolution_import_links_position on
+ codezero_private.evolution_import_row_links(organization_id,position_key,team_id);
+alter table codezero_private.evolution_import_row_links enable row level security;
+revoke all on codezero_private.evolution_import_row_links
+ from public,anon,authenticated;
 
 alter table codezero_private.evolution_import_batches
  add column canonical_batch_id uuid;
