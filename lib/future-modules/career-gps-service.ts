@@ -60,9 +60,11 @@ export async function readOwnCareerGPS<S extends {user:{id:string}}>(
     // snapshots of another organization or fetch a requested other user.
     const person=await deps.readPerson(session,session.user.id,input.organizationId,now);
     if(!person)return fail('FORBIDDEN');
-    if(!Array.isArray(person.profiles)||!person.competencyView||
-       person.competencyView.context.kind!=='organization'||
-       person.competencyView.context.id!==input.organizationId)return fail('INVALID_EVIDENCE');
+    if(!Array.isArray(person.profiles)||!person.competencyView)return fail('INVALID_EVIDENCE');
+    const scope=person.competencyView.context;
+    if(input.organizationId==='personal'
+        ? scope.kind!=='individual'||scope.id!==null
+        : scope.kind!=='organization'||scope.id!==input.organizationId)return fail('INVALID_EVIDENCE');
     const profiles=new Map<string,JobProfile>();
     for(const profile of person.profiles){
       if(!goodProfile(profile))return fail('INVALID_EVIDENCE');
