@@ -20,6 +20,7 @@ import NotificationBell from './notification-bell';
 import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
+import SignOutButton from "./signout-button";
 import NavigationSearch from "./navigation-search";
 const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
 type Organization = {
@@ -356,6 +357,7 @@ export default function VivoShell({
                   <LineIcon kind="navigate" size={20}/>
                 </Link>
                 <small>{org ? org.name + " · " : ""}{plan.charAt(0).toUpperCase() + plan.slice(1)}</small>
+                <SignOutButton placement="mobile"/>
               </div>
               <div className="vivo-mobile-menu-language"><LanguageSelector id="codezero-language-mobile"/></div>
             </nav>
@@ -367,6 +369,7 @@ export default function VivoShell({
               <small>{plan.charAt(0).toUpperCase() + plan.slice(1)}</small>
             </div>
           </div>
+          <SignOutButton placement="desktop"/>
         </aside>
       </LocalizedContent>
       <div className="vivo-content" id="main-content" tabIndex={-1} data-brand-aurora={path === "/inicio" ? "inicio" : "global"}>
