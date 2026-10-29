@@ -1,0 +1,206 @@
+{
+  "title": "Garciloga Evolution — cinco motores",
+  "sourcePRs": [
+    200,
+    202
+  ],
+  "baseSha": "f1f7d4a6df1d534c6dd503ca840cb7b2534ba45b",
+  "scope": "Implementación en rama aislada; sin certificación ni producción",
+  "progressBasis": "Cada frente tiene cinco hitos objetivos de aceptación parcial de código. Una importación fuente se contabiliza como 1 hito reutilizado, no como desarrollo nuevo. El número es cobertura de hitos de esta rama, NO preparación para producción.",
+  "workstreams": [
+    {
+      "id": "F1",
+      "name": "SkillProof",
+      "done": 2,
+      "total": 5,
+      "milestones": [
+        {
+          "id": "F1-01",
+          "name": "Motor original de propuesta revisado e incorporado",
+          "status": "done",
+          "source": "PR #202"
+        },
+        {
+          "id": "F1-02",
+          "name": "Flujo puro auditable de aprobación/rechazo/revocación y CAS",
+          "status": "done",
+          "source": "Nuevo"
+        },
+        {
+          "id": "F1-03",
+          "name": "Servicio autenticado y autorización viva por tenant",
+          "status": "pending"
+        },
+        {
+          "id": "F1-04",
+          "name": "Persistencia auditada transaccional y migraciones reversibles",
+          "status": "pending"
+        },
+        {
+          "id": "F1-05",
+          "name": "UI Orbit X y vinculación con Academia/Pasaporte/Prisma",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "name": "Career GPS",
+      "done": 2,
+      "total": 5,
+      "milestones": [
+        {
+          "id": "F2-01",
+          "name": "Motor original de brechas explicables",
+          "status": "done",
+          "source": "PR #202"
+        },
+        {
+          "id": "F2-02",
+          "name": "Adaptador a vista de competencias canónica",
+          "status": "done",
+          "source": "Nuevo"
+        },
+        {
+          "id": "F2-03",
+          "name": "Enlaces editoriales verificados a rutas y prácticas",
+          "status": "pending"
+        },
+        {
+          "id": "F2-04",
+          "name": "Servicio autenticado y permisos personales/corporativos",
+          "status": "pending"
+        },
+        {
+          "id": "F2-05",
+          "name": "Pantallas Orbit X PC/Android",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "name": "Analítica de impacto",
+      "done": 1,
+      "total": 5,
+      "milestones": [
+        {
+          "id": "F3-01",
+          "name": "Agregación de pares verificados con supresión k=5",
+          "status": "done",
+          "source": "PR #202"
+        },
+        {
+          "id": "F3-02",
+          "name": "Lectura canonizada e aislamiento de cohortes",
+          "status": "pending"
+        },
+        {
+          "id": "F3-03",
+          "name": "Servicio de medición y metodología explícita",
+          "status": "pending"
+        },
+        {
+          "id": "F3-04",
+          "name": "Visualizaciones Orbit X en módulo Analytics",
+          "status": "pending"
+        },
+        {
+          "id": "F3-05",
+          "name": "Contratos integrados y controles anti-inferencia",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "name": "Importación masiva",
+      "done": 1,
+      "total": 5,
+      "milestones": [
+        {
+          "id": "F4-01",
+          "name": "Previsualización y validación sin escritura",
+          "status": "done",
+          "source": "PR #202"
+        },
+        {
+          "id": "F4-02",
+          "name": "Plan de lote aprobado e idempotencia",
+          "status": "pending"
+        },
+        {
+          "id": "F4-03",
+          "name": "Escritura transaccional protegida por RLS",
+          "status": "pending"
+        },
+        {
+          "id": "F4-04",
+          "name": "API admin con autorización actual",
+          "status": "pending"
+        },
+        {
+          "id": "F4-05",
+          "name": "Interfaz Orbit X, auditoría y reversión",
+          "status": "pending"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "name": "Bases de módulos futuros",
+      "done": 1,
+      "total": 5,
+      "milestones": [
+        {
+          "id": "F5-01",
+          "name": "Contratos y catálogo originales de 39 incrementos incorporados",
+          "status": "done",
+          "source": "PR #200"
+        },
+        {
+          "id": "F5-02",
+          "name": "Mapa de duplicados y contratos compartidos con main",
+          "status": "pending"
+        },
+        {
+          "id": "F5-03",
+          "name": "Registro de feature flags OFF y dependencias",
+          "status": "pending"
+        },
+        {
+          "id": "F5-04",
+          "name": "Integración modular sin habilitar vacantes externas",
+          "status": "pending"
+        },
+        {
+          "id": "F5-05",
+          "name": "Criterios de división de frentes para Claude y ChatGPT",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "reserved": {
+    "id": "F6",
+    "name": "Prisma — causalidad y consecuencias diferidas",
+    "status": "not_started",
+    "rule": "No desarrollar ni desplegar hasta futuro frente separado"
+  },
+  "totals": {
+    "done": 7,
+    "total": 25,
+    "percent": 28,
+    "deltaFromMasterStartPoints": 28
+  },
+  "validation": {
+    "sourcePR202": "13 pruebas Node PASS históricas en PR original; no repetidas aquí",
+    "sourcePR200": "Tests importados, no ejecutados en checkout real",
+    "isolatedWork": "8 pruebas de SkillProof + 3 de Career GPS ejecutadas con dobles locales; no es prueba de integración",
+    "gitHubCI": "NOT_RUN",
+    "repoTypecheck": "NOT_RUN",
+    "repoBuild": "NOT_RUN",
+    "serverAuthRLS": "BLOCKED",
+    "prod": "UNCHANGED"
+  }
+}
