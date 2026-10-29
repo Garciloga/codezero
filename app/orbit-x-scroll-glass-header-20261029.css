@@ -18,7 +18,7 @@
 }
 @media screen and (max-width: 900px) {
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar {
-    /* Do not animate height, padding, position or transform: WebView stability. */
+    /* Keep header geometry unchanged so the WebView dock and safe area do not jump. */
     transition: background-color .24s ease, box-shadow .24s ease !important;
   }
   html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar {
