@@ -7,7 +7,8 @@ import {COMPETENCIES, type CompetencyEvidence, type JobProfile} from '../compete
 import {detroidEnabled, personalDetroidSession} from './server';
 import {latestJobProfiles} from './competency-intelligence-reader';
 import {individualAnalytics, organizationAnalytics, teamAnalytics, monthlyReportRows, toCsv,
-  type CatalogItem, type MemberInput, type PlanRow, type SimulationAttempt, type NarrativeProgress} from './prisma-analytics';
+  type CatalogItem, type MemberInput, type PlanRow, type SimulationAttempt, type NarrativeProgress, type SeasonProgress} from './prisma-analytics';
+import {prismaSeasonSession} from '../prisma-evolution/narrative/server';
 
 /** Default OFF. No production change until explicitly enabled. */
 export function prismaAnalyticsEnabled(env: Record<string, string | undefined> = process.env) {
@@ -86,15 +87,23 @@ async function readSimulation(): Promise<{narrative: NarrativeProgress | null; a
     return {narrative: {chapters: campaign.chapters.map(c => ({chapter: c.chapter, title: c.title, completed: c.completed, unlocked: c.unlocked}))}, attempts};
   } catch { return {narrative: null, attempts: []}; }
 }
+/** F4 bridge: the viewer's OWN season attempts; flag-gated and owner-scoped by the season store. */
+async function readSeasons(): Promise<{attempts: SimulationAttempt[]; seasons: SeasonProgress[]}> {
+  try {
+    const s = await prismaSeasonSession(); if (!s) return {attempts: [], seasons: []};
+    const r = await s.service.analytics(s.actorId, 5);
+    return {attempts: r.attempts, seasons: [...r.seasons]};
+  } catch { return {attempts: [], seasons: []}; }
+}
 
 export async function readIndividualAnalytics(org: string | null) {
   const s = await session(); if (!s) return null;
   if (org !== null && !UUID.test(org)) return {forbidden: true as const};
   const person = await readTrainingPerson(s, s.user.id, org);
   if (!person) return {forbidden: true as const};
-  const [plans, catalog, sim] = await Promise.all([org ? readPlans(s, org, [s.user.id]) : Promise.resolve([]), readCatalog(s), readSimulation()]);
+  const [plans, catalog, sim, seasons] = await Promise.all([org ? readPlans(s, org, [s.user.id]) : Promise.resolve([]), readCatalog(s), readSimulation(), readSeasons()]);
   return {data: individualAnalytics({userId: s.user.id, organizationId: org, evidence: person.evidence, profile: person.profile,
-    plans, catalog, narrative: sim.narrative, attempts: sim.attempts})};
+    plans, catalog, narrative: sim.narrative, attempts: [...sim.attempts, ...seasons.attempts], seasons: seasons.seasons})};
 }
 export async function readTeamAnalytics(org: string) {
   const s = await session(); if (!s) return null;

@@ -58,6 +58,9 @@ export default function IndividualDashboard({data}: {data: Data}) {
       {data.argumentation.items.length > 0 && <details><summary>Calidad de argumentación revisada</summary>
         <List>{data.argumentation.items.slice(0, 10).map(a => <li key={a.id}><strong>{a.reviewedAt.slice(0, 10)} · revisado por {a.reviewer === 'admin' ? 'administración' : 'líder'}</strong>
           <small>{Object.entries(a.scores).map(([k, v]) => `${k}: ${v}/4`).join(' · ')}{a.feedback ? ` — ${a.feedback}` : ''}</small></li>)}</List></details>}
+      {data.seasons.items.length > 0 && <details open><summary>Temporadas Prisma Evolution</summary>
+        <List>{data.seasons.items.map(x => <li key={x.attemptId}><strong>Mes {x.currentMonth} de 12 · {x.chaptersFinished} capítulos terminados</strong>
+          <small>{x.monthsCompleted} meses completos · {x.crossChapterConsequences} consecuencias entre capítulos · {x.lessons} aprendizajes registrados</small></li>)}</List></details>}
       {data.narrative && <details><summary>Avance narrativo</summary><List>{data.narrative.chapters.map(c => <li key={c.chapter}><strong>Capítulo {c.chapter} · {c.title}</strong><small>{c.completed ? 'Completado' : c.unlocked ? 'Disponible' : 'Bloqueado'}</small></li>)}</List></details>}
     </Panel>
   </Root>;

@@ -53,6 +53,8 @@ export type CatalogItem = {contentKey: string; title: string; kind: 'exercise' |
 export type SimulationEvent = {sequence: number; node: string; choice: string; before: Record<string, number>; after: Record<string, number>};
 export type SimulationAttempt = {id: string; scenarioId: string; title: string; finished: boolean; events: SimulationEvent[]};
 export type NarrativeProgress = {chapters: {chapter: number; title: string; completed: boolean; unlocked: boolean}[]};
+/** Owner's Prisma Evolution seasons (F4 bridge). Simulation only; never shown to team or organization views. */
+export type SeasonProgress = {attemptId: string; role: string; chaptersFinished: number; monthsCompleted: number; currentMonth: number; crossChapterConsequences: number; lessons: number};
 export type MemberInput = {userId: string; displayName: string; teamIds: string[]; evidence: CompetencyEvidence[]; profile: JobProfile | null; plans: PlanRow[]};
 
 /* ------------------------------------------------------------------ */
@@ -82,7 +84,7 @@ function planProgress(plans: PlanRow[], view: View, now: Date) {
 export function individualAnalytics(input: {
   userId: string; organizationId: string | null; evidence: CompetencyEvidence[]; profile: JobProfile | null;
   plans: PlanRow[]; catalog: CatalogItem[]; narrative: NarrativeProgress | null; attempts: SimulationAttempt[];
-  months?: number; now?: Date;
+  seasons?: SeasonProgress[]; months?: number; now?: Date;
 }) {
   const now = input.now ?? new Date(), months = input.months ?? 6;
   if (input.plans.some(p => p.userId !== input.userId)) fail('INVALID_ANALYTICS_SCOPE');
@@ -148,6 +150,7 @@ export function individualAnalytics(input: {
     stateCounts: countStates(Object.values(states)),
     monthly, comparison: {previousMonth: compare(1), threeMonths: compare(3)},
     narrative: input.narrative ? {completed: input.narrative.chapters.filter(c => c.completed).length, total: input.narrative.chapters.length, chapters: input.narrative.chapters} : null,
+    seasons: {basis: 'simulation' as const, items: (input.seasons ?? []).slice(0, 10)},
     decisions: {basis: 'simulation' as const, items: decisions.slice(-50)},
     argumentation: {items: rubric, status: rubric.length ? 'reviewed' as const : rubricPending ? 'pending_review' as const : 'no_rubric' as const},
     riskRecovery, strengths, opportunities, recommendations, plan: planProgress(input.plans, view, now), map,

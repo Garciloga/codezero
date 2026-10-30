@@ -59,7 +59,7 @@ Ambas fusiones (`--no-ff`) fueron **limpias, sin conflictos**. Nada de F1/F2/F3 
 ## 5. Riesgos residuales
 
 1. **Deriva de esquema:** F2 aplicó el borrador en producción fuera de `supabase/migrations`. La migración versionada F4 es idempotente para reconciliarlo; confirmar en producción con `list_migrations` antes de registrarla.
-2. Las temporadas F2 todavía no escriben evidencia hacia `learning_evidence_history`; los dashboards F3 no reflejan aún decisiones de temporada (siguiente integración: puente de evidencia revisada, no respuestas privadas).
+2. **Resuelto (puente F2→F3):** el dashboard individual muestra las temporadas propias (decisiones, riesgo/recuperación, mes actual, consecuencias entre capítulos) vía `prisma_season_attempts_for_owner` (migración `20261031100000`). Es simulación: no crea evidencia de competencia y equipo/admin no lo leen. Pendiente: competencias validadas por revisión humana a partir de temporadas.
 3. 36 fallas preexistentes en `main` (incluye pruebas de Stripe) bloquean un CI verde; no son de Prisma.
 4. Sin E2E autenticado PC/Android ni auditoría axe en navegador.
 5. El grafo resalta dependencias declaradas por autoría (`when`/`nextWhen`); efectos numéricos diferidos (`later`) no se dibujan como aristas para no revelar métricas.
@@ -81,3 +81,10 @@ Medido sobre los 22 entregables listados en las fases A–D del issue (cada uno 
 - Antes de F4: 12/22 completos (F1 en main; F2: contratos, validadores, pruebas narrativas, 12 hitos, retrospectivas; F3: 3 dashboards, permisos/celdas mínimas) ≈ **55 %**.
 - F4 añade: visor de grafo por capas con minimapa (B), Postgres desechable con concurrencia y rollback (D), QA de RLS por rol en BD (D), activación gradual con flag y reversión documentada (D) → 16/22 ≈ **73 %**.
 - **Incremento: +18 %.** Pendiente: E2E PC/Android, accesibilidad en navegador, aprobación editorial/analítica final, puente temporadas→evidencia, matriz editorial ampliada, liberación.
+
+## 8. Puente temporadas → Analytics (iteración 2)
+
+- `lib/prisma-evolution/season-analytics.ts` + `service.analytics()`; lectura en `readIndividualAnalytics` (sólo propietario, con flag).
+- Migración `20261031100000_prisma_season_attempts_owner_list.sql` + rollback; Postgres desechable **26/26 PASS** (lista propia, ajena vacía, anon/authenticated denegados).
+- Suite: 3848 tests, 36 fallas idénticas a `main`, 0 regresiones · `tsc` y `next build` PASS.
+- Progreso #321: 73 % → **77 % (+4 %)**.

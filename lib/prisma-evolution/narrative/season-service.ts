@@ -10,6 +10,7 @@ import {exploreChapter,reflect,replaySeason,semesterReview,yearReview,type Chapt
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
 import type {ChapterResolver} from './history.ts';
 import {projectCausalGraph} from '../causal-graph.ts';
+import {seasonAnalytics} from '../season-analytics.ts';
 
 const SEMESTER_CHAPTERS = 18;
 const YEAR_CHAPTERS = 36;
@@ -20,6 +21,8 @@ export interface SeasonRepository {
   load(attemptId: string): Promise<StoredAttempt|null>;
   /** Must fail with REVISION_CONFLICT unless stored revision === expectedRevision. */
   save(attempt: StoredAttempt, expectedRevision: number|null): Promise<void>;
+  /** Most recent attempts of the repository's actor (owner-only by construction). */
+  listOwned?(limit: number): Promise<StoredAttempt[]>;
 }
 
 export function memoryRepository(): SeasonRepository {
@@ -31,6 +34,7 @@ export function memoryRepository(): SeasonRepository {
       if ((cur?.revision ?? null) !== expected) throw new Error('REVISION_CONFLICT');
       rows.set(a.attemptId, structuredClone(a));
     },
+    async listOwned(limit) { return [...rows.values()].slice(-limit).reverse().map(a => structuredClone(a)); },
   };
 }
 
@@ -71,6 +75,13 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
       return view(a);
     },
     async view(attemptId: string, actorId: string) { return view(await owned(attemptId, actorId)); },
+    /** Owner's own season attempts projected for personal analytics (simulation, never competency evidence). */
+    async analytics(actorId: string, limit = 10) {
+      const rows = ((await repo.listOwned?.(limit)) ?? []).filter(a => a.ownerId === actorId);
+      return seasonAnalytics(rows.map(a => {
+        try { return {attempt: a, played: replayAll(a)}; } catch { return null; }
+      }).filter(x => x !== null), locale);
+    },
     /** Read-only causal history of decisions already made; owner only, no spoilers. */
     async graph(attemptId: string, actorId: string) { return projectCausalGraph(replayAll(await owned(attemptId, actorId)), locale); },
     /** Read-only: never saves, never changes revision. */

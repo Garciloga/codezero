@@ -71,7 +71,7 @@ test('route and page are gated off by default and reuse the existing personal se
 // F4 promoted the reviewed draft to exactly one idempotent, versioned migration with a rollback.
 test('season migration: single versioned reconcile of the draft, service_role only',()=>{
   const versioned=readdirSync(new URL('../supabase/migrations',import.meta.url)).filter(f=>f.includes('prisma_season'));
-  assert.deepEqual(versioned,['20261031080000_prisma_season_attempts.sql']);
+  assert.deepEqual(versioned,['20261031080000_prisma_season_attempts.sql','20261031100000_prisma_season_attempts_owner_list.sql']);
   assert.match(read('docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql'),/DO NOT auto-deploy/);
   assert.ok(read('supabase/rollbacks/20261031080000_prisma_season_attempts.down.sql').includes('drop table if exists codezero_private.prisma_season_attempts'));
   const sql=read('supabase/migrations/'+versioned[0]);

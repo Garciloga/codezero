@@ -24,6 +24,8 @@ if (process.env.PRISMA_F4_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', '
   const check = (name, ok, detail) => out.checks.push({name, result: ok ? 'PASS' : 'FAIL', ...(ok ? {} : {detail})});
   const migration = readFileSync(resolve(root, 'supabase/migrations/20261031080000_prisma_season_attempts.sql'), 'utf8');
   const rollback = readFileSync(resolve(root, 'supabase/rollbacks/20261031080000_prisma_season_attempts.down.sql'), 'utf8');
+  const listing = readFileSync(resolve(root, 'supabase/migrations/20261031100000_prisma_season_attempts_owner_list.sql'), 'utf8');
+  const listingDown = readFileSync(resolve(root, 'supabase/rollbacks/20261031100000_prisma_season_attempts_owner_list.down.sql'), 'utf8');
   const A = '00000000-0000-4000-8000-000000000001', B = '00000000-0000-4000-8000-000000000002';
   const attempt = (id, owner, revision) => JSON.stringify({attemptId: id, ownerId: owner, role: 'employee', experience: 'new', comparisonAuthorized: false, revision, runs: [{chapterKey: 'pe-s01-c1', scenarioId: 'x', version: 1, commands: []}]});
   const store = (actor, action, id, expected, att) => `select public.prisma_season_attempt_store('${actor}','${action}','${id}',${expected ?? 'null'},${att ? `'${att}'::jsonb` : 'null'});`;
@@ -67,10 +69,20 @@ if (process.env.PRISMA_F4_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', '
   check('stored revision advanced once', final.stdout.trim() === '2', final.stdout);
   const fk = psql(`set role service_role; ${store('00000000-0000-4000-8000-000000000099', 'save', 'a2', null, attempt('a2', '00000000-0000-4000-8000-000000000099', 1))}`);
   check('unknown profile cannot own an attempt', fk.status !== 0, fk.stdout);
+  const lm = psql(listing + listing); check('owner-list migration applies idempotently', lm.status === 0, lm.stderr);
+  const mine = psql(`set role service_role; select jsonb_array_length(public.prisma_season_attempts_for_owner('${A}',10));`);
+  check('owner lists own attempts', mine.stdout.trim() === '1', mine.stdout + mine.stderr);
+  const theirs = psql(`set role service_role; select jsonb_array_length(public.prisma_season_attempts_for_owner('${B}',10));`);
+  check('another user lists none of them', theirs.stdout.trim() === '0', theirs.stdout);
+  for (const role of ['anon', 'authenticated']) {
+    const r = psql(`set role ${role}; select public.prisma_season_attempts_for_owner('${A}',10);`);
+    check(`${role} cannot list attempts`, r.status !== 0 && /permission denied/.test(r.stderr), r.stderr);
+  }
+  const ld = psql(listingDown); check('owner-list rollback applies', ld.status === 0, ld.stderr);
   const down = psql(rollback); check('rollback script applies', down.status === 0, down.stderr);
   const gone = psql(`select to_regclass('codezero_private.prisma_season_attempts') is null;`);
   check('rollback removes table', gone.stdout.trim() === 't', gone.stdout);
-  const reapply = psql(migration); check('migration re-applies after rollback', reapply.status === 0, reapply.stderr);
+  const reapply = psql(migration + listing); check('migrations re-apply after rollback', reapply.status === 0, reapply.stderr);
   out.status = out.checks.every(c => c.result === 'PASS') ? 'PASS' : 'FAIL';
   done(out.status === 'PASS' ? 0 : 1);
 }

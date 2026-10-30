@@ -84,3 +84,25 @@ test('graph UI provides zoom, minimap, month grouping, progressive months, reduc
 test('F3 analytics module coexists with F2 seasons (both exported after integration)',()=>{
   assert.equal(typeof individualAnalytics,"function");assert.equal(GUARANTEES.ranksPeople,false);assert.ok(MIN_CELL>=5);
 });
+
+test('F2→F3 bridge: owner seasons become simulation attempts and a season summary in personal analytics',async()=>{
+  const {svc}=await playArc(0,'employee',12);
+  const r=await svc.analytics('u');
+  assert.equal(r.basis,'simulation');
+  assert.ok(r.attempts.length>=1&&r.attempts.every(a=>a.id.startsWith('a:')&&a.title.startsWith('Temporada · mes ')));
+  assert.equal(r.seasons.length,1);
+  assert.ok(r.seasons[0].chaptersFinished>=1&&r.seasons[0].currentMonth>=1);
+  assert.deepEqual(await svc.analytics('intruder'),{basis:'simulation',attempts:[],seasons:[]});
+  const data=individualAnalytics({userId:'00000000-0000-4000-8000-000000000001',organizationId:'00000000-0000-4000-8000-0000000000aa',evidence:[],profile:null,plans:[],catalog:[],narrative:null,attempts:r.attempts,seasons:r.seasons});
+  assert.equal(data.seasons.items[0].attemptId,'a');
+  assert.ok(data.riskRecovery.decisions>=r.attempts.reduce((n,a)=>n+a.events.length,0));
+  assert.equal(data.stateCounts.validated,0,'season play never creates validated competency evidence');
+});
+
+test('bridge is personal only: team/organization readers never read seasons',()=>{
+  const srv=read('lib/detroid/prisma-analytics-server.ts');
+  const team=srv.slice(srv.indexOf('export async function readTeamAnalytics'),srv.indexOf('/** Audited'));
+  assert.ok(!team.includes('readSeasons'));
+  assert.match(srv,/readSeasons\(\)\]\);/);
+  assert.match(read('supabase/migrations/20261031100000_prisma_season_attempts_owner_list.sql'),/to service_role;/);
+});
