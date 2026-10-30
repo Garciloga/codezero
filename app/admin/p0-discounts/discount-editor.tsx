@@ -3,7 +3,7 @@ import LocalizedContent from '../../components/localization/client';
 import {useLanguage} from '../../components/localization/provider';
 import {useCallback,useEffect,useRef,useState} from 'react';
 
-type Grant={id:string;scope:'user'|'team';target_user_id:string|null;organization_id:string|null;plan_name:'starter'|'pro';percent_off:number;active:boolean;starts_at:string;expires_at:string|null;redemptions:number;max_redemptions:number|null};
+type Grant={purpose?:'first_purchase'|'add_seats'|'plan_upgrade';id:string;scope:'user'|'team';target_user_id:string|null;organization_id:string|null;plan_name:'starter'|'pro';percent_off:number;active:boolean;starts_at:string;expires_at:string|null;redemptions:number;max_redemptions:number|null};
 const percentOptions=Array.from({length:16},(_,i)=>(i+1)*5);
 const errorDescription=(code:string)=>({
  DISCOUNT_SAVE_FAILED:'No se pudo guardar. Revisa el destinatario, el estado del esquema y que no exista un conflicto de solicitud.',
@@ -27,6 +27,7 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
  const [scope,setScope]=useState<'user'|'team'>('user');
  const [plan,setPlan]=useState<'starter'|'pro'>('starter');
  const [percent,setPercent]=useState(10);
+ const [purpose,setPurpose]=useState<'first_purchase'|'add_seats'|'plan_upgrade'>('first_purchase');
  const [target,setTarget]=useState('');
  const [coupon,setCoupon]=useState('');
  const [start,setStart]=useState('');
@@ -51,7 +52,7 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
    if(!startsAt)throw Error('INVALID_GRANT');
    const res=await fetch('/api/admin/p0-discounts',{
     method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({action:'create',requestId:requestId.current,scope,plan,percentOff:percent,
+    body:JSON.stringify({action:'create',requestId:requestId.current,scope,plan,purpose,percentOff:percent,
       ...(scope==='user'?{userId:target.trim()}:{organizationId:target.trim()}),
       ...(mode==='test'?{couponId:coupon.trim()}:{}),startsAt,expiresAt,maxRedemptions:max===''?null:Number(max)})
    });
@@ -77,8 +78,9 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
    {mode==='live'&&<p className="muted">Al guardar se crea automáticamente un cupón restringido a este plan y a la primera factura en Stripe Live. Eso no genera un cobro ni activa la aplicación automática en Checkout.</p>}
    <form onSubmit={send} style={{display:'grid',gap:14}}>
     <div className="grid grid2">
+     <label>Uso autorizado<select value={purpose} onChange={e=>{const value=e.target.value as typeof purpose;setPurpose(value);if(value==='plan_upgrade')setPlan('pro');requestId.current=null}}><option value="first_purchase">Contratación inicial</option><option value="add_seats">Agregar empleados</option><option value="plan_upgrade">Cambio a plan superior</option></select></label>
      <label>Alcance<select value={scope} onChange={e=>{setScope(e.target.value as 'user'|'team');requestId.current=null}}><option value="user">Usuario individual</option><option value="team">Empresa / equipo</option></select></label>
-     <label>Plan<select value={plan} onChange={e=>{setPlan(e.target.value as 'starter'|'pro');requestId.current=null}}><option value="starter">Starter</option><option value="pro">Pro</option></select></label>
+     <label>Plan<select value={plan} onChange={e=>{setPlan(e.target.value as 'starter'|'pro');requestId.current=null}}><option value="starter" disabled={purpose==='plan_upgrade'}>Starter</option><option value="pro">Pro</option></select></label>
      <label>Descuento<select value={percent} onChange={e=>{setPercent(Number(e.target.value));requestId.current=null}}>{percentOptions.map(p=><option key={p} value={p}>{p}%</option>)}</select></label>
      <label>{scope==='user'?'ID UUID del usuario':'ID UUID de la organización'}<input required value={target} onChange={e=>{setTarget(e.target.value);requestId.current=null}} placeholder="UUID verificado" /></label>
      {mode==='test'&&<label>ID de cupón Stripe Test (una factura)<input required value={coupon} onChange={e=>{setCoupon(e.target.value);requestId.current=null}} /></label>}
@@ -93,7 +95,7 @@ export default function DiscountEditor({mode,canCreate,liveCheckoutEnabled}:{mod
   <section className="card"><h2>Registro privado</h2>
    {state==='loading'?<p>Consultando descuentos…</p>:grants.length===0?<p>No hay descuentos registrados para este entorno.</p>:<div style={{display:'grid',gap:12}}>
     {grants.map(g=><article className="card" key={g.id}>
-     <b>{g.percent_off}% · {g.plan_name.toUpperCase()} · {g.scope==='user'?'Individual':'Equipo'}</b>
+     <b>{g.percent_off}% · {g.plan_name.toUpperCase()} · {g.purpose==='add_seats'?'Ampliación de empleados':g.purpose==='plan_upgrade'?'Upgrade':'Primera contratación'} · {g.scope==='user'?'Individual':'Equipo'}</b>
      <p className="muted">Destinatario: <code>{g.target_user_id??g.organization_id}</code></p>
      <p className="muted">Válido: {timestamp(g.starts_at)} a {g.expires_at?timestamp(g.expires_at):'sin vencimiento'} · Redenciones: {g.redemptions}/{g.max_redemptions??'sin límite'}</p>
      <p>{g.active?(mode==='test'?'Activo en pruebas':liveCheckoutEnabled?'Autorizado':'Autorizado · sin aplicación automática'):'Revocado'} {g.active&&<button type="button" className="btn secondary" disabled={!canCreate||state!=='ready'} onClick={()=>void revoke(g.id)}>Revocar</button>}</p>

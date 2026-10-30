@@ -8,6 +8,7 @@ import { planLimit, planPrice } from "../../lib/public-plans";
 import type { PublicPlan } from "../../lib/public-plans";
 import type { AnnualPrices } from "../../lib/annual-plans-server";
 import {monthlyAmount,usdBillingConfigured} from '../../lib/billing-currency';
+import {workspaceProductionEnabled} from '../../lib/workspace-sandbox';
 
 const labels = { free: "Free", starter: "Starter", pro: "Pro" };
 const notes = { free: "Para probar si esto es para ti", starter: "Para avanzar con estructura", pro: "Para formación intensiva" };
@@ -23,7 +24,7 @@ export default async function PricingPlans({ plans, currentPlan, annual = null }
         <p className="public-price"><strong>{planPrice(plan.price_monthly_cents, LANGUAGE_TAGS[locale])}</strong><span>MXN al mes</span></p>
         {plan.name!=='free'&&<p>También en USD: <strong>${(monthlyAmount(plan.name,'usd')/100).toFixed(2)} USD / mes</strong>. {usdBillingConfigured()&&currentPlan!==plan.name?<Link prefetch={false} href={'/checkout?plan='+plan.name+'&currency=usd'}>Elegir USD</Link>:<span>Disponibilidad de pagos USD sujeta a activación.</span>}</p>}
         {currentPlan === plan.name && plan.name !== "free" ? <button className="btn" disabled>Tu plan actual</button> :
-          <Link prefetch={false} className={"btn " + (plan.name === "starter" ? "" : "secondary")} href={plan.name === "free" ? "/login?modo=registro" : "/checkout?plan=" + plan.name}>
+          <Link prefetch={false} className={"btn " + (plan.name === "starter" ? "" : "secondary")} href={plan.name === "free" ? "/login?modo=registro" : currentPlan==='starter'&&plan.name==='pro'&&workspaceProductionEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_PRORATION==='1'?'/p0/upgrade':"/checkout?plan=" + plan.name}>
             {plan.name === "free" ? "Empezar gratis" : "Elegir " + labels[plan.name]}
           </Link>}
         {annual && plan.name !== "free" && currentPlan !== plan.name && <p className="public-annual"><span>Pago anual:</span> <strong>{planPrice(annual[plan.name], LANGUAGE_TAGS[locale])}</strong> <span>MXN al año</span> <Link prefetch={false} href={"/checkout?plan=" + plan.name + "&interval=year"}>Elegir pago anual</Link></p>}
