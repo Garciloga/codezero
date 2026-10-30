@@ -12,14 +12,14 @@ test('complete planned-month synthetic projection has exactly the recorded choic
  assert.equal(result.realEdges.filter(x=>x.kind==='chosen').length,35);
  assert.equal(result.realEdges.filter(x=>x.kind==='observed_cause').length,1);
  assert.deepEqual(result.realNodes[8].observedCauseSequences,[1]);
- assert.equal(result.memberLabel,'Colaborador de ejemplo');
+ assert.equal(result.memberLabel,'Colaborador ficticio');
 });
 
 test('sanitized DTO contains neither rejected labels nor scenario internals',()=>{
  const snapshot=syntheticPlannedMonthsMap();
  const json=JSON.stringify(snapshot);
  for(const forbidden of [
-   'HIDDEN_ALT_A','HIDDEN_ALT_B','HIDDEN_INELIGIBLE','HIDDEN_FUTURE',
+   'HIDDEN_UNCHOSEN_A','HIDDEN_UNCHOSEN_B','HIDDEN_BLOCKED','HIDDEN_FUTURE',
    'minimumMetrics','confidence','reason','requestId','before','after',
    'scenario','delta','pending','next','phase_', 'alt_a_',
  ]){
