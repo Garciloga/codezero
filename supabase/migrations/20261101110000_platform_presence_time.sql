@@ -136,5 +136,5 @@ grant execute on function public.platform_presence_report(uuid,uuid,integer) to 
 -- Limited retention for personal activity history. Current status is kept while
 -- the user exists, but becomes offline automatically after heartbeat expiry.
 select cron.schedule('garciloga-platform-presence-retention','18 3 * * *',
- $$delete from public.platform_presence_daily where day<(now() at time zone 'America/Mexico_City')::date-400;$$);
+ $$delete from public.platform_presence_daily where day<(now() at time zone 'America/Mexico_City')::date-93;$);
 commit;
