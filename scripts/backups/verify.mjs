@@ -10,10 +10,9 @@ import {decryptFile,sha256File} from './encryption.mjs';
 const id=process.env.GARCILOGA_BACKUP_ID;
 const token=process.env.BLOB_READ_WRITE_TOKEN;
 const pass=process.env.GARCILOGA_BACKUP_KEY;
-if(!id||!/^\d{8}-\d{6}-[a-f0-9]{8}$/.test(id)||!token||!pass)throw Error('VERIFY_CONFIG_REQUIRED');
+if(!id||!/^\d{8}-\d{9}-[a-f0-9]{8}$/.test(id)||!token||!pass)throw Error('VERIFY_CONFIG_REQUIRED');
 const prefix='garciloga/prod/'+id+'/';
 const folder=await mkdtemp(join(tmpdir(),'garciloga-verify-'));
-const downloaded=new Map();
 async function inventory(){
  let cursor;const found=[];
  do{
