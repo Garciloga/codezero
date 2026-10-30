@@ -57,6 +57,8 @@ test('The customer can inspect and correct the draft before ticket handoff',()=>
   assert.match(assistant,/onClick=\{\(\)=>editTurn\(index\)\}/);
   assert.match(assistant,/setTurns\(old=>old\.slice\(0,index\)\)/);
   assert.match(assistant,/questionInput\.current\?\.focus\(\)/);
+  assert.match(assistant,/setFocusAfterEdit\(true\)/);
+  assert.match(assistant,/if\(focusAfterEdit&&!completed\)/);
   assert.match(assistant,/Sin enviar/);
   assert.match(css,/@media\(max-width:600px\)/);
   assert.match(assistant,/corregir la categoría y el módulo en el formulario de soporte/i);

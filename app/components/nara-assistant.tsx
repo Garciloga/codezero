@@ -1,6 +1,6 @@
 'use client';
 
-import {useMemo, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {type NaraFaq} from '../../lib/nara-guidance.mjs';
 import {getNaraConversationTurn,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
@@ -15,10 +15,17 @@ export default function NaraAssistant({faqs,userId}:Props){
   const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
+  const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
   const summary=useMemo(()=>createNaraCaseSummary(turns),[turns]);
   const completed=resolved||turns.length>=NARA_MAX_TURNS;
+  useEffect(()=>{
+    if(focusAfterEdit&&!completed){
+      questionInput.current?.focus();
+      setFocusAfterEdit(false);
+    }
+  },[focusAfterEdit,completed]);
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const next=question.trim().slice(0,280);
@@ -35,7 +42,7 @@ export default function NaraAssistant({faqs,userId}:Props){
     setTurns(old=>old.slice(0,index));
     setResolved(false);
     clearPendingDraft();
-    questionInput.current?.focus();
+    setFocusAfterEdit(true);
   }
   function prepareTicket(){
     if(!userId||!summary||resolved)return;
