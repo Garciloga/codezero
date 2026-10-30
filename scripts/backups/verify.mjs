@@ -81,7 +81,7 @@ try{
    await rm(encrypted,{force:true});await rm(plain,{force:true});
   }
  }
- console.log(JSON.stringify({status:strict?'FULLY_VERIFIED':'DATABASE_VERIFIED',verificationScope:'archive-integrity',restorationTested:false,databaseCatalogReadable:true,sourceBundleVerified:true,backupId:id,objects:manifest.objects.length}));
+ console.log(JSON.stringify({status:strict?'ARCHIVE_INTEGRITY_VERIFIED':'CORE_ARCHIVE_INTEGRITY_VERIFIED',verificationScope:'archive-integrity',restorationTested:false,recoveryReady:false,databaseCatalogReadable:true,sourceBundleVerified:true,backupId:id,objects:manifest.objects.length}));
 }catch(e){
  console.error('BACKUP_VERIFICATION_FAILED',e instanceof Error?e.message:'UNKNOWN');
  process.exitCode=1;

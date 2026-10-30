@@ -23,6 +23,9 @@ test('decrypted backup must contain a readable PostgreSQL 17 custom archive and 
 test('archive verification never falsely claims the database was restored',()=>{
  assert.match(verify,/verificationScope:'archive-integrity'/);
  assert.match(verify,/restorationTested:false/);
+ assert.match(verify,/recoveryReady:false/);
+ assert.match(verify,/status:strict\?'ARCHIVE_INTEGRITY_VERIFIED':'CORE_ARCHIVE_INTEGRITY_VERIFIED'/);
+ assert.doesNotMatch(verify,/status:strict\?'FULLY_VERIFIED'/);
  assert.match(verify,/DATABASE_PLAIN_HASH_MISMATCH/);
  assert.match(verify,/STORAGE_PLAIN_HASH_MISMATCH/);
 });

@@ -85,7 +85,7 @@ jobs:
         run: |
           node scripts/backups/verify.mjs
           echo "::notice title=Archive integrity only::No database restoration was performed."
-          echo "Archive integrity, PostgreSQL dump catalog and Git bundle checked. Recovery into an isolated database remains a separate required test." >> "$GITHUB_STEP_SUMMARY"
+          echo "Status: ARCHIVE_INTEGRITY_VERIFIED. recoveryReady=false and restorationTested=false. Archive checks passed; isolated PostgreSQL restore, Storage recovery and application startup remain mandatory." >> "$GITHUB_STEP_SUMMARY"
       - name: Destroy temporary local database and catalog
         if: always()
         shell: bash
