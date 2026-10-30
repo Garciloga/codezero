@@ -32,6 +32,8 @@ begin
    where m.request_key=p_request and m.actor=p_actor and m.kind='entry'
      and d.target_type='finance_entry' limit 1;
   if found and prior.sha256<>digest then raise exception 'IDEMPOTENCY_CONFLICT'; end if;
+  if not found and exists(select 1 from public.finance_mutations_v2 m
+      where m.request_key=p_request) then raise exception 'IDEMPOTENCY_CONFLICT'; end if;
   if not found and exists(
      select 1 from public.finance_documents d
      where d.sha256=digest and d.voided_at is null
