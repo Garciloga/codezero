@@ -3,6 +3,7 @@ import LocalizedContent from "../../components/localization/server";
 import Link from "next/link";
 import { publicMetadata } from "../../../lib/public-metadata";
 
+import GarcilogaSocialLinks from "../../components/garciloga-social-links";
 import {supportContact} from '../../../lib/support-contact.mjs';
 
 export async function generateMetadata() {
@@ -53,6 +54,11 @@ export default async function ContactPage({ searchParams }: {
           <p>Reporta incidencias o solicita ayuda y consulta el seguimiento de tu caso.</p>
           <Link prefetch={false} className="btn" href="/help/tickets">Crear ticket</Link>
         </article>
+      </section>
+      <section className="card" aria-labelledby="social-contact-heading" style={{marginTop:20}}>
+        <h2 id="social-contact-heading">Síguenos en redes sociales</h2>
+        <p className="muted">Conoce nuestros contenidos, novedades y recursos de desarrollo profesional.</p>
+        <GarcilogaSocialLinks />
       </section>
       <p className="muted">Para crear y consultar tickets necesitas iniciar sesión en Garciloga. Incluye el apartado afectado, tu versión de la app y los pasos para reproducir el problema; evita enviar contraseñas o datos de pago.</p>
     </main></LocalizedContent>

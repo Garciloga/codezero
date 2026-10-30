@@ -7,6 +7,7 @@ import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import ProfilePhotoSettings from "../components/profile-photo-settings";
 import AppearanceSettings from "../components/appearance-settings";
 import SignOutButton from "../components/signout-button";
+import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 
@@ -143,6 +144,11 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         </div>
         <SignOutButton placement="profile"/>
       </div>
+      <section className="card" style={{marginTop:18}} aria-labelledby="profile-social-heading">
+        <h2 id="profile-social-heading">Garciloga en redes sociales</h2>
+        <p className="muted">Síguenos para conocer novedades y contenido profesional.</p>
+        <GarcilogaSocialLinks />
+      </section>
     {cloudAppearance&&<>
       {avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
       {avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.</p>}
