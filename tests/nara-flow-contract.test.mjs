@@ -48,3 +48,16 @@ test('The local resolution action cannot create a ticket and clears stale drafts
   assert.match(assistant,/setResolved\(false\)/);
   assert.match(assistant,/La conversación terminó sin abrir ningún ticket/);
 });
+
+test('The customer can inspect and correct the draft before ticket handoff',()=>{
+  assert.match(assistant,/Resumen de tu consulta/);
+  assert.match(assistant,/createNaraCaseSummary\(turns\)/);
+  assert.match(assistant,/summary\.question/);
+  assert.match(assistant,/\[\.\.\.summary\.details\]/);
+  assert.match(assistant,/onClick=\{\(\)=>editTurn\(index\)\}/);
+  assert.match(assistant,/setTurns\(old=>old\.slice\(0,index\)\)/);
+  assert.match(assistant,/questionInput\.current\?\.focus\(\)/);
+  assert.match(assistant,/Sin enviar/);
+  assert.match(css,/@media\(max-width:600px\)/);
+  assert.match(assistant,/corregir la categoría y el módulo en el formulario de soporte/i);
+});

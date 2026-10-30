@@ -32,3 +32,11 @@
 - El cliente puede finalizar la consulta con «Mi duda quedó resuelta»; la interfaz confirma que no se abrió ningún ticket.
 - Reiniciar o resolver la consulta borra cualquier borrador anterior en sessionStorage de esa pestaña.
 - Se agregaron pruebas de coherencia, transparencia y cierre de conversación.
+
+## Tercer corte: revisión antes de escalar
+- Resumen visible de todos los mensajes antes de crear el borrador de ticket; no inventa información adicional.
+- Botón «Corregir» por intervención: conserva únicamente los mensajes anteriores y elimina los posteriores; vuelve a enfocar el campo de respuesta.
+- El resumen y el borrador provienen de una sola función de datos para evitar discrepancias.
+- Categoría y módulo son sugerencias; la corrección definitiva se hace en el formulario de tickets.
+- No se envía nada desde la vista de Nara, no se añaden lecturas de datos privados y no se persiste el diálogo.
+- Incluye pruebas unitarias y contratos UI de corrección, resúmenes y aislamiento de contexto.

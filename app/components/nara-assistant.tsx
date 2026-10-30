@@ -1,20 +1,23 @@
 'use client';
 
-import {useMemo, useState, type FormEvent} from 'react';
+import {useMemo, useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {type NaraFaq} from '../../lib/nara-guidance.mjs';
 import {getNaraConversationTurn,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
 import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
+import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import styles from './nara-assistant.module.css';
 
 type Props = {faqs: NaraFaq[];userId: string|null};
 
 export default function NaraAssistant({faqs,userId}:Props){
   const [question,setQuestion]=useState('');
+  const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
+  const summary=useMemo(()=>createNaraCaseSummary(turns),[turns]);
   const completed=resolved||turns.length>=NARA_MAX_TURNS;
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
@@ -23,14 +26,25 @@ export default function NaraAssistant({faqs,userId}:Props){
     setTurns(old=>old.length>=NARA_MAX_TURNS?old:[...old,next]);
     setQuestion('');
   }
+  function clearPendingDraft(){
+    try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}
+  }
+  function editTurn(index:number){
+    if(index<0||index>=turns.length)return;
+    setQuestion(turns[index]);
+    setTurns(old=>old.slice(0,index));
+    setResolved(false);
+    clearPendingDraft();
+    questionInput.current?.focus();
+  }
   function prepareTicket(){
-    if(!userId||turns.length===0)return;
-    const routing=latest?.routing??null;
+    if(!userId||!summary||resolved)return;
+    clearPendingDraft();
     try{
-      const draft=createNaraTicketDraft(userId,turns[0],Date.now(),{
-        details:turns.slice(1),
-        category:routing?.category??null,
-        affectedModule:routing?.affectedModule??null
+      const draft=createNaraTicketDraft(userId,summary.question,Date.now(),{
+        details:[...summary.details],
+        category:summary.routing?.category??null,
+        affectedModule:summary.routing?.affectedModule??null
       });
       if(draft)sessionStorage.setItem(NARA_TICKET_DRAFT_KEY,draft);
     }catch{
@@ -77,8 +91,31 @@ export default function NaraAssistant({faqs,userId}:Props){
         <p>La conversación terminó sin abrir ningún ticket. Si necesitas más ayuda, puedes iniciar otra consulta.</p>
       </div>}
     </div>
+    {summary&&!resolved&&<section className={styles.summary} aria-labelledby="nara-case-summary-title">
+      <div className={styles.summaryHead}>
+        <div>
+          <h3 id="nara-case-summary-title" className={styles.summaryTitle}>Resumen de tu consulta</h3>
+          <p>Esto es lo que me contaste. Puedes corregir tus mensajes antes de preparar un ticket.</p>
+        </div>
+        <span className={styles.summaryTag}>Sin enviar</span>
+      </div>
+      <ol className={styles.summaryList}>
+        {[summary.question,...summary.details].map((text,index)=><li key={index} className={styles.summaryItem}>
+          <div className={styles.summaryItemBody}>
+            <strong>{index===0?'Consulta inicial':`Detalle ${index}`}</strong>
+            <p>{text}</p>
+          </div>
+          <button type="button" className={styles.edit} onClick={()=>editTurn(index)}
+            aria-label={`Corregir ${index===0?'consulta inicial':`detalle ${index}`}`}>Corregir</button>
+        </li>)}
+      </ol>
+      <p className={styles.summaryRouting}>
+        <strong>Área sugerida:</strong> {summary.routing?.label??'Sin identificar'}.
+        {summary.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
+      </p>
+    </section>}
     {turns.length>0&&<div className={styles.actions}>
-      {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}}}>Mi duda quedó resuelta</button>}
+      {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}}>Mi duda quedó resuelta</button>}
       {!resolved&&(userId?<Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
         Preparar ticket con mi consulta
       </Link>:<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
@@ -86,7 +123,7 @@ export default function NaraAssistant({faqs,userId}:Props){
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{
         setTurns([]);setQuestion('');setResolved(false);
-        try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}
+        clearPendingDraft()
       }}>Nueva consulta</button>
     </div>}
     <form onSubmit={ask} className={styles.form}>
@@ -94,7 +131,7 @@ export default function NaraAssistant({faqs,userId}:Props){
         {latest?.question??'¿Qué te gustaría resolver?'}
       </label>
       <div className={styles.inputRow}>
-        <input id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
+        <input ref={questionInput} id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
           onChange={event=>setQuestion(event.target.value)} autoComplete="off" required
           placeholder={resolved?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
           disabled={completed} />
