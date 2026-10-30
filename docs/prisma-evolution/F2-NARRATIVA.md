@@ -159,6 +159,18 @@ Siembra: `m12-unfunded-commitment` si sólo se listó lo firmado.
 
 Siembra: `m12-change-legacy`.
 
+## 3c-decies. Temporada 12 «Trayectoria integrada» (mes 12, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Proyecto integrador | servicio conjunto Lumen–Orión. `marina-ally` si la relación con Marina llegó a 4+ (te pide liderarlo); `marina-doubt` si quedó por debajo de 1 (pide a otra persona); `unfunded` si en el mes 10 sólo se listó lo firmado | — |
+| C2 Caso nuevo | cliente desconocido pide fecha en 24 h, **el mismo dilema del mes 1**; `use-other-lens` si se exploró otro puesto en el mes 8; `it-works` si el cambio del mes 11 quedó institucionalizado | — |
+| C3 Plan de desarrollo | revisión del objetivo fijado en el mes 7 | — |
+
+Al terminar el año: **ninguna historia conserva eventos pendientes** y todos los eventos sembrados durante el año los usa algún mes del catálogo (ambas cosas probadas).
+
+`yearReview()` compara el mes 1 con el mes 12: la respuesta al mismo dilema (prometer una fecha sin estimar frente a preguntar antes), las dimensiones consideradas y las lecciones. El servicio y la pantalla la muestran al terminar el año.
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -193,7 +205,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 11 están implementados**; el mes 12 está planificado.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los 12 meses están implementados y probados.**
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -208,7 +220,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 9 | Crisis reputacional | consequences | implementado |
 | 10 | Presupuesto del año siguiente | prioritize | implementado |
 | 11 | Liderar el cambio | execute | implementado |
-| 12 | Trayectoria integrada | demonstrate | planificado |
+| 12 | Trayectoria integrada | demonstrate | implementado |
 
 ## 7. Escalabilidad
 
@@ -217,7 +229,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable del mes 12.
 - Pantalla para el modo exploración (hoy sólo API y servicio).
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
@@ -232,6 +243,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–11 implementados y probados (10 de 11) | 27 % |
+| Contenido meses 2–12 | 30 % | meses 2–12 implementados y probados (11 de 11) | 30 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **91 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: **+2 %**) |
+| **Total** | 100 % | | **94 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: **+3 %**) |

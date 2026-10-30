@@ -6,11 +6,12 @@
  */
 import {decide as engineDecide,learnerView,type Command} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
-import {exploreChapter,reflect,replaySeason,semesterReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
+import {exploreChapter,reflect,replaySeason,semesterReview,yearReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
 import type {ChapterResolver} from './history.ts';
 
 const SEMESTER_CHAPTERS = 18;
+const YEAR_CHAPTERS = 36;
 
 export type StoredAttempt = SeasonAttempt & Readonly<{ownerId: string; revision: number}>;
 
@@ -79,18 +80,19 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
       const scenario = replayAll(a).at(-1)!.compiled.scenario;
       const state = engineDecide(scenario, [...run.commands], command);
       let runs = [...a.runs.slice(0, -1), {...run, commands: [...run.commands, command]}];
-      let reflection = null; let semester: readonly string[]|null = null;
+      let reflection = null; let semester: readonly string[]|null = null; let year: readonly string[]|null = null;
       if (state.finished) {
         const draft = {...a, runs};
         const played = replayAll(draft);
         reflection = reflect(arc, played.at(-1)!, locale);
         // Semester review appears once, when the sixth month closes.
         if (played.length === SEMESTER_CHAPTERS) semester = semesterReview(played).observations;
+        if (played.length === YEAR_CHAPTERS && played.length === arc.length) year = yearReview(played).observations;
         if (runs.length < arc.length) runs = [...runs, openRun(draft, runs.length)];
       }
       const next: StoredAttempt = {...a, runs, revision: a.revision + 1};
       await repo.save(next, a.revision);
-      return {...view(next), reflection, semester};
+      return {...view(next), reflection, semester, year};
     },
   };
 }

@@ -7,7 +7,8 @@ type View={attemptId:string;revision:number;finishedArc:boolean;upcomingMonths:n
  chapter:{key:string;order:number;of:number;title:string};
  node:{node:string;title:string;finished:boolean;choices:Choice[]};
  reflection?:{prompts:string[];lessons:string[];recommendation:string;upcoming:{month:number;summary:string}[]}|null;
- semester?:string[]|null};
+ semester?:string[]|null;
+ year?:string[]|null};
 
 const KEY='prisma-season-attempt';
 const ROLES=[['employee','Empleado'],['team_leader','Team Leader'],['admin','Administrador']] as const;
@@ -24,6 +25,7 @@ export default function SeasonPlayer(){
  const [view,setView]=useState<View|null>(null);
  const [reflection,setReflection]=useState<View['reflection']>(null);
  const [semester,setSemester]=useState<string[]|null>(null);
+ const [year,setYear]=useState<string[]|null>(null);
  const [role,setRole]=useState('employee'),[band,setBand]=useState('practiced'),[consent,setConsent]=useState(false);
  const [choice,setChoice]=useState<string|null>(null),[reason,setReason]=useState(''),[confidence,setConfidence]=useState(60);
  const [busy,setBusy]=useState(false),[error,setError]=useState<string|null>(null);
@@ -40,7 +42,7 @@ export default function SeasonPlayer(){
   try{
    const command={requestId:'d'+view.revision+'-'+choice,node:view.node.node,choice,reason:reason.trim(),confidence,assistance:'independent'};
    const v=await call({method:'POST',body:JSON.stringify({action:'decide',id:view.attemptId,revision:view.revision,command})});
-   setView(v);setReflection(v.reflection??null);if(v.semester)setSemester(v.semester);setChoice(null);setReason('');
+   setView(v);setReflection(v.reflection??null);if(v.semester)setSemester(v.semester);if(v.year)setYear(v.year);setChoice(null);setReason('');
   }catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
 
@@ -56,6 +58,10 @@ export default function SeasonPlayer(){
 
  const ready=!!choice&&reason.trim().length>=10;
  return <>
+  {year&&<section className={styles.card} aria-label="Revisión del año">
+   <h2 className={styles.title}>Tu año: mes 1 frente a mes 12</h2>
+   <ul className={styles.list}>{year.map(o=><li key={o}>{o}</li>)}</ul>
+  </section>}
   {semester&&<section className={styles.card} aria-label="Revisión semestral">
    <h2 className={styles.title}>Tu semestre: meses 1–3 frente a 4–6</h2>
    <ul className={styles.list}>{semester.map(o=><li key={o}>{o}</li>)}</ul>

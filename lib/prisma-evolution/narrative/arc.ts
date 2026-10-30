@@ -11,5 +11,6 @@ import {SEASON_08} from './season-08.ts';
 import {SEASON_09} from './season-09.ts';
 import {SEASON_10} from './season-10.ts';
 import {SEASON_11} from './season-11.ts';
+import {SEASON_12} from './season-12.ts';
 
-export const PRISMA_ARC: readonly AuthoredChapter[] = Object.freeze([...SEASON_01, ...SEASON_02, ...SEASON_03, ...SEASON_04, ...SEASON_05, ...SEASON_06, ...SEASON_07, ...SEASON_08, ...SEASON_09, ...SEASON_10, ...SEASON_11]);
+export const PRISMA_ARC: readonly AuthoredChapter[] = Object.freeze([...SEASON_01, ...SEASON_02, ...SEASON_03, ...SEASON_04, ...SEASON_05, ...SEASON_06, ...SEASON_07, ...SEASON_08, ...SEASON_09, ...SEASON_10, ...SEASON_11, ...SEASON_12]);

@@ -1,8 +1,8 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–11 are implemented (seasons 01–11). Month 12 are PLANNED content:
- * they declare competencies, decisions, consequences and which hooks they
- * consume, but no playable scenario exists for them yet.
+ * All 12 months have a playable season (seasons 01–12). Each month declares
+ * competencies, decisions, consequences and which hooks it consumes; `planned`
+ * remains available for future months beyond the first year.
  *
  * Existing Detroid chapters 1–24 (lib/detroid/scenarios) are preserved as-is and
  * referenced by stage id so each month can reuse a legacy chapter as a weekly practice.
@@ -74,7 +74,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
   m({month:11, title:'Liderar el cambio', status:'implemented', seasonId:'pe-s11-cambio', chapterKeys:['pe-s11-c1','pe-s11-c2','pe-s11-c3'], legacyStage:'execute',
     competencies:['gestión del cambio','influencia'], keyDecisions:['cómo introducir un nuevo proceso con resistencia'], consequences:['adopción','clima del equipo'],
     consumesHooks:['m11-control-fatigue','m11-post-crisis-change'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
-  m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
+  m({month:12, title:'Trayectoria integrada', status:'implemented', seasonId:'pe-s12-trayectoria', chapterKeys:['pe-s12-c1','pe-s12-c2','pe-s12-c3'], legacyStage:'demonstrate',
     competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
     consumesHooks:['m12-stretch-goal','m12-role-insight','m12-unfunded-commitment','m12-change-legacy'], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
 ]);
@@ -114,4 +114,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s11-c1': {version:1, fingerprint:'9119d7df'},
   'pe-s11-c2': {version:1, fingerprint:'513b0620'},
   'pe-s11-c3': {version:1, fingerprint:'92d62866'},
+  'pe-s12-c1': {version:1, fingerprint:'095e8540'},
+  'pe-s12-c2': {version:1, fingerprint:'aae23421'},
+  'pe-s12-c3': {version:1, fingerprint:'1488b120'},
 });

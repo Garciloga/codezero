@@ -212,3 +212,33 @@ export function exploreChapter(season: readonly AuthoredChapter[], attempt: Seas
     original: base.state.events.map(e => ({node: e.node, choice: e.choice})),
     explored: state.events.map(e => ({node: e.node, choice: e.choice})), metricDelta};
 }
+
+export type YearReview = Readonly<{
+  month1: PeriodProfile;
+  month12: PeriodProfile;
+  /** The year opens and closes with the same dilemma: a date asked before the scope is known. */
+  sameDilemma: Readonly<{month1: string; month12: string; changed: boolean}>|null;
+  pendingHooks: number;
+  observations: readonly string[];
+}>;
+
+const PROMISE_FIRST = new Set(['back-raul','promise-date']);
+
+/** Month 1 vs month 12 of a completed arc, from replayed evidence only. */
+export function yearReview(played: readonly ReplayedChapter[]): YearReview {
+  if (played.length < 36 || !played[35].state.finished) throw new Error('YEAR_INCOMPLETE');
+  const month1 = profile(played.slice(0, 3)), month12 = profile(played.slice(33, 36));
+  const first = played[0].state.events[0]?.choice, last = played[34].state.events[0]?.choice;
+  const sameDilemma = first && last ? {month1: first, month12: last, changed: PROMISE_FIRST.has(first) !== PROMISE_FIRST.has(last)} : null;
+  const observations: string[] = [];
+  if (sameDilemma) {
+    if (PROMISE_FIRST.has(first!) && !PROMISE_FIRST.has(last!)) observations.push('En el mes 1 comprometiste una fecha sin estimar; en el mes 12, ante un pedido parecido, preguntaste antes.');
+    else if (!PROMISE_FIRST.has(first!) && PROMISE_FIRST.has(last!)) observations.push('En el mes 12 prometiste una fecha sin estimar, algo que en el mes 1 evitaste. Revisa qué cambió.');
+    else observations.push('Ante el mismo tipo de pedido decidiste igual en el mes 1 y en el mes 12.');
+  }
+  const d1 = Object.keys(month1.domains).length, d12 = Object.keys(month12.domains).length;
+  if (d12 !== d1) observations.push('Dimensiones consideradas: ' + d1 + ' en el mes 1 → ' + d12 + ' en el mes 12.');
+  if (month12.lessons !== month1.lessons) observations.push('Lecciones por error: ' + month1.lessons + ' → ' + month12.lessons + '.');
+  const pendingHooks = played[35].worldAfter.hooks.length;
+  return {month1, month12, sameDilemma, pendingHooks, observations};
+}

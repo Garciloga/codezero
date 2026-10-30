@@ -8,7 +8,7 @@ import {SEASON_02} from '../lib/prisma-evolution/narrative/season-02.ts';
 import {PRISMA_ARC} from '../lib/prisma-evolution/narrative/arc.ts';
 import {createSeasonService,memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
-import {chapterFingerprint,compareAttempts,exploreChapter,localizationCoverage,reflect,replaySeason,semesterReview} from '../lib/prisma-evolution/narrative/season-runtime.ts';
+import {chapterFingerprint,compareAttempts,exploreChapter,localizationCoverage,reflect,replaySeason,semesterReview,yearReview} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
 
 const ROLES=['employee','team_leader','admin'];
@@ -158,10 +158,11 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
+    assert.equal(m.chapterKeys.length,3);
     assert.ok(m.competencies.length&&m.keyDecisions.length&&m.consequences.length);
   }
 });
@@ -245,7 +246,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=12),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.length===0,'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -458,4 +459,33 @@ test('season 11: change resistance comes from the controls and reforms the histo
     assert.equal(r.visited.includes('pe-s11-c1:new-change'),!heavy&&!reform);
     if(heavy)assert.ok(r.visited.includes('pe-s11-c1:control-bypass'));
   }
+});
+
+test('season 12: the cast meets you as your year left it; every hook is settled',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  for(const n of ['marina-ally','marina-doubt','unfunded'])assert.ok(all.some(r=>r.visited.includes('pe-s12-c1:'+n)),'never reached '+n);
+  for(const r of all){
+    assert.equal(r.world.hooks.length,0,'pending at year end: '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.flags.includes('year_reviewed'));
+    assert.equal(r.world.completed.length,36);
+  }
+  // Every hook planted anywhere in the year is consumed by some catalog month.
+  const consumed=new Set(MONTHLY_CATALOG.flatMap(m=>m.consumesHooks));
+  const planted=new Set(PRISMA_ARC.flatMap(c=>c.nodes.flatMap(n=>n.choices.flatMap(ch=>(ch.carry?.hooks??[]).map(h=>h.id)))).concat(PRISMA_ARC.flatMap(c=>(c.outcomes??[]).flatMap(o=>(o.carry.hooks??[]).map(h=>h.id)))));
+  for(const h of planted)assert.ok(consumed.has(h),'hook never consumed: '+h);
+});
+
+test('year review compares month 1 with month 12 on the same dilemma',async()=>{
+  const r=ARC.employee.find(x=>x.runs[0].commands[0].choice==='back-raul'&&x.runs[34].commands[0].choice==='ask-then-commit');
+  assert.ok(r,'need a history that changed its answer to the same dilemma');
+  const played=replaySeason(PRISMA_ARC,{attemptId:'y',role:'employee',experience:'practiced',comparisonAuthorized:false,runs:r.runs});
+  const review=yearReview(played);
+  assert.equal(review.sameDilemma.changed,true);
+  assert.ok(review.observations[0].includes('preguntaste antes'));
+  assert.equal(review.pendingHooks,0);
+  assert.throws(()=>yearReview(played.slice(0,20)),/YEAR_INCOMPLETE/);
+  const svc=createSeasonService(PRISMA_ARC,memoryRepository());
+  let v=await svc.start({attemptId:'yr',actorId:'u',role:'admin',experience:'senior'});let n=0,year=null;
+  while(!v.finishedArc){v=await svc.decide('yr','u',v.revision,cmdFor(v,n++));if(v.year)year=v.year;}
+  assert.ok(Array.isArray(year)&&year.length>0);
 });
