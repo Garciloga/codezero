@@ -229,3 +229,17 @@ test('Even a manipulated browser draft must pass privacy inspection in the ticke
  assert.match(draft,/inspectNaraSensitiveDetails\(\[question\]\)/);
  assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
 });
+
+test('Nara blocks potentially sensitive text before it enters the conversation log',()=>{
+ const helper=src('lib/nara-input-safety.mjs');
+ assert.match(assistant,/inputAssessment=useMemo\(\(\)=>assessNaraInput\(question\),\[question\]\)/);
+ assert.match(assistant,/if\(!assessNaraInput\(next\)\.allowed\)\{/);
+ assert.match(assistant,/setInputWasBlocked\(true\);\s*return;/);
+ assert.match(assistant,/aria-invalid=\{Boolean\(inputAssessment\.warning\)\}/);
+ assert.match(assistant,/aria-errormessage=\{inputAssessment\.warning\?'nara-input-warning':undefined\}/);
+ assert.match(assistant,/Limpiar solo este mensaje/);
+ assert.match(assistant,/No se ha añadido este mensaje a la conversación/);
+ assert.match(assistant,/setQuestion\(''\);setInputWasBlocked\(false\);questionInput\.current\?\.focus\(\)/);
+ assert.match(helper,/inspectNaraSensitiveDetails\(\[text\]\)/);
+ assert.doesNotMatch(helper,/fetch\(|sessionStorage|createAdminSupabase/);
+});

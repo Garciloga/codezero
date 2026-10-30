@@ -171,3 +171,13 @@
  .input{font-size:16px;min-height:48px}
  .ticket,.restart,.submit{min-height:44px}
 }
+
+.inputPrivacyWarning{padding:12px 14px;border:1px solid #ca8941;border-radius:12px;
+ background:color-mix(in srgb,#edc88a 13%,var(--vivo-surface,#fff));
+ color:var(--vivo-text,#142c26);font-size:12px;line-height:1.55}
+.inputPrivacyWarning p{margin:0 0 6px}
+.inputPrivacyWarning button{display:inline-flex;align-items:center;min-height:44px;
+ margin-top:5px;padding:7px 12px;border-radius:10px;font:inherit;font-weight:750;
+ color:var(--vivo-text,#142c26);background:var(--vivo-surface,#fff);
+ border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 40%,transparent);cursor:pointer}
+.inputPrivacyWarning button:focus-visible{outline:3px solid #21b98d;outline-offset:3px}

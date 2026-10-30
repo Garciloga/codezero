@@ -10,6 +10,7 @@ import {NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import {stageNaraTicketHandoff} from '../../lib/nara-handoff.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
+import {assessNaraInput} from '../../lib/nara-input-safety.mjs';
 import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
 import {getNaraSupportPreparation} from '../../lib/nara-support-preparation.mjs';
 import {createNaraSharedSummary} from '../../lib/nara-shared-summary.mjs';
@@ -36,10 +37,12 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const [resolved,setResolved]=useState(false);
   const [faqHelpful,setFaqHelpful]=useState<'yes'|'no'|null>(null);
   const [handoffError,setHandoffError]=useState<string|null>(null);
+  const [inputWasBlocked,setInputWasBlocked]=useState(false);
   const [excludedDetails,setExcludedDetails]=useState<number[]>([]);
   const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
+  const inputAssessment=useMemo(()=>assessNaraInput(question),[question]);
   const statusQuestion=isNaraTicketStatusQuestion(turns[0]??'');
   const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
   const sharedSummary=useMemo(()=>createNaraSharedSummary(summary,excludedDetails),[summary,excludedDetails]);
@@ -62,8 +65,15 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   },[turns.length,resolved]);
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    const next=question.trim().slice(0,280);
-    if(!next || completed)return;
+    const next=question.trim();
+    if(completed||!next)return;
+    // Never add a detected secret to the conversation log, even through
+    // Enter-key submission or a programmatic submit event.
+    if(!assessNaraInput(next).allowed){
+      setInputWasBlocked(true);
+      return;
+    }
+    setInputWasBlocked(false);
     setTurns(old=>old.length>=NARA_MAX_TURNS||isNaraTicketStatusQuestion(old[0]??'')?old:[...old,next]);
     setFaqHelpful(null);
     setHandoffError(null);
@@ -92,6 +102,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     setResolved(false);
     setFaqHelpful(null);
     setHandoffError(null);
+    setInputWasBlocked(false);
     setExcludedDetails([]);
     clearPendingDraft();
     setFocusAfterEdit(true);
@@ -297,7 +308,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{
         setTurns([]);setQuestion('');setResolved(false);setFaqHelpful(null);
-        setTicketNumber('');setTicketLookupError('');setHandoffError(null);setExcludedDetails([]);
+        setTicketNumber('');setTicketLookupError('');setHandoffError(null);setExcludedDetails([]);setInputWasBlocked(false);
         clearPendingDraft()
       }}>Nueva consulta</button>
     </div>}
@@ -307,8 +318,10 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       </label>
       <div className={styles.inputRow}>
         <input ref={questionInput} id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
-          onChange={event=>setQuestion(event.target.value)} autoComplete="off" required
+          onChange={event=>{setQuestion(event.target.value);setInputWasBlocked(false)}} autoComplete="off" required
           aria-describedby="nara-question-help"
+          aria-invalid={Boolean(inputAssessment.warning)}
+          aria-errormessage={inputAssessment.warning?'nara-input-warning':undefined}
           placeholder={resolved||statusQuestion?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
           disabled={completed} />
         <button type="submit" className={styles.submit} disabled={completed||!question.trim()}>Enviar</button>
@@ -316,6 +329,14 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <p id="nara-question-help" className={styles.questionHelp}>
         Máximo 280 caracteres. Evita contraseñas, códigos y datos confidenciales.
       </p>
+      {inputAssessment.warning&&!completed&&<div id="nara-input-warning"
+        className={styles.inputPrivacyWarning} role={inputWasBlocked?'alert':'status'}>
+        <p>{inputAssessment.warning}</p>
+        <p>No se ha añadido este mensaje a la conversación.</p>
+        <button type="button" onClick={()=>{setQuestion('');setInputWasBlocked(false);questionInput.current?.focus()}}>
+          Limpiar solo este mensaje
+        </button>
+      </div>}
     </form>
     <div className={styles.bottom}>
       <span>Conversación temporal: al salir se pierde. No compartas contraseñas ni datos confidenciales. Puedes cerrar una consulta sin abrir tickets; Nara 0.2 no modifica tu cuenta automáticamente.</span>

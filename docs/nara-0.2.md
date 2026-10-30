@@ -165,3 +165,12 @@
 - Se agregó ayuda contextual asociada al campo de consulta y límite de caracteres para quienes utilizan tecnologías de asistencia.
 - Se mantienen sin cambios permisos, APIs, datos en tickets, validación de privacidad y comportamiento de las sesiones.
 - Las pruebas de contratos y estructura de accesibilidad **no sustituyen** la validación manual con TalkBack, teclado, Android y navegadores autenticados.
+
+
+## Decimoctavo corte: aviso de privacidad antes de registrar mensajes
+- Nara revisa en el navegador el mensaje que se está escribiendo, antes de incorporarlo a su historial guiado. Si parece contener contraseñas, códigos, tokens o una tarjeta de pago, muestra una advertencia genérica que no repite el valor.
+- El botón «Enviar» y el envío por teclado pasan por la misma comprobación. Si falla, el texto permanece en el campo para corregirlo, pero no se añade al historial de Nara.
+- «Limpiar solo este mensaje» elimina el texto del campo sin borrar las intervenciones anteriores. Un nuevo mensaje o una corrección restablecen el aviso.
+- El campo informa el error de manera accesible, con foco controlable y una alerta únicamente al intentar enviar. No se generan solicitudes a terceros ni registros en base de datos.
+- Es una protección preventiva, no una garantía de detección de todos los datos privados. El usuario debe revisar la información que comparte.
+- Se agregaron tests de credenciales, tarjetas, falsos positivos comunes, entradas incorrectas, preservación de contexto y contratos de interfaz.
