@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import type {PersonalAttempts} from '../../../lib/detroid/attempt-list';
 import styles from '../orbit-surface.module.css';
+import {prismaSeasonsFlag} from '../../../lib/prisma-evolution/narrative/flags';
 export default function OrbitPrismaPanel({records,chapters,experienceEnabled,academyEnabled}:{records:PersonalAttempts|null;chapters:{chapter:number;title:string;completed:boolean;unlocked:boolean}[]|null;experienceEnabled:boolean;academyEnabled:boolean}){
  const available=records?.attempts.filter(a=>a.available)??[];
  const next=chapters?.find(c=>c.unlocked&&!c.completed);
  return <section className={styles.surface} style={{marginBlock:24}} aria-labelledby="orbit-prisma-title">
   <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA PRISMA · LABORATORIO DE DECISIONES</p><h1 id="orbit-prisma-title">Cada decisión abre una perspectiva.</h1><p className={styles.muted}>Explora tus escenarios, retoma experiencias guardadas y reflexiona sobre consecuencias simuladas.</p><nav className={styles.actions} aria-label="Espacios de Prisma">
-   <Link prefetch={false} className={styles.button} href="/detroid/capitulos">Capítulos y escenarios →</Link>{experienceEnabled&&<Link prefetch={false} className={styles.button} href="/detroid/experiencia">Árbol, retrospectivas y comparador →</Link>}{academyEnabled&&<Link prefetch={false} className={styles.button} href="/detroid/academia">Mi formación y evidencia →</Link>}
+   <Link prefetch={false} className={styles.button} href="/detroid/capitulos">Capítulos y escenarios →</Link>{prismaSeasonsFlag()&&<Link prefetch={false} className={styles.button} href="/detroid/temporadas">Temporadas · tu trayectoria de 12 meses →</Link>}{experienceEnabled&&<Link prefetch={false} className={styles.button} href="/detroid/experiencia">Árbol, retrospectivas y comparador →</Link>}{academyEnabled&&<Link prefetch={false} className={styles.button} href="/detroid/academia">Mi formación y evidencia →</Link>}
   </nav></header>
   <div className={styles.grid}>
    <section className={styles.panel}><p className={styles.eyebrow}>PROGRESO DE CAPÍTULOS</p><h2>{next?.title??(chapters?'Consulta tu recorrido':'Progreso no disponible')}</h2>{chapters?.length?<><p>{chapters.filter(c=>c.completed).length} de {chapters.length} capítulos accesibles completados.</p><progress aria-label="Capítulos accesibles completados" max={chapters.length} value={chapters.filter(c=>c.completed).length}/></>:<p>Sin información suficiente para calcular el progreso.</p>}{next&&<Link prefetch={false} className={styles.button} href={'/detroid?chapter='+next.chapter}>Abrir capítulo disponible →</Link>}</section>
