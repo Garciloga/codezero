@@ -9,7 +9,8 @@ import {prismaLaboratoryEnabled} from './runtime-server';
 import {corporateTeamService,type TeamRosterSource} from './team-simulation';
 import {corporateEvaluationService} from './evaluation';
 import {companyLibraryService} from './company-library';
-import {editorialService} from './versioning';
+import {editorialHash,editorialService} from './versioning';
+import {projectCorporateParticipantDecisionMap} from '../team-decision-map';
 import {requireLaboratoryPermission,mayUseLaboratory} from './access';
 import {supabaseTeamJournalRepository,supabaseEvaluationRepository,supabaseEditorialRepository,supabaseCompanyLibraryRepository,
  supabasePublishedScenarioSource,supabaseParticipantTeamJournalRepository,supabaseParticipantEvaluationRepository,
@@ -17,6 +18,9 @@ import {supabaseTeamJournalRepository,supabaseEvaluationRepository,supabaseEdito
 import type {LaboratoryAccessSource,LaboratoryAccessSnapshot} from './contracts';
 export function prismaManagementEnabled(env:Record<string,string|undefined>=process.env){
  return env.CODEZERO_DETROID_LABORATORY_WRITE==='1'&&prismaLaboratoryEnabled(env);
+}
+export function corporateTeamDecisionMapEnabled(env:Record<string,string|undefined>=process.env){
+ return env.CODEZERO_PRISMA_TEAM_DECISION_MAP_CORPORATE==='1'&&prismaManagementEnabled(env);
 }
 export async function corporateManagementSession(){
  if(!prismaManagementEnabled())return null;
@@ -136,5 +140,60 @@ export async function corporateManagementSession(){
   }
   if(!await revalidate())throw Error('FORBIDDEN');return result;
  }
- return {actorId,access,revalidate,company,editor,team,participantTeam,evaluation,participantEvaluation,context,read};
+ /**
+  * A team assignment is one shared simulation; show ONLY this member's
+  * contributed decisions. Do not confuse them with their private Prisma story.
+  * JWT/RLS protects both journal and published editorial lookup.
+  */
+ async function decisionMap(organizationId:string,teamId:string,assignmentId:string,memberId:string){
+  if(!corporateTeamDecisionMapEnabled())throw Error('NOT_FOUND');
+  const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+  const ID=/^[A-Za-z0-9_-]{1,100}$/;
+  if(!UUID.test(organizationId)||!UUID.test(teamId)||!UUID.test(memberId)||
+     !ID.test(assignmentId)||['__proto__','constructor','prototype'].includes(assignmentId))
+    throw Error('NOT_FOUND');
+  const scope={organizationId,teamId,assignmentId};
+  await requireLaboratoryPermission(access,actorId,scope,'read');
+  const [row,member]=await Promise.all([
+   teamRepo.read(scope),roster.member(memberId,organizationId,teamId),
+  ]);
+  if(!row||row.organizationId!==organizationId||row.teamId!==teamId||row.assignmentId!==assignmentId||
+     !member||!member.profileActive||!member.organizationActive||!member.membershipActive||
+     !member.teamActive||!member.teamMemberActive||
+     !row.seats.some(seat=>seat.userId===memberId))
+   throw Error('NOT_FOUND');
+  const version=await scenarios.version(scope,row.scenarioId,row.scenarioVersion);
+  if(!version||version.version!==row.scenarioVersion||
+     !['published','archived'].includes(version.state)||!version.publishedAt||
+     !version.review?.privacyReviewed||version.review.decision!=='approve'||
+     version.content.id!==row.scenarioId||
+     version.content.organizationId!==organizationId||version.content.teamId!==teamId||
+     version.content.scenario.id!==row.scenarioId||
+     version.content.scenario.version!==row.scenarioVersion||
+     version.contentHash!==row.scenarioHash||
+     editorialHash(version.content)!==version.contentHash)
+    throw Error('NOT_FOUND');
+  const profile=await admin.from('profiles').select('id,full_name,status').eq('id',memberId).maybeSingle();
+  if(profile.error||profile.data?.id!==memberId||profile.data.status!=='active')
+    throw Error('NOT_FOUND');
+  const snapshot=projectCorporateParticipantDecisionMap({
+   scenario:version.content.scenario,decisions:row.decisions,audit:row.audit,
+   memberId,memberLabel:(profile.data.full_name?.trim()||'Integrante del equipo').slice(0,100),
+  });
+  // Revalidate after every awaited access stage; never return a snapshot after
+  // a revocation, replacement of the assignment or scenario changes.
+  await requireLaboratoryPermission(access,actorId,scope,'read');
+  if(!await revalidate())throw Error('NOT_FOUND');
+  const [latest,stillMember]=await Promise.all([
+   teamRepo.read(scope),roster.member(memberId,organizationId,teamId),
+  ]);
+  if(!latest||latest.revision!==row.revision||
+     latest.scenarioHash!==row.scenarioHash||
+     !stillMember?.profileActive||!stillMember.membershipActive||
+     !stillMember.organizationActive||!stillMember.teamActive||!stillMember.teamMemberActive)
+   throw Error('NOT_FOUND');
+  await requireLaboratoryPermission(access,actorId,scope,'read');
+  return snapshot;
+ }
+ return {actorId,access,revalidate,company,editor,team,participantTeam,evaluation,participantEvaluation,context,read,decisionMap};
 }

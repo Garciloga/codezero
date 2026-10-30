@@ -1,8 +1,9 @@
+import Link from 'next/link';
 import {STATE_LABELS, type teamAnalytics} from '../../../lib/detroid/prisma-analytics';
 import {Badge, Bars, Cards, Delta, Legend, List, Notice, Panel, Root, StateHeatmap, TrendChart, Two, STATES, styles as s} from './blocks';
 
 type Data = ReturnType<typeof teamAnalytics>;
-export default function TeamDashboard({data}: {data: Data}) {
+export default function TeamDashboard({data,organizationId,individualMaps=false}: {data: Data;organizationId:string;individualMaps?:boolean}) {
   const months = data.trend.map(t => t.month.slice(2));
   const critical = data.teamworkCritical;
   return <Root>
@@ -44,10 +45,10 @@ export default function TeamDashboard({data}: {data: Data}) {
       </Panel>
     </Two>
     <details className={s.panel}><summary>Personas bajo tu responsabilidad ({data.people.length})</summary>
-      <p>Solo estados de evidencia y objetivos. No se muestran decisiones de Prisma ni historias individuales.</p>
+      <p>Los estados de evidencia son independientes de Prisma. Los recorridos personales solo pueden verse cuando el integrante los comparte expresamente.</p>
       <div className={s.scroll}><table className={s.data}><caption>Estado por persona y competencia</caption>
-        <thead><tr><th scope="col">Persona</th>{data.heatmap.map(h => <th scope="col" key={h.key}>{h.name}</th>)}</tr></thead>
-        <tbody>{data.people.map(p => <tr key={p.userId}><th scope="row">{p.displayName}</th>{data.heatmap.map(h => <td key={h.key}><Badge state={p.states[h.key as keyof typeof p.states]}/></td>)}</tr>)}</tbody></table></div>
+        <thead><tr><th scope="col">Persona</th>{individualMaps&&<th scope="col">Recorridos Prisma</th>}{data.heatmap.map(h => <th scope="col" key={h.key}>{h.name}</th>)}</tr></thead>
+        <tbody>{data.people.map(p => <tr key={p.userId}><th scope="row">{p.displayName}</th>{individualMaps&&<td><Link href={'/analytics/prisma/equipo/decisiones?'+new URLSearchParams({empresa:organizationId,integrante:p.userId})}>Ver compartidos</Link></td>}{data.heatmap.map(h => <td key={h.key}><Badge state={p.states[h.key as keyof typeof p.states]}/></td>)}</tr>)}</tbody></table></div>
       <small>{STATES.map(st => STATE_LABELS[st]).join(' · ')}</small>
     </details>
   </Root>;
