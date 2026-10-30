@@ -76,13 +76,16 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.GARCILOGA_BACKUP_SUPABASE_KEY }}
           BACKUP_MAX_BYTES: '536870912'
         run: node scripts/backups/offsite.mjs
-      - name: Independently retrieve and decrypt the full snapshot
+      - name: Verify all encrypted bytes, PostgreSQL catalog and Git bundle
         env:
           GARCILOGA_BACKUP_ID: ${{ steps.snapshot.outputs.backupId }}
           GARCILOGA_BACKUP_VERIFY_FULL: '1'
           GARCILOGA_BACKUP_KEY: ${{ secrets.GARCILOGA_BACKUP_ENCRYPTION_KEY }}
           BLOB_READ_WRITE_TOKEN: ${{ secrets.GARCILOGA_BACKUP_BLOB_TOKEN }}
-        run: node scripts/backups/verify.mjs
+        run: |
+          node scripts/backups/verify.mjs
+          echo "::notice title=Archive integrity only::No database restoration was performed."
+          echo "Archive integrity, PostgreSQL dump catalog and Git bundle checked. Recovery into an isolated database remains a separate required test." >> "$GITHUB_STEP_SUMMARY"
       - name: Destroy temporary local database and catalog
         if: always()
         shell: bash
