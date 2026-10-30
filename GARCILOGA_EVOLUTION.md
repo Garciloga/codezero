@@ -35,7 +35,17 @@ Destino: Zona de abordaje. No producción. Ninguna migración nueva.
 - Clase de evidencia: `simulation`. No crea evidencia canónica ni se persiste. Persistir intentos y comparar intentos guardados requiere migración (pendiente).
 - Pruebas preexistentes que fallan también en `main` sin estos cambios (inventario de capítulos, p. ej. «24-chapter catalog…»): no relacionadas.
 
-## Pendiente (frentes 2, 4, 5, 7, 8, 10; partes de 1, 3, 6 y 9)
+## Etapa 4 · Frentes 4 y 2 — Centro de impacto y simulador de talento (implementado)
+
+- Ruta: `/impacto?organization_id=…` y `GET /api/impacto/export`. Flag `CODEZERO_EVOLUTION_IMPACT=1`.
+- Autorización: `lib/evolution/impact-server.ts` usa `organizationView` (sesión del usuario, RLS) con los mismos roles que el informe mensual. Owner/admin → organización; manager/supervisor → reportes transitivos + miembros de sus equipos y equipos con `organization_team_grants.can_view`. Learners → vista de empleado (enlaces a Mi evolución / Mi carrera, sin datos agregados). El visitante nunca entra en su propio agregado. Sin cliente admin.
+- Datos: solo evidencias validadas (`isValidated`) y `competencyProfile` canónico; las simulaciones de Prisma no entran. Salida solo agregada (sin nombres ni ids).
+- Privacidad: `MIN_GROUP = 5`. Población menor → todo oculto (incluida la exportación, 409); puestos o meses con menos de 5 personas → ocultos.
+- Vistas: cobertura por competencia, mapa de calor por puesto, evolución mensual (6 meses), comparación mes actual vs anterior, áreas que requieren apoyo con capacitación sugerida (`suggestedUnits`), exportación CSV con neutralización de fórmulas, fuente y fecha de lectura.
+- Simulador (Frente 2): escenarios A/B en la URL (nunca se guardan), «¿qué pasa si capacitamos a N personas en K?», tope en personas que hoy están por debajo del nivel esperado, supuestos y limitaciones explícitos, etiquetado como proyección.
+- Pendiente: visualización 3D, comparación entre equipos por nombre de equipo (hoy por puesto), planificación de capacitación con asignación, exportación del escenario.
+
+## Pendiente (frentes 5, 7, 8, 10; partes de 1, 2, 3, 6 y 9)
 
 No implementados en esta entrega. El motor causal de Prisma (`lib/detroid`, `lib/prisma-evolution`), Talent Map (`lib/organization-command*`), pasaporte (`lib/professional-passport.ts`, `lib/detroid/passport-projection.ts`) y evidencias validadas (`lib/validated-evidence*.ts`) son los puntos de extensión a reutilizar.
 Bocetos PC/Android: pendientes. Compartir logros (Frente 6): pendiente, requiere control explícito de privacidad.
