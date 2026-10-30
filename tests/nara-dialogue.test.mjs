@@ -91,3 +91,14 @@ test('Follow-up recommendations fail closed for invalid turns and unrelated mess
   assert.deepEqual(naraNewFollowupArticles(['Hola',''],faqs),[]);
   assert.deepEqual(naraNewFollowupArticles(['Hola','Quiero abrir ticket'],null),[]);
 });
+
+test('A common support keyword alone cannot trigger an unrelated follow-up article',()=>{
+ const articles=[
+  {question:'¿Cómo crear un ticket?',answer:'Abre soporte.',category:'Guía de Nara',keywords:['crear ticket']},
+  {question:'¿Cómo consultar un ticket?',answer:'Abre tus casos.',category:'Guía de Nara',keywords:['consultar ticket']}
+ ];
+ const follow=getNaraConversationTurn(['Tengo una duda','Necesito crear ticket'],articles);
+ assert.deepEqual(follow.articles.map(x=>x.question),['¿Cómo crear un ticket?']);
+ const onlyGeneric=getNaraConversationTurn(['Tengo una duda','Ticket soporte'],articles);
+ assert.deepEqual(onlyGeneric.articles,[]);
+});
