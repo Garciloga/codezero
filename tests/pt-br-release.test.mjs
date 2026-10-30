@@ -46,13 +46,13 @@ test('pt-BR corrections are merged last in server, curriculum and scoped client 
   assert.match(sections, /if\(locale==='pt'\)Object\.assign\(full,/);
 });
 
-test('Portuguese and French are released; English retains beta status', () => {
+test('Portuguese, French and English are released in the language selector', () => {
   const selector = read('app/components/localization/language-selector.tsx');
   assert.doesNotMatch(selector, /Tradução beta/);
   assert.match(selector, /isLocaleBeta\(value\)/);
   assert.match(selector, /isLocaleBeta\(locale\)/);
   const policy = read('lib/localization/release-policy.ts');
-  assert.match(policy, /\['es', 'pt', 'fr'\]/);
+  assert.match(policy, /\['es', 'en', 'pt', 'fr'\]/);
   assert.match(selector, /pt: \{ label: 'Idioma'/);
 });
 
