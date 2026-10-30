@@ -50,3 +50,25 @@
 @media(max-width:940px){.columns{grid-template-columns:1fr}.detail{min-height:220px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:460px){.stats>div{padding:12px}.tools{align-items:flex-start}.zoom button{padding:9px 10px}.canvasCard{padding:9px}.detail{padding:15px}}
 @media(prefers-reduced-motion:reduce){.root *{scroll-behavior:auto!important}}
+
+/* Dense multi-month graph and per-month overview. */
+.viewTabs{display:flex;flex-wrap:wrap;gap:8px}
+.viewTabs button{padding:11px 17px;border:1px solid var(--user-border,var(--vivo-soft));background:var(--user-surface,var(--vivo-surface));color:inherit;min-height:44px;border-radius:11px;font:inherit;cursor:pointer}
+.viewTabs button[aria-pressed="true"]{background:color-mix(in srgb,var(--vivo-positive,#20a980) 17%,var(--user-surface,var(--vivo-surface)));border-color:var(--vivo-positive,#20a980);font-weight:750}
+.monthBand{fill:color-mix(in srgb,var(--vivo-positive,#20a980) 3%,var(--user-surface,var(--vivo-surface)))}
+.monthBandAlt{fill:color-mix(in srgb,var(--vivo-muted) 5%,var(--user-surface,var(--vivo-surface)))}
+.monthGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px}
+.monthCard{display:grid;text-align:start;gap:12px;align-content:start;min-height:170px;border:1px solid var(--user-border,var(--vivo-soft));border-radius:17px;padding:18px;background:var(--user-surface,var(--vivo-surface));font:inherit;color:inherit;cursor:pointer}
+.monthCard:disabled{opacity:.5;cursor:default}
+.monthCard>span:first-child{color:var(--vivo-muted);font-size:.77rem;text-transform:capitalize}
+.monthCard strong{font-size:1.08rem}
+.monthCard small{color:var(--vivo-muted);font-size:.78rem}
+.monthCardAction{font-size:.82rem;color:var(--vivo-positive,#20a980);font-weight:700;margin-top:auto}
+.scroller{max-height:min(66vh,655px)}
+.miniMonths{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.miniMonths button{display:grid;justify-items:center;gap:2px;border:1px solid var(--user-border,var(--vivo-soft));background:var(--user-surface,var(--vivo-surface));color:inherit;font:inherit;border-radius:9px;padding:7px 2px;min-width:0;cursor:pointer}
+.miniMonths button[aria-current="step"]{border-color:var(--vivo-positive,#20a980);background:color-mix(in srgb,var(--vivo-positive,#20a980) 12%,var(--user-surface,var(--vivo-surface)))}
+.miniMonths button span{font-weight:800;font-size:.78rem}
+.miniMonths button small{font-size:.7rem;color:var(--vivo-muted)}
+@media(max-width:600px){.scroller{max-height:440px}.miniMonths{gap:3px}.monthGrid{grid-template-columns:1fr 1fr}.monthCard{padding:12px;min-height:160px}}
+@media(max-width:370px){.monthGrid{grid-template-columns:1fr}}
