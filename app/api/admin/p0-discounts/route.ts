@@ -26,7 +26,7 @@ export async function GET(){
  if(!environment())return reject('NOT_FOUND',404);
  const actor=await owner();if(!actor)return reject('FORBIDDEN',403);
  const {data,error}=await createAdminSupabase().from('p0_discount_grants')
-  .select('id,scope,target_user_id,organization_id,plan_name,percent_off,active,starts_at,expires_at,max_redemptions,redemptions,created_at')
+  .select('id,scope,target_user_id,organization_id,plan_name,purpose,percent_off,active,starts_at,expires_at,max_redemptions,redemptions,created_at')
   .order('created_at',{ascending:false}).limit(100);
  if(error)return reject('DISCOUNT_GRANTS_UNAVAILABLE',503);
  return NextResponse.json({grants:data??[]},{headers:{'Cache-Control':'private, no-store, max-age=0'}});
@@ -55,6 +55,9 @@ export async function POST(req:Request){
   return NextResponse.json({revoked:data===true},{headers:{'Cache-Control':'no-store'}});
  }
  if(body.action!=='create')return reject('INVALID_ACTION',400);
+ const purpose=body.purpose??'first_purchase';
+ if(!['first_purchase','add_seats','plan_upgrade'].includes(purpose as string))return reject('INVALID_PURPOSE',400);
+ if(purpose==='plan_upgrade'&&body.plan!=='pro')return reject('INVALID_PURPOSE',400);
  // In production the owner authorizes the terms. The server, not the browser,
  // creates a once-only coupon restricted to the approved plan's Stripe product.
  let input:ReturnType<typeof parseDiscountAuthoringInput>;
@@ -106,10 +109,11 @@ export async function POST(req:Request){
   }
  }catch{return reject('COUPON_VERIFICATION_FAILED',503);}
 
- const {data,error}=await admin.rpc('p0_discount_grant_create',{
+ const {data,error}=await admin.rpc(purpose==='first_purchase'?'p0_discount_grant_create':'p0_discount_grant_create_purpose',{
   p_actor:actor,p_grant_id:input.requestId,p_scope:input.scope,p_user:input.userId,
   p_organization:input.organizationId,p_plan:input.plan,p_percent:input.percentOff,
-  p_coupon:couponId,p_start:input.startsAt,p_end:input.expiresAt,p_max:input.maxRedemptions
+  p_coupon:couponId,p_start:input.startsAt,p_end:input.expiresAt,p_max:input.maxRedemptions,
+  ...(purpose==='first_purchase'?{}:{p_purpose:purpose})
  });
  if(error)return reject('DISCOUNT_SAVE_FAILED',409);
  return NextResponse.json({id:data,active:true,appliedToCheckout:false},{headers:{'Cache-Control':'no-store'}});
