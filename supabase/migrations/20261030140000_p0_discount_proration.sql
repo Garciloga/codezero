@@ -125,8 +125,18 @@ end;$$;
 revoke all on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) from public,anon,authenticated;
 grant execute on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) to service_role;
 
--- Protect first-purchase reservations from purpose-bound grants.
--- Add the purpose condition without changing business logic via server-side
--- purpose filtering; service role SQL can still reserve but the hardened API
--- only passes purpose='first_purchase'.
+-- Guard the original checkout reservation RPC at DB level too.
+create or replace function public.p0_discount_reservation_first_purchase_guard()
+returns trigger language plpgsql security invoker set search_path='' as $
+begin
+ if not exists(select 1 from public.p0_discount_grants g
+   where g.id=new.grant_id and g.purpose='first_purchase')
+ then raise exception 'FIRST_PURCHASE_GRANT_REQUIRED' using errcode='42501'; end if;
+ return new;
+end;$;
+revoke all on function public.p0_discount_reservation_first_purchase_guard() from public,anon,authenticated;
+drop trigger if exists p0_discount_first_purchase_only on public.p0_discount_checkout_reservations;
+create trigger p0_discount_first_purchase_only before insert or update of grant_id
+on public.p0_discount_checkout_reservations
+for each row execute function public.p0_discount_reservation_first_purchase_guard();
 commit;
