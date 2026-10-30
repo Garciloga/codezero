@@ -18,9 +18,14 @@ export async function syncOpportunitySubscription(stripe:Stripe,admin:SupabaseCl
  const existing=await admin.from('account_addons').select('stripe_subscription_id').eq('user_id',userId).eq('addon_key','opportunities').maybeSingle();
  if(existing.error)throw existing.error;
  if(existing.data?.stripe_subscription_id&&existing.data.stripe_subscription_id!==sub.id){
-  // An old event must never overwrite a replacement subscription.
+  // A canceled subscription may legitimately be replaced by a NEWER checkout,
+  // but an old webhook must never resurrect an older subscription after the
+  // replacement was itself canceled. Compare Stripe's immutable creation times,
+  // not the arrival order of webhook events.
   const current=await stripe.subscriptions.retrieve(existing.data.stripe_subscription_id);
-  if(!['canceled','incomplete_expired'].includes(current.status))return true;
+  const newer=Number.isSafeInteger(sub.created)&&Number.isSafeInteger(current.created)&&
+    sub.created>current.created;
+  if(!['canceled','incomplete_expired'].includes(current.status)||!newer)return true;
  }
  const invoiceId=typeof sub.latest_invoice==='string'?sub.latest_invoice:sub.latest_invoice?.id;
  const invoice=!deleted&&invoiceId?await stripe.invoices.retrieve(invoiceId):null;
