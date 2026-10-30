@@ -1,0 +1,84 @@
+/**
+ * Application service for playing an arc: start, view, decide, reflect.
+ * Storage is a port (no Supabase, routes or plan permissions are touched here);
+ * the HTTP/UI integrator supplies a repository and the authenticated actor.
+ * The stored record holds only commands and compiled ids — every view is replayed.
+ */
+import {decide as engineDecide,learnerView,type Command} from '../../detroid/engine.ts';
+import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
+import {reflect,replaySeason,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
+import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
+
+export type StoredAttempt = SeasonAttempt & Readonly<{ownerId: string; revision: number}>;
+
+export interface SeasonRepository {
+  load(attemptId: string): Promise<StoredAttempt|null>;
+  /** Must fail with REVISION_CONFLICT unless stored revision === expectedRevision. */
+  save(attempt: StoredAttempt, expectedRevision: number|null): Promise<void>;
+}
+
+export function memoryRepository(): SeasonRepository {
+  const rows = new Map<string, StoredAttempt>();
+  return {
+    async load(id) { return rows.get(id) ?? null; },
+    async save(a, expected) {
+      const cur = rows.get(a.attemptId);
+      if ((cur?.revision ?? null) !== expected) throw new Error('REVISION_CONFLICT');
+      rows.set(a.attemptId, structuredClone(a));
+    },
+  };
+}
+
+export function createSeasonService(arc: readonly AuthoredChapter[], repo: SeasonRepository, locale: Locale = 'es-MX') {
+  async function owned(attemptId: string, actorId: string) {
+    const a = await repo.load(attemptId);
+    if (!a || a.ownerId !== actorId) throw new Error('ATTEMPT_NOT_FOUND');
+    return a;
+  }
+  function openRun(a: SeasonAttempt, index: number): ChapterRun {
+    const played = replaySeason(arc, a);
+    const world = played.at(-1)?.worldAfter;
+    const ch = arc[index];
+    const compiled = compileChapter(ch, {role: a.role, experience: a.experience, world: world ?? EMPTY_WORLD}, locale);
+    return {chapterKey: ch.key, scenarioId: compiled.scenario.id, version: compiled.scenario.version, commands: []};
+  }
+  function view(a: StoredAttempt) {
+    const played = replaySeason(arc, a);
+    const current = played.at(-1)!;
+    const ch = arc[played.length - 1];
+    const finishedArc = current.state.finished && played.length === arc.length;
+    return {
+      attemptId: a.attemptId, revision: a.revision,
+      chapter: {key: ch.key, order: played.length, of: arc.length, title: text(ch.title, locale)},
+      node: learnerView(current.compiled.scenario, [...a.runs.at(-1)!.commands]),
+      finishedArc,
+      upcomingMonths: [...new Set(current.worldAfter.hooks.map(h => h.month))].sort((x, y) => x - y),
+    };
+  }
+  return {
+    async start(input: {attemptId: string; actorId: string; role: NarrativeRole; experience: ExperienceBand; comparisonAuthorized?: boolean}) {
+      const base: SeasonAttempt = {attemptId: input.attemptId, role: input.role, experience: input.experience, runs: [], comparisonAuthorized: !!input.comparisonAuthorized};
+      const a: StoredAttempt = {...base, runs: [openRun(base, 0)], ownerId: input.actorId, revision: 1};
+      await repo.save(a, null);
+      return view(a);
+    },
+    async view(attemptId: string, actorId: string) { return view(await owned(attemptId, actorId)); },
+    async decide(attemptId: string, actorId: string, expectedRevision: number, command: Command) {
+      const a = await owned(attemptId, actorId);
+      if (a.revision !== expectedRevision) throw new Error('REVISION_CONFLICT');
+      const run = a.runs.at(-1)!;
+      const scenario = replaySeason(arc, a).at(-1)!.compiled.scenario;
+      const state = engineDecide(scenario, [...run.commands], command);
+      let runs = [...a.runs.slice(0, -1), {...run, commands: [...run.commands, command]}];
+      let reflection = null;
+      if (state.finished) {
+        const draft = {...a, runs};
+        reflection = reflect(arc, replaySeason(arc, draft).at(-1)!, locale);
+        if (runs.length < arc.length) runs = [...runs, openRun(draft, runs.length)];
+      }
+      const next: StoredAttempt = {...a, runs, revision: a.revision + 1};
+      await repo.save(next, a.revision);
+      return {...view(next), reflection};
+    },
+  };
+}

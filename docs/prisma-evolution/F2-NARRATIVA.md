@@ -59,6 +59,21 @@ Historias distintas acumuladas al cierre del mes 2 (mundos únicos): empleado 61
 
 Cambio de contrato compatible: condiciones `hook` y consecuencias `resolveHooks`. Las huellas de la temporada 1 no cambiaron.
 
+## 3c. Temporada 3 «Entregar lo prometido» (mes 3, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 La fecha llega | `due` sólo si en el mes 1 se comprometió la integración completa (si no, `roadmap-ask`: el costo de haber dicho que no); `use-estimation` si en el mes 2 se creó el paso de estimación; `config-break` si Inés se fue sin documentar | — |
+| C2 Crecer o consolidar | `expansion-offer` si Lumen pidió ampliar; `win-back` si Lumen se perdió en el mes 2 (cuenta recuperable); `reprice-orion`/`reduce-cost` si el margen de Orión quedó en riesgo | admin `portfolio-policy` |
+| C3 El trimestre en el espejo | autoevaluación; el foco elegido queda como bandera para el mes 4+ | entrada distinta: empleado `feedback`, TL `team-review`, admin `leadership-review` |
+
+Al terminar el mes 3 ya no queda pendiente ningún evento de los meses 1 a 3; los siguientes apuntan a los meses 4, 5, 6 y 10.
+Desde el mes 3 la prueba de continuidad usa una muestra determinista de hasta 6 000 historias por capítulo, porque la enumeración completa crece de forma combinatoria. Las cifras de esa muestra son un **mínimo**: más de 59 000 historias distintas por puesto al cierre del mes 3.
+
+## 3d. Servicio de aplicación (preparación de integración)
+
+`season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas. **No hay ruta HTTP, UI ni tabla Supabase todavía.**
+
 ## 4. Reflexión y comparación
 
 - `reflect()` tras cada capítulo: incógnitas con las que se decidió, efectos diferidos disparados, si se usó una ruta de recuperación, lecciones nuevas, ganchos próximos y una recomendación concreta (dimensión no considerada o lección a practicar).
@@ -72,13 +87,13 @@ Cambio de contrato compatible: condiciones `hook` y consecuencias `resolveHooks`
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 y 2 están implementados**; los meses 3–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 3 están implementados**; los meses 4–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
 | 1 | Lumen en tensión | understand | implementado |
 | 2 | Precedentes | diagnose | implementado |
-| 3 | Entregar lo prometido | prioritize | planificado |
+| 3 | Entregar lo prometido | prioritize | implementado |
 | 4 | Auditoría | consequences | planificado |
 | 5 | Calidad bajo escala | execute | planificado |
 | 6 | Dependencias cruzadas | coordinate | planificado |
@@ -96,7 +111,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Integración en UI/API (`/detroid/experiencia`) y persistencia en Supabase de `SeasonAttempt`: **no implementada**.
-- Contenido jugable de los meses 3–12.
+- Contenido jugable de los meses 4–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -110,6 +125,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | mes 2 implementado y probado (1 de 11) | 3 % |
-| Integración UI/API/persistencia | 15 % | pendiente | 0 % |
-| **Total** | 100 % | | **57 %** (entrega 1: +54 %; entrega 2: **+3 %**) |
+| Contenido meses 2–12 | 30 % | meses 2–3 implementados y probados (2 de 11) | 5 % |
+| Integración UI/API/persistencia | 15 % | servicio + puerto de persistencia probados; sin ruta, UI ni tabla | 4 % |
+| **Total** | 100 % | | **63 %** (entrega 1: +54 %; entrega 2: +3 %; entrega 3: **+6 %**) |

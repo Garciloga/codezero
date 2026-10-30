@@ -6,6 +6,7 @@ import {EMPTY_WORLD,compileChapter,foldWorld} from '../lib/prisma-evolution/narr
 import {SEASON_01} from '../lib/prisma-evolution/narrative/season-01.ts';
 import {SEASON_02} from '../lib/prisma-evolution/narrative/season-02.ts';
 import {PRISMA_ARC} from '../lib/prisma-evolution/narrative/arc.ts';
+import {createSeasonService,memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
 import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
@@ -157,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -184,7 +185,9 @@ function arcWorlds(role){
         if(!next.has(key))next.set(key,{world,runs:[...f.runs,{chapterKey:ch.key,scenarioId:compiled.scenario.id,version:compiled.scenario.version,commands:r.commands}],visited:[...f.visited,...r.state.events.map(e=>ch.key+':'+e.node)]});
       }
     }
-    frontier=next;
+    // Deterministic stride sample keeps the arc test bounded (~seconds) as months grow.
+    const all=[...next.entries()];const cap=6000;const stride=Math.max(1,Math.ceil(all.length/cap));
+    frontier=new Map(all.filter((_,i)=>i%stride===0));
   }
   return [...frontier.values()];
 }
@@ -195,7 +198,7 @@ test('season 2: every arc history compiles, terminates and replays across the se
     assert.ok(ARC[role].length>200,role+' '+ARC[role].length);
     const sample=ARC[role][Math.floor(ARC[role].length/3)];
     const replayed=replaySeason(PRISMA_ARC,{attemptId:'a',role,experience:'practiced',runs:sample.runs,comparisonAuthorized:false});
-    assert.equal(replayed.length,6);
+    assert.equal(replayed.length,PRISMA_ARC.length);
     assert.deepEqual(replayed.at(-1).worldAfter,sample.world);
   }
 });
@@ -231,4 +234,47 @@ test('season 2 cast is declared and relations evolve',()=>{
   const ids=new Set(PERSONAS.map(p=>p.id));
   for(const r of ROLES.flatMap(x=>ARC[x]))for(const k of Object.keys(r.world.relations))assert.ok(ids.has(k),k);
   assert.ok(new Set(ARC.employee.map(r=>r.world.relations.paula??0)).size>=3);
+});
+
+test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pending',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
+    assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
+  for(const r of all){
+    assert.ok(r.world.hooks.every(h=>h.month>=4),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    // Integration was promised in month 1 iff the due date arrives in month 3.
+    const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
+    assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
+  }
+  assert.ok(all.some(r=>r.world.flags.includes('lumen_returned')),'lost account must be recoverable');
+  assert.deepEqual(new Set(ROLES.map(role=>compileChapter(PRISMA_ARC[8],{role,experience:'practiced',world:EMPTY_WORLD}).scenario.start)).size,3);
+});
+
+const cmdFor=(view,i)=>({node:view.node.node,choice:view.node.choices[i%view.node.choices.length].id,requestId:'svc-'+view.revision,reason:'Elegí con base en la evidencia disponible.',confidence:70,assistance:'independent'});
+
+test('service: plays the whole arc through the repository port with reflections',async()=>{
+  const svc=createSeasonService(PRISMA_ARC,memoryRepository());
+  let v=await svc.start({attemptId:'att-1',actorId:'user-a',role:'team_leader',experience:'new'});
+  assert.equal(v.chapter.key,'pe-s01-c1');
+  let reflections=0,steps=0;
+  while(!v.finishedArc){
+    const r=await svc.decide('att-1','user-a',v.revision,cmdFor(v,steps++));
+    if(r.reflection)reflections++;
+    v=r;
+    assert.ok(steps<200);
+  }
+  assert.equal(reflections,PRISMA_ARC.length);
+  assert.equal(v.chapter.order,PRISMA_ARC.length);
+});
+
+test('service: ownership, stale revision and idempotent replay are enforced',async()=>{
+  const repo=memoryRepository();const svc=createSeasonService(PRISMA_ARC,repo);
+  const v=await svc.start({attemptId:'att-2',actorId:'user-a',role:'employee',experience:'senior'});
+  await assert.rejects(svc.view('att-2','user-b'),/ATTEMPT_NOT_FOUND/);
+  const c=cmdFor(v,0);
+  const v2=await svc.decide('att-2','user-a',v.revision,c);
+  await assert.rejects(svc.decide('att-2','user-a',v.revision,c),/REVISION_CONFLICT/);
+  await assert.rejects(svc.decide('att-2','user-a',v2.revision,{...c,requestId:'other'}),/STALE_DECISION|INVALID_TRANSITION/);
+  const stored=await repo.load('att-2');
+  assert.deepEqual(Object.keys(stored).sort(),['attemptId','comparisonAuthorized','experience','ownerId','revision','role','runs']);
 });
