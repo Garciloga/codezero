@@ -20,12 +20,16 @@ const fail = (e: unknown) => e instanceof Error && CAUSAL_CONFLICTS.includes(e.m
 
 export async function GET(req: Request) {
   if (!prismaCausalEnabled()) return privateJson({error: 'NOT_FOUND'}, 404);
-  const p = new URL(req.url).searchParams, id = p.get('id'), view = p.get('view') ?? 'state';
-  if (!attemptId(id) || !['state', 'history'].includes(view) || [...p.keys()].some(k => !['org', 'id', 'view'].includes(k))) return privateJson({error: 'INVALID_REQUEST'}, 400);
+  const p = new URL(req.url).searchParams, id = p.get('id'), view = p.get('view') ?? 'state', owner = p.get('owner');
+  const allowed = view === 'board' ? ['org', 'view'] : view === 'inspect' ? ['org', 'view', 'owner', 'id'] : ['org', 'id', 'view'];
+  if (!['state', 'history', 'board', 'inspect'].includes(view) || [...p.keys()].some(k => !allowed.includes(k) || p.getAll(k).length > 1)
+    || (view !== 'board' && !attemptId(id)) || (view === 'inspect' && !(owner && UUID.test(owner)))) return privateJson({error: 'INVALID_REQUEST'}, 400);
   try {
     const r = await session(p.get('org')); if (r.error) return r.error;
-    const {actor, service} = r.s!;
-    return privateJson(view === 'history' ? await service!.history(actor!, id) : await service!.view(actor!, id));
+    const {actor, service, leader} = r.s!;
+    if (view === 'board') return privateJson(await service!.progressBoard(actor!, {leader}));
+    if (view === 'inspect') return privateJson(await service!.inspect(actor!, owner!, id!));
+    return privateJson(view === 'history' ? await service!.history(actor!, id!) : await service!.view(actor!, id!));
   } catch (e) { return fail(e); }
 }
 export async function POST(req: Request) {

@@ -37,10 +37,19 @@ Estado derivado solo por replay; `sanitizeCommand` descarta campos extra; vistas
 
 - UI: `/detroid/campana-causal` (`app/components/detroid/causal-campaign-player.tsx`): selector de organización, línea de tiempo de capítulos/meses, eventos, contexto, dilema, métricas, opciones con dificultad, justificación y confianza, e historial causal bajo demanda. `requestId` se reutiliza en reintentos (idempotente); ante `STALE_DECISION` recarga el estado. Nunca envía estado, solo el comando.
 
+## Visibilidad por rol (decisión del owner, 2026-10-30)
+| Rol (`organization_memberships.role`) | Su campaña | Progreso de compañeros | Campañas de otros |
+|---|---|---|---|
+| `learner` | Completa | Sí: capítulo, mes, nº de decisiones, terminada | **No** |
+| `manager` / `supervisor` (líder de equipo) | Completa | Sí | Solo lectura, únicamente su cadena `reports_to` (transitiva) |
+| `admin` / `owner` | Completa | Sí | Solo lectura, toda la organización |
+
+Nadie puede decidir en la campaña de otra persona. La regla vive en `public.prisma_campaign_oversight` (SQL, `for share` sobre la membresía) y se replica en `mayOversee` (TS) para pruebas. El tablero (`progressBoard`) nunca incluye comandos, métricas, digest ni historial; el `runId` ajeno solo se entrega a líderes/admins y aun así cada lectura vuelve a autorizarse en la base de datos.
+
 ## Verificación
-- `npm run test:prisma-f1` — 22 pruebas unitarias/servicio/adaptador/ruta.
-- `npm run test:prisma-f1:db` — 18 comprobaciones contra PostgreSQL real **local y desechable** (requiere `PRISMA_F1_DISPOSABLE_CONFIRM=1` y una URL `127.0.0.1/garciloga_prisma_disposable_*`): migración, guardia de re-aplicación, CAS, append-only, aislamiento por organización, membresía inactiva, suplantación, permisos de roles cliente, sin DELETE, 20 CAS paralelos sin pérdida, digest = replay, reparación de digest.
+- `npm run test:prisma-f1` — 24 pruebas unitarias/servicio/adaptador/ruta.
+- `npm run test:prisma-f1:db` — 29 comprobaciones contra PostgreSQL real **local y desechable** (requiere `PRISMA_F1_DISPOSABLE_CONFIRM=1` y una URL `127.0.0.1/garciloga_prisma_disposable_*`): migración, guardia de re-aplicación, CAS, append-only, aislamiento por organización, membresía inactiva, suplantación, permisos de roles cliente, sin DELETE, 20 CAS paralelos sin pérdida, digest = replay, reparación de digest.
 - Nota: el stub replica `service_role` de Supabase con `BYPASSRLS` (la tabla tiene RLS sin políticas).
 
 ## Pendiente
-Smoke E2E autenticado de la UI (requiere sesión Supabase de QA); campañas compartidas por equipo (lectura de líderes) requieren política de permisos reconciliada con RBAC; aplicación en QA de Supabase por el owner.
+Smoke E2E autenticado de la UI (requiere sesión Supabase de QA); aplicación en QA de Supabase por el owner.

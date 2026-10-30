@@ -246,3 +246,66 @@ test('player UI: renders selector without orgs message, and campaign state with 
   const html = renderToStaticMarkup(React.createElement(Player, {organizations: [{id: O, name: 'Acme'}], campaigns}));
   assert.match(html, /Campaña causal Prisma/); assert.match(html, /Acme/); assert.match(html, /Nueva campaña/);
 });
+
+/* ----------------------- Oversight policy (team leaders/admins) ----------------------- */
+import {mayOversee} from '../lib/detroid/campaign-run-service.ts';
+const M = [
+  {userId: 'owner1', role: 'owner', reportsTo: null, active: true, displayName: 'Dueña'},
+  {userId: 'admin1', role: 'admin', reportsTo: null, active: true, displayName: 'Admin'},
+  {userId: 'lead1', role: 'manager', reportsTo: 'owner1', active: true, displayName: 'Líder 1'},
+  {userId: 'sup1', role: 'supervisor', reportsTo: 'lead1', active: true, displayName: 'Supervisor'},
+  {userId: 'emp1', role: 'learner', reportsTo: 'sup1', active: true, displayName: 'Empleada 1'},
+  {userId: 'emp2', role: 'learner', reportsTo: 'lead2', active: true, displayName: 'Empleado 2'},
+  {userId: 'lead2', role: 'manager', reportsTo: null, active: true, displayName: 'Líder 2'},
+  {userId: 'gone', role: 'admin', reportsTo: null, active: false, displayName: 'Inactivo'},
+];
+test('policy: admins see all; leaders only their transitive chain; learners nobody', () => {
+  assert.ok(mayOversee(M, 'owner1', 'emp2')); assert.ok(mayOversee(M, 'admin1', 'emp1'));
+  assert.ok(mayOversee(M, 'lead1', 'emp1')); assert.ok(mayOversee(M, 'sup1', 'emp1'));
+  assert.ok(!mayOversee(M, 'lead1', 'emp2')); assert.ok(!mayOversee(M, 'lead2', 'emp1'));
+  assert.ok(!mayOversee(M, 'sup1', 'lead1')); assert.ok(!mayOversee(M, 'emp1', 'emp2')); assert.ok(!mayOversee(M, 'emp1', 'sup1'));
+  assert.ok(!mayOversee(M, 'gone', 'emp1'));
+  const cyc = [{userId: 'a', role: 'manager', reportsTo: 'b', active: true}, {userId: 'b', role: 'learner', reportsTo: 'a', active: true}, {userId: 'c', role: 'learner', reportsTo: 'b', active: true}];
+  assert.ok(mayOversee(cyc, 'a', 'c')); assert.ok(!mayOversee([...cyc, {userId: 'd', role: 'learner', reportsTo: 'd', active: true}], 'a', 'd'));
+});
+
+/** One shared row store; each actor gets a repository bound to its identity (as the RPC binds p_actor). */
+function orgStore() {
+  const base = memoryCampaignRunRepository(undefined, undefined, {'org-1': M});
+  const bound = id => { const r = memoryCampaignRunRepository(undefined, id, {'org-1': M}); return {...base, rows: base.rows,
+    listProgress: o => { r.rows.clear(); for (const [k, v] of base.rows) r.rows.set(k, v); return r.listProgress(o); },
+    readForOversight: (o, ow, i) => { r.rows.clear(); for (const [k, v] of base.rows) r.rows.set(k, v); return r.readForOversight(o, ow, i); }}; };
+  return id => campaignRunService({repository: bound(id), campaign: registry});
+}
+test('service: learner board shows peers progress only, no run ids, metrics or decisions of others', async () => {
+  const svcOf = orgStore();
+  const actor = id => ({id, organizationId: 'org-1', active: true});
+  await svcOf('emp1').start(actor('emp1'), {id: 'run-e1', campaignId: def.id, campaignVersion: 1});
+  for (const c of LOCKIN) await svcOf('emp1').decide(actor('emp1'), 'run-e1', c);
+  await svcOf('emp2').start(actor('emp2'), {id: 'run-e2', campaignId: def.id, campaignVersion: 1});
+  await svcOf('emp2').decide(actor('emp2'), 'run-e2', cmd('c1-supplier', 'diversify'));
+
+  const board = await svcOf('emp2').progressBoard(actor('emp2'));
+  const peer = board.find(b => b.ownerId === 'emp1'), me = board.find(b => b.ownerId === 'emp2');
+  assert.deepEqual({chapter: peer.chapter, month: peer.month, decisions: peer.decisions, finished: peer.finished, runId: peer.runId}, {chapter: 'ch3-shock', month: 9, decisions: 4, finished: false, runId: null});
+  assert.equal(me.runId, 'run-e2'); assert.equal(me.own, true);
+  const text = JSON.stringify(board);
+  for (const leak of ['exclusive', 'metrics', 'resources.', 'commands', 'reason', 'ledger', 'stateDigest']) assert.ok(!text.includes(leak), leak);
+
+  // Learners cannot inspect or decide on someone else's run.
+  await assert.rejects(svcOf('emp2').inspect(actor('emp2'), 'emp1', 'run-e1'), /FORBIDDEN/);
+  await assert.rejects(svcOf('emp2').view(actor('emp2'), 'run-e1'), /NOT_FOUND/);
+  await assert.rejects(svcOf('emp2').decide(actor('emp2'), 'run-e1', cmd('c3-shock', 'accept_terms')), /NOT_FOUND/);
+
+  // Leaders: chain only, read-only with causal history. Admins: everyone.
+  const seen = await svcOf('lead1').inspect(actor('lead1'), 'emp1', 'run-e1');
+  assert.equal(seen.readOnly, true); assert.deepEqual(seen.events, ['supplier_ultimatum']); assert.ok(seen.history.some(h => h.effect === 'price_hike'));
+  await assert.rejects(svcOf('lead1').inspect(actor('lead1'), 'emp2', 'run-e2'), /FORBIDDEN/);
+  assert.equal((await svcOf('lead2').inspect(actor('lead2'), 'emp2', 'run-e2')).decisions, 1);
+  assert.equal((await svcOf('admin1').inspect(actor('admin1'), 'emp2', 'run-e2')).decisions, 1);
+  await assert.rejects(svcOf('lead1').decide(actor('lead1'), 'run-e1', cmd('c3-shock', 'accept_terms')), /NOT_FOUND/);
+  // Leader board carries run ids (for inspection); learner board did not.
+  assert.equal((await svcOf('lead1').progressBoard(actor('lead1'), {leader: true})).find(b => b.ownerId === 'emp1').runId, 'run-e1');
+  // Outsiders of the org get nothing.
+  await assert.rejects(svcOf('stranger').progressBoard(actor('stranger')), /FORBIDDEN/);
+});
