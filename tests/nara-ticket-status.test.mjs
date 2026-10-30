@@ -12,11 +12,11 @@ test('Nara only returns minimal ticket identity and verified status (no descript
  ];
  const result=normalizeNaraTicketStatuses(input);
  assert.deepEqual(result,[
-  {id:4,status:'En atención'},
-  {id:5,status:'Esperando tu respuesta'},
-  {id:6,status:'Cerrado'}
+  {id:4,status:'En atención',needsReply:false},
+  {id:5,status:'Esperando tu respuesta',needsReply:true},
+  {id:6,status:'Cerrado',needsReply:false}
  ]);
- assert.deepEqual(Object.keys(result[0]).sort(),['id','status']);
+ assert.deepEqual(Object.keys(result[0]).sort(),['id','needsReply','status']);
  assert.ok(!JSON.stringify(result).includes('Confidencial'));
 });
 test('All current database support ticket statuses have explicit and truthful labels',()=>{
@@ -47,4 +47,9 @@ test('Ticket-state conversations do not fabricate another support diagnosis',()=
  assert.match(result.response,/No cambio estados/);
  assert.match(result.question,/historial/);
  assert.deepEqual(result.articles,[]);
+});
+
+test('Only waiting_user requires a response',()=>{
+ const cases=normalizeNaraTicketStatuses([{id:21,status:'waiting_user'},{id:22,status:'resolved'},{id:23,status:'unknown_new'}]);
+ assert.deepEqual(cases.map(c=>c.needsReply),[true,false,false]);
 });

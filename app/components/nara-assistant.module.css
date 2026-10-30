@@ -98,3 +98,7 @@
  font:inherit;font-size:12px;font-weight:750;cursor:pointer}
 .refreshCases:disabled{opacity:.65;cursor:progress}
 .ticketTracking .refreshCases:focus-visible{outline:3px solid #21b98d;outline-offset:3px}
+
+.replyNotice{padding:11px 12px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--vivo-primary,#087d60) 8%,var(--vivo-surface,#fff));color:var(--vivo-text,#142c26)!important;font-weight:650}
+.caseNeedsReply{font-weight:750;color:var(--vivo-primary,#087d60)}
+.replyLink{font-weight:750;min-height:38px;display:inline-flex;align-items:center;border-radius:10px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 35%,transparent)}

@@ -75,3 +75,10 @@
 - No se garantiza tiempo real: las etiquetas son el estado reportado por la lectura de la sesión y cambian tras solicitar la actualización.
 - El servidor sigue minimizando la consulta a \`id,status\`, \`user_id\` de la sesión, \`limit(3)\` y políticas RLS.
 - Pruebas de contrato para evitar que un seguimiento abra tickets nuevos.
+
+## Nueva mejora: seguimiento con respuesta pendiente
+- Los casos con estado waiting_user se destacan en el apartado de seguimiento y dan acceso al hilo autenticado del ticket.
+- La cantidad solo cubre los tres casos recientes recibidos del servidor; no implica el total de la cuenta.
+- El indicador se calcula con el estado del ticket, sin inferir mensajes ni activar notificaciones.
+- Prueba de RLS en QA completada el 30 de octubre: dos cuentas activas de organizaciones distintas solo pudieron leer sus propios tickets y mensajes de prueba. Toda la transacción fue revertida y se verificó que no quedaron datos residuales.
+- El recorrido real de navegador y Android con sesión autenticada sigue pendiente.

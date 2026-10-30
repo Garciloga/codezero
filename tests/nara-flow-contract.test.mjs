@@ -120,3 +120,10 @@ test('Existing case status is terminal and never creates an extra support ticket
   assert.match(assistant,/statusQuestion\?null:createNaraCaseSummary\(turns\)/);
   assert.match(assistant,/statusQuestion\?'Consulta de estado completada/);
 });
+
+test('Nara calls out verified cases waiting on the customer without disclosing ticket text',()=>{
+ assert.match(assistant,/recentCasesNeedingReply=ticketStatuses\.filter\(ticket=>ticket\.needsReply\)\.length/);
+ assert.match(assistant,/ticket\.needsReply&&<Link prefetch=\{false\}/);
+ assert.match(assistant,/Continuar con soporte/);
+ assert.match(assistant,/!ticketStatusesUnavailable&&recentCasesNeedingReply>0/);
+});

@@ -34,6 +34,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
   const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
   const completed=resolved||statusQuestion||turns.length>=NARA_MAX_TURNS;
+  const recentCasesNeedingReply=ticketStatuses.filter(ticket=>ticket.needsReply).length;
   useEffect(()=>{
     if(focusAfterEdit&&!completed){
       questionInput.current?.focus();
@@ -121,11 +122,17 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
           aria-label="Actualizar el estado de mis tickets">
           {isRefreshing?'Actualizando estados…':'Actualizar estados'}
         </button>
+        {!ticketStatusesUnavailable&&recentCasesNeedingReply>0&&<p className={styles.replyNotice} role="status">
+          {recentCasesNeedingReply===1?'Uno de tus casos recientes espera tu respuesta.':`${recentCasesNeedingReply} de tus casos recientes esperan tu respuesta.`}
+          Puedes continuar directamente con soporte.
+        </p>}
         {ticketStatusesUnavailable ? <p role="status">No pude consultar tus casos en este momento. Puedes abrir tu historial completo.</p> :
           ticketStatuses.length>0 ? <ul className={styles.caseList}>
             {ticketStatuses.map(ticket=><li key={ticket.id}>
               <Link prefetch={false} href={`/help/tickets/${ticket.id}`} aria-label={`Abrir caso número ${ticket.id}`}>Caso #{ticket.id}</Link>
-              <span>{ticket.status}</span>
+              <span className={ticket.needsReply?styles.caseNeedsReply:undefined}>{ticket.status}</span>
+              {ticket.needsReply&&<Link prefetch={false} href={`/help/tickets/${ticket.id}`}
+                className={styles.replyLink} aria-label={`Continuar con soporte en el caso ${ticket.id}`}>Continuar con soporte</Link>}
             </li>)}
           </ul> : <p>Todavía no tienes casos registrados.</p>}
         <Link prefetch={false} href="/help/tickets">Ver todos mis tickets</Link>
