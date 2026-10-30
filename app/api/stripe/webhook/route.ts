@@ -255,28 +255,35 @@ async function handlePOST(req: Request) {
         let addonUserId = metadataUserId ?? null;
 
         if (!addonUserId) {
-          const { data: existingAddon } = await admin
+          const { data: existingAddon, error: lookupError } = await admin
             .from("account_addons")
             .select("user_id")
+            .eq("addon_key", "ai_tutor")
             .eq("stripe_subscription_id", subscription.id)
+            .eq("stripe_customer_id", customerId)
             .maybeSingle();
+          if (lookupError) throw lookupError;
           addonUserId = existingAddon?.user_id ?? null;
         }
 
-        if (addonUserId) {
-          const { error } = await admin.from("account_addons").upsert({
-            user_id: addonUserId,
-            addon_key: "ai_tutor",
+        if (addonUserId && customerId) {
+          // Initial binding requires the verified, paid Checkout branch above.
+          // An old lifecycle webhook must never re-create or overwrite a newer
+          // AI Tutor subscription; customer ID and current subscription must
+          // BOTH match before any status/price changes are accepted.
+          const { error } = await admin.from("account_addons").update({
             status,
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscription.id,
             current_price_id: currentPriceId,
             cancel_at_period_end:
               event.type === "customer.subscription.deleted"
                 ? false
                 : Boolean(subscription.cancel_at_period_end),
             updated_at: nowIso,
-          }, { onConflict: "user_id,addon_key" });
+          })
+          .eq("user_id", addonUserId)
+          .eq("addon_key", "ai_tutor")
+          .eq("stripe_customer_id", customerId)
+          .eq("stripe_subscription_id", subscription.id);
 
           if (error) throw error;
         }
