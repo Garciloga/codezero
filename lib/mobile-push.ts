@@ -15,7 +15,7 @@ export const validInstallationId=(v:unknown):v is string=>typeof v==="string"&&/
 export const validPushToken=(v:unknown):v is string=>typeof v==="string"&&v.length>=32&&v.length<=4096&&!/\s/.test(v);
 
 export const mobilePushEnabled=(env:Record<string,string|undefined>=process.env)=>env.GARCILOGA_MOBILE_PUSH==="1";
-export const fcmConfigured=(env:Record<string,string|undefined>=process.env)=>Boolean(env.FCM_SERVICE_ACCOUNT_JSON);
+export const fcmConfigured=(env:Record<string,string|undefined>=process.env)=>parseServiceAccount(env.FCM_SERVICE_ACCOUNT_JSON)!==null;
 export const apnsConfigured=(env:Record<string,string|undefined>=process.env)=>Boolean(env.APNS_KEY_P8&&env.APNS_KEY_ID&&env.APNS_TEAM_ID&&env.APNS_BUNDLE_ID);
 
 const GENERIC:Record<PushCategory,string>={
@@ -58,7 +58,10 @@ export function apnsJwt(p8:string,keyId:string,teamId:string,nowSec:number){
  return head+"."+body+"."+b64url(sig);
 }
 export function parseServiceAccount(raw:string|undefined){
- try{const sa=JSON.parse(raw??"");return typeof sa?.client_email==="string"&&typeof sa?.private_key==="string"&&typeof sa?.project_id==="string"?sa as {client_email:string;private_key:string;project_id:string}:null;}catch{return null;}
+ try{const sa=JSON.parse(raw??"");if(typeof sa?.client_email!=="string"||!sa.client_email.includes('@')||typeof sa?.private_key!=="string"||typeof sa?.project_id!=="string"||!sa.project_id.trim())return null;
+  // Validate the real private-key format before any queued notification is claimed.
+  createPrivateKey(sa.private_key);
+  return sa as {client_email:string;private_key:string;project_id:string};}catch{return null;}
 }
 
 export type ProviderOutcome={ok:boolean;retryable:boolean;invalidToken:boolean;error:string|null};

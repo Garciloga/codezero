@@ -8,3 +8,13 @@ export function verifiedCheckoutPlan(session:Stripe.Checkout.Session,subscriptio
  const subId=typeof session.subscription==='string'?session.subscription:session.subscription?.id;
  if(subId!==subscription.id)throw Error('CHECKOUT_BINDING_INVALID');return requested as 'starter'|'pro';
 }
+
+/** A paid webhook succeeds only after the exact user's paid plan is persisted. */
+export function assertPaidCheckoutActivation(
+ row:{id:string;plan_name:string|null;billing_status:string|null;stripe_subscription_id:string|null}|null,
+ userId:string,plan:'starter'|'pro',subscriptionId:string
+){
+ if(!row||row.id!==userId||row.plan_name!==plan||row.billing_status!=='active'||row.stripe_subscription_id!==subscriptionId){
+  throw Error('CHECKOUT_ACTIVATION_NOT_PERSISTED');
+ }
+}

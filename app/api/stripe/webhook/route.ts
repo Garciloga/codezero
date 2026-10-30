@@ -1,5 +1,5 @@
 import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
-import {verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
+import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
 import {observeOperation} from "../../../../lib/operation-observability";
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
@@ -180,7 +180,7 @@ async function handlePOST(req: Request) {
       } else if (userId && validPlan && !session.metadata?.garciloga_seat_order && session.payment_status === "paid") {
         const subId=typeof session.subscription==='string'?session.subscription:session.subscription?.id;if(!subId)throw Error('SUBSCRIPTION_REQUIRED');
         const verifiedPlan=verifiedCheckoutPlan(session,await stripe.subscriptions.retrieve(subId),priceToPlan);
-        const { error } = await admin
+        const { data:activated, error } = await admin
           .from("profiles")
           .update({
             plan_name: verifiedPlan,
@@ -193,9 +193,13 @@ async function handlePOST(req: Request) {
             stripe_cancel_at_period_end: false,
             updated_at: nowIso,
           })
-          .eq("id", userId).eq("status","active").is("deleted_at",null);
+          .eq("id", userId).eq("status","active").is("deleted_at",null)
+          .select('id,plan_name,billing_status,stripe_subscription_id').maybeSingle();
 
         if (error) throw error;
+        // PostgREST can succeed with zero updated rows. Never acknowledge a paid
+        // Checkout event or capture its discount unless entitlement persisted.
+        assertPaidCheckoutActivation(activated,userId,verifiedPlan,subId);
         // Record the discount redemption only from a verified, paid Stripe session.
         const reservationId = session.metadata?.p0_discount_reservation_id;
         if (reservationId) {
