@@ -40,8 +40,16 @@ async function handlePOST(req: Request) {
     const reports = String(form.get("reports_to") ?? "") || null;
     if (!(workspaceProductionEnabled() ? validInvitationEmail(email) : isTestInvitationEmail(email)) || (reports && !isUuid(reports)) || !["admin","manager","supervisor","learner"].includes(role)) return new Response(null,{status:400});
     const teamId=String(form.get("team_id")??"")||null;
+    const jobTitle=String(form.get("job_title")??"").trim();
+    const careerGoal=String(form.get("career_target_title")??"").trim();
     if(teamId&&!isUuid(teamId))return new Response(null,{status:400});
-    const {data:invite,error} = await admin.rpc("create_company_invitation",{p_org:org,p_actor:context.user.id,p_email:email,p_role:role,p_reports:reports,p_team:teamId});
+    if(jobTitle.length>120||(jobTitle.length>0&&jobTitle.length<2)||careerGoal.length>120||(careerGoal.length>0&&(!jobTitle||careerGoal.length<2)))return new Response(null,{status:400});
+    // Keep legacy callers working; the new form supplies an actual job title.
+    // The profile-aware RPC commits invitation and the title/goal atomically.
+    const args={p_org:org,p_actor:context.user.id,p_email:email,p_role:role,p_reports:reports,p_team:teamId};
+    const {data:invite,error} = jobTitle
+      ? await admin.rpc("create_company_invitation_with_profile",{...args,p_job_title:jobTitle,p_career_goal:careerGoal})
+      : await admin.rpc("create_company_invitation",args);
     failed = Boolean(error);
     // Auth email delivery is restricted to a locally captured test SMTP service.
     // A hosted sandbox can prepare invitations but cannot send mail via this path.
