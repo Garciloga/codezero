@@ -47,3 +47,8 @@ La búsqueda de Nara ahora descarta como única evidencia palabras demasiado gen
 
 ## Evidencia de permisos QA/PROD · 30/10/2026
 Auditoría de solo lectura: 5/5 comprobaciones PASS en cada entorno para políticas RLS y permisos de las tablas de soporte y RPC backend. El entorno QA tiene **0 tickets y 0 mensajes**, por lo que NO es una prueba end-to-end de dos clientes. Ver `docs/nara-support-qa-rls-audit-20261030.md` y el SQL reutilizable bajo `supabase/qa/tests/`. Se amplió el test PGlite para comprobar lectura cruzada por ID y bloquear escrituras directas.
+
+## Corrección: traspaso único del borrador Nara
+Se protegió `NaraTicketFields` contra la doble ejecución del efecto React (StrictMode o re-render por cambio en la lista de módulos). El primer montaje consume y borra el borrador de `sessionStorage`; las ejecuciones posteriores **no** vuelven a consultar un borrador ya consumido ni muestran simultáneamente mensajes contradictorios. La página ya remonta el componente mediante `key={user.id}` en caso de cambio de cuenta.
+
+Se añadió comprobación de regresión al conjunto de pruebas `test:nara`. La ejecución real React/Next.js en navegador permanece pendiente.

@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {takeNaraTicketDraft} from '../../lib/nara-draft-consumer.mjs';
 import {isNaraDraftHandoff} from '../../lib/nara-draft-intent.mjs';
 import {getNaraTicketFormClassification} from '../../lib/nara-ticket-classification.mjs';
@@ -17,7 +17,14 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
   const [module,setModule]=useState('');
   const [prefilled,setPrefilled]=useState(false);
   const [draftUnavailable,setDraftUnavailable]=useState(false);
+  // React StrictMode and rerenders may repeat mount effects. A handoff must be
+  // inspected only once per form instance; subsequent runs must not mistake
+  // the deliberately consumed draft for a missing one.
+  // TicketsPage keys this component by authenticated userId.
+  const handoffAttempted=useRef(false);
   useEffect(()=>{
+    if(handoffAttempted.current)return;
+    handoffAttempted.current=true;
     const requested=isNaraDraftHandoff(window.location.hash);
     let outcome:ReturnType<typeof takeNaraTicketDraft>|null=null;
     try{

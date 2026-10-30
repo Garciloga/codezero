@@ -27,3 +27,13 @@ test('The fragment conveys no secrets, no identity, and grants no support permis
   assert.match(consumer,/parseNaraTicketDraft\(raw,userId,now\)/);
   assert.doesNotMatch(fields,/createAdminSupabase|service_role|mutate_support_ticket/);
 });
+
+test('The ticket form consumes one-time Nara handoff once across StrictMode effect replays',()=>{
+  assert.match(fields,/import \{useEffect,useRef,useState\} from 'react'/);
+  assert.match(fields,/const handoffAttempted=useRef\(false\)/);
+  assert.match(fields,/if\(handoffAttempted\.current\)return;\s*handoffAttempted\.current=true;/);
+  const guard=fields.indexOf('if(handoffAttempted.current)return;');
+  const consumption=fields.indexOf('takeNaraTicketDraft(sessionStorage,window.location.hash,userId)');
+  assert.ok(guard>=0 && consumption>guard);
+  assert.match(read('app/help/tickets/page.tsx'),/<NaraTicketFields key=\{user\.id\} userId=\{user\.id\}/);
+});
