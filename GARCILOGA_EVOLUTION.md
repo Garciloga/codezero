@@ -109,9 +109,11 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `CODEZERO_EVOLUTION_MISSIONS` | `/detroid/misiones`, lectura `collaboration` | `prismaManagementEnabled` |
 | `CODEZERO_NARA_CAREER` | `/nara/desarrollo`, `/api/nara/desarrollo` | formación por puesto |
 | `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
+| `CODEZERO_SKILLPROOF_LINKS` | `/skillproof`, `/api/skillproof`, `/verificar/[token]` | migración 20261102100000 aplicada |
 
 ### Migraciones
-- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Única migración de la iniciativa. Aplicada en Supabase QA; no aplicada en producción.
+- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Aplicada en Supabase QA; no aplicada en producción.
+- `supabase/migrations/20261102100000_garciloga_evolution_skillproof.sql` + rollback. Aplicada en Supabase QA; no aplicada en producción.
 
 ### Reutilizado vs nuevo
 - Reutilizado: motor Detroid (`engine.ts`), `competencyEvolution`, `competencyProfile`, `isValidated`, `readTrainingPerson`, `projectPositionRoutes`, catálogo de competencias, `organizationView`, flujo editorial y simulación de equipo corporativos, API de gestión, flujo de prácticas/revisión/evidencia, `LineIcon`, localización existente.
@@ -125,7 +127,17 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 4. `MIN_GROUP=5` fijo: confirmar política de privacidad con negocio.
 5. Conflicto previsto en `package.json` con Nara 0.2.
 6. Títulos de puestos/actividades del catálogo dependen de la traducción de `LocalizedContent`.
-7. `feat/garciloga-evolution-master` remota sin historia común: no fusionar a ciegas.
+7. `feat/garciloga-evolution-master` remota sin historia común: no fusionar; archivada con tag y PR #293 cerrado como reemplazado.
+9. `/verificar` es pública: expone el nombre visible y la organización del titular solo porque él creó el enlace; revisar con negocio si debe ser opcional.
+
+## Rescate de PR #293 y SkillProof verificable (Frente 9 completo)
+
+- Portado sin cambios de lógica desde `feat/garciloga-evolution-master` @ 173dc4fd (PR #293): `lib/evolution/skillproof/{shared,skillproof,skillproof-review,learning-impact}.ts` y `tests/garciloga-evolution-skillproof-review.test.mjs` (8/8). Lo demás de #293 se descartó: Career GPS duplicado con `/mi-carrera`; importación masiva fuera de alcance (ya existe `team-import`); catálogos con complemento de vacantes.
+- Migración `20261102100000_garciloga_evolution_skillproof.sql` + rollback: `skillproof_proofs`, `skillproof_events`, `skillproof_links` con RLS (prueba: titular y grafo de acceso; enlaces: solo titular), funciones solo `service_role`. Reglas en SQL: ≥2 evidencias validadas (misma regla que `isValidated`) de ≥2 casos independientes, revisadas por otra persona; aprobador independiente (no el titular ni quien revisó alguna evidencia fijada; owner/admin o grafo de acceso); revisión optimista; motivos de una lista cerrada; una prueba activa por competencia; revocar la prueba revoca sus enlaces; enlaces de 1 a 90 días, máximo 5 activos, guardados solo como SHA-256 de un token de 256 bits.
+- `/skillproof` (flag `CODEZERO_SKILLPROOF_LINKS=1`): competencias elegibles, mis SkillProof, enlaces (crear 7/30/90 días, revocar), revisiones pendientes del equipo. El token nuevo se muestra una sola vez desde el fragmento de la URL.
+- `/verificar/[token]` (pública, noindex, sin referrer, con límite de solicitudes): estado vigente, revocado, caducado o no encontrado; competencia, titular, organización, fechas y número de evidencias. Sin ids ni contenido. Distinta de `/verify` (certificados formales).
+- Centro de impacto: «antes y después» con `aggregateLearningImpact` de #293 (puntaje validado 90–180 días atrás frente a los últimos 90 días, mismas personas, k=5; puntos, no ROI).
+- QA: `npm run test:evolution:db` → 41/41 SkillProof en PostgreSQL local. Supabase QA (`garciloga-qa`): aplicada; 21 comprobaciones del flujo completo en transacciones revertidas, sin datos residuales. Un resultado inicial «valid tras revocar» resultó ser un artefacto de la prueba (función `STABLE` y revocación en la misma sentencia); en sentencias separadas da «revoked».
 
 ## Pendientes
 - F1: persistir intentos conversacionales (migración) y más conversaciones.
@@ -135,6 +147,5 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 - F6: compartir logros con control de privacidad.
 - F7: integrar en el asistente de Nara 0.2 tras su fusión.
 - F8: repetición controlada desde la UI.
-- F9: enlaces compartibles con caducidad, revocación y verificación de autenticidad (migración + revisión de seguridad).
 - F10: reconocimientos y seguimiento de entregas por reto.
 - Global: E2E autenticado, capturas/bocetos PC y Android, aplicación de la migración en staging.

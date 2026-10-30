@@ -57,6 +57,13 @@ export default async function ImpactPage({searchParams}:{searchParams:Promise<Re
      {([[t.previous,view.comparison.previous],[t.current,view.comparison.current]] as const).map(([label,m])=><div key={label}><dt>{label} · {monthName(m.month)}</dt>
       <dd><strong>{m.validatedEvidence}</strong> {t.validated}</dd><dd><strong>{m.activePeople??'—'}</strong> {t.active}</dd></div>)}</dl>}</div>
    </section>
+   <section className={styles.card}><h2>{t.beforeAfter}</h2><p className={styles.muted}>{t.beforeAfterHint}</p>
+    {'suppressed' in view.beforeAfter?<p className={styles.muted}>{t.beforeAfterSuppressed}</p>:<><dl className={styles.compare}>
+     <div><dt>{t.baselineLabel}</dt><dd><strong>{view.beforeAfter.baselineMean}</strong></dd></div>
+     <div><dt>{t.followupLabel}</dt><dd><strong>{view.beforeAfter.followupMean}</strong></dd></div>
+     <div><dt>{t.difference}</dt><dd><strong>{view.beforeAfter.differencePoints>0?'+':''}{view.beforeAfter.differencePoints}</strong></dd></div></dl>
+     <p className={styles.muted}>{fill(t.pairs,view.beforeAfter.pairedParticipants)}</p></>}
+   </section>
    <section className={styles.card}><h2>{t.months}</h2>
     <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>{t.month}</th>{view.months.map(m=><th key={m.month}>{monthName(m.month)}</th>)}</tr></thead>
      <tbody><tr><th>{t.validated}</th>{view.months.map(m=><td key={m.month}>{m.validatedEvidence}</td>)}</tr><tr><th>{t.active}</th>{view.months.map(m=><td key={m.month}>{m.activePeople??'—'}</td>)}</tr></tbody></table></div>

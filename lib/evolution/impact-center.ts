@@ -1,5 +1,6 @@
 import {COMPETENCIES, competencyProfile, type CompetencyEvidence, type CompetencyKey, type JobProfile} from '../competency-matrix.ts';
 import {isValidated} from '../validated-evidence.ts';
+import {aggregateLearningImpact} from './skillproof/learning-impact.ts';
 
 /**
  * Garciloga Evolution · Frente 4 (Centro de impacto) and Frente 2 (Talent Map Simulator).
@@ -26,6 +27,8 @@ export type ImpactCenter = {
   coverage: CoverageCell[]; groups: GroupRow[]; months: MonthStat[];
   comparison: {current: MonthStat; previous: MonthStat} | null;
   supportAreas: CompetencyKey[];
+  /** Paired before/after of validated scores (PR #293 aggregateLearningImpact): points, never ROI or causality. */
+  beforeAfter: {pairedParticipants: number; baselineMean: number; followupMean: number; differencePoints: number} | {suppressed: true};
   guarantees: {aggregatesOnly: true; minGroup: typeof MIN_GROUP; simulated: false; productivity: false};
 };
 
@@ -84,7 +87,31 @@ export function impactCenter(input: {people: readonly ImpactPerson[]; evidence: 
   return {contractVersion: IMPACT_CONTRACT_VERSION, kind: 'organization_impact', source: 'validated_evidence', population: input.people.length,
     suppressed, readAt: now.toISOString(), coverage, groups, months,
     comparison: months.length >= 2 ? {current: months.at(-1)!, previous: months.at(-2)!} : null, supportAreas,
+    beforeAfter: suppressed ? {suppressed: true} : beforeAfter(input.people, byUser, now),
     guarantees: {aggregatesOnly: true, minGroup: MIN_GROUP, simulated: false, productivity: false}};
+}
+
+const DAY = 86_400_000;
+/**
+ * Baseline = mean validated score (0–4 scaled to 0–100) observed 90–180 days ago; follow-up = last 90 days.
+ * Only people with validated evidence in BOTH windows count; fewer than MIN_GROUP pairs → suppressed.
+ */
+export function beforeAfter(people: readonly ImpactPerson[], byUser: Map<string, CompetencyEvidence[]>, now: Date): ImpactCenter['beforeAfter'] {
+  const mean = (rows: CompetencyEvidence[]) => {
+    const scores = rows.flatMap(e => Object.values(e.competency_scores ?? {}).filter((v): v is number => typeof v === 'number' && v >= 0 && v <= 4));
+    return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length * 25 : null;
+  };
+  const t = now.getTime();
+  const observations = people.map(p => {
+    const rows = byUser.get(p.user_id) ?? [];
+    const age = (e: CompetencyEvidence) => t - Date.parse(e.observed_at);
+    const base = mean(rows.filter(e => age(e) >= 90 * DAY && age(e) < 180 * DAY)), follow = mean(rows.filter(e => age(e) >= 0 && age(e) < 90 * DAY));
+    return {organizationId: 'scope', cohortId: 'scope', userId: p.user_id.replace(/[^A-Za-z0-9:_-]/g, '') || 'x',
+      baselineScore: base, followupScore: follow, baselineVerified: base !== null, followupVerified: follow !== null};
+  });
+  const r = aggregateLearningImpact({organizationId: 'scope', cohortId: 'scope', observations});
+  if (!r.ok) return {suppressed: true};
+  return {pairedParticipants: r.value.pairedParticipants, baselineMean: r.value.baselineMean, followupMean: r.value.followupMean, differencePoints: r.value.differencePercentagePoints};
 }
 
 /** CSV of aggregates only (no names or ids). Cells starting with formula characters are neutralized. */
