@@ -4,6 +4,7 @@ import {createAdminSupabase} from '../../admin';
 import {PRISMA_ARC} from './arc.ts';
 import {createSeasonService} from './season-service.ts';
 import {supabaseSeasonRepository} from './supabase-season-repository.ts';
+import {versionResolver} from './history.ts';
 
 /** Off unless explicitly enabled, and only where Detroid itself is enabled. */
 export function prismaSeasonsEnabled(env: Record<string,string|undefined> = process.env) {
@@ -16,5 +17,5 @@ export async function prismaSeasonSession() {
   const session = await personalDetroidSession();
   if (!session) return null;
   const actorId = session.actor.id;
-  return {actorId, service: createSeasonService(PRISMA_ARC, supabaseSeasonRepository(createAdminSupabase(), actorId))};
+  return {actorId, service: createSeasonService(PRISMA_ARC, supabaseSeasonRepository(createAdminSupabase(), actorId), 'es-MX', versionResolver())};
 }

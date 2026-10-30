@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–5 are implemented (seasons 01–05). Months 6–12 are PLANNED content:
+ * Months 1–6 are implemented (seasons 01–06). Months 7–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -56,7 +56,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
   m({month:5, title:'Calidad bajo escala', status:'implemented', seasonId:'pe-s05-calidad', chapterKeys:['pe-s05-c1','pe-s05-c2','pe-s05-c3'], legacyStage:'execute',
     competencies:['calidad operativa','métricas de servicio'], keyDecisions:['automatizar o reforzar revisión manual'], consequences:['tasa de error','satisfacción del cliente'],
     consumesHooks:['m5-quality-debt'], roleFocus:{employee:'checklists', team_leader:'estándares', admin:'herramientas'}, weekly:['Detroid cap. 11 · Entregar con calidad']}),
-  m({month:6, title:'Dependencias cruzadas', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'coordinate',
+  m({month:6, title:'Dependencias cruzadas', status:'implemented', seasonId:'pe-s06-dependencias', chapterKeys:['pe-s06-c1','pe-s06-c2','pe-s06-c3'], legacyStage:'coordinate',
     competencies:['coordinación interáreas','negociación de alcance'], keyDecisions:['quién absorbe un retraso de un proveedor'], consequences:['relación con socio','fechas comprometidas'],
     consumesHooks:['m6-vendor-dependency','m6-automation-vendor'], roleFocus:{employee:'seguimiento', team_leader:'acuerdos', admin:'contratos'}, weekly:['Detroid cap. 13 · Dependencias','Detroid cap. 14 · Negociar alcance']}),
   m({month:7, title:'Revisión semestral y reflexión', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
@@ -67,10 +67,10 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consumesHooks:[], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
   m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
     competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
-    consumesHooks:['m9-reputation-leak','m9-silent-errors'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
+    consumesHooks:['m9-reputation-leak','m9-silent-errors','m9-partner-blame'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
   m({month:10, title:'Presupuesto del año siguiente', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
     competencies:['finanzas para no financieros','argumentación'], keyDecisions:['qué iniciativas financiar con recursos limitados'], consequences:['capacidad del año 2'],
-    consumesHooks:['m10-expansion-budget'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
+    consumesHooks:['m10-expansion-budget','m10-vendor-contract'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
   m({month:11, title:'Liderar el cambio', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
     competencies:['gestión del cambio','influencia'], keyDecisions:['cómo introducir un nuevo proceso con resistencia'], consequences:['adopción','clima del equipo'],
     consumesHooks:['m11-control-fatigue'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
@@ -96,4 +96,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s05-c1': {version:1, fingerprint:'c6e5b106'},
   'pe-s05-c2': {version:1, fingerprint:'b7370317'},
   'pe-s05-c3': {version:1, fingerprint:'49c6ca2f'},
+  'pe-s06-c1': {version:1, fingerprint:'2facba79'},
+  'pe-s06-c2': {version:1, fingerprint:'6d94bb21'},
+  'pe-s06-c3': {version:1, fingerprint:'6134f6b7'},
 });

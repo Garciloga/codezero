@@ -8,6 +8,7 @@ import {decide as engineDecide,learnerView,type Command} from '../../detroid/eng
 import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
 import {reflect,replaySeason,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
+import type {ChapterResolver} from './history.ts';
 
 export type StoredAttempt = SeasonAttempt & Readonly<{ownerId: string; revision: number}>;
 
@@ -29,23 +30,24 @@ export function memoryRepository(): SeasonRepository {
   };
 }
 
-export function createSeasonService(arc: readonly AuthoredChapter[], repo: SeasonRepository, locale: Locale = 'es-MX') {
+export function createSeasonService(arc: readonly AuthoredChapter[], repo: SeasonRepository, locale: Locale = 'es-MX', resolve?: ChapterResolver) {
+  const replayAll = (a: SeasonAttempt) => replaySeason(arc, a, resolve);
   async function owned(attemptId: string, actorId: string) {
     const a = await repo.load(attemptId);
     if (!a || a.ownerId !== actorId) throw new Error('ATTEMPT_NOT_FOUND');
     return a;
   }
   function openRun(a: SeasonAttempt, index: number): ChapterRun {
-    const played = replaySeason(arc, a);
+    const played = replayAll(a);
     const world = played.at(-1)?.worldAfter;
     const ch = arc[index];
     const compiled = compileChapter(ch, {role: a.role, experience: a.experience, world: world ?? EMPTY_WORLD}, locale);
     return {chapterKey: ch.key, scenarioId: compiled.scenario.id, version: compiled.scenario.version, commands: []};
   }
   function view(a: StoredAttempt) {
-    const played = replaySeason(arc, a);
+    const played = replayAll(a);
     const current = played.at(-1)!;
-    const ch = arc[played.length - 1];
+    const ch = current.chapter;
     const finishedArc = current.state.finished && played.length === arc.length;
     return {
       attemptId: a.attemptId, revision: a.revision,
@@ -67,13 +69,13 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
       const a = await owned(attemptId, actorId);
       if (a.revision !== expectedRevision) throw new Error('REVISION_CONFLICT');
       const run = a.runs.at(-1)!;
-      const scenario = replaySeason(arc, a).at(-1)!.compiled.scenario;
+      const scenario = replayAll(a).at(-1)!.compiled.scenario;
       const state = engineDecide(scenario, [...run.commands], command);
       let runs = [...a.runs.slice(0, -1), {...run, commands: [...run.commands, command]}];
       let reflection = null;
       if (state.finished) {
         const draft = {...a, runs};
-        reflection = reflect(arc, replaySeason(arc, draft).at(-1)!, locale);
+        reflection = reflect(arc, replayAll(draft).at(-1)!, locale);
         if (runs.length < arc.length) runs = [...runs, openRun(draft, runs.length)];
       }
       const next: StoredAttempt = {...a, runs, revision: a.revision + 1};

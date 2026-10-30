@@ -94,6 +94,20 @@ Siembra: `m6-automation-vendor`, `m9-silent-errors`.
 
 Muestreo de pruebas: la selección de la muestra pasó de «uno de cada N» a un hash de la historia, porque lo primero se alineaba con el orden de las opciones y descartaba ramas completas.
 
+## 3c-quater. Temporada 6 «Dependencias cruzadas» (mes 6, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Fuera de tu control | `vendor-down` **exactamente** si en el mes 3 se estimó la integración con Vela o en el mes 5 se adoptó su herramienta; si no, `internal-cause` | admin `exit-clause` |
+| C2 Negociar entre áreas | arranque afectado por `estimation_gate` / `blame_culture` | empleado `conflict` (favor a Comercial); TL/admin `sla-table` |
+| C3 Comunicar acuerdos | cierre de semestre | — |
+
+Siembra: `m9-partner-blame`, `m10-vendor-contract`.
+
+## 3f. Registro de versiones históricas
+
+`history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
+
 ## 3d. Servicio de aplicación (preparación de integración)
 
 `season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas.
@@ -124,7 +138,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 5 están implementados**; los meses 6–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 6 están implementados**; los meses 7–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -133,7 +147,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 3 | Entregar lo prometido | prioritize | implementado |
 | 4 | Auditoría | consequences | implementado |
 | 5 | Calidad bajo escala | execute | implementado |
-| 6 | Dependencias cruzadas | coordinate | planificado |
+| 6 | Dependencias cruzadas | coordinate | implementado |
 | 7 | Revisión semestral y reflexión | demonstrate | planificado |
 | 8 | Explorar otro puesto | explore | planificado |
 | 9 | Crisis reputacional | consequences | planificado |
@@ -148,8 +162,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 6–12.
-- Registro de versiones históricas de capítulos para reproducir intentos tras una nueva versión.
+- Contenido jugable de los meses 7–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -161,8 +174,8 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Contrato narrativo + compilador sobre motor F1 | 15 % | implementado y probado | 15 % |
 | Temporada vertical (3 capítulos, rutas, eventos condicionales) | 20 % | implementado y probado | 20 % |
 | Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
-| Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
+| Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–5 implementados y probados (4 de 11) | 11 % |
+| Contenido meses 2–12 | 30 % | meses 2–6 implementados y probados (5 de 11) | 14 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **75 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: **+3 %**) |
+| **Total** | 100 % | | **78 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: **+3 %**) |

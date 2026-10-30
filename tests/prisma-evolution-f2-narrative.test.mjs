@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -243,7 +243,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=6),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=7),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -312,4 +312,45 @@ test('season 5: quality debt from rushed months returns, scale hits only expande
   }
   const starts=ROLES.map(role=>compileChapter(PRISMA_ARC[13],{role,experience:'practiced',world:EMPTY_WORLD}).scenario.start);
   assert.deepEqual(starts,['proposal','proposal','investment-case']);
+});
+
+import {RETIRED_LOCK,RETIRED_VERSIONS,S04_C2_V1,versionResolver} from '../lib/prisma-evolution/narrative/history.ts';
+
+test('version registry: retired versions are exact, frozen and only replay',()=>{
+  for(const lock of RETIRED_LOCK){
+    const ch=RETIRED_VERSIONS.find(c=>c.key===lock.key&&c.contentVersion===lock.version);
+    assert.ok(ch&&ch.status==='retired');
+    assert.equal(chapterFingerprint(ch),lock.fingerprint,'retired '+lock.key+'@'+lock.version+' changed');
+  }
+  assert.throws(()=>versionResolver(PRISMA_ARC,[...RETIRED_VERSIONS,S04_C2_V1]),/DUPLICATE_CHAPTER_VERSION/);
+  // An attempt stored while pe-s04-c2 was v1 keeps replaying with v1 semantics.
+  const idx=PRISMA_ARC.findIndex(c=>c.key==='pe-s04-c2');
+  const all=ROLES.flatMap(role=>ARC[role].map(r=>({role,r})));
+  const coverBefore=({role,r})=>replaySeason(PRISMA_ARC,{attemptId:'p',role,experience:'practiced',comparisonAuthorized:false,runs:r.runs.slice(0,idx)}).at(-1).worldAfter.flags.includes('cover_story');
+  const hit=all.filter(({r})=>r.runs[idx].commands.some(c=>c.choice==='testify-honestly')).find(coverBefore);
+  assert.ok(hit,'need a history that kept the cover story and then testified');
+  const legacy={attemptId:'old',role:hit.role,experience:'practiced',comparisonAuthorized:false,
+    runs:hit.r.runs.slice(0,idx+1).map((run,i)=>i===idx?{...run,version:1}:run)};
+  assert.throws(()=>replaySeason(PRISMA_ARC,legacy),/VARIANT_MISMATCH/);
+  const oldWorld=replaySeason(PRISMA_ARC,legacy,versionResolver()).at(-1).worldAfter;
+  const newWorld=replaySeason(PRISMA_ARC,{...legacy,runs:hit.r.runs.slice(0,idx+1)}).at(-1).worldAfter;
+  assert.ok(oldWorld.flags.includes('cover_story'),'v1 semantics preserved');
+  assert.ok(!newWorld.flags.includes('cover_story'),'v2 semantics applied to new attempts');
+});
+
+test('service starts new attempts on current versions even with a resolver',async()=>{
+  const svc=createSeasonService(PRISMA_ARC,memoryRepository(),'es-MX',versionResolver());
+  const v=await svc.start({attemptId:'att-v',actorId:'u',role:'admin',experience:'new'});
+  assert.equal(v.chapter.key,PRISMA_ARC[0].key);
+});
+
+test('season 6: vendor outage exactly for histories that delegated to Vela',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  const i3=PRISMA_ARC.findIndex(c=>c.key==='pe-s03-c1'),i5=PRISMA_ARC.findIndex(c=>c.key==='pe-s05-c2');
+  for(const n of ['pe-s06-c1:vendor-down','pe-s06-c1:internal-cause','pe-s06-c2:conflict','pe-s06-c2:sla-table'])
+    assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
+  for(const r of all){
+    const delegated=r.runs[i3].commands.some(c=>c.choice==='scope-integration')||r.runs[i5].commands.some(c=>['approve-tool','pilot'].includes(c.choice)&&r.visited.includes('pe-s05-c2:pilot-result'));
+    assert.equal(r.visited.includes('pe-s06-c1:vendor-down'),delegated);
+  }
 });

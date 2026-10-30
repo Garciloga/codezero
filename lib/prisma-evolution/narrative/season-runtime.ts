@@ -18,22 +18,31 @@ export type SeasonAttempt = Readonly<{
   comparisonAuthorized: boolean;
 }>;
 
-export type ReplayedChapter = Readonly<{compiled: CompiledChapter; state: State; worldBefore: WorldState; worldAfter: WorldState}>;
+export type ReplayedChapter = Readonly<{chapter: AuthoredChapter; compiled: CompiledChapter; state: State; worldBefore: WorldState; worldAfter: WorldState}>;
 
 /** Playable chapters must be approved or published. Drafts never reach a participant. */
 export const PLAYABLE: readonly EditorialStatus[] = ['approved','published'];
 
-export function replaySeason(season: readonly AuthoredChapter[], attempt: SeasonAttempt): ReplayedChapter[] {
+/** Retired versions may replay stored attempts; they never start new ones. */
+export const REPLAYABLE: readonly EditorialStatus[] = ['approved','published','retired'];
+
+/**
+ * `resolve` maps a stored run to the exact chapter version it was played on
+ * (see history.ts). Without it only the arc's current versions are accepted.
+ */
+export function replaySeason(season: readonly AuthoredChapter[], attempt: SeasonAttempt, resolve?: (index: number, key: string, version: number) => AuthoredChapter|null): ReplayedChapter[] {
   let world = EMPTY_WORLD; const out: ReplayedChapter[] = [];
   attempt.runs.forEach((run, i) => {
-    const ch = season[i];
-    if (!ch || ch.key !== run.chapterKey) throw new Error('CHAPTER_ORDER');
-    if (!PLAYABLE.includes(ch.status)) throw new Error('CHAPTER_NOT_PLAYABLE');
+    const current = season[i];
+    if (!current || current.key !== run.chapterKey) throw new Error('CHAPTER_ORDER');
+    const ch = run.version === current.contentVersion ? current : resolve?.(i, run.chapterKey, run.version);
+    if (!ch || ch.key !== run.chapterKey || ch.contentVersion !== run.version) throw new Error('VARIANT_MISMATCH');
+    if (!(ch === current ? PLAYABLE : REPLAYABLE).includes(ch.status)) throw new Error('CHAPTER_NOT_PLAYABLE');
     const compiled = compileChapter(ch, {role: attempt.role, experience: attempt.experience, world});
     if (compiled.scenario.id !== run.scenarioId || compiled.scenario.version !== run.version) throw new Error('VARIANT_MISMATCH');
     const state = replay(compiled.scenario, [...run.commands]);
     const worldAfter = state.finished ? foldWorld(ch, compiled, state, world) : world;
-    out.push({compiled, state, worldBefore: world, worldAfter});
+    out.push({chapter: ch, compiled, state, worldBefore: world, worldAfter});
     if (!state.finished && i < attempt.runs.length - 1) throw new Error('CHAPTER_NOT_FINISHED');
     world = worldAfter;
   });
@@ -51,8 +60,8 @@ export type Reflection = Readonly<{
 }>;
 
 /** Periodic reflection after each chapter: what was unknown, what came back later, what to try. */
-export function reflect(season: readonly AuthoredChapter[], played: ReplayedChapter, locale: Locale = 'es-MX'): Reflection {
-  const ch = season.find(c => c.key === played.compiled.chapterKey)!;
+export function reflect(_season: readonly AuthoredChapter[], played: ReplayedChapter, locale: Locale = 'es-MX'): Reflection {
+  const ch = played.chapter;
   const visited = new Set(played.state.events.map(e => e.node));
   const unknowns = ch.nodes.filter(n => visited.has(n.id)).flatMap(n => n.unknowns ?? []);
   const delayed = played.state.events.reduce((n, e) => n + e.triggered.length, 0);
@@ -82,9 +91,9 @@ export type AttemptComparison = Readonly<{
 }>;
 
 /** Compare two attempts of the same participant; both must be explicitly authorised. */
-export function compareAttempts(season: readonly AuthoredChapter[], a: SeasonAttempt, b: SeasonAttempt): AttemptComparison {
+export function compareAttempts(season: readonly AuthoredChapter[], a: SeasonAttempt, b: SeasonAttempt, resolve?: (index: number, key: string, version: number) => AuthoredChapter|null): AttemptComparison {
   if (!a.comparisonAuthorized || !b.comparisonAuthorized) throw new Error('COMPARISON_NOT_AUTHORIZED');
-  const ra = replaySeason(season, a), rb = replaySeason(season, b);
+  const ra = replaySeason(season, a, resolve), rb = replaySeason(season, b, resolve);
   const chapters = ra.slice(0, rb.length).map((x, i) => {
     const y = rb[i]; const ea = x.state.events, eb = y.state.events;
     let divergedAt: string|null = null;
