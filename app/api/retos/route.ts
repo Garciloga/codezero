@@ -9,7 +9,7 @@ import {challengeError,challengeRpc,challengesEnabled,decodeChallengeForm} from 
 
 const headers={'Cache-Control':'private, no-store'};
 /**
- * Writes go only through the SQL functions of migration 20261102090000, which re-check the
+ * Writes go only through the SQL functions of migration 20261103110000, which re-check the
  * actor's active membership, role, the access graph for invitations and every transition.
  * The actor id comes from the verified session; the service client is used solely for that RPC.
  */

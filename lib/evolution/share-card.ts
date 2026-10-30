@@ -2,7 +2,7 @@ import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
 import type {MonthlyEvolution} from './monthly-evolution.ts';
 
 /**
- * Garciloga Evolution · Frente 6 · explicit, opt-in sharing (migration 20261102110000).
+ * Garciloga Evolution · Frente 6 · explicit, opt-in sharing (migration 20261103130000).
  * The snapshot is computed on the server from the canonical monthly projection and holds counts only:
  * no evidence, reasons, scores, organization or ids. The holder decides whether the name is shown.
  */

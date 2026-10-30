@@ -66,7 +66,7 @@ test('copy coverage for the new keys', () => {
   for (const fn of [challengeCopy, prismaConversationCopy]) { const es = fn('es'); for (const l of ['en', 'pt', 'fr']) assert.deepEqual(shape(fn(l)), shape(es), l); }
 });
 test('migration: owner-only attempts, opt-in names, recognition gate', () => {
-  const sql = readFileSync(new URL('../supabase/migrations/20261102110000_garciloga_evolution_followups.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261103130000_garciloga_evolution_followups.sql', import.meta.url), 'utf8');
   assert.match(sql, /create policy conversation_attempt_owner_read .* using\(user_id=\(select auth\.uid\(\)\)\)/);
   assert.match(sql, /HISTORY_REWRITE/); assert.match(sql, /'holder', case when l\.show_holder then m\.display_name end/);
   assert.match(sql, /add column show_holder boolean not null default false/);

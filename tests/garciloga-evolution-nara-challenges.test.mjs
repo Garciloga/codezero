@@ -74,7 +74,7 @@ test('RPC mapping always uses the session actor and the migration function names
   const {fn, args} = challengeRpc(ID, a);
   assert.equal(fn, 'respond_organization_challenge'); assert.equal(args.p_actor, ID);
   assert.throws(() => challengeRpc('nope', a), /FORBIDDEN/);
-  const sql = readFileSync(new URL('../supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261103110000_garciloga_evolution_challenge_bank.sql', import.meta.url), 'utf8');
   for (const name of ['save_organization_challenge', 'set_organization_challenge_status', 'invite_organization_challenge', 'respond_organization_challenge']) {
     assert.match(sql, new RegExp(`create function public\\.${name}`));
     const grant = sql.slice(sql.lastIndexOf('grant execute on function'));
@@ -82,7 +82,7 @@ test('RPC mapping always uses the session actor and the migration function names
   }
   assert.match(sql, /revoke all on public\.organization_challenges.*from public,anon,authenticated/);
   assert.doesNotMatch(sql, /insert into public\.learning_evidence_history/, 'no evidence written by the challenge bank');
-  assert.ok(readFileSync(new URL('../supabase/rollbacks/20261102090000_garciloga_evolution_challenge_bank.down.sql', import.meta.url), 'utf8').includes('drop table if exists public.organization_challenges'));
+  assert.ok(readFileSync(new URL('../supabase/rollbacks/20261103110000_garciloga_evolution_challenge_bank.down.sql', import.meta.url), 'utf8').includes('drop table if exists public.organization_challenges'));
 });
 test('errors and summaries', () => {
   assert.equal(challengeError('ERROR: CHALLENGE_FULL'), 'CHALLENGE_FULL'); assert.equal(challengeError('weird'), 'UNAVAILABLE');

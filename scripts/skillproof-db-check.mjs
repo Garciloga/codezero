@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * REAL PostgreSQL QA for supabase/migrations/20261102100000_garciloga_evolution_skillproof.sql.
+ * REAL PostgreSQL QA for supabase/migrations/20261103120000_garciloga_evolution_skillproof.sql.
  * Opt-in, localhost-only disposable database; NEVER targets Supabase or production.
  *   SKILLPROOF_DISPOSABLE_CONFIRM=1 SKILLPROOF_LOCAL_PG_URL='postgresql://postgres@127.0.0.1:55432/garciloga_skillproof_disposable' node scripts/skillproof-db-check.mjs
  */
@@ -21,8 +21,8 @@ if (process.env.SKILLPROOF_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', 
   const check = (name, ok, detail) => out.checks.push({name, result: ok ? 'PASS' : 'FAIL', ...(ok ? {} : {detail})});
   const expectError = (name, sql, code) => { const r = psql(sql); check(name, r.status !== 0 && r.stderr.includes(code), r.stderr.trim() || r.stdout.trim()); };
   const value = sql => { const r = psql(sql); if (r.status !== 0) throw Error(r.stderr); return r.stdout.trim(); };
-  const migration = readFileSync(resolve(root, 'supabase/migrations/20261102100000_garciloga_evolution_skillproof.sql'), 'utf8');
-  const rollback = readFileSync(resolve(root, 'supabase/rollbacks/20261102100000_garciloga_evolution_skillproof.down.sql'), 'utf8');
+  const migration = readFileSync(resolve(root, 'supabase/migrations/20261103120000_garciloga_evolution_skillproof.sql'), 'utf8');
+  const rollback = readFileSync(resolve(root, 'supabase/rollbacks/20261103120000_garciloga_evolution_skillproof.down.sql'), 'utf8');
   const [ORG, OTHER] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2'];
   const [OWNER, MGR, ALICE, BOB, OUT, MGR2] = [1, 2, 3, 4, 5, 6].map(i => '00000000-0000-4000-8000-00000000000' + i);
   const ev = i => '00000000-0000-4000-8000-0000000001' + String(i).padStart(2, '0');

@@ -67,7 +67,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 - Integración pendiente para Etapa 7: añadir el modo Desarrollo dentro del asistente de Nara de la rama nara-02 una vez fusionada.
 
 ### Banco de retos (Frente 10)
-- Migración `20261102090000_garciloga_evolution_challenge_bank.sql` + rollback. NO aplicada en producción.
+- Migración `20261103110000_garciloga_evolution_challenge_bank.sql` + rollback. NO aplicada en producción.
   - Tablas `organization_challenges`, `organization_challenge_participants`, `organization_challenge_audit` con RLS; sin DML para `authenticated`.
   - Funciones (solo `service_role`, actor verificado): guardar con revisión optimista, abrir/cerrar, invitar (managers/supervisores solo a personas de su grafo `organization_access`; cupo), responder (solo la persona invitada).
   - Cada reto envuelve una actividad publicada de tipo entregable/proyecto/capstone con competencias de esa actividad. La entrega, la revisión humana y la evidencia usan el flujo existente de la Academia, así que SkillProof solo recibe evidencia validada. La migración no escribe evidencia.
@@ -108,15 +108,15 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `CODEZERO_EVOLUTION_STUDIO` | `/detroid/studio` | `prismaManagementEnabled` |
 | `CODEZERO_EVOLUTION_MISSIONS` | `/detroid/misiones`, lectura `collaboration` | `prismaManagementEnabled` |
 | `CODEZERO_NARA_CAREER` | `/nara/desarrollo`, `/api/nara/desarrollo` | formación por puesto |
-| `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
-| `CODEZERO_PRISMA_CONVERSATION_SAVE` | intentos guardados | migración 20261102110000 |
-| `CODEZERO_EVOLUTION_SHARE` | compartir evolución, `/evolucion/[token]` | migración 20261102110000 |
-| `CODEZERO_EVOLUTION_ORG_TEMPLATES` | plantillas por empresa en el Studio | migración 20261102120000 |
-| `CODEZERO_SKILLPROOF_LINKS` | `/skillproof`, `/api/skillproof`, `/verificar/[token]` | migración 20261102100000 aplicada |
+| `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261103110000 aplicada |
+| `CODEZERO_PRISMA_CONVERSATION_SAVE` | intentos guardados | migración 20261103130000 |
+| `CODEZERO_EVOLUTION_SHARE` | compartir evolución, `/evolucion/[token]` | migración 20261103130000 |
+| `CODEZERO_EVOLUTION_ORG_TEMPLATES` | plantillas por empresa en el Studio | migración 20261103140000 |
+| `CODEZERO_SKILLPROOF_LINKS` | `/skillproof`, `/api/skillproof`, `/verificar/[token]` | migración 20261103120000 aplicada |
 
 ### Migraciones
-- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Aplicada en Supabase QA; no aplicada en producción.
-- `supabase/migrations/20261102100000_garciloga_evolution_skillproof.sql` + rollback. Aplicada en Supabase QA; no aplicada en producción.
+- `supabase/migrations/20261103110000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Aplicada en Supabase QA; no aplicada en producción.
+- `supabase/migrations/20261103120000_garciloga_evolution_skillproof.sql` + rollback. Aplicada en Supabase QA; no aplicada en producción.
 
 ### Reutilizado vs nuevo
 - Reutilizado: motor Detroid (`engine.ts`), `competencyEvolution`, `competencyProfile`, `isValidated`, `readTrainingPerson`, `projectPositionRoutes`, catálogo de competencias, `organizationView`, flujo editorial y simulación de equipo corporativos, API de gestión, flujo de prácticas/revisión/evidencia, `LineIcon`, localización existente.
@@ -136,7 +136,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 ## Rescate de PR #293 y SkillProof verificable (Frente 9 completo)
 
 - Portado sin cambios de lógica desde `feat/garciloga-evolution-master` @ 173dc4fd (PR #293): `lib/evolution/skillproof/{shared,skillproof,skillproof-review,learning-impact}.ts` y `tests/garciloga-evolution-skillproof-review.test.mjs` (8/8). Lo demás de #293 se descartó: Career GPS duplicado con `/mi-carrera`; importación masiva fuera de alcance (ya existe `team-import`); catálogos con complemento de vacantes.
-- Migración `20261102100000_garciloga_evolution_skillproof.sql` + rollback: `skillproof_proofs`, `skillproof_events`, `skillproof_links` con RLS (prueba: titular y grafo de acceso; enlaces: solo titular), funciones solo `service_role`. Reglas en SQL: ≥2 evidencias validadas (misma regla que `isValidated`) de ≥2 casos independientes, revisadas por otra persona; aprobador independiente (no el titular ni quien revisó alguna evidencia fijada; owner/admin o grafo de acceso); revisión optimista; motivos de una lista cerrada; una prueba activa por competencia; revocar la prueba revoca sus enlaces; enlaces de 1 a 90 días, máximo 5 activos, guardados solo como SHA-256 de un token de 256 bits.
+- Migración `20261103120000_garciloga_evolution_skillproof.sql` + rollback: `skillproof_proofs`, `skillproof_events`, `skillproof_links` con RLS (prueba: titular y grafo de acceso; enlaces: solo titular), funciones solo `service_role`. Reglas en SQL: ≥2 evidencias validadas (misma regla que `isValidated`) de ≥2 casos independientes, revisadas por otra persona; aprobador independiente (no el titular ni quien revisó alguna evidencia fijada; owner/admin o grafo de acceso); revisión optimista; motivos de una lista cerrada; una prueba activa por competencia; revocar la prueba revoca sus enlaces; enlaces de 1 a 90 días, máximo 5 activos, guardados solo como SHA-256 de un token de 256 bits.
 - `/skillproof` (flag `CODEZERO_SKILLPROOF_LINKS=1`): competencias elegibles, mis SkillProof, enlaces (crear 7/30/90 días, revocar), revisiones pendientes del equipo. El token nuevo se muestra una sola vez desde el fragmento de la URL.
 - `/verificar/[token]` (pública, noindex, sin referrer, con límite de solicitudes): estado vigente, revocado, caducado o no encontrado; competencia, titular, organización, fechas y número de evidencias. Sin ids ni contenido. Distinta de `/verify` (certificados formales).
 - Centro de impacto: «antes y después» con `aggregateLearningImpact` de #293 (puntaje validado 90–180 días atrás frente a los últimos 90 días, mismas personas, k=5; puntos, no ROI).
@@ -144,7 +144,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 
 ## Cierre de pendientes (sin E2E; Nara queda pendiente por decisión del propietario)
 
-Migración `20261102110000_garciloga_evolution_followups.sql` + rollback (aplicada en Supabase QA; no en producción). QA local `scripts/evolution-followups-db-check.mjs` 33/33; QA en Supabase con usuarios reales y transacción revertida: todo según lo esperado, sin datos residuales.
+Migración `20261103130000_garciloga_evolution_followups.sql` + rollback (aplicada en Supabase QA; no en producción). QA local `scripts/evolution-followups-db-check.mjs` 33/33; QA en Supabase con usuarios reales y transacción revertida: todo según lo esperado, sin datos residuales.
 
 - F1 · Intentos guardados (`CODEZERO_PRISMA_CONVERSATION_SAVE=1`): tabla `prisma_conversation_attempts` solo del jugador (ni líderes ni admins la leen), guardado de solo-agregar (no se reescriben decisiones), intentos terminados inmutables, máximo 100. `/api/prisma/conversation/attempts` reproduce con el motor y guarda solo resultados derivados en servidor. UI: guardar, continuar, eliminar y comparar hasta 3 intentos guardados.
 - F6 · Compartir mi evolución (`CODEZERO_EVOLUTION_SHARE=1`): opcional, resumen de conteos calculado en servidor (sin organización, evidencias ni justificaciones), nombre solo si se elige, enlaces de 7/30/90 días revocables guardados como SHA-256. Página pública `/evolucion/[token]`.
@@ -161,7 +161,7 @@ Migración `20261102110000_garciloga_evolution_followups.sql` + rollback (aplica
 - Vista previa de Vercel de la rama `ccr-c4266de2-86tb63` (proyecto `codezero`, variables por rama): Supabase QA (`lfbviwinvgcydgcpfezp`), modo sandbox, flags de Prisma necesarios y los 12 flags de Evolution en `1`. Falta `SUPABASE_SECRET_KEY` de QA (cifrada; no se copió): sin ella las rutas que usan el cliente de servicio (retos, SkillProof, guardado de intentos, compartir, Nara, plantillas) responderán error en la vista previa. Producción no se modificó.
 - Nara 0.2 integrada: fusión de `feat/nara-02-guided-conversation-20261030` (conflicto solo en `package.json`: `prebuild` actual + `npm run test:nara`); `test:nara` 127/127. El asistente de soporte muestra un selector Soporte / Desarrollo profesional que solo enlaza al modo separado.
 - Prisma: dos conversaciones nuevas (`conv_peer_handoff`, `conv_executive_pitch`) en 4 idiomas con memoria, consecuencias diferidas y evaluación; prueba que recorre todas las rutas de todas las conversaciones.
-- Plantillas por empresa (`CODEZERO_EVOLUTION_ORG_TEMPLATES=1`): migración `20261102120000` + rollback. Quien puede publicar convierte una versión propia publicada y con revisión de privacidad (solo escenarios de toda la organización) en plantilla; lectura con RLS para quienes editan en esa empresa; retiro. El registro del servidor las sirve y el editor sigue rechazando plantillas de otra organización. QA local 17/17; Supabase QA: permisos verificados (QA no tiene versiones publicadas para promover).
+- Plantillas por empresa (`CODEZERO_EVOLUTION_ORG_TEMPLATES=1`): migración `20261103140000` + rollback. Quien puede publicar convierte una versión propia publicada y con revisión de privacidad (solo escenarios de toda la organización) en plantilla; lectura con RLS para quienes editan en esa empresa; retiro. El registro del servidor las sirve y el editor sigue rechazando plantillas de otra organización. QA local 17/17; Supabase QA: permisos verificados (QA no tiene versiones publicadas para promover).
 
 ## Pendientes
 - Global: E2E autenticado (excluido por el propietario) y capturas de las páginas con sesión.

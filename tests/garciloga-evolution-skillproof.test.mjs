@@ -84,7 +84,7 @@ test('verification page and API: hashed token, rate limits, admin client only fo
   for (const s of ['tokenHash(token)', 'consumeRateLimit(', "rpc('verify_skillproof_link'", "robots:{index:false"]) assert.ok(page.includes(s), s);
   const api = readFileSync(new URL('../app/api/skillproof/route.ts', import.meta.url), 'utf8');
   for (const s of ['skillproofLinksEnabled()', 'trustedWorkspaceMutation(req)', 'consumeRateLimit(', "back.hash='share='"]) assert.ok(api.includes(s), s);
-  const sql = readFileSync(new URL('../supabase/migrations/20261102100000_garciloga_evolution_skillproof.sql', import.meta.url), 'utf8');
+  const sql = readFileSync(new URL('../supabase/migrations/20261103120000_garciloga_evolution_skillproof.sql', import.meta.url), 'utf8');
   assert.match(sql, /token_hash bytea not null unique check\(octet_length\(token_hash\)=32\)/);
   assert.doesNotMatch(sql, /insert into public\.learning_evidence_history|update public\.learning_evidence_history/);
 });

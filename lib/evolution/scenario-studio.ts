@@ -217,7 +217,7 @@ export function studioEnabled(env: Record<string, string | undefined> = process.
   return env.CODEZERO_EVOLUTION_STUDIO === '1';
 }
 
-/** Garciloga Evolution F5 · organization templates (migration 20261102120000). */
+/** Garciloga Evolution F5 · organization templates (migration 20261103140000). */
 export function orgTemplatesEnabled(env: Record<string, string | undefined> = process.env) {
   return env.CODEZERO_EVOLUTION_ORG_TEMPLATES === '1';
 }

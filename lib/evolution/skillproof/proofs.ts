@@ -5,7 +5,7 @@ import {prepareSkillProof, type VerifiedEvidenceFact} from './skillproof.ts';
 
 /**
  * Garciloga Evolution · Frente 9. Application layer around the domain ported from PR #293.
- * SQL (migration 20261102100000) is the authority for every write; this module computes
+ * SQL (migration 20261103120000) is the authority for every write; this module computes
  * eligibility from canonical evidence, builds bounded RPC calls and handles share tokens.
  * Classes stay distinct: an approved SkillProof is a human validation, never a formal certificate.
  */

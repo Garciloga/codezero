@@ -5,7 +5,7 @@ import {COMPETENCIES, type CompetencyKey} from '../competency-matrix.ts';
  * Internal to one organization (never a public job board or recruitment flow). A challenge wraps
  * a published deliverable/project activity; submission, human review and canonical evidence go
  * through the existing practice pipeline, so SkillProof only sees person-validated evidence.
- * Storage, permissions and transitions are enforced in SQL (migration 20261102090000).
+ * Storage, permissions and transitions are enforced in SQL (migration 20261103110000).
  */
 export type ChallengeStatus = 'draft' | 'open' | 'closed';
 export type ParticipantStatus = 'invited' | 'accepted' | 'declined' | 'withdrawn';

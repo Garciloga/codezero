@@ -2,7 +2,7 @@ import type {Command} from '../detroid/engine.ts';
 import type {ConversationView} from './model.ts';
 
 /**
- * Garciloga Evolution · Frente 1 · saved attempts (migration 20261102110000). The server replays the
+ * Garciloga Evolution · Frente 1 · saved attempts (migration 20261103130000). The server replays the
  * commands with the canonical engine and derives every stored field from that replay. Owner-only:
  * leaders and admins never read practice attempts.
  */

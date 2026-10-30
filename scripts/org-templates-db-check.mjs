@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * REAL PostgreSQL QA for supabase/migrations/20261102120000_garciloga_evolution_org_templates.sql.
+ * REAL PostgreSQL QA for supabase/migrations/20261103140000_garciloga_evolution_org_templates.sql.
  * Opt-in, localhost-only disposable database; NEVER targets Supabase or production.
  *   ORG_TEMPLATES_DISPOSABLE_CONFIRM=1 ORG_TEMPLATES_LOCAL_PG_URL='postgresql://postgres@127.0.0.1:55432/garciloga_templates_disposable' node scripts/org-templates-db-check.mjs
  */
@@ -20,8 +20,8 @@ if (process.env.ORG_TEMPLATES_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1
   const check = (name, ok, detail) => out.checks.push({name, result: ok ? 'PASS' : 'FAIL', ...(ok ? {} : {detail})});
   const expectError = (name, sql, code) => { const r = psql(sql); check(name, r.status !== 0 && r.stderr.includes(code), r.stderr.trim() || r.stdout.trim()); };
   const value = sql => { const r = psql(sql); if (r.status !== 0) throw Error(r.stderr); return r.stdout.trim(); };
-  const up = readFileSync(resolve(root, 'supabase/migrations/20261102120000_garciloga_evolution_org_templates.sql'), 'utf8');
-  const down = readFileSync(resolve(root, 'supabase/rollbacks/20261102120000_garciloga_evolution_org_templates.down.sql'), 'utf8');
+  const up = readFileSync(resolve(root, 'supabase/migrations/20261103140000_garciloga_evolution_org_templates.sql'), 'utf8');
+  const down = readFileSync(resolve(root, 'supabase/rollbacks/20261103140000_garciloga_evolution_org_templates.down.sql'), 'utf8');
   const [A, B] = ['00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000a2'];
   const [OWNER, EDITOR, PUB, OUT, LEARN] = [1, 2, 3, 4, 5].map(i => '00000000-0000-4000-8000-00000000000' + i);
   const scen = `'{"id":"case","version":1,"start":"s","initial":{"trust":1},"nodes":[{"id":"s","title":"t","terminal":true,"choices":[]}]}'::jsonb`;

@@ -8,7 +8,7 @@ import {decodeProofForm,newShareToken,proofError,proofRpc,skillproofLinksEnabled
 
 const headers={'Cache-Control':'private, no-store'};
 /**
- * Writes only through migration 20261102100000 functions, which re-check membership, the access
+ * Writes only through migration 20261103120000 functions, which re-check membership, the access
  * graph, independence of the reviewer, pinned evidence and every transition. The actor comes from
  * the verified session. A new share token is generated here, stored only as SHA-256, and returned
  * once in the URL fragment (never sent back to a server or logged).

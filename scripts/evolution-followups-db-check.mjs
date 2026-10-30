@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * REAL PostgreSQL QA for supabase/migrations/20261102110000_garciloga_evolution_followups.sql (applied on top of
- * 20261102090000 and 20261102100000). Opt-in, localhost-only disposable database; NEVER targets Supabase or production.
+ * REAL PostgreSQL QA for supabase/migrations/20261103130000_garciloga_evolution_followups.sql (applied on top of
+ * 20261103110000 and 20261103120000). Opt-in, localhost-only disposable database; NEVER targets Supabase or production.
  *   FOLLOWUPS_DISPOSABLE_CONFIRM=1 FOLLOWUPS_LOCAL_PG_URL='postgresql://postgres@127.0.0.1:55432/garciloga_followups_disposable' node scripts/evolution-followups-db-check.mjs
  */
 import {spawnSync} from 'node:child_process';
@@ -22,7 +22,7 @@ if (process.env.FOLLOWUPS_DISPOSABLE_CONFIRM !== '1' || !url || !['127.0.0.1', '
   const expectError = (name, sql, code) => { const r = psql(sql); check(name, r.status !== 0 && r.stderr.includes(code), r.stderr.trim() || r.stdout.trim()); };
   const value = sql => { const r = psql(sql); if (r.status !== 0) throw Error(r.stderr); return r.stdout.trim(); };
   const read = f => readFileSync(resolve(root, f), 'utf8');
-  const [bank, proof, followups] = ['20261102090000_garciloga_evolution_challenge_bank', '20261102100000_garciloga_evolution_skillproof', '20261102110000_garciloga_evolution_followups']
+  const [bank, proof, followups] = ['20261103110000_garciloga_evolution_challenge_bank', '20261103120000_garciloga_evolution_skillproof', '20261103130000_garciloga_evolution_followups']
     .map(n => ({up: read(`supabase/migrations/${n}.sql`), down: read(`supabase/rollbacks/${n}.down.sql`)}));
   const ORG = '00000000-0000-4000-8000-0000000000a1';
   const [OWNER, MGR, ALICE, BOB] = [1, 2, 3, 4].map(i => '00000000-0000-4000-8000-00000000000' + i);
