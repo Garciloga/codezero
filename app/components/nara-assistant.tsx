@@ -131,7 +131,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
             {ticketStatuses.map(ticket=><li key={ticket.id}>
               <Link prefetch={false} href={`/help/tickets/${ticket.id}`} aria-label={`Abrir caso número ${ticket.id}`}>Caso #{ticket.id}</Link>
               <span className={ticket.needsReply?styles.caseNeedsReply:undefined}>{ticket.status}</span>
-              {ticket.needsReply&&<Link prefetch={false} href={`/help/tickets/${ticket.id}`}
+              {ticket.needsReply&&<Link prefetch={false} href={`/help/tickets/${ticket.id}#reply-body`}
                 className={styles.replyLink} aria-label={`Continuar con soporte en el caso ${ticket.id}`}>Continuar con soporte</Link>}
             </li>)}
           </ul> : <p>Todavía no tienes casos registrados.</p>}

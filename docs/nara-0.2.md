@@ -82,3 +82,12 @@
 - El indicador se calcula con el estado del ticket, sin inferir mensajes ni activar notificaciones.
 - Prueba de RLS en QA completada el 30 de octubre: dos cuentas activas de organizaciones distintas solo pudieron leer sus propios tickets y mensajes de prueba. Toda la transacción fue revertida y se verificó que no quedaron datos residuales.
 - El recorrido real de navegador y Android con sesión autenticada sigue pendiente.
+
+
+## QA backend de creación y respuesta (30 oct 2026)
+- En Supabase QA se probaron dos cuentas activas de empresas distintas, mediante una transacción revertida.
+- La función real de soporte creó dos tickets y aceptó una respuesta de cada propietario; rechazó la respuesta de otra cuenta a un ticket ajeno.
+- Cada cuenta pudo leer solo su ticket y sus dos mensajes; al concluir se confirmaron cero tickets, mensajes y registros de auditoría residuales.
+- Las funciones privilegiadas no conceden permiso EXECUTE a roles anon/authenticated; solo el backend con service_role puede invocarlas.
+- Un ticket que espera respuesta ahora enlaza desde Nara al campo de respuesta de la vista autenticada, con texto de contexto.
+- Se añade un conjunto de pruebas de contrato API en prebuild. Esto NO sustituye un E2E de navegador o Android con cookies reales.
