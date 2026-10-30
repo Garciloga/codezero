@@ -31,12 +31,12 @@ export default function CheckoutPage() {
   useEffect(()=>{
     const controller=new AbortController();
     requestId.current=null;setDiscount(null);
-    if(annual||!['starter','pro'].includes(plan))return ()=>controller.abort();
-    const params=new URLSearchParams({plan,currency});
+    if(!['starter','pro'].includes(plan))return ()=>controller.abort();
+    const params=new URLSearchParams({plan,currency,interval:annual?'year':'month'});
     void fetch('/api/p0/discount-preview?'+params,{credentials:'same-origin',cache:'no-store',signal:controller.signal})
       .then(async res=>res.ok?res.json():null)
       .then(result=>{
-        if(!controller.signal.aborted&&result?.eligible===true&&
+        if(!controller.signal.aborted&&result?.eligible===true&&result.interval===(annual?'year':'month')&&
            Number.isSafeInteger(result.subtotalCents)&&Number.isSafeInteger(result.discountCents)&&
            Number.isSafeInteger(result.totalCents)&&result.currency===currency)
           setDiscount({percentOff:result.percentOff,subtotalCents:result.subtotalCents,discountCents:result.discountCents,totalCents:result.totalCents,currency});
@@ -109,10 +109,10 @@ export default function CheckoutPage() {
 
         {discount&&<section className="card" role="status" aria-label="Descuento autorizado">
           <h2>Descuento autorizado por Garciloga: {discount.percentOff}%</h2>
-          <p>Precio mensual: <strong>{(discount.subtotalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
-          <p>Descuento de la primera mensualidad: <strong>−{(discount.discountCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
+          <p>Precio {annual?'anual':'mensual'}: <strong>{(discount.subtotalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
+          <p>Descuento de la primera {annual?'anualidad':'mensualidad'}: <strong>−{(discount.discountCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
           <p>Estimación de primer pago: <strong>{(discount.totalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
-          <p className="muted">Solo para la primera factura. El monto final se confirma en Stripe antes de pagar. Las renovaciones posteriores conservan el precio normal.</p>
+          <p className="muted">Solo para la primera factura {annual?'anual':'mensual'} de esta cuenta. El importe final se confirma en Stripe. Las renovaciones posteriores se cobran al precio normal.</p>
         </section>}
         <p className="muted">
           La suscripción se gestionará mediante Stripe.

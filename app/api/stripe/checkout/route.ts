@@ -20,6 +20,10 @@ const discountCheckoutEnabled = (key: string, currency: string) =>
    process.env.GARCILOGA_P0_DISCOUNT_OWNER === '1' &&
    process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT === '1' && key.startsWith('sk_live_'));
 
+const annualDiscountEnabled=(key:string,currency:string)=>currency==='mxn'&&
+  workspaceProductionEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_OWNER==='1'&&
+  process.env.GARCILOGA_P0_DISCOUNT_ANNUAL==='1'&&key.startsWith('sk_live_');
+
 export async function POST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
     return new Response("Invalid request origin", { status: 403 });
@@ -121,8 +125,9 @@ export async function POST(req: Request) {
   // The browser never sends a price, percentage or coupon: the grant is selected and
   // reserved on the server, and only a once-only coupon matching it reaches Stripe.
   let discount: { grantId: string; couponId: string; reservationId: string; requestId: string } | null = null;
-  if (discountCheckoutEnabled(stripeSecretKey,currency) && interval === 'month') {
-    const eligibility = await eligibleDiscount(createAdminSupabase(), supabase, user.id, plan as PaidPlan);
+  if ((interval==='month'&&discountCheckoutEnabled(stripeSecretKey,currency))||
+      (interval==='year'&&annualDiscountEnabled(stripeSecretKey,currency))) {
+    const eligibility = await eligibleDiscount(createAdminSupabase(), supabase, user.id, plan as PaidPlan,'first_purchase',interval);
     if (!eligibility.ok) return NextResponse.json({ error: eligibility.error }, { status: eligibility.status });
     if (eligibility.discount) {
       if (!isUuid(payload.checkoutRequestId)) return NextResponse.json({ error: 'CHECKOUT_REQUEST_ID_REQUIRED' }, { status: 400 });
@@ -131,12 +136,13 @@ export async function POST(req: Request) {
         assertCheckoutCoupon({
           discount:selected,coupon:await stripe.coupons.retrieve(selected.couponId),
           price:approvedPrice,live:stripeSecretKey.startsWith('sk_live_'),
-          nowSeconds:Math.floor(Date.now()/1000),
+          nowSeconds:Math.floor(Date.now()/1000),interval,
         });
       } catch {
         return NextResponse.json({ error: 'DISCOUNT_COUPON_MISMATCH' }, { status: 409 });
       }
-      const { data: reservationId, error: reserveError } = await createAdminSupabase().rpc('p0_discount_reserve_checkout', {
+      const { data: reservationId, error: reserveError } = await createAdminSupabase()
+        .rpc(interval==='year'?'p0_discount_reserve_annual_checkout':'p0_discount_reserve_checkout', {
         p_actor: user.id, p_grant_id: selected.grantId, p_checkout_request_id: payload.checkoutRequestId, p_plan: plan,
       });
       if (reserveError || typeof reservationId !== 'string') return NextResponse.json({ error: 'DISCOUNT_NOT_AVAILABLE' }, { status: 409 });
@@ -144,7 +150,7 @@ export async function POST(req: Request) {
     }
   }
   const discountMetadata: Record<string, string> = discount
-    ? { p0_discount_grant_id: discount.grantId, p0_discount_reservation_id: discount.reservationId }
+    ? { p0_discount_grant_id: discount.grantId, p0_discount_reservation_id: discount.reservationId, p0_discount_billing_interval:interval }
     : {};
 
   let session: Stripe.Checkout.Session;

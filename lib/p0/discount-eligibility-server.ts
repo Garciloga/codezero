@@ -5,7 +5,7 @@ import {selectCheckoutDiscount,type SelectedDiscount} from './commercial-policy.
 export type EligibilityResult={ok:true;discount:SelectedDiscount|null}|{ok:false;error:string;status:number};
 
 /** Selects the single best grant (no stacking) for a user. Shared by preview and checkout. */
-export async function eligibleDiscount(admin:SupabaseClient,userClient:SupabaseClient,userId:string,plan:'starter'|'pro',purpose:'first_purchase'|'add_seats'|'plan_upgrade'='first_purchase'):Promise<EligibilityResult>{
+export async function eligibleDiscount(admin:SupabaseClient,userClient:SupabaseClient,userId:string,plan:'starter'|'pro',purpose:'first_purchase'|'add_seats'|'plan_upgrade'='first_purchase',interval:'month'|'year'='month'):Promise<EligibilityResult>{
  const [profile,memberships]=await Promise.all([
   admin.from('profiles').select('id,status,deleted_at').eq('id',userId).maybeSingle(),
   userClient.from('organization_memberships').select('organization_id').eq('user_id',userId).eq('active',true).limit(101)
@@ -19,11 +19,11 @@ export async function eligibleDiscount(admin:SupabaseClient,userClient:SupabaseC
   :{data:[],error:null};
  if(orgError)return {ok:false,error:'ORGANIZATION_STATUS_UNAVAILABLE',status:503};
  const orgs=(activeOrgs??[]).map(o=>o.id as string);
- const columns='id,scope,target_user_id,organization_id,plan_name,percent_off,active,starts_at,expires_at,redemptions,max_redemptions,stripe_coupon_id';
+ const columns='id,scope,target_user_id,organization_id,plan_name,billing_interval,percent_off,active,starts_at,expires_at,redemptions,max_redemptions,stripe_coupon_id';
  const queries=[
-  admin.from('p0_discount_grants').select(columns).eq('target_user_id',userId).eq('plan_name',plan).eq('purpose',purpose).eq('active',true).limit(101)
+  admin.from('p0_discount_grants').select(columns).eq('target_user_id',userId).eq('plan_name',plan).eq('purpose',purpose).eq('billing_interval',interval).eq('active',true).limit(101)
  ];
- if(orgs.length)queries.push(admin.from('p0_discount_grants').select(columns).in('organization_id',orgs).eq('plan_name',plan).eq('purpose',purpose).eq('active',true).limit(101));
+ if(orgs.length)queries.push(admin.from('p0_discount_grants').select(columns).in('organization_id',orgs).eq('plan_name',plan).eq('purpose',purpose).eq('billing_interval',interval).eq('active',true).limit(101));
  const grants=await Promise.all(queries);
  if(grants.some(r=>r.error||!r.data||r.data.length>100))return {ok:false,error:'DISCOUNT_PREVIEW_UNAVAILABLE',status:503};
  try{

@@ -8,6 +8,8 @@ import {boundedJson} from '../../../../lib/bounded-json';
 import {parseDiscountAuthoringInput} from '../../../../lib/p0/discount-authoring.mjs';
 import {assertTestCouponForPlan} from '../../../../lib/p0/stripe-test-coupon.mjs';
 import {monthlyAmount,monthlyPriceId} from '../../../../lib/billing-currency';
+import {basePriceId} from '../../../../lib/billing-interval';
+import {assertCheckoutCoupon} from '../../../../lib/p0/checkout-coupon-guard.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -26,7 +28,7 @@ export async function GET(){
  if(!environment())return reject('NOT_FOUND',404);
  const actor=await owner();if(!actor)return reject('FORBIDDEN',403);
  const {data,error}=await createAdminSupabase().from('p0_discount_grants')
-  .select('id,scope,target_user_id,organization_id,plan_name,purpose,percent_off,active,starts_at,expires_at,max_redemptions,redemptions,created_at')
+  .select('id,scope,target_user_id,organization_id,plan_name,purpose,billing_interval,percent_off,active,starts_at,expires_at,max_redemptions,redemptions,created_at')
   .order('created_at',{ascending:false}).limit(100);
  if(error)return reject('DISCOUNT_GRANTS_UNAVAILABLE',503);
  return NextResponse.json({grants:data??[]},{headers:{'Cache-Control':'private, no-store, max-age=0'}});
@@ -58,6 +60,21 @@ export async function POST(req:Request){
  const purpose=body.purpose??'first_purchase';
  if(!['first_purchase','add_seats','plan_upgrade'].includes(purpose as string))return reject('INVALID_PURPOSE',400);
  if(purpose==='plan_upgrade'&&body.plan!=='pro')return reject('INVALID_PURPOSE',400);
+ const interval=body.billingInterval??'month';
+ if(interval!=='month'&&interval!=='year')return reject('INVALID_BILLING_INTERVAL',400);
+ if(interval==='year'&&
+    (mode!=='live'||purpose!=='first_purchase'||body.scope!=='user'||body.maxRedemptions!==1))
+    return reject('ANNUAL_ACCOUNT_ONLY',409);
+ // For annual plans the owner can enter the customer's verified account email,
+ // without needing to discover/copy a raw user UUID.
+ if(interval==='year'&&typeof body.userId==='string'&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(body.userId)){
+  const email=body.userId.trim().toLowerCase();
+  if(email.length>254||!email.includes('@'))return reject('INVALID_RECIPIENT',400);
+  const {data:recipient,error}=await admin.from('profiles').select('id')
+    .eq('email',email).eq('status','active').is('deleted_at',null).maybeSingle();
+  if(error||!recipient)return reject('ACCOUNT_NOT_FOUND',404);
+  body={...body,userId:recipient.id};
+ }
  // In production the owner authorizes the terms. The server, not the browser,
  // creates a once-only coupon restricted to the approved plan's Stripe product.
  let input:ReturnType<typeof parseDiscountAuthoringInput>;
@@ -67,7 +84,7 @@ export async function POST(req:Request){
  if(!key?.startsWith(mode==='test'?'sk_test_':'sk_live_'))return reject('STRIPE_KEY_REQUIRED',503);
  const planPriceId=mode==='test'
   ?(input.plan==='starter'?process.env.GARCILOGA_STRIPE_TEST_STARTER_PRICE_ID:process.env.GARCILOGA_STRIPE_TEST_PRO_PRICE_ID)
-  :monthlyPriceId(input.plan,'mxn');
+  :interval==='year'?basePriceId(input.plan,'year',process.env):monthlyPriceId(input.plan,'mxn');
  if(!planPriceId?.startsWith('price_'))return reject('STRIPE_PRICE_UNCONFIGURED',503);
 
  // Check the recipient before any live Stripe write. The database RPC repeats
@@ -83,8 +100,8 @@ export async function POST(req:Request){
   const stripe=new Stripe(key);
   const price=await stripe.prices.retrieve(planPriceId);
   if(price.livemode!==(mode==='live')||price.active!==true||
-     price.unit_amount!==monthlyAmount(input.plan,price.currency as 'mxn'|'usd')||
-     price.currency!=='mxn'||price.recurring?.interval!=='month'||
+     price.unit_amount!==monthlyAmount(input.plan,price.currency as 'mxn'|'usd')*(interval==='year'?12:1)||
+     price.currency!=='mxn'||price.recurring?.interval!==interval||
      price.recurring?.interval_count!==1||price.recurring?.usage_type!=='licensed'||
      price.billing_scheme!=='per_unit'||price.transform_quantity){
     return reject('PLAN_PRICE_MISMATCH',409);
@@ -97,11 +114,18 @@ export async function POST(req:Request){
     applies_to:{products:[product]},
     ...(input.maxRedemptions?{max_redemptions:input.maxRedemptions}:{}),
     ...(input.expiresAt?{redeem_by:Math.floor(Date.parse(input.expiresAt)/1000)}:{}),
-    name:'Garciloga · autorización privada · '+input.plan.toUpperCase()
+    name:'Garciloga · autorización privada · '+input.plan.toUpperCase()+' · '+interval
    },{idempotencyKey:'garciloga-p0-grant-coupon-'+input.requestId});
    couponId=coupon.id;
-   assertTestCouponForPlan({coupon,price,couponId,priceId:planPriceId,
-    percentOff:input.percentOff,nowSeconds:Math.floor(Date.now()/1000)});
+   if(interval==='year'){
+    assertCheckoutCoupon({
+     discount:{couponId,percentOff:input.percentOff},coupon,price,live:true,
+     nowSeconds:Math.floor(Date.now()/1000),interval:'year'
+    });
+   }else{
+    assertTestCouponForPlan({coupon,price,couponId,priceId:planPriceId,
+     percentOff:input.percentOff,nowSeconds:Math.floor(Date.now()/1000)});
+   }
   }else{
    const coupon=await stripe.coupons.retrieve(couponId);
    assertTestCouponForPlan({coupon,price,couponId,priceId:planPriceId,
@@ -109,7 +133,9 @@ export async function POST(req:Request){
   }
  }catch{return reject('COUPON_VERIFICATION_FAILED',503);}
 
- const {data,error}=await admin.rpc(purpose==='first_purchase'?'p0_discount_grant_create':'p0_discount_grant_create_purpose',{
+ const grantFunction=interval==='year'?'p0_discount_grant_create_annual'
+   :purpose==='first_purchase'?'p0_discount_grant_create':'p0_discount_grant_create_purpose';
+ const {data,error}=await admin.rpc(grantFunction,{
   p_actor:actor,p_grant_id:input.requestId,p_scope:input.scope,p_user:input.userId,
   p_organization:input.organizationId,p_plan:input.plan,p_percent:input.percentOff,
   p_coupon:couponId,p_start:input.startsAt,p_end:input.expiresAt,p_max:input.maxRedemptions,
