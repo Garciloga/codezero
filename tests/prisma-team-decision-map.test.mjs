@@ -1,22 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {projectTeamDecisionMap,syntheticSevenMonthMap} from '../lib/detroid/team-decision-map.ts';
+import {projectTeamDecisionMap,syntheticPlannedMonthsMap} from '../lib/detroid/team-decision-map.ts';
 
-test('seven-month synthetic projection has exactly the recorded choices and eligible silhouettes',()=>{
- const result=syntheticSevenMonthMap();
+test('complete planned-month synthetic projection has exactly the recorded choices and eligible silhouettes',()=>{
+ const result=syntheticPlannedMonthsMap();
  assert.equal(result.source,'synthetic_preview_v1');
- assert.equal(result.months.length,7);
- assert.equal(result.decisions,22);
- assert.equal(result.realNodes.length,22);
- assert.equal(result.silhouettes.length,44);
- assert.equal(result.realEdges.filter(x=>x.kind==='chosen').length,21);
+ assert.equal(result.months.length,12);
+ assert.equal(result.decisions,36);
+ assert.equal(result.realNodes.length,36);
+ assert.equal(result.silhouettes.length,72);
+ assert.equal(result.realEdges.filter(x=>x.kind==='chosen').length,35);
  assert.equal(result.realEdges.filter(x=>x.kind==='observed_cause').length,1);
  assert.deepEqual(result.realNodes[8].observedCauseSequences,[1]);
  assert.equal(result.memberLabel,'Colaborador de ejemplo');
 });
 
 test('sanitized DTO contains neither rejected labels nor scenario internals',()=>{
- const snapshot=syntheticSevenMonthMap();
+ const snapshot=syntheticPlannedMonthsMap();
  const json=JSON.stringify(snapshot);
  for(const forbidden of [
    'HIDDEN_ALT_A','HIDDEN_ALT_B','HIDDEN_INELIGIBLE','HIDDEN_FUTURE',
@@ -40,7 +40,7 @@ test('projector rejects missing or unsorted timestamps',()=>{
 });
 
 test('each silhouette belongs to an actual, visited, eligible decision',()=>{
- const snapshot=syntheticSevenMonthMap();
+ const snapshot=syntheticPlannedMonthsMap();
  const realIds=new Set(snapshot.realNodes.map(n=>n.id));
  for(const silhouette of snapshot.silhouettes){
    assert.ok(realIds.has(silhouette.from));
@@ -48,8 +48,8 @@ test('each silhouette belongs to an actual, visited, eligible decision',()=>{
    assert.equal(Object.hasOwn(silhouette,'choice'),false);
    assert.equal(Object.hasOwn(silhouette,'next'),false);
  }
- assert.equal(snapshot.months.length,7);
- assert.equal(snapshot.realNodes.filter(n=>n.month==='2026-10').length,4);
+ assert.equal(snapshot.months.length,12);
+ assert.equal(snapshot.realNodes.filter(n=>n.month==='2026-10').length,3);
 });
 
 test('ineligible choices never turn into silhouettes',()=>{
