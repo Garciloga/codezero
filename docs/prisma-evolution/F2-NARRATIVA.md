@@ -195,8 +195,14 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 | Persistencia | `supabase-season-repository.ts` + `docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql` | migración en **borrador**, fuera de `supabase/migrations`; sólo `service_role` |
 | Pantalla | `app/detroid/temporadas/` + `app/components/prisma-evolution/season-player.tsx` | perspectiva, experiencia, consentimiento de comparación, razón y confianza por decisión, reflexión al cerrar capítulo; objetivos táctiles de 48 px, una columna en móvil, tokens Orbit X |
 
+**Estado de la migración (2026-10-30):** aplicada en el proyecto Supabase **`garciloga-qa`** (registrada como `prisma_season_attempts`). **No** aplicada en producción (`codezero`). Verificado en QA:
+- `anon` y `authenticated` no pueden ejecutar la función ni leer la tabla; sólo `service_role`; RLS activo.
+- Prueba funcional en transacción revertida: crear el intento, rechazar un duplicado, actualizar con la revisión esperada, rechazar una revisión obsoleta, leer, y que otro dueño no pueda leerlo. Pasó completa y la tabla quedó vacía.
+
+El SQL sigue en `migrations-draft/` y no en `supabase/migrations/`, para que ningún despliegue lo lleve a producción sin una decisión explícita.
+
 La perspectiva elegida (empleado, Team Leader, administrador) es narrativa: no cambia permisos ni puesto real.
-Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas rutas, pruebas con un RPC falso. **No verificado:** migración en una base QA, flujo autenticado en navegador, dispositivo Android.
+Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas rutas, pruebas con un RPC falso. **No verificado:** flujo autenticado en navegador y dispositivo Android.
 
 ## 4. Reflexión y comparación
 
@@ -234,7 +240,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 
 ## 8. Pendiente (no declarado como terminado)
 
-- Aplicar la migración en QA y probar el flujo autenticado en navegador y Android.
+- Activar `CODEZERO_PRISMA_SEASONS=1` en el entorno QA y probar el flujo autenticado en navegador y Android.
 - Traducción completa a `en`.
 
 ## 9. Avance del frente (verificable)
@@ -247,5 +253,5 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
 | Contenido meses 2–12 | 30 % | meses 2–12 implementados y probados (11 de 11) | 30 % |
-| Integración UI/API/persistencia | 15 % | ruta, pantallas (juego y exploración), navegación, adaptador y migración en borrador; compilado y probado sin base real | 12 % |
-| **Total** | 100 % | | **96 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: +3 %; 14: **+2 %**) |
+| Integración UI/API/persistencia | 15 % | ruta, pantallas, navegación, adaptador; migración aplicada y verificada en QA | 14 % |
+| **Total** | 100 % | | **98 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: +3 %; 14: +2 %; 15: **+2 %**) |

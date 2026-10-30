@@ -10,7 +10,7 @@ function fixture({enabled=true,session=true,allowed=true}={}){
  let calls=0,input;
  const sessionValue={actor:{id:'owner',active:true},service:{attempts:async()=>({attempts:[],nextCursor:null})},revalidate:async()=>allowed};
  const mocks={
-  '../../../lib/detroid/learning-server':{prismaAcademyEnabled:()=>false},'next/link':{default:()=>null},'./page.module.css':{default:{}},
+  '../../../lib/detroid/learning-server':{prismaAcademyEnabled:()=>false},'next/link':{default:()=>null},'../../components/line-icon':{default:()=>null},'./page.module.css':{default:{}},
   'next/navigation':{notFound(){throw Error('404')},redirect(){throw Error('LOGIN')}},
   '../../../lib/detroid/server':{prismaExperienceEnabled:()=>enabled,personalDetroidSession:async()=>{calls++;return session?sessionValue:null}},
   '../../../lib/detroid/experience-reader':{readPrismaExperience:async(s,i)=>{input=i;return {lease:{kind:'ready',scope:{kind:'individual',attempt:null,comparisonPair:null}},views:{}}}},
