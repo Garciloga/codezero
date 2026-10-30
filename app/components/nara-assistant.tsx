@@ -6,6 +6,14 @@ import {type NaraFaq} from '../../lib/nara-guidance.mjs';
 import {getNaraConversationTurn,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
 import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
+import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
+
+const STARTERS=[
+  {label:'Acceso a mi cuenta',question:'No puedo iniciar sesión en mi cuenta'},
+  {label:'App Android',question:'Tengo un problema con la aplicación Android'},
+  {label:'Facturación',question:'Necesito ayuda con la facturación de mi plan'},
+  {label:'Garciloga Prisma',question:'Tengo un problema en Garciloga Prisma'}
+] as const;
 import styles from './nara-assistant.module.css';
 
 type Props = {faqs: NaraFaq[];userId: string|null};
@@ -19,6 +27,7 @@ export default function NaraAssistant({faqs,userId}:Props){
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
   const summary=useMemo(()=>createNaraCaseSummary(turns),[turns]);
+  const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
   const completed=resolved||turns.length>=NARA_MAX_TURNS;
   useEffect(()=>{
     if(focusAfterEdit&&!completed){
@@ -45,7 +54,7 @@ export default function NaraAssistant({faqs,userId}:Props){
     setFocusAfterEdit(true);
   }
   function prepareTicket(){
-    if(!userId||!summary||resolved)return;
+    if(!userId||!summary||resolved||privacyWarnings.length>0)return;
     clearPendingDraft();
     try{
       const draft=createNaraTicketDraft(userId,summary.question,Date.now(),{
@@ -98,6 +107,15 @@ export default function NaraAssistant({faqs,userId}:Props){
         <p>La conversación terminó sin abrir ningún ticket. Si necesitas más ayuda, puedes iniciar otra consulta.</p>
       </div>}
     </div>
+    {turns.length===0&&!resolved&&<div className={styles.starters} aria-label="Temas frecuentes">
+      <p>¿Por dónde empezamos? Puedes elegir un tema o escribir tu consulta.</p>
+      <div className={styles.starterButtons}>{STARTERS.map(item=><button key={item.label} type="button"
+        className={styles.starter} onClick={()=>{setQuestion(item.question);questionInput.current?.focus()}}>{item.label}</button>)}</div>
+    </div>}
+    {turns.length>0&&!resolved&&<div className={styles.progressInfo}>
+      <span>Diagnóstico guiado · {turns.length} de {NARA_MAX_TURNS} mensajes</span>
+      <progress value={turns.length} max={NARA_MAX_TURNS} aria-label="Progreso del diagnóstico de Nara" />
+    </div>}
     {summary&&!resolved&&<section className={styles.summary} aria-labelledby="nara-case-summary-title">
       <div className={styles.summaryHead}>
         <div>
@@ -121,11 +139,19 @@ export default function NaraAssistant({faqs,userId}:Props){
         {summary.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
       </p>
     </section>}
+    {summary&&!resolved&&privacyWarnings.length>0&&<div className={styles.privacyNotice} role="alert">
+      <strong>Antes de compartir tu consulta</strong>
+      <p>Detecté información que podría ser confidencial. Por seguridad, Nara no la copiará a un ticket.</p>
+      <ul>{privacyWarnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul>
+      <p>Usa «Corregir» en el resumen para quitar esos datos. Si necesitas soporte ahora, puedes abrir un ticket vacío.</p>
+    </div>}
     {turns.length>0&&<div className={styles.actions}>
       {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}>Mi duda quedó resuelta</button>}
-      {!resolved&&(userId?<Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
-        Preparar ticket con mi consulta
-      </Link>:<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
+      {!resolved&&(userId?(privacyWarnings.length>0?
+        <Link prefetch={false} href="/help/tickets" className={styles.ticket}>Abrir ticket vacío, sin copiar el chat</Link>:
+        <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
+          Preparar ticket con mi consulta
+        </Link>):<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
         Iniciar sesión para abrir ticket
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{

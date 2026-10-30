@@ -71,3 +71,18 @@ test('Nara only receives explicitly reviewed and version-pinned FAQ entries from
   assert.match(gate,/item\.question===approved\.question && item\.answer===approved\.answer/);
   assert.match(assistant,/biblioteca de respuestas está en revisión editorial/);
 });
+
+test('Nara offers local starter subjects without automatically submitting a message',()=>{
+  assert.match(assistant,/const STARTERS=/);
+  assert.match(assistant,/setQuestion\(item.question\)/);
+  assert.match(assistant,/questionInput.current\?\.focus\(\)/);
+  assert.match(assistant,/Diagnóstico guiado/);
+  assert.match(assistant,/<progress value=\{turns.length\}/);
+});
+test('Potential sensitive data cannot be copied to a new ticket via Nara',()=>{
+  assert.match(assistant,/inspectNaraSensitiveDetails\(turns\)/);
+  assert.match(assistant,/privacyWarnings.length>0\)return/);
+  assert.match(assistant,/role="alert"/);
+  assert.match(assistant,/Abrir ticket vacío, sin copiar el chat/);
+  assert.match(assistant,/Usa «Corregir» en el resumen/);
+});

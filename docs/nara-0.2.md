@@ -48,3 +48,12 @@
 - El catálogo público independiente /help conserva su comportamiento anterior; **esto no actualiza las respuestas públicas antiguas**.
 - QA contiene 0 entradas en support_faqs, por lo que una prueba con contenido real requiere una carga de datos controlada aparte.
 - Ver \`docs/nara-knowledge-audit-20261030.md\` para la cola de actualización y evidencias.
+
+
+## Quinto corte: inicio guiado y privacidad de handoff
+- Temas rápidos disponibles sin envío automático: cuenta, Android, facturación y Prisma.
+- Progreso de diagnóstico accesible; sigue siendo guiado, no una IA generativa.
+- Detección local conservadora de posibles contraseñas, tokens o tarjetas (incluye validación Luhn) en los mensajes del cliente.
+- Si hay sospecha, se evita **copiar** la conversación al borrador de ticket; el usuario puede corregir el resumen o abrir un ticket vacío.
+- Ningún dato se envía a un proveedor externo para esta detección. Es un aviso adicional, NO un filtro completo ni garantía de protección contra cualquier dato sensible.
+- Verificación manual Android/PC y autenticación real siguen pendientes.
