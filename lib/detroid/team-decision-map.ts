@@ -148,7 +148,6 @@ export function projectCorporateParticipantDecisionMap(input:{
   const events=replay(scenario,decisions.map(d=>d.command)).events;
   const recorded=audit.filter(entry=>entry.action==='decide');
   if(recorded.length!==decisions.length)throw Error('INVALID_TEAM_MAP_AUDIT');
-  const idByGlobalSequence=new Map<number,string>();
   const localSequence=new Map<number,number>();
   const scenes=new Map(scenario.nodes.map(node=>[node.id,node]));
   const realNodes:TeamDecisionMapSnapshot['realNodes']=[];
@@ -169,7 +168,6 @@ export function projectCorporateParticipantDecisionMap(input:{
     const scene=scenes.get(event.node),choice=scene?.choices.find(x=>x.id===event.choice);
     if(!scene||!choice)throw Error('INVALID_TEAM_MAP_EVENT');
     const number=realNodes.length+1,id='r'+number,month=entry.at.slice(0,7);
-    idByGlobalSequence.set(event.sequence,id);
     localSequence.set(event.sequence,number);
     months.add(month);
     const causes=[...new Set(event.triggered.map(key=>Number(key.split('-')[0])))
