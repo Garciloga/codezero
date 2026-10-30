@@ -38,6 +38,6 @@ test('Guidance does not invent support response times, guarantee solutions or tr
 test('Guidance is deterministic and never reflects the user input',()=>{
   const poisoned={affectedModule:'billing',question:'password: SUPERSECRET',userId:'secret'};
   const result=getNaraSupportPreparation(poisoned);
-  assert.equal(result,getNaraSupportPreparation({affectedModule:'billing'}));
+  assert.deepEqual(result,getNaraSupportPreparation({affectedModule:'billing'}));
   assert.ok(!JSON.stringify(result).includes('SUPERSECRET'));
 });
