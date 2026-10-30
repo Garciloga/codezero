@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–3 are implemented (seasons 01–03). Months 4–12 are PLANNED content:
+ * Months 1–4 are implemented (seasons 01–04). Months 5–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -47,7 +47,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consequences:['credibilidad ante Lumen','carga sobre operaciones','ingreso incremental'],
     consumesHooks:['m3-integration-delivery','m3-lumen-expansion','m3-orion-margin','m3-knowledge-gap'], roleFocus:{employee:'estimación honesta', team_leader:'secuenciación', admin:'inversión'},
     weekly:['Detroid cap. 7 · Impacto y urgencia','Detroid cap. 9 · Plan defendible']}),
-  m({month:4, title:'Auditoría', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
+  m({month:4, title:'Auditoría', status:'implemented', seasonId:'pe-s04-auditoria', chapterKeys:['pe-s04-c1','pe-s04-c2','pe-s04-c3'], legacyStage:'consequences',
     competencies:['ética y cumplimiento','comunicación de errores','diseño de controles'],
     keyDecisions:['colaborar plenamente con auditoría','reconocer explicaciones previas inexactas'],
     consequences:['sanciones o mejora de controles','confianza de Finanzas y del cliente'],
@@ -67,13 +67,13 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consumesHooks:[], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
   m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
     competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
-    consumesHooks:[], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
+    consumesHooks:['m9-reputation-leak'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
   m({month:10, title:'Presupuesto del año siguiente', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
     competencies:['finanzas para no financieros','argumentación'], keyDecisions:['qué iniciativas financiar con recursos limitados'], consequences:['capacidad del año 2'],
     consumesHooks:['m10-expansion-budget'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
   m({month:11, title:'Liderar el cambio', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
     competencies:['gestión del cambio','influencia'], keyDecisions:['cómo introducir un nuevo proceso con resistencia'], consequences:['adopción','clima del equipo'],
-    consumesHooks:[], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
+    consumesHooks:['m11-control-fatigue'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
   m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
     competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
     consumesHooks:[], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
@@ -90,4 +90,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s03-c1': {version:1, fingerprint:'4e18e6f1'},
   'pe-s03-c2': {version:1, fingerprint:'9616147a'},
   'pe-s03-c3': {version:1, fingerprint:'79cf5721'},
+  'pe-s04-c1': {version:1, fingerprint:'6279e4ef'},
+  'pe-s04-c2': {version:1, fingerprint:'4be743d5'},
+  'pe-s04-c3': {version:1, fingerprint:'609f72d0'},
 });

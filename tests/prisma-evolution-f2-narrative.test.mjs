@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -225,7 +225,7 @@ test('season 2 consumes month-1 hooks: events exist only for histories that plan
 test('season 2 cover-up arc: month-1 concealment can still be corrected in month 2',()=>{
   const cover=ROLES.flatMap(r=>ARC[r]).filter(r=>r.visited.includes('pe-s02-c3:tomas-pressure'));
   assert.ok(cover.some(r=>!r.world.flags.includes('cover_story')));
-  assert.ok(cover.some(r=>r.world.hooks.some(h=>h.id==='m4-audit-pressure')));
+  assert.ok(cover.some(r=>r.runs[5].commands.some(c=>c.choice==='omit-it')));
   assert.ok(ARC.admin.some(r=>r.world.flags.includes('ethics_escalated')));
   assert.ok(!ARC.employee.some(r=>r.world.flags.includes('ethics_escalated')));
 });
@@ -241,7 +241,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=4),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=5),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -277,4 +277,25 @@ test('service: ownership, stale revision and idempotent replay are enforced',asy
   await assert.rejects(svc.decide('att-2','user-a',v2.revision,{...c,requestId:'other'}),/STALE_DECISION|INVALID_TRANSITION/);
   const stored=await repo.load('att-2');
   assert.deepEqual(Object.keys(stored).sort(),['attemptId','comparisonAuthorized','experience','ownerId','revision','role','runs']);
+});
+
+test('season 4: the audit examines what each history actually did',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  for(const n of ['pe-s04-c1:credit-review','pe-s04-c1:inconsistency','pe-s04-c1:clean-sample','pe-s04-c2:consequence','pe-s04-c2:controls-design'])
+    assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
+  for(const r of all){
+    const hidMonth1=r.runs[0].commands.some(c=>c.choice==='silent-credit');
+    const reachedAudit=r.visited.includes('pe-s04-c1:credit-review')||r.visited.includes('pe-s04-c1:inconsistency');
+    assert.equal(reachedAudit,hidMonth1,'audit must target exactly the histories with a silent credit');
+    assert.ok(!r.world.hooks.some(h=>h.month<=4));
+    assert.ok(!r.world.flags.includes('cover_story')||r.world.flags.includes('audit_finding_severe'),'a surviving cover story must surface as a severe finding');
+  }
+  // Correcting late (month 1–3 disclosure) yields a lighter finding than never correcting.
+  const late=all.filter(r=>r.visited.includes('pe-s04-c1:credit-review')&&r.runs[9].commands.some(c=>c.choice==='show-disclosure'));
+  assert.ok(late.length&&late.every(r=>r.world.flags.includes('audit_finding_minor')));
+  // Role-exclusive responses to a surviving cover story (directed world, not sampled).
+  const covered={...EMPTY_WORLD,flags:['billing_error_hidden','cover_story'],hooks:[{id:'m4-billing-audit',month:4,summary:{'es-MX':'x'}},{id:'m4-cover-story',month:4,summary:{'es-MX':'x'}}]};
+  const choicesAt=role=>compileChapter(PRISMA_ARC[9],{role,experience:'practiced',world:covered}).scenario.nodes.find(n=>n.id==='inconsistency').choices.map(c=>c.id);
+  assert.ok(choicesAt('admin').includes('self-report')&&!choicesAt('employee').includes('self-report'));
+  assert.ok(choicesAt('team_leader').includes('protect-team-truth')&&!choicesAt('admin').includes('protect-team-truth'));
 });

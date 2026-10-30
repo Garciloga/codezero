@@ -70,6 +70,16 @@ Cambio de contrato compatible: condiciones `hook` y consecuencias `resolveHooks`
 Al terminar el mes 3 ya no queda pendiente ningún evento de los meses 1 a 3; los siguientes apuntan a los meses 4, 5, 6 y 10.
 Desde el mes 3 la prueba de continuidad usa una muestra determinista de hasta 6 000 historias por capítulo, porque la enumeración completa crece de forma combinatoria. Las cifras de esa muestra son un **mínimo**: más de 59 000 historias distintas por puesto al cierre del mes 3.
 
+## 3c-bis. Temporada 4 «Auditoría» (mes 4, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Llega la auditoría | `credit-review` si hubo crédito silencioso (y `show-disclosure` si luego se reveló); `inconsistency` si sobrevivió la versión «ajuste comercial»; si nunca se ocultó nada, `clean-sample` audita descuentos sin aprobación | admin `self-report`; TL `protect-team-truth` |
+| C2 Hallazgos | `consequence` sólo con hallazgo grave | admin `fair-sanction`; TL `support-member`; TL/admin `own-control` |
+| C3 Reconstruir confianza | `mentor-others` si en el mes 3 se eligió el foco de integridad | — |
+
+Prueba clave: la auditoría alcanza **exactamente** a las historias que eligieron el crédito silencioso en el mes 1, y corregir tarde (meses 1 a 3) produce siempre un hallazgo menor. Siembra: `m9-reputation-leak`, `m11-control-fatigue`.
+
 ## 3d. Servicio de aplicación (preparación de integración)
 
 `season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas.
@@ -100,14 +110,14 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 3 están implementados**; los meses 4–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 4 están implementados**; los meses 5–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
 | 1 | Lumen en tensión | understand | implementado |
 | 2 | Precedentes | diagnose | implementado |
 | 3 | Entregar lo prometido | prioritize | implementado |
-| 4 | Auditoría | consequences | planificado |
+| 4 | Auditoría | consequences | implementado |
 | 5 | Calidad bajo escala | execute | planificado |
 | 6 | Dependencias cruzadas | coordinate | planificado |
 | 7 | Revisión semestral y reflexión | demonstrate | planificado |
@@ -124,7 +134,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 4–12.
+- Contenido jugable de los meses 5–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -138,6 +148,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–3 implementados y probados (2 de 11) | 5 % |
+| Contenido meses 2–12 | 30 % | meses 2–4 implementados y probados (3 de 11) | 8 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **69 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: **+6 %**) |
+| **Total** | 100 % | | **72 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: **+3 %**) |
