@@ -337,6 +337,40 @@ async function handlePOST(req: Request) {
         const current=await stripe.subscriptions.retrieve(invoiceSubscriptionId);
         await syncSeatSubscription(stripe,current);
         if(event.type==='invoice.paid')await recordSeatInvoicePayment(admin,invoice,invoiceSubscriptionId,customerId);
+        if(event.type==='invoice.paid'&&invoice.status==='paid'){
+          // Stripe's signed paid invoice is the authority for a one-time credit.
+          // The reservation UUID must appear on the negative invoice line;
+          // an arbitrary metadata field on the subscription is not enough.
+          const lines=await stripe.invoices.listLineItems(invoice.id,{limit:100});
+          if(lines.has_more)throw Error('DISCOUNT_INVOICE_REQUIRES_REVIEW');
+          const credits=lines.data.filter(line=>Boolean(line.metadata?.p0_adjustment_reservation_id));
+          if(credits.length>1)throw Error('DUPLICATE_DISCOUNT_ADJUSTMENT_LINES');
+          for(const line of credits){
+            const reservationId=line.metadata?.p0_adjustment_reservation_id;
+            const amount=Number(line.metadata?.p0_adjustment_credit_cents);
+            const purpose=line.metadata?.p0_adjustment_purpose;
+            if(!reservationId||!['add_seats','plan_upgrade'].includes(purpose??'')||
+              !Number.isSafeInteger(amount)||amount<1||line.amount!==-amount||
+              line.currency!=='mxn'||!invoice.livemode||current.customer!==undefined&&customerIdOf(current.customer)!==customerId)
+              throw Error('INVALID_PAID_ADJUSTMENT_LINE');
+            const {data:reservation,error:readError}=await admin.from('p0_discount_adjustments')
+              .select('id,actor_id,stripe_subscription_id,credit_cents,purpose')
+              .eq('id',reservationId).maybeSingle();
+            if(readError||!reservation||reservation.stripe_subscription_id!==invoiceSubscriptionId||
+              reservation.credit_cents!==amount||reservation.purpose!==purpose)
+              throw Error('INVALID_ADJUSTMENT_RESERVATION');
+            const {data:owner,error:ownerError}=await admin.from('profiles')
+              .select('id').eq('id',reservation.actor_id).eq('stripe_customer_id',customerId)
+              .eq('stripe_subscription_id',invoiceSubscriptionId).eq('status','active').maybeSingle();
+            if(ownerError||!owner)throw Error('ADJUSTMENT_OWNER_MISMATCH');
+            const {error:captureError}=await admin.rpc('p0_discount_adjustment_capture',{
+              p_reservation_id:reservationId,p_actor:reservation.actor_id,
+              p_invoice_id:invoice.id,p_subscription_id:invoiceSubscriptionId,p_credit:amount
+            });
+            if(captureError)throw Error('ADJUSTMENT_CAPTURE_FAILED');
+          }
+        }
+
         const latest=typeof current.latest_invoice==='string'?current.latest_invoice:current.latest_invoice?.id;
         if(latest===invoice.id && (event.type!=='invoice.paid'||invoice.status==='paid')){
         if(aiTutorInvoice && current.items.data.some(item=>aiTutorPrices.has(item.price.id))){
