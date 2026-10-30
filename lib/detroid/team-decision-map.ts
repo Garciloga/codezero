@@ -77,29 +77,50 @@ export function projectTeamDecisionMap(input: {
 /** This fixture never contains an employee or an actual organization record. */
 export function syntheticSevenMonthMap(): TeamDecisionMapSnapshot {
   const months = ['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'];
-  const titles = ['Contexto inicial','Prioridades','Comunicación','Resolución','Colaboración','Seguimiento','Decisión estratégica'];
-  const labels = ['Analizó la situación','Definió prioridades','Consultó al equipo','Corrigió el plan','Coordinó recursos','Revisó el impacto','Eligió el siguiente paso'];
+  const counts = [3,3,3,3,3,3,4];
+  const titles = [
+    'Diagnóstico inicial','Evaluar prioridades','Organizar el trabajo',
+    'Detectar riesgos','Consultar perspectivas','Responder al cliente',
+    'Analizar datos','Resolver una tensión','Documentar un acuerdo',
+    'Coordinar entregables','Adaptar la estrategia','Revisar resultados',
+    'Priorizar recursos','Gestionar expectativas','Colaborar entre áreas',
+    'Evaluar consecuencias','Sostener una decisión','Revisar indicadores',
+    'Liderar una reunión','Atender un imprevisto','Resolver un conflicto','Plan de continuidad',
+  ];
+  const chosenLabels = [
+    'Analizó el contexto','Definió los objetivos','Planificó las tareas',
+    'Reconoció un riesgo','Escuchó al equipo','Respondió con evidencia',
+    'Contrastó los datos','Concilió alternativas','Confirmó el acuerdo',
+    'Coordinó la ejecución','Ajustó el enfoque','Revisó el impacto',
+    'Asignó prioridades','Alineó expectativas','Buscó apoyo',
+    'Verificó consecuencias','Mantuvo el compromiso','Observó tendencias',
+    'Facilitó una solución','Reordenó recursos','Escaló el riesgo','Definió próximos pasos',
+  ];
   const nodes: Scenario['nodes'] = [];
-  for (let i=0;i<7;i++) {
-    const current = 'phase_'+i, next = i===6?'end':'phase_'+(i+1);
-    nodes.push({id:current,title:titles[i],choices:[
-      {id:'chosen_'+i,label:labels[i],next,delta:{score:1},
-        ...(i===0?{later:[{at:'phase_3',delta:{score:2}}]}:{})},
+  for (let i=0;i<22;i++) {
+    const next = i===21?'end':'phase_'+(i+1);
+    nodes.push({id:'phase_'+i,title:titles[i],choices:[
+      {id:'chosen_'+i,label:chosenLabels[i],next,delta:{score:1},
+        ...(i===0?{later:[{at:'phase_9',delta:{score:2}}]}:{})},
       {id:'other_a_'+i,label:'HIDDEN_ALT_A_'+i,next:'alt_a_'+i,delta:{score:0}},
       {id:'other_b_'+i,label:'HIDDEN_ALT_B_'+i,next:'alt_b_'+i,delta:{score:0}},
       {id:'ineligible_'+i,label:'HIDDEN_INELIGIBLE_'+i,next:'alt_c_'+i,
        delta:{score:0},minimumMetrics:{score:1000}},
     ]});
-    for(const letter of ['a','b','c'])nodes.push({id:'alt_'+letter+'_'+i,title:'HIDDEN_FUTURE_'+letter+'_'+i,terminal:true,choices:[]});
+    for (const letter of ['a','b','c']) {
+      nodes.push({id:'alt_'+letter+'_'+i,title:'HIDDEN_FUTURE_'+letter+'_'+i,terminal:true,choices:[]});
+    }
   }
   nodes.push({id:'end',title:'Fin',terminal:true,choices:[]});
   const scenario:Scenario={id:'synthetic_preview',version:1,start:'phase_0',initial:{score:0},nodes};
-  const commands:Command[]=months.map((_,i)=>({
+  const recordedAt = months.flatMap((month,monthIndex)=>
+    Array.from({length:counts[monthIndex]},(_,index)=>
+      month+'-'+String(5+index*7).padStart(2,'0')+'T12:00:00.000Z'));
+  const commands:Command[]=titles.map((_,i)=>({
     requestId:'demo_'+i,node:'phase_'+i,choice:'chosen_'+i,
     reason:'Decisión simulada para vista de ejemplo.',confidence:60,assistance:'independent',
   }));
   return projectTeamDecisionMap({
-    scenario,commands,recordedAt:months.map(month=>month+'-15T12:00:00.000Z'),
-    memberLabel:'Colaborador de ejemplo',source:'synthetic_preview_v1',
+    scenario,commands,recordedAt,memberLabel:'Colaborador de ejemplo',source:'synthetic_preview_v1',
   });
 }
