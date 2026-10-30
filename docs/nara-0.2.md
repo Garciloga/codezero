@@ -109,3 +109,12 @@
 - El componente sigue recibiendo solamente ID, etiqueta de estado, indicador de respuesta y orientación estática.
 - Se añadieron pruebas unitarias de los cinco estados y del comportamiento de seguridad ante valores desconocidos.
 - Siguen pendientes E2E de navegador con dos sesiones y QA visual Android/PC.
+
+
+## Duodécimo corte: preparación contextual y privada para soporte
+- Tras obtener un resumen de consulta, Nara muestra una guía de tres datos útiles según el módulo identificado (cuenta, facturación, Android, web, equipos, certificados, exámenes, aprendizaje, Tutor IA o Prisma).
+- Si la clasificación es ambigua o desconocida, la guía es genérica. Todas las sugerencias son **opcionales**, no requisitos para crear el ticket.
+- Las advertencias recuerdan no compartir contraseñas, CVV, datos privados de colaboradores ni decisiones de otros empleados.
+- La lista es estática y local: no envía mensajes, no crea tickets, no ejecuta herramientas y no incorpora texto del usuario a las recomendaciones.
+- Se añadieron pruebas de todos los módulos, rutas desconocidas y resistencia a claves reservadas de objetos.
+- E2E visual PC/Android autenticado y ampliación editorial de FAQs siguen pendientes.

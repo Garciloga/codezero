@@ -149,3 +149,14 @@ test('Ticket status guidance uses only normalized server-provided next steps',()
   assert.match(model,/NEXT_STEPS\[item\.status\]/);
   assert.doesNotMatch(assistant,/ticket\.description|ticket\.subject|ticket\.user_id/);
 });
+
+test('Preparation guidance is optional, module-aware, local and protects privacy',()=>{
+  const prep=src('lib/nara-support-preparation.mjs');
+  assert.match(assistant,/getNaraSupportPreparation\(summary\?\.routing\?\?null\)/);
+  assert.match(assistant,/Información útil para soporte/);
+  assert.match(assistant,/Estas sugerencias son opcionales/);
+  assert.match(assistant,/supportPreparation\.tips\.map/);
+  assert.match(assistant,/supportPreparation\.caution/);
+  assert.match(prep,/Object\.hasOwn\(BY_MODULE,key\)/);
+  assert.doesNotMatch(prep,/fetch\(|supabase|localStorage|sessionStorage|createAdminSupabase/);
+});

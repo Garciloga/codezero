@@ -10,6 +10,7 @@ import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
 import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
+import {getNaraSupportPreparation} from '../../lib/nara-support-preparation.mjs';
 
 const STARTERS=[
   {label:'Acceso a mi cuenta',question:'No puedo iniciar sesión en mi cuenta'},
@@ -36,6 +37,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const statusQuestion=isNaraTicketStatusQuestion(turns[0]??'');
   const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
   const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
+  const supportPreparation=useMemo(()=>getNaraSupportPreparation(summary?.routing??null),[summary]);
   const completed=resolved||statusQuestion||turns.length>=NARA_MAX_TURNS;
   const recentCasesNeedingReply=ticketStatuses.filter(ticket=>ticket.needsReply).length;
   useEffect(()=>{
@@ -207,6 +209,12 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
         {summary.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
       </p>
     </section>}
+    {summary&&!resolved&&<aside className={styles.supportPreparation} aria-labelledby="nara-support-preparation-title">
+      <h3 id="nara-support-preparation-title">Información útil para soporte</h3>
+      <p>Estas sugerencias son opcionales. Solo incluye datos que conozcas y que quieras compartir.</p>
+      <ul>{supportPreparation.tips.map((tip,index)=><li key={index}>{tip}</li>)}</ul>
+      <p className={styles.preparationCaution}>{supportPreparation.caution}</p>
+    </aside>}
     {summary&&!resolved&&privacyWarnings.length>0&&<div className={styles.privacyNotice} role="alert">
       <strong>Antes de compartir tu consulta</strong>
       <p>Detecté información que podría ser confidencial. Por seguridad, Nara no la copiará a un ticket.</p>
