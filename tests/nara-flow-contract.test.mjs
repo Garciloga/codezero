@@ -243,3 +243,18 @@ test('Nara blocks potentially sensitive text before it enters the conversation l
  assert.match(helper,/inspectNaraSensitiveDetails\(\[text\]\)/);
  assert.doesNotMatch(helper,/fetch\(|sessionStorage|createAdminSupabase/);
 });
+
+test('Verified workflow content has a safe local next action, with no unreviewed FAQ links',()=>{
+  const actions=src('lib/nara-article-actions.mjs');
+  const copy=src('lib/nara-support-copy.mjs');
+  const topics=src('lib/nara-verified-support-topics.mjs');
+  assert.match(assistant,/getNaraVerifiedArticleAction\(faq\)/);
+  assert.match(assistant,/<NaraVerifiedArticleLink faq=\{faq\} \/>/);
+  assert.match(assistant,/href=\{action\.href\}/);
+  assert.match(assistant,/\{NARA_PREPARE_BUTTON_LABEL\}/);
+  assert.match(topics,/\$\{NARA_PREPARE_BUTTON_LABEL\}/);
+  assert.match(copy,/NARA_PREPARE_BUTTON_LABEL='Revisar mi ticket antes de enviarlo'/);
+  assert.match(actions,/faq\.category!==reviewed\.category\|\|faq\.answer!==reviewed\.answer/);
+  assert.match(actions,/Object\.hasOwn\(ACTIONS,faq\.question\)/);
+  assert.doesNotMatch(actions,/window\.location|fetch\(|createAdminSupabase|mutate_support_ticket/);
+});

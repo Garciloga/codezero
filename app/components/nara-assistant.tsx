@@ -11,6 +11,8 @@ import {stageNaraTicketHandoff} from '../../lib/nara-handoff.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
 import {assessNaraInput} from '../../lib/nara-input-safety.mjs';
+import {getNaraVerifiedArticleAction} from '../../lib/nara-article-actions.mjs';
+import {NARA_PREPARE_BUTTON_LABEL} from '../../lib/nara-support-copy.mjs';
 import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
 import {getNaraSupportPreparation} from '../../lib/nara-support-preparation.mjs';
 import {createNaraSharedSummary} from '../../lib/nara-shared-summary.mjs';
@@ -24,6 +26,13 @@ const STARTERS=[
 import styles from './nara-assistant.module.css';
 
 type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean};
+
+function NaraVerifiedArticleLink({faq}:{faq:NaraFaq}){
+  const action=getNaraVerifiedArticleAction(faq);
+  return action?<Link prefetch={false} className={styles.articleAction} href={action.href}>
+    {action.label}
+  </Link>:null;
+}
 
 export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable}:Props){
   const router=useRouter();
@@ -153,6 +162,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
                 <strong>{faq.question}</strong>
                 <p>{faq.answer}</p>
                 <small>{faq.category==='Guía de Nara'?'Fuente: Guía verificada de Nara':`Fuente: Centro de ayuda · ${faq.category}`}</small>
+                <NaraVerifiedArticleLink faq={faq} />
               </article>)}
             </div>}
             {index===turns.length-1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">
@@ -302,7 +312,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       {!resolved&&!statusQuestion&&(userId?(privacyWarnings.length>0?
         <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={clearPendingDraft}>Abrir ticket vacío, sin copiar el chat</Link>:
         <button type="button" className={styles.ticket} onClick={prepareTicket}>
-          Revisar mi ticket antes de enviarlo
+          {NARA_PREPARE_BUTTON_LABEL}
         </button>):<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
         Iniciar sesión para abrir ticket
       </Link>)}

@@ -174,3 +174,12 @@
 - El campo informa el error de manera accesible, con foco controlable y una alerta únicamente al intentar enviar. No se generan solicitudes a terceros ni registros en base de datos.
 - Es una protección preventiva, no una garantía de detección de todos los datos privados. El usuario debe revisar la información que comparte.
 - Se agregaron tests de credenciales, tarjetas, falsos positivos comunes, entradas incorrectas, preservación de contexto y contratos de interfaz.
+
+
+## Decimonoveno corte: consistencia editorial y enlaces seguros de soporte
+- Se corrigió un desfase: la respuesta editorial verificada «Cómo abrir un ticket» mencionaba un texto antiguo que ya no correspondía al botón real. Ahora la interfaz y el artículo usan el mismo literal exportado del módulo de copia compartida.
+- Cuatro respuestas de ayuda verificadas incluyen enlaces directos a la ruta interna existente \`/help/tickets\`, que aplica la autenticación vigente: crear formulario vacío (claramente sin copiar el chat), consultar estados, responder y buscar tickets antiguos.
+- Los enlaces no se extraen de la base de datos, del mensaje del usuario ni de las propias FAQs. Solo aparecen cuando la pregunta, respuesta y categoría coinciden exactamente con el artículo firmado en código; cualquier cambio editorial desactiva el enlace hasta nueva revisión.
+- Las guías que no requieren un enlace no muestran acciones inventadas. No se crean tickets, cambian estados ni se solicitan nuevos permisos o proveedores.
+- Pruebas nuevas validan coincidencia exacta de contenido, prevención de enlaces arbitrarios y sincronización de textos entre UI y ayuda.
+- No sustituye el E2E autenticado ni la revisión de FAQs históricas.
