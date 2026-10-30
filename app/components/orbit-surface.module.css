@@ -1,5 +1,6 @@
 .surface{--orbit-paper:var(--user-surface,var(--vivo-surface));--orbit-ink:var(--user-text,var(--vivo-text));--orbit-accent:var(--user-accent,var(--vivo-primary));--orbit-border:var(--user-border,var(--vivo-soft));color:var(--orbit-ink);min-width:0;display:grid;gap:24px;font-family:var(--fuente-cuerpo)}
-:global(html[data-appearance="dark"]) .surface{--orbit-accent:var(--vivo-positive)}
+/* The fill and text of the two hero CTAs must share the same accent tokens,
+   including dark mode. An unrelated positive/mint fill can break contrast. */
 .surface h1,.surface h2,.surface h3{font-family:var(--font-orbit-heading),var(--fuente-titulo);letter-spacing:-.035em;line-height:1.14}
 .surface h1{font-size:clamp(2rem,4.6vw,3.7rem);max-width:22ch;margin:12px 0}
 .surface h2{font-size:clamp(1.2rem,2vw,1.7rem);margin:0 0 12px}
