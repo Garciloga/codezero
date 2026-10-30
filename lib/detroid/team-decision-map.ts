@@ -1,9 +1,14 @@
 import {choiceEligible, replay, type Command, type Scenario} from './engine.ts';
 import {MONTHLY_CATALOG} from '../prisma-evolution/narrative/catalog.ts';
+import {replaySeason} from '../prisma-evolution/narrative/season-runtime.ts';
+import {projectCausalGraph} from '../prisma-evolution/causal-graph.ts';
+import type {StoredAttempt} from '../prisma-evolution/narrative/season-service.ts';
+import type {AuthoredChapter} from '../prisma-evolution/narrative/types.ts';
+import type {ChapterResolver} from '../prisma-evolution/narrative/history.ts';
 
 /** Independent, manager-facing allowlist. Never serialize Scenario, Command or Event. */
 export type TeamDecisionMapSnapshot = {
-  source: 'synthetic_preview_v1' | 'authorized_corporate_map_v1';
+  source: 'synthetic_preview_v1' | 'authorized_corporate_map_v1' | 'authorized_individual_season_map_v1';
   memberLabel: string;
   decisions: number;
   months: string[];
@@ -190,4 +195,56 @@ export function projectCorporateParticipantDecisionMap(input:{
   }
   return {source:'authorized_corporate_map_v1',memberLabel,decisions:realNodes.length,
     months:[...months],realNodes,realEdges,silhouettes};
+}
+
+/**
+ * A real individual's played Prisma Evolution chapters, not their future routes.
+ * Story month M01..M12 comes from the authored narrative, NOT a fabricated date.
+ * The caller must obtain this StoredAttempt through an authorized private RPC.
+ */
+export function projectSharedIndividualSeasonMap(
+  attempt: StoredAttempt, memberLabel:string,
+  arc: readonly AuthoredChapter[], resolve:ChapterResolver,
+): TeamDecisionMapSnapshot {
+  if(!memberLabel.trim()||memberLabel.length>100||!attempt.runs.length)
+    throw Error('INVALID_TEAM_MAP_INPUT');
+  const played=replaySeason(arc,attempt,resolve);
+  const graph=projectCausalGraph(played,'es-MX');
+  if(graph.nodes.length>5000)throw Error('TEAM_MAP_TOO_LARGE');
+  const realNodes:TeamDecisionMapSnapshot['realNodes']=[];
+  const realEdges:TeamDecisionMapSnapshot['realEdges']=[];
+  const silhouettes:TeamDecisionMapSnapshot['silhouettes']=[];
+  const months=new Set<string>();
+  const nodeIds=new Map<string,string>();
+  for(const item of graph.nodes){
+    const month='M'+String(item.month).padStart(2,'0');
+    const id='r'+(realNodes.length+1);
+    nodeIds.set(item.id,id);
+    months.add(month);
+    const p=played[item.stage-1];
+    const event=p?.state.events[item.sequence-1];
+    const scene=p?.compiled.scenario.nodes.find(n=>n.id===event?.node);
+    if(!event||!scene||!scene.choices.some(c=>c.id===event.choice))
+      throw Error('INVALID_TEAM_MAP_EVENT');
+    realNodes.push({id,sequence:realNodes.length+1,month,title:item.title,
+      choice:item.choice,observedCauseSequences:[]});
+    scene.choices.filter(c=>c.id!==event.choice&&choiceEligible(c,event.before))
+      .forEach((_,slot)=>silhouettes.push({id:'s'+realNodes.length+'_'+slot,from:id,month}));
+    if(realNodes.length>1){
+      const previous=graph.nodes[realNodes.length-2];
+      realEdges.push({from:'r'+(realNodes.length-1),to:id,
+        kind:previous.stage===item.stage?'chosen':'chronological'});
+    }
+  }
+  for(const edge of graph.edges.filter(e=>e.kind==='carry')){
+    const from=nodeIds.get(edge.from),to=nodeIds.get(edge.to);
+    if(!from||!to)continue;
+    if(!realEdges.some(e=>e.from===from&&e.to===to&&e.kind==='observed_cause'))
+      realEdges.push({from,to,kind:'observed_cause'});
+    const target=realNodes.find(node=>node.id===to)!;
+    const cause=Number(from.slice(1));
+    if(!target.observedCauseSequences.includes(cause))target.observedCauseSequences.push(cause);
+  }
+  return {source:'authorized_individual_season_map_v1',memberLabel,
+    decisions:realNodes.length,months:[...months],realNodes,realEdges,silhouettes};
 }
