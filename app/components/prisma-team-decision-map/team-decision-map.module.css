@@ -75,3 +75,12 @@
 
 .chronologicalEdge{fill:none;stroke:var(--vivo-positive,#20a980);stroke-width:2.6;stroke-dasharray:9 5;stroke-linecap:round}
 .corporateNote{border:1px solid var(--user-border,var(--vivo-soft));border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--vivo-positive,#20a980) 7%,var(--user-surface,var(--vivo-surface)));font-size:.86rem;line-height:1.6;margin:0}
+
+/* Full catalog: pagination and month navigator expand to any recorded career. */
+.pageHeader{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pageHeader button{min-height:44px;padding:9px 13px;border:1px solid var(--user-border,var(--vivo-soft));border-radius:10px;background:var(--user-surface,var(--vivo-surface));color:inherit;font:inherit;cursor:pointer}
+.pageHeader button:disabled{opacity:.4;cursor:default}
+.pageHeader output{font-size:.84rem;font-variant-numeric:tabular-nums}
+.miniMonths{display:flex;overflow-x:auto;scrollbar-width:thin;justify-content:flex-start;max-width:100%}
+.miniMonths button{min-width:44px;flex:0 0 44px}
+@media(max-width:600px){.pageHeader{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}.pageHeader button{font-size:.76rem;padding:8px}.pageHeader output{font-size:.72rem;text-align:center;align-self:center}}
