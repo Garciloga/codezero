@@ -6,7 +6,7 @@ import { useLanguage } from './provider';
 const copy = {
   es: { label: 'Idioma', saving: 'Guardando idioma…', error: 'No pudimos guardar el idioma. Inténtalo de nuevo.', beta: 'Idioma principal' },
   en: { label: 'Language', saving: 'Saving language…', error: 'We could not save your language. Please try again.', beta: 'Translation beta' },
-  pt: { label: 'Idioma', saving: 'Salvando idioma…', error: 'Não foi possível salvar o idioma. Tente novamente.', beta: '' },
+  pt: { label: 'Idioma', saving: 'Salvando idioma…', error: 'Não foi possível salvar o idioma. Tente novamente.', beta: 'Português (Brasil)' },
   fr: { label: 'Langue', saving: 'Enregistrement de la langue…', error: 'Impossible d’enregistrer la langue. Réessayez.', beta: 'Traduction bêta' },
 };
 export default function LanguageSelector({id="codezero-language"}:{id?:string}={}) {
