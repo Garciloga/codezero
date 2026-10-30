@@ -11,7 +11,7 @@ Escopo: idioma **Português (Brasil)**, sem alterar espanhol, inglês, francês,
 
 ## Implementação nesta alteração
 
-- `lib/localization/pt-br-release-overrides.json`: **339 correções contextuais e terminológicas** de português brasileiro, incluindo prompts de exercícios, perguntas de decisões, termos de CRM, instruções técnicas, suporte, marca e normalização lexical específica do português brasileiro.
+- `lib/localization/pt-br-release-overrides.json`: **430 correções contextuais e terminológicas** de português brasileiro, incluindo prompts de exercícios, perguntas de decisões, termos de CRM, instruções técnicas, suporte, marca e normalização lexical específica do português brasileiro.
 - O pacote de correções tem prioridade máxima na tradução do servidor e do currículo, bem como nos pacotes de interface gerados por seção.
 - O seletor remove o indicador `beta` **somente** de `pt`; inglês e francês continuam com beta.
 - A verificação automatizada protege integridade de placeholders, números e exemplos SQL; novos testes verificam a ligação do pacote e o estado do seletor.
@@ -28,6 +28,8 @@ Esta atualização prepara a saída do **rótulo** beta no código; a saída com
 ## Validação adicional de 30 de outubro
 
 - As correções agora incluem negações críticas, comunicação de risco, critérios de avaliação, confidencialidade de entrevistadores, informação de cobrança/certificados e dados canônicos de Conta Faro.
-- A integridade estrutural de 339 entradas foi verificada comparando chaves existentes, variáveis, números e exemplos SQL.
+- A integridade estrutural de 430 entradas foi verificada comparando chaves existentes, variáveis, números e exemplos SQL.
 - O projeto prosseguiu em paralelo com novas funcionalidades de Prisma: reconciliar o `package.json` com `main` antes da integração final.
 - A revisão editorial independente integral e os testes autenticados em dispositivos reais não foram registrados como concluídos.
+
+- A auditoria de amostras de avaliações identificou e corrigiu **84 perguntas de situação real** cujo português apresentava resíduos do espanhol ou redação inadequada.
