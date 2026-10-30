@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const route=readFileSync(new URL('../app/api/internal/finance/entries/with-document/route.ts',import.meta.url),'utf8');
-const migration=readFileSync(new URL('../supabase/migrations/20261103120000_finance_receipt_expense.sql',import.meta.url),'utf8');
+const migration=readFileSync(new URL('../supabase/migrations/20261102100000_finance_receipt_expense.sql',import.meta.url),'utf8');
 const ledger=readFileSync(new URL('../app/internal/finance/page.tsx',import.meta.url),'utf8');
 const finops=readFileSync(new URL('../app/internal/finance/finops/page.tsx',import.meta.url),'utf8');
 
