@@ -45,6 +45,20 @@ Errores con recuperación: el crédito silencioso puede revelarse en C2 (`tell-t
 
 Ganchos sembrados para meses futuros (planificados, no jugables aún): `m2-discount-precedent`, `m2-support-attrition`, `m2-account-rescue`, `m3-integration-delivery`, `m3-lumen-expansion`, `m4-billing-audit`, `m4-cover-story`.
 
+## 3b. Temporada 2 «Precedentes» (mes 2, implementada y probada)
+
+Consume los ganchos del mes 1 y los marca como resueltos (`resolveHooks`); quien no los sembró vive otro mes con el mismo elenco (nuevo: Paula Ríos / Orión Retail, competidor Vela Systems).
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 El precio de un precedente | `discount-ask` si hubo descuento en el mes 1 (si no, `scope-ask`); `attrition` (renuncia de Inés) si hubo sobrecarga | admin `set-policy`; TL/admin `counteroffer` |
+| C2 Licitación | `tender` contra Vela si Lumen quedó en riesgo (si no, `health-check`); `transparency-record` sólo si se reveló el error de facturación | — |
+| C3 Causa raíz | `tomas-pressure` si en el mes 1 se usó la versión «ajuste comercial» | TL/admin `escalate-ethics`; empleado `own-pilot` |
+
+Historias distintas acumuladas al cierre del mes 2 (mundos únicos): empleado 61 536 · Team Leader 152 896 · administrador 115 776. Siembra para meses 3–4: `m3-orion-margin`, `m3-knowledge-gap`, `m4-audit-pressure`.
+
+Cambio de contrato compatible: condiciones `hook` y consecuencias `resolveHooks`. Las huellas de la temporada 1 no cambiaron.
+
 ## 4. Reflexión y comparación
 
 - `reflect()` tras cada capítulo: incógnitas con las que se decidió, efectos diferidos disparados, si se usó una ruta de recuperación, lecciones nuevas, ganchos próximos y una recomendación concreta (dimensión no considerada o lección a practicar).
@@ -58,12 +72,12 @@ Ganchos sembrados para meses futuros (planificados, no jugables aún): `m2-disco
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Sólo el mes 1 está implementado**; los meses 2–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 y 2 están implementados**; los meses 3–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
 | 1 | Lumen en tensión | understand | implementado |
-| 2 | Precedentes | diagnose | planificado |
+| 2 | Precedentes | diagnose | implementado |
 | 3 | Entregar lo prometido | prioritize | planificado |
 | 4 | Auditoría | consequences | planificado |
 | 5 | Calidad bajo escala | execute | planificado |
@@ -82,7 +96,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Integración en UI/API (`/detroid/experiencia`) y persistencia en Supabase de `SeasonAttempt`: **no implementada**.
-- Contenido jugable de los meses 2–12.
+- Contenido jugable de los meses 3–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -96,6 +110,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | pendiente | 0 % |
+| Contenido meses 2–12 | 30 % | mes 2 implementado y probado (1 de 11) | 3 % |
 | Integración UI/API/persistencia | 15 % | pendiente | 0 % |
-| **Total** | 100 % | | **54 %** (incremento **+54 %** desde 0 %) |
+| **Total** | 100 % | | **57 %** (entrega 1: +54 %; entrega 2: **+3 %**) |

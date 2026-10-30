@@ -4,6 +4,8 @@ import {replay} from '../lib/detroid/engine.ts';
 import {DETROID_CHAPTER_INVENTORY} from '../lib/detroid/scenarios/index.ts';
 import {EMPTY_WORLD,compileChapter,foldWorld} from '../lib/prisma-evolution/narrative/compiler.ts';
 import {SEASON_01} from '../lib/prisma-evolution/narrative/season-01.ts';
+import {SEASON_02} from '../lib/prisma-evolution/narrative/season-02.ts';
+import {PRISMA_ARC} from '../lib/prisma-evolution/narrative/arc.ts';
 import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
 import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
@@ -146,7 +148,7 @@ test('tampered variant or draft content is rejected',()=>{
 });
 
 test('editorial lock: approved content cannot change without a version bump',()=>{
-  for(const ch of SEASON_01){
+  for(const ch of PRISMA_ARC){
     const lock=EDITORIAL_LOCK[ch.key];
     assert.equal(lock.version,ch.contentVersion);
     assert.equal(chapterFingerprint(ch),lock.fingerprint,ch.key+' changed: bump contentVersion and add a new lock');
@@ -155,7 +157,8 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2]);
+  assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
     assert.ok(m.competencies.length&&m.keyDecisions.length&&m.consequences.length);
@@ -166,4 +169,66 @@ test('localization: es-MX complete, English coverage reported not invented',()=>
   const en=localizationCoverage(SEASON_01,'en');
   assert.ok(en.total>60);
   assert.ok(en.translated>=3 && en.ratio<1);
+});
+
+/** Arc enumeration deduplicated by world: distinct histories, not repeated identical ones. */
+function arcWorlds(role){
+  let frontier=new Map([[JSON.stringify(EMPTY_WORLD),{world:EMPTY_WORLD,runs:[],visited:[]}]]);
+  for(const ch of PRISMA_ARC){
+    const next=new Map();
+    for(const f of frontier.values()){
+      const compiled=compileChapter(ch,{role,experience:'practiced',world:f.world});
+      for(const r of chapterRoutes(compiled.scenario)){
+        const world=foldWorld(ch,compiled,r.state,f.world);
+        const key=JSON.stringify(world);
+        if(!next.has(key))next.set(key,{world,runs:[...f.runs,{chapterKey:ch.key,scenarioId:compiled.scenario.id,version:compiled.scenario.version,commands:r.commands}],visited:[...f.visited,...r.state.events.map(e=>ch.key+':'+e.node)]});
+      }
+    }
+    frontier=next;
+  }
+  return [...frontier.values()];
+}
+const ARC=Object.fromEntries(ROLES.map(r=>[r,arcWorlds(r)]));
+
+test('season 2: every arc history compiles, terminates and replays across the season boundary',()=>{
+  for(const role of ROLES){
+    assert.ok(ARC[role].length>200,role+' '+ARC[role].length);
+    const sample=ARC[role][Math.floor(ARC[role].length/3)];
+    const replayed=replaySeason(PRISMA_ARC,{attemptId:'a',role,experience:'practiced',runs:sample.runs,comparisonAuthorized:false});
+    assert.equal(replayed.length,6);
+    assert.deepEqual(replayed.at(-1).worldAfter,sample.world);
+  }
+});
+
+test('season 2 consumes month-1 hooks: events exist only for histories that planted them',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  const s1Hooks=r=>{const w=replaySeason(PRISMA_ARC,{attemptId:'x',role:'employee',experience:'practiced',runs:r.runs.slice(0,3),comparisonAuthorized:false})[2].worldAfter;return w.hooks.map(h=>h.id);};
+  const emp=ARC.employee;
+  for(const r of emp.slice(0,150)){
+    const hooks=s1Hooks(r);
+    assert.equal(r.visited.includes('pe-s02-c1:discount-ask'),hooks.includes('m2-discount-precedent'));
+    assert.equal(r.visited.includes('pe-s02-c2:tender'),hooks.includes('m2-account-rescue'));
+  }
+  for(const n of ['pe-s02-c1:discount-ask','pe-s02-c1:scope-ask','pe-s02-c1:attrition','pe-s02-c2:tender','pe-s02-c2:health-check','pe-s02-c3:tomas-pressure'])
+    assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
+  // Month-2 hooks are settled once lived, and new ones point to later months.
+  for(const r of all){
+    const ids=r.world.hooks.map(h=>h.id);
+    assert.ok(!ids.includes('m2-discount-precedent') && !ids.includes('m2-account-rescue') && !ids.includes('m2-support-attrition'));
+    assert.ok(r.world.hooks.every(h=>h.month>=3));
+  }
+});
+
+test('season 2 cover-up arc: month-1 concealment can still be corrected in month 2',()=>{
+  const cover=ROLES.flatMap(r=>ARC[r]).filter(r=>r.visited.includes('pe-s02-c3:tomas-pressure'));
+  assert.ok(cover.some(r=>!r.world.flags.includes('cover_story')));
+  assert.ok(cover.some(r=>r.world.hooks.some(h=>h.id==='m4-audit-pressure')));
+  assert.ok(ARC.admin.some(r=>r.world.flags.includes('ethics_escalated')));
+  assert.ok(!ARC.employee.some(r=>r.world.flags.includes('ethics_escalated')));
+});
+
+test('season 2 cast is declared and relations evolve',()=>{
+  const ids=new Set(PERSONAS.map(p=>p.id));
+  for(const r of ROLES.flatMap(x=>ARC[x]))for(const k of Object.keys(r.world.relations))assert.ok(ids.has(k),k);
+  assert.ok(new Set(ARC.employee.map(r=>r.world.relations.paula??0)).size>=3);
 });

@@ -19,6 +19,7 @@ export function matches(cond: Condition|undefined, ctx: ParticipantContext): boo
   if (cond.experience && !cond.experience.includes(ctx.experience)) return false;
   if (cond.flag && !w.flags.includes(cond.flag)) return false;
   if (cond.notFlag && w.flags.includes(cond.notFlag)) return false;
+  if (cond.hook && !w.hooks.some(h => h.id === cond.hook)) return false;
   if (cond.relationAtLeast && (w.relations[cond.relationAtLeast.who] ?? 0) < cond.relationAtLeast.value) return false;
   if (cond.relationBelow && (w.relations[cond.relationBelow.who] ?? 0) >= cond.relationBelow.value) return false;
   if (cond.all && !cond.all.every(c => matches(c, ctx))) return false;
@@ -92,7 +93,7 @@ function applyCarry(world: WorldState, carry: Carry|undefined, chapter: string, 
   const orgs: Record<string, Record<string, number>> = {};
   for (const [k, v] of Object.entries(world.orgs)) orgs[k] = {...v};
   for (const [org, delta] of Object.entries(carry.orgs ?? {})) { orgs[org] ??= {}; for (const [k, v] of Object.entries(delta)) orgs[org][k] = (orgs[org][k] ?? 0) + v; }
-  const hooks = [...world.hooks]; for (const h of carry.hooks ?? []) if (!hooks.some(x => x.id === h.id)) hooks.push(h);
+  const hooks = world.hooks.filter(h => !(carry.resolveHooks ?? []).includes(h.id)); for (const h of carry.hooks ?? []) if (!hooks.some(x => x.id === h.id)) hooks.push(h);
   const lessons = carry.lesson ? [...world.lessons, {chapter, choice, text: carry.lesson}] : world.lessons;
   return {...world, flags: [...flags].sort(), relations, orgs, hooks, lessons};
 }

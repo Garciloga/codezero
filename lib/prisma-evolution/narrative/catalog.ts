@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Only month 1 is implemented (season 01). Months 2–12 are PLANNED content:
+ * Months 1–2 are implemented (seasons 01–02). Months 3–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -35,7 +35,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consequences:['colisión de fecha en capítulo 2','pregunta de auditoría del cliente','escalamiento al director general','riesgo de renuncia en soporte'],
     consumesHooks:[], roleFocus:{employee:'cola y turnos', team_leader:'plantilla y prioridades', admin:'gasto y controles'},
     weekly:['Detroid cap. 2 · Preguntar antes de actuar','Detroid cap. 3 · Contrastar información']}),
-  m({month:2, title:'Precedentes', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'diagnose',
+  m({month:2, title:'Precedentes', status:'implemented', seasonId:'pe-s02-precedentes', chapterKeys:['pe-s02-c1','pe-s02-c2','pe-s02-c3'], legacyStage:'diagnose',
     competencies:['coherencia de precios','análisis de causa raíz','rotación de talento'],
     keyDecisions:['extender o negar un descuento a otro cliente','reemplazar o redistribuir a una persona clave','responder a una licitación competitiva'],
     consequences:['erosión de margen','pérdida de conocimiento','recuperación o pérdida de Lumen'],
@@ -45,13 +45,13 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     competencies:['gestión de alcance','planeación de capacidad','negociación'],
     keyDecisions:['recortar alcance o mover fecha de la integración','aceptar o posponer la expansión de Lumen'],
     consequences:['credibilidad ante Lumen','carga sobre operaciones','ingreso incremental'],
-    consumesHooks:['m3-integration-delivery','m3-lumen-expansion'], roleFocus:{employee:'estimación honesta', team_leader:'secuenciación', admin:'inversión'},
+    consumesHooks:['m3-integration-delivery','m3-lumen-expansion','m3-orion-margin','m3-knowledge-gap'], roleFocus:{employee:'estimación honesta', team_leader:'secuenciación', admin:'inversión'},
     weekly:['Detroid cap. 7 · Impacto y urgencia','Detroid cap. 9 · Plan defendible']}),
   m({month:4, title:'Auditoría', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
     competencies:['ética y cumplimiento','comunicación de errores','diseño de controles'],
     keyDecisions:['colaborar plenamente con auditoría','reconocer explicaciones previas inexactas'],
     consequences:['sanciones o mejora de controles','confianza de Finanzas y del cliente'],
-    consumesHooks:['m4-billing-audit','m4-cover-story'], roleFocus:{employee:'evidencia', team_leader:'responsabilidad del equipo', admin:'controles y reporte'},
+    consumesHooks:['m4-billing-audit','m4-cover-story','m4-audit-pressure'], roleFocus:{employee:'evidencia', team_leader:'responsabilidad del equipo', admin:'controles y reporte'},
     weekly:['Detroid cap. 16 · Identificar impactos','Detroid cap. 17 · Recuperar la situación']}),
   m({month:5, title:'Calidad bajo escala', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
     competencies:['calidad operativa','métricas de servicio'], keyDecisions:['automatizar o reforzar revisión manual'], consequences:['tasa de error','satisfacción del cliente'],
@@ -84,4 +84,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s01-c1': {version:1, fingerprint:'82c4e279'},
   'pe-s01-c2': {version:1, fingerprint:'24176ceb'},
   'pe-s01-c3': {version:1, fingerprint:'1f3efa92'},
+  'pe-s02-c1': {version:1, fingerprint:'342d7936'},
+  'pe-s02-c2': {version:1, fingerprint:'0ec45ebb'},
+  'pe-s02-c3': {version:1, fingerprint:'896a32a2'},
 });

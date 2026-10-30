@@ -25,6 +25,8 @@ export type Condition = Readonly<{
   experience?: readonly ExperienceBand[];
   flag?: string;
   notFlag?: string;
+  /** A future hook planted by an earlier season is pending in the world. */
+  hook?: string;
   relationAtLeast?: Readonly<{who: string; value: number}>;
   relationBelow?: Readonly<{who: string; value: number}>;
   all?: readonly Condition[];
@@ -45,6 +47,8 @@ export type Carry = Readonly<{
   relations?: Readonly<Record<string, number>>;
   orgs?: Readonly<Record<string, Readonly<Record<string, number>>>>;
   hooks?: readonly FutureHook[];
+  /** Hooks this consequence settles; they stop being pending. */
+  resolveHooks?: readonly string[];
   /** Marks the decision as a recoverable mistake worth reflecting on. */
   lesson?: LocalizedText;
 }>;
@@ -98,7 +102,7 @@ export type AuthoredChapter = Readonly<{
 }>;
 
 export type Persona = Readonly<{id: string; name: string; org: string; role: LocalizedText; baseline: number}>;
-export type Organisation = Readonly<{id: string; name: string; kind: 'client'|'employer'|'partner'; baseline: Readonly<Record<string, number>>}>;
+export type Organisation = Readonly<{id: string; name: string; kind: 'client'|'employer'|'partner'|'competitor'; baseline: Readonly<Record<string, number>>}>;
 
 export type WorldState = Readonly<{
   flags: readonly string[];
