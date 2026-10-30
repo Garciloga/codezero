@@ -55,7 +55,7 @@ const ORBIT_DESTINATION_ICONS:Record<string,string>={
  'Facturación':'billing','Novedades':'news','Soporte':'support',
  'Ajustes':'settings','Comunicador':'messages','Compañía y equipos':'company',
  'Mis oportunidades':'opportunities','Módulos opcionales':'modules',
- 'Panel de control':'dashboard','Clientes':'company','Uso por persona':'analytics','Enlaces de demo':'invite',
+ 'Panel de control':'dashboard','Clientes':'company','Uso por persona':'analytics','Enlaces de demo':'invite','Descuentos comerciales':'billing',
  'Playbooks de la empresa':'bookmarked','Academia 360°':'academy',
  'Reto semanal y liga':'trophy','Comunidad':'community','Mentorías':'mentoring',
  'Mis tareas':'task','Revisar proyectos':'review',
