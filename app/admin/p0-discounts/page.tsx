@@ -20,6 +20,7 @@ export default async function P0DiscountsPage(){
  const mode=testMode?'test':'live';
  // Production checkout remains explicitly disabled until separately certified.
  const liveCheckoutEnabled=production&&process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT==='1';
+ const prorationEnabled=production&&process.env.GARCILOGA_P0_DISCOUNT_PRORATION==='1';
  return <LocalizedContent><main className="wrap" style={{paddingBottom:64}}>
   <div className="nav"><div>
    <span className="pill">ADMINISTRACIÓN · SOLO PROPIETARIO</span>
@@ -32,7 +33,9 @@ export default async function P0DiscountsPage(){
    {liveCheckoutEnabled?
     <p><strong>Checkout Live habilitado.</strong> Solo se aplican descuentos de primera factura que hayan superado la verificación del servidor.</p>:
     <p><strong>Aplicación en cobros Live deshabilitada.</strong> Puedes preparar y revocar autorizaciones; ningún cupón de este módulo se aplicará automáticamente hasta cerrar la validación de pagos.</p>}
-   <p className="muted">Las ampliaciones de empleados y los cambios de plan requieren un cálculo de factura proporcional separado. No se descuentan de manera automática.</p>
+   <p className="muted">{prorationEnabled?
+    'La ampliación de empleados y la mejora Starter → Pro pueden recibir créditos proporcionales únicamente con autorización del propietario, aceptación del cliente y verificación de la factura.':
+    'Las autorizaciones para ampliar empleados o subir de plan se pueden preparar, pero sus descuentos proporcionales están desactivados hasta completar la certificación de Stripe.'}</p>
   </section>:<section className="card" role="status">
    <h2>Modo de pruebas · Stripe Test</h2>
    <p>Prepara autorizaciones para la primera factura y pruébalas sin generar cobros reales.</p>
