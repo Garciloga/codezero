@@ -4,7 +4,7 @@ import {syntheticPlannedMonthsMap} from '../lib/detroid/team-decision-map.ts';
 import {teamDecisionLayout,windowTeamDecisionMap} from '../app/components/prisma-team-decision-map/team-decision-layout.ts';
 
 test('twelve authored months fill twelve columns with 36 decisions',()=>{
- const snapshot=syntheticSevenMonthMap();
+ const snapshot=syntheticPlannedMonthsMap();
  const graph=teamDecisionLayout(snapshot);
  assert.equal(graph.columns.length,12);
  assert.deepEqual(graph.columns.map(column=>column.decisions),Array(12).fill(3));
@@ -22,7 +22,7 @@ test('twelve authored months fill twelve columns with 36 decisions',()=>{
 });
 
 test('layout refuses silhouette with missing real decision anchor',()=>{
- const snapshot=syntheticSevenMonthMap();
+ const snapshot=syntheticPlannedMonthsMap();
  const invalid={...snapshot,silhouettes:[{id:'m1',from:'not-a-real-node',month:snapshot.months[0]}]};
  assert.throws(()=>teamDecisionLayout(invalid),/INVALID_SILHOUETTE_LAYOUT/);
 });
