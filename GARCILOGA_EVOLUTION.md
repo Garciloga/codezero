@@ -45,7 +45,19 @@ Destino: Zona de abordaje. No producción. Ninguna migración nueva.
 - Simulador (Frente 2): escenarios A/B en la URL (nunca se guardan), «¿qué pasa si capacitamos a N personas en K?», tope en personas que hoy están por debajo del nivel esperado, supuestos y limitaciones explícitos, etiquetado como proyección.
 - Pendiente: visualización 3D, comparación entre equipos por nombre de equipo (hoy por puesto), planificación de capacitación con asignación, exportación del escenario.
 
-## Pendiente (frentes 5, 7, 8, 10; partes de 1, 2, 3, 6 y 9)
+## Etapa 5 · Frentes 5 y 8 — Scenario Studio y misiones cooperativas (implementado sobre lo existente)
+
+Auditoría: el flujo editorial corporativo (borradores, validación, revisión con privacidad, publicación, archivo, fork, versionado, auditoría, idempotencia y RLS) y las misiones de equipo (asientos por rol ficticio, turno por nodo `nodeActors` verificado en servidor, estado compartido por `replay`, contribuciones atribuidas, entregables y evaluación) ya existían en `lib/detroid/enterprise` con migraciones aplicadas. No se reconstruyó nada ni se crearon migraciones.
+
+- Scenario Studio: `/detroid/studio`, flag `CODEZERO_EVOLUTION_STUDIO=1` (+ `prismaManagementEnabled`).
+  - `lib/evolution/scenario-studio.ts`: borrador desde la plantilla aprobada, diagnóstico localizado por escena/opción (ids, destinos, inalcanzables, ciclos, finales, datos de contacto, anclas de plantilla, consecuencias diferidas, rol inicial) que además ejecuta `validateEditorContent` del servidor, advertencia de cobertura de roles para misiones, disposición por capas, operaciones de edición puras que protegen las anclas de la plantilla, vista previa con el motor y comandos `save`/`validate`/`submit_review` exactamente aceptados por `decodeManagement`.
+  - Editor visual: mapa SVG navegable por teclado, panel de escena, opciones, efectos, roles y quién decide, validación en vivo, vista previa jugable. Revisión, aprobación y publicación siguen en Gestión Prisma con sus permisos (el Studio no publica).
+- Misiones cooperativas: `/detroid/misiones`, flag `CODEZERO_EVOLUTION_MISSIONS=1`.
+  - `lib/evolution/cooperative-mission.ts`: resumen de colaboración por rol ficticio (decisiones, relevos, roles sin decisiones, consecuencias diferidas entre roles, totales colectivos), sin ids de usuario ni justificaciones.
+  - Nuevo tipo de lectura `collaboration` en la API de gestión existente (`management-http.ts`, `management-server.ts`): requiere equipo y pasa por `team.contributions()`, que exige permiso de lectura de laboratorio.
+- Pendiente: plantillas reutilizables más allá de la plantilla aprobada global, editor de consecuencias diferidas nuevas en la UI, abrir borradores guardados en el Studio, repetición controlada de misiones desde la UI.
+
+## Pendiente (frentes 7, 10; partes de 1, 2, 3, 5, 6, 8 y 9)
 
 No implementados en esta entrega. El motor causal de Prisma (`lib/detroid`, `lib/prisma-evolution`), Talent Map (`lib/organization-command*`), pasaporte (`lib/professional-passport.ts`, `lib/detroid/passport-projection.ts`) y evidencias validadas (`lib/validated-evidence*.ts`) son los puntos de extensión a reutilizar.
 Bocetos PC/Android: pendientes. Compartir logros (Frente 6): pendiente, requiere control explícito de privacidad.

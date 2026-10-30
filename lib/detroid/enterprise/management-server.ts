@@ -1,4 +1,5 @@
 import 'server-only';
+import {collaborationSummary,cooperativeMissionsEnabled} from '../../evolution/cooperative-mission';
 import {workspaceUser} from '../../workspace-server';
 import {createAdminSupabase} from '../../admin';
 import {readWorkspacePages} from '../../workspace-pages';
@@ -136,6 +137,11 @@ export async function corporateManagementSession(){
     const scenario=assignment?await (own?personalScenarios:scenarios).version(s,assignment.scenarioId,assignment.scenarioVersion):null;
     if(!own)await requireLaboratoryPermission(access,actorId,scope,'review');
     result={submission:value,revision:row?.revision??0,rubrics:scenario?.content.rubrics??[],participantDecisions:assignment?.decisions.flatMap((d,i)=>d.userId===target?[{sequence:i+1,...d.command}]:[])??[]};
+   }else if(kind==='collaboration'){
+    // Garciloga Evolution F8: aggregate by fictional role; contributions() requires lab read permission.
+    if(!cooperativeMissionsEnabled())throw Error('NOT_FOUND');
+    const contributions=await team.contributions(actorId,s),row=await teamRepo.read(s);if(!row)throw Error('NOT_FOUND');
+    result=collaborationSummary(contributions,[...new Set(row.seats.map(seat=>seat.fictionalActorId))]);
    }else throw Error('INVALID_REQUEST');
   }
   if(!await revalidate())throw Error('FORBIDDEN');return result;

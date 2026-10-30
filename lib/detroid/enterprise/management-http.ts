@@ -12,9 +12,9 @@ export function decodeManagementRead(q:URLSearchParams){
  const kind=q.get('kind')??'context',organizationId=q.get('organizationId')??undefined,teamId=q.get('teamId')??undefined,
   resourceId=q.get('resourceId')??undefined,version=Number(q.get('version')??1),participantId=q.get('participantId')??undefined;
  const uuid=(v:string)=>/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(v);
- if(!['context','company','scenario','template','team','evaluation'].includes(kind)||organizationId!==undefined&&!uuid(organizationId)||teamId!==undefined&&!uuid(teamId)||participantId!==undefined&&!uuid(participantId)||
+ if(!['context','company','scenario','template','team','evaluation','collaboration'].includes(kind)||organizationId!==undefined&&!uuid(organizationId)||teamId!==undefined&&!uuid(teamId)||participantId!==undefined&&!uuid(participantId)||
   !Number.isSafeInteger(version)||version<1||version>100||resourceId!==undefined&&(!/^[A-Za-z0-9_-]{1,100}$/.test(resourceId)||['__proto__','constructor','prototype'].includes(resourceId)))return null;
  if(kind==='context'){if(resourceId||participantId||q.has('version')||teamId&&!organizationId)return null;}
- else if(!organizationId||!resourceId||(['team','evaluation'].includes(kind)&&!teamId)||(kind!=='evaluation'&&participantId)||kind==='company'&&teamId)return null;
+ else if(!organizationId||!resourceId||(['team','evaluation','collaboration'].includes(kind)&&!teamId)||(kind!=='evaluation'&&participantId)||kind==='company'&&teamId)return null;
  return {kind,organizationId,teamId,resourceId,version,participantId};
 }
