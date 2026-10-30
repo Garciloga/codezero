@@ -112,7 +112,7 @@ export default function CheckoutPage() {
           <p>Precio {annual?'anual':'mensual'}: <strong>{(discount.subtotalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
           <p>Descuento de la primera {annual?'anualidad':'mensualidad'}: <strong>−{(discount.discountCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
           <p>Estimación de primer pago: <strong>{(discount.totalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
-          <p className="muted">Aplicable exclusivamente a esta cuenta y a su primera factura {annual?'anual':'mensual'}. El importe final se confirma en Stripe. Las renovaciones posteriores se cobran al precio normal.</p>
+          <p className="muted">Solo para la primera factura {annual?'anual':'mensual'} de esta cuenta. El importe final se confirma en Stripe. Las renovaciones posteriores se cobran al precio normal.</p>
         </section>}
         <p className="muted">
           La suscripción se gestionará mediante Stripe.
