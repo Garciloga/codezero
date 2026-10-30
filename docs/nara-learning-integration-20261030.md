@@ -44,3 +44,6 @@ El laboratorio ahora comprueba los artículos que `getNaraConversationTurn` real
 
 ## Reducción de coincidencias genéricas
 La búsqueda de Nara ahora descarta como única evidencia palabras demasiado generales: `ticket`, `soporte`, `consulta` y `caso`. Un tema extraño con esas palabras no debe mostrar una guía irrelevante; los términos específicos como `abrir`, `responder` y `corregir` mantienen el acceso a las respuestas aprobadas. Esta mejora no constituye comprensión semántica y no sustituye evaluación humana.
+
+## Evidencia de permisos QA/PROD · 30/10/2026
+Auditoría de solo lectura: 5/5 comprobaciones PASS en cada entorno para políticas RLS y permisos de las tablas de soporte y RPC backend. El entorno QA tiene **0 tickets y 0 mensajes**, por lo que NO es una prueba end-to-end de dos clientes. Ver `docs/nara-support-qa-rls-audit-20261030.md` y el SQL reutilizable bajo `supabase/qa/tests/`. Se amplió el test PGlite para comprobar lectura cruzada por ID y bloquear escrituras directas.

@@ -48,6 +48,13 @@ test('Nara FAQ and support RLS keeps unrelated clients isolated in PostgreSQL',a
         return {tickets,messages,faqs};
       });
       assert.deepEqual(rows.tickets.map(r=>r.subject),[own]);
+      // Even if another ticket ID or owner identity is guessed, RLS must suppress it.
+      const hidden=await impersonate(actor,async()=>db.query(
+        'select id from public.support_tickets where subject=$1',[other]));
+      assert.deepEqual(hidden.rows,[]);
+      const ownMessageOwner=await impersonate(actor,async()=>db.query(
+        'select m.sender_user_id from public.support_ticket_messages m order by m.id'));
+      assert.deepEqual(ownMessageOwner.rows.map(row=>row.sender_user_id),[actor]);
       assert.equal(rows.messages.length,1);
       assert.ok(rows.faqs.length>0);
       assert.ok(!rows.faqs.some(r=>r.slug==='hidden-nara-qa'));
@@ -57,10 +64,23 @@ test('Nara FAQ and support RLS keeps unrelated clients isolated in PostgreSQL',a
       await assert.rejects(db.query(`insert into public.support_tickets(user_id,subject,description)
         values ($1,'Direct client write','Should be blocked by backend-only policy')`,[alice]),/permission denied/i);
     });
+    // Authenticated users cannot bypass the server RPC by writing messages directly.
+    await impersonate(bob,async()=>{
+      await assert.rejects(db.query(
+        "insert into public.support_ticket_messages(ticket_id,sender_user_id,sender_role,body) values (1,$1,'user','unauthorized direct message')",
+        [bob]),/permission denied/i);
+    });
+    await impersonate(bob,async()=>{
+      await assert.rejects(db.query(
+        "update public.support_tickets set subject='Bypassed' where user_id=$1",[bob]),/permission denied/i);
+    });
     await db.exec('begin; set local role anon;');
     const faqRows=(await db.query('select slug from public.support_faqs')).rows;
     assert.ok(!faqRows.some(r=>r.slug==='hidden-nara-qa'));
     await assert.rejects(db.query('select id from public.support_tickets'),/permission denied/i);
+    // The failed statement aborts the transaction; use a new one for messages.
+    await db.exec('rollback; begin; set local role anon;');
+    await assert.rejects(db.query('select id from public.support_ticket_messages'),/permission denied/i);
     await db.exec('rollback;');
   }finally{await db.close();}
 });
