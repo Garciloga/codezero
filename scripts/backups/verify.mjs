@@ -49,6 +49,13 @@ try{
  const plainDb=join(folder,'database.dump');
  if(await decryptFile(encryptedDb,plainDb,pass)!==manifest.database.sha256)throw Error('DATABASE_PLAIN_HASH_MISMATCH');
  await rm(plainDb,{force:true});
+ if(!manifest.source?.blobPath||!manifest.source.encryptedSha256||!manifest.source.sha256)
+  throw Error('SOURCE_BUNDLE_MISSING');
+ const encryptedSource=await receive(byPath.get(prefix+manifest.source.blobPath),'source.enc');
+ if(await sha256File(encryptedSource)!==manifest.source.encryptedSha256)throw Error('SOURCE_ENCRYPTED_HASH_MISMATCH');
+ const plainSource=join(folder,'source.bundle');
+ if(await decryptFile(encryptedSource,plainSource,pass)!==manifest.source.sha256)throw Error('SOURCE_PLAIN_HASH_MISMATCH');
+ await rm(plainSource,{force:true});
  const strict=process.env.GARCILOGA_BACKUP_VERIFY_FULL==='1';
  if(strict){
   for(let i=0;i<manifest.objects.length;i++){
