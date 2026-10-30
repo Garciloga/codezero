@@ -186,3 +186,23 @@ test('Helpful feedback follows the latest verified answer, never an older turn',
   assert.match(assistant,/setFaqHelpful\('no'\);if\(!completed\)questionInput\.current\?\.focus\(\)/);
   assert.match(assistant,/completed\?'preparar tu ticket o iniciar otra consulta/);
 });
+
+test('Handoff never navigates without verifying the one-time browser draft',()=>{
+ const handoff=src('lib/nara-handoff.mjs');
+ assert.match(assistant,/stageNaraTicketHandoff\(sessionStorage,userId,summary,Date\.now\(\)\)/);
+ assert.match(assistant,/if\(!result\.ok\)/);
+ assert.match(assistant,/router\.push\('\/help\/tickets'\)/);
+ assert.match(assistant,/role="alert"/);
+ assert.match(assistant,/No pude transferir el borrador al formulario/);
+ assert.match(assistant,/Abrir formulario sin resumen/);
+ assert.match(assistant,/el ticket no se crea hasta que confirmes/);
+ assert.match(handoff,/parseNaraTicketDraft\(raw,userId,now\)/);
+ assert.match(handoff,/storage\.getItem\(NARA_TICKET_DRAFT_KEY\)!==raw/);
+ assert.match(handoff,/inspectNaraSensitiveDetails\(messages\)/);
+ assert.doesNotMatch(handoff,/fetch\(|mutate_support_ticket|createAdminSupabase/);
+});
+test('Starting a new consultation clears both old ticket lookup and failed handoff state',()=>{
+ assert.match(assistant,/setTicketNumber\(''\);setTicketLookupError\(''\);setHandoffError\(null\)/);
+ assert.match(assistant,/setFaqHelpful\(null\)/);
+ assert.match(assistant,/clearPendingDraft\(\)/);
+});

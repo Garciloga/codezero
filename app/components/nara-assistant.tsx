@@ -6,7 +6,8 @@ import {useRouter} from 'next/navigation';
 import {type NaraFaq} from '../../lib/nara-guidance.mjs';
 import {getNaraConversationTurn,isNaraTicketStatusQuestion,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
 import {type NaraTicketStatus} from '../../lib/nara-ticket-status.mjs';
-import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
+import {NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
+import {stageNaraTicketHandoff} from '../../lib/nara-handoff.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
 import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
@@ -32,6 +33,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
   const [faqHelpful,setFaqHelpful]=useState<'yes'|'no'|null>(null);
+  const [handoffError,setHandoffError]=useState<string|null>(null);
   const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
@@ -53,6 +55,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     if(!next || completed)return;
     setTurns(old=>old.length>=NARA_MAX_TURNS||isNaraTicketStatusQuestion(old[0]??'')?old:[...old,next]);
     setFaqHelpful(null);
+    setHandoffError(null);
     setQuestion('');
   }
   function openOwnedTicket(event:FormEvent<HTMLFormElement>){
@@ -77,22 +80,21 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     setTurns(old=>old.slice(0,index));
     setResolved(false);
     setFaqHelpful(null);
+    setHandoffError(null);
     clearPendingDraft();
     setFocusAfterEdit(true);
   }
   function prepareTicket(){
     if(!userId||!summary||resolved||privacyWarnings.length>0)return;
-    clearPendingDraft();
-    try{
-      const draft=createNaraTicketDraft(userId,summary.question,Date.now(),{
-        details:[...summary.details],
-        category:summary.routing?.category??null,
-        affectedModule:summary.routing?.affectedModule??null
-      });
-      if(draft)sessionStorage.setItem(NARA_TICKET_DRAFT_KEY,draft);
-    }catch{
-      // The regular ticket form remains available without optional draft data.
+    const result=stageNaraTicketHandoff(sessionStorage,userId,summary,Date.now());
+    if(!result.ok){
+      setHandoffError(result.reason==='sensitive'
+        ?'Detecté información sensible. Corrige el resumen antes de transferirlo.'
+        :'No pude transferir el borrador al formulario. Tu consulta sigue visible aquí; puedes intentar de nuevo o abrir el formulario sin resumen.');
+      return;
     }
+    setHandoffError(null);
+    router.push('/help/tickets');
   }
   return <section id="nara" className={styles.panel} aria-labelledby="nara-title">
     <header className={styles.hero}>
@@ -125,7 +127,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
             {index===turns.length-1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">
               <strong>¿Esta información resolvió tu duda?</strong>
               {faqHelpful===null?<div className={styles.faqFeedbackButtons}>
-                <button type="button" onClick={()=>{setFaqHelpful('yes');setResolved(true);setQuestion('');clearPendingDraft()}}>
+                <button type="button" onClick={()=>{setFaqHelpful('yes');setResolved(true);setQuestion('');setHandoffError(null);clearPendingDraft()}}>
                   Sí, me ayudó
                 </button>
                 <button type="button" onClick={()=>{setFaqHelpful('no');if(!completed)questionInput.current?.focus()}}>
@@ -237,17 +239,26 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <ul>{privacyWarnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul>
       <p>Usa «Corregir» en el resumen para quitar esos datos. Si necesitas soporte ahora, puedes abrir un ticket vacío.</p>
     </div>}
+    {summary&&!resolved&&<p className={styles.handoffNotice}>
+      <strong>Antes de continuar:</strong> se copiarán al formulario tu consulta y {summary.details.length} detalles.
+      Podrás corregirlos allí; el ticket no se crea hasta que confirmes «Crear ticket».
+    </p>}
+    {handoffError&&!resolved&&<div className={styles.handoffError} role="alert">
+      <p>{handoffError}</p>
+      <Link prefetch={false} href="/help/tickets" onClick={clearPendingDraft}>Abrir formulario sin resumen</Link>
+    </div>}
     {turns.length>0&&<div className={styles.actions}>
-      {!resolved&&!statusQuestion&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}>Mi duda quedó resuelta</button>}
+      {!resolved&&!statusQuestion&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');setHandoffError(null);clearPendingDraft()}}>Mi duda quedó resuelta</button>}
       {!resolved&&!statusQuestion&&(userId?(privacyWarnings.length>0?
         <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={clearPendingDraft}>Abrir ticket vacío, sin copiar el chat</Link>:
-        <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
-          Preparar ticket con mi consulta
-        </Link>):<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
+        <button type="button" className={styles.ticket} onClick={prepareTicket}>
+          Revisar mi ticket antes de enviarlo
+        </button>):<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
         Iniciar sesión para abrir ticket
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{
         setTurns([]);setQuestion('');setResolved(false);setFaqHelpful(null);
+        setTicketNumber('');setTicketLookupError('');setHandoffError(null);
         clearPendingDraft()
       }}>Nueva consulta</button>
     </div>}

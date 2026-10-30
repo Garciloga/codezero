@@ -137,3 +137,9 @@
  border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 36%,transparent);cursor:pointer}
 .faqFeedback p{margin:2px 0 0;font-size:12px;line-height:1.5}
 @media(max-width:600px){.faqFeedbackButtons{flex-direction:column}.faqFeedbackButtons button{width:100%}}
+
+.handoffNotice{margin:13px 0 0;font-size:12px;line-height:1.55;color:var(--vivo-muted,#607267)}
+.handoffNotice strong{color:var(--vivo-text,#142c26)}
+.handoffError{margin-top:12px;padding:13px 15px;border-radius:12px;border:1px solid #ca8941;
+ background:color-mix(in srgb,#edc88a 14%,var(--vivo-surface,#fff));font-size:13px;line-height:1.55}
+.handoffError p{margin:0 0 7px}.handoffError a{font-weight:750;color:var(--vivo-primary,#087d60)}

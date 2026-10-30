@@ -137,3 +137,12 @@
 - Los botones «Sí, me ayudó» y «No, necesito más ayuda» se ofrecen en la última respuesta que contiene guías. Al continuar, la valoración se restablece y se conserva la conversación.
 - Si se llegó al cuarto mensaje, una valoración negativa recomienda revisar un ticket o iniciar otra consulta, sin intentar enfocar un campo deshabilitado.
 - Todo ocurre de forma local, sin nuevos proveedores, base de datos o envíos automáticos; el filtro editorial de las FAQs anteriores permanece intacto.
+
+
+## Decimoquinto corte: traspaso seguro y verificable al soporte humano
+- Nara explica exactamente qué se copiará al formulario: consulta y cantidad de detalles, y reitera que ningún ticket se crea hasta pulsar «Crear ticket» en el formulario autenticado.
+- El botón de preparación ya no navega directamente: valida el resumen, vuelve a comprobar si contiene posibles datos sensibles, guarda el borrador local de un solo uso y **verifica por lectura** que quedó disponible antes de abrir el formulario.
+- Si el navegador bloquea \`sessionStorage\` o se pierde el borrador, la conversación permanece visible y Nara muestra un error; el cliente puede reintentar o abrir un formulario sin resumen.
+- Cada nueva preparación borra posibles borradores anteriores para evitar arrastrar datos de otra consulta; «Nueva consulta» también limpia número de caso, error de búsqueda y error de traspaso.
+- El traslado no envía datos a un proveedor externo, no crea tickets automáticamente y conserva los controles existentes de identidad y RLS.
+- Pruebas nuevas cubren éxito y lectura posterior, error de almacenamiento, datos sensibles, resumen inválido, borradores anteriores y separación por usuario.
