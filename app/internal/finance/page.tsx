@@ -8,7 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
-export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string}>}){
+export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
  const locale=(await localeContext()).locale;
@@ -39,10 +39,11 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  return <LocalizedContent><main className="wrap finops-page finance-page"><FinanceNav current="ledger"/>
  <div className="nav"><div><span className="pill">{t.financeBadge}</span><h1>{t.financeTitle}</h1><p className="muted">{t.financeIntro}</p></div><a className="btn secondary" href="/admin">{t.center}</a></div>
  <section className="card"><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
- {params.created&&<p role="status">{t.saved}</p>}
+ {params.created&&<p role="status">{t.saved}</p>}{params.saved==='document'&&<p role="status">Comprobante privado adjuntado al movimiento.</p>}
  {params.receipt==='saved'&&<p role="status">Factura almacenada en privado. El gasto ya aparece en los indicadores del período.</p>}
  {params.receipt_error&&<p role="alert">{({
   RATE_LIMITED:'Demasiados intentos. Vuelve a intentarlo más tarde.',
+  INVALID_CFDI:'No se pudo interpretar el CFDI XML. Revisa que sea una factura timbrada 4.0 válida.',
   INVALID_FORM:'Verifica los campos, la confirmación y el archivo.',
   UNSUPPORTED_DOCUMENT:'Formato no admitido. Usa PDF, CFDI XML, PNG, JPG o WebP de hasta 5 MB.',
   AMOUNT_REQUIRED:'Para PDF e imágenes debes indicar el importe base.',
