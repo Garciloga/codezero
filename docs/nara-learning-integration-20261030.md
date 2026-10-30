@@ -33,3 +33,11 @@ No se habilitan respuestas generativas, autoentrenamiento, acceso a tickets, mig
 
 ## Refuerzo: evaluación segura del laboratorio
 Se amplió el corpus sintético a 36 escenarios: 16 rutas, 2 estados, 6 artículos, 4 bloqueos, 4 entradas válidas y 4 consultas sin guía. El gate exige cero fallos, cobertura mínima por categoría y evita muestras repetidas. `npm run nara:gate` emite un reporte `synthetic-only`: NO certifica QA autenticado, E2E, cumplimiento normativo ni producción. Las consultas sin fuentes revisadas se clasifican para revisión humana, no como solución confirmada.
+
+## Revisión real de integridad de fuentes
+
+`lib/nara-learning-evidence.mjs` compara SHA-1 de **Git blob** calculado sobre bytes UTF-8 de archivos locales con la huella declarada, vuelve a calcular el digest SHA-256 de la propuesta y rechaza referencias a archivos cambiados, incompletos o con revisiones de más de 30 días. Esta protección **no verifica que el contenido sea cierto**, ni demuestra identidad del revisor: requiere una revisión editorial humana autenticada en un flujo independiente. Ningún resultado habilita publicación ni acceso a tickets.
+
+El laboratorio ahora comprueba los artículos que `getNaraConversationTurn` realmente enseña, en lugar de contar un artículo que solo aparece entre los candidatos de búsqueda. `tests/nara-learning-evidence.test.mjs` y la nueva prueba del límite de tarjetas se ejecutan en `npm run test:nara`.
+
+**Gate pendiente:** pruebas Node reales, TypeScript, build y QA E2E autenticada en dos empresas. Sin cambios de producción ni uso de IA pagada.

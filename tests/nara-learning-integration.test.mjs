@@ -31,3 +31,11 @@ test('All learning QA is included in the existing prebuild gate',()=>{
  ])assert.ok(pkg.scripts['test:nara'].includes(path),path);
  assert.match(pkg.scripts.prebuild,/npm run test:nara/);
 });
+
+test('Source integrity cannot be confused with editorial approval',()=>{
+ const guard=read('lib/nara-learning-evidence.mjs');
+ assert.match(guard,/git-blob-integrity-only/);
+ assert.match(guard,/mayPublish:false/);
+ assert.match(guard,/createNaraKnowledgeProposal/);
+ assert.match(read('package.json'),/tests\/nara-learning-evidence\.test\.mjs/);
+});

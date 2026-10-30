@@ -43,3 +43,19 @@ test('Nara abstains from treating an unknown topic as a verified answer',()=>{
  assert.equal(result.needsHumanReview,true);
  assert.equal(result.mayOpenTicketAutomatically,false);
 });
+
+test('A ranked article hidden behind the two-card limit is not a successful answer',()=>{
+ const message='incidencia navegador';
+ const faqs=[
+  {question:'Incidencia navegador alfa',answer:'Prueba con una versión limpia de prueba.',category:'Soporte',keywords:['incidencia','navegador']},
+  {question:'Incidencia navegador beta',answer:'Describe los pasos sin credenciales.',category:'Soporte',keywords:['incidencia','navegador']},
+  {question:'Incidencia navegador zeta',answer:'Revisa con un agente humano.',category:'Soporte',keywords:['incidencia','navegador']}
+ ];
+ const ranked=runNaraLabScenario({id:'article-hidden',kind:'article',message,
+   article:'Incidencia navegador zeta'},faqs);
+ assert.equal(ranked.passed,false);
+ assert.equal(ranked.observed.articleHit,false);
+ const shown=runNaraLabScenario({id:'article-visible',kind:'article',message,
+   article:'Incidencia navegador alfa'},faqs);
+ assert.equal(shown.passed,true);
+});
