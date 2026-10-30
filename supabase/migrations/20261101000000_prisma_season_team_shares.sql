@@ -93,6 +93,7 @@ begin
    join public.profiles mp on mp.id=p_member and mp.status='active'
    join codezero_private.prisma_season_team_shares share on share.organization_id=o.id
       and share.owner_id=p_member and share.attempt_id=p_attempt and share.revoked_at is null
+      and (member.last_activated_at is null or share.granted_at >= member.last_activated_at)
    where o.id=p_org and o.active
      and viewer.role in ('owner','admin','manager','supervisor')
      and (
@@ -143,6 +144,8 @@ begin
  from (select a.id,a.updated_at from codezero_private.prisma_season_team_shares share
   join codezero_private.prisma_season_attempts a on a.id=share.attempt_id and a.owner_id=share.owner_id
   where share.organization_id=p_org and share.owner_id=p_member and share.revoked_at is null
+    and exists(select 1 from public.organization_memberships m where m.organization_id=p_org and m.user_id=p_member
+       and m.active and (m.last_activated_at is null or share.granted_at >= m.last_activated_at))
   order by a.updated_at desc limit least(greatest(coalesce(p_limit,20),1),20)) x;
  return result;
 end $$;
