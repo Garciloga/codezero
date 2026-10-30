@@ -150,3 +150,12 @@ html[data-design="vivo"] .gx-org-command.gx-talent-map .gx-talent-pages button{f
 @media(max-width:380px){.gx-talent-position-pair{grid-template-columns:1fr}.gx-talent-toolbar{grid-template-columns:1fr}.gx-talent-toolbar .gx-talent-search{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .gx-org-command.gx-talent-map button.gx-talent-person{transition:none;transform:none}}
 @media(forced-colors:active){.gx-talent-track{border:1px solid CanvasText}.gx-talent-goal-pill{border:1px solid CanvasText}}
+
+/* Legacy scene clamps all spans; restore intended card layout for the new nested controls. */
+.gx-talent-map .gx-command-scene-person .gx-talent-person-top{display:flex;-webkit-line-clamp:unset;overflow:visible}
+.gx-talent-map .gx-command-scene-person .gx-talent-avatar{display:inline-grid;-webkit-line-clamp:unset;overflow:visible}
+.gx-talent-map .gx-command-scene-person .gx-talent-person-identity,.gx-talent-map .gx-command-scene-person .gx-talent-person-goal{display:grid;-webkit-line-clamp:unset;overflow:visible}
+.gx-talent-map .gx-command-scene-person .gx-talent-person-progress{display:flex;-webkit-line-clamp:unset;overflow:visible}
+.gx-talent-map .gx-command-scene-person .gx-talent-track,.gx-talent-map .gx-command-scene-person .gx-talent-track>span{display:block;-webkit-line-clamp:unset;overflow:hidden}
+.gx-talent-map .gx-command-scene-person .gx-talent-eyebrow,.gx-talent-map .gx-command-scene-person .gx-talent-goal-name{display:block;-webkit-line-clamp:2}
+.gx-talent-map .gx-command-scene-person .gx-talent-person-identity strong,.gx-talent-map .gx-command-scene-person .gx-talent-person-identity>span{display:block;-webkit-line-clamp:1}
