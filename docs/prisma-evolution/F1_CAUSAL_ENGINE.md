@@ -30,5 +30,15 @@ Estado derivado solo por replay; `sanitizeCommand` descarta campos extra; vistas
 | Alternativa | `diversify` | solo `expand_suppliers` | Sin evento; opciones `steady_sourcing`/`invest_quality` (dificultad 30) |
 | Recuperación | `exclusive` | `negotiate_exit` | `price_hike` **cancelado**; sin evento |
 
-## Pendiente (fuera de v1)
-Adaptador Supabase para `CampaignRunRepository`, rutas HTTP/UI, prueba de la migración contra Postgres real (`test:p0:concurrency`-style), contexto de equipos.
+## Integración
+- Adaptador: `lib/detroid/supabase-campaign-run-repository.ts` (RPC `prisma_campaign_run_store`, solo `service_role`).
+- Sesión: `lib/detroid/causal-campaign-server.ts`. Flag **`CODEZERO_PRISMA_CAUSAL=1`** además del gate Detroid; apagado por defecto. La organización del query se acepta solo con membresía activa (y la RPC la revalida con `for share`).
+- HTTP: `app/api/detroid/causal/route.ts` — `GET ?org&id&view=state|history`, `POST ?org` `{action:start|decide|recover}`. Mutaciones con origen confiable, rate limit y cuerpo acotado.
+
+## Verificación
+- `npm run test:prisma-f1` — 21 pruebas unitarias/servicio/adaptador/ruta.
+- `npm run test:prisma-f1:db` — 18 comprobaciones contra PostgreSQL real **local y desechable** (requiere `PRISMA_F1_DISPOSABLE_CONFIRM=1` y una URL `127.0.0.1/garciloga_prisma_disposable_*`): migración, guardia de re-aplicación, CAS, append-only, aislamiento por organización, membresía inactiva, suplantación, permisos de roles cliente, sin DELETE, 20 CAS paralelos sin pérdida, digest = replay, reparación de digest.
+- Nota: el stub replica `service_role` de Supabase con `BYPASSRLS` (la tabla tiene RLS sin políticas).
+
+## Pendiente
+UI de campaña; campañas compartidas por equipo (lectura de líderes) requieren política de permisos reconciliada con RBAC; aplicación en QA de Supabase por el owner.

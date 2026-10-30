@@ -33,6 +33,9 @@ RPC `public.prisma_campaign_run_store(actor, org, action, id, expected, run)` (s
 `service_role`), PK `(organization_id,id)`, append-only con CAS por `revision`.
 Migración: `supabase/migrations/20261030200000_prisma_campaign_runs.sql` — **no aplicada**.
 
+### HTTP (detrás de `CODEZERO_PRISMA_CAUSAL=1`)
+`GET /api/detroid/causal?org=<uuid>&id=<run>&view=state|history` · `POST /api/detroid/causal?org=<uuid>` con `{action:"start",id,campaignId,campaignVersion}` | `{action:"decide",id,command}` | `{action:"recover",id}`. Errores: 404 no encontrado/sin membresía, 409 `STALE_DECISION|IDEMPOTENCY_CONFLICT|CHOICE_UNAVAILABLE|REVISION_CONFLICT`.
+
 ### Compatibilidad
 `engine.ts` (`Scenario`, `replay`, intentos históricos) no cambia. Las campañas
 multicapítulo son un tipo nuevo, paralelo.

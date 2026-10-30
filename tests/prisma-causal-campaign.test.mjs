@@ -187,3 +187,48 @@ test('service: unknown or corrupt campaign versions fail closed', async () => {
   const bad = campaignRunService({repository: memoryCampaignRunRepository(), campaign: async () => ({...base(), chapters: []})});
   await assert.rejects(bad.start(A, {id: 'r', campaignId: def.id, campaignVersion: 1}), /CAMPAIGN_UNAVAILABLE/);
 });
+
+/* ------------------------- Supabase adapter (mock RPC) ------------------------- */
+import {loadTs} from './helpers/load-typescript.mjs';
+const {supabaseCampaignRunRepository} = loadTs('lib/detroid/supabase-campaign-run-repository.ts');
+const U = '00000000-0000-4000-8000-000000000001', O = '00000000-0000-4000-8000-000000000101';
+const row = {id: 'run1', organization_id: O, owner_id: U, campaign_id: def.id, campaign_version: 1, revision: 2, commands: [], state_digest: 'a'.repeat(64)};
+
+test('adapter: maps RPC rows, forwards trusted actor and org, fails closed', async () => {
+  const calls = [];
+  const repo = supabaseCampaignRunRepository({rpc: async (fn, args) => { calls.push([fn, args]); return {data: {applied: false, run: row}, error: null}; }}, U);
+  const r = await repo.read(O, 'run1');
+  assert.equal(r.organizationId, O); assert.equal(r.revision, 2);
+  assert.deepEqual(calls[0], ['prisma_campaign_run_store', {p_actor: U, p_org: O, p_action: 'read', p_id: 'run1', p_expected: null, p_run: null}]);
+  await assert.rejects(repo.insert({...r, ownerId: '00000000-0000-4000-8000-000000000009'}), /FORBIDDEN/);
+  await assert.rejects(repo.read('not-a-uuid', 'run1'), /NOT_FOUND/);
+  assert.throws(() => supabaseCampaignRunRepository({rpc: async () => ({})}, 'x'), /INVALID_ACTOR/);
+  const foreign = supabaseCampaignRunRepository({rpc: async () => ({data: {applied: false, run: {...row, owner_id: O}}, error: null})}, U);
+  await assert.rejects(foreign.read(O, 'run1'), /INVALID_STORE_RESPONSE/);
+  const denied = supabaseCampaignRunRepository({rpc: async () => ({data: null, error: {code: '42501'}})}, U);
+  await assert.rejects(denied.read(O, 'run1'), /FORBIDDEN/);
+});
+
+test('route: disabled by default (feature flag off) and does not touch session', async () => {
+  let touched = false;
+  const route = loadTs('app/api/detroid/causal/route.ts', {
+    '../../../../lib/detroid/causal-campaign-server': {prismaCausalEnabled: () => false, causalCampaignSession: async () => { touched = true; }},
+  });
+  const res = await route.GET(new Request('https://x/api/detroid/causal?org=' + O + '&id=run1'));
+  assert.equal(res.status, 404); assert.equal(touched, false);
+});
+
+test('route: decide passes raw command to service, non-members get 404', async () => {
+  const seen = [];
+  const service = {decide: async (actor, id, command) => { seen.push({actor, id, command}); return {ok: true}; }};
+  const route = loadTs('app/api/detroid/causal/route.ts', {
+    '../../../../lib/detroid/causal-campaign-server': {prismaCausalEnabled: () => true, causalCampaignSession: async org => org === O ? {actor: {id: U, organizationId: O, active: true}, service} : {actor: null, service: null}},
+    '../../../../lib/workspace-sandbox': {trustedWorkspaceMutation: () => true},
+    '../../../../lib/rate-limit': {consumeRateLimit: async () => ({allowed: true})},
+  });
+  const post = org => new Request(`https://x/api/detroid/causal?org=${org}`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({action: 'decide', id: 'run1', command: cmd('c1-supplier', 'exclusive')})});
+  assert.equal((await route.POST(post(O))).status, 200);
+  assert.equal(seen[0].actor.id, U); assert.equal(seen[0].command.choice, 'exclusive');
+  assert.equal((await route.POST(post('00000000-0000-4000-8000-000000000102'))).status, 404);
+  assert.equal((await route.POST(post('bad'))).status, 400);
+});
