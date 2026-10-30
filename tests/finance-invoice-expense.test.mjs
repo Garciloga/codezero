@@ -44,3 +44,12 @@ test('invoice receipts are visible in the finance ledger and monthly expense das
  assert.match(finops,/finance_entries/);
  assert.match(finops,/eq\('status','confirmed'\)/);
 });
+
+test('finance failures are visible to user and searchable by safe reference',()=>{
+ assert.match(route,/finance_receipt_upload_rejected/);
+ assert.match(route,/receipt_ref/);
+ assert.match(ledger,/params\.receipt_error/);
+ assert.match(ledger,/params\.receipt_ref/);
+ assert.match(ledger,/params\.error/);
+ assert.match(finops,/params\.error/);
+});

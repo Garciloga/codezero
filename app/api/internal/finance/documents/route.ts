@@ -22,6 +22,10 @@ export async function POST(req:Request){
  }
  const file=form.get('file');if(!(file instanceof File)||!file.size||file.size>MAX_DOCUMENT_BYTES)return Response.json({error:'INVALID_FILE'},{status:400});
  try{await storeFinanceDocument(s.user.id,request,target,id,file,s.admin);page.searchParams.set('saved','document');}
- catch(e){page.searchParams.set('error',e instanceof Error&&['UNSUPPORTED_DOCUMENT','REGISTER_REJECTED'].includes(e.message)?e.message:'UPLOAD_FAILED');}
+ catch(e){
+  const code=e instanceof Error&&['UNSUPPORTED_DOCUMENT','REGISTER_REJECTED','DOCUMENTS_UNAVAILABLE','CHECKSUM_MISMATCH','UPLOAD_FAILED'].includes(e.message)?e.message:'UPLOAD_FAILED';
+  console.warn(JSON.stringify({event:'finance_document_upload_rejected',code}));
+  page.searchParams.set('error',code);
+ }
  return Response.redirect(page,303);
 }

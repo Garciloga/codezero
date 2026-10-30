@@ -8,7 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
-export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;saved?:string}>}){
+export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
  const locale=(await localeContext()).locale;
@@ -41,6 +41,8 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  <section className="card"><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
  {params.created&&<p role="status">{t.saved}</p>}{params.saved==='document'&&<p role="status">Comprobante privado adjuntado al movimiento.</p>}
  {params.receipt==='saved'&&<p role="status">Factura almacenada en privado. El gasto ya aparece en los indicadores del período.</p>}
+ {params.error&&<p role="alert">{({INVALID_ORIGIN:'Solicitud bloqueada por origen no válido.',FORBIDDEN:'No tienes permisos para adjuntar la factura.',RATE_LIMITED:'Se alcanzó el límite de intentos de carga.',INVALID_FORM:'No se pudo leer el formulario de la factura.',INVALID_FILE:'El archivo no es válido o supera 5 MB.',UNSUPPORTED_DOCUMENT:'Formato de factura no admitido.',REGISTER_REJECTED:'No se pudo asociar el comprobante al gasto. No se ha guardado.',UPLOAD_FAILED:'La factura no pudo almacenarse. No se ha guardado.',DOCUMENTS_UNAVAILABLE:'No se puede consultar el registro de comprobantes.',CHECKSUM_MISMATCH:'El archivo no superó la verificación de integridad.'} as Record<string,string>)[params.error]??'No se pudo adjuntar el documento. No se guardó.'}</p>}
+ {params.receipt_ref&&params.receipt_error&&<p role="status">Referencia para soporte: <code>{params.receipt_ref}</code>. El gasto y la factura no se registraron.</p>}
  {params.receipt_error&&<p role="alert">{({
   RATE_LIMITED:'Demasiados intentos. Vuelve a intentarlo más tarde.',
   INVALID_CFDI:'No se pudo interpretar el CFDI XML. Revisa que sea una factura timbrada 4.0 válida.',

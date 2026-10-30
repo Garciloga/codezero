@@ -11,6 +11,11 @@ import {issuerFromEnv,parseCfdiXml} from '../../../../../../lib/cfdi';
 const back=(req:Request,params:Record<string,string>)=>{
  const url=new URL('/internal/finance',req.url);
  for(const [key,value] of Object.entries(params))url.searchParams.set(key,value);
+ if(params.receipt_error){
+  const ref=randomUUID().slice(0,8);
+  console.warn(JSON.stringify({event:'finance_receipt_upload_rejected',code:params.receipt_error,ref}));
+  url.searchParams.set('receipt_ref',ref);
+ }
  return Response.redirect(url,303);
 };
 
