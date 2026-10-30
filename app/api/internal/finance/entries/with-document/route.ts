@@ -41,8 +41,10 @@ export async function POST(req:Request){
  let amount=val('amount_net');
  try{
   if(detected.kind==='cfdi_xml'){
-   const record=parseCfdiXml(new TextDecoder('utf-8',{fatal:true}).decode(bytes),
-     {expectedReceiverRfc:issuerFromEnv()?.rfc});
+   let record;
+   try{record=parseCfdiXml(new TextDecoder('utf-8',{fatal:true}).decode(bytes),
+     {expectedReceiverRfc:issuerFromEnv()?.rfc});}
+   catch{return back(req,{receipt_error:'INVALID_CFDI'});}
    // Only simple received MXN invoices can be posted automatically.
    // Discounts, withholding, currency conversion, and review flags require a separate accounting workflow.
    if(record.cfdi_type!=='I'||record.currency!=='MXN'||record.review_reasons.length||
