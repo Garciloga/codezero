@@ -1,0 +1,189 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateCampaign, replayCampaign, decideCampaign, campaignView, causalHistory, explain, stateDigest} from '../lib/detroid/causal-campaign.ts';
+import {campaignRunService, memoryCampaignRunRepository} from '../lib/detroid/campaign-run-service.ts';
+import {replay} from '../lib/detroid/engine.ts';
+import {FIRST_CHAPTER} from '../lib/detroid/campaign.ts';
+import {PRISMA_SUPPLIER_CAMPAIGN as def} from '../lib/detroid/scenarios/prisma-supplier-campaign.ts';
+
+const cmd = (node, choice, requestId = `${node}-${choice}`) => ({node, choice, requestId, reason: 'Comparé costos, riesgos y relaciones antes de decidir.', confidence: 60, assistance: 'independent'});
+const play = (...pairs) => pairs.map(([n, c]) => cmd(n, c));
+const LOCKIN = play(['c1-supplier', 'exclusive'], ['c1-team', 'hire'], ['c2-renewal', 'accept_renewal'], ['c2-team', 'negotiate_date']);
+const DIVERSE = play(['c1-supplier', 'diversify'], ['c1-team', 'hire'], ['c2-renewal', 'expand_suppliers'], ['c2-team', 'negotiate_date']);
+const RECOVERY = play(['c1-supplier', 'exclusive'], ['c1-team', 'hire'], ['c2-renewal', 'negotiate_exit'], ['c2-team', 'negotiate_date']);
+const clone = v => structuredClone(v);
+
+test('story: three linked chapters over nine months validate with zero issues', () => {
+  assert.deepEqual(validateCampaign(def), []);
+  assert.equal(def.chapters.length, 3);
+  assert.deepEqual(def.chapters.map(c => c.month), [1, 4, 9]);
+});
+
+test('chapter-1 exclusivity fires the chapter-3 ultimatum event and changes options there', () => {
+  const st = replayCampaign(def, LOCKIN);
+  assert.equal(st.chapter, 'ch3-shock'); assert.equal(st.month, 9);
+  assert.equal(st.flags.dependency_crisis, true);
+  const view = campaignView(def, LOCKIN);
+  assert.deepEqual(view.events, ['supplier_ultimatum']);
+  assert.deepEqual(view.choices.map(c => c.id), ['accept_terms', 'emergency_switch', 'invest_quality']);
+  assert.equal(view.choices.find(c => c.id === 'invest_quality').difficulty, 55);
+  const why = explain(def, LOCKIN, 'supplier_ultimatum');
+  assert.equal(why.length, 1); assert.deepEqual(why[0].cause, {sequence: 1, chapter: 'ch1-foundation', node: 'c1-supplier', choice: 'exclusive'});
+  const hike = explain(def, LOCKIN, 'price_hike')[0];
+  assert.equal(hike.kind, 'cross'); assert.equal(hike.status, 'applied'); assert.equal(hike.observed.month, 9); assert.equal(hike.cause.month, undefined);
+  assert.equal(hike.cause.chapter, 'ch1-foundation');
+});
+
+test('alternative route: diversifying means the ultimatum never happens and other options appear', () => {
+  const st = replayCampaign(def, DIVERSE);
+  assert.equal(st.flags.dependency_crisis, false);
+  const view = campaignView(def, DIVERSE);
+  assert.deepEqual(view.events, []);
+  assert.deepEqual(view.choices.map(c => c.id), ['steady_sourcing', 'invest_quality']);
+  assert.equal(view.choices.find(c => c.id === 'invest_quality').difficulty, 30);
+  assert.equal(explain(def, DIVERSE, 'price_hike').length, 0);
+  assert.throws(() => decideCampaign(def, DIVERSE, cmd('c3-shock', 'accept_terms')), /CHOICE_UNAVAILABLE/);
+});
+
+test('recovery route: exit clause cancels the reversible deferred price hike and prevents the event', () => {
+  const st = replayCampaign(def, RECOVERY);
+  const hike = st.ledger.find(l => l.effect === 'price_hike');
+  assert.equal(hike.status, 'cancelled'); assert.equal(st.flags.dependency_crisis, false);
+  assert.equal(st.metrics['resources.cash'], 100 + 30 - 15 - 10 - 5);
+  const lock = replayCampaign(def, LOCKIN);
+  assert.equal(lock.metrics['resources.cash'], 100 + 30 - 15 - 5 - 40);
+});
+
+test('decisions modify availability in chapter 2 (availability + context)', () => {
+  const a = campaignView(def, play(['c1-supplier', 'exclusive'], ['c1-team', 'hire']));
+  const b = campaignView(def, play(['c1-supplier', 'diversify'], ['c1-team', 'hire']));
+  assert.deepEqual(a.choices.map(c => c.id), ['negotiate_exit', 'accept_renewal']);
+  assert.deepEqual(b.choices.map(c => c.id), ['expand_suppliers']);
+  assert.match(a.context[0], /exclusivo/); assert.match(b.context[0], /tres proveedores/);
+  assert.equal(a.dilemma.tradeoffs.length, 2);
+});
+
+test('cumulative effect: burnout only after second crunch, and it raises later difficulty', () => {
+  const one = replayCampaign(def, play(['c1-supplier', 'exclusive'], ['c1-team', 'crunch'], ['c2-renewal', 'accept_renewal'], ['c2-team', 'negotiate_date']));
+  assert.equal(one.flags.burnout, false); assert.equal(one.accumulators.fatigue, 1);
+  const twice = play(['c1-supplier', 'exclusive'], ['c1-team', 'crunch'], ['c2-renewal', 'accept_renewal'], ['c2-team', 'crunch']);
+  const two = replayCampaign(def, twice);
+  assert.equal(two.flags.burnout, true); assert.equal(two.metrics['relationships.team'], 40);
+  assert.equal(campaignView(def, twice).choices.find(c => c.id === 'emergency_switch').difficulty, 85);
+  // conditional effect: capacity 70 after crunch -> client won
+  assert.equal(two.ledger.find(l => l.effect === 'client_won').status, 'applied');
+  const hired = replayCampaign(def, play(['c1-supplier', 'exclusive'], ['c1-team', 'hire'], ['c2-renewal', 'accept_renewal'], ['c2-team', 'crunch']));
+  assert.equal(hired.ledger.find(l => l.effect === 'client_won').status, 'condition_false');
+});
+
+test('irreversible consequence is marked in the audit ledger', () => {
+  const h = causalHistory(def, [...LOCKIN, cmd('c3-shock', 'emergency_switch')]);
+  const e = h.entries.find(x => x.effect === 'supplier_broken');
+  assert.equal(e.irreversible, true); assert.match(e.explanation, /decisión #5 c3-shock.emergency_switch/);
+  assert.match(h.digest, /^[0-9a-f]{64}$/);
+});
+
+test('deterministic replay, idempotency and stale protection', () => {
+  const full = [...LOCKIN, cmd('c3-shock', 'accept_terms')];
+  assert.deepEqual(replayCampaign(def, clone(full)), replayCampaign(def, full));
+  assert.equal(stateDigest(replayCampaign(def, full)), stateDigest(replayCampaign(def, clone(full))));
+  assert.deepEqual(decideCampaign(def, full.slice(0, 4), full[3]), replayCampaign(def, full.slice(0, 4)));
+  assert.throws(() => decideCampaign(def, full.slice(0, 4), {...full[3], reason: 'Otro motivo diferente aquí.'}), /IDEMPOTENCY_CONFLICT/);
+  assert.throws(() => decideCampaign(def, [], cmd('c3-shock', 'accept_terms')), /STALE_DECISION/);
+  assert.throws(() => decideCampaign(def, full, cmd('c3-close', 'x')), /STALE_DECISION/);
+  assert.throws(() => decideCampaign(def, [], {...cmd('c1-supplier', 'exclusive'), confidence: 101}), /INVALID_COMMAND/);
+});
+
+test('historical single-chapter attempts are untouched (compatibility)', () => {
+  const st = replay(FIRST_CHAPTER, [{node: 'request', choice: 'promise', requestId: 'r1', reason: 'Revisé los hechos y las alternativas disponibles.', confidence: 70, assistance: 'independent'}]);
+  assert.equal(st.node, 'commitment');
+});
+
+test('learner view never exposes pending effects, ledger or future nodes', () => {
+  const view = campaignView(def, play(['c1-supplier', 'exclusive']));
+  const s = JSON.stringify(view);
+  assert.ok(!s.includes('price_hike') && !s.includes('pending') && !s.includes('ch3') && !s.includes('ultimatum'));
+});
+
+const base = () => clone(def);
+const codes = d => validateCampaign(d).map(i => i.code);
+test('validator: cycles, unreachable nodes, impossible dependencies and contradictions', () => {
+  let d = base(); d.chapters[0].nodes[1].choices[0].next = 'c1-supplier'; assert.ok(codes(d).includes('CYCLE'));
+  d = base(); d.chapters[1].nodes.push({id: 'orphan', title: 'x', terminal: true, choices: []}); assert.ok(codes(d).includes('UNREACHABLE_NODE'));
+  d = base(); d.chapters[0].nodes[0].choices[1].requires = {decided: {node: 'c3-shock', choice: 'accept_terms'}}; assert.ok(codes(d).includes('IMPOSSIBLE_DEPENDENCY'));
+  d = base(); d.chapters[2].nodes[0].choices[3].requires = {all: [{flag: 'burnout'}, {not: {flag: 'burnout'}}]}; assert.ok(codes(d).includes('CONTRADICTORY_CONDITION'));
+  d = base(); d.chapters[2].nodes[0].choices[3].requires = {all: [{metric: 'resources.cash', gte: 50}, {metric: 'resources.cash', lte: 10}]}; assert.ok(codes(d).includes('CONTRADICTORY_CONDITION'));
+  d = base(); d.chapters[0].nodes[0].choices[0].effects[1].irreversible = true; assert.ok(codes(d).includes('IRREVERSIBLE_CANCELLABLE'));
+  d = base(); d.chapters[1].nodes[0].choices[0].effects.push({id: 'past', kind: 'deferred', atChapter: 'ch1-foundation', delta: {}}); assert.ok(codes(d).includes('DEFERRED_INTO_PAST'));
+  d = base(); d.chapters[0].nodes[0].choices[0].effects[0].delta['resources.ghost'] = 1; assert.ok(codes(d).includes('UNKNOWN_METRIC'));
+  d = base(); d.chapters[1].month = 1; assert.ok(codes(d).includes('NON_MONOTONIC_TIMELINE'));
+  d = base(); d.chapters[0].nodes[1].choices[0].next = 'c3-shock'; assert.ok(codes(d).includes('INVALID_CHAPTER_TRANSITION'));
+});
+
+test('validator: inaccessible states and soft-locks found by exhaustive exploration', () => {
+  let d = base(); d.chapters[0].nodes[0].effects; d.chapters[0].nodes[0].choices[0].effects[0].set = {};
+  // exclusive_contract never set -> flag unused setter + choices requiring it are dead
+  assert.ok(codes(d).includes('FLAG_NEVER_SET'));
+  d = base(); d.chapters[2].nodes[0].choices[3].requires = {flag: 'dependency_crisis'}; d.chapters[2].nodes[0].choices[2].requires = {flag: 'burnout'};
+  const c = codes(d); assert.ok(c.includes('SOFT_LOCK'));
+  d = base(); d.chapters[2].nodes[0].choices[2].requires = {all: [{flag: 'dependency_crisis'}, {flag: 'exit_clause'}]};
+  assert.ok(codes(d).includes('INACCESSIBLE_CHOICE'));
+});
+
+/* ----------------------------- Service-level ----------------------------- */
+const A = {id: 'user-a', organizationId: 'org-1', active: true};
+const B = {id: 'user-b', organizationId: 'org-2', active: true};
+const registry = async (id, v) => id === def.id && v === def.version ? def : null;
+const svc = (repo = memoryCampaignRunRepository(() => new Promise(r => setImmediate(r)))) => ({repo, s: campaignRunService({repository: repo, campaign: registry})});
+
+test('service: client-supplied state is ignored; only whitelisted command fields are stored', async () => {
+  const {repo, s} = svc(); await s.start(A, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  const out = await s.decide(A, 'run1', {...cmd('c1-supplier', 'diversify'), metrics: {'resources.cash': 9999}, flags: {exit_clause: true}, state: {node: 'c3-close'}});
+  assert.equal(out.metrics['resources.cash'], 90); assert.equal(out.node, 'c1-team');
+  assert.deepEqual(Object.keys(repo.rows.get('org-1/run1').commands[0]).sort(), ['assistance', 'choice', 'confidence', 'node', 'reason', 'requestId']);
+});
+
+test('service: multi-tenant isolation (other org and other owner see NOT_FOUND)', async () => {
+  const {s} = svc(); await s.start(A, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  await assert.rejects(s.view(B, 'run1'), /NOT_FOUND/);
+  await assert.rejects(s.decide(B, 'run1', cmd('c1-supplier', 'exclusive')), /NOT_FOUND/);
+  await assert.rejects(s.view({id: 'user-c', organizationId: 'org-1', active: true}, 'run1'), /NOT_FOUND/);
+  await assert.rejects(s.view({...A, active: false}, 'run1'), /FORBIDDEN/);
+  // Same run id in another org is a different, independent row.
+  await s.start(B, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  await s.decide(B, 'run1', cmd('c1-supplier', 'exclusive'));
+  assert.equal((await s.view(A, 'run1')).decisions, 0);
+});
+
+test('service: concurrent conflicting decisions — exactly one wins, no lost update', async () => {
+  const {repo, s} = svc(); await s.start(A, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  const results = await Promise.allSettled([s.decide(A, 'run1', cmd('c1-supplier', 'exclusive', 'ra')), s.decide(A, 'run1', cmd('c1-supplier', 'diversify', 'rb'))]);
+  assert.equal(results.filter(r => r.status === 'fulfilled').length, 1);
+  assert.match(results.find(r => r.status === 'rejected').reason.message, /STALE_DECISION/);
+  const row = repo.rows.get('org-1/run1'); assert.equal(row.revision, 1); assert.equal(row.commands.length, 1);
+});
+
+test('service: concurrent identical retries are idempotent', async () => {
+  const {repo, s} = svc(); await s.start(A, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  const c = cmd('c1-supplier', 'exclusive', 'same');
+  const res = await Promise.all(Array.from({length: 8}, () => s.decide(A, 'run1', c)));
+  assert.equal(res.filter(r => !r.replayed).length, 1);
+  assert.equal(repo.rows.get('org-1/run1').commands.length, 1);
+});
+
+test('service: state recovery rebuilds digest from commands after tampering', async () => {
+  const {repo, s} = svc(); await s.start(A, {id: 'run1', campaignId: def.id, campaignVersion: 1});
+  for (const c of LOCKIN) await s.decide(A, 'run1', c);
+  assert.deepEqual(await s.recover(A, 'run1'), {repaired: false, revision: 4});
+  repo.rows.get('org-1/run1').stateDigest = 'tampered';
+  assert.deepEqual(await s.recover(A, 'run1'), {repaired: true, revision: 5});
+  assert.equal(repo.rows.get('org-1/run1').stateDigest, stateDigest(replayCampaign(def, LOCKIN)));
+  const hist = await s.history(A, 'run1'); assert.ok(hist.entries.some(e => e.event === 'supplier_ultimatum'));
+});
+
+test('service: unknown or corrupt campaign versions fail closed', async () => {
+  const {s} = svc();
+  await assert.rejects(s.start(A, {id: 'r', campaignId: def.id, campaignVersion: 2}), /CAMPAIGN_UNAVAILABLE/);
+  const bad = campaignRunService({repository: memoryCampaignRunRepository(), campaign: async () => ({...base(), chapters: []})});
+  await assert.rejects(bad.start(A, {id: 'r', campaignId: def.id, campaignVersion: 1}), /CAMPAIGN_UNAVAILABLE/);
+});
