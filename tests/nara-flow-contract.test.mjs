@@ -54,7 +54,7 @@ test('The customer can inspect and correct the draft before ticket handoff',()=>
   assert.match(assistant,/Resumen de tu consulta/);
   assert.match(assistant,/createNaraCaseSummary\(turns\)/);
   assert.match(assistant,/summary\.question/);
-  assert.match(assistant,/\[\.\.\.summary\.details\]/);
+  assert.match(src('lib/nara-handoff.mjs'),/details:\[\.\.\.summary\.details\]/);
   assert.match(assistant,/onClick=\{\(\)=>editTurn\(index\)\}/);
   assert.match(assistant,/setTurns\(old=>old\.slice\(0,index\)\)/);
   assert.match(assistant,/questionInput\.current\?\.focus\(\)/);
