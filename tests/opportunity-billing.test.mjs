@@ -38,9 +38,12 @@ test('old subscription events cannot resurrect an expired or canceled newer oppo
  const expired=adapter({old:'sub_newer',currentStatus:'incomplete_expired',currentCreated:200});
  await syncOpportunitySubscription(expired.stripe,expired.admin,sub());
  assert.equal(expired.writes.length,0);
- const missingTimestamp=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:undefined});
+ const missingTimestamp=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:null});
  await syncOpportunitySubscription(missingTimestamp.stripe,missingTimestamp.admin,sub());
  assert.equal(missingTimestamp.writes.length,0,'missing timestamp must fail closed');
+ const sameCreated=adapter({old:'sub_newer',currentStatus:'canceled',currentCreated:100});
+ await syncOpportunitySubscription(sameCreated.stripe,sameCreated.admin,sub());
+ assert.equal(sameCreated.writes.length,0,'equal creation time cannot prove a replacement is newer');
  const genuineReplacement=adapter({old:'sub_older',currentStatus:'canceled',currentCreated:50});
  await syncOpportunitySubscription(genuineReplacement.stripe,genuineReplacement.admin,sub());
  assert.equal(genuineReplacement.writes.length,1,'newly created subscription may replace canceled older subscription');
