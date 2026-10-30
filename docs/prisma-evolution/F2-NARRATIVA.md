@@ -128,6 +128,17 @@ Siembra: `m8-rotation-offer` (si se elige explorar otro puesto), `m12-stretch-go
 
 Corrección de pruebas: el muestreo por hash usaba FNV-1a sin mezcla final y su bit bajo es la paridad de la entrada, así que «una de cada 2» descartó todas las historias en un capítulo. Ahora termina con `fmix32`.
 
+## 3c-septies. Temporada 9 «Crisis reputacional» (mes 9, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Se hace público | una sola crisis, la más grave pendiente, en este orden: `audit-leak` (hallazgo grave del mes 4 filtrado) → `error-pile` (errores silenciosos de los meses 3 y 5) → `vendor-strikes-back` (se culpó en público a Vela en el mes 6). Sin ganchos: `external-cause`, una crisis que no es culpa de Nexo pero hay que gestionar bien | admin `speak-yourself` |
+| C2 Contención | `reputation_damaged` y `fear_climate` empeoran el arranque | empleado `frontline`; TL/admin `compensation` |
+| C3 Cambiar el proceso | aviso temprano o protocolo de comunicación | admin `big-reform` |
+
+Decisión de diseño: si hay varios ganchos de crisis, sólo se vive el primero y los demás se dan por absorbidos en esa misma crisis (`resolveHooks` de los tres). Así se evitan tres crisis seguidas en un mismo capítulo.
+Siembra: `m10-crisis-cost`, `m11-post-crisis-change`.
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -162,7 +173,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 8 están implementados**; los meses 9–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 9 están implementados**; los meses 10–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -174,7 +185,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 6 | Dependencias cruzadas | coordinate | implementado |
 | 7 | Revisión semestral y reflexión | demonstrate | implementado |
 | 8 | Explorar otro puesto | explore | implementado |
-| 9 | Crisis reputacional | consequences | planificado |
+| 9 | Crisis reputacional | consequences | implementado |
 | 10 | Presupuesto del año siguiente | prioritize | planificado |
 | 11 | Liderar el cambio | execute | planificado |
 | 12 | Trayectoria integrada | demonstrate | planificado |
@@ -186,7 +197,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 9–12.
+- Contenido jugable de los meses 10–12.
 - Pantalla para el modo exploración (hoy sólo API y servicio).
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
@@ -201,6 +212,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–8 implementados y probados (7 de 11) | 19 % |
+| Contenido meses 2–12 | 30 % | meses 2–9 implementados y probados (8 de 11) | 22 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **83 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: **+3 %**) |
+| **Total** | 100 % | | **86 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: **+3 %**) |

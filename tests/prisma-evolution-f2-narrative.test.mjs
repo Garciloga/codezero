@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8,9]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -245,7 +245,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=9),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=10),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -422,4 +422,17 @@ test('exploration: same world, other perspective, read-only and never the own ro
   await svc.explore('ex','u','pe-s01-c1','team_leader',[]);
   assert.equal((await repo.load('ex')).revision,rev);
   await assert.rejects(svc.explore('ex','other','pe-s01-c1','team_leader',[]),/ATTEMPT_NOT_FOUND/);
+});
+
+test('season 9: the crisis is the one each history made likely',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  const i=PRISMA_ARC.findIndex(c=>c.key==='pe-s09-c1');
+  for(const n of ['audit-leak','error-pile','vendor-strikes-back','external-cause'])
+    assert.ok(all.some(r=>r.visited.includes('pe-s09-c1:'+n)),'never reached '+n);
+  for(const r of all){
+    const prior=new Set(r.visited.slice(0,r.visited.findIndex(v=>v.startsWith('pe-s09-c1:'))));
+    const severe=r.runs.slice(0,i).some(run=>run.commands.some(c=>['minimal-answer','stick-to-story'].includes(c.choice)));
+    if(r.visited.includes('pe-s09-c1:external-cause'))assert.ok(!severe,'a history with a severe hidden finding cannot get a blameless crisis');
+    assert.ok(prior.size>0);
+  }
 });

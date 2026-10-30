@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–8 are implemented (seasons 01–08). Months 9–12 are PLANNED content:
+ * Months 1–9 are implemented (seasons 01–09). Months 10–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -65,15 +65,15 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
   m({month:8, title:'Explorar otro puesto', status:'implemented', seasonId:'pe-s08-explorar', chapterKeys:['pe-s08-c1','pe-s08-c2','pe-s08-c3'], legacyStage:'explore',
     competencies:['transferencia de criterio','empatía de rol'], keyDecisions:['jugar la temporada 1 desde otro puesto en modo exploración'], consequences:['comparación autorizada entre perspectivas'],
     consumesHooks:['m8-rotation-offer'], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
-  m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
+  m({month:9, title:'Crisis reputacional', status:'implemented', seasonId:'pe-s09-crisis', chapterKeys:['pe-s09-c1','pe-s09-c2','pe-s09-c3'], legacyStage:'consequences',
     competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
     consumesHooks:['m9-reputation-leak','m9-silent-errors','m9-partner-blame'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
   m({month:10, title:'Presupuesto del año siguiente', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
     competencies:['finanzas para no financieros','argumentación'], keyDecisions:['qué iniciativas financiar con recursos limitados'], consequences:['capacidad del año 2'],
-    consumesHooks:['m10-expansion-budget','m10-vendor-contract'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
+    consumesHooks:['m10-expansion-budget','m10-vendor-contract','m10-crisis-cost'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
   m({month:11, title:'Liderar el cambio', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
     competencies:['gestión del cambio','influencia'], keyDecisions:['cómo introducir un nuevo proceso con resistencia'], consequences:['adopción','clima del equipo'],
-    consumesHooks:['m11-control-fatigue'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
+    consumesHooks:['m11-control-fatigue','m11-post-crisis-change'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
   m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
     competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
     consumesHooks:['m12-stretch-goal','m12-role-insight'], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
@@ -105,4 +105,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s08-c1': {version:1, fingerprint:'3432bf9c'},
   'pe-s08-c2': {version:1, fingerprint:'96993da4'},
   'pe-s08-c3': {version:1, fingerprint:'babe80a0'},
+  'pe-s09-c1': {version:1, fingerprint:'55c8ce82'},
+  'pe-s09-c2': {version:1, fingerprint:'b1943e3d'},
+  'pe-s09-c3': {version:1, fingerprint:'2249571f'},
 });
