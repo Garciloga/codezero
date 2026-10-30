@@ -72,7 +72,20 @@ Desde el mes 3 la prueba de continuidad usa una muestra determinista de hasta 6 
 
 ## 3d. Servicio de aplicación (preparación de integración)
 
-`season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas. **No hay ruta HTTP, UI ni tabla Supabase todavía.**
+`season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas.
+
+## 3e. Integración en la app (desactivada por defecto)
+
+| Pieza | Archivo | Estado |
+|---|---|---|
+| Interruptor | `CODEZERO_PRISMA_SEASONS=1` **y** Detroid habilitado | sin la variable, ruta y página responden 404 |
+| Sesión | `lib/prisma-evolution/narrative/server.ts` reutiliza `personalDetroidSession()` | mismos requisitos de autenticación y entitlement; no crea permisos nuevos |
+| API | `app/api/prisma-evolution/season/route.ts` (`GET ?id=`, `POST start/decide`) | decodificación estricta, rate limit, errores sin detalles internos |
+| Persistencia | `supabase-season-repository.ts` + `docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql` | migración en **borrador**, fuera de `supabase/migrations`; sólo `service_role` |
+| Pantalla | `app/detroid/temporadas/` + `app/components/prisma-evolution/season-player.tsx` | perspectiva, experiencia, consentimiento de comparación, razón y confianza por decisión, reflexión al cerrar capítulo; objetivos táctiles de 48 px, una columna en móvil, tokens Orbit X |
+
+La perspectiva elegida (empleado, Team Leader, administrador) es narrativa: no cambia permisos ni puesto real.
+Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas rutas, pruebas con un RPC falso. **No verificado:** migración en una base QA, flujo autenticado en navegador, dispositivo Android.
 
 ## 4. Reflexión y comparación
 
@@ -110,7 +123,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 
 ## 8. Pendiente (no declarado como terminado)
 
-- Integración en UI/API (`/detroid/experiencia`) y persistencia en Supabase de `SeasonAttempt`: **no implementada**.
+- Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
 - Contenido jugable de los meses 4–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
@@ -126,5 +139,5 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
 | Contenido meses 2–12 | 30 % | meses 2–3 implementados y probados (2 de 11) | 5 % |
-| Integración UI/API/persistencia | 15 % | servicio + puerto de persistencia probados; sin ruta, UI ni tabla | 4 % |
-| **Total** | 100 % | | **63 %** (entrega 1: +54 %; entrega 2: +3 %; entrega 3: **+6 %**) |
+| Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
+| **Total** | 100 % | | **69 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: **+6 %**) |
