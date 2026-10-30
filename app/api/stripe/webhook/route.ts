@@ -104,6 +104,7 @@ async function handlePOST(req: Request) {
         if(reservationId){
           const seatOwner=session.metadata?.user_id;
           const orderId=session.metadata?.garciloga_seat_order;
+          if(!seatOwner||!orderId)throw Error('SEAT_DISCOUNT_METADATA_MISSING');
           const lookup=await admin.from('company_seat_orders').select('id,requester_id,stripe_subscription_id')
             .eq('id',orderId).maybeSingle();
           const actualCustomer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
