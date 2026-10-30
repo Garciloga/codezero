@@ -19,7 +19,7 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
       const raw=sessionStorage.getItem(NARA_TICKET_DRAFT_KEY);
       if(!raw)return;
       sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY);
-      const draft=parseNaraTicketDraft(raw,userId);
+      const draft=parseNaraTicketDraft(raw, userId);
       if(!draft)return;
       setSubject(draft.subject);
       setDescription(draft.description);
