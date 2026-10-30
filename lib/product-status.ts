@@ -2,9 +2,9 @@
 export const PRODUCT_STATUS_DATE = '2026-10-25';
 export const PRODUCT_BASELINE = '6ab85c62';
 export const PRODUCT_AUDIENCES = [
-  {title:'Aprende por tu cuenta',text:'Elige un puesto, identifica qué reforzar, practica casos y reúne evidencias de aprendizaje a tu ritmo.',href:'/programas'},
-  {title:'Desarrolla a tu equipo',text:'Organiza integrantes, consulta avances y revisa entregables dentro de los permisos de cada organización.',href:'/companies'},
-  {title:'Refuerza competencias por puesto',text:'Compara nueve temarios públicos y reconoce los procesos, decisiones y proyectos de cada profesión.',href:'/ruta'},
+  {title:'Aprende por tu cuenta',text:'Explora un puesto, toma decisiones en escenarios simulados, observa consecuencias y reúne evidencias para fortalecer tu criterio a tu ritmo.',href:'/programas'},
+  {title:'Desarrolla a tu equipo',text:'Gana visibilidad del avance individual y por equipo, identifica competencias y necesidades de refuerzo y consulta entregables con acceso autorizado.',href:'/companies'},
+  {title:'Refuerza competencias por puesto',text:'Contrasta nueve temarios públicos, procesos, decisiones y proyectos; aprende de sus riesgos y consecuencias simuladas.',href:'/ruta'},
 ] as const;
 export const RELEASE_TRACKS = [
   {id:'RV-1',title:'Experiencia y navegación',current:'Inicio y navegación adaptable, marca renovada, contraste y soporte actualizados en la web y el contenido conectado de Android.',next:'Validar el recorrido completo por perfil y revisar accesibilidad en dispositivos reales.'},
