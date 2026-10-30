@@ -34,8 +34,8 @@ export async function prepareOwnerAmendment(p:Props):Promise<PreparedAmendment|n
     p.subscription.collection_method!=='charge_automatically')return null;
  if(p.quantity<1||!Number.isSafeInteger(p.quantity))return null;
  if(p.subscription.discounts?.length||p.currentItem.discounts?.length)return null;
- if(p.subscription.automatic_tax.enabled||p.subscription.default_tax_rates.length||
-    p.currentItem.tax_rates.length)return null;
+ if(p.subscription.automatic_tax.enabled||(p.subscription.default_tax_rates?.length??0)||
+    (p.currentItem.tax_rates?.length??0))return null;
  const eligibility=await eligibleDiscount(p.admin,p.userClient,p.actorId,p.plan,p.purpose);
  if(!eligibility.ok)throw Error(eligibility.error);
  if(!eligibility.discount)return null;
