@@ -3,6 +3,7 @@ import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib
 import {observeOperation} from "../../../../lib/operation-observability";
 import Stripe from "stripe";
 import {syncSeatSubscription} from '../../../../lib/seat-billing';
+import {assertPaidSeatCheckoutActivation} from '../../../../lib/seat-checkout-activation.mjs';
 import {cancellationAction} from '../../../../lib/cancellation-history';
 import { classifySubscription } from "../../../../lib/subscription-classification";
 import { headers } from "next/headers";
@@ -98,6 +99,21 @@ async function handlePOST(req: Request) {
         if (!subscriptionId) throw Error('SEAT_SUBSCRIPTION_MISSING');
         const subscription=await stripe.subscriptions.retrieve(subscriptionId);
         const seatSynced=await syncSeatSubscription(stripe,subscription);
+        if(!seatSynced)throw Error('SEAT_CHECKOUT_ORDER_NOT_FOUND');
+        // A successful RPC invocation is not proof of an activated organization.
+        // Read back both the order and its contract for EVERY paid seat Checkout,
+        // including purchases that did not use a discount.
+        const orderId=session.metadata.garciloga_seat_order;
+        const {data:paidOrder,error:paidOrderError}=await admin.from('company_seat_orders')
+          .select('id,requester_id,organization_id,stripe_subscription_id,stripe_customer_id,status')
+          .eq('id',orderId).maybeSingle();
+        if(paidOrderError||!paidOrder?.organization_id)
+          throw Error('SEAT_CHECKOUT_ORDER_NOT_ACTIVATED');
+        const {data:paidContract,error:paidContractError}=await admin.from('organization_contracts')
+          .select('organization_id,reference,active')
+          .eq('organization_id',paidOrder.organization_id).maybeSingle();
+        if(paidContractError)throw Error('SEAT_CHECKOUT_CONTRACT_READ_FAILED');
+        assertPaidSeatCheckoutActivation(session,subscription,paidOrder,paidContract);
         // Only the signed, paid seat Checkout event can consume a discount.
         // Verify actual owner, subscription and Stripe mode, never metadata alone.
         const reservationId=session.metadata?.p0_discount_reservation_id;
