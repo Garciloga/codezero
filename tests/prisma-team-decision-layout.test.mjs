@@ -1,17 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {syntheticSevenMonthMap} from '../lib/detroid/team-decision-map.ts';
-import {teamDecisionLayout} from '../app/components/prisma-team-decision-map/team-decision-layout.ts';
+import {syntheticPlannedMonthsMap} from '../lib/detroid/team-decision-map.ts';
+import {teamDecisionLayout,windowTeamDecisionMap} from '../app/components/prisma-team-decision-map/team-decision-layout.ts';
 
-test('seven months occupy seven columns while 22 decisions stack by month',()=>{
+test('twelve authored months fill twelve columns with 36 decisions',()=>{
  const snapshot=syntheticSevenMonthMap();
  const graph=teamDecisionLayout(snapshot);
- assert.equal(graph.columns.length,7);
- assert.deepEqual(graph.columns.map(column=>column.decisions),[3,3,3,3,3,3,4]);
- assert.equal(graph.positions.size,22);
- assert.equal(graph.silhouettes.length,44);
+ assert.equal(graph.columns.length,12);
+ assert.deepEqual(graph.columns.map(column=>column.decisions),Array(12).fill(3));
+ assert.equal(graph.positions.size,36);
+ assert.equal(graph.silhouettes.length,72);
  assert.equal(graph.columns[0].firstIndex,0);
- assert.equal(graph.columns[6].firstIndex,18);
+ assert.equal(graph.columns[11].firstIndex,33);
  const first=graph.positions.get(snapshot.realNodes[0].id);
  const second=graph.positions.get(snapshot.realNodes[1].id);
  const fourth=graph.positions.get(snapshot.realNodes[3].id);
