@@ -40,7 +40,7 @@ test('invoice receipts are visible in the finance ledger and monthly expense das
  assert.match(ledger,/entries\/with-document/);
  assert.match(ledger,/Ver factura/);
  assert.match(ledger,/finance_documents/);
- assert.match(finops,/Gastos contabilizados este mes/);
+ assert.match(finops,/Gastos realizados este mes/);
  assert.match(finops,/finance_entries/);
  assert.match(finops,/eq\('status','confirmed'\)/);
 });
