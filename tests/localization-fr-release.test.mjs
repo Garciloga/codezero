@@ -8,7 +8,7 @@ const read = name => JSON.parse(fs.readFileSync(new URL('../lib/localization/' +
 const corrections = read('fr-quality-corrections');
 const catalogs = ['ui', 'server', 'curriculum', 'home', 'technical', 'client-extension', 'social', 'mixed', 'suggestions', 'complete', 'extension'].map(kind => read('fr-' + kind));
 const sourceKeys = new Set(catalogs.flatMap(catalog => Object.keys(catalog)));
-const placeholders = value => (value.match(/\\{[\\w]+\\}/g) ?? []).sort();
+const placeholders = value => (value.match(/\{[\w]+\}/g) ?? []).sort();
 
 test('French editorial corrections cover actual catalog entries and preserve interpolation contracts', () => {
   assert.ok(Object.keys(corrections).length >= 60);
@@ -27,11 +27,11 @@ test('French locale is released without accidentally publishing English', () => 
   assert.equal(isLocaleBeta('en'), true);
   assert.equal(isLocaleBeta('pt'), false);
   const selector = fs.readFileSync(new URL('../app/components/localization/language-selector.tsx', import.meta.url), 'utf8');
-  assert.match(selector, /isLocaleBeta\\(value\\)/);
-  assert.match(selector, /isLocaleBeta\\(locale\\)/);
+  assert.match(selector, /isLocaleBeta\(value\)/);
+  assert.match(selector, /isLocaleBeta\(locale\)/);
   const server = fs.readFileSync(new URL('../lib/localization/server.ts', import.meta.url), 'utf8');
-  assert.match(server, /fr-quality-corrections\\.json/);
-  assert.match(server, /locale === 'fr' \\? frenchQuality : \\{\\}/);
+  assert.match(server, /fr-quality-corrections\.json/);
+  assert.match(server, /locale === 'fr' \? frenchQuality : \{\}/);
 });
 
 test('French correction layer is applied after generic catalogs and preserves code literals', () => {
