@@ -55,3 +55,11 @@ export const EDITORIAL_APPROVALS: readonly EditorialApproval[] = Object.freeze([
     ],
   },
 ]);
+
+/**
+ * Translation approvals. The fingerprint covers the whole overlay (chapter strings
+ * and generated-text unknowns); any edit to the English needs a new approval.
+ */
+export const TRANSLATION_APPROVALS: readonly Readonly<{locale: 'en'; date: string; approver: string; fingerprint: string}>[] = Object.freeze([
+  {locale: 'en', date: '2026-10-30', approver: 'Propietario del producto Garciloga (aprobación explícita en la sesión de desarrollo de Frente 2)', fingerprint: '1cb891ef'},
+]);

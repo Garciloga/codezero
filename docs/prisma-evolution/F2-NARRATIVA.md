@@ -183,7 +183,7 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 - La traducción vive **fuera** de los capítulos aprobados: traducir no cambia el texto es-MX ni su huella editorial.
 - El identificador de variante ya no depende del texto (sólo de la estructura), así que un mismo intento se reproduce igual en español y en inglés.
 - También en inglés: la reflexión, la revisión semestral y la anual, la pantalla de juego y la de exploración. El servidor elige el idioma con `localeContext()` del usuario.
-- **Estado editorial: `in_review`.** El inglés no se sirve hasta que se apruebe (`servedLocale` devuelve es-MX). Para publicarlo basta pasar `EN_OVERLAY.status` a `approved` o `published`.
+- **Estado editorial: `published`.** El propietario del producto aprobó el inglés el 2026-10-30. La aprobación queda en `TRANSLATION_APPROVALS` con la huella de toda la traducción; cualquier cambio posterior rompe la prueba hasta registrar una nueva aprobación. Portugués y francés siguen mostrando es-MX.
 - Corrección de paso: la recomendación en español mostraba el identificador interno de la dimensión (`customer`); ahora muestra «cliente», «ética», etc.
 
 ## 3f. Registro de versiones históricas
@@ -254,7 +254,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Activar `CODEZERO_PRISMA_SEASONS=1` en el entorno QA y probar el flujo autenticado en navegador y Android.
-- Revisión editorial humana de la traducción al inglés (hoy `in_review`).
 
 ## 9. Avance del frente (verificable)
 
@@ -263,7 +262,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Contrato narrativo + compilador sobre motor F1 | 15 % | implementado y probado | 15 % |
 | Temporada vertical (3 capítulos, rutas, eventos condicionales) | 20 % | implementado y probado | 20 % |
 | Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
-| Controles editoriales, versionado (incluido registro histórico), localización | 7 % | implementado y probado; inglés al 100 %, pendiente de aprobación | 7 % |
+| Controles editoriales, versionado (incluido registro histórico), localización | 7 % | implementado y probado; inglés al 100 % y aprobado | 7 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
 | Contenido meses 2–12 | 30 % | meses 2–12 implementados y probados (11 de 11) | 30 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantallas, navegación, adaptador; migración aplicada y verificada en QA | 14 % |

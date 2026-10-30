@@ -540,8 +540,13 @@ test('English reflection, semester and year texts are generated in English',()=>
   assert.ok(yearReview(played,'en').observations.length>0);
 });
 
-test('English is only served once its translation is editorially approved',()=>{
-  assert.equal(EN_OVERLAY.status,'in_review');
-  assert.equal(servedLocale('en'),'es-MX');
+test('English is served because its exact translation was approved',async()=>{
+  const {TRANSLATION_APPROVALS}=await import('../lib/prisma-evolution/narrative/editorial-approvals.ts');
+  const {contentHash}=await import('../lib/prisma-evolution/narrative/compiler.ts');
+  assert.equal(EN_OVERLAY.status,'published');
+  const approved=TRANSLATION_APPROVALS.find(a=>a.locale==='en');
+  assert.equal(contentHash({chapters:EN_OVERLAY.chapters,unknowns:EN_UNKNOWNS}),approved.fingerprint,'English changed after approval: record a new approval');
+  assert.equal(servedLocale('en'),'en');
   assert.equal(servedLocale('es'),'es-MX');
+  assert.equal(servedLocale('pt'),'es-MX');
 });
