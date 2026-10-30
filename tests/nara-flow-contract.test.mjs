@@ -85,7 +85,7 @@ test('Potential sensitive data cannot be copied to a new ticket via Nara',()=>{
   assert.match(assistant,/privacyWarnings.length>0\)return/);
   assert.match(assistant,/role="alert"/);
   assert.match(assistant,/Abrir ticket vacío, sin copiar el chat/);
-  assert.match(assistant,/Usa «Corregir» en el resumen/);
+  assert.match(assistant,/desmarca cualquier detalle que no quieras compartir/);
 });
 
 test('Empty ticket navigation destroys any stale local draft',()=>{
