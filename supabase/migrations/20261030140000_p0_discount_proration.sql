@@ -102,7 +102,7 @@ grant execute on function public.p0_discount_adjustment_reserve(uuid,uuid,uuid,t
 create or replace function public.p0_discount_adjustment_capture(
  p_reservation_id uuid,p_actor uuid,p_invoice_id text,p_subscription_id text,p_credit bigint
 ) returns boolean language plpgsql security invoker set search_path='' as $$
-declare known public.p0_discount_adjustments%rowtype; a public.p0_discount_adjustments%rowtype;
+declare known public.p0_discount_adjustments%rowtype; a public.p0_discount_adjustments%rowtype; changes integer;
 begin
  if p_reservation_id is null or p_actor is null or p_invoice_id !~ '^in_[A-Za-z0-9_]{8,128}$'
    or p_subscription_id !~ '^sub_[A-Za-z0-9_]{8,128}$' or p_credit is null or p_credit<=0
@@ -118,8 +118,9 @@ begin
   raise exception 'INVOICE_CONFLICT' using errcode='23505'; end if;
  if a.status='released' then raise exception 'RESERVATION_RELEASED' using errcode='42501'; end if;
  update public.p0_discount_adjustments set status='captured',stripe_invoice_id=p_invoice_id,updated_at=clock_timestamp() where id=a.id;
- update public.p0_discount_grants set redemptions=redemptions+1,updated_at=now()
-  where id=a.grant_id and (max_redemptions is null or redemptions<max_redemptions);
+ update public.p0_discount_grants set redemptions=redemptions+1,updated_at=now() where id=a.grant_id;
+ get diagnostics changes=row_count;
+ if changes<>1 then raise exception 'CAPTURE_FAILED' using errcode='P0001'; end if;
  return true;
 end;$$;
 revoke all on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) from public,anon,authenticated;
