@@ -12,7 +12,7 @@ const sourceKeys = new Set(
       return Array.isArray(source) ? source : Object.values(source);
     })
 );
-const tokens = value => (value.match(/\\{[A-Za-z_0-9]+\\}/g) ?? []).sort();
+const tokens = value => (value.match(/\{[A-Za-z_0-9]+\}/g) ?? []).sort();
 
 test('pt-BR corrections cover authored copy without changing placeholders or identifiers', () => {
   assert.ok(Object.keys(corrections).length >= 40);
@@ -21,8 +21,8 @@ test('pt-BR corrections cover authored copy without changing placeholders or ide
     assert.ok(typeof target === 'string' && target.trim(), 'empty pt-BR text: ' + source);
     assert.notEqual(source, target, 'untranslated Spanish: ' + source);
     assert.deepEqual(tokens(target), tokens(source), 'changed placeholder: ' + source);
-    assert.deepEqual(target.match(/\\b\\d+\\b/g) ?? [], source.match(/\\b\\d+\\b/g) ?? [], 'changed number: ' + source);
-    for (const literal of source.match(/`[^`]*`|\\bcan_[a-z_]+\\b/g) ?? []) {
+    assert.deepEqual(target.match(/\b\d+\b/g) ?? [], source.match(/\b\d+\b/g) ?? [], 'changed number: ' + source);
+    for (const literal of source.match(/`[^`]*`|\bcan_[a-z_]+\b/g) ?? []) {
       assert.ok(target.includes(literal), 'changed literal ' + literal);
     }
     if (source.startsWith('SELECT ')) {
@@ -37,14 +37,14 @@ test('pt-BR corrections are merged last in server, curriculum and scoped client 
   const name = 'pt-br-release-overrides.json';
   assert.ok(server.includes(name));
   assert.ok(sections.includes(name));
-  assert.match(server, /locale === 'pt' \\? \\(await import\\('\.\\/pt-br-release-overrides\\.json'\\)\\)/);
-  assert.match(sections, /if\\(locale==='pt'\\)Object\\.assign\\(full,/);
+  assert.match(server, /locale === 'pt' \? \(await import\('\.\/pt-br-release-overrides\.json'\)\)/);
+  assert.match(sections, /if\(locale==='pt'\)Object\.assign\(full,/);
 });
 
 test('Portuguese is no longer tagged beta; English and French remain beta', () => {
   const selector = read('app/components/localization/language-selector.tsx');
   assert.doesNotMatch(selector, /Tradução beta/);
-  assert.match(selector, /value==='en'\\|\\|value==='fr'\\?' \\(beta\\)'/);
-  assert.match(selector, /\\(locale==='en'\\|\\|locale==='fr'\\)\\&\\&<small/);
-  assert.match(selector, /pt: \\{ label: 'Idioma'/);
+  assert.match(selector, /value==='en'\|\|value==='fr'\?' \(beta\)'/);
+  assert.match(selector, /\(locale==='en'\|\|locale==='fr'\)\&\&<small/);
+  assert.match(selector, /pt: \{ label: 'Idioma'/);
 });
