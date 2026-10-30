@@ -39,3 +39,9 @@
 .status{display:block;margin-top:3px}.conversation{padding:10px;max-height:55dvh}
 .inputRow{flex-direction:column}.submit{min-height:44px;width:100%}}
 @media(prefers-reduced-motion:reduce){.brand{box-shadow:none}}
+
+.exchange {display:contents}
+.articles {display:grid;gap:10px;margin:8px 0}
+.hint {padding:9px 11px;border-radius:11px;background:color-mix(in srgb,var(--vivo-primary,#087d60) 8%,var(--vivo-surface,#fff));font-size:12px}
+.restart {border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 26%,transparent);background:transparent;color:var(--vivo-text,#142c26);padding:11px 15px;border-radius:12px;font:inherit;font-size:13px;cursor:pointer;font-weight:700}
+.panel :is(a,button,input,select,textarea):focus-visible {outline:3px solid #21b98d;outline-offset:3px}

@@ -46,23 +46,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
           <input type="hidden" name="request_id" value={randomUUID()} />
           <input type="hidden" name="original_query" value={q} />
 
-          <label htmlFor="ticket-category"><b>Categoría</b></label>
-          <select id="ticket-category" name="category" defaultValue="tecnico" style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}}>
-            <option value="cuenta">Cuenta y acceso</option>
-            <option value="aprendizaje">Aprendizaje y progreso</option>
-            <option value="facturacion">Planes y facturación</option>
-            <option value="tutor_ia">Tutor IA</option>
-            <option value="certificado">Certificado</option>
-            <option value="privacidad">Privacidad y datos</option>
-            <option value="tecnico">Problema técnico</option>
-            <option value="otro">Otro</option>
-          </select>
-          <label htmlFor="ticket-module"><b>¿Qué módulo presenta el problema?</b></label>
-          <select id="ticket-module" name="affected_module" required defaultValue="" style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}}>
-            <option value="" disabled>Selecciona el módulo afectado</option>
-            {SUPPORT_MODULES.map(module => <option key={module.id} value={module.id}>{module.label}</option>)}
-          </select>
-          <NaraTicketFields userId={user.id} />
+          <NaraTicketFields userId={user.id} modules={SUPPORT_MODULES} />
           <label htmlFor="ticket-evidence"><b>Captura de pantalla (opcional)</b></label>
           <input id="ticket-evidence" name="evidence" type="file" accept="image/png,image/jpeg,image/webp" style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
           <p className="muted" style={{fontSize:13}}>JPG, PNG o WebP hasta 2 MiB. No incluyas contraseñas, datos sensibles ni información confidencial en el texto o la imagen.</p>

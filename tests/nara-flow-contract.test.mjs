@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 const src=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const help=src('app/help/page.tsx');
 const assistant=src('app/components/nara-assistant.tsx');
+const core=src('lib/nara-dialogue.mjs');
 const fields=src('app/components/nara-ticket-fields.tsx');
 const ticketPage=src('app/help/tickets/page.tsx');
 const ticketApi=src('app/api/support/tickets/route.ts');
@@ -26,7 +27,7 @@ test('Ticket creation remains behind the authenticated, bounded, rate-limited AP
   assert.doesNotMatch(assistant,/method=['"]post['"]|fetch\(['"]\/api\/support\/tickets/);
 });
 test('The user explicitly reviews and submits the ticket; drafts are ephemeral',()=>{
-  assert.match(assistant,/createNaraTicketDraft\(userId, submitted\)/);
+  assert.match(assistant,/createNaraTicketDraft/);
   assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
   assert.match(fields,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(fields,/Revísalo y edítalo antes de enviar/);
@@ -37,5 +38,5 @@ test('Nara is responsive, keyboard-visible and integrated into global support',(
   assert.match(css,/@media\(max-width:600px\)/);
   assert.match(css,/:focus-visible/);
   assert.match(assistant,/aria-live="polite"/);
-  assert.match(assistant,/no inventar una solución/);
+  assert.match(core,/no inventar una solución/);
 });

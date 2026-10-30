@@ -1,0 +1,28 @@
+# Nara 0.2 — conversaciones guiadas
+
+**Rama:** feat/nara-02-guided-conversation-20261030  
+**Dependencia:** Nara 0.1 (PR #327); este PR se compara contra esa rama, NO directamente contra main.
+
+## Capacidades
+- Conversación guiada de hasta cuatro mensajes del usuario, con preguntas de diagnóstico específicas por etapa.
+- Respuestas provenientes solo de la base pública de FAQs existentes (sin IA generativa).
+- Clasificación orientativa de tickets según señales conocidas de Garciloga: cuenta, facturación, Android, certificados, tutor, academia, equipos y Prisma.
+- Resumen de consulta y detalles en un borrador local que el usuario revisa, corrige y envía explícitamente desde /help/tickets.
+- Conserva enlace a historial de tickets existente; no lee estados de tickets en el asistente.
+- Nueva consulta elimina el historial del estado React; salir/recargar también lo descarta.
+- Interfaz responsive usando el diseño de Nara 0.1, adaptable a PC/Android.
+
+## Salvaguardas
+- No se guardan conversaciones en la base ni se envían a proveedores externos.
+- Ninguna lectura administrativa ni cruce entre empresas.
+- El borrador usa sessionStorage, está asociado a userId, es de un solo uso y caduca a los 20 minutos.
+- Las clasificaciones no conceden permisos, son editables y pasan validación en el API de soporte existente.
+- No hay cambios de SQL, RLS, claves, planes o Stripe.
+- Nunca confirmar que el ticket quedó creado hasta que el servidor lo confirme.
+- Los usuarios no autenticados deben iniciar sesión para abrir un ticket.
+
+## Pruebas
+- node --test tests/nara-dialogue.test.mjs tests/nara-02-ticket.test.mjs
+- npm run test:nara (incluye contratos anteriores)
+- npm run build en Vercel preview
+- Pendiente: QA de navegadores/móviles y pruebas end-to-end con usuarios de empresas distintas. El PR permanece draft hasta completar la revisión.
