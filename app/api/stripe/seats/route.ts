@@ -3,7 +3,9 @@ import {createHash} from 'node:crypto';
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {getServerUser,createServerSupabase} from '../../../../lib/supabase-server';
-import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
+import {trustedWorkspaceMutation,isUuid,workspaceSandboxEnabled,workspaceProductionEnabled} from '../../../../lib/workspace-sandbox';
+import {eligibleDiscount} from '../../../../lib/p0/discount-eligibility-server';
+import {assertCheckoutCoupon} from '../../../../lib/p0/checkout-coupon-guard.mjs';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';
@@ -49,9 +51,42 @@ export async function POST(req:Request){
   const previous=await admin.from('company_seat_orders').select('id,requester_id,requested_seats,plan_name,company_name').eq('id',request).maybeSingle();if(previous.error)throw previous.error;
   if(previous.data){if(previous.data.requester_id!==user.id||previous.data.requested_seats!==seats||previous.data.plan_name!==plan||previous.data.company_name!==name)return NextResponse.json({error:'INVALID_REQUEST'},{status:409});}
   else{const insert=await admin.from('company_seat_orders').insert({id:request,requester_id:user.id,company_name:name,plan_name:plan,requested_seats:seats,stripe_customer_id:profile.stripe_customer_id});if(insert.error)throw insert.error;}
-  const metadata={user_id:user.id,plan_name:plan,billing_currency:currency,garciloga_seat_order:request,payment_authorization_confirmed:'true',permissions_acknowledged:'true'};
+  // A seat subscription starts with one owner-approved, single-use grant; it
+  // cannot be chosen by the customer. Stripe Live deliberately remains excluded.
+  let discount: {grantId:string;couponId:string;reservationId:string}|null=null;
+  const discountEnabled=(workspaceSandboxEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_CHECKOUT==='1'&&process.env.STRIPE_SECRET_KEY?.startsWith('sk_test_'))||
+    (currency==='mxn'&&workspaceProductionEnabled()&&process.env.GARCILOGA_P0_DISCOUNT_OWNER==='1'&&
+      process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT==='1'&&process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_'));
+  if(discountEnabled){
+   const eligibility=await eligibleDiscount(admin,supabase,user.id,plan as 'starter'|'pro');
+   if(!eligibility.ok)return NextResponse.json({error:eligibility.error},{status:eligibility.status});
+   if(eligibility.discount){
+    const selected=eligibility.discount;
+    try{assertCheckoutCoupon({
+      discount:selected,coupon:await stripe.coupons.retrieve(selected.couponId),
+      price,live:process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true,
+      nowSeconds:Math.floor(Date.now()/1000),
+    });}
+    catch{return NextResponse.json({error:'DISCOUNT_COUPON_MISMATCH'},{status:409});}
+    const reserved=await admin.rpc('p0_discount_reserve_checkout',{p_actor:user.id,p_grant_id:selected.grantId,p_checkout_request_id:request,p_plan:plan});
+    if(reserved.error||typeof reserved.data!=='string')return NextResponse.json({error:'DISCOUNT_NOT_AVAILABLE'},{status:409});
+    discount={grantId:selected.grantId,couponId:selected.couponId,reservationId:reserved.data};
+   }
+  }
+  const metadata={user_id:user.id,plan_name:plan,billing_currency:currency,garciloga_seat_order:request,payment_authorization_confirmed:'true',permissions_acknowledged:'true',
+   ...(discount?{p0_discount_grant_id:discount.grantId,p0_discount_reservation_id:discount.reservationId}:{})};
   const suffix=Array.from(createHash('sha256').update(request).digest().subarray(0,8),n=>String.fromCharCode(97+n%26)).join('');
-  const checkout=await stripe.checkout.sessions.create({integration_identifier:'garciloga-seats-'+suffix,mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],...(profile.stripe_customer_id?{customer:profile.stripe_customer_id}:{customer_email:user.email}),client_reference_id:user.id,metadata,subscription_data:{metadata},success_url:base+'/teams?seats=processing',cancel_url:base+'/teams/seats?checkout=cancelled'},{idempotencyKey:'garciloga-seat-checkout-'+request});
+  let checkout:Stripe.Checkout.Session;
+  try{
+   checkout=await stripe.checkout.sessions.create({integration_identifier:'garciloga-seats-'+suffix,mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],
+    ...(profile.stripe_customer_id?{customer:profile.stripe_customer_id}:{customer_email:user.email}),
+    client_reference_id:user.id,metadata,subscription_data:{metadata},
+    ...(discount?{discounts:[{coupon:discount.couponId}],expires_at:Math.floor(Date.now()/1000)+30*60}:{}),
+    success_url:base+'/teams?seats=processing',cancel_url:base+'/teams/seats?checkout=cancelled'},{idempotencyKey:'garciloga-seat-checkout-'+request});
+  }catch(e){
+   if(discount){const released=await admin.rpc('p0_discount_release_checkout',{p_actor:user.id,p_checkout_request_id:request});if(released.error)throw released.error;}
+   throw e;
+  }
   return NextResponse.json({url:checkout.url});
  }catch{return NextResponse.json({error:'SEAT_CHECKOUT_FAILED'},{status:409});}
 }
