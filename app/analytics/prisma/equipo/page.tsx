@@ -1,6 +1,8 @@
 import {notFound, redirect} from 'next/navigation';
+import Link from 'next/link';
 import {analyticsOrganizations, prismaAnalyticsEnabled, readTeamAnalytics} from '../../../../lib/detroid/prisma-analytics-server';
 import TeamDashboard from '../../../components/prisma-analytics/team-dashboard';
+import {teamDecisionMapPreviewEnabled} from '../../../../lib/detroid/team-decision-map-server';
 import Shell from '../shell';
 import {analyticsParams} from '../params';
 export const dynamic = 'force-dynamic';
@@ -12,5 +14,5 @@ export default async function Page({searchParams}: {searchParams: Promise<Record
   const org = p.org ?? orgs.find(o => o.team)?.id ?? null; if (!org) notFound();
   const r = await readTeamAnalytics(org); if (!r) redirect('/login');
   if ('forbidden' in r) notFound();
-  return <Shell title="Mi equipo" subtitle="Solo personas bajo tu responsabilidad y autorización." orgs={orgs} org={org} level="team"><TeamDashboard data={r.data}/></Shell>;
+  return <Shell title="Mi equipo" subtitle="Solo personas bajo tu responsabilidad y autorización." orgs={orgs} org={org} level="team"><>{teamDecisionMapPreviewEnabled() && <p><Link prefetch={false} href={`/analytics/prisma/equipo/decisiones?empresa=${org}`}>Ver mapa de decisiones · ejemplo de 7 meses</Link></p>}<TeamDashboard data={r.data}/></></Shell>;
 }
