@@ -96,7 +96,30 @@ async function handlePOST(req: Request) {
       if (session.metadata?.garciloga_seat_order && session.payment_status === 'paid') {
         const subscriptionId = typeof session.subscription === 'string' ? session.subscription : session.subscription?.id;
         if (!subscriptionId) throw Error('SEAT_SUBSCRIPTION_MISSING');
-        await syncSeatSubscription(stripe, await stripe.subscriptions.retrieve(subscriptionId));
+        const subscription=await stripe.subscriptions.retrieve(subscriptionId);
+        const seatSynced=await syncSeatSubscription(stripe,subscription);
+        // Only the signed, paid seat Checkout event can consume a discount.
+        // Verify actual owner, subscription and Stripe mode, never metadata alone.
+        const reservationId=session.metadata?.p0_discount_reservation_id;
+        if(reservationId){
+          const seatOwner=session.metadata?.user_id;
+          const orderId=session.metadata?.garciloga_seat_order;
+          const lookup=await admin.from('company_seat_orders').select('id,requester_id,stripe_subscription_id')
+            .eq('id',orderId).maybeSingle();
+          const actualCustomer=typeof subscription.customer==='string'?subscription.customer:subscription.customer.id;
+          const checkoutCustomer=typeof session.customer==='string'?session.customer:session.customer?.id;
+          if(!seatSynced||lookup.error||!lookup.data||lookup.data.requester_id!==seatOwner||
+             (lookup.data.stripe_subscription_id&&lookup.data.stripe_subscription_id!==subscriptionId)||
+             session.client_reference_id!==seatOwner||subscription.metadata?.user_id!==seatOwner||
+             subscription.metadata?.garciloga_seat_order!==orderId||
+             subscription.livemode!==session.livemode||subscription.status!=='active'||
+             !checkoutCustomer||actualCustomer!==checkoutCustomer)
+             throw Error('SEAT_DISCOUNT_BINDING_INVALID');
+          const {error:captureError}=await admin.rpc('p0_discount_capture_checkout',{
+            p_reservation_id:reservationId,p_user:seatOwner,p_checkout_session_id:session.id
+          });
+          if(captureError)throw captureError;
+        }
       }
 
       if (userId && addonKey === "ai_tutor") {
