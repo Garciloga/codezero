@@ -71,7 +71,12 @@ test('route and page are gated off by default and reuse the existing personal se
 // F4 promoted the reviewed draft to exactly one idempotent, versioned migration with a rollback.
 test('season migration: single versioned reconcile of the draft, service_role only',()=>{
   const versioned=readdirSync(new URL('../supabase/migrations',import.meta.url)).filter(f=>f.includes('prisma_season'));
-  assert.deepEqual(versioned,['20261031080000_prisma_season_attempts.sql','20261031100000_prisma_season_attempts_owner_list.sql']);
+  assert.deepEqual(versioned,['20261031080000_prisma_season_attempts.sql','20261031100000_prisma_season_attempts_owner_list.sql','20261101000000_prisma_season_team_shares.sql']);
+  // Team sharing (opt-in) is also private: no grants to anon/authenticated on its tables.
+  const shares=read('supabase/migrations/'+versioned[2]);
+  for(const t of ['prisma_season_team_shares','prisma_season_team_access_audit'])
+    assert.match(shares,new RegExp('revoke all on codezero_private\\.'+t+' from public,anon,authenticated;'));
+  assert.doesNotMatch(shares,/grant [^;]* to (anon|authenticated)/);
   assert.match(read('docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql'),/DO NOT auto-deploy/);
   assert.ok(read('supabase/rollbacks/20261031080000_prisma_season_attempts.down.sql').includes('drop table if exists codezero_private.prisma_season_attempts'));
   const sql=read('supabase/migrations/'+versioned[0]);

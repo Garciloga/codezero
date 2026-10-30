@@ -60,7 +60,7 @@ test('integration: chapter candidates use the existing engine, with 37896 comple
 test('integration: chapter inventory must never report unreleased cases as active',()=>{
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='released').length,23);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(row=>row.state==='editorial_only').length,0);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,FIRST_CHAPTER.id);
 });

@@ -47,7 +47,7 @@ test('canonical BI and activity labels render in the selected locale without rel
 });
 test('localized personal labels never translate or reinterpret private evidence',()=>{
  const heat=read(components[0]),mob=read(components[1]);
- assert.match(heat,/\{c\.name\}/,'skill names are the user's authorized record');
+ assert.match(heat,/\{c\.name\}/,"skill names are the user's authorized record");
  assert.match(mob,/\{c\.name\}/,'comparison uses the authorized skills');
  assert.match(heat,/level:\s*number\|null/,'missing level remains explicit');
  assert.match(mob,/destinationMobility\(cells,destination\.expected,data!==null\)/);

@@ -86,6 +86,14 @@ const RULES:Rule[]=[
  {match:/^public\.(ops_jobs|ops_job_attempts|ops_schedules|ops_runner_requests|operational_worker_requests|notification_outbox|notification_delivery_events|private_file_worker_lease)$/,c:{domain:'operations',pii:'none',role:'queue',retention:R.queue}},
  {match:/^public\.notification_suppressions$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.audit}},
  {match:/^public\.(operation_events|api_rate_limits)$/,c:{domain:'operations',pii:'none',role:'log',retention:'30 días'}},
+ {match:/^public\.(orbit_skill_endorsement_consent|orbit_skill_endorsements)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.client_demo_share_links$/,c:{domain:'crm',pii:'none',role:'truth',retention:'Hasta su vencimiento o revocación; auditoría del creador'}},
+ {match:/^public\.p0_discount_adjustments$/,c:{domain:'billing',pii:'financial',role:'log',retention:R.fiscal}},
+ {match:/^public\.(platform_presence_state|platform_presence_daily)$/,c:{domain:'analytics',pii:'personal',role:'derived',retention:'93 días (historial diario, cron); estado actual mientras exista la cuenta'}},
+ {match:/^public\.(skillproof_proofs|skillproof_links|evolution_share_cards)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.skillproof_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.prisma_conversation_attempts$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.prisma_organization_templates$/,c:{domain:'learning',pii:'none',role:'catalog',retention:R.company}},
  {match:/^public\.private_file_recovery$/,c:{domain:'operations',pii:'personal',role:'derived',retention:'30 días'}},
 ];
 export function classify(relation:string):Classification|null{

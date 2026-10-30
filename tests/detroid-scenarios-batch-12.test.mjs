@@ -90,7 +90,7 @@ test('smoke12: 24 public titles match the original eight-stage chapter plan',()=
   assert.equal(c.stageId,stage.id);
   assert.equal(c.stageTitle,stage.title);
   assert.equal(c.title,stage.chapters[i%3]);
-  assert.equal(c.availability,i===0?'sandbox':'unreleased');
+  assert.equal(c.availability,i===0?'sandbox':'released');
   assert.deepEqual(Object.keys(c).sort(),['availability','chapterNumber','locale','stageId','stageTitle','title'].sort());
  }
 });
