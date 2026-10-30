@@ -99,3 +99,11 @@ test('challenge copy coverage and internal-only wording', () => {
   const page = readFileSync(new URL('../app/retos/page.tsx', import.meta.url), 'utf8');
   assert.doesNotMatch(page, /createAdmin/); assert.match(page, /t\.internal/);
 });
+test('Nara 0.2 integration: support assistant only links to the separate Development mode, never merges flows', () => {
+  const assistant = readFileSync(new URL('../app/components/nara-assistant.tsx', import.meta.url), 'utf8');
+  assert.match(assistant, /career\?:\{href:string;support:string;development:string\}\|null/);
+  assert.match(assistant, /\{career&&<nav className=\{styles\.modeSwitch\}/);
+  assert.doesNotMatch(assistant, /nara-career\/router|naraCareerReply/, 'support assistant does not import career logic');
+  const help = readFileSync(new URL('../app/help/page.tsx', import.meta.url), 'utf8');
+  assert.match(help, /career=\{user&&naraCareerEnabled\(\)\?/);
+});

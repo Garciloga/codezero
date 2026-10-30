@@ -187,3 +187,7 @@
  color:var(--vivo-text,#142c26);background:color-mix(in srgb,var(--vivo-primary,#087d60) 10%,var(--vivo-surface,#fff));
  border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 32%,transparent);text-decoration:none}
 .articleAction:focus-visible{outline:3px solid #21b98d;outline-offset:3px}
+
+.modeSwitch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.modeSwitch>*{min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid currentColor;text-decoration:none;font-size:.9rem}
+.modeSwitch [aria-current=page]{font-weight:700}

@@ -25,7 +25,9 @@ const STARTERS=[
 ] as const;
 import styles from './nara-assistant.module.css';
 
-type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean};
+type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean;
+  /** Garciloga Evolution F7: link to the separate Nara Desarrollo profesional mode (null hides the switch). */
+  career?:{href:string;support:string;development:string}|null};
 
 function NaraVerifiedArticleLink({faq,onOpen}:{faq:NaraFaq;onOpen:()=>void}){
   const action=getNaraVerifiedArticleAction(faq);
@@ -34,7 +36,7 @@ function NaraVerifiedArticleLink({faq,onOpen}:{faq:NaraFaq;onOpen:()=>void}){
   </Link>:null;
 }
 
-export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable}:Props){
+export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable,career=null}:Props){
   const router=useRouter();
   const [isRefreshing,startRefresh]=useTransition();
   const [question,setQuestion]=useState('');
@@ -143,6 +145,10 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
         <p className={styles.subtitle}>Conversación guiada · sin IA generativa por ahora</p>
       </div>
     </header>
+    {career&&<nav className={styles.modeSwitch} aria-label="Nara">
+      <span aria-current="page">{career.support}</span>
+      <Link prefetch={false} href={career.href}>{career.development}</Link>
+    </nav>}
     <div ref={conversationViewport} className={styles.conversation} tabIndex={0}
       role="log" aria-live="polite" aria-label="Conversación con Nara"
       aria-relevant="additions">

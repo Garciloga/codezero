@@ -6,6 +6,9 @@ import { serverTranslator } from "../../lib/localization/server";
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import NaraAssistant from "../components/nara-assistant";
+import {naraCareerEnabled} from "../../lib/nara-career/router";
+import {naraCareerCopy} from "../../lib/localization/nara-career";
+import {localeContext} from "../../lib/localization/server";
 import {filterNaraApprovedFaqs} from "../../lib/nara-knowledge-gate.mjs";
 import {normalizeNaraTicketStatuses} from "../../lib/nara-ticket-status.mjs";
 import {getNaraVerifiedSupportTopics} from "../../lib/nara-verified-support-topics.mjs";
@@ -32,6 +35,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
   const { data: { user } } = await getServerUser();
 
   const t = await serverTranslator();
+  const {locale} = await localeContext();
   const request = supabase
     .from("support_faqs")
     .select("id,slug,question,answer,category,keywords,sort_order")
@@ -101,6 +105,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
 
       <NaraAssistant key={user?.id ?? 'anonymous'} userId={user?.id ?? null}
         ticketStatuses={recentTicketStatuses} ticketStatusesUnavailable={recentTicketStatusesUnavailable}
+        career={user&&naraCareerEnabled()?{href:'/nara/desarrollo',support:naraCareerCopy(locale).modeSupport,development:naraCareerCopy(locale).modeCareer}:null}
         faqs={naraApprovedFaqs.map(faq => ({
         question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
         category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
