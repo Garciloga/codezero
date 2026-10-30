@@ -1,0 +1,34 @@
+# Slack por empresa — fase 1 (issue #367)
+
+Una empresa de Garciloga instala su propio Slack Workspace. No se usa Slack para administrar internamente Garciloga.
+
+## Estado
+Código de conexión/desconexión en una rama aislada; **sin habilitación en producción**. No hay envío de mensajes ni Nara dentro de Slack en esta fase. No basta con un deploy READY: hacen falta migración, configuración, aislamiento probado y un ciclo OAuth completo.
+
+## Prerrequisitos del operador
+- Crear app de Slack con distribución para instalaciones externas y permiso BOT chat:write.
+- Configurar en Slack el redirect exacto: https://garciloga.com/api/integrations/slack/callback (ajustar a la URL canónica vigente).
+- Definir exclusivamente en Vercel server-side:
+  - SLACK_CLIENT_ID
+  - SLACK_CLIENT_SECRET
+  - SLACK_REDIRECT_URI
+  - SLACK_ENCRYPTION_KEY: 32 bytes aleatorios codificados en 64 caracteres hexadecimales.
+  - NEXT_PUBLIC_APP_URL: URL canónica HTTPS.
+  - GARCILOGA_SLACK_INSTALLATIONS_ENABLED=1, **solo después de QA**.
+- No colocar tokens en variables NEXT_PUBLIC_ o en la app Android.
+- Aplicar migración 20261104150000_slack_tenant_oauth.sql en QA primero y verificar permisos; producción solo con autorización y validación.
+- Las instalaciones con rotación de tokens activada expirarán si no se implementa el refresco periódico. **No activar token rotation ni mensajería** antes de completar y ensayar la renovación.
+
+## Garantías incluidas
+- POST de inicio con Origin confiable y comprobación de perfil activo y rol owner/admin actual de la empresa.
+- Estado aleatorio de 256 bits, SHA-256 solo en DB, vence a los 10 minutos, consumo atómico de un solo uso y enlazado a usuario + empresa.
+- Callback intercambia el code solo del lado servidor, revalida membresía y exige instalación bot de workspace (no org-wide).
+- Tokens cifrados con AES-256-GCM en servidor; tabla con RLS y sin grants al usuario autenticado. Índice único impide que un workspace activo pertenezca a dos empresas.
+- Desconectar elimina los tokens locales y la autorización de Garciloga; **no desinstala la aplicación del workspace Slack**. Slack Admin debe retirarla si quiere quitarla de Slack.
+- El scope chat:write por sí solo no habilita leer mensajes, tickets ni datos académicos.
+
+## Antes de lanzar
+- Tests reales: OAuth CSRF/replay/caducidad, cuentas A y B, workspaces duplicados, sesión caducada, revocación, token rotation, auditoría y RLS.
+- Seguridad adicional para P2: firma X-Slack-Signature + timestamp de requests entrantes; no se requiere en fase OAuth (callback lo envía el navegador del instalador).
+- Eventos salientes: outbox, entrega idempotente, política de datos mínimos, 429/reintentos. Nara requerirá vinculación de identidad y validación de permisos por mensaje.
+- Registrar instalaciones/desinstalaciones y errores sin imprimir tokens ni codes.
