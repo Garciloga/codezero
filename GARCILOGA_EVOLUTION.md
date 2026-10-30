@@ -76,7 +76,64 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 - Conectado con Academia (entregable), Mi carrera y Nara.
 - Pendiente: reconocimientos al completar, seguimiento de entregas por reto en la vista de gestión.
 
-## Pendiente (partes de 1, 2, 3, 5, 6, 7, 8 y 9; Etapa 7 de integración)
+## Etapa 7 · Integración final (rama candidata)
 
-No implementados en esta entrega. El motor causal de Prisma (`lib/detroid`, `lib/prisma-evolution`), Talent Map (`lib/organization-command*`), pasaporte (`lib/professional-passport.ts`, `lib/detroid/passport-projection.ts`) y evidencias validadas (`lib/validated-evidence*.ts`) son los puntos de extensión a reutilizar.
-Bocetos PC/Android: pendientes. Compartir logros (Frente 6): pendiente, requiere control explícito de privacidad.
+- Rama candidata: `ccr-c4266de2-86tb63` (la sesión solo puede escribir aquí). Integra `main` @ `1957731` (PR #339) sin conflictos.
+- `feat/garciloga-evolution-master` ya existe en el remoto con historia NO relacionada con `main` (sin base común, 2387 commits del 29/10, otra iniciativa). No se modificó ni se usó.
+- Nara 0.2 (`feat/nara-02-guided-conversation-20261030`): `git merge-tree` contra esta rama → único conflicto en `package.json` (scripts). Resolución esperada: conservar ambos conjuntos de scripts. Después, unir el modo Desarrollo al asistente de Nara.
+- No hay merge a `main`, despliegue, migraciones productivas ni activación de flags.
+
+### Evidencia de verificación (rama integrada)
+
+| Verificación | Resultado |
+|---|---|
+| `npm run test:evolution` | PASS (74/74) |
+| `npm test` completo | 3892/3934 pass, 38 fail; `main` @ 1957731: 3839/3881 pass, mismas 38 fallas (inventario de capítulos, etc.). Fallas solo en esta rama: 0 |
+| `npm run prebuild` (cadena previa a Vercel) | PASS |
+| `tsc --noEmit` | PASS |
+| `next build` | PASS (todas las rutas nuevas como `ƒ`) |
+| `npm run test:evolution:db` (PostgreSQL 16 local desechable) | PASS (30/30) |
+| Migración contra esquema real de Supabase (rama/staging) | BLOCKED: requiere entorno de pruebas de Supabase autorizado |
+| E2E / visual / responsive en navegador | BLOCKED: requiere sesión autenticada con flags y datos sembrados |
+| Bocetos PC/Android claro/oscuro | BLOCKED: mismo requisito; los estilos implementan modo claro/oscuro, safe-area y breakpoints móviles, sin capturas |
+
+### Feature flags (todas apagadas por defecto)
+
+| Flag | Habilita | Requiere además |
+|---|---|---|
+| `CODEZERO_EVOLUTION_MONTHLY` | `/mi-evolucion` | formación por puesto |
+| `CODEZERO_EVOLUTION_CAREER` | `/mi-carrera` | formación por puesto |
+| `CODEZERO_PRISMA_CONVERSATION` | `/detroid/conversaciones`, `/api/prisma/conversation` | flags Prisma + derecho personal |
+| `CODEZERO_EVOLUTION_IMPACT` | `/impacto`, `/api/impacto/export` | workspace |
+| `CODEZERO_EVOLUTION_STUDIO` | `/detroid/studio` | `prismaManagementEnabled` |
+| `CODEZERO_EVOLUTION_MISSIONS` | `/detroid/misiones`, lectura `collaboration` | `prismaManagementEnabled` |
+| `CODEZERO_NARA_CAREER` | `/nara/desarrollo`, `/api/nara/desarrollo` | formación por puesto |
+| `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
+
+### Migraciones
+- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Única migración de la iniciativa. No aplicada.
+
+### Reutilizado vs nuevo
+- Reutilizado: motor Detroid (`engine.ts`), `competencyEvolution`, `competencyProfile`, `isValidated`, `readTrainingPerson`, `projectPositionRoutes`, catálogo de competencias, `organizationView`, flujo editorial y simulación de equipo corporativos, API de gestión, flujo de prácticas/revisión/evidencia, `LineIcon`, localización existente.
+- Nuevo: proyecciones `lib/evolution/*`, `lib/prisma-conversation/*`, `lib/nara-career/*`, 8 páginas, 5 rutas API, lectura `collaboration`, tablas/funciones del Banco de retos, textos en 4 idiomas.
+
+### Riesgos de seguridad y compatibilidad
+1. RLS de lecturas agregadas (`/impacto`) y de retos solo probada con stubs locales; validar en Supabase staging antes de activar.
+2. `/api/retos` usa el cliente de servicio solo para las RPC; las funciones revalidan actor, rol y grafo. Revisar en la auditoría de funciones privilegiadas.
+3. La lectura `collaboration` añade un tipo al decodificador de gestión; probada, pero cambia un contrato compartido con Prisma Gestión.
+4. `MIN_GROUP=5` fijo: confirmar política de privacidad con negocio.
+5. Conflicto previsto en `package.json` con Nara 0.2.
+6. Títulos de puestos/actividades del catálogo dependen de la traducción de `LocalizedContent`.
+7. `feat/garciloga-evolution-master` remota sin historia común: no fusionar a ciegas.
+
+## Pendientes
+- F1: persistir intentos conversacionales (migración) y más conversaciones.
+- F2: visualización 3D, exportación de escenarios, comparación por equipo nombrado.
+- F3: integración con objetivos guardados del plan de desarrollo.
+- F5: abrir borradores guardados, crear consecuencias diferidas desde la UI, plantillas por empresa.
+- F6: compartir logros con control de privacidad.
+- F7: integrar en el asistente de Nara 0.2 tras su fusión.
+- F8: repetición controlada desde la UI.
+- F9: enlaces compartibles con caducidad, revocación y verificación de autenticidad (migración + revisión de seguridad).
+- F10: reconocimientos y seguimiento de entregas por reto.
+- Global: E2E autenticado, capturas/bocetos PC y Android, aplicación de la migración en staging.
