@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {pipeline} from 'node:stream/promises';
 import {Readable} from 'node:stream';
 import {createWriteStream} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {decryptFile,sha256File} from './encryption.mjs';
 
 const id=process.env.GARCILOGA_BACKUP_ID;
@@ -37,6 +38,8 @@ try{
  const markerFile=await receive(byPath.get(prefix+'complete.json'),'complete.json');
  const complete=JSON.parse(await readFile(markerFile,'utf8'));
  if(complete.backupId!==id||complete.format!==1)throw Error('INVALID_COMPLETE_MARKER');
+ if(complete.encryptedObjects!==complete.objectCount+3||blobs.length!==complete.objectCount+4)
+  throw Error('INCOMPLETE_BACKUP_OBJECT_INVENTORY');
  const encryptedManifest=await receive(byPath.get(prefix+'manifest.enc'),'manifest.enc');
  if(await sha256File(encryptedManifest)!==complete.encryptedManifestSha256)throw Error('MANIFEST_SHA_MISMATCH');
  const decryptedManifest=join(folder,'manifest.json');
@@ -48,6 +51,14 @@ try{
  if(await sha256File(encryptedDb)!==manifest.database.encryptedSha256)throw Error('DATABASE_ENCRYPTED_HASH_MISMATCH');
  const plainDb=join(folder,'database.dump');
  if(await decryptFile(encryptedDb,plainDb,pass)!==manifest.database.sha256)throw Error('DATABASE_PLAIN_HASH_MISMATCH');
+ // Check the retrieved, decrypted archive with the matching PostgreSQL major
+ // version. This verifies readable catalog structure, NOT a database restore.
+ try{
+  const uid=process.getuid?.()??1000,gid=process.getgid?.()??1000;
+  execFileSync('docker',['run','--rm','--user',uid+':'+gid,
+    '-v',folder+':/verify:ro','postgres:17-alpine','pg_restore','--list','/verify/database.dump'],
+    {stdio:'pipe',timeout:120000});
+ }catch{throw Error('DATABASE_ARCHIVE_CATALOG_UNREADABLE');}
  await rm(plainDb,{force:true});
  if(!manifest.source?.blobPath||!manifest.source.encryptedSha256||!manifest.source.sha256)
   throw Error('SOURCE_BUNDLE_MISSING');
@@ -55,6 +66,10 @@ try{
  if(await sha256File(encryptedSource)!==manifest.source.encryptedSha256)throw Error('SOURCE_ENCRYPTED_HASH_MISMATCH');
  const plainSource=join(folder,'source.bundle');
  if(await decryptFile(encryptedSource,plainSource,pass)!==manifest.source.sha256)throw Error('SOURCE_PLAIN_HASH_MISMATCH');
+ // The bundle must be readable and its references independently valid
+ // against this full-history checkout (fetch-depth: 0 in the workflow).
+ try{execFileSync('git',['bundle','verify',plainSource],{stdio:'pipe',timeout:60000});}
+ catch{throw Error('SOURCE_GIT_BUNDLE_UNREADABLE');}
  await rm(plainSource,{force:true});
  const strict=process.env.GARCILOGA_BACKUP_VERIFY_FULL==='1';
  if(strict){
@@ -66,7 +81,7 @@ try{
    await rm(encrypted,{force:true});await rm(plain,{force:true});
   }
  }
- console.log(JSON.stringify({status:strict?'FULLY_VERIFIED':'DATABASE_VERIFIED',backupId:id,objects:manifest.objects.length}));
+ console.log(JSON.stringify({status:strict?'FULLY_VERIFIED':'DATABASE_VERIFIED',verificationScope:'archive-integrity',restorationTested:false,databaseCatalogReadable:true,sourceBundleVerified:true,backupId:id,objects:manifest.objects.length}));
 }catch(e){
  console.error('BACKUP_VERIFICATION_FAILED',e instanceof Error?e.message:'UNKNOWN');
  process.exitCode=1;
