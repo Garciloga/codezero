@@ -1,9 +1,7 @@
 'use client';
 
 import {useEffect, useState} from 'react';
-
-const DRAFT_KEY = 'garciloga:nara-ticket-draft';
-const MAX_AGE_MS = 20 * 60 * 1000;
+import {NARA_TICKET_DRAFT_KEY, parseNaraTicketDraft} from '../../lib/nara-ticket-draft.mjs';
 
 export default function NaraTicketFields({userId}:{userId:string}) {
   const [subject,setSubject] = useState('');
@@ -12,20 +10,13 @@ export default function NaraTicketFields({userId}:{userId:string}) {
 
   useEffect(()=>{
     try {
-      const raw = sessionStorage.getItem(DRAFT_KEY);
+      const raw = sessionStorage.getItem(NARA_TICKET_DRAFT_KEY);
       if (!raw) return;
-      sessionStorage.removeItem(DRAFT_KEY);
-      const draft: unknown = JSON.parse(raw);
-      if (!draft || typeof draft !== 'object') return;
-      const record = draft as {userId?:unknown;question?:unknown;createdAt?:unknown};
-      if (record.userId !== userId || typeof record.question !== 'string' ||
-          typeof record.createdAt !== 'number' || Date.now()-record.createdAt > MAX_AGE_MS ||
-          record.createdAt > Date.now()) return;
-      const question = record.question.trim().slice(0,280);
-      if (!question) return;
-      setSubject(('Consulta: ' + question).slice(0,180));
-      setDescription('Solicito ayuda con esta consulta:\n\n' + question +
-        '\n\nLa revisé con Nara 0.1 y necesito atención del equipo de soporte.');
+      sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY);
+      const draft = parseNaraTicketDraft(raw, userId);
+      if (!draft) return;
+      setSubject(draft.subject);
+      setDescription(draft.description);
       setPrefilled(true);
     } catch {
       // Never prevent the regular ticket form from being used.

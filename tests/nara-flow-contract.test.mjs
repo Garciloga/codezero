@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const src=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const help=src('app/help/page.tsx');
+const assistant=src('app/components/nara-assistant.tsx');
+const fields=src('app/components/nara-ticket-fields.tsx');
+const ticketPage=src('app/help/tickets/page.tsx');
+const ticketApi=src('app/api/support/tickets/route.ts');
+const css=src('app/components/nara-assistant.module.css');
+const launcher=src('app/components/support-launcher.tsx');
+
+test('Nara only receives existing published FAQ content, not privileged records',()=>{
+  assert.match(help,/\.from\("support_faqs"\)/);
+  assert.match(help,/\.eq\("status","published"\)/);
+  assert.match(help,/<NaraAssistant userId={user\?\.id \?\? null}/);
+  assert.doesNotMatch(assistant,/createAdminSupabase|service_role|OPENAI_API_KEY|fetch\(|\/api\/ai/);
+});
+test('Ticket creation remains behind the authenticated, bounded, rate-limited API',()=>{
+  assert.match(ticketPage,/if \(!user\) redirect\("\/login"\)/);
+  assert.match(ticketPage,/action="\/api\/support\/tickets"/);
+  assert.match(ticketPage,/<NaraTicketFields userId={user.id}/);
+  for (const expected of ['isTrustedBrowserRequest(req)','supabase.auth.getUser()','consumeRateLimit(', 'mutate_support_ticket'])
+    assert.ok(ticketApi.includes(expected),expected);
+  assert.doesNotMatch(assistant,/method=['"]post['"]|fetch\(['"]\/api\/support\/tickets/);
+});
+test('The user explicitly reviews and submits the ticket; drafts are ephemeral',()=>{
+  assert.match(assistant,/createNaraTicketDraft\(userId, submitted\)/);
+  assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
+  assert.match(fields,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
+  assert.match(fields,/Revísalo y edítalo antes de enviar/);
+  assert.match(ticketPage,/type="submit">Crear ticket/);
+});
+test('Nara is responsive, keyboard-visible and integrated into global support',()=>{
+  assert.match(launcher,/href="\/help#nara"/);
+  assert.match(css,/@media\(max-width:600px\)/);
+  assert.match(css,/:focus-visible/);
+  assert.match(assistant,/aria-live="polite"/);
+  assert.match(assistant,/no inventar una solución/);
+});

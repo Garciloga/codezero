@@ -24,3 +24,12 @@ test('Nara rechaza entradas excesivas y consultas vacías',()=>{
 test('Nara respeta el límite de resultados',()=>{
   assert.equal(rankNaraFaqs(faqs,'acceso certificados plan',2).length,2);
 });
+
+test('Nara does not suggest an unrelated FAQ from answer text alone',()=>{
+  const unrelated=[{question:'Certificados',answer:'Si tienes problemas de acceso abre un ticket.',category:'Certificados',keywords:['diploma']}];
+  assert.deepEqual(rankNaraFaqs(unrelated,'problemas de acceso'),[]);
+});
+test('Nara never matches a token only because it appears in a longer unrelated word',()=>{
+  const unrelated=[{question:'Plantillas',answer:'Modelos de documento.',category:'Recursos',keywords:[]}];
+  assert.deepEqual(rankNaraFaqs(unrelated,'plan'),[]);
+});

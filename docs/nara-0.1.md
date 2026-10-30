@@ -36,3 +36,11 @@ La UI jamás invoca createAdminSupabase o un proveedor IA.
 - Base editorial de conocimiento versionada, auditoría de contenidos y localización completa.
 - Respuestas generativas opcionales con presupuesto y consentimiento explícitos.
 - Pruebas E2E de accesibilidad, movilidad y aislamiento multiempresa.
+
+## Refuerzo del segundo corte
+- Búsquedas con términos completos y exigencia de coincidencia fuerte en títulos o palabras clave. Una mención incidental en el cuerpo de una respuesta ya no habilita una recomendación.
+- El traspaso a soporte se valida de forma determinista (misma cuenta, formato y caducidad de 20 minutos).
+- El borrador se elimina de la sesión al consumirlo y nunca crea automáticamente el ticket.
+- Se añadieron pruebas de coincidencias, caducidad, sesiones cruzadas y contratos de integración de soporte.
+- `npm run test:nara` se ejecuta como requisito durante `npm run build`.
+- No se agregó acceso a tickets empresariales, tablas, proveedores de IA o claves externas.

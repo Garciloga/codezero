@@ -3,6 +3,7 @@
 import {useMemo, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {rankNaraFaqs, type NaraFaq} from '../../lib/nara-guidance.mjs';
+import {createNaraTicketDraft, NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import styles from './nara-assistant.module.css';
 
 type Props = {faqs: NaraFaq[]; userId: string | null};
@@ -24,9 +25,8 @@ export default function NaraAssistant({faqs, userId}: Props) {
   function prepareTicket() {
     if (!userId || !submitted) return;
     try {
-      sessionStorage.setItem('garciloga:nara-ticket-draft', JSON.stringify({
-        userId, question: submitted.slice(0, 280), createdAt: Date.now()
-      }));
+      const draft = createNaraTicketDraft(userId, submitted);
+      if (draft) sessionStorage.setItem(NARA_TICKET_DRAFT_KEY, draft);
     } catch {
       // Ticket creation still works without optional draft storage.
     }
