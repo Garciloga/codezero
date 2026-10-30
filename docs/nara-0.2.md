@@ -118,3 +118,13 @@
 - La lista es estática y local: no envía mensajes, no crea tickets, no ejecuta herramientas y no incorpora texto del usuario a las recomendaciones.
 - Se añadieron pruebas de todos los módulos, rutas desconocidas y resistencia a claves reservadas de objetos.
 - E2E visual PC/Android autenticado y ampliación editorial de FAQs siguen pendientes.
+
+
+## Decimotercer corte: respuestas verificadas y feedback útil
+- Siete respuestas verificadas contra funciones ya implementadas de Garciloga (abrir, consultar, responder y localizar tickets, corregir consultas, datos sensibles y límites de Nara) se ofrecen directamente desde código, sin depender de las FAQs antiguas en producción.
+- Las siete guías se distinguen expresamente como «Guía verificada de Nara». El conjunto \`filterNaraApprovedFaqs\` sigue restringiendo las FAQs de base de datos al contenido revisado: no se abren excepciones al filtro editorial.
+- Tras mostrar una respuesta, el cliente puede indicar «Sí, me ayudó» (cierra localmente sin ticket) o «No, necesito más ayuda» (mantiene su pregunta original y enfoca la siguiente intervención).
+- No se envían analíticas, preferencias ni datos del usuario a servidores; el feedback de esta versión es temporal y local. No hay IA generativa, nuevos servicios, cambios de tablas ni cargos.
+- La información anterior al mensaje se conserva hasta que el cliente inicia una nueva consulta o corrige explícitamente el texto. Se mantienen revisión humana y guardas de privacidad previas.
+- Pruebas específicas cubren respuestas verificadas, clasificación de fuente, aislamiento editorial, privacidad y continuidad.
+- El E2E autenticado con usuarios QA en navegador PC/Android sigue pendiente.

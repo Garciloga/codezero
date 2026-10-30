@@ -126,3 +126,14 @@
 .supportPreparation ul{margin:10px 0;padding-left:22px;display:grid;gap:5px;overflow-wrap:anywhere}
 .supportPreparation .preparationCaution{font-weight:700;margin-top:11px;color:var(--vivo-text,#142c26)}
 @media(max-width:600px){.supportPreparation{padding:12px}}
+
+.faqFeedback{display:grid;gap:8px;margin-top:13px;padding:12px;border-radius:12px;
+ background:color-mix(in srgb,var(--vivo-primary,#087d60) 6%,var(--vivo-surface,#fff));
+ border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 18%,transparent);min-width:0}
+.faqFeedback strong{font-size:12px}
+.faqFeedbackButtons{display:flex;gap:8px;flex-wrap:wrap}
+.faqFeedbackButtons button{min-height:42px;padding:8px 11px;font:inherit;font-size:12px;font-weight:700;
+ color:var(--vivo-text,#142c26);background:var(--vivo-surface,#fff);border-radius:10px;
+ border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 36%,transparent);cursor:pointer}
+.faqFeedback p{margin:2px 0 0;font-size:12px;line-height:1.5}
+@media(max-width:600px){.faqFeedbackButtons{flex-direction:column}.faqFeedbackButtons button{width:100%}}

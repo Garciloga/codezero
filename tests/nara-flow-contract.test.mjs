@@ -160,3 +160,22 @@ test('Preparation guidance is optional, module-aware, local and protects privacy
   assert.match(prep,/Object\.hasOwn\(BY_MODULE,key\)/);
   assert.doesNotMatch(prep,/fetch\(|supabase|localStorage|sessionStorage|createAdminSupabase/);
 });
+
+test('Nara merges code-verified support answers without approving stale database FAQs',()=>{
+  assert.match(help,/getNaraVerifiedSupportTopics\(\)/);
+  assert.match(help,/filterNaraApprovedFaqs\(sourceFaqs \?\? \[\]\)/);
+  assert.match(help,/\.concat\(getNaraVerifiedSupportTopics\(\)\)/);
+  assert.match(assistant,/Fuente: Guía verificada de Nara/);
+  assert.match(assistant,/Fuente: Centro de ayuda/);
+});
+test('A verified answer asks for feedback and preserves original context if unhelpful',()=>{
+  assert.match(assistant,/¿Esta información resolvió tu duda\?/);
+  assert.match(assistant,/Sí, me ayudó/);
+  assert.match(assistant,/No, necesito más ayuda/);
+  assert.match(assistant,/setFaqHelpful\('no'\);questionInput\.current\?\.focus\(\)/);
+  assert.match(assistant,/Conservé tu consulta/);
+  assert.match(assistant,/setFaqHelpful\('yes'\);setResolved\(true\)/);
+  assert.match(assistant,/clearPendingDraft\(\)/);
+  assert.match(assistant,/setFaqHelpful\(null\)/);
+  assert.doesNotMatch(assistant,/fetch\(|createAdminSupabase|createTicketAutomatically/);
+});

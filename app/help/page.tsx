@@ -8,6 +8,7 @@ import Link from "next/link";
 import NaraAssistant from "../components/nara-assistant";
 import {filterNaraApprovedFaqs} from "../../lib/nara-knowledge-gate.mjs";
 import {normalizeNaraTicketStatuses} from "../../lib/nara-ticket-status.mjs";
+import {getNaraVerifiedSupportTopics} from "../../lib/nara-verified-support-topics.mjs";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 
 type PageProps = { searchParams: Promise<{ q?: string; feedback?: string }> };
@@ -103,7 +104,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
         faqs={naraApprovedFaqs.map(faq => ({
         question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
         category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
-      }))} />
+      })).concat(getNaraVerifiedSupportTopics())} />
 
       {!query && (
         <section style={{marginTop:24}}>

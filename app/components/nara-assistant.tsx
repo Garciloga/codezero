@@ -31,6 +31,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
+  const [faqHelpful,setFaqHelpful]=useState<'yes'|'no'|null>(null);
   const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
@@ -74,6 +75,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     setQuestion(turns[index]);
     setTurns(old=>old.slice(0,index));
     setResolved(false);
+    setFaqHelpful(null);
     clearPendingDraft();
     setFocusAfterEdit(true);
   }
@@ -116,8 +118,21 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
               {reply.articles.map((faq,i)=><article className={styles.article} key={i}>
                 <strong>{faq.question}</strong>
                 <p>{faq.answer}</p>
-                <small>Fuente: Centro de ayuda · {faq.category}</small>
+                <small>{faq.category==='Guía de Nara'?'Fuente: Guía verificada de Nara':`Fuente: Centro de ayuda · ${faq.category}`}</small>
               </article>)}
+            </div>}
+            {index===0&&turns.length===1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">
+              <strong>¿Esta información resolvió tu duda?</strong>
+              {faqHelpful===null?<div className={styles.faqFeedbackButtons}>
+                <button type="button" onClick={()=>{setFaqHelpful('yes');setResolved(true);setQuestion('');clearPendingDraft()}}>
+                  Sí, me ayudó
+                </button>
+                <button type="button" onClick={()=>{setFaqHelpful('no');questionInput.current?.focus()}}>
+                  No, necesito más ayuda
+                </button>
+              </div>:faqHelpful==='no'?<p role="status">
+                Gracias por indicarlo. Conservé tu consulta; puedes responder a la pregunta siguiente o preparar tu ticket sin empezar de nuevo.
+              </p>:null}
             </div>}
             {reply.routing&&index===turns.length-1&&<p className={styles.hint}>
               Área sugerida: <strong>{reply.routing.label}</strong> (orientativa; podrás corregirla en el ticket).
@@ -231,7 +246,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
         Iniciar sesión para abrir ticket
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{
-        setTurns([]);setQuestion('');setResolved(false);
+        setTurns([]);setQuestion('');setResolved(false);setFaqHelpful(null);
         clearPendingDraft()
       }}>Nueva consulta</button>
     </div>}
