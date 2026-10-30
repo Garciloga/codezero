@@ -26,7 +26,7 @@ test('one individual replay reveals only chosen scenes, eligible silhouettes, lo
  const safe=projectSharedIndividualSeasonMap(row,'Persona autorizada',PRISMA_ARC,versionResolver());
  assert.equal(safe.source,'authorized_individual_season_map_v1');
  assert.equal(safe.decisions,decisions);
- assert.ok(safe.months.every(month=>/^M\\d{2}$/.test(month)));
+ assert.ok(safe.months.every(month=>/^M\d{2}$/.test(month)));
  assert.equal(safe.realNodes.length,decisions);
  assert.ok(safe.realEdges.every(edge=>new Set(safe.realNodes.map(n=>n.id)).has(edge.from)));
  assert.ok(safe.silhouettes.every(node=>!('title' in node)&&!('choice' in node)));
