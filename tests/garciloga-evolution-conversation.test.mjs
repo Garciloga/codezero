@@ -84,3 +84,33 @@ test('API replays server-side, is flag-gated, origin-checked, rate-limited and n
   for (const s of ['conversationEnabled()', 'trustedWorkspaceMutation(req)', 'consumeRateLimit(', 'personalDetroidSession()', 'boundedJson(req', 'conversationView(']) assert.ok(src.includes(s), s);
   assert.doesNotMatch(src, /createAdmin|\.from\(|\.rpc\(|\.insert\(/);
 });
+import {PEER_HANDOFF, EXECUTIVE_PITCH} from '../lib/prisma-conversation/catalog.ts';
+test('new content: peer handoff — hidden mistakes surface later and the client remembers', () => {
+  const v = conversationView(PEER_HANDOFF, [cmd('open', 'ask_handoff'), cmd('probe', 'hide_it'), cmd('client', 'clear_steps')], 'fr', 'standard');
+  assert.equal(v.finished, true);
+  assert.equal(v.history[2].delayed.length, 1, 'hidden discount surfaces at close');
+  assert.match(v.history[2].line, /remise/);
+  const rushed = conversationView(PEER_HANDOFF, [cmd('open', 'just_take'), cmd('rush', 'go_anyway')], 'en', 'guided');
+  assert.match(rushed.current.line, /notes/);
+  assert.equal(rushed.history[1].delayed.length, 1, 'missing context surfaces with the client');
+  const cast = new Set(conversationView(PEER_HANDOFF, [cmd('open', 'refuse')], 'pt', 'standard').history.map(h => h.speaker.role));
+  assert.ok(cast.has('peer'));
+});
+test('new content: executive pitch — terminal line reflects the path and evaluation cites decisions', () => {
+  const good = conversationView(EXECUTIVE_PITCH, [cmd('open', 'lead_with_data'), cmd('impact', 'pilot')], 'es', 'guided');
+  assert.equal(good.finished, true); assert.match(good.current.line, /Aprobado el piloto/);
+  assert.deepEqual(good.evaluation.findings.find(f => f.key === 'data').positive, [1, 2]);
+  const bad = conversationView(EXECUTIVE_PITCH, [cmd('open', 'technical_detail'), cmd('lost', 'recover'), cmd('impact', 'overpromise')], 'en', 'standard');
+  assert.match(bad.current.line, /plan with risks/); assert.equal(bad.history[2].delayed.length, 1);
+  assert.equal(bad.history[2].changes.trust, -10);
+});
+test('every conversation has every reachable path ending in a terminal turn', () => {
+  for (const c of CONVERSATIONS) {
+    const walk = (cmds) => {
+      const v = conversationView(c, cmds, 'es', 'standard');
+      if (v.finished) return 1;
+      return v.current.replies.reduce((n, r) => n + walk([...cmds, cmd(v.current.turn, r.id)]), 0);
+    };
+    assert.ok(walk([]) >= 3, c.id);
+  }
+});
