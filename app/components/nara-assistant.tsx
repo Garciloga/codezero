@@ -148,7 +148,7 @@ export default function NaraAssistant({faqs,userId}:Props){
     {turns.length>0&&<div className={styles.actions}>
       {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}>Mi duda quedó resuelta</button>}
       {!resolved&&(userId?(privacyWarnings.length>0?
-        <Link prefetch={false} href="/help/tickets" className={styles.ticket}>Abrir ticket vacío, sin copiar el chat</Link>:
+        <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={clearPendingDraft}>Abrir ticket vacío, sin copiar el chat</Link>:
         <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
           Preparar ticket con mi consulta
         </Link>):<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
