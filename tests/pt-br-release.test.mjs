@@ -19,12 +19,13 @@ for (const name of ['pt-ui', 'pt-server', 'pt-curriculum', 'pt-complete', 'pt-ex
 const tokens = value => (value.match(/\{[A-Za-z_0-9]+\}/g) ?? []).sort();
 
 test('pt-BR corrections cover authored copy without changing placeholders or identifiers', () => {
-  assert.ok(Object.keys(corrections).length >= 40);
+  assert.ok(Object.keys(corrections).length >= 430);
   for (const [source, target] of Object.entries(corrections)) {
     assert.ok(sourceKeys.has(source), 'unknown source text: ' + source);
     assert.ok(typeof target === 'string' && target.trim(), 'empty pt-BR text: ' + source);
     assert.notEqual(source, target, 'untranslated Spanish: ' + source);
     assert.deepEqual(tokens(target), tokens(source), 'changed placeholder: ' + source);
+    assert.equal(target.split('|').length, source.split('|').length, 'changed options or columns: ' + source);
     assert.deepEqual(target.match(/\b\d+\b/g) ?? [], source.match(/\b\d+\b/g) ?? [], 'changed number: ' + source);
     for (const literal of source.match(/`[^`]*`|\bcan_[a-z_]+\b/g) ?? []) {
       assert.ok(target.includes(literal), 'changed literal ' + literal);
@@ -63,4 +64,15 @@ test('critical pt-BR messages keep denials, evidence requirements and privacy bo
     ['Diseña un experimento hipotético de onboarding de Faro; no modifiques sus hechos canónicos ni presentes el resultado esperado como observado.', /não altere seus fatos canônicos nem apresente o resultado esperado/]
   ];
   for (const [source,pattern] of pairs) assert.match(corrections[source],pattern,source);
+});
+
+test('all 84 real-world assessment prompts render as pt-BR', () => {
+  const curriculum = json('lib/localization/pt-curriculum.json');
+  const sourcePattern = /^En una situación real relacionada con "[^"]+", ¿qué enfoque demuestra mejor comprensión profesional\\?$/;
+  const keys = Object.keys(curriculum).filter(key => sourcePattern.test(key));
+  assert.equal(keys.length, 84);
+  for (const key of keys) {
+    assert.match(corrections[key], /^Em uma situação real relacionada a "/);
+    assert.match(corrections[key], /qual abordagem demonstra melhor compreensão profissional\\?$/);
+  }
 });
