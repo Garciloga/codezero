@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Prisma map projection, privacy and layout tests
-        run: node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs
+        run: node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs tests/prisma-team-individual-season.test.mjs
       - name: TypeScript compile checks
         run: npm run typecheck
       - name: Next.js production build (isolated placeholders)
