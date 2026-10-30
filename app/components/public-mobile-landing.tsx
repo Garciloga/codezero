@@ -1,3 +1,4 @@
+import LocalizedContent from "./localization/server";
 import Link from "next/link";
 import LineIcon from "./line-icon";
 
@@ -61,7 +62,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     { href: "/inicio", label: "Mi panel", icon: "person" },
   ] as const;
 
-  return <div className="g26-mobile-home">
+  return <LocalizedContent><div className="g26-mobile-home">
     <section className="g26-mobile-hero" aria-labelledby="g26-mobile-hero-title">
       <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
       <div className="g26-mobile-hero-copy">
@@ -117,5 +118,5 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         <LineIcon kind={item.icon} size={20}/><span>{item.label}</span>
       </Link>)}
     </nav>
-  </div>;
+  </div></LocalizedContent>;
 }
