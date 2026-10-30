@@ -270,7 +270,7 @@ test('Verified support links clear any old staged draft before opening the gener
 test('Only an explicit Nara handoff may consume a one-time support draft',()=>{
   const intent=src('lib/nara-draft-intent.mjs');
   assert.match(assistant,/router\.push\('\/help\/tickets'\+NARA_TICKET_DRAFT_FRAGMENT\)/);
-  assert.match(fields,/consumeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
+  assert.match(fields,/takeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
   assert.match(draftConsumer,/if\(isNaraDraftHandoff\(hash\)\)raw=storage\.getItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(draftConsumer,/storage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(intent,/NARA_TICKET_DRAFT_FRAGMENT='#nara-draft'/);
@@ -280,8 +280,17 @@ test('Only an explicit Nara handoff may consume a one-time support draft',()=>{
 
 test('Owner-bound form resets on account changes and consumption occurs exactly once',()=>{
  assert.match(ticketPage,/<NaraTicketFields key=\{user\.id\} userId=\{user\.id\}/);
- assert.match(fields,/consumeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
+ assert.match(fields,/takeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
  assert.match(draftConsumer,/storage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
  assert.match(draftConsumer,/parseNaraTicketDraft\(raw,userId,now\)/);
  assert.doesNotMatch(draftConsumer,/fetch\(|createAdminSupabase|localStorage/);
+});
+
+test('Unavailable drafts explain recovery without leaking content; handoff markers are removed',()=>{
+ assert.match(fields,/draftUnavailable&&<p role="alert"/);
+ assert.match(fields,/No se pudo recuperar el borrador de Nara/);
+ assert.match(fields,/no se ha creado ningún ticket/);
+ assert.match(fields,/outcome\.status==='unavailable'/);
+ assert.match(fields,/window\.history\.replaceState\(window\.history\.state,'',window\.location\.pathname\+window\.location\.search\)/);
+ assert.match(fields,/if\(requested\)setDraftUnavailable\(true\)/);
 });

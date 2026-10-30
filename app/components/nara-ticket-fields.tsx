@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {consumeNaraTicketDraft} from '../../lib/nara-draft-consumer.mjs';
+import {takeNaraTicketDraft} from '../../lib/nara-draft-consumer.mjs';
+import {isNaraDraftHandoff} from '../../lib/nara-draft-intent.mjs';
 
 const categories=[
   {id:'cuenta',label:'Cuenta y acceso'},{id:'aprendizaje',label:'Aprendizaje y progreso'},
@@ -14,22 +15,39 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
   const [category,setCategory]=useState('tecnico');
   const [module,setModule]=useState('');
   const [prefilled,setPrefilled]=useState(false);
+  const [draftUnavailable,setDraftUnavailable]=useState(false);
   useEffect(()=>{
+    const requested=isNaraDraftHandoff(window.location.hash);
+    let outcome:ReturnType<typeof takeNaraTicketDraft>|null=null;
     try{
       // Browser storage is optional; only an explicit one-time handoff may fill.
-      const draft=consumeNaraTicketDraft(sessionStorage,window.location.hash,userId);
-      if(!draft)return;
-      setSubject(draft.subject);
-      setDescription(draft.description);
-      if(draft.category&&categories.some(item=>item.id===draft.category))setCategory(draft.category);
-      if(draft.affectedModule&&modules.some(item=>item.id===draft.affectedModule))setModule(draft.affectedModule);
-      setPrefilled(true);
+      outcome=takeNaraTicketDraft(sessionStorage,window.location.hash,userId);
     }catch{
-      // A malformed draft cannot block the standard form.
+      // Some browsers deny access to sessionStorage itself.
     }
+    if(requested){
+      // Clear the one-time navigation marker; preserve Next.js history state.
+      try{
+        window.history.replaceState(window.history.state,'',window.location.pathname+window.location.search);
+      }catch{
+        // History restrictions must not prevent using the standard support form.
+      }
+    }
+    if(!outcome||outcome.status==='unavailable'){
+      if(requested)setDraftUnavailable(true);
+      return;
+    }
+    const draft=outcome.draft;
+    if(!draft)return;
+    setSubject(draft.subject);
+    setDescription(draft.description);
+    if(draft.category&&categories.some(item=>item.id===draft.category))setCategory(draft.category);
+    if(draft.affectedModule&&modules.some(item=>item.id===draft.affectedModule))setModule(draft.affectedModule);
+    setPrefilled(true);
   },[userId,modules]);
   const inputStyle={padding:11,borderRadius:10,border:'1px solid #d8dee8',maxWidth:'100%'};
   return <>
+    {draftUnavailable&&<p role="alert" className="muted">No se pudo recuperar el borrador de Nara. Puede haber caducado o el navegador pudo bloquearlo. Puedes completar el formulario manualmente; no se ha creado ningún ticket.</p>}
     {prefilled&&<p role="status" className="muted">Nara preparó este borrador y sugirió una clasificación. Revísalo y edítalo antes de enviar el ticket.</p>}
     <label htmlFor="ticket-subject"><b>Asunto</b></label>
     <input id="ticket-subject" name="subject" minLength={3} maxLength={180} required

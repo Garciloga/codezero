@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY,NARA_TICKET_DRAFT_TTL_MS} from '../lib/nara-ticket-draft.mjs';
-import {consumeNaraTicketDraft} from '../lib/nara-draft-consumer.mjs';
+import {consumeNaraTicketDraft,takeNaraTicketDraft} from '../lib/nara-draft-consumer.mjs';
 const alice='00000000-0000-4000-8000-000000000001',bob='00000000-0000-4000-8000-000000000002',now=1793343600000;
 const raw=createNaraTicketDraft(alice,'No puedo ingresar a mi cuenta',now,{
   details:['La aplicación no abre'],category:'cuenta',affectedModule:'account'
@@ -61,4 +61,23 @@ test('The helper never stores or reuses the raw conversation after handoff',()=>
  const result=consumeNaraTicketDraft(store,'#nara-draft',alice,now);
  assert.equal(Object.isFrozen(result),true);
  assert.equal(store.data.size,0);
+});
+
+test('The form distinguishes a valid handoff, ordinary visit and unavailable draft',()=>{
+ const good=takeNaraTicketDraft(memoryStore(),'#nara-draft',alice,now);
+ assert.equal(good.status,'ready');
+ assert.match(good.draft.description,/La aplicación no abre/);
+ assert.deepEqual(takeNaraTicketDraft(memoryStore(),'',alice,now),{status:'not-requested',draft:null});
+ assert.deepEqual(takeNaraTicketDraft(memoryStore(),'#nara-draft',bob,now),{status:'unavailable',draft:null});
+});
+test('A missing draft and blocked storage report unavailable without revealing content',()=>{
+ const absent=memoryStore();absent.data.clear();
+ assert.deepEqual(takeNaraTicketDraft(absent,'#nara-draft',alice,now),{status:'unavailable',draft:null});
+ const denied=memoryStore();denied.getItem=()=>{throw new Error('storage blocked')};
+ assert.deepEqual(takeNaraTicketDraft(denied,'#nara-draft',alice,now),{status:'unavailable',draft:null});
+ assert.equal(JSON.stringify(takeNaraTicketDraft(denied,'#nara-draft',alice,now)).includes('La aplicación'),false);
+});
+test('The status helper never reads private content during ordinary navigation',()=>{
+ const store=memoryStore(),outcome=takeNaraTicketDraft(store,'',alice,now);
+ assert.equal(outcome.status,'not-requested');assert.equal(store.reads,0);assert.equal(store.data.size,0);
 });

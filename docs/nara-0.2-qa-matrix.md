@@ -65,3 +65,11 @@ La QA sin intervención del propietario puede avanzar en contratos, pruebas unit
 - [ ] Si el navegador prohíbe lectura o borrado, el traspaso falla cerrado.
 - [ ] Cambiar de usuario debe crear nueva instancia del formulario (\`key={user.id}\`), sin reutilizar campos del anterior.
 - [ ] La revisión visual PC/Android y el E2E de dos sesiones reales siguen pendientes.
+
+
+## Gate adicional: recuperación transparente de borradores
+- [ ] Si el traspaso se solicita pero el borrador caducó, falta o es inaccesible, mostrar un aviso sin datos privados y sin afirmar que se creó un ticket.
+- [ ] Una visita ordinaria a /help/tickets no muestra falsas advertencias ni lee borradores.
+- [ ] Eliminar el indicador de un solo uso #nara-draft tras intentar el consumo, sin reiniciar el historial de navegación.
+- [ ] El formulario debe seguir utilizable con sessionStorage o historial restringidos.
+- [ ] Estas pruebas no sustituyen el E2E autenticado PC/Android.

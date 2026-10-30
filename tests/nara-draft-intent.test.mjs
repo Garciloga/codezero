@@ -17,7 +17,7 @@ test('The customer must intentionally navigate from Nara to load a staged ticket
 });
 test('Nara prepares a draft only with the intentional fragment; generic navigation stays generic',()=>{
   assert.match(assistant,/router\.push\('\/help\/tickets'\+NARA_TICKET_DRAFT_FRAGMENT\)/);
-  assert.match(fields,/consumeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
+  assert.match(fields,/takeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
   assert.match(consumer,/if\(isNaraDraftHandoff\(hash\)\)raw=storage\.getItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(consumer,/storage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(consumer,/parseNaraTicketDraft\(raw,userId,now\)/);
