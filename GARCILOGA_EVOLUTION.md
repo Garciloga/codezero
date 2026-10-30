@@ -93,7 +93,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `tsc --noEmit` | PASS |
 | `next build` | PASS (todas las rutas nuevas como `ƒ`) |
 | `npm run test:evolution:db` (PostgreSQL 16 local desechable) | PASS (30/30) |
-| Migración contra esquema real de Supabase (rama/staging) | BLOCKED: requiere entorno de pruebas de Supabase autorizado |
+| Migración en Supabase QA (`garciloga-qa`, `lfbviwinvgcydgcpfezp`, 2026-10-30) | PASS: aplicada; 15/15 comprobaciones en el esquema real dentro de una transacción revertida (sin datos residuales): creación solo por líderes de la propia organización, competencias validadas, borradores ocultos a colaboradores, invitaciones solo a miembros, solo la persona invitada responde, RLS de lectura entre organizaciones, `authenticated` sin ejecución de RPC ni escritura directa. Asesor de seguridad: solo INFO esperado (auditoría sin políticas, uso exclusivo del servidor). Producción (`codezero`) NO modificada |
 | E2E / visual / responsive en navegador | BLOCKED: requiere sesión autenticada con flags y datos sembrados |
 | Bocetos PC/Android claro/oscuro | BLOCKED: mismo requisito; los estilos implementan modo claro/oscuro, safe-area y breakpoints móviles, sin capturas |
 
@@ -111,14 +111,15 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
 
 ### Migraciones
-- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Única migración de la iniciativa. No aplicada.
+- `supabase/migrations/20261102090000_garciloga_evolution_challenge_bank.sql` + `supabase/rollbacks/…down.sql`. Única migración de la iniciativa. Aplicada en Supabase QA; no aplicada en producción.
 
 ### Reutilizado vs nuevo
 - Reutilizado: motor Detroid (`engine.ts`), `competencyEvolution`, `competencyProfile`, `isValidated`, `readTrainingPerson`, `projectPositionRoutes`, catálogo de competencias, `organizationView`, flujo editorial y simulación de equipo corporativos, API de gestión, flujo de prácticas/revisión/evidencia, `LineIcon`, localización existente.
 - Nuevo: proyecciones `lib/evolution/*`, `lib/prisma-conversation/*`, `lib/nara-career/*`, 8 páginas, 5 rutas API, lectura `collaboration`, tablas/funciones del Banco de retos, textos en 4 idiomas.
 
 ### Riesgos de seguridad y compatibilidad
-1. RLS de lecturas agregadas (`/impacto`) y de retos solo probada con stubs locales; validar en Supabase staging antes de activar.
+1. RLS de retos validada en Supabase QA; las lecturas agregadas de `/impacto` usan RLS existente pero no se probaron con datos de QA (no hay suficientes miembros: mínimo 5). QA no tiene managers/supervisores, así que la invitación por grafo de acceso solo se probó en PostgreSQL local.
+8. Supabase QA reporta 10 funciones `SECURITY DEFINER` ejecutables por `authenticated` (preexistentes, ajenas a esta iniciativa).
 2. `/api/retos` usa el cliente de servicio solo para las RPC; las funciones revalidan actor, rol y grafo. Revisar en la auditoría de funciones privilegiadas.
 3. La lectura `collaboration` añade un tipo al decodificador de gestión; probada, pero cambia un contrato compartido con Prisma Gestión.
 4. `MIN_GROUP=5` fijo: confirmar política de privacidad con negocio.
