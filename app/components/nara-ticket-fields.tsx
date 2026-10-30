@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {NARA_TICKET_DRAFT_KEY,parseNaraTicketDraft} from '../../lib/nara-ticket-draft.mjs';
+import {isNaraDraftHandoff} from '../../lib/nara-draft-intent.mjs';
 
 const categories=[
   {id:'cuenta',label:'Cuenta y acceso'},{id:'aprendizaje',label:'Aprendizaje y progreso'},
@@ -16,6 +17,12 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
   const [prefilled,setPrefilled]=useState(false);
   useEffect(()=>{
     try{
+      // A normal link to support must never silently reuse an older Nara draft.
+      // The fragment is an explicit navigation marker, not an authentication token.
+      if(!isNaraDraftHandoff(window.location.hash)){
+        sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY);
+        return;
+      }
       const raw=sessionStorage.getItem(NARA_TICKET_DRAFT_KEY);
       if(!raw)return;
       sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY);

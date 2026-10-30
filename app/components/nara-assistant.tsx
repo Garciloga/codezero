@@ -8,6 +8,7 @@ import {getNaraConversationTurn,isNaraTicketStatusQuestion,NARA_MAX_TURNS} from 
 import {type NaraTicketStatus} from '../../lib/nara-ticket-status.mjs';
 import {NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import {stageNaraTicketHandoff} from '../../lib/nara-handoff.mjs';
+import {NARA_TICKET_DRAFT_FRAGMENT} from '../../lib/nara-draft-intent.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
 import {assessNaraInput} from '../../lib/nara-input-safety.mjs';
@@ -132,7 +133,8 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       return;
     }
     setHandoffError(null);
-    router.push('/help/tickets');
+    // Only this deliberate navigation is permitted to consume the staged draft.
+    router.push('/help/tickets'+NARA_TICKET_DRAFT_FRAGMENT);
   }
   return <section id="nara" className={styles.panel} aria-labelledby="nara-title">
     <header className={styles.hero}>

@@ -192,7 +192,7 @@ test('Handoff never navigates without verifying the one-time browser draft',()=>
  const handoff=src('lib/nara-handoff.mjs');
  assert.match(assistant,/stageNaraTicketHandoff\(sessionStorage,userId,sharedSummary,Date\.now\(\)\)/);
  assert.match(assistant,/if\(!result\.ok\)/);
- assert.match(assistant,/router\.push\('\/help\/tickets'\)/);
+ assert.match(assistant,/router\.push\('\/help\/tickets'\+NARA_TICKET_DRAFT_FRAGMENT\)/);
  assert.match(assistant,/role="alert"/);
  assert.match(assistant,/No pude transferir el borrador al formulario/);
  assert.match(assistant,/Abrir formulario sin resumen/);
@@ -264,4 +264,14 @@ test('Verified support links clear any old staged draft before opening the gener
   assert.match(assistant,/<NaraVerifiedArticleLink faq=\{faq\} onOpen=\{clearPendingDraft\} \/>/);
   assert.match(assistant,/href=\{action\.href\} onClick=\{onOpen\}/);
   assert.match(assistant,/sessionStorage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
+});
+
+test('Only an explicit Nara handoff may consume a one-time support draft',()=>{
+  const intent=src('lib/nara-draft-intent.mjs');
+  assert.match(assistant,/router\.push\('\/help\/tickets'\+NARA_TICKET_DRAFT_FRAGMENT\)/);
+  assert.match(fields,/isNaraDraftHandoff\(window\.location\.hash\)/);
+  assert.match(fields,/if\(!isNaraDraftHandoff\(window\.location\.hash\)\)\{\s*sessionStorage\.removeItem\(NARA_TICKET_DRAFT_KEY\);\s*return;/);
+  assert.match(intent,/NARA_TICKET_DRAFT_FRAGMENT='#nara-draft'/);
+  assert.match(assistant,/onOpen=\{clearPendingDraft\}/);
+  assert.doesNotMatch(intent,/fetch\(|supabase|localStorage/);
 });

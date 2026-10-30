@@ -185,3 +185,11 @@
 - No sustituye el E2E autenticado ni la revisión de FAQs históricas.
 
 - Antes de navegar desde cualquiera de los accesos directos editoriales, Nara borra el borrador previamente preparado en esa pestaña. Esto garantiza que «Abrir formulario sin copiar la conversación» no reutilice por accidente un borrador anterior. El traspaso que sí conserva contexto sigue disponible exclusivamente mediante el botón de preparación y su validación.
+
+
+## Vigésimo corte: borradores únicamente por traspaso explícito
+- Se corrigió un caso de privacidad: un borrador de Nara podía aparecer en \`/help/tickets\` al navegar normalmente desde otra área de la plataforma, siempre que siguiera vivo en \`sessionStorage\`.
+- A partir de esta versión, solo el botón de Nara para «Revisar mi ticket antes de enviarlo» navega con el indicador local \`#nara-draft\` (sin secretos ni contenido). El formulario de tickets verifica exactamente ese indicador **antes de leer** el borrador temporal.
+- Al abrir el formulario por cualquier otro enlace, se elimina el borrador anterior y se muestra el formulario vacío; no se reutiliza contenido sin intención expresa.
+- Incluso con el indicador correcto, se mantienen el control por identidad del usuario, la vigencia temporal, la validación de campos, el escaneo preventivo y la confirmación manual. El fragmento no concede permisos.
+- Se incorporaron pruebas offline del indicador exacto y de la ruta guardada. Pendiente la validación final en navegador autenticado PC y Android.
