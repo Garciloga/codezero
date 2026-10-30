@@ -107,7 +107,7 @@ try{
  // Manifest is encrypted: no customer file paths or authorization material in filenames.
  const manifest={format:1,backupId,createdAt:new Date().toISOString(),
   projectRef:'kwfzhpapvpdatdfwhouf',sourceCommit:process.env.GITHUB_SHA??null,
-  schemas:['public','codezero_private','auth','storage'],
+  schemas:['public','codezero_private','auth','storage','cron','net','realtime','supabase_migrations','vault'],
   database:{blobPath:'database.dump.enc',bytes:dbInfo.size,sha256:dbSha,encryptedSha256:dbEncryptedSha},
   buckets:buckets.map(x=>({id:x.id,name:x.name,public:x.public})),objects};
  const manifestPlain=join(stage,'manifest.json'),manifestEnc=join(stage,'manifest.enc');
