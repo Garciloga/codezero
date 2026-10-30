@@ -100,3 +100,12 @@
 - La búsqueda no muestra resultados ni confirma la existencia de IDs de otras cuentas. No persiste el número ni crea nuevos tickets.
 - Incluye pruebas de validación numérica, rutas y contrato de la lectura servidor.
 - Aún está pendiente la prueba funcional completa de navegador autenticado (PC/Android) y revisión editorial del Centro de ayuda.
+
+
+## Undécimo corte: instrucciones útiles según estado
+- Para cada estado real del ticket Nara muestra una orientación clara y limitada: abrir historial, comprobar respuesta, contestar al equipo o iniciar una consulta nueva si el caso ya está cerrado.
+- Todas las orientaciones se derivan del campo \`status\` ya autorizado; no consulta nuevos datos, no promete fechas, ni crea eventos o actualizaciones.
+- Estados desconocidos, incluyendo nombres reservados del prototipo de JavaScript, muestran una orientación genérica sin inventar una clasificación.
+- El componente sigue recibiendo solamente ID, etiqueta de estado, indicador de respuesta y orientación estática.
+- Se añadieron pruebas unitarias de los cinco estados y del comportamiento de seguridad ante valores desconocidos.
+- Siguen pendientes E2E de navegador con dos sesiones y QA visual Android/PC.

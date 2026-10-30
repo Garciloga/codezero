@@ -141,3 +141,11 @@ test('Ticket-number lookup only routes to owner-scoped existing ticket detail, n
   assert.match(detail,/\.eq\("user_id",user\.id\)/);
   assert.match(detail,/if \(!ticket\) notFound\(\)/);
 });
+
+test('Ticket status guidance uses only normalized server-provided next steps',()=>{
+  const model=src('lib/nara-ticket-status.mjs');
+  assert.match(assistant,/ticket\.nextStep/);
+  assert.match(model,/Object\.hasOwn\(STATUS_LABELS,item\.status\)/);
+  assert.match(model,/NEXT_STEPS\[item\.status\]/);
+  assert.doesNotMatch(assistant,/ticket\.description|ticket\.subject|ticket\.user_id/);
+});

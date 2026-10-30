@@ -111,3 +111,8 @@
 .ticketLookup .lookupError{color:#ab382d;font-weight:700}
 .ticketLookup :is(input,button):focus-visible{outline:3px solid #21b98d;outline-offset:3px}
 @media(max-width:600px){.lookupRow{display:grid;grid-template-columns:minmax(0,1fr)}.lookupRow input{max-width:none;width:100%}}
+
+.caseStatus{min-width:0;flex:1 1 170px;display:grid;gap:3px}
+.caseStatus span{font-size:12px;font-weight:750}
+.caseStatus p{margin:0!important;max-width:44ch;font-size:12px;line-height:1.45;color:var(--vivo-muted,#607267)}
+@media(max-width:600px){.caseStatus{flex-basis:100%;order:3}}
