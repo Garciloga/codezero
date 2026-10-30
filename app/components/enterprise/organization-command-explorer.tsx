@@ -180,11 +180,14 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
       {canEdit&&<form method="post" action="/api/teams/career-target" className="gx-talent-career-form">
        <input type="hidden" name="organization_id" value={data.organizationId}/>
        <input type="hidden" name="user_id" value={person.id}/>
-       <label>Definir objetivo profesional
-        <input type="text" name="career_target_title" key={person.id} defaultValue={person.targetTitle??''} maxLength={120} placeholder="Ej. Account Manager"/>
+       <label>Puesto actual del empleado
+        <input type="text" name="job_title" key={person.id+':job'} defaultValue={person.position??''} minLength={2} maxLength={120} placeholder="Ej. Customer Success" required/>
        </label>
-       <button type="submit">Guardar objetivo</button>
-       <small>Deja el campo vacío para retirar el objetivo; se conserva un registro del cambio.</small>
+       <label>Objetivo profesional (opcional)
+        <input type="text" name="career_target_title" key={person.id+':goal'} defaultValue={person.targetTitle??''} maxLength={120} placeholder="Ej. Account Manager"/>
+       </label>
+       <button type="submit">Guardar perfil profesional</button>
+       <small>El puesto real no cambia de jerarquía. El objetivo es de desarrollo y no autoriza promociones; se auditan los cambios.</small>
       </form>}
      </section>}
      {person.href&&<Link className="gx-talent-detail-link" href={person.href}>Ver ficha y plan de aprendizaje</Link>}
