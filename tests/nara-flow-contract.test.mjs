@@ -294,3 +294,15 @@ test('Unavailable drafts explain recovery without leaking content; handoff marke
  assert.match(fields,/window\.history\.replaceState\(window\.history\.state,'',window\.location\.pathname\+window\.location\.search\)/);
  assert.match(fields,/if\(requested\)setDraftUnavailable\(true\)/);
 });
+
+test('Unclassified tickets never silently default to technical and require explicit category selection',()=>{
+ const selector=src('lib/nara-ticket-classification.mjs');
+ assert.match(fields,/const \[category,setCategory\]=useState\(''\)/);
+ assert.match(fields,/<select id="ticket-category" name="category" value=\{category\}[^>]+ required /);
+ assert.match(fields,/<option value="" disabled>Selecciona la categoría del problema<\/option>/);
+ assert.match(fields,/getNaraTicketFormClassification\(draft,modules\)/);
+ assert.match(fields,/setCategory\(selection\.category\)/);
+ assert.match(fields,/setModule\(selection\.module\)/);
+ assert.match(selector,/Object\.freeze\(\{category,module\}\)/);
+ assert.doesNotMatch(selector,/category\?\?'tecnico'|defaultCategory:'tecnico'/);
+});

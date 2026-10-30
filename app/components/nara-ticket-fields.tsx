@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import {takeNaraTicketDraft} from '../../lib/nara-draft-consumer.mjs';
 import {isNaraDraftHandoff} from '../../lib/nara-draft-intent.mjs';
+import {getNaraTicketFormClassification} from '../../lib/nara-ticket-classification.mjs';
 
 const categories=[
   {id:'cuenta',label:'Cuenta y acceso'},{id:'aprendizaje',label:'Aprendizaje y progreso'},
@@ -12,7 +13,7 @@ const categories=[
 export default function NaraTicketFields({userId,modules}:{userId:string;modules:ReadonlyArray<Readonly<{id:string;label:string}>>}) {
   const [subject,setSubject]=useState('');
   const [description,setDescription]=useState('');
-  const [category,setCategory]=useState('tecnico');
+  const [category,setCategory]=useState('');
   const [module,setModule]=useState('');
   const [prefilled,setPrefilled]=useState(false);
   const [draftUnavailable,setDraftUnavailable]=useState(false);
@@ -41,21 +42,24 @@ export default function NaraTicketFields({userId,modules}:{userId:string;modules
     if(!draft)return;
     setSubject(draft.subject);
     setDescription(draft.description);
-    if(draft.category&&categories.some(item=>item.id===draft.category))setCategory(draft.category);
-    if(draft.affectedModule&&modules.some(item=>item.id===draft.affectedModule))setModule(draft.affectedModule);
+    const selection=getNaraTicketFormClassification(draft,modules);
+    setCategory(selection.category);
+    setModule(selection.module);
     setPrefilled(true);
   },[userId,modules]);
   const inputStyle={padding:11,borderRadius:10,border:'1px solid #d8dee8',maxWidth:'100%'};
   return <>
     {draftUnavailable&&<p role="alert" className="muted">No se pudo recuperar el borrador de Nara. Puede haber caducado o el navegador pudo bloquearlo. Puedes completar el formulario manualmente; no se ha creado ningún ticket.</p>}
-    {prefilled&&<p role="status" className="muted">Nara preparó este borrador y sugirió una clasificación. Revísalo y edítalo antes de enviar el ticket.</p>}
+    {prefilled&&<p role="status" className="muted">Nara preparó este borrador. Revisa y edita los campos; selecciona la categoría o módulo que falten antes de enviar el ticket.</p>}
     <label htmlFor="ticket-subject"><b>Asunto</b></label>
     <input id="ticket-subject" name="subject" minLength={3} maxLength={180} required
       value={subject} onChange={e=>setSubject(e.target.value)} style={inputStyle}/>
     <label htmlFor="ticket-category"><b>Categoría</b></label>
-    <select id="ticket-category" name="category" value={category} onChange={e=>setCategory(e.target.value)} style={inputStyle}>
+    <select id="ticket-category" name="category" value={category} onChange={e=>setCategory(e.target.value)} required style={inputStyle} aria-describedby="ticket-category-help">
+      <option value="" disabled>Selecciona la categoría del problema</option>
       {categories.map(item=><option key={item.id} value={item.id}>{item.label}</option>)}
     </select>
+    <p id="ticket-category-help" className="muted" style={{fontSize:12}}>Confirma la categoría antes de enviar. Si Nara no pudo identificarla, permanece sin seleccionar.</p>
     <label htmlFor="ticket-module"><b>¿Qué módulo presenta el problema?</b></label>
     <select id="ticket-module" name="affected_module" required value={module} onChange={e=>setModule(e.target.value)} style={inputStyle}>
       <option value="" disabled>Selecciona el módulo afectado</option>

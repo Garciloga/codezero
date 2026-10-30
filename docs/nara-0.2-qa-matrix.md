@@ -73,3 +73,11 @@ La QA sin intervención del propietario puede avanzar en contratos, pruebas unit
 - [ ] Eliminar el indicador de un solo uso #nara-draft tras intentar el consumo, sin reiniciar el historial de navegación.
 - [ ] El formulario debe seguir utilizable con sessionStorage o historial restringidos.
 - [ ] Estas pruebas no sustituyen el E2E autenticado PC/Android.
+
+
+## Gate adicional: clasificación honesta de tickets
+- [ ] La categoría no debe establecerse como «Problema técnico» si el usuario no eligió una y Nara no tiene una clasificación válida.
+- [ ] El formulario requiere elegir explícitamente categoría y módulo antes de enviar.
+- [ ] Una sugerencia de Nara válida aparece en el formulario, pero sigue siendo editable.
+- [ ] Categorías y módulos desconocidos, de prototipos o eliminados quedan sin seleccionar.
+- [ ] Validar estos casos con usuarios QA al realizar E2E autenticado.
