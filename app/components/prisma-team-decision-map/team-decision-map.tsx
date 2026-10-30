@@ -33,7 +33,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
   }
   const current=Math.min(Math.max(0,index),Math.max(0,real.length-1));
   const selected=real[current];
-  const effects=visible.realEdges.filter(edge=>edge.kind==='observed_cause').length;
+  const effects=snapshot.realEdges.filter(edge=>edge.kind==='observed_cause').length;
 
   useEffect(()=>{
     const p=selected&&layout.positions.get(selected.id),surface=scroller.current;
@@ -53,7 +53,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
   const monthCards=snapshot.months.map((month,i)=>{
     const choices=snapshot.realNodes.filter(node=>node.month===month);
     const firstIndex=real.findIndex(node=>node.month===month);
-    const causal=visible.realEdges.filter(edge=>edge.kind==='observed_cause' &&
+    const causal=snapshot.realEdges.filter(edge=>edge.kind==='observed_cause' &&
       choices.some(node=>node.id===edge.to)).length;
     return <button className={styles.monthCard} type="button" key={month}
       disabled={firstIndex<0}
