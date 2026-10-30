@@ -52,3 +52,8 @@ Auditoría de solo lectura: 5/5 comprobaciones PASS en cada entorno para políti
 Se protegió `NaraTicketFields` contra la doble ejecución del efecto React (StrictMode o re-render por cambio en la lista de módulos). El primer montaje consume y borra el borrador de `sessionStorage`; las ejecuciones posteriores **no** vuelven a consultar un borrador ya consumido ni muestran simultáneamente mensajes contradictorios. La página ya remonta el componente mediante `key={user.id}` en caso de cambio de cuenta.
 
 Se añadió comprobación de regresión al conjunto de pruebas `test:nara`. La ejecución real React/Next.js en navegador permanece pendiente.
+
+## QA futura de navegador con credenciales sintéticas
+Se añadió `tests/e2e/nara-handoff.spec.mjs` a las configuraciones Playwright de release y review. En PC, Android y emulación iPhone las pruebas deberán iniciar sesión únicamente contra `release-fixture-server.mjs`, recorrer Nara → formulario de tickets, verificar que no se cree un ticket automáticamente, que el borrador se use una sola vez y que otro usuario no lo recupere.
+
+`npm run test:nara:e2e` ejecuta la suite cuando exista un navegador disponible; las comprobaciones de integración se registran en `tests/nara-e2e-registered.test.mjs`. **No se marca PASS de navegador todavía:** este entorno carece del checkout local y la rama no tiene preview de Vercel; GitHub Actions sigue fallando sin ejecutar sus pasos.

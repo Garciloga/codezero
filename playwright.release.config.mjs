@@ -4,7 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   // release: anonymous boundaries · authenticated: RV-4 synthetic sessions and mobile regression.
-  testMatch: ['release.spec.mjs', 'authenticated.spec.mjs'],
+  testMatch: ['release.spec.mjs', 'authenticated.spec.mjs', 'nara-handoff.spec.mjs'],
   fullyParallel: false,
   workers: 1,
   retries: 0,
