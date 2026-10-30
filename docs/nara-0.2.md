@@ -26,3 +26,9 @@
 - npm run test:nara (incluye contratos anteriores)
 - npm run build en Vercel preview
 - Pendiente: QA de navegadores/móviles y pruebas end-to-end con usuarios de empresas distintas. El PR permanece draft hasta completar la revisión.
+
+## Seguimiento de mejora de experiencia
+- Preguntas diagnósticas adaptadas a la sección detectada (cuenta, facturación, Android, equipos, certificados y exámenes), evitando pedir claves o datos bancarios.
+- El cliente puede finalizar la consulta con «Mi duda quedó resuelta»; la interfaz confirma que no se abrió ningún ticket.
+- Reiniciar o resolver la consulta borra cualquier borrador anterior en sessionStorage de esa pestaña.
+- Se agregaron pruebas de coherencia, transparencia y cierre de conversación.

@@ -12,9 +12,10 @@ type Props = {faqs: NaraFaq[];userId: string|null};
 export default function NaraAssistant({faqs,userId}:Props){
   const [question,setQuestion]=useState('');
   const [turns,setTurns]=useState<string[]>([]);
+  const [resolved,setResolved]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
-  const completed=turns.length>=NARA_MAX_TURNS;
+  const completed=resolved||turns.length>=NARA_MAX_TURNS;
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const next=question.trim().slice(0,280);
@@ -45,7 +46,7 @@ export default function NaraAssistant({faqs,userId}:Props){
         <p className={styles.subtitle}>Conversación guiada · sin IA generativa por ahora</p>
       </div>
     </header>
-    <div className={styles.conversation} role="log" aria-live="polite" aria-label="Conversación con Nara">
+    <div className={styles.conversation} role="log" aria-live="polite" aria-label="Conversación con Nara" aria-relevant="additions text">
       <div className={styles.assistantMessage}>
         <strong>¡Hola! Soy Nara. 💚</strong>
         <p>Cuéntame qué necesitas. Podemos conversar paso a paso y, si no encontramos una solución, preparar un ticket para el equipo de soporte.</p>
@@ -71,14 +72,22 @@ export default function NaraAssistant({faqs,userId}:Props){
           </div>
         </div>;
       })}
+      {resolved&&<div className={styles.assistantMessage} role="status">
+        <strong>Me alegra que te haya servido. 💚</strong>
+        <p>La conversación terminó sin abrir ningún ticket. Si necesitas más ayuda, puedes iniciar otra consulta.</p>
+      </div>}
     </div>
     {turns.length>0&&<div className={styles.actions}>
-      {userId?<Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
+      {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}}}>Mi duda quedó resuelta</button>}
+      {!resolved&&(userId?<Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
         Preparar ticket con mi consulta
       </Link>:<Link prefetch={false} href="/login?next=%2Fhelp%2Ftickets" className={styles.ticket}>
         Iniciar sesión para abrir ticket
-      </Link>}
-      <button type="button" className={styles.restart} onClick={()=>{setTurns([]);setQuestion('');}}>Nueva consulta</button>
+      </Link>)}
+      <button type="button" className={styles.restart} onClick={()=>{
+        setTurns([]);setQuestion('');setResolved(false);
+        try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}
+      }}>Nueva consulta</button>
     </div>}
     <form onSubmit={ask} className={styles.form}>
       <label htmlFor="nara-question" className={styles.label}>
@@ -87,13 +96,13 @@ export default function NaraAssistant({faqs,userId}:Props){
       <div className={styles.inputRow}>
         <input id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
           onChange={event=>setQuestion(event.target.value)} autoComplete="off" required
-          placeholder={completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
+          placeholder={resolved?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
           disabled={completed} />
         <button type="submit" className={styles.submit} disabled={completed||!question.trim()}>Enviar</button>
       </div>
     </form>
     <div className={styles.bottom}>
-      <span>Conversación temporal: al salir se pierde. No compartas contraseñas ni datos confidenciales. Nara 0.2 no crea tickets ni modifica tu cuenta automáticamente.</span>
+      <span>Conversación temporal: al salir se pierde. No compartas contraseñas ni datos confidenciales. Puedes cerrar una consulta sin abrir tickets; Nara 0.2 no modifica tu cuenta automáticamente.</span>
       <Link prefetch={false} href="/help/tickets">Mis tickets</Link>
     </div>
   </section>;

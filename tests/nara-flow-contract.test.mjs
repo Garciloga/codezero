@@ -40,3 +40,11 @@ test('Nara is responsive, keyboard-visible and integrated into global support',(
   assert.match(assistant,/aria-live="polite"/);
   assert.match(core,/no inventar una solución/);
 });
+
+test('The local resolution action cannot create a ticket and clears stale drafts',()=>{
+  assert.match(assistant,/Mi duda quedó resuelta/);
+  assert.match(assistant,/setResolved\(true\)/);
+  assert.match(assistant,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
+  assert.match(assistant,/setResolved\(false\)/);
+  assert.match(assistant,/La conversación terminó sin abrir ningún ticket/);
+});
