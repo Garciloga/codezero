@@ -14,7 +14,7 @@ export type TeamDecisionMapSnapshot = {
     choice: string;
     observedCauseSequences: number[];
   }>;
-  realEdges: Array<{from: string; to: string; kind: 'chosen' | 'observed_cause'}>;
+  realEdges: Array<{from: string; to: string; kind: 'chosen' | 'chronological' | 'observed_cause'}>;
   silhouettes: Array<{id: string; from: string; month: string}>;
 };
 
@@ -123,4 +123,67 @@ export function syntheticSevenMonthMap(): TeamDecisionMapSnapshot {
   return projectTeamDecisionMap({
     scenario,commands,recordedAt,memberLabel:'Colaborador de ejemplo',source:'synthetic_preview_v1',
   });
+}
+
+
+/**
+ * Corporate laboratory adapter: a team assignment has ONE shared state, not
+ * independent personal simulations. Only the target participant's submitted
+ * decisions are presented; green links are chronological, never fabricated
+ * as direct scenario transitions across other members' turns.
+ *
+ * Source arguments must be obtained from an authorized JWT/RLS team journal.
+ * Never expose original audit, team command list or scenario to the browser.
+ */
+export function projectCorporateParticipantDecisionMap(input:{
+  scenario:Scenario;
+  decisions:readonly {userId:string;command:Command}[];
+  audit:readonly {action:string;actorId:string;requestId:string;at:string}[];
+  memberId:string;
+  memberLabel:string;
+}):TeamDecisionMapSnapshot {
+  const {scenario,decisions,audit,memberId,memberLabel}=input;
+  if(!memberId||!memberLabel.trim()||memberLabel.length>100||decisions.length>5000)
+    throw Error('INVALID_TEAM_MAP_INPUT');
+  const events=replay(scenario,decisions.map(d=>d.command)).events;
+  const recorded=audit.filter(entry=>entry.action==='decide');
+  if(recorded.length!==decisions.length)throw Error('INVALID_TEAM_MAP_AUDIT');
+  const idByGlobalSequence=new Map<number,string>();
+  const localSequence=new Map<number,number>();
+  const scenes=new Map(scenario.nodes.map(node=>[node.id,node]));
+  const realNodes:TeamDecisionMapSnapshot['realNodes']=[];
+  const realEdges:TeamDecisionMapSnapshot['realEdges']=[];
+  const silhouettes:TeamDecisionMapSnapshot['silhouettes']=[];
+  const months=new Set<string>();
+  for(let i=0;i<events.length;i++){
+    const event=events[i],decision=decisions[i],entry=recorded[i];
+    if(!entry||entry.requestId!==event.requestId||
+       entry.actorId!==decision.userId||
+       typeof entry.at!=='string'||
+       !/^\d{4}-(0[1-9]|1[0-2])-([0-2]\d|3[01])T/.test(entry.at)||
+       !Number.isFinite(Date.parse(entry.at))||
+       (i>0&&entry.at<recorded[i-1].at)){
+       throw Error('INVALID_TEAM_MAP_AUDIT');
+    }
+    if(decision.userId!==memberId)continue;
+    const scene=scenes.get(event.node),choice=scene?.choices.find(x=>x.id===event.choice);
+    if(!scene||!choice)throw Error('INVALID_TEAM_MAP_EVENT');
+    const number=realNodes.length+1,id='r'+number,month=entry.at.slice(0,7);
+    idByGlobalSequence.set(event.sequence,id);
+    localSequence.set(event.sequence,number);
+    months.add(month);
+    const causes=[...new Set(event.triggered.map(key=>Number(key.split('-')[0])))
+      .values()].filter(n=>localSequence.has(n)&&n<event.sequence)
+      .map(n=>localSequence.get(n)!);
+    realNodes.push({id,sequence:number,month,title:scene.title,
+      choice:choice.label,observedCauseSequences:causes});
+    if(number>1)realEdges.push({from:'r'+(number-1),to:id,kind:'chronological'});
+    for(const cause of causes){
+      realEdges.push({from:'r'+cause,to:id,kind:'observed_cause'});
+    }
+    scene.choices.filter(option=>option.id!==choice.id&&choiceEligible(option,event.before))
+      .forEach((_option,slot)=>silhouettes.push({id:'s'+number+'_'+slot,from:id,month}));
+  }
+  return {source:'authorized_corporate_map_v1',memberLabel,decisions:realNodes.length,
+    months:[...months],realNodes,realEdges,silhouettes};
 }
