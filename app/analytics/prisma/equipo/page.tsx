@@ -14,5 +14,5 @@ export default async function Page({searchParams}: {searchParams: Promise<Record
   const org = p.org ?? orgs.find(o => o.team)?.id ?? null; if (!org) notFound();
   const r = await readTeamAnalytics(org); if (!r) redirect('/login');
   if ('forbidden' in r) notFound();
-  return <Shell title="Mi equipo" subtitle="Solo personas bajo tu responsabilidad y autorización." orgs={orgs} org={org} level="team"><>{teamDecisionMapPreviewEnabled() && <p><Link prefetch={false} href={`/analytics/prisma/equipo/decisiones?empresa=${org}`}>Ver mapa de decisiones · ejemplo de 7 meses</Link></p>}<TeamDashboard data={r.data}/></></Shell>;
+  return <Shell title="Mi equipo" subtitle="Solo personas bajo tu responsabilidad y autorización." orgs={orgs} org={org} level="team"><>{teamDecisionMapPreviewEnabled() && <p><Link prefetch={false} href={`/analytics/prisma/equipo/decisiones?empresa=${org}`}>Ver mapa de decisiones · trayectoria planificada</Link></p>}<TeamDashboard data={r.data}/></></Shell>;
 }
