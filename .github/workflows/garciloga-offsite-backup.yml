@@ -55,6 +55,7 @@ jobs:
             -v "$PWD/.garciloga-backup:/backup" postgres:17-alpine \
             pg_dump --format=custom --no-owner --no-privileges --blobs \
               --schema=public --schema=codezero_private --schema=auth --schema=storage \
+              --schema=cron --schema=net --schema=realtime --schema=supabase_migrations --schema=vault \
               --file=/backup/database.dump
           docker run --rm --user "$(id -u):$(id -g)" \
             -v "$PWD/.garciloga-backup:/backup" postgres:17-alpine \
