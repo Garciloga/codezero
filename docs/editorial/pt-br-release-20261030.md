@@ -11,7 +11,7 @@ Escopo: idioma **Português (Brasil)**, sem alterar espanhol, inglês, francês,
 
 ## Implementação nesta alteração
 
-- `lib/localization/pt-br-release-overrides.json`: **149 correções contextuais** de português brasileiro, incluindo prompts de exercícios, perguntas de decisões, termos de CRM, instruções técnicas, suporte e marca.
+- `lib/localization/pt-br-release-overrides.json`: **268 correções contextuais e terminológicas** de português brasileiro, incluindo prompts de exercícios, perguntas de decisões, termos de CRM, instruções técnicas, suporte, marca e normalização lexical específica do português brasileiro.
 - O pacote de correções tem prioridade máxima na tradução do servidor e do currículo, bem como nos pacotes de interface gerados por seção.
 - O seletor remove o indicador `beta` **somente** de `pt`; inglês e francês continuam com beta.
 - A verificação automatizada protege integridade de placeholders, números e exemplos SQL; novos testes verificam a ligação do pacote e o estado do seletor.
