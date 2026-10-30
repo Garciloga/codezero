@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8,9,10]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -245,7 +245,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=11),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=12),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -446,5 +446,16 @@ test('season 10: each past commitment shows up as a bill exactly when it exists'
     assert.equal(r.visited.includes('pe-s10-c1:crisis-bill'),hooks.includes('m10-crisis-cost'));
     assert.equal(r.visited.includes('pe-s10-c1:expansion-bill'),hooks.includes('m10-expansion-budget'));
     assert.equal(r.visited.includes('pe-s10-c1:vendor-bill'),hooks.includes('m10-vendor-contract'));
+  }
+});
+
+test('season 11: change resistance comes from the controls and reforms the history created',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  for(const n of ['control-bypass','reform-pushback','new-change'])assert.ok(all.some(r=>r.visited.includes('pe-s11-c1:'+n)),'never reached '+n);
+  for(const r of all){
+    const heavy=r.runs.some(run=>run.commands.some(c=>c.choice==='heavy-control'));
+    const reform=r.runs.some(run=>run.commands.some(c=>c.choice==='hunt-leaker'||c.choice==='big-reform'));
+    assert.equal(r.visited.includes('pe-s11-c1:new-change'),!heavy&&!reform);
+    if(heavy)assert.ok(r.visited.includes('pe-s11-c1:control-bypass'));
   }
 });
