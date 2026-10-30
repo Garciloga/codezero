@@ -18,7 +18,7 @@ const features = [
   },
   {
     title: "Casos y decisiones",
-    description: "Practica situaciones profesionales con contexto.",
+    description: "Elige alternativas y explora consecuencias simuladas.",
     href: "/como-funciona",
     icon: "decision",
     color: "peach",
@@ -32,14 +32,14 @@ const features = [
   },
   {
     title: "Prisma y analíticas",
-    description: "Explora decisiones e indicadores según tu acceso.",
+    description: "Contrasta decisiones, efectos e indicadores según tu acceso.",
     href: "/inicio",
     icon: "analytics",
     color: "violet",
   },
   {
     title: "Progreso individual y de equipo",
-    description: "Da seguimiento a las personas dentro de tus permisos.",
+    description: "Visualiza el aprendizaje de tu equipo según permisos.",
     href: "/companies",
     icon: "team",
     color: "blue",
@@ -65,8 +65,8 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     <section className="g26-mobile-hero" aria-labelledby="g26-mobile-hero-title">
       <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
       <div className="g26-mobile-hero-copy">
-        <h1 id="g26-mobile-hero-title">Desarrolla habilidades para el trabajo real.</h1>
-        <p>Aprende por puesto, practica decisiones y reúne evidencias para avanzar profesionalmente.</p>
+        <h1 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h1>
+        <p>Para ti: practica decisiones y descubre sus consecuencias en casos simulados. Para tu empresa: conoce el desarrollo de equipos y competencias con permisos.</p>
       </div>
       <div className="g26-mobile-hero-art" aria-hidden="true">
         <div className="g26-mobile-hero-halo"/>
@@ -78,7 +78,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
         <Link prefetch={false} href="/programas" className="g26-mobile-action secondary">Explorar <span aria-hidden="true">→</span></Link>
       </div>
-      <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Accesos según tu plan y permisos</p>
+      <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>
 
     <section className="g26-mobile-metrics" aria-label="Catálogo de aprendizaje">
