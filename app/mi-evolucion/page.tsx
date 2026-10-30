@@ -6,6 +6,7 @@ import {roleTrainingEnabled,roleTrainingSession} from '../../lib/role-training-s
 import {readTrainingPerson} from '../../lib/role-training-reader';
 import {competencyEvolution} from '../../lib/detroid/competency-evolution';
 import {evolutionMonthlyEnabled,monthlyEvolution,trailingMonths} from '../../lib/evolution/monthly-evolution';
+import {evolutionCareerEnabled} from '../../lib/evolution/career-live';
 import {localeContext} from '../../lib/localization/server';
 import {LANGUAGE_TAGS} from '../../lib/localization/shared';
 import {monthlyEvolutionCopy,fill} from '../../lib/localization/monthly-evolution';
@@ -64,7 +65,7 @@ export default async function MonthlyEvolutionPage(){
    </section>}
   </>}
   <nav className={styles.links}>
-   {[{href:'/competencies',label:t.skills,icon:'competency'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/detroid',label:t.prisma,icon:'progress'}].map(i=>
+   {[...(evolutionCareerEnabled()?[{href:'/mi-carrera',label:t.career,icon:'navigate'}]:[]),{href:'/competencies',label:t.skills,icon:'competency'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/detroid',label:t.prisma,icon:'progress'}].map(i=>
     <Link prefetch={false} key={i.href} href={i.href}><LineIcon kind={i.icon}/><span>{i.label}</span></Link>)}
   </nav>
   <footer className={styles.footnote}><p>{t.privacy}</p><p>{t.method}</p></footer>
