@@ -37,3 +37,9 @@ test('Client draft only carries user, question, version and time, not credential
   assert.deepEqual(Object.keys(data).sort(),['createdAt','question','userId','version']);
   assert.ok(!('organizationId' in data) && !('role' in data) && !('ticketId' in data));
 });
+
+test('Legacy 0.1 drafts cannot inject detected credentials into the ticket form',()=>{
+ const raw=JSON.stringify({version:1,userId:alice,question:'password: SuperSecret123',createdAt:now});
+ assert.equal(parseNaraTicketDraft(raw,alice,now),null);
+ assert.equal(createNaraTicketDraft(alice,'password: SuperSecret123',now),null);
+});
