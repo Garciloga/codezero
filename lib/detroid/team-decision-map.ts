@@ -113,7 +113,7 @@ export function syntheticPlannedMonthsMap(): TeamDecisionMapSnapshot {
   const dates=monthly.map((_,i)=>new Date(Date.UTC(2026,9-(monthly.length-1-i),15,12)).toISOString().slice(0,7));
   const recordedAt=chapters.map(chapter=>{
     const monthIndex=monthly.findIndex(m=>m.month===chapter.month);
-    const day=String(5+chapter.index*7).padStart(2,'0');
+    const day=String(3+Math.min(chapter.index,5)*4).padStart(2,'0');
     return dates[monthIndex]+'-'+day+'T12:00:00.000Z';
   });
   const commands:Command[]=chapters.map((_,i)=>({
