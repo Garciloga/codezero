@@ -52,3 +52,15 @@ test('Portuguese is no longer tagged beta; English and French remain beta', () =
   assert.match(selector, /\(locale==='en'\|\|locale==='fr'\)\&\&<small/);
   assert.match(selector, /pt: \{ label: 'Idioma'/);
 });
+
+test('critical pt-BR messages keep denials, evidence requirements and privacy boundaries', () => {
+  const pairs = [
+    ['Observaciones semanales; no demuestran causalidad', /não demonstram causalidade/],
+    ['Borrador con todos los campos. Falta revisar su calidad y consistencia con la rúbrica; no se ha aprobado una evaluación.', /nenhuma avaliação foi aprovada/],
+    ['Aún no perteneces a una organización.', /ainda não faz parte/],
+    ['Exámenes incluidos dentro de la cuota del plan. Diplomas y certificados sin cargo adicional al aprobar el contenido al que tengas acceso.', /sem cobrança adicional/],
+    ['Empresa | puesto | fecha | enlace | ajuste con evidencia | etapa | siguiente acción | fecha de seguimiento. Registra la fuente de cada dato; no guardes credenciales ni información privada de entrevistadores.', /não armazene credenciais/],
+    ['Diseña un experimento hipotético de onboarding de Faro; no modifiques sus hechos canónicos ni presentes el resultado esperado como observado.', /não altere seus fatos canônicos nem apresente o resultado esperado/]
+  ];
+  for (const [source,pattern] of pairs) assert.match(corrections[source],pattern,source);
+});
