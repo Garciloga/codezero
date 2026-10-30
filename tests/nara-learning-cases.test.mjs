@@ -51,3 +51,26 @@ test('Aggregate metrics contain no identifiable or raw ticket text',()=>{
  assert.equal(result.byModule.android,2);
  assert.equal(JSON.stringify(result).includes(sample.symptom),false);
 });
+
+test('Editorial review cannot accept a tampered lesson, copied digest or sensitive text',()=>{
+ const candidate=proposeNaraResolvedCaseLesson(sample);
+ const decision={decision:'approve',reviewerId:'qa-review',expectedDigest:candidate.digest,reviewedOn:'2026-10-30'};
+ const modifications=[
+  {...candidate,resolution:'La solución cambió: revisar la cuenta desde otro equipo y reiniciar la aplicación.'},
+  {...candidate,symptom:'Falló otra parte distinta de la aplicación en una pantalla de bienvenida.'},
+  {...candidate,module:'account'},
+  {...candidate,category:'cuenta'},
+  {...candidate,steps:['Solicitar el correo alguien@example.org para investigar el incidente.']},
+  {...candidate,mayAnswerCustomers:true},
+  {...candidate,inputProvenance:'raw-support-ticket'},
+  {...candidate,digest:'f'.repeat(64)}
+ ];
+ for(const modified of modifications){
+  assert.equal(createNaraCaseLessonReview(modified,decision),null);
+  assert.deepEqual(summarizeNaraLearningCandidates([modified]),{
+   pending:0,invalid:1,byModule:Object.create(null)
+  });
+ }
+ assert.equal(createNaraCaseLessonReview(candidate,decision)?.decision,'approve');
+ assert.equal(summarizeNaraLearningCandidates([candidate]).pending,1);
+});

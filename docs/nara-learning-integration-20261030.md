@@ -60,3 +60,6 @@ Se añadió `tests/e2e/nara-handoff.spec.mjs` a las configuraciones Playwright d
 
 ## QA UI negativa y móvil
 Las pruebas browser con identidades sintéticas ahora también cubren rechazo de secretos antes de crear una conversación, usuario anónimo sin autorización de traspaso y dimensiones táctiles de la interfaz a 360 px. Son casos versionados, **sin ejecutar todavía** por ausencia de runner disponible. No se leen ni almacenan contraseñas reales ni se crean tickets de clientes.
+
+## Validación reforzada antes de una decisión editorial
+`createNaraCaseLessonReview` ahora **recalcula** el SHA-256 desde la categoría, el módulo, el síntoma, los pasos y la resolución canonizados. Rechaza cambios de texto, datos sensibles, procedencia falsa o intentos de habilitar respuestas automáticas. El resumen agregado tampoco cuenta como válidos los candidatos manipulados. No se introducen permisos de publicación: la firma digest es solo integridad, no identidad del revisor ni verificación de procedencia.
