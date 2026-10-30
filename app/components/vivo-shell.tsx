@@ -178,7 +178,7 @@ export default function VivoShell({
     company = role === "owner" || role === "admin";
   const home = "/inicio";
   const legacyGroups = [
-    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning'],['Enlaces de demo','/admin/demo-links','invite']]:[])]}] : []),
+    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning'],['Enlaces de demo','/admin/demo-links','invite'],['Descuentos comerciales','/admin/p0-discounts','billing']]:[])]}] : []),
     {
       title: "YO APRENDO",
       items: [
