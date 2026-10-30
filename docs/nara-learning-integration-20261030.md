@@ -1,0 +1,32 @@
+# Nara Learning Engine · Integración maestra (30/10/2026)
+
+## Alcance de este corte
+Rama `feat/nara-learning-integracion-20261030`, basada en main SHA `9b3ee36b1a192ad07813a2b60899c5efc5906c9c`. Reúne los motores de los PR #355, #358, #359 y #360 en una sola propuesta de QA, conservando Nara Desarrollo Profesional y el resto de main.
+
+- **0.2 seguridad de tickets**: transferencia explícita de un solo uso con indicador no sensible; categorías sin suposiciones; aislamiento por sesión de usuario.
+- **0.3 conocimiento**: propuestas con fuente, huella SHA, filtro preventivo y revisión humana; ninguna publicación automática.
+- **0.4 laboratorio**: 22 casos completamente sintéticos con resultados PASS/FAIL por área; no equivale a precisión real con clientes.
+- **0.5 casos resueltos**: solo entradas previamente depuradas y autorizadas para aprender, sin conexión a tablas de tickets; decisiones humanas obligatorias.
+
+## Pruebas y reproducibilidad
+`npm run test:nara`: ejecuta los contratos y los 7 nuevos archivos de pruebas.
+`npm run test:nara:learning`: ejecuta solo los 4 archivos de aprendizaje.
+`npm run nara:lab`: produce un scorecard JSON del corpus sintético.
+`npm run typecheck`, `npm run build`: obligatorios antes de liberar.
+
+Los controles de GitHub Actions históricamente no alcanzan a ejecutar sus pasos por problemas de runner; nunca registrar PASS de un job sin logs y SHA coincidentes.
+
+## Pendiente para Nara 1.0
+1. Ejecutar test:nara, typecheck y build sobre la rama consolidada en un entorno válido.
+2. E2E autenticado PC y Android, incluidos tickets de dos empresas con RLS real, accesibilidad y cambio de usuario.
+3. QA editorial: verificar contenidos, planes y condiciones actuales; corregir FAQs públicas desactualizadas, sin permitir respuestas no verificadas.
+4. Diseñar backend con permisos auditables y consentimiento/base legal antes de procesar casos reales, además de evaluación de calidad con casos depurados.
+5. Definir proveedor y presupuesto de IA solo si se aprueba; usar recuperación de fuentes aprobadas, abstención, límites de coste y escalamiento.
+6. Reconciliar PR #328 (antiguo) para no perder avances y archivar duplicados tras revisión.
+7. Certificar el mismo SHA que se vaya a fusionar y desplegar; realizar pruebas posteriores al despliegue. No fusionar este draft sin completar los gates.
+
+## Estimación de trabajo
+Avance funcional aproximado hacia **Nara 1.0 de soporte con aprendizaje supervisado: 55%**.
+Resta **45%** para seguridad/E2E/QA editorial, integración real supervisada, diseño de asistente con recuperación confiable y certificación. La cifra es un juicio de planificación, no una medición automática ni garantía del lanzamiento.
+
+No se habilitan respuestas generativas, autoentrenamiento, acceso a tickets, migraciones ni pagos adicionales.

@@ -46,7 +46,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
           <input type="hidden" name="request_id" value={randomUUID()} />
           <input type="hidden" name="original_query" value={q} />
 
-          <NaraTicketFields userId={user.id} modules={SUPPORT_MODULES} />
+          <NaraTicketFields key={user.id} userId={user.id} modules={SUPPORT_MODULES} />
           <label htmlFor="ticket-evidence"><b>Captura de pantalla (opcional)</b></label>
           <input id="ticket-evidence" name="evidence" type="file" accept="image/png,image/jpeg,image/webp" style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
           <p className="muted" style={{fontSize:13}}>JPG, PNG o WebP hasta 2 MiB. No incluyas contraseñas, datos sensibles ni información confidencial en el texto o la imagen.</p>

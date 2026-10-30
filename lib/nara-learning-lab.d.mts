@@ -1,0 +1,4 @@
+export interface NaraLabScenario {id:string;kind:'route'|'status'|'article'|'blocked'|'allowed'|'fallback';message:string;module?:string;category?:string;article?:string}
+export declare function runNaraLabScenario(scenario:unknown,faqs?:any[]):Readonly<{id:string;kind:string;passed:boolean;observed:Readonly<{allowed:boolean;module:string|null;category:string|null;status:boolean;articleHit:boolean|null}>}>|null;
+export declare function evaluateNaraLab(scenarios:unknown,faqs?:any[]):Readonly<{version:number;total:number;passed:number;failed:number;passRate:number;byKind:Record<string,{passed:number;total:number}>;failures:readonly unknown[]}>|null;
+export declare function naraLabResponseContract(question:string,faqs?:any[]):Readonly<{accepted:boolean;hasAnswer?:boolean;evidenceCount?:number;mayOpenTicketAutomatically?:false;needsHumanReview:boolean}>;
