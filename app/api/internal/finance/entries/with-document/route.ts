@@ -51,14 +51,14 @@ export async function POST(req:Request){
      return back(req,{receipt_error:'CFDI_REVIEW_REQUIRED'});
    }
    if(!amount)amount=(record.subtotal_cents/100).toFixed(2);
-   if(!/^\\d{1,9}(\\.\\d{1,2})?$/.test(amount)||
+   if(!/^\d{1,9}(\.\d{1,2})?$/.test(amount)||
       Math.round(Number(amount)*100)!==record.subtotal_cents){
      return back(req,{receipt_error:'CFDI_TOTAL_MISMATCH'});
    }
   }else if(!amount){
    return back(req,{receipt_error:'AMOUNT_REQUIRED'});
   }
-  if(!/^\\d{1,9}(\\.\\d{1,2})?$/.test(amount))return back(req,{receipt_error:'INVALID_AMOUNT'});
+  if(!/^\d{1,9}(\.\d{1,2})?$/.test(amount))return back(req,{receipt_error:'INVALID_AMOUNT'});
   const entry=computeEntry({
    operation_date:date,kind:'expense',description,amount_net:Number(amount),
    iva_rate:Number(vat) as 0|0.16,iva_creditable:creditable,retention_code:'none',
