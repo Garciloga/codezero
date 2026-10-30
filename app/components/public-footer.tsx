@@ -2,6 +2,7 @@ import Link from "next/link";
 import LocalizedContent from "./localization/server";
 import BrandLogo from "./brand-logo";
 import BrandMark from "./brand-mark";
+import GarcilogaSocialLinks from "./garciloga-social-links";
 
 const groups: [string, [string, string][]][] = [
   ["Explora", [["Sobre Garciloga", "/about"], ["Cómo funciona", "/como-funciona"], ["Programas", "/programas"], ["La ruta", "/ruta"], ["Para empresas", "/companies"], ["Buscar trabajo", "/buscar-trabajo"], ["Precios", "/pricing"], ["Próximamente", "/roadmap"], ["Preguntas", "/faq"], ["Novedades", "/news"]]],
@@ -22,6 +23,7 @@ export default function PublicFooter() {
           <h2>{title}</h2>
           <ul>{links.map(([label, href]) => <li key={href}><Link prefetch={false} href={href}>{label}</Link></li>)}</ul>
         </div>)}
+        <div><h2>Síguenos</h2><GarcilogaSocialLinks compact /></div>
       </nav>
     </div>
     <div className="public-footer-base">
