@@ -95,7 +95,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `npm run test:evolution:db` (PostgreSQL 16 local desechable) | PASS (30/30) |
 | Migración en Supabase QA (`garciloga-qa`, `lfbviwinvgcydgcpfezp`, 2026-10-30) | PASS: aplicada; 15/15 comprobaciones en el esquema real dentro de una transacción revertida (sin datos residuales): creación solo por líderes de la propia organización, competencias validadas, borradores ocultos a colaboradores, invitaciones solo a miembros, solo la persona invitada responde, RLS de lectura entre organizaciones, `authenticated` sin ejecución de RPC ni escritura directa. Asesor de seguridad: solo INFO esperado (auditoría sin políticas, uso exclusivo del servidor). Producción (`codezero`) NO modificada |
 | E2E / visual / responsive en navegador | BLOCKED: requiere sesión autenticada con flags y datos sembrados |
-| Bocetos PC/Android claro/oscuro | BLOCKED: mismo requisito; los estilos implementan modo claro/oscuro, safe-area y breakpoints móviles, sin capturas |
+| Bocetos PC/Android claro/oscuro | PASS parcial: 20 capturas reales de producción en `docs/garciloga-evolution-bocetos/` (Studio, conversación, Nara, verificación y evolución pública); las páginas con sesión requieren E2E autenticada (excluida) |
 
 ### Feature flags (todas apagadas por defecto)
 
@@ -159,4 +159,4 @@ Migración `20261102110000_garciloga_evolution_followups.sql` + rollback (aplica
 - F1: más conversaciones de contenido.
 - F5: plantillas aprobadas por empresa (hoy solo existe la global).
 - F7: integrar en el asistente de Nara 0.2 tras su fusión.
-- Global: E2E autenticado, capturas/bocetos PC y Android, aplicación de la migración en staging.
+- Global: E2E autenticado (excluido por el propietario) y capturas de las páginas con sesión.

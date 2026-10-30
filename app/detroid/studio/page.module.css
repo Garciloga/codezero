@@ -43,3 +43,9 @@
 .previewMetrics div{border:1px solid var(--ev-line);border-radius:8px;padding:6px}.previewMetrics dt{font-size:.7rem;color:var(--ev-muted)}.previewMetrics dd{margin:0;font-weight:700}
 .footnote{font-size:.8rem;color:var(--ev-muted)}
 @media (max-width:900px){.studio{grid-template-columns:1fr}.previewMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.metrics input,.card input,.card select,.card textarea{width:100%;min-width:0;box-sizing:border-box}
+.card button{background:var(--ev-card);color:var(--ev-ink);border:1px solid var(--ev-line);cursor:pointer}
+.card button:hover:not(:disabled){border-color:var(--ev-accent)}
+.card button:disabled{opacity:.55;cursor:not-allowed}
+.card :global(.btn){background:var(--ev-deep);color:#fff;border-color:var(--ev-deep)}
+.inline input{width:auto}

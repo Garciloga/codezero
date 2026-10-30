@@ -19,9 +19,11 @@ export default async function SharedEvolution({params}:{params:Promise<{token:st
  const {locale}=await localeContext(),t=monthlyEvolutionCopy(locale),names=competencyProvenanceCopy(locale).names,lang=LANGUAGE_TAGS[locale];
  const ip=((await headers()).get('x-forwarded-for')??'').split(',')[0].trim()||'unknown';
  let v:ShareView={state:'not_found',snapshot:null,holder:null,expires_at:null};
- if(hash&&(await consumeRateLimit('evolution-share-view:'+ip,60,600)).allowed){
-  const {data,error}=await createAdminSupabase().rpc('verify_evolution_share',{p_token_hash:pgBytea(hash)});if(!error)v=parseShare(data);
- }
+ try{
+  if(hash&&(await consumeRateLimit('evolution-share-view:'+ip,60,600)).allowed){
+   const {data,error}=await createAdminSupabase().rpc('verify_evolution_share',{p_token_hash:pgBytea(hash)});if(!error)v=parseShare(data);
+  }
+ }catch{/* fail closed: not found */}
  const month=(m:string)=>new Intl.DateTimeFormat(lang,{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
  return <main className={`wrap ${styles.page}`} lang={locale}>
   <header className={styles.hero}><p className={styles.eyebrow}>{t.eyebrow}</p><h1>{t.publicTitle}</h1>{v.holder&&<p translate="no">{v.holder}</p>}</header>

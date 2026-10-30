@@ -23,10 +23,13 @@ export default async function VerifyPage({params}:{params:Promise<{token:string}
  const {locale}=await localeContext(),t=skillproofCopy(locale),names=competencyProvenanceCopy(locale).names,lang=LANGUAGE_TAGS[locale];
  const ip=((await headers()).get('x-forwarded-for')??'').split(',')[0].trim()||'unknown';
  let result:Verification={state:'not_found'};
- if(hash&&(await consumeRateLimit('skillproof-verify:'+ip,60,600)).allowed){
-  const {data,error}=await createAdminSupabase().rpc('verify_skillproof_link',{p_token_hash:pgBytea(hash)});
-  if(!error)result=parseVerification(data);
- }
+ // Fail closed to "not found" if the rate limiter or database is unavailable; never a 500 on a public page.
+ try{
+  if(hash&&(await consumeRateLimit('skillproof-verify:'+ip,60,600)).allowed){
+   const {data,error}=await createAdminSupabase().rpc('verify_skillproof_link',{p_token_hash:pgBytea(hash)});
+   if(!error)result=parseVerification(data);
+  }
+ }catch{result={state:'not_found'};}
  const date=(d?:string)=>d?new Intl.DateTimeFormat(lang,{dateStyle:'long'}).format(new Date(d)):'—';
  return <main className={`wrap ${styles.page}`} lang={locale} style={{maxWidth:640}}>
   <header className={styles.hero}><p className={styles.eyebrow}>{t.eyebrow}</p><h1>{t.verifyTitle}</h1></header>
