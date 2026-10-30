@@ -17,6 +17,8 @@ import type {JobProfile} from '../../lib/competency-matrix';
 import {careerLive,evolutionCareerEnabled} from '../../lib/evolution/career-live';
 import {summarizeEvidenceClasses,EVIDENCE_CLASS_ORDER} from '../../lib/evolution/evidence-classes';
 import {conversationEnabled} from '../../lib/prisma-conversation/model';
+import {challengesEnabled} from '../../lib/evolution/challenge-bank';
+import {naraCareerEnabled} from '../../lib/nara-career/router';
 import {localeContext} from '../../lib/localization/server';
 import {careerLiveCopy,careerStepLabel} from '../../lib/localization/career-live';
 import {fill} from '../../lib/localization/monthly-evolution';
@@ -95,7 +97,7 @@ export default async function CareerLivePage({searchParams}:{searchParams:Promis
     <dd><strong>{proof.counts[c]===null?<Link prefetch={false} href="/detroid">{t.seePrisma}</Link>:proof.counts[c]}</strong><small>{t.classes[c].hint}</small></dd></div>)}</dl>
    <p className={styles.muted}>{fill(t.cases,proof.skillProofCases)}</p>
   </section>}
-  <nav className={styles.links}>{[{href:'/mi-evolucion',label:t.evolution,icon:'progress'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/competencies',label:t.competencies,icon:'competency'},...(prismaExperienceEnabled()?[{href:'/detroid/experiencia',label:'Prisma',icon:'learning'}]:[]),...(conversationEnabled()?[{href:'/detroid/conversaciones',label:t.conversations,icon:'learning'}]:[])].map(i=>
+  <nav className={styles.links}>{[{href:'/mi-evolucion',label:t.evolution,icon:'progress'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/competencies',label:t.competencies,icon:'competency'},...(prismaExperienceEnabled()?[{href:'/detroid/experiencia',label:'Prisma',icon:'learning'}]:[]),...(conversationEnabled()?[{href:'/detroid/conversaciones',label:t.conversations,icon:'learning'}]:[]),...(challengesEnabled()?[{href:'/retos',label:t.challenges,icon:'competency'}]:[]),...(naraCareerEnabled()?[{href:'/nara/desarrollo',label:'Nara',icon:'navigate'}]:[])].map(i=>
    <Link prefetch={false} key={i.href} href={i.href}><LineIcon kind={i.icon}/><span>{i.label}</span></Link>)}</nav>
   <footer className={styles.footnote}>{t.disclaimer}</footer>
  </main></LocalizedContent>;

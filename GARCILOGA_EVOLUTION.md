@@ -57,7 +57,26 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
   - Nuevo tipo de lectura `collaboration` en la API de gestión existente (`management-http.ts`, `management-server.ts`): requiere equipo y pasa por `team.contributions()`, que exige permiso de lectura de laboratorio.
 - Pendiente: plantillas reutilizables más allá de la plantilla aprobada global, editor de consecuencias diferidas nuevas en la UI, abrir borradores guardados en el Studio, repetición controlada de misiones desde la UI.
 
-## Pendiente (frentes 7, 10; partes de 1, 2, 3, 5, 6, 8 y 9)
+## Etapa 6 · Frentes 7 y 10 — Nara Desarrollo Profesional y Banco de retos
+
+### Nara Desarrollo Profesional (Frente 7)
+- Auditoría: Nara 0.1 y 0.2 (soporte guiado, tickets, privacidad) viven en `feat/nara-01-support-guided-20261030` y `feat/nara-02-guided-conversation-20261030`, sin fusionar en `main`. No se modificaron ni se trajeron a esta rama (trabajo concurrente). Una fusión de prueba (`git merge-tree`) solo choca en `package.json`.
+- Modo separado: `lib/nara-career/` + `/nara/desarrollo` + `POST /api/nara/desarrollo`, flag `CODEZERO_NARA_CAREER=1`. Selector de modo: Desarrollo profesional (aquí) / Soporte (`/help`, flujo de Nara Soporte).
+- Enrutador determinista (sin IA externa, sin costo): progreso, siguiente paso, competencias, carrera, evidencias, escenarios, analíticas, navegación. Soporte → Nara Soporte. Permisos, pagos, suscripciones y cuenta → rechazo con enlace al perfil/soporte; nunca ejecuta acciones. Datos sensibles (contraseñas, tarjetas, CVV) → no se procesan.
+- Contexto solo propio (`readTrainingPerson` con la sesión del usuario): Mi evolución, clases de evidencia, niveles. Mensajes no se guardan. Los líderes solo reciben el enlace al Centro de impacto (agregados).
+- Integración pendiente para Etapa 7: añadir el modo Desarrollo dentro del asistente de Nara de la rama nara-02 una vez fusionada.
+
+### Banco de retos (Frente 10)
+- Migración `20261102090000_garciloga_evolution_challenge_bank.sql` + rollback. NO aplicada en producción.
+  - Tablas `organization_challenges`, `organization_challenge_participants`, `organization_challenge_audit` con RLS; sin DML para `authenticated`.
+  - Funciones (solo `service_role`, actor verificado): guardar con revisión optimista, abrir/cerrar, invitar (managers/supervisores solo a personas de su grafo `organization_access`; cupo), responder (solo la persona invitada).
+  - Cada reto envuelve una actividad publicada de tipo entregable/proyecto/capstone con competencias de esa actividad. La entrega, la revisión humana y la evidencia usan el flujo existente de la Academia, así que SkillProof solo recibe evidencia validada. La migración no escribe evidencia.
+- QA real en PostgreSQL 16 desechable: `CHALLENGE_BANK_DISPOSABLE_CONFIRM=1 CHALLENGE_BANK_LOCAL_PG_URL=… npm run test:evolution:db` → 30/30 PASS (incluye RLS por organización y rol, grafo de acceso, cupo, transiciones, permisos de funciones y rollback). Encontró y corrigió un hueco: reducir el cupo por debajo de los inscritos.
+- `/retos` (flag `CODEZERO_EVOLUTION_CHALLENGES=1`) y `POST /api/retos`: retos abiertos, mis invitaciones (aceptar/rechazar/retirarme, abrir el entregable), gestión para líderes (crear, abrir, cerrar, invitar, resumen por estado). Lecturas con la sesión del usuario (RLS). Texto explícito: no es una bolsa de empleo.
+- Conectado con Academia (entregable), Mi carrera y Nara.
+- Pendiente: reconocimientos al completar, seguimiento de entregas por reto en la vista de gestión.
+
+## Pendiente (partes de 1, 2, 3, 5, 6, 7, 8 y 9; Etapa 7 de integración)
 
 No implementados en esta entrega. El motor causal de Prisma (`lib/detroid`, `lib/prisma-evolution`), Talent Map (`lib/organization-command*`), pasaporte (`lib/professional-passport.ts`, `lib/detroid/passport-projection.ts`) y evidencias validadas (`lib/validated-evidence*.ts`) son los puntos de extensión a reutilizar.
 Bocetos PC/Android: pendientes. Compartir logros (Frente 6): pendiente, requiere control explícito de privacidad.

@@ -1,0 +1,91 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {accountNavigation} from '../../lib/organization-server';
+import {createServerSupabase} from '../../lib/supabase-server';
+import {isUuid} from '../../lib/workspace-sandbox';
+import {TRAINING_ACTIVITIES} from '../../lib/role-training-content';
+import {PROFESSIONAL_ACTIVITIES} from '../../lib/professional-route-content';
+import {COMPETENCIES,type CompetencyKey} from '../../lib/competency-matrix';
+import {challengeSummary,challengesEnabled,challengeError,type Challenge,type Participation} from '../../lib/evolution/challenge-bank';
+import {localeContext} from '../../lib/localization/server';
+import {LANGUAGE_TAGS} from '../../lib/localization/shared';
+import {challengeCopy} from '../../lib/localization/challenge-bank';
+import {fill} from '../../lib/localization/monthly-evolution';
+import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
+import styles from '../impacto/page.module.css';
+import local from './page.module.css';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Banco de retos · Garciloga',robots:{index:false,follow:false}};
+const LEADERS=['owner','admin','manager','supervisor'];
+const ASSIGNABLE=[...TRAINING_ACTIVITIES,...PROFESSIONAL_ACTIVITIES].filter(a=>['deliverable','project','capstone'].includes(a.kind));
+
+export default async function ChallengesPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ if(!challengesEnabled())notFound();
+ const params=await searchParams;
+ const account=await accountNavigation();if(!account)redirect('/login');
+ const {locale}=await localeContext(),t=challengeCopy(locale),names=competencyProvenanceCopy(locale).names,lang=LANGUAGE_TAGS[locale];
+ const requested=typeof params.organization_id==='string'?params.organization_id:account.organization?.organization_id??null;
+ const org=requested&&isUuid(requested)?requested:null;
+ const header=<header className={styles.hero}><p className={styles.eyebrow}>{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p><p className={styles.badge}>{t.internal}</p></header>;
+ if(!org)return <main className={`wrap ${styles.page}`} lang={locale}>{header}<p className={styles.card}>{t.noOrg}</p></main>;
+ // Reads use the user's session only: RLS decides which challenges, participants and members are visible.
+ const supabase=await createServerSupabase();
+ const [own,challenges,rows,members]=await Promise.all([
+  supabase.from('organization_memberships').select('role').eq('organization_id',org).eq('user_id',account.user.id).eq('active',true).maybeSingle(),
+  supabase.from('organization_challenges').select('id,organization_id,title,brief,requirements,activity_key,competencies,max_participants,team_mode,status,due_at,revision').eq('organization_id',org).order('created_at',{ascending:false}).limit(100),
+  supabase.from('organization_challenge_participants').select('challenge_id,user_id,team_label,status').eq('organization_id',org).limit(5000),
+  supabase.from('organization_memberships').select('user_id,display_name').eq('organization_id',org).eq('active',true).neq('user_id',account.user.id).order('display_name').limit(500),
+ ]);
+ if(!own.data)notFound();
+ const failed=[challenges,rows,members].some(r=>r.error);
+ const leader=LEADERS.includes(own.data.role);
+ const list=(challenges.data??[]) as Challenge[],parts=(rows.data??[]) as Participation[];
+ const mine=parts.filter(p=>p.user_id===account.user.id);
+ const date=(d:string|null)=>d?new Intl.DateTimeFormat(lang,{dateStyle:'medium'}).format(new Date(d)):t.noDue;
+ const notice=typeof params.error==='string'?t.errors[challengeError(params.error)]:typeof params.done==='string'?t.done[params.done]:null;
+ const practice=(c:Challenge)=>`/role-training?organization_id=${encodeURIComponent(org)}&activity=${encodeURIComponent(c.activity_key)}`;
+ const Hidden=({c}:{c?:Challenge})=><><input type="hidden" name="organization_id" value={org}/>{c&&<><input type="hidden" name="id" value={c.id}/><input type="hidden" name="revision" value={c.revision}/></>}</>;
+ const Card=({c,children}:{c:Challenge;children?:React.ReactNode})=><article className={styles.card} data-status={c.status}>
+  <div className={styles.row}><h2>{c.title}</h2><span className={styles.badge}>{t.challengeStatus[c.status]} · {c.team_mode?t.team:t.solo}</span></div>
+  <p>{c.brief}</p>{c.requirements&&<p className={styles.muted}><b>{t.requirements}:</b> {c.requirements}</p>}
+  <ul className={local.chips} aria-label={t.competencies}>{c.competencies.filter(k=>Object.hasOwn(COMPETENCIES,k)).map(k=><li key={k}>{names[k as CompetencyKey]}</li>)}</ul>
+  <p className={styles.muted}>{t.due}: {date(c.due_at)} · {fill(t.seats,challengeSummary(c,parts).seatsLeft)}</p>{children}</article>;
+ return <main className={`wrap ${styles.page}`} lang={locale}>
+  {header}
+  {failed&&<p role="alert" className={styles.notice}>{t.errors.UNAVAILABLE}</p>}
+  {notice&&<p role={params.error?'alert':'status'} className={params.error?styles.notice:styles.badge}>{notice}</p>}
+  {mine.length>0&&<section><h2 className={local.h2}>{t.mine}</h2><div className={local.grid}>{mine.map(p=>{const c=list.find(x=>x.id===p.challenge_id);if(!c)return null;return <Card key={c.id} c={c}>
+   <p><span className={styles.badge}>{t.statuses[p.status]}{p.team_label?` · ${p.team_label}`:''}</span></p>
+   <div className={local.actions}>
+    {p.status==='accepted'&&<Link className="btn" prefetch={false} href={practice(c)}>{t.practice}</Link>}
+    <Link prefetch={false} href="/mi-carrera">{t.career}</Link>
+    {c.status==='open'&&(p.status==='invited'?['accepted','declined']:p.status==='accepted'?['withdrawn']:[]).map(r=><form key={r} method="post" action="/api/retos"><Hidden c={c}/><input type="hidden" name="action" value="respond"/><input type="hidden" name="response" value={r}/>
+     <button type="submit">{r==='accepted'?t.accept:r==='declined'?t.decline:t.withdraw}</button></form>)}
+   </div></Card>;})}</div></section>}
+  <section><h2 className={local.h2}>{t.open}</h2>{list.filter(c=>c.status==='open').length?<div className={local.grid}>{list.filter(c=>c.status==='open').map(c=><Card key={c.id} c={c}/>)}</div>:<p className={styles.muted}>{t.empty}</p>}</section>
+  {leader&&<section className={local.manage}><h2 className={local.h2}>{t.manage}</h2>
+   <details className={styles.card}><summary>{t.create}</summary>
+    <form method="post" action="/api/retos" className={local.form}><Hidden/><input type="hidden" name="action" value="save"/><input type="hidden" name="revision" value="0"/>
+     <label>{t.fTitle}<input name="title" required minLength={3} maxLength={120}/></label>
+     <label>{t.fBrief}<textarea name="brief" required minLength={10} maxLength={2000} rows={3}/></label>
+     <label>{t.fRequirements}<textarea name="requirements" maxLength={2000} rows={2}/></label>
+     <label>{t.fActivity}<select name="activity" required>{ASSIGNABLE.map(a=><option key={a.key} value={a.key}>{a.title}</option>)}</select></label>
+     <fieldset><legend>{t.fCompetencies}</legend><div className={local.checks}>{(Object.keys(COMPETENCIES) as CompetencyKey[]).map(k=><label key={k}><input type="checkbox" name="competencies" value={k}/>{names[k]}</label>)}</div></fieldset>
+     <label>{t.fMax}<input type="number" name="max" min={1} max={200} defaultValue={10} required/></label>
+     <label className={local.inline}><input type="checkbox" name="team_mode"/>{t.fTeam}</label>
+     <label>{t.fDue}<input type="date" name="due"/></label>
+     <button className="btn" type="submit">{t.save}</button></form></details>
+   <div className={local.grid}>{list.map(c=>{const s=challengeSummary(c,parts);return <Card key={c.id} c={c}>
+    <p className={styles.muted}>{fill(t.summary,s.accepted,s.invited,s.declined)}</p>
+    <div className={local.actions}>{c.status!=='closed'&&<form method="post" action="/api/retos"><Hidden c={c}/><input type="hidden" name="action" value={c.status==='draft'?'open':'close'}/><button type="submit">{c.status==='draft'?t.publish:t.close}</button></form>}</div>
+    {c.status==='open'&&(members.data??[]).length>0&&<details><summary>{t.invite}</summary><form method="post" action="/api/retos" className={local.form}><Hidden c={c}/><input type="hidden" name="action" value="invite"/>
+     <p className={styles.muted}>{t.inviteHint}</p>
+     <div className={local.checks}>{(members.data??[]).filter(m=>!parts.some(p=>p.challenge_id===c.id&&p.user_id===m.user_id)).map(m=><label key={m.user_id} translate="no"><input type="checkbox" name="users" value={m.user_id}/>{m.display_name}</label>)}</div>
+     {c.team_mode&&<label>{t.teamLabel}<input name="team" maxLength={60}/></label>}
+     <button type="submit">{t.invite}</button></form></details>}
+   </Card>;})}</div>
+  </section>}
+  <footer className={styles.footnote}>{t.evidence}</footer>
+ </main>;
+}

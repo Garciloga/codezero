@@ -47,7 +47,8 @@
     "p0:boarding": "node --experimental-strip-types scripts/p0-boarding-check.mjs",
     "test:orbit-x-3": "node --test tests/orbit-x-3-integral-home.test.mjs tests/orbit-x-3-focus-access.test.mjs tests/orbit-x-3-welcome-milestones.test.mjs tests/orbit-x-3-peer-endorsement.test.mjs tests/orbit-x-3-android-quick-actions.test.mjs tests/android-notification-branding.test.mjs tests/orbit-x-3-peer-feature-guard.test.mjs tests/garciloga-global-brand-20261029.test.mjs tests/orbit-x-scroll-glass-header.test.mjs",
     "test:backups": "node --check scripts/backups/encryption.mjs && node --check scripts/backups/offsite.mjs && node --check scripts/backups/verify.mjs && node --test tests/backups-encryption.test.mjs",
-    "test:evolution": "node --test tests/garciloga-evolution-monthly.test.mjs tests/garciloga-evolution-career.test.mjs tests/garciloga-evolution-conversation.test.mjs tests/garciloga-evolution-impact.test.mjs tests/garciloga-evolution-studio-missions.test.mjs tests/detroid-competency-evolution.test.mjs tests/detroid-position-routes.test.mjs tests/detroid-experience-page.test.mjs tests/detroid-management.test.mjs"
+    "test:evolution": "node --test tests/garciloga-evolution-monthly.test.mjs tests/garciloga-evolution-career.test.mjs tests/garciloga-evolution-conversation.test.mjs tests/garciloga-evolution-impact.test.mjs tests/garciloga-evolution-studio-missions.test.mjs tests/garciloga-evolution-nara-challenges.test.mjs tests/detroid-competency-evolution.test.mjs tests/detroid-position-routes.test.mjs tests/detroid-experience-page.test.mjs tests/detroid-management.test.mjs",
+    "test:evolution:db": "node scripts/challenge-bank-db-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
