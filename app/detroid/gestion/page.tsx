@@ -1,6 +1,6 @@
 import {translatedMetadata} from '../../../lib/localization/metadata';
 import {notFound,redirect} from 'next/navigation';
-import {prismaManagementEnabled,corporateManagementSession} from '../../../lib/detroid/enterprise/management-server';
+import {prismaManagementEnabled,corporateManagementSession,corporateTeamDecisionMapEnabled} from '../../../lib/detroid/enterprise/management-server';
 import {decodeManagementRead} from '../../../lib/detroid/enterprise/management-http';
 import ManagementWorkbench from '../../components/detroid/management-workbench';
 import type {ManagementCommand} from '../../../lib/detroid/enterprise/management';
@@ -12,5 +12,5 @@ export default async function ManagementPage({searchParams}:{searchParams:Promis
  const selected=q.size?decodeManagementRead(q):null;if(q.size&&(!selected||!['company','scenario','team','evaluation'].includes(selected.kind)))notFound();
  const session=await corporateManagementSession();if(!session)redirect('/login');
  const context=await session.context();if(!await session.revalidate())notFound();
- return <main className="wrap"><ManagementWorkbench organizations={context.organizations} initial={selected?{organizationId:selected.organizationId,teamId:selected.teamId,resourceId:selected.resourceId,kind:selected.kind as ManagementCommand['kind']}:{}}/></main>;
+ return <main className="wrap"><ManagementWorkbench teamMapEnabled={corporateTeamDecisionMapEnabled()} organizations={context.organizations} initial={selected?{organizationId:selected.organizationId,teamId:selected.teamId,resourceId:selected.resourceId,kind:selected.kind as ManagementCommand['kind']}:{}}/></main>;
 }
