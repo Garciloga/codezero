@@ -128,3 +128,12 @@
 - La información anterior al mensaje se conserva hasta que el cliente inicia una nueva consulta o corrige explícitamente el texto. Se mantienen revisión humana y guardas de privacidad previas.
 - Pruebas específicas cubren respuestas verificadas, clasificación de fuente, aislamiento editorial, privacidad y continuidad.
 - El E2E autenticado con usuarios QA en navegador PC/Android sigue pendiente.
+
+
+## Decimocuarto corte: respuestas verificadas durante la conversación
+- El motor puede buscar guías verificadas cuando el segundo, tercer o cuarto mensaje añade información relevante, en lugar de consultar únicamente el primer mensaje.
+- La búsqueda usa solo el mensaje nuevo, no concatena indiscriminadamente todos los detalles del caso. El máximo son dos artículos verificados por intervención.
+- Se excluyen artículos ya mostrados en intervenciones anteriores para no repetirlos.
+- Los botones «Sí, me ayudó» y «No, necesito más ayuda» se ofrecen en la última respuesta que contiene guías. Al continuar, la valoración se restablece y se conserva la conversación.
+- Si se llegó al cuarto mensaje, una valoración negativa recomienda revisar un ticket o iniciar otra consulta, sin intentar enfocar un campo deshabilitado.
+- Todo ocurre de forma local, sin nuevos proveedores, base de datos o envíos automáticos; el filtro editorial de las FAQs anteriores permanece intacto.

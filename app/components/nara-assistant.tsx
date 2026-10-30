@@ -52,6 +52,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     const next=question.trim().slice(0,280);
     if(!next || completed)return;
     setTurns(old=>old.length>=NARA_MAX_TURNS||isNaraTicketStatusQuestion(old[0]??'')?old:[...old,next]);
+    setFaqHelpful(null);
     setQuestion('');
   }
   function openOwnedTicket(event:FormEvent<HTMLFormElement>){
@@ -121,17 +122,17 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
                 <small>{faq.category==='Guía de Nara'?'Fuente: Guía verificada de Nara':`Fuente: Centro de ayuda · ${faq.category}`}</small>
               </article>)}
             </div>}
-            {index===0&&turns.length===1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">
+            {index===turns.length-1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">
               <strong>¿Esta información resolvió tu duda?</strong>
               {faqHelpful===null?<div className={styles.faqFeedbackButtons}>
                 <button type="button" onClick={()=>{setFaqHelpful('yes');setResolved(true);setQuestion('');clearPendingDraft()}}>
                   Sí, me ayudó
                 </button>
-                <button type="button" onClick={()=>{setFaqHelpful('no');questionInput.current?.focus()}}>
+                <button type="button" onClick={()=>{setFaqHelpful('no');if(!completed)questionInput.current?.focus()}}>
                   No, necesito más ayuda
                 </button>
               </div>:faqHelpful==='no'?<p role="status">
-                Gracias por indicarlo. Conservé tu consulta; puedes responder a la pregunta siguiente o preparar tu ticket sin empezar de nuevo.
+                Gracias por indicarlo. Conservé tu consulta; puedes {completed?'preparar tu ticket o iniciar otra consulta.':'responder a la pregunta siguiente o preparar tu ticket sin empezar de nuevo.'}
               </p>:null}
             </div>}
             {reply.routing&&index===turns.length-1&&<p className={styles.hint}>

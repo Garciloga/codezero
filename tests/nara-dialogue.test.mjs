@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {inferNaraRouting,getNaraConversationTurn,naraDiagnosticPrompt,NARA_MAX_TURNS} from '../lib/nara-dialogue.mjs';
+import {inferNaraRouting,getNaraConversationTurn,naraNewFollowupArticles,naraDiagnosticPrompt,NARA_MAX_TURNS} from '../lib/nara-dialogue.mjs';
 const faqs=[{question:'Recuperar contraseña',answer:'Usa recuperar acceso.',category:'Cuenta y acceso',keywords:['login']}];
 test('Nara keeps a deterministic conversation across separate messages',()=>{
   assert.equal(NARA_MAX_TURNS,4);
@@ -54,4 +54,40 @@ test('Nara never confirms actions nor invents solutions during diagnosis',()=>{
     assert.equal(r.articles.length,0);
     assert.doesNotMatch(r.response,/tu ticket fue creado|ya resolví/i);
   }
+});
+
+test('Nara discovers verified help when the second user message clarifies the issue',()=>{
+  const articles=[{question:'¿Cómo abrir un ticket de soporte?',answer:'Abre el formulario de soporte.',category:'Guía de Nara',keywords:['crear ticket','abrir ticket']}];
+  const first=getNaraConversationTurn(['No entiendo qué hacer'],articles);
+  assert.deepEqual(first.articles,[]);
+  const second=getNaraConversationTurn(['No entiendo qué hacer','Necesito crear ticket de soporte'],articles);
+  assert.equal(second.articles.length,1);
+  assert.equal(second.articles[0].question,articles[0].question);
+  assert.match(second.response,/información revisada/);
+});
+test('Nara does not repeat an article already offered in a prior turn',()=>{
+  const articles=[{question:'¿Cómo abrir un ticket de soporte?',answer:'Abre el formulario de soporte.',category:'Guía de Nara',keywords:['crear ticket','abrir ticket']}];
+  const first=getNaraConversationTurn(['Quiero crear ticket de soporte'],articles);
+  assert.equal(first.articles.length,1);
+  const second=getNaraConversationTurn(['Quiero crear ticket de soporte','Intentaba abrir ticket'],articles);
+  assert.deepEqual(second.articles,[]);
+});
+test('Nara can discover a new article in a third or fourth message without exceeding two',()=>{
+  const articles=[
+    {question:'¿Cómo abrir un ticket?',answer:'Revisa el formulario.',category:'Guía de Nara',keywords:['abrir ticket']},
+    {question:'¿Cómo responder un ticket?',answer:'Entra al caso.',category:'Guía de Nara',keywords:['responder ticket']},
+    {question:'¿Cómo consultar un ticket?',answer:'Abre Mis tickets.',category:'Guía de Nara',keywords:['consultar ticket']}
+  ];
+  const turns=['Tengo una duda','No sé si está relacionado','Quiero responder ticket','Ahora quiero consultar ticket'];
+  const third=getNaraConversationTurn(turns.slice(0,3),articles);
+  assert.ok(third.articles.some(x=>x.question.includes('responder')));
+  const fourth=getNaraConversationTurn(turns,articles);
+  assert.ok(fourth.articles.some(x=>x.question.includes('consultar')));
+  assert.ok(third.articles.length<=2 && fourth.articles.length<=2);
+});
+test('Follow-up recommendations fail closed for invalid turns and unrelated messages',()=>{
+  assert.deepEqual(getNaraConversationTurn(['Pregunta sin relación','Extraterrestre lunar'],faqs).articles,[]);
+  assert.equal(getNaraConversationTurn(['Hola','x'.repeat(281)],faqs),null);
+  assert.deepEqual(naraNewFollowupArticles(['Hola',''],faqs),[]);
+  assert.deepEqual(naraNewFollowupArticles(['Hola','Quiero abrir ticket'],null),[]);
 });

@@ -172,10 +172,17 @@ test('A verified answer asks for feedback and preserves original context if unhe
   assert.match(assistant,/¿Esta información resolvió tu duda\?/);
   assert.match(assistant,/Sí, me ayudó/);
   assert.match(assistant,/No, necesito más ayuda/);
-  assert.match(assistant,/setFaqHelpful\('no'\);questionInput\.current\?\.focus\(\)/);
+  assert.match(assistant,/setFaqHelpful\('no'\);if\(!completed\)questionInput\.current\?\.focus\(\)/);
   assert.match(assistant,/Conservé tu consulta/);
   assert.match(assistant,/setFaqHelpful\('yes'\);setResolved\(true\)/);
   assert.match(assistant,/clearPendingDraft\(\)/);
   assert.match(assistant,/setFaqHelpful\(null\)/);
   assert.doesNotMatch(assistant,/fetch\(|createAdminSupabase|createTicketAutomatically/);
+});
+
+test('Helpful feedback follows the latest verified answer, never an older turn',()=>{
+  assert.match(assistant,/index===turns\.length-1&&reply\.articles\.length>0&&!resolved/);
+  assert.match(assistant,/setFaqHelpful\(null\);\s*setQuestion\(''\)/);
+  assert.match(assistant,/setFaqHelpful\('no'\);if\(!completed\)questionInput\.current\?\.focus\(\)/);
+  assert.match(assistant,/completed\?'preparar tu ticket o iniciar otra consulta/);
 });
