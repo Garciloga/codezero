@@ -5,6 +5,7 @@ export async function generateMetadata(){return translatedMetadata(publicMetadat
 import { serverTranslator } from "../../lib/localization/server";
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
+import NaraAssistant from "../components/nara-assistant";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 
 type PageProps = { searchParams: Promise<{ q?: string; feedback?: string }> };
@@ -83,6 +84,11 @@ export default async function HelpPage({ searchParams }: PageProps) {
         )}
         {feedback === "1" && <p role="status"><b>Gracias. Tu respuesta nos ayuda a mejorar el Centro de ayuda.</b></p>}
       </section>
+
+      <NaraAssistant userId={user?.id ?? null} faqs={(sourceFaqs ?? []).map(faq => ({
+        question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
+        category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
+      }))} />
 
       {!query && (
         <section style={{marginTop:24}}>

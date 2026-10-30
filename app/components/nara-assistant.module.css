@@ -1,0 +1,41 @@
+.panel {
+  margin: 24px 0; padding: clamp(16px, 3vw, 26px);
+  border: 1px solid color-mix(in srgb, var(--vivo-primary,#13a875) 28%, transparent);
+  border-radius: 24px; background: var(--vivo-surface,#fff); color: var(--vivo-text,#142c26);
+  box-shadow: 0 16px 46px #06291d12; min-width: 0;
+}
+.hero {display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.brand {width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:18px;
+ background:linear-gradient(140deg,#064f3e,#16a87e);color:white;font-size:26px;font-weight:800;box-shadow:0 0 24px #13b98942}
+.eyebrow {font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--vivo-muted,#607267)}
+.title {font-size:clamp(21px,3vw,27px);margin:3px 0 2px;font-weight:750;line-height:1.25}
+.status {font-size:11px;color:var(--vivo-primary,#087d60);white-space:nowrap;font-weight:700}
+.subtitle {margin:0;color:var(--vivo-muted,#607267);font-size:12px}
+.conversation {display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:18px;
+ background:color-mix(in srgb,var(--vivo-text,#142c26) 3%,var(--vivo-surface,#fff));
+ border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 9%,transparent);
+ border-radius:19px;min-height:130px;max-height:500px;overflow-y:auto;overflow-wrap:anywhere}
+.assistantMessage,.userMessage {font-size:14px;line-height:1.55;max-width:min(100%,680px);padding:14px 16px;border-radius:17px}
+.assistantMessage {background:var(--vivo-surface,#fff);border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 10%,transparent)}
+.userMessage {margin-left:auto;background:color-mix(in srgb,var(--vivo-primary,#087d60) 15%,var(--vivo-surface,#fff))}
+.assistantMessage p {margin:7px 0 0}
+.article {margin:13px 0;padding:13px;border-left:3px solid var(--vivo-primary,#087d60);
+ background:color-mix(in srgb,var(--vivo-primary,#087d60) 7%,var(--vivo-surface,#fff));border-radius:9px}
+.article p {white-space:pre-wrap}.article small {display:block;margin-top:9px;color:var(--vivo-muted,#607267)}
+.alternatives {margin:12px 0}.alternatives p {margin-top:8px}
+.actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+.ticket,.submit {display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border-radius:12px;
+ background:#086b50;color:#fff!important;border:1px solid #086b50;text-decoration:none;font-weight:750;font-size:13px;cursor:pointer}
+.form {margin-top:17px}.label {display:block;font-weight:700;font-size:14px;margin:0 0 9px}
+.inputRow {display:flex;gap:9px;align-items:stretch}
+.input {flex:1;min-width:0;padding:13px;border-radius:12px;border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 25%,transparent);
+ background:var(--vivo-surface,#fff);color:var(--vivo-text,#142c26);font:inherit;font-size:14px}
+.submit:disabled {opacity:.55;cursor:not-allowed}
+.bottom {display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;
+ margin-top:12px;font-size:11px;line-height:1.5;color:var(--vivo-muted,#607267)}
+.bottom span {max-width:690px}.bottom a {color:var(--vivo-primary,#087d60);font-weight:700}
+.panel :is(a,button,input):focus-visible {outline:3px solid #21b98d;outline-offset:3px}
+@media(max-width:600px){.panel{border-radius:18px;padding:15px;margin:16px 0}.hero{align-items:flex-start}
+.status{display:block;margin-top:3px}.conversation{padding:10px;max-height:55dvh}
+.inputRow{flex-direction:column}.submit{min-height:44px;width:100%}}
+@media(prefers-reduced-motion:reduce){.brand{box-shadow:none}}
