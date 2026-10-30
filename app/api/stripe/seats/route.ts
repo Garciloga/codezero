@@ -6,6 +6,7 @@ import {getServerUser,createServerSupabase} from '../../../../lib/supabase-serve
 import {trustedWorkspaceMutation,isUuid,workspaceSandboxEnabled,workspaceProductionEnabled} from '../../../../lib/workspace-sandbox';
 import {eligibleDiscount} from '../../../../lib/p0/discount-eligibility-server';
 import {assertCheckoutCoupon} from '../../../../lib/p0/checkout-coupon-guard.mjs';
+import {prepareOwnerAmendment,releasePreparedAmendment} from '../../../../lib/p0/owner-amendment-server';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {validSeatQuantity,validSeatPrice} from '../../../../lib/seat-policy';
@@ -38,12 +39,33 @@ export async function POST(req:Request){
    const item=subscription.items.data.find(i=>monthlyPriceBinding(i.price.id));if(!item||subscription.items.data.length!==1)return NextResponse.json({error:'INVALID_SUBSCRIPTION'},{status:409});
    if(item.price.currency!==currency)return NextResponse.json({error:'CURRENCY_CHANGE_REQUIRES_NEW_SUBSCRIPTION'},{status:409});
    if(seats<(item.quantity??1))return NextResponse.json({error:'SEATS_BELOW_USAGE'},{status:409});
+   let amendment:Awaited<ReturnType<typeof prepareOwnerAmendment>>=null;
+   if(seats>(item.quantity??1)&&item.price.id===priceId&&currency==='mxn'){
+    // Authorize only seats added to the current plan. Combined price+seat
+    // changes are not eligible for an implicit discount.
+    amendment=await prepareOwnerAmendment({
+     stripe,admin,userClient:supabase,actorId:user.id,requestId:request,
+     subscription,currentItem:item,targetPrice:price,
+     plan:plan as 'starter'|'pro',quantity:seats,purpose:'add_seats'
+    });
+   }
    const lookup=await admin.from('company_seat_orders').select('id,requester_id,organization_id').eq('stripe_subscription_id',subscription.id).maybeSingle();if(lookup.error)throw lookup.error;
    if(lookup.data){if(lookup.data.requester_id!==user.id)return NextResponse.json({error:'FORBIDDEN'},{status:403});orderId=lookup.data.id;if(lookup.data.organization_id){const used=await admin.rpc('company_seat_usage',{p_org:lookup.data.organization_id});if(used.error)throw used.error;if(Number(used.data)>seats)return NextResponse.json({error:'SEATS_BELOW_USAGE'},{status:409});}}
    else{const insert=await admin.from('company_seat_orders').insert({id:orderId,requester_id:user.id,company_name:name,plan_name:plan,requested_seats:seats,stripe_subscription_id:subscription.id,stripe_customer_id:customer});if(insert.error)throw insert.error;}
    const saved=await admin.from('company_seat_orders').update({plan_name:plan,requested_seats:seats,updated_at:new Date().toISOString()}).eq('id',orderId).eq('requester_id',user.id);if(saved.error)throw saved.error;
    await stripe.subscriptions.update(subscription.id,{metadata:{garciloga_seat_order:orderId}},{idempotencyKey:'garciloga-seat-metadata-'+request});
-   const changed=await stripe.subscriptions.update(subscription.id,{items:[{id:item.id,price:priceId,quantity:seats}],payment_behavior:'pending_if_incomplete',proration_behavior:'always_invoice',expand:['latest_invoice']},{idempotencyKey:'garciloga-seat-update-'+request});
+   let changed:Stripe.Subscription;
+   try{
+    changed=await stripe.subscriptions.update(subscription.id,{
+     items:[{id:item.id,price:priceId,quantity:seats}],
+     payment_behavior:'pending_if_incomplete',proration_behavior:'always_invoice',
+     ...(amendment?{proration_date:amendment.prorationDate,add_invoice_items:amendment.addInvoiceItems}:{}),
+     expand:['latest_invoice']
+    },{idempotencyKey:'garciloga-seat-update-'+request});
+   }catch(e){
+    if(amendment)await releasePreparedAmendment(admin,user.id,request);
+    throw e;
+   }
    await syncSeatSubscription(stripe,changed);
    const invoice=typeof changed.latest_invoice==='object'?changed.latest_invoice:null;
    return NextResponse.json({url:invoice?.status==='open'?invoice.hosted_invoice_url:base+'/teams?seats=processing'});
