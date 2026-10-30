@@ -72,3 +72,6 @@
 .miniMonths button small{font-size:.7rem;color:var(--vivo-muted)}
 @media(max-width:600px){.scroller{max-height:440px}.miniMonths{gap:3px}.monthGrid{grid-template-columns:1fr 1fr}.monthCard{padding:12px;min-height:160px}}
 @media(max-width:370px){.monthGrid{grid-template-columns:1fr}}
+
+.chronologicalEdge{fill:none;stroke:var(--vivo-positive,#20a980);stroke-width:2.6;stroke-dasharray:9 5;stroke-linecap:round}
+.corporateNote{border:1px solid var(--user-border,var(--vivo-soft));border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--vivo-positive,#20a980) 7%,var(--user-surface,var(--vivo-surface)));font-size:.86rem;line-height:1.6;margin:0}
