@@ -86,7 +86,13 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   }
   function prepareTicket(){
     if(!userId||!summary||resolved||privacyWarnings.length>0)return;
-    const result=stageNaraTicketHandoff(sessionStorage,userId,summary,Date.now());
+    let result:{ok:boolean;reason:string|null};
+    try{
+      result=stageNaraTicketHandoff(sessionStorage,userId,summary,Date.now());
+    }catch{
+      // Some browsers restrict even accessing sessionStorage.
+      result={ok:false,reason:'unavailable'};
+    }
     if(!result.ok){
       setHandoffError(result.reason==='sensitive'
         ?'Detecté información sensible. Corrige el resumen antes de transferirlo.'

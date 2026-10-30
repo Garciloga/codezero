@@ -27,7 +27,8 @@ test('Ticket creation remains behind the authenticated, bounded, rate-limited AP
   assert.doesNotMatch(assistant,/method=['"]post['"]|fetch\(['"]\/api\/support\/tickets/);
 });
 test('The user explicitly reviews and submits the ticket; drafts are ephemeral',()=>{
-  assert.match(assistant,/createNaraTicketDraft/);
+  assert.match(assistant,/stageNaraTicketHandoff/);
+  assert.match(src('lib/nara-handoff.mjs'),/createNaraTicketDraft/);
   assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
   assert.match(fields,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(fields,/Revísalo y edítalo antes de enviar/);
@@ -205,4 +206,9 @@ test('Starting a new consultation clears both old ticket lookup and failed hando
  assert.match(assistant,/setTicketNumber\(''\);setTicketLookupError\(''\);setHandoffError\(null\)/);
  assert.match(assistant,/setFaqHelpful\(null\)/);
  assert.match(assistant,/clearPendingDraft\(\)/);
+});
+
+test('Restricted sessionStorage access cannot crash the support handoff',()=>{
+ assert.match(assistant,/try\{\s*result=stageNaraTicketHandoff\(sessionStorage,userId,summary,Date\.now\(\)\);/);
+ assert.match(assistant,/result=\{ok:false,reason:'unavailable'\}/);
 });
