@@ -232,3 +232,17 @@ test('route: decide passes raw command to service, non-members get 404', async (
   assert.equal((await route.POST(post('00000000-0000-4000-8000-000000000102'))).status, 404);
   assert.equal((await route.POST(post('bad'))).status, 400);
 });
+
+/* ----------------------------- UI (server render) ----------------------------- */
+test('player UI: renders selector without orgs message, and campaign state with choices', async () => {
+  const ts = (await import('typescript')).default, fs = await import('node:fs'), {createRequire} = await import('node:module');
+  const req = createRequire(import.meta.url), {renderToStaticMarkup} = req('react-dom/server'), React = req('react');
+  const src = fs.readFileSync('app/components/detroid/causal-campaign-player.tsx', 'utf8');
+  const code = ts.transpileModule(src, {compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022}}).outputText;
+  const mod = {exports: {}}; new Function('require', 'module', 'exports', code)(n => n.endsWith('.css') ? new Proxy({}, {get: (_, k) => String(k)}) : req(n), mod, mod.exports);
+  const Player = mod.exports.default;
+  const campaigns = [{id: def.id, version: 1, chapters: def.chapters.map(c => ({id: c.id, title: c.title, month: c.month}))}];
+  assert.match(renderToStaticMarkup(React.createElement(Player, {organizations: [], campaigns})), /organización activa/);
+  const html = renderToStaticMarkup(React.createElement(Player, {organizations: [{id: O, name: 'Acme'}], campaigns}));
+  assert.match(html, /Campaña causal Prisma/); assert.match(html, /Acme/); assert.match(html, /Nueva campaña/);
+});

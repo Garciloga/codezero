@@ -35,10 +35,12 @@ Estado derivado solo por replay; `sanitizeCommand` descarta campos extra; vistas
 - Sesión: `lib/detroid/causal-campaign-server.ts`. Flag **`CODEZERO_PRISMA_CAUSAL=1`** además del gate Detroid; apagado por defecto. La organización del query se acepta solo con membresía activa (y la RPC la revalida con `for share`).
 - HTTP: `app/api/detroid/causal/route.ts` — `GET ?org&id&view=state|history`, `POST ?org` `{action:start|decide|recover}`. Mutaciones con origen confiable, rate limit y cuerpo acotado.
 
+- UI: `/detroid/campana-causal` (`app/components/detroid/causal-campaign-player.tsx`): selector de organización, línea de tiempo de capítulos/meses, eventos, contexto, dilema, métricas, opciones con dificultad, justificación y confianza, e historial causal bajo demanda. `requestId` se reutiliza en reintentos (idempotente); ante `STALE_DECISION` recarga el estado. Nunca envía estado, solo el comando.
+
 ## Verificación
-- `npm run test:prisma-f1` — 21 pruebas unitarias/servicio/adaptador/ruta.
+- `npm run test:prisma-f1` — 22 pruebas unitarias/servicio/adaptador/ruta.
 - `npm run test:prisma-f1:db` — 18 comprobaciones contra PostgreSQL real **local y desechable** (requiere `PRISMA_F1_DISPOSABLE_CONFIRM=1` y una URL `127.0.0.1/garciloga_prisma_disposable_*`): migración, guardia de re-aplicación, CAS, append-only, aislamiento por organización, membresía inactiva, suplantación, permisos de roles cliente, sin DELETE, 20 CAS paralelos sin pérdida, digest = replay, reparación de digest.
 - Nota: el stub replica `service_role` de Supabase con `BYPASSRLS` (la tabla tiene RLS sin políticas).
 
 ## Pendiente
-UI de campaña; campañas compartidas por equipo (lectura de líderes) requieren política de permisos reconciliada con RBAC; aplicación en QA de Supabase por el owner.
+Smoke E2E autenticado de la UI (requiere sesión Supabase de QA); campañas compartidas por equipo (lectura de líderes) requieren política de permisos reconciliada con RBAC; aplicación en QA de Supabase por el owner.

@@ -26,3 +26,17 @@ export async function causalCampaignSession(organizationId: string) {
   const service = campaignRunService({repository: supabaseCampaignRunRepository(createAdminSupabase(), actor.id), campaign: campaignRegistry});
   return {actor, service} as const;
 }
+
+/** Active organizations of the verified user, for the campaign page selector. */
+export async function causalCampaignOrganizations() {
+  if (!prismaCausalEnabled()) return null;
+  const session = await workspaceUser(); if (!session) return null;
+  const m = await session.supabase.from('organization_memberships').select('organization_id').eq('user_id', session.user.id).eq('active', true).limit(200);
+  if (m.error) throw Error('CAMPAIGN_STORE_UNAVAILABLE');
+  const ids = (m.data ?? []).map(r => r.organization_id as string);
+  if (!ids.length) return [];
+  const o = await session.supabase.from('organizations').select('id,name').in('id', ids).eq('active', true);
+  if (o.error) throw Error('CAMPAIGN_STORE_UNAVAILABLE');
+  return (o.data ?? []) as {id: string; name: string}[];
+}
+export const PUBLISHED_CAMPAIGNS = REGISTRY.map(d => ({id: d.id, version: d.version, chapters: d.chapters.map(c => ({id: c.id, title: c.title, month: c.month}))}));
