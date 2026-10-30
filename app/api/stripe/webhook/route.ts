@@ -269,7 +269,7 @@ async function handlePOST(req: Request) {
         const cancellation=cancellationAction(event.type,Boolean(subscription.cancel_at_period_end),event.data.previous_attributes);
         if(cancellation){
           let target=admin.from('profiles').select('id').eq('stripe_subscription_id',subscription.id);
-          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId);
+          if(metadataUserId)target=admin.from('profiles').select('id').eq('id',metadataUserId).eq('stripe_subscription_id',subscription.id);
           const {data:cancelOwner,error:cancelOwnerError}=await target.maybeSingle();
           if(cancelOwnerError)throw cancelOwnerError;
           if(cancelOwner){const {error}=await admin.from('account_cancellation_history').upsert({event_id:event.id,user_id:cancelOwner.id,subscription_id:subscription.id,action:cancellation,occurred_at:new Date(event.created*1000).toISOString()},{onConflict:'event_id',ignoreDuplicates:true});if(error)throw error;}
@@ -304,6 +304,13 @@ async function handlePOST(req: Request) {
         } else {
           query = query.eq("id", "__no_matching_profile__");
         }
+
+        // A delayed update/deletion for an older subscription must never
+        // downgrade a newer active subscription or change another account.
+        // Checkout's verified paid event binds the subscription to the profile
+        // first; later lifecycle events may only update that same binding.
+        query = query.eq("stripe_subscription_id", subscription.id)
+          .eq("status","active").is("deleted_at",null);
 
         const { error } = await query;
         if (error) throw error;
