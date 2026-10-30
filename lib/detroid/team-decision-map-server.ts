@@ -1,7 +1,7 @@
 import 'server-only';
 import {workspaceUser} from '../workspace-server';
 import {createAdminSupabase} from '../admin';
-import {syntheticSevenMonthMap, type TeamDecisionMapSnapshot} from './team-decision-map';
+import {syntheticPlannedMonthsMap, type TeamDecisionMapSnapshot} from './team-decision-map';
 
 /** Preview OFF by default. It never accesses a real employee's decisions. */
 export function teamDecisionMapPreviewEnabled(env:Record<string,string|undefined>=process.env){
@@ -40,7 +40,7 @@ export async function readTeamDecisionMapPreview(organizationId:string):Promise<
   }
 
   if(!await authorized())return {kind:'denied'};
-  const snapshot=syntheticSevenMonthMap();
+  const snapshot=syntheticPlannedMonthsMap();
   if(!await authorized())return {kind:'denied'};
   return {kind:'ready',snapshot};
 }
