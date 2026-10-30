@@ -183,3 +183,5 @@
 - Las guías que no requieren un enlace no muestran acciones inventadas. No se crean tickets, cambian estados ni se solicitan nuevos permisos o proveedores.
 - Pruebas nuevas validan coincidencia exacta de contenido, prevención de enlaces arbitrarios y sincronización de textos entre UI y ayuda.
 - No sustituye el E2E autenticado ni la revisión de FAQs históricas.
+
+- Antes de navegar desde cualquiera de los accesos directos editoriales, Nara borra el borrador previamente preparado en esa pestaña. Esto garantiza que «Abrir formulario sin copiar la conversación» no reutilice por accidente un borrador anterior. El traspaso que sí conserva contexto sigue disponible exclusivamente mediante el botón de preparación y su validación.

@@ -27,9 +27,9 @@ import styles from './nara-assistant.module.css';
 
 type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean};
 
-function NaraVerifiedArticleLink({faq}:{faq:NaraFaq}){
+function NaraVerifiedArticleLink({faq,onOpen}:{faq:NaraFaq;onOpen:()=>void}){
   const action=getNaraVerifiedArticleAction(faq);
-  return action?<Link prefetch={false} className={styles.articleAction} href={action.href}>
+  return action?<Link prefetch={false} className={styles.articleAction} href={action.href} onClick={onOpen}>
     {action.label}
   </Link>:null;
 }
@@ -162,7 +162,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
                 <strong>{faq.question}</strong>
                 <p>{faq.answer}</p>
                 <small>{faq.category==='Guía de Nara'?'Fuente: Guía verificada de Nara':`Fuente: Centro de ayuda · ${faq.category}`}</small>
-                <NaraVerifiedArticleLink faq={faq} />
+                <NaraVerifiedArticleLink faq={faq} onOpen={clearPendingDraft} />
               </article>)}
             </div>}
             {index===turns.length-1&&reply.articles.length>0&&!resolved&&<div className={styles.faqFeedback} role="group" aria-label="Valoración de la respuesta de Nara">

@@ -249,12 +249,19 @@ test('Verified workflow content has a safe local next action, with no unreviewed
   const copy=src('lib/nara-support-copy.mjs');
   const topics=src('lib/nara-verified-support-topics.mjs');
   assert.match(assistant,/getNaraVerifiedArticleAction\(faq\)/);
-  assert.match(assistant,/<NaraVerifiedArticleLink faq=\{faq\} \/>/);
-  assert.match(assistant,/href=\{action\.href\}/);
+  assert.match(assistant,/<NaraVerifiedArticleLink faq=\{faq\} onOpen=\{clearPendingDraft\} \/>/);
+  assert.match(assistant,/href=\{action\.href\} onClick=\{onOpen\}/);
   assert.match(assistant,/\{NARA_PREPARE_BUTTON_LABEL\}/);
   assert.match(topics,/\$\{NARA_PREPARE_BUTTON_LABEL\}/);
   assert.match(copy,/NARA_PREPARE_BUTTON_LABEL='Revisar mi ticket antes de enviarlo'/);
   assert.match(actions,/faq\.category!==reviewed\.category\|\|faq\.answer!==reviewed\.answer/);
   assert.match(actions,/Object\.hasOwn\(ACTIONS,faq\.question\)/);
   assert.doesNotMatch(actions,/window\.location|fetch\(|createAdminSupabase|mutate_support_ticket/);
+});
+
+test('Verified support links clear any old staged draft before opening the general form',()=>{
+  assert.match(assistant,/function NaraVerifiedArticleLink\(\{faq,onOpen\}/);
+  assert.match(assistant,/<NaraVerifiedArticleLink faq=\{faq\} onOpen=\{clearPendingDraft\} \/>/);
+  assert.match(assistant,/href=\{action\.href\} onClick=\{onOpen\}/);
+  assert.match(assistant,/sessionStorage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
 });
