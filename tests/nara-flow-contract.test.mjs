@@ -183,7 +183,7 @@ test('A verified answer asks for feedback and preserves original context if unhe
 
 test('Helpful feedback follows the latest verified answer, never an older turn',()=>{
   assert.match(assistant,/index===turns\.length-1&&reply\.articles\.length>0&&!resolved/);
-  assert.match(assistant,/setFaqHelpful\(null\);\s*setQuestion\(''\)/);
+  assert.match(assistant,/setFaqHelpful\(null\);\s*setHandoffError\(null\);\s*setQuestion\(''\)/);
   assert.match(assistant,/setFaqHelpful\('no'\);if\(!completed\)questionInput\.current\?\.focus\(\)/);
   assert.match(assistant,/completed\?'preparar tu ticket o iniciar otra consulta/);
 });
