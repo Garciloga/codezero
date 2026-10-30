@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { isLocaleBeta, RELEASED_LOCALES } from "../lib/localization/release-policy.ts";
 
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
@@ -84,4 +85,14 @@ test("nested marketing components translate in their own server rendering bounda
     assert.match(source, /<LocalizedContent>/);
     assert.match(source, /<\/LocalizedContent>/);
   }
+});
+
+
+test("English language selector is released without labelling the entire curriculum as certified", () => {
+  assert.deepEqual([...RELEASED_LOCALES], ["es", "en", "pt", "fr"]);
+  assert.equal(isLocaleBeta("en"), false);
+  const selector = read("app/components/localization/language-selector.tsx");
+  assert.match(selector, /isLocaleBeta\(value\)/);
+  const scope = read("docs/releases/2026-10-30-english-web-stable.md");
+  assert.match(scope, /not.*complete, reviewed English localization/i);
 });

@@ -20,11 +20,11 @@ test('French editorial corrections cover actual catalog entries and preserve int
   }
 });
 
-test('French locale is released without accidentally publishing English', () => {
-  assert.deepEqual([...RELEASED_LOCALES], ['es', 'pt', 'fr']);
+test('French and English public locales are released without lifting curriculum review gates', () => {
+  assert.deepEqual([...RELEASED_LOCALES], ['es', 'en', 'pt', 'fr']);
   assert.equal(isLocaleBeta('es'), false);
   assert.equal(isLocaleBeta('fr'), false);
-  assert.equal(isLocaleBeta('en'), true);
+  assert.equal(isLocaleBeta('en'), false);
   assert.equal(isLocaleBeta('pt'), false);
   const selector = fs.readFileSync(new URL('../app/components/localization/language-selector.tsx', import.meta.url), 'utf8');
   assert.match(selector, /isLocaleBeta\(value\)/);
