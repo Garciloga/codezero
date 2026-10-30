@@ -92,3 +92,16 @@ test('Empty ticket navigation destroys any stale local draft',()=>{
   assert.match(assistant,/function clearPendingDraft\(\)/);
   assert.match(assistant,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
 });
+
+test('Nara ticket tracking is owner-scoped, read-only and displays no private ticket contents',()=>{
+  assert.match(help,/const latestOwnedCases = user/);
+  assert.match(help,/\.from\("support_tickets"\)/);
+  assert.match(help,/\.select\("id,status"\)\.eq\("user_id",user\.id\)/);
+  assert.match(help,/\.order\("updated_at",\{ascending:false\}\)\.limit\(3\)/);
+  assert.match(help,/normalizeNaraTicketStatuses\(latestOwnedCases\?\.data \?\? \[\]\)/);
+  assert.match(assistant,/ticketStatusesUnavailable/);
+  assert.match(assistant,/Seguimiento de mis casos de soporte/);
+  assert.match(assistant,/statusQuestion=turns\.some\(isNaraTicketStatusQuestion\)/);
+  assert.match(assistant,/href=\{\`\/help\/tickets\/\$\{ticket\.id\}\`\}/);
+  assert.doesNotMatch(assistant,/ticket\.subject|ticket\.description|ticket\.user_id|createAdminSupabase/);
+});

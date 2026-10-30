@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeNaraTicketStatuses} from '../lib/nara-ticket-status.mjs';
+import {isNaraTicketStatusQuestion,getNaraConversationTurn} from '../lib/nara-dialogue.mjs';
+
+test('Nara only returns minimal ticket identity and verified status (no descriptions)',()=>{
+ const input=[
+  {id:4,status:'in_progress',subject:'Confidencial',description:'Nunca mostrar',user_id:'secret'},
+  {id:5,status:'waiting_user',subject:'Otro secreto',messages:[{body:'Private'}]},
+  {id:6,status:'closed',privateCompanyId:'secret'},
+  {id:7,status:'open',subject:'Truncated'}
+ ];
+ const result=normalizeNaraTicketStatuses(input);
+ assert.deepEqual(result,[
+  {id:4,status:'En atención'},
+  {id:5,status:'Esperando tu respuesta'},
+  {id:6,status:'Cerrado'}
+ ]);
+ assert.deepEqual(Object.keys(result[0]).sort(),['id','status']);
+ assert.ok(!JSON.stringify(result).includes('Confidencial'));
+});
+test('All current database support ticket statuses have explicit and truthful labels',()=>{
+ const labels=normalizeNaraTicketStatuses([
+  {id:1,status:'open'},{id:2,status:'resolved'},{id:3,status:'unknown_new'}
+ ]);
+ assert.deepEqual(labels.map(x=>x.status),['Abierto','Resuelto','Estado no disponible']);
+});
+test('Invalid or anonymous data cannot create status links',()=>{
+ assert.deepEqual(normalizeNaraTicketStatuses(null),[]);
+ assert.deepEqual(normalizeNaraTicketStatuses([{id:'3',status:'open'},{id:-1,status:'closed'},{id:1.5,status:'open'},{id:4,status:null}]),[]);
+});
+test('Nara understands a request to check ticket status without claiming a ticket exists',()=>{
+ assert.equal(isNaraTicketStatusQuestion('¿Cómo va mi ticket?'),true);
+ assert.equal(isNaraTicketStatusQuestion('Quiero consultar el estado de mis casos'),true);
+ assert.equal(isNaraTicketStatusQuestion('No puedo entrar a Prisma'),false);
+ assert.equal(isNaraTicketStatusQuestion('x'.repeat(281)),false);
+ const turn=getNaraConversationTurn(['¿Cómo va mi ticket?'],[]);
+ assert.match(turn.response,/Seguimiento de mis casos/);
+ assert.equal(turn.articles.length,0);
+ assert.equal(turn.routing,null);
+ assert.doesNotMatch(turn.response,/tu caso está abierto|el ticket ya se creó/);
+});

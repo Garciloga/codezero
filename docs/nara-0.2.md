@@ -57,3 +57,13 @@
 - Si hay sospecha, se evita **copiar** la conversación al borrador de ticket; el usuario puede corregir el resumen o abrir un ticket vacío.
 - Ningún dato se envía a un proveedor externo para esta detección. Es un aviso adicional, NO un filtro completo ni garantía de protección contra cualquier dato sensible.
 - Verificación manual Android/PC y autenticación real siguen pendientes.
+
+## Sexto corte: seguimiento seguro de casos
+- Nara identifica preguntas de estado («¿Cómo va mi ticket?») sin inventar respuestas o estados.
+- El Centro de ayuda lee **máximo 3** tickets recientes por usuario, usando el cliente Supabase de la sesión y un filtro explícito \`user_id = auth.uid()\`; RLS se conserva.
+- El cliente de Nara recibe solo \`id\` numérico y etiqueta de estado, no asunto, descripción, mensajes, información empresarial ni datos de terceros.
+- La vista muestra la hora de consulta de manera no estimada: informa que los estados corresponden al momento de cargar la página y deben actualizarse recargando.
+- El enlace a cada caso utiliza la página autenticada existente con un segundo control \`.eq("user_id",user.id)\` en el servidor.
+- No existe mutación del estado desde Nara. Todos los cambios y respuestas se siguen tramitando por el soporte ya establecido.
+- QA verificado solo en lectura: 9 usuarios, 0 tickets, 0 mensajes, 0 FAQs. Las tablas tienen RLS activado, y la prueba multiusuario con tickets reales aún está pendiente.
+- Sin nuevos servicios, migraciones ni uso de modelos IA.

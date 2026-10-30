@@ -78,3 +78,16 @@
 .privacyNotice p{margin:5px 0}.privacyNotice ul{padding-left:21px;margin:8px 0}
 .panel :is(.starter,.edit,.restart):focus-visible{outline:3px solid #21b98d;outline-offset:3px}
 @media(max-width:600px){.starter{min-height:42px}.progressInfo progress{width:100%;max-width:none}.privacyNotice{padding:11px 12px}}
+
+.ticketTracking{margin:16px 0;padding:14px 16px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 25%,transparent);
+  background:var(--vivo-surface,#fff);border-radius:16px;color:var(--vivo-text,#142c26);font-size:13px}
+.ticketTracking summary{cursor:pointer;font-weight:750;padding:4px 0}
+.ticketTracking p{font-size:12px;color:var(--vivo-muted,#607267);line-height:1.6;margin:9px 0}
+.ticketTracking a{font-weight:750;color:var(--vivo-primary,#087d60)}
+.caseList{list-style:none;margin:8px 0 12px;padding:0;display:grid;gap:8px}
+.caseList li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:9px 11px;background:color-mix(in srgb,var(--vivo-primary,#087d60) 5%,var(--vivo-surface,#fff));
+  border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 8%,transparent);border-radius:10px}
+.caseList span{font-size:12px;font-weight:650}
+.ticketTracking :is(summary,a):focus-visible{outline:3px solid #21b98d;outline-offset:3px}
+@media(max-width:600px){.ticketTracking{padding:12px}.caseList li{align-items:flex-start}}

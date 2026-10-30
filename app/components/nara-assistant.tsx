@@ -3,7 +3,8 @@
 import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
 import Link from 'next/link';
 import {type NaraFaq} from '../../lib/nara-guidance.mjs';
-import {getNaraConversationTurn,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
+import {getNaraConversationTurn,isNaraTicketStatusQuestion,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
+import {type NaraTicketStatus} from '../../lib/nara-ticket-status.mjs';
 import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
@@ -16,9 +17,9 @@ const STARTERS=[
 ] as const;
 import styles from './nara-assistant.module.css';
 
-type Props = {faqs: NaraFaq[];userId: string|null};
+type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean};
 
-export default function NaraAssistant({faqs,userId}:Props){
+export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable}:Props){
   const [question,setQuestion]=useState('');
   const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
@@ -28,6 +29,7 @@ export default function NaraAssistant({faqs,userId}:Props){
   const latest=replies.at(-1)??null;
   const summary=useMemo(()=>createNaraCaseSummary(turns),[turns]);
   const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
+  const statusQuestion=turns.some(isNaraTicketStatusQuestion);
   const completed=resolved||turns.length>=NARA_MAX_TURNS;
   useEffect(()=>{
     if(focusAfterEdit&&!completed){
@@ -107,6 +109,23 @@ export default function NaraAssistant({faqs,userId}:Props){
         <p>La conversación terminó sin abrir ningún ticket. Si necesitas más ayuda, puedes iniciar otra consulta.</p>
       </div>}
     </div>
+    <details className={styles.ticketTracking} id="nara-ticket-tracking" open={statusQuestion}>
+      <summary>Seguimiento de mis casos de soporte</summary>
+      {userId ? <>
+        <p>Estos son los estados registrados al abrir esta página. Recarga para consultar cambios. Por privacidad, aquí no muestro asuntos ni mensajes.</p>
+        {ticketStatusesUnavailable ? <p role="status">No pude consultar tus casos en este momento. Puedes abrir tu historial completo.</p> :
+          ticketStatuses.length>0 ? <ul className={styles.caseList}>
+            {ticketStatuses.map(ticket=><li key={ticket.id}>
+              <Link prefetch={false} href={`/help/tickets/${ticket.id}`} aria-label={`Abrir caso número ${ticket.id}`}>Caso #{ticket.id}</Link>
+              <span>{ticket.status}</span>
+            </li>)}
+          </ul> : <p>Todavía no tienes casos registrados.</p>}
+        <Link prefetch={false} href="/help/tickets">Ver todos mis tickets</Link>
+      </> : <>
+        <p>Para consultar el estado de tus casos necesitas iniciar sesión. Nara no muestra tickets de otras cuentas.</p>
+        <Link prefetch={false} href="/login?next=%2Fhelp">Iniciar sesión</Link>
+      </>}
+    </details>
     {turns.length===0&&!resolved&&<div className={styles.starters} aria-label="Temas frecuentes">
       <p>¿Por dónde empezamos? Puedes elegir un tema o escribir tu consulta.</p>
       <div className={styles.starterButtons}>{STARTERS.map(item=><button key={item.label} type="button"
