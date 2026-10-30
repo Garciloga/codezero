@@ -60,3 +60,18 @@ test('Talent Map supports 2D, 3D, list and Android, with contrast and reduced mo
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.match(css, /focus-visible/);
 });
+
+test('Individual invitations capture a real position and optional goal with transactional acceptance',()=>{
+ const form=read('app/teams/[organizationId]/[section]/page.tsx');
+ const api=read('app/api/teams/manage/route.ts');
+ const sql=read('supabase/migrations/20261030170000_orbit_x_talent_map_career_target.sql');
+ assert.match(form,/name="job_title" type="text" required/);
+ assert.match(form,/name="career_target_title" type="text"/);
+ assert.match(form,/Rol de acceso/);
+ assert.match(api,/create_company_invitation_with_profile/);
+ assert.match(api,/jobTitle.length>120/);
+ assert.match(sql,/create or replace function public.create_company_invitation_with_profile/);
+ assert.match(sql,/public.create_company_invitation\(p_org,p_actor,p_email,p_role,p_reports,p_team\)/);
+ assert.match(sql,/after update of accepted_user_id/);
+ assert.match(sql,/career_target_title=coalesce\(new.career_target_title,career_target_title\)/);
+});
