@@ -1,5 +1,5 @@
 import {randomBytes,createHash} from 'node:crypto';
-import {mkdtemp,mkdir,readFile,writeFile,rm,stat} from 'node:fs/promises';
+import {mkdtemp,mkdir,readFile,writeFile,rm,stat,appendFile} from 'node:fs/promises';
 import {createReadStream,createWriteStream} from 'node:fs';
 import {pipeline} from 'node:stream/promises';
 import {Readable,Transform} from 'node:stream';
@@ -126,6 +126,7 @@ try{
  });
  if(!marker?.url?.includes('.private.blob.vercel-storage.com/'))throw Error('COMPLETION_MARKER_NOT_PRIVATE');
  completed=true;
+ if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,'backupId='+backupId+'\n');
  console.log(JSON.stringify({status:'COMPLETE',backupId,objects:objects.length,bytes:used}));
 }catch(e){
  // Logs deliberately exclude SQL rows, object paths, key contents and customer details.
