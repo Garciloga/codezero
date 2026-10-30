@@ -67,7 +67,7 @@ export async function POST(req:Request){
     return reject('ANNUAL_ACCOUNT_ONLY',409);
  // For annual plans the owner can enter the customer's verified account email,
  // without needing to discover/copy a raw user UUID.
- if(interval==='year'&&typeof body.userId==='string'&&!isUuid(body.userId)){
+ if(interval==='year'&&typeof body.userId==='string'&&!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(body.userId)){
   const email=body.userId.trim().toLowerCase();
   if(email.length>254||!email.includes('@'))return reject('INVALID_RECIPIENT',400);
   const {data:recipient,error}=await admin.from('profiles').select('id')
