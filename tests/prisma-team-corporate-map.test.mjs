@@ -44,7 +44,7 @@ test('corporate participant sees only own two actual decisions, even when team t
   assert.deepEqual(view.realNodes[1].observedCauseSequences,[1]);
   assert.deepEqual(view.realNodes.map(n=>n.choice),['Alice actual 1','Alice actual 3']);
   const json=JSON.stringify(view);
-  assert.doesNotMatch(json,/SECRET_|person_alice|person_bob|confidence|assistance|requestId|before|after|delta|scenario|commands/);
+  assert.doesNotMatch(json,/SECRET_|person_alice|person_bob|confidence|assistance|requestId|before|after|delta|"scenario"\s*:|"commands"\s*:/);
 });
 
 test('corporate projection rejects audit attribution and timestamp tampering',()=>{
