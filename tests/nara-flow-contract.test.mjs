@@ -11,6 +11,7 @@ const ticketPage=src('app/help/tickets/page.tsx');
 const ticketApi=src('app/api/support/tickets/route.ts');
 const css=src('app/components/nara-assistant.module.css');
 const launcher=src('app/components/support-launcher.tsx');
+const draftConsumer=src('lib/nara-draft-consumer.mjs');
 
 test('Nara only receives existing published FAQ content, not privileged records',()=>{
   assert.match(help,/\.from\("support_faqs"\)/);
@@ -29,8 +30,8 @@ test('Ticket creation remains behind the authenticated, bounded, rate-limited AP
 test('The user explicitly reviews and submits the ticket; drafts are ephemeral',()=>{
   assert.match(assistant,/stageNaraTicketHandoff/);
   assert.match(src('lib/nara-handoff.mjs'),/createNaraTicketDraft/);
-  assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
-  assert.match(fields,/sessionStorage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
+  assert.match(draftConsumer,/parseNaraTicketDraft\(raw,userId,now\)/);
+  assert.match(draftConsumer,/storage.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(fields,/Revísalo y edítalo antes de enviar/);
   assert.match(ticketPage,/type="submit">Crear ticket/);
 });
@@ -227,7 +228,7 @@ test('Even a manipulated browser draft must pass privacy inspection in the ticke
  const draft=src('lib/nara-ticket-draft.mjs');
  assert.match(draft,/inspectNaraSensitiveDetails\(\[question,\.\.\.record\.details\]\)/);
  assert.match(draft,/inspectNaraSensitiveDetails\(\[question\]\)/);
- assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
+ assert.match(draftConsumer,/parseNaraTicketDraft\(raw,userId,now\)/);
 });
 
 test('Nara blocks potentially sensitive text before it enters the conversation log',()=>{
@@ -269,9 +270,18 @@ test('Verified support links clear any old staged draft before opening the gener
 test('Only an explicit Nara handoff may consume a one-time support draft',()=>{
   const intent=src('lib/nara-draft-intent.mjs');
   assert.match(assistant,/router\.push\('\/help\/tickets'\+NARA_TICKET_DRAFT_FRAGMENT\)/);
-  assert.match(fields,/isNaraDraftHandoff\(window\.location\.hash\)/);
-  assert.match(fields,/if\(!isNaraDraftHandoff\(window\.location\.hash\)\)\{\s*sessionStorage\.removeItem\(NARA_TICKET_DRAFT_KEY\);\s*return;/);
+  assert.match(fields,/consumeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
+  assert.match(draftConsumer,/if\(isNaraDraftHandoff\(hash\)\)raw=storage\.getItem\(NARA_TICKET_DRAFT_KEY\)/);
+  assert.match(draftConsumer,/storage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
   assert.match(intent,/NARA_TICKET_DRAFT_FRAGMENT='#nara-draft'/);
   assert.match(assistant,/onOpen=\{clearPendingDraft\}/);
   assert.doesNotMatch(intent,/fetch\(|supabase|localStorage/);
+});
+
+test('Owner-bound form resets on account changes and consumption occurs exactly once',()=>{
+ assert.match(ticketPage,/<NaraTicketFields key=\{user\.id\} userId=\{user\.id\}/);
+ assert.match(fields,/consumeNaraTicketDraft\(sessionStorage,window\.location\.hash,userId\)/);
+ assert.match(draftConsumer,/storage\.removeItem\(NARA_TICKET_DRAFT_KEY\)/);
+ assert.match(draftConsumer,/parseNaraTicketDraft\(raw,userId,now\)/);
+ assert.doesNotMatch(draftConsumer,/fetch\(|createAdminSupabase|localStorage/);
 });

@@ -56,3 +56,12 @@ Ejecutar **solo** en Supabase QA, con identidades de prueba explícitamente auto
 La QA sin intervención del propietario puede avanzar en contratos, pruebas unitarias, prebuild y QA SQL aislada. Autenticación real PC/Android puede requerir un navegador y cuentas QA autorizadas.
 
 **Orden de integración a revisar:** cerrar #327, reconciliar #328 con la base de main vigente y preparar una preview única con SHA fijo. Cualquier merge o despliegue productivo requiere autorización explícita.
+
+
+## Gate adicional: consumo atómico y cambio de sesión
+- [ ] \`consumeNaraTicketDraft\` lee el texto de un borrador **solo** si \`#nara-draft\` coincide exactamente. Una navegación sin indicador elimina el borrador sin leerlo.
+- [ ] Consumir una vez elimina el borrador. Un segundo intento debe devolver \`null\`.
+- [ ] Borrador caducado, adulterado, o de otra cuenta debe eliminarse sin rellenar campos.
+- [ ] Si el navegador prohíbe lectura o borrado, el traspaso falla cerrado.
+- [ ] Cambiar de usuario debe crear nueva instancia del formulario (\`key={user.id}\`), sin reutilizar campos del anterior.
+- [ ] La revisión visual PC/Android y el E2E de dos sesiones reales siguen pendientes.
