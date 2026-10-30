@@ -4,17 +4,17 @@
 
 ## Infraestructura verificada 2026-10-29
 
-- Producción Supabase: `kwfzhpapvpdatdfwhouf` (PostgreSQL 17), QA `lfbviwinvgcydgcpfezp`.
+- Producción Supabase: `kwfzhpapvpdatdfwhouf` (PostgreSQL 17), QA `lfbviwinvgcydgcpfezp`. **Organización Supabase actualmente en Free:** no hay respaldo diario administrado de Pro. El primer archivo real fuera del proveedor es P0.
 - Vercel Blob privado `garciloga-private-backups`, ID `store_HZlxO8qTnP55nD96`, región `iad1`. Conectado al proyecto Vercel `codezero`; los objetos son privados.
 - Segunda localización: [inventario de recuperación, Google Drive](https://drive.google.com/drive/folders/12zg-ahrSTY0puVYkiXUMNR-05Hz5kiZq).
-- Repositorio GitHub: `Garciloga/codezero`; para una protección ante pérdida de GitHub hace falta clonación espejo en una cuenta o proveedor independiente.
+- Repositorio GitHub: `Garciloga/codezero`; cada ejecución guarda un `git bundle --all` cifrado fuera de GitHub. También se recomienda un espejo independiente para recuperaciones rápidas.
 - Importante: los respaldos Supabase PostgreSQL no contienen el contenido binario de Storage. Hay que respaldarlo también (sin excepciones).
 
 ## Qué hace el flujo de backup
 
 El workflow `.github/workflows/garciloga-offsite-backup.yml` (Linux, Postgres 17, Node 22) genera una captura de solo lectura con `pg_dump` en formato custom, con esquemas `public`, `codezero_private`, `auth`, `storage`, `cron`, `net`, `realtime`, `supabase_migrations` y `vault`. Incluye las tablas y la información de autenticación contenida en dichos esquemas. A continuación enumera **todos** los buckets Supabase Storage y descarga cada objeto. Cada archivo se cifra de manera individual con AES-256-GCM y salt/IV nuevos, y se sube al almacén Blob **privado**. El manifiesto con rutas y hashes también se cifra. Se publica `complete.json` **al final y solo después de subir las partes**. Las capturas sin ese marcador no son restaurables y deben descartarse. No se copian contraseñas ni claves al repositorio ni al Drive.
 
-El script limita el total a 512 MiB por captura por defecto, para evitar un crecimiento accidental de costos. Si algún día excede el límite, la ejecución falla y no publica marcador de completitud; ampliar el límite exige revisión de costos. El archivo usa cifrado autenticado y vuelve a descifrar/verificar su dump antes de subirlo. `scripts/backups/verify.mjs` recupera desde el proveedor, valida integridad del dump y opcionalmente de cada objeto de Storage.
+Además cifra y almacena un bundle completo del historial Git. El script limita el total a 512 MiB por captura por defecto, para evitar un crecimiento accidental de costos. Si algún día excede el límite, la ejecución falla y no publica marcador de completitud; ampliar el límite exige revisión de costos. El archivo usa cifrado autenticado y vuelve a descifrar/verificar su dump antes de subirlo. `scripts/backups/verify.mjs` recupera desde el proveedor, valida integridad del dump y opcionalmente de cada objeto de Storage.
 
 **No** cubre por sí solo: contraseñas de servicios, proveedores de correo, archivos privados externos, datos bajo custodia de Stripe, gastos y facturas no registrados en Supabase, DNS, configuración de Auth externa, esquemas gestionados no seleccionados o la compilación/firmado APK. Hay que mantener exportaciones/inventarios independientes de esos proveedores. `pg_dump` de auth/storage requiere una restauración guiada en un entorno compatible: nunca ejecutar restore ciego sobre Supabase producción.
 
