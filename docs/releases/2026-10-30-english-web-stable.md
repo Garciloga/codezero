@@ -5,13 +5,14 @@ Branch: `feat/en-public-release-20261030`
 
 ## Scope delivered in this candidate
 
-- Added 87 English catalogue entries covering current public home, Android-first mobile landing, Downloads disclosures, About and selected navigation/profile labels.
+- Added 199 English catalogue entries covering current public home, Android-first mobile landing, Downloads disclosures, About, personal Orbit X dashboard, Prisma decision panel and selected navigation/profile labels.
 - Preserved the existing language selection, cookie/account persistence and other language catalogues (ES/PT/FR).
 - Maintained Spanish as the default language. No roles, plan identifiers, permissions, billing settings, user records or Supabase schemas changed.
+- Added server-side translation wrappers to the authenticated Orbit X personal dashboard and Prisma decision overview, which were previously rendered without a direct localized-tree boundary.
 - Updated public home to describe the installable web app as the official **web** experience, without advertising any debug APK as a signed, certified commercial installer.
 - Corrected the public roadmap text that incorrectly claimed a native Android APK was officially distributable.
 - Kept the separate optional 1.3.0 debug beta accurately identified in Downloads, including signing warnings and advice not to replace installed 1.3.2.
-- Added/updated regression tests guarding the English public messages, web install link and Android signing/distribution boundaries.
+- Added/updated regression tests guarding English public and Prisma/Orbit messages, web install link and Android signing/distribution boundaries.
 
 ## Verified from source (not from an executed browser session)
 
