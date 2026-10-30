@@ -9,13 +9,16 @@ import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 import { parseBillingCurrency, monthlyAmount, monthlyPriceId, usdBillingConfigured } from '../../../../lib/billing-currency';
 import { createAdminSupabase } from '../../../../lib/admin';
-import { workspaceSandboxEnabled, isUuid } from '../../../../lib/workspace-sandbox';
+import { workspaceSandboxEnabled, workspaceProductionEnabled, isUuid } from '../../../../lib/workspace-sandbox';
 import { eligibleDiscount } from '../../../../lib/p0/discount-eligibility-server';
-import { assertApprovedCoupon } from '../../../../lib/p0/commercial-policy.mjs';
+import { assertCheckoutCoupon } from '../../../../lib/p0/checkout-coupon-guard.mjs';
 
-// Discounted checkout stays off unless explicitly enabled in a sandbox with a Stripe Test key.
-const discountCheckoutEnabled = (key: string) =>
-  workspaceSandboxEnabled() && process.env.GARCILOGA_P0_DISCOUNT_CHECKOUT === '1' && key.startsWith('sk_test_');
+// Separate checkout kill switches for Stripe Test and owner-authorized Stripe Live.
+const discountCheckoutEnabled = (key: string, currency: string) =>
+  (workspaceSandboxEnabled() && process.env.GARCILOGA_P0_DISCOUNT_CHECKOUT === '1' && key.startsWith('sk_test_')) ||
+  (currency === 'mxn' && workspaceProductionEnabled() &&
+   process.env.GARCILOGA_P0_DISCOUNT_OWNER === '1' &&
+   process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT === '1' && key.startsWith('sk_live_'));
 
 export async function POST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
@@ -118,14 +121,18 @@ export async function POST(req: Request) {
   // The browser never sends a price, percentage or coupon: the grant is selected and
   // reserved on the server, and only a once-only coupon matching it reaches Stripe.
   let discount: { grantId: string; couponId: string; reservationId: string; requestId: string } | null = null;
-  if (discountCheckoutEnabled(stripeSecretKey) && interval === 'month') {
+  if (discountCheckoutEnabled(stripeSecretKey,currency) && interval === 'month') {
     const eligibility = await eligibleDiscount(createAdminSupabase(), supabase, user.id, plan as PaidPlan);
     if (!eligibility.ok) return NextResponse.json({ error: eligibility.error }, { status: eligibility.status });
     if (eligibility.discount) {
       if (!isUuid(payload.checkoutRequestId)) return NextResponse.json({ error: 'CHECKOUT_REQUEST_ID_REQUIRED' }, { status: 400 });
       const selected = eligibility.discount;
       try {
-        assertApprovedCoupon(selected, await stripe.coupons.retrieve(selected.couponId) as never);
+        assertCheckoutCoupon({
+          discount:selected,coupon:await stripe.coupons.retrieve(selected.couponId),
+          price:approvedPrice,live:stripeSecretKey.startsWith('sk_live_'),
+          nowSeconds:Math.floor(Date.now()/1000),
+        });
       } catch {
         return NextResponse.json({ error: 'DISCOUNT_COUPON_MISMATCH' }, { status: 409 });
       }
