@@ -52,7 +52,7 @@ export default async function Page({searchParams}:{
   if(result.kind==='unauthenticated')redirect('/login');
   if(result.kind!=='ready')notFound();
   return <Shell title="Mapa de decisiones del equipo"
-    subtitle="Vista preliminar de siete meses con datos ficticios; no incluye historiales reales."
+    subtitle="Vista del recorrido completo planificado, con datos ficticios y sin historiales personales reales."
     orgs={organizations} org={organizationId} level="team">
     <TeamDecisionMap snapshot={result.snapshot}/>
   </Shell>;
