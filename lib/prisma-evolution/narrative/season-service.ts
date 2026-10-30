@@ -53,10 +53,12 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
     const ch = current.chapter;
     const finishedArc = current.state.finished && played.length === arc.length;
     return {
-      attemptId: a.attemptId, revision: a.revision,
+      attemptId: a.attemptId, revision: a.revision, role: a.role,
       chapter: {key: ch.key, order: played.length, of: arc.length, title: text(ch.title, locale)},
       node: learnerView(current.compiled.scenario, [...a.runs.at(-1)!.commands]),
       finishedArc,
+      // Exploration targets: chapters already finished in this attempt.
+      finishedChapters: played.filter(p => p.state.finished).map(p => ({key: p.chapter.key, title: text(p.chapter.title, locale)})),
       upcomingMonths: [...new Set(current.worldAfter.hooks.map(h => h.month))].sort((x, y) => x - y),
     };
   }

@@ -13,7 +13,7 @@ const HOOK_CHANGE_LEGACY: FutureHook = {id:'m12-change-legacy', month:12, summar
 export const SEASON_11_ID = 'pe-s11-cambio';
 
 export const S11_C1: AuthoredChapter = {
-  key:'pe-s11-c1', seasonId:SEASON_11_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s11-c1', seasonId:SEASON_11_ID, order:1, contentVersion:1, status:'published',
   title:T('La resistencia','Resistance'),
   competencies:['diagnóstico de resistencia','escucha','rediseño participativo'],
   initial:{trust:55, capacity:55, budget:80, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -53,7 +53,7 @@ export const S11_C1: AuthoredChapter = {
 };
 
 export const S11_C2: AuthoredChapter = {
-  key:'pe-s11-c2', seasonId:SEASON_11_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s11-c2', seasonId:SEASON_11_ID, order:2, contentVersion:1, status:'published',
   title:T('Influir sin autoridad','Influence without authority'),
   competencies:['influencia','alianzas','patrocinio'],
   initial:{trust:55, capacity:55, budget:80, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -78,7 +78,7 @@ export const S11_C2: AuthoredChapter = {
 };
 
 export const S11_C3: AuthoredChapter = {
-  key:'pe-s11-c3', seasonId:SEASON_11_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s11-c3', seasonId:SEASON_11_ID, order:3, contentVersion:1, status:'published',
   title:T('Que sobreviva sin ti','Making it last'),
   competencies:['sostenibilidad del cambio','transferencia'],
   initial:{trust:55, capacity:55, budget:80, risk:20, evidence:15, team:55, margin:50, quality:60},

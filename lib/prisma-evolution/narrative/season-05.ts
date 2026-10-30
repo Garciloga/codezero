@@ -14,7 +14,7 @@ export const SEASON_05_ID = 'pe-s05-calidad';
 const scaled = {flag:'lumen_expanded'};
 
 export const S05_C1: AuthoredChapter = {
-  key:'pe-s05-c1', seasonId:SEASON_05_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s05-c1', seasonId:SEASON_05_ID, order:1, contentVersion:1, status:'published',
   title:T('Los errores pequeños','Small errors'),
   competencies:['medición de calidad','análisis de tendencia','priorización de deuda'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -58,7 +58,7 @@ export const S05_C1: AuthoredChapter = {
 };
 
 export const S05_C2: AuthoredChapter = {
-  key:'pe-s05-c2', seasonId:SEASON_05_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s05-c2', seasonId:SEASON_05_ID, order:2, contentVersion:1, status:'published',
   title:T('Automatizar o revisar','Automate or review'),
   competencies:['evaluación de herramientas','riesgo de dependencia','criterio de inversión'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -98,7 +98,7 @@ export const S05_C2: AuthoredChapter = {
 };
 
 export const S05_C3: AuthoredChapter = {
-  key:'pe-s05-c3', seasonId:SEASON_05_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s05-c3', seasonId:SEASON_05_ID, order:3, contentVersion:1, status:'published',
   title:T('El estándar del equipo','The team standard'),
   competencies:['definición de estándares','enseñanza entre pares','sostenibilidad'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},

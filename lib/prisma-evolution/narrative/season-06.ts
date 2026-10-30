@@ -14,7 +14,7 @@ export const SEASON_06_ID = 'pe-s06-dependencias';
 const vendorHooks = {any:[{hook:'m6-vendor-dependency'},{hook:'m6-automation-vendor'}]};
 
 export const S06_C1: AuthoredChapter = {
-  key:'pe-s06-c1', seasonId:SEASON_06_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s06-c1', seasonId:SEASON_06_ID, order:1, contentVersion:1, status:'published',
   title:T('Fuera de tu control','Out of your control'),
   competencies:['gestión de terceros','comunicación de dependencias','planes de contingencia'],
   initial:{trust:55, capacity:55, budget:90, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -52,7 +52,7 @@ export const S06_C1: AuthoredChapter = {
 };
 
 export const S06_C2: AuthoredChapter = {
-  key:'pe-s06-c2', seasonId:SEASON_06_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s06-c2', seasonId:SEASON_06_ID, order:2, contentVersion:1, status:'published',
   title:T('Negociar entre áreas','Negotiating across teams'),
   competencies:['negociación interna','acuerdos de servicio','gestión de conflicto'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -85,7 +85,7 @@ export const S06_C2: AuthoredChapter = {
 };
 
 export const S06_C3: AuthoredChapter = {
-  key:'pe-s06-c3', seasonId:SEASON_06_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s06-c3', seasonId:SEASON_06_ID, order:3, contentVersion:1, status:'published',
   title:T('Comunicar acuerdos','Communicating agreements'),
   competencies:['comunicación escrita','seguimiento de compromisos','cierre de semestre'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},

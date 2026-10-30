@@ -15,7 +15,7 @@ export const SEASON_09_ID = 'pe-s09-crisis';
 const CRISIS_HOOKS = ['m9-reputation-leak','m9-silent-errors','m9-partner-blame'];
 
 export const S09_C1: AuthoredChapter = {
-  key:'pe-s09-c1', seasonId:SEASON_09_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s09-c1', seasonId:SEASON_09_ID, order:1, contentVersion:1, status:'published',
   title:T('Se hace público','It goes public'),
   competencies:['comunicación de crisis','priorización ética','velocidad con precisión'],
   initial:{trust:55, capacity:55, budget:90, risk:30, evidence:10, team:55, margin:50, quality:60},
@@ -71,7 +71,7 @@ export const S09_C1: AuthoredChapter = {
 };
 
 export const S09_C2: AuthoredChapter = {
-  key:'pe-s09-c2', seasonId:SEASON_09_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s09-c2', seasonId:SEASON_09_ID, order:2, contentVersion:1, status:'published',
   title:T('Contención','Containment'),
   competencies:['coordinación bajo presión','compensación justa','cuidado del equipo en crisis'],
   initial:{trust:55, capacity:55, budget:90, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -105,7 +105,7 @@ export const S09_C2: AuthoredChapter = {
 };
 
 export const S09_C3: AuthoredChapter = {
-  key:'pe-s09-c3', seasonId:SEASON_09_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s09-c3', seasonId:SEASON_09_ID, order:3, contentVersion:1, status:'published',
   title:T('Cambiar el proceso','Changing the process'),
   competencies:['aprendizaje post-crisis','cambio sostenible'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},

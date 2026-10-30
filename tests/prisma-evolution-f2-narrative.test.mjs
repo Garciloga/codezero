@@ -489,3 +489,22 @@ test('year review compares month 1 with month 12 on the same dilemma',async()=>{
   while(!v.finishedArc){v=await svc.decide('yr','u',v.revision,cmdFor(v,n++));if(v.year)year=v.year;}
   assert.ok(Array.isArray(year)&&year.length>0);
 });
+
+import {EDITORIAL_APPROVALS} from '../lib/prisma-evolution/narrative/editorial-approvals.ts';
+
+test('editorial: every published chapter has a recorded approval of its exact fingerprint',()=>{
+  const approved=new Map(EDITORIAL_APPROVALS.flatMap(a=>a.chapters.map(c=>[c.key+'@'+c.version,c.fingerprint])));
+  for(const ch of PRISMA_ARC){
+    assert.equal(ch.status,'published',ch.key);
+    assert.equal(approved.get(ch.key+'@'+ch.contentVersion),chapterFingerprint(ch),'unapproved published content: '+ch.key);
+  }
+  for(const a of EDITORIAL_APPROVALS)assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(a.date)&&a.approver&&a.scope.includes('No cubre traducciones'));
+});
+
+test('exploration returns choice labels for both routes',()=>{
+  const r=ARC.employee[0];
+  const attempt={attemptId:'l',role:'employee',experience:'practiced',comparisonAuthorized:false,runs:r.runs};
+  const x=exploreChapter(PRISMA_ARC,attempt,'pe-s01-c1','team_leader',[cmd('brief','listen-marina',0)]);
+  assert.ok(x.original.every(o=>o.label&&o.label!==o.choice));
+  assert.ok(x.explored[0].label.startsWith('Reunirte primero con Marina'));
+});

@@ -14,7 +14,7 @@ const afterCrisis = [{when:{hook:'m10-expansion-budget'}, next:'expansion-bill'}
 const afterExpansion = [{when:{hook:'m10-vendor-contract'}, next:'vendor-bill'}];
 
 export const S10_C1: AuthoredChapter = {
-  key:'pe-s10-c1', seasonId:SEASON_10_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s10-c1', seasonId:SEASON_10_ID, order:1, contentVersion:1, status:'published',
   title:T('Lo que ya está comprometido','What is already committed'),
   competencies:['finanzas para no financieros','inventario de compromisos','honestidad presupuestaria'],
   initial:{trust:55, capacity:55, budget:80, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -62,7 +62,7 @@ export const S10_C1: AuthoredChapter = {
 };
 
 export const S10_C2: AuthoredChapter = {
-  key:'pe-s10-c2', seasonId:SEASON_10_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s10-c2', seasonId:SEASON_10_ID, order:2, contentVersion:1, status:'published',
   title:T('Defender una iniciativa','Making the case'),
   competencies:['caso de negocio','argumentación con evidencia','renuncia explícita'],
   initial:{trust:55, capacity:55, budget:70, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -92,7 +92,7 @@ export const S10_C2: AuthoredChapter = {
 };
 
 export const S10_C3: AuthoredChapter = {
-  key:'pe-s10-c3', seasonId:SEASON_10_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s10-c3', seasonId:SEASON_10_ID, order:3, contentVersion:1, status:'published',
   title:T('Comunicar el presupuesto','Communicating the budget'),
   competencies:['comunicación de malas noticias','alineación'],
   initial:{trust:55, capacity:55, budget:70, risk:20, evidence:15, team:55, margin:50, quality:60},

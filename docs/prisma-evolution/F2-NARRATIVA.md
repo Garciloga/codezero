@@ -171,6 +171,12 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 
 `yearReview()` compara el mes 1 con el mes 12: la respuesta al mismo dilema (prometer una fecha sin estimar frente a preguntar antes), las dimensiones consideradas y las lecciones. El servicio y la pantalla la muestran al terminar el año.
 
+## 3g. Pantalla de exploración, navegación y aprobación editorial
+
+- **Exploración en pantalla** (`app/components/prisma-evolution/exploration-panel.tsx`, dentro de `/detroid/temporadas`): se elige un capítulo terminado y otro puesto; se juega paso a paso, se marcan las opciones que sólo ese puesto veía y al final se comparan ambas rutas (con el texto de cada opción) y la diferencia de métricas. Sólo usa la acción `explore`: no guarda ni cambia el intento.
+- **Navegación**: el panel principal de Prisma (`/detroid`, «Espacios de Prisma») muestra «Temporadas · tu trayectoria de 12 meses» cuando `CODEZERO_PRISMA_SEASONS=1`; la página de temporadas enlaza de vuelta a `/detroid`. La bandera vive en `flags.ts`, sin dependencias de servidor.
+- **Aprobación editorial**: el propietario del producto aprobó el 2026-10-30 el texto es-MX de los 36 capítulos. Todos pasan a `published` y la aprobación queda en `editorial-approvals.ts` con la huella exacta de cada versión. Una prueba impide publicar contenido cuya huella no esté aprobada, y cualquier versión nueva necesitará una aprobación nueva. **La aprobación no cubre traducciones.**
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -228,11 +234,8 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 
 ## 8. Pendiente (no declarado como terminado)
 
-- Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Pantalla para el modo exploración (hoy sólo API y servicio).
+- Aplicar la migración en QA y probar el flujo autenticado en navegador y Android.
 - Traducción completa a `en`.
-- Modo exploración de otro puesto (mes 8) en UI.
-- Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
 
 ## 9. Avance del frente (verificable)
 
@@ -244,5 +247,5 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
 | Contenido meses 2–12 | 30 % | meses 2–12 implementados y probados (11 de 11) | 30 % |
-| Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **94 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: **+3 %**) |
+| Integración UI/API/persistencia | 15 % | ruta, pantallas (juego y exploración), navegación, adaptador y migración en borrador; compilado y probado sin base real | 12 % |
+| **Total** | 100 % | | **96 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: +3 %; 14: **+2 %**) |

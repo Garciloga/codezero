@@ -1,9 +1,10 @@
 'use client';
 import {useEffect,useState} from 'react';
 import styles from './season-player.module.css';
+import ExplorationPanel from './exploration-panel';
 
 type Choice={id:string;label:string};
-type View={attemptId:string;revision:number;finishedArc:boolean;upcomingMonths:number[];
+type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
  chapter:{key:string;order:number;of:number;title:string};
  node:{node:string;title:string;finished:boolean;choices:Choice[]};
  reflection?:{prompts:string[];lessons:string[];recommendation:string;upcoming:{month:number;summary:string}[]}|null;
@@ -86,5 +87,6 @@ export default function SeasonPlayer(){
    </>}
    {error&&<p role="alert" className={styles.error}>{error}</p>}
   </section>
+  <ExplorationPanel key={view.attemptId+':'+view.finishedChapters.length} attemptId={view.attemptId} role={view.role} chapters={view.finishedChapters}/>
  </>;
 }

@@ -16,7 +16,7 @@ const blamePattern = {flag:'blame_culture'};
 const transparent = {any:[{flag:'proactive_transparency'},{flag:'self_reported'},{flag:'trust_rebuilt'}]};
 
 export const S07_C1: AuthoredChapter = {
-  key:'pe-s07-c1', seasonId:SEASON_07_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s07-c1', seasonId:SEASON_07_ID, order:1, contentVersion:1, status:'published',
   title:T('La conversación de desempeño','The performance conversation'),
   competencies:['recibir retroalimentación','autoevaluación con evidencia','responsabilidad'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},
@@ -53,7 +53,7 @@ export const S07_C1: AuthoredChapter = {
 };
 
 export const S07_C2: AuthoredChapter = {
-  key:'pe-s07-c2', seasonId:SEASON_07_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s07-c2', seasonId:SEASON_07_ID, order:2, contentVersion:1, status:'published',
   title:T('Dar retroalimentación','Giving feedback'),
   competencies:['retroalimentación específica','conversaciones difíciles','desarrollo de otros'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -84,7 +84,7 @@ export const S07_C2: AuthoredChapter = {
 };
 
 export const S07_C3: AuthoredChapter = {
-  key:'pe-s07-c3', seasonId:SEASON_07_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s07-c3', seasonId:SEASON_07_ID, order:3, contentVersion:1, status:'published',
   title:T('Plan del segundo semestre','Second-half plan'),
   competencies:['plan de desarrollo','elección de rutas profesionales','compromiso medible'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},

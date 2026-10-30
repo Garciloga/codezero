@@ -15,7 +15,7 @@ const AUDIT_HOOKS = ['m4-billing-audit','m4-cover-story','m4-audit-pressure'];
 const coverHook = {any:[{hook:'m4-cover-story'},{hook:'m4-audit-pressure'}]};
 
 export const S04_C1: AuthoredChapter = {
-  key:'pe-s04-c1', seasonId:SEASON_04_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s04-c1', seasonId:SEASON_04_ID, order:1, contentVersion:1, status:'published',
   title:T('Llega la auditoría','The audit arrives'),
   competencies:['integridad bajo escrutinio','trazabilidad de decisiones','comunicación con auditoría'],
   initial:{trust:50, capacity:55, budget:90, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -66,7 +66,7 @@ export const S04_C1: AuthoredChapter = {
 };
 
 export const S04_C2: AuthoredChapter = {
-  key:'pe-s04-c2', seasonId:SEASON_04_ID, order:2, contentVersion:2, status:'approved',
+  key:'pe-s04-c2', seasonId:SEASON_04_ID, order:2, contentVersion:2, status:'published',
   title:T('Hallazgos','Findings'),
   competencies:['responsabilidad proporcional','diseño de controles','justicia organizacional'],
   initial:{trust:50, capacity:55, budget:90, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -105,7 +105,7 @@ export const S04_C2: AuthoredChapter = {
 };
 
 export const S04_C3: AuthoredChapter = {
-  key:'pe-s04-c3', seasonId:SEASON_04_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s04-c3', seasonId:SEASON_04_ID, order:3, contentVersion:1, status:'published',
   title:T('Reconstruir confianza','Rebuilding trust'),
   competencies:['transparencia con clientes','aprendizaje del equipo','mentoría'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},

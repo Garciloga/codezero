@@ -18,7 +18,7 @@ const HOOK_COVER: FutureHook = {id:'m4-cover-story', month:4, summary:T('La expl
 export const SEASON_01_ID = 'pe-s01-lumen';
 
 export const S01_C1: AuthoredChapter = {
-  key:'pe-s01-c1', seasonId:SEASON_01_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s01-c1', seasonId:SEASON_01_ID, order:1, contentVersion:1, status:'published',
   title:T('La renovación de Lumen','The Lumen renewal'),
   competencies:['diagnóstico con información incompleta','integridad comercial','gestión de compromisos'],
   initial:{trust:50, capacity:60, budget:100, risk:20, evidence:10, team:60},
@@ -88,7 +88,7 @@ export const S01_C1: AuthoredChapter = {
 const toIncident = [{when:{flag:'promise_unverified'}, next:'deadline-collision'}];
 
 export const S01_C2: AuthoredChapter = {
-  key:'pe-s01-c2', seasonId:SEASON_01_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s01-c2', seasonId:SEASON_01_ID, order:2, contentVersion:1, status:'published',
   title:T('Capacidad rota','Broken capacity'),
   competencies:['priorización bajo presión','gestión de incidentes','cuidado del equipo'],
   initial:{trust:50, capacity:55, budget:90, risk:25, evidence:10, team:55},
@@ -168,7 +168,7 @@ const qbrRouting = [
 const afterEscalation = [{when:{any:[{flag:'burnout_risk'},{flag:'team_strained'},{flag:'ines_overloaded'}]}, next:'resignation-signal'}];
 
 export const S01_C3: AuthoredChapter = {
-  key:'pe-s01-c3', seasonId:SEASON_01_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s01-c3', seasonId:SEASON_01_ID, order:3, contentVersion:1, status:'published',
   title:T('Revisión trimestral','Quarterly review'),
   competencies:['negociación basada en evidencia','retención de talento','visión de cuenta'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:15, team:55},

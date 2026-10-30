@@ -14,7 +14,7 @@ const HOOK_BUDGET: FutureHook = {id:'m10-expansion-budget', month:10, summary:T(
 export const SEASON_03_ID = 'pe-s03-entregar';
 
 export const S03_C1: AuthoredChapter = {
-  key:'pe-s03-c1', seasonId:SEASON_03_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s03-c1', seasonId:SEASON_03_ID, order:1, contentVersion:1, status:'published',
   title:T('La fecha llega','The date arrives'),
   competencies:['gestión de alcance','estimación honesta','comunicación de riesgos'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -65,7 +65,7 @@ export const S03_C1: AuthoredChapter = {
 };
 
 export const S03_C2: AuthoredChapter = {
-  key:'pe-s03-c2', seasonId:SEASON_03_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s03-c2', seasonId:SEASON_03_ID, order:2, contentVersion:1, status:'published',
   title:T('Crecer o consolidar','Grow or consolidate'),
   competencies:['costo de servicio','decisión de inversión','priorización de cartera'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -113,7 +113,7 @@ export const S03_C2: AuthoredChapter = {
 };
 
 export const S03_C3: AuthoredChapter = {
-  key:'pe-s03-c3', seasonId:SEASON_03_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s03-c3', seasonId:SEASON_03_ID, order:3, contentVersion:1, status:'published',
   title:T('El trimestre en el espejo','The quarter in the mirror'),
   competencies:['autoevaluación basada en evidencia','retroalimentación','plan de desarrollo'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:20, team:55, margin:50, quality:60},

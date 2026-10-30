@@ -13,7 +13,7 @@ const HOOK_ROLE_INSIGHT: FutureHook = {id:'m12-role-insight', month:12, summary:
 export const SEASON_08_ID = 'pe-s08-explorar';
 
 export const S08_C1: AuthoredChapter = {
-  key:'pe-s08-c1', seasonId:SEASON_08_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s08-c1', seasonId:SEASON_08_ID, order:1, contentVersion:1, status:'published',
   title:T('Intereses y evidencia','Interests and evidence'),
   competencies:['autoconocimiento','lectura de otros puestos','decisión de carrera informada'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -41,7 +41,7 @@ export const S08_C1: AuthoredChapter = {
 };
 
 export const S08_C2: AuthoredChapter = {
-  key:'pe-s08-c2', seasonId:SEASON_08_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s08-c2', seasonId:SEASON_08_ID, order:2, contentVersion:1, status:'published',
   title:T('Caso puente','Bridge case'),
   competencies:['empatía de rol','criterio transferible','decidir con otra responsabilidad'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50, quality:60},
@@ -78,7 +78,7 @@ export const S08_C2: AuthoredChapter = {
 };
 
 export const S08_C3: AuthoredChapter = {
-  key:'pe-s08-c3', seasonId:SEASON_08_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s08-c3', seasonId:SEASON_08_ID, order:3, contentVersion:1, status:'published',
   title:T('Revisar la exploración','Reviewing the exploration'),
   competencies:['síntesis','decisión de ruta profesional'],
   initial:{trust:55, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50, quality:60},

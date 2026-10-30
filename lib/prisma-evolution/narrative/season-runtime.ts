@@ -3,7 +3,7 @@
  * Every derived value is recomputed from stored commands + compiled scenario;
  * nothing here trusts client-supplied metrics, flags or relations.
  */
-import {learnerView,replay,type Command,type State} from '../../detroid/engine.ts';
+import {learnerView,replay,type Command,type Scenario,type State} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,contentHash,foldWorld,text,type CompiledChapter} from './compiler.ts';
 import type {AuthoredChapter,EditorialStatus,ExperienceBand,Locale,LocalizedText,NarrativeRole,WorldState} from './types.ts';
 
@@ -176,6 +176,10 @@ export function semesterReview(played: readonly ReplayedChapter[], split = 9, en
   return {first, second, newDomains, droppedDomains, observations};
 }
 
+function labelOf(s: Scenario, node: string, choice: string) {
+  return s.nodes.find(n => n.id === node)?.choices.find(c => c.id === choice)?.label ?? choice;
+}
+
 export type Exploration = Readonly<{
   chapterKey: string;
   asRole: NarrativeRole;
@@ -183,8 +187,8 @@ export type Exploration = Readonly<{
   node: ReturnType<typeof learnerView>;
   /** Choices only the explored role could see at the nodes both perspectives visited. */
   exclusiveChoices: readonly Readonly<{node: string; choices: readonly string[]}>[];
-  original: readonly Readonly<{node: string; choice: string}>[];
-  explored: readonly Readonly<{node: string; choice: string}>[];
+  original: readonly Readonly<{node: string; choice: string; label: string}>[];
+  explored: readonly Readonly<{node: string; choice: string; label: string}>[];
   metricDelta: Readonly<Record<string, number>>|null;
 }>;
 
@@ -209,8 +213,8 @@ export function exploreChapter(season: readonly AuthoredChapter[], attempt: Seas
   let metricDelta: Record<string, number>|null = null;
   if (state.finished) { metricDelta = {}; for (const k of Object.keys(state.metrics)) metricDelta[k] = state.metrics[k] - base.state.metrics[k]; }
   return {chapterKey, asRole, originalRole: attempt.role, node: learnerView(compiled.scenario, [...commands]), exclusiveChoices,
-    original: base.state.events.map(e => ({node: e.node, choice: e.choice})),
-    explored: state.events.map(e => ({node: e.node, choice: e.choice})), metricDelta};
+    original: base.state.events.map(e => ({node: e.node, choice: e.choice, label: labelOf(base.compiled.scenario, e.node, e.choice)})),
+    explored: state.events.map(e => ({node: e.node, choice: e.choice, label: labelOf(compiled.scenario, e.node, e.choice)})), metricDelta};
 }
 
 export type YearReview = Readonly<{

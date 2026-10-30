@@ -16,7 +16,7 @@ export const SEASON_02_ID = 'pe-s02-precedentes';
 const strained = {any:[{hook:'m2-support-attrition'},{flag:'burnout_risk'},{flag:'team_strained'}]};
 
 export const S02_C1: AuthoredChapter = {
-  key:'pe-s02-c1', seasonId:SEASON_02_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s02-c1', seasonId:SEASON_02_ID, order:1, contentVersion:1, status:'published',
   title:T('El precio de un precedente','The price of a precedent'),
   competencies:['coherencia de precios','negociación de valor','política comercial'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50},
@@ -72,7 +72,7 @@ export const S02_C1: AuthoredChapter = {
 };
 
 export const S02_C2: AuthoredChapter = {
-  key:'pe-s02-c2', seasonId:SEASON_02_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s02-c2', seasonId:SEASON_02_ID, order:2, contentVersion:1, status:'published',
   title:T('Licitación','Tender'),
   competencies:['propuesta de valor basada en evidencia','análisis competitivo','gestión de riesgo de cuenta'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:10, team:55, margin:50},
@@ -119,7 +119,7 @@ export const S02_C2: AuthoredChapter = {
 };
 
 export const S02_C3: AuthoredChapter = {
-  key:'pe-s02-c3', seasonId:SEASON_02_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s02-c3', seasonId:SEASON_02_ID, order:3, contentVersion:1, status:'published',
   title:T('Causa raíz','Root cause'),
   competencies:['análisis de causa raíz','integridad bajo presión jerárquica','aprendizaje organizacional'],
   initial:{trust:50, capacity:55, budget:90, risk:20, evidence:15, team:55, margin:50},

@@ -5,10 +5,11 @@ import {PRISMA_ARC} from './arc.ts';
 import {createSeasonService} from './season-service.ts';
 import {supabaseSeasonRepository} from './supabase-season-repository.ts';
 import {versionResolver} from './history.ts';
+import {prismaSeasonsFlag} from './flags.ts';
 
 /** Off unless explicitly enabled, and only where Detroid itself is enabled. */
 export function prismaSeasonsEnabled(env: Record<string,string|undefined> = process.env) {
-  return env.CODEZERO_PRISMA_SEASONS === '1' && detroidEnabled(env);
+  return prismaSeasonsFlag(env) && detroidEnabled(env);
 }
 
 /** Reuses the existing personal Detroid session: same auth and entitlement, no new permission. */

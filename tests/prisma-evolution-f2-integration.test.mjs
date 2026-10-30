@@ -55,7 +55,8 @@ test('supabase adapter: actor bound from session, optimistic revision, full play
 
 test('route and page are gated off by default and reuse the existing personal session',()=>{
   const server=read('lib/prisma-evolution/narrative/server.ts');
-  assert.match(server,/CODEZERO_PRISMA_SEASONS === '1' && detroidEnabled\(env\)/);
+  assert.match(server,/return prismaSeasonsFlag\(env\) && detroidEnabled\(env\);/);
+  assert.match(read('lib/prisma-evolution/narrative/flags.ts'),/env\.CODEZERO_PRISMA_SEASONS === '1'/);
   assert.match(server,/personalDetroidSession\(\)/);
   assert.match(server,/^import 'server-only';/);
   const route=read('app/api/prisma-evolution/season/route.ts');
@@ -93,4 +94,22 @@ test('explore decoding: role whitelist, bounded commands',()=>{
   assert.equal(decodeSeasonWrite({action:'explore',id:'a1',chapterKey:'pe-s01-c1',asRole:'owner',commands:[]}),null);
   assert.equal(decodeSeasonWrite({action:'explore',id:'a1',chapterKey:'pe-s01-c1',asRole:'admin',commands:Array(51).fill(command)}),null);
   assert.deepEqual(seasonFailureStatus('EXPLORATION_FORBIDDEN'),{status:403,error:'EXPLORATION_FORBIDDEN'});
+});
+
+test('navigation: Prisma hub links to seasons only behind the flag; season page links back',()=>{
+  const panel=read('app/components/detroid/orbit-prisma-panel.tsx');
+  assert.match(panel,/\{prismaSeasonsFlag\(\)&&<Link prefetch=\{false\} className=\{styles\.button\} href="\/detroid\/temporadas">/);
+  assert.match(read('app/detroid/temporadas/page.tsx'),/href="\/detroid"/);
+  assert.doesNotMatch(read('lib/prisma-evolution/narrative/flags.ts'),/^import /m);
+});
+
+test('exploration screen: read-only API call, own role excluded, labels not ids',()=>{
+  const ui=read('app/components/prisma-evolution/exploration-panel.tsx');
+  assert.match(ui,/^'use client';/);
+  assert.match(ui,/action:'explore'/);
+  assert.doesNotMatch(ui,/action:'decide'|localStorage/);
+  assert.match(ui,/filter\(r=>r!==role\)/);
+  assert.match(ui,/x\.label/);
+  assert.match(ui,/No se guarda ni cambia tu intento/);
+  assert.match(read('app/components/prisma-evolution/season-player.tsx'),/<ExplorationPanel /);
 });

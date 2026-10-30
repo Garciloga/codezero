@@ -11,7 +11,7 @@ export const SEASON_12_ID = 'pe-s12-trayectoria';
 const YEAR_HOOKS = ['m12-stretch-goal','m12-role-insight','m12-unfunded-commitment','m12-change-legacy'];
 
 export const S12_C1: AuthoredChapter = {
-  key:'pe-s12-c1', seasonId:SEASON_12_ID, order:1, contentVersion:1, status:'approved',
+  key:'pe-s12-c1', seasonId:SEASON_12_ID, order:1, contentVersion:1, status:'published',
   title:T('Proyecto integrador','Capstone project'),
   competencies:['integración de criterio','gestión de relaciones de largo plazo','decisión con historial'],
   initial:{trust:55, capacity:55, budget:80, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -58,7 +58,7 @@ export const S12_C1: AuthoredChapter = {
 };
 
 export const S12_C2: AuthoredChapter = {
-  key:'pe-s12-c2', seasonId:SEASON_12_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s12-c2', seasonId:SEASON_12_ID, order:2, contentVersion:1, status:'published',
   title:T('Caso nuevo','New case'),
   competencies:['transferencia a contexto nuevo','criterio sin pistas'],
   initial:{trust:50, capacity:55, budget:80, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -82,7 +82,7 @@ export const S12_C2: AuthoredChapter = {
 };
 
 export const S12_C3: AuthoredChapter = {
-  key:'pe-s12-c3', seasonId:SEASON_12_ID, order:3, contentVersion:1, status:'approved',
+  key:'pe-s12-c3', seasonId:SEASON_12_ID, order:3, contentVersion:1, status:'published',
   title:T('Plan de desarrollo','Development plan'),
   competencies:['autoevaluación anual','plan de desarrollo con evidencia'],
   initial:{trust:55, capacity:55, budget:80, risk:20, evidence:20, team:55, margin:50, quality:60},
