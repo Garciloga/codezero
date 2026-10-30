@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -187,7 +187,9 @@ function arcWorlds(role){
     }
     // Deterministic stride sample keeps the arc test bounded (~seconds) as months grow.
     const all=[...next.entries()];const cap=6000;const stride=Math.max(1,Math.ceil(all.length/cap));
-    frontier=new Map(all.filter((_,i)=>i%stride===0));
+    // Hash-based pick avoids aligning with choice order (index stride would drop whole branches).
+    const pick=k=>{let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h%stride===0;};
+    frontier=new Map(all.filter(([k])=>pick(k)));
   }
   return [...frontier.values()];
 }
@@ -241,7 +243,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=5),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=6),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -298,4 +300,16 @@ test('season 4: the audit examines what each history actually did',()=>{
   const choicesAt=role=>compileChapter(PRISMA_ARC[9],{role,experience:'practiced',world:covered}).scenario.nodes.find(n=>n.id==='inconsistency').choices.map(c=>c.id);
   assert.ok(choicesAt('admin').includes('self-report')&&!choicesAt('employee').includes('self-report'));
   assert.ok(choicesAt('team_leader').includes('protect-team-truth')&&!choicesAt('admin').includes('protect-team-truth'));
+});
+
+test('season 5: quality debt from rushed months returns, scale hits only expanded accounts',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  for(const n of ['pe-s05-c1:debt-surfaces','pe-s05-c1:scale-break','pe-s05-c1:stable-ops','pe-s05-c2:pilot-result','pe-s05-c2:manual-path'])
+    assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
+  for(const r of all){
+    const rushed=r.runs[6].commands.some(c=>c.choice==='crunch'||c.choice==='patch-and-go')||r.runs[7].commands.some(c=>c.choice==='take-all');
+    assert.equal(r.visited.includes('pe-s05-c1:debt-surfaces'),rushed,'debt must come exactly from month-3 shortcuts');
+  }
+  const starts=ROLES.map(role=>compileChapter(PRISMA_ARC[13],{role,experience:'practiced',world:EMPTY_WORLD}).scenario.start);
+  assert.deepEqual(starts,['proposal','proposal','investment-case']);
 });

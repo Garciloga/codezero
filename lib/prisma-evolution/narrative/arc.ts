@@ -4,5 +4,6 @@ import {SEASON_01} from './season-01.ts';
 import {SEASON_02} from './season-02.ts';
 import {SEASON_03} from './season-03.ts';
 import {SEASON_04} from './season-04.ts';
+import {SEASON_05} from './season-05.ts';
 
-export const PRISMA_ARC: readonly AuthoredChapter[] = Object.freeze([...SEASON_01, ...SEASON_02, ...SEASON_03, ...SEASON_04]);
+export const PRISMA_ARC: readonly AuthoredChapter[] = Object.freeze([...SEASON_01, ...SEASON_02, ...SEASON_03, ...SEASON_04, ...SEASON_05]);

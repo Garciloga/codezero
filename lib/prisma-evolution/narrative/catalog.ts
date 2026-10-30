@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–4 are implemented (seasons 01–04). Months 5–12 are PLANNED content:
+ * Months 1–5 are implemented (seasons 01–05). Months 6–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -53,12 +53,12 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consequences:['sanciones o mejora de controles','confianza de Finanzas y del cliente'],
     consumesHooks:['m4-billing-audit','m4-cover-story','m4-audit-pressure'], roleFocus:{employee:'evidencia', team_leader:'responsabilidad del equipo', admin:'controles y reporte'},
     weekly:['Detroid cap. 16 · Identificar impactos','Detroid cap. 17 · Recuperar la situación']}),
-  m({month:5, title:'Calidad bajo escala', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
+  m({month:5, title:'Calidad bajo escala', status:'implemented', seasonId:'pe-s05-calidad', chapterKeys:['pe-s05-c1','pe-s05-c2','pe-s05-c3'], legacyStage:'execute',
     competencies:['calidad operativa','métricas de servicio'], keyDecisions:['automatizar o reforzar revisión manual'], consequences:['tasa de error','satisfacción del cliente'],
     consumesHooks:['m5-quality-debt'], roleFocus:{employee:'checklists', team_leader:'estándares', admin:'herramientas'}, weekly:['Detroid cap. 11 · Entregar con calidad']}),
   m({month:6, title:'Dependencias cruzadas', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'coordinate',
     competencies:['coordinación interáreas','negociación de alcance'], keyDecisions:['quién absorbe un retraso de un proveedor'], consequences:['relación con socio','fechas comprometidas'],
-    consumesHooks:['m6-vendor-dependency'], roleFocus:{employee:'seguimiento', team_leader:'acuerdos', admin:'contratos'}, weekly:['Detroid cap. 13 · Dependencias','Detroid cap. 14 · Negociar alcance']}),
+    consumesHooks:['m6-vendor-dependency','m6-automation-vendor'], roleFocus:{employee:'seguimiento', team_leader:'acuerdos', admin:'contratos'}, weekly:['Detroid cap. 13 · Dependencias','Detroid cap. 14 · Negociar alcance']}),
   m({month:7, title:'Revisión semestral y reflexión', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
     competencies:['autoevaluación','plan de desarrollo'], keyDecisions:['qué competencia priorizar el segundo semestre'], consequences:['ruta del semestre'],
     consumesHooks:[], roleFocus:{employee:'portafolio', team_leader:'conversaciones de desarrollo', admin:'calibración'}, weekly:['Detroid cap. 24 · Plan de desarrollo']}),
@@ -67,7 +67,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consumesHooks:[], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
   m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
     competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
-    consumesHooks:['m9-reputation-leak'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
+    consumesHooks:['m9-reputation-leak','m9-silent-errors'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
   m({month:10, title:'Presupuesto del año siguiente', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
     competencies:['finanzas para no financieros','argumentación'], keyDecisions:['qué iniciativas financiar con recursos limitados'], consequences:['capacidad del año 2'],
     consumesHooks:['m10-expansion-budget'], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
@@ -91,6 +91,9 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s03-c2': {version:1, fingerprint:'9616147a'},
   'pe-s03-c3': {version:1, fingerprint:'79cf5721'},
   'pe-s04-c1': {version:1, fingerprint:'6279e4ef'},
-  'pe-s04-c2': {version:1, fingerprint:'4be743d5'},
+  'pe-s04-c2': {version:2, fingerprint:'df3d53c0'},
   'pe-s04-c3': {version:1, fingerprint:'609f72d0'},
+  'pe-s05-c1': {version:1, fingerprint:'c6e5b106'},
+  'pe-s05-c2': {version:1, fingerprint:'b7370317'},
+  'pe-s05-c3': {version:1, fingerprint:'49c6ca2f'},
 });

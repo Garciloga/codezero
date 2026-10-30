@@ -80,6 +80,20 @@ Desde el mes 3 la prueba de continuidad usa una muestra determinista de hasta 6 
 
 Prueba clave: la auditoría alcanza **exactamente** a las historias que eligieron el crédito silencioso en el mes 1, y corregir tarde (meses 1 a 3) produce siempre un hallazgo menor. Siembra: `m9-reputation-leak`, `m11-control-fatigue`.
 
+## 3c-ter. Temporada 5 «Calidad bajo escala» (mes 5, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Los errores pequeños | `debt-surfaces` **exactamente** si en el mes 3 hubo atajo (`crunch`, `patch-and-go`, `take-all`); `scale-break` si Lumen se expandió; si no, `stable-ops` | TL/admin `debt-budget` |
+| C2 Automatizar o revisar | herramienta de Vela Systems (el competidor de la licitación), con fallo silencioso | admin empieza en `investment-case` |
+| C3 El estándar del equipo | arranque afectado por `retro_habit` / `overtime_normalized` | TL/admin `peer-champions`; empleado `teach-by-example` |
+
+Siembra: `m6-automation-vendor`, `m9-silent-errors`.
+
+**Corrección editorial `pe-s04-c2` v1 → v2:** declarar con honestidad o aplicar una medida proporcional ahora también cierra la versión falsa (`cover_story`). La detectó la prueba de continuidad. v1 nunca se publicó, así que no hay intentos que migrar. Cuando haya contenido publicado, las versiones anteriores tendrán que conservarse para reproducir intentos antiguos; ese registro de versiones históricas **aún no existe**.
+
+Muestreo de pruebas: la selección de la muestra pasó de «uno de cada N» a un hash de la historia, porque lo primero se alineaba con el orden de las opciones y descartaba ramas completas.
+
 ## 3d. Servicio de aplicación (preparación de integración)
 
 `season-service.ts`: `start`, `view`, `decide` sobre un puerto `SeasonRepository` con concurrencia optimista (`REVISION_CONFLICT`), propiedad del intento (`ATTEMPT_NOT_FOUND` para otro actor), idempotencia del motor y reflexión automática al cerrar cada capítulo. Sólo persiste comandos e ids compilados. Incluye `memoryRepository()` para pruebas.
@@ -110,7 +124,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 4 están implementados**; los meses 5–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 5 están implementados**; los meses 6–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -118,7 +132,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 2 | Precedentes | diagnose | implementado |
 | 3 | Entregar lo prometido | prioritize | implementado |
 | 4 | Auditoría | consequences | implementado |
-| 5 | Calidad bajo escala | execute | planificado |
+| 5 | Calidad bajo escala | execute | implementado |
 | 6 | Dependencias cruzadas | coordinate | planificado |
 | 7 | Revisión semestral y reflexión | demonstrate | planificado |
 | 8 | Explorar otro puesto | explore | planificado |
@@ -134,7 +148,8 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 5–12.
+- Contenido jugable de los meses 6–12.
+- Registro de versiones históricas de capítulos para reproducir intentos tras una nueva versión.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -148,6 +163,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado, cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–4 implementados y probados (3 de 11) | 8 % |
+| Contenido meses 2–12 | 30 % | meses 2–5 implementados y probados (4 de 11) | 11 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **72 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: **+3 %**) |
+| **Total** | 100 % | | **75 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: **+3 %**) |

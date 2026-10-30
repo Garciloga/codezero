@@ -66,7 +66,7 @@ export const S04_C1: AuthoredChapter = {
 };
 
 export const S04_C2: AuthoredChapter = {
-  key:'pe-s04-c2', seasonId:SEASON_04_ID, order:2, contentVersion:1, status:'approved',
+  key:'pe-s04-c2', seasonId:SEASON_04_ID, order:2, contentVersion:2, status:'approved',
   title:T('Hallazgos','Findings'),
   competencies:['responsabilidad proporcional','diseño de controles','justicia organizacional'],
   initial:{trust:50, capacity:55, budget:90, risk:25, evidence:10, team:55, margin:50, quality:60},
@@ -87,10 +87,10 @@ export const S04_C2: AuthoredChapter = {
       title:T('El hallazgo es grave. Tomás será evaluado y tu nombre aparece en la cadena de decisiones.'),
       choices:[
         {id:'testify-honestly', label:T('Declarar con precisión tu parte y la de Tomás'), next:'controls-design', delta:{risk:-8, trust:3}, domains:['ethics'],
-          carry:{clearFlags:['audit_finding_severe'], flags:['audit_finding_moderate'], relations:{tomas:-1}, lesson:T('Asumir tu parte reduce el daño aunque no lo borre.')}},
+          carry:{clearFlags:['audit_finding_severe','cover_story'], flags:['audit_finding_moderate','billing_error_disclosed'], relations:{tomas:-1}, lesson:T('Asumir tu parte reduce el daño aunque no lo borre.')}},
         {id:'deflect', label:T('Señalar a Tomás como único responsable'), next:'controls-design', delta:{trust:-4}, domains:['ethics','leadership'], carry:{flags:['blame_culture'], relations:{tomas:-3}}},
         {id:'fair-sanction', when:{roles:['admin']}, label:T('Aplicar una medida proporcional a cada persona, incluida tu propia supervisión'), next:'controls-design', delta:{risk:-10, team:3}, domains:['leadership','ethics'],
-          carry:{clearFlags:['audit_finding_severe'], flags:['audit_finding_moderate','just_culture']}},
+          carry:{clearFlags:['audit_finding_severe','cover_story'], flags:['audit_finding_moderate','just_culture','billing_error_disclosed']}},
         {id:'support-member', when:{roles:['team_leader']}, label:T('Acompañar a tu equipo en las entrevistas y responder por tu supervisión'), next:'controls-design', delta:{team:6, capacity:-4}, domains:['leadership'], carry:{flags:['just_culture']}},
       ]},
     {id:'controls-design', kind:'decision', title:T('Hay que diseñar el control que evite repetir el problema.'),
