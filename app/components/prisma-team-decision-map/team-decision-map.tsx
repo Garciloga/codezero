@@ -60,6 +60,8 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
       {snapshot.source==='synthetic_preview_v1'&&
         <span className={styles.preview}>EJEMPLO · DATOS FICTICIOS</span>}
     </header>
+    {snapshot.source==='authorized_corporate_map_v1'&&
+      <p className={styles.corporateNote}>Actividad corporativa compartida: se muestran únicamente las decisiones aportadas por esta persona; los enlaces entre aportaciones son cronológicos, no transiciones directas.</p>}
     <div className={styles.stats} aria-label="Resumen del recorrido">
       <div><strong>{snapshot.months.length}</strong><span>meses representados</span></div>
       <div><strong>{snapshot.decisions}</strong><span>decisiones tomadas</span></div>
@@ -106,14 +108,14 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
                   d={`M ${from.x} ${from.y-MAP_NODE_HEIGHT/2} C ${from.x} ${arcY}, ${to.x} ${arcY}, ${to.x} ${to.y-MAP_NODE_HEIGHT/2}`}
                   className={styles.causalEdge}/>;
               })}
-              {snapshot.realEdges.filter(edge=>edge.kind==='chosen').map((edge,i)=>{
+              {snapshot.realEdges.filter(edge=>edge.kind==='chosen'||edge.kind==='chronological').map((edge,i)=>{
                 const from=layout.positions.get(edge.from),to=layout.positions.get(edge.to);
                 if(!from||!to)return null;
                 const same=from.x===to.x;
                 const d=same?
                   `M ${from.x} ${from.y+MAP_NODE_HEIGHT/2} L ${to.x} ${to.y-MAP_NODE_HEIGHT/2}`:
                   `M ${from.x+MAP_NODE_WIDTH/2} ${from.y} C ${from.x+155} ${from.y}, ${to.x-155} ${to.y}, ${to.x-MAP_NODE_WIDTH/2} ${to.y}`;
-                return <path key={'path'+i} d={d} className={styles.realEdge}/>;
+                return <path key={'path'+i} d={d} className={edge.kind==='chronological'?styles.chronologicalEdge:styles.realEdge}/>;
               })}
               {showAlternatives&&layout.silhouettes.map(item=>{
                 const from=layout.positions.get(item.from)!;
@@ -146,6 +148,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
             <span><i className={styles.greenDot}/> Decisión tomada</span>
             <span><i className={styles.grayDot}/> Alternativa sin información</span>
             <span><i className={styles.causalDot}/> Relación causal observada</span>
+            {snapshot.source==='authorized_corporate_map_v1'&&<span><i className={styles.causalDot}/> Enlaces cronológicos entre aportaciones</span>}
           </div>
           <nav className={styles.miniMonths} aria-label="Saltar directamente a un mes">
             {layout.columns.map((column,i)=><button key={column.month} type="button"
