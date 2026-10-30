@@ -6,7 +6,7 @@ import { useLanguage } from './provider';
 const copy = {
   es: { label: 'Idioma', saving: 'Guardando idioma…', error: 'No pudimos guardar el idioma. Inténtalo de nuevo.', beta: 'Idioma principal' },
   en: { label: 'Language', saving: 'Saving language…', error: 'We could not save your language. Please try again.', beta: 'Translation beta' },
-  pt: { label: 'Idioma', saving: 'Salvando idioma…', error: 'Não foi possível salvar o idioma. Tente novamente.', beta: 'Tradução beta' },
+  pt: { label: 'Idioma', saving: 'Salvando idioma…', error: 'Não foi possível salvar o idioma. Tente novamente.', beta: 'Português (Brasil)' },
   fr: { label: 'Langue', saving: 'Enregistrement de la langue…', error: 'Impossible d’enregistrer la langue. Réessayez.', beta: 'Traduction bêta' },
 };
 export default function LanguageSelector({id="codezero-language"}:{id?:string}={}) {
@@ -25,8 +25,8 @@ export default function LanguageSelector({id="codezero-language"}:{id?:string}={
         if (!response.ok) throw new Error('locale-save-failed');
         startTransition(() => router.refresh());
       } catch { setError(true); } finally { setBusy(false); }
-    }}>{LOCALES.map(value => <option key={value} value={value} lang={value}>{LANGUAGE_NAMES[value]}{value==='es'?'':' (beta)'}</option>)}</select>
-    {locale!=='es'&&<small className="language-review-state">{copy[locale].beta}</small>}
+    }}>{LOCALES.map(value => <option key={value} value={value} lang={value}>{LANGUAGE_NAMES[value]}{value==='en'||value==='fr'?' (beta)':''}</option>)}</select>
+    {(locale==='en'||locale==='fr')&&<small className="language-review-state">{copy[locale].beta}</small>}
     <span role="status" aria-live="polite">{error ? copy[locale].error : busy || pending ? copy[locale].saving : ''}</span>
   </div>;
 }

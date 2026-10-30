@@ -26,7 +26,7 @@ const ANALYTICS_DTO_LABELS=[
  'Eventos de actividad','Personas activas en plantilla','personas','eventos',
 ];
 const common=keysFor(groups.common);const summaries={};
-for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=group==='analytics'?new Set():keysFor(roots,group);
+for(const locale of ['en','pt','fr']){const full=Object.assign({},...['ui','home','client-extension','social','mixed','suggestions','complete'].map(k=>JSON.parse(fs.readFileSync(`lib/localization/${locale}-${k}.json`))));if(locale==='pt')Object.assign(full,JSON.parse(fs.readFileSync('lib/localization/pt-br-release-overrides.json')));summaries[locale]={before:Buffer.byteLength(JSON.stringify(full))};for(const [group,roots]of Object.entries(groups)){const keys=group==='analytics'?new Set():keysFor(roots,group);
  if(group==='analytics'){
   for(const label of ANALYTICS_DTO_LABELS)keys.add(label);
   // The interactive copy uses a deliberately literal t('...') grammar.
