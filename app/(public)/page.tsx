@@ -38,8 +38,8 @@ export default async function Home() {
     <section className="public-section card" aria-labelledby="downloads-title">
       <span className="pill">GARCILOGA EN MÓVIL</span>
       <h2 id="downloads-title">Descarga nuestra aplicación</h2>
-      <p>Instala Garciloga como aplicación web desde Chrome para Android y accede a las funcionalidades publicadas. El APK nativo se ofrecerá aquí cuando exista una compilación firmada y verificada para distribución; Google Play y App Store todavía no están disponibles.</p>
-      <Link prefetch={false} className="btn accent" href="/descargas">Instalar Garciloga en Android</Link>
+      <p>Instala Garciloga como aplicación web desde Chrome para Android y accede a las funcionalidades publicadas. También puedes probar el APK beta 1.3.0 con firma de desarrollo y enviarnos comentarios; aún no es una versión comercial. Google Play y App Store todavía no están disponibles.</p>
+      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/descargas">Instalar Garciloga en Android</Link><Link prefetch={false} className="btn secondary" href="/descargas#beta-apk-heading">Conocer el APK beta</Link></div>
     </section>
     <section className="public-section card visual-demo-entry" aria-labelledby="visual-demo-heading">
       <span className="pill">Demostración · Datos ficticios</span>
