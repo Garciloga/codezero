@@ -4,6 +4,7 @@ import {accountNavigation} from '../../lib/organization-server';
 import {loadHomeInsights} from '../../lib/home-insights-server';
 import {localeContext} from '../../lib/localization/server';
 import {dashboardAvailability} from '../../lib/dashboard-availability';
+import {prismaAnalyticsEnabled} from '../../lib/detroid/prisma-analytics-server';
 import {ANALYTICS_SECTIONS,type AnalyticsSection} from '../../lib/orbit-analytics';
 import {COMPETENCIES,DEFAULT_JOB_PROFILES} from '../../lib/competency-matrix';
 import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
@@ -97,6 +98,7 @@ export default async function AnalyticsScreen({section,query}:{section:Analytics
   {section==='mobility'&&(org?<section className={styles.panel}><h2>Movilidad profesional</h2><p>El contrato empresarial no expone perfiles individuales ni permite inferir preparación laboral de personas.</p></section>:<OrbitMobility data={mobility} cells={cells} destinations={mobilityDestinations}/>)}
   {section==='reports'&&!org&&<section className={styles.panel}><h2>Informes y evidencia</h2><p>Resumen personal y evidencia académica disponible.</p><Link prefetch={false} className={styles.button} href="/pasaporte">Abrir mi pasaporte →</Link>{availability.progress&&availability.evidence&&own?<><a className={styles.button} href={"/analytics/export?"+params.toString()+"&format=csv"}>Descargar informe personal CSV →</a><a className={styles.button} href={"/analytics/export?"+params.toString()+"&format=xlsx"}>Descargar informe personal Excel →</a></>:<p>La exportación estará disponible cuando haya información personal suficiente y las fuentes puedan consultarse.</p>}</section>}
   {section==='reports'&&personal&&<EvidencePanel data={personal} view="alumno" base={current?'/teams/'+current:''} accountKey={account.user.id} locale={locale} filters={{period,team:team||undefined,program:program||undefined,competency:competency||undefined}}/>}
+  {section==='overview'&&prismaAnalyticsEnabled()&&<section className={styles.panel}><h2>Analítica de competencias Prisma</h2><p className={styles.muted}>Evolución con evidencia validada, vista de equipo y vista ejecutiva según tus permisos.</p><Link prefetch={false} className={styles.button} href={'/analytics/prisma'+(org?'?empresa='+org.organization_id:'')}>Abrir analítica Prisma →</Link></section>}
   {section==='overview'&&<section className={styles.panel}><h2>Profundiza en tu desarrollo</h2><nav className={styles.actions}>{ANALYTICS_SECTIONS.slice(1).map(([key,label])=><Link className={styles.button} prefetch={false} key={key} href={href(key)}>{label} →</Link>)}</nav></section>}
  </main></LocalizedContent>;
 }
