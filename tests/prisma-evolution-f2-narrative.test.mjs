@@ -1,0 +1,169 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {replay} from '../lib/detroid/engine.ts';
+import {DETROID_CHAPTER_INVENTORY} from '../lib/detroid/scenarios/index.ts';
+import {EMPTY_WORLD,compileChapter,foldWorld} from '../lib/prisma-evolution/narrative/compiler.ts';
+import {SEASON_01} from '../lib/prisma-evolution/narrative/season-01.ts';
+import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
+import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts';
+import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
+
+const ROLES=['employee','team_leader','admin'];
+const cmd=(node,choice,i)=>({node,choice,requestId:'r'+i+'-'+node+'-'+choice,reason:'Ponderé riesgos, datos y personas afectadas.',confidence:60,assistance:'independent'});
+
+function chapterRoutes(scenario){
+  const out=[];
+  (function visit(h){
+    const s=replay(scenario,h);
+    if(s.finished){out.push({commands:h,state:s});return;}
+    const node=scenario.nodes.find(n=>n.id===s.node);
+    const eligible=node.choices.filter(c=>Object.entries(c.minimumMetrics??{}).every(([k,v])=>s.metrics[k]>=v));
+    assert.ok(eligible.length>0,'dead end at '+node.id);
+    for(const c of eligible)visit([...h,cmd(node.id,c.id,h.length)]);
+  })([]);
+  return out;
+}
+
+/** Full season enumeration: every route of ch1 → each resulting world → every route of ch2 → ... */
+function seasonRoutes(role,experience){
+  let frontier=[{world:EMPTY_WORLD,runs:[],visited:[]}];
+  for(const ch of SEASON_01){
+    const next=[];const cache=new Map();
+    for(const f of frontier){
+      const compiled=compileChapter(ch,{role,experience,world:f.world});
+      if(!cache.has(compiled.scenario.id))cache.set(compiled.scenario.id,chapterRoutes(compiled.scenario));
+      for(const r of cache.get(compiled.scenario.id)){
+        next.push({world:foldWorld(ch,compiled,r.state,f.world),
+          runs:[...f.runs,{chapterKey:ch.key,scenarioId:compiled.scenario.id,version:compiled.scenario.version,commands:r.commands}],
+          visited:[...f.visited,...r.state.events.map(e=>ch.key+':'+e.node)]});
+      }
+    }
+    frontier=next;
+  }
+  return frontier;
+}
+
+const ALL=Object.fromEntries(ROLES.map(r=>[r,seasonRoutes(r,'practiced')]));
+
+test('legacy Detroid inventory (8 stages × 3 chapters) is untouched',()=>{
+  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
+  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
+  assert.equal(new Set(DETROID_CHAPTER_INVENTORY.map(x=>x.stageId)).size,8);
+});
+
+for(const role of ROLES){
+  test(role+': every season route compiles, terminates and replays deterministically',()=>{
+    const routes=ALL[role];
+    assert.ok(routes.length>100,'expected branching, got '+routes.length);
+    const sample=routes[Math.floor(routes.length/2)];
+    const replayed=replaySeason(SEASON_01,{attemptId:'a',role,experience:'practiced',runs:sample.runs,comparisonAuthorized:false});
+    assert.equal(replayed.length,3);
+    assert.ok(replayed.every(x=>x.state.finished));
+    assert.deepEqual(replayed.at(-1).worldAfter,sample.world);
+  });
+}
+
+test('chapter 1 decisions change which situations exist in chapters 2 and 3',()=>{
+  const visits=new Set(ALL.employee.flatMap(r=>r.visited));
+  for(const n of ['pe-s01-c2:deadline-collision','pe-s01-c2:audit-question','pe-s01-c3:ceo-escalation','pe-s01-c3:resignation-signal','pe-s01-c1:recovery'])
+    assert.ok(visits.has(n),'conditional node never reached: '+n);
+  const withPromise=ALL.employee.filter(r=>r.runs[0].commands.some(c=>c.choice==='back-raul'));
+  const without=ALL.employee.filter(r=>!r.runs[0].commands.some(c=>c.choice==='back-raul'));
+  assert.ok(without.every(r=>!r.visited.includes('pe-s01-c2:deadline-collision')));
+  // Recovering in ch1 (own-it) clears the promise, so the collision never happens.
+  const recovered=withPromise.filter(r=>r.runs[0].commands.some(c=>c.choice==='own-it'));
+  assert.ok(recovered.length && recovered.every(r=>!r.visited.includes('pe-s01-c2:deadline-collision')));
+  assert.ok(withPromise.some(r=>r.visited.includes('pe-s01-c2:deadline-collision')));
+});
+
+test('same role does not mean same story: many distinct compiled variants and end worlds',()=>{
+  for(const role of ROLES){
+    const variants=new Set(ALL[role].map(r=>r.runs.map(x=>x.scenarioId).join('|')));
+    const ends=new Set(ALL[role].map(r=>r.world.flags.join(',')));
+    assert.ok(variants.size>=10,role+' variants '+variants.size);
+    assert.ok(ends.size>=20,role+' end states '+ends.size);
+  }
+});
+
+test('role-specific scenarios: each role has a distinct entry point and exclusive choices',()=>{
+  const starts=ROLES.map(role=>compileChapter(SEASON_01[1],{role,experience:'practiced',world:EMPTY_WORLD}).scenario.start);
+  assert.deepEqual(starts,['queue','staffing','budget-call']);
+  const c1=Object.fromEntries(ROLES.map(role=>[role,compileChapter(SEASON_01[0],{role,experience:'practiced',world:EMPTY_WORLD})]));
+  const has=(c,node,id)=>c.scenario.nodes.find(n=>n.id===node).choices.some(x=>x.id===id);
+  assert.ok(has(c1.admin,'billing','fix-process') && !has(c1.employee,'billing','fix-process'));
+  assert.ok(has(c1.team_leader,'pressure','rebalance-team') && !has(c1.employee,'pressure','rebalance-team'));
+});
+
+test('mistakes open recovery paths and lessons, not only penalties',()=>{
+  const hidden=ALL.employee.filter(r=>r.runs[0].commands.some(c=>c.choice==='silent-credit'));
+  assert.ok(hidden.some(r=>r.world.flags.includes('billing_error_disclosed')),'hidden error must be recoverable later');
+  assert.ok(hidden.every(r=>r.world.lessons.length>0));
+  const coverUp=ALL.employee.filter(r=>r.runs[1].commands.some(c=>c.choice==='call-it-adjustment'));
+  assert.ok(coverUp.some(r=>r.runs[2].commands.some(c=>c.choice==='preempt-disclosure')));
+});
+
+test('future hooks are planted for later months and match the catalog',()=>{
+  const hooks=new Set(ROLES.flatMap(r=>ALL[r].flatMap(x=>x.world.hooks.map(h=>h.id))));
+  const consumed=new Set(MONTHLY_CATALOG.flatMap(m=>m.consumesHooks));
+  assert.ok(hooks.size>=6);
+  for(const h of hooks)assert.ok(consumed.has(h),'hook without catalog month: '+h);
+});
+
+test('persistent characters change with decisions',()=>{
+  const ids=new Set(PERSONAS.map(p=>p.id));
+  const touched=new Set(ALL.admin.flatMap(r=>Object.keys(r.world.relations)));
+  for(const t of touched)assert.ok(ids.has(t),'unknown persona '+t);
+  const marina=new Set(ALL.employee.map(r=>r.world.relations.marina??0));
+  assert.ok(marina.size>=4);
+});
+
+test('reflection explains unknowns, delayed effects and next step',()=>{
+  const r=ALL.employee.find(x=>x.runs[0].commands.some(c=>c.choice==='back-raul')&&x.runs[0].commands.some(c=>c.choice==='commit-anyway'));
+  const played=replaySeason(SEASON_01,{attemptId:'a',role:'employee',experience:'practiced',runs:r.runs,comparisonAuthorized:false});
+  const ref=reflect(SEASON_01,played[0]);
+  assert.ok(ref.delayedConsequences>=1);
+  assert.ok(ref.prompts.some(p=>p.includes('capacidad real de soporte')));
+  assert.ok(ref.lessons.length>=2);
+  assert.ok(ref.recommendation.length>10);
+});
+
+test('attempt comparison requires authorisation and reports divergence',()=>{
+  const [x,y]=[ALL.employee[0],ALL.employee.at(-1)];
+  const A={attemptId:'a',role:'employee',experience:'practiced',runs:x.runs,comparisonAuthorized:true};
+  const B={...A,attemptId:'b',runs:y.runs};
+  assert.throws(()=>compareAttempts(SEASON_01,A,{...B,comparisonAuthorized:false}),/COMPARISON_NOT_AUTHORIZED/);
+  const cmp=compareAttempts(SEASON_01,A,B);
+  assert.equal(cmp.chapters.length,3);
+  assert.equal(cmp.chapters[0].divergedAt,'brief');
+});
+
+test('tampered variant or draft content is rejected',()=>{
+  const r=ALL.employee[0];
+  const bad={attemptId:'a',role:'admin',experience:'practiced',runs:r.runs,comparisonAuthorized:false};
+  assert.throws(()=>replaySeason(SEASON_01,bad),/VARIANT_MISMATCH|INVALID_TRANSITION/);
+  const draft=[{...SEASON_01[0],status:'draft'},...SEASON_01.slice(1)];
+  assert.throws(()=>replaySeason(draft,{...bad,role:'employee'}),/CHAPTER_NOT_PLAYABLE/);
+});
+
+test('editorial lock: approved content cannot change without a version bump',()=>{
+  for(const ch of SEASON_01){
+    const lock=EDITORIAL_LOCK[ch.key];
+    assert.equal(lock.version,ch.contentVersion);
+    assert.equal(chapterFingerprint(ch),lock.fingerprint,ch.key+' changed: bump contentVersion and add a new lock');
+  }
+});
+
+test('catalog: 12 months, only month 1 implemented, honest status',()=>{
+  assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1]);
+  for(const m of MONTHLY_CATALOG){
+    assert.equal(m.status==='planned',m.chapterKeys.length===0);
+    assert.ok(m.competencies.length&&m.keyDecisions.length&&m.consequences.length);
+  }
+});
+
+test('localization: es-MX complete, English coverage reported not invented',()=>{
+  const en=localizationCoverage(SEASON_01,'en');
+  assert.ok(en.total>60);
+  assert.ok(en.translated>=3 && en.ratio<1);
+});

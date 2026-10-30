@@ -1,0 +1,87 @@
+/**
+ * Editorial catalog: 12 monthly milestones with optional weekly experiences.
+ * Only month 1 is implemented (season 01). Months 2–12 are PLANNED content:
+ * they declare competencies, decisions, consequences and which hooks they
+ * consume, but no playable scenario exists for them yet.
+ *
+ * Existing Detroid chapters 1–24 (lib/detroid/scenarios) are preserved as-is and
+ * referenced by stage id so each month can reuse a legacy chapter as a weekly practice.
+ */
+import type {NarrativeRole} from './types.ts';
+
+export type MonthStatus = 'implemented'|'planned';
+
+export type MonthlyMilestone = Readonly<{
+  month: number;
+  title: string;
+  status: MonthStatus;
+  seasonId: string|null;
+  chapterKeys: readonly string[];
+  legacyStage: string;
+  competencies: readonly string[];
+  keyDecisions: readonly string[];
+  consequences: readonly string[];
+  consumesHooks: readonly string[];
+  roleFocus: Readonly<Record<NarrativeRole, string>>;
+  weekly: readonly string[];
+}>;
+
+const m = (x: MonthlyMilestone) => Object.freeze(x);
+
+export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
+  m({month:1, title:'Lumen en tensión', status:'implemented', seasonId:'pe-s01-lumen', chapterKeys:['pe-s01-c1','pe-s01-c2','pe-s01-c3'], legacyStage:'understand',
+    competencies:['diagnóstico con información incompleta','integridad comercial','priorización','retención'],
+    keyDecisions:['respaldar o validar una promesa comercial','revelar o acreditar en silencio un error de facturación','cómo absorber un pico de carga'],
+    consequences:['colisión de fecha en capítulo 2','pregunta de auditoría del cliente','escalamiento al director general','riesgo de renuncia en soporte'],
+    consumesHooks:[], roleFocus:{employee:'cola y turnos', team_leader:'plantilla y prioridades', admin:'gasto y controles'},
+    weekly:['Detroid cap. 2 · Preguntar antes de actuar','Detroid cap. 3 · Contrastar información']}),
+  m({month:2, title:'Precedentes', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'diagnose',
+    competencies:['coherencia de precios','análisis de causa raíz','rotación de talento'],
+    keyDecisions:['extender o negar un descuento a otro cliente','reemplazar o redistribuir a una persona clave','responder a una licitación competitiva'],
+    consequences:['erosión de margen','pérdida de conocimiento','recuperación o pérdida de Lumen'],
+    consumesHooks:['m2-discount-precedent','m2-support-attrition','m2-account-rescue'], roleFocus:{employee:'traspaso de conocimiento', team_leader:'cobertura del equipo', admin:'política de precios'},
+    weekly:['Detroid cap. 4 · Síntomas y causas','Detroid cap. 5 · Hipótesis alternativas']}),
+  m({month:3, title:'Entregar lo prometido', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
+    competencies:['gestión de alcance','planeación de capacidad','negociación'],
+    keyDecisions:['recortar alcance o mover fecha de la integración','aceptar o posponer la expansión de Lumen'],
+    consequences:['credibilidad ante Lumen','carga sobre operaciones','ingreso incremental'],
+    consumesHooks:['m3-integration-delivery','m3-lumen-expansion'], roleFocus:{employee:'estimación honesta', team_leader:'secuenciación', admin:'inversión'},
+    weekly:['Detroid cap. 7 · Impacto y urgencia','Detroid cap. 9 · Plan defendible']}),
+  m({month:4, title:'Auditoría', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
+    competencies:['ética y cumplimiento','comunicación de errores','diseño de controles'],
+    keyDecisions:['colaborar plenamente con auditoría','reconocer explicaciones previas inexactas'],
+    consequences:['sanciones o mejora de controles','confianza de Finanzas y del cliente'],
+    consumesHooks:['m4-billing-audit','m4-cover-story'], roleFocus:{employee:'evidencia', team_leader:'responsabilidad del equipo', admin:'controles y reporte'},
+    weekly:['Detroid cap. 16 · Identificar impactos','Detroid cap. 17 · Recuperar la situación']}),
+  m({month:5, title:'Calidad bajo escala', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
+    competencies:['calidad operativa','métricas de servicio'], keyDecisions:['automatizar o reforzar revisión manual'], consequences:['tasa de error','satisfacción del cliente'],
+    consumesHooks:[], roleFocus:{employee:'checklists', team_leader:'estándares', admin:'herramientas'}, weekly:['Detroid cap. 11 · Entregar con calidad']}),
+  m({month:6, title:'Dependencias cruzadas', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'coordinate',
+    competencies:['coordinación interáreas','negociación de alcance'], keyDecisions:['quién absorbe un retraso de un proveedor'], consequences:['relación con socio','fechas comprometidas'],
+    consumesHooks:[], roleFocus:{employee:'seguimiento', team_leader:'acuerdos', admin:'contratos'}, weekly:['Detroid cap. 13 · Dependencias','Detroid cap. 14 · Negociar alcance']}),
+  m({month:7, title:'Revisión semestral y reflexión', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
+    competencies:['autoevaluación','plan de desarrollo'], keyDecisions:['qué competencia priorizar el segundo semestre'], consequences:['ruta del semestre'],
+    consumesHooks:[], roleFocus:{employee:'portafolio', team_leader:'conversaciones de desarrollo', admin:'calibración'}, weekly:['Detroid cap. 24 · Plan de desarrollo']}),
+  m({month:8, title:'Explorar otro puesto', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'explore',
+    competencies:['transferencia de criterio','empatía de rol'], keyDecisions:['jugar la temporada 1 desde otro puesto en modo exploración'], consequences:['comparación autorizada entre perspectivas'],
+    consumesHooks:[], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
+  m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
+    competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
+    consumesHooks:[], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
+  m({month:10, title:'Presupuesto del año siguiente', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'prioritize',
+    competencies:['finanzas para no financieros','argumentación'], keyDecisions:['qué iniciativas financiar con recursos limitados'], consequences:['capacidad del año 2'],
+    consumesHooks:[], roleFocus:{employee:'caso de negocio', team_leader:'plantilla', admin:'asignación'}, weekly:['Detroid cap. 8 · Capacidad y compromisos']}),
+  m({month:11, title:'Liderar el cambio', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'execute',
+    competencies:['gestión del cambio','influencia'], keyDecisions:['cómo introducir un nuevo proceso con resistencia'], consequences:['adopción','clima del equipo'],
+    consumesHooks:[], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
+  m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
+    competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
+    consumesHooks:[], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
+]);
+
+/** Fingerprints of approved/published content; bump contentVersion to change text or logic. */
+export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; fingerprint: string}>>> = Object.freeze({
+  'pe-s01-c1': {version:1, fingerprint:'82c4e279'},
+  'pe-s01-c2': {version:1, fingerprint:'24176ceb'},
+  'pe-s01-c3': {version:1, fingerprint:'1f3efa92'},
+});
