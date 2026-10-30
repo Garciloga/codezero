@@ -23,27 +23,7 @@ create table public.organization_slack_connections (
   access_token_ciphertext text,
   refresh_token_ciphertext text,
   access_token_expires_at timestamptz,
-  notification_channel_id text check(notification_channel_id ~ '^C[A-Z0-9]{8,31}
-  connected_at timestamptz not null default now(),
-  disconnected_at timestamptz,
-  updated_at timestamptz not null default now(),
-  check (not notifications_enabled or notification_channel_id is not null),
-  check (notification_channel_id is not null or notification_channel_name is null),
-  check(disconnected_at is null or (access_token_ciphertext is null and refresh_token_ciphertext is null and notifications_enabled = false))
-);
--- A Slack team must never be actively attached to two Garciloga companies.
-create unique index organization_slack_workspace_owner_idx
-  on public.organization_slack_connections(slack_team_id) where disconnected_at is null;
-
-alter table public.organization_slack_oauth_states enable row level security;
-alter table public.organization_slack_connections enable row level security;
-revoke all on public.organization_slack_oauth_states, public.organization_slack_connections from public, anon, authenticated;
-grant select, insert, update, delete on public.organization_slack_oauth_states to service_role;
-grant select, insert, update, delete on public.organization_slack_connections to service_role;
--- There are deliberately no user-facing RLS policies. All access goes through
--- server routes which check current company owner/admin membership.
-commit;
-),
+  notification_channel_id text check(notification_channel_id ~ '^C[A-Z0-9]{8,31}$'),
   notification_channel_name text check(length(notification_channel_name) between 1 and 80),
   notification_categories text[] not null default '{}'::text[]
     check (notification_categories <@ array['assignment','certification','ticket','weekly','recognition']::text[]),
@@ -53,7 +33,9 @@ commit;
   connected_at timestamptz not null default now(),
   disconnected_at timestamptz,
   updated_at timestamptz not null default now(),
-  check(disconnected_at is null or (access_token_ciphertext is null and refresh_token_ciphertext is null))
+  check (not notifications_enabled or notification_channel_id is not null),
+  check (notification_channel_id is not null or notification_channel_name is null),
+  check(disconnected_at is null or (access_token_ciphertext is null and refresh_token_ciphertext is null and notifications_enabled = false))
 );
 -- A Slack team must never be actively attached to two Garciloga companies.
 create unique index organization_slack_workspace_owner_idx
