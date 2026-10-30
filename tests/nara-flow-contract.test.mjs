@@ -63,3 +63,11 @@ test('The customer can inspect and correct the draft before ticket handoff',()=>
   assert.match(css,/@media\(max-width:600px\)/);
   assert.match(assistant,/corregir la categoría y el módulo en el formulario de soporte/i);
 });
+
+test('Nara only receives explicitly reviewed and version-pinned FAQ entries from the server',()=>{
+  const gate=src('lib/nara-knowledge-gate.mjs');
+  assert.match(help,/filterNaraApprovedFaqs\(sourceFaqs \?\? \[\]\)/);
+  assert.match(help,/faqs=\{naraApprovedFaqs\.map/);
+  assert.match(gate,/item\.question===approved\.question && item\.answer===approved\.answer/);
+  assert.match(assistant,/biblioteca de respuestas está en revisión editorial/);
+});

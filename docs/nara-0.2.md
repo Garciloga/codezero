@@ -40,3 +40,11 @@
 - Categoría y módulo son sugerencias; la corrección definitiva se hace en el formulario de tickets.
 - No se envía nada desde la vista de Nara, no se añaden lecturas de datos privados y no se persiste el diálogo.
 - Incluye pruebas unitarias y contratos UI de corrección, resúmenes y aislamiento de contexto.
+
+## Puerta editorial de conocimiento (cuarto corte)
+- Se revisó el catálogo real de FAQ de producción de forma **solo lectura**: 35 publicadas, algunas con marca, planes y métricas históricas.
+- Se añadieron dos artículos cuidadosamente limitados como biblioteca inicial autorizada para las respuestas de Nara.
+- El código valida slug y contenido exacto; un cambio editorial bloquea el artículo de manera preventiva.
+- El catálogo público independiente /help conserva su comportamiento anterior; **esto no actualiza las respuestas públicas antiguas**.
+- QA contiene 0 entradas en support_faqs, por lo que una prueba con contenido real requiere una carga de datos controlada aparte.
+- Ver \`docs/nara-knowledge-audit-20261030.md\` para la cola de actualización y evidencias.

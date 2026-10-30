@@ -70,7 +70,7 @@ export default function NaraAssistant({faqs,userId}:Props){
     <div className={styles.conversation} role="log" aria-live="polite" aria-label="Conversación con Nara" aria-relevant="additions text">
       <div className={styles.assistantMessage}>
         <strong>¡Hola! Soy Nara. 💚</strong>
-        <p>Cuéntame qué necesitas. Podemos conversar paso a paso y, si no encontramos una solución, preparar un ticket para el equipo de soporte.</p>
+        <p>Cuéntame qué necesitas. Podemos conversar paso a paso y, si no encontramos una solución, preparar un ticket para el equipo de soporte. Mi biblioteca de respuestas está en revisión editorial, así que prefiero reconocer cuando no tengo una respuesta verificada.</p>
       </div>
       {turns.map((text,index)=>{
         const reply=replies[index];
