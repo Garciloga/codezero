@@ -6,7 +6,8 @@ type Quote={
  fromPlan:'starter';toPlan:'pro';currency:'mxn'|'usd';
  amountDueCents:number;totalCents:number;creditCents:number;additionalChargeCents:number;
  billingPeriodEnd:string;quotedAt:string;quoteExpiresInSeconds:number;
- previewOnly:true;requiresConfirmation:true;actualChargeScheduled:false;message:string
+ previewOnly:true;requiresConfirmation:true;actualChargeScheduled:false;message:string;
+ authorizedDiscountPreview?:{percentOff:number;estimatedDiscountCents:number;estimatedAmountDueCents:number;appliedToStripe:false;message:string}|null
 };
 const formatMoney=(amount:number,currency:'mxn'|'usd',locale:string)=>new Intl.NumberFormat(locale,{style:'currency',currency:currency.toUpperCase()}).format(amount/100);
 export default function UpgradeQuoteClient(){
@@ -45,6 +46,12 @@ export default function UpgradeQuoteClient(){
     <div className="card"><p className="muted">Total de factura estimada</p><h3>{toMoney(quote.totalCents,quote.currency)}</h3></div>
     <div className="card"><p className="muted">Importe estimado a pagar</p><h3>{toMoney(quote.amountDueCents,quote.currency)}</h3></div>
    </div>
+   {quote.authorizedDiscountPreview&&<section className="card" aria-label="Descuento autorizado estimado">
+    <h3>Descuento autorizado por Administración · {quote.authorizedDiscountPreview.percentOff}%</h3>
+    <p>Reducción estimada: {toMoney(quote.authorizedDiscountPreview.estimatedDiscountCents,quote.currency)}</p>
+    <p>Saldo ilustrativo: {toMoney(quote.authorizedDiscountPreview.estimatedAmountDueCents,quote.currency)}</p>
+    <p className="muted">Todavía no se aplica en Stripe. Las cifras finales se calcularán en la factura autorizada; este resumen no permite ejecutar el cambio.</p>
+   </section>}
    <p>Tu periodo actual finaliza el <strong>{new Date(quote.billingPeriodEnd).toLocaleDateString(locale==='es'?'es-MX':locale,{day:'numeric',month:'long',year:'numeric'})}</strong>.</p>
    <p className="muted">Importes obtenidos de una vista previa de Stripe Test. Pueden cambiar por impuestos, saldos y nuevas fechas. Esta cotización es informativa, no constituye aceptación ni un cargo.</p>
    <p role="status">La confirmación de upgrades estará disponible después de completar las pruebas de facturación.</p>
