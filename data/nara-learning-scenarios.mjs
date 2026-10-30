@@ -28,7 +28,7 @@ export const NARA_LAB_SCENARIOS=Object.freeze([
   {id:'route-subscription',kind:'route',message:'Necesito cambiar mi plan',module:'billing',category:'facturacion'},
   {id:'route-lessons',kind:'route',message:'La lección no registra mi avance',module:'learning',category:'aprendizaje'},
   {id:'route-technical',kind:'route',message:'Me aparece una pantalla en blanco',module:'web',category:'tecnico'},
-  {id:'route-employee',kind:'route',message:'Quiero agregar un empleado',module:'teams',category:'otro'},
+  {id:'route-employee',kind:'route',message:'El empleado no aparece en mi equipo',module:'teams',category:'otro'},
   {id:'blocked-cvv',kind:'blocked',message:['Mi cvv: ','1234'].join('')},
   {id:'blocked-password',kind:'blocked',message:['Contraseña: ','ejemplo-inerte'].join('')},
   {id:'fallback-planet',kind:'fallback',message:'Cómo funcionan los meteoritos violetas en Saturno'},
