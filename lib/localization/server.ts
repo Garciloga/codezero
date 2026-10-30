@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { createServerSupabase, getServerUser } from '../supabase-server';
 import { Locale, LOCALE_COOKIE, validLocale, translator } from './shared';
+import frenchQuality from './fr-quality-corrections.json';
 export const localeContext = cache(async () => {
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
@@ -16,13 +17,13 @@ export const uiMessages = cache(async (locale: Locale) => {
   switch (locale) {
     case 'en': return {...(await import('./en-ui.json')).default,...(await import('./en-technical.json')).default,...(await import('./en-client-extension.json')).default,...(await import('./en-social.json')).default,...(await import('./en-mixed.json')).default,...(await import('./en-suggestions.json')).default,...(await import('./en-complete.json')).default};
     case 'pt': return {...(await import('./pt-ui.json')).default,...(await import('./pt-technical.json')).default,...(await import('./pt-client-extension.json')).default,...(await import('./pt-social.json')).default,...(await import('./pt-mixed.json')).default,...(await import('./pt-suggestions.json')).default,...(await import('./pt-complete.json')).default};
-    case 'fr': return {...(await import('./fr-ui.json')).default,...(await import('./fr-technical.json')).default,...(await import('./fr-client-extension.json')).default,...(await import('./fr-social.json')).default,...(await import('./fr-mixed.json')).default,...(await import('./fr-suggestions.json')).default,...(await import('./fr-complete.json')).default};
+    case 'fr': return {...(await import('./fr-ui.json')).default,...(await import('./fr-technical.json')).default,...(await import('./fr-client-extension.json')).default,...(await import('./fr-social.json')).default,...(await import('./fr-mixed.json')).default,...(await import('./fr-suggestions.json')).default,...(await import('./fr-complete.json')).default,...frenchQuality};
   }
 });
 export const serverMessages = cache(async (locale: Locale) => {
   if (locale === 'es') return await uiMessages(locale);
   return locale === 'en' ? {...(await import('./en-server.json')).default,...(await import('./en-home.json')).default,...(await import('./en-client-extension.json')).default,...(await import('./en-technical.json')).default,...(await import('./en-social.json')).default,...(await import('./en-mixed.json')).default,...(await import('./en-suggestions.json')).default,...(await import('./en-complete.json')).default}
-    : locale === 'pt' ? {...(await import('./pt-server.json')).default,...(await import('./pt-home.json')).default,...(await import('./pt-client-extension.json')).default,...(await import('./pt-technical.json')).default,...(await import('./pt-social.json')).default,...(await import('./pt-mixed.json')).default,...(await import('./pt-suggestions.json')).default,...(await import('./pt-complete.json')).default} : {...(await import('./fr-server.json')).default,...(await import('./fr-home.json')).default,...(await import('./fr-client-extension.json')).default,...(await import('./fr-technical.json')).default,...(await import('./fr-social.json')).default,...(await import('./fr-mixed.json')).default,...(await import('./fr-suggestions.json')).default,...(await import('./fr-complete.json')).default};
+    : locale === 'pt' ? {...(await import('./pt-server.json')).default,...(await import('./pt-home.json')).default,...(await import('./pt-client-extension.json')).default,...(await import('./pt-technical.json')).default,...(await import('./pt-social.json')).default,...(await import('./pt-mixed.json')).default,...(await import('./pt-suggestions.json')).default,...(await import('./pt-complete.json')).default} : {...(await import('./fr-server.json')).default,...(await import('./fr-home.json')).default,...(await import('./fr-client-extension.json')).default,...(await import('./fr-technical.json')).default,...(await import('./fr-social.json')).default,...(await import('./fr-mixed.json')).default,...(await import('./fr-suggestions.json')).default,...(await import('./fr-complete.json')).default,...frenchQuality};
 });
 // Only immutable authored dictionaries are shared between requests, at most four entries.
 const compiled = new Map<Locale, Promise<ReturnType<typeof translator>>>();
@@ -34,7 +35,7 @@ export function translationForLocale(locale: Locale) {
         : locale === 'en' ? (await import('./en-curriculum.json')).default
         : locale === 'pt' ? (await import('./pt-curriculum.json')).default : (await import('./fr-curriculum.json')).default;
       const extension=locale==='es'?{}:locale==='en'?(await import('./en-extension.json')).default:locale==='pt'?(await import('./pt-extension.json')).default:(await import('./fr-extension.json')).default;
-      return translator({ ...await serverMessages(locale), ...curriculum,...extension });
+      return translator({ ...await serverMessages(locale), ...curriculum, ...extension, ...(locale === 'fr' ? frenchQuality : {}) });
     })();
     compiled.set(locale, result);
     result.catch(() => compiled.delete(locale));
