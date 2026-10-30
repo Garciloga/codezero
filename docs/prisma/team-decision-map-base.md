@@ -4,9 +4,9 @@ Issue: #333. **No publicar, fusionar ni habilitar banderas de producción sin ve
 
 ## Entregado
 - Proyección pura `lib/detroid/team-decision-map.ts`: camino tomado, efectos realmente observados y *solo opciones inmediatas elegibles* como siluetas sin datos.
-- Ejemplo explícitamente ficticio de **36 decisiones ficticias, una por capítulo, distribuidas en 12 meses** (noviembre de 2025 a octubre de 2026). Las cifras de competencias o porcentaje del boceto original no se fabrican.
+- Ejemplo de **36 decisiones ficticias, una por capítulo del catálogo implementado, distribuidas en 12 meses** (noviembre de 2025 a octubre de 2026). Las cifras de competencias o porcentaje del boceto original no se fabrican.
 - Lienzo Orbit X adaptable a PC/Android, agrupación por mes, navegación por etapa y mes, resumen mensual, zoom y panel lateral.
-- La lógica `team-decision-layout.ts` ubica decisiones en columnas por mes y apila etapas, evitando una línea de 22 pasos interminable.
+- La lógica `team-decision-layout.ts` ubica decisiones en columnas por mes y apila etapas, evitando una línea interminable; navegación por ventanas de seis meses y resumen de todos los meses registrados, sin un límite artificial de siete meses.
 - Rutas de visualización: `/analytics/prisma/equipo/decisiones` en modo sintético, o con `?empresa=UUID&equipo=UUID&actividad=ID&integrante=UUID` para aportaciones en un laboratorio corporativo compartido.
 - Endpoint de lectura `/api/detroid/management/team-decision-map` con los parámetros `organizationId`, `teamId`, `assignmentId`, `memberId`.
 - Acceso contextual desde la revisión de entregables del laboratorio cuando la bandera corporativa está habilitada.
@@ -20,6 +20,11 @@ Issue: #333. **No publicar, fusionar ni habilitar banderas de producción sin ve
 - Se usa JWT/RLS para el diario y las versiones editoriales; no se amplió el alcance del registro personal mediante `service_role`.
 - Cabeceras API: `Cache-Control: private, no-store`, noindex; límite de solicitudes; parámetros estrictos y `404` ante falta de acceso.
 
+## Cobertura editorial completa (no equivale a acceso empresarial general)
+- `lib/prisma-evolution/narrative/catalog.ts` declara **12 meses implementados** con **tres capítulos cada uno (36)**. Las 12 temporadas en `season-01.ts` a `season-12.ts` contienen narrativa jugable; el mapa de demostración deriva su cantidad de meses/capítulos de ese manifiesto, sin enviar los textos de escenas futuras a líderes.
+- `lib/detroid/campaign.ts` preserva por separado **8 etapas y 24 capítulos** de formación. Es otro catálogo, no sumar automáticamente 24 + 36 para inventar 60 meses.
+- El renderizado no está limitado a 12 meses: al existir años posteriores **efectivamente registrados y autorizados**, también los mostrará por ventanas de seis meses. No fabrica ni revela meses todavía no jugados.
+
 ## Banderas (ninguna activada)
 Vista sintética: `CODEZERO_PRISMA_ANALYTICS=1` y `CODEZERO_PRISMA_TEAM_DECISION_MAP_PREVIEW=1`.
 
@@ -29,7 +34,7 @@ Lectura de laboratorio compartido: `CODEZERO_PRISMA_ANALYTICS=1`, `CODEZERO_PRIS
 
 ## Pruebas agregadas
 - `node --test tests/prisma-team-decision-map.test.mjs`: 36 decisiones, 12 meses, solo alternativas elegibles, no filtración por DTO, fechas.
-- `node --test tests/prisma-team-decision-layout.test.mjs`: columnas, apilamiento y rechazo de siluetas sin ancla.
+- `node --test tests/prisma-team-decision-layout.test.mjs`: columnas, apilamiento, ventanas de seis meses, continuidad de doce meses, prueba sintética de 30 meses y rechazo de siluetas sin ancla.
 - `node --test tests/prisma-team-corporate-map.test.mjs`: atribución individual dentro de una simulación compartida, causalidad y errores de auditoría.
 - Pendientes de ejecución local/CI confirmada: `npm run typecheck`, estos tests, pantalla móvil y pruebas de acceso real en QA.
 
