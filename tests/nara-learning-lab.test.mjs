@@ -34,3 +34,12 @@ test('Knowledge is source constrained, ticket creation remains manual',()=>{
  const blocked=naraLabResponseContract(['Mi clave: ','valor-de-prueba-sintetico'].join(''));
  assert.equal(blocked.accepted,false);
 });
+
+test('Nara abstains from treating an unknown topic as a verified answer',()=>{
+ const result=naraLabResponseContract('Quiero hablar de una nube de hidrógeno lejana');
+ assert.equal(result.accepted,true);
+ assert.equal(result.hasAnswer,false);
+ assert.equal(result.evidenceCount,0);
+ assert.equal(result.needsHumanReview,true);
+ assert.equal(result.mayOpenTicketAutomatically,false);
+});

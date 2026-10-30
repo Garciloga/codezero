@@ -30,3 +30,6 @@ Avance funcional aproximado hacia **Nara 1.0 de soporte con aprendizaje supervis
 Resta **45%** para seguridad/E2E/QA editorial, integración real supervisada, diseño de asistente con recuperación confiable y certificación. La cifra es un juicio de planificación, no una medición automática ni garantía del lanzamiento.
 
 No se habilitan respuestas generativas, autoentrenamiento, acceso a tickets, migraciones ni pagos adicionales.
+
+## Refuerzo: evaluación segura del laboratorio
+Se amplió el corpus sintético a 36 escenarios: 16 rutas, 2 estados, 6 artículos, 4 bloqueos, 4 entradas válidas y 4 consultas sin guía. El gate exige cero fallos, cobertura mínima por categoría y evita muestras repetidas. `npm run nara:gate` emite un reporte `synthetic-only`: NO certifica QA autenticado, E2E, cumplimiento normativo ni producción. Las consultas sin fuentes revisadas se clasifican para revisión humana, no como solución confirmada.
