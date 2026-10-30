@@ -136,12 +136,7 @@ test('Ticket-number lookup only routes to owner-scoped existing ticket detail, n
   assert.match(assistant,/if\(!userId\)return;/);
   assert.match(assistant,/aria-invalid=\{Boolean\(ticketLookupError\)\}/);
   assert.match(assistant,/Solo podrás abrir casos que pertenezcan a tu cuenta/);
-  assert.ok(validator.includes('^[1-9][0-9]{0,14}
-  assert.match(detail,/\.eq\("id",ticketId\)/);
-  assert.match(detail,/\.eq\("user_id",user\.id\)/);
-  assert.match(detail,/if \(!ticket\) notFound\(\)/);
-});
-));
+  assert.ok(validator.includes('^[1-9][0-9]{0,14}$'));
   assert.match(detail,/\.eq\("id",ticketId\)/);
   assert.match(detail,/\.eq\("user_id",user\.id\)/);
   assert.match(detail,/if \(!ticket\) notFound\(\)/);
