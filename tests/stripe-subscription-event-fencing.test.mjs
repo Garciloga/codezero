@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync('app/api/stripe/webhook/route.ts','utf8');
 
 test('subscription lifecycle updates require matching current subscription and active profile',()=>{
- const start=source.indexOf('if (event.type === "customer.subscription.created"');
+ const start=source.indexOf('const notifiedSubscription = event.data.object as Stripe.Subscription;');
  const end=source.indexOf('if (event.type === "invoice.paid"',start);
  assert.ok(start>=0&&end>start);
  const lifecycle=source.slice(start,end);
@@ -22,7 +22,7 @@ test('cancellation history cannot bind an obsolete subscription solely through i
 
 test('paid checkout remains the sole path for initially binding a base subscription',()=>{
  const paid=source.indexOf('assertPaidCheckoutActivation(activated,userId,verifiedPlan,subId)');
- const lifecycle=source.indexOf('if (event.type === "customer.subscription.created"');
+ const lifecycle=source.indexOf('const notifiedSubscription = event.data.object as Stripe.Subscription;');
  assert.ok(paid>0 && lifecycle>paid);
  assert.match(source,/const verifiedPlan=verifiedCheckoutPlan\(/);
 });
