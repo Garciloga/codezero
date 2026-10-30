@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {projectTeamDecisionMap,syntheticPlannedMonthsMap} from '../lib/detroid/team-decision-map.ts';
+import {MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
 
 test('complete planned-month synthetic projection has exactly the recorded choices and eligible silhouettes',()=>{
  const result=syntheticPlannedMonthsMap();
@@ -71,4 +72,18 @@ test('ineligible choices never turn into silhouettes',()=>{
  assert.equal(projection.silhouettes.length,1);
  assert.equal(projection.realNodes[0].choice,'Actual choice');
  assert.doesNotMatch(JSON.stringify(projection),/SECRET_|blocked|quality|taken/);
+});
+
+test('preview derives from the full implemented monthly catalog, never the seven-month mockup',()=>{
+ const implemented=MONTHLY_CATALOG.filter(month=>month.status==='implemented'&&month.chapterKeys.length>0);
+ const snapshot=syntheticPlannedMonthsMap();
+ assert.ok(implemented.length>=12,'first 12 authored months must remain implemented');
+ assert.equal(snapshot.months.length,implemented.length);
+ assert.equal(snapshot.decisions,implemented.reduce((sum,month)=>sum+month.chapterKeys.length,0));
+ assert.equal(snapshot.realNodes.length,snapshot.decisions);
+ assert.equal(new Set(snapshot.months).size,snapshot.months.length);
+ const raw=JSON.stringify(snapshot);
+ for(const confidential of implemented.flatMap(month=>[...month.keyDecisions,...month.consequences])){
+   assert.equal(raw.includes(confidential),false,'preview leaked editorial content');
+ }
 });
