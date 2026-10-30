@@ -48,3 +48,17 @@ export function teamDecisionLayout(snapshot: TeamDecisionMapSnapshot) {
     height:TOP+maxRows*ROW+72,
   };
 }
+
+/** Render a bounded window of observed months; never reconstruct alternative routes. */
+export function windowTeamDecisionMap(snapshot:TeamDecisionMapSnapshot,start:number,count=6):TeamDecisionMapSnapshot{
+  const total=snapshot.months.length;
+  const size=Number.isSafeInteger(count)?Math.min(12,Math.max(1,count)):6;
+  const first=Number.isSafeInteger(start)?Math.max(0,Math.min(start,Math.max(0,total-1))):0;
+  const months=snapshot.months.slice(first,first+size);
+  const visible=new Set(months);
+  const realNodes=snapshot.realNodes.filter(node=>visible.has(node.month));
+  const ids=new Set(realNodes.map(node=>node.id));
+  return {...snapshot,months,realNodes,decisions:realNodes.length,
+    realEdges:snapshot.realEdges.filter(edge=>ids.has(edge.from)&&ids.has(edge.to)),
+    silhouettes:snapshot.silhouettes.filter(item=>visible.has(item.month)&&ids.has(item.from))};
+}
