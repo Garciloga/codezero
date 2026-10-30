@@ -113,3 +113,34 @@ export async function readSharedSeasonMap(org:string,member:string,attempt:strin
    throw Error('NOT_FOUND');
  return snapshot;
 }
+
+/** The employee chooses which organization can see each attempt. Default: none. */
+export async function ownerShareOrganizations(attempt:string){
+ if(!individualTeamMapEnabled()||!ATTEMPT.test(attempt))throw Error('NOT_FOUND');
+ const s=await workspaceUser();if(!s)throw Error('UNAUTHENTICATED');
+ const admin=createAdminSupabase();
+ const record=await admin.rpc('prisma_season_attempt_store',{
+   p_actor:s.user.id,p_action:'read',p_id:attempt,p_expected:null,p_attempt:null,
+ });
+ secureError(record.error);
+ if(record.data?.attempt?.ownerId!==s.user.id)throw Error('NOT_FOUND');
+ const membership=await s.supabase.from('organization_memberships')
+   .select('organization_id,display_name').eq('user_id',s.user.id)
+   .eq('active',true).limit(30);
+ if(membership.error)throw Error('TEAM_SHARE_STORE_UNAVAILABLE');
+ const rows=membership.data??[];
+ const organizations=await Promise.all(rows.map(async m=>{
+   const org=await s.supabase.from('organizations').select('id,name')
+     .eq('id',m.organization_id).eq('active',true).maybeSingle();
+   if(org.error)throw Error('TEAM_SHARE_STORE_UNAVAILABLE');
+   if(!org.data)return null;
+   const share=await admin.rpc('prisma_season_team_share_status',{
+    p_actor:s.user.id,p_org:org.data.id,p_attempt:attempt,
+   });
+   secureError(share.error);
+   return {id:org.data.id,name:org.data.name,enabled:share.data===true};
+ }));
+ const fresh=await workspaceUser();
+ if(!fresh||fresh.user.id!==s.user.id)throw Error('NOT_FOUND');
+ return organizations.filter((v):v is {id:string;name:string;enabled:boolean}=>v!==null);
+}
