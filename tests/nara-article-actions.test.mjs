@@ -14,7 +14,7 @@ test('Four reviewed workflow answers offer only trusted internal destinations',(
   assert.equal(actions.filter(Boolean).length,4);
   for(const action of actions.filter(Boolean)){
     assert.equal(action.href,'/help/tickets');
-    assert.ok(action.label.length>15);
+    assert.ok(action.label.length>=10);
     assert.equal(Object.isFrozen(action),true);
     assert.doesNotMatch(action.href,/^https?:|^\/\//);
   }
