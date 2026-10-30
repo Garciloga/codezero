@@ -36,13 +36,15 @@ test('page checks activation, identity, query and attempt authorization before e
  for(const params of [{attempt:['one','two']},{organization_id:'other'},{attempt:'bad/id'}])await assert.rejects(fixture().page(params),/PAGE_NOT_FOUND/);
  f=fixture();f.fail('NOT_FOUND');await assert.rejects(f.page({attempt:'attempt-1'}),/PAGE_NOT_FOUND/);
 });
+// The page appends the Orbit panel after the player, so locate the player by its props, not by position.
+const playerOf=page=>page.props.children.find(child=>child&&child.props&&Object.hasOwn(child.props,'initial'));
 test('page delivers only authorized localized state and separates account/attempt component identity',async()=>{
- const f=fixture(),page=await f.page({attempt:'attempt-1'}),player=page.props.children.at(-1);
+ const f=fixture(),page=await f.page({attempt:'attempt-1'}),player=playerOf(page);
  assert.equal(player.key,'owner:attempt-1');assert.equal(player.props.initial.nodes.length,1);
  assert.equal(player.props.initial.nodes[0].title,'The customer wants a resolution date before renewing. The scope is still unknown.');
  assert.equal(player.props.copy.start,'Start my story');
  assert.equal(page.props.children.length,3,'Orbit X provides three slots while preserving player identity');assert.equal(player.props.locale,'en');
- const start=await fixture().page({});assert.equal(start.props.children.at(-1).props.initial,null);
+ const start=await fixture().page({});assert.equal(playerOf(start).props.initial,null);
 });
 test('four locales translate every reached scene without changing evidence or revealing future text',()=>{
  function walk(commands){
