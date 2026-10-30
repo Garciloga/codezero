@@ -100,6 +100,11 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       <p className="gx-support-intro" id="garciloga-support-intro">{words.intro}</p>
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">
+          <Link prefetch={false} href="/help#nara" className="gx-support-action" onClick={close}>
+            <span className="gx-support-action-icon" aria-hidden="true">✦</span>
+            <span className="gx-support-action-copy"><strong>Nara</strong><small>{({es:'Asistente de ayuda guiada',en:'Guided support assistant',pt:'Assistente de suporte guiado',fr:'Assistante de support guidée'} as const)[locale] ?? 'Asistente de ayuda guiada'}</small></span>
+            <span className="gx-support-action-arrow" aria-hidden="true">→</span>
+          </Link>
           <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} className="gx-support-action gx-support-action-primary" onClick={close}>
             <span className="gx-support-action-icon"><SupportIcon kind="ticket"/></span>
             <span className="gx-support-action-copy"><strong>{words.ticket}</strong><small>{words.ticketDetail}</small></span>

@@ -123,8 +123,9 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
       </section>}
 
       {ticket.status !== "closed" && (
-        <section className="card" style={{marginTop:18}}>
-          <h2>Responder</h2>
+        <section className="card" aria-labelledby="support-reply-title" style={{marginTop:18,scrollMarginTop:96}}>
+          <h2 id="support-reply-title">Responder</h2>
+          {ticket.status === "waiting_user" && <p role="status" className="muted">Este caso espera tu respuesta. Puedes revisar los mensajes y continuar aquí.</p>}
           <form action={"/api/support/tickets/"+ticket.id+"/reply"} method="post" style={{display:"grid",gap:10}}>
             <input type="hidden" name="request_id" value={randomUUID()} />
             <label htmlFor="reply-body"><b>Mensaje</b></label>
