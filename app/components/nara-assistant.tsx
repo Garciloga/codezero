@@ -31,6 +31,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const [ticketNumber,setTicketNumber]=useState('');
   const [ticketLookupError,setTicketLookupError]=useState('');
   const questionInput=useRef<HTMLInputElement>(null);
+  const conversationViewport=useRef<HTMLDivElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
   const [faqHelpful,setFaqHelpful]=useState<'yes'|'no'|null>(null);
@@ -52,6 +53,13 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       setFocusAfterEdit(false);
     }
   },[focusAfterEdit,completed]);
+  // Only scroll Nara's bounded log after a local turn changes; never move keyboard
+  // focus, scroll the entire document, or request more private data.
+  useEffect(()=>{
+    if(turns.length===0 && !resolved)return;
+    const viewport=conversationViewport.current;
+    if(viewport)viewport.scrollTop=viewport.scrollHeight;
+  },[turns.length,resolved]);
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const next=question.trim().slice(0,280);
@@ -115,7 +123,9 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
         <p className={styles.subtitle}>Conversación guiada · sin IA generativa por ahora</p>
       </div>
     </header>
-    <div className={styles.conversation} role="log" aria-live="polite" aria-label="Conversación con Nara" aria-relevant="additions text">
+    <div ref={conversationViewport} className={styles.conversation} tabIndex={0}
+      role="log" aria-live="polite" aria-label="Conversación con Nara"
+      aria-relevant="additions">
       <div className={styles.assistantMessage}>
         <strong>¡Hola! Soy Nara. 💚</strong>
         <p>Cuéntame qué necesitas. Podemos conversar paso a paso y, si no encontramos una solución, preparar un ticket para el equipo de soporte. Mi biblioteca de respuestas está en revisión editorial, así que prefiero reconocer cuando no tengo una respuesta verificada.</p>
@@ -229,6 +239,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
             <p>{text}</p>
             {index>0&&<label className={styles.shareChoice}>
               <input type="checkbox" checked={!excludedDetails.includes(index-1)}
+                aria-label={`Incluir detalle ${index} en el ticket`} aria-controls="nara-share-preview"
                 onChange={event=>{
                   setExcludedDetails(old=>event.target.checked?old.filter(value=>value!==index-1):[...old,index-1]);
                   setHandoffError(null);
@@ -241,8 +252,11 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
             aria-label={`Corregir ${index===0?'consulta inicial':`detalle ${index}`}`}>Corregir</button>
         </li>)}
       </ol>
-      <div className={styles.sharePreview} aria-live="polite">
+      <div className={styles.sharePreview} id="nara-share-preview">
         <strong>Vista previa de lo que compartirás con soporte</strong>
+        <p className={styles.shareCounter} role="status" aria-live="polite">
+          Se compartirán {sharedSummary?.details.length??0} de {summary.details.length} detalles adicionales.
+        </p>
         <p>Consulta inicial: {sharedSummary?.question}</p>
         {sharedSummary?.details.map((detail,index)=><p key={index}>Detalle incluido {index+1}: {detail}</p>)}
         {sharedSummary?.details.length===0&&<p>Sin detalles adicionales.</p>}
@@ -294,10 +308,14 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <div className={styles.inputRow}>
         <input ref={questionInput} id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
           onChange={event=>setQuestion(event.target.value)} autoComplete="off" required
+          aria-describedby="nara-question-help"
           placeholder={resolved||statusQuestion?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
           disabled={completed} />
         <button type="submit" className={styles.submit} disabled={completed||!question.trim()}>Enviar</button>
       </div>
+      <p id="nara-question-help" className={styles.questionHelp}>
+        Máximo 280 caracteres. Evita contraseñas, códigos y datos confidenciales.
+      </p>
     </form>
     <div className={styles.bottom}>
       <span>Conversación temporal: al salir se pierde. No compartas contraseñas ni datos confidenciales. Puedes cerrar una consulta sin abrir tickets; Nara 0.2 no modifica tu cuenta automáticamente.</span>

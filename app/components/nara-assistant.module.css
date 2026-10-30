@@ -152,3 +152,22 @@
  background:color-mix(in srgb,var(--vivo-primary,#087d60) 5%,var(--vivo-surface,#fff))}
 .sharePreview strong{font-size:13px;color:var(--vivo-text,#142c26)}
 .sharePreview p{margin:7px 0 0;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+
+/* Nara 0.2: readable and touch-friendly dialogue in narrow mobile shells.
+   All scrolling stays within the log, with no scrollIntoView or focus jump. */
+.conversation{overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:16px}
+.panel .conversation:focus-visible{outline:3px solid #21b98d;outline-offset:4px}
+.shareCounter{font-size:12px;font-weight:700}
+.questionHelp{font-size:12px;line-height:1.5;color:var(--vivo-muted,#607267);margin:7px 0 0}
+@media(max-width:600px){
+ .panel{overflow-wrap:anywhere}
+ .conversation{min-width:0;max-height:min(55dvh,550px);scrollbar-gutter:auto}
+ .assistantMessage,.userMessage{max-width:100%;padding:12px 13px}
+ .summaryItem{flex-wrap:wrap;min-width:0}
+ .summaryItemBody{flex-basis:100%}
+ .edit{min-height:44px}
+ .starter,.replyLink{min-height:44px}
+ .ticketTracking summary{padding-block:12px}
+ .input{font-size:16px;min-height:48px}
+ .ticket,.restart,.submit{min-height:44px}
+}

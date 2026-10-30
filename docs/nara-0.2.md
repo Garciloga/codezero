@@ -156,3 +156,12 @@
 - Las selecciones se limpian al corregir mensajes o iniciar una nueva consulta. No se modifica el historial de conversación mientras se selecciona.
 - Advertencia: la detección de secretos es orientativa y no cubre todas las formas de datos sensibles. Se mantiene la revisión humana explícita antes de enviar.
 - Añadidas pruebas de exclusión de datos, integridad del resumen, rechazo de credenciales y contratos de interfaz.
+
+
+## Decimoséptimo corte: accesibilidad móvil y navegación segura (30/oct/2026)
+- El historial guiado mantiene un contenedor desplazable con teclado (\`tabIndex=0\`) y una región \`role=log\` con anuncios limitados a nuevas entradas. Al añadir mensajes, desplaza solo el historial interno y no mueve el foco o la página completa.
+- Cada detalle seleccionable tiene un nombre distinto para lector de pantalla. La selección actualiza un contador breve de contenido que se compartiría, sin reanunciar el texto entero de la vista previa.
+- En pantallas compactas, el campo principal utiliza tamaño legible de 16px y un área táctil de 48px; controles relevantes tienen un mínimo táctil de 44px. Las tarjetas del resumen permiten envolver contenido para no desbordar el ancho.
+- Se agregó ayuda contextual asociada al campo de consulta y límite de caracteres para quienes utilizan tecnologías de asistencia.
+- Se mantienen sin cambios permisos, APIs, datos en tickets, validación de privacidad y comportamiento de las sesiones.
+- Las pruebas de contratos y estructura de accesibilidad **no sustituyen** la validación manual con TalkBack, teclado, Android y navegadores autenticados.
