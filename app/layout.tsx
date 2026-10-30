@@ -60,6 +60,8 @@ import "./orbit-x-scroll-glass-header-20261029.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
+import UserPresence from './components/user-presence';
+import './presence.css';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
 import SiteVisit from './components/site-visit';
@@ -153,6 +155,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <SiteVisit/>
         <ServiceWorkerRegister enabled={process.env.NODE_ENV==='production'&&process.env.GARCILOGA_PWA!=='0'}/>
         <PlatformUsage userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.role!=='owner'}/>
+        <UserPresence userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.status==='active'}/>
         <LanguageProvider section={section} locale={locale} messages={messages}>
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
