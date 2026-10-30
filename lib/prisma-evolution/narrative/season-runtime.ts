@@ -3,7 +3,7 @@
  * Every derived value is recomputed from stored commands + compiled scenario;
  * nothing here trusts client-supplied metrics, flags or relations.
  */
-import {replay,type Command,type State} from '../../detroid/engine.ts';
+import {learnerView,replay,type Command,type State} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,contentHash,foldWorld,text,type CompiledChapter} from './compiler.ts';
 import type {AuthoredChapter,EditorialStatus,ExperienceBand,Locale,LocalizedText,NarrativeRole,WorldState} from './types.ts';
 
@@ -174,4 +174,41 @@ export function semesterReview(played: readonly ReplayedChapter[], split = 9, en
   for (const d of droppedDomains) observations.push('Dejaste de considerar la dimensión ' + d + '.');
   if (!observations.length) observations.push('Tu forma de decidir fue estable entre trimestres; elige una dimensión para practicar a propósito.');
   return {first, second, newDomains, droppedDomains, observations};
+}
+
+export type Exploration = Readonly<{
+  chapterKey: string;
+  asRole: NarrativeRole;
+  originalRole: NarrativeRole;
+  node: ReturnType<typeof learnerView>;
+  /** Choices only the explored role could see at the nodes both perspectives visited. */
+  exclusiveChoices: readonly Readonly<{node: string; choices: readonly string[]}>[];
+  original: readonly Readonly<{node: string; choice: string}>[];
+  explored: readonly Readonly<{node: string; choice: string}>[];
+  metricDelta: Readonly<Record<string, number>>|null;
+}>;
+
+/**
+ * Exploration mode: replay a chapter the participant already finished, with the
+ * SAME accumulated world but another role's perspective. Pure and read-only:
+ * nothing is folded into the attempt, no hook is resolved, nothing is stored.
+ */
+export function exploreChapter(season: readonly AuthoredChapter[], attempt: SeasonAttempt, chapterKey: string, asRole: NarrativeRole, commands: readonly Command[], resolve?: (index: number, key: string, version: number) => AuthoredChapter|null): Exploration {
+  const played = replaySeason(season, attempt, resolve);
+  const index = played.findIndex(p => p.chapter.key === chapterKey);
+  if (index < 0 || !played[index].state.finished) throw new Error('EXPLORATION_FORBIDDEN');
+  if (asRole === attempt.role) throw new Error('INVALID_EXPLORATION');
+  const base = played[index];
+  const compiled = compileChapter(base.chapter, {role: asRole, experience: attempt.experience, world: base.worldBefore});
+  const state = replay(compiled.scenario, [...commands]);
+  const own = new Map(base.compiled.scenario.nodes.map(n => [n.id, new Set(n.choices.map(c => c.id))]));
+  const exclusiveChoices = compiled.scenario.nodes
+    .filter(n => own.has(n.id))
+    .map(n => ({node: n.id, choices: n.choices.map(c => c.id).filter(c => !own.get(n.id)!.has(c))}))
+    .filter(x => x.choices.length);
+  let metricDelta: Record<string, number>|null = null;
+  if (state.finished) { metricDelta = {}; for (const k of Object.keys(state.metrics)) metricDelta[k] = state.metrics[k] - base.state.metrics[k]; }
+  return {chapterKey, asRole, originalRole: attempt.role, node: learnerView(compiled.scenario, [...commands]), exclusiveChoices,
+    original: base.state.events.map(e => ({node: e.node, choice: e.choice})),
+    explored: state.events.map(e => ({node: e.node, choice: e.choice})), metricDelta};
 }

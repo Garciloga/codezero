@@ -8,7 +8,7 @@ import {SEASON_02} from '../lib/prisma-evolution/narrative/season-02.ts';
 import {PRISMA_ARC} from '../lib/prisma-evolution/narrative/arc.ts';
 import {createSeasonService,memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
-import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason,semesterReview} from '../lib/prisma-evolution/narrative/season-runtime.ts';
+import {chapterFingerprint,compareAttempts,exploreChapter,localizationCoverage,reflect,replaySeason,semesterReview} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
 
 const ROLES=['employee','team_leader','admin'];
@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7,8]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -188,7 +188,9 @@ function arcWorlds(role){
     // Deterministic stride sample keeps the arc test bounded (~seconds) as months grow.
     const all=[...next.entries()];const cap=6000;const stride=Math.max(1,Math.ceil(all.length/cap));
     // Hash-based pick avoids aligning with choice order (index stride would drop whole branches).
-    const pick=k=>{let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return h%stride===0;};
+    // FNV-1a's low bit is just the parity of the input, so finish with a murmur3 fmix32 avalanche.
+    const pick=k=>{let h=2166136261;for(let i=0;i<k.length;i++){h^=k.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}
+      h^=h>>>16;h=Math.imul(h,0x85ebca6b)>>>0;h^=h>>>13;h=Math.imul(h,0xc2b2ae35)>>>0;h^=h>>>16;return h%stride===0;};
     frontier=new Map(all.filter(([k])=>pick(k)));
   }
   return [...frontier.values()];
@@ -243,7 +245,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=8),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=9),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -385,4 +387,39 @@ test('service surfaces the semester review exactly when month 6 closes',async()=
   const seen=[];let n=0;
   while(!v.finishedArc){const r=await svc.decide('att-sem','u',v.revision,cmdFor(v,n++));if(r.semester)seen.push(r.chapter.key);v=r;}
   assert.deepEqual(seen,['pe-s07-c1']);
+});
+
+test('season 8: rotation only if requested in month 7; bridge case is the adjacent role',()=>{
+  const all=ROLES.flatMap(r=>ARC[r]);
+  const i7=PRISMA_ARC.findIndex(c=>c.key==='pe-s07-c3');
+  for(const r of all){
+    const asked=r.runs[i7].commands.some(c=>c.choice==='explore-role');
+    assert.equal(r.visited.includes('pe-s08-c1:rotation-offer'),asked);
+  }
+  const i=PRISMA_ARC.findIndex(c=>c.key==='pe-s08-c2');
+  assert.deepEqual(ROLES.map(role=>compileChapter(PRISMA_ARC[i],{role,experience:'practiced',world:EMPTY_WORLD}).scenario.start),['as-leader','as-admin','as-frontline']);
+});
+
+test('exploration: same world, other perspective, read-only and never the own role',async()=>{
+  const r=ARC.employee.find(x=>x.runs[0].commands.some(c=>c.choice==='audit-billing'));
+  const attempt={attemptId:'e',role:'employee',experience:'practiced',comparisonAuthorized:false,runs:r.runs};
+  const before=JSON.stringify(attempt);
+  const start=exploreChapter(PRISMA_ARC,attempt,'pe-s01-c1','admin',[]);
+  assert.equal(start.node.node,'brief');
+  assert.ok(start.exclusiveChoices.some(x=>x.node==='billing'&&x.choices.includes('fix-process')),'admin-only option must be revealed');
+  const path=[cmd('brief','audit-billing',0),cmd('billing','fix-process',1),cmd('commit','conditional-plan',2)];
+  const done=exploreChapter(PRISMA_ARC,attempt,'pe-s01-c1','admin',path);
+  assert.ok(done.metricDelta&&done.explored.length===3&&done.original.length>0);
+  assert.equal(JSON.stringify(attempt),before,'attempt untouched');
+  assert.throws(()=>exploreChapter(PRISMA_ARC,attempt,'pe-s01-c1','employee',[]),/INVALID_EXPLORATION/);
+  const partial={...attempt,runs:attempt.runs.slice(0,1).map(x=>({...x,commands:x.commands.slice(0,1)}))};
+  assert.throws(()=>exploreChapter(PRISMA_ARC,partial,'pe-s01-c1','admin',[]),/EXPLORATION_FORBIDDEN/);
+  // Through the service: revision does not move.
+  const repo=memoryRepository();const svc=createSeasonService(PRISMA_ARC,repo);
+  let v=await svc.start({attemptId:'ex',actorId:'u',role:'employee',experience:'practiced'});
+  let n=0;while(v.chapter.order===1){v=await svc.decide('ex','u',v.revision,cmdFor(v,n++));}
+  const rev=(await repo.load('ex')).revision;
+  await svc.explore('ex','u','pe-s01-c1','team_leader',[]);
+  assert.equal((await repo.load('ex')).revision,rev);
+  await assert.rejects(svc.explore('ex','other','pe-s01-c1','team_leader',[]),/ATTEMPT_NOT_FOUND/);
 });

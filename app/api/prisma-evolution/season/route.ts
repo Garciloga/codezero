@@ -22,6 +22,7 @@ export async function POST(req:Request){
   const s=await prismaSeasonSession();if(!s)return privateJson({error:'UNAUTHENTICATED'},401);
   if(!(await consumeRateLimit('prisma-season-write:'+s.actorId,60,600)).allowed)return privateJson({error:'RATE_LIMITED'},429);
   if(write.action==='start')return privateJson(await s.service.start({attemptId:write.id,actorId:s.actorId,role:write.role,experience:write.experience,comparisonAuthorized:write.comparisonAuthorized}),201);
+  if(write.action==='explore')return privateJson(await s.service.explore(write.id,s.actorId,write.chapterKey,write.asRole,write.commands));
   return privateJson(await s.service.decide(write.id,s.actorId,write.revision,write.command));
  }catch(error){return fail(error);}
 }

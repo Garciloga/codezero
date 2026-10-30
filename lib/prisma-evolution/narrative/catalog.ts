@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–7 are implemented (seasons 01–07). Months 8–12 are PLANNED content:
+ * Months 1–8 are implemented (seasons 01–08). Months 9–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -62,7 +62,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
   m({month:7, title:'Revisión semestral y reflexión', status:'implemented', seasonId:'pe-s07-semestre', chapterKeys:['pe-s07-c1','pe-s07-c2','pe-s07-c3'], legacyStage:'demonstrate',
     competencies:['autoevaluación','plan de desarrollo'], keyDecisions:['qué competencia priorizar el segundo semestre'], consequences:['ruta del semestre'],
     consumesHooks:[], roleFocus:{employee:'portafolio', team_leader:'conversaciones de desarrollo', admin:'calibración'}, weekly:['Detroid cap. 24 · Plan de desarrollo']}),
-  m({month:8, title:'Explorar otro puesto', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'explore',
+  m({month:8, title:'Explorar otro puesto', status:'implemented', seasonId:'pe-s08-explorar', chapterKeys:['pe-s08-c1','pe-s08-c2','pe-s08-c3'], legacyStage:'explore',
     competencies:['transferencia de criterio','empatía de rol'], keyDecisions:['jugar la temporada 1 desde otro puesto en modo exploración'], consequences:['comparación autorizada entre perspectivas'],
     consumesHooks:['m8-rotation-offer'], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
   m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
@@ -76,7 +76,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consumesHooks:['m11-control-fatigue'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
   m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
     competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
-    consumesHooks:['m12-stretch-goal'], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
+    consumesHooks:['m12-stretch-goal','m12-role-insight'], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
 ]);
 
 /** Fingerprints of approved/published content; bump contentVersion to change text or logic. */
@@ -102,4 +102,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s07-c1': {version:1, fingerprint:'c5da115c'},
   'pe-s07-c2': {version:1, fingerprint:'860e0cac'},
   'pe-s07-c3': {version:1, fingerprint:'01658a41'},
+  'pe-s08-c1': {version:1, fingerprint:'3432bf9c'},
+  'pe-s08-c2': {version:1, fingerprint:'96993da4'},
+  'pe-s08-c3': {version:1, fingerprint:'babe80a0'},
 });

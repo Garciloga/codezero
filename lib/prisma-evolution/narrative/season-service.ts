@@ -6,7 +6,7 @@
  */
 import {decide as engineDecide,learnerView,type Command} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
-import {reflect,replaySeason,semesterReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
+import {exploreChapter,reflect,replaySeason,semesterReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
 import type {ChapterResolver} from './history.ts';
 
@@ -67,6 +67,11 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
       return view(a);
     },
     async view(attemptId: string, actorId: string) { return view(await owned(attemptId, actorId)); },
+    /** Read-only: never saves, never changes revision. */
+    async explore(attemptId: string, actorId: string, chapterKey: string, asRole: NarrativeRole, commands: readonly Command[]) {
+      if (commands.length > 50) throw new Error('INVALID_EXPLORATION');
+      return exploreChapter(arc, await owned(attemptId, actorId), chapterKey, asRole, commands, resolve);
+    },
     async decide(attemptId: string, actorId: string, expectedRevision: number, command: Command) {
       const a = await owned(attemptId, actorId);
       if (a.revision !== expectedRevision) throw new Error('REVISION_CONFLICT');

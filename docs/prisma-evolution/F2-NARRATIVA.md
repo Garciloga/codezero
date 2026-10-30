@@ -116,6 +116,18 @@ Siembra: `m9-partner-blame`, `m10-vendor-contract`.
 
 Siembra: `m8-rotation-offer` (si se elige explorar otro puesto), `m12-stretch-goal`.
 
+## 3c-sexies. Temporada 8 «Explorar otro puesto» (mes 8, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 Intereses y evidencia | `rotation-offer` **exactamente** si en el mes 7 se eligió explorar otro puesto; si no, `shadow` | — |
+| C2 Caso puente | se vive el dilema del puesto contiguo | empleado cubre al líder (`as-leader`); TL cubre a Dirección (`as-admin`); admin pasa un día en soporte y sufre su propio control (`as-frontline`) |
+| C3 Revisar la exploración | decisión de ruta (quedarse, preparar transición, seguir explorando); **no cambia el puesto real** | — |
+
+**Modo exploración** (`exploreChapter`, `service.explore`, acción `explore` de la API): rejuega un capítulo ya terminado con **el mismo mundo acumulado** y otra perspectiva. Devuelve las opciones que sólo ese puesto veía, la ruta original frente a la explorada y la diferencia de métricas. Es de solo lectura: no guarda, no cambia la revisión, no resuelve ganchos; rechaza el propio puesto y capítulos sin terminar.
+
+Corrección de pruebas: el muestreo por hash usaba FNV-1a sin mezcla final y su bit bajo es la paridad de la entrada, así que «una de cada 2» descartó todas las historias en un capítulo. Ahora termina con `fmix32`.
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -150,7 +162,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 7 están implementados**; los meses 8–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 8 están implementados**; los meses 9–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -161,7 +173,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 5 | Calidad bajo escala | execute | implementado |
 | 6 | Dependencias cruzadas | coordinate | implementado |
 | 7 | Revisión semestral y reflexión | demonstrate | implementado |
-| 8 | Explorar otro puesto | explore | planificado |
+| 8 | Explorar otro puesto | explore | implementado |
 | 9 | Crisis reputacional | consequences | planificado |
 | 10 | Presupuesto del año siguiente | prioritize | planificado |
 | 11 | Liderar el cambio | execute | planificado |
@@ -174,7 +186,8 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 8–12.
+- Contenido jugable de los meses 9–12.
+- Pantalla para el modo exploración (hoy sólo API y servicio).
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -188,6 +201,6 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–7 implementados y probados (6 de 11) | 16 % |
+| Contenido meses 2–12 | 30 % | meses 2–8 implementados y probados (7 de 11) | 19 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **80 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: **+2 %**) |
+| **Total** | 100 % | | **83 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: **+3 %**) |

@@ -11,7 +11,8 @@ const BANDS: readonly ExperienceBand[] = ['new','practiced','senior'];
 
 export type SeasonWrite =
   | {action:'start'; id:string; role:NarrativeRole; experience:ExperienceBand; comparisonAuthorized:boolean}
-  | {action:'decide'; id:string; revision:number; command:Command};
+  | {action:'decide'; id:string; revision:number; command:Command}
+  | {action:'explore'; id:string; chapterKey:string; asRole:NarrativeRole; commands:Command[]};
 
 function command(v: unknown): v is Command {
   return obj(v) && exact(v, ['requestId','node','choice','reason','confidence','assistance'])
@@ -25,15 +26,17 @@ export function decodeSeasonWrite(v: unknown): SeasonWrite|null {
   if (!obj(v) || !seasonId(v.id)) return null;
   if (v.action === 'start' && exact(v, ['action','id','role','experience','comparisonAuthorized'])
     && ROLES.includes(v.role as NarrativeRole) && BANDS.includes(v.experience as ExperienceBand) && typeof v.comparisonAuthorized === 'boolean') return v as SeasonWrite;
+  if (v.action === 'explore' && exact(v, ['action','id','chapterKey','asRole','commands']) && seasonId(v.chapterKey)
+    && ROLES.includes(v.asRole as NarrativeRole) && Array.isArray(v.commands) && v.commands.length <= 50 && v.commands.every(command)) return v as SeasonWrite;
   if (v.action === 'decide' && exact(v, ['action','id','revision','command']) && Number.isSafeInteger(v.revision) && Number(v.revision) >= 1 && command(v.command)) return v as SeasonWrite;
   return null;
 }
 
 const CONFLICT = ['REVISION_CONFLICT','STALE_DECISION','IDEMPOTENCY_CONFLICT','VARIANT_MISMATCH'];
-const INVALID = ['INVALID_COMMAND','INVALID_TRANSITION','TOO_MANY_COMMANDS'];
+const INVALID = ['INVALID_COMMAND','INVALID_TRANSITION','TOO_MANY_COMMANDS','INVALID_EXPLORATION'];
 export function seasonFailureStatus(code: string): {status:number; error:string} {
   if (code === 'ATTEMPT_NOT_FOUND') return {status:404, error:code};
-  if (code === 'FORBIDDEN') return {status:403, error:code};
+  if (code === 'FORBIDDEN' || code === 'EXPLORATION_FORBIDDEN') return {status:403, error:code};
   if (CONFLICT.includes(code)) return {status:409, error:code};
   if (INVALID.includes(code)) return {status:400, error:code};
   return {status:500, error:'SEASON_UNAVAILABLE'};

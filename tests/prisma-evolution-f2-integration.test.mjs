@@ -87,3 +87,10 @@ test('player UI: client component, guarded storage, accessible touch targets, no
   assert.match(css,/min-height:48px/);
   assert.match(css,/@media\(max-width:640px\)/);
 });
+
+test('explore decoding: role whitelist, bounded commands',()=>{
+  assert.ok(decodeSeasonWrite({action:'explore',id:'a1',chapterKey:'pe-s01-c1',asRole:'admin',commands:[command]}));
+  assert.equal(decodeSeasonWrite({action:'explore',id:'a1',chapterKey:'pe-s01-c1',asRole:'owner',commands:[]}),null);
+  assert.equal(decodeSeasonWrite({action:'explore',id:'a1',chapterKey:'pe-s01-c1',asRole:'admin',commands:Array(51).fill(command)}),null);
+  assert.deepEqual(seasonFailureStatus('EXPLORATION_FORBIDDEN'),{status:403,error:'EXPLORATION_FORBIDDEN'});
+});
