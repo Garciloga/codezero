@@ -1,4 +1,5 @@
 import {choiceEligible, replay, type Command, type Scenario} from './engine.ts';
+import {MONTHLY_CATALOG} from '../prisma-evolution/narrative/catalog.ts';
 
 /** Independent, manager-facing allowlist. Never serialize Scenario, Command or Event. */
 export type TeamDecisionMapSnapshot = {
@@ -74,57 +75,62 @@ export function projectTeamDecisionMap(input: {
   return {source,memberLabel,decisions:realNodes.length,months:[...months],realNodes,realEdges,silhouettes};
 }
 
-/** This fixture never contains an employee or an actual organization record. */
-export function syntheticSevenMonthMap(): TeamDecisionMapSnapshot {
-  const months = ['2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10'];
-  const counts = [3,3,3,3,3,3,4];
-  const titles = [
-    'Diagnóstico inicial','Evaluar prioridades','Organizar el trabajo',
-    'Detectar riesgos','Consultar perspectivas','Responder al cliente',
-    'Analizar datos','Resolver una tensión','Documentar un acuerdo',
-    'Coordinar entregables','Adaptar la estrategia','Revisar resultados',
-    'Priorizar recursos','Gestionar expectativas','Colaborar entre áreas',
-    'Evaluar consecuencias','Sostener una decisión','Revisar indicadores',
-    'Liderar una reunión','Atender un imprevisto','Resolver un conflicto','Plan de continuidad',
-  ];
-  const chosenLabels = [
-    'Analizó el contexto','Definió los objetivos','Planificó las tareas',
-    'Reconoció un riesgo','Escuchó al equipo','Respondió con evidencia',
-    'Contrastó los datos','Concilió alternativas','Confirmó el acuerdo',
-    'Coordinó la ejecución','Ajustó el enfoque','Revisó el impacto',
-    'Asignó prioridades','Alineó expectativas','Buscó apoyo',
-    'Verificó consecuencias','Mantuvo el compromiso','Observó tendencias',
-    'Facilitó una solución','Reordenó recursos','Escaló el riesgo','Definió próximos pasos',
-  ];
-  const nodes: Scenario['nodes'] = [];
-  for (let i=0;i<22;i++) {
-    const next = i===21?'end':'phase_'+(i+1);
-    nodes.push({id:'phase_'+i,title:titles[i],choices:[
-      {id:'chosen_'+i,label:chosenLabels[i],next,delta:{score:1},
-        ...(i===0?{later:[{at:'phase_9',delta:{score:2}}]}:{})},
-      {id:'other_a_'+i,label:'HIDDEN_ALT_A_'+i,next:'alt_a_'+i,delta:{score:0}},
-      {id:'other_b_'+i,label:'HIDDEN_ALT_B_'+i,next:'alt_b_'+i,delta:{score:0}},
-      {id:'ineligible_'+i,label:'HIDDEN_INELIGIBLE_'+i,next:'alt_c_'+i,
-       delta:{score:0},minimumMetrics:{score:1000}},
+/**
+ * Synthetic preview exercises every IMPLEMENTED month/chapter in the published
+ * narrative manifest; 7 months was just the original design example.
+ * No unpublished chapter text, future choices or real employee records are used.
+ * A new implemented month is picked up automatically without modifying this UI.
+ */
+export function syntheticPlannedMonthsMap(): TeamDecisionMapSnapshot {
+  const monthly = MONTHLY_CATALOG.filter(month=>
+    month.status==='implemented' && month.chapterKeys.length>0);
+  if(!monthly.length)throw Error('MONTHLY_CATALOG_EMPTY');
+  const chapters=monthly.flatMap(month=>month.chapterKeys.map((chapterKey,index)=>({
+    chapterKey,index,month:month.month,
+  })));
+  const scenarioNodes:Scenario['nodes']=[];
+  for(let i=0;i<chapters.length;i++){
+    const next=i===chapters.length-1?'completed':'practice_'+(i+1);
+    scenarioNodes.push({id:'practice_'+i,title:'Práctica '+(i+1),choices:[
+      {id:'chosen_'+i,label:'Tomó una decisión en la práctica '+(i+1),
+        next,delta:{progress:1},
+        ...(i===0&&chapters.length>9?
+          {later:[{at:'practice_9',delta:{progress:2}}]}:{})},
+      {id:'other_a_'+i,label:'HIDDEN_UNCHOSEN_A_'+i,next:'alt_a_'+i,delta:{progress:0}},
+      {id:'other_b_'+i,label:'HIDDEN_UNCHOSEN_B_'+i,next:'alt_b_'+i,delta:{progress:0}},
+      {id:'ineligible_'+i,label:'HIDDEN_BLOCKED_'+i,next:'alt_c_'+i,
+        delta:{progress:0},minimumMetrics:{progress:10000}},
     ]});
-    for (const letter of ['a','b','c']) {
-      nodes.push({id:'alt_'+letter+'_'+i,title:'HIDDEN_FUTURE_'+letter+'_'+i,terminal:true,choices:[]});
+    for(const letter of ['a','b','c']){
+      scenarioNodes.push({id:'alt_'+letter+'_'+i,title:'HIDDEN_FUTURE_'+i,
+        choices:[],terminal:true});
     }
   }
-  nodes.push({id:'end',title:'Fin',terminal:true,choices:[]});
-  const scenario:Scenario={id:'synthetic_preview',version:1,start:'phase_0',initial:{score:0},nodes};
-  const recordedAt = months.flatMap((month,monthIndex)=>
-    Array.from({length:counts[monthIndex]},(_,index)=>
-      month+'-'+String(5+index*7).padStart(2,'0')+'T12:00:00.000Z'));
-  const commands:Command[]=titles.map((_,i)=>({
-    requestId:'demo_'+i,node:'phase_'+i,choice:'chosen_'+i,
-    reason:'Decisión simulada para vista de ejemplo.',confidence:60,assistance:'independent',
+  scenarioNodes.push({id:'completed',title:'Fin',choices:[],terminal:true});
+  const scenario:Scenario={id:'synthetic_timeline',version:1,
+    start:'practice_0',initial:{progress:0},nodes:scenarioNodes};
+  // All preview dates are illustrative: the last implemented month is Oct 2026.
+  const dates=monthly.map((_,i)=>new Date(Date.UTC(2026,9-(monthly.length-1-i),15,12)).toISOString().slice(0,7));
+  const recordedAt=chapters.map(chapter=>{
+    const monthIndex=monthly.findIndex(m=>m.month===chapter.month);
+    const day=String(5+chapter.index*7).padStart(2,'0');
+    return dates[monthIndex]+'-'+day+'T12:00:00.000Z';
+  });
+  const commands:Command[]=chapters.map((_,i)=>({
+    requestId:'synthetic_'+i,node:'practice_'+i,choice:'chosen_'+i,
+    reason:'Decisión de ejemplo para validar el diseño.',
+    confidence:60,assistance:'independent',
   }));
-  return projectTeamDecisionMap({
-    scenario,commands,recordedAt,memberLabel:'Colaborador de ejemplo',source:'synthetic_preview_v1',
+  return projectTeamDecisionMap({scenario,commands,recordedAt,
+    memberLabel:'Colaborador ficticio',
+    source:'synthetic_preview_v1',
   });
 }
 
+/** Compatibility alias for old preview tests; no longer limits the preview to 7 months. */
+export function syntheticSevenMonthMap(): TeamDecisionMapSnapshot {
+  return syntheticPlannedMonthsMap();
+}
 
 /**
  * Corporate laboratory adapter: a team assignment has ONE shared state, not
