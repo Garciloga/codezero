@@ -11,16 +11,17 @@ export async function POST(req:Request){
   const org=String(body.get('organization_id')??'');
   const target=String(body.get('user_id')??'');
   const goal=String(body.get('career_target_title')??'').trim();
-  if(!isUuid(org)||!isUuid(target)||goal.length>120||(goal.length>0&&goal.length<2))
+  const jobTitle=String(body.get('job_title')??'').trim();
+  if(!isUuid(org)||!isUuid(target)||jobTitle.length<2||jobTitle.length>120||goal.length>120||(goal.length>0&&goal.length<2))
     return new Response(null,{status:400});
   const context=await organizationView(org,['owner','admin','manager','supervisor']);
   if(!context||!context.people.some(person=>person.user_id===target)||context.user.id===target)
     return new Response(null,{status:403});
   // The RPC enforces organization_access.can_manage and audits every change;
   // client-supplied team membership and role are never trusted.
-  const {error}=await createAdminSupabase().rpc('set_organization_career_target',{
-    p_org:org,p_actor:context.user.id,p_target:target,p_goal:goal,
+  const {error}=await createAdminSupabase().rpc('set_organization_talent_profile',{
+    p_org:org,p_actor:context.user.id,p_target:target,p_job_title:jobTitle,p_goal:goal,
   });
-  if(error)return Response.json({error:'CAREER_TARGET_UNAVAILABLE',detail:'Revisa permisos y la migración del organigrama.'},{status:409});
+  if(error)return Response.json({error:'TALENT_PROFILE_UNAVAILABLE',detail:'Revisa permisos y la migración del organigrama.'},{status:409});
   return NextResponse.redirect(new URL('/teams/'+encodeURIComponent(org)+'/organization?career=saved',req.url),303);
 }
