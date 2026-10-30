@@ -10,11 +10,15 @@ test.after(()=>{for(const k of Object.keys(env))if(saved[k]===undefined)delete p
 function database(rows={}){
  const writes=[],rpcs=[],leases=new Map();let failUpdates=false;
  const from=table=>{const q={table,filters:[],op:'select'};const b={
-  select(){return b;},update(v){q.op='update';q.values=v;return b;},upsert(v,o){q.op='upsert';q.values=v;q.options=o;return b;},
+  select(){if(q.op!=='select')q.returning=true;return b;},update(v){q.op='update';q.values=v;return b;},upsert(v,o){q.op='upsert';q.values=v;q.options=o;return b;},
   eq(c,v){q.filters.push([c,v]);return b;},is(c,v){q.filters.push([c,v]);return b;},
   maybeSingle(){return run(true);},single(){return run(true);},then(ok,ko){return run(false).then(ok,ko);}};
   const run=async one=>{
-   if(q.op!=='select'){if(failUpdates)return {data:null,error:new Error('db down')};writes.push(q);return {data:null,error:null};}
+   if(q.op!=='select'){if(failUpdates)return {data:null,error:new Error('db down')};writes.push(q);
+    // Like PostgREST: an update changes only matching rows and, with .select(), returns them (zero rows -> null).
+    if(q.op!=='update')return {data:null,error:null};
+    const hit=(rows[table]??[]).filter(r=>q.filters.every(([c,v])=>r[c]===v));for(const r of hit)Object.assign(r,q.values);
+    return {data:q.returning?(one?hit[0]??null:hit):null,error:null};}
    const match=(rows[table]??[]).filter(r=>q.filters.every(([c,v])=>r[c]===v));return {data:one?match[0]??null:match,error:null};};
   return b;};
  const rpc=async(name,args)=>{rpcs.push({name,args});
@@ -26,11 +30,14 @@ function database(rows={}){
 }
 const seatPrice={id:'price_pro',currency:'mxn',unit_amount:69900,billing_scheme:'per_unit',recurring:{interval:'month',interval_count:1,usage_type:'licensed'}};
 function subscription(over={}){return {id:'sub_1',object:'subscription',status:'active',customer:'cus_1',livemode:false,cancel_at_period_end:false,metadata:{user_id:'user_1'},latest_invoice:'in_latest',pending_update:null,items:{data:[{id:'si_1',quantity:1,price:{...seatPrice},current_period_start:1760000000,current_period_end:1762600000}]},...over};}
+// The buyer exists as an active, not-yet-paid profile: the route must persist and read back its paid plan.
+const buyer=()=>({id:'user_1',status:'active',deleted_at:null,plan_name:'free',billing_status:null,stripe_subscription_id:null});
 function harness({sub=subscription(),invoices={},rows={}}={}){
- const db=database(rows);let current=sub;const calls=[];
+ const db=database({...rows,profiles:rows.profiles??[buyer()]});let current=sub;const calls=[];
  class Stripe extends RealStripe{constructor(key){super(key);
   this.subscriptions={retrieve:async id=>{calls.push(['subscriptions.retrieve',id]);assert.equal(id,current.id);return structuredClone(current);}};
-  this.invoices={retrieve:async id=>{calls.push(['invoices.retrieve',id]);return structuredClone(invoices[id]??{id,status:'open',customer:'cus_1',lines:{data:[]},parent:{subscription_details:{subscription:current.id}}});}};
+  this.invoices={listLineItems:async id=>{calls.push(['invoices.listLineItems',id]);return {object:'list',data:structuredClone(invoices[id]?.lines?.data??[]),has_more:false};},
+   retrieve:async id=>{calls.push(['invoices.retrieve',id]);return structuredClone(invoices[id]??{id,status:'open',customer:'cus_1',lines:{data:[]},parent:{subscription_details:{subscription:current.id}}});}};
   this.subscriptionSchedules={create:async()=>assert.fail('no tutor schedule expected')};}}
  const {POST}=loadTs('app/api/stripe/webhook/route.ts',{stripe:Stripe,'next/headers':{headers:async()=>globalThis.__stripeScenarioHeaders},'../../../../lib/admin':{createAdminSupabase:()=>db},'./admin':{createAdminSupabase:()=>db},'../../../../lib/operation-observability':{observeOperation:(_n,fn)=>fn},'./operation-observability':{recordOperationEvent:async()=>{}},'../../../../lib/business-intelligence/finance-ledger.mjs':{recordSeatInvoicePayment:async()=>{calls.push(['ledger']);return true;}},'../../../../lib/opportunity-billing':{syncOpportunitySubscription:async()=>assert.fail('not an opportunity event')}});
  const deliver=async(event,{sign=secret}={})=>{const payload=JSON.stringify({object:'event',created:1760000000,livemode:false,...event});
@@ -154,4 +161,13 @@ test('deleted seat subscription is synced as inactive',async()=>{
  const h=harness({sub:seats(7),rows:seatRows,invoices:{in_latest:{id:'in_latest',status:'paid'}}});
  await h.deliver(subEvent('customer.subscription.deleted',{metadata:{},status:'canceled',items:seats(7).items}));
  assert.equal(seatSync(h.db)[0].args.p_active,false);
+});
+
+test('paid checkout is not acknowledged when no active profile was actually updated',async()=>{
+ for(const profiles of [[],[{id:'user_1',status:'active',deleted_at:'2026-10-01T00:00:00Z',plan_name:'free',billing_status:null,stripe_subscription_id:null}]]){
+  const h=harness({rows:{profiles}});
+  assert.equal((await h.deliver(checkout())).status,500);
+  assert.notEqual(h.db.leases.get('evt_checkout')?.done,true,'event stays retryable');
+  assert.equal(h.db.rpcs.at(-1).args.p_success,false);
+ }
 });

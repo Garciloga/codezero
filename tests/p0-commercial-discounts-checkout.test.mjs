@@ -16,15 +16,22 @@ test('checkout never trusts browser amounts and reserves before Stripe',()=>{
  assert.doesNotMatch(s,/payload\.(percent|amount|coupon|discount)/i);
  assert.match(s,/startsWith\('sk_test_'\)/);
  assert.match(s,/GARCILOGA_P0_DISCOUNT_CHECKOUT === '1'/);
- const coupon=s.indexOf('assertApprovedCoupon('),reserve=s.indexOf("'p0_discount_reserve_checkout'"),create=s.indexOf('stripe.checkout.sessions.create(');
+ const coupon=s.indexOf('assertCheckoutCoupon('),reserve=s.indexOf("'p0_discount_reserve_checkout'"),create=s.indexOf('stripe.checkout.sessions.create(');
  assert.ok(coupon>0&&reserve>coupon&&create>reserve);
  assert.match(s,/idempotencyKey: 'p0-discount-checkout:'/);
  assert.match(s,/p0_discount_release_checkout/);
 });
 test('redemption is captured only from the verified paid webhook path',()=>{
  const s=read('app/api/stripe/webhook/route.ts');
- const paid=s.indexOf('session.payment_status === "paid"'),cap=s.indexOf('p0_discount_capture_checkout');
- assert.ok(paid>0&&cap>paid);
+ // Checkout discounts are captured in two branches (seat orders and plan purchases). Each capture must sit
+ // under a branch whose nearest preceding payment-status condition requires 'paid'.
+ const captures=[...s.matchAll(/p0_discount_capture_checkout/g)].map(m=>m.index);
+ assert.ok(captures.length>=1);
+ for(const at of captures){
+  const conditions=[...s.slice(0,at).matchAll(/session\.payment_status\s*===\s*(['"])(\w+)\1/g)];
+  assert.ok(conditions.length,'capture without a payment check');
+  assert.equal(conditions.at(-1)[2],'paid','nearest payment check before capture at '+at);
+ }
 });
 test('migration is incremental, service-role only and single-use',()=>{
  const s=read('supabase/migrations/20261030120000_p0_commercial_discounts.sql');
