@@ -68,11 +68,11 @@ test('critical pt-BR messages keep denials, evidence requirements and privacy bo
 
 test('all 84 real-world assessment prompts render as pt-BR', () => {
   const curriculum = json('lib/localization/pt-curriculum.json');
-  const sourcePattern = /^En una situación real relacionada con "[^"]+", ¿qué enfoque demuestra mejor comprensión profesional\\?$/;
+  const sourcePattern = /^En una situación real relacionada con "[^"]+", ¿qué enfoque demuestra mejor comprensión profesional\?$/;
   const keys = Object.keys(curriculum).filter(key => sourcePattern.test(key));
   assert.equal(keys.length, 84);
   for (const key of keys) {
     assert.match(corrections[key], /^Em uma situação real relacionada a "/);
-    assert.match(corrections[key], /qual abordagem demonstra melhor compreensão profissional\\?$/);
+    assert.match(corrections[key], /qual abordagem demonstra melhor compreensão profissional\?$/);
   }
 });
