@@ -4,6 +4,9 @@ import {createServerSupabase} from '../../../../lib/supabase-server';
 import {workspaceSandboxEnabled} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {monthlyAmount} from '../../../../lib/billing-currency';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {eligibleDiscount} from '../../../../lib/p0/discount-eligibility-server';
+import {quoteDiscount} from '../../../../lib/p0/discount-quote.mjs';
 import {prepareStripeTestUpgrade,summarizeStripeUpgradePreview} from '../../../../lib/p0/stripe-upgrade-quote.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -47,7 +50,17 @@ export async function GET(){
   const quote=prepareStripeTestUpgrade({subscription,customerId:profile.stripe_customer_id,currentPriceId:starterId,targetPriceId:proId,now});
   const preview=await stripe.invoices.createPreview(quote.parameters);
   const summary=summarizeStripeUpgradePreview(preview,price.currency);
+  // A grant is always issued by the Garciloga owner; this only displays a
+  // hypothetical reduction. It does not alter Stripe's authoritative invoice.
+  const eligibility=await eligibleDiscount(createAdminSupabase(),supabase,user.id,'pro');
+  if(!eligibility.ok)return fail(eligibility.error,eligibility.status);
+  const indicative=quoteDiscount(summary.amountDueCents,eligibility.discount?.percentOff);
   return NextResponse.json({
+    authorizedDiscountPreview:eligibility.discount?{
+      percentOff:indicative.percentOff,estimatedDiscountCents:indicative.discountCents,
+      estimatedAmountDueCents:indicative.totalCents,appliedToStripe:false,
+      message:'Estimación informativa: no se aplica al cambiar de plan hasta validar el cobro y su aprobación.'
+    }:null,
     ...summary,fromPlan:'starter',toPlan:'pro',
     billingPeriodEnd:new Date(subscription.items.data[0].current_period_end*1000).toISOString(),
     quotedAt:new Date(now*1000).toISOString(),
