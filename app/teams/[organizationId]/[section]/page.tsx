@@ -89,7 +89,7 @@ export default async function TeamSection({
   );
   const roles = (value = "learner") => (
     <label>
-      Puesto{" "}
+      Rol de acceso{" "}
       <select name="role" defaultValue={value}>
         {Object.entries(ORGANIZATION_ROLES)
           .filter(([r]) => r !== "owner" || d.own.role === "owner")
@@ -456,6 +456,15 @@ export default async function TeamSection({
                 Correo{" "}
                 <input name="email" type="email" required maxLength={200} />
               </label>
+              <label>
+                Puesto actual del empleado
+                <input name="job_title" type="text" required minLength={2} maxLength={120} placeholder="Ej. Analista de cuentas"/>
+              </label>
+              <label>
+                Puesto objetivo de desarrollo (opcional)
+                <input name="career_target_title" type="text" minLength={2} maxLength={120} placeholder="Ej. Account Manager"/>
+              </label>
+              <p className="muted">El puesto actual no equivale al rol de acceso; el objetivo es una aspiración, no un ascenso.</p>
               {['owner','admin'].includes(d.own.role)?roles():<input type="hidden" name="role" value="learner"/>}
               {reports()}
               <label>Equipo interno<select name="team_id" required={!['owner','admin'].includes(d.own.role)}><option value="">Sin equipo interno</option>{inviteTeams?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>

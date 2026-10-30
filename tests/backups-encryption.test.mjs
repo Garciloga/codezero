@@ -30,7 +30,7 @@ test('rejects wrong keys and detects tampered bytes',async()=>{
   await assert.rejects(decryptFile(enc,attempt,'incorrect-encryption-key-long-enough'));
   await rm(attempt,{force:true});
   const file=await open(enc,'r+');
-  try{await file.write(Buffer.from([0x42]),0,1,30);}finally{await file.close();}
+  try{const byte=Buffer.alloc(1);await file.read(byte,0,1,30);byte[0]^=0xff;await file.write(byte,0,1,30);}finally{await file.close();}
   await assert.rejects(decryptFile(enc,attempt,password));
  }finally{await rm(base,{recursive:true,force:true});}
 });
