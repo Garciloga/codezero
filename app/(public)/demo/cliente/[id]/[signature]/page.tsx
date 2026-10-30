@@ -20,10 +20,11 @@ export default async function SharedClientDemo({ params }: {
   const { data, error } = await createAdminSupabase()
     .rpc("claim_client_demo_visit", { p_id: id })
     .maybeSingle();
-  if (error || !data) notFound();
+  const visit = data as { link_label: string; link_expires_at: string } | null;
+  if (error || !visit) notFound();
   return <div>
     <section role="note" style={{background:"#0c3d32",color:"#e9fff4",padding:"12px 22px",textAlign:"center",fontSize:13}}>
-      <strong>Recorrido de demostración</strong> · {data.link_label} · Disponible hasta {new Date(data.link_expires_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
+      <strong>Recorrido de demostración</strong> · {visit.link_label} · Disponible hasta {new Date(visit.link_expires_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
       <span style={{display:"block",fontSize:12,opacity:.85}}>Datos y operaciones simulados. No es una cuenta real ni genera cobros.</span>
     </section>
     <ClientDemoExperience />
