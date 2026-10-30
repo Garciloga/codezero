@@ -25,6 +25,7 @@ const objects=[];
 let uploaded=0;
 let completed=false;
 const dbPlain=process.env.GARCILOGA_BACKUP_DUMP_PATH;
+const sourceBundle=process.env.GARCILOGA_BACKUP_SOURCE_BUNDLE_PATH;
 const dbEnc=join(stage,'database.dump.enc');
 async function request(url,init={}){
  const response=await fetch(url,{...init,headers:{...headers,...(init.headers??{})},signal:AbortSignal.timeout(90000)});
@@ -87,6 +88,9 @@ async function enumerate(bucket,prefixPath='',depth=0){
 try{
  if(!dbPlain||!dbPlain.startsWith('/'))throw Error('DATABASE_DUMP_PATH_REQUIRED');
  const dbInfo=await stat(dbPlain);
+ if(!sourceBundle||!sourceBundle.startsWith('/'))throw Error('SOURCE_BUNDLE_PATH_REQUIRED');
+ const sourceInfo=await stat(sourceBundle);
+ used+=sourceInfo.size;
  used+=dbInfo.size;
  if(used>maxBytes)throw Error('DATABASE_BACKUP_EXCEEDS_SIZE_LIMIT');
  const dbSha=await sha256File(dbPlain);
@@ -98,6 +102,15 @@ try{
  finally{await rm(verify,{force:true});}
  await upload('database.dump.enc',dbEnc);
  await rm(dbPlain,{force:true});await rm(dbEnc,{force:true});
+ const sourceSha=await sha256File(sourceBundle);
+ const sourceEncrypted=join(stage,'source.bundle.enc');
+ const sourceEncSha=await encryptFile(sourceBundle,sourceEncrypted,process.env.GARCILOGA_BACKUP_KEY);
+ const sourceVerify=join(stage,'source-check.bundle');
+ try{if(await decryptFile(sourceEncrypted,sourceVerify,process.env.GARCILOGA_BACKUP_KEY)!==sourceSha)
+  throw Error('SOURCE_HASH_MISMATCH');}
+ finally{await rm(sourceVerify,{force:true});}
+ await upload('source.bundle.enc',sourceEncrypted);
+ await rm(sourceEncrypted,{force:true});await rm(sourceBundle,{force:true});
  const buckets=await (await request(base.origin+'/storage/v1/bucket')).json();
  if(!Array.isArray(buckets))throw Error('BUCKET_LIST_UNAVAILABLE');
  for(const bucket of buckets){
@@ -109,6 +122,7 @@ try{
   projectRef:'kwfzhpapvpdatdfwhouf',sourceCommit:process.env.GITHUB_SHA??null,
   schemas:['public','codezero_private','auth','storage','cron','net','realtime','supabase_migrations','vault'],
   database:{blobPath:'database.dump.enc',bytes:dbInfo.size,sha256:dbSha,encryptedSha256:dbEncryptedSha},
+  source:{blobPath:'source.bundle.enc',bytes:sourceInfo.size,sha256:sourceSha,encryptedSha256:sourceEncSha},
   buckets:buckets.map(x=>({id:x.id,name:x.name,public:x.public})),objects};
  const manifestPlain=join(stage,'manifest.json'),manifestEnc=join(stage,'manifest.enc');
  await writeFile(manifestPlain,JSON.stringify(manifest),{mode:0o600});
@@ -118,7 +132,7 @@ try{
  await rm(manifestEnc,{force:true});
  // Commit marker written last, and only after every upload and encryption check succeeded.
  const complete=Buffer.from(JSON.stringify({format:1,backupId,
-  createdAt:manifest.createdAt,databaseBytes:dbInfo.size,objectCount:objects.length,
+  createdAt:manifest.createdAt,databaseBytes:dbInfo.size,sourceBytes:sourceInfo.size,objectCount:objects.length,
   totalBytes:used,encryptedManifestSha256:manifestSha,encryptedObjects:uploaded}));
  const marker=await put(prefix+'/complete.json',complete,{
   access:'private',token:process.env.BLOB_READ_WRITE_TOKEN,
