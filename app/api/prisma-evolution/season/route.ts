@@ -7,11 +7,12 @@ function fail(error:unknown){const r=seasonFailureStatus(error instanceof Error?
 export async function GET(req:Request){
  if(!prismaSeasonsEnabled())return privateJson({error:'NOT_FOUND'},404);
  const params=new URL(req.url).searchParams,id=params.get('id');
- if([...params.keys()].some(k=>k!=='id')||!seasonId(id))return privateJson({error:'INVALID_REQUEST'},400);
+ const graph=params.get('view');
+ if([...params.keys()].some(k=>k!=='id'&&k!=='view')||!seasonId(id)||(graph!==null&&graph!=='graph'))return privateJson({error:'INVALID_REQUEST'},400);
  try{
   const s=await prismaSeasonSession();if(!s)return privateJson({error:'UNAUTHENTICATED'},401);
   if(!(await consumeRateLimit('prisma-season-read:'+s.actorId,60,600)).allowed)return privateJson({error:'RATE_LIMITED'},429);
-  return privateJson(await s.service.view(id,s.actorId));
+  return privateJson(graph?await s.service.graph(id,s.actorId):await s.service.view(id,s.actorId));
  }catch(error){return fail(error);}
 }
 export async function POST(req:Request){

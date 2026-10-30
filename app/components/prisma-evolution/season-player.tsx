@@ -2,6 +2,7 @@
 import {useEffect,useState} from 'react';
 import styles from './season-player.module.css';
 import ExplorationPanel from './exploration-panel';
+import CausalGraphView from './causal-graph-view';
 
 type Choice={id:string;label:string};
 type View={attemptId:string;revision:number;role:string;finishedChapters:{key:string;title:string}[];finishedArc:boolean;upcomingMonths:number[];
@@ -87,6 +88,7 @@ export default function SeasonPlayer(){
    </>}
    {error&&<p role="alert" className={styles.error}>{error}</p>}
   </section>
+  <CausalGraphView attemptId={view.attemptId} revision={view.revision}/>
   <ExplorationPanel key={view.attemptId+':'+view.finishedChapters.length} attemptId={view.attemptId} role={view.role} chapters={view.finishedChapters}/>
  </>;
 }

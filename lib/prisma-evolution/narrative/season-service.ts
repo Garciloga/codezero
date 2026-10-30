@@ -9,6 +9,7 @@ import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
 import {exploreChapter,reflect,replaySeason,semesterReview,yearReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
 import type {ChapterResolver} from './history.ts';
+import {projectCausalGraph} from '../causal-graph.ts';
 
 const SEMESTER_CHAPTERS = 18;
 const YEAR_CHAPTERS = 36;
@@ -70,6 +71,8 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
       return view(a);
     },
     async view(attemptId: string, actorId: string) { return view(await owned(attemptId, actorId)); },
+    /** Read-only causal history of decisions already made; owner only, no spoilers. */
+    async graph(attemptId: string, actorId: string) { return projectCausalGraph(replayAll(await owned(attemptId, actorId)), locale); },
     /** Read-only: never saves, never changes revision. */
     async explore(attemptId: string, actorId: string, chapterKey: string, asRole: NarrativeRole, commands: readonly Command[]) {
       if (commands.length > 50) throw new Error('INVALID_EXPLORATION');

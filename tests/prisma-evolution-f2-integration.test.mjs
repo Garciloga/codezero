@@ -68,10 +68,14 @@ test('route and page are gated off by default and reuse the existing personal se
   assert.match(page,/robots:\{index:false,follow:false\}/);
 });
 
-test('migration stays a draft: not under supabase/migrations, service_role only',()=>{
-  assert.ok(!readdirSync(new URL('../supabase/migrations',import.meta.url)).some(f=>f.includes('prisma_season')));
-  const sql=read('docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql');
-  assert.match(sql,/DO NOT auto-deploy/);
+// F4 promoted the reviewed draft to exactly one idempotent, versioned migration with a rollback.
+test('season migration: single versioned reconcile of the draft, service_role only',()=>{
+  const versioned=readdirSync(new URL('../supabase/migrations',import.meta.url)).filter(f=>f.includes('prisma_season'));
+  assert.deepEqual(versioned,['20261031080000_prisma_season_attempts.sql']);
+  assert.match(read('docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql'),/DO NOT auto-deploy/);
+  assert.ok(read('supabase/rollbacks/20261031080000_prisma_season_attempts.down.sql').includes('drop table if exists codezero_private.prisma_season_attempts'));
+  const sql=read('supabase/migrations/'+versioned[0]);
+  assert.match(sql,/create table if not exists codezero_private\.prisma_season_attempts/);
   assert.match(sql,/revoke all on codezero_private\.prisma_season_attempts from public,anon,authenticated;/);
   assert.match(sql,/grant execute on function public\.prisma_season_attempt_store\(uuid,text,text,bigint,jsonb\) to service_role;/);
   assert.match(sql,/revision=p_expected and \(p_attempt->>'revision'\)::bigint=p_expected\+1/);
