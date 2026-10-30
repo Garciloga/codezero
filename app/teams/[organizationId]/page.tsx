@@ -5,15 +5,18 @@ import LocalizedContent from '../../components/localization/server';
 import OrbitTeamHub from '../../components/experience/orbit-team-hub';
 import TeamPeerVisibilityControl from '../../components/experience/team-peer-visibility-control';
 import PeerProgressSection from '../../components/experience/peer-progress-section';
+import PresenceReport from '../../components/presence-report';
+import Link from 'next/link';
 import styles from '../../components/orbit-surface.module.css';
 
 /** Stable historical URL now hosts the module; child tools keep their routes. */
 export default async function TeamHome({params,searchParams}:{
- params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string}>;
+ params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;presencia?:string}>;
 }){
  const {organizationId}=await params;
  const d=await requireOrganization(organizationId,['owner','admin','manager','supervisor','learner']);
  const query=await searchParams;
+ const presenceDays=[7,30,90].includes(Number(query.presencia))?Number(query.presencia):30;
  const own=d.people.find(person=>person.user_id===d.user.id);
  const management=['owner','admin','manager','supervisor'].includes(d.own.role);
  let sharing:Awaited<ReturnType<typeof controllablePeerTeams>>=[];
@@ -24,5 +27,7 @@ export default async function TeamHome({params,searchParams}:{
  return <LocalizedContent><OrbitTeamHub organizationId={organizationId} organizationName={d.organization.name} role={d.own.role}
   own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
-  peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/></LocalizedContent>;
+  peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
+  {['owner','admin'].includes(d.own.role)&&<div className="wrap" style={{paddingBottom:24}}><nav aria-label="Periodo de conexión" style={{display:"flex",gap:10,flexWrap:"wrap"}}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
+  </LocalizedContent>;
 }

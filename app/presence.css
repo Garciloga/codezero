@@ -1,0 +1,9 @@
+/* User presence indicator · works on desktop and Android without changing brand imagery. */
+.vivo-avatar{position:relative;isolation:isolate}
+.vivo-avatar-presence{position:absolute;right:-2px;bottom:-2px;width:12px;height:12px;
+ border-radius:999px;background:#27d48a;border:2px solid var(--vivo-surface,#10231d);
+ box-shadow:0 0 0 1px rgba(9,83,52,.3),0 0 9px rgba(39,212,138,.45);
+ z-index:2;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.vivo-avatar-presence{transition:none}}
+
+.vivo-avatar[data-connected='true']{outline:2px solid #27d48a;outline-offset:2px}

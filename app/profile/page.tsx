@@ -5,16 +5,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import ProfilePhotoSettings from "../components/profile-photo-settings";
+import PresenceReport from "../components/presence-report";
 import AppearanceSettings from "../components/appearance-settings";
 import SignOutButton from "../components/signout-button";
 import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 
-type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string }> };
+type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string }> };
 
 export default async function ProfilePage({ searchParams }: PageProps) {
-  const { updated, avisos, correo } = await searchParams;
+  const { updated, avisos, correo, presencia } = await searchParams;
+  const presenceDays=[7,30,90].includes(Number(presencia))?Number(presencia):30;
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
   if (!user) redirect("/login");
@@ -127,6 +129,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         </section>
       </div>
 
+      {workspaceEnabled()&&<><nav aria-label="Periodo de tiempo de uso" style={{display:'flex',gap:10,marginTop:18}}>{[7,30,90].map(d=><Link key={d} prefetch={false} href={'/profile?presencia='+d} className="btn secondary" aria-current={d===presenceDays?'page':undefined}>{d} días</Link>)}</nav><PresenceReport actorId={user.id} days={presenceDays}/></>}
       <AppearanceSettings userId={user.id} initialPreference={appearance} syncEnabled={cloudAppearance} />
       {hasOrganization && <p><Link prefetch={false} className="btn secondary" href="/teams">Mis equipos y organigrama</Link></p>}
       <div className="card" style={{marginTop:18}}>
