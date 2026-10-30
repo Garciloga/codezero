@@ -120,3 +120,58 @@ export function localizationCoverage(season: readonly AuthoredChapter[], locale:
 export function chapterFingerprint(ch: AuthoredChapter): string {
   return contentHash({...ch, status: undefined});
 }
+
+export type PeriodProfile = Readonly<{
+  chapters: number;
+  decisions: number;
+  domains: Readonly<Record<string, number>>;
+  recoveryVisits: number;
+  delayedConsequences: number;
+  lessons: number;
+  averageConfidence: number;
+  guidedShare: number;
+}>;
+
+export type SemesterReview = Readonly<{
+  first: PeriodProfile;
+  second: PeriodProfile;
+  newDomains: readonly string[];
+  droppedDomains: readonly string[];
+  observations: readonly string[];
+}>;
+
+function profile(played: readonly ReplayedChapter[]): PeriodProfile {
+  const domains: Record<string, number> = {};
+  let decisions = 0, confidence = 0, guided = 0, delayed = 0, recovery = 0, lessons = 0;
+  for (const p of played) {
+    const recoveryNodes = new Set(p.chapter.nodes.filter(n => n.kind === 'recovery').map(n => n.id));
+    for (const e of p.state.events) {
+      decisions++; confidence += e.confidence; if (e.assistance === 'guided') guided++;
+      delayed += e.triggered.length; if (recoveryNodes.has(e.node)) recovery++;
+      for (const d of p.compiled.choices.get(e.node + ':' + e.choice)?.domains ?? []) domains[d] = (domains[d] ?? 0) + 1;
+    }
+    lessons += p.worldAfter.lessons.length - p.worldBefore.lessons.length;
+  }
+  return {chapters: played.length, decisions, domains, recoveryVisits: recovery, delayedConsequences: delayed, lessons,
+    averageConfidence: decisions ? Math.round(confidence / decisions) : 0, guidedShare: decisions ? Math.round((guided / decisions) * 100) / 100 : 0};
+}
+
+/**
+ * Evidence-based comparison of two periods of the same attempt (default: months
+ * 1–3 vs 4–6). Describes behaviour in the fictional case, never a grade of the person.
+ */
+export function semesterReview(played: readonly ReplayedChapter[], split = 9, end = 18): SemesterReview {
+  if (played.length < end) throw new Error('SEMESTER_INCOMPLETE');
+  const first = profile(played.slice(0, split)), second = profile(played.slice(split, end));
+  const newDomains = Object.keys(second.domains).filter(d => !first.domains[d]).sort();
+  const droppedDomains = Object.keys(first.domains).filter(d => !second.domains[d]).sort();
+  const observations: string[] = [];
+  if (second.lessons < first.lessons) observations.push('Generaste menos lecciones por error en el segundo trimestre (' + first.lessons + ' → ' + second.lessons + ').');
+  if (second.lessons > first.lessons) observations.push('El segundo trimestre trajo más errores con lección (' + first.lessons + ' → ' + second.lessons + '): revisa si los riesgos fueron mayores o si se repitió un patrón.');
+  if (second.delayedConsequences !== first.delayedConsequences) observations.push('Consecuencias diferidas: ' + first.delayedConsequences + ' → ' + second.delayedConsequences + '.');
+  if (Math.abs(second.averageConfidence - first.averageConfidence) >= 10) observations.push('Tu confianza promedio cambió de ' + first.averageConfidence + ' a ' + second.averageConfidence + '.');
+  for (const d of newDomains) observations.push('Empezaste a considerar la dimensión ' + d + '.');
+  for (const d of droppedDomains) observations.push('Dejaste de considerar la dimensión ' + d + '.');
+  if (!observations.length) observations.push('Tu forma de decidir fue estable entre trimestres; elige una dimensión para practicar a propósito.');
+  return {first, second, newDomains, droppedDomains, observations};
+}

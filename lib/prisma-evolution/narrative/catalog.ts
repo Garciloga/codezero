@@ -1,6 +1,6 @@
 /**
  * Editorial catalog: 12 monthly milestones with optional weekly experiences.
- * Months 1–6 are implemented (seasons 01–06). Months 7–12 are PLANNED content:
+ * Months 1–7 are implemented (seasons 01–07). Months 8–12 are PLANNED content:
  * they declare competencies, decisions, consequences and which hooks they
  * consume, but no playable scenario exists for them yet.
  *
@@ -59,12 +59,12 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
   m({month:6, title:'Dependencias cruzadas', status:'implemented', seasonId:'pe-s06-dependencias', chapterKeys:['pe-s06-c1','pe-s06-c2','pe-s06-c3'], legacyStage:'coordinate',
     competencies:['coordinación interáreas','negociación de alcance'], keyDecisions:['quién absorbe un retraso de un proveedor'], consequences:['relación con socio','fechas comprometidas'],
     consumesHooks:['m6-vendor-dependency','m6-automation-vendor'], roleFocus:{employee:'seguimiento', team_leader:'acuerdos', admin:'contratos'}, weekly:['Detroid cap. 13 · Dependencias','Detroid cap. 14 · Negociar alcance']}),
-  m({month:7, title:'Revisión semestral y reflexión', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
+  m({month:7, title:'Revisión semestral y reflexión', status:'implemented', seasonId:'pe-s07-semestre', chapterKeys:['pe-s07-c1','pe-s07-c2','pe-s07-c3'], legacyStage:'demonstrate',
     competencies:['autoevaluación','plan de desarrollo'], keyDecisions:['qué competencia priorizar el segundo semestre'], consequences:['ruta del semestre'],
     consumesHooks:[], roleFocus:{employee:'portafolio', team_leader:'conversaciones de desarrollo', admin:'calibración'}, weekly:['Detroid cap. 24 · Plan de desarrollo']}),
   m({month:8, title:'Explorar otro puesto', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'explore',
     competencies:['transferencia de criterio','empatía de rol'], keyDecisions:['jugar la temporada 1 desde otro puesto en modo exploración'], consequences:['comparación autorizada entre perspectivas'],
-    consumesHooks:[], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
+    consumesHooks:['m8-rotation-offer'], roleFocus:{employee:'como Team Leader', team_leader:'como administración', admin:'como primera línea'}, weekly:['Detroid cap. 19 · Intereses y evidencia','Detroid cap. 20 · Caso puente']}),
   m({month:9, title:'Crisis reputacional', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'consequences',
     competencies:['comunicación de crisis','priorización ética'], keyDecisions:['qué decir públicamente y cuándo'], consequences:['reputación de Nexo','clientes en riesgo'],
     consumesHooks:['m9-reputation-leak','m9-silent-errors','m9-partner-blame'], roleFocus:{employee:'atención en primera línea', team_leader:'contención', admin:'vocería'}, weekly:['Detroid cap. 18 · Cambiar el proceso']}),
@@ -76,7 +76,7 @@ export const MONTHLY_CATALOG: readonly MonthlyMilestone[] = Object.freeze([
     consumesHooks:['m11-control-fatigue'], roleFocus:{employee:'agente de cambio', team_leader:'patrocinio', admin:'gobierno'}, weekly:['Detroid cap. 12 · Verificar resultados']}),
   m({month:12, title:'Trayectoria integrada', status:'planned', seasonId:null, chapterKeys:[], legacyStage:'demonstrate',
     competencies:['integración','demostración de evolución'], keyDecisions:['caso nuevo que reúne a los personajes según el historial'], consequences:['cierre del año y comparación con el mes 1'],
-    consumesHooks:[], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
+    consumesHooks:['m12-stretch-goal'], roleFocus:{employee:'caso integrador', team_leader:'caso integrador', admin:'caso integrador'}, weekly:['Detroid cap. 22 · Proyecto integrador','Detroid cap. 23 · Caso nuevo']}),
 ]);
 
 /** Fingerprints of approved/published content; bump contentVersion to change text or logic. */
@@ -99,4 +99,7 @@ export const EDITORIAL_LOCK: Readonly<Record<string, Readonly<{version: number; 
   'pe-s06-c1': {version:1, fingerprint:'2facba79'},
   'pe-s06-c2': {version:1, fingerprint:'6d94bb21'},
   'pe-s06-c3': {version:1, fingerprint:'6134f6b7'},
+  'pe-s07-c1': {version:1, fingerprint:'c5da115c'},
+  'pe-s07-c2': {version:1, fingerprint:'860e0cac'},
+  'pe-s07-c3': {version:1, fingerprint:'01658a41'},
 });

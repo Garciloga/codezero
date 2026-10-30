@@ -104,6 +104,18 @@ Muestreo de pruebas: la selección de la muestra pasó de «uno de cada N» a un
 
 Siembra: `m9-partner-blame`, `m10-vendor-contract`.
 
+## 3c-quinquies. Temporada 7 «Revisión semestral» (mes 7, implementada y probada)
+
+| Capítulo | Se activa por historial | Variantes de puesto |
+|---|---|---|
+| C1 La conversación de desempeño | `blame-mirror` **exactamente** si la historia arrastra `blame_culture`; si no, `recognition` cuando hubo transparencia proactiva, autodenuncia o confianza reconstruida | — |
+| C2 Dar retroalimentación | — | empleado `peer`; TL `direct-report`; admin `leader-review` |
+| C3 Plan del segundo semestre | `close-gap` sólo si hubo una brecha concreta (patrón de culpa asumido, calidad frágil, hallazgo moderado) | — |
+
+`semesterReview()` compara los meses 1–3 con los 4–6 a partir de los intentos reproducidos: dimensiones consideradas, decisiones, recuperaciones, consecuencias diferidas, lecciones, confianza promedio y proporción de decisiones guiadas. Describe el caso, no califica a la persona. El servicio y la pantalla la muestran una sola vez, al cerrar el mes 6.
+
+Siembra: `m8-rotation-offer` (si se elige explorar otro puesto), `m12-stretch-goal`.
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -138,7 +150,7 @@ Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas
 
 ## 6. Catálogo editorial de 12 hitos mensuales
 
-Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 6 están implementados**; los meses 7–12 están planificados.
+Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave, consecuencias, ganchos que consume, foco por puesto y prácticas semanales (capítulos Detroid heredados). **Los meses 1 a 7 están implementados**; los meses 8–12 están planificados.
 
 | Mes | Hito | Etapa heredada | Estado |
 |---|---|---|---|
@@ -148,7 +160,7 @@ Definido en `catalog.ts` (`MONTHLY_CATALOG`) con competencias, decisiones clave,
 | 4 | Auditoría | consequences | implementado |
 | 5 | Calidad bajo escala | execute | implementado |
 | 6 | Dependencias cruzadas | coordinate | implementado |
-| 7 | Revisión semestral y reflexión | demonstrate | planificado |
+| 7 | Revisión semestral y reflexión | demonstrate | implementado |
 | 8 | Explorar otro puesto | explore | planificado |
 | 9 | Crisis reputacional | consequences | planificado |
 | 10 | Presupuesto del año siguiente | prioritize | planificado |
@@ -162,7 +174,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Aplicar la migración en QA, probar el flujo autenticado en navegador y Android, y enlazar `/detroid/temporadas` desde la navegación (hoy sólo por URL).
-- Contenido jugable de los meses 7–12.
+- Contenido jugable de los meses 8–12.
 - Traducción completa a `en`.
 - Modo exploración de otro puesto (mes 8) en UI.
 - Revisión editorial humana del texto de la temporada 1 (marcado `approved` a nivel de contrato técnico; requiere visto bueno editorial antes de `published`).
@@ -173,9 +185,9 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 |---|---|---|---|
 | Contrato narrativo + compilador sobre motor F1 | 15 % | implementado y probado | 15 % |
 | Temporada vertical (3 capítulos, rutas, eventos condicionales) | 20 % | implementado y probado | 20 % |
-| Reflexión + comparación autorizada | 8 % | implementado y probado | 8 % |
+| Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
 | Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
-| Contenido meses 2–12 | 30 % | meses 2–6 implementados y probados (5 de 11) | 14 % |
+| Contenido meses 2–12 | 30 % | meses 2–7 implementados y probados (6 de 11) | 16 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantalla, adaptador y migración en borrador; compilado y probado sin base real | 10 % |
-| **Total** | 100 % | | **78 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: **+3 %**) |
+| **Total** | 100 % | | **80 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: **+2 %**) |

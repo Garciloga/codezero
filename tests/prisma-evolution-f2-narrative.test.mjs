@@ -8,7 +8,7 @@ import {SEASON_02} from '../lib/prisma-evolution/narrative/season-02.ts';
 import {PRISMA_ARC} from '../lib/prisma-evolution/narrative/arc.ts';
 import {createSeasonService,memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {PERSONAS} from '../lib/prisma-evolution/narrative/cast.ts';
-import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts';
+import {chapterFingerprint,compareAttempts,localizationCoverage,reflect,replaySeason,semesterReview} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 import {EDITORIAL_LOCK,MONTHLY_CATALOG} from '../lib/prisma-evolution/narrative/catalog.ts';
 
 const ROLES=['employee','team_leader','admin'];
@@ -158,7 +158,7 @@ test('editorial lock: approved content cannot change without a version bump',()=
 
 test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   assert.deepEqual(MONTHLY_CATALOG.map(m=>m.month),[1,2,3,4,5,6,7,8,9,10,11,12]);
-  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6]);
+  assert.deepEqual(MONTHLY_CATALOG.filter(m=>m.status==='implemented').map(m=>m.month),[1,2,3,4,5,6,7]);
   assert.deepEqual(MONTHLY_CATALOG.flatMap(m=>m.chapterKeys),PRISMA_ARC.map(c=>c.key));
   for(const m of MONTHLY_CATALOG){
     assert.equal(m.status==='planned',m.chapterKeys.length===0);
@@ -243,7 +243,7 @@ test('season 3 consumes month-1/2 hooks and leaves only later-month hooks pendin
   for(const n of ['pe-s03-c1:due','pe-s03-c1:roadmap-ask','pe-s03-c1:config-break','pe-s03-c2:expansion-offer','pe-s03-c2:win-back','pe-s03-c2:steady'])
     assert.ok(all.some(r=>r.visited.includes(n)),'never reached '+n);
   for(const r of all){
-    assert.ok(r.world.hooks.every(h=>h.month>=7),'unresolved past hook '+r.world.hooks.map(h=>h.id));
+    assert.ok(r.world.hooks.every(h=>h.month>=8),'unresolved past hook '+r.world.hooks.map(h=>h.id));
     // Integration was promised in month 1 iff the due date arrives in month 3.
     const promised=r.runs[0].commands.some(c=>c.choice==='full-scope');
     assert.equal(r.visited.includes('pe-s03-c1:due'),promised);
@@ -353,4 +353,36 @@ test('season 6: vendor outage exactly for histories that delegated to Vela',()=>
     const delegated=r.runs[i3].commands.some(c=>c.choice==='scope-integration')||r.runs[i5].commands.some(c=>['approve-tool','pilot'].includes(c.choice)&&r.visited.includes('pe-s05-c2:pilot-result'));
     assert.equal(r.visited.includes('pe-s06-c1:vendor-down'),delegated);
   }
+});
+
+test('season 7: the semester review is built from the accumulated record',()=>{
+  const all=ROLES.flatMap(role=>ARC[role].map(r=>({role,r})));
+  const i7=PRISMA_ARC.findIndex(c=>c.key==='pe-s07-c1');
+  for(const n of ['pe-s07-c1:blame-mirror','pe-s07-c1:recognition','pe-s07-c2:peer','pe-s07-c2:direct-report','pe-s07-c2:leader-review'])
+    assert.ok(all.some(({r})=>r.visited.includes(n)),'never reached '+n);
+  for(const {role,r} of all.slice(0,400)){
+    const before=replaySeason(PRISMA_ARC,{attemptId:'p',role,experience:'practiced',comparisonAuthorized:false,runs:r.runs.slice(0,i7)}).at(-1).worldAfter;
+    assert.equal(r.visited.includes('pe-s07-c1:blame-mirror'),before.flags.includes('blame_culture'));
+  }
+});
+
+test('semester review compares months 1–3 with 4–6 from replayed evidence only',()=>{
+  const {role,r}={role:'team_leader',r:ARC.team_leader[7]};
+  const played=replaySeason(PRISMA_ARC,{attemptId:'s',role,experience:'practiced',comparisonAuthorized:false,runs:r.runs});
+  const review=semesterReview(played);
+  assert.equal(review.first.chapters,9);
+  assert.equal(review.second.chapters,9);
+  assert.ok(review.first.decisions>0&&review.second.decisions>0);
+  assert.ok(review.observations.length>=1);
+  assert.throws(()=>semesterReview(played.slice(0,10)),/SEMESTER_INCOMPLETE/);
+  // Same inputs, same review: no hidden state.
+  assert.deepEqual(semesterReview(replaySeason(PRISMA_ARC,{attemptId:'s2',role,experience:'practiced',comparisonAuthorized:false,runs:r.runs})),review);
+});
+
+test('service surfaces the semester review exactly when month 6 closes',async()=>{
+  const svc=createSeasonService(PRISMA_ARC,memoryRepository());
+  let v=await svc.start({attemptId:'att-sem',actorId:'u',role:'employee',experience:'practiced'});
+  const seen=[];let n=0;
+  while(!v.finishedArc){const r=await svc.decide('att-sem','u',v.revision,cmdFor(v,n++));if(r.semester)seen.push(r.chapter.key);v=r;}
+  assert.deepEqual(seen,['pe-s07-c1']);
 });
