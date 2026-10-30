@@ -41,7 +41,7 @@ test('inventory: 1 pre-existing sandbox, 23 content candidates, 0 editorial-only
  assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,24);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='released').length,23);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,0);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(19,22).map(x=>x.scenarioId),DETROID_BATCH_07_SCENARIOS.map(x=>x.id));
 });

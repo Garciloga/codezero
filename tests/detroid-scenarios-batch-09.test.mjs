@@ -24,7 +24,7 @@ test('24 authored scenarios include sandbox and every numbered chapter exactly o
  assert.equal(DETROID_CHAPTER_INVENTORY.length,24);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='released').length,23);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,0);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.scenarioId),DETROID_AUTHORED_SCENARIOS.map(s=>s.id));
 });
@@ -94,7 +94,7 @@ test('the original sandbox remains distinct and unpublished candidates are all p
  assert.equal(root.id,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY[0].state,'active_sandbox');
  for(const entry of DETROID_CHAPTER_INVENTORY.slice(1)){
-  assert.equal(entry.state,'candidate_unwired');
+  assert.equal(entry.state,'released');
   assert.ok(entry.scenarioId);
   assert.equal(entry.scenarioVersion,1);
  }

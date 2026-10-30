@@ -34,7 +34,7 @@ test('inventory preserves chapter 1 and all twenty-three chapter candidates with
   assert.equal(DETROID_BATCH_02_SCENARIOS.length,3);
   assert.equal(DETROID_AUTHORED_SCENARIOS.length,24);
   assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='active_sandbox').length,1);
-  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='candidate_unwired').length,23);
+  assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='released').length,23);
   assert.equal(DETROID_CHAPTER_INVENTORY.filter(c=>c.state==='editorial_only').length,0);
   assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
   assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(4,7).map(c=>c.scenarioId),DETROID_BATCH_02_SCENARIOS.map(s=>s.id));

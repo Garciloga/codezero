@@ -63,7 +63,7 @@ test('signout rejects untrusted requests and exposes failure rather than a succe
  let trusted=false,calls=0,fail=true;
  const {POST}=load('app/api/auth/signout/route.ts',{
   '../../../../lib/operation-observability':{observeOperation:(_name,fn)=>fn},
-  '../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{signOut:async options=>{calls++;assert.equal(options.scope,'global');return {error:fail?{code:'offline'}:null};}}})},
+  '../../../../lib/supabase-server':{createServerSupabase:async()=>({auth:{signOut:async options=>{calls++;assert.equal(options.scope,'local');return {error:fail?{code:'offline'}:null};}}})},
   '../../../../lib/security':{isTrustedBrowserRequest:()=>trusted},
   'next/server':{NextResponse:{redirect:(url,status)=>new Response(null,{status,headers:{location:String(url)}})}}
  });

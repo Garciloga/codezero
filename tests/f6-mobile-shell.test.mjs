@@ -29,14 +29,18 @@ test('language stays available in the disclosure menu with a distinct form contr
   assert.match(locale,/htmlFor=\{id\}/);
   assert.match(locale,/id=\{id\}/);
 });
-test('five bottom tabs preserve accessible names, disabled-module fallbacks and native insets',()=>{
+test('five bottom slots (four tabs + docked Support) preserve accessible names, disabled-module fallbacks and native insets',()=>{
   const html=renderMobileTabs();
-  assert.equal((html.match(/<a /g)??[]).length,5);
-  for(const path of ['/inicio?vista=alumno','/practicar','/pasaporte','/community','/profile'])assert.ok(html.includes('href="'+path+'"'));
-  for(const label of ['Inicio','Practicar','Mi ruta','Comunidad','Ajustes'])assert.ok(html.includes('aria-label="'+label+'"'));
+  // Orbit X (#297/#305): four navigation links; the fifth slot is owned by the docked SupportLauncher.
+  assert.equal((html.match(/<a /g)??[]).length,4);
+  assert.match(html,/class="gx-support-dock-slot"/);
+  for(const path of ['/inicio?vista=alumno','/practicar','/pasaporte','/community'])assert.ok(html.includes('href="'+path+'"'));
+  for(const label of ['Inicio','Practicar','Mi ruta','Comunidad'])assert.ok(html.includes('aria-label="'+label+'"'));
   const override=read('../app/inicio-legibility-20261024.css');
   assert.match(override,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.ok(layout.indexOf('inicio-legibility-20261024.css')>layout.indexOf('f6-mobile-shell-20261022.css'));
-  assert.match(css,/min-height:57px/);
-  assert.match(css,/data-native-insets="true"/);
+  // Touch targets stay ≥44px; insets come from env() for every Android client (#297).
+  assert.match(css,/\.garciloga-mobile-tabs a \{[^}]*min-height:60px/);
+  assert.match(css,/padding-bottom:calc\(5px \+ env\(safe-area-inset-bottom,0px\)\)/);
+  assert.doesNotMatch(css,/data-native-insets="true"/);
 });

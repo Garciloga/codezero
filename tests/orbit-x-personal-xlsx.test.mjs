@@ -57,8 +57,10 @@ test('CSV remains the default and uses the exact same authorized row projection'
  const response=await personalReportResponse(url('?periodo=30'),async()=>report);
  assert.equal(response.status,200);
  assert.match(response.headers.get('content-type'),/text\/csv/);
- const text=await response.text();
+ // Compare bytes: Response.text() drops the UTF-8 BOM that Excel needs.
+ const text=new TextDecoder('utf-8',{ignoreBOM:true}).decode(await response.arrayBuffer());
  assert.equal(text,personalAnalyticsCsv(report));
+ assert.ok(text.startsWith('\uFEFF'));
  assert.ok(!text.includes('DO_NOT_EXPORT')&&!text.includes('FORBIDDEN_USER_ID'));
  assert.deepEqual(personalAnalyticsRows(report)[0],['Garciloga · informe personal autorizado']);
 });

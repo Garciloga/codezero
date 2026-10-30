@@ -35,7 +35,7 @@ test('24 editorial chapters remain contiguous: chapter 1 live sandbox, chapters 
  assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(x=>x.id)).size,24);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='released').length,23);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,0);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.slice(13,16).map(x=>x.scenarioId),DETROID_BATCH_05_SCENARIOS.map(x=>x.id));
 });

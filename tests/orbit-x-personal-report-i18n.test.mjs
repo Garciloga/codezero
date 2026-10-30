@@ -64,7 +64,7 @@ for(const locale of locales)test('personal CSV and XLSX respect session language
   assert.equal(response.status,200);
   assert.equal(response.headers.get('cache-control'),'private, no-store, max-age=0');
   if(format==='csv'){
-   assert.equal(await response.text(),csv);
+   assert.equal(new TextDecoder('utf-8',{ignoreBOM:true}).decode(await response.arrayBuffer()),csv);
   }else{
    const parts=unzip(await response.arrayBuffer());
    const workbook=parts['xl/workbook.xml'],sheet=parts['xl/worksheets/sheet1.xml'];

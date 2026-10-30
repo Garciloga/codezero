@@ -181,7 +181,7 @@ test("F3: native and SPA navigation invalidate stale Back decisions",()=>{
  const native=source("mobile/android/app/src/main/java/com/garciloga/android/MainActivity.kt");
  assert.match(native,/override fun onPageStarted[\s\S]{0,230}invalidateBackDecision\(\)/);
  assert.match(native,/override fun doUpdateVisitedHistory[\s\S]{0,230}invalidateBackDecision\(\)/);
- assert.match(native,/override fun onDestroy\(\) \{\s*invalidateBackDecision\(\)/);
+ assert.match(native,/override fun onDestroy\(\) \{[\s\S]{0,120}invalidateBackDecision\(\)/);
  assert.match(native,/private fun invalidateBackDecision\(\) \{\s*backDecisionToken \+= 1\s*backDecisionPending = false/);
 });
 

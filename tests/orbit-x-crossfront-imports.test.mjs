@@ -28,7 +28,7 @@ test('resolution covers TS, JSX, CSS, JSON, index and bundler JS-to-TS conventio
  assert.ok(importCandidates(file,'./tree-zoom').includes('app/components/detroid/experience/tree-zoom.ts'));
  assert.deepEqual(importCandidates(file,'./decision-tree.module.css'),['app/components/detroid/experience/decision-tree.module.css']);
  assert.ok(importCandidates(file,'./old-module.js').includes('app/components/detroid/experience/old-module.ts'));
- assert.ok(importCandidates(file,'../../../lib/detroid/retrospective').includes('lib/detroid/retrospective.ts'));
+ assert.ok(importCandidates(file,'../../../../lib/detroid/retrospective').includes('lib/detroid/retrospective.ts'));
  assert.ok(importCandidates(file,'./components').includes('app/components/detroid/experience/components/index.tsx'));
  assert.deepEqual(importCandidates(file,'../../../../../outside'),[],'never inspect paths outside repository');
 });

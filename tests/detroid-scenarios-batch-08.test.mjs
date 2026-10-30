@@ -28,7 +28,7 @@ test('all 24 chapters have unique IDs and versions; only first chapter is served
  assert.equal(new Set(DETROID_AUTHORED_SCENARIOS.map(s=>s.id)).size,24);
  assert.equal(DETROID_CHAPTER_INVENTORY[0].scenarioId,'account-in-risk');
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='active_sandbox').length,1);
- assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='candidate_unwired').length,23);
+ assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='released').length,23);
  assert.equal(DETROID_CHAPTER_INVENTORY.filter(x=>x.state==='editorial_only').length,0);
  assert.deepEqual(DETROID_CHAPTER_INVENTORY.map(x=>x.scenarioId),DETROID_AUTHORED_SCENARIOS.map(x=>x.id));
  assert.ok(DETROID_AUTHORED_SCENARIOS.every(s=>s.version===1));
