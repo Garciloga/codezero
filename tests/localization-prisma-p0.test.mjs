@@ -45,14 +45,18 @@ test('approved rubric proposals are reachable while isolated proposals retain un
  const reachable=runtimeReachable('.',files);assert.equal(reachable.has('lib/detroid/chapter-rubrics.ts'),true);assert.equal(reachable.has('lib/detroid/approved-chapter-rubrics.ts'),true);
 });
 test('Prisma and upgrade routes select their section; translated examples keep identifiers and multiline records',()=>{
- for(const route of ['/detroid','/detroid/gestion','/detroid/capitulos','/p0/upgrade'])assert.equal(messageSection(route),'prisma');
+ for(const route of ['/detroid','/p0/upgrade'])assert.equal(messageSection(route),'prisma');
+ for(const group of ['academia','capitulos','conversaciones','experiencia','gestion','laboratorio','misiones','studio','temporadas']){
+  assert.equal(messageSection('/detroid/'+group),'prisma-'+group);
+  assert.equal(messageSection('/detroid/'+group+'/nested'),'prisma-'+group);
+ }
  const spanish='actor-1|Coordinación|Comprobar alcance y capacidad\nactor-2|Operaciones|Verificar resultados y riesgos';
  for(const locale of ['en','pt','fr']){
   const dict=JSON.parse(read('lib/localization/'+locale+'-complete.json')),t=translator(dict);
   assert.notEqual(t('Laboratorio corporativo'),'Laboratorio corporativo');assert.notEqual(t('No pudimos confirmar la operación. Reintentar conserva la misma solicitud.'),'No pudimos confirmar la operación. Reintentar conserva la misma solicitud.');
   const example=t(spanish).split('\n');assert.equal(example.length,2);assert.equal(example[0].split('|')[0],'actor-1');assert.equal(example[1].split('|')[0],'actor-2');
   assert.ok(!JSON.stringify(dict).includes('Aster Fabricación'));
-  assert.match(read('scripts/localization-sections.mjs'),/prisma:\['app\/detroid','app\/p0'\]/);
+  assert.match(read('scripts/localization-sections.mjs'),/prisma:\['app\/detroid\/page\.tsx','app\/p0'\]/);
  }
 });
 
