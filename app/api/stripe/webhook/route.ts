@@ -172,6 +172,14 @@ async function handlePOST(req: Request) {
           .eq("id", userId).eq("status","active").is("deleted_at",null);
 
         if (error) throw error;
+        // Record the discount redemption only from a verified, paid Stripe session.
+        const reservationId = session.metadata?.p0_discount_reservation_id;
+        if (reservationId) {
+          const { error: captureError } = await admin.rpc("p0_discount_capture_checkout", {
+            p_reservation_id: reservationId, p_user: userId, p_checkout_session_id: session.id,
+          });
+          if (captureError) throw captureError;
+        }
       }
     }
 
