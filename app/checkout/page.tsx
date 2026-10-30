@@ -3,7 +3,7 @@ import LocalizedContent from "../components/localization/client";
 
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {monthlyAmount,type BillingCurrency} from '../../lib/billing-currency';
 
 const labels: Record<string, string> = {
@@ -26,6 +26,23 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [paymentAuthorization, setPaymentAuthorization] = useState(false);
+  const requestId=useRef<string|null>(null);
+  const [discount,setDiscount]=useState<{percentOff:number;subtotalCents:number;discountCents:number;totalCents:number;currency:string}|null>(null);
+  useEffect(()=>{
+    const controller=new AbortController();
+    requestId.current=null;setDiscount(null);
+    if(annual||!['starter','pro'].includes(plan))return ()=>controller.abort();
+    const params=new URLSearchParams({plan,currency});
+    void fetch('/api/p0/discount-preview?'+params,{credentials:'same-origin',cache:'no-store',signal:controller.signal})
+      .then(async res=>res.ok?res.json():null)
+      .then(result=>{
+        if(!controller.signal.aborted&&result?.eligible===true&&
+           Number.isSafeInteger(result.subtotalCents)&&Number.isSafeInteger(result.discountCents)&&
+           Number.isSafeInteger(result.totalCents)&&result.currency===currency)
+          setDiscount({percentOff:result.percentOff,subtotalCents:result.subtotalCents,discountCents:result.discountCents,totalCents:result.totalCents,currency});
+      }).catch(()=>{});
+    return ()=>controller.abort();
+  },[plan,annual,currency]);
 
   async function startCheckout() {
     if (!paymentAuthorization) {
@@ -37,10 +54,11 @@ export default function CheckoutPage() {
     setError("");
 
     try {
+      if(!requestId.current)requestId.current=crypto.randomUUID();
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, paymentAuthorization: true, interval: annual ? "year" : "month", currency }),
+        body: JSON.stringify({ plan, paymentAuthorization: true, interval: annual ? "year" : "month", currency, checkoutRequestId:requestId.current }),
       });
 
       const data = await response.json();
@@ -52,6 +70,9 @@ export default function CheckoutPage() {
           setError("Inicia sesión antes de contratar un plan.");
         } else if (data.error === "PRICE_NOT_CONFIGURED" && annual) {
           setError("El pago anual no está disponible por ahora. Puedes elegir el pago mensual.");
+        } else if(data.error==='DISCOUNT_NOT_AVAILABLE'||data.error==='DISCOUNT_COUPON_MISMATCH') {
+          requestId.current=null;
+          setError('No fue posible validar tu descuento autorizado. No se generó ningún cobro; vuelve a intentarlo o consulta a soporte.');
         } else if(data.error==='CURRENCY_NOT_AVAILABLE') {
           setError('Los pagos en esta moneda todavía no están disponibles.');
         } else {
@@ -86,6 +107,13 @@ export default function CheckoutPage() {
           : <div className="stat">{currency==='usd'&&plan!=='enterprise'?`${plan==='pro'?'Pro':'Starter'} · $${(monthlyAmount(plan==='pro'?'pro':'starter','usd')/100).toFixed(2)} USD/mes`:labels[plan] ?? labels.starter}</div>}
         <p>Moneda del cobro: {currency.toUpperCase()}. La renovación conserva la moneda de tu suscripción.</p>
 
+        {discount&&<section className="card" role="status" aria-label="Descuento autorizado">
+          <h2>Descuento autorizado por Garciloga: {discount.percentOff}%</h2>
+          <p>Precio mensual: <strong>{(discount.subtotalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
+          <p>Descuento de la primera mensualidad: <strong>−{(discount.discountCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
+          <p>Estimación de primer pago: <strong>{(discount.totalCents/100).toLocaleString('es-MX',{style:'currency',currency:currency.toUpperCase()})}</strong></p>
+          <p className="muted">Solo para la primera factura. El monto final se confirma en Stripe antes de pagar. Las renovaciones posteriores conservan el precio normal.</p>
+        </section>}
         <p className="muted">
           La suscripción se gestionará mediante Stripe.
         </p>
