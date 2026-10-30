@@ -41,3 +41,6 @@ Se amplió el corpus sintético a 36 escenarios: 16 rutas, 2 estados, 6 artícul
 El laboratorio ahora comprueba los artículos que `getNaraConversationTurn` realmente enseña, en lugar de contar un artículo que solo aparece entre los candidatos de búsqueda. `tests/nara-learning-evidence.test.mjs` y la nueva prueba del límite de tarjetas se ejecutan en `npm run test:nara`.
 
 **Gate pendiente:** pruebas Node reales, TypeScript, build y QA E2E autenticada en dos empresas. Sin cambios de producción ni uso de IA pagada.
+
+## Reducción de coincidencias genéricas
+La búsqueda de Nara ahora descarta como única evidencia palabras demasiado generales: `ticket`, `soporte`, `consulta` y `caso`. Un tema extraño con esas palabras no debe mostrar una guía irrelevante; los términos específicos como `abrir`, `responder` y `corregir` mantienen el acceso a las respuestas aprobadas. Esta mejora no constituye comprensión semántica y no sustituye evaluación humana.

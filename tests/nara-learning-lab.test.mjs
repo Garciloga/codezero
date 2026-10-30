@@ -59,3 +59,12 @@ test('A ranked article hidden behind the two-card limit is not a successful answ
    article:'Incidencia navegador alfa'},faqs);
  assert.equal(shown.passed,true);
 });
+
+test('Nara does not claim reviewed knowledge from generic ticket jargon alone',()=>{
+ for(const prompt of ['Tengo un ticket sobre el planeta Saturno','Una consulta ajena sobre un cometa verde']){
+  const r=naraLabResponseContract(prompt);
+  assert.equal(r.hasAnswer,false,prompt);
+  assert.equal(r.needsHumanReview,true,prompt);
+  assert.equal(r.evidenceCount,0,prompt);
+ }
+});
