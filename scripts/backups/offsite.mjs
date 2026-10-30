@@ -24,7 +24,7 @@ let used=0;
 const objects=[];
 let uploaded=0;
 let completed=false;
-const dbPlain=join(stage,'database.dump');
+const dbPlain=process.env.GARCILOGA_BACKUP_DUMP_PATH;
 const dbEnc=join(stage,'database.dump.enc');
 async function request(url,init={}){
  const response=await fetch(url,{...init,headers:{...headers,...(init.headers??{})},signal:AbortSignal.timeout(90000)});
@@ -85,6 +85,7 @@ async function enumerate(bucket,prefixPath='',depth=0){
  }
 }
 try{
+ if(!dbPlain||!dbPlain.startsWith('/'))throw Error('DATABASE_DUMP_PATH_REQUIRED');
  const dbInfo=await stat(dbPlain);
  used+=dbInfo.size;
  if(used>maxBytes)throw Error('DATABASE_BACKUP_EXCEEDS_SIZE_LIMIT');
