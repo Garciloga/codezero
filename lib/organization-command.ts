@@ -4,7 +4,7 @@ import {dashboardAvailability} from './dashboard-availability.ts';
 import {assignedProgressSummary} from './home-dashboard.ts';
 export type CommandSkill={key:string;name:string;level:number;expected:number|null;count:number};
 export type CommandPerson={id:string;name:string;role:Member['role'];position:string|null;parentId:string|null;outsideParent:boolean;depth:number|null;cycle:boolean;teamIds:string[];targetTitle?:string|null;learningRoute?:string|null;href:string|null;completed:number|null;total:number|null;percent:number|null;skills:CommandSkill[]|null};
-export type OrganizationCommand={organizationId:string;name:string;readAt:string;period:'all'|'30'|'90';people:CommandPerson[];teams:{id:string;name:string}[];errors:string[]};
+export type OrganizationCommand={organizationId:string;name:string;readAt:string;period:'all'|'30'|'90';viewerId?:string;viewerRole?:Member['role'];people:CommandPerson[];teams:{id:string;name:string}[];errors:string[]};
 /** Traverse only the authorized set. Cycles remain marked; no hierarchy is repaired or reparented. */
 export function commandHierarchy(members:readonly Pick<Member,'user_id'|'reports_to'>[]){
  const byId=new Map(members.map(m=>[m.user_id,m])),depths=new Map<string,number|null>();
@@ -31,7 +31,7 @@ export function organizationCommandData({org,name,viewer,role,directory,people,i
  const teamIds=new Set(insights.teams.map(t=>t.id));
  const personTeams=new Map<string,Set<string>>();for(const m of teamMembers)if(allowed.has(m.user_id)&&teamIds.has(m.team_id)){if(!personTeams.has(m.user_id))personTeams.set(m.user_id,new Set());personTeams.get(m.user_id)!.add(m.team_id);}
  const granted=new Set(grantError?[]:grants.map(g=>g.team_id));
- const out:OrganizationCommand={organizationId:org,name,readAt:insights.readAt,period,people:roster.map(p=>{
+ const out:OrganizationCommand={organizationId:org,name,readAt:insights.readAt,period,viewerId:viewer,viewerRole:role,people:roster.map(p=>{
   const row=rows.get(p.user_id),h=hierarchy.get(p.user_id)!;
   return {id:p.user_id,name:p.display_name,role:p.role,position:p.job_title??null,parentId:h.parentId,outsideParent:h.outsideParent,depth:h.depth,cycle:h.cycle,teamIds:[...(personTeams.get(p.user_id)??[])],targetTitle:careers.get(p.user_id)?.career_target_title??null,learningRoute:careers.get(p.user_id)?.learning_route_title??null,href:['owner','admin'].includes(role)||p.user_id===viewer||p.reports_to===viewer||[...(personTeams.get(p.user_id)??[])].some(id=>granted.has(id))?'/teams/'+encodeURIComponent(org)+'/person/'+encodeURIComponent(p.user_id):null,completed:available.progress&&row?row.completed:null,total:available.progress&&row?row.total:null,percent:available.progress&&row?row.percent:null,skills:available.evidence&&row?row.competencies.map(c=>({key:c.key,name:c.name,level:c.level,expected:c.expected,count:c.count})):null};
  }),teams:[],errors:[...insights.errors,...(grantError?['grants']:[]),...(careerError?['career-target']:[])]};
@@ -47,8 +47,8 @@ export function commandSummary(people:readonly CommandPerson[]){
 }
 export function commandScene(people:readonly CommandPerson[],spatial=false){
  const min=people.length?Math.min(...people.map(p=>p.depth??0)):0,levels=new Map<number,number>();
- const positions=people.map(person=>{const depth=person.depth??0,index=levels.get(depth)??0;levels.set(depth,index+1);return {id:person.id,x:24+index*220,y:24+(depth-min)*220,z:spatial?(depth-min)*24:0};});
+ const positions=people.map(person=>{const depth=person.depth??0,index=levels.get(depth)??0;levels.set(depth,index+1);return {id:person.id,x:24+index*256,y:24+(depth-min)*224,z:spatial?(depth-min)*24:0};});
  const byId=new Map(positions.map(p=>[p.id,p]));
- const edges=people.flatMap(person=>{const a=person.parentId?byId.get(person.parentId):null,b=byId.get(person.id);if(!a||!b||person.cycle)return [];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;return [{id:a.id+':'+b.id,x:a.x+95,y:a.y+90,z:a.z,length:Math.hypot(dx,dy,dz),rotateZ:Math.atan2(dy,dx),rotateY:-Math.atan2(dz,Math.hypot(dx,dy))}];});
- return {positions,edges,width:Math.max(350,...positions.map(p=>p.x+215)),height:Math.max(300,...positions.map(p=>p.y+205))};
+ const edges=people.flatMap(person=>{const a=person.parentId?byId.get(person.parentId):null,b=byId.get(person.id);if(!a||!b||person.cycle)return [];const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;return [{id:a.id+':'+b.id,x:a.x+112,y:a.y+150,z:a.z,length:Math.hypot(dx,dy,dz),rotateZ:Math.atan2(dy,dx),rotateY:-Math.atan2(dz,Math.hypot(dx,dy))}];});
+ return {positions,edges,width:Math.max(350,...positions.map(p=>p.x+250)),height:Math.max(300,...positions.map(p=>p.y+215))};
 }
