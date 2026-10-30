@@ -110,6 +110,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         <span aria-hidden="true" className="g26-mobile-resume-arrow">→</span>
       </Link>
     </section>
+    <Link prefetch={false} href="/descargas" className="g26-mobile-resume" aria-label="Instalar Garciloga en Android desde el navegador"><span className="g26-mobile-resume-symbol"><LineIcon kind="download" size={24}/></span><span><small>Garciloga en Android</small><strong>Instala Garciloga en tu teléfono</strong><span>Acceso web instalable, con modo claro y oscuro.</span></span><span aria-hidden="true" className="g26-mobile-resume-arrow">→</span></Link>
     <nav className="g26-mobile-bottom-nav" aria-label="Accesos rápidos de Garciloga">
       {navigation.map((item,index)=><Link prefetch={false} key={item.href} href={item.href}
         aria-current={index===0?"page":undefined}>
