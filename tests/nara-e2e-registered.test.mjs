@@ -21,3 +21,14 @@ test('Nara browser QA is registered in release and review configs',()=>{
  assert.ok(packageJson.scripts['test:nara'].includes('tests/nara-e2e-registered.test.mjs'));
  assert.ok(packageJson.scripts['test:nara:e2e'].includes('playwright.release.config.mjs'));
 });
+
+test('Nara browser QA covers secret blocking, anonymous consent and narrow mobile controls',()=>{
+ const spec=read('tests/e2e/nara-handoff.spec.mjs');
+ assert.match(spec,/Nara blocks a secret before conversation or ticket prefill/);
+ assert.match(spec,/No se ha añadido este mensaje/);
+ assert.match(spec,/Anonymous visitors can ask Nara but cannot stage a support ticket/);
+ assert.match(spec,/Iniciar sesión para abrir ticket/);
+ assert.match(spec,/narrow Android viewport/);
+ assert.match(spec,/setViewportSize\(\{width:360,height:780\}\)/);
+ assert.match(spec,/toBeGreaterThanOrEqual\(44\)/);
+});

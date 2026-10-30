@@ -57,3 +57,6 @@ Se añadió comprobación de regresión al conjunto de pruebas `test:nara`. La e
 Se añadió `tests/e2e/nara-handoff.spec.mjs` a las configuraciones Playwright de release y review. En PC, Android y emulación iPhone las pruebas deberán iniciar sesión únicamente contra `release-fixture-server.mjs`, recorrer Nara → formulario de tickets, verificar que no se cree un ticket automáticamente, que el borrador se use una sola vez y que otro usuario no lo recupere.
 
 `npm run test:nara:e2e` ejecuta la suite cuando exista un navegador disponible; las comprobaciones de integración se registran en `tests/nara-e2e-registered.test.mjs`. **No se marca PASS de navegador todavía:** este entorno carece del checkout local y la rama no tiene preview de Vercel; GitHub Actions sigue fallando sin ejecutar sus pasos.
+
+## QA UI negativa y móvil
+Las pruebas browser con identidades sintéticas ahora también cubren rechazo de secretos antes de crear una conversación, usuario anónimo sin autorización de traspaso y dimensiones táctiles de la interfaz a 360 px. Son casos versionados, **sin ejecutar todavía** por ausencia de runner disponible. No se leen ni almacenan contraseñas reales ni se crean tickets de clientes.
