@@ -8,6 +8,14 @@ import { isTrustedBrowserRequest } from "../../../../lib/security";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { basePriceId, parseBillingInterval, type PaidPlan } from "../../../../lib/billing-interval";
 import { parseBillingCurrency, monthlyAmount, monthlyPriceId, usdBillingConfigured } from '../../../../lib/billing-currency';
+import { createAdminSupabase } from '../../../../lib/admin';
+import { workspaceSandboxEnabled, isUuid } from '../../../../lib/workspace-sandbox';
+import { eligibleDiscount } from '../../../../lib/p0/discount-eligibility-server';
+import { assertApprovedCoupon } from '../../../../lib/p0/commercial-policy.mjs';
+
+// Discounted checkout stays off unless explicitly enabled in a sandbox with a Stripe Test key.
+const discountCheckoutEnabled = (key: string) =>
+  workspaceSandboxEnabled() && process.env.GARCILOGA_P0_DISCOUNT_CHECKOUT === '1' && key.startsWith('sk_test_');
 
 export async function POST(req: Request) {
   if (!isTrustedBrowserRequest(req)) {
@@ -45,7 +53,7 @@ export async function POST(req: Request) {
     );
   }
 
-  let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown; currency?: unknown };
+  let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown; currency?: unknown; checkoutRequestId?: unknown };
 
   try {
     const parsed=await boundedJson(req,8192);
@@ -107,7 +115,34 @@ export async function POST(req: Request) {
   const approvedPrice=await stripe.prices.retrieve(price);
   const expected=monthlyAmount(plan as PaidPlan,currency);
   if(!approvedPrice.active||approvedPrice.currency!==currency||approvedPrice.billing_scheme!=='per_unit'||approvedPrice.transform_quantity||!approvedPrice.recurring||approvedPrice.recurring.usage_type!=='licensed'||approvedPrice.recurring.interval!==interval||approvedPrice.recurring.interval_count!==1||(interval==='month'&&approvedPrice.unit_amount!==expected))return NextResponse.json({error:'PRICE_CONFIGURATION_MISMATCH'},{status:409});
-  const session = await stripe.checkout.sessions.create({
+  // The browser never sends a price, percentage or coupon: the grant is selected and
+  // reserved on the server, and only a once-only coupon matching it reaches Stripe.
+  let discount: { grantId: string; couponId: string; reservationId: string; requestId: string } | null = null;
+  if (discountCheckoutEnabled(stripeSecretKey) && interval === 'month') {
+    const eligibility = await eligibleDiscount(createAdminSupabase(), supabase, user.id, plan as PaidPlan);
+    if (!eligibility.ok) return NextResponse.json({ error: eligibility.error }, { status: eligibility.status });
+    if (eligibility.discount) {
+      if (!isUuid(payload.checkoutRequestId)) return NextResponse.json({ error: 'CHECKOUT_REQUEST_ID_REQUIRED' }, { status: 400 });
+      const selected = eligibility.discount;
+      try {
+        assertApprovedCoupon(selected, await stripe.coupons.retrieve(selected.couponId) as never);
+      } catch {
+        return NextResponse.json({ error: 'DISCOUNT_COUPON_MISMATCH' }, { status: 409 });
+      }
+      const { data: reservationId, error: reserveError } = await createAdminSupabase().rpc('p0_discount_reserve_checkout', {
+        p_actor: user.id, p_grant_id: selected.grantId, p_checkout_request_id: payload.checkoutRequestId, p_plan: plan,
+      });
+      if (reserveError || typeof reservationId !== 'string') return NextResponse.json({ error: 'DISCOUNT_NOT_AVAILABLE' }, { status: 409 });
+      discount = { grantId: selected.grantId, couponId: selected.couponId, reservationId, requestId: payload.checkoutRequestId as string };
+    }
+  }
+  const discountMetadata: Record<string, string> = discount
+    ? { p0_discount_grant_id: discount.grantId, p0_discount_reservation_id: discount.reservationId }
+    : {};
+
+  let session: Stripe.Checkout.Session;
+  try {
+  session = await stripe.checkout.sessions.create({
     integration_identifier: "codezero-base-" + Array.from({length:8},()=>String.fromCharCode(97+randomInt(26))).join(""),
     mode: "subscription",
     currency,
@@ -124,7 +159,9 @@ export async function POST(req: Request) {
       terms_version: "2026-10-06",
       payment_authorization_confirmed: "true",
       payment_authorization_confirmed_at: new Date().toISOString(),
+      ...discountMetadata,
     },
+    ...(discount ? { discounts: [{ coupon: discount.couponId }], expires_at: Math.floor(Date.now() / 1000) + 30 * 60 } : {}),
     subscription_data: {
       metadata: {
         user_id: user.id,
@@ -137,7 +174,11 @@ export async function POST(req: Request) {
     },
     success_url: `${appUrl}/dashboard?checkout=success`,
     cancel_url: `${appUrl}/pricing?checkout=cancelled`,
-  });
+  }, discount ? { idempotencyKey: 'p0-discount-checkout:' + discount.requestId } : undefined);
+  } catch (error) {
+    if (discount) await createAdminSupabase().rpc('p0_discount_release_checkout', { p_actor: user.id, p_checkout_request_id: discount.requestId });
+    throw error;
+  }
 
   return NextResponse.json({ url: session.url });
 }

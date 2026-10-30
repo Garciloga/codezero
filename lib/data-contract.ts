@@ -37,6 +37,9 @@ const RULES:Rule[]=[
  {match:/^public\.(crm_.*|retention_alerts|client_data_requests)$/,c:{domain:'crm',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.(finance_mutations_v2|finance_stripe_sync_runs)$/,c:{domain:'finance',pii:'none',role:'log',retention:R.fiscal}},
  {match:/^public\.(finance_.*|finops_.*)$/,c:{domain:'finance',pii:'financial',role:'truth',retention:R.fiscal}},
+ // P0 commercial discounts (Pendiente 13): grants and reservations are billing truth; grant events are permanent audit.
+ {match:/^public\.p0_discount_grant_events$/,c:{domain:'billing',pii:'financial',role:'log',retention:R.audit}},
+ {match:/^public\.(p0_discount_grants|p0_discount_checkout_reservations)$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.(account_addons|account_cancellation_history|addon_billing_operations|stripe_webhook_events|usage_monthly)$|^public\.account_entitlements$/,c:{domain:'billing',pii:'financial',role:'truth',retention:R.fiscal}},
  {match:/^public\.(addons|plans)$/,c:{domain:'billing',pii:'none',role:'catalog',retention:R.catalog}},
  {match:/^public\.(mobile_devices|mobile_push_outbox|mobile_sync_mutations)$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
