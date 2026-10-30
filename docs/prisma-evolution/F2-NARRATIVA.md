@@ -195,11 +195,13 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 | Persistencia | `supabase-season-repository.ts` + `docs/prisma-evolution/migrations-draft/prisma_season_attempts.sql` | migración en **borrador**, fuera de `supabase/migrations`; sólo `service_role` |
 | Pantalla | `app/detroid/temporadas/` + `app/components/prisma-evolution/season-player.tsx` | perspectiva, experiencia, consentimiento de comparación, razón y confianza por decisión, reflexión al cerrar capítulo; objetivos táctiles de 48 px, una columna en móvil, tokens Orbit X |
 
-**Estado de la migración (2026-10-30):** aplicada en el proyecto Supabase **`garciloga-qa`** (registrada como `prisma_season_attempts`). **No** aplicada en producción (`codezero`). Verificado en QA:
+**Estado de la migración (2026-10-30):** aplicada en **`garciloga-qa`** y, por petición explícita del propietario, en producción **`codezero`**; en ambos queda registrada como `prisma_season_attempts`. La misma verificación pasó en los dos proyectos:
 - `anon` y `authenticated` no pueden ejecutar la función ni leer la tabla; sólo `service_role`; RLS activo.
 - Prueba funcional en transacción revertida: crear el intento, rechazar un duplicado, actualizar con la revisión esperada, rechazar una revisión obsoleta, leer, y que otro dueño no pueda leerlo. Pasó completa y la tabla quedó vacía.
 
-El SQL sigue en `migrations-draft/` y no en `supabase/migrations/`, para que ningún despliegue lo lleve a producción sin una decisión explícita.
+El SQL sigue en `migrations-draft/` y no en `supabase/migrations/`: ya está aplicado en ambos proyectos, y su guarda (`PRISMA_SEASON_SCHEMA_PREEXISTS`) haría fallar un despliegue que intentara aplicarlo otra vez. Si el equipo quiere el historial en `supabase/migrations/`, debe registrarlo como ya aplicado, no volver a ejecutarlo.
+
+La función de temporadas sigue **apagada** en la app mientras `CODEZERO_PRISMA_SEASONS` no valga `1`: la tabla existe en producción, pero nadie puede usarla todavía.
 
 La perspectiva elegida (empleado, Team Leader, administrador) es narrativa: no cambia permisos ni puesto real.
 Verificado: `tsc` sin errores en todo el repositorio, `next build` compila ambas rutas, pruebas con un RPC falso. **No verificado:** flujo autenticado en navegador y dispositivo Android.
