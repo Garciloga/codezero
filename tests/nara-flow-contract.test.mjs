@@ -101,7 +101,22 @@ test('Nara ticket tracking is owner-scoped, read-only and displays no private ti
   assert.match(help,/normalizeNaraTicketStatuses\(latestOwnedCases\?\.data \?\? \[\]\)/);
   assert.match(assistant,/ticketStatusesUnavailable/);
   assert.match(assistant,/Seguimiento de mis casos de soporte/);
-  assert.match(assistant,/statusQuestion=turns\.some\(isNaraTicketStatusQuestion\)/);
+  assert.match(assistant,/statusQuestion=isNaraTicketStatusQuestion\(turns\[0\]\?\?''\)/);
   assert.match(assistant,/href=\{\`\/help\/tickets\/\$\{ticket\.id\}\`\}/);
   assert.doesNotMatch(assistant,/ticket\.subject|ticket\.description|ticket\.user_id|createAdminSupabase/);
+});
+
+test('Nara offers authenticated, user-initiated status refresh without new mutation endpoints',()=>{
+  assert.match(assistant,/import \{useRouter\} from 'next\/navigation'/);
+  assert.match(assistant,/startRefresh\(\(\)=>router\.refresh\(\)\)/);
+  assert.match(assistant,/disabled=\{isRefreshing\}/);
+  assert.match(assistant,/aria-label="Actualizar el estado de mis tickets"/);
+  assert.doesNotMatch(assistant,/fetch\(|PATCH |POST |createAdminSupabase/);
+});
+test('Existing case status is terminal and never creates an extra support ticket',()=>{
+  assert.match(assistant,/completed=resolved\|\|statusQuestion\|\|turns\.length>=NARA_MAX_TURNS/);
+  assert.match(assistant,/!resolved&&!statusQuestion&&\(userId\?/);
+  assert.match(assistant,/!resolved&&!statusQuestion&&<button/);
+  assert.match(assistant,/statusQuestion\?null:createNaraCaseSummary\(turns\)/);
+  assert.match(assistant,/statusQuestion\?'Consulta de estado completada/);
 });

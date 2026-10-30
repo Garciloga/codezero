@@ -67,3 +67,11 @@
 - No existe mutación del estado desde Nara. Todos los cambios y respuestas se siguen tramitando por el soporte ya establecido.
 - QA verificado solo en lectura: 9 usuarios, 0 tickets, 0 mensajes, 0 FAQs. Las tablas tienen RLS activado, y la prueba multiusuario con tickets reales aún está pendiente.
 - Sin nuevos servicios, migraciones ni uso de modelos IA.
+
+
+## Séptimo corte: consulta directa de estados y actualización manual
+- Nara trata «¿Cómo va mi ticket?» como consulta **terminada**, sin sugerir crear otro ticket ni incluirla en el resumen de diagnóstico.
+- «Actualizar estados» ejecuta \`router.refresh()\` dentro de una transición del cliente para recuperar el mismo componente de servidor, sin un endpoint nuevo, sin escrituras y sin sondeos en segundo plano.
+- No se garantiza tiempo real: las etiquetas son el estado reportado por la lectura de la sesión y cambian tras solicitar la actualización.
+- El servidor sigue minimizando la consulta a \`id,status\`, \`user_id\` de la sesión, \`limit(3)\` y políticas RLS.
+- Pruebas de contrato para evitar que un seguimiento abra tickets nuevos.

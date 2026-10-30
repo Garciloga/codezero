@@ -91,3 +91,10 @@
 .caseList span{font-size:12px;font-weight:650}
 .ticketTracking :is(summary,a):focus-visible{outline:3px solid #21b98d;outline-offset:3px}
 @media(max-width:600px){.ticketTracking{padding:12px}.caseList li{align-items:flex-start}}
+
+.refreshCases{margin:6px 0 9px;min-height:42px;border-radius:10px;padding:9px 12px;
+ border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 35%,transparent);
+ color:var(--vivo-text,#142c26);background:color-mix(in srgb,var(--vivo-primary,#087d60) 8%,var(--vivo-surface,#fff));
+ font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.refreshCases:disabled{opacity:.65;cursor:progress}
+.ticketTracking .refreshCases:focus-visible{outline:3px solid #21b98d;outline-offset:3px}

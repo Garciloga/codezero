@@ -1,7 +1,8 @@
 'use client';
 
-import {useEffect, useMemo, useRef, useState, type FormEvent} from 'react';
+import {useEffect, useMemo, useRef, useState, useTransition, type FormEvent} from 'react';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
 import {type NaraFaq} from '../../lib/nara-guidance.mjs';
 import {getNaraConversationTurn,isNaraTicketStatusQuestion,NARA_MAX_TURNS} from '../../lib/nara-dialogue.mjs';
 import {type NaraTicketStatus} from '../../lib/nara-ticket-status.mjs';
@@ -20,6 +21,8 @@ import styles from './nara-assistant.module.css';
 type Props = {faqs: NaraFaq[];userId: string|null;ticketStatuses:NaraTicketStatus[];ticketStatusesUnavailable:boolean};
 
 export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatusesUnavailable}:Props){
+  const router=useRouter();
+  const [isRefreshing,startRefresh]=useTransition();
   const [question,setQuestion]=useState('');
   const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
@@ -27,10 +30,10 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
-  const summary=useMemo(()=>createNaraCaseSummary(turns),[turns]);
+  const statusQuestion=isNaraTicketStatusQuestion(turns[0]??'');
+  const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
   const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
-  const statusQuestion=turns.some(isNaraTicketStatusQuestion);
-  const completed=resolved||turns.length>=NARA_MAX_TURNS;
+  const completed=resolved||statusQuestion||turns.length>=NARA_MAX_TURNS;
   useEffect(()=>{
     if(focusAfterEdit&&!completed){
       questionInput.current?.focus();
@@ -40,8 +43,8 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   function ask(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
     const next=question.trim().slice(0,280);
-    if(!next || turns.length>=NARA_MAX_TURNS)return;
-    setTurns(old=>old.length>=NARA_MAX_TURNS?old:[...old,next]);
+    if(!next || completed)return;
+    setTurns(old=>old.length>=NARA_MAX_TURNS||isNaraTicketStatusQuestion(old[0]??'')?old:[...old,next]);
     setQuestion('');
   }
   function clearPendingDraft(){
@@ -112,7 +115,12 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     <details className={styles.ticketTracking} id="nara-ticket-tracking" open={statusQuestion}>
       <summary>Seguimiento de mis casos de soporte</summary>
       {userId ? <>
-        <p>Estos son los estados registrados al abrir esta página. Recarga para consultar cambios. Por privacidad, aquí no muestro asuntos ni mensajes.</p>
+        <p>Estos son los estados registrados en la última consulta. Puedes actualizarlos sin enviar una nueva conversación. Por privacidad, aquí no muestro asuntos ni mensajes.</p>
+        <button type="button" className={styles.refreshCases} disabled={isRefreshing}
+          onClick={()=>startRefresh(()=>router.refresh())}
+          aria-label="Actualizar el estado de mis tickets">
+          {isRefreshing?'Actualizando estados…':'Actualizar estados'}
+        </button>
         {ticketStatusesUnavailable ? <p role="status">No pude consultar tus casos en este momento. Puedes abrir tu historial completo.</p> :
           ticketStatuses.length>0 ? <ul className={styles.caseList}>
             {ticketStatuses.map(ticket=><li key={ticket.id}>
@@ -131,7 +139,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <div className={styles.starterButtons}>{STARTERS.map(item=><button key={item.label} type="button"
         className={styles.starter} onClick={()=>{setQuestion(item.question);questionInput.current?.focus()}}>{item.label}</button>)}</div>
     </div>}
-    {turns.length>0&&!resolved&&<div className={styles.progressInfo}>
+    {turns.length>0&&!resolved&&!statusQuestion&&<div className={styles.progressInfo}>
       <span>Diagnóstico guiado · {turns.length} de {NARA_MAX_TURNS} mensajes</span>
       <progress value={turns.length} max={NARA_MAX_TURNS} aria-label="Progreso del diagnóstico de Nara" />
     </div>}
@@ -165,8 +173,8 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <p>Usa «Corregir» en el resumen para quitar esos datos. Si necesitas soporte ahora, puedes abrir un ticket vacío.</p>
     </div>}
     {turns.length>0&&<div className={styles.actions}>
-      {!resolved&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}>Mi duda quedó resuelta</button>}
-      {!resolved&&(userId?(privacyWarnings.length>0?
+      {!resolved&&!statusQuestion&&<button type="button" className={styles.restart} onClick={()=>{setResolved(true);setQuestion('');clearPendingDraft()}}>Mi duda quedó resuelta</button>}
+      {!resolved&&!statusQuestion&&(userId?(privacyWarnings.length>0?
         <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={clearPendingDraft}>Abrir ticket vacío, sin copiar el chat</Link>:
         <Link prefetch={false} href="/help/tickets" className={styles.ticket} onClick={prepareTicket}>
           Preparar ticket con mi consulta
@@ -180,12 +188,12 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     </div>}
     <form onSubmit={ask} className={styles.form}>
       <label htmlFor="nara-question" className={styles.label}>
-        {latest?.question??'¿Qué te gustaría resolver?'}
+        {statusQuestion?'Consulta de estado completada: puedes actualizar los estados o iniciar otra consulta.':latest?.question??'¿Qué te gustaría resolver?'}
       </label>
       <div className={styles.inputRow}>
         <input ref={questionInput} id="nara-question" className={styles.input} type="text" value={question} maxLength={280}
           onChange={event=>setQuestion(event.target.value)} autoComplete="off" required
-          placeholder={resolved?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
+          placeholder={resolved||statusQuestion?'Inicia una nueva consulta':completed?'Prepara tu ticket o inicia otra consulta':'Escribe aquí tu respuesta'}
           disabled={completed} />
         <button type="submit" className={styles.submit} disabled={completed||!question.trim()}>Enviar</button>
       </div>

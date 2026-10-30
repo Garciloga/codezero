@@ -40,3 +40,11 @@ test('Nara understands a request to check ticket status without claiming a ticke
  assert.equal(turn.routing,null);
  assert.doesNotMatch(turn.response,/tu caso está abierto|el ticket ya se creó/);
 });
+
+test('Ticket-state conversations do not fabricate another support diagnosis',()=>{
+ const result=getNaraConversationTurn(['¿Cómo va mi ticket?'],[]);
+ assert.equal(result.complete,true);
+ assert.match(result.response,/No cambio estados/);
+ assert.match(result.question,/historial/);
+ assert.deepEqual(result.articles,[]);
+});
