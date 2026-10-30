@@ -14,7 +14,8 @@ import {PROFESSIONAL_ACTIVITIES} from '../../lib/professional-route-content';
 import {ROLE_WORKFLOWS} from '../../lib/career-role-workflows';
 import {createServerSupabase} from '../../lib/supabase-server';
 import type {JobProfile} from '../../lib/competency-matrix';
-import {careerLive,evolutionCareerEnabled} from '../../lib/evolution/career-live';
+import {activePlanGoals,careerLive,evolutionCareerEnabled,type PlanGoalView} from '../../lib/evolution/career-live';
+import type {DevelopmentPlan} from '../../lib/development-plan';
 import {summarizeEvidenceClasses,EVIDENCE_CLASS_ORDER} from '../../lib/evolution/evidence-classes';
 import {conversationEnabled} from '../../lib/prisma-conversation/model';
 import {skillproofLinksEnabled} from '../../lib/evolution/skillproof/proofs';
@@ -39,12 +40,14 @@ export default async function CareerLivePage({searchParams}:{searchParams:Promis
  const session=await roleTrainingSession();if(!session||session.user.id!==account.user.id)redirect('/login');
  const {locale}=await localeContext(),t=careerLiveCopy(locale),names=competencyProvenanceCopy(locale).names;
  const org=account.organization?.organization_id??null,now=new Date();
- let view=null,proof=null,failed=false,noPosition=false,noTargets=false,targets:JobProfile[]=[];
+ let view=null,proof=null,failed=false,noPosition=false,noTargets=false,targets:JobProfile[]=[],goals:PlanGoalView[]=[];
  try{
   // Owner-only: canonical reader (RLS, membership) and the published catalog port. No admin client.
   const person=await readTrainingPerson(session,account.user.id,org,now);
   if(person){
    const certificates=await (await createServerSupabase()).from('certificates').select('id',{count:'exact',head:true}).eq('user_id',account.user.id);
+   if(org){const plans=await (await createServerSupabase()).from('learning_development_plans').select('id,organization_id,user_id,proposed_by,goals,due_at,state,revision,history,created_at,updated_at').eq('organization_id',org).eq('user_id',account.user.id).order('created_at',{ascending:false}).limit(10);
+    if(!plans.error)goals=activePlanGoals((plans.data??[]) as DevelopmentPlan[],account.user.id,person.summary,now);}
    proof=summarizeEvidenceClasses({evidence:person.evidence,completedSimulations:null,certificates:certificates.error?0:certificates.count??0});
    if(!person.profile)noPosition=true;
    else{
@@ -93,6 +96,10 @@ export default async function CareerLivePage({searchParams}:{searchParams:Promis
     <Link prefetch={false} key={a.positionKey} href={'/mi-carrera?goal='+encodeURIComponent(a.positionKey)} className={styles.card}>
      <strong>{positionTitle(a.positionKey)}</strong><small>{fill(t.covered,a.counts.covered,a.acquired.length+a.pending.length)}</small></Link>)}</div></section>}
   </>}
+  {goals.length>0&&<section className={styles.card}><h2>{t.agreedGoals}</h2><p className={styles.muted}>{t.agreedGoalsHint}</p>
+   <ul className={styles.gaps}>{goals.map(g=><li key={g.planId+g.key} data-state={g.met?'covered':'gap_with_evidence'}><span>{names[g.key]}</span>
+    <small>{fill(t.level,g.level,g.target)} · {g.met?t.goalMet:g.overdue?t.goalOverdue:t.goalOpen} · {new Intl.DateTimeFormat(locale,{dateStyle:'medium'}).format(new Date(g.dueAt))}</small>
+    {!g.met&&<Link prefetch={false} href={practice(g.activity)}>{findTrainingActivity(g.activity)?.title??g.activity}</Link>}</li>)}</ul></section>}
   {proof&&<section className={styles.card} aria-label={t.proof}><h2>{t.proof}</h2><p className={styles.muted}>{t.proofHint}</p>
    <dl className={styles.classes}>{EVIDENCE_CLASS_ORDER.map(c=><div key={c} data-class={c}><dt>{t.classes[c].label}</dt>
     <dd><strong>{proof.counts[c]===null?<Link prefetch={false} href="/detroid">{t.seePrisma}</Link>:proof.counts[c]}</strong><small>{t.classes[c].hint}</small></dd></div>)}</dl>

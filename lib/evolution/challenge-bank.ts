@@ -13,14 +13,17 @@ export type Challenge = {
   id: string; organization_id: string; title: string; brief: string; requirements: string; activity_key: string;
   competencies: CompetencyKey[]; max_participants: number; team_mode: boolean; status: ChallengeStatus; due_at: string | null; revision: number;
 };
-export type Participation = {challenge_id: string; user_id: string; team_label: string | null; status: ParticipantStatus};
+export const RECOGNITIONS = ['completed', 'quality_deliverable', 'collaboration', 'initiative'] as const;
+export type Recognition = typeof RECOGNITIONS[number];
+export type Participation = {challenge_id: string; user_id: string; team_label: string | null; status: ParticipantStatus; recognition?: Recognition | null};
 export type SaveInput = {id: string | null; revision: number; title: string; brief: string; requirements: string; activity: string;
   competencies: CompetencyKey[]; max: number; teamMode: boolean; due: string | null};
 export type ChallengeAction =
   | {action: 'save'; organizationId: string; input: SaveInput}
   | {action: 'open' | 'close'; organizationId: string; id: string; revision: number}
   | {action: 'invite'; organizationId: string; id: string; users: string[]; team: string | null}
-  | {action: 'respond'; organizationId: string; id: string; response: 'accepted' | 'declined' | 'withdrawn'};
+  | {action: 'respond'; organizationId: string; id: string; response: 'accepted' | 'declined' | 'withdrawn'}
+  | {action: 'recognize'; organizationId: string; id: string; user: string; recognition: Recognition};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ACTIVITY = /^[A-Za-z0-9_:-]{1,100}$/;
@@ -59,7 +62,19 @@ export function decodeChallengeForm(f: {get(k: string): unknown; getAll(k: strin
     const response = String(f.get('response'));
     return ['accepted', 'declined', 'withdrawn'].includes(response) ? {action, organizationId, id, response: response as 'accepted' | 'declined' | 'withdrawn'} : null;
   }
+  if (action === 'recognize') {
+    const user = String(f.get('user') ?? ''), recognition = String(f.get('recognition'));
+    return UUID.test(user) && (RECOGNITIONS as readonly string[]).includes(recognition) ? {action, organizationId, id, user, recognition: recognition as Recognition} : null;
+  }
   return null;
+}
+
+/** Delivery tracking from the existing practice pipeline (rows already filtered by RLS for the viewer). */
+export type DeliveryState = 'not_started' | 'submitted' | 'reviewed';
+export function deliveryState(userId: string, activityKey: string, submissions: readonly {user_id: string; activity_key: string}[],
+  reviewed: readonly {user_id: string; activity_key: string; review_source: string}[]): DeliveryState {
+  if (reviewed.some(r => r.user_id === userId && r.activity_key === activityKey && (r.review_source === 'manager' || r.review_source === 'admin'))) return 'reviewed';
+  return submissions.some(r => r.user_id === userId && r.activity_key === activityKey) ? 'submitted' : 'not_started';
 }
 
 /** RPC name + arguments; the actor always comes from the verified server session, never the form. */
@@ -72,6 +87,7 @@ export function challengeRpc(actorId: string, a: ChallengeAction): {fn: string; 
     case 'open': case 'close': return {fn: 'set_organization_challenge_status', args: {p_actor: actorId, p_org: a.organizationId, p_id: a.id, p_expected_revision: a.revision, p_status: a.action === 'open' ? 'open' : 'closed'}};
     case 'invite': return {fn: 'invite_organization_challenge', args: {p_actor: actorId, p_org: a.organizationId, p_id: a.id, p_users: a.users, p_team_label: a.team}};
     case 'respond': return {fn: 'respond_organization_challenge', args: {p_actor: actorId, p_org: a.organizationId, p_id: a.id, p_response: a.response}};
+    case 'recognize': return {fn: 'recognize_organization_challenge', args: {p_actor: actorId, p_org: a.organizationId, p_id: a.id, p_user: a.user, p_recognition: a.recognition}};
   }
 }
 

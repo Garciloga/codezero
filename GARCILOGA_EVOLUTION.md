@@ -109,6 +109,8 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `CODEZERO_EVOLUTION_MISSIONS` | `/detroid/misiones`, lectura `collaboration` | `prismaManagementEnabled` |
 | `CODEZERO_NARA_CAREER` | `/nara/desarrollo`, `/api/nara/desarrollo` | formación por puesto |
 | `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
+| `CODEZERO_PRISMA_CONVERSATION_SAVE` | intentos guardados | migración 20261102110000 |
+| `CODEZERO_EVOLUTION_SHARE` | compartir evolución, `/evolucion/[token]` | migración 20261102110000 |
 | `CODEZERO_SKILLPROOF_LINKS` | `/skillproof`, `/api/skillproof`, `/verificar/[token]` | migración 20261102100000 aplicada |
 
 ### Migraciones
@@ -128,7 +130,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 5. Conflicto previsto en `package.json` con Nara 0.2.
 6. Títulos de puestos/actividades del catálogo dependen de la traducción de `LocalizedContent`.
 7. `feat/garciloga-evolution-master` remota sin historia común: no fusionar; archivada con tag y PR #293 cerrado como reemplazado.
-9. `/verificar` es pública: expone el nombre visible y la organización del titular solo porque él creó el enlace; revisar con negocio si debe ser opcional.
+9. `/verificar` y `/evolucion` son públicas: muestran el nombre solo si el titular lo elige; `/verificar` muestra la organización.
 
 ## Rescate de PR #293 y SkillProof verificable (Frente 9 completo)
 
@@ -139,13 +141,22 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 - Centro de impacto: «antes y después» con `aggregateLearningImpact` de #293 (puntaje validado 90–180 días atrás frente a los últimos 90 días, mismas personas, k=5; puntos, no ROI).
 - QA: `npm run test:evolution:db` → 41/41 SkillProof en PostgreSQL local. Supabase QA (`garciloga-qa`): aplicada; 21 comprobaciones del flujo completo en transacciones revertidas, sin datos residuales. Un resultado inicial «valid tras revocar» resultó ser un artefacto de la prueba (función `STABLE` y revocación en la misma sentencia); en sentencias separadas da «revoked».
 
+## Cierre de pendientes (sin E2E; Nara queda pendiente por decisión del propietario)
+
+Migración `20261102110000_garciloga_evolution_followups.sql` + rollback (aplicada en Supabase QA; no en producción). QA local `scripts/evolution-followups-db-check.mjs` 33/33; QA en Supabase con usuarios reales y transacción revertida: todo según lo esperado, sin datos residuales.
+
+- F1 · Intentos guardados (`CODEZERO_PRISMA_CONVERSATION_SAVE=1`): tabla `prisma_conversation_attempts` solo del jugador (ni líderes ni admins la leen), guardado de solo-agregar (no se reescriben decisiones), intentos terminados inmutables, máximo 100. `/api/prisma/conversation/attempts` reproduce con el motor y guarda solo resultados derivados en servidor. UI: guardar, continuar, eliminar y comparar hasta 3 intentos guardados.
+- F6 · Compartir mi evolución (`CODEZERO_EVOLUTION_SHARE=1`): opcional, resumen de conteos calculado en servidor (sin organización, evidencias ni justificaciones), nombre solo si se elige, enlaces de 7/30/90 días revocables guardados como SHA-256. Página pública `/evolucion/[token]`.
+- F9 · `/verificar`: el titular decide si se muestra su nombre (por defecto no). Resuelve el riesgo abierto 9.
+- F10 · Reconocimientos de lista cerrada (completado, entregable de calidad, colaboración, iniciativa) por un líder independiente a participantes que aceptaron; seguimiento de entregas (sin entrega / entregado / revisado por una persona) desde el flujo de prácticas existente, con RLS.
+- F5 · Studio: abrir borradores guardados (versión) y añadir/quitar consecuencias diferidas en opciones nuevas, solo hacia escenas posteriores (misma regla que el servidor).
+- F2 · Mapa de calor por puesto o por equipo (una persona puede estar en varios equipos; grupos de menos de 5 ocultos) y exportación CSV del escenario simulado, marcada como proyección.
+- F3 · Mi carrera muestra los objetivos acordados del plan de desarrollo existente con su avance canónico, vencidos y actividad sugerida.
+- F8 · Repetición controlada: enlace a Gestión Prisma para crear una nueva asignación del mismo escenario publicado (el historial se conserva).
+- No se hizo: visualización 3D (no aporta sobre el mapa de calor 2D accesible; el encargo la pedía «cuando aporte valor»), E2E (excluidas por el propietario) e integración con Nara 0.2 (pendiente por decisión del propietario).
+
 ## Pendientes
-- F1: persistir intentos conversacionales (migración) y más conversaciones.
-- F2: visualización 3D, exportación de escenarios, comparación por equipo nombrado.
-- F3: integración con objetivos guardados del plan de desarrollo.
-- F5: abrir borradores guardados, crear consecuencias diferidas desde la UI, plantillas por empresa.
-- F6: compartir logros con control de privacidad.
+- F1: más conversaciones de contenido.
+- F5: plantillas aprobadas por empresa (hoy solo existe la global).
 - F7: integrar en el asistente de Nara 0.2 tras su fusión.
-- F8: repetición controlada desde la UI.
-- F10: reconocimientos y seguimiento de entregas por reto.
 - Global: E2E autenticado, capturas/bocetos PC y Android, aplicación de la migración en staging.

@@ -159,6 +159,35 @@ export function removeChoice(draft: StudioDraft, template: ApprovedScenarioTempl
   return next;
 }
 
+/** Rebuild an editable draft from a saved editorial version (GET kind=scenario). Never trusts it: diagnose() and the server re-validate. */
+export function draftFromSaved(content: unknown): StudioDraft | null {
+  const c = (content && typeof content === 'object' ? content : null) as Record<string, any> | null;
+  if (!c || !ID.test(String(c.id)) || !Number.isSafeInteger(c.version) || !c.template || !ID.test(String(c.template.id)) || !Number.isSafeInteger(c.template.version) ||
+    !c.scenario || !Array.isArray(c.scenario.nodes) || !Array.isArray(c.actors) || !Array.isArray(c.constraints) || !Array.isArray(c.rubrics) || !c.bindings) return null;
+  return clone({id: c.id, version: c.version, templateId: c.template.id, templateVersion: c.template.version, sourceDeclaration: 'synthetic' as const,
+    scenario: c.scenario, actors: c.actors, constraints: c.constraints, rubrics: c.rubrics,
+    bindings: {nodeActors: c.bindings.nodeActors ?? {}, choiceConstraints: c.bindings.choiceConstraints ?? {}}});
+}
+/** Scenes reachable after a choice: the only valid targets for a delayed consequence (same rule as the server). */
+export function delayedTargets(s: Scenario, next: string): string[] {
+  return [...reach(new Map(s.nodes.map(n => [n.id, n])), next)];
+}
+/** Add a delayed consequence to a NEW (non-template) choice. Template anchors keep their effects. */
+export function addDelayed(draft: StudioDraft, template: ApprovedScenarioTemplate, nodeId: string, choiceId: string, at: string, delta: Metrics): StudioDraft {
+  if (template.scenario.nodes.find(n => n.id === nodeId)?.choices.some(c => c.id === choiceId)) throw new Error('TEMPLATE_ANCHOR');
+  const next = clone(draft), choice = next.scenario.nodes.find(n => n.id === nodeId)?.choices.find(c => c.id === choiceId);
+  if (!choice || (choice.later?.length ?? 0) >= 8 || !delayedTargets(next.scenario, choice.next).includes(at)) throw new Error('INVALID_STUDIO_EDIT');
+  choice.later = [...(choice.later ?? []), {at, delta: {...delta}}];
+  return next;
+}
+export function removeDelayed(draft: StudioDraft, template: ApprovedScenarioTemplate, nodeId: string, choiceId: string, index: number): StudioDraft {
+  if (template.scenario.nodes.find(n => n.id === nodeId)?.choices.some(c => c.id === choiceId)) throw new Error('TEMPLATE_ANCHOR');
+  const next = clone(draft), choice = next.scenario.nodes.find(n => n.id === nodeId)?.choices.find(c => c.id === choiceId);
+  if (!choice?.later?.[index]) throw new Error('INVALID_STUDIO_EDIT');
+  choice.later = choice.later.filter((_, i) => i !== index);
+  return next;
+}
+
 /** Local preview through the canonical engine; never saved, never evidence. */
 export function preview(draft: StudioDraft, choices: readonly string[]) {
   const s = draft.scenario; validateScenario(s);

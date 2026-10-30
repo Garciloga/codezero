@@ -52,7 +52,7 @@ export const pgBytea = (b: Buffer) => '\\x' + b.toString('hex');
 export type ProofAction =
   | {action: 'request'; organizationId: string; competency: CompetencyKey; evidence: string[]}
   | {action: 'review'; proofId: string; revision: number; decision: 'approve' | 'reject' | 'revoke'; reason: ReviewReason}
-  | {action: 'link'; proofId: string; days: number}
+  | {action: 'link'; proofId: string; days: number; showHolder: boolean}
   | {action: 'revoke_link'; linkId: string};
 export function decodeProofForm(f: {get(k: string): unknown; getAll(k: string): unknown[]}): ProofAction | null {
   const action = String(f.get('action') ?? '');
@@ -68,7 +68,7 @@ export function decodeProofForm(f: {get(k: string): unknown; getAll(k: string): 
   }
   if (action === 'link') {
     const proofId = String(f.get('proof_id') ?? ''), days = Number(f.get('days'));
-    return UUID.test(proofId) && [7, 30, 90].includes(days) ? {action, proofId, days} : null;
+    return UUID.test(proofId) && [7, 30, 90].includes(days) ? {action, proofId, days, showHolder: f.get('show_holder') === 'on'} : null;
   }
   if (action === 'revoke_link') { const linkId = String(f.get('link_id') ?? ''); return UUID.test(linkId) ? {action, linkId} : null; }
   return null;
@@ -79,7 +79,7 @@ export function proofRpc(actorId: string, a: ProofAction, hash?: Buffer): {fn: s
     case 'request': return {fn: 'request_skillproof', args: {p_actor: actorId, p_org: a.organizationId, p_competency: a.competency, p_evidence: a.evidence}};
     case 'review': return {fn: 'review_skillproof', args: {p_actor: actorId, p_proof: a.proofId, p_expected_revision: a.revision, p_decision: a.decision, p_reason: a.reason}};
     case 'link': if (!hash || hash.length !== 32) throw new Error('INVALID_INPUT');
-      return {fn: 'create_skillproof_link', args: {p_actor: actorId, p_proof: a.proofId, p_token_hash: pgBytea(hash), p_days: a.days}};
+      return {fn: 'create_skillproof_link', args: {p_actor: actorId, p_proof: a.proofId, p_token_hash: pgBytea(hash), p_days: a.days, p_show_holder: a.showHolder}};
     case 'revoke_link': return {fn: 'revoke_skillproof_link', args: {p_actor: actorId, p_link: a.linkId}};
   }
 }

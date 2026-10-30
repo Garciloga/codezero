@@ -14,7 +14,7 @@ const ORG_ROLES = ['owner', 'admin'], LEADER_ROLES = ['manager', 'supervisor'];
  * teams (including read-only team grants). Learners get null and use their personal views.
  * The viewer is always excluded from the aggregate.
  */
-export async function loadImpactCenter(org: string, range: {fromMonth: string; toMonth: string}, now = new Date()) {
+export async function loadImpactCenter(org: string, range: {fromMonth: string; toMonth: string}, now = new Date(), groupBy: 'position' | 'team' = 'position') {
   const d = await organizationView(org, [...ORG_ROLES, ...LEADER_ROLES]);
   if (!d) return null;
   const role: ImpactRole = ORG_ROLES.includes(d.own.role) ? 'organization' : 'leader';
@@ -40,9 +40,20 @@ export async function loadImpactCenter(org: string, range: {fromMonth: string; t
     if (mates.error) throw Error('IMPACT_UNAVAILABLE');
     allowed = leaderScope(d.user.id, members.data ?? [], (mates.data ?? []).map(m => m.user_id));
   }
+  const teamsOf = new Map<string, string[]>();
+  if (groupBy === 'team') {
+    const [teamRows, links] = await Promise.all([
+      readWorkspacePages<{id: string; name: string}>((a, b) => d.supabase.from('organization_teams').select('id,name').eq('organization_id', org).order('name').range(a, b)),
+      readWorkspacePages<{team_id: string; user_id: string}>((a, b) => d.supabase.from('organization_team_members').select('team_id,user_id').eq('organization_id', org).order('team_id').order('user_id').range(a, b)),
+    ]);
+    if (teamRows.error || links.error) throw Error('IMPACT_UNAVAILABLE');
+    const name = new Map((teamRows.data ?? []).map(t => [t.id, t.name]));
+    for (const l of links.data ?? []) if (name.has(l.team_id)) teamsOf.set(l.user_id, [...(teamsOf.get(l.user_id) ?? []), name.get(l.team_id)!]);
+  }
   const latest = latestJobProfiles(profiles.data ?? []);
   const people: ImpactPerson[] = (members.data ?? []).filter(m => allowed.has(m.user_id))
-    .map(m => ({user_id: m.user_id, group: m.learning_position_key, profile: m.learning_position_key ? latest.get(m.learning_position_key) ?? null : null}));
+    .map(m => ({user_id: m.user_id, group: m.learning_position_key, ...(groupBy === 'team' ? {groups: teamsOf.get(m.user_id) ?? []} : {}),
+      profile: m.learning_position_key ? latest.get(m.learning_position_key) ?? null : null}));
   return {role, organizationName: d.organization?.name as string | undefined,
     view: impactCenter({people, evidence: history.data ?? [], ...range, now})};
 }

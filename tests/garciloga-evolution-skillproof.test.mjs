@@ -41,6 +41,8 @@ test('form decoding is strict; the actor always comes from the session', () => {
   const link = decodeProofForm(form([['action', 'link'], ['proof_id', R1], ['days', '30']]));
   assert.throws(() => proofRpc(ME, link), /INVALID_INPUT/);
   assert.equal(proofRpc(ME, link, newShareToken().hash).fn, 'create_skillproof_link');
+  assert.equal(proofRpc(ME, link, newShareToken().hash).args.p_show_holder, false, 'name hidden unless chosen');
+  assert.equal(decodeProofForm(form([['action', 'link'], ['proof_id', R1], ['days', '30'], ['show_holder', 'on']])).showHolder, true);
   assert.throws(() => proofRpc('x', link), /FORBIDDEN/);
   assert.equal(proofError('ERROR: PROOF_EXISTS'), 'PROOF_EXISTS'); assert.equal(proofError('?'), 'UNAVAILABLE');
 });

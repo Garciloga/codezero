@@ -55,7 +55,9 @@ export default async function SkillProofPage({searchParams}:{searchParams:Promis
   <section><h2 className={local.h2}>{t.mine}</h2>{mine.length?<div className={local.grid}>{mine.map(p=>{const ls=((links.data??[]) as Link[]).filter(l=>l.proof_id===p.id);return <article key={p.id} className={styles.card} data-status={p.status}>
    <div className={styles.row}><h2>{names[p.competency]??p.competency}</h2><span className={styles.badge}>{t.status[p.status]}</span></div>
    <p className={styles.muted}>{t.requested}: {date(p.requested_at)}{p.decided_at?` · ${t.decided}: ${date(p.decided_at)}`:''}</p>
-   {p.status==='approved'&&<div className={local.actions}>{[7,30,90].map(d=><Btn key={d} fields={{action:'link',proof_id:p.id,days:d}} label={`${t.share} · ${fill(t.days,d)}`}/>)}</div>}
+   {p.status==='approved'&&<form method="post" action="/api/skillproof" className={local.actions}><input type="hidden" name="action" value="link"/><input type="hidden" name="proof_id" value={p.id}/>
+    <select name="days" defaultValue="30" aria-label={t.expires}>{[7,30,90].map(d=><option key={d} value={d}>{fill(t.days,d)}</option>)}</select>
+    <label className={local.inline}><input type="checkbox" name="show_holder"/>{t.showHolder}</label><button type="submit">{t.share}</button></form>}
    {ls.length>0&&<><h3>{t.links}</h3><ul className={styles.support}>{ls.map(l=><li key={l.id}>{l.revoked_at?t.linkRevoked:Date.parse(l.expires_at)<=now?t.linkExpired:`${t.expires}: ${date(l.expires_at)}`}
     {!l.revoked_at&&Date.parse(l.expires_at)>now&&<Btn fields={{action:'revoke_link',link_id:l.id}} label={t.revokeLink}/>}</li>)}</ul></>}
   </article>;})}</div>:<p className={styles.muted}>{t.none}</p>}</section>

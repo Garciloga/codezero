@@ -50,14 +50,16 @@ test('trailing window and feature flag', () => {
   assert.equal(evolutionMonthlyEnabled({CODEZERO_EVOLUTION_MONTHLY: '1'}), true);
 });
 test('translation coverage: es/en/pt/fr share keys, non-empty, placeholders preserved', () => {
-  const es = monthlyEvolutionCopy('es');
+  const shape = v => v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, shape(x)])) : typeof v;
+  const strings = (v, p = '') => typeof v === 'string' ? [[p, v]] : Object.entries(v).flatMap(([k, x]) => strings(x, p + '.' + k));
+  const es = monthlyEvolutionCopy('es'), esMap = new Map(strings(es));
   for (const l of ['en', 'pt', 'fr']) {
     const c = monthlyEvolutionCopy(l);
-    assert.deepEqual(Object.keys(c).sort(), Object.keys(es).sort(), l);
-    for (const [k, v] of Object.entries(c)) {
-      assert.ok(v.trim(), l + '.' + k);
-      assert.deepEqual(v.match(/\{\d\}/g) ?? [], es[k].match(/\{\d\}/g) ?? [], l + '.' + k);
-      assert.doesNotMatch(v, /beta/i, l + '.' + k);
+    assert.deepEqual(shape(c), shape(es), l);
+    for (const [k, v] of strings(c)) {
+      assert.ok(v.trim(), l + k);
+      assert.deepEqual(v.match(/\{\d\}/g) ?? [], esMap.get(k).match(/\{\d\}/g) ?? [], l + k);
+      assert.doesNotMatch(v, /\bbeta\b/i, l + k);
     }
   }
   assert.equal(fill('Nivel {0} → {1}', 1, 2), 'Nivel 1 → 2');
@@ -67,5 +69,8 @@ test('page is flag-gated, owner-scoped and uses the canonical reader only', () =
   assert.match(src, /evolutionMonthlyEnabled\(\)/);
   assert.match(src, /readTrainingPerson\(session,account\.user\.id/);
   assert.match(src, /session\.user\.id!==account\.user\.id/);
-  assert.doesNotMatch(src, /createAdmin|service_role|\.from\(/);
+  assert.doesNotMatch(src, /createAdmin|service_role/);
+  // Only the owner's own share cards are read directly (RLS owner policy); evidence goes through the canonical reader.
+  assert.deepEqual(src.match(/\.from\('[a-z_]+'\)/g), [".from('evolution_share_cards')"]);
+  assert.match(src, /evolution_share_cards'\)\.select\('id,created_at,expires_at,revoked_at'\)\.eq\('user_id',account\.user\.id\)/);
 });

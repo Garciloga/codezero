@@ -11,12 +11,16 @@ import {localeContext} from '../../lib/localization/server';
 import {LANGUAGE_TAGS} from '../../lib/localization/shared';
 import {monthlyEvolutionCopy,fill} from '../../lib/localization/monthly-evolution';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
+import {evolutionShareEnabled} from '../../lib/evolution/share-card';
+import {createServerSupabase} from '../../lib/supabase-server';
+import ShareToken from '../skillproof/share-token';
 import styles from './page.module.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi evolución · Garciloga',robots:{index:false,follow:false}};
 
-export default async function MonthlyEvolutionPage(){
+export default async function MonthlyEvolutionPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const params=await searchParams;
  if(!evolutionMonthlyEnabled()||!roleTrainingEnabled())notFound();
  const account=await accountNavigation();if(!account)redirect('/login');
  const session=await roleTrainingSession();if(!session||session.user.id!==account.user.id)redirect('/login');
@@ -31,6 +35,10 @@ export default async function MonthlyEvolutionPage(){
  const monthName=(m:string)=>new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
  const practice='/role-training'+(org?'?organization_id='+encodeURIComponent(org):'');
  const months=view?[...view.months].reverse():[];
+ const sharing=evolutionShareEnabled();
+ // Own cards only (RLS owner policy).
+ const cards=sharing?((await (await createServerSupabase()).from('evolution_share_cards').select('id,created_at,expires_at,revoked_at').eq('user_id',account.user.id).order('created_at',{ascending:false}).limit(20)).data??[]):[];
+ const shareNote=params.share_error?(params.share_error==='limit'?t.shareLimit:t.shareError):null;
  return <main className={`wrap ${styles.page}`} lang={locale}>
   <header className={styles.hero}>
    <p className={styles.eyebrow}>{t.eyebrow}</p>
@@ -64,6 +72,17 @@ export default async function MonthlyEvolutionPage(){
     <Link className="btn" href={practice}>{t.nextCta}</Link>
    </section>}
   </>}
+  {sharing&&view&&view.year.evidenceCount>0&&<section className={styles.next}>
+   <ShareToken title={t.shareNew} hint={t.shareNewHint} copy={t.copy} path="/evolucion/"/>
+   <h2>{t.share}</h2><p className={styles.muted}>{t.shareHint}</p>
+   {shareNote&&<p role="alert" className={styles.notice}>{shareNote}</p>}
+   <form method="post" action="/api/evolucion/compartir" className={styles.shareForm}><input type="hidden" name="action" value="create"/>
+    <label><input type="checkbox" name="show_name"/> {t.shareName}</label>
+    <select name="days" defaultValue="30" aria-label={fill(t.days,'')}>{[7,30,90].map(d=><option key={d} value={d}>{fill(t.days,d)}</option>)}</select>
+    <button className="btn" type="submit">{t.shareCreate}</button></form>
+   {cards.length>0&&<><h3>{t.shareLinks}</h3><ul className={styles.changes}>{cards.map(c=><li key={c.id}>{c.revoked_at?t.shareRevoked:Date.parse(c.expires_at)<=Date.now()?t.shareExpired:`${t.shareExpires}: ${new Intl.DateTimeFormat(lang,{dateStyle:'medium'}).format(new Date(c.expires_at))}`}
+    {!c.revoked_at&&Date.parse(c.expires_at)>Date.now()&&<form method="post" action="/api/evolucion/compartir" style={{display:'inline',marginInlineStart:8}}><input type="hidden" name="action" value="revoke"/><input type="hidden" name="id" value={c.id}/><button type="submit">{t.shareRevoke}</button></form>}</li>)}</ul></>}
+  </section>}
   <nav className={styles.links}>
    {[...(evolutionCareerEnabled()?[{href:'/mi-carrera',label:t.career,icon:'navigate'}]:[]),{href:'/competencies',label:t.skills,icon:'competency'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/detroid',label:t.prisma,icon:'progress'}].map(i=>
     <Link prefetch={false} key={i.href} href={i.href}><LineIcon kind={i.icon}/><span>{i.label}</span></Link>)}

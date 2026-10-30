@@ -1,4 +1,5 @@
-import type {CompetencyKey} from '../competency-matrix.ts';
+import type {CompetencyKey, competencyProfile} from '../competency-matrix.ts';
+import {goalProgress, type DevelopmentPlan} from '../development-plan.ts';
 import type {PositionRoutesProjection, PositionRoute, RouteCompetencyState} from '../detroid/position-routes.ts';
 
 /**
@@ -53,4 +54,19 @@ export function careerLive(projection: PositionRoutesProjection, goalKey: string
 
 export function evolutionCareerEnabled(env: Record<string, string | undefined> = process.env) {
   return env.CODEZERO_EVOLUTION_CAREER === '1';
+}
+
+/**
+ * Garciloga Evolution · Frente 3 · goals already agreed in the existing development plan
+ * (learning_development_plans + goalProgress). Read-only; progress uses the canonical summary.
+ */
+export type PlanGoalView = {planId: string; key: CompetencyKey; target: number; level: number; met: boolean; activity: string; dueAt: string; overdue: boolean; state: DevelopmentPlan['state']};
+export function activePlanGoals(plans: readonly DevelopmentPlan[], userId: string, summary: ReturnType<typeof competencyProfile>, now = new Date()): PlanGoalView[] {
+  return plans.filter(p => p.user_id === userId && p.state !== 'commented')
+    .sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 3)
+    .flatMap(p => p.goals.map(g => {
+      const pr = goalProgress(g, summary);
+      return {planId: p.id, key: g.key as CompetencyKey, target: g.target, level: pr.level, met: pr.met, activity: g.activity, dueAt: p.due_at,
+        overdue: !pr.met && Date.parse(p.due_at) < now.getTime(), state: p.state};
+    }));
 }

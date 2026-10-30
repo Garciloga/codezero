@@ -86,3 +86,11 @@ test('page is flag-gated, owner-scoped, user-session only, with explicit disclai
   assert.match(src, /t\.disclaimer/);
   assert.ok(MATRIX_REVISION);
 });
+test('F3: agreed development-plan goals use canonical progress; commented plans and other people excluded', async () => {
+  const {activePlanGoals} = await import('../lib/evolution/career-live.ts');
+  const plan = (id, extra) => ({id, organization_id: 'o', user_id: USER, proposed_by: 'lead', goals: [{key: 'communication', target: 3, baseline: 0, activity: 'x'}, {key: 'negotiation', target: 3, baseline: 0, activity: 'y'}],
+    due_at: '2026-10-01T00:00:00Z', state: 'accepted', revision: 1, history: [], created_at: '2026-09-01T00:00:00Z', updated_at: '2026-09-01T00:00:00Z', ...extra});
+  const summary = competencyProfile(evidence, current, NOW);
+  const goals = activePlanGoals([plan('p1'), plan('p2', {state: 'commented'}), plan('p3', {user_id: 'other'})], USER, summary, NOW);
+  assert.deepEqual(goals.map(g => [g.planId, g.key, g.met, g.overdue]), [['p1', 'communication', true, false], ['p1', 'negotiation', false, true]]);
+});

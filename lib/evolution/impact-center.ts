@@ -17,7 +17,8 @@ const KEYS = Object.keys(COMPETENCIES) as CompetencyKey[];
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 function fail(code: string): never { throw new Error(code); }
 
-export type ImpactPerson = {user_id: string; group: string | null; profile: JobProfile | null};
+/** `groups` (e.g. several team names) overrides `group` (e.g. position) for the heat map; a person may be in several. */
+export type ImpactPerson = {user_id: string; group: string | null; groups?: string[]; profile: JobProfile | null};
 export type CoverageCell = {key: CompetencyKey; expectedPeople: number; meeting: number} | {key: CompetencyKey; suppressed: true};
 export type GroupRow = {group: string; size: number | null; cells: CoverageCell[]};
 export type MonthStat = {month: string; validatedEvidence: number; activePeople: number | null};
@@ -68,9 +69,10 @@ export function impactCenter(input: {people: readonly ImpactPerson[]; evidence: 
   for (const e of validated) byUser.set(e.user_id, [...(byUser.get(e.user_id) ?? []), e]);
   const suppressed = input.people.length < MIN_GROUP;
   const coverage = coverageFor(input.people, byUser, now);
-  const groupNames = [...new Set(input.people.map(p => p.group).filter((g): g is string => !!g))].sort();
+  const groupsOf = (p: ImpactPerson) => p.groups ?? (p.group ? [p.group] : []);
+  const groupNames = [...new Set(input.people.flatMap(groupsOf))].sort();
   const groups = suppressed ? [] : groupNames.map(group => {
-    const members = input.people.filter(p => p.group === group);
+    const members = input.people.filter(p => groupsOf(p).includes(group));
     return {group, size: members.length >= MIN_GROUP ? members.length : null, cells: coverageFor(members, byUser, now)};
   });
   const months: MonthStat[] = [];
@@ -124,6 +126,15 @@ export function impactCsv(view: ImpactCenter, label: (k: CompetencyKey) => strin
 }
 
 // ---------------- Talent Map Simulator (Frente 2) ----------------
+/** Scenario export: aggregates only, labelled as a projection, formula-safe. */
+export function scenarioCsv(view: ImpactCenter, scenarios: readonly TalentScenario[], label: (k: CompetencyKey) => string,
+  h: {competency: string; baseline: string; projected: string; expected: string; note: string}): string {
+  const safe = (v: string | number) => { const s = String(v); return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; };
+  const q = (v: string | number) => '"' + safe(v).replace(/"/g, '""') + '"';
+  const rows: (string | number)[][] = [[h.note], [h.competency, h.expected, h.baseline, ...scenarios.map(s => s.label + ' · ' + h.projected)]];
+  for (const c of scenarios[0]?.cells ?? []) rows.push([label(c.key), c.expectedPeople, c.baseline, ...scenarios.map(s => s.cells.find(x => x.key === c.key)!.projected)]);
+  return view.suppressed ? '' : rows.map(r => r.map(q).join(',')).join('\n') + '\n';
+}
 export type Intervention = {key: CompetencyKey; people: number};
 export type SimulatedCell = {key: CompetencyKey; baseline: number; projected: number; expectedPeople: number; added: number};
 export type TalentScenario = {

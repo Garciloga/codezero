@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from 'react';
 import type {ApprovedScenarioTemplate} from '../../../lib/detroid/enterprise/editor';
 import type {ManagementCommand} from '../../../lib/detroid/enterprise/management';
-import {addChoice,addNode,diagnose,draftFromTemplate,layout,preview,removeChoice,removeNode,saveCommand,setNodeActors,updateChoice,updateNode,upsertActor,workflowCommand,type StudioDraft} from '../../../lib/evolution/scenario-studio';
+import {addChoice,addDelayed,delayedTargets,draftFromSaved,removeDelayed,addNode,diagnose,draftFromTemplate,layout,preview,removeChoice,removeNode,saveCommand,setNodeActors,updateChoice,updateNode,upsertActor,workflowCommand,type StudioDraft} from '../../../lib/evolution/scenario-studio';
 import type {StudioCopy} from '../../../lib/localization/scenario-studio';
 import styles from './page.module.css';
 
@@ -16,6 +16,8 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
  const [draft,setDraft]=useState<StudioDraft|null>(null),[selected,setSelected]=useState<string|null>(null);
  const [revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState<{kind:'ok'|'error';text:string}|null>(null);
  const [path,setPath]=useState<string[]>([]),[editError,setEditError]=useState('');
+ const [openId,setOpenId]=useState(''),[openVersion,setOpenVersion]=useState(1);
+ const [laterAt,setLaterAt]=useState<Record<string,string>>({}),[laterMetric,setLaterMetric]=useState<Record<string,string>>({}),[laterValue,setLaterValue]=useState<Record<string,number>>({});
  useEffect(()=>{setTeams([]);setTeam('');if(!org)return;const c=new AbortController();
   fetch('/api/detroid/management?'+new URLSearchParams({kind:'context',organizationId:org}),{cache:'no-store',credentials:'same-origin',signal:c.signal})
    .then(r=>r.ok?r.json():null).then(d=>{if(d&&Array.isArray(d.teams))setTeams(d.teams);}).catch(()=>{});return()=>c.abort();},[org]);
@@ -34,6 +36,13 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
    setMessage({kind:'ok',text:fill(t.saved,Number.isSafeInteger(next)?next:revision)});
   }catch{setMessage({kind:'error',text:t.error});}finally{setBusy(false);}
  }
+ async function openSaved(){
+  setMessage(null);
+  try{const r=await fetch('/api/detroid/management?'+new URLSearchParams({kind:'scenario',organizationId:org,resourceId:openId,version:String(openVersion),...(team?{teamId:team}:{})}),{cache:'no-store',credentials:'same-origin'});
+   if(!r.ok)throw Error();const body=await r.json();const d=draftFromSaved(body?.version?.content);if(!d||d.templateId!==template.id||d.templateVersion!==template.version)throw Error();
+   setDraft(d);setRevision(Number(body.revision)||0);setSelected(d.scenario.start);setCaseId(d.id);
+  }catch{setMessage({kind:'error',text:t.error});}
+ }
  if(!draft)return <section className={styles.card}>
   <div className={styles.fields}>
    <label>{t.organization}<select value={org} onChange={e=>setOrg(e.target.value)}>{organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
@@ -41,6 +50,11 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
    <label>{t.caseId}<input value={caseId} onChange={e=>setCaseId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} placeholder="mi-caso-1"/></label>
   </div>
   <button className="btn" disabled={!org||!caseId} onClick={()=>{setDraft(draftFromTemplate(template,caseId));setSelected(template.scenario.start);}}>{t.create}</button>
+  <details><summary>{t.openSaved}</summary><div className={styles.fields}>
+   <label>{t.caseId}<input value={openId} onChange={e=>setOpenId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))}/></label>
+   <label>{t.version}<input type="number" min={1} max={100} value={openVersion} onChange={e=>setOpenVersion(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
+   <button type="button" disabled={!org||!openId} onClick={openSaved}>{t.open}</button></div></details>
+  {message&&<p role="alert" className={styles.alert}>{message.text}</p>}
  </section>;
  const node=draft.scenario.nodes.find(n=>n.id===selected)??null;
  const metricKeys=Object.keys(template.scenario.initial);
@@ -71,7 +85,13 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
      <label>{t.choiceText}<input maxLength={400} value={c.label} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{label:e.target.value}))}/></label>
      <label>{t.goesTo}<select value={c.next} disabled={locked} onChange={e=>edit(d=>updateChoice(d,template,node.id,c.id,{next:e.target.value}))}>{draft.scenario.nodes.filter(n=>n.id!==node.id).map(n=><option key={n.id} value={n.id}>{n.id}</option>)}</select></label>
      <div className={styles.metrics}><span>{t.effects}</span>{metricKeys.map(k=><label key={k}>{t.metricNames[k]??k}<input type="number" step={1} disabled={locked} value={c.delta[k]??0} onChange={e=>edit(d=>{const delta={...c.delta,[k]:Number(e.target.value)};if(!delta[k])delete delta[k];return updateChoice(d,template,node.id,c.id,{delta});})}/></label>)}</div>
-     {(c.later??[]).map((l,i)=><p key={i} className={styles.muted}>{t.delayed} {t.at} {l.at}: {Object.entries(l.delta).map(([k,v])=>`${t.metricNames[k]??k} ${v>0?'+':''}${v}`).join(' · ')}</p>)}
+     {(c.later??[]).map((l,i)=><p key={i} className={styles.muted}>{t.delayed} {t.at} {l.at}: {Object.entries(l.delta).map(([k,v])=>`${t.metricNames[k]??k} ${v>0?'+':''}${v}`).join(' · ')}
+      {!locked&&<button type="button" onClick={()=>edit(d=>removeDelayed(d,template,node.id,c.id,i))}>{t.remove}</button>}</p>)}
+     {!locked&&(()=>{const k=node.id+'/'+c.id,targets=delayedTargets(draft.scenario,c.next);return targets.length>0&&<div className={styles.metrics}><span>{t.addDelayed}</span>
+      <label>{t.at}<select value={laterAt[k]??targets[0]} onChange={e=>setLaterAt(x=>({...x,[k]:e.target.value}))}>{targets.map(n=><option key={n} value={n}>{n}</option>)}</select></label>
+      <label>{t.metric}<select value={laterMetric[k]??metricKeys[0]} onChange={e=>setLaterMetric(x=>({...x,[k]:e.target.value}))}>{metricKeys.map(m=><option key={m} value={m}>{t.metricNames[m]??m}</option>)}</select></label>
+      <label>{t.change}<input type="number" step={1} value={laterValue[k]??0} onChange={e=>setLaterValue(x=>({...x,[k]:Number(e.target.value)}))}/></label>
+      <button type="button" disabled={!laterValue[k]} onClick={()=>edit(d=>addDelayed(d,template,node.id,c.id,laterAt[k]??targets[0],{[laterMetric[k]??metricKeys[0]]:laterValue[k]}))}>{t.addDelayed}</button></div>;})()}
      {locked?<small className={styles.muted}>{t.locked}</small>:<button type="button" onClick={()=>edit(d=>removeChoice(d,template,node.id,c.id))}>{t.remove}</button>}
     </div>;})}
     {node.choices.length<8&&<button type="button" onClick={()=>edit(d=>addChoice(d,node.id,draft.scenario.nodes.find(n=>n.terminal)?.id??node.id,t.choiceText))}>{t.addChoice}</button>}</>}

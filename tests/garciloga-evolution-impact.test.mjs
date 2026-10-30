@@ -89,3 +89,19 @@ test('server reader reuses organizationView with user session; no admin client; 
   const route = readFileSync(new URL('../app/api/impacto/export/route.ts', import.meta.url), 'utf8');
   for (const s of ['impactCenterEnabled()', 'consumeRateLimit(', 'loadImpactCenter(', 'data.view.suppressed', 'supportSession()']) assert.ok(route.includes(s), s);
 });
+test('F2: team grouping allows several teams per person and still suppresses small teams', async () => {
+  const people7 = people.map((p, i) => ({...p, groups: i < 5 ? ['Ventas', 'Soporte'] : ['Soporte']}));
+  const v = impactCenter({people: people7, evidence, fromMonth: '2026-10', toMonth: '2026-10', now: NOW});
+  assert.deepEqual(v.groups.map(g => [g.group, g.size]), [['Soporte', 7], ['Ventas', 5]]);
+  const v2 = impactCenter({people: people.map((p, i) => ({...p, groups: i === 0 ? ['Solo'] : []})), evidence, fromMonth: '2026-10', toMonth: '2026-10', now: NOW});
+  assert.equal(v2.groups.find(g => g.group === 'Solo').size, null);
+});
+test('F2: scenario export is labelled as projection, aggregates only, formula-safe', async () => {
+  const {scenarioCsv} = await import('../lib/evolution/impact-center.ts');
+  const s = simulateTalent(view, [{key: 'communication', people: 3}], '=A');
+  const csv = scenarioCsv(view, [s], k => k, {competency: 'C', baseline: 'B', projected: 'P', expected: 'E', note: 'Proyección hipotética'});
+  assert.match(csv.split('\n')[0], /Proyección hipotética/);
+  assert.match(csv, /"communication","7","2","5"/);
+  assert.match(csv, /"'=A · P"/);
+  for (const p of people) assert.ok(!csv.includes(p.user_id));
+});

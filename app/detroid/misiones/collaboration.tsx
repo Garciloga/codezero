@@ -30,6 +30,7 @@ export default function MissionCollaboration({organizations,copy:t,labels}:{orga
     {data.silentRoles.length>0&&<p className={styles.muted}>{t.silent}: {data.silentRoles.join(', ')}</p>}</section>
    <section className={styles.card}><h2>{t.crossRole}</h2>{data.crossRole.length?<ul>{data.crossRole.map((c,i)=><li key={i}>{fill(t.crossRoleText,c.causeSequence,c.causeRole,c.surfacedAt,c.affectedRole)}</li>)}</ul>:<p className={styles.muted}>{t.none}</p>}</section>
    <section className={styles.card}><h2>{t.collective}</h2><p>{metrics(data.collective)}</p></section>
+   <section className={styles.card}><h2>{t.replay}</h2><p className={styles.muted}>{t.replayHint}</p><a href={'/detroid/gestion?'+new URLSearchParams({kind:'team',organizationId:org,teamId:team,resourceId:assignment,version:'1'})}>{t.replay}</a></section>
   </>}
  </div>;
 }

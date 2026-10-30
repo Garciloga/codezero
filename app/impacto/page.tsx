@@ -31,7 +31,8 @@ export default async function ImpactPage({searchParams}:{searchParams:Promise<Re
  // Scenario inputs live only in the URL (never persisted); parsed with the same bounded parser.
  const simParams=(s:'a'|'b')=>parseInterventions(KEYS.map(k=>{const v=params[`${s}_${k}`];return typeof v==='string'&&v?`${k}:${v}`:'';}).filter(Boolean).join(','));
  let data=null,failed=false;
- if(org){try{data=await loadImpactCenter(org,range);}catch{failed=true;}}
+ const by=params.by==='team'?'team':'position';
+ if(org){try{data=await loadImpactCenter(org,range,new Date(),by);}catch{failed=true;}}
  const personal=<section className={styles.card}><h2>{t.employeeTitle}</h2><p className={styles.muted}>{org?t.employeeBody:t.noOrg}</p>
   <div className={styles.links}><Link prefetch={false} href="/mi-evolucion"><LineIcon kind="progress"/>{t.evolution}</Link><Link prefetch={false} href="/mi-carrera"><LineIcon kind="navigate"/>{t.career}</Link></div></section>;
  const header=<header className={styles.hero}><p className={styles.eyebrow}>{t.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>;
@@ -68,8 +69,8 @@ export default async function ImpactPage({searchParams}:{searchParams:Promise<Re
     <div className={styles.tableWrap}><table className={styles.table}><thead><tr><th>{t.month}</th>{view.months.map(m=><th key={m.month}>{monthName(m.month)}</th>)}</tr></thead>
      <tbody><tr><th>{t.validated}</th>{view.months.map(m=><td key={m.month}>{m.validatedEvidence}</td>)}</tr><tr><th>{t.active}</th>{view.months.map(m=><td key={m.month}>{m.activePeople??'—'}</td>)}</tr></tbody></table></div>
    </section>
-   <section className={styles.card}><h2>{t.heatmap}</h2><p className={styles.muted}>{fill(t.heatmapHint,MIN_GROUP)}</p>
-    {view.groups.some(g=>g.size!==null)?<div className={styles.tableWrap}><table className={styles.heat}><thead><tr><th>{t.group}</th>{KEYS.map(k=><th key={k}><span>{names[k]}</span></th>)}</tr></thead>
+   <section className={styles.card}><div className={styles.row}><h2>{t.heatmap}</h2><nav className={styles.links}>{(['position','team'] as const).map(b=><Link key={b} prefetch={false} aria-current={by===b?'page':undefined} href={'/impacto'+q({by:b})}>{b==='team'?t.byTeam:t.byPosition}</Link>)}</nav></div><p className={styles.muted}>{fill(t.heatmapHint,MIN_GROUP)}</p>
+    {view.groups.some(g=>g.size!==null)?<div className={styles.tableWrap}><table className={styles.heat}><thead><tr><th>{by==='team'?t.teamLabel:t.group}</th>{KEYS.map(k=><th key={k}><span>{names[k]}</span></th>)}</tr></thead>
      <tbody>{view.groups.filter(g=>g.size!==null).map(g=><tr key={g.group}><th>{g.group} <small>({g.size})</small></th>{g.cells.map(c=><td key={c.key} data-level={level(c)??'none'} title={'suppressed' in c?t.suppressedCell:fill(t.meeting,c.meeting,c.expectedPeople)}>{'suppressed' in c||!c.expectedPeople?'—':`${c.meeting}/${c.expectedPeople}`}</td>)}</tr>)}</tbody></table></div>
      :<p className={styles.muted}>{t.noGroup}</p>}
    </section>
@@ -79,6 +80,7 @@ export default async function ImpactPage({searchParams}:{searchParams:Promise<Re
       {KEYS.map(k=><label key={k}>{names[k]}<input type="number" min={0} max={10000} inputMode="numeric" name={`${s}_${k}`} defaultValue={current.find(i=>i.key===k)?.people??''}/></label>)}</fieldset>;})}
      <button className="btn" type="submit">{t.simulate}</button>
     </form>
+    {scenarios.length>0&&<a className={styles.export} download href={'/api/impacto/export'+q(Object.fromEntries(Object.entries(params).filter(([k,v])=>/^[ab]_[a-z]+$/.test(k)&&typeof v==='string')) as Record<string,string>)}>{t.exportScenario}</a>}
     {scenarios.length>0&&<div className={styles.tableWrap}><table className={styles.table}><thead><tr><th/><th>{t.baseline}</th>{scenarios.map(s=><th key={s!.id}>{s!.result!.label} · {t.projected}</th>)}</tr></thead>
      <tbody>{scenarios[0]!.result!.cells.map((c,i)=><tr key={c.key}><th>{names[c.key]}</th><td>{fill(t.meeting,c.baseline,c.expectedPeople)}</td>{scenarios.map(s=>{const x=s!.result!.cells[i];return <td key={s!.id} data-up={x.added>0}>{fill(t.meeting,x.projected,x.expectedPeople)}{x.added>0&&<small> (+{x.added})</small>}</td>;})}</tr>)}</tbody></table></div>}
     <h3>{t.assumptions}</h3><ul className={styles.muted}>{Object.values(t.assumptionText).map(a=><li key={a}>{a}</li>)}</ul><p className={styles.muted}>{t.limitations}</p>
