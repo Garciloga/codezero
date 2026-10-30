@@ -126,6 +126,23 @@ end;$$;
 revoke all on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) from public,anon,authenticated;
 grant execute on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) to service_role;
 
+create or replace function public.p0_discount_adjustment_release(p_actor uuid,p_request_id uuid)
+returns boolean language plpgsql security invoker set search_path='' as $
+declare known public.p0_discount_adjustments%rowtype; a public.p0_discount_adjustments%rowtype;
+begin
+ select * into known from public.p0_discount_adjustments where request_id=p_request_id;
+ if not found or known.actor_id is distinct from p_actor
+ then raise exception 'RESERVATION_NOT_FOUND' using errcode='42501'; end if;
+ perform 1 from public.p0_discount_grants where id=known.grant_id for update;
+ select * into a from public.p0_discount_adjustments where request_id=p_request_id for update;
+ if a.status='captured' then raise exception 'ALREADY_CAPTURED' using errcode='42501'; end if;
+ if a.status='released' then return true; end if;
+ update public.p0_discount_adjustments set status='released',updated_at=clock_timestamp() where id=a.id;
+ return true;
+end;$;
+revoke all on function public.p0_discount_adjustment_release(uuid,uuid) from public,anon,authenticated;
+grant execute on function public.p0_discount_adjustment_release(uuid,uuid) to service_role;
+
 -- Guard the original checkout reservation RPC at DB level too.
 create or replace function public.p0_discount_reservation_first_purchase_guard()
 returns trigger language plpgsql security invoker set search_path='' as $
