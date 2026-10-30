@@ -71,3 +71,17 @@ test("Prisma and personal dashboard translate user-facing copy inside their own 
     }
   }
 });
+
+test("nested marketing components translate in their own server rendering boundary", () => {
+  for (const path of [
+    "app/components/public-mobile-landing.tsx",
+    "app/components/product-overview.tsx",
+    "app/components/product-pillars.tsx",
+    "app/components/product-walkthrough.tsx",
+  ]) {
+    const source = read(path);
+    assert.match(source, /import LocalizedContent from/);
+    assert.match(source, /<LocalizedContent>/);
+    assert.match(source, /<\/LocalizedContent>/);
+  }
+});
