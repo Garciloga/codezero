@@ -61,7 +61,9 @@ test('regression: green CTAs derive accessible text in both themes and custom pa
   assert.match(home,/\.actionButton\{[\s\S]*?color:var\(--user-accent-foreground,#fff\)/);
   assert.doesNotMatch(home,/data-appearance="dark"\) \.prismaPanel>a\{color:#09/);
   assert.doesNotMatch(home,/data-appearance="dark"\) \.actionButton\{color:#09/);
-  assert.match(orbit,/--orbit-cta-ink:var\(--vivo-positive-text/);
+  assert.match(orbit,/--orbit-cta-ink:var\(--user-accent-foreground,#fff\)/);
+  assert.doesNotMatch(orbit,/--orbit-cta-ink:var\(--vivo-positive-text/);
+  assert.doesNotMatch(orbit,/--orbit-accent:var\(--vivo-positive\)/);
   assert.match(provider,/contrastRatio\(accent, requestedButtonText\) >= 4\.5/);
   assert.match(contrast,/\.orbit-competency-actions > a\.orbit-competency-primary/);
   assert.match(contrast,/color:var\(--user-accent-foreground,#fff\) !important/);
