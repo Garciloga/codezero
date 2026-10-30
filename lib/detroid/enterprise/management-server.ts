@@ -1,4 +1,6 @@
 import 'server-only';
+import {collaborationSummary,cooperativeMissionsEnabled} from '../../evolution/cooperative-mission';
+import {orgTemplatesEnabled} from '../../evolution/scenario-studio';
 import {workspaceUser} from '../../workspace-server';
 import {createAdminSupabase} from '../../admin';
 import {readWorkspacePages} from '../../workspace-pages';
@@ -49,8 +51,15 @@ export async function corporateManagementSession(){
   return {userId,organizationId,teamId,profileActive:profile.data?.status==='active',membershipActive:member.data?.active===true,
    organizationActive:org.data?.active===true,teamActive:!!team.data,teamMemberActive:!!seat.data};
  }};
- const templates={async getApprovedTemplate(id:string,version:number){return id===FIRST_CHAPTER.id&&version===1?
-  {id,version,status:'approved' as const,scope:{kind:'global' as const},scenario:structuredClone(FIRST_CHAPTER)}:null;}};
+ const templates={async getApprovedTemplate(id:string,version:number){
+  if(id===FIRST_CHAPTER.id&&version===1)return {id,version,status:'approved' as const,scope:{kind:'global' as const},scenario:structuredClone(FIRST_CHAPTER)};
+  // Garciloga Evolution F5: organization templates, read with the user's JWT (RLS: lab edit permission in that organization).
+  // The editor still rejects any template whose organization differs from the draft's.
+  if(!orgTemplatesEnabled()||!/^org-[0-9a-f]{12}-[A-Za-z0-9_-]{1,80}$/.test(id)||!Number.isSafeInteger(version)||version<1)return null;
+  const {data,error}=await client.from('prisma_organization_templates').select('template_id,version,organization_id,scenario').eq('template_id',id).eq('version',version).eq('active',true).maybeSingle();
+  if(error)throw Error('TEMPLATE_UNAVAILABLE');
+  return data?{id,version,status:'approved' as const,scope:{kind:'organization' as const,organizationId:data.organization_id as string},scenario:data.scenario}:null;
+ }};
  const training={async findActivity(key:string){
   if(!roleTrainingEnabled()||!findTrainingActivity(key))return null;
   const {data,error}=await client.from('learning_activity_catalog').select('content_key,active').eq('content_key',key).eq('active',true).maybeSingle();
@@ -136,6 +145,11 @@ export async function corporateManagementSession(){
     const scenario=assignment?await (own?personalScenarios:scenarios).version(s,assignment.scenarioId,assignment.scenarioVersion):null;
     if(!own)await requireLaboratoryPermission(access,actorId,scope,'review');
     result={submission:value,revision:row?.revision??0,rubrics:scenario?.content.rubrics??[],participantDecisions:assignment?.decisions.flatMap((d,i)=>d.userId===target?[{sequence:i+1,...d.command}]:[])??[]};
+   }else if(kind==='collaboration'){
+    // Garciloga Evolution F8: aggregate by fictional role; contributions() requires lab read permission.
+    if(!cooperativeMissionsEnabled())throw Error('NOT_FOUND');
+    const contributions=await team.contributions(actorId,s),row=await teamRepo.read(s);if(!row)throw Error('NOT_FOUND');
+    result=collaborationSummary(contributions,[...new Set(row.seats.map(seat=>seat.fictionalActorId))]);
    }else throw Error('INVALID_REQUEST');
   }
   if(!await revalidate())throw Error('FORBIDDEN');return result;

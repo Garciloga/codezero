@@ -5,6 +5,13 @@ export async function generateMetadata(){return translatedMetadata(publicMetadat
 import { serverTranslator } from "../../lib/localization/server";
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
+import NaraAssistant from "../components/nara-assistant";
+import {naraCareerEnabled} from "../../lib/nara-career/router";
+import {naraCareerCopy} from "../../lib/localization/nara-career";
+import {localeContext} from "../../lib/localization/server";
+import {filterNaraApprovedFaqs} from "../../lib/nara-knowledge-gate.mjs";
+import {normalizeNaraTicketStatuses} from "../../lib/nara-ticket-status.mjs";
+import {getNaraVerifiedSupportTopics} from "../../lib/nara-verified-support-topics.mjs";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 
 type PageProps = { searchParams: Promise<{ q?: string; feedback?: string }> };
@@ -28,6 +35,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
   const { data: { user } } = await getServerUser();
 
   const t = await serverTranslator();
+  const {locale} = await localeContext();
   const request = supabase
     .from("support_faqs")
     .select("id,slug,question,answer,category,keywords,sort_order")
@@ -35,6 +43,17 @@ export default async function HelpPage({ searchParams }: PageProps) {
     .order("sort_order");
 
   const { data: sourceFaqs } = await request;
+  // Nara has a separate, fail-closed editorial gate: only explicitly verified content is shown in her answers.
+  const naraApprovedFaqs = filterNaraApprovedFaqs(sourceFaqs ?? []);
+  // Only fetch own minimal ticket metadata under the caller's Supabase session and RLS.
+  // Never use the admin/service-role client or return subjects and message bodies.
+  const latestOwnedCases = user
+    ? await supabase.from("support_tickets")
+        .select("id,status").eq("user_id",user.id)
+        .order("updated_at",{ascending:false}).limit(3)
+    : null;
+  const recentTicketStatuses = normalizeNaraTicketStatuses(latestOwnedCases?.data ?? []);
+  const recentTicketStatusesUnavailable = Boolean(user && latestOwnedCases?.error);
   const normalizeSearch = (value: string) => value.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const terms = normalizeSearch(query).split(/\s+/).filter(Boolean);
   const faqs = (sourceFaqs ?? []).filter(faq => {
@@ -83,6 +102,14 @@ export default async function HelpPage({ searchParams }: PageProps) {
         )}
         {feedback === "1" && <p role="status"><b>Gracias. Tu respuesta nos ayuda a mejorar el Centro de ayuda.</b></p>}
       </section>
+
+      <NaraAssistant key={user?.id ?? 'anonymous'} userId={user?.id ?? null}
+        ticketStatuses={recentTicketStatuses} ticketStatusesUnavailable={recentTicketStatusesUnavailable}
+        career={user&&naraCareerEnabled()?{href:'/nara/desarrollo',support:naraCareerCopy(locale).modeSupport,development:naraCareerCopy(locale).modeCareer}:null}
+        faqs={naraApprovedFaqs.map(faq => ({
+        question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
+        category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
+      })).concat(getNaraVerifiedSupportTopics())} />
 
       {!query && (
         <section style={{marginTop:24}}>

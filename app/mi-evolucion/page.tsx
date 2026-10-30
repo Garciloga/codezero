@@ -1,0 +1,92 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import LineIcon from '../components/line-icon';
+import {accountNavigation} from '../../lib/organization-server';
+import {roleTrainingEnabled,roleTrainingSession} from '../../lib/role-training-server';
+import {readTrainingPerson} from '../../lib/role-training-reader';
+import {competencyEvolution} from '../../lib/detroid/competency-evolution';
+import {evolutionMonthlyEnabled,monthlyEvolution,trailingMonths} from '../../lib/evolution/monthly-evolution';
+import {evolutionCareerEnabled} from '../../lib/evolution/career-live';
+import {localeContext} from '../../lib/localization/server';
+import {LANGUAGE_TAGS} from '../../lib/localization/shared';
+import {monthlyEvolutionCopy,fill} from '../../lib/localization/monthly-evolution';
+import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
+import {evolutionShareEnabled} from '../../lib/evolution/share-card';
+import {createServerSupabase} from '../../lib/supabase-server';
+import ShareToken from '../skillproof/share-token';
+import styles from './page.module.css';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Mi evolución · Garciloga',robots:{index:false,follow:false}};
+
+export default async function MonthlyEvolutionPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
+ const params=await searchParams;
+ if(!evolutionMonthlyEnabled()||!roleTrainingEnabled())notFound();
+ const account=await accountNavigation();if(!account)redirect('/login');
+ const session=await roleTrainingSession();if(!session||session.user.id!==account.user.id)redirect('/login');
+ const {locale}=await localeContext(),t=monthlyEvolutionCopy(locale),names=competencyProvenanceCopy(locale).names,lang=LANGUAGE_TAGS[locale];
+ const org=account.organization?.organization_id??null,now=new Date();
+ // Owner-only read through the canonical reader (RLS + membership checks); no new queries.
+ let view=null,failed=false;
+ try{
+  const person=await readTrainingPerson(session,account.user.id,org,now);
+  if(person)view=monthlyEvolution(competencyEvolution({scope:{userId:account.user.id,organizationId:org},evidence:person.evidence,profile:person.profile,...trailingMonths(now,12),now}),person.evidence);
+ }catch{failed=true;}
+ const monthName=(m:string)=>new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
+ const practice='/role-training'+(org?'?organization_id='+encodeURIComponent(org):'');
+ const months=view?[...view.months].reverse():[];
+ const sharing=evolutionShareEnabled();
+ // Own cards only (RLS owner policy).
+ const cards=sharing?((await (await createServerSupabase()).from('evolution_share_cards').select('id,created_at,expires_at,revoked_at').eq('user_id',account.user.id).order('created_at',{ascending:false}).limit(20)).data??[]):[];
+ const shareNote=params.share_error?(params.share_error==='limit'?t.shareLimit:t.shareError):null;
+ return <main className={`wrap ${styles.page}`} lang={locale}>
+  <header className={styles.hero}>
+   <p className={styles.eyebrow}>{t.eyebrow}</p>
+   <h1>{t.title}</h1>
+   <p>{t.intro}</p>
+  </header>
+  {failed&&<p role="alert" className={styles.notice}>{t.error}</p>}
+  {view&&<>
+   <section aria-label={t.year} className={styles.stats}>
+    {[[t.evidence,view.year.evidenceCount],[t.activeMonths,view.year.activeMonths],[t.levelUps,view.year.levelUps],[t.competencies,view.year.competencies.length]].map(([label,value])=>
+     <div key={label} className={styles.stat}><strong>{value}</strong><span>{label}</span></div>)}
+   </section>
+   {view.year.evidenceCount===0?<section className={styles.emptyState}><LineIcon kind="progress"/><p>{t.noData}</p><Link className="btn" href={practice}>{t.start}</Link></section>:
+   <section className={styles.timeline} aria-label={t.timeline}>
+    <h2>{t.timeline}</h2>
+    <ol>{months.map(m=><li key={m.month} className={styles.month} data-status={m.status}>
+     <span className={styles.dot} aria-hidden="true"/>
+     <details open={m.status==='progress'}>
+      <summary><span className={styles.monthName}>{monthName(m.month)}</span><span className={styles.badge}>{m.status==='progress'?t.progress:m.status==='activity'?t.activity:t.quiet}</span><span className={styles.count}>{m.evidenceCount}</span></summary>
+      {m.evidenceCount===0?<p className={styles.muted}>{t.empty}</p>:<>
+       <p className={styles.muted}>{m.independentCount} {t.independent} · {m.reviewedCount} {t.reviewed}</p>
+       <ul className={styles.chips}>{m.competencies.map(k=><li key={k}>{names[k]}</li>)}</ul>
+       {m.levelChanges.length>0&&<ul className={styles.changes}>{m.levelChanges.map(c=><li key={c.key} data-direction={c.direction}><b>{names[c.key]}</b> {fill(t.level,c.from,c.to)}</li>)}</ul>}
+      </>}
+     </details>
+    </li>)}</ol>
+   </section>}
+   {view.nextFocus&&<section className={styles.next}>
+    <h2>{t.next}</h2>
+    <p>{fill(t.nextBody,names[view.nextFocus.key],view.nextFocus.level)}</p>
+    <Link className="btn" href={practice}>{t.nextCta}</Link>
+   </section>}
+  </>}
+  {sharing&&view&&view.year.evidenceCount>0&&<section className={styles.next}>
+   <ShareToken title={t.shareNew} hint={t.shareNewHint} copy={t.copy} path="/evolucion/"/>
+   <h2>{t.share}</h2><p className={styles.muted}>{t.shareHint}</p>
+   {shareNote&&<p role="alert" className={styles.notice}>{shareNote}</p>}
+   <form method="post" action="/api/evolucion/compartir" className={styles.shareForm}><input type="hidden" name="action" value="create"/>
+    <label><input type="checkbox" name="show_name"/> {t.shareName}</label>
+    <select name="days" defaultValue="30" aria-label={fill(t.days,'')}>{[7,30,90].map(d=><option key={d} value={d}>{fill(t.days,d)}</option>)}</select>
+    <button className="btn" type="submit">{t.shareCreate}</button></form>
+   {cards.length>0&&<><h3>{t.shareLinks}</h3><ul className={styles.changes}>{cards.map(c=><li key={c.id}>{c.revoked_at?t.shareRevoked:Date.parse(c.expires_at)<=Date.now()?t.shareExpired:`${t.shareExpires}: ${new Intl.DateTimeFormat(lang,{dateStyle:'medium'}).format(new Date(c.expires_at))}`}
+    {!c.revoked_at&&Date.parse(c.expires_at)>Date.now()&&<form method="post" action="/api/evolucion/compartir" style={{display:'inline',marginInlineStart:8}}><input type="hidden" name="action" value="revoke"/><input type="hidden" name="id" value={c.id}/><button type="submit">{t.shareRevoke}</button></form>}</li>)}</ul></>}
+  </section>}
+  <nav className={styles.links}>
+   {[...(evolutionCareerEnabled()?[{href:'/mi-carrera',label:t.career,icon:'navigate'}]:[]),{href:'/competencies',label:t.skills,icon:'competency'},{href:'/pasaporte',label:t.passport,icon:'certificate'},{href:'/detroid',label:t.prisma,icon:'progress'}].map(i=>
+    <Link prefetch={false} key={i.href} href={i.href}><LineIcon kind={i.icon}/><span>{i.label}</span></Link>)}
+  </nav>
+  <footer className={styles.footnote}><p>{t.privacy}</p><p>{t.method}</p></footer>
+ </main>;
+}
