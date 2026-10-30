@@ -2,8 +2,11 @@ import {NextResponse,type NextRequest} from 'next/server';
 import {SUPPORT_COOKIE,openSupport} from './lib/support-session-crypto.mjs';
 import {canonicalRedirect} from './lib/custom-domain';
 import {refreshSession} from './lib/session-proxy';
+import {hasUnsafePathSeparator} from './lib/malformed-path';
 export async function proxy(request:NextRequest){
  const path=request.nextUrl.pathname;
+ // Reject malformed paths rather than letting Next resolve nonexistent pages such as /pricing%5C.
+ if(hasUnsafePathSeparator(path))return new Response('Invalid request path',{status:400,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
  // Own domain: production *.vercel.app GET/HEAD move to the canonical host; webhooks and APIs never do.
  const canonical=canonicalRedirect(process.env,{method:request.method,host:request.headers.get('host'),pathname:path,search:request.nextUrl.search});if(canonical)return NextResponse.redirect(canonical,308);
  const value=request.cookies.get(SUPPORT_COOKIE)?.value;
