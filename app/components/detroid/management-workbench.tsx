@@ -12,7 +12,7 @@ const text=(v:unknown)=>typeof v==='string'?v:'';
 const lines=(v:FormDataEntryValue|null)=>String(v??'').split('\n').map(s=>s.trim()).filter(Boolean);
 const actions={company:{save:'Guardar borrador',submit_review:'Solicitar revisión',review:'Registrar revisión',publish:'Publicar en el laboratorio',archive:'Archivar',fork:'Crear nueva versión'},scenario:{save:'Guardar diseño',validate:'Validar diseño',submit_review:'Solicitar revisión',review:'Registrar revisión',publish:'Publicar en el laboratorio',archive:'Archivar',fork:'Crear nueva versión'},team:{create:'Asignar simulación',activate:'Iniciar simulación',decide:'Registrar decisión propia',close:'Cerrar simulación'},evaluation:{submit:'Entregar reflexión propia',review:'Revisar entregable'}};
 const pairLines=(v:FormDataEntryValue|null,keys:string[])=>lines(v).map((line,i)=>Object.fromEntries(keys.map((k,j)=>[k,line.split('|')[j]?.trim()??(k==='id'?'criterion-'+(i+1):'')])));
-export default function ManagementWorkbench({organizations,initial}:{organizations:{id:string;name:string}[];initial:{organizationId?:string;teamId?:string;resourceId?:string;kind?:ManagementCommand['kind']}}){
+export default function ManagementWorkbench({organizations,initial,teamMapEnabled=false}:{organizations:{id:string;name:string}[];initial:{organizationId?:string;teamId?:string;resourceId?:string;kind?:ManagementCommand['kind']};teamMapEnabled?:boolean}){
  const {t}=useLanguage();
  const [org,setOrg]=useState(initial.organizationId??organizations[0]?.id??''),[team,setTeam]=useState(initial.teamId??''),[kind,setKind]=useState<ManagementCommand['kind']>(initial.kind??'company');
  const [action,setAction]=useState(initial.kind==='team'?'decide':initial.kind==='evaluation'?'submit':'save'),[id,setId]=useState(initial.resourceId??''),[version,setVersion]=useState(1),[revision,setRevision]=useState(0),[participant,setParticipant]=useState('');
@@ -117,7 +117,10 @@ export default function ManagementWorkbench({organizations,initial}:{organizatio
    {kind==='team'&&action==='decide'&&<><h2>{text(view?.title)||'Consulta la asignación para cargar tu turno.'}</h2>{rows(view?.choices).map(c=><label key={text(c.id)}><input type="radio" value={text(c.id)} checked={selectedChoice===c.id} onChange={e=>setChoice(e.target.value)} required/>{text(c.label)}</label>)}<label>Justificación<textarea name="reason" minLength={10} maxLength={4000} required/></label><label>Confianza declarada<input name="confidence" type="number" min={0} max={100} defaultValue={50} required/></label><label>Ayuda utilizada<select name="assistance"><option value="independent">Sin ayuda</option><option value="guided">Con ayuda</option></select></label></>}
    {kind==='evaluation'&&<>
     {action==='review'&&<label>Participante a revisar<select value={participant} onChange={e=>{setParticipant(e.target.value);setView(null);}} required><option value="">Elige un integrante</option>{members.map(m=><option translate="no" key={text(m.id)} value={text(m.id)}>{text(m.name)}</option>)}</select></label>}
-    <p>Consulta la asignación cerrada y el participante antes de entregar o revisar.</p>
+    <p>Consulta la asignación cerrada y el participante antes de entregar o revisar.</p>{teamMapEnabled&&action==='review'&&participant&&org&&team&&id&&
+     <p><a href={'/analytics/prisma/equipo/decisiones?'+new URLSearchParams({
+      empresa:org,equipo:team,actividad:id,integrante:participant,
+     })}>Abrir mapa de decisiones aportadas por este integrante</a></p>}
     {rows(view?.participantDecisions).map(d=><label key={String(d.sequence)}><input type="checkbox" name="sequence" value={String(d.sequence)}/>Decisión {String(d.sequence)} · <span translate="no">{text(d.reason)}</span></label>)}
     {action==='submit'?<label>Reflexión y evidencia<textarea name="deliverable" rows={8} required minLength={40} maxLength={12000}/></label>:<>
      {rows(submitted.deliverables).map(d=><article key={text(d.id)}><h3>Entregable</h3><p translate="no" className={styles.written}>{text(d.body)}</p></article>)}

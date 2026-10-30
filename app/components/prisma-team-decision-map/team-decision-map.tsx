@@ -1,0 +1,206 @@
+'use client';
+
+import {useEffect,useMemo,useRef,useState,type KeyboardEvent} from 'react';
+import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-map';
+import {teamDecisionLayout,windowTeamDecisionMap,MAP_NODE_WIDTH,MAP_NODE_HEIGHT} from './team-decision-layout';
+import styles from './team-decision-map.module.css';
+
+const monthLabel=(month:string)=>/^M\d{2}$/.test(month) ? 'Mes '+Number(month.slice(1)) : new Intl.DateTimeFormat('es-MX',{
+  month:'short',year:'numeric',timeZone:'UTC',
+}).format(new Date(month+'-15T12:00:00.000Z'));
+
+export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnapshot}){
+  const real=snapshot.realNodes;
+  const [index,setIndex]=useState(()=>Math.max(0,real.length-1));
+  const [showAlternatives,setShowAlternatives]=useState(true);
+  const [view,setView]=useState<'tree'|'monthly'>('tree');
+  const [zoom,setZoom]=useState(1);
+  const [monthStart,setMonthStart]=useState(()=>Math.floor(Math.max(0,snapshot.months.length-1)/6)*6);
+  const scroller=useRef<HTMLDivElement>(null);
+  const visible=useMemo(()=>windowTeamDecisionMap(snapshot,monthStart),[snapshot,monthStart]);
+  const layout=useMemo(()=>teamDecisionLayout(visible),[visible]);
+  const indexById=useMemo(()=>new Map(real.map((node,i)=>[node.id,i])),[real]);
+  function selectIndex(next:number){
+    const n=Math.max(0,Math.min(real.length-1,next));
+    setIndex(n);
+    const month=snapshot.months.indexOf(real[n].month);
+    if(month>=0)setMonthStart(Math.floor(month/6)*6);
+  }
+  function changeMonthPage(next:number){
+    const start=Math.max(0,Math.min(Math.floor(Math.max(0,snapshot.months.length-1)/6)*6,next));
+    const first=real.findIndex(node=>node.month===snapshot.months[start]);
+    if(first>=0)selectIndex(first);
+  }
+  const current=Math.min(Math.max(0,index),Math.max(0,real.length-1));
+  const selected=real[current];
+  const effects=snapshot.realEdges.filter(edge=>edge.kind==='observed_cause').length;
+
+  useEffect(()=>{
+    const p=selected&&layout.positions.get(selected.id),surface=scroller.current;
+    if(!p||!surface||view!=='tree')return;
+    surface.scrollTo({
+      left:Math.max(0,p.x*zoom-surface.clientWidth/2),
+      top:Math.max(0,p.y*zoom-surface.clientHeight/2),
+      behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',
+    });
+  },[current,zoom,view,layout,selected]);
+
+  function selectKeyboard(event:KeyboardEvent<SVGGElement>,next:number){
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();selectIndex(next);}
+  }
+  if(!real.length)return <section className={styles.empty}>Todavía no hay decisiones autorizadas.</section>;
+
+  const monthCards=snapshot.months.map((month,i)=>{
+    const choices=snapshot.realNodes.filter(node=>node.month===month);
+    const firstIndex=real.findIndex(node=>node.month===month);
+    const causal=snapshot.realEdges.filter(edge=>edge.kind==='observed_cause' &&
+      choices.some(node=>node.id===edge.to)).length;
+    return <button className={styles.monthCard} type="button" key={month}
+      disabled={firstIndex<0}
+      onClick={()=>{selectIndex(firstIndex);setView('tree');}}>
+      <span>{month.startsWith('M')?monthLabel(month):'Mes '+(i+1)+' · '+monthLabel(month)}</span>
+      <strong>{choices.length} decisiones tomadas</strong>
+      <small>{causal} conexiones causales observadas</small>
+      <span className={styles.monthCardAction}>Ver recorrido →</span>
+    </button>;
+  });
+
+  return <section className={styles.root} aria-label="Mapa de decisiones del equipo">
+    <header className={styles.head}>
+      <div>
+        <p className={styles.eyebrow}>GARCILOGA · PRISMA</p>
+        <h2>Mapa de decisiones del equipo</h2>
+        <p>El recorrido real está resaltado. Las alternativas muestran solamente su existencia.</p>
+      </div>
+      {snapshot.source==='synthetic_preview_v1'&&
+        <span className={styles.preview}>EJEMPLO · DATOS FICTICIOS</span>}
+    </header>
+    {snapshot.source==='authorized_corporate_map_v1'&&
+      <p className={styles.corporateNote}>Actividad corporativa compartida: se muestran únicamente las decisiones aportadas por esta persona; los enlaces entre aportaciones son cronológicos, no transiciones directas.</p>}
+    <div className={styles.stats} aria-label="Resumen del recorrido">
+      <div><strong>{snapshot.months.length}</strong><span>meses representados</span></div>
+      <div><strong>{snapshot.decisions}</strong><span>decisiones tomadas</span></div>
+      <div><strong>{snapshot.silhouettes.length}</strong><span>alternativas anónimas</span></div>
+      <div><strong>{effects}</strong><span>consecuencias causales observadas</span></div>
+    </div>
+    <div className={styles.viewTabs} role="group" aria-label="Presentación de la analítica">
+      <button type="button" aria-pressed={view==='tree'} onClick={()=>setView('tree')}>Árbol de decisiones</button>
+      <button type="button" aria-pressed={view==='monthly'} onClick={()=>setView('monthly')}>Resumen por mes</button>
+    </div>
+    {view==='monthly'?<div className={styles.monthGrid}>{monthCards}</div>:
+      <div className={styles.columns}>
+        <div className={styles.canvasCard}>
+          <div className={styles.pageHeader} role="group" aria-label="Páginas del recorrido completo">
+            <button type="button" onClick={()=>changeMonthPage(monthStart-6)} disabled={monthStart===0}>← Meses anteriores</button>
+            <output>Meses {monthStart+1}–{Math.min(snapshot.months.length,monthStart+6)} de {snapshot.months.length}</output>
+            <button type="button" onClick={()=>changeMonthPage(monthStart+6)} disabled={monthStart+6>=snapshot.months.length}>Meses siguientes →</button>
+          </div>
+          <div className={styles.tools}>
+            <label className={styles.toggle}>
+              <input type="checkbox" checked={showAlternatives}
+                onChange={event=>setShowAlternatives(event.target.checked)}/>
+              Mostrar posibilidades ocultas
+            </label>
+            <div className={styles.zoom} role="group" aria-label="Zoom del árbol">
+              <button type="button" onClick={()=>setZoom(z=>Math.max(.6,Math.round((z-.15)*100)/100))} aria-label="Alejar">−</button>
+              <output>{Math.round(zoom*100)} %</output>
+              <button type="button" onClick={()=>setZoom(z=>Math.min(1.5,Math.round((z+.15)*100)/100))} aria-label="Acercar">+</button>
+              <button type="button" onClick={()=>setZoom(1)}>100 %</button>
+            </div>
+          </div>
+          <div ref={scroller} className={styles.scroller} tabIndex={0}
+            aria-label="Lienzo desplazable de los meses registrados; selecciona un nodo verde para ver el detalle">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox={`0 0 ${layout.width} ${layout.height}`}
+              width={layout.width*zoom} height={layout.height*zoom} role="group"
+              aria-label="Recorrido registrado y siluetas anónimas de alternativas">
+              {layout.columns.map((column,i)=><g key={'month'+column.month} aria-hidden="true">
+                <rect x={column.x-102} y={49} width={204} height={layout.height-82} rx="15"
+                  className={i%2===0?styles.monthBand:styles.monthBandAlt}/>
+                <text x={column.x} y={27} textAnchor="middle" className={styles.monthLabel}>
+                  {column.month.startsWith('M')?monthLabel(column.month):'Mes '+(monthStart+i+1)+' · '+monthLabel(column.month)}
+                </text>
+              </g>)}
+              {visible.realEdges.filter(edge=>edge.kind==='observed_cause').map((edge,i)=>{
+                const from=layout.positions.get(edge.from),to=layout.positions.get(edge.to);
+                if(!from||!to)return null;
+                const arcY=Math.max(53,Math.min(from.y,to.y)-66);
+                return <path key={'cause'+i}
+                  d={`M ${from.x} ${from.y-MAP_NODE_HEIGHT/2} C ${from.x} ${arcY}, ${to.x} ${arcY}, ${to.x} ${to.y-MAP_NODE_HEIGHT/2}`}
+                  className={styles.causalEdge}/>;
+              })}
+              {visible.realEdges.filter(edge=>edge.kind==='chosen'||edge.kind==='chronological').map((edge,i)=>{
+                const from=layout.positions.get(edge.from),to=layout.positions.get(edge.to);
+                if(!from||!to)return null;
+                const same=from.x===to.x;
+                const d=same?
+                  `M ${from.x} ${from.y+MAP_NODE_HEIGHT/2} L ${to.x} ${to.y-MAP_NODE_HEIGHT/2}`:
+                  `M ${from.x+MAP_NODE_WIDTH/2} ${from.y} C ${from.x+155} ${from.y}, ${to.x-155} ${to.y}, ${to.x-MAP_NODE_WIDTH/2} ${to.y}`;
+                return <path key={'path'+i} d={d} className={edge.kind==='chronological'?styles.chronologicalEdge:styles.realEdge}/>;
+              })}
+              {showAlternatives&&layout.silhouettes.map(item=>{
+                const from=layout.positions.get(item.from)!;
+                return <g key={item.id} aria-hidden="true">
+                  <path d={`M ${from.x+MAP_NODE_WIDTH/2-3} ${from.y} Q ${item.x-14} ${item.y} ${item.x} ${item.y}`}
+                    className={styles.hiddenEdge}/>
+                  <rect x={item.x-16} y={item.y-13} width={32} height={26}
+                    rx={7} className={styles.hiddenNode}/>
+                  <text x={item.x} y={item.y+5} textAnchor="middle" className={styles.hiddenMark}>?</text>
+                </g>;
+              })}
+              {visible.realNodes.map(node=>{
+                const i=indexById.get(node.id)!;
+                const point=layout.positions.get(node.id)!;
+                return <g key={node.id} tabIndex={0} role="button"
+                  aria-pressed={current===i}
+                  aria-label={`Decisión ${node.sequence}, ${node.title}. ${node.choice}`}
+                  onClick={()=>selectIndex(i)} onKeyDown={event=>selectKeyboard(event,i)}
+                  className={current===i?styles.activeNode:styles.realNode}>
+                  <rect x={point.x-MAP_NODE_WIDTH/2} y={point.y-MAP_NODE_HEIGHT/2}
+                    width={MAP_NODE_WIDTH} height={MAP_NODE_HEIGHT} rx={13}/>
+                  <text x={point.x} y={point.y-7} textAnchor="middle"
+                    className={styles.nodeHeading}>Decisión {node.sequence}</text>
+                  <text x={point.x} y={point.y+13} textAnchor="middle"
+                    className={styles.nodeTitle}>{node.title.length>22?node.title.slice(0,21)+'…':node.title}</text>
+                </g>;
+              })}
+            </svg>
+          </div>
+          <div className={styles.legend}>
+            <span><i className={styles.greenDot}/> Decisión tomada</span>
+            <span><i className={styles.grayDot}/> Alternativa sin información</span>
+            <span><i className={styles.causalDot}/> Relación causal observada</span>
+            {snapshot.source==='authorized_corporate_map_v1'&&<span><i className={styles.causalDot}/> Enlaces cronológicos entre aportaciones</span>}
+          </div>
+          <nav className={styles.miniMonths} aria-label="Saltar directamente a un mes">
+            {snapshot.months.map((month,i)=>{
+              const first=real.findIndex(node=>node.month===month);
+              const total=real.filter(node=>node.month===month).length;
+              return <button key={month} type="button"
+                aria-label={`Ir al mes ${i+1}, ${total} decisiones`}
+                aria-current={selected.month===month?'step':undefined}
+                disabled={first<0} onClick={()=>selectIndex(first)}>
+                <span>{i+1}</span><small>{total}</small>
+              </button>;
+            })}
+          </nav>
+        </div>
+        <aside className={styles.detail} aria-live="polite" aria-label="Detalle de la decisión seleccionada">
+          <p className={styles.eyebrow}>{snapshot.memberLabel} · {monthLabel(selected.month)}</p>
+          <h3>{selected.title}</h3>
+          <p className={styles.sectionTitle}>Decisión efectivamente tomada</p>
+          <p>{selected.choice}</p>
+          <p className={styles.sectionTitle}>Consecuencias registradas</p>
+          {selected.observedCauseSequences.length>0?
+            <p>En este paso se observaron efectos de las decisiones {selected.observedCauseSequences.join(', ')}.</p>:
+            <p>No hay consecuencias diferidas observadas en este paso.</p>}
+          <div className={styles.pager}>
+            <button type="button" disabled={current===0} onClick={()=>selectIndex(current-1)}>← Anterior</button>
+            <span>{current+1} / {real.length}</span>
+            <button type="button" disabled={current===real.length-1}
+              onClick={()=>selectIndex(current+1)}>Siguiente →</button>
+          </div>
+          <p className={styles.disclaimer}>Las rutas grises no revelan respuestas, condiciones, métricas ni desenlaces. La simulación no equivale a una evaluación de desempeño laboral.</p>
+        </aside>
+      </div>}
+  </section>;
+}
