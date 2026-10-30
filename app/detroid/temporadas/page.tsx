@@ -9,9 +9,10 @@ export const metadata={title:'Temporadas Prisma · Garciloga',robots:{index:fals
 
 export default async function PrismaSeasons(){
  if(!prismaSeasonsEnabled())notFound();
- if(!(await prismaSeasonSession()))redirect('/login');
+ const session=await prismaSeasonSession();if(!session)redirect('/login');
+ const en=session.locale==='en';
  return <main className={styles.page}>
-  <header className={styles.header}><p>PRISMA · TEMPORADAS</p><h1>Tu trayectoria profesional</h1><Link prefetch={false} className={styles.back} href="/detroid">← Volver a Prisma</Link></header>
-  <SeasonPlayer/>
+  <header className={styles.header}><p>{en?'PRISMA · SEASONS':'PRISMA · TEMPORADAS'}</p><h1>{en?'Your professional journey':'Tu trayectoria profesional'}</h1><Link prefetch={false} className={styles.back} href="/detroid">{en?'← Back to Prisma':'← Volver a Prisma'}</Link></header>
+  <SeasonPlayer locale={session.locale}/>
  </main>;
 }

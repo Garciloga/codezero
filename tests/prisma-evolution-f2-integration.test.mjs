@@ -82,7 +82,8 @@ test('player UI: client component, guarded storage, accessible touch targets, no
   assert.match(ui,/^'use client';/);
   assert.equal((ui.match(/localStorage/g)||[]).length,3);
   assert.match(ui,/try\{return localStorage\.getItem/);
-  assert.match(ui,/no cambia tus permisos ni tu puesto real/);
+  assert.match(read('app/components/prisma-evolution/copy.ts'),/no cambia tus permisos ni tu puesto real/);
+  assert.match(read('app/components/prisma-evolution/copy.ts'),/does not change your permissions or your real role/);
   assert.match(ui,/aria-pressed/);
   const css=read('app/components/prisma-evolution/season-player.module.css');
   assert.match(css,/min-height:48px/);
@@ -110,6 +111,6 @@ test('exploration screen: read-only API call, own role excluded, labels not ids'
   assert.doesNotMatch(ui,/action:'decide'|localStorage/);
   assert.match(ui,/filter\(r=>r!==role\)/);
   assert.match(ui,/x\.label/);
-  assert.match(ui,/No se guarda ni cambia tu intento/);
+  assert.match(read('app/components/prisma-evolution/copy.ts'),/No se guarda ni cambia tu intento/);
   assert.match(read('app/components/prisma-evolution/season-player.tsx'),/<ExplorationPanel /);
 });

@@ -177,6 +177,15 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 - **Navegación**: el panel principal de Prisma (`/detroid`, «Espacios de Prisma») muestra «Temporadas · tu trayectoria de 12 meses» cuando `CODEZERO_PRISMA_SEASONS=1`; la página de temporadas enlaza de vuelta a `/detroid`. La bandera vive en `flags.ts`, sin dependencias de servidor.
 - **Aprobación editorial**: el propietario del producto aprobó el 2026-10-30 el texto es-MX de los 36 capítulos. Todos pasan a `published` y la aprobación queda en `editorial-approvals.ts` con la huella exacta de cada versión. Una prueba impide publicar contenido cuya huella no esté aprobada, y cualquier versión nueva necesitará una aprobación nueva. **La aprobación no cubre traducciones.**
 
+## 3h. Traducción al inglés
+
+- 561 textos de los 36 capítulos (escenas, opciones y lecciones) más las 25 incógnitas que usa la reflexión, en `lib/prisma-evolution/narrative/translations/`. Una prueba exige el 100 % de cobertura y rechaza claves sobrantes.
+- La traducción vive **fuera** de los capítulos aprobados: traducir no cambia el texto es-MX ni su huella editorial.
+- El identificador de variante ya no depende del texto (sólo de la estructura), así que un mismo intento se reproduce igual en español y en inglés.
+- También en inglés: la reflexión, la revisión semestral y la anual, la pantalla de juego y la de exploración. El servidor elige el idioma con `localeContext()` del usuario.
+- **Estado editorial: `in_review`.** El inglés no se sirve hasta que se apruebe (`servedLocale` devuelve es-MX). Para publicarlo basta pasar `EN_OVERLAY.status` a `approved` o `published`.
+- Corrección de paso: la recomendación en español mostraba el identificador interno de la dimensión (`customer`); ahora muestra «cliente», «ética», etc.
+
 ## 3f. Registro de versiones históricas
 
 `history.ts` guarda cada versión que llegó a un participante (`RETIRED_VERSIONS`, estado `retired`) con huella congelada en `RETIRED_LOCK`. `replaySeason(..., versionResolver())` reproduce un intento guardado con la versión exacta en que se jugó; sin el registro, la versión antigua se rechaza (`VARIANT_MISMATCH`). Los intentos nuevos siempre arrancan en la versión vigente. Primer caso: `pe-s04-c2@1`, reconstruida y verificada por huella. Probado: un intento guardado en v1 conserva la semántica v1 (la versión falsa sigue activa) y uno nuevo aplica la v2. La API ya usa el registro.
@@ -245,7 +254,7 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 ## 8. Pendiente (no declarado como terminado)
 
 - Activar `CODEZERO_PRISMA_SEASONS=1` en el entorno QA y probar el flujo autenticado en navegador y Android.
-- Traducción completa a `en`.
+- Revisión editorial humana de la traducción al inglés (hoy `in_review`).
 
 ## 9. Avance del frente (verificable)
 
@@ -254,8 +263,8 @@ Condiciones declarativas (`roles`, `experience`, `flag`, `relation*`, `all/any`)
 | Contrato narrativo + compilador sobre motor F1 | 15 % | implementado y probado | 15 % |
 | Temporada vertical (3 capítulos, rutas, eventos condicionales) | 20 % | implementado y probado | 20 % |
 | Reflexión + comparación autorizada + revisión semestral | 8 % | implementado y probado | 8 % |
-| Controles editoriales, versionado (incluido registro histórico), cobertura de localización | 7 % | implementado y probado (en parcial) | 6 % |
+| Controles editoriales, versionado (incluido registro histórico), localización | 7 % | implementado y probado; inglés al 100 %, pendiente de aprobación | 7 % |
 | Catálogo 12 meses | 5 % | diseñado | 5 % |
 | Contenido meses 2–12 | 30 % | meses 2–12 implementados y probados (11 de 11) | 30 % |
 | Integración UI/API/persistencia | 15 % | ruta, pantallas, navegación, adaptador; migración aplicada y verificada en QA | 14 % |
-| **Total** | 100 % | | **98 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: +3 %; 14: +2 %; 15: **+2 %**) |
+| **Total** | 100 % | | **99 %** (entrega 1: +54 %; 2: +3 %; 3: +6 %; 4: +6 %; 5: +3 %; 6: +3 %; 7: +3 %; 8: +2 %; 9: +3 %; 10: +3 %; 11: +3 %; 12: +2 %; 13: +3 %; 14: +2 %; 15: +2 %; 16: **+1 %**) |

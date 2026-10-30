@@ -6,6 +6,7 @@
  */
 import {decide as engineDecide,learnerView,type Command} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,text} from './compiler.ts';
+import {chapterStrings} from './i18n.ts';
 import {exploreChapter,reflect,replaySeason,semesterReview,yearReview,type ChapterRun,type SeasonAttempt} from './season-runtime.ts';
 import type {AuthoredChapter,ExperienceBand,Locale,NarrativeRole} from './types.ts';
 import type {ChapterResolver} from './history.ts';
@@ -34,7 +35,7 @@ export function memoryRepository(): SeasonRepository {
 }
 
 export function createSeasonService(arc: readonly AuthoredChapter[], repo: SeasonRepository, locale: Locale = 'es-MX', resolve?: ChapterResolver) {
-  const replayAll = (a: SeasonAttempt) => replaySeason(arc, a, resolve);
+  const replayAll = (a: SeasonAttempt) => replaySeason(arc, a, resolve, locale);
   async function owned(attemptId: string, actorId: string) {
     const a = await repo.load(attemptId);
     if (!a || a.ownerId !== actorId) throw new Error('ATTEMPT_NOT_FOUND');
@@ -44,7 +45,7 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
     const played = replayAll(a);
     const world = played.at(-1)?.worldAfter;
     const ch = arc[index];
-    const compiled = compileChapter(ch, {role: a.role, experience: a.experience, world: world ?? EMPTY_WORLD}, locale);
+    const compiled = compileChapter(ch, {role: a.role, experience: a.experience, world: world ?? EMPTY_WORLD}, locale, chapterStrings(ch.key, locale));
     return {chapterKey: ch.key, scenarioId: compiled.scenario.id, version: compiled.scenario.version, commands: []};
   }
   function view(a: StoredAttempt) {
@@ -53,7 +54,7 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
     const ch = current.chapter;
     const finishedArc = current.state.finished && played.length === arc.length;
     return {
-      attemptId: a.attemptId, revision: a.revision, role: a.role,
+      attemptId: a.attemptId, revision: a.revision, role: a.role, locale,
       chapter: {key: ch.key, order: played.length, of: arc.length, title: text(ch.title, locale)},
       node: learnerView(current.compiled.scenario, [...a.runs.at(-1)!.commands]),
       finishedArc,
@@ -73,7 +74,7 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
     /** Read-only: never saves, never changes revision. */
     async explore(attemptId: string, actorId: string, chapterKey: string, asRole: NarrativeRole, commands: readonly Command[]) {
       if (commands.length > 50) throw new Error('INVALID_EXPLORATION');
-      return exploreChapter(arc, await owned(attemptId, actorId), chapterKey, asRole, commands, resolve);
+      return exploreChapter(arc, await owned(attemptId, actorId), chapterKey, asRole, commands, resolve, locale);
     },
     async decide(attemptId: string, actorId: string, expectedRevision: number, command: Command) {
       const a = await owned(attemptId, actorId);
@@ -88,8 +89,8 @@ export function createSeasonService(arc: readonly AuthoredChapter[], repo: Seaso
         const played = replayAll(draft);
         reflection = reflect(arc, played.at(-1)!, locale);
         // Semester review appears once, when the sixth month closes.
-        if (played.length === SEMESTER_CHAPTERS) semester = semesterReview(played).observations;
-        if (played.length === YEAR_CHAPTERS && played.length === arc.length) year = yearReview(played).observations;
+        if (played.length === SEMESTER_CHAPTERS) semester = semesterReview(played, 9, 18, locale).observations;
+        if (played.length === YEAR_CHAPTERS && played.length === arc.length) year = yearReview(played, locale).observations;
         if (runs.length < arc.length) runs = [...runs, openRun(draft, runs.length)];
       }
       const next: StoredAttempt = {...a, runs, revision: a.revision + 1};

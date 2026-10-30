@@ -44,18 +44,23 @@ export type CompiledChapter = Readonly<{
   choices: ReadonlyMap<string, AuthoredChoice>;
 }>;
 
-export function compileChapter(ch: AuthoredChapter, ctx: ParticipantContext, locale: Locale = 'es-MX'): CompiledChapter {
+/**
+ * `strings` is an optional translation overlay for this chapter (see translations/).
+ * Text never affects the variant id, so the same attempt replays in any locale.
+ */
+export function compileChapter(ch: AuthoredChapter, ctx: ParticipantContext, locale: Locale = 'es-MX', strings?: Readonly<Record<string, string>>): CompiledChapter {
+  const tr = (key: string, value: LocalizedText) => (locale !== 'es-MX' && strings?.[key]) || text(value, locale);
   const active = ch.nodes.filter(n => matches(n.when, ctx));
   const activeIds = new Set(active.map(n => n.id));
   const choices = new Map<string, AuthoredChoice>();
   const nodes: Scene[] = active.map(n => {
-    const scene: Scene = {id: n.id, title: text(n.title, locale), choices: []};
+    const scene: Scene = {id: n.id, title: tr('n.' + n.id, n.title), choices: []};
     if (n.terminal) scene.terminal = true;
     for (const c of n.choices) {
       if (!matches(c.when, ctx)) continue;
       const next = c.nextWhen?.find(r => matches(r.when, ctx) && activeIds.has(r.next))?.next ?? c.next;
       if (!activeIds.has(next)) throw new Error('INACTIVE_TARGET:' + ch.key + ':' + n.id + ':' + c.id + '->' + next);
-      const choice: Choice = {id: c.id, label: text(c.label, locale), next, delta: {...c.delta}};
+      const choice: Choice = {id: c.id, label: tr('c.' + n.id + '.' + c.id, c.label), next, delta: {...c.delta}};
       const later = (c.later ?? []).filter(e => activeIds.has(e.at)).map(e => ({at: e.at, delta: {...e.delta}}));
       if (later.length) choice.later = later;
       if (c.minimumMetrics) choice.minimumMetrics = {...c.minimumMetrics};
@@ -69,7 +74,8 @@ export function compileChapter(ch: AuthoredChapter, ctx: ParticipantContext, loc
   const start = ch.startByRole?.[ctx.role] ?? ch.start;
   const prune = pruneUnreachable(start, nodes);
   const body = {start, initial, nodes: prune};
-  const variant = contentHash(body);
+  // Structure only (ids, transitions, numbers): titles and labels are excluded.
+  const variant = contentHash({start, initial, nodes: prune.map(n => ({id: n.id, terminal: !!n.terminal, choices: n.choices.map(c => ({id: c.id, next: c.next, delta: c.delta, later: c.later ?? null, min: c.minimumMetrics ?? null}))}))});
   const scenario: Scenario = {id: (ch.key + '-' + variant).slice(0, 100), version: ch.contentVersion, ...body};
   validateScenario(scenario);
   return Object.freeze({chapterKey: ch.key, scenario, variant, activeNodes: prune.map(n => n.id), choices});

@@ -167,10 +167,16 @@ test('catalog: 12 months, only month 1 implemented, honest status',()=>{
   }
 });
 
-test('localization: es-MX complete, English coverage reported not invented',()=>{
-  const en=localizationCoverage(SEASON_01,'en');
-  assert.ok(en.total>60);
-  assert.ok(en.translated>=3 && en.ratio<1);
+test('localization: English covers every string of the 36 chapters, with no stale keys',()=>{
+  const en=localizationCoverage(PRISMA_ARC,'en');
+  assert.ok(en.total>500);
+  assert.deepEqual(en.missing,[],'untranslated: '+en.missing.slice(0,5).join(', '));
+  assert.equal(en.ratio,1);
+  for(const ch of PRISMA_ARC){
+    const valid=new Set(ch.nodes.flatMap(n=>['n.'+n.id,...n.choices.flatMap(c=>['c.'+n.id+'.'+c.id,...(c.carry?.lesson?['l.'+n.id+'.'+c.id]:[])])]));
+    for(const k of Object.keys(EN_OVERLAY.chapters[ch.key]??{}))assert.ok(valid.has(k),'stale translation key '+ch.key+':'+k);
+  }
+  for(const ch of PRISMA_ARC)for(const n of ch.nodes)for(const u of n.unknowns??[])assert.ok(EN_UNKNOWNS[u],'unknown not translated: '+u);
 });
 
 /** Arc enumeration deduplicated by world: distinct histories, not repeated identical ones. */
@@ -507,4 +513,35 @@ test('exploration returns choice labels for both routes',()=>{
   const x=exploreChapter(PRISMA_ARC,attempt,'pe-s01-c1','team_leader',[cmd('brief','listen-marina',0)]);
   assert.ok(x.original.every(o=>o.label&&o.label!==o.choice));
   assert.ok(x.explored[0].label.startsWith('Reunirte primero con Marina'));
+});
+
+import {EN_OVERLAY} from '../lib/prisma-evolution/narrative/translations/en.ts';
+import {EN_UNKNOWNS} from '../lib/prisma-evolution/narrative/translations/en-generated.ts';
+import {chapterStrings,servedLocale} from '../lib/prisma-evolution/narrative/i18n.ts';
+
+test('locale never changes the variant: an attempt replays identically in Spanish and English',()=>{
+  const r=ARC.admin[3];
+  const attempt={attemptId:'i',role:'admin',experience:'practiced',comparisonAuthorized:false,runs:r.runs};
+  const es=replaySeason(PRISMA_ARC,attempt,undefined,'es-MX'),en=replaySeason(PRISMA_ARC,attempt,undefined,'en');
+  assert.deepEqual(en.map(x=>x.compiled.scenario.id),es.map(x=>x.compiled.scenario.id));
+  assert.deepEqual(en.at(-1).worldAfter,es.at(-1).worldAfter);
+  const c=compileChapter(PRISMA_ARC[0],{role:'admin',experience:'practiced',world:EMPTY_WORLD},'en',chapterStrings('pe-s01-c1','en'));
+  assert.ok(c.scenario.nodes[0].title.startsWith('Lumen Logística renews in three weeks'));
+  assert.ok(c.scenario.nodes.every(n=>n.choices.every(ch=>!/[áéíóúñ¿]/.test(ch.label)||/Inés|Raúl|Tomás|Logística|Orión|Héctor|Ríos/.test(ch.label))));
+});
+
+test('English reflection, semester and year texts are generated in English',()=>{
+  const r=ARC.employee.find(x=>x.runs[0].commands.some(c=>c.choice==='back-raul'));
+  const played=replaySeason(PRISMA_ARC,{attemptId:'e',role:'employee',experience:'practiced',comparisonAuthorized:false,runs:r.runs},undefined,'en');
+  const ref=reflect(PRISMA_ARC,played[0],'en');
+  assert.ok(ref.prompts.every(p=>/^(You|An earlier)/.test(p)));
+  assert.ok(ref.lessons.every(l=>!/[¿¡]/.test(l)));
+  assert.ok(semesterReview(played,9,18,'en').observations.every(o=>!/[áéíóú¿]/.test(o)));
+  assert.ok(yearReview(played,'en').observations.length>0);
+});
+
+test('English is only served once its translation is editorially approved',()=>{
+  assert.equal(EN_OVERLAY.status,'in_review');
+  assert.equal(servedLocale('en'),'es-MX');
+  assert.equal(servedLocale('es'),'es-MX');
 });
