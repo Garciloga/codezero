@@ -12,6 +12,10 @@ const sourceKeys = new Set(
       return Array.isArray(source) ? source : Object.values(source);
     })
 );
+// Catalogs can also contain recently authored public copy not yet in the historical inventories.
+for (const name of ['pt-ui', 'pt-server', 'pt-curriculum', 'pt-complete', 'pt-extension']) {
+  for (const key of Object.keys(json('lib/localization/' + name + '.json'))) sourceKeys.add(key);
+}
 const tokens = value => (value.match(/\{[A-Za-z_0-9]+\}/g) ?? []).sort();
 
 test('pt-BR corrections cover authored copy without changing placeholders or identifiers', () => {
