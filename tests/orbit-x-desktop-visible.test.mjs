@@ -25,7 +25,8 @@ test("actual Orbit CSS module produces real desktop layout, not global legacy-on
  assert.match(styles,/grid-template-columns:minmax\(0,1\.35fr\) minmax\(250px,\.75fr\)/);
  assert.match(styles,/@media screen and \(min-width:901px\) and \(max-width:1170px\)/);
  assert.match(styles,/prefers-reduced-motion:reduce/);
- assert.match(styles,/--orbit-cta-ink:var\(--vivo-positive-text,#08271d\)/);
+ assert.match(styles,/--orbit-cta-ink:var\(--user-accent-foreground,#fff\)/);
+ assert.doesNotMatch(styles,/--orbit-cta-ink:var\(--vivo-positive-text/);
  assert.match(styles,/\.heroSpotlight\{display:none\}/);
 });
 test("actual Courses route has executive cover and count, with content disclaimer retained",()=>{
