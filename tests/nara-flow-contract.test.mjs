@@ -127,3 +127,17 @@ test('Nara calls out verified cases waiting on the customer without disclosing t
  assert.match(assistant,/Continuar con soporte/);
  assert.match(assistant,/!ticketStatusesUnavailable&&recentCasesNeedingReply>0/);
 });
+
+test('Ticket-number lookup only routes to owner-scoped existing ticket detail, no data API',()=>{
+  const validator=src('lib/nara-ticket-lookup.mjs');
+  const detail=src('app/help/tickets/[id]/page.tsx');
+  assert.match(assistant,/parseNaraTicketNumber\(ticketNumber\)/);
+  assert.match(assistant,/router\.push\(\`\/help\/tickets\/\$\{id\}\`\)/);
+  assert.match(assistant,/if\(!userId\)return;/);
+  assert.match(assistant,/aria-invalid=\{Boolean\(ticketLookupError\)\}/);
+  assert.match(assistant,/Solo podrás abrir casos que pertenezcan a tu cuenta/);
+  assert.match(validator,/\^\\[1-9\\]\\[0-9\\]/);
+  assert.match(detail,/\.eq\("id",ticketId\)/);
+  assert.match(detail,/\.eq\("user_id",user\.id\)/);
+  assert.match(detail,/if \(!ticket\) notFound\(\)/);
+});

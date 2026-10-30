@@ -102,3 +102,12 @@
 .replyNotice{padding:11px 12px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 35%,transparent);border-radius:12px;background:color-mix(in srgb,var(--vivo-primary,#087d60) 8%,var(--vivo-surface,#fff));color:var(--vivo-text,#142c26)!important;font-weight:650}
 .caseNeedsReply{font-weight:750;color:var(--vivo-primary,#087d60)}
 .replyLink{font-weight:750;min-height:38px;display:inline-flex;align-items:center;border-radius:10px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 35%,transparent)}
+
+.ticketLookup{display:grid;gap:8px;margin:12px 0 16px;padding:12px;border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 13%,transparent);border-radius:12px}
+.ticketLookup label{font-size:13px;font-weight:700}
+.lookupRow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.lookupRow input{flex:1;min-width:100px;max-width:220px;border-radius:10px;border:1px solid color-mix(in srgb,var(--vivo-text,#142c26) 28%,transparent);padding:9px 12px;color:var(--vivo-text,#142c26);background:var(--vivo-surface,#fff);font:inherit}
+.lookupRow button{min-height:44px;border-radius:10px;border:1px solid color-mix(in srgb,var(--vivo-primary,#087d60) 32%,transparent);padding:9px 13px;background:color-mix(in srgb,var(--vivo-primary,#087d60) 9%,var(--vivo-surface,#fff));color:var(--vivo-text,#142c26);font:inherit;font-size:13px;font-weight:750;cursor:pointer}
+.ticketLookup .lookupError{color:#ab382d;font-weight:700}
+.ticketLookup :is(input,button):focus-visible{outline:3px solid #21b98d;outline-offset:3px}
+@media(max-width:600px){.lookupRow{display:grid;grid-template-columns:minmax(0,1fr)}.lookupRow input{max-width:none;width:100%}}

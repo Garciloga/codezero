@@ -91,3 +91,12 @@
 - Las funciones privilegiadas no conceden permiso EXECUTE a roles anon/authenticated; solo el backend con service_role puede invocarlas.
 - Un ticket que espera respuesta ahora enlaza desde Nara al campo de respuesta de la vista autenticada, con texto de contexto.
 - Se añade un conjunto de pruebas de contrato API en prebuild. Esto NO sustituye un E2E de navegador o Android con cookies reales.
+
+
+## Décimo corte: búsqueda de tickets antiguos por número
+- Los clientes autenticados pueden ingresar el número de un ticket antiguo desde Nara, sin consultar datos arbitrarios en el navegador ni crear una API de búsqueda.
+- Una función pura acepta solo números enteros positivos decimales acotados, sin signos, rutas relativas, parámetros ni notación exponencial.
+- La navegación utiliza la página de detalle autenticada existente, que impone \`id\`, \`user_id\` y RLS y devuelve \`notFound()\` para tickets ajenos o inexistentes.
+- La búsqueda no muestra resultados ni confirma la existencia de IDs de otras cuentas. No persiste el número ni crea nuevos tickets.
+- Incluye pruebas de validación numérica, rutas y contrato de la lectura servidor.
+- Aún está pendiente la prueba funcional completa de navegador autenticado (PC/Android) y revisión editorial del Centro de ayuda.

@@ -9,6 +9,7 @@ import {type NaraTicketStatus} from '../../lib/nara-ticket-status.mjs';
 import {createNaraTicketDraft,NARA_TICKET_DRAFT_KEY} from '../../lib/nara-ticket-draft.mjs';
 import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
+import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
 
 const STARTERS=[
   {label:'Acceso a mi cuenta',question:'No puedo iniciar sesión en mi cuenta'},
@@ -24,6 +25,8 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const router=useRouter();
   const [isRefreshing,startRefresh]=useTransition();
   const [question,setQuestion]=useState('');
+  const [ticketNumber,setTicketNumber]=useState('');
+  const [ticketLookupError,setTicketLookupError]=useState('');
   const questionInput=useRef<HTMLInputElement>(null);
   const [turns,setTurns]=useState<string[]>([]);
   const [resolved,setResolved]=useState(false);
@@ -47,6 +50,19 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     if(!next || completed)return;
     setTurns(old=>old.length>=NARA_MAX_TURNS||isNaraTicketStatusQuestion(old[0]??'')?old:[...old,next]);
     setQuestion('');
+  }
+  function openOwnedTicket(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if(!userId)return;
+    const id=parseNaraTicketNumber(ticketNumber);
+    if(id===null){
+      setTicketLookupError('Ingresa un número de caso válido, sin letras ni símbolos.');
+      return;
+    }
+    setTicketLookupError('');
+    // Do not query arbitrary ticket records in the client. The existing server
+    // page requires a login and checks BOTH id and authenticated user_id.
+    router.push(`/help/tickets/${id}`);
   }
   function clearPendingDraft(){
     try{sessionStorage.removeItem(NARA_TICKET_DRAFT_KEY)}catch{}
@@ -135,6 +151,21 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
                 className={styles.replyLink} aria-label={`Continuar con soporte en el caso ${ticket.id}`}>Continuar con soporte</Link>}
             </li>)}
           </ul> : <p>Todavía no tienes casos registrados.</p>}
+        <form className={styles.ticketLookup} onSubmit={openOwnedTicket}>
+          <label htmlFor="nara-ticket-number">¿Buscas un caso antiguo? Ingresa su número.</label>
+          <div className={styles.lookupRow}>
+            <input id="nara-ticket-number" value={ticketNumber} inputMode="numeric"
+              autoComplete="off" maxLength={16} aria-describedby="nara-ticket-lookup-help"
+              aria-invalid={Boolean(ticketLookupError)}
+              onChange={event=>{setTicketNumber(event.target.value);setTicketLookupError('')}} 
+              placeholder="Ej. 123" />
+            <button type="submit">Consultar mi caso</button>
+          </div>
+          <p id="nara-ticket-lookup-help">
+            Solo podrás abrir casos que pertenezcan a tu cuenta. Si el número no corresponde a uno de tus casos, Garciloga no mostrará información.
+          </p>
+          {ticketLookupError&&<p className={styles.lookupError} role="alert">{ticketLookupError}</p>}
+        </form>
         <Link prefetch={false} href="/help/tickets">Ver todos mis tickets</Link>
       </> : <>
         <p>Para consultar el estado de tus casos necesitas iniciar sesión. Nara no muestra tickets de otras cuentas.</p>
