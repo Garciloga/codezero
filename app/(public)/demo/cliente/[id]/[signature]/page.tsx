@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { createAdminSupabase } from "../../../../../../lib/admin";
+import { validateClientDemoLink } from "../../../../../../lib/client-demo-links";
+import ClientDemoExperience from "../../../../../components/client-demo-experience";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Recorrido interactivo · Garciloga",
+  description: "Demostración ficticia del recorrido individual y empresarial de Garciloga.",
+  robots: { index: false, follow: false },
+  other: { referrer: "no-referrer" },
+};
+
+export default async function SharedClientDemo({ params }: {
+  params: Promise<{ id: string; signature: string }>;
+}) {
+  const { id, signature } = await params;
+  if (!validateClientDemoLink(id, signature)) notFound();
+  const { data, error } = await createAdminSupabase()
+    .rpc("claim_client_demo_visit", { p_id: id })
+    .maybeSingle();
+  if (error || !data) notFound();
+  return <div>
+    <section role="note" style={{background:"#0c3d32",color:"#e9fff4",padding:"12px 22px",textAlign:"center",fontSize:13}}>
+      <strong>Recorrido de demostración</strong> · {data.link_label} · Disponible hasta {new Date(data.link_expires_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
+      <span style={{display:"block",fontSize:12,opacity:.85}}>Datos y operaciones simulados. No es una cuenta real ni genera cobros.</span>
+    </section>
+    <ClientDemoExperience />
+  </div>;
+}
