@@ -201,6 +201,8 @@ Al terminar el año: **ninguna historia conserva eventos pendientes** y todos lo
 
 El SQL sigue en `migrations-draft/` y no en `supabase/migrations/`: ya está aplicado en ambos proyectos, y su guarda (`PRISMA_SEASON_SCHEMA_PREEXISTS`) haría fallar un despliegue que intentara aplicarlo otra vez. Si el equipo quiere el historial en `supabase/migrations/`, debe registrarlo como ya aplicado, no volver a ejecutarlo.
 
+**Vista previa QA en Vercel (2026-10-30):** variables limitadas a Preview de la rama `feat/prisma-evolution-f2-narrativa`, siguiendo el esquema de `feat/detroid-chat-06-integracion`: URL y clave publicable de `garciloga-qa`, `CODEZERO_ENVIRONMENT=sandbox`, `CODEZERO_SANDBOX_PROJECT_REF`, `CODEZERO_WORKSPACE_SANDBOX=1`, `CODEZERO_WORKSPACE_PRODUCTION=0`, `CODEZERO_DETROID=1`, `CODEZERO_DETROID_EXPERIENCE=1`, `CODEZERO_PRISMA_SEASONS=1`. Falta `SUPABASE_SECRET_KEY` de QA para esa rama (es sensible y debe añadirla una persona del equipo); sin ella, la vista previa no puede guardar intentos.
+
 La función de temporadas sigue **apagada** en la app mientras `CODEZERO_PRISMA_SEASONS` no valga `1`: la tabla existe en producción, pero nadie puede usarla todavía.
 
 La perspectiva elegida (empleado, Team Leader, administrador) es narrativa: no cambia permisos ni puesto real.
