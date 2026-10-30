@@ -5,7 +5,7 @@ import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-m
 import {teamDecisionLayout,windowTeamDecisionMap,MAP_NODE_WIDTH,MAP_NODE_HEIGHT} from './team-decision-layout';
 import styles from './team-decision-map.module.css';
 
-const monthLabel=(month:string)=>/^M\\d{2}$/.test(month) ? 'Mes '+Number(month.slice(1)) : new Intl.DateTimeFormat('es-MX',{
+const monthLabel=(month:string)=>/^M\d{2}$/.test(month) ? 'Mes '+Number(month.slice(1)) : new Intl.DateTimeFormat('es-MX',{
   month:'short',year:'numeric',timeZone:'UTC',
 }).format(new Date(month+'-15T12:00:00.000Z'));
 
