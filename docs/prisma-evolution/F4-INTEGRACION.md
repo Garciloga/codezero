@@ -93,5 +93,5 @@ Medido sobre los 22 entregables listados en las fases A–D del issue (cada uno 
 
 - Supabase `garciloga-qa` → luego producción `codezero`: aplicadas `prisma_analytics_scope` (F3) y `prisma_season_attempts_owner_list` (F4). La tabla de temporadas ya existía en ambos (`20261030072041`), por lo que `20261031080000` no se reaplicó. Privilegios verificados: sólo `service_role` ejecuta las 4 funciones Prisma.
 - Vercel Production: `CODEZERO_PRISMA_SEASONS=1`, `CODEZERO_PRISMA_ANALYTICS=1` (Detroid ya activo).
-- `main` → `a422a1cd` (merge sin cambios adicionales sobre lo certificado; `main` no se había movido).
+- `main` → `a422a1cd` (merge sin cambios adicionales sobre lo certificado). `vercel.json` desactiva el despliegue por Git: se lanzó manualmente `dpl_EzyZ7jNAv3eLAwWkdSpnaGKeKvtn` → READY, alias de producción asignados, 0 errores de runtime en los primeros 15 min.
 - **Reversión:** poner ambos flags en `0` y redeploy, o promover el deployment anterior `dpl_5bx3AX2RGLefYq7o5URZMEiTyG5i` (main@3cbde214). Las funciones SQL nuevas son sólo lectura/auditoría y no requieren rollback.
