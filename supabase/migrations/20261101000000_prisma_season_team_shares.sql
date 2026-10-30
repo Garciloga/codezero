@@ -116,3 +116,35 @@ begin
 end $$;
 revoke all on function public.prisma_season_team_share_read(uuid,uuid,uuid,text,boolean) from public,anon,authenticated;
 grant execute on function public.prisma_season_team_share_read(uuid,uuid,uuid,text,boolean) to service_role;
+
+-- Enumerate only specifically shared attempt identifiers, never unconsented attempts.
+-- Same active-manager/team authorization as share_read, with no raw commands.
+create or replace function public.prisma_season_team_share_list(
+ p_actor uuid,p_org uuid,p_member uuid,p_limit integer default 20
+) returns jsonb language plpgsql stable security invoker set search_path='' as $$
+declare result jsonb;
+begin
+ if p_actor is null or p_member is null or p_actor=p_member or p_org is null then
+  raise exception 'FORBIDDEN' using errcode='42501'; end if;
+ if not exists(
+  select 1 from public.organizations o
+   join public.organization_memberships viewer on viewer.organization_id=o.id and viewer.user_id=p_actor and viewer.active
+   join public.organization_memberships member on member.organization_id=o.id and member.user_id=p_member and member.active
+   join public.profiles vp on vp.id=p_actor and vp.status='active'
+   join public.profiles mp on mp.id=p_member and mp.status='active'
+  where o.id=p_org and o.active and viewer.role in ('owner','admin','manager','supervisor')
+    and (viewer.role in ('owner','admin') or exists(
+      select 1 from codezero_private.organization_access a
+       where a.organization_id=o.id and a.viewer_id=p_actor and a.target_id=p_member
+    ))
+ ) then raise exception 'FORBIDDEN' using errcode='42501'; end if;
+ select coalesce(jsonb_agg(jsonb_build_object('id',x.id,'updatedAt',x.updated_at)
+   order by x.updated_at desc),'[]'::jsonb) into result
+ from (select a.id,a.updated_at from codezero_private.prisma_season_team_shares share
+  join codezero_private.prisma_season_attempts a on a.id=share.attempt_id and a.owner_id=share.owner_id
+  where share.organization_id=p_org and share.owner_id=p_member and share.revoked_at is null
+  order by a.updated_at desc limit least(greatest(coalesce(p_limit,20),1),20)) x;
+ return result;
+end $$;
+revoke all on function public.prisma_season_team_share_list(uuid,uuid,uuid,integer) from public,anon,authenticated;
+grant execute on function public.prisma_season_team_share_list(uuid,uuid,uuid,integer) to service_role;
