@@ -1,3 +1,4 @@
+import LocalizedContent from '../components/localization/server';
 import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import type {StudentHomeData} from './student-home';
@@ -29,7 +30,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
- return <div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
+ return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
   {userId && <OrbitWelcomeWizard userId={userId}/> }
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
@@ -127,5 +128,5 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
 
   {prisma&&<section className={hub.prismaPanel}><div><p className={hub.kicker}>GARCILOGA PRISMA</p><h2>Aprende de tus decisiones</h2><p>Explora experiencias de práctica y revisa sus consecuencias. Las simulaciones no certifican competencias por sí mismas.</p></div><Link prefetch={false} href="/detroid" data-orbit-cta="prisma" className={hub.prismaLaunch}>Abrir Prisma <LineIcon kind="navigate" size={16}/></Link></section>}
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
- </div>;
+ </div></LocalizedContent>;
 }
