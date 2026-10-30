@@ -5,7 +5,7 @@ import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-m
 import {teamDecisionLayout,windowTeamDecisionMap,MAP_NODE_WIDTH,MAP_NODE_HEIGHT} from './team-decision-layout';
 import styles from './team-decision-map.module.css';
 
-const monthLabel=(month:string)=>new Intl.DateTimeFormat('es-MX',{
+const monthLabel=(month:string)=>/^M\\d{2}$/.test(month) ? 'Mes '+Number(month.slice(1)) : new Intl.DateTimeFormat('es-MX',{
   month:'short',year:'numeric',timeZone:'UTC',
 }).format(new Date(month+'-15T12:00:00.000Z'));
 
@@ -58,7 +58,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
     return <button className={styles.monthCard} type="button" key={month}
       disabled={firstIndex<0}
       onClick={()=>{selectIndex(firstIndex);setView('tree');}}>
-      <span>Mes {i+1} · {monthLabel(month)}</span>
+      <span>{month.startsWith('M')?monthLabel(month):'Mes '+(i+1)+' · '+monthLabel(month)}</span>
       <strong>{choices.length} decisiones tomadas</strong>
       <small>{causal} conexiones causales observadas</small>
       <span className={styles.monthCardAction}>Ver recorrido →</span>
@@ -117,7 +117,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
                 <rect x={column.x-102} y={49} width={204} height={layout.height-82} rx="15"
                   className={i%2===0?styles.monthBand:styles.monthBandAlt}/>
                 <text x={column.x} y={27} textAnchor="middle" className={styles.monthLabel}>
-                  Mes {monthStart+i+1} · {monthLabel(column.month)}
+                  {column.month.startsWith('M')?monthLabel(column.month):'Mes '+(monthStart+i+1)+' · '+monthLabel(column.month)}
                 </text>
               </g>)}
               {visible.realEdges.filter(edge=>edge.kind==='observed_cause').map((edge,i)=>{
