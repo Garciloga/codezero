@@ -1,5 +1,5 @@
 import 'server-only';
-import {createCipheriv, createDecipheriv, createHash, randomBytes} from 'node:crypto';
+import {encryptSlackSecret,decryptSlackSecret,hashSlackState} from './slack-crypto.mjs';
 import {createAdminSupabase} from './admin';
 import {companyContext} from './company-server';
 
@@ -9,29 +9,7 @@ export function slackEnabled() {
     && Boolean(process.env.SLACK_CLIENT_ID && process.env.SLACK_CLIENT_SECRET
       && process.env.SLACK_REDIRECT_URI && process.env.SLACK_ENCRYPTION_KEY);
 }
-function encryptionKey(): Buffer {
-  const hex = process.env.SLACK_ENCRYPTION_KEY ?? '';
-  if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw Error('SLACK_ENCRYPTION_NOT_CONFIGURED');
-  return Buffer.from(hex, 'hex');
-}
-export function encryptSlackSecret(value: string): string {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv('aes-256-gcm', encryptionKey(), iv);
-  const data = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-  return [iv, cipher.getAuthTag(), data].map(v=>v.toString('base64url')).join('.');
-}
-export function decryptSlackSecret(encoded: string): string {
-  const parts = encoded.split('.');
-  if (parts.length !== 3) throw Error('INVALID_SLACK_CIPHERTEXT');
-  const [iv,tag,data] = parts.map(v=>Buffer.from(v, 'base64url'));
-  if (iv.length !== 12 || tag.length !== 16) throw Error('INVALID_SLACK_CIPHERTEXT');
-  const decipher = createDecipheriv('aes-256-gcm', encryptionKey(), iv);
-  decipher.setAuthTag(tag);
-  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
-}
-export function hashSlackState(state: string) {
-  return createHash('sha256').update(state).digest('hex');
-}
+export {encryptSlackSecret,decryptSlackSecret,hashSlackState} from './slack-crypto.mjs';
 export function slackCallbackUrl(): string {
   const uri = new URL(process.env.SLACK_REDIRECT_URI ?? '');
   if (uri.protocol !== 'https:' && !(process.env.NODE_ENV !== 'production' && uri.hostname === 'localhost')) {

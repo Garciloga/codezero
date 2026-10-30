@@ -32,3 +32,14 @@ Código de conexión/desconexión en una rama aislada; **sin habilitación en pr
 - Seguridad adicional para P2: firma X-Slack-Signature + timestamp de requests entrantes; no se requiere en fase OAuth (callback lo envía el navegador del instalador).
 - Eventos salientes: outbox, entrega idempotente, política de datos mínimos, 429/reintentos. Nara requerirá vinculación de identidad y validación de permisos por mensaje.
 - Registrar instalaciones/desinstalaciones y errores sin imprimir tokens ni codes.
+
+
+## Fase 1.1 — canales y comprobación
+- Scopes del bot: chat:write y channels:read. No solicita historial de conversaciones.
+- El administrador configura un canal público por ID. El servidor exige conversations.info: bot miembro, no archivado, no privado y sin Slack Connect externo.
+- Preferencias por empresa: canal, cinco categorías y bandera opt-in. Aún no generan envíos automáticos.
+- El botón de prueba requiere GARCILOGA_SLACK_TEST_SEND_ENABLED=1 y una acción explícita del admin; máximo 3 intentos cada 10 minutos por empresa. Mensaje de diagnóstico sin datos personales.
+- Se comprueba auth.test y que team_id del token coincide con el workspace guardado antes del envío.
+- Tokens rotativos: renovación por oauth.v2.access y actualización compare-and-swap. No enviar tokens a cliente, logs o GitHub.
+- Slack app_uninstalled firmado limpia credenciales locales y preferencias del canal.
+- Nara en Slack y el outbox automático quedan pendientes de la siguiente fase.

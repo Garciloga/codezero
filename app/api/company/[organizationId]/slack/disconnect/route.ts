@@ -17,7 +17,9 @@ export async function POST(req:Request,{params}:Context) {
   const {data,error}=await admin.from('organization_slack_connections').update({
     disconnected_at:new Date().toISOString(),
     updated_at:new Date().toISOString(),
-    access_token_ciphertext:null,refresh_token_ciphertext:null,access_token_expires_at:null
+    access_token_ciphertext:null,refresh_token_ciphertext:null,access_token_expires_at:null,
+    notification_channel_id:null,notification_channel_name:null,
+    notification_categories:[],notifications_enabled:false
   }).eq('organization_id',org).is('disconnected_at',null).select('slack_team_id').maybeSingle();
   if (error) return new Response(null,{status:503});
   if (data) await admin.from('organization_audit_log').insert({
