@@ -111,6 +111,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 | `CODEZERO_EVOLUTION_CHALLENGES` | `/retos`, `/api/retos` | migración 20261102090000 aplicada |
 | `CODEZERO_PRISMA_CONVERSATION_SAVE` | intentos guardados | migración 20261102110000 |
 | `CODEZERO_EVOLUTION_SHARE` | compartir evolución, `/evolucion/[token]` | migración 20261102110000 |
+| `CODEZERO_EVOLUTION_ORG_TEMPLATES` | plantillas por empresa en el Studio | migración 20261102120000 |
 | `CODEZERO_SKILLPROOF_LINKS` | `/skillproof`, `/api/skillproof`, `/verificar/[token]` | migración 20261102100000 aplicada |
 
 ### Migraciones
@@ -127,7 +128,7 @@ Auditoría: el flujo editorial corporativo (borradores, validación, revisión c
 2. `/api/retos` usa el cliente de servicio solo para las RPC; las funciones revalidan actor, rol y grafo. Revisar en la auditoría de funciones privilegiadas.
 3. La lectura `collaboration` añade un tipo al decodificador de gestión; probada, pero cambia un contrato compartido con Prisma Gestión.
 4. `MIN_GROUP=5` fijo: confirmar política de privacidad con negocio.
-5. Conflicto previsto en `package.json` con Nara 0.2.
+5. Nara 0.2 ya está fusionada en esta rama: su PR propio quedará redundante al fusionar #341.
 6. Títulos de puestos/actividades del catálogo dependen de la traducción de `LocalizedContent`.
 7. `feat/garciloga-evolution-master` remota sin historia común: no fusionar; archivada con tag y PR #293 cerrado como reemplazado.
 9. `/verificar` y `/evolucion` son públicas: muestran el nombre solo si el titular lo elige; `/verificar` muestra la organización.
@@ -155,8 +156,12 @@ Migración `20261102110000_garciloga_evolution_followups.sql` + rollback (aplica
 - F8 · Repetición controlada: enlace a Gestión Prisma para crear una nueva asignación del mismo escenario publicado (el historial se conserva).
 - No se hizo: visualización 3D (no aporta sobre el mapa de calor 2D accesible; el encargo la pedía «cuando aporte valor»), E2E (excluidas por el propietario) e integración con Nara 0.2 (pendiente por decisión del propietario).
 
+## Activación en vista previa y siguientes frentes
+
+- Vista previa de Vercel de la rama `ccr-c4266de2-86tb63` (proyecto `codezero`, variables por rama): Supabase QA (`lfbviwinvgcydgcpfezp`), modo sandbox, flags de Prisma necesarios y los 12 flags de Evolution en `1`. Falta `SUPABASE_SECRET_KEY` de QA (cifrada; no se copió): sin ella las rutas que usan el cliente de servicio (retos, SkillProof, guardado de intentos, compartir, Nara, plantillas) responderán error en la vista previa. Producción no se modificó.
+- Nara 0.2 integrada: fusión de `feat/nara-02-guided-conversation-20261030` (conflicto solo en `package.json`: `prebuild` actual + `npm run test:nara`); `test:nara` 127/127. El asistente de soporte muestra un selector Soporte / Desarrollo profesional que solo enlaza al modo separado.
+- Prisma: dos conversaciones nuevas (`conv_peer_handoff`, `conv_executive_pitch`) en 4 idiomas con memoria, consecuencias diferidas y evaluación; prueba que recorre todas las rutas de todas las conversaciones.
+- Plantillas por empresa (`CODEZERO_EVOLUTION_ORG_TEMPLATES=1`): migración `20261102120000` + rollback. Quien puede publicar convierte una versión propia publicada y con revisión de privacidad (solo escenarios de toda la organización) en plantilla; lectura con RLS para quienes editan en esa empresa; retiro. El registro del servidor las sirve y el editor sigue rechazando plantillas de otra organización. QA local 17/17; Supabase QA: permisos verificados (QA no tiene versiones publicadas para promover).
+
 ## Pendientes
-- F1: más conversaciones de contenido.
-- F5: plantillas aprobadas por empresa (hoy solo existe la global).
-- F7: integrar en el asistente de Nara 0.2 tras su fusión.
 - Global: E2E autenticado (excluido por el propietario) y capturas de las páginas con sesión.

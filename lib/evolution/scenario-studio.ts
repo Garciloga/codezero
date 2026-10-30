@@ -216,3 +216,17 @@ export function workflowCommand(draft: StudioDraft, scope: {organizationId: stri
 export function studioEnabled(env: Record<string, string | undefined> = process.env) {
   return env.CODEZERO_EVOLUTION_STUDIO === '1';
 }
+
+/** Garciloga Evolution F5 · organization templates (migration 20261102120000). */
+export function orgTemplatesEnabled(env: Record<string, string | undefined> = process.env) {
+  return env.CODEZERO_EVOLUTION_ORG_TEMPLATES === '1';
+}
+export type TemplateRow = {template_id: string; version: number; organization_id: string; scenario: Scenario; active: boolean};
+/** Rows (already RLS-filtered) → approved templates for one organization, plus the global ones. Invalid rows are dropped. */
+export function templatesFor(organizationId: string, global: readonly ApprovedScenarioTemplate[], rows: readonly TemplateRow[]): ApprovedScenarioTemplate[] {
+  const own = rows.filter(r => r.active && r.organization_id === organizationId).flatMap(r => {
+    try { validateScenario(r.scenario); } catch { return []; }
+    return [{id: r.template_id, version: r.version, status: 'approved' as const, scope: {kind: 'organization' as const, organizationId}, scenario: clone(r.scenario)}];
+  });
+  return [...global, ...own];
+}

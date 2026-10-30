@@ -135,3 +135,21 @@ test('F5: delayed consequences only on new choices, only toward later scenes; sa
   assert.deepEqual(reopened.scenario, withLater.scenario); assert.notEqual(reopened.scenario, withLater.scenario, 'deep copy');
   assert.equal(S.draftFromSaved({id: '<x>'}), null);
 });
+test('F5: organization templates — scoped to their organization, invalid rows dropped, editor enforces scope', async () => {
+  const {templatesFor, orgTemplatesEnabled} = S;
+  const ORG2 = '00000000-0000-4000-8000-000000000002';
+  const row = (org, extra = {}) => ({template_id: 'org-000000000000-acme', version: 1, organization_id: org, scenario: structuredClone(FIRST_CHAPTER), active: true, ...extra});
+  const list = templatesFor(ORG, [T], [row(ORG), row(ORG2), row(ORG, {active: false}), row(ORG, {template_id: 'org-000000000000-bad', scenario: {id: 'x'}})]);
+  assert.deepEqual(list.map(x => x.scope.kind + ':' + x.id), ['global:' + T.id, 'organization:org-000000000000-acme']);
+  const orgTemplate = list[1];
+  const d = S.draftFromTemplate(orgTemplate, 'from-company');
+  assert.equal(S.diagnose(d, orgTemplate).ok, true);
+  const {prepareCorporateScenarioDraft} = await import('../lib/detroid/enterprise/editor.ts');
+  const snap = org => ({profile: {id: 'u1', status: 'active'}, organization: {id: org, active: true}, membership: {organizationId: org, userId: 'u1', role: 'owner', active: true}, laboratoryGrants: []});
+  const access = {async loadAccessSnapshot(_a, org) { return snap(org); }};
+  const registry = {async getApprovedTemplate() { return orgTemplate; }};
+  await assert.rejects(prepareCorporateScenarioDraft('u1', {organizationId: ORG2}, {...d, organizationId: ORG2}, {access, templates: registry}), /TEMPLATE_UNAVAILABLE/, 'another organization cannot use it');
+  const ok = await prepareCorporateScenarioDraft('u1', {organizationId: ORG}, {...d, organizationId: ORG}, {access, templates: registry});
+  assert.deepEqual(ok.template, {id: orgTemplate.id, version: 1, approved: true}, 'the owning organization can');
+  assert.equal(orgTemplatesEnabled({}), false);
+});

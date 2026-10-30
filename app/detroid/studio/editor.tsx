@@ -10,8 +10,14 @@ const fill=(s:string,...v:(string|number)[])=>s.replace(/\{(\d+)\}/g,(_,i)=>Stri
 const reqId=()=>crypto.randomUUID().replace(/-/g,'');
 type Org={id:string;name:string};
 
-export default function StudioEditor({organizations,template,copy:t}:{organizations:Org[];template:ApprovedScenarioTemplate;copy:StudioCopy}){
+export default function StudioEditor({organizations,templates,copy:t,orgTemplates=false}:{organizations:Org[];templates:ApprovedScenarioTemplate[];copy:StudioCopy;orgTemplates?:boolean}){
  const [org,setOrg]=useState(organizations[0]?.id??''),[teams,setTeams]=useState<Org[]>([]),[team,setTeam]=useState('');
+ // Global templates plus the selected organization's own (server already filtered rows with RLS).
+ const available=templates.filter(x=>x.scope.kind==='global'||x.scope.organizationId===org);
+ const keyOf=(x:ApprovedScenarioTemplate)=>x.id+':'+x.version;
+ const [templateKey,setTemplateKey]=useState(available[0]?keyOf(available[0]):'');
+ const template=available.find(x=>keyOf(x)===templateKey)??available[0];
+ const [promoteId,setPromoteId]=useState(''),[promoteVersion,setPromoteVersion]=useState(1),[promoteMsg,setPromoteMsg]=useState('');
  const [caseId,setCaseId]=useState('');
  const [draft,setDraft]=useState<StudioDraft|null>(null),[selected,setSelected]=useState<string|null>(null);
  const [revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[message,setMessage]=useState<{kind:'ok'|'error';text:string}|null>(null);
@@ -39,14 +45,16 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
  async function openSaved(){
   setMessage(null);
   try{const r=await fetch('/api/detroid/management?'+new URLSearchParams({kind:'scenario',organizationId:org,resourceId:openId,version:String(openVersion),...(team?{teamId:team}:{})}),{cache:'no-store',credentials:'same-origin'});
-   if(!r.ok)throw Error();const body=await r.json();const d=draftFromSaved(body?.version?.content);if(!d||d.templateId!==template.id||d.templateVersion!==template.version)throw Error();
+   if(!r.ok)throw Error();const body=await r.json();const d=draftFromSaved(body?.version?.content);const match=d&&available.find(x=>x.id===d.templateId&&x.version===d.templateVersion);if(!d||!match)throw Error();setTemplateKey(keyOf(match));
    setDraft(d);setRevision(Number(body.revision)||0);setSelected(d.scenario.start);setCaseId(d.id);
   }catch{setMessage({kind:'error',text:t.error});}
  }
+ if(!template)return <section className={styles.card}><p className={styles.alert}>{t.error}</p></section>;
  if(!draft)return <section className={styles.card}>
   <div className={styles.fields}>
    <label>{t.organization}<select value={org} onChange={e=>setOrg(e.target.value)}>{organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
    <label>{t.team}<select value={team} onChange={e=>setTeam(e.target.value)}><option value="">{t.noTeam}</option>{teams.map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
+   <label>{t.template}<select value={templateKey} onChange={e=>setTemplateKey(e.target.value)}>{available.map(x=><option key={keyOf(x)} value={keyOf(x)}>{x.scope.kind==='global'?t.globalTemplate:`${t.companyTemplate} · ${x.id.replace(/^org-[0-9a-f]{12}-/,'')} v${x.version}`}</option>)}</select></label>
    <label>{t.caseId}<input value={caseId} onChange={e=>setCaseId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))} placeholder="mi-caso-1"/></label>
   </div>
   <button className="btn" disabled={!org||!caseId} onClick={()=>{setDraft(draftFromTemplate(template,caseId));setSelected(template.scenario.start);}}>{t.create}</button>
@@ -55,6 +63,14 @@ export default function StudioEditor({organizations,template,copy:t}:{organizati
    <label>{t.version}<input type="number" min={1} max={100} value={openVersion} onChange={e=>setOpenVersion(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
    <button type="button" disabled={!org||!openId} onClick={openSaved}>{t.open}</button></div></details>
   {message&&<p role="alert" className={styles.alert}>{message.text}</p>}
+  {orgTemplates&&<details><summary>{t.promoteTitle}</summary><p className={styles.muted}>{t.promoteHint}</p><div className={styles.fields}>
+   <label>{t.caseId}<input value={promoteId} onChange={e=>setPromoteId(e.target.value.replace(/[^a-zA-Z0-9_-]/g,'').slice(0,100))}/></label>
+   <label>{t.version}<input type="number" min={1} max={100} value={promoteVersion} onChange={e=>setPromoteVersion(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
+   <button type="button" disabled={!org||!promoteId} onClick={async()=>{setPromoteMsg('');try{const r=await fetch('/api/prisma/templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'promote',organizationId:org,scenarioId:promoteId,version:promoteVersion})});setPromoteMsg(r.ok?t.promoted:t.promoteError);}catch{setPromoteMsg(t.promoteError);}}}>{t.promote}</button></div>
+   {promoteMsg&&<p role="status" className={styles.muted}>{promoteMsg}</p>}
+   <ul className={styles.issues}>{available.filter(x=>x.scope.kind==='organization').map(x=><li key={keyOf(x)} className={styles.inline}>{x.id.replace(/^org-[0-9a-f]{12}-/,'')} v{x.version}
+    <button type="button" onClick={async()=>{const r=await fetch('/api/prisma/templates',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'retire',templateId:x.id,version:x.version})});setPromoteMsg(r.ok?t.retired:t.promoteError);}}>{t.retire}</button></li>)}</ul>
+  </details>}
  </section>;
  const node=draft.scenario.nodes.find(n=>n.id===selected)??null;
  const metricKeys=Object.keys(template.scenario.initial);
