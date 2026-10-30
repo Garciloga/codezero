@@ -31,3 +31,11 @@ test('Legacy drafts still display and a version-only edit is invalid',()=>{
   assert.match(parseNaraTicketDraft(raw,alice,now).description,/Nara 0.1/);
   assert.equal(parseNaraTicketDraft(JSON.stringify({...JSON.parse(raw),version:2}),alice,now),null);
 });
+
+test('Tampering with an otherwise valid 0.2 draft cannot insert detected secrets',()=>{
+ const safe=createNaraTicketDraft(alice,'Android no abre',now,{details:['Falla en inicio'],category:'tecnico',affectedModule:'android'});
+ assert.ok(safe);
+ const injected={...JSON.parse(safe),details:['token: 1234567890ABCDEF']};
+ assert.equal(parseNaraTicketDraft(JSON.stringify(injected),alice,now),null);
+ assert.equal(createNaraTicketDraft(alice,'Android no abre',now,{details:['token: 1234567890ABCDEF'],category:'tecnico',affectedModule:'android'}),null);
+});

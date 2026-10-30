@@ -12,6 +12,7 @@ import {createNaraCaseSummary} from '../../lib/nara-case-summary.mjs';
 import {inspectNaraSensitiveDetails} from '../../lib/nara-privacy-check.mjs';
 import {parseNaraTicketNumber} from '../../lib/nara-ticket-lookup.mjs';
 import {getNaraSupportPreparation} from '../../lib/nara-support-preparation.mjs';
+import {createNaraSharedSummary} from '../../lib/nara-shared-summary.mjs';
 
 const STARTERS=[
   {label:'Acceso a mi cuenta',question:'No puedo iniciar sesión en mi cuenta'},
@@ -34,12 +35,14 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const [resolved,setResolved]=useState(false);
   const [faqHelpful,setFaqHelpful]=useState<'yes'|'no'|null>(null);
   const [handoffError,setHandoffError]=useState<string|null>(null);
+  const [excludedDetails,setExcludedDetails]=useState<number[]>([]);
   const [focusAfterEdit,setFocusAfterEdit]=useState(false);
   const replies=useMemo(()=>turns.map((_,index)=>getNaraConversationTurn(turns.slice(0,index+1),faqs)),[turns,faqs]);
   const latest=replies.at(-1)??null;
   const statusQuestion=isNaraTicketStatusQuestion(turns[0]??'');
   const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
-  const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(turns),[turns]);
+  const sharedSummary=useMemo(()=>createNaraSharedSummary(summary,excludedDetails),[summary,excludedDetails]);
+  const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(sharedSummary?[sharedSummary.question,...sharedSummary.details]:[]),[sharedSummary]);
   const supportPreparation=useMemo(()=>getNaraSupportPreparation(summary?.routing??null),[summary]);
   const completed=resolved||statusQuestion||turns.length>=NARA_MAX_TURNS;
   const recentCasesNeedingReply=ticketStatuses.filter(ticket=>ticket.needsReply).length;
@@ -81,14 +84,15 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
     setResolved(false);
     setFaqHelpful(null);
     setHandoffError(null);
+    setExcludedDetails([]);
     clearPendingDraft();
     setFocusAfterEdit(true);
   }
   function prepareTicket(){
-    if(!userId||!summary||resolved||privacyWarnings.length>0)return;
+    if(!userId||!sharedSummary||resolved||privacyWarnings.length>0)return;
     let result:{ok:boolean;reason:string|null};
     try{
-      result=stageNaraTicketHandoff(sessionStorage,userId,summary,Date.now());
+      result=stageNaraTicketHandoff(sessionStorage,userId,sharedSummary,Date.now());
     }catch{
       // Some browsers restrict even accessing sessionStorage.
       result={ok:false,reason:'unavailable'};
@@ -223,11 +227,26 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
           <div className={styles.summaryItemBody}>
             <strong>{index===0?'Consulta inicial':`Detalle ${index}`}</strong>
             <p>{text}</p>
+            {index>0&&<label className={styles.shareChoice}>
+              <input type="checkbox" checked={!excludedDetails.includes(index-1)}
+                onChange={event=>{
+                  setExcludedDetails(old=>event.target.checked?old.filter(value=>value!==index-1):[...old,index-1]);
+                  setHandoffError(null);
+                  clearPendingDraft();
+                }}/>
+              Incluir este detalle en el ticket
+            </label>}
           </div>
           <button type="button" className={styles.edit} onClick={()=>editTurn(index)}
             aria-label={`Corregir ${index===0?'consulta inicial':`detalle ${index}`}`}>Corregir</button>
         </li>)}
       </ol>
+      <div className={styles.sharePreview} aria-live="polite">
+        <strong>Vista previa de lo que compartirás con soporte</strong>
+        <p>Consulta inicial: {sharedSummary?.question}</p>
+        {sharedSummary?.details.map((detail,index)=><p key={index}>Detalle incluido {index+1}: {detail}</p>)}
+        {sharedSummary?.details.length===0&&<p>Sin detalles adicionales.</p>}
+      </div>
       <p className={styles.summaryRouting}>
         <strong>Área sugerida:</strong> {summary.routing?.label??'Sin identificar'}.
         {summary.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
@@ -243,10 +262,10 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       <strong>Antes de compartir tu consulta</strong>
       <p>Detecté información que podría ser confidencial. Por seguridad, Nara no la copiará a un ticket.</p>
       <ul>{privacyWarnings.map((warning,index)=><li key={index}>{warning}</li>)}</ul>
-      <p>Usa «Corregir» en el resumen para quitar esos datos. Si necesitas soporte ahora, puedes abrir un ticket vacío.</p>
+      <p>Usa «Corregir» para quitar datos de la consulta inicial o desmarca cualquier detalle que no quieras compartir. También puedes abrir un ticket vacío.</p>
     </div>}
     {summary&&!resolved&&<p className={styles.handoffNotice}>
-      <strong>Antes de continuar:</strong> se copiarán al formulario tu consulta y {summary.details.length} detalles.
+      <strong>Antes de continuar:</strong> se copiarán al formulario tu consulta y {sharedSummary?.details.length??0} detalles seleccionados.
       Podrás corregirlos allí; el ticket no se crea hasta que confirmes «Crear ticket».
     </p>}
     {handoffError&&!resolved&&<div className={styles.handoffError} role="alert">
@@ -264,7 +283,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
       </Link>)}
       <button type="button" className={styles.restart} onClick={()=>{
         setTurns([]);setQuestion('');setResolved(false);setFaqHelpful(null);
-        setTicketNumber('');setTicketLookupError('');setHandoffError(null);
+        setTicketNumber('');setTicketLookupError('');setHandoffError(null);setExcludedDetails([]);
         clearPendingDraft()
       }}>Nueva consulta</button>
     </div>}

@@ -146,3 +146,13 @@
 - Cada nueva preparación borra posibles borradores anteriores para evitar arrastrar datos de otra consulta; «Nueva consulta» también limpia número de caso, error de búsqueda y error de traspaso.
 - El traslado no envía datos a un proveedor externo, no crea tickets automáticamente y conserva los controles existentes de identidad y RLS.
 - Pruebas nuevas cubren éxito y lectura posterior, error de almacenamiento, datos sensibles, resumen inválido, borradores anteriores y separación por usuario.
+
+
+## Decimosexto corte: control de datos antes del ticket
+- La consulta inicial siempre es necesaria; el usuario puede seleccionar o excluir individualmente hasta tres detalles opcionales, sin borrarlos de la conversación local.
+- Nara muestra la vista previa del contenido seleccionado para soporte. Solo ese subconjunto se revisa para detectar información potencialmente sensible y se incorpora al borrador.
+- Un dato sospechoso excluido no se envía al borrador; si permanece en la consulta inicial o en detalles seleccionados, el traspaso se bloquea hasta corregirlo o excluirlo.
+- \`parseNaraTicketDraft\` en el formulario aplica una segunda verificación conservadora, incluso frente a \`sessionStorage\` manipulado o borradores heredados.
+- Las selecciones se limpian al corregir mensajes o iniciar una nueva consulta. No se modifica el historial de conversación mientras se selecciona.
+- Advertencia: la detección de secretos es orientativa y no cubre todas las formas de datos sensibles. Se mantiene la revisión humana explícita antes de enviar.
+- Añadidas pruebas de exclusión de datos, integridad del resumen, rechazo de credenciales y contratos de interfaz.

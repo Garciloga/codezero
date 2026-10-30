@@ -81,7 +81,7 @@ test('Nara offers local starter subjects without automatically submitting a mess
   assert.match(assistant,/<progress value=\{turns.length\}/);
 });
 test('Potential sensitive data cannot be copied to a new ticket via Nara',()=>{
-  assert.match(assistant,/inspectNaraSensitiveDetails\(turns\)/);
+  assert.match(assistant,/inspectNaraSensitiveDetails\(sharedSummary\?/);
   assert.match(assistant,/privacyWarnings.length>0\)return/);
   assert.match(assistant,/role="alert"/);
   assert.match(assistant,/Abrir ticket vacío, sin copiar el chat/);
@@ -190,7 +190,7 @@ test('Helpful feedback follows the latest verified answer, never an older turn',
 
 test('Handoff never navigates without verifying the one-time browser draft',()=>{
  const handoff=src('lib/nara-handoff.mjs');
- assert.match(assistant,/stageNaraTicketHandoff\(sessionStorage,userId,summary,Date\.now\(\)\)/);
+ assert.match(assistant,/stageNaraTicketHandoff\(sessionStorage,userId,sharedSummary,Date\.now\(\)\)/);
  assert.match(assistant,/if\(!result\.ok\)/);
  assert.match(assistant,/router\.push\('\/help\/tickets'\)/);
  assert.match(assistant,/role="alert"/);
@@ -203,12 +203,29 @@ test('Handoff never navigates without verifying the one-time browser draft',()=>
  assert.doesNotMatch(handoff,/fetch\(|mutate_support_ticket|createAdminSupabase/);
 });
 test('Starting a new consultation clears both old ticket lookup and failed handoff state',()=>{
- assert.match(assistant,/setTicketNumber\(''\);setTicketLookupError\(''\);setHandoffError\(null\)/);
+ assert.match(assistant,/setTicketNumber\(''\);setTicketLookupError\(''\);setHandoffError\(null\);setExcludedDetails\(\[\]\)/);
  assert.match(assistant,/setFaqHelpful\(null\)/);
  assert.match(assistant,/clearPendingDraft\(\)/);
 });
 
 test('Restricted sessionStorage access cannot crash the support handoff',()=>{
- assert.match(assistant,/try\{\s*result=stageNaraTicketHandoff\(sessionStorage,userId,summary,Date\.now\(\)\);/);
+ assert.match(assistant,/try\{\s*result=stageNaraTicketHandoff\(sessionStorage,userId,sharedSummary,Date\.now\(\)\);/);
  assert.match(assistant,/result=\{ok:false,reason:'unavailable'\}/);
+});
+
+test('Clients explicitly choose which optional details reach support',()=>{
+ const helper=src('lib/nara-shared-summary.mjs');
+ assert.match(assistant,/createNaraSharedSummary\(summary,excludedDetails\)/);
+ assert.match(assistant,/checked=\{!excludedDetails\.includes\(index-1\)\}/);
+ assert.match(assistant,/Incluir este detalle en el ticket/);
+ assert.match(assistant,/Vista previa de lo que compartirás con soporte/);
+ assert.match(assistant,/stageNaraTicketHandoff\(sessionStorage,userId,sharedSummary,Date\.now\(\)\)/);
+ assert.match(assistant,/setExcludedDetails\(\[\]\)/);
+ assert.match(helper,/summary\.details\.filter\(\(_,index\)=>!omitted\.has\(index\)\)/);
+});
+test('Even a manipulated browser draft must pass privacy inspection in the ticket form',()=>{
+ const draft=src('lib/nara-ticket-draft.mjs');
+ assert.match(draft,/inspectNaraSensitiveDetails\(\[question,\.\.\.record\.details\]\)/);
+ assert.match(draft,/inspectNaraSensitiveDetails\(\[question\]\)/);
+ assert.match(fields,/parseNaraTicketDraft\(raw, userId\)/);
 });
