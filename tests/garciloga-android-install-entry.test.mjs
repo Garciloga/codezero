@@ -9,7 +9,7 @@ const verified=readFileSync(new URL("../lib/verified-mobile-release.ts",import.m
 
 test("Android has visible entry points on mobile and public home",()=>{
   assert.match(mobile,/href="\/descargas"/);
-  assert.match(home,/Instalar Garciloga en Android/);
+  assert.match(home,/Instalar versión web oficial/);
   assert.match(page,/AndroidWebInstall\/>/);
   assert.match(page,/Instalar Garciloga desde el navegador/);
 });
