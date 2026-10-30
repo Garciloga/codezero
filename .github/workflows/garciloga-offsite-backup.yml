@@ -1,0 +1,93 @@
+name: Garciloga encrypted offsite backup
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 10 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: garciloga-production-backup
+  cancel-in-progress: false
+jobs:
+  archive:
+    # Do not schedule any backup until credentials, quotas and restore tests
+    # are confirmed by the owner. Manual runs are always permitted.
+    if: github.event_name == 'workflow_dispatch' || vars.GARCILOGA_BACKUPS_ENABLED == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Confirm complete private-backup configuration
+        shell: bash
+        env:
+          PGDATABASE: ${{ secrets.GARCILOGA_BACKUP_DATABASE_URL }}
+          SUPABASE_URL: ${{ vars.GARCILOGA_BACKUP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.GARCILOGA_BACKUP_SUPABASE_KEY }}
+          GARCILOGA_BACKUP_KEY: ${{ secrets.GARCILOGA_BACKUP_ENCRYPTION_KEY }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.GARCILOGA_BACKUP_BLOB_TOKEN }}
+        run: |
+          set -euo pipefail
+          for var in PGDATABASE SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY GARCILOGA_BACKUP_KEY BLOB_READ_WRITE_TOKEN; do
+            [[ -n "${!var:-}" ]] || { echo "::error::Backup secret/variable missing: $var"; exit 1; }
+          done
+          [[ "$SUPABASE_URL" == "https://kwfzhpapvpdatdfwhouf.supabase.co" ]] ||
+            { echo "::error::Wrong database target"; exit 1; }
+          [[ ${#GARCILOGA_BACKUP_KEY} -ge 24 ]] ||
+            { echo "::error::Backup encryption key must be at least 24 characters"; exit 1; }
+      - name: Prepare isolated encrypted exporter
+        run: npm install --prefix scripts/backups --ignore-scripts --no-audit --no-fund --no-save
+      - name: Test authenticated encryption and decryption
+        run: node --test tests/backups-encryption.test.mjs
+      - name: Dump the production PostgreSQL database (read only)
+        shell: bash
+        env:
+          PGDATABASE: ${{ secrets.GARCILOGA_BACKUP_DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p .garciloga-backup
+          chmod 700 .garciloga-backup
+          docker run --rm --user "$(id -u):$(id -g)" -e PGDATABASE \
+            -v "$PWD/.garciloga-backup:/backup" postgres:17-alpine \
+            pg_dump --format=custom --no-owner --no-privileges --blobs \
+              --schema=public --schema=codezero_private --schema=auth --schema=storage \
+              --schema=cron --schema=net --schema=realtime --schema=supabase_migrations --schema=vault \
+              --file=/backup/database.dump
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -v "$PWD/.garciloga-backup:/backup" postgres:17-alpine \
+            pg_restore --list /backup/database.dump > .garciloga-backup/catalog.txt
+          test -s .garciloga-backup/catalog.txt
+          git bundle create .garciloga-backup/source.bundle --all
+          git bundle verify .garciloga-backup/source.bundle
+      - name: Encrypt and copy DB + all Storage objects to private Vercel Blob
+        id: snapshot
+        env:
+          BACKUP_ALLOW_PRODUCTION: '1'
+          GARCILOGA_BACKUP_DUMP_PATH: ${{ github.workspace }}/.garciloga-backup/database.dump
+          GARCILOGA_BACKUP_SOURCE_BUNDLE_PATH: ${{ github.workspace }}/.garciloga-backup/source.bundle
+          GARCILOGA_BACKUP_KEY: ${{ secrets.GARCILOGA_BACKUP_ENCRYPTION_KEY }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.GARCILOGA_BACKUP_BLOB_TOKEN }}
+          SUPABASE_URL: ${{ vars.GARCILOGA_BACKUP_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.GARCILOGA_BACKUP_SUPABASE_KEY }}
+          BACKUP_MAX_BYTES: '536870912'
+        run: node scripts/backups/offsite.mjs
+      - name: Independently retrieve and decrypt the full snapshot
+        env:
+          GARCILOGA_BACKUP_ID: ${{ steps.snapshot.outputs.backupId }}
+          GARCILOGA_BACKUP_VERIFY_FULL: '1'
+          GARCILOGA_BACKUP_KEY: ${{ secrets.GARCILOGA_BACKUP_ENCRYPTION_KEY }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.GARCILOGA_BACKUP_BLOB_TOKEN }}
+        run: node scripts/backups/verify.mjs
+      - name: Destroy temporary local database and catalog
+        if: always()
+        shell: bash
+        run: |
+          if [[ -d .garciloga-backup ]]; then
+            find .garciloga-backup -type f -exec shred -u {} + || true
+            rm -rf .garciloga-backup
+          fi
