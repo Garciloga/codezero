@@ -199,7 +199,9 @@
   --orbit-border:color-mix(in srgb,var(--orbit-ink) 16%,var(--orbit-paper));
   --orbit-cta-ink:var(--user-accent-foreground,#fff);
  }
- :global(html[data-appearance="dark"]) .surface{--orbit-cta-ink:var(--vivo-positive-text,#08271d);}
+ /* The hero and spotlight buttons use --orbit-accent as their background.
+    Keep its contrast-tested foreground in both themes; the legacy dark override
+    used dark ink over a dark green CTA. */
  .heroDesktop{
   display:grid;
   grid-template-columns:minmax(0,1.35fr) minmax(250px,.75fr);
