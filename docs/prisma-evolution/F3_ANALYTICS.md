@@ -41,5 +41,7 @@ Estado: código completo en rama `feat/prisma-evolution-f3-analytics`, **no desp
 - `npm run test:prisma-f3` — proyecciones, supresión, CSV, render de los 3 dashboards, parámetros.
 - `npm run test:prisma-f3:db` — Postgres real desechable: alcance por rol/jerarquía/grant, aislamiento entre organizaciones, membresía/organización inactiva, auditoría de exportación, permisos de roles y RLS de producción como segunda barrera.
 
+- `npm run test:prisma-f3:visual` — Chromium real a 390px (Android) y 1280px (PC), modo claro y oscuro, con los tokens Vivo/Orbit reales: sin desbordamiento horizontal y contraste WCAG AA ≥ 4.5:1 en estados y texto (medido sobre colores computados). Si la versión de Playwright del proyecto no tiene navegador, usar `PRISMA_F3_CHROMIUM=<ruta de chrome>`; `PRISMA_F3_SCREENSHOT_DIR` guarda capturas.
+
 ## Pendiente
-Aplicar migración en QA; recorrido autenticado con datos reales; enlace desde `app/analytics` (archivo compartido, se deja para la integración).
+Aplicar migración en QA; recorrido autenticado con datos reales. El enlace desde `/analytics` ya existe y solo aparece con el flag.

@@ -12,7 +12,7 @@ export default function OrganizationDashboard({data, exportHref, cohortForm}: {d
     <Cards items={[
       {label: 'Personas', value: data.population},
       {label: 'Participación 30 días', value: data.participation.percent === null ? '—' : `${data.participation.percent}%`},
-      {label: 'Objetivos alcanzados', value: data.completion ? `${data.completion.met}/${data.completion.goals}` : '—', note: 'Planes de desarrollo'},
+      {label: 'Objetivos alcanzados', value: data.completion?.goals ? `${data.completion.met}/${data.completion.goals}` : '—', note: 'Planes de desarrollo'},
       {label: 'Unidades con datos', value: `${released.length}/${data.units.length}`, note: 'El resto, grupo pequeño'},
     ]}/>
     <Panel title="Mapa de calor empresarial" note="% de personas con nivel validado por unidad y competencia.">

@@ -11,7 +11,7 @@ export default function TeamDashboard({data}: {data: Data}) {
       {label: 'Personas a tu cargo', value: data.population},
       {label: 'Con alguna competencia validada', value: data.progress.peopleWithVerified},
       {label: 'Con práctica en 30 días', value: data.progress.peopleWithRecentPractice},
-      {label: 'Objetivos alcanzados', value: data.progress.goals ? `${data.progress.goals.met}/${data.progress.goals.goals}` : '—'},
+      {label: 'Objetivos alcanzados', value: data.progress.goals?.goals ? `${data.progress.goals.met}/${data.progress.goals.goals}` : '—'},
     ]}/>
     <Two>
       <Panel title="Mapa de calor del equipo" note="% de personas por estado de evidencia. Los grupos pequeños aparecen tramados.">

@@ -33,7 +33,7 @@ export function TrendChart({title, labels, series, max, unit}: {title: string; l
   const any = series.some(se => se.values.some(v => v !== null));
   return <figure style={{margin: 0}}>
     {any ? <svg className={s.chart} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title} (${unit}). Datos en la tabla.`}>
-      {[0, .25, .5, .75, 1].map(f => <g key={f}><line x1={L} x2={W - R} y1={y(max * f)} y2={y(max * f)} stroke="currentColor" opacity=".12"/><text x={2} y={y(max * f) + 4} fontSize="10" fill="currentColor">{Math.round(max * f)}</text></g>)}
+      {[0, .25, .5, .75, 1].map(f => <g key={f}><line x1={L} x2={W - R} y1={y(max * f)} y2={y(max * f)} stroke="currentColor" opacity=".12"/><text x={2} y={y(max * f) + 4} fontSize="10" fill="currentColor">{Number.isInteger(max * f) ? max * f : (max * f).toFixed(1)}</text></g>)}
       {series.map((se, k) => <g key={se.name}><path d={path(se.values)} fill="none" stroke={palette[k % palette.length]} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>
         {se.values.map((v, i) => v === null ? null : <circle key={i} cx={x(i)} cy={y(v)} r="4" fill={palette[k % palette.length]}><title>{`${se.name} · ${labels[i]}: ${v} ${unit}`}</title></circle>)}</g>)}
       {labels.map((l, i) => <text key={l} x={x(i)} y={H - 8} fontSize="10" textAnchor="middle" fill="currentColor">{l}</text>)}
