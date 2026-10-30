@@ -85,7 +85,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
         {feedback === "1" && <p role="status"><b>Gracias. Tu respuesta nos ayuda a mejorar el Centro de ayuda.</b></p>}
       </section>
 
-      <NaraAssistant userId={user?.id ?? null} faqs={(sourceFaqs ?? []).map(faq => ({
+      <NaraAssistant key={user?.id ?? 'anonymous'} userId={user?.id ?? null} faqs={(sourceFaqs ?? []).map(faq => ({
         question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
         category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
       }))} />

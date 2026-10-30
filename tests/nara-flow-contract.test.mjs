@@ -15,7 +15,7 @@ const launcher=src('app/components/support-launcher.tsx');
 test('Nara only receives existing published FAQ content, not privileged records',()=>{
   assert.match(help,/\.from\("support_faqs"\)/);
   assert.match(help,/\.eq\("status","published"\)/);
-  assert.match(help,/<NaraAssistant userId={user\?\.id \?\? null}/);
+  assert.match(help,/<NaraAssistant key={user\?\.id \?\? 'anonymous'} userId={user\?\.id \?\? null}/);
   assert.doesNotMatch(assistant,/createAdminSupabase|service_role|OPENAI_API_KEY|fetch\(|\/api\/ai/);
 });
 test('Ticket creation remains behind the authenticated, bounded, rate-limited API',()=>{

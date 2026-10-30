@@ -8,7 +8,7 @@ const categories=[
   {id:'certificado',label:'Certificado'},{id:'privacidad',label:'Privacidad y datos'},
   {id:'tecnico',label:'Problema técnico'},{id:'otro',label:'Otro'}
 ];
-export default function NaraTicketFields({userId,modules}:{userId:string;modules:{id:string;label:string}[]}) {
+export default function NaraTicketFields({userId,modules}:{userId:string;modules:ReadonlyArray<Readonly<{id:string;label:string}>>}) {
   const [subject,setSubject]=useState('');
   const [description,setDescription]=useState('');
   const [category,setCategory]=useState('tecnico');
