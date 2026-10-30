@@ -16,7 +16,9 @@ test('each Prisma subroute has a bounded language catalog and the endpoint accep
   assert.equal(messageSection('/detroid/'+s),'prisma-'+s);
   assert.equal(messageSection('/detroid/'+s+'/details'),'prisma-'+s);
   assert.ok(api.includes("'prisma-"+s+"'"),s+' section missing from bounded API');
-  assert.ok(generator.includes("'prisma-"+s+"':['app/detroid/"+s+"']"),s+' scan missing');
+  if(s==='gestion'){
+   assert.ok(generator.includes("'prisma-gestion':['app/components/detroid/management-workbench.tsx','app/detroid/gestion/error.tsx']"));
+  }else assert.ok(generator.includes("'prisma-"+s+"':['app/detroid/"+s+"']"),s+' scan missing');
  }
 });
 
