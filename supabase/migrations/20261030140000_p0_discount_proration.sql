@@ -127,7 +127,7 @@ revoke all on function public.p0_discount_adjustment_capture(uuid,uuid,text,text
 grant execute on function public.p0_discount_adjustment_capture(uuid,uuid,text,text,bigint) to service_role;
 
 create or replace function public.p0_discount_adjustment_release(p_actor uuid,p_request_id uuid)
-returns boolean language plpgsql security invoker set search_path='' as $
+returns boolean language plpgsql security invoker set search_path='' as $p0_release$
 declare known public.p0_discount_adjustments%rowtype; a public.p0_discount_adjustments%rowtype;
 begin
  select * into known from public.p0_discount_adjustments where request_id=p_request_id;
@@ -139,19 +139,19 @@ begin
  if a.status='released' then return true; end if;
  update public.p0_discount_adjustments set status='released',updated_at=clock_timestamp() where id=a.id;
  return true;
-end;$;
+end;$p0_release$;
 revoke all on function public.p0_discount_adjustment_release(uuid,uuid) from public,anon,authenticated;
 grant execute on function public.p0_discount_adjustment_release(uuid,uuid) to service_role;
 
 -- Guard the original checkout reservation RPC at DB level too.
 create or replace function public.p0_discount_reservation_first_purchase_guard()
-returns trigger language plpgsql security invoker set search_path='' as $
+returns trigger language plpgsql security invoker set search_path='' as $p0_guard$
 begin
  if not exists(select 1 from public.p0_discount_grants g
    where g.id=new.grant_id and g.purpose='first_purchase')
  then raise exception 'FIRST_PURCHASE_GRANT_REQUIRED' using errcode='42501'; end if;
  return new;
-end;$;
+end;$p0_guard$;
 revoke all on function public.p0_discount_reservation_first_purchase_guard() from public,anon,authenticated;
 drop trigger if exists p0_discount_first_purchase_only on public.p0_discount_checkout_reservations;
 create trigger p0_discount_first_purchase_only before insert or update of grant_id
