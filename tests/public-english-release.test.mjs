@@ -49,3 +49,25 @@ test("official web release does not represent debug APKs as commercially signed"
   assert.match(downloads, /firma de desarrollo/);
   assert.match(android, /distributable:\s*false/);
 });
+
+test("Prisma and personal dashboard translate user-facing copy inside their own server components", () => {
+  for (const [path, keys] of Object.entries({
+    "app/components/detroid/orbit-prisma-panel.tsx": [
+      "Cada decisión abre una perspectiva.",
+      "Sin información suficiente para calcular el progreso.",
+      "Las métricas de Prisma representan consecuencias simuladas. No conceden competencias validadas, certificaciones ni decisiones laborales.",
+    ],
+    "app/inicio/orbit-home.tsx": [
+      "Tu próximo paso conecta aprendizaje, práctica y desarrollo profesional.",
+      "Tus competencias aparecerán cuando tengan al menos tres evidencias válidas revisadas. No estimamos niveles.",
+      "La lectura de cursos no acredita competencias ni certificados.",
+    ],
+  })) {
+    const source=read(path);
+    assert.match(source, /<LocalizedContent>/);
+    for (const key of keys) {
+      assert.ok(source.includes(key), `Critical copy no longer appears: ${path}: ${key}`);
+      assert.ok(english[key] && english[key] !== key, `Missing English: ${path}: ${key}`);
+    }
+  }
+});
