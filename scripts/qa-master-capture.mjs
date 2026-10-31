@@ -10,7 +10,7 @@ import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from '@playwright/test';
 import {validateManifest,QA_REF} from '../lib/qa-master/provision.mjs';
-import {validatedQAPreview,verifyPrivateFileTarget} from '../lib/qa-master/target.mjs';
+import {validatedQAPreview,verifyPrivateFileTarget,verifyServerAttestation} from '../lib/qa-master/target.mjs';
 if(process.argv.length!==3||process.argv[2]!=='--capture'){
  console.error('Use --capture with QA-only protected preview and private fixture manifest.');
  process.exit(2);
@@ -20,9 +20,10 @@ const git=spawnSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8',timeout
 const sha=git.status===0?git.stdout.trim():null;
 const status=spawnSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8',timeout:5000});
 const target=validatedQAPreview(env,{sha,clean:status.status===0&&!status.stdout.trim()});
+const serverAttested=target&&await verifyServerAttestation(target,sha,{oidcToken:env.VERCEL_OIDC_TOKEN??null});
 const dir=env.GARCILOGA_QA_PRIVATE_DIR,runId=env.GARCILOGA_QA_RUN_ID;
 const file=dir&&runId?join(dir,'nara-qa-'+runId+'.json'):null;
-if(!target||!dir||!verifyPrivateFileTarget(dir,root)||!verifyPrivateFileTarget(file,root)||
+if(!target||!serverAttested||!dir||!verifyPrivateFileTarget(dir,root)||!verifyPrivateFileTarget(file,root)||
    !/^\d{8}-[0-9a-f]{10}$/.test(runId??'')){
  console.error('BLOCKED QA_PREVIEW_OR_PRIVATE_FIXTURES_UNVERIFIED');process.exit(2);
 }
