@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
-import {accountNavigation} from '../../../lib/organization-server';
-import {localeContext} from '../../../lib/localization/server';
-import {courseAssignmentsEnabled} from '../../../lib/course-assignments';
-import {courseAssignmentContext} from '../../../lib/course-assignments-server';
-import {trainingCampaigns} from '../../../lib/growth-suite/training-campaigns';
-import {isUuid} from '../../../lib/workspace-sandbox';
-import styles from '../../suite-desarrollo/suite.module.css';
+import {accountNavigation} from '../../../../lib/organization-server';
+import {localeContext} from '../../../../lib/localization/server';
+import {courseAssignmentsEnabled} from '../../../../lib/course-assignments';
+import {courseAssignmentContext} from '../../../../lib/course-assignments-server';
+import {trainingCampaigns} from '../../../../lib/growth-suite/training-campaigns';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import styles from '../../../suite-desarrollo/suite.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Training Campaigns | Garciloga',robots:{index:false,follow:false}};
 const copy={
