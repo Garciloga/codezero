@@ -25,6 +25,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
  const shortcuts=[
   {label:'Mis rutas',href:data.pickPositionHref,icon:'route',description:'Continuar aprendizaje'},
   {label:'Portafolio',href:'/portfolio',icon:'passport',description:'Mis evidencias'},
+  {label:{es:'Logros compartibles',en:'Shareable achievements',pt:'Conquistas compartilháveis',fr:'Réalisations à partager'}[data.locale??'es'],href:'/logros-compartibles',icon:'trophy',description:{es:'Evidencias y certificados verificables',en:'Verifiable evidence and certificates',pt:'Evidências e certificados verificáveis',fr:'Preuves et certificats vérifiables'}[data.locale??'es']},
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   {label:futureCopy.title,href:'/radar-profesional',icon:'analytics',description:futureCopy.description},
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
