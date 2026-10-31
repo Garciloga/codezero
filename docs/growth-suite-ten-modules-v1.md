@@ -152,3 +152,9 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - Certificación E2E con sesiones reales de owner/admin, líder, empleado y usuario externo; cambios simultáneos de preferencias/avance; comprobación de UI PC/Android; pruebas de accesibilidad de formularios.
 - Verificar en condiciones reales la apertura/revisión de materiales, la carga correcta de onboarding, los estudios históricos y sus exportaciones, y la persistencia de objetivos. Un `READY` de Vercel solo acredita compilación, **no** estos flujos.
 - Aprobación explícita para aplicar migraciones a producción y encender `CODEZERO_GROWTH_ADVANCED`. No se debe fusionar el PR #382 ni publicar este lote antes de dichas verificaciones.
+
+### Endurecimiento de acceso de la Academia (QA)
+- Migración correctiva `20261103150800_growth_suite_academy_audience_guard.sql` aplicada exclusivamente a QA: la base de datos, además de la API, comprueba el puesto y la audiencia de cada material al registrar una lectura.
+- Prueba RLS con empleado autenticado y dos materiales sintéticos: material permitido marcado correctamente (1 registro); intento de marcar contenido reservado a partners rechazado (estado `blocked`). Todo dentro de `ROLLBACK`, sin datos persistidos.
+- Verificación adicional: `onboarding_state_v2(p_actor=id,p_user=id)` devolvió exactamente un registro de incorporación del propio usuario en el entorno QA de muestra.
+- Primer Preview del desarrollo de los cuatro módulos `dpl_ASPFAcvaZ9c4MuoqwAkCahDP8miY` confirmado READY sobre SHA `0051e801038181b4d72e185367fd294f27b8898e`, con prebuild, Next.js y TypeScript. Se requiere una Preview nueva del SHA final tras los ajustes de seguridad.
