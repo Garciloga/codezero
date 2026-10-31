@@ -97,6 +97,7 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
           <ul className="inicio-list">
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/people'}><span style={{fontWeight: 600}}>Personas</span><small>Directorio y avance individual</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/skills'}><span style={{fontWeight: 600}}>Fortalezas y áreas de mejora</span><small>Competencias del equipo</small></Link></li>
+            <li><Link prefetch={false} className="inicio-stack" href={data.base + '/organization'}><span style={{fontWeight: 600}}>Inteligencia empresarial</span><small>Fortalezas verificadas, desarrollo y evidencia</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/modules'}><span style={{fontWeight: 600}}>Módulos</span><small>Lo que incluye su plan</small></Link></li>
             <li><Link prefetch={false} className="inicio-stack" href={data.base + '/permissions'}><span style={{fontWeight: 600}}>Puestos y permisos</span><small>Quién ve y asigna qué</small></Link></li>
           </ul>
