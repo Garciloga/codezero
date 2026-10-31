@@ -18,7 +18,7 @@ export default async function ProjectProofPage(){
  const {locale}=await localeContext(),t=copy[locale];
  let portfolio:Awaited<ReturnType<typeof personalPortfolioData>>=null,failed=false;
  try{portfolio=await personalPortfolioData(user.user.id);if(!portfolio)failed=true;}catch{failed=true;}
- const keys=new Map(Object.values(POSITION_PROGRAMS).flatMap(p=>p.projects.map(item=>[item.key,{title:item.title[locale]??item.title.es,position:p.title}])));
+ const keys=new Map<string,{title:string;position:string}>(Object.values(POSITION_PROGRAMS).flatMap(p=>p.projects.map(item=>[item.key,{title:item.title[locale]??item.title.es,position:p.title}] as const)));
  const projectEvidence=portfolio?.evidence.filter(e=>e.kind==='project'||e.kind==='capstone')??[];
  return <main className={'wrap '+styles.page}>
   <header className={styles.hero}><span className={styles.eyebrow}>PROJECTPROOF · GARCILOGA</span><h1>{t.title}</h1><p>{t.intro}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
