@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync,statSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 
 const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root));
@@ -24,7 +24,7 @@ test('PWA app icons have adequate native density and remain small',()=>{
  assert.match(manifest,/\/brand-g\.svg/);
  assert.match(manifest,/\/icon-512\.png/);
  assert.match(manifest,/\/icon-maskable-512\.png/);
- assert.match(manifest,/purpose:\s*'maskable'/);
+ assert.match(manifest,/purpose:\s*['"]maskable['"]/);
 });
 
 test('Brand and dashboard art are actual infinitely scalable vector sources',()=>{
