@@ -83,7 +83,7 @@ npm run qa:master:fixtures -- --create
 
 El provisionador crea **cuatro usuarios nuevos e irrepetibles** (learner, manager, platform owner y outsider) y **dos organizaciones propias A/B**: A tiene owner → manager → learner; el outsider posee únicamente la organización B. Las cuentas son ficticias con dominio `example.invalid`; se crean con email confirmado sin envío de invitaciones. El resultado guarda IDs y claves aleatorias en el directorio privado con permisos restrictivos (no se imprimen).
 
-No utiliza cuentas existentes, no cambia permisos de clientes y tiene limpieza automática en errores de provisión. Para eliminar solo un conjunto creado por este sistema, tras validar identidades y nombres remotamente, ejecuta `npm run qa:master:fixtures -- --teardown` con `GARCILOGA_QA_RUN_ID` correspondiente. Si falla la limpieza, informa BLOCKED y requiere inspección; no afirma éxito.
+No utiliza cuentas existentes, no cambia permisos de clientes y tiene limpieza automática en errores de provisión. Para eliminar solo un conjunto creado por este sistema, tras validar identidades y nombres remotamente, ejecuta `npm run qa:master:fixtures -- --teardown` con `GARCILOGA_QA_RUN_ID` correspondiente. Si falla la limpieza, informa BLOCKED y requiere inspección; no afirma éxito. Cuando la limpieza pasa, elimina el archivo de credenciales y los estados de navegador de esa ejecución; conserva únicamente un recibo privado sin secretos ni cookies.
 
 ### Capturar sesiones reales sin contraseñas en el chat
 
