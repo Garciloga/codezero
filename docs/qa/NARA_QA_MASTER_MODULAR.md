@@ -169,3 +169,16 @@ El primer recorrido real de navegador en Windows completó Chromium, fixtures QA
 El endpoint ahora redirige a `new URL('/login',req.url)`, usando el origen ya validado por `isTrustedBrowserRequest`. El runner verifica que la respuesta de cierre de sesión sea 303, exige que Location conserve el origen exacto, verifica sesión revocada y que otra sesión no sea invalidada. El diagnóstico informa únicamente códigos de etapa/HTTP, sin URLs externas, secretos o cookies. Se agregaron pruebas de regresión para este contrato.
 
 **La Preview anterior (`0ba37ab...`) no incluye la corrección.** El próximo test de navegador deberá apuntar a una nueva Preview QA del commit `33c618e156b34aa5bd306deee4317d0e71bcf0f0` (solo cuando aparezca READY y el endpoint ateste ese SHA). El runner local debe estar en otro SHA posterior de la misma rama para satisfacer el requisito de SHA distinto y mantener trazabilidad. Cambiar solo las cuatro variables `GARCILOGA_QA_BROWSER_TARGET_*`, renovar el Share temporal para esa Preview si fuera necesario; no reutilizar el host antiguo. La ejecución completa de Playwright continúa **PENDIENTE**, sin certificación.
+
+
+### Laboratorio remoto autónomo, sin PC ni exportar el secreto administrativo
+
+El motor Playwright E2E se ejecuta en un **Vercel Sandbox efímero** de 2 vCPU y 4 GB, con Chromium y dependencias Ubuntu, política de red restringida a Supabase QA, Preview QA y proveedores de paquetes. Primera comprobación autónoma: **CHROMIUM_LAUNCH_PASS** en sandbox `nara-qa-browser-20261031`, detenido tras verificar; no intervino una computadora personal.
+
+Para conservar `SUPABASE_SECRET_KEY` como **sensitive** e ilegible para herramientas externas, se añadió `POST /api/qa-master/fixtures`, disponible exclusivamente bajo Vercel Preview en la rama QA, aislada mediante `CODEZERO_ENVIRONMENT=sandbox`, ref de Supabase QA, secret administrativo QA y la bandera `GARCILOGA_QA_AUTONOMOUS_FIXTURES=1`. Exige Authorization Bearer con clave independiente `GARCILOGA_QA_FIXTURE_AGENT_KEY`, cifrada y restringida a la misma rama Preview. El endpoint crea cuatro usuarios QA y dos organizaciones, devuelve credenciales efímeras para el navegador remoto, y solo limpia el manifiesto intacto firmado con HMAC, dentro de una hora. Nunca muestra ni envía la clave administrativa fuera del servidor.
+
+El navegador remoto confirma primero la atestación SHA y proyecto del deployment; usa un Vercel Share temporal para acceder a la Preview protegida, llama al broker desde su propio contexto de API y guarda exclusivamente evidencia resumida. Su `finally` llama al broker para limpieza incluso tras FAIL. En caso de fallo de cleanup, el resultado se bloquea; nunca se declara certificado.
+
+**Distinción obligatoria:** `CHROMIUM_LAUNCH_PASS` demuestra que el navegador funciona en Sandbox, **no** que todas las E2E se hayan ejecutado desde Sandbox. No certificar el nuevo flujo hasta una ejecución remota completa con teardown PASS y SHA de Preview posterior al broker, distinta del SHA del runner.
+
+**Costos:** Vercel Sandbox consume la cuota incluida en el plan; configurar límite de gasto, timeout corto y detener cada instancia. No activar ejecución continua ni producción sin autorización explícita.
