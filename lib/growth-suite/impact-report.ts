@@ -9,7 +9,7 @@ const text=(s:unknown)=>String(s??'');
 /** CSV cells are plain data, never formulas. Prevent spreadsheet formula injection. */
 export function impactCsvCell(input:unknown){
  const value=text(input).replace(/\r\n?/g,'\n');
- const safe=/^[\s\u0000-\u001f]*[=+@-]/.test(value)?"'"+value:value;
+ const safe=typeof input==='number'&&Number.isFinite(input)?value:/^[\\s\\u0000-\\u001f]*[=+@-]/.test(value)?"'"+value:value;
  return '"'+safe.replace(/"/g,'""')+'"';
 }
 const row=(cells:readonly unknown[])=>cells.map(impactCsvCell).join(',');
