@@ -7,7 +7,7 @@
  */
 import {spawnSync} from 'node:child_process';
 import {createClient} from '@supabase/supabase-js';
-import {chromium} from '@playwright/test';
+import {chromium,request as apiRequest} from '@playwright/test';
 import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -33,8 +33,9 @@ const allowed=env.VERCEL_ENV==='preview'&&env.VERCEL_GIT_COMMIT_REF===branch&&
  env.CODEZERO_ENVIRONMENT==='sandbox'&&env.GARCILOGA_QA_MASTER_ATTEST==='1'&&
  env.NEXT_PUBLIC_SUPABASE_URL===QA_URL&&env.CODEZERO_SANDBOX_PROJECT_REF===QA_REF&&
  /^[a-f0-9]{40}$/i.test(runnerSha??'')&&/^[a-f0-9]{40}$/i.test(targetSha??'')&&
- runnerSha!==targetSha&&target&&typeof env.SUPABASE_SECRET_KEY==='string'&&
- env.SUPABASE_SECRET_KEY.length>20;
+ runnerSha!==targetSha&&target&&(
+ typeof env.SUPABASE_SECRET_KEY==='string'&&env.SUPABASE_SECRET_KEY.length>20 ||
+ typeof env.GARCILOGA_QA_FIXTURE_AGENT_KEY==='string'&&env.GARCILOGA_QA_FIXTURE_AGENT_KEY.length>=48);
 if(!allowed){
  console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_BRANCH_OR_TARGET_INVALID');process.exit(2);
 }
@@ -73,18 +74,35 @@ if(!attested){
  await browser?.close().catch(()=>{});
  console.error('NARA_QA_BROWSER_E2E BLOCKED · TARGET_QA_ATTESTATION_REJECTED');process.exit(2);
 }
-const admin=createClient(QA_URL,env.SUPABASE_SECRET_KEY,{
+const admin=env.SUPABASE_SECRET_KEY?createClient(QA_URL,env.SUPABASE_SECRET_KEY,{
  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
-});
-const {error:adminError}=await admin.auth.admin.listUsers({page:1,perPage:1});
-if(adminError){
- console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_ADMIN_NOT_AUTHORIZED');process.exit(2);
+}):null;
+if(admin){
+ const {error}=await admin.auth.admin.listUsers({page:1,perPage:1});
+ if(error){console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_ADMIN_NOT_AUTHORIZED');process.exit(2);}
+}
+// The privileged QA credential never leaves the attested Preview server.
+async function brokerRequest(action,additional={}){
+ const key=env.GARCILOGA_QA_FIXTURE_AGENT_KEY;
+ if(!key)throw Error('QA_BROKER_KEY_UNAVAILABLE');
+ const ctx=await apiRequest.newContext({storageState:bootstrapCookies??undefined,ignoreHTTPSErrors:false});
+ try{
+  const headers={Authorization:'Bearer '+key,Accept:'application/json'};
+  if(trustedOidc)headers['x-vercel-trusted-oidc-idp-token']=trustedOidc;
+  const r=await ctx.post(target.origin+'/api/qa-master/fixtures',{
+   data:{action,...additional},headers,timeout:30000,maxRedirects:0
+  });
+  if(r.status()!==200)throw Error('QA_BROKER_REQUEST_REJECTED');
+  const result=await r.json();
+  if(!result?.ok)throw Error('QA_BROKER_REQUEST_REJECTED');
+  return result;
+ }finally{await ctx.dispose();}
 }
 const result={schemaVersion:1,kind:'real-browser-auth',runnerSha,targetSha,
  targetDeploymentId:env.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,startedAt:new Date().toISOString(),
  certified:false,checks:[],teardown:'BLOCKED'};
 const record=(id,status,reason)=>result.checks.push({id,status,reason});
-let fixture=null;
+let fixture=null,fixtureProof=null;
 const profileEmail=async page=>(await page.locator('.profile-page p').filter({hasText:'Email:'})
  .locator('span[translate="no"]').first().textContent({timeout:15000}))?.trim().toLowerCase();
 const safePath=(page)=>new URL(page.url()).pathname;
@@ -207,7 +225,8 @@ try{
    record('chromium','BLOCKED',reason);
    throw Error('CHROMIUM_UNAVAILABLE');
   }
- fixture=await provisionFixture(admin,{runId:makeRunId()});
+ if(admin)fixture=await provisionFixture(admin,{runId:makeRunId()});
+ else{const result=await brokerRequest('create');fixture=result.fixture;fixtureProof=result.proof;}
  record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
  try{
   // Sequential sessions avoid abandoning in-flight logins before fixture teardown
@@ -309,7 +328,10 @@ try{
  for(const p of people)await p.ctx.close().catch(()=>{});
  await browser?.close().catch(()=>{});
  if(fixture){
-  const cleanup=await cleanupFixture(admin,fixture);
+  let cleanup;
+  if(admin)cleanup=await cleanupFixture(admin,fixture);
+  else{try{cleanup=await brokerRequest('cleanup',{fixture,proof:fixtureProof});}
+       catch{cleanup={ok:false,failures:['QA_BROKER_TEARDOWN_FAILED']};}}
   result.teardown=cleanup.ok?'PASS':'FAIL';
   if(!cleanup.ok)record('teardown','FAIL','QA_FIXTURE_CLEANUP_INCOMPLETE');
  }else result.teardown='NO_FIXTURE_CREATED';
