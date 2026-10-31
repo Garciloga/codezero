@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import {createServerSupabase} from '../../lib/supabase-server';
-import {validDevelopmentGoals,type DevelopmentPlan} from '../../lib/development-plan';
+import {validDevelopmentGoals,type DevelopmentPlan,type DevelopmentGoal} from '../../lib/development-plan';
 import {COMPETENCIES} from '../../lib/competency-matrix';
 import type {SuiteLocale} from '../../lib/growth-suite/catalog';
 import styles from '../suite-desarrollo/suite.module.css';
@@ -16,13 +16,13 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
   .select('id,organization_id,user_id,proposed_by,goals,due_at,state,revision,history,created_at,updated_at')
   .eq('organization_id',org).eq('user_id',userId).order('created_at',{ascending:false}).limit(20);
  if(result.error)return <section className={styles.panel} role="status">{t.unavailable}</section>;
- const plans=(result.data??[] as DevelopmentPlan[]).filter(p=>validDevelopmentGoals(p.goals)&&['proposed','accepted','commented'].includes(p.state)&&Number.isSafeInteger(p.revision)&&p.revision>=1);
+ const plans:DevelopmentPlan[]=((result.data??[]) as DevelopmentPlan[]).filter(p=>validDevelopmentGoals(p.goals)&&['proposed','accepted','commented'].includes(p.state)&&Number.isSafeInteger(p.revision)&&p.revision>=1);
  return <section className={styles.panel} aria-label={t.title}>
   <h2>{t.title}</h2><p className={styles.muted}>{t.description}</p>
   {done&&<p role="status">{t.done}</p>}{error&&<p role="alert">{t.error}</p>}
   {plans.length?<ul className={styles.focus}>{plans.map(plan=><li key={plan.id}>
    <div><strong>{({proposed:t.proposed,accepted:t.accepted,commented:t.commented} as Record<string,string>)[plan.state]}</strong> · {t.date}: {plan.due_at.slice(0,10)}</div>
-   <ol>{plan.goals.map(g=><li key={g.key} style={{display:'block',padding:7}}><strong>{COMPETENCIES[g.key]}</strong><small style={{display:'block'}}>{t.level}: {g.baseline}/4 · {t.target}: {g.target}/4</small></li>)}</ol>
+   <ol>{plan.goals.map((g:DevelopmentGoal)=><li key={g.key} style={{display:'block',padding:7}}><strong>{COMPETENCIES[g.key]}</strong><small style={{display:'block'}}>{t.level}: {g.baseline}/4 · {t.target}: {g.target}/4</small></li>)}</ol>
    {plan.state!=='accepted'&&<div style={{display:'grid',gap:12}}>
     <form action="/api/growth-plan" method="post">
      <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={plan.id}/>
