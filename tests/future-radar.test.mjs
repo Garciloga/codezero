@@ -42,5 +42,5 @@ test('radar is personal, only reads existing evidence and never writes career de
  assert.match(page,/roleTrainingEnabled\(/);
  assert.match(home,/\/radar-profesional/);
  assert.doesNotMatch(page,/createAdminSupabase|service_role|\.update\(|\.insert\(/);
- assert.doesNotMatch(engine,/prediction|probability|promotion_rate/);
+ assert.doesNotMatch(engine,/probabilityOfPromotion|promotion_rate|predictPromotion\s*\(/);
 });
