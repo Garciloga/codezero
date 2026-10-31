@@ -408,3 +408,33 @@
  .metrics,.grid,.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .metric,.panel,.shortcut{padding:17px;min-width:0}
 }
+
+
+/* Garciloga · 'Continuar ahora' only. Restore the original deep-green CTA
+   in both themes. Never pair the dark-mode mint accent with white ink.
+   Keep the existing position, dimensions and dashboard layout unchanged. */
+.heroSpotlight>a{
+ background:#09634d !important;
+ border-color:#09634d !important;
+ color:#ffffff !important;
+ -webkit-text-fill-color:#ffffff !important;
+}
+.heroSpotlight>a svg{
+ color:inherit;
+ stroke:currentColor;
+ -webkit-text-fill-color:currentColor;
+}
+.heroSpotlight>a:is(:hover,:active){
+ background:#074f3d !important;
+ border-color:#074f3d !important;
+ color:#ffffff !important;
+ -webkit-text-fill-color:#ffffff !important;
+}
+@media(forced-colors:active){
+ .heroSpotlight>a{
+  background:Highlight !important;
+  border-color:Highlight !important;
+  color:HighlightText !important;
+  -webkit-text-fill-color:HighlightText !important;
+ }
+}
