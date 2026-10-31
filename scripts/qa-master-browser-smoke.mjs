@@ -269,12 +269,16 @@ process.exitCode=result.overall==='PASS'?0:2;
   page.on('request',req=>{if(isLoginRequest(req))authRequestSeen=true;});
   page.on('requestfailed',req=>{if(isLoginRequest(req))authRequestFailed=true;});
   page.on('response',res=>{if(isLoginRequest(res.request()))authResponseSeen=true;});
-  stage='LOGIN_SUBMIT';
-  const authResponse=page.waitForResponse(res=>isLoginRequest(res.request()),{timeout:30000});
-  await page.locator('form button[type="submit"]').click();
   stage='LOGIN_RESPONSE';
   let response;
-  try{response=await authResponse;}catch{
+  try{
+    // Handle the response waiter and click together: if a click fails,
+    // the waiter cannot become an unhandled promise rejection later.
+    [response]=await Promise.all([
+      page.waitForResponse(res=>isLoginRequest(res.request()),{timeout:30000}),
+      page.locator('form button[type="submit"]').click()
+    ]);
+  }catch{
     if(!authRequestSeen)throw Error('LOGIN_POST_NOT_SENT');
     if(authRequestFailed)throw Error('LOGIN_POST_NETWORK_FAILED');
     if(!authResponseSeen)throw Error('LOGIN_POST_NO_RESPONSE');
