@@ -10,6 +10,7 @@ import type {SupportContact} from '../../lib/support-contact.mjs';
 import {supportLauncherCopy as copy} from '../../lib/localization/support-launcher-copy';
 
 /** One launcher outside the animated shell. Never creates tickets on opening. */
+const TOUCH_MOBILE_QUERY = '(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))';
 export default function SupportLauncher({contact, authenticated}:{contact:SupportContact; authenticated:boolean}) {
   const {locale}=useLanguage();
   const words=copy[locale]??copy.es;
@@ -31,14 +32,14 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       if(nextDock!==dock){if(dock)size.unobserve(dock);dock=nextDock;if(dock)size.observe(dock);}
       // Dock the Help button on mobile instead of painting it over page content.
       const slot=document.querySelector('.gx-support-dock-slot');
-      const inMobileDock=window.matchMedia('(max-width:900px)').matches
+      const inMobileDock=window.matchMedia(TOUCH_MOBILE_QUERY).matches
         && Boolean(slot);
       setDockTarget(inMobileDock?slot:null);
       const height=dock?.getBoundingClientRect().height??0;
       setDockHeight(height);
       const editing=document.activeElement instanceof HTMLElement && !dialog.current?.contains(document.activeElement)
         && document.activeElement.matches('input,textarea,select,[contenteditable="true"]');
-      const otherModal=Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]'+(matchMedia('(max-width:900px)').matches?',.vivo-mobile-navigation[open]':'')))
+      const otherModal=Array.from(document.querySelectorAll('dialog[open],[aria-modal="true"]'+(matchMedia(TOUCH_MOBILE_QUERY).matches?',.vivo-mobile-navigation[open]':'')))
         .some(node=>node!==dialog.current && node.getClientRects().length>0);
       setObstructed(Boolean(editing||otherModal));
     };
@@ -61,7 +62,7 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
 
   useEffect(()=>{dialog.current?.close();setOpen(false);
     const next=document.querySelector('.gx-support-dock-slot');
-    setDockTarget(window.matchMedia('(max-width:900px)').matches&&next?next:null);
+    setDockTarget(window.matchMedia(TOUCH_MOBILE_QUERY).matches&&next?next:null);
   },[path]);
   const close=()=>{dialog.current?.close();setOpen(false);trigger.current?.focus({preventScroll:true});};
   if(!host)return null;
