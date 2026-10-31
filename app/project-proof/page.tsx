@@ -5,6 +5,7 @@ import {personalPortfolioData} from '../../lib/portfolio-server';
 import {localeContext} from '../../lib/localization/server';
 import {POSITION_PROGRAMS} from '../../lib/position-curriculum';
 import styles from '../suite-desarrollo/suite.module.css';
+import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
 export const dynamic='force-dynamic';
 export const metadata={title:'ProjectProof | Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -28,6 +29,7 @@ export default async function ProjectProofPage(){
    <section className={styles.panel}><h2>{t.completed}: {projectEvidence.length}</h2>
     {projectEvidence.length?<ul className={styles.focus}>{projectEvidence.slice(0,40).map(e=><li key={e.id}><strong>{keys.get(e.activity_key)?.title??e.activity_key}</strong><small>{keys.get(e.activity_key)?.position??''} · {new Intl.DateTimeFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale],{dateStyle:'medium',timeZone:'UTC'}).format(new Date(e.observed_at))}</small></li>)}</ul>:<p className={styles.muted}>{t.no}</p>}
    </section>}
+  {org&&growthAdvancedEnabled()&&<nav className={styles.actions}><Link href={'/teams/'+org+'/enterprise-projects'} prefetch={false}>Mis proyectos empresariales y revisiones →</Link></nav>}
   <nav className={styles.actions}><Link href="/portfolio" prefetch={false}>{t.published}</Link><Link href="/positions" prefetch={false}>{t.find}</Link>{manage&&<Link href={'/teams/'+org+'/project-proof'} prefetch={false}>ProjectProof · equipo →</Link>}</nav>
   <p className={styles.footnote}>{t.notice}</p>
  </main>;
