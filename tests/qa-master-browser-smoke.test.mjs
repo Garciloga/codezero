@@ -107,7 +107,7 @@ test('profile logout ignores mobile and desktop shell forms and waits for client
   "main.profile-page form[action=\"/api/auth/signout\"]",
   "PROFILE_SIGNOUT_FORM_MISSING",
   "PROFILE_SIGNOUT_BUTTON_MISSING",
-  "stage='WAIT_SIGNOUT_HYDRATION'",
+  "logoutStage='WAIT_SIGNOUT_HYDRATION'",
   "key.startsWith('__reactProps')",
   "typeof btn[key]?.onClick==='function'",
   "SIGNOUT_HYDRATION_TIMEOUT",
