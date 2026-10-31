@@ -241,20 +241,45 @@ try{
   record('company-isolation-ui',granted&&denied?'PASS':'FAIL',
    granted&&denied?'SEPARATE_ORGANIZATION_UI_VISIBILITY':'ORGANIZATION_BOUNDARY_UNEXPECTED');
  }catch{record('company-isolation-ui','FAIL','ORGANIZATION_NAVIGATION_ERROR');}
+ let logoutStage='OPEN_CONFIRMATION';
  try{
   const learner=person('learner'),owner=person('owner');
   await visit(learner,'/profile');
-  await learner.page.locator('form[action="/api/auth/signout"]').first()
-   .getByRole('button',{name:'Cerrar sesión'}).click();
-  const post=learner.page.waitForResponse(r=>r.url()===target.origin+'/api/auth/signout',{timeout:15000});
-  await learner.page.getByRole('button',{name:'Sí, salir'}).click();
-  if((await post).status()!==303)throw Error('SIGNOUT_HTTP');
+  const form=learner.page.locator('form[action="/api/auth/signout"]').first();
+  await form.getByRole('button',{name:'Cerrar sesión'}).click();
+  logoutStage='SUBMIT_CONFIRMATION';
+  const [post]=await Promise.all([
+    learner.page.waitForResponse(r=>{
+      try{
+        const u=new URL(r.url());
+        return u.origin===target.origin&&u.pathname==='/api/auth/signout'&&
+          r.request().method()==='POST';
+      }catch{return false;}
+    },{timeout:20000}),
+    form.getByRole('button',{name:'Sí, salir'}).click()
+  ]);
+  logoutStage='CHECK_RESPONSE';
+  if(post.status()!==303)throw Error('SIGNOUT_HTTP_'+post.status());
+  const location=post.headers()['location'];
+  if(!location||new URL(location,target.origin).origin!==target.origin)
+    throw Error('SIGNOUT_FOREIGN_REDIRECT');
+  logoutStage='CHECK_REVOKED_SESSION';
   const previous=await visit(learner,'/profile');
+  logoutStage='CHECK_OTHER_SESSION';
   const separate=await visit(owner,'/admin');
   const pass=previous.path==='/login'&&separate.status===200&&separate.path==='/admin';
   record('logout-ui',pass?'PASS':'FAIL',
-   pass?'LOCAL_LOGOUT_OTHER_SESSION_UNAFFECTED':'LOGOUT_STATE_UNEXPECTED');
- }catch{record('logout-ui','FAIL','LOGOUT_BROWSER_NAVIGATION_ERROR');}
+   pass?'LOCAL_LOGOUT_OTHER_SESSION_UNAFFECTED':
+     previous.path!=='/login'?'SIGNED_OUT_SESSION_STILL_ACTIVE':'OTHER_SESSION_INVALIDATED');
+ }catch(e){
+  // Explicit allowlist: do not log raw exceptions, navigation URLs, tokens or
+  // response bodies. Stage and HTTP status are sufficient for diagnosis.
+  const known=['SIGNOUT_FOREIGN_REDIRECT','SIGNED_OUT_SESSION_STILL_ACTIVE','OTHER_SESSION_INVALIDATED'];
+  const reason=/^SIGNOUT_HTTP_[1-5][0-9]{2}$/.test(e?.message??'')?
+    e.message:known.includes(e?.message)?e.message:'LOGOUT_BROWSER_NAVIGATION_ERROR';
+  console.warn('NARA_QA_LOGOUT_DIAGNOSTIC stage='+logoutStage+' code='+reason);
+  record('logout-ui','FAIL',reason);
+ }
 }catch(e){
  if(!result.checks.some(x=>x.status==='FAIL'||x.status==='BLOCKED'))
   record('runner','BLOCKED','UNEXPECTED_QA_BROWSER_FAILURE');
