@@ -91,7 +91,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>
 
-    <div className="g26-mobile-trust-line"><LineIcon kind="certificate" size={19}/><span>Experiencia práctica · Rutas por puesto · Evidencias revisadas</span></div>
+    <div className="g26-mobile-trust-line"><LineIcon kind="certificate" size={20}/><span>Experiencia práctica · Rutas por puesto · Evidencias revisadas</span></div>
 
     <section className="g26-mobile-metrics" aria-label="Catálogo de aprendizaje">
       {metrics.map(metric=><div className="g26-mobile-metric" key={metric.label}>
