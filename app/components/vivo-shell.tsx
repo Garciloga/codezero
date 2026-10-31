@@ -97,7 +97,8 @@ export default function VivoShell({
   const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
   // Hooks run before public-page early return; never conditionally read persisted workspace.
   useEffect(()=>{
-    const activeOrg=organizations.find(o=>o.organization_id===selected)??organizations[0]??null;
+    const directOrg=path.match(/^\\/teams\\/([0-9a-f-]{36})(?:\\/|$)/i)?.[1];
+    const activeOrg=organizations.find(o=>o.organization_id===(directOrg??selected))??organizations[0]??null;
     const options=availableWorkspaces({organizationId:activeOrg?.organization_id??null,
       role:activeOrg?.role??null,canViewTeams:Boolean(activeOrg?.can_view_teams),operatorRole:operatorRole??null});
     const key='garciloga.workspace.navigation.v1:'+(userId??'session')+':'+(activeOrg?.organization_id??'personal');
@@ -289,7 +290,7 @@ export default function VivoShell({
                 document.getElementById("main-content")?.focus({preventScroll:true});
               }
             }}>
-              <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace}/>
+              <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
                   setDesktopCompact(false);
