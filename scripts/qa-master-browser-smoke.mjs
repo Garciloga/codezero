@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+/**
+ * QA-only actual Playwright UI certification exercise.
+ * Executed only on the QA master preview branch, using an ALREADY READY and
+ * independently attested preview (the target SHA differs from this runner SHA).
+ * Never contacts production or logs account credentials, cookies, HTML or PII.
+ */
+import {spawnSync} from 'node:child_process';
+import {createClient} from '@supabase/supabase-js';
+import {chromium} from '@playwright/test';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {QA_REF,QA_URL,makeRunId,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
+import {validatedQAPreview,verifyServerAttestation} from '../lib/qa-master/target.mjs';
+
+const env=process.env,repo=fileURLToPath(new URL('../',import.meta.url));
+const branch='feat/nara-qa-master-modular-certification-20261031';
+if(env.GARCILOGA_QA_BROWSER_E2E!=='1'){
+ console.log('NARA_QA_BROWSER_E2E SKIPPED · explicit QA-only opt-in required');
+ process.exit(0);
+}
+const runnerSha=env.VERCEL_GIT_COMMIT_SHA,targetSha=env.GARCILOGA_QA_BROWSER_TARGET_SHA;
+const target=validatedQAPreview({
+ GARCILOGA_QA_BASE_URL:env.GARCILOGA_QA_BROWSER_TARGET_URL,
+ GARCILOGA_QA_APPROVED_HOST:env.GARCILOGA_QA_BROWSER_TARGET_HOST,
+ GARCILOGA_QA_PROJECT_REF:env.CODEZERO_SANDBOX_PROJECT_REF,
+ GARCILOGA_QA_DEPLOYMENT_ID:env.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,
+ GARCILOGA_QA_DEPLOYMENT_SHA:targetSha,
+ GARCILOGA_QA_ENV_CONFIRMED:'1'
+},{sha:targetSha,clean:true});
+const allowed=env.VERCEL_ENV==='preview'&&env.VERCEL_GIT_COMMIT_REF===branch&&
+ env.CODEZERO_ENVIRONMENT==='sandbox'&&env.GARCILOGA_QA_MASTER_ATTEST==='1'&&
+ env.NEXT_PUBLIC_SUPABASE_URL===QA_URL&&env.CODEZERO_SANDBOX_PROJECT_REF===QA_REF&&
+ /^[a-f0-9]{40}$/i.test(runnerSha??'')&&/^[a-f0-9]{40}$/i.test(targetSha??'')&&
+ runnerSha!==targetSha&&target&&typeof env.SUPABASE_SECRET_KEY==='string'&&
+ env.SUPABASE_SECRET_KEY.length>20;
+if(!allowed){
+ console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_BRANCH_OR_TARGET_INVALID');process.exit(2);
+}
+// The target's own server independently validates its QA secret, DB and SHA.
+const attested=await verifyServerAttestation(target,targetSha);
+if(!attested){
+ console.error('NARA_QA_BROWSER_E2E BLOCKED · TARGET_QA_ATTESTATION_REJECTED');process.exit(2);
+}
+const admin=createClient(QA_URL,env.SUPABASE_SECRET_KEY,{
+ auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
+});
+const {error:adminError}=await admin.auth.admin.listUsers({page:1,perPage:1});
+if(adminError){
+ console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_ADMIN_NOT_AUTHORIZED');process.exit(2);
+}
+const result={schemaVersion:1,kind:'real-browser-auth',runnerSha,targetSha,
+ targetDeploymentId:env.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,startedAt:new Date().toISOString(),
+ certified:false,checks:[],teardown:'BLOCKED'};
+const record=(id,status,reason)=>result.checks.push({id,status,reason});
+let fixture=null,browser=null;
+const profileEmail=async page=>(await page.locator('.profile-page p').filter({hasText:'Email:'})
+ .locator('span[translate="no"]').first().textContent({timeout:15000}))?.trim().toLowerCase();
+const safePath=(page)=>new URL(page.url()).pathname;
+async function browserContext(){
+ const context=await browser.newContext({serviceWorkers:'block',ignoreHTTPSErrors:false});
+ await context.route('**/*',route=>{
+  const r=route.request();let url;
+  try{url=new URL(r.url());}catch{return route.abort();}
+  if(url.origin!==target.origin)return route.abort();
+  const isRead=['GET','HEAD'].includes(r.method());
+  const isAuthPost=r.method()==='POST'&&
+   ['/api/auth/login','/api/auth/signout'].includes(url.pathname);
+  if(!isRead&&!isAuthPost)return route.abort();
+  return route.continue();
+ });
+ return context;
+}
+async function loggedIn(role){
+ const account=fixture.roles.find(x=>x.role===role);
+ const ctx=await browserContext(),page=await ctx.newPage();
+ try{
+  const res=await page.goto(target.origin+'/login',{waitUntil:'domcontentloaded',timeout:30000});
+  if(res?.status()!==200)throw Error('LOGIN_PAGE_HTTP');
+  await page.locator('form input[name="email"]').fill(account.email);
+  await page.locator('form input[name="password"]').fill(account.password);
+  const authResponse=page.waitForResponse(r=>r.url()===target.origin+'/api/auth/login',{timeout:25000});
+  await page.locator('form button[type="submit"]').click();
+  if((await authResponse).status()!==200)throw Error('LOGIN_FORM_REJECTED');
+  const profile=await page.goto(target.origin+'/profile',{waitUntil:'domcontentloaded',timeout:30000});
+  if(profile?.status()!==200||safePath(page)!=='/profile')throw Error('PROFILE_REDIRECT');
+  if(!/\bno-store\b/i.test(profile.headers()['cache-control']??''))throw Error('PRIVATE_CACHE_POLICY');
+  if(await profileEmail(page)!==account.email)throw Error('PROFILE_NOT_CURRENT_USER');
+  return {ctx,page,role};
+ }catch(e){await ctx.close().catch(()=>{});throw e;}
+}
+async function visit(person,path){
+ const r=await person.page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:30000});
+ return {status:r?.status()??0,path:safePath(person.page)};
+}
+async function installChromium(){
+ try{return await chromium.launch({headless:true});}
+ catch{
+  // One attempt; only installs a local test browser in this disposable build VM.
+  const cli=resolve(repo,'node_modules/@playwright/test/cli.js');
+  const p=spawnSync(process.execPath,[cli,'install','chromium'],{
+   cwd:repo,encoding:'utf8',timeout:150000,maxBuffer:512000,stdio:'ignore'
+  });
+  if(p.status!==0)throw Error('CHROMIUM_NOT_INSTALLED');
+  return chromium.launch({headless:true});
+ }
+}
+let people=[];
+try{
+ try{browser=await installChromium();record('chromium','PASS','REAL_BROWSER_STARTED');}
+ catch{record('chromium','BLOCKED','CHROMIUM_UNAVAILABLE');throw Error('CHROMIUM_UNAVAILABLE');}
+ fixture=await provisionFixture(admin,{runId:makeRunId()});
+ record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
+ try{
+  people=await Promise.all(['learner','manager','owner','outsider'].map(loggedIn));
+  record('login-ui','PASS','FOUR_REAL_BROWSER_AUTHENTICATED_IDENTITIES');
+ }catch{
+  record('login-ui','FAIL','BROWSER_LOGIN_OR_PROFILE_FAILURE');throw Error('LOGIN_UI_FAILED');
+ }
+ const person=r=>people.find(p=>p.role===r);
+ const orgA=fixture.organizations.find(o=>o.code==='A')?.id;
+ const orgB=fixture.organizations.find(o=>o.code==='B')?.id;
+ try{
+  const owner=await visit(person('owner'),'/admin');
+  const learner=await visit(person('learner'),'/admin');
+  const outsider=await visit(person('outsider'),'/admin');
+  const granted=owner.status===200&&owner.path==='/admin';
+  const denied=[learner,outsider].every(x=>[401,403,404].includes(x.status)||x.path!=='/admin');
+  record('admin-roles',granted&&denied?'PASS':'FAIL',
+   granted&&denied?'OWNER_ALLOWED_OTHERS_DENIED':'ADMIN_ROLE_BOUNDARY_UNEXPECTED');
+ }catch{record('admin-roles','FAIL','ADMIN_NAVIGATION_ERROR');}
+ try{
+  const managerA=await visit(person('manager'),'/teams/'+orgA);
+  const outsiderA=await visit(person('outsider'),'/teams/'+orgA);
+  const outsiderB=await visit(person('outsider'),'/teams/'+orgB);
+  const granted=managerA.status===200&&managerA.path==='/teams/'+orgA&&
+   outsiderB.status===200&&outsiderB.path==='/teams/'+orgB;
+  const denied=[401,403,404].includes(outsiderA.status)||outsiderA.path!=='/teams/'+orgA;
+  record('company-isolation-ui',granted&&denied?'PASS':'FAIL',
+   granted&&denied?'SEPARATE_ORGANIZATION_UI_VISIBILITY':'ORGANIZATION_BOUNDARY_UNEXPECTED');
+ }catch{record('company-isolation-ui','FAIL','ORGANIZATION_NAVIGATION_ERROR');}
+ try{
+  const learner=person('learner'),owner=person('owner');
+  await visit(learner,'/profile');
+  await learner.page.locator('form[action="/api/auth/signout"]').first()
+   .getByRole('button',{name:'Cerrar sesión'}).click();
+  const post=learner.page.waitForResponse(r=>r.url()===target.origin+'/api/auth/signout',{timeout:15000});
+  await learner.page.getByRole('button',{name:'Sí, salir'}).click();
+  if((await post).status()!==303)throw Error('SIGNOUT_HTTP');
+  const previous=await visit(learner,'/profile');
+  const separate=await visit(owner,'/admin');
+  const pass=previous.path==='/login'&&separate.status===200&&separate.path==='/admin';
+  record('logout-ui',pass?'PASS':'FAIL',
+   pass?'LOCAL_LOGOUT_OTHER_SESSION_UNAFFECTED':'LOGOUT_STATE_UNEXPECTED');
+ }catch{record('logout-ui','FAIL','LOGOUT_BROWSER_NAVIGATION_ERROR');}
+}catch(e){
+ if(!result.checks.some(x=>x.status==='FAIL'||x.status==='BLOCKED'))
+  record('runner','BLOCKED','UNEXPECTED_QA_BROWSER_FAILURE');
+}finally{
+ for(const p of people)await p.ctx.close().catch(()=>{});
+ await browser?.close().catch(()=>{});
+ if(fixture){
+  const cleanup=await cleanupFixture(admin,fixture);
+  result.teardown=cleanup.ok?'PASS':'FAIL';
+  if(!cleanup.ok)record('teardown','FAIL','QA_FIXTURE_CLEANUP_INCOMPLETE');
+ }else result.teardown='NO_FIXTURE_CREATED';
+}
+result.finishedAt=new Date().toISOString();
+result.overall=result.checks.every(x=>x.status==='PASS')&&result.teardown==='PASS'?'PASS':
+ result.checks.some(x=>x.status==='FAIL')||result.teardown==='FAIL'?'FAIL':'BLOCKED';
+// This is NOT a certification. This is a browser test of a prior deployed SHA.
+result.certified=false;
+const folder=resolve(repo,'reports/qa-master');mkdirSync(folder,{recursive:true});
+writeFileSync(resolve(folder,'browser-evidence.json'),JSON.stringify(result,null,2)+'\n',{mode:0o600});
+console.log('NARA_QA_BROWSER_E2E '+result.overall+' · target='+targetSha.slice(0,12)+
+ ' · checks='+result.checks.map(x=>x.id+':'+x.status).join(',')+
+ ' · cleanup='+result.teardown);
+process.exitCode=result.overall==='PASS'?0:2;
