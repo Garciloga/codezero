@@ -467,3 +467,38 @@
  }
  html[data-design="vivo"] .g26-mobile-journey-steps>span{border-color:CanvasText}
 }
+
+
+/* Android public glass: responsive text-fit polish without altering the glass finish. */
+@media screen and (max-width:767px){
+  html[data-design="vivo"] .public-site .g26-mobile-glass-journey{
+    padding-inline:clamp(10px,3vw,14px);
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-journey-top{min-width:0}
+  html[data-design="vivo"] .public-site .g26-mobile-journey-title{
+    min-width:0;max-width:100%;overflow-wrap:break-word;text-wrap:balance;
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-journey-status{
+    max-width:100%;white-space:normal;
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-journey-steps{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(4px,1.2vw,6px);
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-journey-steps>span{
+    min-width:0;padding-inline:2px;
+    font-size:clamp(.64rem,2.9vw,.74rem);line-height:1.25;
+    letter-spacing:-.025em;overflow-wrap:anywhere;
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-glass-journey>p,
+  html[data-design="vivo"] .public-site .g26-mobile-hero-footnote{
+    max-width:100%;overflow-wrap:break-word;text-wrap:pretty;
+  }
+  html[data-design="vivo"] .public-site .g26-mobile-action{
+    min-width:0;max-width:100%;white-space:normal;text-align:center;
+  }
+}
+@media screen and (max-width:359px){
+  html[data-design="vivo"] .public-site .g26-mobile-journey-steps>span{
+    font-size:.64rem;
+  }
+}
