@@ -42,7 +42,9 @@ if(!allowed){
 // Protected previews can require a short-lived Vercel share cookie. Never send
 // QA account credentials until the exact target proves its QA project and SHA.
 let browser=null,bootstrapCookies=null;
-let attested=await verifyServerAttestation(target,targetSha);
+const trustedOidc=env.VERCEL_OIDC_TOKEN??null;
+let attested=await verifyServerAttestation(target,targetSha,{oidcToken:trustedOidc});
+if(!attested&&!env.GARCILOGA_QA_BROWSER_SHARE_TOKEN)console.log('NARA_QA_PREVIEW_ACCESS OIDC_PRESENT='+Boolean(trustedOidc));
 if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
  let ctx;
  try{
@@ -96,7 +98,9 @@ async function browserContext(){
   const isAuthPost=r.method()==='POST'&&
    ['/api/auth/login','/api/auth/signout'].includes(url.pathname);
   if(!isRead&&!isAuthPost)return route.abort();
-  return route.continue();
+  const headers={...r.headers()};
+  if(trustedOidc)headers['x-vercel-trusted-oidc-idp-token']=trustedOidc;
+  return route.continue({headers});
  });
  return context;
 }
