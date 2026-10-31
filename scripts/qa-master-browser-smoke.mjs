@@ -39,8 +39,36 @@ if(!allowed){
  console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_BRANCH_OR_TARGET_INVALID');process.exit(2);
 }
 // The target's own server independently validates its QA secret, DB and SHA.
-const attested=await verifyServerAttestation(target,targetSha);
+// Protected previews can require a short-lived Vercel share cookie. Never send
+// QA account credentials until the exact target proves its QA project and SHA.
+let browser=null,bootstrapCookies=null;
+let attested=await verifyServerAttestation(target,targetSha);
+if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
+ let ctx;
+ try{
+  browser=await installChromium();
+  ctx=await browser.newContext({serviceWorkers:'block',ignoreHTTPSErrors:false});
+  await ctx.route('**/*',route=>{
+   try{if(new URL(route.request().url()).origin===target.origin&&
+     ['GET','HEAD'].includes(route.request().method()))return route.continue();}
+   catch{}
+   return route.abort();
+  });
+  const bootstrap=await ctx.newPage();
+  const share=target.origin+'/?_vercel_share='+encodeURIComponent(env.GARCILOGA_QA_BROWSER_SHARE_TOKEN);
+  await bootstrap.goto(share,{waitUntil:'domcontentloaded',timeout:30000});
+  const response=await ctx.request.get(target.origin+'/api/qa-master/attestation',{maxRedirects:0,timeout:12000});
+  if(response.status()===200){
+   const data=await response.json();
+   if(data?.schemaVersion===1&&data?.environment==='qa'&&data?.projectRef===QA_REF&&data?.sha===targetSha){
+    bootstrapCookies=await ctx.storageState();attested=true;
+   }
+  }
+ }catch{/* Protection, network, or browser failure always blocks. */}
+ finally{await ctx?.close().catch(()=>{});}
+}
 if(!attested){
+ await browser?.close().catch(()=>{});
  console.error('NARA_QA_BROWSER_E2E BLOCKED · TARGET_QA_ATTESTATION_REJECTED');process.exit(2);
 }
 const admin=createClient(QA_URL,env.SUPABASE_SECRET_KEY,{
@@ -54,12 +82,12 @@ const result={schemaVersion:1,kind:'real-browser-auth',runnerSha,targetSha,
  targetDeploymentId:env.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,startedAt:new Date().toISOString(),
  certified:false,checks:[],teardown:'BLOCKED'};
 const record=(id,status,reason)=>result.checks.push({id,status,reason});
-let fixture=null,browser=null;
+let fixture=null;
 const profileEmail=async page=>(await page.locator('.profile-page p').filter({hasText:'Email:'})
  .locator('span[translate="no"]').first().textContent({timeout:15000}))?.trim().toLowerCase();
 const safePath=(page)=>new URL(page.url()).pathname;
 async function browserContext(){
- const context=await browser.newContext({serviceWorkers:'block',ignoreHTTPSErrors:false});
+ const context=await browser.newContext({serviceWorkers:'block',ignoreHTTPSErrors:false,storageState:bootstrapCookies??undefined});
  await context.route('**/*',route=>{
   const r=route.request();let url;
   try{url=new URL(r.url());}catch{return route.abort();}
@@ -108,7 +136,7 @@ async function installChromium(){
 }
 let people=[];
 try{
- try{browser=await installChromium();record('chromium','PASS','REAL_BROWSER_STARTED');}
+ try{browser??=await installChromium();record('chromium','PASS','REAL_BROWSER_STARTED');}
  catch{record('chromium','BLOCKED','CHROMIUM_UNAVAILABLE');throw Error('CHROMIUM_UNAVAILABLE');}
  fixture=await provisionFixture(admin,{runId:makeRunId()});
  record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
