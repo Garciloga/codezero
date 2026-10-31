@@ -27,9 +27,9 @@ export async function POST(req:Request){
  if(action==='save'){
   if(!Object.hasOwn(ROLE_WORKFLOWS,target)||target===member.data.learning_position_key||motivation.length>1000)
    return new Response(null,{status:400});
-  const positions=await admin.from('organization_memberships').select('learning_position_key')
-   .eq('organization_id',org).eq('active',true).neq('member_kind','partner');
-  if(positions.error||!positions.data?.some(x=>x.learning_position_key===target))
+  const positions=await admin.from('organization_memberships').select('learning_position_key,member_kind')
+   .eq('organization_id',org).eq('active',true);
+  if(positions.error||!positions.data?.some(x=>x.learning_position_key===target&&x.member_kind!=='partner'))
    return new Response(null,{status:403});
   const r=await s.supabase.from('suite_career_targets').upsert({
     organization_id:org,user_id:s.user.id,target_position_key:target,motivation,updated_at:new Date().toISOString()
