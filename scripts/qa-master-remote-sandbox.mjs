@@ -33,7 +33,7 @@ const guarded=e.VERCEL_ENV==='preview'&&
  e.CODEZERO_SANDBOX_PROJECT_REF===QA_REF&&e.NEXT_PUBLIC_SUPABASE_URL===QA_URL&&
  /^[0-9a-f]{40}$/i.test(runnerSha??'')&&/^[0-9a-f]{40}$/i.test(targetSha??'')&&
  runnerSha!==targetSha&&target&&e.VERCEL_OIDC_TOKEN?.length>80&&
- e.SUPABASE_SECRET_KEY?.length>20;
+ e.GARCILOGA_QA_FIXTURE_AGENT_KEY?.length>=48;
 if(!guarded){
  console.error('NARA_QA_SANDBOX_BROWSER BLOCKED · QA_BRANCH_CREDENTIAL_OR_TARGET_GUARD');process.exit(2);
 }
@@ -75,9 +75,9 @@ try{
    GARCILOGA_QA_BROWSER_TARGET_HOST:target.hostname,
    GARCILOGA_QA_BROWSER_TARGET_SHA:targetSha,
    GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID:e.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,
-   // Deliberately invalid key. Vercel Network Policy overwrites HTTPS auth
-   // headers outside the VM; the service role key is never stored in it.
-   SUPABASE_SECRET_KEY:'QA_BROKER_ONLY_'+randomBytes(32).toString('hex')
+   // Nonfunctional broker placeholder. The actual QA-only fixture-agent token
+   // is injected only for POST /api/qa-master/fixtures, never inside the VM.
+   GARCILOGA_QA_FIXTURE_AGENT_KEY:'QA_BROKER_ONLY_'+randomBytes(32).toString('hex')
   },
   tags:{environment:'qa',purpose:'nara-auth-browser'}
  });
@@ -105,15 +105,22 @@ try{
  stage='BROKER';
  // Credentials are held by Vercel's outbound network transformer, never
  // available inside the Sandbox. Egress to npm and all other hosts is now denied.
- await sandbox.update({networkPolicy:{allow:{
-  [target.hostname]:[{transform:[{headers:{
-   'x-vercel-trusted-oidc-idp-token':e.VERCEL_OIDC_TOKEN
-  }}]}],
-  [new URL(QA_URL).hostname]:[{transform:[{headers:{
-   apikey:e.SUPABASE_SECRET_KEY,
-   Authorization:'Bearer '+e.SUPABASE_SECRET_KEY
-  }}]}]
- }}});
+ await sandbox.updateNetworkPolicy({allow:{
+  [target.hostname]:[
+   {match:{path:{exact:'/api/qa-master/fixtures'},method:['POST']},
+    transform:[{headers:{
+     'x-vercel-trusted-oidc-idp-token':e.VERCEL_OIDC_TOKEN,
+     Authorization:'Bearer '+e.GARCILOGA_QA_FIXTURE_AGENT_KEY
+    }}]},
+   // Protected preview GETs, login and logout receive OIDC only, not the
+   // fixture-agent credential. A wrong endpoint must never inherit it.
+   {transform:[{headers:{
+    'x-vercel-trusted-oidc-idp-token':e.VERCEL_OIDC_TOKEN
+   }}]}
+  ],
+  // Frontend QA Supabase calls have only their normal publishable-key scope.
+  [new URL(QA_URL).hostname]:[]
+ }});
  stage='REAL_CHROMIUM';
  const attempt=await sandbox.runCommand({cmd:'node',
   args:['scripts/qa-master-browser-smoke.mjs'],cwd:'/vercel/sandbox'});
