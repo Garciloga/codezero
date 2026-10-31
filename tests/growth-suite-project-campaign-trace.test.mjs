@@ -48,3 +48,22 @@ test('advanced campaign emails remain doubly gated and never sent in QA fixture 
  assert.ok(cron.includes("workerAuthorized(req)"));
  assert.ok(cron.includes("CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'"));
 });
+
+test('training campaign cron atomically claims, fences completion and recovers abandoned work',()=>{
+ const migration=read('supabase/migrations/20261103151100_growth_suite_campaign_claims.sql');
+ for(const x of [
+  "state in ('draft','scheduled','processing','dispatched','cancelled')",
+  "for update skip locked", "processing_started_at<now()-interval '15 minutes'",
+  "where c.id=candidates.id","security invoker",
+  "revoke all on function public.claim_suite_training_campaigns(integer) from public,anon,authenticated",
+  "grant execute on function public.claim_suite_training_campaigns(integer) to service_role"
+ ])assert.ok(migration.includes(x),x);
+ const worker=read('lib/growth-suite/campaign-dispatch.ts');
+ assert.ok(worker.includes("admin.rpc('claim_suite_training_campaigns',{p_limit:15})"));
+ assert.ok(worker.includes("eq('state','processing')"));
+ assert.ok(worker.includes("eq('processing_started_at',item.processing_started_at)"));
+ assert.ok(!worker.includes(".eq('state','scheduled').lte('starts_at'"));
+ const api=read('app/api/teams/training-campaigns/route.ts');
+ assert.ok(api.includes("eq('state','scheduled')")); // in-flight claims cannot be cancelled or rescheduled
+ assert.ok(api.includes("if(action==='cancel')"));
+});
