@@ -5,7 +5,7 @@ import {COMPETENCIES} from '../../lib/competency-matrix';
 import type {SuiteLocale} from '../../lib/growth-suite/catalog';
 import styles from '../suite-desarrollo/suite.module.css';
 import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
-import {currentGrowthWeek} from '../../lib/growth-suite/weekly-checkins';
+import {currentGrowthWeek,growthPlanAcceptedAt} from '../../lib/growth-suite/weekly-checkins';
 type Checkin={id:string;plan_id:string;week_number:number;reflection:string;blocker:string;next_action:string;shared_with_manager:boolean};
 const copy={
  es:{title:'Mis planes propuestos y aceptados',description:'Tu líder puede proponerte objetivos con evidencia. Tú decides aceptarlos o pedir ajustes; esta decisión queda registrada en el historial del plan.',proposed:'Propuesto',accepted:'Aceptado',commented:'Con comentarios',goals:'Objetivos acordables',level:'Nivel de partida documentado',target:'Objetivo',date:'Fecha límite',accept:'Aceptar plan',comment:'Pedir ajustes',note:'Tu comentario (obligatorio para pedir ajustes)',unavailable:'No se pudieron consultar tus planes. No se mostrarán ceros inventados.',none:'Todavía no tienes planes propuestos.',done:'Tu respuesta fue registrada.',error:'No se pudo guardar la respuesta; revisa el estado y permisos del plan.',manage:'Ir al espacio de mi empresa'},
@@ -80,10 +80,10 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
       {c.blocker&&<small>{weekCopy.blocker}: {c.blocker}</small>}
       <small>{c.shared_with_manager?weekCopy.share:weekCopy.notice}</small>
      </li>)}</ul>:<p className={styles.muted}>{weekCopy.none}</p>}
-     {currentGrowthWeek(plan.updated_at)>0&&<form action="/api/growth-checkins" method="post" className={styles.form}>
+     {currentGrowthWeek(growthPlanAcceptedAt(plan))>0&&<form action="/api/growth-checkins" method="post" className={styles.form}>
       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="plan_id" value={plan.id}/>
-      <label>{weekCopy.week}<select name="week_number" required defaultValue={currentGrowthWeek(plan.updated_at)}>
-       {Array.from({length:currentGrowthWeek(plan.updated_at)},(_,i)=>i+1).map(w=><option key={w} value={w}>{weekCopy.week} {w}</option>)}
+      <label>{weekCopy.week}<select name="week_number" required defaultValue={currentGrowthWeek(growthPlanAcceptedAt(plan))}>
+       {Array.from({length:currentGrowthWeek(growthPlanAcceptedAt(plan))},(_,i)=>i+1).map(w=><option key={w} value={w}>{weekCopy.week} {w}</option>)}
       </select></label>
       <label>{weekCopy.reflection}<textarea name="reflection" required minLength={10} maxLength={2000} rows={3}/></label>
       <label>{weekCopy.blocker}<textarea name="blocker" maxLength={500} rows={2}/></label>
