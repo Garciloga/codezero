@@ -24,7 +24,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
  const {locale}=await localeContext(),t=copy[locale];
  const rows=trainingCampaigns(c.assignments);
  const advanced=growthAdvancedEnabled();
- const registered=advanced?await account.organizations.find(x=>x.organization_id===org)?.organization_id&&await c.supabase.from('suite_training_campaigns').select('id,title,course_id,starts_at,due_at,state,recipient_ids').eq('organization_id',org).order('starts_at',{ascending:false}).limit(100):null;
+ const registered=advanced?await c.supabase.from('suite_training_campaigns').select('id,title,course_id,starts_at,due_at,state,recipient_ids').eq('organization_id',org).order('starts_at',{ascending:false}).limit(100):null;
  const number=(v:number)=>new Intl.NumberFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale]).format(v);
  const total=rows.reduce((n,c)=>n+c.assigned,0),done=rows.reduce((n,c)=>n+c.completed,0),overdue=rows.reduce((n,c)=>n+c.overdue,0);
  return <main className={'wrap '+styles.page}>
