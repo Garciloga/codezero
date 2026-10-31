@@ -48,3 +48,12 @@ test('remote browser passes only immutable QA module code and prevents secrets i
  assert.match(src,/NARA_QA_BROWSER_E2E \(\?:PASS\|FAIL\|BLOCKED\)/);
  assert.doesNotMatch(src,/console\.log\(await attempt\.stdout\(\)\)|\.env\.local|writeFileSync\([^)]*SECRET/);
 });
+
+test('Sandbox workspace is created before installs, and code runs only from explicit cwd',()=>{
+ const workspace=src.indexOf("await command('WORKSPACE','mkdir',['-p','/vercel/sandbox/scripts','/vercel/sandbox/lib/qa-master'])");
+ const deps=src.indexOf("stage='DEPENDENCIES'");
+ const copy=src.indexOf("stage='COPY_AUDITED_SOURCE'");
+ assert.ok(workspace>0&&workspace<deps&&deps<copy);
+ assert.match(src,/cwd:'\/vercel\/sandbox'/);
+ assert.doesNotMatch(src,/await sandbox\.mkDir\('scripts'\)/);
+});
