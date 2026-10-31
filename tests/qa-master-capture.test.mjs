@@ -58,7 +58,7 @@ test('attestation verifies SHA and QA project from server, never from client-set
  assert.match(route,/status:404/);
  assert.match(route,/SUPABASE_SECRET_KEY/);
  assert.match(route,/auth\.admin\.listUsers/);
- assert.match(route,/if\(error\)return blocked\(\)/);
+ assert.match(route,/if\(error\)return blocked\("QA_ADMIN_REJECTED"\)/);
  assert.doesNotMatch(route,/console\.log|console\.error|GARCILOGA_QA_SERVICE_ROLE_KEY|STRIPE_SECRET_KEY/);
  const runner=readFileSync(new URL('../scripts/qa-master.mjs',import.meta.url),'utf8');
  const capture=readFileSync(new URL('../scripts/qa-master-capture.mjs',import.meta.url),'utf8');
