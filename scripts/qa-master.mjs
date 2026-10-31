@@ -10,7 +10,7 @@ import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {QA_MODULES,QA_PROJECT_REF,findModule,resolveJourneyPath,summarizeChecks} from '../lib/qa-master/catalog.mjs';
 import {runRealAccessE2E} from '../lib/qa-master/access-journey.mjs';
-import {validatedQAPreview,verifyPrivateFileTarget} from '../lib/qa-master/target.mjs';
+import {validatedQAPreview,verifyPrivateFileTarget,verifyServerAttestation} from '../lib/qa-master/target.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2);
 const selections=args.filter(a=>a.startsWith('--module=')).map(a=>a.slice(9));
@@ -47,6 +47,7 @@ const runUnit=m=>{
   reason:r.status===0?'module unit/contract tests passed':r.error?.code??'MODULE_UNIT_TEST_FAILURE',count:m.unit.length};
 };
 const target=validatedQAPreview(env,{sha,clean:!dirty});
+const serverAttested=target&&await verifyServerAttestation(target,sha,{oidcToken:env.VERCEL_OIDC_TOKEN??null});
 const sessionFor=role=>{
  const runId=env.GARCILOGA_QA_RUN_ID;
  const autoFile=env.GARCILOGA_QA_PRIVATE_DIR&&/^\d{8}-[0-9a-f]{10}$/.test(runId??'')
@@ -77,6 +78,7 @@ const checkBrowser=async(module,checks)=>{
   }
  };
  if(!target){blocker('QA_PREVIEW_PROVENANCE_REQUIRED');return;}
+ if(!serverAttested){blocker('QA_PREVIEW_SERVER_ATTESTATION_REQUIRED');return;}
  if(module.requiresOrg&&!/^[0-9a-f-]{36}$/i.test(env.GARCILOGA_QA_ORG_A??'')){
   blocker('QA_ORGANIZATION_FIXTURE_REQUIRED');return;
  }
