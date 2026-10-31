@@ -15,7 +15,7 @@ async function handlePOST(req: Request) {
   });
 
   const response = NextResponse.redirect(
-    new URL("/login", process.env.NEXT_PUBLIC_APP_URL ?? req.url),
+    new URL("/login", req.url),
     303
   );
   response.headers.set('Cache-Control', 'private, no-store');
