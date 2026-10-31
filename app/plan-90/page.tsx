@@ -5,6 +5,7 @@ import {localeContext,serverTranslator} from '../../lib/localization/server';
 import {roleTrainingEnabled,trainingPerson} from '../../lib/role-training-server';
 import {proposeGrowthPlan90} from '../../lib/growth-suite/growth-plan-90';
 import styles from '../suite-desarrollo/suite.module.css';
+import SavedGrowthPlans from './saved-plans';
 export const dynamic='force-dynamic';
 export const metadata={title:'GrowthPlan · 90 días | Garciloga',robots:{index:false,follow:false}};
 const copy={
@@ -13,10 +14,13 @@ const copy={
  pt:{eyebrow:'PLANO PESSOAL · GARCILOGA',title:'GrowthPlan · 90 dias',intro:'Uma proposta baseada em competências revisadas. Não atribui metas nem altera seu cargo.',count:'Competências demonstradas',missing:'Sem medição suficiente',focus:'Áreas sugeridas',unknown:'Reunir evidências de',measured:'Fortalecer',current:'Nível demonstrado',target:'Meta formativa',noProfile:'Não há perfil de cargo publicado. Escolha uma trilha.',empty:'Nenhuma lacuna demonstrada. Pratique uma nova situação.',unavailable:'Não foi possível carregar suas evidências. Não inventamos um plano.',phases:'Três revisões',d30:'Dias 1–30 · Explorar',d60:'Dias 31–60 · Praticar',d90:'Dias 61–90 · Revisar',steps:['Revise evidências, escolha um objetivo e registre sua importância.','Pratique decisões e envie evidência para revisão.','Revise resultados disponíveis e adapte o próximo plano.'],next:'Continuar formação',radar:'Explorar carreira',evolution:'Ver evolução',back:'Ver dez módulos',notice:'Esta é uma sugestão da sessão, não um plano salvo ou aprovado. Metas sugeridas não são avaliações de desempenho.'},
  fr:{eyebrow:'PLAN PERSONNEL · GARCILOGA',title:'GrowthPlan · 90 jours',intro:'Une proposition fondée sur les compétences vérifiées. Elle ne modifie ni affectations ni poste.',count:'Compétences démontrées',missing:'Mesure insuffisante',focus:'Pistes suggérées',unknown:'Rassembler des preuves de',measured:'Renforcer',current:'Niveau démontré',target:'Objectif de formation',noProfile:'Aucun profil de poste publié. Choisissez un parcours.',empty:'Aucun écart démontré. Essayez une nouvelle situation.',unavailable:'Vos preuves sont indisponibles. Aucun plan fictif ne sera généré.',phases:'Trois points de révision',d30:'Jours 1–30 · Explorer',d60:'Jours 31–60 · Pratiquer',d90:'Jours 61–90 · Réviser',steps:['Examinez vos preuves, choisissez un objectif et expliquez son intérêt.','Pratiquez et soumettez vos preuves pour vérification.','Examinez les résultats et adaptez votre prochain plan.'],next:'Continuer à apprendre',radar:'Explorer ma carrière',evolution:'Voir mon évolution',back:'Voir les dix modules',notice:'Il s’agit d’une suggestion temporaire, pas d’un plan sauvegardé ou approuvé. Ce n’est pas une note professionnelle.'}
 } as const;
-export default async function GrowthPlan90Page(){
+export default async function GrowthPlan90Page({searchParams}:{searchParams:Promise<{done?:string;error?:string;organization_id?:string}>}){
+ const query=await searchParams;
  const a=await accountNavigation();if(!a)redirect('/login');
  if(a.profile?.status!=='active')redirect('/profile');
- const {locale}=await localeContext(),t=copy[locale],tr=await serverTranslator(),org=a.organization?.organization_id??null;
+ const {locale}=await localeContext(),t=copy[locale],tr=await serverTranslator();
+ const org=a.organizations.some(x=>x.organization_id===query.organization_id)?query.organization_id??null:a.organization?.organization_id??null;
+ const currentMembership=a.organizations.find(x=>x.organization_id===org);
  let result:Awaited<ReturnType<typeof trainingPerson>>=null,failed=false;
  if(roleTrainingEnabled()){try{result=await trainingPerson(a.user.id,org);if(!result)failed=true;}catch{failed=true;}}else failed=true;
  const plan=result?proposeGrowthPlan90(result.summary.competencies.map(s=>({key:s.key,name:s.name,level:s.level,count:s.count,expected:s.expected,weight:s.weight})),new Date(),Boolean(result.profile)):null;
@@ -31,6 +35,8 @@ export default async function GrowthPlan90Page(){
    </section>
    <section className={styles.panel}><h2>{t.phases}</h2><div className={styles.stages}>{plan.checkpoints.map((s,i)=><article key={s.day}><span className={styles.eyebrow}>{fmt(s.date)}</span><h3>{[t.d30,t.d60,t.d90][i]}</h3><p>{t.steps[i]}</p></article>)}</div></section>
   </>}
+  {org&&<SavedGrowthPlans userId={a.user.id} org={org} locale={locale} done={query.done} error={query.error}/>}
+  {org&&currentMembership&&['owner','admin','manager','supervisor'].includes(currentMembership.role)&&<nav className={styles.actions}><Link prefetch={false} href={'/teams/'+org+'/growth-plan'}>{({es:'Proponer un plan a mi equipo',en:'Propose a plan to my team',pt:'Propor plano à equipe',fr:'Proposer un plan à mon équipe'} as const)[locale]} →</Link></nav>}
   <nav className={styles.actions}><Link href="/role-training" prefetch={false}>{t.next}</Link><Link href="/radar-profesional" prefetch={false}>{t.radar}</Link><Link href="/mi-evolucion" prefetch={false}>{t.evolution}</Link></nav>
   <p className={styles.footnote}>{t.notice}</p>
  </main>;
