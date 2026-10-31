@@ -5,7 +5,7 @@ export function scheduleUTC(value:string,now=Date.now()){
  return new Date(ms).toISOString();
 }
 export function validCampaignTargets(values:readonly string[],allowed:readonly string[]){
- const id=/^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+ const id=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  const unique=[...new Set(values)];
  return unique.length>0&&unique.length<=50&&unique.every(x=>id.test(x)&&allowed.includes(x))?unique:null;
 }
