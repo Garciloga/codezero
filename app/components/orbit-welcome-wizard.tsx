@@ -1,23 +1,32 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
+import {smartWelcomeCopy,smartWelcomeDecision,type WelcomeGoal,type WelcomeSignals,type WelcomeLocale} from '../../lib/smart-welcome';
 import styles from './orbit-welcome-wizard.module.css';
 
-/** Optional 4-step device-only guidance. No server writes, biometric activation or push opt-in. */
+/** Consent-free guidance: 4 steps, device-only goal, no automatic notification or biometric opt-in. */
 const GOALS=[
  {id:'role',label:'Desarrollarme en mi puesto actual'},
  {id:'career',label:'Prepararme para una nueva posición'},
  {id:'team',label:'Fortalecer el trabajo de mi equipo'},
 ] as const;
-type Goal=(typeof GOALS)[number]['id'];
+type Goal=WelcomeGoal;
 type Saved={completed:boolean;goal:Goal|null};
 const STEPS=['Bienvenida','Tu objetivo','Primera ruta','Recordatorios y seguridad'] as const;
-export default function OrbitWelcomeWizard({userId}:{userId:string}){
+const labels={
+ es:{tag:'TU GARCILOGA · PRIMEROS PASOS',skip:'Omitir por ahora',step:'Paso',of:'de',welcome:'Tu futuro profesional empieza aquí',welcomeDetail:'Una recomendación basada en tu aprendizaje real, sin estimar avances.',goal:'¿Qué deseas desarrollar?',choose:'Elige un objetivo personal',options:['Desarrollarme en mi puesto actual','Prepararme para una nueva posición','Fortalecer el trabajo de mi equipo'],privacy:'Tu preferencia se guarda únicamente en este dispositivo y no cambia permisos ni asignaciones.',next:'Tu siguiente paso',nextDetail:'Esta recomendación utiliza los datos disponibles de tu cuenta.',notifications:'Tus recordatorios y seguridad',notificationsDetail:'Administra tus avisos en Perfil. Las funciones biométricas y notificaciones de Android se activan solo con tu consentimiento, desde sus propios controles.',notificationsLink:'Preferencias de avisos',before:'Anterior',forward:'Continuar',done:'Terminar',edit:'Configurar mi experiencia',view:'Abrir mi siguiente paso',progress:'Tu camino, paso a paso'},
+ en:{tag:'YOUR GARCILOGA · FIRST STEPS',skip:'Skip for now',step:'Step',of:'of',welcome:'Your professional future starts here',welcomeDetail:'A recommendation based on actual learning progress, without estimating results.',goal:'What would you like to develop?',choose:'Choose a personal goal',options:['Grow in my current role','Prepare for a new position','Support my team’s development'],privacy:'Your preference stays on this device and never changes permissions or assignments.',next:'Your next step',nextDetail:'This recommendation uses the information available in your account.',notifications:'Reminders and security',notificationsDetail:'Manage notifications in Profile. Android biometrics and alerts require your explicit consent in their own controls.',notificationsLink:'Notification preferences',before:'Back',forward:'Continue',done:'Finish',edit:'Customize my experience',view:'Open my next step',progress:'Your journey, step by step'},
+ pt:{tag:'SEU GARCILOGA · PRIMEIROS PASSOS',skip:'Pular por enquanto',step:'Passo',of:'de',welcome:'Seu futuro profissional começa aqui',welcomeDetail:'Uma recomendação baseada no seu progresso real, sem estimativas.',goal:'O que você gostaria de desenvolver?',choose:'Escolha um objetivo pessoal',options:['Crescer no meu cargo atual','Preparar-me para outro cargo','Fortalecer minha equipe'],privacy:'Sua preferência fica somente neste dispositivo e não altera permissões nem atribuições.',next:'Seu próximo passo',nextDetail:'Esta recomendação usa os dados disponíveis da sua conta.',notifications:'Lembretes e segurança',notificationsDetail:'Gerencie notificações no Perfil. A biometria e os alertas do Android exigem seu consentimento nos controles específicos.',notificationsLink:'Preferências de avisos',before:'Anterior',forward:'Continuar',done:'Concluir',edit:'Personalizar minha experiência',view:'Abrir próximo passo',progress:'Sua jornada, passo a passo'},
+ fr:{tag:'VOTRE GARCILOGA · PREMIERS PAS',skip:'Passer pour le moment',step:'Étape',of:'sur',welcome:'Votre avenir professionnel commence ici',welcomeDetail:'Une recommandation fondée sur votre progression réelle, sans estimation fictive.',goal:'Que souhaitez-vous développer ?',choose:'Choisissez un objectif personnel',options:['Évoluer dans mon poste actuel','Me préparer à un nouveau poste','Soutenir le développement de mon équipe'],privacy:'Votre choix reste sur cet appareil et ne modifie ni les autorisations ni les affectations.',next:'Votre prochaine étape',nextDetail:'Cette recommandation utilise les données disponibles dans votre compte.',notifications:'Rappels et sécurité',notificationsDetail:'Gérez les notifications dans votre profil. La biométrie et les alertes Android exigent votre consentement explicite via leurs propres contrôles.',notificationsLink:'Préférences de notification',before:'Précédent',forward:'Continuer',done:'Terminer',edit:'Personnaliser mon expérience',view:'Ouvrir ma prochaine étape',progress:'Votre parcours, étape par étape'}
+} as const;
+
+export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:string;signals:WelcomeSignals;locale?:WelcomeLocale}){
  const key='garciloga:welcome:v3:'+userId;
  const [ready,setReady]=useState(false);
  const [open,setOpen]=useState(false);
  const [step,setStep]=useState(0);
  const [goal,setGoal]=useState<Goal|null>(null);
+ const t=labels[locale]??labels.es;
  useEffect(()=>{
   try{
    const value=JSON.parse(localStorage.getItem(key)??'null') as Saved|null;
@@ -30,22 +39,35 @@ export default function OrbitWelcomeWizard({userId}:{userId:string}){
   try{localStorage.setItem(key,JSON.stringify({completed:true,goal} satisfies Saved));}catch{}
   setOpen(false);
  };
+ const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
+ const suggestion=smartWelcomeCopy(locale,recommendation.reason);
+ const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
  if(!ready)return null;
- return <section className={styles.root} aria-label="Bienvenida personalizada de Garciloga">
-  {!open?<button type="button" className={styles.reopen} onClick={()=>{setStep(0);setOpen(true);}}>Configurar mi experiencia</button>:
+ return <section className={styles.root} aria-label={suggestion.eyebrow} data-welcome-reason={recommendation.reason}>
+  {!open?<div className={styles.suggestion}>
+   <div className={styles.suggestionCopy}>
+    <span className={styles.eyebrow}>{suggestion.eyebrow} · {suggestion.guide}</span>
+    <h2>{suggestion.title}</h2>
+    <p>{suggestion.detail}</p><small>{suggestion.context}</small>
+   </div>
+   <div className={styles.suggestionActions}>
+    <Link prefetch={false} className={styles.smartAction} href={recommendation.href}>{suggestion.action} <span aria-hidden="true">→</span></Link>
+    <button type="button" className={styles.reopen} onClick={()=>{setStep(0);setOpen(true);}}>{t.edit}</button>
+   </div>
+  </div>:
    <div className={styles.wizard}>
-    <div className={styles.top}><span className={styles.eyebrow}>TU GARCILOGA · PRIMEROS PASOS</span><button type="button" className={styles.skip} onClick={finish}>Omitir por ahora</button></div>
-    <div className={styles.progress} role="group" aria-label={'Paso '+(step+1)+' de '+STEPS.length}>
+    <div className={styles.top}><span className={styles.eyebrow}>{t.tag}</span><button type="button" className={styles.skip} onClick={finish}>{t.skip}</button></div>
+    <div className={styles.progress} role="group" aria-label={t.step+' '+(step+1)+' '+t.of+' '+STEPS.length}>
      {STEPS.map((label,i)=><span key={label} className={i<=step?styles.current:''} title={label}/>)}
     </div>
-    <p className={styles.step}>Paso {step+1} de {STEPS.length} · {STEPS[step]}</p>
-    {step===0&&<><h2>Tu futuro profesional empieza aquí</h2><p>Conoce las funciones esenciales sin menús complicados. Puedes configurar todo más adelante.</p></>}
-    {step===1&&<><h2>¿Qué deseas desarrollar?</h2><fieldset className={styles.choices}><legend>Elige un objetivo personal</legend>{GOALS.map(item=><label key={item.id}><input type="radio" name={'goal-'+userId} value={item.id} checked={goal===item.id} onChange={()=>setGoal(item.id)}/>{item.label}</label>)}</fieldset><small>Se guarda solo en este dispositivo y no cambia tu plan, permisos ni asignaciones.</small></>}
-    {step===2&&<><h2>Elige tu primera acción</h2><p>Puedes iniciar una ruta profesional, explorar un caso o revisar tu progreso.</p><div className={styles.links}><Link prefetch={false} href="/positions" onClick={finish}>Explorar rutas</Link><Link prefetch={false} href="/weekly-cases" onClick={finish}>Probar un reto</Link></div></>}
-    {step===3&&<><h2>Personaliza tus recordatorios</h2><p>Configura tus avisos en Perfil. En Android, abre «Herramientas Android» desde el menú de la aplicación para configurar recordatorios y protección biométrica si están disponibles.</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={finish}>Preferencias de avisos</Link></div><small>La biometría y las notificaciones se activan únicamente desde sus controles correspondientes, con tu consentimiento.</small></>}
+    <p className={styles.step}>{t.step} {step+1} {t.of} {STEPS.length} · {t.progress}</p>
+    {step===0&&<><h2>{t.welcome}</h2><p>{t.welcomeDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div></>}
+    {step===1&&<><h2>{t.goal}</h2><fieldset className={styles.choices}><legend>{t.choose}</legend>{choices.map((item,index)=><label key={item.id}><input type="radio" name={'goal-'+userId} value={item.id} checked={goal===item.id} onChange={()=>setGoal(item.id)}/>{t.options[item.id==='role'?0:item.id==='career'?1:2]}</label>)}</fieldset><small>{t.privacy}</small></>}
+    {step===2&&<><h2>{t.next}</h2><p>{t.nextDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div><div className={styles.links}><Link prefetch={false} href={recommendation.href} onClick={finish}>{suggestion.action}</Link><Link prefetch={false} href="/weekly-cases" onClick={finish}>{locale==='es'?'Probar un reto':locale==='pt'?'Experimentar um desafio':locale==='fr'?'Essayer un défi':'Try a challenge'}</Link></div></>}
+    {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={finish}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
     <div className={styles.buttons}>
-     {step>0&&<button type="button" className={styles.back} onClick={()=>setStep(s=>s-1)}>Anterior</button>}
-     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?finish():setStep(s=>s+1)}>{step===STEPS.length-1?'Terminar':'Continuar'}</button>
+     {step>0&&<button type="button" className={styles.back} onClick={()=>setStep(s=>s-1)}>{t.before}</button>}
+     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?finish():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
     </div>
    </div>}
  </section>;
