@@ -11,7 +11,8 @@ type Props={searchParams:Promise<{status?:string;priority?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';
 
 export default async function OperatorTickets({searchParams}:Props){
-  if(!enabled()) notFound();
+  // The advanced operator desk remains sandbox-only; production uses the existing admin inbox.
+  if(!enabled()) redirect('/admin#support-tickets');
   const supabase=await createServerSupabase();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect('/login');
