@@ -107,20 +107,39 @@ async function browserContext(){
 async function loggedIn(role){
  const account=fixture.roles.find(x=>x.role===role);
  const ctx=await browserContext(),page=await ctx.newPage();
+ let stage='LOGIN_PAGE';
  try{
   const res=await page.goto(target.origin+'/login',{waitUntil:'domcontentloaded',timeout:30000});
-  if(res?.status()!==200)throw Error('LOGIN_PAGE_HTTP');
+  if(res?.status()!==200)throw Error('LOGIN_PAGE_HTTP_'+(res?.status()??0));
+  stage='EMAIL_FIELD';
   await page.locator('form input[name="email"]').fill(account.email);
+  stage='PASSWORD_FIELD';
   await page.locator('form input[name="password"]').fill(account.password);
+  stage='LOGIN_SUBMIT';
   const authResponse=page.waitForResponse(r=>r.url()===target.origin+'/api/auth/login',{timeout:25000});
   await page.locator('form button[type="submit"]').click();
-  if((await authResponse).status()!==200)throw Error('LOGIN_FORM_REJECTED');
+  stage='LOGIN_RESPONSE';
+  const authStatus=(await authResponse).status();
+  if(authStatus!==200)throw Error('LOGIN_HTTP_'+authStatus);
+  stage='PROFILE_HTTP';
   const profile=await page.goto(target.origin+'/profile',{waitUntil:'domcontentloaded',timeout:30000});
   if(profile?.status()!==200||safePath(page)!=='/profile')throw Error('PROFILE_REDIRECT');
+  stage='PROFILE_CACHE';
   if(!/\bno-store\b/i.test(profile.headers()['cache-control']??''))throw Error('PRIVATE_CACHE_POLICY');
+  stage='PROFILE_IDENTITY';
   if(await profileEmail(page)!==account.email)throw Error('PROFILE_NOT_CURRENT_USER');
   return {ctx,page,role};
- }catch(e){await ctx.close().catch(()=>{});throw e;}
+ }catch(e){
+  // Only fixed stage, role and allowlisted codes are logged; never raw Playwright
+  // errors, request bodies, HTML, email addresses, credentials or shared cookies.
+  const safeCode=/^(LOGIN_PAGE_HTTP_|LOGIN_HTTP_)[1-5][0-9]{2}$/.test(e?.message??'')
+   ?e.message
+   :['PROFILE_REDIRECT','PRIVATE_CACHE_POLICY','PROFILE_NOT_CURRENT_USER'].includes(e?.message)
+     ?e.message:'BROWSER_INTERACTION_FAILURE';
+  console.warn('NARA_QA_LOGIN_DIAGNOSTIC role='+role+' stage='+stage+' code='+safeCode);
+  await ctx.close().catch(()=>{});
+  throw Error('QA_LOGIN_'+role+'_'+stage+'_'+safeCode);
+ }
 }
 async function visit(person,path){
  const r=await person.page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:30000});
@@ -168,10 +187,14 @@ try{
  fixture=await provisionFixture(admin,{runId:makeRunId()});
  record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
  try{
-  people=await Promise.all(['learner','manager','owner','outsider'].map(loggedIn));
+  // Sequential sessions avoid abandoning in-flight logins before fixture teardown
+  // and yield one sanitized, actionable failure stage per role.
+  for(const role of ['learner','manager','owner','outsider'])people.push(await loggedIn(role));
   record('login-ui','PASS','FOUR_REAL_BROWSER_AUTHENTICATED_IDENTITIES');
- }catch{
-  record('login-ui','FAIL','BROWSER_LOGIN_OR_PROFILE_FAILURE');throw Error('LOGIN_UI_FAILED');
+ }catch(e){
+  const code=/^QA_LOGIN_(learner|manager|owner|outsider)_[A-Z_]+_(?:LOGIN_(?:PAGE_HTTP_|HTTP_)[1-5][0-9]{2}|PROFILE_REDIRECT|PRIVATE_CACHE_POLICY|PROFILE_NOT_CURRENT_USER|BROWSER_INTERACTION_FAILURE)$/.test(e?.message??'')
+   ?e.message:'BROWSER_LOGIN_OR_PROFILE_FAILURE';
+  record('login-ui','FAIL',code);throw Error('LOGIN_UI_FAILED');
  }
  const person=r=>people.find(p=>p.role===r);
  const orgA=fixture.organizations.find(o=>o.code==='A')?.id;
