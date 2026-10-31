@@ -175,3 +175,14 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - `tests/growth-suite-project-campaign-trace.test.mjs` cubre contratos, confidencialidad y redacción honesta de estados; agregado a `prebuild`.
 
 **Pendiente:** probar en Preview/QA los formularios autenticados con varias organizaciones y estados concurrentes; activar de forma controlada el cron y comprobar ejecución real con destinatarios de prueba; validar creación, supresión y opt-out de notificaciones. Correos reales siguen desactivados. Ninguna de estas capacidades autoriza fusionar PR #382 ni desplegar producción.
+
+## Continuación del 31/10/2026: exclusión mutua y recuperación de campañas
+
+- El despacho de Training Campaigns ya no obtiene campañas con una simple lectura `state=scheduled`: ahora invoca la función SQL `claim_suite_training_campaigns` con `FOR UPDATE SKIP LOCKED`, limitada a 15 campañas por lote.
+- El estado `processing` identifica campañas reservadas y evita que una cancelación/reprogramación concurrente siga indicando éxito después de iniciar el despacho. Cada finalización compara `processing_started_at` como token de reserva; un worker con reserva anterior no puede dar por terminado un lote tomado por otro worker.
+- Si el proceso se interrumpe, una campaña con reserva de más de 15 minutos puede reclamarse. Las claves preexistentes de `notify_in_app` y `notification_email_outbox` mantienen la deduplicación de avisos y encolados. Esta estrategia **no** equivale a prueba de entrega de correo ni elimina el posible intervalo de fallo de una operación externa.
+- Migración: `supabase/migrations/20261103151100_growth_suite_campaign_claims.sql`. Aplicada **únicamente en Supabase QA** (`garciloga-qa`), no en producción.
+- Verificación QA transaccional con `ROLLBACK`: primera reserva=1, segunda reserva inmediata=0, recuperación de reserva obsoleta=1, campaña cancelada reclamada=0. Filas sintéticas retenidas=0.
+- Privilegios en QA: `authenticated` no ejecuta la función, `anon` no la ejecuta y `service_role` sí. El asesor de seguridad no arrojó nuevos hallazgos relacionados con la función o `suite_training_campaigns`; se mantienen avisos históricos de otras áreas.
+- La regresión de fuente se agregó a `tests/growth-suite-project-campaign-trace.test.mjs`. La validación SQL en QA fue positiva; no afirmar que este cambio pasó por `node --test`, `npm run typecheck`, `npm run build` ni E2E hasta ejecutar cada uno en el nuevo SHA.
+- **Puertas aún abiertas:** compilación del nuevo SHA, cron real con cuentas de QA y consentimientos/revocaciones, pruebas autenticadas de los diez módulos, y confirmación de notificaciones. La bandera avanzada y el despacho de email siguen apagados. PR #382 permanece DRAFT, sin fusión ni despliegue productivo.
