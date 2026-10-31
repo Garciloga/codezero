@@ -42,3 +42,18 @@ El PR permaneció en **DRAFT** porque la V1 inicial NO completaba el alcance de 
 **Aún sin completar del alcance avanzado**: Matching automático y voluntario MentorMatch; agenda y minutas bilaterales persistentes en One-on-One; automatización de campañas y avisos programados con políticas anti-spam; entrega/asignación propia de proyectos de trabajo corporativos; objetivos GrowthPlan libremente editables, replanificables y firmados por ambas partes; evaluación end-to-end de cada módulo con usuarios de distintos roles. Algunas funciones de Academia, Conversation Lab, Onboarding, ROI y Career Mobility son reutilizadas, no desarrolladas nuevamente, y requieren todavía revisión de aceptación frente al alcance original.
 
 Ningún cambio de esquema ni ejecución SQL productiva en este incremento: se usan tablas, RLS y RPC ya existentes. Ninguna asignación ni notificación se ejecutó contra usuarios reales durante el desarrollo. No fusionar a producción por el estado READY de una preview.
+
+## Avance de desarrollo V2 — funciones avanzadas aisladas
+
+**Fecha de corte: 31/10/2026. El PR continúa DRAFT, no integrar ni desplegar.**
+
+### Nuevos flujos que requieren una migración aún no aplicada
+- `20261103150000_growth_suite_advanced_workflows.sql` prepara cuatro tablas: `suite_mentor_preferences`, `suite_one_on_ones`, `suite_enterprise_projects` y `suite_training_campaigns`. Cada tabla activa RLS; las tres tablas de trabajo/reuniones/campañas solo permiten escrituras por API validada; el directorio de mentores es voluntario y las preferencias pertenecen a cada usuario.
+- `CODEZERO_GROWTH_ADVANCED=1` es obligatorio para habilitar rutas y backend. **No encender** hasta que el esquema haya sido validado en QA, probado el aislamiento multiempresa y aprobado el despliegue productivo.
+- **MentorMatch**: preferencia por temas e idioma, consentimiento de aparición explícito, retirada voluntaria, recomendaciones deterministas entre colegas autorizados de una misma empresa; propuesta de mentoría utiliza el RPC existente de doble aceptación. No califica ni perfila empleados.
+- **One-on-One bilateral**: agendar propuesta, aceptar la invitación, escribir acuerdos como responsable, aprobar el acuerdo como empleado para cerrar, cancelar, historial visible solo a los participantes activos y protección de concurrencia `revision`.
+- **ProjectProof corporativo**: líder autorizado asigna un proyecto con criterios y plazo, empleado entrega evidencia, responsable aprueba o solicita cambios. No transforma automáticamente la revisión en certificación ni hace pública la evidencia.
+- **Training Campaigns**: programa notificaciones **internas** únicamente para personas con el curso efectivamente asignado. Worker autenticado con `CRON_SECRET` ejecuta diariamente 12:15 UTC, revalida membresía y asignación antes de avisar, deduplica por campaña y usuario, conserva preferencias de notificación y permite cancelar antes de envío. **No implementa envío automático de email**; requiere consentimiento de comunicación/canal SMTP verificado y un flujo de bajas antes de implementarlo.
+
+### Pendientes para declarar los diez completos
+QA aplicando la migración y verificando RLS con distintos usuarios y organizaciones; E2E de los nuevos formularios; edición bilateral de GrowthPlan con historial y revisiones firmadas; pruebas end-to-end de Academia, Conversation Lab, Onboarding, Learning ROI y Career Mobility con evidencias auténticas; correo programado sujeto a consentimiento del destinatario y proveedor autenticado. **No afirmar cierre del alcance sin estas evidencias.**
