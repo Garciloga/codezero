@@ -377,3 +377,34 @@
  .heroSpotlight{padding:14px;border-radius:17px}
  .heroSpotlight>a{width:100%;justify-content:center}
 }
+
+
+/* Chrome Android in "desktop site" can expose a ~980px CSS viewport while the
+   user is still on a portrait touch phone. The private shell has a mobile
+   navigation layout at this breakpoint; its cards must match that layout.
+   Keep the laptop/desktop mouse experience and both themes unchanged. */
+@media screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+ .surface{width:100%;max-width:100%;min-width:0;gap:18px;--orbit-cta-ink:var(--user-accent-foreground,#fff)}
+ .surface > *{min-width:0;max-width:100%}
+ .heroDesktop{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  align-items:stretch;gap:16px;min-height:0;padding:22px 20px;border-radius:22px;
+ }
+ .heroCopy{min-width:0;align-items:stretch;gap:8px}
+ .heroCopy .eyebrow{font-size:.77rem}
+ .heroCopy h1{max-width:none;font-size:clamp(1.85rem,3vw,2.25rem);line-height:1.16;overflow-wrap:anywhere;margin:8px 0}
+ .heroCopy>.muted{max-width:100%;font-size:1rem;line-height:1.5}
+ .heroCopy .actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:10px;width:100%}
+ .heroCopy .actions .button{min-height:46px;max-width:100%;padding:11px 16px;font-size:.96rem}
+ .heroSpotlight{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;justify-items:start;gap:8px 16px;
+  width:100%;min-width:0;padding:17px 18px;border-radius:18px;
+ }
+ .heroSpotlightLabel{grid-column:1/-1;font-size:.73rem}
+ .heroSpotlight>strong{grid-column:2;grid-row:2/4;font-size:clamp(2.5rem,5vw,3.4rem)}
+ .heroSpotlight>p{grid-column:1;grid-row:2;font-size:1rem;max-width:none;overflow-wrap:anywhere}
+ .heroSpotlight>a{grid-column:1/-1;grid-row:4;min-height:46px;justify-content:center}
+ .metrics,.grid,.shortcuts{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .metric,.panel,.shortcut{padding:17px;min-width:0}
+}

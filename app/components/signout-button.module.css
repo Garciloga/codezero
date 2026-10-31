@@ -19,3 +19,12 @@
 :global(.vivo-shell[data-menu-density="compact"]) .desktop .confirm{position:absolute;z-index:30;left:100%;bottom:10px;width:250px}
 }
 @media(prefers-reduced-motion:reduce){.button,.cancel{transition:none}}
+
+
+/* Desktop-site mode on a touch phone still has a >900px layout viewport.
+   The mobile header/menu remains active there, so hide desktop-only logout
+   and restore the one inside the user menu. */
+@media screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+ .desktop{display:none!important}
+ .mobile{display:block!important}
+}
