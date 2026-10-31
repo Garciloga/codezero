@@ -78,9 +78,9 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       <div className="g26-mobile-glass-journey" aria-label="Cómo se desarrolla experiencia">
         <div className="g26-mobile-journey-top"><span className="g26-mobile-journey-title"><LineIcon kind="prisma" size={20}/> TU EXPERIENCIA PROFESIONAL</span><span className="g26-mobile-journey-status">En tus manos</span></div>
         <div className="g26-mobile-journey-steps">
-          <span><LineIcon kind="learning" size={18}/> Aprende</span>
-          <span><LineIcon kind="decision" size={18}/> Decide</span>
-          <span><LineIcon kind="competency" size={18}/> Evoluciona</span>
+          <span><LineIcon kind="learning" size={20}/> Aprende</span>
+          <span><LineIcon kind="decision" size={20}/> Decide</span>
+          <span><LineIcon kind="competency" size={20}/> Evoluciona</span>
         </div>
         <p>Practica decisiones y explora sus consecuencias simuladas. Construye habilidades a tu ritmo.</p>
       </div>
