@@ -21,14 +21,14 @@ create policy "mentor preference visible to members when opted in" on public.sui
  );
 create policy "mentor preference owner insert" on public.suite_mentor_preferences for insert to authenticated
  with check (user_id=(select auth.uid()) and exists
- (select 1 from public.organization_memberships m where m.organization_id=organization_id
+ (select 1 from public.organization_memberships m where m.organization_id=suite_mentor_preferences.organization_id
  and m.user_id=(select auth.uid()) and m.active));
 create policy "mentor preference owner update" on public.suite_mentor_preferences for update to authenticated
  using (user_id=(select auth.uid()) and exists
- (select 1 from public.organization_memberships m where m.organization_id=organization_id
+ (select 1 from public.organization_memberships m where m.organization_id=suite_mentor_preferences.organization_id
  and m.user_id=(select auth.uid()) and m.active))
  with check (user_id=(select auth.uid()) and exists
- (select 1 from public.organization_memberships m where m.organization_id=organization_id
+ (select 1 from public.organization_memberships m where m.organization_id=suite_mentor_preferences.organization_id
  and m.user_id=(select auth.uid()) and m.active));
 create policy "mentor preference owner delete" on public.suite_mentor_preferences for delete to authenticated
  using (user_id=(select auth.uid()));
