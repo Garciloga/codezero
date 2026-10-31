@@ -6,7 +6,8 @@ const oauth=readFileSync(new URL('../lib/slack-tenant-server.ts',import.meta.url
 test('Slack app manifest scopes agree with the server-side OAuth installer',()=>{
  assert.match(manifest,/\s+- chat:write\s/);
  assert.match(manifest,/\s+- channels:read\s/);
- assert.match(oauth,/const SCOPES = 'chat:write,channels:read';/);
+ assert.match(manifest,/\s+- commands\s/);
+ assert.match(oauth,/const SCOPES = 'chat:write,channels:read,commands';/);
 });
 test('Manifest supports only signed uninstall events and no message reading',()=>{
  assert.match(manifest,/app_uninstalled/);

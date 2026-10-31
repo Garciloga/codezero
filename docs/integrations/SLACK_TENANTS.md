@@ -6,7 +6,7 @@ Una empresa de Garciloga instala su propio Slack Workspace. No se usa Slack para
 Código de conexión/desconexión en una rama aislada; **sin habilitación en producción**. No hay envío de mensajes ni Nara dentro de Slack en esta fase. No basta con un deploy READY: hacen falta migración, configuración, aislamiento probado y un ciclo OAuth completo.
 
 ## Prerrequisitos del operador
-- Crear app de Slack con distribución para instalaciones externas y permiso BOT chat:write.
+- Crear app de Slack con distribución para instalaciones externas y permisos BOT chat:write, channels:read y commands.
 - Configurar en Slack el redirect exacto: https://garciloga.com/api/integrations/slack/callback (ajustar a la URL canónica vigente).
 - Definir exclusivamente en Vercel server-side:
   - SLACK_CLIENT_ID
@@ -35,7 +35,7 @@ Código de conexión/desconexión en una rama aislada; **sin habilitación en pr
 
 
 ## Fase 1.1 — canales y comprobación
-- Scopes del bot: chat:write y channels:read. No solicita historial de conversaciones.
+- Scopes del bot: chat:write, channels:read y commands. No solicita historial de conversaciones.
 - El administrador configura un canal público por ID. El servidor exige conversations.info: bot miembro, no archivado, no privado y sin Slack Connect externo.
 - Preferencias por empresa: canal, cinco categorías y bandera opt-in. Aún no generan envíos automáticos.
 - El botón de prueba requiere GARCILOGA_SLACK_TEST_SEND_ENABLED=1 y una acción explícita del admin; máximo 3 intentos cada 10 minutos por empresa. Mensaje de diagnóstico sin datos personales.
@@ -56,3 +56,8 @@ Código de conexión/desconexión en una rama aislada; **sin habilitación en pr
 - Enlace autenticado al área de cursos de la empresa, sin datos académicos privados en Slack.
 - Nara dentro de Slack exige vinculación individual Slack-Garciloga y permisos para tickets; aún no habilitada.
 - Sin despliegues ni envíos en producción.
+
+
+## Nara modo guía
+- Comando /nara: solo orientación y enlaces a Garciloga, con respuesta efímera y firmas verificadas. No vincula identidad ni accede a tickets o notas.
+- Disponible únicamente si GARCILOGA_SLACK_NARA_GUIDANCE_ENABLED=1. Para consultas reales de Nara se requiere vinculación OAuth individual, permisos empresariales y nuevas pruebas de aislamiento.

@@ -5,8 +5,8 @@ const source=readFileSync(new URL('../lib/slack-tenant-server.ts',import.meta.ur
 const migration=readFileSync(new URL('../supabase/migrations/20261104150000_slack_tenant_oauth.sql',import.meta.url),'utf8');
 const events=readFileSync(new URL('../app/api/integrations/slack/events/route.ts',import.meta.url),'utf8');
 test('Slack install requests exactly the scopes needed to validate a channel',()=>{
-  assert.match(source,/const SCOPES = 'chat:write,channels:read';/);
-  assert.match(source,/\['chat:write','channels:read'\].every/);
+  assert.match(source,/const SCOPES = 'chat:write,channels:read,commands';/);
+  assert.match(source,/\['chat:write','channels:read','commands'\].every/);
 });
 test('reinstallation clears old workspace channel and opt-in',()=>{
   assert.match(source,/notification_channel_id:null/);

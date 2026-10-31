@@ -5,6 +5,12 @@ display_information:
   description: Capacitación, competencias y soporte para equipos.
   background_color: "#123D32"
 features:
+  slash_commands:
+    - command: /nara
+      url: https://garciloga.com/api/integrations/slack/nara
+      description: Orientación de Nara sobre Garciloga
+      usage_hint: ayuda | cursos | tickets
+      should_escape: true
   bot_user:
     display_name: Garciloga
     always_online: false
@@ -15,6 +21,7 @@ oauth_config:
     bot:
       - chat:write
       - channels:read
+      - commands
 settings:
   event_subscriptions:
     request_url: https://garciloga.com/api/integrations/slack/events

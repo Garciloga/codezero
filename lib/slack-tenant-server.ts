@@ -3,7 +3,7 @@ import {encryptSlackSecret,decryptSlackSecret,hashSlackState} from './slack-cryp
 import {createAdminSupabase} from './admin';
 import {companyContext} from './company-server';
 
-const SCOPES = 'chat:write,channels:read';
+const SCOPES = 'chat:write,channels:read,commands';
 export function slackEnabled() {
   return process.env.GARCILOGA_SLACK_INSTALLATIONS_ENABLED === '1'
     && Boolean(process.env.SLACK_CLIENT_ID && process.env.SLACK_CLIENT_SECRET
@@ -73,7 +73,7 @@ export async function exchangeSlackCode(code: string): Promise<SlackExchange> {
 export async function saveSlackInstall(org:string, actor:string, installation:SlackExchange) {
   if (!installation.ok || installation.is_enterprise_install ||
       !installation.access_token || installation.token_type !== 'bot' ||
-      !['chat:write','channels:read'].every(s=>installation.scope?.split(',').includes(s)) ||
+      !['chat:write','channels:read','commands'].every(s=>installation.scope?.split(',').includes(s)) ||
       !installation.team?.id || !/^[A-Z0-9]{5,32}$/.test(installation.team.id)) {
     return 'denied';
   }
