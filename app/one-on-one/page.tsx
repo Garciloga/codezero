@@ -3,6 +3,7 @@ import {redirect} from 'next/navigation';
 import {accountNavigation} from '../../lib/organization-server';
 import {localeContext} from '../../lib/localization/server';
 import OneOnOneDraft from './draft';
+import {growthAdvancedEnabled} from '../../lib/growth-suite/advanced-feature';
 import styles from '../suite-desarrollo/suite.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · Garciloga',robots:{index:false,follow:false}};
@@ -28,6 +29,7 @@ export default async function OneOnOnePage(){
      <button type="submit" className={styles.primary}>{t.send}</button>
     </form>
    </section>}
+  {org&&growthAdvancedEnabled()&&<nav className={styles.actions}><Link href={'/teams/'+org+'/one-on-ones'} prefetch={false}>Reuniones y acuerdos con aceptación bilateral →</Link></nav>}
   {org&&<nav className={styles.actions}><Link href={'/teams/'+org+'/feedback'} prefetch={false}>{t.btn} →</Link><Link href={'/plan-90?organization_id='+org} prefetch={false}>{t.plan} →</Link></nav>}
   <p className={styles.footnote}>{t.note}</p>
  </main>;
