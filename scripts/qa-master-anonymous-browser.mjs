@@ -42,7 +42,8 @@ const journeys=[
  {id:'admin',path:'/admin'},
  {id:'support-tickets',path:'/help/tickets'},
  {id:'notifications',path:'/notifications'},
- {id:'dashboard',path:'/dashboard'}
+ {id:'dashboard',path:'/dashboard'},
+ {id:'inicio',path:'/inicio'}
 ];
 const report={schemaVersion:1,kind:'anonymous-access-browser',
  targetSha:sha,targetDeploymentId:env.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID,
@@ -84,8 +85,15 @@ try{
     const res=await page.goto(target.origin+journey.path,
      {waitUntil:'domcontentloaded',timeout:30000});
     const code=res?.status()??0;
+    // Next.js streaming redirects may first render /inicio with HTTP 200,
+    // then navigate to /login only after client hydration.
+    // Require the actual login form; never pass a transient 200 by itself.
+    if(code===200&&new URL(page.url()).pathname!=='/login')
+     await page.waitForURL(url=>url.pathname==='/login',{timeout:12000}).catch(()=>{});
     const finalPath=new URL(page.url()).pathname;
-    const denied=finalPath==='/login'||[401,403,404].includes(code);
+    const realLogin=finalPath==='/login'&&
+     (await page.locator('input[name="password"]').count())>0;
+    const denied=realLogin||[401,403,404].includes(code);
     report.checks.push({id:journey.id,status:denied?'PASS':'FAIL',
      reason:denied?'ANONYMOUS_ACCESS_DENIED':'ANONYMOUS_ACCESS_UNEXPECTED',
      httpStatus:code});
