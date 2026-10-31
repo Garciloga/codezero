@@ -1,4 +1,4 @@
-import type {CommandPerson, OrganizationCommand} from './organization-command.ts';
+import type {OrganizationCommand} from './organization-command.ts';
 
 export type EnterpriseSignal = {
   personId: string;
