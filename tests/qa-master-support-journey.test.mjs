@@ -42,7 +42,7 @@ function harness({outsiderLeak=false,pretendDeleted=false,outsiderWrite=false}={
    };
    function filtered(){
     const data=table==='support_tickets'?tickets:messages;
-    if(role==='outsider'&&!outsiderLeak)return [];
+    if(role==='outsider'&&!outsiderLeak&&!(op==='update'&&outsiderWrite))return [];
     return data.filter(row=>Object.entries(where).every(([k,v])=>
      Array.isArray(v)?v.some(value=>String(row[k])===String(value)):String(row[k])===String(v)));
    }
