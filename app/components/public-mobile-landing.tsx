@@ -76,7 +76,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         <span className="g26-mobile-hero-spark"><LineIcon kind="competency" size={24}/></span>
       </div>
       <div className="g26-mobile-glass-journey" aria-label="Cómo se desarrolla experiencia">
-        <div className="g26-mobile-journey-top"><span className="g26-mobile-journey-title"><LineIcon kind="prisma" size={19}/> TU EXPERIENCIA PROFESIONAL</span><span className="g26-mobile-journey-status">En tus manos</span></div>
+        <div className="g26-mobile-journey-top"><span className="g26-mobile-journey-title"><LineIcon kind="prisma" size={20}/> TU EXPERIENCIA PROFESIONAL</span><span className="g26-mobile-journey-status">En tus manos</span></div>
         <div className="g26-mobile-journey-steps">
           <span><LineIcon kind="learning" size={18}/> Aprende</span>
           <span><LineIcon kind="decision" size={18}/> Decide</span>
