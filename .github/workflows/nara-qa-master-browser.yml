@@ -1,11 +1,12 @@
 name: Nara QA Master · Playwright autenticado
 on:
+  # Only an explicitly marked commit pushed to the one QA branch may run.
+  # GitHub's pull_request event uses refs/pull/N/merge and is disallowed by qa-master.
+  push:
+    branches: [feat/nara-qa-master-modular-certification-20261031]
   workflow_dispatch:
-  pull_request:
-    types: [labeled]
-    branches: [main]
 
-# Never run this workflow for arbitrary PR labels or forked code.
+# Never run from PR merge refs, forks or any branch other than the QA branch.
 permissions:
   contents: read
 
@@ -17,12 +18,9 @@ jobs:
   protected-browser-e2e:
     if: >-
       github.repository == 'Garciloga/codezero' &&
-      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031' ||
-       github.event_name == 'pull_request' &&
-       github.event.action == 'labeled' &&
-       github.event.label.name == 'nara-qa-e2e' &&
-       github.event.pull_request.head.repo.full_name == 'Garciloga/codezero' &&
-       github.event.pull_request.head.ref == 'feat/nara-qa-master-modular-certification-20261031')
+      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event_name == 'push' && contains(github.event.head_commit.message, '[nara-qa-e2e]'))
     runs-on: ubuntu-latest
     timeout-minutes: 35
     environment:
@@ -32,7 +30,7 @@ jobs:
       GARCILOGA_QA_BROWSER_E2E: "1"
       VERCEL_ENV: preview
       VERCEL_GIT_COMMIT_REF: feat/nara-qa-master-modular-certification-20261031
-      VERCEL_GIT_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
       CODEZERO_ENVIRONMENT: sandbox
       GARCILOGA_QA_MASTER_ATTEST: "1"
       CODEZERO_SANDBOX_PROJECT_REF: lfbviwinvgcydgcpfezp
@@ -46,10 +44,10 @@ jobs:
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:
-      - name: Check out explicitly approved QA commit (no credentials persisted)
+      - name: Check out exact QA branch commit (no credentials persisted)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.sha }}
           persist-credentials: false
       - name: Node.js 24
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -79,7 +77,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: nara-qa-browser-${{ github.event.pull_request.head.sha || github.sha }}
+          name: nara-qa-browser-${{ github.sha }}
           path: reports/qa-master/browser-evidence.json
           if-no-files-found: warn
           retention-days: 7
