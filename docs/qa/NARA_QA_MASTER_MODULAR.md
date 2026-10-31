@@ -121,3 +121,13 @@ La URL de Supabase y el flag deben configurarse en Vercel para la **rama QA** si
 Para la provisión de identidades, el ejecutor protegido necesitará la misma credencial QA, proporcionada allí mediante `GARCILOGA_QA_SERVICE_ROLE_KEY`; el flujo continúa denegando `kwfzhpapvpdatdfwhouf` y cualquier origen no validado.
 
 **No fusionar a `main` ni liberar certificados** hasta completar y registrar los flujos reales con limpieza verificada.
+
+
+### Validación de la clave posterior a su configuración — 31 de octubre
+
+- Se detectó una actualización de `SUPABASE_SECRET_KEY` limitada a la rama QA en Vercel.
+- Despliegue `dpl_9aoJBMvYyTLD4qNrG4paB8bdnDUo`, commit `d350095a52589ce5d256dbd458addec2791dd20d`: **READY**, pruebas automáticas, Next.js y TypeScript aprobados.
+- Peticiones al endpoint `/api/qa-master/attestation`: **HTTP 404** (bloqueo previsto, respuesta sin datos sensibles). Registro privado: `NARA_QA_ADMIN_REJECTION_CLASS 401 OTHER`, seguido de `NARA_QA_ATTEST_BLOCKED QA_ADMIN_REJECTED`.
+- Interpretación: el endpoint llegó a la comprobación administrativa, pero la API `auth.admin.listUsers` de Supabase QA devolvió **401**. El valor actual no fue aceptado como credencial administrativa en QA. No se puede inferir del 401 si es la clave de otro proyecto, un valor incompleto o un tipo incorrecto. **Ninguna identidad E2E fue creada**.
+- Acción de configuración: revisar **Supabase proyecto `lfbviwinvgcydgcpfezp` → Settings → API Keys → Secret keys**, obtener la clave del proyecto que comienza con `sb_secret_` o la clave heredada `service_role` de **QA únicamente**; reemplazar únicamente la variable de Vercel `SUPABASE_SECRET_KEY` para la rama `feat/nara-qa-master-modular-certification-20261031` en Preview. No usar `anon`, `sb_publishable_` ni una clave de producción; no compartir la clave por el chat.
+- Después del cambio, volver a desplegar exactamente el SHA validado y comprobar la respuesta `200` con proyecto QA, SHA y la llamada de administración exitosa, antes de permitir captura de sesiones.
