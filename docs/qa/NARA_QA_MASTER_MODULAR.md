@@ -149,3 +149,12 @@ En el mismo entorno GitHub, agregar variables GARCILOGA_QA_BROWSER_TARGET_URL=ht
 Para solicitar una ejecución antes de fusionar, colocar en el PR #385 la etiqueta nara-qa-e2e y aprobar el job en el entorno qa-master. El runner se detiene si faltan secretos, atestación, SHA, un navegador válido o la limpieza; no envía credenciales a otros orígenes. El PR continúa draft, sin merge ni despliegue de producción.
 
 **Criterio de aceptación:** no declarar Acceso certificado hasta obtener PASS real de navegador y pruebas adicionales del módulo, con evidencia por commit y teardown PASS.
+
+
+## Corrección del disparador — GitHub environment qa-master
+
+**Causa del primer fallo de Actions #1 (31/oct/2026):** la etiqueta nara-qa-e2e disparó `pull_request` bajo `refs/pull/385/merge`; el entorno qa-master restringido a la rama `feat/nara-qa-master-modular-certification-20261031` rechazó ese ref **antes de iniciar cualquier step**. No fue un fallo de Playwright, credenciales ni facturación.
+
+**Solución:** el workflow `.github/workflows/nara-qa-master-browser.yml` acepta push SOLO a la rama QA, y su job corre únicamente si el mensaje del commit contiene `[nara-qa-e2e]`, o si se despacha manualmente el workflow desde esa misma rama cuando GitHub lo permita. Ya no se activa con etiquetas de PR. Conserva `environment: qa-master`, restricciones de rama, permisos mínimos y aislamiento QA. No modificar los secretos ni aflojar reglas.
+
+**Para reactivar puntualmente:** un commit con `[nara-qa-e2e]` en el mensaje empuja a la rama permitida y solicita una ejecución. Los demás commits tienen el job SKIPPED. Evaluar el nuevo run en GitHub Actions por su SHA y solo informar PASS si la ejecución y el teardown están completos. Un run BLOCKED/FAIL no certifica el módulo.
