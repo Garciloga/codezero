@@ -27,6 +27,7 @@ test('Career Mobility aspirations are private to their owner and cannot change t
  const api=read('app/api/growth/mobility-target/route.ts');
  for(const x of ['growthAdvancedEnabled()','roleTrainingEnabled()','trustedWorkspaceMutation','workspaceUser()','consumeRateLimit','ROLE_WORKFLOWS',"eq('active',true)",'suite_career_targets'])assert.ok(api.includes(x),x);
  assert.ok(api.includes("member_kind==='partner'"));
+ assert.ok(api.includes("x.member_kind!=='partner'"));
  assert.ok(!api.includes("update({job_title"));
  const page=read('app/growth/mobility/page.tsx');
  for(const locale of ['es:{','en:{','pt:{','fr:{'])assert.ok(page.includes(locale));
@@ -72,4 +73,14 @@ test('ROI export always rechecks active owner/admin, study organization, and no-
  const page=read('app/teams/[organizationId]/impact/page.tsx');
  assert.ok(page.includes('impactEvidenceChecks'));
  assert.ok(page.includes('/api/teams/impact/report?'));
+});
+
+test('read-only self onboarding preserves manager-only confirmation flow',()=>{
+ const page=read('app/teams/[organizationId]/my-onboarding/page.tsx');
+ assert.ok(!page.includes('action="/api/onboarding/milestone"'));
+ assert.ok(page.includes('p_user:s.user.id'));
+ assert.ok(page.includes('evaluation.phases.map'));
+ const management=read('app/teams/[organizationId]/onboarding/page.tsx');
+ assert.ok(management.includes('p.can_manage'));
+ assert.ok(management.includes('Mi incorporación 30/60/90'));
 });
