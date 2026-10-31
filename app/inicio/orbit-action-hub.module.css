@@ -220,3 +220,28 @@
  .actionCard,.shortcut,.courseCard,.skillCard{transition:none}
  .actionCard:hover,.shortcut:hover,.courseCard:hover,.skillCard:hover{transform:none}
 }
+
+
+/* Measure the real workspace column rather than the full desktop viewport.
+   Prevent the 3-up action cards from escaping narrow Android dashboards. */
+@container (max-width:850px){
+ .home,.actionHub,.midGrid,.bottomGrid,.panel{min-width:0;max-width:100%}
+ .actionHub{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .actionPrimary{grid-column:1/-1;grid-row:auto}
+ .actionCard{min-width:0;overflow-wrap:anywhere;min-height:160px}
+ .midGrid,.bottomGrid{grid-template-columns:minmax(0,1fr)}
+ .skillGrid,.courseGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shortcutGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@container (max-width:480px){
+ .home{gap:15px}
+ .actionHub{gap:10px}
+ .actionCard{padding:16px 13px;min-height:155px}
+ .actionPrimary{min-height:180px}
+ .actionCard>strong{font-size:1rem;overflow-wrap:anywhere}
+ .actionDescription{font-size:.8rem}
+ .panel{padding:16px 14px}
+ .routeLink{min-width:0;max-width:100%;gap:8px}
+ .routeCopy{min-width:0;overflow-wrap:anywhere}
+ .shortcutGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
