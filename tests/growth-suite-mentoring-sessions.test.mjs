@@ -61,3 +61,25 @@ test('daily session reminders are deduplicated, authenticated and skip revoked m
  assert.ok(cron.includes('workerAuthorized(req)'));
  assert.ok(cron.includes('dispatchDevelopmentSessionReminders()'));
 });
+
+test('participant-only mentoring agreement RLS fixes nested session read without outsider access',()=>{
+ const patch=read('supabase/migrations/20261103150500_growth_suite_mentoring_read_access.sql');
+ assert.ok(patch.includes('grant select on public.mentoring_pairs to authenticated'));
+ assert.ok(patch.includes('Mentoring agreement readable only by active participants'));
+ assert.ok(patch.includes('mentor_id=(select auth.uid()) or mentee_id=(select auth.uid())'));
+ assert.ok(patch.includes('Mentoring sessions readable only by consenting participants'));
+ assert.ok(patch.includes('p.ended_at is null'));
+});
+test('unsent training campaigns may be rescheduled by their creator only, with version lock',()=>{
+ const route=read('app/api/teams/training-campaigns/route.ts');
+ assert.ok(route.includes("if(action==='reschedule')"));
+ assert.ok(route.includes("eq('created_by',s.user.id)"));
+ assert.ok(route.includes("eq('state','scheduled')"));
+ assert.ok(route.includes("eq('updated_at',version)"));
+ assert.ok(route.includes("gt('starts_at',now)"));
+ assert.ok(route.includes('scheduleUTC('));
+ const page=read('app/teams/[organizationId]/training-campaigns/page.tsx');
+ assert.ok(page.includes('name="updated_at"'));
+ assert.ok(page.includes('value="reschedule"'));
+ for(const language of ['es:','en:','pt:','fr:'])assert.ok(page.includes(language));
+});
