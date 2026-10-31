@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {QA_REF,QA_URL,QA_ROLES,verifyQATarget,makeRunId,qaIdentity,validateManifest,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
 
-function fakeAdmin({failAt=null}={}){
+function fakeAdmin({failAt=null,pretendAuthDeleted=false,pretendOrgDeleted=false}={}){
  const state={accounts:[],organizations:[],memberships:[],revoked:[],rebuild:[]};
  const res=data=>({data,error:null});
  let opCount=0;
@@ -17,15 +17,20 @@ function fakeAdmin({failAt=null}={}){
     assert.ok(password.length>=40);const user={id:randomUUID(),email};
     state.accounts.push(user);return res({user});
    },
-   async deleteUser(id){state.revoked.push(id);state.accounts=state.accounts.filter(x=>x.id!==id);return res({});}
+   async deleteUser(id){state.revoked.push(id);if(!pretendAuthDeleted)state.accounts=state.accounts.filter(x=>x.id!==id);return res({});},
+   async getUserById(id){const user=state.accounts.find(x=>x.id===id);return user?res({user}):{data:{user:null},error:{status:404}};}
   }},
   from(table){
    if(table==='profiles')return {async upsert(row){fail('PROFILE');assert.equal(row.status,'active');return res([row]);}};
    if(table==='organizations')return {
     insert(row){return {async select(){fail('ORG');const id=randomUUID();state.organizations.push({...row,id});return res([{id}]);}}},
-    delete(){return {eq(key,id){return {async eq(name,val){state.organizations=state.organizations.filter(x=>x.id!==id||x.name!==val);return res({});}}}}}
+    delete(){return {eq(key,id){return {async eq(name,val){if(!pretendOrgDeleted)state.organizations=state.organizations.filter(x=>x.id!==id||x.name!==val);return res({});}}}}},
+    select(){return {eq(key,id){return {async maybeSingle(){return res(state.organizations.find(x=>x.id===id)??null);}}}}}
    };
-   if(table==='organization_memberships')return {async insert(row){fail('MEMBERSHIP');state.memberships.push(row);return res(row);}};
+   if(table==='organization_memberships')return {
+    async insert(row){fail('MEMBERSHIP');state.memberships.push(row);return res(row);},
+    select(){return {eq(key,id){return {count:state.memberships.filter(x=>x.organization_id===id&&state.organizations.some(o=>o.id===id)).length,error:null};}}}
+   };
    throw Error('UNKNOWN_TABLE');
   },
   async rpc(method,args){assert.equal(method,'rebuild_organization_access');state.rebuild.push(args.p_org);return res({});}
@@ -89,4 +94,19 @@ test('setup entrypoint exposes a safe no-network plan, not a token or password',
  assert.match(src,/REMOTE_AUTH_MISMATCH/);
  assert.match(src,/REMOTE_ORG_MISMATCH/);
  assert.doesNotMatch(src,/kwfzhpapvpdatdfwhouf/);
+});
+
+test('cleanup never reports PASS when Auth returns success without deleting the QA user',async()=>{
+ const {admin}=fakeAdmin({pretendAuthDeleted:true});
+ const manifest=await provisionFixture(admin,{runId:'20261031-1122334455'});
+ const outcome=await cleanupFixture(admin,manifest);
+ assert.equal(outcome.ok,false);
+ assert.ok(outcome.failures.includes('AUTH_USER_STILL_PRESENT_OR_UNVERIFIED'));
+});
+test('cleanup never reports PASS when an organization deletion is acknowledged but remains',async()=>{
+ const {admin}=fakeAdmin({pretendOrgDeleted:true});
+ const manifest=await provisionFixture(admin,{runId:'20261031-5566778899'});
+ const outcome=await cleanupFixture(admin,manifest);
+ assert.equal(outcome.ok,false);
+ assert.ok(outcome.failures.includes('ORGANIZATION_STILL_PRESENT_OR_UNVERIFIED'));
 });
