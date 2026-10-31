@@ -7,3 +7,13 @@
 .links,.buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.links a,.next{display:inline-flex;align-items:center;justify-content:center;padding:10px 15px;min-height:44px;text-decoration:none;border-radius:12px;font-weight:750;background:var(--user-accent,var(--vivo-primary));color:var(--user-accent-foreground,#fff);border:0}.next{cursor:pointer}.buttons{justify-content:flex-end}.wizard :is(a,button,input):focus-visible,.reopen:focus-visible{outline:3px solid var(--user-accent,var(--vivo-primary));outline-offset:3px}
 @media(max-width:520px){.wizard{padding:18px 15px;border-radius:17px}.links a{flex:1 1 100%}.eyebrow{font-size:.65rem}}
 @media(prefers-reduced-motion:reduce){.wizard *{animation:none!important;transition:none!important}}
+
+
+/* Match the touch Android shell when Chrome requests its desktop viewport. */
+@media screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none) {
+ .wizard{padding:19px 17px;border-radius:18px}
+ .wizard h2{font-size:1.45rem;line-height:1.22}
+ .wizard p{font-size:.98rem;line-height:1.55}
+ .links,.buttons{gap:8px}
+ .links a,.next{min-height:44px}
+}
