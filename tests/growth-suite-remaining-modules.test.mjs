@@ -84,3 +84,13 @@ test('read-only self onboarding preserves manager-only confirmation flow',()=>{
  assert.ok(management.includes('p.can_manage'));
  assert.ok(management.includes('Mi incorporación 30/60/90'));
 });
+
+test('academy direct API inserts cannot mark material hidden by partner audience or position',()=>{
+ const sql=read('supabase/migrations/20261103150800_growth_suite_academy_audience_guard.sql');
+ assert.ok(sql.includes('on public.suite_academy_read_progress for insert to authenticated'));
+ assert.ok(sql.includes("i.audience='partners' and m.member_kind='partner'"));
+ assert.ok(sql.includes("i.audience='employees' and m.member_kind is distinct from 'partner'"));
+ assert.ok(sql.includes('m.learning_position_key=any(i.positions)'));
+ assert.ok(sql.includes('a.published'));
+ assert.ok(sql.includes('user_id=(select auth.uid())'));
+});
