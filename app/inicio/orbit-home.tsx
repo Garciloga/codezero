@@ -36,23 +36,55 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
- return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
+ const language=data.locale??'es';
+ const premiumCopy={
+  es:{badge:'TU DESARROLLO, EN UN SOLO LUGAR',overview:'Tu progreso de hoy',overviewDetail:'Resultados reales de tu ruta y tus evidencias',quick:'Accesos rápidos',learning:'Aprender',prisma:'Prisma',route:'Mi ruta',team:'Equipos',skills:'Competencias',practice:'Practicar',lessons:'Lecciones completadas',certificates:'Certificados obtenidos',strengths:'Fortalezas verificadas',notAvailable:'No disponible',nextActions:'Tus próximas acciones',allTools:'Explora más herramientas'},
+  en:{badge:'YOUR DEVELOPMENT, IN ONE PLACE',overview:'Your progress today',overviewDetail:'Real results from your route and evidence',quick:'Quick access',learning:'Learn',prisma:'Prisma',route:'My path',team:'Teams',skills:'Skills',practice:'Practice',lessons:'Lessons completed',certificates:'Certificates earned',strengths:'Verified strengths',notAvailable:'Unavailable',nextActions:'Your next steps',allTools:'Explore more tools'},
+  pt:{badge:'SEU DESENVOLVIMENTO EM UM SÓ LUGAR',overview:'Seu progresso hoje',overviewDetail:'Resultados reais da sua rota e das suas evidências',quick:'Acesso rápido',learning:'Aprender',prisma:'Prisma',route:'Minha rota',team:'Equipes',skills:'Competências',practice:'Praticar',lessons:'Lições concluídas',certificates:'Certificados obtidos',strengths:'Pontos fortes verificados',notAvailable:'Indisponível',nextActions:'Próximas ações',allTools:'Explore mais ferramentas'},
+  fr:{badge:'VOTRE DÉVELOPPEMENT AU MÊME ENDROIT',overview:'Votre progression du jour',overviewDetail:'Résultats réels de votre parcours et de vos preuves',quick:'Accès rapide',learning:'Apprendre',prisma:'Prisma',route:'Mon parcours',team:'Équipes',skills:'Compétences',practice:'Pratiquer',lessons:'Leçons terminées',certificates:'Certificats obtenus',strengths:'Points forts vérifiés',notAvailable:'Indisponible',nextActions:'Vos prochaines étapes',allTools:'Explorer les autres outils'}
+ }[language];
+ const topShortcuts=[
+  {label:premiumCopy.learning,href:'/courses',icon:'learning'},
+  prisma?{label:premiumCopy.prisma,href:'/detroid',icon:'prisma'}:{label:premiumCopy.practice,href:'/weekly-cases',icon:'task'},
+  {label:premiumCopy.route,href,icon:'route'},
+  ...(data.canViewTeam&&data.organizationId?[{label:premiumCopy.team,href:'/teams/'+encodeURIComponent(data.organizationId),icon:'team'}]:[{label:premiumCopy.skills,href:'/competencies',icon:'competency'}])
+ ];
+ return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3" data-premium-glass="inicio">
   {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
     <p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
     <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
     <p className={styles.muted}>Tu próximo paso conecta aprendizaje, práctica y desarrollo profesional.</p>
+    <span className={hub.heroBadge}><LineIcon kind="progress" size={16}/> {premiumCopy.badge}</span>
     <div className={styles.actions}><Link prefetch={false} className={styles.button} href={href}>{position?.nextTitle?'Continuar aprendizaje':'Explorar mi ruta'} →</Link><Link prefetch={false} className={styles.button} href="/analytics">Ver mi avance</Link></div>
    </div>
    <aside className={styles.heroSpotlight} aria-label="Tu siguiente paso">
     <span className={styles.heroSpotlightLabel}>TU AVANCE PROFESIONAL</span>
-    <strong>{percent===null?'—':percent+'%'}</strong>
+    <span className={hub.heroRing} style={{'--glass-route-progress':(percent??0)+'%'} as CSSProperties} role="img" aria-label={percent===null?premiumCopy.notAvailable:'Progreso de ruta '+percent+'%'}><strong>{percent===null?'—':percent+'%'}</strong></span>
     <p>{percent===null?'Avance de ruta no disponible':position?.title??'Mi ruta de desarrollo'}</p>
     <Link prefetch={false} href={href}>Continuar ahora <LineIcon kind="navigate" size={16}/></Link>
    </aside>
   </header>
 
+  <section className={hub.premiumOverview} aria-labelledby="premium-overview-title">
+   <div className={hub.premiumHeader}>
+    <div><p className={hub.kicker}>GARCILOGA · INICIO</p><h2 id="premium-overview-title">{premiumCopy.overview}</h2><p>{premiumCopy.overviewDetail}</p></div>
+    <Link prefetch={false} className={hub.premiumDetailLink} href="/analytics"><LineIcon kind="analytics" size={16}/> {language==='es'?'Ver analítica':language==='en'?'View analytics':language==='pt'?'Ver análise':'Voir l’analyse'}</Link>
+   </div>
+   <div className={hub.premiumStats}>
+    <Link prefetch={false} href={href} className={hub.premiumStat}><span className={hub.premiumStatIcon}><LineIcon kind="learning" size={20}/></span><strong>{position?.done==null?'—':position.done+'/'+position.total}</strong><small>{premiumCopy.lessons}</small></Link>
+    <Link prefetch={false} href="/certificates" className={hub.premiumStat}><span className={hub.premiumStatIcon}><LineIcon kind="certificate" size={20}/></span><strong>{data.certificates===null?'—':data.certificates}</strong><small>{premiumCopy.certificates}</small></Link>
+    <Link prefetch={false} href="/competencies" className={hub.premiumStat}><span className={hub.premiumStatIcon}><LineIcon kind="competency" size={20}/></span><strong>{data.evidenceUnavailable?'—':data.strengths.length}</strong><small>{premiumCopy.strengths}</small></Link>
+   </div>
+   <div className={hub.quickHeader}><h2>{premiumCopy.quick}</h2></div>
+   <nav className={hub.premiumQuick} aria-label={premiumCopy.quick}>
+    {topShortcuts.map(item=><Link prefetch={false} href={item.href} key={item.label} className={hub.premiumQuickLink}>
+     <span className={hub.premiumQuickIcon}><LineIcon kind={item.icon} size={24}/></span><strong>{item.label}</strong>
+    </Link>)}
+   </nav>
+  </section>
+  <div className={hub.quickHeader}><h2>{premiumCopy.nextActions}</h2></div>
   <section className={hub.actionHub} aria-label="Tus siguientes acciones">
    <Link prefetch={false} className={hub.actionCard + ' ' + hub.actionPrimary} href={href}>
     <span className={hub.actionEyebrow}><LineIcon kind="progress"/> CONTINÚA DONDE LO DEJASTE</span>
@@ -106,7 +138,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   </div>
 
   <section className={hub.panel} aria-labelledby="orbit-shortcuts-title">
-   <div className={hub.sectionHeading}><div><p className={hub.kicker}>A UN TOQUE</p><h2 id="orbit-shortcuts-title">Accesos rápidos</h2></div></div>
+   <div className={hub.sectionHeading}><div><p className={hub.kicker}>A UN TOQUE</p><h2 id="orbit-shortcuts-title">{premiumCopy.allTools}</h2></div></div>
    <nav className={hub.shortcutGrid} aria-label="Accesos rápidos a las funciones de Garciloga">
     {shortcuts.map(link=><Link prefetch={false} href={link.href} key={link.label} className={hub.shortcut}>
      <span className={hub.shortcutIcon}><LineIcon kind={link.icon} size={24}/></span>
