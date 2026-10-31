@@ -94,9 +94,16 @@ try{
  await command('DEPENDENCY_INSTALL','npm',['install','--ignore-scripts','--no-audit','--no-fund',
   '--no-save','@playwright/test@1.62.1','@supabase/supabase-js@2.118.0'],
   {cwd:'/vercel/sandbox'});
+ stage='CHROMIUM_DEPENDENCIES';
+ // Vercel Sandbox runs Amazon Linux 2023, which uses dnf rather than apt.
+ // Playwright's "--with-deps" uses Ubuntu/Debian package management.
+ await command('CHROMIUM_LIBRARIES','dnf',['install','-y',
+  'alsa-lib','at-spi2-atk','atk','cairo','cups-libs','dbus-libs',
+  'libXcomposite','libXdamage','libXrandr','libxkbcommon',
+  'mesa-libgbm','nspr','nss','pango'],{sudo:true});
  stage='CHROMIUM';
- await command('CHROMIUM_INSTALL','bash',['-lc','npx playwright install --with-deps chromium'],
-  {cwd:'/vercel/sandbox',sudo:true});
+ await command('CHROMIUM_INSTALL','bash',['-lc','npx playwright install --only-shell chromium'],
+  {cwd:'/vercel/sandbox'});
  stage='COPY_AUDITED_SOURCE';
  // QA source is copied into the absolute workspace created above.
  const files=['scripts/qa-master-browser-smoke.mjs','lib/qa-master/provision.mjs',
