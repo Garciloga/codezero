@@ -23,8 +23,15 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
  const c=await courseAssignmentContext(org);if(!c)redirect('/dashboard');
  const {locale}=await localeContext(),t=copy[locale];
  const rows=trainingCampaigns(c.assignments);
+ const changeText={
+ es:{start:'Nueva fecha de aviso (UTC)',due:'Nueva fecha objetivo (UTC)',save:'Reprogramar antes del envío'},
+ en:{start:'New notification time (UTC)',due:'New due date (UTC)',save:'Reschedule before dispatch'},
+ pt:{start:'Novo aviso (UTC)',due:'Nova data alvo (UTC)',save:'Reprogramar antes do envio'},
+ fr:{start:'Nouvel avis (UTC)',due:'Nouvelle échéance (UTC)',save:'Reprogrammer avant envoi'}
+ }[locale];
+
  const advanced=growthAdvancedEnabled();
- const registered=advanced?await c.supabase.from('suite_training_campaigns').select('id,title,course_id,starts_at,due_at,state,recipient_ids').eq('organization_id',org).order('starts_at',{ascending:false}).limit(100):null;
+ const registered=advanced?await c.supabase.from('suite_training_campaigns').select('id,title,course_id,starts_at,due_at,state,recipient_ids,updated_at').eq('organization_id',org).order('starts_at',{ascending:false}).limit(100):null;
  const number=(v:number)=>new Intl.NumberFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale]).format(v);
  const total=rows.reduce((n,c)=>n+c.assigned,0),done=rows.reduce((n,c)=>n+c.completed,0),overdue=rows.reduce((n,c)=>n+c.overdue,0);
  return <main className={'wrap '+styles.page}>
@@ -48,6 +55,15 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
    {registered&&'error' in registered&&registered.error?<p role="alert">No se pudieron consultar las campañas.</p>:
     (registered&&'data' in registered&&registered.data?.length)?<ul className={styles.focus}>{registered.data.map(row=><li key={row.id}>
      <strong>{row.title} · {row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} destinatarios</small>
+     {row.state==='scheduled'&&<form className={styles.form} action="/api/teams/training-campaigns" method="post">
+      <input type="hidden" name="organization_id" value={org}/>
+      <input type="hidden" name="campaign_id" value={row.id}/>
+      <input type="hidden" name="updated_at" value={row.updated_at}/>
+      <label>{changeText.start}<input type="datetime-local" name="starts_at" defaultValue={row.starts_at.slice(0,16)} required/></label>
+      <label>{changeText.due}<input type="datetime-local" name="due_at" defaultValue={row.due_at.slice(0,16)} required/></label>
+      <button className={styles.primary} name="action" value="reschedule">{changeText.save}</button>
+     </form>}
+
      {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><button className="btn secondary" name="action" value="cancel">Cancelar</button></form>}
     </li>)}</ul>:<p className={styles.muted}>No hay campañas programadas.</p>}
   </section>}
