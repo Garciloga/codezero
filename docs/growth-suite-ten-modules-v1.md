@@ -100,3 +100,24 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - Se añade `tests/growth-suite-replans.test.mjs` al gate de prebuild, con controles de roles, transacciones y consentimiento.
 
 **Alcance todavía sin validar**: todos los recorridos E2E autenticados, condiciones concurrentes adversas de los flujos nuevos, localización editorial detallada de todas las pantallas avanzadas y las integraciones existentes de Academia, Onboarding, Impacto y Movilidad. Se mantiene PR DRAFT y flags apagados; no usar estado de Preview como aceptación del producto completo.
+
+## Continuación: MentorMatch y Training Campaigns (31/10/2026)
+
+### MentorMatch — seguimiento real de la mentoría
+- Nueva tabla `suite_mentoring_sessions` en `20261103150400_growth_suite_mentoring_sessions.sql` con RLS, revisiones y sin escritura directa del rol autenticado.
+- Pantalla `/teams/[organizationId]/mentoring-sessions` (ES/EN/PT/FR): **proponer sesión → aceptar por la otra persona → mentor documenta acuerdos → aprendiz confirma los resultados y cierra**; cualquiera puede cancelar antes del cierre. Requiere `mentoring_pairs` aceptada por ambas partes, activa, y membresía vigente.
+- API `/api/teams/mentoring-sessions`: autoriza pareja, empresa, los dos miembros, acción, estado y revisión; validación de fecha UTC de 1h a 90 días; limita textos y solicitudes. No emite certificados ni rankings.
+- Migración `20261103150500_growth_suite_mentoring_read_access.sql` **corrige un bloqueo de acceso real**: `mentoring_pairs` no tenía una política SELECT para los participantes y la política anidada de sesiones no podía funcionar. Ahora SELECT de acuerdos solo para participantes activos. QA verificó sesión propia=1, otra empresa=0, todo dentro de ROLLBACK.
+- El cron existente, protegido por `workerAuthorized` y `CODEZERO_GROWTH_ADVANCED`, agrega avisos internos de sesiones aceptadas de MentorMatch y One-on-One dentro de las siguientes 48h: reválida membresía, vínculo jerárquico o pareja consentida y `notify_in_app` deduplicado; **no envía emails de reuniones**. Requiere probar cron y cancelaciones en QA autenticado.
+
+### Training Campaigns — reprogramación segura
+- La misma persona que creó una campaña puede cambiar fechas de inicio/vencimiento **solo mientras no fue despachada**, con bloqueo optimista por `updated_at`, fechas UTC válidas y verificación de organización.
+- La UI muestra formulario de reprogramación para cada campaña programada, con etiquetas ES/EN/PT/FR.
+- `tests/growth-suite-mentoring-sessions.test.mjs` incluye transiciones, consentimiento, fechas, RLS, cron y validaciones de reprogramación.
+
+### Estado de implementación y puesta en marcha
+- Las migraciones nuevas se instalaron **solo en Supabase QA**; no se aplicaron en producción.
+- No se enviaron recordatorios ni correos reales y no se crearon reuniones de clientes.
+- `CODEZERO_GROWTH_ADVANCED` continúa desactivada; QA RLS y pruebas unitarias **no sustituyen pruebas E2E con usuarios reales**.
+- La infraestructura de email de QA difiere de la de producción: **NO habilitar campañas de correo** hasta reconciliar y verificar proveedor, opt-in, reintentos y entregas.
+- El PR #382 permanece DRAFT y fuera de producción hasta los gates documentados.
