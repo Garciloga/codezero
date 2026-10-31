@@ -35,6 +35,16 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
   .select('id,plan_id,week_number,reflection,blocker,next_action,shared_with_manager')
   .eq('organization_id',org).eq('owner_id',target).eq('shared_with_manager',true)
   .order('week_number',{ascending:false}).limit(52):null;
+ const planHistory=target&&growthAdvancedEnabled()?await manager.supabase.from('learning_development_plans')
+  .select('id,state,revision,due_at,created_at').eq('organization_id',org).eq('user_id',target)
+  .in('state',['accepted','commented']).order('created_at',{ascending:false}).limit(10):null;
+ const modifiable=planHistory?.data?.filter(p=>['accepted','commented'].includes(p.state))??[];
+ const revisionsCopy={
+ es:{heading:'Replanificar objetivos existentes',notice:'La nueva propuesta requiere aprobación del colaborador. No sustituye el plan vigente ni asigna nuevas prácticas hasta que se acepte.',choose:'Plan original',send:'Proponer revisión',goals:'Competencias y actividades revisadas'},
+ en:{heading:'Revise existing development goals',notice:'The employee must approve a revision. The original plan remains in effect until acceptance and no extra practice is automatically assigned.',choose:'Original plan',send:'Propose revision',goals:'Reviewed skills and activities'},
+ pt:{heading:'Replanejar objetivos existentes',notice:'A revisão depende da aceitação do colaborador; o plano original permanece até esse momento.',choose:'Plano original',send:'Propor revisão',goals:'Competências e atividades revisadas'},
+ fr:{heading:'Réviser les objectifs existants',notice:'La révision nécessite l’accord de l’employé; le plan initial reste valable avant acceptation.',choose:'Plan initial',send:'Proposer une révision',goals:'Compétences et activités vérifiées'}
+ }[locale];
  const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  const fmt=(n:number)=>String(n);
  return <main className="wrap team-development-page">
@@ -62,6 +72,23 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
      <label style={{display:'flex',gap:10,alignItems:'start'}}><input type="checkbox" name="confirm_assign" value="yes" required/><span>{({es:'Confirmo que al proponer estos objetivos también se asignarán las prácticas seleccionadas. La persona podrá aceptar o comentar el plan después.',en:'I confirm that submitting will also assign the listed practice activities. The learner may accept or comment on the plan afterward.',pt:'Confirmo que enviar esta proposta também atribui as práticas. A pessoa poderá aceitar ou comentar depois.',fr:'Je confirme que cette proposition attribuera aussi les exercices. La personne pourra ensuite accepter ou commenter le plan.'} as const)[locale]}</span></label>
      <button className="btn">{t.submit}</button>
     </form>}
+  </section>}
+  {target&&growthAdvancedEnabled()&&modifiable.length>0&&options.length>0&&<section className="card">
+   <h2>{revisionsCopy.heading}</h2><p>{revisionsCopy.notice}</p>
+   <form action="/api/growth-revisions" method="post">
+    <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="target" value={target}/>
+    <input type="hidden" name="action" value="propose"/>
+    <label>{revisionsCopy.choose}<select name="plan_id" required>
+     {modifiable.slice(0,1).map(p=><option key={p.id} value={p.id}>{p.created_at.slice(0,10)} · {p.state}</option>)}
+    </select></label>
+    <p className="muted">La versión vigente se comprueba al enviar; las propuestas simultáneas se rechazan de forma segura.</p>
+    <input type="hidden" name="revision" value={modifiable[0].revision}/>
+    <fieldset><legend>{revisionsCopy.goals} · max 3</legend>{options.map(o=><label key={o.key} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}>
+      <input type="checkbox" name="goal" value={o.key}/><span>{o.name} · {o.baseline}/4 → {o.target}/4</span>
+    </label>)}</fieldset>
+    <label>{t.due}<input type="date" name="due" required min={new Date(Date.now()+2*86400000).toISOString().slice(0,10)} defaultValue={due}/></label>
+    <button className="btn">{revisionsCopy.send}</button>
+   </form>
   </section>}
   {target&&growthAdvancedEnabled()&&<section className="card">
    <h2>Seguimiento semanal compartido por la persona</h2>
