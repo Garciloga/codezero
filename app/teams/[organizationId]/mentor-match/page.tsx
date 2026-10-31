@@ -55,6 +55,6 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
     </li>)}</ul>}
   </section>
   <p className={styles.footnote}>Las sugerencias son ordenadas únicamente por temas e idioma seleccionados. Puedes cambiar o retirar tu consentimiento en cualquier momento. Para aceptar o terminar una propuesta, utiliza la página de Feedback y mentorías.</p>
-  <Link href={'/teams/'+org+'/feedback'}>Ver mis invitaciones y mentorías →</Link>
+  <nav className={styles.actions}><Link href={'/teams/'+org+'/feedback'}>Ver mis invitaciones y mentorías →</Link><Link href={'/teams/'+org+'/mentoring-sessions'}>Sesiones y seguimiento de mentorías →</Link></nav>
  </main>;
 }
