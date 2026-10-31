@@ -11,12 +11,12 @@ export type Offer={key:CompetencyKey;name:string;baseline:number;target:number;c
  */
 export function eligibleDevelopmentOffers(levels:readonly MeasuredLevel[],catalog:readonly Deliverable[],profile:JobProfile|null):Offer[]{
  if(!profile||!Array.isArray(levels)||!Array.isArray(catalog))return [];
- const byKey=new Map(catalog.filter(a=>a&&a.kind==='deliverable'&&a.active!==false&&Number.isSafeInteger(a.id)&&a.id>0&&
+ const byKey=new Map(catalog.filter((a:Deliverable)=>a&&a.kind==='deliverable'&&a.active!==false&&Number.isSafeInteger(a.id)&&a.id>0&&
   typeof a.content_key==='string'&&a.content_key.length>0&&Array.isArray(a.competencies)&&typeof a.title==='string')
-  .flatMap(a=>a.competencies.filter(c=>Object.hasOwn(COMPETENCIES,c)).map(c=>[c,a] as const)));
- return levels.filter(s=>s&&Object.hasOwn(COMPETENCIES,s.key)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=4&&
+  .flatMap((a:Deliverable)=>a.competencies.filter((c:string)=>Object.hasOwn(COMPETENCIES,c)).map((c:string)=>[c,a] as const)));
+ return levels.filter((s:MeasuredLevel)=>s&&Object.hasOwn(COMPETENCIES,s.key)&&Number.isInteger(s.level)&&s.level>=1&&s.level<=4&&
   Number.isInteger(s.count)&&s.count>=3&&Number.isInteger(s.expected)&&s.expected!>s.level&&s.expected!<=4&&byKey.has(s.key))
-  .map(s=>{const a=byKey.get(s.key)!;return {key:s.key,name:COMPETENCIES[s.key],baseline:s.level,target:s.expected!,count:s.count,activity:a.content_key,title:a.title};})
+  .map((s:MeasuredLevel)=>{const a=byKey.get(s.key)!;return {key:s.key,name:COMPETENCIES[s.key],baseline:s.level,target:s.expected!,count:s.count,activity:a.content_key,title:a.title};})
   .sort((a,b)=>(b.target-b.baseline)-(a.target-a.baseline)||a.name.localeCompare(b.name,'es'))
   .slice(0,10);
 }
