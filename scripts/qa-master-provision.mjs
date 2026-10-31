@@ -4,7 +4,7 @@
  * Uses a Supabase service-role key from a private runner, never browser-side.
  * Does not emit account emails, passwords, tokens or connection strings.
  */
-import {mkdirSync,lstatSync,readFileSync,writeFileSync,realpathSync} from 'node:fs';
+import {mkdirSync,lstatSync,readFileSync,writeFileSync,realpathSync,unlinkSync} from 'node:fs';
 import {isAbsolute,relative,resolve,sep,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createClient} from '@supabase/supabase-js';
@@ -82,7 +82,21 @@ if(commands[0]==='--create'){
   }
   const result=await cleanupFixture(admin,manifest);
   if(!result.ok)throw Error('QA_CLEANUP_INCOMPLETE');
-  console.log('PASS QA_FIXTURE_REMOVED · run '+runId+'. Local manifest retained as private evidence.');
+  for(const role of manifest.roles){
+   const filePath=join(dir,'nara-qa-'+runId+'-'+role.role+'.json');
+   try{
+    const st=lstatSync(filePath);
+    if(!st.isFile()||st.isSymbolicLink())throw Error('QA_SESSION_FILE_UNSAFE');
+    unlinkSync(filePath);
+   }catch(error){if(error?.code!=='ENOENT')throw error;}
+  }
+  // Keep only a minimal evidence receipt, never old passwords or session cookies.
+  writeFileSync(join(dir,'nara-qa-'+runId+'-cleanup.json'),
+   JSON.stringify({schemaVersion:1,runId,projectRef:QA_REF,identitiesRemoved:manifest.roles.length,
+    organizationsRemoved:manifest.organizations.length,completedAt:new Date().toISOString()},null,2)+'\n',
+   {mode:0o600,flag:'wx'});
+  unlinkSync(manifestPath(runId));
+  console.log('PASS QA_FIXTURE_REMOVED · run '+runId+'. Secret manifest and captured sessions deleted; sanitized receipt retained.');
  }catch{
   console.error('BLOCKED QA_FIXTURE_TEARDOWN_NEEDS_REVIEW');process.exitCode=2;
  }
