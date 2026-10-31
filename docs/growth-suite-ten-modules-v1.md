@@ -89,3 +89,14 @@ QA aplicando la migración y verificando RLS con distintos usuarios y organizaci
 5. Aplicar migraciones a producción solo con aprobación posterior, control de rollback y bandera avanzada inicial apagada.
 6. Corregir las partes de GrowthPlan que dependan de edición/replanificación formal y de permisos bilingües antes de declararlo 100 %.
 Estas puertas son necesarias para considerar los **diez módulos terminados y listos para Zona de abordaje**, no solo desarrollados.
+
+## GrowthPlan: replanificación bilateral (31/10/2026)
+- Migración nueva `20261103150300_growth_suite_plan_revisions.sql`: tabla `suite_growth_amendments`, RLS limitado a empleado/responsable autorizado, índice único de una propuesta pendiente por plan y dos RPC con `security invoker` restringidos a service role.
+- El líder autorizado puede proponer nuevas metas basadas en evidencia vigente dentro de un plan previamente aceptado o comentado; no sustituye las metas antiguas mientras la propuesta permanece pendiente.
+- El empleado puede **aceptar o pedir cambios**. Una aceptación actualiza las metas, el vencimiento, la revisión y el historial en una única transacción. La API revalida sesión, organización y destinatario antes de llamar al RPC.
+- La replanificación **no asigna ejercicios automáticamente**, a diferencia del RPC original de primera propuesta.
+- Un ajuste del plan no altera el inicio de sus 13 semanas: se toma la primera aceptación del empleado en el historial. Las notas semanales anteriores permanecen asociadas al plan.
+- Aplicada y probada **solo en Supabase QA**. Una prueba de aceptación con participantes autorizados dentro de una transacción con `ROLLBACK` resultó en `plan_version=2`, `new_target=4`, `amendment_state=accepted`, `history_entries=1`. No quedaron datos de prueba.
+- Se añade `tests/growth-suite-replans.test.mjs` al gate de prebuild, con controles de roles, transacciones y consentimiento.
+
+**Alcance todavía sin validar**: todos los recorridos E2E autenticados, condiciones concurrentes adversas de los flujos nuevos, localización editorial detallada de todas las pantallas avanzadas y las integraciones existentes de Academia, Onboarding, Impacto y Movilidad. Se mantiene PR DRAFT y flags apagados; no usar estado de Preview como aceptación del producto completo.
