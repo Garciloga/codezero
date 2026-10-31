@@ -1,7 +1,7 @@
 export function scheduleUTC(value:string,now=Date.now()){
  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return null;
  const ms=Date.parse(value+':00Z');
- if(!Number.isFinite(ms)||ms<now+3600000||ms>now+180*86400000)return null;
+ if(!Number.isFinite(ms)||ms<now+3600000||ms>now+180*86400000||new Date(ms).toISOString().slice(0,16)!==value)return null;
  return new Date(ms).toISOString();
 }
 export function validCampaignTargets(values:readonly string[],allowed:readonly string[]){
