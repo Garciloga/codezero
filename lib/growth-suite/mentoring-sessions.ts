@@ -13,7 +13,7 @@ export function mentoringSessionActionAllowed(p:MentoringPair,s:MentoringSession
  return false;
 }
 export function mentoringSessionDate(value:string,now=Date.now()){
- if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value))return null;
+ if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value))return null;
  const parsed=Date.parse(value+':00Z');
  return Number.isFinite(parsed)&&parsed>=now+60*60*1000&&parsed<=now+90*86400000&&
   new Date(parsed).toISOString().slice(0,16)===value?new Date(parsed).toISOString():null;
