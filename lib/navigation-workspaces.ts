@@ -39,6 +39,8 @@ export function workspaceFromRoute(path:string,query:string=''):WorkspaceId|null
   return null;
  }
  if(/^\/teams\/[0-9a-f-]{36}(?:\/|$)/i.test(path)){
+  // These destinations are shared by employees and leaders; keep the chosen context.
+  if(/\/(?:mentor-match|mentoring-sessions|my-onboarding|one-on-ones|enterprise-projects)(?:\/|$)/.test(path))return null;
   if(/\/(?:impact|radar|readiness|succession|billing|permissions|continuity|history|modules|licenses)(?:\/|$)/.test(path))return 'company';
   return 'team';
  }
@@ -151,6 +153,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   group('APRENDER Y PRACTICAR',[
    ...(c.courses?[item('Cursos publicados','/courses','library')]:[]),
    item('Practicar','/practicar','task'),
+   item('Reto semanal','/weekly-cases','trophy'),
+   ...(org?[item('Academia de mi empresa',base+'/academy','academy')]:[]),
    item('Mi ruta',c.roleTraining?'/positions'+(org?'?organization_id='+encodeURIComponent(org):''):'/dashboard?view=learning#my-learning-path','route'),
    ...(c.roleTraining?[item('Formación por puesto','/role-training'+(org?'?organization_id='+encodeURIComponent(org):''),'academy')]:[]),
    ...(c.workshops?[item('Talleres guiados','/workshops','presentation')]:[]),
