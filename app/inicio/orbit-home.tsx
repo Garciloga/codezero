@@ -15,6 +15,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
  const percent=typeof progress==='number'&&Number.isFinite(progress)&&progress>=0&&progress<=100?progress:null;
  const href=position?.nextHref??data.pickPositionHref;
  const prisma=detroidEnabled();
+ const futureCopy={es:{title:'Radar de futuro profesional',description:'Explora tus próximos pasos con evidencias',action:'Explorar mi futuro profesional'},en:{title:'Professional Future Radar',description:'Explore your next steps with evidence',action:'Explore my professional future'},pt:{title:'Radar de futuro profissional',description:'Explore seus próximos passos com evidências',action:'Explorar meu futuro profissional'},fr:{title:'Radar de futur professionnel',description:'Explorez vos prochaines étapes avec des preuves',action:'Explorer mon avenir professionnel'}}[data.locale??'es'];
  // A reviewed skill level is not a certification, and 0/4 is not missing data.
  const skills=data.evidenceUnavailable?[]:data.competencies
   .filter(c=>c.count>=3&&Number.isInteger(c.level)&&c.level>=0&&c.level<=4)
@@ -25,6 +26,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:'Mis rutas',href:data.pickPositionHref,icon:'route',description:'Continuar aprendizaje'},
   {label:'Portafolio',href:'/portfolio',icon:'passport',description:'Mis evidencias'},
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
+  {label:futureCopy.title,href:'/radar-profesional',icon:'analytics',description:futureCopy.description},
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
   ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
@@ -93,6 +95,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
      <LineIcon kind="navigate" size={16}/>
     </Link>
     <p className={hub.footnote}>El avance de lecciones y los niveles de competencia son medidas distintas. Una ruta completada no emite certificados automáticamente.</p>
+    <Link prefetch={false} className={hub.textLink} href="/radar-profesional"><LineIcon kind="analytics"/> {futureCopy.action}</Link>
     <Link prefetch={false} className={hub.textLink} href="/certificates"><LineIcon kind="certificate"/> Mis certificados: {data.certificates===null?'no disponibles':data.certificates}</Link>
    </section>
   </div>
