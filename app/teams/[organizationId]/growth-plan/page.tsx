@@ -6,6 +6,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {readTrainingPerson} from '../../../../lib/role-training-reader';
 import {eligibleDevelopmentOffers} from '../../../../lib/growth-suite/development-offers';
 import {localeContext} from '../../../../lib/localization/server';
+import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'GrowthPlan · Planes propuestos | Garciloga',robots:{index:false,follow:false}};
@@ -30,6 +31,10 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
    else options=eligibleDevelopmentOffers(person.summary.competencies,manager.catalog,person.profile);
   }catch{unavailable=true;}
  }
+ const shared=target&&growthAdvancedEnabled()?await manager.supabase.from('suite_growth_checkins')
+  .select('id,plan_id,week_number,reflection,blocker,next_action,shared_with_manager')
+  .eq('organization_id',org).eq('owner_id',target).eq('shared_with_manager',true)
+  .order('week_number',{ascending:false}).limit(52):null;
  const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  const fmt=(n:number)=>String(n);
  return <main className="wrap team-development-page">
@@ -57,6 +62,14 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
      <label style={{display:'flex',gap:10,alignItems:'start'}}><input type="checkbox" name="confirm_assign" value="yes" required/><span>{({es:'Confirmo que al proponer estos objetivos también se asignarán las prácticas seleccionadas. La persona podrá aceptar o comentar el plan después.',en:'I confirm that submitting will also assign the listed practice activities. The learner may accept or comment on the plan afterward.',pt:'Confirmo que enviar esta proposta também atribui as práticas. A pessoa poderá aceitar ou comentar depois.',fr:'Je confirme que cette proposition attribuera aussi les exercices. La personne pourra ensuite accepter ou commenter le plan.'} as const)[locale]}</span></label>
      <button className="btn">{t.submit}</button>
     </form>}
+  </section>}
+  {target&&growthAdvancedEnabled()&&<section className="card">
+   <h2>Seguimiento semanal compartido por la persona</h2>
+   {shared?.error?<p role="alert">No se pudo leer el seguimiento.</p>:
+    shared?.data?.length?<ul>{shared.data.map(x=><li key={x.id}>
+     <strong>Semana {x.week_number}</strong><p>{x.reflection}</p>
+     <small>Próximo paso: {x.next_action}</small>{x.blocker&&<p>Necesita apoyo: {x.blocker}</p>}
+    </li>)}</ul>:<p>La persona no ha compartido registros. Su seguimiento es privado por defecto.</p>}
   </section>}
   <p><Link className="btn secondary" href="/suite-desarrollo">{t.back}</Link></p>
  </main>;
