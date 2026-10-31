@@ -29,7 +29,7 @@ test('Premium sections keep actual content, translations, and screen reader sema
  assert.match(home,/role="img" aria-label=\{percent===null/);
  assert.match(home,/className=\{hub\.activityList\}/);
  assert.match(home,/className=\{hub\.prismaPanel\}/);
- for(const anchor of home.match(/<Link\\b[^>]*>/g)??[]) assert.match(anchor,/prefetch=\{false\}/);
+ for(const anchor of home.match(/<Link\b[^>]*>/g)??[]) assert.match(anchor,/prefetch=\{false\}/);
 });
 
 test('Only the learner home gets the glass enhancement and retains accessibility',()=>{
