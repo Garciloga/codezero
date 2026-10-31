@@ -43,3 +43,34 @@ test('The original conversation is never mutated or erased by sharing choices',(
  assert.deepEqual(shared.details,['Mi contraseña: SuperSecret123']);
  assert.equal(JSON.stringify(summary),before);
 });
+
+test('Excluded detail never influences the category or module sent to support',()=>{
+ const onlyFromDetail={
+  question:'Necesito orientación sobre una dificultad',
+  details:['El problema ocurre al descargar mi factura'],
+  routing:{category:'facturacion',affectedModule:'billing',label:'Facturación'}
+ };
+ const included=createNaraSharedSummary(onlyFromDetail,[]);
+ assert.equal(included.routing?.affectedModule,'billing');
+ const excluded=createNaraSharedSummary(onlyFromDetail,[0]);
+ assert.deepEqual(excluded.details,[]);
+ assert.equal(excluded.routing,null);
+ const store=storage();
+ assert.equal(stageNaraTicketHandoff(store,user,excluded,now).ok,true);
+ const result=parseNaraTicketDraft(store.getItem(NARA_TICKET_DRAFT_KEY),user,now);
+ assert.equal(result.category,null);
+ assert.equal(result.affectedModule,null);
+ assert.doesNotMatch(JSON.stringify(result),/factur|billing/i);
+});
+test('Untrusted preexisting routing cannot override the selected transcript',()=>{
+ const forged={
+   question:'La aplicación Android se cierra cuando la abro',
+   details:['Mi factura llega tarde'],
+   routing:{category:'cuenta',affectedModule:'account',label:'Cuenta y acceso'}
+ };
+ const withoutBilling=createNaraSharedSummary(forged,[0]);
+ assert.equal(withoutBilling.routing?.affectedModule,'android');
+ assert.equal(withoutBilling.routing?.category,'tecnico');
+ assert.equal(Object.isFrozen(withoutBilling),true);
+ assert.equal(JSON.stringify(withoutBilling).includes('factura'),false);
+});

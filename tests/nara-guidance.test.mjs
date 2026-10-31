@@ -33,3 +33,16 @@ test('Nara never matches a token only because it appears in a longer unrelated w
   const unrelated=[{question:'Plantillas',answer:'Modelos de documento.',category:'Recursos',keywords:[]}];
   assert.deepEqual(rankNaraFaqs(unrelated,'plan'),[]);
 });
+
+test('Generic support words alone do not trigger unrelated topics',()=>{
+ const articles=[
+  {question:'¿Cómo puedo abrir un ticket de soporte?',answer:'Revisa el formulario de tickets.',category:'Guía',keywords:['crear ticket','abrir ticket']},
+  {question:'¿Cómo corrijo mi consulta?',answer:'Cambia el mensaje antes de enviar.',category:'Guía',keywords:['consulta','corregir consulta']}
+ ];
+ for(const prompt of ['Tengo un ticket sobre el planeta Saturno',
+   'Una consulta ajena sobre un cometa verde','Casos de una estrella lejana']){
+   assert.deepEqual(rankNaraFaqs(articles,prompt),[],prompt);
+ }
+ assert.ok(rankNaraFaqs(articles,'¿Cómo puedo abrir un ticket de soporte?').length>0);
+ assert.ok(rankNaraFaqs(articles,'¿Cómo corrijo mi consulta?').length>0);
+});
