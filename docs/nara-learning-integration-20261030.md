@@ -66,3 +66,6 @@ Las pruebas browser con identidades sintéticas ahora también cubren rechazo de
 
 ## Métricas honestas del aprendizaje supervisado
 El resumen de candidatos ya no considera una copia idéntica del mismo digest como un aprendizaje adicional. Reporta `pending` (lecciones únicas), `duplicates` (copias íntegras) e `invalid` (candidatos manipulados o malformados). La vista agregada conserva conteos por módulo sin textos ni identificadores; ninguna lección se publica ni se entrena automáticamente.
+
+## Refuerzo de autorización editorial de conocimiento
+\`recordNaraEditorialDecision\` ahora reconstruye las propuestas y recalcula el checksum SHA-256 desde su contenido y referencia de fuente antes de aceptar cualquier registro de revisión. Rechaza texto, categorías, keywords, evidencia o digest modificados, además de campos no evaluados como IDs de usuario o tickets. La cola \`naraKnowledgeQueueStats\` también descarta candidatos alterados y cuenta duplicados por separado sin exponer datos. Esta es una **validación local de integridad**, no una verificación de identidad del editor ni una autorización para publicar o consultar tickets; la fuente Git aún requiere la comprobación por bytes que realiza \`auditNaraKnowledgeSource\`.
