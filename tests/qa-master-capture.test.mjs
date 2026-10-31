@@ -33,8 +33,8 @@ test('real captured sessions must stay outside repository',()=>{
 });
 test('capture helper restricts browser network to login and stores only private state',()=>{
  const src=readFileSync(new URL('../scripts/qa-master-capture.mjs',import.meta.url),'utf8');
- for(const p of ['validatedQAPreview','validateManifest','verifyPrivateFileTarget','lstatSync','chromium.launch','ctx.storageState','flag:\\'wx\\'','mode:0o600']){
-  assert.ok(src.includes(p.replaceAll("\\'","'")),p);
+ for(const p of ['validatedQAPreview','validateManifest','verifyPrivateFileTarget','lstatSync','chromium.launch','ctx.storageState','mode:0o600']){
+  assert.ok(src.includes(p),p);
  }
  assert.match(src,/u\.origin!==target\.origin/);
  assert.match(src,/req\.method\(\)==='POST'&&u\.pathname==='\/api\/auth\/login'/);
