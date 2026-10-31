@@ -65,7 +65,7 @@ export function growthSuiteModules(context:SuiteContext,locale:SuiteLocale='es')
  {href:org?'/teams/'+org+'/academy':null,enabled:context.academy,group:'company'},
  {href:'/detroid/conversaciones',enabled:context.conversations,group:'personal'},
  {href:org?'/teams/'+org+(growthAdvancedEnabled()?'/mentor-match':'/feedback'):null,enabled:!!org,group:'company'},
- {href:leader&&context.onboarding?'/teams/'+org+'/onboarding':context.onboarding?'/growth':null,enabled:context.onboarding,group:'company'},
+ {href:org&&context.onboarding?'/teams/'+org+(leader?'/onboarding':'/my-onboarding'):null,enabled:context.onboarding,group:'company'},
  {href:'/one-on-one',enabled:true,group:'personal'},
  {href:admin&&context.impact?'/teams/'+org+'/impact':null,enabled:context.impact,group:'company'},
  {href:context.portfolio?'/project-proof':null,enabled:context.portfolio,group:'personal'},
