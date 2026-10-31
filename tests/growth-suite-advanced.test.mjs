@@ -105,3 +105,23 @@ test('scheduled job authenticates worker, uses idempotent deduplication, respect
  const cfg=JSON.parse(read('vercel.json'));
  assert.ok(cfg.crons.some(x=>x.path==='/api/cron/growth-campaigns'));
 });
+
+test('QA hardening revokes every inherited destructive table privilege',()=>{
+ const patch=read('supabase/migrations/20261103150100_growth_suite_advanced_permission_hardening.sql');
+ for(const table of ['suite_mentor_preferences','suite_one_on_ones','suite_enterprise_projects','suite_training_campaigns']){
+  assert.ok(patch.includes('revoke all privileges on table public.'+table+' from public,anon,authenticated'));
+ }
+ assert.ok(patch.includes('grant select,insert,update,delete on table public.suite_mentor_preferences to authenticated'));
+ for(const table of ['suite_one_on_ones','suite_enterprise_projects','suite_training_campaigns'])
+  assert.ok(patch.includes('grant select on table public.'+table+' to authenticated'));
+});
+test('campaigns email queue uses existing consent and provider suppression infrastructure',()=>{
+ const worker=read('lib/growth-suite/campaign-dispatch.ts');
+ assert.ok(worker.includes('queueNotificationEmail'));
+ assert.ok(worker.includes("queueNotificationEmail(id,'assignment'"));
+ assert.ok(worker.includes('notificationEmailEnabled()'));
+ assert.ok(worker.includes("p_category:'assignment'"));
+ assert.ok(worker.includes("is('revoked_at',null)"));
+ const route=read('app/api/cron/growth-campaigns/route.ts');
+ assert.ok(route.includes('workerAuthorized'));
+});
