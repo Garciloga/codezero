@@ -46,9 +46,10 @@ test('A review record cannot publish nor claim authenticated approval',()=>{
 test('Aggregate metrics contain no identifiable or raw ticket text',()=>{
  const caseItem=proposeNaraResolvedCaseLesson(sample);
  const result=summarizeNaraLearningCandidates([caseItem,caseItem,null]);
- assert.equal(result.pending,2);
+ assert.equal(result.pending,1);
  assert.equal(result.invalid,1);
- assert.equal(result.byModule.android,2);
+ assert.equal(result.duplicates,1);
+ assert.equal(result.byModule.android,1);
  assert.equal(JSON.stringify(result).includes(sample.symptom),false);
 });
 
@@ -68,9 +69,36 @@ test('Editorial review cannot accept a tampered lesson, copied digest or sensiti
  for(const modified of modifications){
   assert.equal(createNaraCaseLessonReview(modified,decision),null);
   assert.deepEqual(summarizeNaraLearningCandidates([modified]),{
-   pending:0,invalid:1,byModule:Object.create(null)
+   pending:0,invalid:1,duplicates:0,byModule:Object.create(null)
   });
  }
  assert.equal(createNaraCaseLessonReview(candidate,decision)?.decision,'approve');
  assert.equal(summarizeNaraLearningCandidates([candidate]).pending,1);
+});
+
+test('Repeated resolved cases do not artificially inflate editorial pending counts',()=>{
+ const first=proposeNaraResolvedCaseLesson(sample);
+ const second=proposeNaraResolvedCaseLesson({...sample,resolution:
+  'Un reinicio de la aplicación permitió completar el flujo de inicio después de revisar los pasos.'});
+ const aggregate=summarizeNaraLearningCandidates([
+  first,first,{...first,steps:[...first.steps]},second,second,null
+ ]);
+ assert.equal(aggregate.pending,2);
+ assert.equal(aggregate.duplicates,3);
+ assert.equal(aggregate.invalid,1);
+ assert.equal(aggregate.byModule.android,2);
+ assert.equal(Object.hasOwn(aggregate.byModule,'__proto__'),false);
+ assert.equal(JSON.stringify(aggregate).includes(first.digest),false);
+ assert.equal(JSON.stringify(aggregate).includes(first.symptom),false);
+ assert.equal(Object.isFrozen(aggregate),true);
+ assert.equal(Object.isFrozen(aggregate.byModule),true);
+});
+test('Every invalid duplicate counts only as invalid, never as pending',()=>{
+ const valid=proposeNaraResolvedCaseLesson(sample);
+ const tampered={...valid,symptom:'El problema se convirtió en otro ejemplo que no fue revisado'};
+ const result=summarizeNaraLearningCandidates([valid,tampered,tampered,valid]);
+ assert.deepEqual({...result.byModule},{android:1});
+ assert.equal(result.pending,1);
+ assert.equal(result.duplicates,1);
+ assert.equal(result.invalid,2);
 });

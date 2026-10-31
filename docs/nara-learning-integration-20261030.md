@@ -63,3 +63,6 @@ Las pruebas browser con identidades sintéticas ahora también cubren rechazo de
 
 ## Validación reforzada antes de una decisión editorial
 `createNaraCaseLessonReview` ahora **recalcula** el SHA-256 desde la categoría, el módulo, el síntoma, los pasos y la resolución canonizados. Rechaza cambios de texto, datos sensibles, procedencia falsa o intentos de habilitar respuestas automáticas. El resumen agregado tampoco cuenta como válidos los candidatos manipulados. No se introducen permisos de publicación: la firma digest es solo integridad, no identidad del revisor ni verificación de procedencia.
+
+## Métricas honestas del aprendizaje supervisado
+El resumen de candidatos ya no considera una copia idéntica del mismo digest como un aprendizaje adicional. Reporta `pending` (lecciones únicas), `duplicates` (copias íntegras) e `invalid` (candidatos manipulados o malformados). La vista agregada conserva conteos por módulo sin textos ni identificadores; ninguna lección se publica ni se entrena automáticamente.
