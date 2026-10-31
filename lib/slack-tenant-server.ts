@@ -3,11 +3,11 @@ import {encryptSlackSecret,decryptSlackSecret,hashSlackState} from './slack-cryp
 import {createAdminSupabase} from './admin';
 import {companyContext} from './company-server';
 
-const SCOPES = 'chat:write';
+const SCOPES = 'chat:write,channels:read';
 export function slackEnabled() {
   return process.env.GARCILOGA_SLACK_INSTALLATIONS_ENABLED === '1'
     && Boolean(process.env.SLACK_CLIENT_ID && process.env.SLACK_CLIENT_SECRET
-      && process.env.SLACK_REDIRECT_URI && process.env.SLACK_ENCRYPTION_KEY);
+      && process.env.SLACK_REDIRECT_URI && /^[a-fA-F0-9]{64}$/.test(process.env.SLACK_ENCRYPTION_KEY ?? ''));
 }
 export {encryptSlackSecret,decryptSlackSecret,hashSlackState} from './slack-crypto.mjs';
 export function slackCallbackUrl(): string {
@@ -73,7 +73,7 @@ export async function exchangeSlackCode(code: string): Promise<SlackExchange> {
 export async function saveSlackInstall(org:string, actor:string, installation:SlackExchange) {
   if (!installation.ok || installation.is_enterprise_install ||
       !installation.access_token || installation.token_type !== 'bot' ||
-      !installation.scope?.split(',').includes('chat:write') ||
+      !['chat:write','channels:read'].every(s=>installation.scope?.split(',').includes(s)) ||
       !installation.team?.id || !/^[A-Z0-9]{5,32}$/.test(installation.team.id)) {
     return 'denied';
   }
@@ -94,7 +94,9 @@ export async function saveSlackInstall(org:string, actor:string, installation:Sl
     refresh_token_ciphertext:installation.refresh_token ? encryptSlackSecret(installation.refresh_token) : null,
     access_token_expires_at:expires,
     connected_by:actor, connected_at:new Date().toISOString(), disconnected_at:null,
-    updated_at:new Date().toISOString()
+    updated_at:new Date().toISOString(),
+    notification_channel_id:null, notification_channel_name:null,
+    notification_categories:[], notifications_enabled:false, last_test_at:null
   }, {onConflict:'organization_id'});
   if (error) return error.code === '23505' ? 'conflict' : 'failed';
   await admin.from('organization_audit_log').insert({
