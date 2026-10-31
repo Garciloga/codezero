@@ -5,20 +5,28 @@ import {readFileSync} from 'node:fs';
 
 const actor='12345678-abcd-4aaa-bbbb-123456789abc';
 const runId='20261031-0a1b2c3d4e';
-function harness({outsiderLeak=false,pretendDeleted=false}={}){
+function harness({outsiderLeak=false,pretendDeleted=false,outsiderWrite=false}={}){
  const tickets=[],messages=[];
  function from(table,role){
-  function query(op){
+  function query(op,payload){
    const where={};
    return {
     eq(key,value){where[key]=value;return this;},
     in(key,values){where[key]=values;return this;},
+    select(){return this;},
     async maybeSingle(){
      const rows=filtered();
      return {data:rows[0]??null,error:rows.length>1?{code:'PGRST116'}:null};
     },
     then(resolve,reject){
      let rows=filtered();
+     if(role==='outsider'&&['update','insert'].includes(op)){
+      if(!outsiderWrite)return Promise.resolve({data:[],error:{code:'42501'}}).then(resolve,reject);
+      if(op==='update'){for(const row of rows)Object.assign(row,payload);}
+      if(op==='insert'){
+       const row={...payload,id:92};messages.push(row);rows=[row];
+      }
+     }
      if(op==='delete'&&!pretendDeleted&&role==='admin'){
       const source=table==='support_tickets'?tickets:messages;
       for(const row of rows){
@@ -39,7 +47,8 @@ function harness({outsiderLeak=false,pretendDeleted=false}={}){
      Array.isArray(v)?v.some(value=>String(row[k])===String(value)):String(row[k])===String(v)));
    }
   }
-  return {select(){return query('select')},delete(){return query('delete')}};
+  return {select(){return query('select')},delete(){return query('delete')},
+   update(patch){return query('update',patch)},insert(row){return query('insert',row)}};
  }
  const admin={
   from:table=>from(table,'admin'),
@@ -47,7 +56,7 @@ function harness({outsiderLeak=false,pretendDeleted=false}={}){
    assert.equal(name,'mutate_support_ticket');
    assert.equal(args.p_actor,actor);
    assert.equal(args.p_action,'create');
-   const ticket={id:77,user_id:actor,subject:args.p_payload.subject};
+   const ticket={id:77,user_id:actor,subject:args.p_payload.subject,status:'open'};
    tickets.push(ticket);
    messages.push({id:91,ticket_id:77});
    return {data:77,error:null};
@@ -93,4 +102,14 @@ test('the support test runs exclusively in the guarded QA auth smoke',()=>{
  assert.ok(s.includes("env.NEXT_PUBLIC_SUPABASE_URL===QA_URL"));
  assert.ok(s.includes('runQASupportTicketJourney'));
  assert.doesNotMatch(s,/STRIPE_SECRET_KEY|kwfzhpapvpdatdfwhouf/);
+});
+
+test('cross-company ticket tampering fails closed and always attempts teardown',async()=>{
+ const h=harness({outsiderWrite:true});
+ const res=await runQASupportTicketJourney({...h,actorId:actor,runId});
+ assert.equal(res.status,'FAIL');
+ assert.equal(res.cleanup,'PASS');
+ assert.equal(res.code,'QA_SUPPORT_FOREIGN_UPDATE_ALLOWED');
+ assert.equal(h.tickets.length,0);
+ assert.equal(h.messages.length,0);
 });
