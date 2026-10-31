@@ -30,10 +30,10 @@ test('remote E2E has independent SHA attestation and never stores QA secrets ins
   "e.CODEZERO_SANDBOX_PROJECT_REF===QA_REF",
   "persistent:false",
   "networkPolicy:{mode:'allow-all'}",
-  "await sandbox.update({networkPolicy:{allow:",
-  "apikey:e.SUPABASE_SECRET_KEY",
-  "Authorization:'Bearer '+e.SUPABASE_SECRET_KEY",
-  "SUPABASE_SECRET_KEY:'QA_BROKER_ONLY_'",
+  "await sandbox.updateNetworkPolicy({allow:",
+  "match:{path:{exact:'/api/qa-master/fixtures'},method:['POST']}",
+  "Authorization:'Bearer '+e.GARCILOGA_QA_FIXTURE_AGENT_KEY",
+  "GARCILOGA_QA_FIXTURE_AGENT_KEY:'QA_BROKER_ONLY_'",
   "await sandbox.stop()",
   "parsed.teardown!=='PASS'",
   "parsed.certified!==false"
@@ -56,4 +56,20 @@ test('Sandbox workspace is created before installs, and code runs only from expl
  assert.ok(workspace>0&&workspace<deps&&deps<copy);
  assert.match(src,/cwd:'\/vercel\/sandbox'/);
  assert.doesNotMatch(src,/await sandbox\.mkDir\('scripts'\)/);
+});
+
+test('admin credentials are never injected into client requests or copied into the Sandbox',()=>{
+ assert.doesNotMatch(src,/apikey\s*:\s*e\.SUPABASE_SECRET_KEY/);
+ assert.doesNotMatch(src,/Authorization\s*:\s*['`]?Bearer ['`]?\s*\+\s*e\.SUPABASE_SECRET_KEY/);
+ assert.doesNotMatch(src,/SUPABASE_SECRET_KEY\s*:/);
+ assert.doesNotMatch(src,/e\.SUPABASE_SECRET_KEY/);
+ assert.match(src,/path:\{exact:'\/api\/qa-master\/fixtures'\},method:\['POST'\]/);
+ assert.match(src,/GARCILOGA_QA_FIXTURE_AGENT_KEY:'QA_BROKER_ONLY_'/);
+ assert.match(src,/\[new URL\(QA_URL\)\.hostname\]:\[\]/);
+});
+test('Chromium host libraries use supported Amazon Linux package manager, not apt',()=>{
+ assert.match(src,/CHROMIUM_LIBRARIES','dnf'/);
+ assert.match(src,/--only-shell chromium/);
+ assert.doesNotMatch(src,/--with-deps chromium/);
+ assert.match(src,/\{sudo:true\}/);
 });
