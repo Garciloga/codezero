@@ -9,6 +9,7 @@ import {mkdirSync,writeFileSync,statSync} from 'node:fs';
 import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {QA_MODULES,QA_PROJECT_REF,findModule,resolveJourneyPath,summarizeChecks} from '../lib/qa-master/catalog.mjs';
+import {runRealAccessE2E} from '../lib/qa-master/access-journey.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2);
 const selections=args.filter(a=>a.startsWith('--module=')).map(a=>a.slice(9));
@@ -65,8 +66,26 @@ const sessionFor=role=>{
  try{if(!statSync(file).isFile())return null;}catch{return null;}
  return file;
 };
+const installNetworkGuard=async(ctx,{allowLocalSignOut=false}={})=>{
+ await ctx.route('**/*',route=>{
+  const req=route.request();let u;
+  try{u=new URL(req.url());}catch{return route.abort();}
+  if(u.origin!==target.origin)return route.abort();
+  // The only write authorized in real session E2E is local logout.
+  if(!['GET','HEAD'].includes(req.method()) &&
+   !(allowLocalSignOut&&req.method()==='POST'&&u.pathname==='/api/auth/signout'))
+   return route.abort();
+  return route.continue();
+ });
+};
 const checkBrowser=async(module,checks)=>{
- const blocker=reason=>{for(let i=0;i<module.journeys.length;i++)checks.push({id:'browser-'+(i+1),status:'BLOCKED',reason});};
+ const blocker=reason=>{
+  for(let i=0;i<module.journeys.length;i++)checks.push({id:'browser-'+(i+1),status:'BLOCKED',reason});
+  if(module.id==='acceso'){
+   checks.push({id:'real-auth',status:'BLOCKED',reason});
+   checks.push({id:'stateful-journey',status:'BLOCKED',reason});
+  }
+ };
  if(!target){blocker('QA_PREVIEW_PROVENANCE_REQUIRED');return;}
  if(module.requiresOrg&&!/^[0-9a-f-]{36}$/i.test(env.GARCILOGA_QA_ORG_A??'')){
   blocker('QA_ORGANIZATION_FIXTURE_REQUIRED');return;
@@ -84,12 +103,7 @@ const checkBrowser=async(module,checks)=>{
    try{
     const path=resolveJourneyPath(journey,env.GARCILOGA_QA_ORG_A);
     ctx=await browser.newContext({storageState:sessionFor(journey.role),serviceWorkers:'block',ignoreHTTPSErrors:false});
-    await ctx.route('**/*',route=>{
-      const req=route.request();let u;
-      try{u=new URL(req.url());}catch{return route.abort();}
-      if(u.origin!==target.origin||!['GET','HEAD'].includes(req.method()))return route.abort();
-      return route.continue();
-    });
+    await installNetworkGuard(ctx);
     const page=await ctx.newPage();
     const res=await page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:20000});
     const actualPath=new URL(page.url()).pathname;
@@ -109,6 +123,13 @@ const checkBrowser=async(module,checks)=>{
     checks.push({id,status:'BLOCKED',reason:/QA_ORG/.test(String(e))?'QA_ORGANIZATION_FIXTURE_REQUIRED':'BROWSER_NAVIGATION_ERROR',
       role:journey.role});
    }finally{await ctx?.close().catch(()=>{});}
+  }
+  if(module.id==='acceso'){
+   const access=await runRealAccessE2E({
+    browser,target,sessionFor,
+    installNetworkGuard:ctx=>installNetworkGuard(ctx,{allowLocalSignOut:true})
+   });
+   checks.push(...access);
   }
  }finally{await browser.close();}
 };
