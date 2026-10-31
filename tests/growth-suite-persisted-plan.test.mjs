@@ -40,6 +40,7 @@ test('employee accepts/comments only existing own RLS-scoped plan and concurrenc
  assert.match(route,/selectedDevelopmentGoals\(offers,selected\)/);
  assert.match(route,/readTrainingPerson\(session,subject,org\)/);
  assert.match(route,/propose_learning_development_plan/);
+ assert.match(route,/confirm_assign/);
  assert.match(route,/respond_learning_development_plan/);
  assert.match(route,/eq\('organization_id',org\)\.eq\('user_id',session\.user\.id\)/);
  assert.match(route,/data\.revision!==revision/);
@@ -55,4 +56,20 @@ test('company and learner screens keep explicit consent and restrict data to per
  assert.match(employee,/name="action" value="accept"/);
  assert.match(employee,/name="action" value="comment"/);
  assert.doesNotMatch(staff,/\.insert\(|\.update\(/);
+});
+
+test('one-on-one persists consented 180-degree feedback through existing workflow',()=>{
+ const page=read('app/one-on-one/page.tsx');
+ assert.ok(page.includes('action="/api/teams/feedback"'));
+ assert.ok(page.includes('name="kind" value="180"'));
+ assert.ok(page.includes('name="focus"'));
+ assert.ok(page.includes('/plan-90?organization_id='));
+});
+test('corporate ProjectProof scopes all project runs to visible authorized people',()=>{
+ const page=read('app/teams/[organizationId]/project-proof/page.tsx');
+ assert.ok(page.includes("organizationView(org,['owner','admin','manager','supervisor'])"));
+ assert.ok(page.includes(".eq('organization_id',org).in('learner_id',ids)"));
+ assert.ok(page.includes('visible.has(x.learner_id)'));
+ assert.ok(page.includes('final_evidence_id'));
+ assert.doesNotMatch(page,/\.insert\(|\.update\(|publish\(/);
 });
