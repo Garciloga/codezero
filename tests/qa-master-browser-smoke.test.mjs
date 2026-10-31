@@ -101,3 +101,24 @@ test('logout E2E captures only safe failure classifications and checks both sess
   "separate.path==='/admin'"
  ]) assert.ok(src.includes(token),token);
 });
+
+test('profile logout ignores mobile and desktop shell forms and waits for client hydration',()=>{
+ for(const marker of [
+  "main.profile-page form[action=\"/api/auth/signout\"]",
+  "PROFILE_SIGNOUT_FORM_MISSING",
+  "PROFILE_SIGNOUT_BUTTON_MISSING",
+  "stage='WAIT_SIGNOUT_HYDRATION'",
+  "key.startsWith('__reactProps')",
+  "typeof btn[key]?.onClick==='function'",
+  "SIGNOUT_HYDRATION_TIMEOUT",
+  "SIGNOUT_CONFIRMATION_NOT_VISIBLE",
+  "form.getByRole('button',{name:'Sí, salir'}).waitFor"
+ ])assert.ok(src.includes(marker),marker);
+ assert.doesNotMatch(src,/locator\('form\[action="\/api\/auth\/signout"\]'\)\.first\(\)/);
+ const profile=readFileSync(new URL('../app/profile/page.tsx',import.meta.url),'utf8');
+ const shell=readFileSync(new URL('../app/components/vivo-shell.tsx',import.meta.url),'utf8');
+ assert.match(profile,/className="wrap profile-page"/);
+ assert.match(profile,/<SignOutButton placement="profile"\/>/);
+ assert.match(shell,/<SignOutButton placement="mobile"\/>/);
+ assert.match(shell,/<SignOutButton placement="desktop"\/>/);
+});
