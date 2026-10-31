@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {currentGrowthWeek,growthCheckinInput} from '../lib/growth-suite/weekly-checkins.ts';
+import {currentGrowthWeek,growthCheckinInput,growthPlanAcceptedAt} from '../lib/growth-suite/weekly-checkins.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('weekly check-ins cannot be recorded for future weeks or outside 13 week duration',()=>{
  const accepted='2026-10-31T12:00:00Z';
@@ -40,4 +40,13 @@ test('weekly mutations enforce current user, organization, session and accepted 
  assert.ok(p.includes('name="share"'));
  const m=read('app/teams/[organizationId]/growth-plan/page.tsx');
  assert.ok(m.includes("eq('shared_with_manager',true)"));
+});
+
+test('accepted plan revisions cannot reset, overwrite or extend the original check-in window',()=>{
+ const plan={created_at:'2026-10-30T00:00:00Z',updated_at:'2027-01-01T00:00:00Z',
+  history:[{action:'proposed',at:'2026-10-30T00:00:00Z'},{action:'accept',at:'2026-11-01T00:00:00Z'},
+   {action:'revision_accepted',at:'2027-01-01T00:00:00Z'}]};
+ assert.equal(growthPlanAcceptedAt(plan),'2026-11-01T00:00:00Z');
+ assert.equal(currentGrowthWeek(growthPlanAcceptedAt(plan),Date.parse('2027-01-01T00:00:00Z')),9);
+ assert.equal(growthPlanAcceptedAt({...plan,history:[]}),plan.updated_at);
 });
