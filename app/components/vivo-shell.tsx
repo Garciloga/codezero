@@ -97,7 +97,7 @@ export default function VivoShell({
   const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
   // Hooks run before public-page early return; never conditionally read persisted workspace.
   useEffect(()=>{
-    const directOrg=path.match(/^\\/teams\\/([0-9a-f-]{36})(?:\\/|$)/i)?.[1];
+    const directOrg=path.startsWith('/teams/')?path.split('/')[2]:undefined;
     const activeOrg=organizations.find(o=>o.organization_id===(directOrg??selected))??organizations[0]??null;
     const options=availableWorkspaces({organizationId:activeOrg?.organization_id??null,
       role:activeOrg?.role??null,canViewTeams:Boolean(activeOrg?.can_view_teams),operatorRole:operatorRole??null});
