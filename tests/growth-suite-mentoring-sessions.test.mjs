@@ -83,3 +83,14 @@ test('unsent training campaigns may be rescheduled by their creator only, with v
  assert.ok(page.includes('value="reschedule"'));
  for(const language of ['es:','en:','pt:','fr:'])assert.ok(page.includes(language));
 });
+
+test('mentoring matching and session screens include all four supported languages',()=>{
+ const match=read('app/teams/[organizationId]/mentor-match/page.tsx');
+ const sessions=read('app/teams/[organizationId]/mentoring-sessions/page.tsx');
+ for(const value of ['es:{','en:{','pt:{','fr:{']){assert.ok(match.includes(value),value);assert.ok(sessions.includes(value),value);}
+ assert.ok(match.includes('localeContext()'));
+ assert.ok(sessions.includes('localeContext()'));
+ const catalog=read('lib/growth-suite/catalog.ts');
+ assert.ok(catalog.includes('La sugerencia privada no asigna metas'));
+ assert.ok(catalog.includes('el correo solo se envía con consentimiento'));
+});
