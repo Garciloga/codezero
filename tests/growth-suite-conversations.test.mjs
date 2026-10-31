@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {CONVERSATIONS} from '../lib/prisma-conversation/catalog.ts';
+import {compileConversation,conversationView} from '../lib/prisma-conversation/model.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Conversation Lab exposes three new professional settings via the existing catalog',()=>{
  const catalog=read('lib/prisma-conversation/catalog.ts');
@@ -28,4 +30,20 @@ test('all new cases use the canonical replay contract and do not create official
  assert.ok(player.includes('CONVERSATIONS.map'));
  const add=read('lib/prisma-conversation/extended-catalog.ts');
  assert.ok(!/from ['"](?:openai|anthropic)/.test(add));
+});
+
+test('full runtime conversation compilation is valid for all six scenarios and locales',()=>{
+ assert.equal(CONVERSATIONS.length,6);
+ assert.equal(new Set(CONVERSATIONS.map(c=>c.id)).size,6);
+ for(const scenario of CONVERSATIONS){
+  const compiled=compileConversation(scenario);
+  assert.equal(compiled.id,scenario.id);
+  for(const locale of ['es','en','pt','fr']){
+   const view=conversationView(scenario,[],locale,'guided');
+   assert.equal(view.contractVersion,1);
+   assert.equal(view.conversation,scenario.id);
+   assert.equal(view.evidenceClass,'simulation');
+   assert.ok(view.current);
+  }
+ }
 });
