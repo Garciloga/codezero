@@ -67,3 +67,11 @@ test('training campaign cron atomically claims, fences completion and recovers a
  assert.ok(api.includes("eq('state','scheduled')")); // in-flight claims cannot be cancelled or rescheduled
  assert.ok(api.includes("if(action==='cancel')"));
 });
+
+test('campaign scheduling and processing states show accurate ES/EN/PT/FR labels',()=>{
+ const ui=read('app/teams/[organizationId]/training-campaigns/page.tsx');
+ for(const word of ['const campaignUi={','es:{heading:','en:{heading:','pt:{heading:','fr:{heading:',
+ 'state:{draft:',"processing:'Procesando'","processing:'Processing'","processing:'Em processamento'","processing:'En cours de traitement'","{u.state[row.state as keyof typeof u.state]??row.state}","{u.intro}","{u.submit}","{u.cancel}"])
+  assert.ok(ui.includes(word),word);
+ assert.ok(!ui.includes('Não são enviados e-mails'));
+});
