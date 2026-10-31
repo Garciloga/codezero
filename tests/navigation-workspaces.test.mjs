@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {availableWorkspaces,permittedWorkspace,navigationForWorkspace,workspaceFromRoute} from '../lib/navigation-workspaces.ts';
 
 const org='11111111-1111-4111-8111-111111111111';
@@ -91,4 +92,23 @@ test('route attribution and fallback are safe for direct deep links',()=>{
  assert.equal(workspaceFromRoute('/teams/'+org+'/progress'),'team');
  assert.equal(workspaceFromRoute('/pasaporte'),null);
  assert.equal(permittedWorkspace('platform',availableWorkspaces(config('learner'))),'personal');
+});
+
+test('production support menu reaches an existing owner-authorized inbox; sandbox-only operator desk remains isolated',()=>{
+ const c=config('owner',{operatorRole:'owner'});
+ const platform=menu(c,'platform');
+ assert.ok(platform.some(([label,href])=>label==='Soporte y tickets' && href==='/admin#support-tickets'));
+ const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+ const admin=read('app/admin/page.tsx');
+ const operator=read('app/admin/support/page.tsx');
+ const detail=read('app/admin/support/[id]/page.tsx');
+ const prodAction=read('app/api/admin/support/tickets/update/route.ts');
+ assert.match(admin,/id="support-tickets"/);
+ assert.match(admin,/!supportOpsDraftEnabled/);
+ assert.match(admin,/href="\/admin\/support"/); // Sandbox shortcut is separately guarded.
+ assert.match(operator,/if\(!enabled\(\)\) redirect\('\/admin#support-tickets'\)/);
+ assert.match(operator,/CODEZERO_ENVIRONMENT==='sandbox'&&process\.env\.GARCILOGA_SUPPORT_OPERATOR_DESK==='1'/);
+ assert.match(detail,/if\(!enabled\(\)\) notFound\(\)/);
+ assert.match(prodAction,/requireAdmin\(user\.id\)/);
+ assert.match(prodAction,/mutate_support_ticket/);
 });
