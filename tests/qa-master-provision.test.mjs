@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {QA_REF,QA_URL,QA_ROLES,verifyQATarget,makeRunId,qaIdentity,validateManifest,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
 
-function fakeAdmin({failAt=null,pretendAuthDeleted=false,pretendOrgDeleted=false}={}){
- const state={accounts:[],organizations:[],memberships:[],revoked:[],rebuild:[]};
+function fakeAdmin({failAt=null,pretendAuthDeleted=false,pretendOrgDeleted=false,pretendProfileDeleted=false}={}){
+ const state={accounts:[],profiles:[],organizations:[],memberships:[],revoked:[],rebuild:[]};
  const res=data=>({data,error:null});
  let opCount=0;
  const fail=kind=>{if(++opCount===failAt)throw Error('QA_MOCK_'+kind+'_FAILURE');};
@@ -17,11 +17,14 @@ function fakeAdmin({failAt=null,pretendAuthDeleted=false,pretendOrgDeleted=false
     assert.ok(password.length>=40);const user={id:randomUUID(),email};
     state.accounts.push(user);return res({user});
    },
-   async deleteUser(id){state.revoked.push(id);if(!pretendAuthDeleted)state.accounts=state.accounts.filter(x=>x.id!==id);return res({});},
+   async deleteUser(id){state.revoked.push(id);if(!pretendAuthDeleted){state.accounts=state.accounts.filter(x=>x.id!==id);if(!pretendProfileDeleted)state.profiles=state.profiles.filter(x=>x.id!==id);}return res({});},
    async getUserById(id){const user=state.accounts.find(x=>x.id===id);return user?res({user}):{data:{user:null},error:{status:404}};}
   }},
   from(table){
-   if(table==='profiles')return {async upsert(row){fail('PROFILE');assert.equal(row.status,'active');return res([row]);}};
+   if(table==='profiles')return {
+    async upsert(row){fail('PROFILE');assert.equal(row.status,'active');state.profiles.push(row);return res([row]);},
+    select(){return {eq(key,id){return {async maybeSingle(){return res(state.profiles.find(x=>x.id===id)??null);}}}}}
+   };
    if(table==='organizations')return {
     insert(row){return {async select(){fail('ORG');const id=randomUUID();state.organizations.push({...row,id});return res([{id}]);}}},
     delete(){return {eq(key,id){return {async eq(name,val){if(!pretendOrgDeleted)state.organizations=state.organizations.filter(x=>x.id!==id||x.name!==val);return res({});}}}}},
@@ -118,4 +121,14 @@ test('a setup error with unverified rollback blocks QA rather than hiding orphan
   /QA_PARTIAL_TEARDOWN_UNVERIFIED/
  );
  assert.ok(state.accounts.length>0); // mock deliberately simulates missing deletes
+});
+
+test('cleanup blocks certification when a QA profile survives successful Auth deletion',async()=>{
+ const {admin,state}=fakeAdmin({pretendProfileDeleted:true});
+ const manifest=await provisionFixture(admin,{runId:'20261031-12345abcde'});
+ const outcome=await cleanupFixture(admin,manifest);
+ assert.equal(state.accounts.length,0);
+ assert.ok(state.profiles.length>0);
+ assert.equal(outcome.ok,false);
+ assert.ok(outcome.failures.includes('PROFILE_STILL_PRESENT_OR_UNVERIFIED'));
 });
