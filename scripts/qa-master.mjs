@@ -48,7 +48,10 @@ const runUnit=m=>{
 };
 const target=validatedQAPreview(env,{sha,clean:!dirty});
 const sessionFor=role=>{
- const file=env['GARCILOGA_QA_STATE_'+role.toUpperCase()];
+ const runId=env.GARCILOGA_QA_RUN_ID;
+ const autoFile=env.GARCILOGA_QA_PRIVATE_DIR&&/^\d{8}-[0-9a-f]{10}$/.test(runId??'')
+  ?resolve(env.GARCILOGA_QA_PRIVATE_DIR,'nara-qa-'+runId+'-'+role+'.json'):null;
+ const file=env['GARCILOGA_QA_STATE_'+role.toUpperCase()]||autoFile;
  if(!verifyPrivateFileTarget(file,root)||!file.endsWith('.json'))return null;
  try{if(!statSync(file).isFile())return null;}catch{return null;}
  return file;
