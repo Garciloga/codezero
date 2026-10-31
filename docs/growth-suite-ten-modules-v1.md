@@ -57,3 +57,35 @@ Ningún cambio de esquema ni ejecución SQL productiva en este incremento: se us
 
 ### Pendientes para declarar los diez completos
 QA aplicando la migración y verificando RLS con distintos usuarios y organizaciones; E2E de los nuevos formularios; edición bilateral de GrowthPlan con historial y revisiones firmadas; pruebas end-to-end de Academia, Conversation Lab, Onboarding, Learning ROI y Career Mobility con evidencias auténticas; correo programado sujeto a consentimiento del destinatario y proveedor autenticado. **No afirmar cierre del alcance sin estas evidencias.**
+
+## Integración avanzada: pruebas en QA y alcance actualizado (31/10/2026)
+
+### Funciones nuevas verificadas en código, sin despliegue productivo
+- **GrowthPlan 90 días** ahora tiene propuestas persistidas con aceptación/comentarios y trece registros semanales privados (`suite_growth_checkins`), texto y próximos pasos; cada registro solo se comparte con la jefatura mediante consentimiento explícito. `/plan-90` guarda con el usuario y `/teams/[organizationId]/growth-plan` lee únicamente los registros que se compartieron.
+- **Conversation Lab** agrega tres casos originales en cuatro idiomas: negociación de contrato, cliente molesto/escalamiento y conflicto de liderazgo; en total seis simulaciones en el motor causal de Prisma. No equivalen a certificaciones. Prueba de compilación real del catálogo integrada en `tests/growth-suite-conversations.test.mjs`.
+- **MentorMatch**: perfil de intereses e idioma opcional y revocable, búsqueda interna autorizada, propuesta humana con aceptación bilateral existente.
+- **One-on-One**: reuniones privadas con propuesta, confirmación por invitado, acuerdos escritos por responsable y cierre aceptado por empleado; guardas de versión, estado y línea de reporte.
+- **ProjectProof**: asignación, entrega, feedback de revisión y aprobación interna de proyectos, sin publicación automática.
+- **Training Campaigns**: programación UTC de avisos internos, revalidación de asignación/membresía al ejecutar, cancelación y correo opt-in mediante la infraestructura de `notification_email_outbox` existente. Envíos externos requieren `CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH=1`, además de las banderas existentes de email y el modo del proveedor; todo permanece desactivado salvo aprobación explícita.
+
+### Migraciones realmente aplicadas únicamente en Supabase QA
+- `20261103150000_growth_suite_advanced_workflows.sql`: tablas base del conjunto avanzado con RLS.
+- `20261103150100_growth_suite_advanced_permission_hardening.sql`: elimina privilegios heredados (`TRUNCATE`, `TRIGGER`, etc.) de roles públicos/autenticados. Verificado mediante `information_schema.table_privileges`, donde mentoría tiene SELECT/INSERT/UPDATE/DELETE bajo RLS y las demás tablas solo SELECT.
+- `20261103150200_growth_suite_weekly_checkins.sql`: seguimiento semanal propio con compartición optativa.
+- El QA carecía de los contratos de planes originalmente presentes en producción; se restauró en QA exclusivamente el fragmento de esquema/RPC del fichero histórico `20261008212753_learning_growth_and_notices.sql` (no las notificaciones ni el resto del SQL de esa migración).
+
+### Evidencia QA realizada
+- Las cuatro tablas avanzadas tuvieron lectura con rol autenticado simulado y autorización de la organización, dentro de una transacción con `ROLLBACK`: datos propios 1/1/1/1 y datos de otra empresa 0/0/0/0; no quedó ninguna fila de prueba.
+- MentorMatch permitió insertar un perfil consentido con autenticación y RLS; el registro fue revertido.
+- GrowthPlan semanal permitió escritura solo del titular y rechazó lectura cruzada entre organizaciones. Todas las escrituras de prueba se revirtieron.
+- Asesor de seguridad de Supabase QA no reportó hallazgos en las nuevas tablas `suite_*` revisadas; persisten lints anteriores sin relación al conjunto.
+- No se ejecutaron correos reales, nuevos pagos ni mutaciones en producción.
+
+### Puertas que faltan para publicación y cierre completo
+1. Build Preview final `READY` y pruebas de todas las nuevas conversaciones con motor canónico.
+2. Pruebas E2E autenticadas de cada flujo sobre QA con perfiles owner, manager, learner y outsider, inclusive cambios concurrentes y revocaciones.
+3. Revisión funcional integral de los motores existentes de Academia Corporativa, Onboarding, Learning ROI y Career Mobility (ya presentes, no reconstruidos), confirmando criterios originales con una empresa cliente.
+4. Verificar cron real, cuotas de proveedor, salidas de correo, opt-out, fallos y recuperación antes de habilitar campañas.
+5. Aplicar migraciones a producción solo con aprobación posterior, control de rollback y bandera avanzada inicial apagada.
+6. Corregir las partes de GrowthPlan que dependan de edición/replanificación formal y de permisos bilingües antes de declararlo 100 %.
+Estas puertas son necesarias para considerar los **diez módulos terminados y listos para Zona de abordaje**, no solo desarrollados.
