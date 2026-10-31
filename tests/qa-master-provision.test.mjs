@@ -110,3 +110,12 @@ test('cleanup never reports PASS when an organization deletion is acknowledged b
  assert.equal(outcome.ok,false);
  assert.ok(outcome.failures.includes('ORGANIZATION_STILL_PRESENT_OR_UNVERIFIED'));
 });
+
+test('a setup error with unverified rollback blocks QA rather than hiding orphan accounts',async()=>{
+ const {admin,state}=fakeAdmin({failAt:8,pretendAuthDeleted:true});
+ await assert.rejects(
+  provisionFixture(admin,{runId:'20261031-2468abcdef'}),
+  /QA_PARTIAL_TEARDOWN_UNVERIFIED/
+ );
+ assert.ok(state.accounts.length>0); // mock deliberately simulates missing deletes
+});
