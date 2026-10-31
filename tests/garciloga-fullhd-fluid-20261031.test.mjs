@@ -13,7 +13,7 @@ test('Full HD and fluency layer loads last without disturbing Android header fix
  assert.ok(android>=0 && fullhd>android);
  assert.equal((css.match(/\{/g)??[]).length,(css.match(/\}/g)??[]).length);
  assert.match(css,/html\[data-design="vivo"\]/);
- assert.doesNotMatch(css,/1920px|1080px|image-rendering:\s*pixelated|transition:\s*all|will-change:/);
+ assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g,''),/1920px|1080px|image-rendering:\s*pixelated|transition:\s*all|will-change:/);
 });
 
 test('theme colors, fine typography, keyboard focus and vector charts are responsive',()=>{
