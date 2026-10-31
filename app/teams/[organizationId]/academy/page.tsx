@@ -17,13 +17,13 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
  const [membership,company,academy,items,editor]=await Promise.all([
   session.supabase.from('organization_memberships').select('learning_position_key,member_kind').eq('organization_id',org).eq('user_id',session.user.id).eq('active',true).maybeSingle(),
   session.supabase.from('organizations').select('name,logo_version,cover_version').eq('id',org).eq('active',true).maybeSingle(),
-  session.supabase.from('organization_academies').select('title,welcome,accent').eq('organization_id',org).maybeSingle(),
+  session.supabase.from('organization_academies').select('title,welcome,accent,published').eq('organization_id',org).maybeSingle(),
   session.supabase.from('organization_academy_items').select('id,section,kind,activity_id,title,body,url,positions,audience,position').eq('organization_id',org).order('position'),
   academyEditor(org),
  ]);
  if(membership.error||!membership.data||company.error||!company.data||academy.error||items.error)notFound();
  const visible=itemsForMember((items.data??[]) as {id:string;section:string;kind:string;activity_id:number|null;title:string;body:string|null;url:string|null;positions:string[];audience:string}[],membership.data.learning_position_key,membership.data.member_kind==='partner'?'partner':'employee');
- const advanced=growthAdvancedEnabled()&&Boolean(academy.data);
+ const advanced=growthAdvancedEnabled()&&academy.data?.published===true;
  const marked=advanced?await session.supabase.from('suite_academy_read_progress')
   .select('item_id').eq('organization_id',org).eq('user_id',session.user.id).limit(250):null;
  if(marked?.error)throw Error('ACADEMY_PROGRESS_UNAVAILABLE');
@@ -45,7 +45,7 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
   <p><span className="pill">{company.data.name} · con Garciloga</span>{membership.data.member_kind==='partner'&&<> <span className="pill">Academia de partners</span></>}</p>
   {company.data.logo_version&&<img src={`/api/company/${org}/brand?kind=logo&v=${company.data.logo_version}`} alt={company.data.name} width={64} height={64} decoding="async" style={{objectFit:'contain'}}/>}
   {advanced&&<section className="card" aria-label={t.progress} style={{marginTop:16}}>
-   <h2>{t.progress}: {viewed.size}/{visible.length} · {progress}%</h2>
+   <h2>{t.progress}: {visible.filter(i=>viewed.has(i.id)).length}/{visible.length} · {progress}%</h2>
    <progress max={visible.length||1} value={visible.filter(i=>viewed.has(i.id)).length} style={{width:'100%'}}/>
    <p className="muted">{t.note}</p>
    {q.progress&&<p role="status">{t.saved}</p>}
