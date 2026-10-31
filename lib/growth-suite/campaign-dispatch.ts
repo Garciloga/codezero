@@ -6,13 +6,14 @@ import {notificationEmailEnabled} from '../notification-email-policy.mjs';
 /** Idempotent daily in-app reminders. Independent opt-out enforced by notify_in_app.
  * Email is enqueued only behind a separate explicit approval flag and the existing consent gate; never contacts revoked assignments.
  */
-export async function dispatchDueTrainingCampaigns(now=new Date()){
+export async function dispatchDueTrainingCampaigns(){
  if(!growthAdvancedEnabled())return {checked:0,dispatched:0,notices:0,emailsQueued:0,disabled:true};
  const admin=createAdminSupabase();
- const due=await admin.from('suite_training_campaigns')
-  .select('id,organization_id,created_by,course_id,title,recipient_ids,starts_at,due_at,state')
-  .eq('state','scheduled').lte('starts_at',now.toISOString()).order('starts_at',{ascending:true}).limit(15);
- if(due.error)throw Error('CAMPAIGN_READ_FAILED');
+ // Atomically claim a bounded batch before any external side effect. Two cron workers
+ // must never process the same scheduled campaign concurrently. Expired claims can
+ // be recovered after 15 minutes; in-app and email outbox keys stay idempotent.
+ const due=await admin.rpc('claim_suite_training_campaigns',{p_limit:15});
+ if(due.error||!Array.isArray(due.data))throw Error('CAMPAIGN_CLAIM_FAILED');
  let count=0,notices=0,emailsQueued=0;
  for(const item of due.data??[]){
   const ids=[...new Set((item.recipient_ids??[]) as string[])].slice(0,50);
@@ -56,7 +57,8 @@ export async function dispatchDueTrainingCampaigns(now=new Date()){
    if(recorded.error)throw Error('CAMPAIGN_RESULTS_WRITE_FAILED');
   }
   const updated=await admin.from('suite_training_campaigns').update({state:'dispatched',dispatched_at:new Date().toISOString(),updated_at:new Date().toISOString()})
-   .eq('id',item.id).eq('state','scheduled').select('id').maybeSingle();
+   .eq('id',item.id).eq('state','processing')
+   .eq('processing_started_at',item.processing_started_at).select('id').maybeSingle();
   if(updated.error)throw Error('CAMPAIGN_WRITE_FAILED');
   if(updated.data)count++;
  }
