@@ -1,0 +1,16 @@
+.panel{--m-ink:var(--user-text,var(--vivo-text));--m-paper:var(--user-surface,var(--vivo-surface));--m-muted:var(--user-muted,var(--vivo-muted));--m-accent:var(--user-accent,var(--vivo-primary));padding:clamp(18px,2.4vw,27px);border:1px solid color-mix(in srgb,var(--m-accent) 28%,transparent);border-radius:22px;background:radial-gradient(circle at 95% 5%,color-mix(in srgb,var(--m-accent) 15%,transparent),transparent 55%),var(--m-paper);color:var(--m-ink)}
+.header p,.next p{font-size:.7rem;font-weight:800;letter-spacing:.1em;color:var(--m-accent);text-transform:uppercase;margin:0 0 7px}
+.header h2{font-size:clamp(1.2rem,2vw,1.5rem);margin:0 0 18px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metrics>div{display:grid;gap:5px;border:1px solid color-mix(in srgb,var(--m-ink) 13%,transparent);border-radius:14px;background:var(--m-paper);padding:14px;min-width:0}
+.metrics strong{font-size:clamp(1.4rem,2.7vw,2rem);font-variant-numeric:tabular-nums}
+.metrics small{font-size:.8rem;color:var(--m-muted)}
+.metrics span{font-size:.78rem;color:var(--m-muted);line-height:1.4}
+.next{margin-top:17px;padding:17px;border:1px solid color-mix(in srgb,var(--m-accent) 30%,transparent);border-radius:16px;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}
+.next>div{display:grid;gap:7px;min-width:0;flex:1}.next h3{margin:0;font-size:1.05rem}.next span{color:var(--m-muted);font-size:.85rem;line-height:1.5}
+.next a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:var(--m-accent);color:var(--user-accent-foreground,#fff);padding:11px 16px;border-radius:12px;text-decoration:none;font-weight:750;font-size:.87rem}
+.notice{margin:15px 0 0;color:var(--m-muted);font-size:.78rem;line-height:1.6}
+.panel a:focus-visible{outline:3px solid var(--m-ink);outline-offset:3px}
+@media(max-width:720px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.next a{width:100%}}
+@media(prefers-reduced-motion:reduce){.panel *{transition:none!important;animation:none!important}}
+@media(forced-colors:active){.panel,.metrics>div,.next{border:1px solid CanvasText}}

@@ -95,6 +95,7 @@ export default async function Inicio({searchParams}: PageProps) {
   if (view === 'alumno') {
     const insightPromise=loadHomeInsights(orgId,'self',[{user_id:user.id,display_name:firstName,learning_position_key:null}],filters);
     const data=await studentData(user.id, orgId, firstName, hello, dateLabel);
+    data.canViewTeam=views.includes('manager');
     content=<StudentHome translate={translate} data={data} userId={user.id} evidence={<Suspense fallback={<p role="status">Cargando tus herramientas de desarrollo…</p>}><StudentInsightPanel insightPromise={insightPromise} data={data} userId={user.id} filters={filters} base={base} locale={pageLocale}/></Suspense>}/>;
   } else if (view === 'manager' && orgId) {
     const team = await optional(() => organizationView(orgId, ['owner', 'admin', 'manager', 'supervisor']), null);
@@ -106,7 +107,7 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
     content = team ? (
-      <OrbitTeamHome name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={people} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <OrbitTeamHome locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={people} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
       <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'empresa' && orgId) {
@@ -129,7 +130,7 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <OrbitTeamHome name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={insight?toTeamPeople(team.people,insight):[]} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <OrbitTeamHome locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={insight?toTeamPeople(team.people,insight):[]} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
       <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'admin') {
@@ -137,7 +138,7 @@ export default async function Inicio({searchParams}: PageProps) {
       await requireAdmin(user.id);
       return true;
     }, false);
-    content = allowed ? <OrbitPlatformHome data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
+    content = allowed ? <OrbitPlatformHome locale={pageLocale} data={await platformData(firstName, hello, platformRole === 'owner')}/> : null;
   }
 
   return (

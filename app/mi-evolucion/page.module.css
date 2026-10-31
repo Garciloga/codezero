@@ -36,3 +36,28 @@
 @media (prefers-reduced-motion:no-preference){.month details{transition:border-color .2s ease}.month details:hover{border-color:var(--ev-accent)}}
 .shareForm{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .shareForm select,.shareForm button,.changes button{min-height:44px;border-radius:10px;padding:0 12px}
+
+
+/* Mi Evolución V2: bounded, accessible month-by-month evidence dashboard. */
+.graph{display:grid;gap:16px;min-width:0;background:var(--ev-card);border:1px solid var(--ev-line);border-radius:20px;padding:clamp(17px,2.4vw,26px);color:var(--ev-ink)}
+.graphHead{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.graphHead h2{font-family:Outfit,Inter,system-ui,sans-serif;font-size:clamp(1.15rem,2vw,1.4rem);margin:5px 0 0;color:var(--ev-ink)}
+.graphHead strong{font-size:2rem;font-variant-numeric:tabular-nums;color:var(--ev-ink)}
+.graphHead strong small{font-size:.8rem;color:var(--ev-muted)}
+.graphMonths{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+.graphMonth{display:grid;gap:9px;min-width:0;padding:12px;border:1px solid var(--ev-line);border-radius:14px;background:color-mix(in srgb,var(--ev-ink) 3%,var(--ev-card))}
+.graphMonth strong{font-size:.75rem;line-height:1.3;text-transform:capitalize;overflow-wrap:anywhere}
+.graphMonth small{color:var(--ev-muted);font-size:.71rem;line-height:1.4}
+.graphTrack{height:11px;border-radius:20px;overflow:hidden;background:color-mix(in srgb,var(--ev-ink) 13%,var(--ev-card))}
+.graphTrack span{height:100%;display:block;background:var(--ev-accent);border-radius:20px;max-width:100%}
+.graphLegend{display:flex;gap:12px 24px;flex-wrap:wrap;font-size:.84rem;color:var(--ev-muted)}
+.graphLegend b{font-variant-numeric:tabular-nums;color:var(--ev-ink)}
+.focusList{list-style:none;display:grid;gap:10px;padding:0;margin:0}
+.focusList li{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px;border:1px solid var(--ev-line);border-radius:12px}
+.focusList strong{font-size:.9rem}.focusList span{font-size:.8rem;color:var(--ev-muted)}
+.focusActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.secondaryLink{color:var(--ev-ink);font-size:.88rem;min-height:44px;display:inline-flex;align-items:center}
+.page :is(a,button,summary):focus-visible{outline:3px solid var(--ev-accent);outline-offset:3px}
+@media(max-width:1000px){.graphMonths{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:660px){.graphMonths{grid-template-columns:repeat(2,minmax(0,1fr))}.focusActions a{width:100%;justify-content:center}.graph{padding:16px}}
+@media(forced-colors:active){.graph,.graphMonth{border:1px solid CanvasText}.graphTrack span{background:Highlight}}
