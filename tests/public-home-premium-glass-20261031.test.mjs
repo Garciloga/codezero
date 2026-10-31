@@ -1,0 +1,52 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const page=read('app/(public)/page.tsx');
+const landing=read('app/components/public-mobile-landing.tsx');
+const css=read('app/(public)/orbit-x-mobile-home.css');
+const launch=read('app/(public)/launch.css');
+const header=read('app/components/public-header.tsx');
+
+test('the public root / is styled, not the private /inicio dashboard',()=>{
+ assert.match(page,/PublicMobileLanding counts=\{counts\}/);
+ assert.match(landing,/g26-mobile-glass-journey/);
+ assert.match(css,/PUBLIC ROOT · Premium Glass/);
+ assert.match(launch,/Public \/ Inicio Premium Glass/);
+ assert.doesNotMatch(page,/data-premium-glass="inicio"/);
+});
+test('the mobile hero has actual capability copy with no invented metrics',()=>{
+ for(const term of ['Aprende','Decide','Evoluciona','consecuencias simuladas','g26-mobile-glass-journey']){
+  assert.ok(landing.includes(term),term);
+ }
+ assert.match(landing,/counts\?\.levels/);
+ assert.match(landing,/counts\?\.lessons/);
+ assert.match(landing,/El progreso real se muestra al iniciar sesión/);
+ assert.doesNotMatch(landing,/72%|87%|78%|Math\.random\(/);
+});
+test('the public mobile menu stays accessible and no longer fills the viewport',()=>{
+ assert.match(header,/<details ref=\{mobileMenu\}/);
+ assert.match(header,/closeMenu\(\)/);
+ assert.match(css,/\.public-mobile-menu\[open\]>.public-nav/);
+ assert.match(css,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(css,/max-height:min\(62dvh,500px\)/);
+ assert.match(css,/min-height:48px/);
+ assert.match(css,/max-width:calc\(100vw - 24px\)/);
+ assert.match(css,/overflow-y:auto/);
+ assert.match(css,/backdrop-filter:blur\(18px\)/);
+ for(const name of ['Sobre Garciloga','Cómo funciona','Programas','La ruta','Para empresas','Buscar trabajo','Precios','Descargas','Próximamente']){
+  assert.ok(header.includes(name),name);
+ }
+});
+test('glass effects remain legible for Android touch, both themes, high contrast and motion',()=>{
+ assert.match(css,/--g26-glass:color-mix/);
+ assert.match(css,/color:var\(--g26-ink\)/);
+ assert.match(css,/color:#f6fff9/);
+ assert.match(css,/safe-area-inset-bottom/);
+ assert.match(css,/data-appearance="dark"/);
+ assert.match(css,/prefers-reduced-motion:reduce/);
+ assert.match(css,/prefers-contrast:more/);
+ assert.match(css,/forced-colors:active/);
+ assert.match(launch,/min-width:768px/);
+ assert.match(launch,/--public-glass-soft/);
+});

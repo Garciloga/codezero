@@ -296,3 +296,174 @@
 @media print{
   html[data-design="vivo"] .g26-mobile-bottom-nav{display:none !important}
 }
+
+
+/* PUBLIC ROOT · Premium Glass 2026-10-31.
+   User-supplied Android capture was / (public), not the private /inicio.
+   Keep the native safe areas, public links and actual catalogue numbers. */
+@media screen and (max-width:767px){
+ html[data-design="vivo"] .public-site .public-home:has(.g26-mobile-home){
+  background:
+   radial-gradient(ellipse at 95% 7%,color-mix(in srgb,#26bc8b 10%,transparent),transparent 42%),
+   radial-gradient(ellipse at -8% 30%,color-mix(in srgb,#3ccda2 8%,transparent),transparent 43%);
+ }
+ html[data-design="vivo"] .public-site .public-home .g26-mobile-home{
+  --g26-glass:color-mix(in srgb,var(--g26-surface) 80%,transparent);
+  --g26-glass-line:color-mix(in srgb,var(--g26-ink) 18%,transparent);
+  --g26-glass-shadow:0 12px 28px -24px color-mix(in srgb,var(--g26-ink) 55%,transparent),inset 0 1px 0 color-mix(in srgb,var(--g26-surface) 60%,transparent);
+  gap:clamp(15px,4vw,22px);
+ }
+ html[data-design="vivo"] .public-site .g26-mobile-hero{
+  gap:15px;padding:24px 19px 21px;border-radius:26px;
+  background:
+   radial-gradient(ellipse at 90% 7%,rgba(45,240,163,.3),transparent 55%),
+   radial-gradient(ellipse at 6% 100%,rgba(19,172,120,.25),transparent 58%),
+   linear-gradient(133deg,rgba(3,38,28,.97),rgba(6,69,49,.94) 67%,rgba(8,94,67,.94));
+  border:1px solid rgba(174,255,217,.37);
+  box-shadow:0 20px 47px -30px rgba(0,33,23,.77),inset 0 1px 0 rgba(232,255,244,.19);
+ }
+ html[data-design="vivo"] .public-site .g26-mobile-hero:before{
+  inset:-20% -15% 2% 36%;
+  background:radial-gradient(circle at 60% 42%,rgba(94,255,181,.31),transparent 65%);
+ }
+ html[data-design="vivo"] .g26-mobile-hero-copy{z-index:2;max-width:100%}
+ html[data-design="vivo"] .g26-mobile-hero h1{
+  font-size:clamp(1.9rem,7.5vw,2.55rem);
+  line-height:1.07;letter-spacing:-.042em;
+  text-wrap:balance;text-shadow:0 2px 17px rgba(0,19,13,.35);
+ }
+ html[data-design="vivo"] .g26-mobile-hero-copy>p{
+  max-width:36ch;color:#d7f7e7;
+  font-size:clamp(.88rem,3.5vw,.97rem);line-height:1.52;
+  margin-top:12px;
+ }
+ html[data-design="vivo"] .g26-mobile-hero-art{
+  inset:0 0 12% auto;width:37%;opacity:.5;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 55%);
+ }
+ html[data-design="vivo"] .g26-mobile-hero-mark{opacity:.17}
+ html[data-design="vivo"] .g26-mobile-glass-journey{
+  position:relative;z-index:2;display:grid;gap:12px;
+  min-width:0;padding:15px 14px;border-radius:19px;
+  border:1px solid rgba(202,255,229,.33);
+  background:linear-gradient(116deg,rgba(218,255,237,.19),rgba(105,224,178,.09) 80%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 9px 29px -25px rgba(0,0,0,.7);
+  -webkit-backdrop-filter:blur(14px) saturate(125%);
+  backdrop-filter:blur(14px) saturate(125%);
+  color:#f6fff9;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-top{
+  display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-title{
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.67rem;letter-spacing:.08em;font-weight:780;line-height:1.35;color:#e5fff0;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-title svg{color:#90f4bb;flex:none}
+ html[data-design="vivo"] .g26-mobile-journey-status{
+  display:inline-flex;align-items:center;padding:4px 8px;
+  border-radius:999px;background:rgba(123,250,181,.19);
+  font-size:.66rem;color:#e8fff2;font-weight:700;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-steps{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-steps>span{
+  display:grid;justify-items:center;align-content:center;gap:6px;
+  min-width:0;min-height:73px;padding:8px 4px;
+  border-radius:13px;border:1px solid rgba(198,255,226,.24);
+  background:rgba(0,50,36,.22);
+  text-align:center;font-size:.73rem;font-weight:730;color:#fff;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-steps svg{color:#86f8bd}
+ html[data-design="vivo"] .g26-mobile-glass-journey>p{font-size:.76rem;line-height:1.45;color:#d8f7e5}
+ html[data-design="vivo"] .g26-mobile-hero-actions{gap:10px}
+ html[data-design="vivo"] .g26-mobile-action{
+  min-height:48px;box-shadow:0 9px 18px -13px rgba(0,0,0,.65);
+  font-size:.9rem;border-radius:16px;
+ }
+ html[data-design="vivo"] .g26-mobile-action.primary{
+  background:#ff936f;color:#142c24;border-color:#ffad8e;
+  -webkit-text-fill-color:#142c24;
+ }
+ html[data-design="vivo"] .g26-mobile-action.secondary{
+  background:rgba(211,255,229,.1);color:#fff;border-color:rgba(223,255,235,.66);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
+ }
+ html[data-design="vivo"] .g26-mobile-trust-line{
+  display:flex;align-items:center;gap:9px;padding:3px 7px;
+  color:var(--g26-muted);font-size:.79rem;line-height:1.4;
+ }
+ html[data-design="vivo"] .g26-mobile-trust-line svg{color:var(--vivo-primary,#067953);flex:none}
+ html[data-design="vivo"] .g26-mobile-metrics{
+  border:1px solid var(--g26-glass-line);
+  background:var(--g26-glass);box-shadow:var(--g26-glass-shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ }
+ html[data-design="vivo"] .g26-mobile-feature{
+  border-color:var(--g26-glass-line);
+  background:var(--g26-glass);
+  box-shadow:var(--g26-glass-shadow);
+  -webkit-backdrop-filter:blur(11px);backdrop-filter:blur(11px);
+ }
+ html[data-design="vivo"] .g26-mobile-resume{
+  border-color:var(--g26-glass-line);border-radius:19px;
+  background:var(--g26-glass);box-shadow:var(--g26-glass-shadow);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ }
+ html[data-design="vivo"] .g26-mobile-bottom-nav{
+  background:color-mix(in srgb,var(--g26-surface) 75%,transparent);
+  border-top:1px solid var(--g26-glass-line);
+  -webkit-backdrop-filter:blur(19px) saturate(120%);backdrop-filter:blur(19px) saturate(120%);
+ }
+ /* Fix captured menu: 11 oversized rows were covering the public homepage.
+    Keep all links, but use a compact accessible two-column flyout on phones. */
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav{
+  position:absolute;top:calc(100% + 8px);right:0;left:auto;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+  width:min(346px,calc(100vw - 24px)) !important;max-width:calc(100vw - 24px);
+  max-height:min(62dvh,500px);overflow-y:auto;overscroll-behavior:contain;
+  padding:11px;
+  background:color-mix(in srgb,var(--vivo-surface) 87%,transparent);
+  color:var(--vivo-text);
+  border:1px solid color-mix(in srgb,var(--vivo-text) 24%,transparent);
+  border-radius:20px;box-shadow:0 18px 40px -25px rgba(0,23,17,.55);
+  -webkit-backdrop-filter:blur(18px) saturate(120%);backdrop-filter:blur(18px) saturate(120%);
+  z-index:110;
+ }
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav a{
+  min-width:0;min-height:48px;display:flex;align-items:center;
+  padding:10px;border-radius:12px;
+  background:color-mix(in srgb,var(--vivo-text) 4%,transparent);
+  color:var(--vivo-text);font-size:clamp(.77rem,3.2vw,.88rem);
+  font-weight:680;line-height:1.35;
+  overflow-wrap:break-word;white-space:normal;
+ }
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav a:hover{
+  background:color-mix(in srgb,var(--vivo-primary) 12%,var(--vivo-surface));
+ }
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu summary{
+  border-radius:15px;background:color-mix(in srgb,var(--vivo-surface) 80%,transparent);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--vivo-text) 8%,transparent);
+ }
+ html[data-design="vivo"] .public-site .public-header--orbit-home:has(.public-mobile-menu[open]) .public-header-inner{
+  isolation:isolate;
+ }
+}
+@media (max-width:380px){
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav{
+  width:min(326px,calc(100vw - 18px)) !important;max-width:calc(100vw - 18px);padding:8px;gap:5px;
+ }
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav a{font-size:.76rem;padding:8px;min-height:46px}
+}
+@media(prefers-reduced-motion:reduce),(prefers-reduced-data:reduce){
+ html[data-design="vivo"] .g26-mobile-glass-journey{transition:none;animation:none}
+}
+@media(prefers-contrast:more),(forced-colors:active){
+ html[data-design="vivo"] .g26-mobile-glass-journey,
+ html[data-design="vivo"] .public-site .public-header--orbit-home .public-mobile-menu[open]>.public-nav{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:Canvas;color:CanvasText;border-color:CanvasText;
+ }
+ html[data-design="vivo"] .g26-mobile-journey-steps>span{border-color:CanvasText}
+}
