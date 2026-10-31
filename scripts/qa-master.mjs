@@ -33,10 +33,13 @@ const report={schemaVersion:1,system:'Nara QA Master',mode:'per-module',source:{
 const runUnit=m=>{
  const r=spawnSync(process.execPath,['--experimental-strip-types','--test',...m.unit],{
  cwd:root,timeout:180000,encoding:'utf8',maxBuffer:128000,
- env:{...env,NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',
- SUPABASE_SECRET_KEY:'validation-placeholder',NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',CODEZERO_ENVIRONMENT:'sandbox',
- // Disallow accidental outbound production secrets in source tests.
- STRIPE_SECRET_KEY:'',SUPABASE_SERVICE_ROLE_KEY:'',SUPABASE_DB_URL:'',DATABASE_URL:''}
+ env:{...Object.fromEntries(Object.entries(env).filter(([key])=>
+  ['PATH','SYSTEMROOT','WINDIR','TEMP','TMP','HOME','USERPROFILE','COMSPEC','CI','NODE_OPTIONS'].includes(key.toUpperCase()))),
+ NEXT_PUBLIC_SUPABASE_URL:'http://127.0.0.1:5495',
+ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'validation-placeholder',
+ SUPABASE_SECRET_KEY:'validation-placeholder',
+ NEXT_PUBLIC_APP_URL:'http://127.0.0.1:3295',
+ CODEZERO_ENVIRONMENT:'sandbox'}
  });
  return {id:'unit-contracts',status:r.status===0?'PASS':r.error?.code==='ETIMEDOUT'?'BLOCKED':'FAIL',
   reason:r.status===0?'module unit/contract tests passed':r.error?.code??'MODULE_UNIT_TEST_FAILURE',count:m.unit.length};
