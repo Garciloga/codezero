@@ -73,3 +73,16 @@ test('Chromium host libraries use supported Amazon Linux package manager, not ap
  assert.doesNotMatch(src,/--with-deps chromium/);
  assert.match(src,/\{sudo:true\}/);
 });
+
+test('Sandbox OS is determined at runtime, supporting Ubuntu and Amazon Linux safely',()=>{
+ assert.match(src,/\. \/etc\/os-release; printf/);
+ assert.match(src,/host==='ubuntu'\|\|host==='debian'/);
+ assert.match(src,/\['amzn','fedora','rhel'\]\.includes\(host\)/);
+ assert.match(src,/npx playwright install-deps chromium/);
+ assert.match(src,/npx playwright install --only-shell chromium/);
+ assert.match(src,/UNSUPPORTED_CHROMIUM_HOST/);
+ const detect=src.indexOf("stage='HOST_IDENTIFICATION'");
+ const libs=src.indexOf("stage='CHROMIUM_DEPENDENCIES'");
+ const browser=src.indexOf("stage='CHROMIUM'");
+ assert.ok(detect>=0&&detect<libs&&libs<browser);
+});
