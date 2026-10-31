@@ -32,6 +32,25 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
 
  const advanced=growthAdvancedEnabled();
  const registered=advanced?await c.supabase.from('suite_training_campaigns').select('id,title,course_id,starts_at,due_at,state,recipient_ids,updated_at').eq('organization_id',org).order('starts_at',{ascending:false}).limit(100):null;
+ const ids=(registered?.data??[]).map(row=>row.id);
+ const results=advanced&&ids.length?await c.supabase.from('suite_training_campaign_results')
+  .select('campaign_id,decision,email_queued').eq('organization_id',org).in('campaign_id',ids).limit(5000):null;
+ if(results?.error)throw Error('CAMPAIGN_PROCESSING_REPORT_UNAVAILABLE');
+ const campaignOutcomes=(id:string)=>{
+  const rows=(results?.data??[]).filter(r=>r.campaign_id===id);
+  return {processed:rows.length,
+   internal:rows.filter(r=>r.decision==='internal_created').length,
+   notCreated:rows.filter(r=>r.decision==='not_created_or_suppressed').length,
+   ineligible:rows.filter(r=>r.decision==='not_eligible').length,
+   emailsQueued:rows.filter(r=>r.email_queued).length};
+ };
+ const reportCopy={
+ es:{processed:'Destinatarios procesados',internal:'Avisos internos creados',notCreated:'Avisos no creados o suprimidos',ineligible:'Asignación o membresía no válida',email:'Correos encolados (no entregados)',warning:'Estos datos describen la ejecución del sistema. No confirman que el destinatario leyó el aviso ni que un correo llegó.'},
+ en:{processed:'Recipients processed',internal:'In-app notices created',notCreated:'Not created or suppressed',ineligible:'No active assignment or membership',email:'Emails queued (not delivered)',warning:'These values describe processing, not whether someone read the notice or received an email.'},
+ pt:{processed:'Destinatários processados',internal:'Avisos internos criados',notCreated:'Não criados ou suprimidos',ineligible:'Atribuição ou vínculo inativo',email:'E-mails enfileirados (não entregues)',warning:'Estes números representam o processamento, não a leitura ou entrega de e-mails.'},
+ fr:{processed:'Destinataires traités',internal:'Avis créés dans l’application',notCreated:'Non créés ou supprimés',ineligible:'Affectation ou adhésion inactive',email:'E-mails en file (non livrés)',warning:'Ces chiffres décrivent le traitement, et non la lecture ou livraison des messages.'}
+ }[locale];
+
  const number=(v:number)=>new Intl.NumberFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale]).format(v);
  const total=rows.reduce((n,c)=>n+c.assigned,0),done=rows.reduce((n,c)=>n+c.completed,0),overdue=rows.reduce((n,c)=>n+c.overdue,0);
  return <main className={'wrap '+styles.page}>
@@ -55,6 +74,15 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
    {registered&&'error' in registered&&registered.error?<p role="alert">No se pudieron consultar las campañas.</p>:
     (registered&&'data' in registered&&registered.data?.length)?<ul className={styles.focus}>{registered.data.map(row=><li key={row.id}>
      <strong>{row.title} · {row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} destinatarios</small>
+     {row.state==='dispatched'&&<div style={{display:'grid',gap:3,marginTop:10}}>
+      <small>{reportCopy.processed}: {campaignOutcomes(row.id).processed}/{row.recipient_ids.length}</small>
+      <small>{reportCopy.internal}: {campaignOutcomes(row.id).internal}</small>
+      <small>{reportCopy.notCreated}: {campaignOutcomes(row.id).notCreated}</small>
+      <small>{reportCopy.ineligible}: {campaignOutcomes(row.id).ineligible}</small>
+      <small>{reportCopy.email}: {campaignOutcomes(row.id).emailsQueued}</small>
+      <p className={styles.muted}>{reportCopy.warning}</p>
+     </div>}
+
      {row.state==='scheduled'&&<form className={styles.form} action="/api/teams/training-campaigns" method="post">
       <input type="hidden" name="organization_id" value={org}/>
       <input type="hidden" name="campaign_id" value={row.id}/>
