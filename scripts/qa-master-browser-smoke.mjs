@@ -245,8 +245,25 @@ try{
  try{
   const learner=person('learner'),owner=person('owner');
   await visit(learner,'/profile');
-  const form=learner.page.locator('form[action="/api/auth/signout"]').first();
-  await form.getByRole('button',{name:'Cerrar sesión'}).click();
+  // VivoShell renders hidden mobile and desktop sign-out forms before main.
+  // Restrict the action to the visible profile form, not .first() globally.
+  logoutStage='FIND_PROFILE_SIGNOUT';
+  const form=learner.page.locator('main.profile-page form[action="/api/auth/signout"]');
+  if(await form.count()!==1)throw Error('PROFILE_SIGNOUT_FORM_MISSING');
+  await form.waitFor({state:'visible',timeout:15000});
+  const openButton=form.getByRole('button',{name:'Cerrar sesión'});
+  if(await openButton.count()!==1)throw Error('PROFILE_SIGNOUT_BUTTON_MISSING');
+  await openButton.waitFor({state:'visible',timeout:15000});
+  logoutStage='WAIT_SIGNOUT_HYDRATION';
+  await learner.page.waitForFunction(()=>{
+    const btn=document.querySelector('main.profile-page form[action="/api/auth/signout"] button[type="button"]');
+    return Boolean(btn)&&Object.keys(btn).some(key=>
+      key.startsWith('__reactProps')&&typeof btn[key]?.onClick==='function');
+  },null,{timeout:15000});
+  logoutStage='OPEN_CONFIRMATION';
+  await openButton.click();
+  logoutStage='CONFIRMATION_VISIBLE';
+  await form.getByRole('button',{name:'Sí, salir'}).waitFor({state:'visible',timeout:15000});
   logoutStage='SUBMIT_CONFIRMATION';
   const [post]=await Promise.all([
     learner.page.waitForResponse(r=>{
@@ -274,9 +291,14 @@ try{
  }catch(e){
   // Explicit allowlist: do not log raw exceptions, navigation URLs, tokens or
   // response bodies. Stage and HTTP status are sufficient for diagnosis.
-  const known=['SIGNOUT_FOREIGN_REDIRECT','SIGNED_OUT_SESSION_STILL_ACTIVE','OTHER_SESSION_INVALIDATED'];
+  const known=['SIGNOUT_FOREIGN_REDIRECT','SIGNED_OUT_SESSION_STILL_ACTIVE',
+    'OTHER_SESSION_INVALIDATED','PROFILE_SIGNOUT_FORM_MISSING','PROFILE_SIGNOUT_BUTTON_MISSING'];
   const reason=/^SIGNOUT_HTTP_[1-5][0-9]{2}$/.test(e?.message??'')?
-    e.message:known.includes(e?.message)?e.message:'LOGOUT_BROWSER_NAVIGATION_ERROR';
+    e.message:known.includes(e?.message)?e.message:
+    logoutStage==='WAIT_SIGNOUT_HYDRATION'?'SIGNOUT_HYDRATION_TIMEOUT':
+    logoutStage==='FIND_PROFILE_SIGNOUT'?'PROFILE_SIGNOUT_NOT_VISIBLE':
+    logoutStage==='CONFIRMATION_VISIBLE'?'SIGNOUT_CONFIRMATION_NOT_VISIBLE':
+    'LOGOUT_BROWSER_NAVIGATION_ERROR';
   console.warn('NARA_QA_LOGOUT_DIAGNOSTIC stage='+logoutStage+' code='+reason);
   record('logout-ui','FAIL',reason);
  }
