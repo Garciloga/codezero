@@ -14,6 +14,8 @@ const TOUCH_MOBILE_QUERY = '(max-width:900px), ((pointer:coarse) and (hover:none
 export default function SupportLauncher({contact, authenticated}:{contact:SupportContact; authenticated:boolean}) {
   const {locale}=useLanguage();
   const words=copy[locale]??copy.es;
+  // Keep the Nara launcher hidden until its explicit release flag is enabled.
+  const naraEnabled=process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
   const path=usePathname();
   const dialog=useRef<HTMLDialogElement>(null);
   const trigger=useRef<HTMLButtonElement>(null);
@@ -101,11 +103,11 @@ export default function SupportLauncher({contact, authenticated}:{contact:Suppor
       <p className="gx-support-intro" id="garciloga-support-intro">{words.intro}</p>
       <nav aria-label={words.title}>
         <div className="gx-support-main-actions">
-          <Link prefetch={false} href="/help#nara" className="gx-support-action" onClick={close}>
+          {naraEnabled && <Link prefetch={false} href="/help#nara" className="gx-support-action" onClick={close}>
             <span className="gx-support-action-icon" aria-hidden="true">✦</span>
             <span className="gx-support-action-copy"><strong>Nara</strong><small>{({es:'Asistente de ayuda guiada',en:'Guided support assistant',pt:'Assistente de suporte guiado',fr:'Assistante de support guidée'} as const)[locale] ?? 'Asistente de ayuda guiada'}</small></span>
             <span className="gx-support-action-arrow" aria-hidden="true">→</span>
-          </Link>
+          </Link>}
           <Link prefetch={false} href={authenticated?'/help/tickets':'/login?next=%2Fhelp%2Ftickets'} className="gx-support-action gx-support-action-primary" onClick={close}>
             <span className="gx-support-action-icon"><SupportIcon kind="ticket"/></span>
             <span className="gx-support-action-copy"><strong>{words.ticket}</strong><small>{words.ticketDetail}</small></span>

@@ -36,6 +36,11 @@ test('The user explicitly reviews and submits the ticket; drafts are ephemeral',
 });
 test('Nara is responsive, keyboard-visible and integrated into global support',()=>{
   assert.match(launcher,/href="\/help#nara"/);
+  // The unfinished Nara 0.2 UI must remain invisible unless explicitly opted in.
+  assert.match(help,/NEXT_PUBLIC_NARA_02_ENABLED === 'true'/);
+  assert.match(help,/\{naraEnabled && <NaraAssistant/);
+  assert.match(launcher,/NEXT_PUBLIC_NARA_02_ENABLED === 'true'/);
+  assert.match(launcher,/\{naraEnabled && <Link prefetch=\{false\} href="\/help#nara"/);
   assert.match(css,/@media\(max-width:600px\)/);
   assert.match(css,/:focus-visible/);
   assert.match(assistant,/aria-live="polite"/);
