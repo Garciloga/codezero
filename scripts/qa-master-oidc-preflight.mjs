@@ -6,7 +6,8 @@
 import {validatedQAPreview,verifyServerAttestation} from '../lib/qa-master/target.mjs';
 import {QA_URL,QA_REF} from '../lib/qa-master/provision.mjs';
 const e=process.env;
-if(e.GARCILOGA_QA_BROWSER_OIDC_PREFLIGHT!=='1'){
+const oneTime=process.argv.length===3&&process.argv[2]==='--qa-once';
+if(!oneTime&&e.GARCILOGA_QA_BROWSER_OIDC_PREFLIGHT!=='1'){
  console.log('NARA_QA_OIDC_PREFLIGHT SKIPPED · explicit opt-in required');
  process.exit(0);
 }
