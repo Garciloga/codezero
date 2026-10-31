@@ -29,6 +29,8 @@ const categories = [
 ];
 
 export default async function HelpPage({ searchParams }: PageProps) {
+  // Nara 0.2 is opt-in. Production keeps the existing FAQs and ticketing until release certification.
+  const naraEnabled = process.env.NEXT_PUBLIC_NARA_02_ENABLED === 'true';
   const { q = "", feedback } = await searchParams;
   const query = q.trim();
   const supabase = await createServerSupabase();
@@ -103,13 +105,13 @@ export default async function HelpPage({ searchParams }: PageProps) {
         {feedback === "1" && <p role="status"><b>Gracias. Tu respuesta nos ayuda a mejorar el Centro de ayuda.</b></p>}
       </section>
 
-      <NaraAssistant key={user?.id ?? 'anonymous'} userId={user?.id ?? null}
+      {naraEnabled && <NaraAssistant key={user?.id ?? 'anonymous'} userId={user?.id ?? null}
         ticketStatuses={recentTicketStatuses} ticketStatusesUnavailable={recentTicketStatusesUnavailable}
         career={user&&naraCareerEnabled()?{href:'/nara/desarrollo',support:naraCareerCopy(locale).modeSupport,development:naraCareerCopy(locale).modeCareer}:null}
         faqs={naraApprovedFaqs.map(faq => ({
         question:String(faq.question ?? ""), answer:String(faq.answer ?? ""),
         category:String(faq.category ?? ""), keywords:Array.isArray(faq.keywords) ? faq.keywords.filter((item): item is string => typeof item === "string") : []
-      })).concat(getNaraVerifiedSupportTopics())} />
+      })).concat(getNaraVerifiedSupportTopics())} />}
 
       {!query && (
         <section style={{marginTop:24}}>
