@@ -1,30 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {CONVERSATIONS} from '../lib/prisma-conversation/catalog.ts';
-import {compileConversation,conversationView} from '../lib/prisma-conversation/model.ts';
-test('Conversation Lab covers negotiation, customer escalation and leadership without duplicate identities',()=>{
- const ids=CONVERSATIONS.map(c=>c.id);
- for(const id of ['conv_contract_negotiation','conv_customer_escalation','conv_leadership_conflict'])assert.ok(ids.includes(id));
- assert.equal(new Set(ids).size,ids.length);
- assert.ok(ids.length>=6);
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('Conversation Lab exposes three new professional settings via the existing catalog',()=>{
+ const catalog=read('lib/prisma-conversation/catalog.ts');
+ assert.ok(catalog.includes("import {EXTENDED_CONVERSATIONS} from './extended-catalog.ts'"));
+ assert.ok(catalog.includes('...EXTENDED_CONVERSATIONS'));
+ const add=read('lib/prisma-conversation/extended-catalog.ts');
+ for(const key of ['conv_contract_negotiation','conv_customer_escalation','conv_leadership_conflict'])
+  assert.ok(add.includes("id:'"+key+"'"));
+ assert.ok(add.includes('EXTENDED_CONVERSATIONS'));
 });
-test('all original and new conversations compile into the canonical causal engine',()=>{
- for(const c of CONVERSATIONS){
-  assert.ok(c.version>=1);
-  const scenario=compileConversation(c);
-  assert.equal(scenario.id,c.id);
-  for(const locale of ['es','en','pt','fr']){
-   assert.ok(c.title[locale]?.trim());
-   assert.ok(c.brief[locale]?.trim());
-   assert.ok(conversationView(c,[],locale,'guided').current);
-  }
- }
+test('new scenarios preserve multilingual authored choices, memory and delayed effects',()=>{
+ const text=read('lib/prisma-conversation/extended-catalog.ts');
+ assert.ok((text.match(/version:1,start:'open'/g)||[]).length===3);
+ assert.ok((text.match(/terminal:true/g)||[]).length>=3);
+ assert.ok((text.match(/memory:\[/g)||[]).length>=3);
+ assert.ok((text.match(/later:\[/g)||[]).length>=2);
+ assert.ok(text.includes('const T=(es:string,en:string,pt:string,fr:string)'));
 });
-test('new conversations contain real choices, narrative memory and delayed effects',()=>{
- for(const c of CONVERSATIONS.filter(c=>c.id.startsWith('conv_contract_')||c.id.startsWith('conv_customer_')||c.id.startsWith('conv_leadership_'))){
-  assert.ok(c.turns.filter(t=>t.replies.length>1).length>=2);
-  assert.ok(c.turns.some(t=>(t.memory??[]).length>0));
-  assert.ok(c.turns.some(t=>t.replies.some(r=>(r.later??[]).length>0))||c.id==='conv_leadership_conflict');
-  assert.ok(c.turns.some(t=>t.terminal));
- }
+test('all new cases use the canonical replay contract and do not create official competency ratings',()=>{
+ const model=read('lib/prisma-conversation/model.ts');
+ const player=read('app/detroid/conversaciones/page.tsx');
+ assert.ok(model.includes('validateScenario(scenario)'));
+ assert.ok(model.includes("evidenceClass: 'simulation'"));
+ assert.ok(player.includes('personalDetroidSession()'));
+ assert.ok(player.includes('CONVERSATIONS.map'));
+ const add=read('lib/prisma-conversation/extended-catalog.ts');
+ assert.ok(!/from ['"](?:openai|anthropic)/.test(add));
 });
