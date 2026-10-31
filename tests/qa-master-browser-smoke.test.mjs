@@ -30,3 +30,28 @@ test('script parses without contacting protected Preview',()=>{
  const r=spawnSync(process.execPath,['--check',url.pathname],{encoding:'utf8',timeout:7000});
  assert.equal(r.status,0,r.stderr);
 });
+
+test('dedicated browser CI is manual/reviewer gated, uses least privilege and publishes no session secrets',()=>{
+ const y=readFileSync(new URL('../.github/workflows/nara-qa-master-browser.yml',import.meta.url),'utf8');
+ for(const marker of [
+  'workflow_dispatch:',
+  'types: [labeled]',
+  "github.event.label.name == 'nara-qa-e2e'",
+  "github.event.pull_request.head.repo.full_name == 'Garciloga/codezero'",
+  'environment:',
+  'name: qa-master',
+  'permissions:',
+  'contents: read',
+  'GARCILOGA_QA_SERVICE_ROLE_KEY',
+  'GARCILOGA_QA_PUBLISHABLE_KEY',
+  'GARCILOGA_QA_BROWSER_SHARE_TOKEN',
+  'npx playwright install --with-deps chromium',
+  'scripts/qa-master-browser-smoke.mjs',
+  'reports/qa-master/browser-evidence.json',
+  'persist-credentials: false'
+ ])assert.ok(y.includes(marker),marker);
+ assert.match(y,/actions\/checkout@[0-9a-f]{40}/);
+ assert.match(y,/actions\/setup-node@[0-9a-f]{40}/);
+ assert.match(y,/actions\/upload-artifact@[0-9a-f]{40}/);
+ assert.doesNotMatch(y,/pull_request_target:|secrets\.STRIPE_SECRET_KEY|garciloga\.com\/api|traces?\.zip|storageState\(/);
+});
