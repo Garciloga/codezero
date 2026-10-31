@@ -57,3 +57,13 @@ test('dedicated browser CI runs only from QA branch with opt-in commit, uses lea
  assert.match(y,/actions\/upload-artifact@[0-9a-f]{40}/);
  assert.doesNotMatch(y,/pull_request_target:|types: \[labeled\]|secrets\.STRIPE_SECRET_KEY|garciloga\.com\/api|traces?\.zip|storageState\(/);
 });
+
+test('browser login failures report only sanitized role, step and status; teardown waits for completed attempts',()=>{
+ assert.match(src,/NARA_QA_LOGIN_DIAGNOSTIC role=/);
+ assert.match(src,/BROWSER_INTERACTION_FAILURE/);
+ assert.match(src,/LOGIN_HTTP_/);
+ assert.match(src,/for\(const role of \['learner','manager','owner','outsider'\]\)people\.push\(await loggedIn\(role\)\)/);
+ assert.doesNotMatch(src,/Promise\.all\(\['learner','manager','owner','outsider'\]\.map\(loggedIn\)\)/);
+ assert.match(src,/await cleanupFixture\(admin,fixture\)/);
+ assert.doesNotMatch(src,/console\.(warn|log)\([^\n]*(?:account\.email|account\.password|e\.message)/);
+});
