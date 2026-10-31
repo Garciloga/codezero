@@ -94,13 +94,29 @@ try{
  await command('DEPENDENCY_INSTALL','npm',['install','--ignore-scripts','--no-audit','--no-fund',
   '--no-save','@playwright/test@1.62.1','@supabase/supabase-js@2.118.0'],
   {cwd:'/vercel/sandbox'});
+ stage='HOST_IDENTIFICATION';
+ // Vercel's public images can change. Detect the actual OS in the VM,
+ // do not assume Amazon Linux from an older Sandbox reference.
+ const probe=await sandbox.runCommand({cmd:'bash',args:[
+  '-lc','. /etc/os-release; printf "%s" "$ID"'
+ ]});
+ if(probe.exitCode!==0)throw Error('HOST_DETECTION_FAILED');
+ const host=(await probe.stdout()).trim();
  stage='CHROMIUM_DEPENDENCIES';
- // Vercel Sandbox runs Amazon Linux 2023, which uses dnf rather than apt.
- // Playwright's "--with-deps" uses Ubuntu/Debian package management.
- await command('CHROMIUM_LIBRARIES','dnf',['install','-y',
-  'alsa-lib','at-spi2-atk','atk','cairo','cups-libs','dbus-libs',
-  'libXcomposite','libXdamage','libXrandr','libxkbcommon',
-  'mesa-libgbm','nspr','nss','pango'],{sudo:true});
+ if(host==='ubuntu'||host==='debian'){
+  // Root installs apt libraries. Install Playwright's browser separately
+  // as the ordinary VM user to avoid a root-only browser cache.
+  await command('CHROMIUM_LIBRARIES','bash',
+   ['-lc','npx playwright install-deps chromium'],
+   {cwd:'/vercel/sandbox',sudo:true});
+ }else if(['amzn','fedora','rhel'].includes(host)){
+  await command('CHROMIUM_LIBRARIES','dnf',['install','-y',
+   'alsa-lib','at-spi2-atk','atk','cairo','cups-libs','dbus-libs',
+   'libXcomposite','libXdamage','libXrandr','libxkbcommon',
+   'mesa-libgbm','nspr','nss','pango'],{sudo:true});
+ }else{
+  throw Error('UNSUPPORTED_CHROMIUM_HOST');
+ }
  stage='CHROMIUM';
  await command('CHROMIUM_INSTALL','bash',['-lc','npx playwright install --only-shell chromium'],
   {cwd:'/vercel/sandbox'});
