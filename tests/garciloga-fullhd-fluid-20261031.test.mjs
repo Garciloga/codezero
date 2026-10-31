@@ -9,8 +9,9 @@ const motion=read('app/components/page-motion.tsx');
 
 test('Full HD and fluency layer loads last without disturbing Android header fixes',()=>{
  const android=layout.indexOf('android-header-shell-rescue-20261030.css');
- const fullhd=layout.indexOf('garciloga-fullhd-fluid-20261031.css');
- assert.ok(android>=0 && fullhd>android);
+ const fullhd=layout.indexOf('import "./garciloga-fullhd-fluid-20261031.css"');
+ // The global Full HD cascade was rolled back after screenshots exposed regressions.
+ assert.ok(android>=0 && fullhd===-1);
  assert.equal((css.match(/\{/g)??[]).length,(css.match(/\}/g)??[]).length);
  assert.match(css,/html\[data-design="vivo"\]/);
  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g,''),/1920px|1080px|image-rendering:\s*pixelated|transition:\s*all|will-change:/);
