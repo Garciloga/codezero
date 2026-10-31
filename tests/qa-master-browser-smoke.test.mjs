@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
+const src=readFileSync(new URL('../scripts/qa-master-browser-smoke.mjs',import.meta.url),'utf8');
+const url=new URL('../scripts/qa-master-browser-smoke.mjs',import.meta.url);
+test('the protected runner is inert in ordinary builds and production',()=>{
+ const r=spawnSync(process.execPath,[url.pathname],{encoding:'utf8',timeout:10000,env:{
+  PATH:process.env.PATH??'',VERCEL_ENV:'production',CODEZERO_ENVIRONMENT:'production',
+  NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'
+ }});
+ assert.equal(r.status,0,r.stderr);
+ assert.match(r.stdout,/SKIPPED/);
+ assert.doesNotMatch(r.stdout,/@example.invalid|sb_secret_/);
+});
+test('the real browser flow rejects cross-origin writes and requires two independently attested SHAs',()=>{
+ for(const expected of [
+  "env.VERCEL_ENV==='preview'","env.VERCEL_GIT_COMMIT_REF===branch",
+  "env.CODEZERO_ENVIRONMENT==='sandbox'","env.NEXT_PUBLIC_SUPABASE_URL===QA_URL",
+  "runnerSha!==targetSha","validatedQAPreview","verifyServerAttestation",
+  "admin.auth.admin.listUsers","provisionFixture(admin","cleanupFixture(admin",
+  "['/api/auth/login','/api/auth/signout']","url.origin!==target.origin",
+  "person('owner')","person('outsider')","person('manager')",
+  "'company-isolation-ui'","'login-ui'","'logout-ui'",
+  "result.certified=false","result.teardown=cleanup.ok?'PASS':'FAIL'"
+ ])assert.ok(src.includes(expected),expected);
+ assert.doesNotMatch(src,/https:\/\/garciloga\.com|STRIPE_SECRET_KEY|SUPABASE_SECRET_KEY\s*=\s*["']/);
+});
+test('script parses without contacting protected Preview',()=>{
+ const r=spawnSync(process.execPath,['--check',url.pathname],{encoding:'utf8',timeout:7000});
+ assert.equal(r.status,0,r.stderr);
+});
