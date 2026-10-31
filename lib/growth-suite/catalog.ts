@@ -1,4 +1,4 @@
-import {growthAdvancedEnabled} from './advanced-feature';
+import {growthAdvancedEnabled} from './advanced-feature.ts';
 export type SuiteLocale='es'|'en'|'pt'|'fr';
 export type SuiteId='growth-plan'|'academy'|'conversations'|'mentor-match'|'onboarding'|'one-on-one'|'learning-roi'|'project-proof'|'training-campaigns'|'career-mobility';
 export type SuiteStatus='available'|'restricted'|'inactive';
