@@ -85,6 +85,10 @@ try{
   const r=await sandbox.runCommand({cmd,args,...options});
   if(r.exitCode!==0)throw Error(id+'_FAILED');
  };
+ stage='WORKSPACE';
+ // New Vercel Sandboxes start in /vercel; an explicit cwd must exist
+ // before any install command is run. This is safe before credentials.
+ await command('WORKSPACE','mkdir',['-p','/vercel/sandbox/scripts','/vercel/sandbox/lib/qa-master']);
  stage='DEPENDENCIES';
  // No secrets have been routed to the VM. Only public packages can download.
  await command('DEPENDENCY_INSTALL','npm',['install','--ignore-scripts','--no-audit','--no-fund',
@@ -94,8 +98,7 @@ try{
  await command('CHROMIUM_INSTALL','bash',['-lc','npx playwright install --with-deps chromium'],
   {cwd:'/vercel/sandbox',sudo:true});
  stage='COPY_AUDITED_SOURCE';
- await sandbox.mkDir('scripts');
- await sandbox.mkDir('lib/qa-master');
+ // QA source is copied into the absolute workspace created above.
  const files=['scripts/qa-master-browser-smoke.mjs','lib/qa-master/provision.mjs',
   'lib/qa-master/target.mjs','lib/qa-master/catalog.mjs'];
  await sandbox.writeFiles(files.map(path=>({path,content:readFileSync(resolve(repo,path))})));
