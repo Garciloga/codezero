@@ -15,8 +15,8 @@ const KEYS=new Set(Object.keys(COMPETENCIES));
  * Missing evidence is not interpreted as bad performance or a low verified level.
  */
 export function proposeGrowthPlan90(skills:readonly GrowthSkill[],now=new Date(),hasRoleProfile=false):GrowthPlan{
- if(!validDate(now)||!Array.isArray(skills)||skills.length>10||new Set(skills.map(s=>s.key)).size!==skills.length||
-  skills.some(s=>!s||!KEYS.has(s.key)||s.name!==COMPETENCIES[s.key]||
+ if(!validDate(now)||!Array.isArray(skills)||skills.length>10||new Set(skills.map((s:GrowthSkill)=>s.key)).size!==skills.length||
+  skills.some((s:GrowthSkill)=>!s||!KEYS.has(s.key)||s.name!==COMPETENCIES[s.key]||
    !Number.isInteger(s.count)||s.count<0||!Number.isInteger(s.level)||s.level<0||s.level>4||
    (s.expected!==null&&(!Number.isInteger(s.expected)||s.expected<1||s.expected>4))))
    throw new Error('INVALID_GROWTH_INPUT');
