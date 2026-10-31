@@ -158,3 +158,5 @@ Para solicitar una ejecución antes de fusionar, colocar en el PR #385 la etique
 **Solución:** el workflow `.github/workflows/nara-qa-master-browser.yml` acepta push SOLO a la rama QA, y su job corre únicamente si el mensaje del commit contiene `[nara-qa-e2e]`, o si se despacha manualmente el workflow desde esa misma rama cuando GitHub lo permita. Ya no se activa con etiquetas de PR. Conserva `environment: qa-master`, restricciones de rama, permisos mínimos y aislamiento QA. No modificar los secretos ni aflojar reglas.
 
 **Para reactivar puntualmente:** un commit con `[nara-qa-e2e]` en el mensaje empuja a la rama permitida y solicita una ejecución. Los demás commits tienen el job SKIPPED. Evaluar el nuevo run en GitHub Actions por su SHA y solo informar PASS si la ejecución y el teardown están completos. Un run BLOCKED/FAIL no certifica el módulo.
+
+Ejecución específica de verificación solicitada por el propietario: el marcador de commit `[nara-qa-e2e]` activa solamente una ejecución del workflow en la rama QA, nunca un despliegue a producción. El resultado real se consulta en GitHub Actions y no se presupone aprobado.
