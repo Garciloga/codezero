@@ -1,7 +1,7 @@
 import {workspaceUser} from '../../../lib/workspace-server';
 import {isUuid,trustedWorkspaceMutation} from '../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../lib/growth-suite/advanced-feature';
-import {currentGrowthWeek,growthCheckinInput} from '../../../lib/growth-suite/weekly-checkins';
+import {currentGrowthWeek,growthCheckinInput,growthPlanAcceptedAt} from '../../../lib/growth-suite/weekly-checkins';
 import {consumeRateLimit} from '../../../lib/rate-limit';
 import {boundedForm} from '../../../lib/bounded-form';
 export async function POST(req:Request){
@@ -16,9 +16,9 @@ export async function POST(req:Request){
  if(!input)return new Response(null,{status:400});
  const member=await s.supabase.from('organization_memberships').select('active').eq('organization_id',org).eq('user_id',s.user.id).eq('active',true).maybeSingle();
  if(member.error||!member.data)return new Response(null,{status:403});
- const r=await s.supabase.from('learning_development_plans').select('id,organization_id,user_id,state,updated_at')
+ const r=await s.supabase.from('learning_development_plans').select('id,organization_id,user_id,state,history,updated_at,created_at')
   .eq('id',planId).eq('organization_id',org).eq('user_id',s.user.id).eq('state','accepted').maybeSingle();
- if(r.error||!r.data||week>currentGrowthWeek(r.data.updated_at))return new Response(null,{status:403});
+ if(r.error||!r.data||week>currentGrowthWeek(growthPlanAcceptedAt(r.data)))return new Response(null,{status:403});
  const saved=await s.supabase.from('suite_growth_checkins').upsert({
   organization_id:org,plan_id:planId,owner_id:s.user.id,week_number:week,...input,updated_at:new Date().toISOString()
  },{onConflict:'plan_id,week_number'});
