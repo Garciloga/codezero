@@ -208,7 +208,7 @@ export default async function Admin({ searchParams }: PageProps) {
       <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
       {operatorRole === "owner" && <p className="muted" style={{marginTop: 12, fontSize: "0.9rem"}}><a href="/admin/users/history">Consultar historial de cuentas eliminadas</a> · Disponible solo para el propietario.</p>}
 
-      {!supportOpsDraftEnabled&&<div className="card" style={{ marginTop: 18 }}>
+      {!supportOpsDraftEnabled&&<div id="support-tickets" className="card" style={{ marginTop: 18, scrollMarginTop: "8rem" }}>
         <span className="pill">GARCILOGA SUPPORT</span>
         <h2>Bandeja de soporte</h2>
         <p className="muted">Responde tickets, cambia prioridad y controla el estado desde el mismo panel.</p>
