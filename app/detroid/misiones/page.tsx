@@ -16,7 +16,7 @@ export default async function MissionsPage(){
  const {locale}=await localeContext(),t=missionCopy(locale),s=studioCopy(locale);
  return <main className={`wrap ${styles.page}`} lang={locale}>
   <header className={styles.hero}><p className={styles.eyebrow}>{s.eyebrow}</p><h1>{t.title}</h1><p>{t.intro}</p></header>
-  <MissionCollaboration organizations={context.organizations} copy={t} labels={{organization:s.organization,team:s.team,metricNames:s.metricNames}}/>
+  <MissionCollaboration locale={locale} organizations={context.organizations} copy={t} labels={{organization:s.organization,team:s.team,metricNames:s.metricNames}}/>
   <footer className={styles.footnote}><p>{t.privacy}</p><Link prefetch={false} href="/detroid/gestion">{s.openGestion}</Link></footer>
  </main>;
 }
