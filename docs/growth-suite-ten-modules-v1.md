@@ -158,3 +158,20 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - Prueba RLS con empleado autenticado y dos materiales sintéticos: material permitido marcado correctamente (1 registro); intento de marcar contenido reservado a partners rechazado (estado `blocked`). Todo dentro de `ROLLBACK`, sin datos persistidos.
 - Verificación adicional: `onboarding_state_v2(p_actor=id,p_user=id)` devolvió exactamente un registro de incorporación del propio usuario en el entorno QA de muestra.
 - Primer Preview del desarrollo de los cuatro módulos `dpl_ASPFAcvaZ9c4MuoqwAkCahDP8miY` confirmado READY sobre SHA `0051e801038181b4d72e185367fd294f27b8898e`, con prebuild, Next.js y TypeScript. Se requiere una Preview nueva del SHA final tras los ajustes de seguridad.
+
+## Continuación funcional: trazabilidad ProjectProof y Training Campaigns (31/10/2026)
+
+**ProjectProof — historial persistente de revisiones**
+- Migración nueva `20261103150900_growth_suite_project_history.sql` instalada **solo en Supabase QA**: columna `last_actor_id`, tabla `suite_enterprise_project_events` con RLS, y trigger transaccional `suite_project_audit`.
+- Cada creación y cambio con nueva `revision` genera, en la misma transacción, un evento con actor autenticado por API, estado anterior/posterior y copia de la evidencia y revisión. El cliente autenticado solo puede consultar el historial de proyectos ya visibles bajo la política existente; no tiene permisos de modificación del historial.
+- `/teams/[organizationId]/enterprise-projects` presenta la línea cronológica de revisiones y evidencias históricas en el proyecto propio o asignado por responsable autorizado.
+- QA: creación → evidencia entregada → cambios solicitados produjeron **3 eventos ordenados**, con dos instantáneas de evidencia conservadas. Prueba RLS con usuario titular **1 fila visible** y usuario de otra empresa **0**. Ambas pruebas `ROLLBACK`; cero registros QA persistidos.
+
+**Training Campaigns — resultados de procesamiento, no entrega**
+- Migración `20261103151000_growth_suite_campaign_results.sql` instalada **solo en Supabase QA**: tabla `suite_training_campaign_results` con un evento por destinatario y campaña, RLS de responsable autorizado y escritura solo desde backend de servicio.
+- El cron, bajo las condiciones de activación existentes, vuelve a verificar membresía y asignación del curso; registra `internal_created`, `not_created_or_suppressed`, `not_eligible` y si un correo fue **encolado**. No afirma entrega de correo ni lectura. Evita duplicar registros al reintentar.
+- `/teams/[organizationId]/training-campaigns` enseña totales agregados del procesamiento (ES/EN/PT/FR), sin exponer datos nominales de destinatarios.
+- QA: actor autorizado pudo consultar **1 fila**, otro usuario de distinta empresa **0**, y se efectuó `ROLLBACK`; tabla vacía después. Cero hallazgos específicos del asesor de seguridad para las dos tablas nuevas.
+- `tests/growth-suite-project-campaign-trace.test.mjs` cubre contratos, confidencialidad y redacción honesta de estados; agregado a `prebuild`.
+
+**Pendiente:** probar en Preview/QA los formularios autenticados con varias organizaciones y estados concurrentes; activar de forma controlada el cron y comprobar ejecución real con destinatarios de prueba; validar creación, supresión y opt-out de notificaciones. Correos reales siguen desactivados. Ninguna de estas capacidades autoriza fusionar PR #382 ni desplegar producción.
