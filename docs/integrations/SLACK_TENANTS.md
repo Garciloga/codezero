@@ -43,3 +43,16 @@ Código de conexión/desconexión en una rama aislada; **sin habilitación en pr
 - Tokens rotativos: renovación por oauth.v2.access y actualización compare-and-swap. No enviar tokens a cliente, logs o GitHub.
 - Slack app_uninstalled firmado limpia credenciales locales y preferencias del canal.
 - Nara en Slack y el outbox automático quedan pendientes de la siguiente fase.
+
+
+## Fase 2 — asignaciones y outbox
+- Migración: 20261104160000_slack_assignment_outbox.sql. Aplicar primero en QA.
+- Al crear una asignación nueva de curso publicado, un trigger encola una referencia UUID solo si hay Slack conectado, canal autorizado, notifications_enabled=true y categoría assignment. UPSERT no crea otro aviso.
+- Sin nombres, correos, evaluaciones ni resultados en el mensaje o en la cola.
+- Worker GET /api/cron/slack, protegido por CRON_SECRET. Apagado salvo GARCILOGA_SLACK_DISPATCH_ENABLED=1. Sin cron de Vercel antes de QA.
+- Claim con SKIP LOCKED, un mensaje por organización por ejecución, lease de 90 segundos, reintentos y dead letter. Revalidación al entregar de conexión, preferencias, canal, bot, workspace y asignación no revocada.
+- chat.postMessage usa client_msg_id estable. No se garantiza exactamente una entrega: un fallo después de aceptar Slack y antes de guardar el resultado puede producir duplicado.
+- Slack 429: respetar Retry-After. Fallos permanentes no reintentables.
+- Enlace autenticado al área de cursos de la empresa, sin datos académicos privados en Slack.
+- Nara dentro de Slack exige vinculación individual Slack-Garciloga y permisos para tickets; aún no habilitada.
+- Sin despliegues ni envíos en producción.

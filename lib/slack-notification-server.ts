@@ -71,7 +71,11 @@ async function slackApi<T extends SlackResponse>(token:string,method:string,para
       Authorization:'Bearer '+token,'Content-Type':'application/json; charset=utf-8'
     },body:JSON.stringify(params),signal:AbortSignal.timeout(10000)
   });
-  if(response.status===429)throw Error('SLACK_RATE_LIMITED');
+  if(response.status===429){
+    const retryAfter=response.headers.get('retry-after') ?? '30';
+    const retry=Number(retryAfter);
+    throw Error('SLACK_RATE_LIMITED:'+Math.min(3600,Math.max(10,Number.isFinite(retry)?Math.trunc(retry):30)));
+  }
   if(!response.ok)throw Error('SLACK_API_UNAVAILABLE');
   const result=await response.json() as T;
   if(!result.ok)throw Error('SLACK_API_'+(result.error ?? 'FAILED').replace(/[^A-Z0-9_]/gi,'').slice(0,60));
@@ -83,7 +87,7 @@ export async function resolveSlackPublicChannel(org:string,channelId:string) {
   const result=await slackApi(token,'conversations.info',{channel:channelId});
   const channel=result.channel;
   if(!channel || typeof channel !== 'object' || channel.id!==channelId || channel.is_private!==false ||
-    channel.is_archived!==false || channel.is_ext_shared===true ||
+    channel.is_archived!==false || channel.is_ext_shared===true || channel.is_org_shared===true ||
     channel.is_member!==true || !channel.name ||
     channel.name.length>80) throw Error('SLACK_CHANNEL_NOT_AVAILABLE');
   return {id:channelId,name:channel.name};
@@ -102,4 +106,22 @@ export async function postSlackConnectionTest(org:string,channelId:string) {
   if(!reply.ts || typeof reply.channel !== 'string' || reply.channel!==channel.id)
     throw Error('SLACK_SEND_UNCONFIRMED');
   return {channel:channel.name};
+}
+
+
+/** Generic notices, no names or individual training outcomes. */
+export async function postSlackAssignmentNotice(org:string,channelId:string,jobId:string) {
+  const {slackAssignmentMessage} = await import('./slack-delivery-policy.mjs');
+  const channel=await resolveSlackPublicChannel(org,channelId);
+  const {token,team}=await slackBotAuth(org);
+  const auth=await slackApi(token,'auth.test',{});
+  if(auth.team_id!==team)throw Error('SLACK_WORKSPACE_MISMATCH');
+  const response=await slackApi(token,'chat.postMessage',{
+    channel:channel.id,client_msg_id:jobId,
+    text:slackAssignmentMessage(org,process.env.NEXT_PUBLIC_APP_URL??''),
+    unfurl_links:false,unfurl_media:false,link_names:false,parse:'none'
+  });
+  if(!response.ts || typeof response.channel!=='string' || response.channel!==channel.id)
+    throw Error('SLACK_SEND_UNCONFIRMED');
+  return response.ts;
 }
