@@ -67,8 +67,8 @@ export function growthSuiteModules(context:SuiteContext,locale:SuiteLocale='es')
  {href:leader&&context.onboarding?'/teams/'+org+'/onboarding':context.onboarding?'/growth':null,enabled:context.onboarding,group:'company'},
  {href:'/one-on-one',enabled:true,group:'personal'},
  {href:admin&&context.impact?'/teams/'+org+'/impact':null,enabled:context.impact,group:'company'},
- {href:context.portfolio?'/portfolio':null,enabled:context.portfolio,group:'personal'},
- {href:leader&&context.courses?'/teams/'+org+'/courses':null,enabled:context.courses,group:'company'},
+ {href:context.portfolio?'/project-proof':null,enabled:context.portfolio,group:'personal'},
+ {href:leader&&context.courses?'/teams/'+org+'/training-campaigns':null,enabled:context.courses,group:'company'},
  {href:org&&context.mobility?'/growth/mobility':null,enabled:context.mobility,group:'personal'},
  ] as const;
  return SUITE_IDS.map((id,i)=>{
