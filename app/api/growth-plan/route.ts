@@ -33,6 +33,7 @@ export async function POST(req:Request){
  const done=(error:{message?:string}|null,who:'manager'|'employee',label:string)=>
   error?back(who,{error:ERRORS.find(k=>error.message?.includes(k))??'SAVE_FAILED'}):back(who,{done:label});
  if(action==='propose'){
+  if(String(form.get('confirm_assign')??'')!=='yes')return back('manager',{error:'CONFIRM_REQUIRED'});
   const subject=String(form.get('target')??'');
   const due=String(form.get('due')??'');
   const selected=form.getAll('goal').map(String);
