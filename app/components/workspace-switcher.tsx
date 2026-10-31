@@ -12,7 +12,7 @@ const COPY={
 export default function WorkspaceSwitcher({options,selected,onSelect,organizations=[],organizationName}:{options:WorkspaceOption[];selected:WorkspaceId;onSelect:(space:WorkspaceId)=>void;organizations?:{organization_id:string;name:string}[];organizationName?:string}){
  const {locale}=useLanguage();
  const copy=COPY[locale as keyof typeof COPY]??COPY.es;
- if(options.length<=1)return null;
+ if(options.length<=1&&organizations.length<=1)return null;
  return <section className={styles.wrapper} aria-label={copy.heading} data-workspace-switcher="true">
   <div className={styles.heading}><strong>{copy.heading}</strong><small>{copy.caption}</small></div>
   <div role="group" aria-label={copy.heading} className={styles.options}>
