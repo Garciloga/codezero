@@ -160,3 +160,12 @@ Para solicitar una ejecución antes de fusionar, colocar en el PR #385 la etique
 **Para reactivar puntualmente:** un commit con `[nara-qa-e2e]` en el mensaje empuja a la rama permitida y solicita una ejecución. Los demás commits tienen el job SKIPPED. Evaluar el nuevo run en GitHub Actions por su SHA y solo informar PASS si la ejecución y el teardown están completos. Un run BLOCKED/FAIL no certifica el módulo.
 
 Ejecución específica de verificación solicitada por el propietario: el marcador de commit `[nara-qa-e2e]` activa solamente una ejecución del workflow en la rama QA, nunca un despliegue a producción. El resultado real se consulta en GitHub Actions y no se presupone aprobado.
+
+
+### Corrección E2E de cierre de sesión — 31/oct/2026
+
+El primer recorrido real de navegador en Windows completó Chromium, fixtures QA, login, permisos de administración, aislamiento entre empresas y teardown en **PASS**. La única comprobación en **FAIL** fue `logout-ui`. Investigando el origen se comprobó que la variable de Preview `NEXT_PUBLIC_APP_URL` apuntaba a un host distinto del despliegue `0ba37ab5d...`; la ruta `app/api/auth/signout/route.ts` la utilizaba como destino de redirección HTTP 303. Como el navegador QA solo permite el host exacto atestado, ese salto podía ser bloqueado.
+
+El endpoint ahora redirige a `new URL('/login',req.url)`, usando el origen ya validado por `isTrustedBrowserRequest`. El runner verifica que la respuesta de cierre de sesión sea 303, exige que Location conserve el origen exacto, verifica sesión revocada y que otra sesión no sea invalidada. El diagnóstico informa únicamente códigos de etapa/HTTP, sin URLs externas, secretos o cookies. Se agregaron pruebas de regresión para este contrato.
+
+**La Preview anterior (`0ba37ab...`) no incluye la corrección.** El próximo test de navegador deberá apuntar a una nueva Preview QA del commit `33c618e156b34aa5bd306deee4317d0e71bcf0f0` (solo cuando aparezca READY y el endpoint ateste ese SHA). El runner local debe estar en otro SHA posterior de la misma rama para satisfacer el requisito de SHA distinto y mantener trazabilidad. Cambiar solo las cuatro variables `GARCILOGA_QA_BROWSER_TARGET_*`, renovar el Share temporal para esa Preview si fuera necesario; no reutilizar el host antiguo. La ejecución completa de Playwright continúa **PENDIENTE**, sin certificación.
