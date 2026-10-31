@@ -131,3 +131,21 @@ Para la provisión de identidades, el ejecutor protegido necesitará la misma cr
 - Interpretación: el endpoint llegó a la comprobación administrativa, pero la API `auth.admin.listUsers` de Supabase QA devolvió **401**. El valor actual no fue aceptado como credencial administrativa en QA. No se puede inferir del 401 si es la clave de otro proyecto, un valor incompleto o un tipo incorrecto. **Ninguna identidad E2E fue creada**.
 - Acción de configuración: revisar **Supabase proyecto `lfbviwinvgcydgcpfezp` → Settings → API Keys → Secret keys**, obtener la clave del proyecto que comienza con `sb_secret_` o la clave heredada `service_role` de **QA únicamente**; reemplazar únicamente la variable de Vercel `SUPABASE_SECRET_KEY` para la rama `feat/nara-qa-master-modular-certification-20261031` en Preview. No usar `anon`, `sb_publishable_` ni una clave de producción; no compartir la clave por el chat.
 - Después del cambio, volver a desplegar exactamente el SHA validado y comprobar la respuesta `200` con proyecto QA, SHA y la llamada de administración exitosa, antes de permitir captura de sesiones.
+
+## Fase 3 — Playwright real en GitHub Actions (runner protegido)
+
+Implementado: scripts/qa-master-browser-smoke.mjs (login con formulario real, perfil, roles owner/learner/outsider, aislamiento de empresas A/B, logout, otra sesión intacta, teardown siempre en finally). Prueba de seguridad: tests/qa-master-browser-smoke.test.mjs.
+
+**Evidencia 31/oct:** Vercel Build logra instalar Chromium, pero el host no tiene bibliotecas nativas: AFTER_INSTALL_HOST_LIBRARIES_MISSING. E2E navegador = BLOCKED; NO_FIXTURE_CREATED. Se desactivó GARCILOGA_QA_BROWSER_E2E=0 exclusivamente en la rama Preview para que el build vuelva a READY; el PASS backend Auth/RLS continúa en QA.
+
+### Ejecutor dedicado y configuración segura
+
+Workflow añadido: .github/workflows/nara-qa-master-browser.yml. Ejecuta Ubuntu y npx playwright install --with-deps chromium; sólo admite manual label nara-qa-e2e en el PR desde la rama exacta o workflow_dispatch autorizado (éste se habilita al existir el workflow en la rama por defecto). Requiere el entorno GitHub protegido qa-master con required reviewers, restricciones de rama y secretos limitados a QA.
+
+Configurar una sola vez en GitHub → Garciloga/codezero → Settings → Environments → qa-master: secrets GARCILOGA_QA_SERVICE_ROLE_KEY (Supabase QA, jamás producción), GARCILOGA_QA_PUBLISHABLE_KEY (QA), GARCILOGA_QA_BROWSER_SHARE_TOKEN (acceso temporal a Preview QA protegida, obtenido de Vercel Share; nunca pegar en chat). No incluir cookies, secretos o sesiones en artefactos; únicamente se publica browser-evidence.json, saneado y retenido siete días.
+
+En el mismo entorno GitHub, agregar variables GARCILOGA_QA_BROWSER_TARGET_URL=https://codezero-mdrb1xcyy-codezerov1.vercel.app; GARCILOGA_QA_BROWSER_TARGET_HOST=codezero-mdrb1xcyy-codezerov1.vercel.app; GARCILOGA_QA_BROWSER_TARGET_SHA=0ba37ab5d3d728e10bb3d328395771a0c3c05500; GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID=dpl_5QUdgNLSkdFs4dwArkjAkEpT3xW8. Son evidencias de una Preview YA validada contra Supabase QA; no usar dominios de producción.
+
+Para solicitar una ejecución antes de fusionar, colocar en el PR #385 la etiqueta nara-qa-e2e y aprobar el job en el entorno qa-master. El runner se detiene si faltan secretos, atestación, SHA, un navegador válido o la limpieza; no envía credenciales a otros orígenes. El PR continúa draft, sin merge ni despliegue de producción.
+
+**Criterio de aceptación:** no declarar Acceso certificado hasta obtener PASS real de navegador y pruebas adicionales del módulo, con evidencia por commit y teardown PASS.
