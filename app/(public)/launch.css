@@ -14,3 +14,79 @@ html[data-design="vivo"] .public-home .public-hero .launch-preview .muted{color:
 .launch-flow p{font-size:clamp(1.1rem,2vw,1.5rem);font-weight:600;line-height:1.8;overflow-wrap:anywhere}
 @media(max-width:720px){.launch-pillar{grid-template-columns:minmax(0,1fr)}.launch-pillar:nth-of-type(even)>div{order:0}}
 @media(max-width:720px){.public-home .public-actions .btn{white-space:normal;text-align:center}.public-home .public-hero{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Public / Inicio Premium Glass: desktop and tablet editorial treatment.
+   Scope to / only, not /inicio; no fabricated personal statistics. */
+html[data-design="vivo"] .public-site .public-home{
+ --public-glass-text:var(--vivo-text,#123629);
+ --public-glass-paper:var(--vivo-surface,#fff);
+ --public-glass-line:color-mix(in srgb,var(--public-glass-text) 19%,transparent);
+ --public-glass-soft:color-mix(in srgb,var(--public-glass-paper) 86%,transparent);
+ --public-glass-shadow:0 17px 36px -28px color-mix(in srgb,var(--public-glass-text) 39%,transparent),inset 0 1px 0 color-mix(in srgb,var(--public-glass-paper) 80%,transparent);
+ color:var(--public-glass-text);
+}
+@media screen and (min-width:768px){
+ html[data-design="vivo"] .public-site .public-home .public-hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  padding:clamp(28px,4vw,66px);
+  margin-block:clamp(14px,2vw,30px) clamp(22px,3vw,42px);
+  border-radius:clamp(23px,3vw,32px);
+  border:1px solid color-mix(in srgb,var(--vivo-primary,#0b7a59) 31%,var(--public-glass-line));
+  background:
+   radial-gradient(ellipse at 90% 8%,color-mix(in srgb,#24bf89 20%,transparent),transparent 55%),
+   radial-gradient(ellipse at 3% 100%,color-mix(in srgb,#20bc8b 9%,transparent),transparent 64%),
+   var(--public-glass-soft);
+  box-shadow:var(--public-glass-shadow);
+  -webkit-backdrop-filter:blur(14px) saturate(115%);backdrop-filter:blur(14px) saturate(115%);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero h1{
+  color:var(--public-glass-text);
+  font-family:var(--fuente-titulo,inherit);
+  letter-spacing:-.05em;font-size:clamp(2.3rem,4vw,4.1rem);
+  line-height:1.12;max-width:18ch;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero>div>p:not(.public-eyebrow){
+  max-width:62ch;line-height:1.62;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-actions .btn{
+  min-height:49px;border-radius:14px;font-weight:760;padding:13px 20px;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .btn.accent{
+  background:#ff986f;color:#193126;border:1px solid #ffad8f;
+  -webkit-text-fill-color:#193126;box-shadow:0 10px 22px -16px rgba(82,42,17,.53);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .btn.secondary{
+  color:var(--public-glass-text);
+  border:1px solid var(--public-glass-line);
+  background:color-mix(in srgb,var(--public-glass-paper) 64%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+ }
+ html[data-design="vivo"] .public-site .public-home .launch-preview{
+  background:color-mix(in srgb,var(--public-glass-paper) 76%,transparent);
+  border:1px solid var(--public-glass-line);
+  border-radius:22px;
+  box-shadow:var(--public-glass-shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-section>.grid>.card,
+ html[data-design="vivo"] .public-site .public-home .public-value-section .card,
+ html[data-design="vivo"] .public-site .public-home .public-section.card{
+  background:var(--public-glass-soft);
+  border:1px solid var(--public-glass-line);
+  border-radius:22px;
+  box-shadow:var(--public-glass-shadow);
+  -webkit-backdrop-filter:blur(12px) saturate(112%);backdrop-filter:blur(12px) saturate(112%);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-design="vivo"] .public-site .public-home .public-hero,
+ html[data-design="vivo"] .public-site .g26-mobile-hero{animation:none;transition:none}
+}
+@media(prefers-contrast:more),(forced-colors:active){
+ html[data-design="vivo"] .public-site .public-home .public-hero,
+ html[data-design="vivo"] .public-site .public-home .launch-preview{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border-color:CanvasText;box-shadow:none;
+ }
+}
