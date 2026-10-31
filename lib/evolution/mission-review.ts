@@ -24,7 +24,7 @@ export function cooperativeMissionReview(summary:CollaborationSummary):MissionRe
   summary.decisions===0?'start':
   summary.silentRoles.length>0?'role-coverage':
   summary.roles.length>1&&summary.handoffs===0?'handoff':
-  summary.decisions>1&&summary.crossRole.length===0?'cross-role':'reflect';
+  summary.roles.length>1&&summary.decisions>1&&summary.crossRole.length===0?'cross-role':'reflect';
  return {decisions:summary.decisions,assignedRoles:summary.roles.length,
   participatingRoles:active,handoffs:summary.handoffs,
   crossRoleConsequences:summary.crossRole.length,recommendation};
