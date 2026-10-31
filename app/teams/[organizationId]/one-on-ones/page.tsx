@@ -36,7 +36,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  <form className={styles.form} action="/api/teams/one-on-ones" method="post">
   <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
   <label>Persona<select name="other_id" required>{unique.map(x=><option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select></label>
-  <label>Fecha y hora<input name="starts_at" type="datetime-local" required/></label>
+  <label>Fecha y hora (UTC)<input name="starts_at" type="datetime-local" required/></label>
   <label>Objetivos de la conversación<textarea name="agenda" minLength={10} maxLength={2000} rows={3} required/></label>
   <button className={styles.primary}>Enviar invitación para confirmar</button>
  </form>}</section>
