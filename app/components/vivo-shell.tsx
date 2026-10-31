@@ -1,5 +1,7 @@
 "use client";
-import {orbitNavigation,activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
+import {activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
+import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
+import WorkspaceSwitcher from "./workspace-switcher";
 import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
@@ -69,6 +71,7 @@ export default function VivoShell({
   prismaActive=false,
   prismaExperienceActive=false,
   prismaAcademyActive=false,
+  growthAdvancedActive=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -85,11 +88,26 @@ export default function VivoShell({
   prismaActive?:boolean;
   prismaExperienceActive?:boolean;
   prismaAcademyActive?:boolean;
+  growthAdvancedActive?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
 }) {
   const path = usePathname();
+  const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
+  // Hooks run before public-page early return; never conditionally read persisted workspace.
+  useEffect(()=>{
+    const directOrg=path.startsWith('/teams/')?path.split('/')[2]:undefined;
+    const activeOrg=organizations.find(o=>o.organization_id===(directOrg??selected))??organizations[0]??null;
+    const options=availableWorkspaces({organizationId:activeOrg?.organization_id??null,
+      role:activeOrg?.role??null,canViewTeams:Boolean(activeOrg?.can_view_teams),operatorRole:operatorRole??null});
+    const key='garciloga.workspace.navigation.v1:'+(userId??'session')+':'+(activeOrg?.organization_id??'personal');
+    let saved:WorkspaceId|null=null;
+    try{const value=localStorage.getItem(key);if(value==='personal'||value==='team'||value==='company'||value==='platform')saved=value;}catch{}
+    const requested=workspaceFromRoute(path,window.location.search);
+    setPreferredSpace(permittedWorkspace(requested??saved,options));
+  },[path,selected,userId,operatorRole,organizations]);
+
   const [read,setRead]=useState(newsRead);
   useEffect(()=>setRead(newsRead),[userId,newsRead]);
   useEffect(()=>{if(path==='/news'&&read!==LATEST_RELEASE){fetch('/api/news/read',{method:'POST'}).then(r=>{if(r.ok)setRead(LATEST_RELEASE);}).catch(()=>{});}},[path,read]);
@@ -178,82 +196,26 @@ export default function VivoShell({
   const team = role && (role !== "learner" || org?.can_view_teams),
     company = role === "owner" || role === "admin";
   const home = "/inicio";
-  const legacyGroups = [
-    ...(['owner','admin'].includes(operatorRole??'') ? [{title:'PLATAFORMA',items:[['Panel de control','/admin','settings'],['Clientes','/admin/clients','people'],...(operatorRole==='owner'?[['Uso por persona','/admin/usage','learning'],['Enlaces de demo','/admin/demo-links','invite'],['Descuentos comerciales','/admin/p0-discounts','billing']]:[])]}] : []),
-    {
-      title: "YO APRENDO",
-      items: [
-        ["Inicio", "/inicio", "home"],
-        ["Practicar", "/practicar", "task"],
-        ["Mi pasaporte", "/pasaporte", "certificate"],
-        ["Mi ruta", roleTrainingActive?"/positions"+(org?"?organization_id="+org.organization_id:""):"/dashboard?view=learning#my-learning-path", "learning"],
-        ...(org ? [["Mis tareas", base + "/tasks", "task"]] : []),
-        ...(org&&academyLinks.playbooks ? [["Playbooks de la empresa", base + "/playbooks", "learning"]] : []),
-        ...(org&&academyLinks.ecosystem ? [["Academia 360°", base + "/eco", "learning"]] : []),
-        ...(org&&academyLinks.league ? [["Reto semanal y liga", base + "/league", "people"]] : []),
-        ["Mis competencias", "/competencies", "learning"],
-        ...(roleTrainingActive?[["Mapa de carrera", "/role-training/career-map"+(org?"?organization_id="+org.organization_id:""), "learning"],["Formación por puesto", "/role-training"+(org?"?organization_id="+org.organization_id:""), "learning"],...(org?[["Revisar proyectos", "/role-training/review?organization_id="+org.organization_id, "task"]]:[])]:[]),
-        ...(academyLinks.courses?[["Cursos publicados", "/courses", "learning"]]:[]),
-        ...(academyLinks.workshops?[["Talleres guiados", "/workshops", "people"]]:[]),
-        ["Mis certificados", "/certificates", "certificate"],
-        ["Comunidad", "/community", "people"],
-        ["Mentorías", "/mentoring", "people"],
-      ],
-    },
-    {title:"COMPLEMENTOS",items:[["Mis oportunidades","/oportunidades","task"],["Programación · ruta técnica","/technical-addon","learning"],["Módulos opcionales","/modules","learning"]]},
-    ...(team
-      ? [
-          {
-            title: "MI EQUIPO",
-            items: [
-              ["Personas", base + "/people", "people"],
-              ["Organigrama", base + "/organization", "people"],
-              ["Avance", base + "/progress", "learning"],
-              ["Fortalezas y áreas de mejora", base + "/skills", "learning"],
-              ["Asignar aprendizaje", base + "/assign", "task"],
-              ...(academyLinks.courseAssignments?[["Asignar cursos", base + "/courses", "task"]]:[]),
-              ...(roleTrainingActive?[["Aprobación de proyectos", "/role-training/approval-flow?organization_id="+org.organization_id, "task"]]:[]),
-            ],
-          },
-        ]
-      : []),
-    ...(company
-      ? [
-          {
-            title: "MI EMPRESA",
-            items: [
-              ["Invitar personas", base + "/invite", "people"],
-              ["Puestos y permisos", base + "/permissions", "people"],
-              ["Datos y continuidad", base + "/continuity", "task"],
-              ["Módulos", base + "/modules", "learning"],
-              ["Historial de cambios", base + "/history", "task"],
-              ...(role === "owner"
-                ? [["Facturación", base + "/billing", "settings"]]
-                : []),
-            ],
-          },
-        ]
-      : []),
-    {
-      title: "AYUDA",
-      items: [
-        ...(org?[["Compañía y equipos",base+"/settings","settings"],["Comunicador",base+"/messages","people"],...(!company&&org.can_invite?[["Invitar personas",base+"/invite","people"]]:[])]:[]),
-        ["Novedades", "/news", "help"],
-        ["Recursos", "/resources", "help"],
-        ["Soporte", "/help", "help"],
-        ["Ajustes", "/profile", "settings"],
-      ],
-    },
-  ];
-  const groups=orbitNavigation(legacyGroups,[
-    ...(team?[["Panel de equipos",base,"people"]]:[]),
-    ["Centro de análisis","/analytics","learning"],
-    ["Notificaciones","/notifications","help"],
-    ["Descargas móviles","/descargas","help"],
-    ...(prismaActive?[["Panel Prisma","/detroid","learning"],["Capítulos y escenarios","/detroid/capitulos","learning"]]:[]),
-    ...(prismaExperienceActive?[["Árbol, retrospectivas y comparador","/detroid/experiencia","learning"]]:[]),
-    ...(prismaAcademyActive?[["Evidencia académica Prisma","/detroid/academia","certificate"]]:[]),
-  ]);
+  const config={
+    organizationId:org?.organization_id??null,role:role??null,
+    canViewTeams:Boolean(org?.can_view_teams),operatorRole:operatorRole??null,
+    courses:academyLinks.courses,workshops:academyLinks.workshops,
+    courseAssignments:Boolean(academyLinks.courseAssignments),playbooks:Boolean(academyLinks.playbooks),
+    league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
+    roleTraining:roleTrainingActive,prisma:prismaActive,
+    prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
+    advanced:growthAdvancedActive
+  };
+  const workspaces=availableWorkspaces(config);
+  const currentSpace=permittedWorkspace(preferredSpace,workspaces);
+  const groups=navigationForWorkspace(config,currentSpace);
+  const searchGroups=workspaces.flatMap(space=>navigationForWorkspace(config,space.id)
+    .map(g=>({title:space.id.toUpperCase()+' · '+g.title,items:g.items})));
+  const switchSpace=(space:WorkspaceId)=>{
+    if(!workspaces.some(option=>option.id===space))return;
+    setPreferredSpace(space);
+    try{localStorage.setItem('garciloga.workspace.navigation.v1:'+(userId??'session')+':'+(org?.organization_id??'personal'),space);}catch{}
+  };
   const currentDestination=activeDestination(groups,path);
   const scopes = {
     owner: "Ves toda la organización, incluida la facturación.",
@@ -267,7 +229,7 @@ export default function VivoShell({
       <LocalizedContent>
         <aside className="vivo-sidebar">
           <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand key={path}/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand key={path} compact/></span></Link>
-          <div className="vivo-search-slot"><NavigationSearch groups={groups}/></div>
+          <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
@@ -328,6 +290,7 @@ export default function VivoShell({
                 document.getElementById("main-content")?.focus({preventScroll:true});
               }
             }}>
+              <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
                   setDesktopCompact(false);
@@ -377,7 +340,7 @@ export default function VivoShell({
         <div className="vivo-toolbar" aria-label="Herramientas de escritorio">{focusAvailable && <FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/>}<NotificationBell/><LanguageSelector /><Link className="ox22-desktop-account" prefetch={false} href="/profile" aria-label="Abrir mi perfil y ajustes"><ProfileAvatar name={name} version={avatarVersion} userId={userId}/><span>Mi perfil</span></Link></div>
         <PageMotion>{children}</PageMotion>
       </div>
-      <MobileTabs orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
+      <MobileTabs workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
     </div>
   );
 }
