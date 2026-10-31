@@ -1,0 +1,92 @@
+name: Nara QA Master · Playwright autenticado
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+    branches: [main]
+
+# Never run this workflow for arbitrary PR labels or forked code.
+permissions:
+  contents: read
+
+concurrency:
+  group: nara-qa-master-playwright
+  cancel-in-progress: false
+
+jobs:
+  protected-browser-e2e:
+    if: >-
+      github.repository == 'Garciloga/codezero' &&
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031' ||
+       github.event_name == 'pull_request' &&
+       github.event.action == 'labeled' &&
+       github.event.label.name == 'nara-qa-e2e' &&
+       github.event.pull_request.head.repo.full_name == 'Garciloga/codezero' &&
+       github.event.pull_request.head.ref == 'feat/nara-qa-master-modular-certification-20261031')
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    environment:
+      name: qa-master
+    env:
+      # This is a disposable QA run, NEVER a production environment.
+      GARCILOGA_QA_BROWSER_E2E: "1"
+      VERCEL_ENV: preview
+      VERCEL_GIT_COMMIT_REF: feat/nara-qa-master-modular-certification-20261031
+      VERCEL_GIT_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      CODEZERO_ENVIRONMENT: sandbox
+      GARCILOGA_QA_MASTER_ATTEST: "1"
+      CODEZERO_SANDBOX_PROJECT_REF: lfbviwinvgcydgcpfezp
+      NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
+      SUPABASE_SECRET_KEY: ${{ secrets.GARCILOGA_QA_SERVICE_ROLE_KEY }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.GARCILOGA_QA_PUBLISHABLE_KEY }}
+      GARCILOGA_QA_BROWSER_TARGET_URL: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_URL }}
+      GARCILOGA_QA_BROWSER_TARGET_HOST: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_HOST }}
+      GARCILOGA_QA_BROWSER_TARGET_SHA: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_SHA }}
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID }}
+      # Short-lived QA Preview share only, optional for publicly accessible QA.
+      GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
+    steps:
+      - name: Check out explicitly approved QA commit (no credentials persisted)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Stop if QA-only environment is incomplete
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$SUPABASE_SECRET_KEY"
+          test -n "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"
+          test -n "$GARCILOGA_QA_BROWSER_TARGET_URL"
+          test -n "$GARCILOGA_QA_BROWSER_TARGET_HOST"
+          test -n "$GARCILOGA_QA_BROWSER_TARGET_SHA"
+          test -n "$GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID"
+          echo "QA-only secrets and target pointers present. Values remain private."
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Install Chromium with all host libraries in disposable runner
+        run: npx playwright install --with-deps chromium
+      - name: Validate fail-closed browser runner
+        run: node --test tests/qa-master-browser-smoke.test.mjs
+      - name: Real QA-only Playwright E2E + per-run teardown
+        run: node scripts/qa-master-browser-smoke.mjs
+      - name: Upload sanitized evidence without browser credentials
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nara-qa-browser-${{ github.event.pull_request.head.sha || github.sha }}
+          path: reports/qa-master/browser-evidence.json
+          if-no-files-found: warn
+          retention-days: 7
+      - name: QA summary
+        if: always()
+        shell: bash
+        run: |
+          echo 'Nara QA Master: browser evidence belongs only to the attested QA target SHA.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'This job is not permission to merge or deploy; it cannot certify the entire platform.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No passwords, cookies, captures or raw traces are uploaded.' >> "$GITHUB_STEP_SUMMARY"
