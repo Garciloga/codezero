@@ -31,13 +31,15 @@ test('script parses without contacting protected Preview',()=>{
  assert.equal(r.status,0,r.stderr);
 });
 
-test('dedicated browser CI is manual/reviewer gated, uses least privilege and publishes no session secrets',()=>{
+test('dedicated browser CI runs only from QA branch with opt-in commit, uses least privilege and publishes no sessions',()=>{
  const y=readFileSync(new URL('../.github/workflows/nara-qa-master-browser.yml',import.meta.url),'utf8');
  for(const marker of [
   'workflow_dispatch:',
-  'types: [labeled]',
-  "github.event.label.name == 'nara-qa-e2e'",
-  "github.event.pull_request.head.repo.full_name == 'Garciloga/codezero'",
+  'push:',
+  'branches: [feat/nara-qa-master-modular-certification-20261031]',
+  "github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'",
+  "github.event_name == 'push'",
+  "contains(github.event.head_commit.message, '[nara-qa-e2e]')",
   'environment:',
   'name: qa-master',
   'permissions:',
@@ -53,5 +55,5 @@ test('dedicated browser CI is manual/reviewer gated, uses least privilege and pu
  assert.match(y,/actions\/checkout@[0-9a-f]{40}/);
  assert.match(y,/actions\/setup-node@[0-9a-f]{40}/);
  assert.match(y,/actions\/upload-artifact@[0-9a-f]{40}/);
- assert.doesNotMatch(y,/pull_request_target:|secrets\.STRIPE_SECRET_KEY|garciloga\.com\/api|traces?\.zip|storageState\(/);
+ assert.doesNotMatch(y,/pull_request_target:|types: \[labeled\]|secrets\.STRIPE_SECRET_KEY|garciloga\.com\/api|traces?\.zip|storageState\(/);
 });
