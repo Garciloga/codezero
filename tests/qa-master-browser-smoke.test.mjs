@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 const src=readFileSync(new URL('../scripts/qa-master-browser-smoke.mjs',import.meta.url),'utf8');
 const url=new URL('../scripts/qa-master-browser-smoke.mjs',import.meta.url);
+const runnerPath=fileURLToPath(url); // URL.pathname is not a Windows filesystem path
 test('the protected runner is inert in ordinary builds and production',()=>{
- const r=spawnSync(process.execPath,[url.pathname],{encoding:'utf8',timeout:10000,env:{
+ const r=spawnSync(process.execPath,[runnerPath],{encoding:'utf8',timeout:10000,env:{
   PATH:process.env.PATH??'',VERCEL_ENV:'production',CODEZERO_ENVIRONMENT:'production',
   NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'
  }});
@@ -27,7 +29,7 @@ test('the real browser flow rejects cross-origin writes and requires two indepen
  assert.doesNotMatch(src,/https:\/\/garciloga\.com|STRIPE_SECRET_KEY|SUPABASE_SECRET_KEY\s*=\s*["']/);
 });
 test('script parses without contacting protected Preview',()=>{
- const r=spawnSync(process.execPath,['--check',url.pathname],{encoding:'utf8',timeout:7000});
+ const r=spawnSync(process.execPath,['--check',runnerPath],{encoding:'utf8',timeout:7000});
  assert.equal(r.status,0,r.stderr);
 });
 
@@ -66,4 +68,17 @@ test('browser login failures report only sanitized role, step and status; teardo
  assert.doesNotMatch(src,/Promise\.all\(\['learner','manager','owner','outsider'\]\.map\(loggedIn\)\)/);
  assert.match(src,/await cleanupFixture\(admin,fixture\)/);
  assert.doesNotMatch(src,/console\.(warn|log)\([^\n]*(?:account\.email|account\.password|e\.message)/);
+});
+
+test('browser waits for client hydration and reports bounded login POST failure codes',()=>{
+ for(const marker of [
+  "stage='CLIENT_HYDRATION'",
+  "key.startsWith('__reactProps$')",
+  "stage='LOGIN_SUBMIT'",
+  "LOGIN_POST_NOT_SENT",
+  "LOGIN_POST_NETWORK_FAILED",
+  "LOGIN_POST_NO_RESPONSE",
+  "CLIENT_HYDRATION_TIMEOUT"
+ ])assert.ok(src.includes(marker),marker);
+ assert.match(src,/fileURLToPath|CLIENT_HYDRATION_TIMEOUT/);
 });
