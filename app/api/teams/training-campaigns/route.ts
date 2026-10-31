@@ -33,6 +33,22 @@ export async function POST(req:Request){
    course_id:courseId,title,recipient_ids:targets,starts_at:starts,due_at:due,state:'scheduled'});
   return done(!r.error);
  }
+ if(action==='reschedule'){
+  const id=String(f.get('campaign_id')??''),version=String(f.get('updated_at')??'');
+  const starts=scheduleUTC(String(f.get('starts_at')??''));
+  const due=scheduleUTC(String(f.get('due_at')??''));
+  if(!isUuid(id)||!starts||!due||Date.parse(due)<=Date.parse(starts)||
+   !version||version.length>48||!Number.isFinite(Date.parse(version)))
+   return new Response(null,{status:400});
+  // Optimistic concurrency and owner+tenant scope: never change a sent campaign.
+  const now=new Date().toISOString();
+  const res=await admin.from('suite_training_campaigns')
+   .update({starts_at:starts,due_at:due,updated_at:now})
+   .eq('id',id).eq('organization_id',org).eq('created_by',s.user.id)
+   .eq('state','scheduled').gt('starts_at',now).eq('updated_at',version)
+   .select('id').maybeSingle();
+  return done(!res.error&&Boolean(res.data));
+ }
  if(action==='cancel'){
   const id=String(f.get('campaign_id')??'');if(!isUuid(id))return new Response(null,{status:400});
   const r=await admin.from('suite_training_campaigns').update({state:'cancelled',updated_at:new Date().toISOString()})
