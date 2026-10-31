@@ -67,7 +67,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Operación interna','/admin','settings'),
     item('Clientes','/admin/clients','company'),
     item('CRM','/admin/crm','company'),
-    item('Soporte y tickets','/admin/support','support'),
+    item('Soporte y tickets','/admin#support-tickets','support'),
     ...(c.operatorRole==='owner'?[
       item('Uso por persona','/admin/usage','analytics'),
       item('Enlaces de demo','/admin/demo-links','invite'),
