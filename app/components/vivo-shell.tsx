@@ -55,6 +55,7 @@ const publicPaths = [
   "/companies",
   "/verify",
 ];
+const MOBILE_SHELL_QUERY = "(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))";
 export default function VivoShell({
   children,
   newsRead=null,
@@ -131,7 +132,7 @@ export default function VivoShell({
   },[]);
   const menu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    const media = matchMedia("(max-width:900px)");
+    const media = matchMedia(MOBILE_SHELL_QUERY);
     const apply = () => {
       if (menu.current) {
         menu.current.open = !media.matches;
@@ -144,7 +145,7 @@ export default function VivoShell({
   }, [path]);
   useEffect(() => {
     const closeOutside = (event: PointerEvent) => {
-      if (matchMedia("(max-width:900px)").matches && menu.current?.open &&
+      if (matchMedia(MOBILE_SHELL_QUERY).matches && menu.current?.open &&
           !menu.current.contains(event.target as Node)) {
         // Do not strand keyboard/screen-reader focus inside a collapsed panel.
         const focusWasInside = menu.current.contains(document.activeElement);
@@ -301,7 +302,7 @@ export default function VivoShell({
               if (
                 event.key === "Escape" &&
                 menu.current?.open &&
-                matchMedia("(max-width:900px)").matches
+                matchMedia(MOBILE_SHELL_QUERY).matches
               ) {
                 // Dismiss only the open disclosure; don't also trigger global
                 // Escape shortcuts such as exiting focus mode.
@@ -319,7 +320,7 @@ export default function VivoShell({
               if (event.defaultPrevented || event.button !== 0 ||
                   event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               const target = event.target;
-              if (matchMedia("(max-width:900px)").matches &&
+              if (matchMedia(MOBILE_SHELL_QUERY).matches &&
                   target instanceof Element && target.closest("a") && menu.current) {
                 menu.current.open = false;
                 // Route transitions keep the shell mounted; move focus to its
