@@ -438,3 +438,46 @@
   -webkit-text-fill-color:HighlightText !important;
  }
 }
+
+/* P0 visual recovery 2026-10-31. Prisma and Inicio share this module.
+ * Container rules above mistakenly restore TWO columns at 850px, even when
+ * mobile @media already selected ONE. Avoid 1–3-character word wrapping. */
+@media screen and (max-width:900px) {
+ .surface .grid {grid-template-columns:minmax(0,1fr);gap:14px}
+ .surface .grid > * {min-width:0;max-width:100%;box-sizing:border-box}
+ .surface .grid .panel {padding:clamp(16px,4vw,22px);overflow-wrap:break-word;word-break:normal}
+ .surface .grid :is(h2,p,li,a) {overflow-wrap:break-word;word-break:normal}
+ .surface .grid ul {max-width:100%;padding-inline-start:1.3em}
+ .surface .grid li {max-width:100%;min-width:0}
+ .surface .grid .button {width:100%;min-width:0;box-sizing:border-box}
+ .surface .heroSpotlight {min-width:0;max-width:100%}
+}
+@media screen and (max-width:1250px) and (hover:none) and (pointer:coarse) {
+ .surface .grid {grid-template-columns:minmax(0,1fr);gap:14px}
+ .surface .grid > * {min-width:0;max-width:100%;box-sizing:border-box}
+ .surface .grid .panel {overflow-wrap:break-word;word-break:normal}
+ .surface .grid .panel > * {min-width:0;max-width:100%}
+ .surface .grid .panel :is(h2,p,li,a) {overflow-wrap:break-word;word-break:normal}
+}
+/* Buttons must read as interactive surfaces and keep their own foreground. */
+.surface .button{
+ box-sizing:border-box;max-width:100%;border:1px solid var(--orbit-border);
+ border-radius:13px;background:color-mix(in srgb,var(--orbit-paper) 84%,var(--orbit-accent) 16%);
+ color:var(--orbit-ink);font-weight:700;box-shadow:0 3px 8px -6px var(--orbit-ink);
+ text-align:center;text-decoration:none;white-space:normal;overflow-wrap:break-word;
+}
+.surface .heroSpotlight>a{
+ box-sizing:border-box;max-width:100%;min-width:0;padding:11px 16px;
+ border-radius:12px;background:#09634d!important;border:1px solid #09634d!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;
+ font-weight:750;text-align:center;line-height:1.3;text-decoration:none;
+}
+.surface .heroSpotlight>a:is(:hover,:active){
+ background:#074f3d!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+}
+@media (forced-colors:active){
+ .surface .button,.surface .heroSpotlight>a{
+  background:ButtonFace!important;color:ButtonText!important;-webkit-text-fill-color:ButtonText!important;
+  border:1px solid ButtonText!important;box-shadow:none;
+ }
+}

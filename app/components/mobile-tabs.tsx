@@ -31,7 +31,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const showTeams=Boolean(orgId&&teamTabAllowed);
   const base=orgId?'/teams/'+encodeURIComponent(orgId):'';
   const names={
-    es:{home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi espacio'},
+    es:{home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi área'},
     en:{home:'Home',people:'People',training:'Training',progress:'Progress',company:'Company',team:'Team',analysis:'Insights',academy:'Academy',customers:'Clients',support:'Support',personal:'My space'},
     pt:{home:'Início',people:'Pessoas',training:'Formação',progress:'Progresso',company:'Empresa',team:'Equipe',analysis:'Análise',academy:'Academia',customers:'Clientes',support:'Suporte',personal:'Meu espaço'},
     fr:{home:'Accueil',people:'Personnes',training:'Formation',progress:'Progrès',company:'Entreprise',team:'Équipe',analysis:'Analyses',academy:'Académie',customers:'Clients',support:'Support',personal:'Mon espace'}
@@ -47,7 +47,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const links=[...(workspace==='platform'&&platformTabAllowed?[
     {href:'/inicio?vista=admin',label:t.home,icon:'dashboard',selected:pathname==='/inicio'},
     {href:'/admin/clients',label:t.customers,icon:'company',selected:is('/admin/clients')},
-    {href:'/admin/support',label:t.support,icon:'support',selected:is('/admin/support')},
+    {href:'/admin/metrics',label:t.analysis,icon:'analytics',selected:is('/admin/metrics')},
     {href:'/inicio?vista=alumno',label:t.personal,icon:'home',selected:false}
   ]:workspace==='company'&&companyTabAllowed&&orgId?[
     {href:'/inicio?vista=empresa',label:t.company,icon:'company',selected:pathname==='/inicio'},
