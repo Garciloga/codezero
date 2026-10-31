@@ -111,13 +111,38 @@ async function loggedIn(role){
  try{
   const res=await page.goto(target.origin+'/login',{waitUntil:'domcontentloaded',timeout:30000});
   if(res?.status()!==200)throw Error('LOGIN_PAGE_HTTP_'+(res?.status()??0));
-  // Next.js SSR can show the form before React has hydrated. Filling/submitting
-  // before hydration silently produces no POST and is not an application auth FAIL.
+  // A server-rendered form is visible before its React submit handler is ready.
   stage='CLIENT_HYDRATION';
   await page.waitForFunction(()=>{
     const form=document.querySelector('#account-panel form');
-    return Boolean(form)&&Object.keys(form).some(key=>
-      key.startsWith('__reactProps
+    return Boolean(form) && Object.keys(form).some(key=>
+      key.startsWith('__reactProps') && typeof form[key]?.onSubmit==='function');
+  },null,{timeout:30000});
+  stage='EMAIL_FIELD';
+  await page.locator('form input[name="email"]').fill(account.email);
+  stage='PASSWORD_FIELD';
+  await page.locator('form input[name="password"]').fill(account.password);
+  let authRequestSeen=false,authRequestFailed=false;
+  const isLoginRequest=req=>{
+    try{const u=new URL(req.url());
+      return u.origin===target.origin && u.pathname==='/api/auth/login' && req.method()==='POST';
+    }catch{return false;}
+  };
+  page.on('request',req=>{if(isLoginRequest(req))authRequestSeen=true;});
+  page.on('requestfailed',req=>{if(isLoginRequest(req))authRequestFailed=true;});
+  stage='LOGIN_RESPONSE';
+  let response;
+  try{
+    [response]=await Promise.all([
+      page.waitForResponse(res=>isLoginRequest(res.request()),{timeout:30000}),
+      page.locator('form button[type="submit"]').click()
+    ]);
+  }catch{
+    if(!authRequestSeen)throw Error('LOGIN_POST_NOT_SENT');
+    if(authRequestFailed)throw Error('LOGIN_POST_NETWORK_FAILED');
+    throw Error('LOGIN_POST_NO_RESPONSE');
+  }
+  if(response.status()!==200)throw Error('LOGIN_HTTP_'+response.status());
   stage='PROFILE_HTTP';
   const profile=await page.goto(target.origin+'/profile',{waitUntil:'domcontentloaded',timeout:30000});
   if(profile?.status()!==200||safePath(page)!=='/profile')throw Error('PROFILE_REDIRECT');
