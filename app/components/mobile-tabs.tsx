@@ -40,11 +40,11 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const is=(href:string)=>pathname===href.split('?')[0]||pathname.startsWith(href.split('?')[0]+'/');
   const personal=[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
-    {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)},
-    {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)},
+    {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},
+    {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
     prismaActive?{href:"/detroid",label:"Prisma",icon:"prisma",selected:is("/detroid")}:{href:"/community",label:labels[3],icon:"people",selected:is("/community")},
   ];
-  const links=workspace==='platform'&&platformTabAllowed?[
+  const links=[...(workspace==='platform'&&platformTabAllowed?[
     {href:'/inicio?vista=admin',label:t.home,icon:'dashboard',selected:pathname==='/inicio'},
     {href:'/admin/clients',label:t.customers,icon:'company',selected:is('/admin/clients')},
     {href:'/admin/support',label:t.support,icon:'support',selected:is('/admin/support')},
@@ -59,7 +59,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
     {href:base+'/people',label:t.people,icon:'person',selected:is(base+'/people')},
     {href:base+'/progress',label:t.progress,icon:'progress',selected:is(base+'/progress')},
     {href:'/inicio?vista=alumno',label:t.personal,icon:'home',selected:false}
-  ]:personal;
+  ]:personal)];
   return <nav className="garciloga-mobile-tabs" aria-label={mobileNavigationLabels[locale]}>
     {links.map(item=><Link prefetch={false} key={item.href} href={item.href} onClick={event=>{if(event.detail>0)softTap();}}
       aria-label={item.label} title={item.label} aria-current={item.selected?"page":undefined}>
