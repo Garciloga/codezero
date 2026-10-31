@@ -32,6 +32,17 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
   fr:{title:'Suivi hebdomadaire',week:'Semaine',reflection:'Mes apprentissages et pratiques',blocker:'Obstacles ou besoins',next:'Prochaine action',share:'Partager avec mon responsable',save:'Enregistrer',notice:'Privé par défaut. Partager ne certifie pas la réflexion.',none:'Aucun suivi enregistré.',error:'Suivi hebdomadaire indisponible.'}
  }[locale];
  const allCheckins=((checkins?.data??[]) as Checkin[]);
+ const pendingRevisions=enabled&&plans.length?await client.from('suite_growth_amendments')
+  .select('id,plan_id,goals,due_at,proposed_by,expected_revision,state,created_at')
+  .eq('organization_id',org).eq('user_id',userId).eq('state','proposed')
+  .order('created_at',{ascending:false}).limit(20):null;
+ const amendmentsCopy={
+  es:{title:'Revisiones propuestas por tu líder',description:'El plan original sigue activo. Los cambios se aplicarán solo cuando los aceptes.',accept:'Aceptar cambios',comment:'Pedir ajustes a la revisión',input:'Comentario para tu líder',due:'Nuevo plazo'},
+  en:{title:'Revisions proposed by your manager',description:'Your current plan stays active; no changes take effect until you accept.',accept:'Accept changes',comment:'Request changes to the revision',input:'Comment for your manager',due:'Revised due date'},
+  pt:{title:'Revisões propostas pelo líder',description:'O plano original continua válido até sua aceitação.',accept:'Aceitar revisão',comment:'Pedir ajustes',input:'Comentário para o líder',due:'Novo prazo'},
+  fr:{title:'Révisions proposées par votre responsable',description:'Votre plan actuel reste valable jusqu’à votre accord.',accept:'Accepter les modifications',comment:'Demander des modifications',input:'Message au responsable',due:'Nouvelle échéance'}
+ }[locale];
+
 
  return <section className={styles.panel} aria-label={t.title}>
   <h2>{t.title}</h2><p className={styles.muted}>{t.description}</p>
@@ -39,6 +50,26 @@ export default async function SavedGrowthPlans({userId,org,locale,done,error}:{u
   {plans.length?<ul className={styles.focus}>{plans.map(plan=><li key={plan.id}>
    <div><strong>{({proposed:t.proposed,accepted:t.accepted,commented:t.commented} as Record<string,string>)[plan.state]}</strong> · {t.date}: {plan.due_at.slice(0,10)}</div>
    <ol>{plan.goals.map((g:DevelopmentGoal)=><li key={g.key} style={{display:'block',padding:7}}><strong>{COMPETENCIES[g.key]}</strong><small style={{display:'block'}}>{t.level}: {g.baseline}/4 · {t.target}: {g.target}/4</small></li>)}</ol>
+   {enabled&&<section style={{display:'grid',gap:12}}>
+    {(pendingRevisions?.data??[]).filter(a=>a.plan_id===plan.id).map(rev=><article key={rev.id}>
+     <h3>{amendmentsCopy.title}</h3><p className={styles.muted}>{amendmentsCopy.description}</p>
+     <p>{amendmentsCopy.due}: {rev.due_at.slice(0,10)}</p>
+     {validDevelopmentGoals(rev.goals)&&<ul>{rev.goals.map((g:DevelopmentGoal)=><li key={g.key}>
+      {COMPETENCIES[g.key]} · {g.baseline}/4 → {g.target}/4
+     </li>)}</ul>}
+     <form action="/api/growth-revisions" method="post">
+      <input type="hidden" name="organization_id" value={org}/>
+      <input type="hidden" name="amendment_id" value={rev.id}/>
+      <button className={styles.primary} name="action" value="accept">{amendmentsCopy.accept}</button>
+     </form>
+     <form action="/api/growth-revisions" method="post">
+      <input type="hidden" name="organization_id" value={org}/>
+      <input type="hidden" name="amendment_id" value={rev.id}/>
+      <label>{amendmentsCopy.input}<textarea name="comment" minLength={1} maxLength={2000} required rows={2}/></label>
+      <button className={styles.primary} name="action" value="comment">{amendmentsCopy.comment}</button>
+     </form>
+    </article>)}
+   </section>}
    {plan.state==='accepted'&&enabled&&<section style={{display:'grid',gap:12}}>
     <h3>{weekCopy.title} · 13 {weekCopy.week.toLowerCase()}</h3>
     {checkins?.error?<p role="alert">{weekCopy.error}</p>:
