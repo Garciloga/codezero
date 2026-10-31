@@ -82,3 +82,23 @@ test('browser waits for client hydration and reports bounded login POST failure 
  ])assert.ok(src.includes(marker),marker);
  assert.match(src,/fileURLToPath|CLIENT_HYDRATION_TIMEOUT/);
 });
+
+test('logout redirects to current request origin, never a stale deployment alias',()=>{
+ const code=readFileSync(new URL('../app/api/auth/signout/route.ts',import.meta.url),'utf8');
+ assert.ok(code.includes('new URL("/login", req.url)'));
+ assert.ok(code.includes('isTrustedBrowserRequest(req)'));
+ assert.ok(!code.includes('process.env.NEXT_PUBLIC_APP_URL ?? req.url'));
+});
+test('logout E2E captures only safe failure classifications and checks both sessions',()=>{
+ for(const token of [
+  "NARA_QA_LOGOUT_DIAGNOSTIC",
+  "SIGNOUT_FOREIGN_REDIRECT",
+  "SIGNED_OUT_SESSION_STILL_ACTIVE",
+  "OTHER_SESSION_INVALIDATED",
+  "learner.page.waitForResponse",
+  "r.request().method()==='POST'",
+  "previous.path==='/login'",
+  "separate.path==='/admin'"
+ ]) assert.ok(src.includes(token),token);
+ assert.ok(!src.includes("console.warn('NARA_QA_LOGOUT_DIAGNOSTIC '+e.message) );
+});
