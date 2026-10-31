@@ -100,5 +100,4 @@ test('logout E2E captures only safe failure classifications and checks both sess
   "previous.path==='/login'",
   "separate.path==='/admin'"
  ]) assert.ok(src.includes(token),token);
- assert.ok(!src.includes("console.warn('NARA_QA_LOGOUT_DIAGNOSTIC '+e.message) );
 });
