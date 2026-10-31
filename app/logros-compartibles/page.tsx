@@ -30,7 +30,7 @@ export default async function ShareableAchievementsPage(){
   supabase.from('certificate_publications').select('certificate_id,public_id,status').eq('user_id',account.user.id).limit(500),
   roleTrainingEnabled()?trainingPerson(account.user.id,org).catch(()=>null):Promise.resolve(null)
  ]);
- const skillUnavailable=roleTrainingEnabled()&&!person;
+ const skillUnavailable=!roleTrainingEnabled()||!person;
  const skills=person?.summary.competencies.map(c=>({key:c.key,name:c.name,level:c.level,count:c.count}))??[];
  const report=shareableAchievements(skills,certs.error?null:certs.data??null,pubs.error?null:pubs.data??null);
  const cards=[
@@ -48,7 +48,7 @@ export default async function ShareableAchievementsPage(){
   </section>
   <section className={styles.panel}>
    <div className={styles.panelTitle}><h2>{t.skillTitle}</h2><p>{t.skillIntro}</p></div>
-   {skillUnavailable?<p role="status">{t.skillsUnavailable}</p>:report.skills.length?<ul className={styles.skills}>{report.skills.map(c=><li key={c.key}><span className={styles.skillIcon} aria-hidden="true">✦</span><div><strong>{translate(c.name)}</strong><small>{t.proof}: {c.count}</small></div><span className={styles.level}>{t.level} {c.level}/4</span></li>)}</ul>:<p className={styles.empty}>{t.noSkills}</p>}
+   {skillUnavailable||report.status==='unavailable'?<p role="status">{t.skillsUnavailable}</p>:report.skills.length?<ul className={styles.skills}>{report.skills.map(c=><li key={c.key}><span className={styles.skillIcon} aria-hidden="true">✦</span><div><strong>{translate(c.name)}</strong><small>{t.proof}: {c.count}</small></div><span className={styles.level}>{t.level} {c.level}/4</span></li>)}</ul>:<p className={styles.empty}>{t.noSkills}</p>}
    <Link prefetch={false} className={styles.textLink} href="/portfolio">{t.manage} →</Link>
   </section>
   <section className={styles.panel}>
