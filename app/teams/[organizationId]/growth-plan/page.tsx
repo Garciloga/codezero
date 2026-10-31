@@ -1,0 +1,62 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {trainingPlanContext} from '../../../../lib/training-plans-server';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import {readTrainingPerson} from '../../../../lib/role-training-reader';
+import {eligibleDevelopmentOffers} from '../../../../lib/growth-suite/development-offers';
+import {localeContext} from '../../../../lib/localization/server';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'GrowthPlan · Planes propuestos | Garciloga',robots:{index:false,follow:false}};
+const copy={
+ es:{title:'GrowthPlan · Acuerdos de 90 días',description:'Prepara un plan con hasta tres objetivos. Solo se ofrecen competencias con nivel medido y actividades vigentes. La persona deberá aceptarlo o comentarlo.',choose:'Seleccionar integrante',list:'Integrantes autorizados',empty:'No hay personas que puedas gestionar.',unknown:'No se pudieron leer las evidencias autorizadas. No se crearán objetivos a ciegas.',noTargets:'Aún no existen brechas demostradas con entregables activos para esta persona.',goal:'Objetivos basados en evidencias revisadas',evidence:'evidencias independientes',current:'Nivel observado',target:'Objetivo',delivery:'Actividad',due:'Fecha límite',submit:'Enviar plan para aceptación',back:'Suite de desarrollo',proposed:'Plan propuesto; la persona podrá aceptarlo.',invalid:'El plan no pudo guardarse. Revisa las evidencias, la fecha y los permisos.'},
+ en:{title:'GrowthPlan · 90-day agreements',description:'Propose up to three measurable objectives with active learning deliverables. The learner must accept or comment.',choose:'Select team member',list:'Authorized team members',empty:'You cannot manage anyone in this organization.',unknown:'Authorized evidence is unavailable. No goals will be invented.',noTargets:'No measurable gaps with active deliverables yet.',goal:'Goals from reviewed evidence',evidence:'independent evidence items',current:'Observed level',target:'Target',delivery:'Activity',due:'Due date',submit:'Send plan for acceptance',back:'Development Suite',proposed:'Plan proposed for employee acceptance.',invalid:'Unable to save. Verify the goals, due date and permissions.'},
+ pt:{title:'GrowthPlan · Acordos de 90 dias',description:'Proponha até três objetivos medidos com atividades disponíveis. A pessoa precisa aceitar ou comentar.',choose:'Selecionar integrante',list:'Integrantes autorizados',empty:'Não há pessoas para gerenciar.',unknown:'Evidências indisponíveis. Não serão inventadas metas.',noTargets:'Ainda não existem lacunas medidas com atividades.',goal:'Metas com evidências revisadas',evidence:'evidências independentes',current:'Nível observado',target:'Meta',delivery:'Atividade',due:'Prazo',submit:'Enviar plano para aceitação',back:'Suite de desenvolvimento',proposed:'Plano enviado para aceitação.',invalid:'Não foi possível salvar. Verifique metas e permissões.'},
+ fr:{title:'GrowthPlan · Accords sur 90 jours',description:'Proposez jusqu’à trois objectifs mesurés avec des activités disponibles. L’employé peut accepter ou commenter.',choose:'Choisir une personne',list:'Membres autorisés',empty:'Aucune personne à gérer.',unknown:'Preuves indisponibles. Aucun objectif ne sera inventé.',noTargets:'Aucun écart mesuré avec activité disponible.',goal:'Objectifs fondés sur des preuves',evidence:'preuves indépendantes',current:'Niveau observé',target:'Objectif',delivery:'Activité',due:'Échéance',submit:'Envoyer pour acceptation',back:'Suite de développement',proposed:'Plan soumis pour acceptation.',invalid:'Impossible d’enregistrer; vérifiez les objectifs et permissions.'}
+} as const;
+export default async function ProposeGrowth({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{target?:string;done?:string;error?:string}>}){
+ const {organizationId:org}=await params;if(!isUuid(org))notFound();
+ const manager=await trainingPlanContext(org);
+ if(!manager)redirect('/dashboard');
+ const {locale}=await localeContext(),t=copy[locale],q=await searchParams;
+ const session=await workspaceUser();
+ if(!session||session.user.id!==manager.user.id)redirect('/login');
+ const target=q.target&&manager.people.some(p=>p.user_id===q.target)?q.target:null;
+ let options:ReturnType<typeof eligibleDevelopmentOffers>=[],unavailable=false;
+ if(target){
+  try{const person=await readTrainingPerson(session,target,org);
+   if(!person)unavailable=true;
+   else options=eligibleDevelopmentOffers(person.summary.competencies,manager.catalog,person.profile);
+  }catch{unavailable=true;}
+ }
+ const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
+ const fmt=(n:number)=>String(n);
+ return <main className="wrap team-development-page">
+  <span className="pill">GARCILOGA · GrowthPlan</span><h1>{t.title}</h1><p>{t.description}</p>
+  {q.done==='proposed'&&<p role="status">{t.proposed}</p>}{q.error&&<p role="alert">{t.invalid}</p>}
+  <section className="card"><h2>{t.list}</h2>
+   {manager.people.length?<nav aria-label={t.choose} style={{display:'flex',gap:8,flexWrap:'wrap'}}>{manager.people.map(p=><Link key={p.user_id} prefetch={false} className={p.user_id===target?'btn':'btn secondary'} href={'?target='+encodeURIComponent(p.user_id)}><span translate="no">{p.name}</span></Link>)}</nav>:<p>{t.empty}</p>}
+  </section>
+  {target&&<section className="card">
+   <h2>{t.goal}</h2>
+   {unavailable?<p role="status">{t.unknown}</p>:options.length===0?<p>{t.noTargets}</p>:
+    <form method="post" action="/api/growth-plan">
+     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="target" value={target}/>
+     <input type="hidden" name="action" value="propose"/>
+     <fieldset><legend>{t.goal} · máximo 3</legend>
+      {options.map(o=><label key={o.key} style={{display:'flex',gap:12,alignItems:'flex-start',minHeight:54}}>
+       <input type="checkbox" name="goal" value={o.key}/>
+       <span><strong>{o.name}</strong><small style={{display:'block',lineHeight:1.5}}>
+        {t.current}: {fmt(o.baseline)}/4 · {t.target}: {fmt(o.target)}/4 · {o.count} {t.evidence}
+        <span style={{display:'block'}}>{t.delivery}: {o.title}</span>
+       </small></span>
+      </label>)}
+     </fieldset>
+     <label>{t.due}<input type="date" name="due" required min={new Date(Date.now()+2*86400000).toISOString().slice(0,10)} defaultValue={due}/></label>
+     <button className="btn">{t.submit}</button>
+    </form>}
+  </section>}
+  <p><Link className="btn secondary" href="/suite-desarrollo">{t.back}</Link></p>
+ </main>;
+}
