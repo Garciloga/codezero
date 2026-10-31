@@ -1,0 +1,5 @@
+# Cloudflare official remote MCP, project-scoped for trusted Codex projects.
+# This file intentionally includes no credentials. OAuth is per user.
+[mcp_servers.cloudflare]
+url = "https://mcp.cloudflare.com/mcp"
+enabled = true
