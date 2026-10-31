@@ -74,7 +74,7 @@ test('browser waits for client hydration and reports bounded login POST failure 
  for(const marker of [
   "stage='CLIENT_HYDRATION'",
   "key.startsWith('__reactProps$')",
-  "stage='LOGIN_SUBMIT'",
+  "stage='LOGIN_RESPONSE'",
   "LOGIN_POST_NOT_SENT",
   "LOGIN_POST_NETWORK_FAILED",
   "LOGIN_POST_NO_RESPONSE",
