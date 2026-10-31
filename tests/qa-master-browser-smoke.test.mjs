@@ -122,3 +122,10 @@ test('profile logout ignores mobile and desktop shell forms and waits for client
  assert.match(shell,/<SignOutButton placement="mobile"\/>/);
  assert.match(shell,/<SignOutButton placement="desktop"\/>/);
 });
+
+// Do not collapse the three actionable POST diagnostics into generic browser failures.
+test('login summary retains safe POST and hydration failure codes',()=>{
+ assert.match(src,/POST_\(\?:NOT_SENT\|NETWORK_FAILED\|NO_RESPONSE\)/);
+ assert.match(src,/CLIENT_HYDRATION_TIMEOUT\|PROFILE_REDIRECT/);
+ assert.match(src,/LOGIN_POST_NOT_SENT/);
+});

@@ -234,7 +234,7 @@ try{
   for(const role of ['learner','manager','owner','outsider'])people.push(await loggedIn(role));
   record('login-ui','PASS','FOUR_REAL_BROWSER_AUTHENTICATED_IDENTITIES');
  }catch(e){
-  const code=/^QA_LOGIN_(learner|manager|owner|outsider)_[A-Z_]+_(?:LOGIN_(?:PAGE_HTTP_|HTTP_)[1-5][0-9]{2}|PROFILE_REDIRECT|PRIVATE_CACHE_POLICY|PROFILE_NOT_CURRENT_USER|BROWSER_INTERACTION_FAILURE)$/.test(e?.message??'')
+  const code=/^QA_LOGIN_(learner|manager|owner|outsider)_[A-Z_]+_(?:LOGIN_(?:(?:PAGE_HTTP_|HTTP_)[1-5][0-9]{2}|POST_(?:NOT_SENT|NETWORK_FAILED|NO_RESPONSE))|CLIENT_HYDRATION_TIMEOUT|PROFILE_REDIRECT|PRIVATE_CACHE_POLICY|PROFILE_NOT_CURRENT_USER|BROWSER_INTERACTION_FAILURE)$/.test(e?.message??'')
    ?e.message:'BROWSER_LOGIN_OR_PROFILE_FAILURE';
   record('login-ui','FAIL',code);throw Error('LOGIN_UI_FAILED');
  }
