@@ -4,7 +4,7 @@ import {growthAdvancedEnabled} from './advanced-feature';
 import {queueNotificationEmail} from '../notification-email-server';
 import {notificationEmailEnabled} from '../notification-email-policy.mjs';
 /** Idempotent daily in-app reminders. Independent opt-out enforced by notify_in_app.
- * Never sends email, never loops to other organizations, never contacts revoked assignments.
+ * Email is enqueued only behind a separate explicit approval flag and the existing consent gate; never contacts revoked assignments.
  */
 export async function dispatchDueTrainingCampaigns(now=new Date()){
  if(!growthAdvancedEnabled())return {checked:0,dispatched:0,notices:0,emailsQueued:0,disabled:true};
@@ -33,7 +33,7 @@ export async function dispatchDueTrainingCampaigns(now=new Date()){
    if(r.error)throw Error('CAMPAIGN_NOTIFY_FAILED');
    if(r.data)notices++;
    // Respect explicit opt-in, verified email and recipient suppressions in the existing email outbox.
-   if(notificationEmailEnabled()){
+   if(process.env.CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'&&notificationEmailEnabled()){
     const status=await queueNotificationEmail(id,'assignment','suite-campaign:'+item.id,{organizationId:item.organization_id});
     if(status==='unavailable'||status==='invalid')throw Error('CAMPAIGN_EMAIL_QUEUE_FAILED');
     if(status==='queued')emailsQueued++;
