@@ -30,3 +30,7 @@ reports/qa-academy/
 
 # Remote QA screenshots and runtime artifacts; only sanitized evidence is committed.
 reports/qa-academy-remote/
+
+# Private QA Master reports, local browser states and artifacts never belong in git
+reports/qa-master/
+.qa-master/
