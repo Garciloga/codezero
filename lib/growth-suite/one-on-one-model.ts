@@ -10,5 +10,9 @@ export function nextOneOnOneAction(item:Meeting,actor:string,action:string){
  return false;
 }
 export function oneOnOneDate(iso:string,now=Date.now()){
- const ms=Date.parse(iso);return Number.isFinite(ms)&&ms>=now+60*60*1000&&ms<=now+180*86400000?new Date(ms).toISOString():null;
+ const input=/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(iso)?iso+':00Z':iso;
+ const ms=Date.parse(input);
+ if(!Number.isFinite(ms)||ms<now+60*60*1000||ms>now+180*86400000)return null;
+ if(input.endsWith('Z')&&new Date(ms).toISOString().slice(0,16)!==input.slice(0,16))return null;
+ return new Date(ms).toISOString();
 }
