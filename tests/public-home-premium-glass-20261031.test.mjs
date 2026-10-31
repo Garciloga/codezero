@@ -50,3 +50,14 @@ test('glass effects remain legible for Android touch, both themes, high contrast
  assert.match(launch,/min-width:768px/);
  assert.match(launch,/--public-glass-soft/);
 });
+
+test('Android journey labels fit in three glass cards without clipping on narrow or enlarged-text screens',()=>{
+ assert.match(css,/Android public glass: responsive text-fit polish/);
+ assert.match(css,/\.g26-mobile-journey-steps>span\{\s*min-width:0;padding-inline:2px/);
+ assert.match(css,/font-size:clamp\(\.64rem,2\.9vw,\.74rem\)/);
+ assert.match(css,/overflow-wrap:anywhere/);
+ assert.match(css,/@media screen and \(max-width:359px\)/);
+ assert.match(css,/\.g26-mobile-glass-journey>p,/);
+ assert.match(css,/\.g26-mobile-action\{\s*min-width:0;max-width:100%;white-space:normal/);
+ assert.match(css,/backdrop-filter:blur\(14px\) saturate\(125%\)/);
+});
