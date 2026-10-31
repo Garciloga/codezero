@@ -8,7 +8,7 @@
 import {spawnSync} from 'node:child_process';
 import {createClient} from '@supabase/supabase-js';
 import {chromium} from '@playwright/test';
-import {mkdirSync,writeFileSync} from 'node:fs';
+import {mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {QA_REF,QA_URL,makeRunId,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
@@ -126,22 +126,45 @@ async function visit(person,path){
  const r=await person.page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:30000});
  return {status:r?.status()??0,path:safePath(person.page)};
 }
+function browserFailureType(e){
+ const msg=String(e?.message??e);
+ if(/executable (doesn't exist|not found)|browser.*not installed/i.test(msg))return 'EXECUTABLE_MISSING';
+ if(/shared librar|libnss|libatk|host system|dependencies/i.test(msg))return 'HOST_LIBRARIES_MISSING';
+ if(/permission denied|EACCES|EPERM/i.test(msg))return 'RUNTIME_PERMISSIONS';
+ if(/sandbox|no usable sandbox/i.test(msg))return 'BROWSER_SANDBOX_UNAVAILABLE';
+ return 'CHROMIUM_LAUNCH_FAILED';
+}
 async function installChromium(){
  try{return await chromium.launch({headless:true});}
- catch{
-  // One attempt; only installs a local test browser in this disposable build VM.
-  const cli=resolve(repo,'node_modules/@playwright/test/cli.js');
+ catch(e){
+  console.warn('NARA_QA_CHROMIUM_STAGE INITIAL_'+browserFailureType(e));
+  const candidates=[
+   resolve(repo,'node_modules/playwright/cli.js'),
+   resolve(repo,'node_modules/@playwright/test/cli.js')
+  ];
+  const cli=candidates.find(existsSync);
+  if(!cli)throw Error('CHROMIUM_INSTALLER_CLI_MISSING');
   const p=spawnSync(process.execPath,[cli,'install','chromium'],{
-   cwd:repo,encoding:'utf8',timeout:150000,maxBuffer:512000,stdio:'ignore'
+   cwd:repo,encoding:'utf8',timeout:180000,maxBuffer:512000,stdio:'ignore'
   });
-  if(p.status!==0)throw Error('CHROMIUM_NOT_INSTALLED');
-  return chromium.launch({headless:true});
+  if(p.error?.code==='ETIMEDOUT')throw Error('CHROMIUM_INSTALL_TIMEOUT');
+  if(p.status!==0)throw Error('CHROMIUM_INSTALL_FAILED');
+  try{return await chromium.launch({headless:true});}
+  catch(err){
+   console.warn('NARA_QA_CHROMIUM_STAGE AFTER_INSTALL_'+browserFailureType(err));
+   throw Error('CHROMIUM_LAUNCH_AFTER_INSTALL_FAILED');
+  }
  }
 }
 let people=[];
 try{
  try{browser??=await installChromium();record('chromium','PASS','REAL_BROWSER_STARTED');}
- catch{record('chromium','BLOCKED','CHROMIUM_UNAVAILABLE');throw Error('CHROMIUM_UNAVAILABLE');}
+ catch(e){
+   const allowed=['CHROMIUM_INSTALLER_CLI_MISSING','CHROMIUM_INSTALL_TIMEOUT','CHROMIUM_INSTALL_FAILED','CHROMIUM_LAUNCH_AFTER_INSTALL_FAILED'];
+   const reason=allowed.includes(e?.message)?e.message:'CHROMIUM_UNAVAILABLE';
+   record('chromium','BLOCKED',reason);
+   throw Error('CHROMIUM_UNAVAILABLE');
+  }
  fixture=await provisionFixture(admin,{runId:makeRunId()});
  record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
  try{
