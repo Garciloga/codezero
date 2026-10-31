@@ -99,3 +99,17 @@ El primer comando entra en el **formulario real de Garciloga** con cada usuario 
 **Evidencia:** si faltan las identidades, el entorno QA verificado, las sesiones privadas o el navegador, la prueba se marca **BLOCKED**. Si el sistema se ejecuta y contradice sus garantías, da **FAIL**. La fase de `role-and-rls` independiente entre empresas y la aceptación de deployment seguirán BLOCKED hasta aportar evidencia verificable. Un formulario, un build READY, un fixture sintético o una atestación manual de variables **no certifican** el módulo.
 
 El navegador de captura solo permite GET/HEAD al origen exacto y POST a `/api/auth/login`; el de certificación añade exclusivamente `/api/auth/signout` para el caso de cierre de sesión. Ningún script carga Stripe Live, envía correos, toca Supabase producción ni publica la rama en `main`.
+
+
+### Comprobación independiente del entorno Preview
+
+Desde esta fase, **no se envía ninguna credencial** hasta que el servidor de la propia Preview confirme `GET /api/qa-master/attestation` con el SHA del commit y el proyecto QA exacto. Este endpoint está deshabilitado (HTTP 404) por defecto. Solo responde cuando todas estas condiciones son verdaderas:
+
+- `VERCEL_ENV=preview`, `CODEZERO_ENVIRONMENT=sandbox`.
+- `NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co`.
+- `GARCILOGA_QA_MASTER_ATTEST=1` configurado **solo en la rama de QA**.
+- `VERCEL_GIT_COMMIT_SHA` completo y coincidente con el runner.
+
+La URL de Supabase y el flag deben configurarse en Vercel para la **rama QA** sin reutilizar ningún secreto productivo. El endpoint solo devuelve la identificación del entorno y SHA, sin claves, sesiones ni datos de usuarios. Si Vercel Authentication bloquea la solicitud o la firma no coincide, el proceso queda **BLOCKED**. No basta con establecer `GARCILOGA_QA_ENV_CONFIRMED=1` localmente.
+
+**Verificación de 31/oct:** el proyecto Vercel actualmente conserva una variable `NEXT_PUBLIC_SUPABASE_URL` compartida entre producción y Preview, con overrides QA solo para otras ramas. La rama de Nara QA Master no tiene aún vinculaciones QA confirmadas. Por seguridad, **no ejecutar todavía captura de sesiones** contra esa Preview. El trabajo futuro requiere configurar las variables de la rama y credenciales exclusivas de Supabase QA.
