@@ -7,6 +7,7 @@ import Link from 'next/link';
 import {commandSummary,type OrganizationCommand} from '../../../lib/organization-command';
 import {ORGANIZATION_ROLES,initials} from '../../../lib/organization-metrics';
 import TalentPersonCard from './talent-person-card';
+import EnterpriseIntelligence from './enterprise-intelligence';
 import LocalizedContent from '../localization/client';
 
 const Scene=dynamic(()=>import('./organization-command-scene'),{loading:()=> <p role="status">Cargando mapa de talento…</p>});
@@ -69,6 +70,8 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
    <article><span>Avance de aprendizaje</span><strong>{summary.percent===null?'—':summary.percent+'%'}</strong><small>{summary.measured??'—'} con actividades medidas</small></article>
    <article><span>Brechas con evidencia</span><strong>{summary.gaps??'—'}</strong><small>No es evaluación de desempeño</small></article>
   </div>
+
+  {['owner','admin','manager','supervisor'].includes(data.viewerRole??'')&&<EnterpriseIntelligence data={data}/>}
 
   <div className="gx-talent-toolbar">
    <label className="gx-talent-search">Buscar empleado o puesto
