@@ -94,3 +94,11 @@ test('mentoring matching and session screens include all four supported language
  assert.ok(catalog.includes('La sugerencia privada no asigna metas'));
  assert.ok(catalog.includes('el correo solo se envía con consentimiento'));
 });
+
+test('separate campaign email approval flag must gate queueing as well as sending',()=>{
+ const enqueue=read('lib/growth-suite/campaign-dispatch.ts');
+ const cron=read('app/api/cron/growth-campaigns/route.ts');
+ assert.ok(enqueue.includes("CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'&&notificationEmailEnabled()"));
+ assert.ok(cron.includes("CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'&&notificationEmailEnabled()"));
+ assert.ok(enqueue.includes('queueNotificationEmail'));
+});
