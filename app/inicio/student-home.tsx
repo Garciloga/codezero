@@ -7,6 +7,7 @@ import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learn
 
 export type StudentHomeData = {
   locale?: 'es'|'en'|'pt'|'fr';
+  canViewTeam?:boolean;
   organizationId: string | null;
   name: string;
   greeting: string;

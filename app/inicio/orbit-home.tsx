@@ -8,6 +8,7 @@ import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
 import OrbitWelcomeWizard from '../components/orbit-welcome-wizard';
 import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
+import {evolutionMonthlyEnabled} from '../../lib/evolution/monthly-evolution';
 
 /** Orbit X 3.0: private, evidence-driven executive home shared by PC and Android WebView. */
 export default function OrbitHome({data,userId,details}:{data:StudentHomeData;userId?:string;details:React.ReactNode}){
@@ -25,15 +26,17 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
  const shortcuts=[
   {label:'Mis rutas',href:data.pickPositionHref,icon:'route',description:'Continuar aprendizaje'},
   {label:'Portafolio',href:'/portfolio',icon:'passport',description:'Mis evidencias'},
+  {label:{es:'Logros compartibles',en:'Shareable achievements',pt:'Conquistas compartilháveis',fr:'Réalisations à partager'}[data.locale??'es'],href:'/logros-compartibles',icon:'trophy',description:{es:'Evidencias y certificados verificables',en:'Verifiable evidence and certificates',pt:'Evidências e certificados verificáveis',fr:'Preuves et certificats vérifiables'}[data.locale??'es']},
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
   {label:futureCopy.title,href:'/radar-profesional',icon:'analytics',description:futureCopy.description},
+  ...(evolutionMonthlyEnabled()?[{label:{es:'Mi Evolución',en:'My Evolution',pt:'Minha Evolução',fr:'Mon Évolution'}[data.locale??'es'],href:'/mi-evolucion',icon:'progress',description:{es:'Descubre tu desarrollo mes a mes',en:'Your progress month by month',pt:'Seu desenvolvimento mês a mês',fr:'Votre progression mois après mois'}[data.locale??'es']}]:[]),
   ...(prisma?[{label:'Prisma',href:'/detroid',icon:'prisma',description:'Decisiones y práctica'}]:[]),
   {label:'Analítica',href:'/analytics',icon:'analytics',description:'Consultar mi progreso'},
   ...((data.organizationId&&orbitPeerEndorsementsEnabled())?[{label:'Reconocimientos',href:'/teams/'+data.organizationId+'/endorsements',icon:'trophy',description:'Respaldos con consentimiento'}]:[]),
   {label:'Mis cursos',href:'/courses',icon:'learning',description:'Lecturas publicadas'},
  ];
  return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3">
-  {userId && <OrbitWelcomeWizard userId={userId}/> }
+  {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
     <p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>
@@ -96,6 +99,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
     </Link>
     <p className={hub.footnote}>El avance de lecciones y los niveles de competencia son medidas distintas. Una ruta completada no emite certificados automáticamente.</p>
     <Link prefetch={false} className={hub.textLink} href="/radar-profesional"><LineIcon kind="analytics"/> {futureCopy.action}</Link>
+    {evolutionMonthlyEnabled()&&<Link prefetch={false} className={hub.textLink} href="/mi-evolucion"><LineIcon kind="progress"/> {{es:'Revisar Mi Evolución',en:'Review My Evolution',pt:'Revisar Minha Evolução',fr:'Voir Mon Évolution'}[data.locale??'es']}</Link>}
     <Link prefetch={false} className={hub.textLink} href="/certificates"><LineIcon kind="certificate"/> Mis certificados: {data.certificates===null?'no disponibles':data.certificates}</Link>
    </section>
   </div>

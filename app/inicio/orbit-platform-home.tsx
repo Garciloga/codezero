@@ -2,9 +2,11 @@ import Link from 'next/link';
 import PlatformHome,{type PlatformHomeData} from './platform-home';
 import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
+import SmartWelcomeBrief from '../components/smart-welcome-brief';
+import type {WelcomeLocale} from '../../lib/smart-welcome';
 /** Platform operations stay behind the existing requireAdmin check in Inicio. */
-export default function OrbitPlatformHome({data}:{data:PlatformHomeData}){
- return <div className={styles.surface+' '+hub.home} data-orbit-version="3"><header className={`${styles.hero} ${styles.heroDesktop}`}><div className={styles.heroCopy}><p className={styles.eyebrow}>GARCILOGA · OPERACIÓN DE PLATAFORMA</p><h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1><p className={styles.muted}>Tu panorama operativo. Los datos de aprendizaje de cada empresa mantienen su autorización independiente.</p><Link prefetch={false} className={styles.button} href="/admin">Abrir administración →</Link></div><aside className={styles.heroSpotlight} aria-label="Resumen operativo"><span className={styles.heroSpotlightLabel}>ORGANIZACIONES</span><strong>{data.organizations??'—'}</strong><p>Entornos registrados en la plataforma</p><Link prefetch={false} href="/admin/clients">Gestionar clientes →</Link></aside></header>
+export default function OrbitPlatformHome({data,locale='es'}:{data:PlatformHomeData;locale?:WelcomeLocale}){
+ return <div className={styles.surface+' '+hub.home} data-orbit-version="3"><SmartWelcomeBrief locale={locale} signals={{view:'platform',organizations:data.organizations}}/><header className={`${styles.hero} ${styles.heroDesktop}`}><div className={styles.heroCopy}><p className={styles.eyebrow}>GARCILOGA · OPERACIÓN DE PLATAFORMA</p><h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1><p className={styles.muted}>Tu panorama operativo. Los datos de aprendizaje de cada empresa mantienen su autorización independiente.</p><Link prefetch={false} className={styles.button} href="/admin">Abrir administración →</Link></div><aside className={styles.heroSpotlight} aria-label="Resumen operativo"><span className={styles.heroSpotlightLabel}>ORGANIZACIONES</span><strong>{data.organizations??'—'}</strong><p>Entornos registrados en la plataforma</p><Link prefetch={false} href="/admin/clients">Gestionar clientes →</Link></aside></header>
  <section className={hub.actionHub} aria-label="Centro de acciones de administración">
   <Link prefetch={false} className={hub.actionCard+' '+hub.actionPrimary} href="/admin/clients">
    <span className={hub.actionEyebrow}>ORGANIZACIONES</span>
