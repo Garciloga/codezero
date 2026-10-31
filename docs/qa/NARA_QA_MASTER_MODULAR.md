@@ -112,4 +112,12 @@ Desde esta fase, **no se envía ninguna credencial** hasta que el servidor de la
 
 La URL de Supabase y el flag deben configurarse en Vercel para la **rama QA** sin reutilizar ningún secreto productivo. El endpoint solo devuelve la identificación del entorno y SHA, sin claves, sesiones ni datos de usuarios. Si Vercel Authentication bloquea la solicitud o la firma no coincide, el proceso queda **BLOCKED**. No basta con establecer `GARCILOGA_QA_ENV_CONFIRMED=1` localmente.
 
-**Verificación de 31/oct:** el proyecto Vercel actualmente conserva una variable `NEXT_PUBLIC_SUPABASE_URL` compartida entre producción y Preview, con overrides QA solo para otras ramas. La rama de Nara QA Master no tiene aún vinculaciones QA confirmadas. Por seguridad, **no ejecutar todavía captura de sesiones** contra esa Preview. El trabajo futuro requiere configurar las variables de la rama y credenciales exclusivas de Supabase QA.
+**Configuración comprobada el 31/oct:** la rama `feat/nara-qa-master-modular-certification-20261031` ya tiene 11 variables exclusivas de Preview. La URL y la clave pública coinciden exactamente con el proyecto Supabase QA; `CODEZERO_SANDBOX_PROJECT_REF` también apunta a QA. `SUPABASE_SECRET_KEY` usa una **cadena bloqueante sin privilegios**, no una clave real ni un secreto productivo. El token de almacenamiento está igualmente deshabilitado; no se envían campañas externas.
+
+**Evidencia de aislamiento:** Preview `dpl_2zGL7vJdFuHPKqtJJ5JbhZCZjEua` del commit `294ff874512e776ae5019a726485ab2fdb93b82e` compiló y quedó `READY`. El endpoint de atestación devolvió **404 y `Cache-Control: private, no-store`**, el comportamiento seguro esperado mientras falta la clave de servicio de QA. `/login` respondió 200. Ninguna cuenta real fue creada ni se realizaron transacciones autenticadas.
+
+**Único bloqueo de conexión real:** agregar en las variables de Vercel la clave **secret de Supabase QA** como `SUPABASE_SECRET_KEY` con target Preview y Git Branch exactamente `feat/nara-qa-master-modular-certification-20261031`, sustituyendo la cadena bloqueante de esta misma rama. Encontrar la clave en Supabase QA → Settings → API Keys. No copiarla al chat, no cambiar `SUPABASE_SECRET_KEY` global ni el de producción. Tras un nuevo despliegue, el endpoint exigirá que la clave funcione realmente en la API de administración de **ese proyecto QA**, antes de declarar válida la atestación.
+
+Para la provisión de identidades, el ejecutor protegido necesitará la misma credencial QA, proporcionada allí mediante `GARCILOGA_QA_SERVICE_ROLE_KEY`; el flujo continúa denegando `kwfzhpapvpdatdfwhouf` y cualquier origen no validado.
+
+**No fusionar a `main` ni liberar certificados** hasta completar y registrar los flujos reales con limpieza verificada.
