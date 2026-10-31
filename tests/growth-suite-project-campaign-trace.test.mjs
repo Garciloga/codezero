@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+test('ProjectProof stores immutable-by-client evidence snapshots via transactional trigger',()=>{
+ const s=read('supabase/migrations/20261103150900_growth_suite_project_history.sql');
+ for(const x of ['suite_enterprise_project_events','project_revision','evidence_snapshot',
+ 'review_snapshot','last_actor_id','suite_capture_project_event','after insert or update',
+ 'enable row level security','unique(project_id,project_revision)'])assert.ok(s.includes(x),x);
+ assert.ok(s.includes('security invoker'));
+ assert.ok(s.includes('grant select on public.suite_enterprise_project_events to authenticated'));
+ assert.ok(s.includes('revoke all privileges on public.suite_enterprise_project_events'));
+ const api=read('app/api/teams/enterprise-projects/route.ts');
+ assert.ok(api.includes('last_actor_id:actor'));
+ assert.ok(api.includes(".eq('revision',revision)"));
+ assert.ok(api.includes('projectTransition'));
+ const screen=read('app/teams/[organizationId]/enterprise-projects/page.tsx');
+ assert.ok(screen.includes("from('suite_enterprise_project_events')"));
+ assert.ok(screen.includes("eq('organization_id',org)"));
+ assert.ok(screen.includes('e.evidence_snapshot'));
+ assert.ok(screen.includes('e.review_snapshot'));
+ assert.equal((screen.match(/{timeline\(p\)}/g)||[]).length,2);
+});
+test('training campaign processing audit is confidential and never invents delivered emails',()=>{
+ const sql=read('supabase/migrations/20261103151000_growth_suite_campaign_results.sql');
+ for(const x of ['enable row level security','suite_training_campaigns c',
+   'recipient_id','decision','email_queued','primary key(campaign_id,recipient_id)',
+   'grant select on table public.suite_training_campaign_results to authenticated',
+   'revoke all privileges on table public.suite_training_campaign_results'])
+  assert.ok(sql.includes(x),x);
+ assert.ok(!sql.includes('email_delivered'));
+ const worker=read('lib/growth-suite/campaign-dispatch.ts');
+ for(const x of ['suite_training_campaign_results','internal_created','not_created_or_suppressed','not_eligible',
+  "ignoreDuplicates:true","is('revoked_at',null)","eq('active',true)","notify_in_app"])
+  assert.ok(worker.includes(x),x);
+ assert.ok(worker.indexOf('suite_training_campaign_results')<worker.indexOf("state:'dispatched'"));
+ const screen=read('app/teams/[organizationId]/training-campaigns/page.tsx');
+ assert.ok(screen.includes('campaignOutcomes'));
+ assert.ok(screen.includes("from('suite_training_campaign_results')"));
+ assert.ok(screen.includes('not delivered'));
+ for(const locale of ['es:{','en:{','pt:{','fr:{'])assert.ok(screen.includes(locale));
+});
+test('advanced campaign emails remain doubly gated and never sent in QA fixture checks',()=>{
+ const worker=read('lib/growth-suite/campaign-dispatch.ts');
+ assert.ok(worker.includes("CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'"));
+ assert.ok(worker.includes("notificationEmailEnabled()"));
+ const cron=read('app/api/cron/growth-campaigns/route.ts');
+ assert.ok(cron.includes("workerAuthorized(req)"));
+ assert.ok(cron.includes("CODEZERO_GROWTH_CAMPAIGN_EMAIL_DISPATCH==='1'"));
+});
