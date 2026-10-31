@@ -104,6 +104,27 @@ try{
  const {data:profileLeak,error:profileError}=await outsider.from('profiles')
   .select('id').eq('id',accounts.learner.id).maybeSingle();
  if(profileError||profileLeak)throw Error('QA_CROSS_USER_PROFILE_LEAK');
+
+ // A user-editable profile must never be a path to platform owner privileges,
+ // a different subscriber's identity or a paid plan.
+ async function deniedProfileUpdate(client,targetId,patch){
+  const attempt=await client.from('profiles').update(patch)
+   .eq('id',targetId).select('id');
+  if(attempt.error&&attempt.error.code!=='42501')
+   throw Error('QA_PROFILE_WRITE_DENIAL_UNVERIFIED');
+  if((attempt.data??[]).length)
+   throw Error('QA_PROFILE_FORBIDDEN_WRITE_VISIBLE');
+ }
+ await deniedProfileUpdate(learner,accounts.learner.id,{role:'owner',plan_name:'pro'});
+ await deniedProfileUpdate(outsider,accounts.learner.id,{full_name:'Nara QA forged name'});
+ const {data:persistedProfile,error:profileReadError}=await admin.from('profiles')
+  .select('role,plan_name,full_name').eq('id',accounts.learner.id).maybeSingle();
+ if(profileReadError||!persistedProfile)
+  throw Error('QA_PROFILE_WRITE_READBACK_UNAVAILABLE');
+ if(persistedProfile.role!=='user'||persistedProfile.plan_name!=='free'||
+    persistedProfile.full_name!=='Nara QA learner')
+  throw Error('QA_PROFILE_FORBIDDEN_WRITE_PERSISTED');
+ console.log('NARA_QA_PROFILE_WRITE_GUARD PASS · owner_escalation=DENIED · paid_plan_change=DENIED · foreign_profile_write=DENIED');
  console.log('NARA_QA_NEGATIVE_RLS PASS · role_escalation=DENIED · cross_company_write=DENIED · profile_read=DENIED');
  if(env.GARCILOGA_QA_SUPPORT_SMOKE==='1'){
   const support=await runQASupportTicketJourney({
@@ -131,7 +152,9 @@ try{
  'QA_PARTIAL_TEARDOWN_UNVERIFIED','QA_SUPPORT_LIFECYCLE_FAILED',
  'QA_WRITE_DENIAL_UNVERIFIED','QA_ROLE_ESCALATION_WRITABLE','QA_CROSS_COMPANY_WRITABLE',
  'QA_WRITE_READBACK_UNAVAILABLE','QA_ROLE_MUTATION_PERSISTED',
- 'QA_CROSS_USER_PROFILE_LEAK'];
+ 'QA_CROSS_USER_PROFILE_LEAK','QA_PROFILE_WRITE_DENIAL_UNVERIFIED',
+ 'QA_PROFILE_FORBIDDEN_WRITE_VISIBLE','QA_PROFILE_WRITE_READBACK_UNAVAILABLE',
+ 'QA_PROFILE_FORBIDDEN_WRITE_PERSISTED'];
  reason=allowed.includes(e?.message)?e.message:'QA_FIXTURE_OR_TRANSIENT_FAILURE';
 }finally{
  if(fixture){
