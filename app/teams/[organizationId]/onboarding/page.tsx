@@ -22,6 +22,7 @@ export default async function TeamOnboarding({params,searchParams}:{params:Promi
  const people=((data??[]) as Row[]).map(r=>({...r,eval:evaluateOnboarding(r,r.position_key)})).sort((a,b)=>(a.display_name??'').localeCompare(b.display_name??''));
  const position=(k:string|null)=>k&&Object.hasOwn(ROLE_WORKFLOWS,k)?t(ROLE_WORKFLOWS[k as keyof typeof ROLE_WORKFLOWS].title):'—';
  return <main className="wrap">
+  <Link className="btn secondary" href={'/teams/'+org+'/my-onboarding'}>Mi incorporación 30/60/90 →</Link>
   <LocalizedContent><h1>Onboarding del equipo</h1><p>Hitos 30-60-90 de cada persona visible. Los hitos automáticos se comprueban con la práctica hecha desde esta compañía; los demás los confirma quien gestiona a la persona, y cada cambio queda auditado.</p></LocalizedContent>
   {q.result&&<p role="status">{q.result==='saved'?c.saved:c.failed}</p>}
   <section className="card" aria-labelledby="manager-kit"><h2 id="manager-kit">{c.managerKit}</h2>

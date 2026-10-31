@@ -5,6 +5,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {impact,methodText,type Measure,type Study} from '../../../../lib/impact-study';
+import {impactEvidenceChecks,type ImpactReportMeasure} from '../../../../lib/growth-suite/impact-report';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_STUDY:'Revisa el estudio: nombre y métrica (3+), unidad, dirección, etiquetas de periodo (3+) y montos no negativos.',INVALID_MEASURE:'Captura un promedio numérico, un tamaño de muestra entero (1 o más) y la fuente (5 a 500 caracteres).',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',NOT_FOUND:'No encontramos el estudio.',FORBIDDEN:'Solo owner o admin gestionan los estudios de impacto.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
 const COHORT={trained:'Grupo formado',comparison:'Grupo de comparación (opcional)'} as const;
@@ -26,6 +27,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
  const measures=current?((await admin.from('impact_measurements').select('cohort,period,mean,sample_size,source,recorded_at').eq('study_id',current.id)).data??[]):[];
  const study:Study|null=current?{metric:current.metric,unit:current.unit,better:current.better,training_cost:current.training_cost===null?null:Number(current.training_cost),value_per_unit:current.value_per_unit===null?null:Number(current.value_per_unit),currency:current.currency}:null;
  const result=study?impact(study,measures.map(m=>({...m,mean:Number(m.mean)})) as Measure[]):null;
+ const quality=study?impactEvidenceChecks(measures.map(m=>({...m,mean:Number(m.mean)})) as ImpactReportMeasure[]):[];
  const v=current??{name:'',metric:'',unit:'',better:'lower',training_plan_id:'',baseline_label:'',after_label:'',training_cost:'',value_per_unit:'',currency:'MXN',method_notes:''};
  const hidden=(n:string,val:string)=><input type="hidden" name={n} value={val}/>;
  return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Impacto</span><h1>Impacto y retorno de la formación</h1>
@@ -33,6 +35,13 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p>Aún no hay estudios.</p>}
    {current&&<p><Link prefetch={false} href={`/teams/${org}/impact`}>Nuevo estudio</Link></p>}</section>
+  {current&&study&&<section className="card">
+   <h2>Integridad y trazabilidad del estudio</h2>
+   <p>Esta comprobación identifica datos disponibles y pendientes; no es un porcentaje de certeza ni una evaluación de personas.</p>
+   <ul>{quality.map(x=><li key={x.key}><strong>{x.ok?'Verificado':'Pendiente'}:</strong> {x.text}</li>)}</ul>
+   <p><Link className="btn secondary" prefetch={false} href={'/api/teams/impact/report?organization_id='+org+'&study_id='+current.id}>Exportar reporte agregado y método (CSV)</Link></p>
+   <p className="muted">El CSV incluye promedios, tamaños de muestra, fuentes, advertencias y fórmulas explicables. Accesible únicamente a responsables owner/admin, sin nombres ni datos de empleados.</p>
+  </section>}
   {current&&study&&result&&<section className="card"><h2>{current.name}</h2>
    {result.ready?<><p><strong>Mejora:</strong> {result.improvement} {study.unit}{result.percent!==null?` (${result.percent}% frente a la línea base)`:''} · método: {result.method==='difference_in_differences'?'diferencia en diferencias':'antes y después'}</p>
     {result.benefit!==null&&<p><strong>Beneficio estimado:</strong> {result.benefit.toLocaleString('es-MX')} {study.currency}{result.roi!==null?` · retorno ${result.roi}%`:''}</p>}</>:null}

@@ -1,4 +1,5 @@
 import type {Conversation} from './model.ts';
+import {EXTENDED_CONVERSATIONS} from './extended-catalog.ts';
 
 /** Authored conversations. Versions are immutable: change content → bump version. */
 export const RENEWAL_AT_RISK: Conversation = {
@@ -288,5 +289,5 @@ export const EXECUTIVE_PITCH: Conversation = {
   ],
 };
 
-export const CONVERSATIONS: readonly Conversation[] = [RENEWAL_AT_RISK, PEER_HANDOFF, EXECUTIVE_PITCH];
+export const CONVERSATIONS: readonly Conversation[] = [RENEWAL_AT_RISK, PEER_HANDOFF, EXECUTIVE_PITCH, ...EXTENDED_CONVERSATIONS];
 export const findConversation = (id: unknown) => CONVERSATIONS.find(c => c.id === id) ?? null;

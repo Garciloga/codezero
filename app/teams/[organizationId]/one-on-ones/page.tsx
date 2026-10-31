@@ -1,0 +1,58 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
+import type {Meeting} from '../../../../lib/growth-suite/one-on-one-model';
+import styles from '../../../suite-desarrollo/suite.module.css';
+export const dynamic='force-dynamic';
+export const metadata={title:'One-on-One · reuniones | Garciloga',robots:{index:false,follow:false}};
+export default async function OneOnOnes({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{done?:string;error?:string}>}){
+ if(!growthAdvancedEnabled())notFound();
+ const {organizationId:org}=await params;if(!isUuid(org))notFound();
+ const s=await workspaceUser();if(!s)redirect('/login');const me=s.user.id;
+ const a=createAdminSupabase();
+ const own=await s.supabase.from('organization_memberships').select('reports_to,role').eq('organization_id',org).eq('user_id',me).eq('active',true).maybeSingle();
+ if(!own.data||own.error)notFound();
+ const [direct,history]=await Promise.all([
+  a.from('organization_memberships').select('user_id,display_name').eq('organization_id',org).eq('reports_to',me).eq('active',true).limit(100),
+  s.supabase.from('suite_one_on_ones').select('id,organization_id,employee_id,manager_id,created_by,starts_at,status,agenda,agreements,revision,created_at,updated_at')
+   .eq('organization_id',org).order('starts_at',{ascending:false}).limit(100)
+ ]);
+ if(history.error||direct.error)throw Error('ONE_ON_ONES_UNAVAILABLE');
+ const candidates=[...(own.data.reports_to?[{user_id:own.data.reports_to,display_name:'Mi responsable'}]:[]),...(direct.data??[])];
+ const unique=[...new Map(candidates.filter(x=>isUuid(x.user_id)).map(x=>[x.user_id,x])).values()];
+ const names=new Map(unique.map(x=>[x.user_id,x.display_name]));
+ const q=await searchParams;
+ const field=(m:Meeting)=><><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="meeting_id" value={m.id}/><input type="hidden" name="revision" value={m.revision}/></>;
+ return <main className={'wrap '+styles.page}>
+ <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><h1>Reuniones de desarrollo con acuerdos</h1>
+ <p>Un integrante propone la conversación, la otra persona confirma. Solo quien lidera redacta acuerdos; el empleado debe validarlos para cerrar el encuentro. Acceso limitado a las dos personas y a su organización activa.</p>
+ <Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
+ {q.done&&<p role="status">Cambio registrado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa las condiciones y permisos.</p>}
+ <section className={styles.panel}><h2>Proponer una conversación</h2>
+ {unique.length===0?<p className={styles.muted}>Necesitas un responsable asignado o personas que te reporten.</p>:
+ <form className={styles.form} action="/api/teams/one-on-ones" method="post">
+  <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="propose"/>
+  <label>Persona<select name="other_id" required>{unique.map(x=><option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select></label>
+  <label>Fecha y hora (UTC)<input name="starts_at" type="datetime-local" required/></label>
+  <label>Objetivos de la conversación<textarea name="agenda" minLength={10} maxLength={2000} rows={3} required/></label>
+  <button className={styles.primary}>Enviar invitación para confirmar</button>
+ </form>}</section>
+ <section className={styles.panel}><h2>Mis conversaciones</h2>
+ {(history.data??[]).length?<ul className={styles.focus}>{((history.data??[]) as Meeting[]).map(m=><li key={m.id}>
+  <strong>Con {names.get(m.employee_id===me?m.manager_id:m.employee_id)??'colaborador/a'} · {m.status}</strong>
+  <small>{m.starts_at.slice(0,16).replace('T',' ')} UTC · Revisión {m.revision}</small>
+  <p>{m.agenda}</p>{m.agreements&&<p><strong>Acuerdos:</strong> {m.agreements}</p>}
+  {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="accept">Confirmar reunión</button></form>}
+  {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>{field(m)}
+   <label>Acuerdos y responsables<textarea name="agreements" defaultValue={m.agreements} required minLength={10} maxLength={4000} rows={3}/></label>
+   <button className={styles.primary} name="action" value="set_agreements">Proponer o actualizar acuerdos</button></form>}
+  {m.status==='accepted'&&m.employee_id===me&&m.agreements.trim().length>=10&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="complete">Validar acuerdos y cerrar</button></form>}
+  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className="btn secondary" name="action" value="cancel">Cancelar</button></form>}
+ </li>)}</ul>:<p className={styles.muted}>No tienes reuniones registradas todavía.</p>}
+ </section>
+ <p className={styles.footnote}>Las reuniones no se sincronizan con un calendario externo. Los acuerdos son información privada compartida solo por sus participantes; la aprobación no constituye una evaluación laboral.</p>
+ </main>;
+}

@@ -25,6 +25,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
  const recent=data.academic?.recent?.slice(0,3)??[];
  const shortcuts=[
   {label:'Mis rutas',href:data.pickPositionHref,icon:'route',description:'Continuar aprendizaje'},
+  {label:{es:'Desarrollo integral',en:'Development Suite',pt:'Desenvolvimento integral',fr:'Développement intégral'}[data.locale??'es'],href:'/suite-desarrollo',icon:'navigate',description:{es:'10 herramientas para crecer',en:'10 tools to grow',pt:'10 ferramentas para crescer',fr:'10 outils pour progresser'}[data.locale??'es']},
   {label:'Portafolio',href:'/portfolio',icon:'passport',description:'Mis evidencias'},
   {label:{es:'Logros compartibles',en:'Shareable achievements',pt:'Conquistas compartilháveis',fr:'Réalisations à partager'}[data.locale??'es'],href:'/logros-compartibles',icon:'trophy',description:{es:'Evidencias y certificados verificables',en:'Verifiable evidence and certificates',pt:'Evidências e certificados verificáveis',fr:'Preuves et certificats vérifiables'}[data.locale??'es']},
   {label:'Competencias',href:'/competencies',icon:'competency',description:'Evidencia revisada'},
