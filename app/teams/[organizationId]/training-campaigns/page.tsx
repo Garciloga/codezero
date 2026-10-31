@@ -13,7 +13,7 @@ export const metadata={title:'Training Campaigns | Garciloga',robots:{index:fals
 const copy={
  es:{title:'Training Campaigns',intro:'Campañas de formación sobre asignaciones reales: cursos, fechas y progreso de lectura del equipo al que puedes acceder.',total:'Asignaciones visibles',done:'Completadas',overdue:'Vencidas',none:'No hay asignaciones visibles para formar campañas.',month:'Mes objetivo',course:'Curso',activity:'Asignadas',progress:'Lecciones leídas',manage:'Gestionar cursos y asignaciones',plans:'Planes de formación',back:'Diez módulos',notice:'Los datos son formativos. Las campañas notifican dentro de Garciloga; el correo solo se encola si la persona dio consentimiento y está habilitado el servicio. La lectura no equivale a una certificación y no revela resultados de equipos ajenos.'},
  en:{title:'Training Campaigns',intro:'Training campaigns grounded in existing course assignments, deadlines and authorized team reading progress.',total:'Visible assignments',done:'Completed',overdue:'Overdue',none:'No visible assignments to group into campaigns.',month:'Target month',course:'Course',activity:'Assigned',progress:'Lessons read',manage:'Manage course assignments',plans:'Training plans',back:'Ten modules',notice:'These are learning metrics. Email is queued only for verified opt-in recipients when the email service is enabled; in-app reminders require an active course assignment. Reading progress is not certification or employee ranking.'},
- pt:{title:'Training Campaigns',intro:'Campanhas de formação baseadas em atribuições reais, prazos e progresso autorizado.',total:'Atribuições visíveis',done:'Concluídas',overdue:'Atrasadas',none:'Não há atribuições visíveis.',month:'Mês objetivo',course:'Curso',activity:'Atribuídas',progress:'Lições lidas',manage:'Gerenciar atribuições',plans:'Planos de formação',back:'Dez módulos',notice:'Dados de aprendizagem. Não são enviados e-mails e não há campanhas automáticas ou certificações.'},
+ pt:{title:'Training Campaigns',intro:'Campanhas de formação baseadas em atribuições reais, prazos e progresso autorizado.',total:'Atribuições visíveis',done:'Concluídas',overdue:'Atrasadas',none:'Não há atribuições visíveis.',month:'Mês objetivo',course:'Curso',activity:'Atribuídas',progress:'Lições lidas',manage:'Gerenciar atribuições',plans:'Planos de formação',back:'Dez módulos',notice:'Dados de aprendizagem. O e-mail só é colocado na fila com consentimento e serviço ativado; não representa entrega, certificação nem classificação profissional.'},
  fr:{title:'Training Campaigns',intro:'Campagnes de formation fondées sur les cours attribués, échéances et progrès autorisés.',total:'Affectations visibles',done:'Terminées',overdue:'En retard',none:'Aucune affectation visible.',month:'Mois cible',course:'Cours',activity:'Attribuées',progress:'Leçons lues',manage:'Gérer les affectations',plans:'Plans de formation',back:'Dix modules',notice:'Indicateurs pédagogiques seulement. E-mail uniquement avec consentement et service activé, ni certification.'}
 } as const;
 export default async function TrainingCampaignsPage({params}:{params:Promise<{organizationId:string}>}){
@@ -51,6 +51,13 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
  fr:{processed:'Destinataires traités',internal:'Avis créés dans l’application',notCreated:'Non créés ou supprimés',ineligible:'Affectation ou adhésion inactive',email:'E-mails en file (non livrés)',warning:'Ces chiffres décrivent le traitement, et non la lecture ou livraison des messages.'}
  }[locale];
 
+ const campaignUi={
+  es:{heading:'Programar una campaña de formación',intro:'Programa avisos internos para personas con cursos asignados. Introduce las horas en UTC. El correo requiere el consentimiento de la persona y la activación explícita del servicio.',name:'Nombre de campaña',course:'Curso previamente asignado',recipients:'Personas con asignaciones existentes',starts:'Notificar a partir de (UTC)',due:'Fecha objetivo (UTC)',submit:'Programar notificación interna',list:'Campañas programadas',readError:'No se pudieron consultar las campañas.',empty:'No hay campañas programadas.',people:'destinatarios',cancel:'Cancelar',state:{draft:'Borrador',scheduled:'Programada',processing:'Procesando',dispatched:'Procesada',cancelled:'Cancelada'}},
+  en:{heading:'Schedule a training campaign',intro:'Schedule in-app reminders for people with assigned courses. Enter times in UTC. Email requires the recipient’s consent and explicit service activation.',name:'Campaign name',course:'Previously assigned course',recipients:'People with existing assignments',starts:'Notify from (UTC)',due:'Due date (UTC)',submit:'Schedule in-app reminder',list:'Scheduled campaigns',readError:'Campaigns could not be loaded.',empty:'No campaigns scheduled.',people:'recipients',cancel:'Cancel',state:{draft:'Draft',scheduled:'Scheduled',processing:'Processing',dispatched:'Processed',cancelled:'Cancelled'}},
+  pt:{heading:'Programar campanha de formação',intro:'Programe avisos internos para pessoas com cursos atribuídos. Insira os horários em UTC. E-mails exigem consentimento do destinatário e ativação explícita do serviço.',name:'Nome da campanha',course:'Curso já atribuído',recipients:'Pessoas com atribuições existentes',starts:'Notificar a partir de (UTC)',due:'Data limite (UTC)',submit:'Programar aviso interno',list:'Campanhas programadas',readError:'Não foi possível consultar as campanhas.',empty:'Não há campanhas programadas.',people:'destinatários',cancel:'Cancelar',state:{draft:'Rascunho',scheduled:'Programada',processing:'Em processamento',dispatched:'Processada',cancelled:'Cancelada'}},
+  fr:{heading:'Programmer une campagne de formation',intro:'Programmez des rappels internes pour les personnes ayant des cours attribués. Saisissez les heures en UTC. Les e-mails nécessitent le consentement du destinataire et une activation explicite du service.',name:'Nom de la campagne',course:'Cours déjà attribué',recipients:'Personnes avec des cours attribués',starts:'Notifier à partir de (UTC)',due:'Date d’échéance (UTC)',submit:'Programmer un rappel interne',list:'Campagnes programmées',readError:'Impossible de charger les campagnes.',empty:'Aucune campagne programmée.',people:'destinataires',cancel:'Annuler',state:{draft:'Brouillon',scheduled:'Programmée',processing:'En cours de traitement',dispatched:'Traitée',cancelled:'Annulée'}}
+ } as const;
+ const u=campaignUi[locale];
  const number=(v:number)=>new Intl.NumberFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale]).format(v);
  const total=rows.reduce((n,c)=>n+c.assigned,0),done=rows.reduce((n,c)=>n+c.completed,0),overdue=rows.reduce((n,c)=>n+c.overdue,0);
  return <main className={'wrap '+styles.page}>
@@ -59,21 +66,21 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
   <section className={styles.panel}><h2>{t.course} · {t.month}</h2>
    {rows.length?<ul className={styles.focus}>{rows.map(row=><li key={row.id}><strong>{row.title} · {row.month}</strong><small>{t.activity}: {number(row.assigned)} · {t.done}: {number(row.completed)} · {t.overdue}: {number(row.overdue)}</small><small>{t.progress}: {number(row.lessonsRead)} / {number(row.lessonsTotal)}</small></li>)}</ul>:<p className={styles.muted}>{t.none}</p>}
   </section>
-  {advanced&&<section className={styles.panel}><h2>Programar una campaña de formación</h2>
-   <p className={styles.muted}>Programa una notificación interna para personas con el curso previamente asignado. La hora se introduce en UTC. Las notificaciones se procesan una vez al día, El correo requiere consentimiento previo del destinatario y activación del servicio de notificaciones.</p>
+  {advanced&&<section className={styles.panel}><h2>{u.heading}</h2>
+   <p className={styles.muted}>{u.intro}</p>
    <form method="post" action="/api/teams/training-campaigns" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="create"/>
-    <label>Nombre de campaña<input name="title" required minLength={5} maxLength={120}/></label>
-    <label>Curso previamente asignado<select name="course_id" required>{c.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
-    <fieldset><legend>Destinatarios con asignaciones existentes</legend>{c.people.map(p=><label key={p.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="target" value={p.user_id}/>{p.name}</label>)}</fieldset>
-    <label>Notificar a partir de (UTC)<input name="starts_at" type="datetime-local" required/></label>
-    <label>Fecha objetivo (UTC)<input name="due_at" type="datetime-local" required/></label>
-    <button className={styles.primary} disabled={c.courses.length===0||c.people.length===0}>Programar notificación interna</button>
+    <label>{u.name}<input name="title" required minLength={5} maxLength={120}/></label>
+    <label>{u.course}<select name="course_id" required>{c.courses.map(course=><option key={course.id} value={course.id}>{course.title}</option>)}</select></label>
+    <fieldset><legend>{u.recipients}</legend>{c.people.map(p=><label key={p.user_id} style={{display:'flex',gap:8,alignItems:'center',minHeight:44}}><input type="checkbox" name="target" value={p.user_id}/>{p.name}</label>)}</fieldset>
+    <label>{u.starts}<input name="starts_at" type="datetime-local" required/></label>
+    <label>{u.due}<input name="due_at" type="datetime-local" required/></label>
+    <button className={styles.primary} disabled={c.courses.length===0||c.people.length===0}>{u.submit}</button>
    </form>
-   <h3>Campañas programadas</h3>
-   {registered&&'error' in registered&&registered.error?<p role="alert">No se pudieron consultar las campañas.</p>:
+   <h3>{u.list}</h3>
+   {registered&&'error' in registered&&registered.error?<p role="alert">{u.readError}</p>:
     (registered&&'data' in registered&&registered.data?.length)?<ul className={styles.focus}>{registered.data.map(row=><li key={row.id}>
-     <strong>{row.title} · {row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} destinatarios</small>
+     <strong>{row.title} · {u.state[row.state as keyof typeof u.state]??row.state}</strong><small>{row.starts_at.slice(0,16).replace('T',' ')} UTC · {row.recipient_ids.length} {u.people}</small>
      {row.state==='dispatched'&&<div style={{display:'grid',gap:3,marginTop:10}}>
       <small>{reportCopy.processed}: {campaignOutcomes(row.id).processed}/{row.recipient_ids.length}</small>
       <small>{reportCopy.internal}: {campaignOutcomes(row.id).internal}</small>
@@ -92,8 +99,8 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
       <button className={styles.primary} name="action" value="reschedule">{changeText.save}</button>
      </form>}
 
-     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><button className="btn secondary" name="action" value="cancel">Cancelar</button></form>}
-    </li>)}</ul>:<p className={styles.muted}>No hay campañas programadas.</p>}
+     {row.state==='scheduled'&&<form method="post" action="/api/teams/training-campaigns"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="campaign_id" value={row.id}/><button className="btn secondary" name="action" value="cancel">{u.cancel}</button></form>}
+    </li>)}</ul>:<p className={styles.muted}>{u.empty}</p>}
   </section>}
   <nav className={styles.actions}><Link href={'/teams/'+org+'/courses'} prefetch={false}>{t.manage}</Link><Link href={'/teams/'+org+'/plans'} prefetch={false}>{t.plans}</Link></nav>
   <p className={styles.footnote}>{t.notice}</p>
