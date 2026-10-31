@@ -54,6 +54,7 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
       </label>)}
      </fieldset>
      <label>{t.due}<input type="date" name="due" required min={new Date(Date.now()+2*86400000).toISOString().slice(0,10)} defaultValue={due}/></label>
+     <label style={{display:'flex',gap:10,alignItems:'start'}}><input type="checkbox" name="confirm_assign" value="yes" required/><span>{({es:'Confirmo que al proponer estos objetivos también se asignarán las prácticas seleccionadas. La persona podrá aceptar o comentar el plan después.',en:'I confirm that submitting will also assign the listed practice activities. The learner may accept or comment on the plan afterward.',pt:'Confirmo que enviar esta proposta também atribui as práticas. A pessoa poderá aceitar ou comentar depois.',fr:'Je confirme que cette proposition attribuera aussi les exercices. La personne pourra ensuite accepter ou commenter le plan.'} as const)[locale]}</span></label>
      <button className="btn">{t.submit}</button>
     </form>}
   </section>}
