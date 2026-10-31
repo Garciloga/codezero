@@ -24,7 +24,12 @@ export async function GET(){
       global:{fetch:(input,init)=>fetch(input,{...init,signal:AbortSignal.timeout(6500)})}
     });
     const {error}=await client.auth.admin.listUsers({page:1,perPage:1});
-    if(error)return blocked("QA_ADMIN_REJECTED");
+    if(error){
+      const known=["bad_jwt","invalid_api_key","user_not_allowed","not_admin","access_denied","unauthorized","unexpected_failure"];
+      const kind=known.includes(error.code??"")?error.code:"OTHER";
+      console.warn("NARA_QA_ADMIN_REJECTION_CLASS",typeof error.status==="number"?error.status:0,kind);
+      return blocked("QA_ADMIN_REJECTED");
+    }
   }catch{return blocked("QA_ADMIN_UNAVAILABLE");}
   // Never return user records, client tokens, service keys or environment data.
   return NextResponse.json(
