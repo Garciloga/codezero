@@ -5,8 +5,8 @@ import {readFileSync} from 'node:fs';
 
 const actor='12345678-abcd-4aaa-bbbb-123456789abc';
 const runId='20261031-0a1b2c3d4e';
-function harness({outsiderLeak=false,pretendDeleted=false,outsiderWrite=false}={}){
- const tickets=[],messages=[];
+function harness({outsiderLeak=false,pretendDeleted=false,outsiderWrite=false,brokenIdempotency=false}={}){
+ const tickets=[],messages=[],stats={rpcCalls:0,created:0};
  function from(table,role){
   function query(op,payload){
    const where={};
@@ -56,14 +56,23 @@ function harness({outsiderLeak=false,pretendDeleted=false,outsiderWrite=false}={
    assert.equal(name,'mutate_support_ticket');
    assert.equal(args.p_actor,actor);
    assert.equal(args.p_action,'create');
-   const ticket={id:77,user_id:actor,subject:args.p_payload.subject,status:'open'};
+   stats.rpcCalls++;
+   const previous=tickets.find(t=>t.requestId===args.p_payload.request_id);
+   if(previous&&!brokenIdempotency){
+    return previous.fingerprint===args.p_payload.request_fingerprint?
+     {data:previous.id,error:null}:{data:null,error:{code:'P0001'}};
+   }
+   const id=77+stats.created;
+   const ticket={id,user_id:actor,subject:args.p_payload.subject,status:'open',
+    requestId:args.p_payload.request_id,fingerprint:args.p_payload.request_fingerprint};
+   stats.created++;
    tickets.push(ticket);
-   messages.push({id:91,ticket_id:77});
-   return {data:77,error:null};
+   messages.push({id:91+stats.created,ticket_id:id});
+   return {data:id,error:null};
   }
  };
  return {admin,learner:{from:t=>from(t,'learner')},outsider:{from:t=>from(t,'outsider')},
- tickets,messages};
+ tickets,messages,stats};
 }
 test('QA-only fake ticket is created, read by its owner, blocked cross-tenant and cleaned',async()=>{
  const h=harness();
@@ -72,6 +81,8 @@ test('QA-only fake ticket is created, read by its owner, blocked cross-tenant an
   code:'TICKET_CREATED_READ_ISOLATED_AND_MESSAGE_PERSISTED'});
  assert.equal(h.tickets.length,0);
  assert.equal(h.messages.length,0);
+ assert.equal(h.stats.rpcCalls,4);
+ assert.equal(h.stats.created,1);
 });
 test('cross-tenant ticket visibility fails the module and still deletes the fixture',async()=>{
  const h=harness({outsiderLeak:true});
@@ -110,6 +121,16 @@ test('cross-company ticket tampering fails closed and always attempts teardown',
  assert.equal(res.status,'FAIL');
  assert.equal(res.cleanup,'PASS');
  assert.equal(res.code,'QA_SUPPORT_FOREIGN_UPDATE_ALLOWED');
+ assert.equal(h.tickets.length,0);
+ assert.equal(h.messages.length,0);
+});
+
+test('duplicate concurrent retries must not create a second QA ticket, with teardown',async()=>{
+ const h=harness({brokenIdempotency:true});
+ const res=await runQASupportTicketJourney({...h,actorId:actor,runId});
+ assert.equal(res.status,'FAIL');
+ assert.equal(res.cleanup,'PASS');
+ assert.equal(res.code,'QA_SUPPORT_IDEMPOTENT_REPLAY_FAILED');
  assert.equal(h.tickets.length,0);
  assert.equal(h.messages.length,0);
 });
