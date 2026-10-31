@@ -16,6 +16,8 @@ const copy={
 export default async function ProjectProofPage(){
  const user=await accountNavigation();if(!user)redirect('/login');if(user.profile?.status!=='active')redirect('/profile');
  const {locale}=await localeContext(),t=copy[locale];
+ const org=user.organization?.organization_id??null;
+ const manage=org&&['owner','admin','manager','supervisor'].includes(user.organization?.role??'');
  let portfolio:Awaited<ReturnType<typeof personalPortfolioData>>=null,failed=false;
  try{portfolio=await personalPortfolioData(user.user.id);if(!portfolio)failed=true;}catch{failed=true;}
  const keys=new Map<string,{title:string;position:string}>(Object.values(POSITION_PROGRAMS).flatMap(p=>p.projects.map(item=>[item.key,{title:item.title[locale]??item.title.es,position:p.title}] as const)));
@@ -26,7 +28,7 @@ export default async function ProjectProofPage(){
    <section className={styles.panel}><h2>{t.completed}: {projectEvidence.length}</h2>
     {projectEvidence.length?<ul className={styles.focus}>{projectEvidence.slice(0,40).map(e=><li key={e.id}><strong>{keys.get(e.activity_key)?.title??e.activity_key}</strong><small>{keys.get(e.activity_key)?.position??''} · {new Intl.DateTimeFormat({es:'es-MX',en:'en-US',pt:'pt-BR',fr:'fr-FR'}[locale],{dateStyle:'medium',timeZone:'UTC'}).format(new Date(e.observed_at))}</small></li>)}</ul>:<p className={styles.muted}>{t.no}</p>}
    </section>}
-  <nav className={styles.actions}><Link href="/portfolio" prefetch={false}>{t.published}</Link><Link href="/positions" prefetch={false}>{t.find}</Link></nav>
+  <nav className={styles.actions}><Link href="/portfolio" prefetch={false}>{t.published}</Link><Link href="/positions" prefetch={false}>{t.find}</Link>{manage&&<Link href={'/teams/'+org+'/project-proof'} prefetch={false}>ProjectProof · equipo →</Link>}</nav>
   <p className={styles.footnote}>{t.notice}</p>
  </main>;
 }
