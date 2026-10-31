@@ -56,7 +56,10 @@ test('attestation verifies SHA and QA project from server, never from client-set
  for(const key of ['VERCEL_ENV','CODEZERO_ENVIRONMENT','GARCILOGA_QA_MASTER_ATTEST','NEXT_PUBLIC_SUPABASE_URL','VERCEL_GIT_COMMIT_SHA'])
   assert.ok(route.includes(key),key);
  assert.match(route,/status:404/);
- assert.doesNotMatch(route,/SUPABASE_SECRET_KEY|GARCILOGA_QA_SERVICE_ROLE_KEY|STRIPE_SECRET_KEY/);
+ assert.match(route,/SUPABASE_SECRET_KEY/);
+ assert.match(route,/auth\.admin\.listUsers/);
+ assert.match(route,/if\(error\)return blocked\(\)/);
+ assert.doesNotMatch(route,/console\.log|console\.error|GARCILOGA_QA_SERVICE_ROLE_KEY|STRIPE_SECRET_KEY/);
  const runner=readFileSync(new URL('../scripts/qa-master.mjs',import.meta.url),'utf8');
  const capture=readFileSync(new URL('../scripts/qa-master-capture.mjs',import.meta.url),'utf8');
  assert.match(runner,/!serverAttested/);
