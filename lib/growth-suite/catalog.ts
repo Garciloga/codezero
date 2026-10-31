@@ -1,3 +1,4 @@
+import {growthAdvancedEnabled} from './advanced-feature';
 export type SuiteLocale='es'|'en'|'pt'|'fr';
 export type SuiteId='growth-plan'|'academy'|'conversations'|'mentor-match'|'onboarding'|'one-on-one'|'learning-roi'|'project-proof'|'training-campaigns'|'career-mobility';
 export type SuiteStatus='available'|'restricted'|'inactive';
@@ -63,7 +64,7 @@ export function growthSuiteModules(context:SuiteContext,locale:SuiteLocale='es')
  {href:'/plan-90',enabled:true,group:'personal'},
  {href:org?'/teams/'+org+'/academy':null,enabled:context.academy,group:'company'},
  {href:'/detroid/conversaciones',enabled:context.conversations,group:'personal'},
- {href:org?'/teams/'+org+'/feedback':null,enabled:!!org,group:'company'},
+ {href:org?'/teams/'+org+(growthAdvancedEnabled()?'/mentor-match':'/feedback'):null,enabled:!!org,group:'company'},
  {href:leader&&context.onboarding?'/teams/'+org+'/onboarding':context.onboarding?'/growth':null,enabled:context.onboarding,group:'company'},
  {href:'/one-on-one',enabled:true,group:'personal'},
  {href:admin&&context.impact?'/teams/'+org+'/impact':null,enabled:context.impact,group:'company'},
