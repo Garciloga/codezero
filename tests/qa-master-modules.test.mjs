@@ -9,10 +9,11 @@ test('QA Master is pinned to separate QA Supabase and never production',()=>{
  assert.notEqual(QA_PROJECT_REF,'kwfzhpapvpdatdfwhouf');
  assert.deepEqual(QA_PERSONAS,['learner','manager','owner','outsider']);
  const src=readFileSync(new URL('../scripts/qa-master.mjs',import.meta.url),'utf8');
- assert.match(src,/QA_PROJECT_REF/);
- assert.match(src,/GARCILOGA_QA_ENV_CONFIRMED/);
- assert.match(src,/GARCILOGA_QA_DEPLOYMENT_SHA/);
- assert.match(src,/GARCILOGA_QA_APPROVED_HOST/);
+ const target=readFileSync(new URL('../lib/qa-master/target.mjs',import.meta.url),'utf8');
+ assert.match(src+target,/QA_PROJECT_REF/);
+ assert.match(src+target,/GARCILOGA_QA_ENV_CONFIRMED/);
+ assert.match(src+target,/GARCILOGA_QA_DEPLOYMENT_SHA/);
+ assert.match(src+target,/GARCILOGA_QA_APPROVED_HOST/);
  assert.match(src,/GARCILOGA_QA_STATE_/);
  assert.match(src,/serviceWorkers:'block'/);
  assert.match(src,/!\['GET','HEAD'\]\.includes\(req\.method\(\)\)/);
