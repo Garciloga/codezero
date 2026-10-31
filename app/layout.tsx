@@ -104,6 +104,7 @@ import LocalizedServer from "./components/localization/server";
 import { localeContext, uiMessages } from "../lib/localization/server";
 import { LANGUAGE_TAGS } from "../lib/localization/shared";
 import { workspaceEnabled } from "../lib/workspace-sandbox";
+import {growthAdvancedEnabled} from '../lib/growth-suite/advanced-feature';
 import { appearanceStorageKey } from "../lib/user-appearance";
 
 // Browser chrome and the Android status bar take the page colour of each theme.
