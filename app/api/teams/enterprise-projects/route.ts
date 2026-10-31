@@ -26,7 +26,7 @@ export async function POST(req:Request){
   const c=await trainingPlanContext(org);
   if(!c||c.user.id!==actor||!c.people.some(p=>p.user_id===target))return new Response(null,{status:403});
   const r=await admin.from('suite_enterprise_projects').insert({organization_id:org,assigned_by:actor,
-   assigned_to:target,title,brief,due_at:due,state:'assigned'});
+   assigned_to:target,title,brief,due_at:due,state:'assigned',last_actor_id:actor});
   return done(!r.error);
  }
  const id=String(f.get('project_id')??''),revision=Number(f.get('revision'));
@@ -38,7 +38,7 @@ export async function POST(req:Request){
  const target=await admin.from('organization_memberships').select('active')
   .eq('organization_id',org).eq('user_id',p.assigned_to).eq('active',true).maybeSingle();
  if(!target.data||target.error)return new Response(null,{status:403});
- let update:Record<string,unknown>={revision:p.revision+1,updated_at:new Date().toISOString()};
+ let update:Record<string,unknown>={revision:p.revision+1,updated_at:new Date().toISOString(),last_actor_id:actor};
  if(action==='submit'){
   const evidence=String(f.get('evidence')??'').trim();if(evidence.length<10||evidence.length>5000)return new Response(null,{status:400});
   update={...update,evidence,state:'submitted',review_note:''};
