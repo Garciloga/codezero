@@ -59,3 +59,43 @@ El reporte distingue **PASS (check ejecutado), FAIL (check ejecutado pero errón
 - Control de acceso a reportes y consola interna, sin exponer identidades ni tokens.
 
 **Política:** E2E no es requisito de cada despliegue por instrucción del propietario. Solo es obligatorio para declarar que un módulo **está certificado**, y las evidencias deben corresponder al mismo commit y entorno.
+
+
+## Fase 2 implementada: Acceso E2E real + preparación reproducible de identidades QA
+
+**Código implementado, sin ejecución remota autenticada todavía.** El laboratorio QA tenía 9 usuarios activos en 4 organizaciones pero **0 líderes de equipo**, de modo que faltaban los fixtures para las rutas manager. Se creó un provisionador que opera únicamente sobre `https://lfbviwinvgcydgcpfezp.supabase.co` y se niega a utilizar otra URL/proyecto.
+
+### Preparación segura de cuentas
+
+El flujo es automático una vez que un ejecutor autorizado tiene el secreto del **proyecto QA**, nunca una clave de producción ni una contraseña copiada al chat. Instala dependencias, verifica que el directorio privado esté **fuera** del checkout y no sea accesible por otros usuarios:
+
+```sh
+npm ci
+npm run qa:master:fixtures -- --plan
+# En el entorno privado del ejecutor (no subir variables a GitHub):
+# GARCILOGA_QA_PROJECT_REF=lfbviwinvgcydgcpfezp
+# GARCILOGA_QA_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co
+# GARCILOGA_QA_SETUP_ALLOW=1
+# GARCILOGA_QA_SERVICE_ROLE_KEY=<secreto QA gestionado fuera del repositorio>
+# GARCILOGA_QA_PRIVATE_DIR=<directorio absoluto restringido fuera del checkout>
+npm run qa:master:fixtures -- --create
+```
+
+El provisionador crea **cuatro usuarios nuevos e irrepetibles** (learner, manager, platform owner y outsider) y **dos organizaciones propias A/B**: A tiene owner → manager → learner; el outsider posee únicamente la organización B. Las cuentas son ficticias con dominio `example.invalid`; se crean con email confirmado sin envío de invitaciones. El resultado guarda IDs y claves aleatorias en el directorio privado con permisos restrictivos (no se imprimen).
+
+No utiliza cuentas existentes, no cambia permisos de clientes y tiene limpieza automática en errores de provisión. Para eliminar solo un conjunto creado por este sistema, tras validar identidades y nombres remotamente, ejecuta `npm run qa:master:fixtures -- --teardown` con `GARCILOGA_QA_RUN_ID` correspondiente. Si falla la limpieza, informa BLOCKED y requiere inspección; no afirma éxito.
+
+### Capturar sesiones reales sin contraseñas en el chat
+
+Tras **verificar independientemente en Vercel** que un Preview del mismo SHA apunta a Supabase QA (no prod), configurar `GARCILOGA_QA_BASE_URL`, `GARCILOGA_QA_APPROVED_HOST`, `GARCILOGA_QA_DEPLOYMENT_ID`, `GARCILOGA_QA_DEPLOYMENT_SHA`, `GARCILOGA_QA_PROJECT_REF`, `GARCILOGA_QA_ENV_CONFIRMED=1` y `GARCILOGA_QA_RUN_ID`:
+
+```sh
+npm run qa:master:capture -- --capture
+npm run qa:master -- --module=acceso
+```
+
+El primer comando entra en el **formulario real de Garciloga** con cada usuario ficticio, verifica el perfil y guarda cuatro `storageState` privados. El segundo realiza el recorrido E2E de acceso: dos perfiles distintos, owner permitido en administración, learner/outsider denegados, cerrar la sesión del learner y confirmar que la sesión del owner no se invalida.
+
+**Evidencia:** si faltan las identidades, el entorno QA verificado, las sesiones privadas o el navegador, la prueba se marca **BLOCKED**. Si el sistema se ejecuta y contradice sus garantías, da **FAIL**. La fase de `role-and-rls` independiente entre empresas y la aceptación de deployment seguirán BLOCKED hasta aportar evidencia verificable. Un formulario, un build READY, un fixture sintético o una atestación manual de variables **no certifican** el módulo.
+
+El navegador de captura solo permite GET/HEAD al origen exacto y POST a `/api/auth/login`; el de certificación añade exclusivamente `/api/auth/signout` para el caso de cierre de sesión. Ningún script carga Stripe Live, envía correos, toca Supabase producción ni publica la rama en `main`.
