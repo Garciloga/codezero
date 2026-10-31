@@ -6,6 +6,7 @@
  */
 import {createClient} from '@supabase/supabase-js';
 import {QA_REF,QA_URL,makeRunId,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
+import {runQASupportTicketJourney} from '../lib/qa-master/support-journey.mjs';
 const env=process.env;
 const branch='feat/nara-qa-master-modular-certification-20261031';
 const enabled=env.GARCILOGA_QA_MASTER_AUTH_SMOKE==='1';
@@ -70,6 +71,16 @@ try{
     !outB.some(x=>x.user_id===accounts.outsider.id))
     throw Error('QA_OWN_MEMBERSHIP_MISSING');
  if(learnB.length||outA.length)throw Error('QA_CROSS_ORGANIZATION_RLS_LEAK');
+ if(env.GARCILOGA_QA_SUPPORT_SMOKE==='1'){
+  const support=await runQASupportTicketJourney({
+   admin,learner,outsider,actorId:accounts.learner.id,runId:fixture.runId
+  });
+  // Sanitized evidence only; never print ticket IDs, subjects or credentials.
+  console.log('NARA_QA_SUPPORT_SMOKE '+support.status+' · '+support.code+
+   ' · cleanup='+support.cleanup);
+  if(support.status!=='PASS'||support.cleanup!=='PASS')
+   throw Error('QA_SUPPORT_LIFECYCLE_FAILED');
+ }
  const {error:signOutError}=await learner.auth.signOut();
  if(signOutError)throw Error('QA_SIGNOUT_ERROR');
  const {data:loggedOut}=await learner.auth.getSession();
@@ -83,7 +94,7 @@ try{
  const allowed=['INVALID_QA_TENANTS','QA_LOGIN_FAILED','QA_SESSION_IDENTITY_FAILURE',
  'QA_RLS_QUERY_FAILURE','QA_OWN_MEMBERSHIP_MISSING','QA_CROSS_ORGANIZATION_RLS_LEAK',
  'QA_SIGNOUT_ERROR','QA_LOCAL_SESSION_NOT_CLEARED','QA_OTHER_SESSION_INVALIDATED',
- 'QA_PARTIAL_TEARDOWN_UNVERIFIED'];
+ 'QA_PARTIAL_TEARDOWN_UNVERIFIED','QA_SUPPORT_LIFECYCLE_FAILED'];
  reason=allowed.includes(e?.message)?e.message:'QA_FIXTURE_OR_TRANSIENT_FAILURE';
 }finally{
  if(fixture){
