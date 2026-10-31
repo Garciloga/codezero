@@ -75,12 +75,23 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         <span className="g26-mobile-data-card"><LineIcon kind="analytics" size={24}/><i/><i/><i/></span>
         <span className="g26-mobile-hero-spark"><LineIcon kind="competency" size={24}/></span>
       </div>
+      <div className="g26-mobile-glass-journey" aria-label="Cómo se desarrolla experiencia">
+        <div className="g26-mobile-journey-top"><span className="g26-mobile-journey-title"><LineIcon kind="prisma" size={19}/> TU EXPERIENCIA PROFESIONAL</span><span className="g26-mobile-journey-status">En tus manos</span></div>
+        <div className="g26-mobile-journey-steps">
+          <span><LineIcon kind="learning" size={18}/> Aprende</span>
+          <span><LineIcon kind="decision" size={18}/> Decide</span>
+          <span><LineIcon kind="competency" size={18}/> Evoluciona</span>
+        </div>
+        <p>Practica decisiones y explora sus consecuencias simuladas. Construye habilidades a tu ritmo.</p>
+      </div>
       <div className="g26-mobile-hero-actions">
         <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
         <Link prefetch={false} href="/programas" className="g26-mobile-action secondary">Explorar <span aria-hidden="true">→</span></Link>
       </div>
       <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>
+
+    <div className="g26-mobile-trust-line"><LineIcon kind="certificate" size={19}/><span>Experiencia práctica · Rutas por puesto · Evidencias revisadas</span></div>
 
     <section className="g26-mobile-metrics" aria-label="Catálogo de aprendizaje">
       {metrics.map(metric=><div className="g26-mobile-metric" key={metric.label}>
