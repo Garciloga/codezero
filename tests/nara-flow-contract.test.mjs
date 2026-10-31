@@ -154,7 +154,7 @@ test('Ticket status guidance uses only normalized server-provided next steps',()
 
 test('Preparation guidance is optional, module-aware, local and protects privacy',()=>{
   const prep=src('lib/nara-support-preparation.mjs');
-  assert.match(assistant,/getNaraSupportPreparation\(summary\?\.routing\?\?null\)/);
+  assert.match(assistant,/getNaraSupportPreparation\(sharedSummary\?\.routing\?\?null\)/);
   assert.match(assistant,/Información útil para soporte/);
   assert.match(assistant,/Estas sugerencias son opcionales/);
   assert.match(assistant,/supportPreparation\.tips\.map/);
@@ -281,4 +281,12 @@ test('Consolidated Nara ticket handoff is opt-in, scoped and requires manual sen
  assert.match(consumer,/if\(!requested\)return NOT_REQUESTED/);
  assert.match(classification,/CATEGORIES\.includes\(draft\.category\)/);
  assert.match(ticketPage,/type="submit">Crear ticket/);
+});
+
+test('Only consented Nara details determine ticket routing and preparation guidance',()=>{
+ const helper=src('lib/nara-shared-summary.mjs');
+ assert.match(helper,/inferNaraRouting\(\[summary\.question,\.\.\.details\]\)/);
+ assert.match(assistant,/getNaraSupportPreparation\(sharedSummary\?\.routing\?\?null\)/);
+ assert.match(assistant,/sharedSummary\?\.routing\?\.label/);
+ assert.match(helper,/const details=summary\.details\.filter/);
 });

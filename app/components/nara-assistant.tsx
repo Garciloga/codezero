@@ -59,7 +59,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
   const summary=useMemo(()=>statusQuestion?null:createNaraCaseSummary(turns),[turns,statusQuestion]);
   const sharedSummary=useMemo(()=>createNaraSharedSummary(summary,excludedDetails),[summary,excludedDetails]);
   const privacyWarnings=useMemo(()=>inspectNaraSensitiveDetails(sharedSummary?[sharedSummary.question,...sharedSummary.details]:[]),[sharedSummary]);
-  const supportPreparation=useMemo(()=>getNaraSupportPreparation(summary?.routing??null),[summary]);
+  const supportPreparation=useMemo(()=>getNaraSupportPreparation(sharedSummary?.routing??null),[sharedSummary]);
   const completed=resolved||statusQuestion||turns.length>=NARA_MAX_TURNS;
   const recentCasesNeedingReply=ticketStatuses.filter(ticket=>ticket.needsReply).length;
   useEffect(()=>{
@@ -290,8 +290,8 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
         {sharedSummary?.details.length===0&&<p>Sin detalles adicionales.</p>}
       </div>
       <p className={styles.summaryRouting}>
-        <strong>Área sugerida:</strong> {summary.routing?.label??'Sin identificar'}.
-        {summary.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
+        <strong>Área sugerida:</strong> {sharedSummary?.routing?.label??'Sin identificar'}.
+        {sharedSummary?.routing?' Podrás corregir la categoría y el módulo en el formulario de soporte.':' El equipo de soporte podrá clasificar el caso.'}
       </p>
     </section>}
     {summary&&!resolved&&<aside className={styles.supportPreparation} aria-labelledby="nara-support-preparation-title">

@@ -69,3 +69,6 @@ El resumen de candidatos ya no considera una copia idéntica del mismo digest co
 
 ## Refuerzo de autorización editorial de conocimiento
 \`recordNaraEditorialDecision\` ahora reconstruye las propuestas y recalcula el checksum SHA-256 desde su contenido y referencia de fuente antes de aceptar cualquier registro de revisión. Rechaza texto, categorías, keywords, evidencia o digest modificados, además de campos no evaluados como IDs de usuario o tickets. La cola \`naraKnowledgeQueueStats\` también descarta candidatos alterados y cuenta duplicados por separado sin exponer datos. Esta es una **validación local de integridad**, no una verificación de identidad del editor ni una autorización para publicar o consultar tickets; la fuente Git aún requiere la comprobación por bytes que realiza \`auditNaraKnowledgeSource\`.
+
+## Consentimiento de detalles y clasificación del ticket
+Si el cliente desmarca mensajes, \`createNaraSharedSummary\` recalcula la clasificación **solo con la consulta inicial y los detalles que se compartirán**. El mensaje excluido deja de influir en módulo, categoría, preparación y vista previa. Si no hay señales, los campos de clasificación quedan sin sugerencias y la persona deberá elegirlos. Las comprobaciones de regresión quedaron versionadas; falta ejecutar la suite completa de Node y los navegadores.
