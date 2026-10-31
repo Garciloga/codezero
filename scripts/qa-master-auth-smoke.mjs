@@ -71,6 +71,40 @@ try{
     !outB.some(x=>x.user_id===accounts.outsider.id))
     throw Error('QA_OWN_MEMBERSHIP_MISSING');
  if(learnB.length||outA.length)throw Error('QA_CROSS_ORGANIZATION_RLS_LEAK');
+ // Real denied-write E2E on disposable QA-only rows. SELECT alone is not
+ // enough to prove that ordinary learners cannot promote themselves.
+ async function attemptedWrite(client,orgId,userId){
+  const attempt=await client.from('organization_memberships')
+   .update({role:'owner'}).eq('organization_id',orgId).eq('user_id',userId)
+   .select('user_id,role');
+  if(attempt.error&&attempt.error.code!=='42501')
+   throw Error('QA_WRITE_DENIAL_UNVERIFIED');
+  return attempt.data??[];
+ }
+ const [promotion,crossCompany]=await Promise.all([
+  attemptedWrite(learner,orgA.id,accounts.learner.id),
+  attemptedWrite(learner,orgB.id,accounts.outsider.id),
+ ]);
+ if(promotion.length)throw Error('QA_ROLE_ESCALATION_WRITABLE');
+ if(crossCompany.length)throw Error('QA_CROSS_COMPANY_WRITABLE');
+ // A rejected mutation is not sufficient proof: inspect the persisted rows
+ // with the QA-only administrative client before any PASS is declared.
+ async function persistedMembership(orgId,userId){
+  const {data,error}=await admin.from('organization_memberships')
+   .select('role').eq('organization_id',orgId).eq('user_id',userId).maybeSingle();
+  if(error||!data)throw Error('QA_WRITE_READBACK_UNAVAILABLE');
+  return data.role;
+ }
+ const [learnerRole,outsiderRole]=await Promise.all([
+  persistedMembership(orgA.id,accounts.learner.id),
+  persistedMembership(orgB.id,accounts.outsider.id)
+ ]);
+ if(learnerRole!=='learner'||outsiderRole!=='owner')
+  throw Error('QA_ROLE_MUTATION_PERSISTED');
+ const {data:profileLeak,error:profileError}=await outsider.from('profiles')
+  .select('id').eq('id',accounts.learner.id).maybeSingle();
+ if(profileError||profileLeak)throw Error('QA_CROSS_USER_PROFILE_LEAK');
+ console.log('NARA_QA_NEGATIVE_RLS PASS · role_escalation=DENIED · cross_company_write=DENIED · profile_read=DENIED');
  if(env.GARCILOGA_QA_SUPPORT_SMOKE==='1'){
   const support=await runQASupportTicketJourney({
    admin,learner,outsider,actorId:accounts.learner.id,runId:fixture.runId
@@ -94,7 +128,10 @@ try{
  const allowed=['INVALID_QA_TENANTS','QA_LOGIN_FAILED','QA_SESSION_IDENTITY_FAILURE',
  'QA_RLS_QUERY_FAILURE','QA_OWN_MEMBERSHIP_MISSING','QA_CROSS_ORGANIZATION_RLS_LEAK',
  'QA_SIGNOUT_ERROR','QA_LOCAL_SESSION_NOT_CLEARED','QA_OTHER_SESSION_INVALIDATED',
- 'QA_PARTIAL_TEARDOWN_UNVERIFIED','QA_SUPPORT_LIFECYCLE_FAILED'];
+ 'QA_PARTIAL_TEARDOWN_UNVERIFIED','QA_SUPPORT_LIFECYCLE_FAILED',
+ 'QA_WRITE_DENIAL_UNVERIFIED','QA_ROLE_ESCALATION_WRITABLE','QA_CROSS_COMPANY_WRITABLE',
+ 'QA_WRITE_READBACK_UNAVAILABLE','QA_ROLE_MUTATION_PERSISTED',
+ 'QA_CROSS_USER_PROFILE_LEAK'];
  reason=allowed.includes(e?.message)?e.message:'QA_FIXTURE_OR_TRANSIENT_FAILURE';
 }finally{
  if(fixture){
