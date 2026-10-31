@@ -11,7 +11,7 @@ type SlackConnection={
 type SlackResponse={
   ok?:boolean; error?:string; access_token?:string; refresh_token?:string;
   expires_in?:number; token_type?:string; team?:{id?:string};
-  channel?:{id?:string;name?:string;is_member?:boolean;is_private?:boolean;
+  channel?:string|{id?:string;name?:string;is_member?:boolean;is_private?:boolean;
     is_archived?:boolean;is_ext_shared?:boolean;is_org_shared?:boolean};
   team_id?:string; ts?:string;
 };
@@ -82,7 +82,7 @@ export async function resolveSlackPublicChannel(org:string,channelId:string) {
   const {token}=await slackBotAuth(org);
   const result=await slackApi(token,'conversations.info',{channel:channelId});
   const channel=result.channel;
-  if(channel?.id!==channelId || channel.is_private!==false ||
+  if(!channel || typeof channel !== 'object' || channel.id!==channelId || channel.is_private!==false ||
     channel.is_archived!==false || channel.is_ext_shared===true ||
     channel.is_member!==true || !channel.name ||
     channel.name.length>80) throw Error('SLACK_CHANNEL_NOT_AVAILABLE');
@@ -99,7 +99,7 @@ export async function postSlackConnectionTest(org:string,channelId:string) {
     text:'✅ Prueba de conexión de Garciloga. Esta es una notificación de diagnóstico solicitada por el administrador. No contiene datos de empleados.',
     unfurl_links:false,unfurl_media:false,link_names:false
   });
-  if(!reply.ts || reply.channel?.id!==channel.id && (reply as {channel?:unknown}).channel!==channel.id)
+  if(!reply.ts || typeof reply.channel !== 'string' || reply.channel!==channel.id)
     throw Error('SLACK_SEND_UNCONFIRMED');
   return {channel:channel.name};
 }

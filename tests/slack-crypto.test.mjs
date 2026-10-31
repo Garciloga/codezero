@@ -12,7 +12,7 @@ test('AES-GCM round trip and random IV for each encryption',()=>{
 test('rejects tampered ciphertext, key mismatch and unconfigured key',()=>{
  const token=encryptSlackSecret('synthetic',env);
  const [iv,tag,payload]=token.split('.');
- assert.throws(()=>decryptSlackSecret([iv,'A'+tag.slice(1),payload].join('.'),env));
+ assert.throws(()=>decryptSlackSecret([iv,(tag[0]==='A'?'B':'A')+tag.slice(1),payload].join('.'),env));
  assert.throws(()=>decryptSlackSecret(token,{SLACK_ENCRYPTION_KEY:'b'.repeat(64)}));
  assert.throws(()=>encryptSlackSecret('token',{}));
  assert.throws(()=>decryptSlackSecret('invalid',env));
