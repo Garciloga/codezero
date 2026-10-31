@@ -121,3 +121,34 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - `CODEZERO_GROWTH_ADVANCED` continúa desactivada; QA RLS y pruebas unitarias **no sustituyen pruebas E2E con usuarios reales**.
 - La infraestructura de email de QA difiere de la de producción: **NO habilitar campañas de correo** hasta reconciliar y verificar proveedor, opt-in, reintentos y entregas.
 - El PR #382 permanece DRAFT y fuera de producción hasta los gates documentados.
+
+## Continuación funcional (31/10/2026): Academia, Onboarding, Learning ROI y Career Mobility
+
+**Academia Corporativa**
+- `suite_academy_read_progress` (migración `20261103150600_growth_suite_academy_read_progress.sql`) agrega lectura voluntaria por usuario, organización y material, sin emitir competencias, calificaciones ni certificados. RLS de escritura/lectura propia, membresía activa y academia publicada; sin `TRUNCATE` para autenticados.
+- `POST /api/teams/academy/progress` valida sesión, origen, límites, membresía, academia publicada y audiencia/puesto del elemento antes de aceptar una marca; el estudiante puede retirar una marca. `/teams/[organizationId]/academy` muestra progreso únicamente sobre material visible en su organización, con etiquetas ES/EN/PT/FR.
+- La academia compartida conserva editor, contenido y filtros por puesto preexistentes. Un registro `read_at` solo indica la acción voluntaria de la persona.
+
+**Onboarding Empresarial**
+- Nueva ruta `/teams/[organizationId]/my-onboarding`: evalúa exclusivamente al actor autenticado con `onboarding_state_v2(p_actor=id,p_user=id)`. Presenta hitos verificados, fases de 30/60/90 días y siguiente acción; no permite a empleados confirmar hitos manuales ni ver datos de colegas. Pantalla ES/EN/PT/FR.
+- El catálogo de diez módulos enruta empleados al panel personal, y líderes a su tablero de onboarding existente. El líder conserva el control sobre confirmaciones y revocaciones auditadas.
+
+**Learning ROI**
+- `impactEvidenceChecks` verifica disponibilidad de línea base, periodo posterior, fuentes, tamaño mínimo de muestra y grupo de comparación; no inventa exactitud causal.
+- `GET /api/teams/impact/report` exporta reporte CSV de promedios, tamaños de muestra, fuentes, metodología, ROI estimado y advertencias, solo para owner/admin **activos** de la organización. Revalida `organization_id` del estudio y evita respuesta cacheada. Los campos de texto CSV impiden ejecución de fórmulas; los valores numéricos negativos legítimos se conservan.
+- El CSV no contiene registros individuales ni se presenta como auditoría financiera o prueba causal definitiva.
+
+**Career Mobility**
+- Migración `20261103150700_growth_suite_private_career_target.sql`: objetivo personal por usuario/empresa con RLS estricta del propietario, sin lectura por empleadores. No cambia el puesto, sueldo ni genera una solicitud laboral.
+- `POST /api/growth/mobility-target` guarda o elimina interés únicamente para un puesto que existe entre miembros activos de esa empresa, con sesión, origen, validación de rol y rate limit.
+- `/growth/mobility` muestra el objetivo guardado, los gaps comprobados del perfil existente y un formulario de edición ES/EN/PT/FR. Sin predicciones de contratación.
+
+**QA y seguridad**
+- Las dos migraciones se aplicaron **solo en Supabase QA**. Prueba transaccional autenticada con datos sintéticos de academia y carrera: titular vio `read_items=1` y `career_goals=1`; persona de otra empresa vio `0` en ambos. `ROLLBACK` confirmado y ningún registro de prueba conservado.
+- Roles autenticados: Academia SELECT/INSERT/DELETE; Career SELECT/INSERT/UPDATE/DELETE, ambos bajo RLS. Asesor Supabase QA sin hallazgos asociados a las nuevas tablas.
+- `tests/growth-suite-remaining-modules.test.mjs` cubre autorizaciones, límites, confidencialidad, integridad y protección contra fórmulas CSV; agregado a `prebuild`.
+
+**Gates pendientes**
+- Certificación E2E con sesiones reales de owner/admin, líder, empleado y usuario externo; cambios simultáneos de preferencias/avance; comprobación de UI PC/Android; pruebas de accesibilidad de formularios.
+- Verificar en condiciones reales la apertura/revisión de materiales, la carga correcta de onboarding, los estudios históricos y sus exportaciones, y la persistencia de objetivos. Un `READY` de Vercel solo acredita compilación, **no** estos flujos.
+- Aprobación explícita para aplicar migraciones a producción y encender `CODEZERO_GROWTH_ADVANCED`. No se debe fusionar el PR #382 ni publicar este lote antes de dichas verificaciones.
