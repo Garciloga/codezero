@@ -10,6 +10,7 @@ import {resolve,relative,isAbsolute,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {QA_MODULES,QA_PROJECT_REF,findModule,resolveJourneyPath,summarizeChecks} from '../lib/qa-master/catalog.mjs';
 import {runRealAccessE2E} from '../lib/qa-master/access-journey.mjs';
+import {validatedQAPreview,verifyPrivateFileTarget} from '../lib/qa-master/target.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const args=process.argv.slice(2);
 const selections=args.filter(a=>a.startsWith('--module=')).map(a=>a.slice(9));
@@ -45,24 +46,10 @@ const runUnit=m=>{
  return {id:'unit-contracts',status:r.status===0?'PASS':r.error?.code==='ETIMEDOUT'?'BLOCKED':'FAIL',
   reason:r.status===0?'module unit/contract tests passed':r.error?.code??'MODULE_UNIT_TEST_FAILURE',count:m.unit.length};
 };
-function safeTarget(){
- const base=env.GARCILOGA_QA_BASE_URL,host=env.GARCILOGA_QA_APPROVED_HOST;
- if(!base||!host||!sha||dirty)return null;
- let u;try{u=new URL(base);}catch{return null;}
- const excluded=new Set(['codezero-nine.vercel.app','codezero-codezerov1.vercel.app','codezero-git-main-codezerov1.vercel.app']);
- if(u.origin!==base||u.protocol!=='https:'||u.hostname!==host||!host.endsWith('.vercel.app')||
-    excluded.has(host)||host.includes('-git-main-')||u.username||u.password||u.pathname!=='/'||u.search||u.hash)return null;
- if(env.GARCILOGA_QA_PROJECT_REF!==QA_PROJECT_REF||env.GARCILOGA_QA_DEPLOYMENT_SHA!==sha||
-    !/^dpl_[A-Za-z0-9]+$/.test(env.GARCILOGA_QA_DEPLOYMENT_ID??'')||
-    env.GARCILOGA_QA_ENV_CONFIRMED!=='1')return null;
- return u;
-}
-const target=safeTarget();
+const target=validatedQAPreview(env,{sha,clean:!dirty});
 const sessionFor=role=>{
  const file=env['GARCILOGA_QA_STATE_'+role.toUpperCase()];
- if(!file||!isAbsolute(file))return null;
- const rel=relative(root,resolve(file));
- if(!rel||(!rel.startsWith('..'+sep)&&rel!=='..')||!file.endsWith('.json'))return null;
+ if(!verifyPrivateFileTarget(file,root)||!file.endsWith('.json'))return null;
  try{if(!statSync(file).isFile())return null;}catch{return null;}
  return file;
 };
