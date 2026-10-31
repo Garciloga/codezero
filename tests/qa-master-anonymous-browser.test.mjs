@@ -30,9 +30,11 @@ test('no writes, no captures, no sensitive session or user information in eviden
  assert.doesNotMatch(src,/JSON\.stringify\(\s*(?:share|env|context|page)\b/);
 });
 test('covers five authenticated route boundaries as anonymous browser',()=>{
- for(const path of ['/profile','/admin','/help/tickets','/notifications','/dashboard'])
+ for(const path of ['/profile','/admin','/help/tickets','/notifications','/dashboard','/inicio'])
   assert.ok(src.includes("path:'"+path+"'"),path);
  assert.ok(src.includes("finalPath==='/login'"));
+ assert.ok(src.includes("await page.waitForURL(url=>url.pathname==='/login'"));
+ assert.ok(src.includes("input[name=\"password\"]"));
  assert.ok(src.includes('[401,403,404].includes(code)'));
 });
 test('runner parses on node',()=>{
