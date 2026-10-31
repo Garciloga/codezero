@@ -6,6 +6,7 @@ import OrbitHome from './orbit-home';
 import type {DashboardLearning,DashboardCourses} from '../../lib/dashboard-learning';
 
 export type StudentHomeData = {
+  locale?: 'es'|'en'|'pt'|'fr';
   organizationId: string | null;
   name: string;
   greeting: string;
