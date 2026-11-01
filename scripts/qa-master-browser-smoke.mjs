@@ -225,7 +225,9 @@ async function loggedIn(role){
  }
 }
 async function visit(person,path){
- const r=await person.page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:30000});
+ let r=await person.page.goto(target.origin+path,{waitUntil:'domcontentloaded',timeout:30000});
+ // A hash-only navigation has no response; verify the document with a fresh read.
+ if(!r)r=await person.page.reload({waitUntil:'domcontentloaded',timeout:30000});
  return {status:r?.status()??0,path:safePath(person.page)};
 }
 function browserFailureType(e){
