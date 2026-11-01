@@ -1,0 +1,74 @@
+import {notFound,redirect} from 'next/navigation';
+import {getServerUser} from '../../../lib/supabase-server';
+import {requireOwner} from '../../../lib/admin';
+import {QA_MODULES} from '../../../lib/qa-master/catalog.mjs';
+import routeBaseline from '../../../qa/baselines/next-routes-20261101.json';
+
+export const dynamic='force-dynamic';
+const QA_BRANCH='feat/nara-qa-master-modular-certification-20261031';
+const previewOnly=()=>process.env.VERCEL_ENV==='preview'&&process.env.CODEZERO_ENVIRONMENT==='sandbox';
+
+async function discoverNewRoutes(){
+ const token=process.env.GARCILOGA_QA_DISPATCH_TOKEN;
+ const sha=process.env.VERCEL_GIT_COMMIT_SHA;
+ if(!token||!sha||!/^[0-9a-f]{40}$/i.test(sha))return null;
+ try{
+  const response=await fetch('https://api.github.com/repos/Garciloga/codezero/git/trees/'+sha+'?recursive=1',{
+   headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+   cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!response.ok)return null;
+  const body=await response.json();
+  if(body.truncated||!Array.isArray(body.tree))return null;
+  const existing=new Set(routeBaseline.routes.map((x:{source:string})=>x.source));
+  const sources=(body.tree as Array<{path:string,type:string}>)
+   .filter(x=>x.type==='blob'&&/^app\/(?!api\/).+\/page\.(tsx|ts|jsx|js)$/.test(x.path))
+   .map(x=>x.path.slice(4));
+  return sources.filter(s=>!existing.has(s)).sort();
+ }catch{return null;}
+}
+
+export default async function NaraQALab({searchParams}:{searchParams:Promise<{run?:string}>}){
+ if(!previewOnly())notFound();
+ const {data:{user}}=await getServerUser();
+ if(!user)redirect('/login');
+ try{await requireOwner(user.id);}catch{notFound();}
+ const [newRoutes,{run}]=await Promise.all([discoverNewRoutes(),searchParams]);
+ const ready=process.env.GARCILOGA_QA_ONE_CLICK_ENABLED==='1'&&Boolean(process.env.GARCILOGA_QA_DISPATCH_TOKEN);
+ return <main className="wrap">
+  <div className="nav"><div><span className="pill">NARA QA MASTER · LABORATORIO PRIVADO</span>
+   <h1>Certificación de módulos</h1>
+   <p className="muted">Cada cambio entra en revisión. Las pruebas deben conservar evidencias del mismo SHA y entorno.</p>
+  </div><a className="btn secondary" href="/internal">Volver</a></div>
+  <section className="card">
+   <h2>Una ejecución para revisar el conjunto</h2>
+   <p>Este control solicita a GitHub Actions el inventario, las pruebas de contrato y el recorrido real disponible en QA. <strong>No aprueba automáticamente módulos, no fusiona ni despliega a producción.</strong> Lo que no tenga un E2E completo se mantiene como BLOCKED o NOT_COVERED.</p>
+   {run==='requested'&&<p role="status">GitHub aceptó la solicitud. Consulta la ejecución y su evidencia antes de aprobar una versión.</p>}
+   {run==='unavailable'&&<p role="alert">La ejecución no está configurada o GitHub no aceptó el despacho. Revisar permisos, la rama por defecto y el entorno QA.</p>}
+   <form action="/api/internal/nara-qa/run" method="post">
+    <button className="btn" type="submit" disabled={!ready}>Ejecutar pruebas QA · todos los módulos</button>
+   </form>
+   {!ready&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
+   <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>
+  </section>
+  <section className="card"><h2>Módulos catalogados ({QA_MODULES.length})</h2>
+   <p className="muted">Un contrato unitario en PASS no equivale a E2E. Hasta leer y aprobar evidencias por módulo, el estado es pendiente de certificación.</p>
+   <div className="grid grid3">
+    {QA_MODULES.map(m=><article className="card" key={m.id}>
+     <h3>{m.title}</h3><p className="muted">Clave: {m.id} · {m.unit.length} contratos · {m.journeys.length} recorridos previstos</p>
+     <span className="pill">Pendiente de certificar E2E</span>
+    </article>)}
+   </div>
+  </section>
+  <section className="card"><h2>Detección automática de rutas nuevas</h2>
+   {newRoutes===null?<p role="status">Inventario remoto no disponible. La detección sigue en el workflow, pero esta pantalla no puede mostrar las novedades sin acceso de lectura al repositorio.</p>:
+    newRoutes.length===0?<p>No hay rutas nuevas respecto a la línea base revisada. Las rutas históricas sin plan siguen siendo deuda de pruebas.</p>:
+    <><p>Estas páginas deben asociarse a un módulo y recibir pruebas específicas antes de cualquier certificación.</p>
+     <ul>{newRoutes.map(s=><li key={s}><code>{s}</code> — NOT_COVERED hasta que tenga E2E revisado</li>)}</ul></>}
+   <p className="muted">APIs y migraciones nuevas también se descubren por el motor de impacto de los pull requests. Un módulo sin interfaz nueva puede requerir certificación.</p>
+  </section>
+  <section className="card"><h2>Puerta de producción</h2>
+   <p>QA E2E auténtico → aislamiento por roles y empresas → limpieza → revisión de evidencias → autorización de despliegue → smoke no destructivo del mismo SHA en producción. Ninguna etapa se presume aprobada.</p>
+  </section>
+ </main>;
+}
