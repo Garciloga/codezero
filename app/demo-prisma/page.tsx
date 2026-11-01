@@ -57,7 +57,7 @@ export default async function QaPrismaDemo(){
  const recovered=recovery?replay(FIRST_CHAPTER,recovery.commands):example?replay(FIRST_CHAPTER,mockRecovery):null;
  const finished=progress?.chapters.filter(c=>c.completed).length??(example?19:0);
  const total=progress?.chapters.length??CHAPTER_RELEASES.length;
- const percentage=Math.round(finished/total*100);
+ const percentage=Math.round(finished/total*1000)/10;
  return <main style={{maxWidth:1160,margin:'0 auto',padding:'30px 18px 80px',color:'#effbf7',fontFamily:'inherit'}}>
   <header style={{...p,padding:'28px',marginBottom:16,background:'linear-gradient(120deg,#163c39,#11252b 65%,#142126)'}}>
    <small style={{color:'#a0f2d3',letterSpacing:'.12em',fontWeight:800}}>GARCILOGA · PRISMA LABORATORIO QA</small>
