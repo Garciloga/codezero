@@ -5,6 +5,7 @@ import {workspaceSandboxEnabled} from '../../lib/workspace-sandbox';
 import {createAdminSupabase} from '../../lib/admin';
 import {personalDetroidSession} from '../../lib/detroid/server';
 import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
+import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
 import {replay,type Command} from '../../lib/detroid/engine';
 
 export const dynamic='force-dynamic';
@@ -27,21 +28,42 @@ async function getAttempt(id:string,userId:string):Promise<AttemptRow>{
 }
 const p={padding:'16px 20px',borderRadius:20,border:'1px solid rgba(149,174,178,.25)',
  background:'linear-gradient(155deg,rgba(34,76,74,.3),rgba(13,24,30,.86))'} as const;
+const mock=(node:string,choice:string,step:number):Command=>({
+ requestId:'qa_preview_'+step,node,choice,
+ reason:'Demostración sintética de criterio profesional para visualizar consecuencias y trayectorias.',
+ confidence:68+step*3,assistance:'independent'
+});
+const mockFirst:Command[]=[
+ mock('request','promise',1),mock('commitment','expand',2),mock('review','recover',3)
+];
+const mockRecovery:Command[]=[
+ mock('request','investigate',1),mock('findings','ask',2),mock('coordination','scope',3),
+ mock('commitment','check',4),mock('review','recover',5)
+];
 export default async function QaPrismaDemo(){
- const session=await workspaceUser();
- if(!session||!workspaceSandboxEnabled()||
-  process.env.CODEZERO_SANDBOX_PROJECT_REF!=='lfbviwinvgcydgcpfezp'||
-  session.user.app_metadata?.garciloga_demo!=='prisma_cs_am_showcase_v1')notFound();
- const live=await personalDetroidSession();
- const [initial,recovery,progress]=await Promise.all([
+ const qaPreview=process.env.VERCEL_ENV==='preview'&&
+  process.env.VERCEL_GIT_COMMIT_REF==='feat/qa-prisma-cs-am-showcase-20261101'&&
+  process.env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&
+  process.env.NEXT_PUBLIC_SUPABASE_URL==='https://lfbviwinvgcydgcpfezp.supabase.co'&&
+  workspaceSandboxEnabled();
+ if(!qaPreview&&!workspaceSandboxEnabled())notFound();
+ const session=await workspaceUser().catch(()=>null);
+ const boundDemo=!!session&&workspaceSandboxEnabled()&&
+  process.env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&
+  session.user.app_metadata?.garciloga_demo==='prisma_cs_am_showcase_v1';
+ if(!qaPreview&&!boundDemo)notFound();
+ const live=boundDemo?await personalDetroidSession():null;
+ const stored=boundDemo?await Promise.all([
   getAttempt('qa_demo_cs_am_ch01_initial',session.user.id),
   getAttempt('qa_demo_cs_am_ch01_recovery',session.user.id),
   live?live.campaign().catch(()=>null):Promise.resolve(null)
- ]);
- const first=initial?replay(FIRST_CHAPTER,initial.commands):null;
- const recovered=recovery?replay(FIRST_CHAPTER,recovery.commands):null;
- const finished=progress?.chapters.filter(c=>c.completed).length??0;
- const total=progress?.chapters.length??24;
+ ]):null;
+ const initial=stored?.[0]??null,recovery=stored?.[1]??null,progress=stored?.[2]??null;
+ const example=!boundDemo;
+ const first=initial?replay(FIRST_CHAPTER,initial.commands):example?replay(FIRST_CHAPTER,mockFirst):null;
+ const recovered=recovery?replay(FIRST_CHAPTER,recovery.commands):example?replay(FIRST_CHAPTER,mockRecovery):null;
+ const finished=progress?.chapters.filter(c=>c.completed).length??(example?19:0);
+ const total=progress?.chapters.length??CHAPTER_RELEASES.length;
  const percentage=Math.round(finished/total*100);
  return <main style={{maxWidth:1160,margin:'0 auto',padding:'30px 18px 80px',color:'#effbf7',fontFamily:'inherit'}}>
   <header style={{...p,padding:'28px',marginBottom:16,background:'linear-gradient(120deg,#163c39,#11252b 65%,#142126)'}}>
@@ -56,7 +78,7 @@ export default async function QaPrismaDemo(){
   </header>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(215px,1fr))',gap:12,marginBottom:16}}>
    {[
-    ['Progreso PRISMA',String(percentage)+'%','Leído de intentos en QA'],
+    ['Progreso PRISMA',String(percentage)+'%','{progress ? 'Leído de intentos en QA' : 'Simulado para revisión visual'}'],
     ['Capítulos completados',finished+' / '+total,'19 capítulos ≈ 80% objetivo'],
     ['Acceso demostrativo','24 / 24','Vista QA; no cambia credenciales'],
     ['Casos del capítulo inicial',String(Number(!!first)+Number(!!recovered)),'Ruta con error y recuperación']
@@ -141,6 +163,6 @@ export default async function QaPrismaDemo(){
    <Link href="/detroid" style={{padding:'12px 18px',borderRadius:14,background:'#80e8bd',color:'#092925',fontWeight:750}}>Abrir PRISMA</Link>
    <Link href="/analytics/prisma" style={{padding:'12px 18px',borderRadius:14,border:'1px solid #6daf9b',color:'#d8fff1'}}>Ver analíticas normales</Link>
   </nav>
-  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página existe exclusivamente en el laboratorio QA. Los intentos del árbol se leen desde la base; los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
+  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página existe exclusivamente en el laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza rutas sintéticas del motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
  </main>;
 }
