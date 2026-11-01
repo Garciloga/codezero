@@ -7,6 +7,7 @@ import {personalDetroidSession} from '../../lib/detroid/server';
 import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
 import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
 import {ShowcaseChapterTrees,ShowcaseInsights} from './showcase-chapters';
+import {ShowcasePortfolio} from './showcase-portfolio';
 import {replay,type Command} from '../../lib/detroid/engine';
 
 export const dynamic='force-dynamic';
@@ -111,26 +112,7 @@ export default async function QaPrismaDemo(){
    <p style={{marginBottom:0,fontSize:12,color:'#aec7c1'}}>La ruta contiene consecuencias inmediatas y diferidas, vinculadas a la decisión causante. No se muestran respuestas futuras de intentos activos.</p>
   </section>
   {qaPreview&&<ShowcaseChapterTrees/>}
-  <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(270px,1fr))',gap:12,marginBottom:16}}>
-   <article style={p}><h2 style={{fontSize:21,marginTop:0}}>Trabajos y entregables</h2>
-    <p style={{fontSize:12,color:'#acc2bf'}}>Ejemplos visuales pendientes de revisión; no se registran como tareas aprobadas.</p>
-    <ul style={{paddingLeft:18,lineHeight:1.85}}>
-     <li>Diagnóstico de adopción · Ejemplo</li>
-     <li>Plan de recuperación de cuenta · Ejemplo</li>
-     <li>Propuesta de renovación y expansión · Ejemplo</li>
-     <li>Proyecto integrador final · Pendiente</li>
-    </ul>
-   </article>
-   <article style={p}><h2 style={{fontSize:21,marginTop:0}}>Certificaciones</h2>
-    <p style={{fontSize:12,color:'#acc2bf'}}>Vista previa, sin folio, firma, emisión ni verificación pública.</p>
-    <ul style={{paddingLeft:18,lineHeight:1.85}}>
-     <li>Fundamentos de atención al cliente · Vista previa</li>
-     <li>Decisiones y consecuencias · Vista previa</li>
-     <li>Transición a Account Management · No obtenida</li>
-     <li>Certificación final PRISMA · Pendiente</li>
-    </ul>
-   </article>
-  </section>
+  {qaPreview&&<ShowcasePortfolio/>}
   <section style={{...p,marginBottom:16}}>
    <h2 style={{fontSize:21,marginTop:0}}>Lectura de competencias · Hipótesis de desarrollo</h2>
    <p>Se observan en los casos de ejemplo habilidades transferibles de investigación de necesidades, coordinación y recuperación de situaciones complejas. Para recomendar una transición real faltan casos distintos, evaluación humana de entregables y suficiente cobertura por competencia.</p>
@@ -140,10 +122,10 @@ export default async function QaPrismaDemo(){
     <span style={{background:'#385166',borderRadius:12,padding:'9px 12px'}}>Siguiente paso: caso puente AM</span>
    </div>
   </section>
-  <nav style={{display:'flex',flexWrap:'wrap',gap:12}}>
-   <Link href="/detroid" style={{padding:'12px 18px',borderRadius:14,background:'#80e8bd',color:'#092925',fontWeight:750}}>Abrir PRISMA</Link>
-   <Link href="/analytics/prisma" style={{padding:'12px 18px',borderRadius:14,border:'1px solid #6daf9b',color:'#d8fff1'}}>Ver analíticas normales</Link>
-  </nav>
+  {boundDemo?<nav style={{display:'flex',flexWrap:'wrap',gap:12}}>
+   <Link href="/detroid" style={{padding:'12px 18px',borderRadius:14,background:'#80e8bd',color:'#092925',fontWeight:750}}>Abrir PRISMA autenticado</Link>
+   <Link href="/analytics/prisma" style={{padding:'12px 18px',borderRadius:14,border:'1px solid #6daf9b',color:'#d8fff1'}}>Ver analíticas de la cuenta</Link>
+  </nav>:<p style={{color:'#b8d8c9',fontSize:13}}>Modo de observación visual: para navegar PRISMA como Mariana y consultar registros persistidos es necesario provisionar su cuenta de Supabase QA de forma segura.</p>}
   <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página está limitada al laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza recorridos sintéticos calculados por el motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
  </main>;
 }
