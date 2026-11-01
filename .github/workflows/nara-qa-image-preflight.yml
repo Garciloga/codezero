@@ -1,0 +1,62 @@
+# Builds and boots the actual QA browser Dockerfile WITHOUT VCR permissions.
+# This workflow uses no secrets, no Supabase, no Preview and no production data.
+name: Nara QA · Imagen Chromium local verificada
+
+on:
+  push:
+    branches: [feat/nara-qa-master-modular-certification-20261031]
+    paths:
+      - qa/browser/Dockerfile
+      - .github/workflows/nara-qa-image-preflight.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nara-qa-image-preflight
+  cancel-in-progress: true
+
+jobs:
+  browser-image-build:
+    if: >-
+      github.repository == 'Garciloga/codezero' &&
+      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Build image, load locally; never push
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: qa/browser/Dockerfile
+          platforms: linux/amd64
+          load: true
+          push: false
+          tags: nara-qa-browser:local-preflight
+          provenance: false
+      - name: Confirm Playwright and Chromium work without external network
+        run: |
+          set -euo pipefail
+          docker run --rm --network none --entrypoint node nara-qa-browser:local-preflight -e '
+            const {chromium}=require("@playwright/test");
+            (async()=>{
+              const browser=await chromium.launch({headless:true});
+              try{
+                const page=await browser.newPage();
+                await page.setContent("<!doctype html><button id=q>Go</button><output id=o></output><script>document.querySelector(\"#q\").onclick=()=>document.querySelector(\"#o\").textContent=\"ok\"</script>");
+                await page.locator("#q").click();
+                if(await page.locator("#o").textContent()!=="ok")throw Error("INTERACTION_FAILED");
+                process.stdout.write("NARA_QA_IMAGE_PREFLIGHT PASS\\n");
+              }finally{await browser.close()}
+            })().catch(()=>process.exit(2));
+          '
+      - name: Evidence boundary
+        if: always()
+        run: |
+          echo 'This build proves only the local image Chromium runtime.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'VCR publication, QA identities and authenticated E2E are separate checks.' >> "$GITHUB_STEP_SUMMARY"
