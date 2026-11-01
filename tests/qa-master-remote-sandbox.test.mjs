@@ -29,7 +29,9 @@ test('remote E2E has independent SHA attestation and never stores QA secrets ins
   "e.NEXT_PUBLIC_SUPABASE_URL===QA_URL",
   "e.CODEZERO_SANDBOX_PROJECT_REF===QA_REF",
   "persistent:false",
-  "networkPolicy:{mode:'allow-all'}",
+  "networkPolicy:{mode:'deny-all'}",
+  "image:browserImage,",
+  "PINNED_QA_BROWSER_IMAGE_REQUIRED", 
   "await sandbox.updateNetworkPolicy({allow:",
   "match:{path:{exact:'/api/qa-master/fixtures'},method:['POST']}",
   "Authorization:'Bearer '+e.GARCILOGA_QA_FIXTURE_AGENT_KEY",
@@ -51,9 +53,9 @@ test('remote browser passes only immutable QA module code and prevents secrets i
 
 test('Sandbox workspace is created before installs, and code runs only from explicit cwd',()=>{
  const workspace=src.indexOf("await command('WORKSPACE','mkdir',['-p','/vercel/sandbox/scripts','/vercel/sandbox/lib/qa-master'])");
- const deps=src.indexOf("stage='DEPENDENCIES'");
+ const verify=src.indexOf("stage='PREBUILT_BROWSER'");
  const copy=src.indexOf("stage='COPY_AUDITED_SOURCE'");
- assert.ok(workspace>0&&workspace<deps&&deps<copy);
+ assert.ok(workspace>0&&workspace<verify&&verify<copy);
  assert.match(src,/cwd:'\/vercel\/sandbox'/);
  assert.doesNotMatch(src,/await sandbox\.mkDir\('scripts'\)/);
 });
@@ -67,22 +69,26 @@ test('admin credentials are never injected into client requests or copied into t
  assert.match(src,/GARCILOGA_QA_FIXTURE_AGENT_KEY:'QA_BROKER_ONLY_'/);
  assert.match(src,/\[new URL\(QA_URL\)\.hostname\]:\[\]/);
 });
-test('Chromium host libraries use supported Amazon Linux package manager, not apt',()=>{
- assert.match(src,/CHROMIUM_LIBRARIES','dnf'/);
- assert.match(src,/--only-shell chromium/);
- assert.doesNotMatch(src,/--with-deps chromium/);
- assert.match(src,/\{sudo:true\}/);
+test('runtime uses a prebuilt Chromium image; cannot fetch npm or install OS packages',()=>{
+ assert.match(src,/GARCILOGA_QA_BROWSER_IMAGE/);
+ assert.match(src,/image:browserImage/);
+ assert.match(src,/BROWSER_IMAGE_VERIFY/);
+ assert.doesNotMatch(src,/CHROMIUM_LIBRARIES|CHROMIUM_INSTALL|DEPENDENCY_INSTALL/);
+ assert.doesNotMatch(src,/install-deps chromium|--only-shell chromium/);
 });
 
-test('Sandbox OS is determined at runtime, supporting Ubuntu and Amazon Linux safely',()=>{
- assert.match(src,/\. \/etc\/os-release; printf/);
- assert.match(src,/host==='ubuntu'\|\|host==='debian'/);
- assert.match(src,/\['amzn','fedora','rhel'\]\.includes\(host\)/);
- assert.match(src,/npx playwright install-deps chromium/);
- assert.match(src,/npx playwright install --only-shell chromium/);
- assert.match(src,/UNSUPPORTED_CHROMIUM_HOST/);
- const detect=src.indexOf("stage='HOST_IDENTIFICATION'");
- const libs=src.indexOf("stage='CHROMIUM_DEPENDENCIES'");
- const browser=src.indexOf("stage='CHROMIUM'");
- assert.ok(detect>=0&&detect<libs&&libs<browser);
+test('image must be a local VCR QA-only repository tag',()=>{
+ assert.match(src,/\^nara-qa-browser:/);
+ assert.match(src,/validImage/);
+ assert.match(src,/PINNED_QA_BROWSER_IMAGE_REQUIRED/);
+ assert.doesNotMatch(src,/image:\s*['"]mcr\.|image:\s*['"]docker\.io/);
+});
+
+test('browser image is explicitly built with pinned QA packages and chromium at build time',()=>{
+ const docker=readFileSync(new URL('../qa/browser/Dockerfile',import.meta.url),'utf8');
+ assert.match(docker,/FROM node:24-bookworm/);
+ assert.match(docker,/@playwright\/test@1\.62\.1/);
+ assert.match(docker,/@supabase\/supabase-js@2\.118\.0/);
+ assert.match(docker,/npx playwright install --with-deps chromium/);
+ assert.doesNotMatch(docker,/SUPABASE_SECRET_KEY|STRIPE_SECRET_KEY|VERCEL_OIDC_TOKEN/);
 });
