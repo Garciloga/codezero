@@ -41,8 +41,18 @@ test('index is static and contains no company/person identifiers or paid provide
   }
 });
 test('5.1/5.2: center is in the menu and collaboration rules exist in every locale', async () => {
-  const fs = await import('node:fs');
-  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Recursos", "\/resources", "help"\]/);
+  // Assert actual workspace menu behaviour. The navigation source moved from
+  // vivo-shell.tsx to navigation-workspaces.ts; test each authorized role.
+  const { navigationForWorkspace } = await import('../lib/navigation-workspaces.ts');
+  const base = {organizationId:'11111111-1111-4111-8111-111111111111',
+   role:'owner',operatorRole:'owner',canViewTeams:true,
+   courses:true,workshops:true,courseAssignments:true,playbooks:true,league:true,
+   ecosystem:true,roleTraining:true,prisma:true,prismaExperience:true,
+   prismaAcademy:true,advanced:true};
+  for(const workspace of ['personal','team','company','platform']){
+   const links = navigationForWorkspace(base,workspace).flatMap(g=>g.items).map(i=>i[1]);
+   assert.equal(links.filter(href=>href==='/resources').length,1,workspace);
+  }
   const { COLLABORATION_RULES } = await import('../lib/expansion/resource-catalog.mjs');
   for (const k of ['community', 'mentoring']) for (const l of ['es', 'en', 'pt', 'fr']) assert.ok(COLLABORATION_RULES[k][l].length > 20, k + l);
 });
