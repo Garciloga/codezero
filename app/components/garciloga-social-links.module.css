@@ -1,10 +1,44 @@
-.list,.compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%}
-.link{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--vivo-border,rgba(64,109,87,.25));background:var(--vivo-surface,rgba(246,251,248,.85));color:var(--vivo-text,#193d32);text-decoration:none;border-radius:999px;padding:10px 14px;font-size:13px;font-weight:650;line-height:1.2;min-height:44px;max-width:100%;transition:border-color .15s ease,transform .15s ease,background-color .15s ease}
-.link:hover{border-color:#20ac81;background:rgba(59,217,159,.12);transform:translateY(-1px)}
+/* Official Garciloga social channels. Keep usable contrast in both themes. */
+.list,.compact{display:flex;align-items:center;gap:10px;flex-wrap:wrap;max-width:100%;min-width:0}
+.link{
+ display:inline-flex;align-items:center;justify-content:flex-start;gap:11px;
+ min-width:0;min-height:48px;max-width:100%;
+ border:1px solid var(--vivo-border,rgba(64,109,87,.25));
+ background:var(--vivo-surface,rgba(246,251,248,.85));
+ color:var(--vivo-text,#193d32);
+ text-decoration:none;border-radius:15px;padding:9px 13px;
+ font-size:.9rem;font-weight:700;line-height:1.35;
+ transition:border-color .15s ease,transform .15s ease,background-color .15s ease;
+}
+.link:hover{border-color:#20ac81;background:color-mix(in srgb,var(--vivo-primary,#0b8968) 9%,var(--vivo-surface,#fff));transform:translateY(-1px)}
 .link:focus-visible{outline:3px solid #36d9a5;outline-offset:3px}
-.link svg{flex-shrink:0;color:#0b8968}
-.monogram{display:grid;place-items:center;min-width:23px;height:23px;border-radius:7px;background:rgba(25,181,128,.14);color:#05835f;font-size:12px;font-weight:850;letter-spacing:-.05em;flex-shrink:0}
-.external{opacity:.68}
-.compact .link{padding:9px 11px;font-size:12px;min-height:40px}
-@media(max-width:480px){.list{gap:8px}.list .link{flex:1 1 calc(50% - 8px)}}
+.iconBadge{
+ display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;
+ border-radius:12px;background:color-mix(in srgb,var(--vivo-primary,#08845f) 12%,var(--vivo-surface,#fff));
+ color:var(--vivo-text,#193d32);
+}
+.brandIcon{display:block;width:22px;height:22px;max-width:100%;fill:currentColor;flex-shrink:0}
+.link[data-social="instagram"] .brandIcon{color:#c13584}
+.link[data-social="facebook"] .brandIcon{color:#1877f2}
+.link[data-social="linkedin"] .brandIcon{color:#0a66c2}
+.link[data-social="tiktok"] .brandIcon{color:var(--vivo-text,#142e26)}
+.networkName{display:inline-block;min-width:0;overflow-wrap:normal;word-break:normal;hyphens:none}
+.external{opacity:.68;flex-shrink:0;margin-inline-start:auto}
+.compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;align-items:stretch}
+.compact .link{width:100%;min-height:50px}
+@media(max-width:767px){
+ .compact{grid-template-columns:minmax(0,1fr);max-width:100%;gap:10px}
+ .compact .link{width:100%;min-width:0;justify-content:flex-start;padding:9px 12px;min-height:54px}
+}
+@media(max-width:480px){
+ .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .list .link{padding:9px;min-width:0}
+ .list .networkName{font-size:.78rem}
+ .compact .networkName{font-size:.93rem}
+}
+@media(max-width:340px){.list{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.link{transition:none}.link:hover{transform:none}}
+@media(forced-colors:active){
+ .link,.iconBadge{background:Canvas;color:CanvasText;border-color:CanvasText}
+ .link .brandIcon{color:CanvasText!important}
+}
