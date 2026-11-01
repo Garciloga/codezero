@@ -26,11 +26,15 @@ export async function personalDetroidSession(){
  if(!detroidEnabled())return null;
  const session=await workspaceUser();if(!session)return null;
  const actor={id:session.user.id,active:true};
- const identity={id:actor.id,active:true,plan:session.profile.plan_name,role:session.profile.role};
+ // QA-only navigation preview: requires verified Auth app_metadata and exact QA ref.
+ const isQaShowcase=(user:typeof session.user)=>workspaceSandboxEnabled()&&
+  process.env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&
+  user.app_metadata?.garciloga_demo==='prisma_cs_am_showcase_v1';
+ const identity={id:actor.id,active:true,plan:session.profile.plan_name,role:session.profile.role,qaDemo:isQaShowcase(session.user)};
  if(!personalChapterEntitled(identity,FIRST_CHAPTER.id,FIRST_CHAPTER.version))return null;
  const resolveIdentity=async()=>{
   const current=await workspaceUser();
-  return current?{id:current.user.id,active:true,plan:current.profile.plan_name,role:current.profile.role}:null;
+  return current?{id:current.user.id,active:true,plan:current.profile.plan_name,role:current.profile.role,qaDemo:isQaShowcase(current.user)}:null;
  };
  const access=livePersonalAccess(resolveIdentity);
  const list=supabaseAttemptLister(createAdminSupabase());
@@ -42,7 +46,7 @@ export async function personalDetroidSession(){
    if(!profile||profile.id!==current.id||!personalChapterEntitled(profile,FIRST_CHAPTER.id,FIRST_CHAPTER.version))throw Error('FORBIDDEN');
    const page=await entitledAttemptPage(list,current,before,(id,version)=>personalChapterEntitled(profile,id,version));
    const fresh=await resolveIdentity();
-   if(!fresh||fresh.id!==current.id||fresh.plan!==profile.plan||fresh.role!==profile.role||!personalChapterEntitled(fresh,FIRST_CHAPTER.id,FIRST_CHAPTER.version))throw Error('FORBIDDEN');
+   if(!fresh||fresh.id!==current.id||fresh.plan!==profile.plan||fresh.role!==profile.role||fresh.qaDemo!==profile.qaDemo||!personalChapterEntitled(fresh,FIRST_CHAPTER.id,FIRST_CHAPTER.version))throw Error('FORBIDDEN');
    return page;
   },
   repository,access,
@@ -56,8 +60,8 @@ export async function personalDetroidSession(){
  });
  const comparison=comparisonPresentationService({repository,access,scenario,
   allowSavedComparison:async(_actor,attempt)=>prismaExperienceEnabled()&&personalChapterEntitled(identity,attempt.scenarioId,attempt.scenarioVersion)});
- const revalidate=async()=>{const current=await resolveIdentity();return !!current&&current.id===actor.id&&current.plan===identity.plan&&current.role===identity.role&&personalChapterEntitled(current,FIRST_CHAPTER.id,FIRST_CHAPTER.version);};
- const campaign=()=>readCampaignProgress({actor,service,plan:identity.plan,role:identity.role,revalidate});
+ const revalidate=async()=>{const current=await resolveIdentity();return !!current&&current.id===actor.id&&current.plan===identity.plan&&current.role===identity.role&&current.qaDemo===identity.qaDemo&&personalChapterEntitled(current,FIRST_CHAPTER.id,FIRST_CHAPTER.version);};
+ const campaign=()=>readCampaignProgress({actor,service,plan:identity.plan,role:identity.role,qaDemoUnlocked:identity.qaDemo,revalidate});
  const startChapter=async(input:{id:string;company:string;chapter:number})=>{
   const chapter=accessibleChapters(identity.plan,identity.role).find(c=>c.chapter===input.chapter);
   if(!chapter)throw Error('NOT_FOUND');
