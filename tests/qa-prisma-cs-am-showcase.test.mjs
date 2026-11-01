@@ -86,3 +86,35 @@ test('QA persistent seed accepts semantically equal JSONB commands after Postgre
  assert.match(seeder,/requestId','node','choice','reason','confidence','assistance/);
  assert.doesNotMatch(seeder,/JSON\.stringify\(current\.commands\[i\]\)/);
 });
+
+
+test('production PRISMA showcase permits only an active server-verified platform owner',async()=>{
+ const {ownerPrismaShowcaseAllowed}=await import('../lib/detroid/private-showcase-access.ts');
+ const prod={
+  VERCEL_ENV:'production',CODEZERO_WORKSPACE_PRODUCTION:'1',CODEZERO_ENVIRONMENT:'production',
+  NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co'
+ };
+ assert.equal(ownerPrismaShowcaseAllowed(prod,{role:'owner',status:'active'},true),true);
+ for(const role of ['admin','user','learner','staff']){
+  assert.equal(ownerPrismaShowcaseAllowed(prod,{role,status:'active'},true),false,role);
+ }
+ assert.equal(ownerPrismaShowcaseAllowed(prod,null,true),false,'anonymous');
+ assert.equal(ownerPrismaShowcaseAllowed(prod,{role:'owner',status:'inactive'},true),false,'inactive');
+ assert.equal(ownerPrismaShowcaseAllowed(prod,{role:'owner',status:'active'},false),false,'unverified');
+ assert.equal(ownerPrismaShowcaseAllowed({...prod,NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co'},{role:'owner',status:'active'},true),false,'wrong database');
+ assert.equal(ownerPrismaShowcaseAllowed({...prod,VERCEL_ENV:'preview'},{role:'owner',status:'active'},true),false,'wrong environment');
+ assert.equal(ownerPrismaShowcaseAllowed({...prod,CODEZERO_WORKSPACE_PRODUCTION:'0'},{role:'owner',status:'active'},true),false,'flag disabled');
+});
+
+test('production route validates owner on server, includes only private owner navigation, and never issues certificates',()=>{
+ const page=readFileSync(resolve(root,'app/demo-prisma/page.tsx'),'utf8');
+ const admin=readFileSync(resolve(root,'app/admin/page.tsx'),'utf8');
+ assert.match(page,/await requireOwner\(session\.user\.id\)/);
+ assert.match(page,/ownerPrismaShowcaseAllowed\(process\.env/);
+ assert.match(page,/if\(!qaPreview&&!boundDemo&&!ownerProduction\)notFound\(\)/);
+ assert.match(page,/const showcaseVisible=qaPreview\|\|ownerProduction/);
+ assert.match(page,/showcaseVisible&&<ShowcaseChapterTrees/);
+ assert.match(page,/showcaseVisible&&<ShowcasePortfolio/);
+ assert.match(admin,/operatorRole==='owner'&&<a className="btn secondary" href="\/demo-prisma"/);
+ assert.doesNotMatch(page,/from\(['"]certificates['"]\)\.(insert|upsert)/);
+});
