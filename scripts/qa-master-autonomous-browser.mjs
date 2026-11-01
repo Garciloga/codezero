@@ -18,7 +18,7 @@ const guarded=e.VERCEL_ENV==='preview'&&e.VERCEL_GIT_COMMIT_REF===branch&&
  e.GARCILOGA_QA_MASTER_ATTEST==='1'&&
  e.GARCILOGA_QA_BROWSER_E2E==='1'&&
  e.GARCILOGA_QA_AUTONOMOUS_FIXTURES==='1'&&
- /^nara-qa-browser:[a-z0-9][a-z0-9._-]{2,62}$/.test(e.GARCILOGA_QA_BROWSER_IMAGE??'')&&
+ /^nara-qa-browser@sha256:[0-9a-f]{64}$/.test(e.GARCILOGA_QA_BROWSER_IMAGE??'')&&
  /^[0-9a-f]{40}$/i.test(e.GARCILOGA_QA_BROWSER_TARGET_SHA??'')&&
  e.GARCILOGA_QA_BROWSER_TARGET_SHA!==e.VERCEL_GIT_COMMIT_SHA&&
  e.VERCEL_OIDC_TOKEN?.length>80&&
