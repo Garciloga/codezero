@@ -1,0 +1,62 @@
+# This workflow *only* builds the QA browser image. It never deploys code,
+# configures project settings, creates users, or gains production credentials.
+# Vercel team OIDC policy MUST restrict repository, workflow path and QA branch.
+name: Nara QA · Publish Chromium image to VCR
+
+on:
+  push:
+    branches: [feat/nara-qa-master-modular-certification-20261031]
+    paths:
+      - qa/browser/Dockerfile
+      - .github/workflows/nara-qa-browser-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nara-qa-browser-image
+  cancel-in-progress: false
+
+jobs:
+  publish-qa-image:
+    if: >-
+      github.repository == 'Garciloga/codezero' &&
+      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 45
+    steps:
+      - name: Checkout exact QA image source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Set up isolated Docker Buildx
+        uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: VCR authentication using GitHub OIDC
+        uses: vercel/vcr-action/login@6888f841cb0d2255ef9dab40f068cba07234ef47 # v1
+        with:
+          team: team_PKeGpyEciQp8ytan7ib1AMtJ
+      - name: Build QA-only Chromium and push immutable commit tag
+        id: publish
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        with:
+          context: .
+          file: qa/browser/Dockerfile
+          platforms: linux/amd64
+          provenance: false
+          push: true
+          tags: vcr.vercel.com/codezerov1/codezero/nara-qa-browser:qa-${{ github.sha }}
+          outputs: type=image,push=true,oci-mediatypes=true,compression=zstd,compression-level=3,force-compression=true
+      - name: Record reference without exposing credentials
+        env:
+          DIGEST: ${{ steps.publish.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "### QA Chromium published to private VCR" >> "$GITHUB_STEP_SUMMARY"
+          echo "Digest: \`nara-qa-browser@$DIGEST\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Project: codezerov1/codezero (QA runner only)" >> "$GITHUB_STEP_SUMMARY"
+          echo "This does not certify Nara QA E2E or authorize production." >> "$GITHUB_STEP_SUMMARY"
