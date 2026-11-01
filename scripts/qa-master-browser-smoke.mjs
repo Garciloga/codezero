@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import {runStatefulJourneys} from '../lib/qa-master/stateful-journeys.mjs';
+import {runProviderJourney} from '../lib/qa-master/provider-journey.mjs';
 import {runQASupportTicketJourney} from '../lib/qa-master/support-journey.mjs';
 import {runModuleRoutes} from '../lib/qa-master/module-routes.mjs';
 /**
@@ -323,6 +324,10 @@ try{
  const statefulHeaders=trustedOidc?{'x-vercel-trusted-oidc-idp-token':trustedOidc}:{};
  result.stateful=await runStatefulJourneys({admin,fixture,person,target,visit,headers:statefulHeaders});
  for(const journey of result.stateful)record('stateful:'+journey.module,journey.status,journey.reason??'APPLICATION_WRITE_AND_PERSISTENCE_CHECKED');
+ if(env.GARCILOGA_QA_PROVIDER_E2E==='1'){
+  result.providers=await runProviderJourney({browser,fixture,person,target,secret:env.SUPABASE_SECRET_KEY,headers:statefulHeaders});
+  record('provider-integrations',result.providers.status,result.providers.reason??'TEST_CHECKOUT_RENEWAL_AND_EMAIL_RECEIPTS');
+ }
  if(admin){
   const clients={};
   try{
