@@ -21,12 +21,13 @@ if(env.GARCILOGA_QA_BROWSER_E2E!=='1'){
  process.exit(0);
 }
 const runnerSha=env.VERCEL_GIT_COMMIT_SHA,targetSha=env.GARCILOGA_QA_BROWSER_TARGET_SHA;
+const preflightDiagnostics=[];
 function preflightBlocked(reason){
  const folder=resolve(repo,'reports/qa-master');mkdirSync(folder,{recursive:true});
  writeFileSync(resolve(folder,'browser-evidence.json'),JSON.stringify({
   schemaVersion:1,kind:'real-browser-auth',certified:false,overall:'BLOCKED',
   finishedAt:new Date().toISOString(),teardown:'NO_FIXTURE_CREATED',
-  checks:[{id:'preflight',status:'BLOCKED',reason}]
+  checks:[{id:'preflight',status:'BLOCKED',reason}],diagnostics:preflightDiagnostics
  },null,2)+'\n',{mode:0o600});
  console.error('NARA_QA_BROWSER_E2E BLOCKED · '+reason);process.exit(2);
 }
@@ -58,26 +59,40 @@ if(!attested&&!env.GARCILOGA_QA_BROWSER_SHARE_TOKEN)console.log('NARA_QA_PREVIEW
 if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
  let ctx;
  try{
+  let shareToken=env.GARCILOGA_QA_BROWSER_SHARE_TOKEN.trim();
+  if(shareToken.startsWith('https://')){
+   const supplied=new URL(shareToken);
+   if(supplied.origin!==target.origin)throw Error('SHARE_ORIGIN_MISMATCH');
+   shareToken=supplied.searchParams.get('_vercel_share')??'';
+  }
+  if(!shareToken)throw Error('SHARE_VALUE_MISSING');
   browser=await installChromium();
   ctx=await browser.newContext({serviceWorkers:'block',ignoreHTTPSErrors:false});
   await ctx.route('**/*',route=>{
    try{if(new URL(route.request().url()).origin===target.origin&&
      ['GET','HEAD'].includes(route.request().method()))return route.continue();}
    catch{}
+   if(!preflightDiagnostics.includes('SHARE_CROSS_ORIGIN_REQUEST_BLOCKED'))preflightDiagnostics.push('SHARE_CROSS_ORIGIN_REQUEST_BLOCKED');
    return route.abort();
   });
   const bootstrap=await ctx.newPage();
-  const share=target.origin+'/?_vercel_share='+encodeURIComponent(env.GARCILOGA_QA_BROWSER_SHARE_TOKEN);
-  await bootstrap.goto(share,{waitUntil:'domcontentloaded',timeout:30000});
+  const share=target.origin+'/?_vercel_share='+encodeURIComponent(shareToken);
+  const opened=await bootstrap.goto(share,{waitUntil:'domcontentloaded',timeout:30000});
+  preflightDiagnostics.push('SHARE_BOOTSTRAP_HTTP_'+(opened?.status()??0));
   const response=await ctx.request.get(target.origin+'/api/qa-master/attestation',{maxRedirects:0,timeout:12000});
+  preflightDiagnostics.push('SHARE_ATTESTATION_HTTP_'+response.status());
   if(response.status()===200){
    const data=await response.json();
    if(data?.schemaVersion===1&&data?.environment==='qa'&&data?.projectRef===QA_REF&&data?.sha===targetSha){
     bootstrapCookies=await ctx.storageState();attested=true;
-   }
+   }else preflightDiagnostics.push('SHARE_ATTESTATION_IDENTITY_MISMATCH');
   }
- }catch{/* Protection, network, or browser failure always blocks. */}
+ }catch(e){
+  const known=['SHARE_ORIGIN_MISMATCH','SHARE_VALUE_MISSING'];
+  preflightDiagnostics.push(known.includes(e?.message)?e.message:'SHARE_BOOTSTRAP_REQUEST_FAILED');
+ }
  finally{await ctx?.close().catch(()=>{});}
+ console.log('NARA_QA_SHARE_ACCESS '+preflightDiagnostics.join(','));
 }
 if(!attested){
  await browser?.close().catch(()=>{});
