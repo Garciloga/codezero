@@ -1,0 +1,51 @@
+name: Nara QA · isolated Android device APK
+on:
+  push:
+    branches: [feat/nara-qa-master-modular-certification-20261031]
+    paths: [mobile/android/**, .github/workflows/nara-qa-android-device.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nara-qa-android-device
+  cancel-in-progress: false
+jobs:
+  isolated-apk:
+    if: github.repository == 'Garciloga/codezero' && github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Required Android SDK
+        run: |
+          SDKMANAGER="$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools" -name sdkmanager -type f | sort -V | tail -n 1)"
+          test -n "$SDKMANAGER"
+          "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947
+        with:
+          gradle-version: '8.13'
+      - name: Compile isolated QA package and run Android unit tests
+        run: >-
+          gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
+          -PnaraQa=true
+          -PgarcilogaUrl=https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
+      - name: APK provenance
+        run: sha256sum app/build/outputs/apk/debug/app-debug.apk > app/build/outputs/apk/debug/app-debug.sha256
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nara-qa-isolated-android-${{ github.sha }}
+          path: |
+            mobile/android/app/build/outputs/apk/debug/app-debug.apk
+            mobile/android/app/build/outputs/apk/debug/app-debug.sha256
+            mobile/android/app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: error
+          retention-days: 7

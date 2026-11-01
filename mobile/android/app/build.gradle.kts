@@ -95,6 +95,19 @@ android {
         }
     }
 
+    // Disposable Nara device-test package. It never replaces the official app.
+    val naraQa = providers.gradleProperty("naraQa").orNull == "true"
+    if (naraQa) {
+        require(!reviewBuild && !productionPreview) { "Nara QA uses its own isolated package" }
+        require(garcilogaUrl == "https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app") { "Nara QA requires the attested QA branch origin" }
+        defaultConfig {
+            applicationId = "com.garciloga.android.naraqa"
+            versionNameSuffix = "-nara-qa"
+            resValue("string", "nara_qa_name", "Garciloga Nara QA")
+            manifestPlaceholders["garcilogaAppLabel"] = "@string/nara_qa_name"
+        }
+    }
+
     buildTypes {
         getByName("debug") {
             buildConfigField("boolean", "PRISMA_WIDGET_PREVIEW", (optionalProperty("prismaWidgetPreview") == "true").toString())
