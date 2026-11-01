@@ -88,3 +88,36 @@ test('35 mobile menu closes with Escape and restores focus', async ({ page }, in
   await expect(menu).not.toHaveAttribute('open', '');
   await expect(toggle).toBeFocused();
 });
+
+test('36 Android development metrics stay readable in all three public perspectives', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto('/');
+  const views = page.locator('#ejemplos-desarrollo .development-view');
+  await expect(views).toHaveCount(3);
+
+  for (let index = 0; index < 3; index++) {
+    const view = views.nth(index);
+    await view.evaluate(element => { element.open = true; });
+    const stats = view.locator('.development-stats');
+    await expect(stats.locator(':scope > div')).toHaveCount(3);
+    const boxes = await stats.evaluate(element => [...element.children].map(card => {
+      const rect = card.getBoundingClientRect();
+      const value = card.querySelector('strong').getBoundingClientRect();
+      const label = card.querySelector('span').getBoundingClientRect();
+      return {
+        card: { left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height },
+        value: { right: value.right },
+        label: { left: label.left, right: label.right, width: label.width }
+      };
+    }));
+    for (const box of boxes) {
+      expect(box.card.height).toBeLessThan(150);
+      expect(box.label.left).toBeGreaterThanOrEqual(box.value.right - 1);
+      expect(box.label.right).toBeLessThanOrEqual(box.card.right + 1);
+      expect(box.label.width).toBeGreaterThan(70);
+    }
+    expect(boxes[0].card.bottom).toBeLessThanOrEqual(boxes[1].card.top + 1);
+    expect(boxes[1].card.bottom).toBeLessThanOrEqual(boxes[2].card.top + 1);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});
