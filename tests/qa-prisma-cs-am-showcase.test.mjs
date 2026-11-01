@@ -49,11 +49,12 @@ test('showcase access is server-verified, QA-only and never issues real certific
 });
 
 
-test('read-only QA visual exposes all 24 scenario nodes without marking unfinished chapters completed',()=>{
+test('read-only QA visual exposes every node and never marks incomplete chapters as completed',()=>{
  const trees=readFileSync(resolve(root,'app/demo-prisma/showcase-chapters.tsx'),'utf8');
- assert.match(trees,/CHAPTER_RELEASES\.filter\(c=>c\.status==='released'\)/);
- assert.match(trees,/const DONE=19/);
- assert.match(trees,/chapter===20\?1:0/);
+ const engine=readFileSync(resolve(root,'lib/detroid/qa-showcase-traces.ts'),'utf8');
+ assert.match(engine,/CHAPTER_RELEASES\.filter\(c=>c\.status==='released'\)/);
+ assert.match(engine,/QA_SHOWCASE_DONE=19/);
+ assert.match(engine,/chapter===20\?1:0/);
  assert.match(trees,/scenario\.nodes\.map\(\(node,i\)/);
  assert.match(trees,/node\.choices\.map\(c=>/);
  assert.match(trees,/c\.later\?\.length/);
@@ -63,6 +64,21 @@ test('read-only QA visual exposes all 24 scenario nodes without marking unfinish
  assert.match(page,/process\.env\.VERCEL_ENV==='preview'/);
  assert.match(page,/process\.env\.NEXT_PUBLIC_SUPABASE_URL==='https:\/\/lfbviwinvgcydgcpfezp\.supabase\.co'/);
  assert.doesNotMatch(trees,/\.(insert|update|upsert|delete)\(/);
+});
+
+test('all 24 actual PRISMA scenarios replay in the QA preview with exactly 19 completed',()=>{
+ const check=[
+  "import {showcaseChapters} from './lib/detroid/qa-showcase-traces.ts';",
+  "const a=showcaseChapters();",
+  "console.log(JSON.stringify({total:a.length,complete:a.filter(x=>x.release.chapter<=19&&x.state.finished).length,",
+  "active:a.filter(x=>x.release.chapter===20&&!x.state.finished&&x.state.events.length===1).length,",
+  "pending:a.filter(x=>x.release.chapter>20&&x.state.events.length===0).length}));"
+ ].join('');
+ const run=spawnSync(process.execPath,['--experimental-strip-types','--input-type=module','-e',check],{
+  cwd:root,encoding:'utf8',timeout:90000
+ });
+ assert.equal(run.status,0,run.stderr);
+ assert.deepEqual(JSON.parse(run.stdout),{total:24,complete:19,active:1,pending:4});
 });
 
 test('QA persistent seed accepts semantically equal JSONB commands after PostgreSQL reordering',()=>{
