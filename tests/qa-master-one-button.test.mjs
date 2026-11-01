@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+test('Nara QA console is private to owner in sandbox preview and reports uncovered new routes',()=>{
+ const source=read('app/internal/nara-qa/page.tsx');
+ assert.match(source,/VERCEL_ENV==='preview'/);
+ assert.match(source,/CODEZERO_ENVIRONMENT==='sandbox'/);
+ assert.match(source,/requireOwner\(user\.id\)/);
+ assert.match(source,/QA_MODULES/);
+ assert.match(source,/routeBaseline\.routes/);
+ assert.match(source,/NOT_COVERED/);
+ assert.match(source,/method="post"/);
+ assert.match(source,/disabled=\{!ready\}/);
+ assert.match(source,/no aprueba automáticamente módulos/i);
+});
+test('one-button dispatch enforces owner authentication, same origin, QA-only and restricted workflow',()=>{
+ const s=read('app/api/internal/nara-qa/run/route.ts');
+ assert.match(s,/requireOwner\(user\.id\)/);
+ assert.match(s,/VERCEL_ENV!=='preview'/);
+ assert.match(s,/CODEZERO_ENVIRONMENT!=='sandbox'/);
+ assert.match(s,/origin!==new URL\(request\.url\)\.origin/);
+ assert.match(s,/GARCILOGA_QA_ONE_CLICK_ENABLED/);
+ assert.match(s,/GARCILOGA_QA_DISPATCH_TOKEN/);
+ assert.match(s,/actions\/workflows\/nara-qa-master-browser\.yml\/dispatches/);
+ assert.match(s,/ref:QA_BRANCH/);
+ assert.doesNotMatch(s,/stripe\.charges|checkout\.sessions|supabase\.auth\.admin/);
+});
+test('single workflow collects module plans and contract evidence but does not claim full certification',()=>{
+ const s=read('.github/workflows/nara-qa-master-browser.yml');
+ assert.match(s,/workflow_dispatch:/);
+ assert.match(s,/qa-master-route-inventory\.mjs/);
+ assert.match(s,/qa-master-contract-matrix\.mjs/);
+ assert.match(s,/qa-master-browser-smoke\.mjs/);
+ assert.match(s,/GARCILOGA_QA_BROWSER_TARGET_SHA: \$\{\{ github\.sha \}\}/);
+ assert.match(s,/environment:\s*\n\s*name: qa-master/);
+ assert.match(s,/not permission to merge or deploy/);
+});
