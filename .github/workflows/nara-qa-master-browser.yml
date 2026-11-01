@@ -37,12 +37,12 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
       SUPABASE_SECRET_KEY: ${{ secrets.GARCILOGA_QA_SERVICE_ROLE_KEY }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.GARCILOGA_QA_PUBLISHABLE_KEY }}
-      # Reviewed READY Preview; server attestation returned this exact QA ref/SHA.
+      # Exact QA Preview tuple; runner independently verifies server attestation.
       # Keep the tuple together in review; stale environment pointers tested old logout code.
-      GARCILOGA_QA_BROWSER_TARGET_URL: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_URL }}
-      GARCILOGA_QA_BROWSER_TARGET_HOST: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_HOST }}
-      GARCILOGA_QA_BROWSER_TARGET_SHA: ${{ github.sha }}
-      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: ${{ vars.GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID }}
+      GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_SHA: 4e7ffc25e26043bc7f1329317e419217be04851a
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_93aDEircKRNRhz69eo7BaVUMu6yK
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:
@@ -77,6 +77,8 @@ jobs:
         run: node scripts/qa-master.mjs --list
       - name: Install Chromium with all host libraries in disposable runner
         run: npx playwright install --with-deps chromium
+      - name: Verify real Chromium interaction without remote data
+        run: node scripts/qa-master-browser-runtime-check.mjs
       - name: Validate fail-closed browser runner
         run: node --test tests/qa-master-browser-smoke.test.mjs
       - name: Real QA-only Playwright E2E + per-run teardown

@@ -34,7 +34,8 @@ test('single workflow collects module plans and contract evidence but does not c
  assert.match(s,/qa-master-route-inventory\.mjs/);
  assert.match(s,/qa-master-contract-matrix\.mjs/);
  assert.match(s,/qa-master-browser-smoke\.mjs/);
- assert.match(s,/GARCILOGA_QA_BROWSER_TARGET_SHA: \$\{\{ github\.sha \}\}/);
+ assert.match(s,/GARCILOGA_QA_BROWSER_TARGET_SHA: [a-f0-9]{40}/);
+ assert.doesNotMatch(s,/GARCILOGA_QA_BROWSER_TARGET_SHA: \$\{\{ github\.sha/);
  assert.match(s,/environment:\s*\n\s*name: qa-master/);
  assert.match(s,/not permission to merge or deploy/);
 });

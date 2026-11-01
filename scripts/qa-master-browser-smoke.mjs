@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {runModuleRoutes} from '../lib/qa-master/module-routes.mjs';
 /**
  * QA-only actual Playwright UI certification exercise.
  * Executed only on the QA master preview branch, using an ALREADY READY and
@@ -301,6 +302,8 @@ try{
   record('company-isolation-ui',granted&&denied?'PASS':'FAIL',
    granted&&denied?'SEPARATE_ORGANIZATION_UI_VISIBILITY':'ORGANIZATION_BOUNDARY_UNEXPECTED');
  }catch{record('company-isolation-ui','FAIL','ORGANIZATION_NAVIGATION_ERROR');}
+ result.modules=await runModuleRoutes({person,visit,orgA});
+ for(const module of result.modules)record('module-routes:'+module.module,module.status,'READ_ONLY_ROUTE_MATRIX_NOT_STATEFUL_CERTIFICATION');
  let logoutStage='OPEN_CONFIRMATION';
  try{
   const learner=person('learner'),owner=person('owner');
