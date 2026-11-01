@@ -160,3 +160,33 @@ test('37 news mobile hero and footer social links fit without clipping on Androi
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('38 desktop homepage title and preview remain readable beneath a compact public header', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const result = await page.evaluate(() => {
+    const header = document.querySelector('.public-header');
+    const hero = document.querySelector('.public-home .public-hero');
+    const heading = hero?.querySelector('h1');
+    const para = hero?.querySelector('div>p:not(.public-eyebrow)');
+    if (!header || !hero || !heading || !para) return null;
+    return {
+      headerHeight: header.getBoundingClientRect().height,
+      headerBottom: header.getBoundingClientRect().bottom,
+      heroTop: hero.getBoundingClientRect().top,
+      titleColor: getComputedStyle(heading).color,
+      paragraphColor: getComputedStyle(para).color,
+      titleOpacity: getComputedStyle(heading).opacity,
+      paragraphOpacity: getComputedStyle(para).opacity,
+      pageWidth: document.documentElement.scrollWidth,
+      viewportWidth: innerWidth,
+    };
+  });
+  expect(result).toBeTruthy();
+  expect(result.headerHeight).toBeLessThan(195);
+  expect(result.heroTop).toBeGreaterThanOrEqual(result.headerBottom - 3);
+  expect(result.titleOpacity).toBe('1');
+  expect(result.paragraphOpacity).toBe('1');
+  expect(result.titleColor).toBe(result.paragraphColor);
+  expect(result.pageWidth).toBeLessThanOrEqual(result.viewportWidth + 1);
+});
