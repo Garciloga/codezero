@@ -5,13 +5,13 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-concurrency:
-  group: nara-qa-full-${{ github.ref }}
-  cancel-in-progress: false
 jobs:
   regression:
     if: github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[nara-qa-full]'))
     runs-on: ubuntu-latest
+    concurrency:
+      group: nara-qa-full-${{ github.ref }}
+      cancel-in-progress: false
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
