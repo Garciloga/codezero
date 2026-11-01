@@ -57,3 +57,6 @@ PASS. Nota: `next build` sin el `prebuild` falla por JSON de localización no ge
 2. Lectura de evidencias de competencias reales para Talent Match.
 3. Gráficas interactivas de tendencias y filtros por fecha/equipo.
 4. Internacionalización (hoy la UI está en español; contrato incluye `locale`).
+
+## Integrado desde `feat/business-intelligence-parallel-20261101` (PR #395)
+Cotizador provisional de precios MXN por módulo/licencia (`lib/business-intelligence/pricing.ts`, 4 pruebas). Son hipótesis de producto, **no precios comerciales activos**; no se conecta a checkout ni a Stripe.
