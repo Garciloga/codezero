@@ -5,7 +5,7 @@
  */
 import {learnerView,replay,type Command,type Scenario,type State} from '../../detroid/engine.ts';
 import {EMPTY_WORLD,compileChapter,contentHash,foldWorld,text,type CompiledChapter} from './compiler.ts';
-import type {AuthoredChapter,EditorialStatus,ExperienceBand,Locale,LocalizedText,NarrativeRole,WorldState} from './types.ts';
+import type {AuthoredChapter,EditorialStatus,ExperienceBand,Locale,LocalizedText,NarrativeRole,WorldState,ParticipantContext} from './types.ts';
 
 export type ChapterRun = Readonly<{chapterKey: string; scenarioId: string; version: number; commands: readonly Command[]}>;
 
@@ -18,7 +18,7 @@ export type SeasonAttempt = Readonly<{
   comparisonAuthorized: boolean;
 }>;
 
-export type ReplayedChapter = Readonly<{chapter: AuthoredChapter; compiled: CompiledChapter; state: State; worldBefore: WorldState; worldAfter: WorldState}>;
+export type ReplayedChapter = Readonly<{chapter: AuthoredChapter; compiled: CompiledChapter; context: ParticipantContext; state: State; worldBefore: WorldState; worldAfter: WorldState}>;
 
 /** Playable chapters must be approved or published. Drafts never reach a participant. */
 export const PLAYABLE: readonly EditorialStatus[] = ['approved','published'];
@@ -42,7 +42,7 @@ export function replaySeason(season: readonly AuthoredChapter[], attempt: Season
     if (compiled.scenario.id !== run.scenarioId || compiled.scenario.version !== run.version) throw new Error('VARIANT_MISMATCH');
     const state = replay(compiled.scenario, [...run.commands]);
     const worldAfter = state.finished ? foldWorld(ch, compiled, state, world) : world;
-    out.push({chapter: ch, compiled, state, worldBefore: world, worldAfter});
+    out.push({chapter: ch, compiled, context:{role:attempt.role,experience:attempt.experience,world}, state, worldBefore: world, worldAfter});
     if (!state.finished && i < attempt.runs.length - 1) throw new Error('CHAPTER_NOT_FINISHED');
     world = worldAfter;
   });
@@ -246,3 +246,4 @@ export function yearReview(played: readonly ReplayedChapter[]): YearReview {
   const pendingHooks = played[35].worldAfter.hooks.length;
   return {month1, month12, sameDilemma, pendingHooks, observations};
 }
+
