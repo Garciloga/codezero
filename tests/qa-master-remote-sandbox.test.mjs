@@ -78,7 +78,7 @@ test('runtime uses a prebuilt Chromium image; cannot fetch npm or install OS pac
 });
 
 test('image must be a local VCR QA-only repository tag',()=>{
- assert.match(src,/\^nara-qa-browser:/);
+ assert.match(src,/\^nara-qa-browser@sha256:/);
  assert.match(src,/validImage/);
  assert.match(src,/PINNED_QA_BROWSER_IMAGE_REQUIRED/);
  assert.doesNotMatch(src,/image:\s*['"]mcr\.|image:\s*['"]docker\.io/);
