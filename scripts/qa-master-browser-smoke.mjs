@@ -79,8 +79,16 @@ if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
   const share=target.origin+'/?_vercel_share='+encodeURIComponent(shareToken);
   const opened=await bootstrap.goto(share,{waitUntil:'domcontentloaded',timeout:30000});
   preflightDiagnostics.push('SHARE_BOOTSTRAP_HTTP_'+(opened?.status()??0));
-  const response=await ctx.request.get(target.origin+'/api/qa-master/attestation',{maxRedirects:0,timeout:12000});
+  // Present the share credential to the exact attestation request as well;
+  // a public landing response alone may not establish a protection cookie.
+  const response=await ctx.request.get(target.origin+'/api/qa-master/attestation?_vercel_share='+encodeURIComponent(shareToken),{maxRedirects:0,timeout:12000});
   preflightDiagnostics.push('SHARE_ATTESTATION_HTTP_'+response.status());
+  if(response.status()>=300&&response.status()<400){
+   const redirect=new URL(response.headers().location??'/',target.origin);
+   preflightDiagnostics.push('SHARE_ATTESTATION_REDIRECT_'+(redirect.origin===target.origin?
+    (redirect.pathname==='/login'?'APP_LOGIN':'SAME_ORIGIN'):
+    (redirect.hostname==='vercel.com'?'VERCEL_AUTH':'OTHER_ORIGIN')));
+  }
   if(response.status()===200){
    const data=await response.json();
    if(data?.schemaVersion===1&&data?.environment==='qa'&&data?.projectRef===QA_REF&&data?.sha===targetSha){
