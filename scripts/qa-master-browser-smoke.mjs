@@ -81,7 +81,16 @@ if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
   preflightDiagnostics.push('SHARE_BOOTSTRAP_HTTP_'+(opened?.status()??0));
   // Present the share credential to the exact attestation request as well;
   // a public landing response alone may not establish a protection cookie.
-  const response=await ctx.request.get(target.origin+'/api/qa-master/attestation?_vercel_share='+encodeURIComponent(shareToken),{maxRedirects:0,timeout:12000});
+  let response=await ctx.request.get(target.origin+'/api/qa-master/attestation?_vercel_share='+encodeURIComponent(shareToken),{maxRedirects:0,timeout:12000});
+  for(let hop=0;hop<3&&response.status()>=300&&response.status()<400;hop++){
+   const location=response.headers().location;
+   if(!location)break;
+   const next=new URL(location,target.origin);
+   // Share exchange can remove its query via 307 after setting the cookie.
+   // Never send this request to another origin or application endpoint.
+   if(next.origin!==target.origin||next.pathname!=='/api/qa-master/attestation')break;
+   response=await ctx.request.get(next.href,{maxRedirects:0,timeout:12000});
+  }
   preflightDiagnostics.push('SHARE_ATTESTATION_HTTP_'+response.status());
   if(response.status()>=300&&response.status()<400){
    const redirect=new URL(response.headers().location??'/',target.origin);
