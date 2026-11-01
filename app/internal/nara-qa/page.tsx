@@ -39,8 +39,8 @@ async function discoverNewRoutes(){
    if(compare.ok){
     const diff=await compare.json();
     const files=Array.isArray(diff.files)?diff.files:[];
-    apiFiles=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^app\\/api\\/.+\\/route\\.(ts|js|mjs)$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
-    migrations=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^supabase\\/migrations\\/.+\\.sql$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
+    apiFiles=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^app\/api\/.+\/route\.(ts|js|mjs)$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
+    migrations=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^supabase\/migrations\/.+\.sql$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
     coveragePartial=files.length>=300||diff.ahead_by>250;
    }
   }catch{/* Only routes verified; do not claim API coverage. */}
