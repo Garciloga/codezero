@@ -54,7 +54,7 @@ Ejecución `qa:impact --base=origin/main` sobre la rama del PR #385 (fusionada c
 | 24 | 4 idiomas | contratos PASS, navegador NOT_COVERED |
 | 25 | Resto de módulos | contratos PASS; ningún módulo CERTIFIED |
 
-Notion: el conector está disponible, pero el tablero no se creó para no publicar fuera del repositorio sin confirmación; el ledger JSONL tiene la estructura para importarse.
+Notion: tablero creado en Garciloga HQ → "Nara QA · Tablero de certificación" (https://app.notion.com/p/10e81dccb823404a84cc4cc972a31a33), con los 25 requisitos a SHA ce7f642. Se actualiza manualmente; la sincronización automática desde el ledger está pendiente (requiere un token de integración de Notion como secreto de CI).
 
 ## Operación (manual mínimo)
 
