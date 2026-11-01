@@ -3,7 +3,7 @@ import {CHAPTER_RELEASES,accessibleChapters,type ChapterRelease} from './chapter
 /** Read-only progression from authorized persisted journeys, never client claims
  * or self-assessed grades. Completion opens navigation, not a certification. */
 export async function readCampaignProgress(input:{actor:Actor;service:ReturnType<typeof attemptService>;
- plan:string;role:string;revalidate:()=>Promise<boolean>;releases?:readonly ChapterRelease[]}){
+ plan:string;role:string;revalidate:()=>Promise<boolean>;releases?:readonly ChapterRelease[];qaDemoUnlocked?:boolean}){
  const chapters=accessibleChapters(input.plan,input.role,input.releases??CHAPTER_RELEASES);
  const completed=new Set<string>();let before:string|null=null,finished=false;
  for(let page=0;page<100;page++){
@@ -23,7 +23,8 @@ export async function readCampaignProgress(input:{actor:Actor;service:ReturnType
  if(!await input.revalidate()||input.actor.active!==true)throw Error('FORBIDDEN');
  const rows=chapters.map(chapter=>{
   const predecessors=(input.releases??CHAPTER_RELEASES).filter(c=>c.chapter<chapter.chapter);
-  const unlocked=predecessors.every(p=>completed.has(p.scenarioId));
+  // Explicit server-verified sandbox demo bypasses only navigation, never awards or scores.
+  const unlocked=input.qaDemoUnlocked===true||predecessors.every(p=>completed.has(p.scenarioId));
   return {chapter:chapter.chapter,scenarioId:chapter.scenarioId,version:chapter.version,title:chapter.title,stageId:chapter.stageId,
    completed:completed.has(chapter.scenarioId),unlocked};
  });

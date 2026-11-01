@@ -132,6 +132,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo">{ownerDemoCopy(locale).title}</a>}
+        {operatorRole==='owner'&&<a className="btn secondary" href="/demo-prisma">Ver expediente PRISMA privado · Mariana Vega</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo-links">Enlaces de demo para clientes</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/p0-discounts">Descuentos comerciales</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/backups">Respaldo y recuperación</a>}
