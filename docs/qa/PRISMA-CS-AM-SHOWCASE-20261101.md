@@ -1,6 +1,6 @@
 # Mariana Vega · demo de PRISMA y transición CS → AM (QA)
 
-**Estado:** implementación preparada en rama aislada; no equivale a usuario creado ni a despliegue. No ejecutar en producción.
+**Estado (2026-11-01):** vista sintética desplegada en preview QA protegido y pendiente de validación de la última versión con portafolio. La identidad Auth y sus intentos persistidos todavía NO están creados. No desplegar a producción.
 
 ## Qué se podrá comprobar
 
@@ -8,7 +8,8 @@
 - Perfil inicial customer_support, exploración declarada account_manager; empresa aislada Garciloga · Laboratorio ficticio PRISMA.
 - Acceso QA a los 24 capítulos con plan de prueba pro **sin Stripe, sin cargos**. La excepción de navegación no da permisos de administrador ni acceso a otros usuarios.
 - **19/24 capítulos finalizados (79.2%, aproximadamente 80%)**, 1 caso en curso y 4 capítulos pendientes. Un segundo intento del capítulo 1 muestra corrección de decisiones, después de un intento donde una promesa prematura desencadena una consecuencia diferida.
-- Árbol, alternativas descartadas, métricas de escenario antes/después, seguimiento simulado de siete meses, trabajos ilustrativos y tarjetas de certificaciones **solo de vista previa**, sin emisión.
+- **24 árboles DAG completos**, incluidos los cinco capítulos que aún no están terminados: nodos visitados/no visitados, todas las alternativas, enlaces al siguiente nodo, requisitos y consecuencias diferidas. En la historia sintética solo hay 19 capítulos completos, uno iniciado y cuatro sin empezar.
+- Métricas calculadas a partir de eventos de replay, distribución narrativa de siete meses, cuatro ejemplos de portafolio y tarjetas de certificaciones **solo de vista previa**, sin emisión.
 - Resultados reales del motor a partir de comandos válidos y versiones del catálogo; no se inserta puntuación derivada ni se inventa evidencia humana.
 
 **Separación obligatoria:** la línea temporal ficticia, trabajos de ejemplo y certificados visuales de /demo-prisma son presentaciones de prueba, NO resultados persistidos, NO revisiones académicas y NO certificados verificables. No deben contaminar BI, indicadores comerciales ni expedientes de clientes.
@@ -43,3 +44,12 @@ Después: iniciar sesión en la **aplicación apuntando a QA** y abrir /demo-pri
 - **Supabase QA:** lectura posterior constató 0 cuentas con el email de Mariana y 0 intentos qa_demo_cs_am_. No se afirma que el usuario exista o que haya completado capítulos realmente.
 - **Protección:** el proyecto tiene Vercel Deployment Protection habilitado. La visualización puede requerir autenticación en Vercel.
 - **Pendiente:** provisionar la identidad por el API oficial Auth Admin usando una clave QA dentro de un runner seguro y ejecutar el seeder con acceso de administración QA; reconfigurar el secreto de esta rama para lectura de casos y completar E2E autenticado. No se modificó producción ni Stripe.
+
+## Ampliación visual sin escrituras QA
+
+- Vista nueva: `app/demo-prisma/showcase-chapters.tsx` — los 24 DAG, 19 caminos finalizados, capítulo 20 parcial y cuatro capítulos intactos; analítica con conteo real de comandos, opciones y consecuencias del motor.
+- Portafolio visual: `app/demo-prisma/showcase-portfolio.tsx` — cuatro entregables ficticios no evaluados y cuatro tarjetas explícitamente sin emisión.
+- Se ocultaron los enlaces a módulos autenticados en el modo de observación sin cuenta; el progreso se representa como **79.2%**.
+- `tests/qa-prisma-cs-am-showcase.test.mjs` pasó de tres a cinco pruebas, con verificaciones estáticas del árbol y de idempotencia.
+- `scripts/seed-prisma-cs-am-showcase.mjs` compara campos semánticos de comandos sin depender del orden interno JSONB de PostgreSQL.
+- **Importante:** no se permite completar el Auth admin desde la interfaz conectada si el proveedor bloquea la operación. Solo usar el generador dentro de un runner de QA con secretos autorizados y controlados, nunca mediante SQL directo a `auth.users` ni funciones públicas temporales.
