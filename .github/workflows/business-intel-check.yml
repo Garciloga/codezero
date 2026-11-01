@@ -1,0 +1,34 @@
+name: Business Intelligence & Services Check
+
+on:
+  pull_request:
+    paths:
+      - 'lib/features/business-intelligence/**'
+      - 'app/business/intelligence/**'
+      - 'app/business/services/**'
+      - 'app/api/business-intel/**'
+      - 'supabase/migrations/*business_intel*'
+      - 'tests/business-intel-*.test.mjs'
+      - 'scripts/business-intel-db-check.mjs'
+      - '.github/workflows/business-intel-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  business-intel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Module suites (quality, health, talent, process, voice, services, contract)
+        run: node --experimental-strip-types --test tests/business-intel-*.test.mjs
+      - name: RLS and multi-tenant isolation (PGlite)
+        run: node scripts/business-intel-db-check.mjs
+      - name: Typecheck
+        run: npx tsc --noEmit
