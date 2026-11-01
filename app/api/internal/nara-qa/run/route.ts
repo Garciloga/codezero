@@ -1,6 +1,6 @@
 import {NextResponse} from 'next/server';
-import {createServerSupabase} from '../../../../lib/supabase-server';
-import {requireOwner} from '../../../../lib/admin';
+import {createServerSupabase} from '../../../../../lib/supabase-server';
+import {requireOwner} from '../../../../../lib/admin';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
