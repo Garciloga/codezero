@@ -35,7 +35,8 @@ export function translationForLocale(locale: Locale) {
         : locale === 'en' ? (await import('./en-curriculum.json')).default
         : locale === 'pt' ? (await import('./pt-curriculum.json')).default : (await import('./fr-curriculum.json')).default;
       const extension=locale==='es'?{}:locale==='en'?(await import('./en-extension.json')).default:locale==='pt'?(await import('./pt-extension.json')).default:(await import('./fr-extension.json')).default;
-      return translator({ ...await serverMessages(locale), ...curriculum, ...extension, ...(locale === 'pt' ? (await import('./pt-br-release-overrides.json')).default : {}), ...(locale === 'fr' ? frenchQuality : {}) });
+      const publicDevelopment = locale === 'es' ? {} : locale === 'en' ? (await import('./en-public-development.json')).default : locale === 'pt' ? (await import('./pt-public-development.json')).default : (await import('./fr-public-development.json')).default;
+      return translator({ ...await serverMessages(locale), ...curriculum, ...extension, ...(locale === 'pt' ? (await import('./pt-br-release-overrides.json')).default : {}), ...(locale === 'fr' ? frenchQuality : {}), ...publicDevelopment });
     })();
     compiled.set(locale, result);
     result.catch(() => compiled.delete(locale));
@@ -43,4 +44,5 @@ export function translationForLocale(locale: Locale) {
   return result;
 }
 export const serverTranslator = cache(async () => translationForLocale((await localeContext()).locale));
+
 

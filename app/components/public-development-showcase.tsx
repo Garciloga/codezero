@@ -1,3 +1,4 @@
+import LocalizedContent from './localization/server';
 import Link from 'next/link';
 import './public-development-showcase.css';
 
@@ -23,7 +24,7 @@ const stages = [
 ] as const;
 
 export default function PublicDevelopmentShowcase({showPositions = true}: {showPositions?: boolean}) {
-  return <div className="development-showcase">
+  return <LocalizedContent><div className="development-showcase">
     {showPositions && <section className="public-section" aria-label="Formación y beneficios por puesto">
       <p className="public-eyebrow">Nueve puestos · Habilidades que se practican</p>
       <h2>Fórmate para las decisiones de tu trabajo.</h2>
@@ -84,5 +85,5 @@ export default function PublicDevelopmentShowcase({showPositions = true}: {showP
       </li>)}</ol>
       <div className="development-tree-outcome"><span className="pill">Resultado del caso ilustrativo</span><h3>De resolver una incidencia a comprender una cuenta.</h3><p>El recorrido muestra escucha, diagnóstico, coordinación y criterio comercial. Las evidencias permiten explorar una nueva ruta, con negociación como habilidad a reforzar.</p><p>Este es el árbol completo de un caso de seis etapas, no el catálogo completo de Prisma. Los resultados son ficticios y no garantizan ascensos, empleo ni resultados comerciales.</p><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar mi propia ruta</Link></div>
     </section>
-  </div>;
+  </div></LocalizedContent>;
 }

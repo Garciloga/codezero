@@ -66,7 +66,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     <section className="g26-mobile-hero" aria-labelledby="g26-mobile-hero-title">
       <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
       <div className="g26-mobile-hero-copy">
-        <h1 id="g26-mobile-hero-title">Desarrolla tu criterio. Haz visible tu talento.</h1>
+        <h1 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h1>
         <p>Fórmate por puesto, practica decisiones y construye evidencias. Personas, Team Leaders y empresas encuentran contexto para su siguiente paso.</p>
       </div>
       <div className="g26-mobile-hero-art" aria-hidden="true">
