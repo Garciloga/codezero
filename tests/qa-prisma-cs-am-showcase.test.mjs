@@ -47,3 +47,26 @@ test('showcase access is server-verified, QA-only and never issues real certific
  assert.match(page,/notFound\(\)/);
  assert.doesNotMatch(page,/from\(['"]certificates['"]\)\.(insert|upsert)/);
 });
+
+
+test('read-only QA visual exposes all 24 scenario nodes without marking unfinished chapters completed',()=>{
+ const trees=readFileSync(resolve(root,'app/demo-prisma/showcase-chapters.tsx'),'utf8');
+ assert.match(trees,/CHAPTER_RELEASES\.filter\(c=>c\.status==='released'\)/);
+ assert.match(trees,/const DONE=19/);
+ assert.match(trees,/chapter===20\?1:0/);
+ assert.match(trees,/scenario\.nodes\.map\(\(node,i\)/);
+ assert.match(trees,/node\.choices\.map\(c=>/);
+ assert.match(trees,/c\.later\?\.length/);
+ assert.match(trees,/c\.minimumMetrics/);
+ assert.match(trees,/ShowcaseInsights/);
+ assert.match(trees,/state\.events\.length/);
+ assert.match(page,/process\.env\.VERCEL_ENV==='preview'/);
+ assert.match(page,/process\.env\.NEXT_PUBLIC_SUPABASE_URL==='https:\/\/lfbviwinvgcydgcpfezp\.supabase\.co'/);
+ assert.doesNotMatch(trees,/\.(insert|update|upsert|delete)\(/);
+});
+
+test('QA persistent seed accepts semantically equal JSONB commands after PostgreSQL reordering',()=>{
+ const seeder=readFileSync(file,'utf8');
+ assert.match(seeder,/requestId','node','choice','reason','confidence','assistance/);
+ assert.doesNotMatch(seeder,/JSON\.stringify\(current\.commands\[i\]\)/);
+});
