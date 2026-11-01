@@ -50,6 +50,10 @@ Después: iniciar sesión en la **aplicación apuntando a QA** y abrir /demo-pri
 - Vista nueva: `app/demo-prisma/showcase-chapters.tsx` — los 24 DAG, 19 caminos finalizados, capítulo 20 parcial y cuatro capítulos intactos; analítica con conteo real de comandos, opciones y consecuencias del motor.
 - Portafolio visual: `app/demo-prisma/showcase-portfolio.tsx` — cuatro entregables ficticios no evaluados y cuatro tarjetas explícitamente sin emisión.
 - Se ocultaron los enlaces a módulos autenticados en el modo de observación sin cuenta; el progreso se representa como **79.2%**.
-- `tests/qa-prisma-cs-am-showcase.test.mjs` pasó de tres a cinco pruebas, con verificaciones estáticas del árbol y de idempotencia.
+- `tests/qa-prisma-cs-am-showcase.test.mjs` pasó de tres a **seis pruebas**, incluida la ejecución real de los 24 escenarios y validación de que el capítulo 20 esté activo y los cuatro últimos sin empezar.
 - `scripts/seed-prisma-cs-am-showcase.mjs` compara campos semánticos de comandos sin depender del orden interno JSONB de PostgreSQL.
 - **Importante:** no se permite completar el Auth admin desde la interfaz conectada si el proveedor bloquea la operación. Solo usar el generador dentro de un runner de QA con secretos autorizados y controlados, nunca mediante SQL directo a `auth.users` ni funciones públicas temporales.
+
+### Prueba de motor independiente (6/6 PASS)
+
+Se extrajo `lib/detroid/qa-showcase-traces.ts` como motor puro para que la compilación de Vercel ejecute la reconstrucción de los 24 DAG con `node --experimental-strip-types`. La prueba confirma 24 escenarios disponibles, 19 cierres, 1 intento parcial y 4 sin decisiones. No basta con inspeccionar el JSX.
