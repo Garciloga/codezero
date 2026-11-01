@@ -79,7 +79,9 @@ export async function providerOperation(body:any,req:Request){
   const types=['checkout.session.completed','invoice.paid','customer.subscription.created','customer.subscription.updated','customer.subscription.deleted'];
   for(const type of types){const list=await stripe.events.list({type,limit:100});for(const e of list.data){const o=e.data.object as any;if(o.customer===state.customer&&!e.livemode)events.push(e.id);}}
   await stripe.testHelpers.testClocks.del(state.clock);
-  const removed=await stripe.customers.retrieve(state.customer);demand('deleted' in removed&&removed.deleted,'QA_STRIPE_CUSTOMER_REMAINS');
+  let deleted=false;
+  try{const removed=await stripe.customers.retrieve(state.customer);deleted='deleted' in removed&&removed.deleted===true;}catch(error){if((error as any)?.statusCode===404)deleted=true;else throw error;}
+  demand(deleted,'QA_STRIPE_CUSTOMER_REMAINS');
   await checkDB(admin.from('account_cancellation_history').delete().eq('user_id',state.learner),'QA_CANCELLATION_CLEANUP_FAILED');
   if(events.length)await checkDB(admin.from('stripe_webhook_events').delete().in('event_id',[...new Set(events)]),'QA_STRIPE_EVENT_CLEANUP_FAILED');
   await checkDB(admin.from('profiles').update({plan_name:'starter',billing_status:null,stripe_customer_id:null,stripe_subscription_id:null}).eq('id',state.learner),'QA_BILLING_RESTORE_FAILED');
