@@ -76,7 +76,7 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
    <div className="grid grid3">
     {modules.map(m=><article className="card" key={m.id}>
      <h3>{m.title}</h3><p className="muted">Clave: {m.id} · {m.unit.length} contratos · {m.journeys.length} recorridos previstos</p>
-     <span className="pill">Pendiente de certificar E2E</span>
+     <span className="pill">QA: E2E pendiente · Producción: no verificada</span>
     </article>)}
    </div>
   </section>
