@@ -25,7 +25,26 @@ async function discoverNewRoutes(){
   const sources=(body.tree as Array<{path:string,type:string}>)
    .filter(x=>x.type==='blob'&&/^app\/(?!api\/).+\/page\.(tsx|ts|jsx|js)$/.test(x.path))
    .map(x=>x.path.slice(4));
-  return sources.filter(s=>!existing.has(s)).sort();
+  const routes=sources.filter(s=>!existing.has(s)).sort();
+  // Discover API-only modules and new database contracts, not only pages.
+  // The comparison may be truncated by GitHub; never mistake incomplete coverage for PASS.
+  let apiFiles:string[]=[];
+  let migrations:string[]=[];
+  let coveragePartial=true;
+  try{
+   const compare=await fetch('https://api.github.com/repos/Garciloga/codezero/compare/'+routeBaseline.sourceSha+'...'+sha,{
+    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+    cache:'no-store',signal:AbortSignal.timeout(8000)
+   });
+   if(compare.ok){
+    const diff=await compare.json();
+    const files=Array.isArray(diff.files)?diff.files:[];
+    apiFiles=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^app\\/api\\/.+\\/route\\.(ts|js|mjs)$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
+    migrations=files.filter((x:{status:string;filename:string})=>x.status==='added'&&/^supabase\\/migrations\\/.+\\.sql$/.test(x.filename)).map((x:{filename:string})=>x.filename).sort();
+    coveragePartial=files.length>=300||diff.ahead_by>250;
+   }
+  }catch{/* Only routes verified; do not claim API coverage. */}
+  return {routes,apiFiles,migrations,coveragePartial};
  }catch{return null;}
 }
 
@@ -63,9 +82,13 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
   </section>
   <section className="card"><h2>Detección automática de rutas nuevas</h2>
    {newRoutes===null?<p role="status">Inventario remoto no disponible. La detección sigue en el workflow, pero esta pantalla no puede mostrar las novedades sin acceso de lectura al repositorio.</p>:
-    newRoutes.length===0?<p>No hay rutas nuevas respecto a la línea base revisada. Las rutas históricas sin plan siguen siendo deuda de pruebas.</p>:
-    <><p>Estas páginas deben asociarse a un módulo y recibir pruebas específicas antes de cualquier certificación.</p>
-     <ul>{newRoutes.map(s=><li key={s}><code>{s}</code> — NOT_COVERED hasta que tenga E2E revisado</li>)}</ul></>}
+    newRoutes.routes.length+newRoutes.apiFiles.length+newRoutes.migrations.length===0?<p>No hay rutas nuevas respecto a la línea base revisada. Las rutas históricas sin plan siguen siendo deuda de pruebas.</p>:
+    <><p>Estas rutas, APIs y migraciones nuevas deben asociarse a un módulo y recibir pruebas específicas antes de cualquier certificación.</p>
+     <ul>
+      {newRoutes.routes.map(s=><li key={'page:'+s}><code>app/{s}</code> — Página nueva: NOT_COVERED hasta que tenga E2E revisado</li>)}
+      {newRoutes.apiFiles.map(s=><li key={'api:'+s}><code>{s}</code> — API nueva: requiere pruebas de autenticación, aislamiento y persistencia</li>)}
+      {newRoutes.migrations.map(s=><li key={'db:'+s}><code>{s}</code> — Migración: requiere pruebas de datos, RLS y regresión</li>)}
+     </ul>{newRoutes.coveragePartial&&<p role="status">El comparador no pudo acreditar cobertura completa de APIs y migraciones. Revisar el reporte de impacto del workflow.</p>}</>}
    <p className="muted">APIs y migraciones nuevas también se descubren por el motor de impacto de los pull requests. Un módulo sin interfaz nueva puede requerir certificación.</p>
   </section>
   <section className="card"><h2>Puerta de producción</h2>
