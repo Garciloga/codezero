@@ -54,8 +54,8 @@ export default async function QaPrismaDemo(){
  if(!qaPreview&&!boundDemo)notFound();
  const live=boundDemo?await personalDetroidSession():null;
  const stored=boundDemo?await Promise.all([
-  getAttempt('qa_demo_cs_am_ch01_initial',session.user.id),
-  getAttempt('qa_demo_cs_am_ch01_recovery',session.user.id),
+  getAttempt('qa_demo_cs_am_ch01_initial',session?.user.id??''),
+  getAttempt('qa_demo_cs_am_ch01_recovery',session?.user.id??''),
   live?live.campaign().catch(()=>null):Promise.resolve(null)
  ]):null;
  const initial=stored?.[0]??null,recovery=stored?.[1]??null,progress=stored?.[2]??null;
@@ -78,7 +78,7 @@ export default async function QaPrismaDemo(){
   </header>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(215px,1fr))',gap:12,marginBottom:16}}>
    {[
-    ['Progreso PRISMA',String(percentage)+'%','{progress ? 'Leído de intentos en QA' : 'Simulado para revisión visual'}'],
+    ['Progreso PRISMA',String(percentage)+'%',progress?'Leído de intentos en QA':'Simulado para revisión visual'],
     ['Capítulos completados',finished+' / '+total,'19 capítulos ≈ 80% objetivo'],
     ['Acceso demostrativo','24 / 24','Vista QA; no cambia credenciales'],
     ['Casos del capítulo inicial',String(Number(!!first)+Number(!!recovered)),'Ruta con error y recuperación']
