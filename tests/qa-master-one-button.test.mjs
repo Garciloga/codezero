@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import ts from 'typescript';
 
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('Nara QA console is private to owner in sandbox preview and reports uncovered new routes',()=>{
@@ -36,4 +37,11 @@ test('single workflow collects module plans and contract evidence but does not c
  assert.match(s,/GARCILOGA_QA_BROWSER_TARGET_SHA: \$\{\{ github\.sha \}\}/);
  assert.match(s,/environment:\s*\n\s*name: qa-master/);
  assert.match(s,/not permission to merge or deploy/);
+});
+
+test('new QA owner console and dispatcher have valid TypeScript/TSX syntax',()=>{
+ for(const file of ['app/internal/nara-qa/page.tsx','app/api/internal/nara-qa/run/route.ts']){
+  const transpiled=ts.transpileModule(read(file),{fileName:file,reportDiagnostics:true,compilerOptions:{jsx:ts.JsxEmit.Preserve,target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}});
+  assert.equal((transpiled.diagnostics??[]).filter(x=>x.category===ts.DiagnosticCategory.Error).length,0,file);
+ }
 });
