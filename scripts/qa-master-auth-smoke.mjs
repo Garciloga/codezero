@@ -121,7 +121,7 @@ try{
   .select('role,plan_name,full_name').eq('id',accounts.learner.id).maybeSingle();
  if(profileReadError||!persistedProfile)
   throw Error('QA_PROFILE_WRITE_READBACK_UNAVAILABLE');
- if(persistedProfile.role!=='user'||persistedProfile.plan_name!=='free'||
+ if(persistedProfile.role!=='user'||persistedProfile.plan_name!=='starter'||
     persistedProfile.full_name!=='Nara QA learner')
   throw Error('QA_PROFILE_FORBIDDEN_WRITE_PERSISTED');
  console.log('NARA_QA_PROFILE_WRITE_GUARD PASS · owner_escalation=DENIED · paid_plan_change=DENIED · foreign_profile_write=DENIED');

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {runStatefulJourneys} from '../lib/qa-master/stateful-journeys.mjs';
+import {runQASupportTicketJourney} from '../lib/qa-master/support-journey.mjs';
 import {runModuleRoutes} from '../lib/qa-master/module-routes.mjs';
 /**
  * QA-only actual Playwright UI certification exercise.
@@ -306,6 +308,25 @@ try{
  }catch{record('company-isolation-ui','FAIL','ORGANIZATION_NAVIGATION_ERROR');}
  result.modules=await runModuleRoutes({person,visit,orgA});
  for(const module of result.modules)record('module-routes:'+module.module,module.status,'READ_ONLY_ROUTE_MATRIX_NOT_STATEFUL_CERTIFICATION');
+ const statefulHeaders=trustedOidc?{'x-vercel-trusted-oidc-idp-token':trustedOidc}:{};
+ result.stateful=await runStatefulJourneys({admin,fixture,person,target,visit,headers:statefulHeaders});
+ for(const journey of result.stateful)record('stateful:'+journey.module,journey.status,journey.reason??'APPLICATION_WRITE_AND_PERSISTENCE_CHECKED');
+ if(admin){
+  const clients={};
+  try{
+   for(const role of ['learner','outsider']){
+    const account=fixture.roles.find(r=>r.role===role);
+    const client=createClient(QA_URL,env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+    const signed=await client.auth.signInWithPassword({email:account.email,password:account.password});
+    if(signed.error||signed.data.user?.id!==account.id)throw Error('SUPPORT_SESSION_UNAVAILABLE');
+    clients[role]=client;
+   }
+   const support=await runQASupportTicketJourney({admin,learner:clients.learner,outsider:clients.outsider,actorId:fixture.roles.find(r=>r.role==='learner').id,runId:fixture.runId});
+   result.stateful.push({module:'soporte',...support,kind:'backend-rpc-persistence-rls'});
+   record('stateful:soporte',support.status,support.code);
+  }catch{record('stateful:soporte','BLOCKED','SUPPORT_SESSION_UNAVAILABLE');}
+  finally{for(const client of Object.values(clients))await client.auth.signOut({scope:'local'}).catch(()=>{});}
+ }
  let logoutStage='OPEN_CONFIRMATION';
  try{
   const learner=person('learner'),owner=person('owner');
