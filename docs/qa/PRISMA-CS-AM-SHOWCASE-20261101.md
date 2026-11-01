@@ -31,3 +31,15 @@ La operación crea o verifica la identidad con Auth Admin, marca app_metadata, d
 Después: iniciar sesión en la **aplicación apuntando a QA** y abrir /demo-prisma; comparar /detroid y /analytics/prisma. Confirmar salida del generador SEEDED_IN_QA, leer los 19 capítulos terminados, comprobar dos rutas diferentes en el primer caso y que faltan cinco capítulos por completar. Validar roles y RLS: otra cuenta de QA NO puede acceder a /demo-prisma ni a los intentos de Mariana. Verificar ausencia de certificados emitidos y de registros de producción.
 
 **Advertencia:** el demo no está disponible en el sitio público ni en producción mientras no se autorice su despliegue a un entorno QA con las flags adecuadas. La generación del PR y el dry-run no crean por sí solos el usuario. Se requiere CI/typecheck, despliegue del preview y ejecución restringida del seeder para declarar el demo listo.
+
+
+## Resultado verificable del 1 de noviembre de 2026
+
+- **Preview read-only desplegado:** https://codezero-oq124henj-codezerov1.vercel.app/demo-prisma
+- **Vercel:** deployment dpl_Ar7PEgXWjvy7LizGTQyr19PLppeD, estado READY, commit 3f919c0423ab99ba8533d81a2f1f2bb7b580d766.
+- **Build:** las tres pruebas de tests/qa-prisma-cs-am-showcase.test.mjs pasaron, 0 fallos; compilación y TypeScript sin errores en Vercel.
+- **Vista sintética:** ahora muestra los árboles de 19 capítulos calculados en servidor, las alternativas y consecuencias, sin necesidad de crear datos personales.
+- **Aislamiento:** variables Vercel limitadas a la rama de demostración y a Supabase QA. La clave administrativa queda sustituida por un valor inerte para impedir que el preview use el secreto productivo compartido. Por ello, el preview funciona en **modo visual read-only**, no como una cuenta con datos persistidos.
+- **Supabase QA:** lectura posterior constató 0 cuentas con el email de Mariana y 0 intentos qa_demo_cs_am_. No se afirma que el usuario exista o que haya completado capítulos realmente.
+- **Protección:** el proyecto tiene Vercel Deployment Protection habilitado. La visualización puede requerir autenticación en Vercel.
+- **Pendiente:** provisionar la identidad por el API oficial Auth Admin usando una clave QA dentro de un runner seguro y ejecutar el seeder con acceso de administración QA; reconfigurar el secreto de esta rama para lectura de casos y completar E2E autenticado. No se modificó producción ni Stripe.
