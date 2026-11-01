@@ -57,6 +57,9 @@ test('provisioner creates exactly four fresh Auth roles in two isolated organiza
  const manifest=await provisionFixture(admin,{runId:'20261031-abcdef0123',random:n=>Buffer.alloc(n,0x77)});
  assert.equal(validateManifest(manifest),true);
  assert.equal(manifest.roles.length,4);
+ const learner=manifest.roles.find(x=>x.role==='learner');
+ assert.equal(state.profiles.find(x=>x.id===learner.id).plan_name,'starter');
+ for(const role of manifest.roles.filter(x=>x.role!=='learner'))assert.equal(state.profiles.find(x=>x.id===role.id).plan_name,'free');
  assert.equal(manifest.organizations.length,2);
  assert.equal(state.accounts.length,4);
  assert.equal(state.memberships.length,4);
