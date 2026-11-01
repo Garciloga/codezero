@@ -29,6 +29,7 @@ try{
  for(const width of [360,390,1365])for(const scheme of ['light','dark']){
   const ctx=await browser.newContext({viewport:{width,height:900},colorScheme:scheme,reducedMotion:'reduce'});
   const page=await ctx.newPage();page.on('pageerror',e=>errors.push(e.message));
+  const writes=[];page.on('request',r=>{if(!['GET','HEAD'].includes(r.method()))writes.push(r.method()+' '+new URL(r.url()).pathname);});
   await page.route('**/*',route=>{const u=new URL(route.request().url());return [origin,dbOrigin].includes(u.origin)?route.continue():route.abort();});
   await page.goto(origin,{waitUntil:'networkidle'});
   const section=page.locator('#arbol-interactivo');await section.waitFor({state:'visible'});
@@ -53,6 +54,7 @@ try{
   await section.scrollIntoViewIfNeeded();
   await page.screenshot({path:`reports/prisma-panorama/${engine}-${width}-${scheme}.png`,fullPage:false});
   console.log(JSON.stringify({result:'PASS',engine,width,scheme,checks:['hydration','three-engine-paths','deferred-effect','manual-complete-path','keyboard','zoom','no-page-overflow']}));
+  assert.deepEqual(writes,[],'Public demo must not submit data');
   await ctx.close();
  }
  assert.deepEqual(errors,[],'Browser JavaScript errors');

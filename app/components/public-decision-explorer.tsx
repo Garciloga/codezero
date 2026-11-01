@@ -1,5 +1,5 @@
 'use client';
-import {useId,useMemo,useRef,useState} from 'react';
+import {useEffect,useId,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {choiceEligible,replay,type Command,type Scenario} from '../../lib/detroid/engine';
 import {PUBLIC_TREE_PRESETS,publicDemoCommands,publicTreeCounts} from '../../lib/prisma-public-demo';
@@ -12,6 +12,11 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
  const marker=useId().replace(/:/g,''),viewport=useRef<HTMLDivElement>(null);
  const [commands,setCommands]=useState<Command[]>([]),[selected,setSelected]=useState<string|null>(null);
  const [zoom,setZoom]=useState(.7),[error,setError]=useState(false);
+ useEffect(()=>{
+  const el=viewport.current;if(!el)return;
+  const update=()=>setZoom(Math.max(.15,Math.min(1,(el.clientWidth-24)/WIDTH)));
+  update();const observer=new ResizeObserver(update);observer.observe(el);return()=>observer.disconnect();
+ },[]);
  const state=useMemo(()=>replay(scenario,commands),[scenario,commands]);
  const counts=publicTreeCounts(scenario),current=scenario.nodes.find(n=>n.id===state.node)!;
  const inspected=scenario.nodes.find(n=>n.id===(selected??state.node))??current;
@@ -22,12 +27,12 @@ export default function PublicDecisionExplorer({scenario,layout,copy:t}:Props){
  function decide(choice:string){
   try{const next=[...commands,{requestId:'public-'+commands.length,node:state.node,choice,reason:'Recorrido de demostración pública con datos ficticios.',confidence:60,assistance:'independent' as const}];replay(scenario,next);setCommands(next);setSelected(null);setError(false);}catch{setError(true);}
  }
- function fit(){if(viewport.current)setZoom(Math.max(.2,Math.min(1,(viewport.current.clientWidth-24)/WIDTH)));}
+ function fit(){if(viewport.current)setZoom(Math.max(.15,Math.min(1,(viewport.current.clientWidth-24)/WIDTH)));}
  return <section id="arbol-interactivo" className="public-prisma-tree" aria-labelledby="public-prisma-tree-title">
   <header className="ppt-heading"><span className="ppt-badge">{t.badge}</span><h2 id="public-prisma-tree-title">{t.title}</h2><p>{t.intro}</p><p className="ppt-note">{t.note}</p></header>
   <div className="ppt-toolbar"><div className="ppt-presets" role="group" aria-label={t.history}>
    <button type="button" onClick={()=>preset('investigate')}>{t.investigate}</button><button type="button" onClick={()=>preset('promise')}>{t.promise}</button><button type="button" onClick={()=>preset('recover')}>{t.recover}</button><button type="button" onClick={reset}>{t.reset}</button>
-  </div><div className="ppt-zoom" role="group" aria-label={t.fit}><button type="button" onClick={()=>setZoom(z=>Math.max(.2,z-.15))} aria-label={t.zoomOut}>−</button><output>{Math.round(zoom*100)}%</output><button type="button" onClick={()=>setZoom(z=>Math.min(1.5,z+.15))} aria-label={t.zoomIn}>+</button><button type="button" onClick={fit}>{t.fit}</button></div></div>
+  </div><div className="ppt-zoom" role="group" aria-label={t.fit}><button type="button" onClick={()=>setZoom(z=>Math.max(.15,z-.15))} aria-label={t.zoomOut}>−</button><output>{Math.round(zoom*100)}%</output><button type="button" onClick={()=>setZoom(z=>Math.min(1.5,z+.15))} aria-label={t.zoomIn}>+</button><button type="button" onClick={fit}>{t.fit}</button></div></div>
   <p className="ppt-hint">{t.hint}</p>
   <div ref={viewport} className="ppt-viewport" tabIndex={0} role="region" aria-label={t.canvas}>
    <div style={{width:WIDTH*zoom,height:HEIGHT*zoom}}><div className="ppt-board" style={{width:WIDTH,height:HEIGHT,transform:`scale(${zoom})`}}>
