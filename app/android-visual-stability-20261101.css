@@ -1,0 +1,15 @@
+/* Android: evita la "font boosting" de Chrome Android, que agranda texto
+   dentro de tarjetas y lo saca de su contenedor, y estabiliza medios. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg,video,canvas,picture{max-width:100%;height:auto}
+main :where(h1,h2,h3,h4,p,li,span,strong,label,dd,dt){overflow-wrap:break-word;hyphens:auto}
+
+/* Tarjetas de métricas del ejemplo de desarrollo */
+.development-stats strong{white-space:nowrap}
+.development-stats span{overflow-wrap:break-word;hyphens:auto}
+@media(max-width:600px){
+  .development-stats{grid-template-columns:minmax(0,1fr);gap:8px}
+  .development-stats>div{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:14px;padding:12px 16px}
+  .development-stats strong{font-size:1.6rem;min-width:3.6ch}
+  .development-stats span{font-size:.9rem}
+}
