@@ -141,6 +141,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
+        {operatorRole==='owner'&&process.env.VERCEL_ENV==='preview'&&process.env.CODEZERO_ENVIRONMENT==='sandbox'&&<a className="btn secondary" href="/internal/nara-qa">Nara QA · Certificación</a>}
         <a className="btn secondary" href="/customer-success/review">Revisar proyectos Customer Success</a>
         {roleTrainingEnabled()&&<a className="btn secondary" href="/role-training/review">Revisar proyectos por puesto</a>}
         {roleTrainingEnabled()&&operatorRole==='owner'&&<a className="btn secondary" href="/role-training/profiles">Perfiles de competencia</a>}
