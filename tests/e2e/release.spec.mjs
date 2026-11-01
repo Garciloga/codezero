@@ -116,8 +116,8 @@ test('36 Android development metrics stay readable in all three public perspecti
       expect(box.label.right).toBeLessThanOrEqual(box.card.right + 1);
       expect(box.label.width).toBeGreaterThan(70);
     }
-    expect(boxes[0].bottom).toBeLessThanOrEqual(boxes[1].top + 1);
-    expect(boxes[1].bottom).toBeLessThanOrEqual(boxes[2].top + 1);
+    expect(boxes[0].card.bottom).toBeLessThanOrEqual(boxes[1].card.top + 1);
+    expect(boxes[1].card.bottom).toBeLessThanOrEqual(boxes[2].card.top + 1);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
