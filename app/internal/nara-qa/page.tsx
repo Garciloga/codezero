@@ -5,7 +5,8 @@ import {QA_MODULES} from '../../../lib/qa-master/catalog.mjs';
 import routeBaseline from '../../../qa/baselines/next-routes-20261101.json';
 
 export const dynamic='force-dynamic';
-const QA_BRANCH='feat/nara-qa-master-modular-certification-20261031';
+type QAModule={id:string;title:string;unit:readonly string[];journeys:readonly {path:string}[]};
+const modules:readonly QAModule[]=QA_MODULES;
 const previewOnly=()=>process.env.VERCEL_ENV==='preview'&&process.env.CODEZERO_ENVIRONMENT==='sandbox';
 
 async function discoverNewRoutes(){
@@ -51,10 +52,10 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
    {!ready&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
    <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>
   </section>
-  <section className="card"><h2>Módulos catalogados ({QA_MODULES.length})</h2>
+  <section className="card"><h2>Módulos catalogados ({modules.length})</h2>
    <p className="muted">Un contrato unitario en PASS no equivale a E2E. Hasta leer y aprobar evidencias por módulo, el estado es pendiente de certificación.</p>
    <div className="grid grid3">
-    {QA_MODULES.map(m=><article className="card" key={m.id}>
+    {modules.map(m=><article className="card" key={m.id}>
      <h3>{m.title}</h3><p className="muted">Clave: {m.id} · {m.unit.length} contratos · {m.journeys.length} recorridos previstos</p>
      <span className="pill">Pendiente de certificar E2E</span>
     </article>)}
