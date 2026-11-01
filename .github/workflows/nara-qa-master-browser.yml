@@ -69,6 +69,12 @@ jobs:
           echo "QA-only secrets and target pointers present. Values remain private."
       - name: Install locked dependencies
         run: npm ci
+      - name: Catalog all current and newly added routes
+        run: node scripts/qa-master-route-inventory.mjs
+      - name: Execute module contract matrix without provider secrets
+        run: node scripts/qa-master-contract-matrix.mjs
+      - name: Enumerate module E2E debt (not a certificate)
+        run: node scripts/qa-master.mjs --list
       - name: Install Chromium with all host libraries in disposable runner
         run: npx playwright install --with-deps chromium
       - name: Validate fail-closed browser runner
@@ -80,7 +86,10 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: nara-qa-browser-${{ github.sha }}
-          path: reports/qa-master/browser-evidence.json
+          path: |
+            reports/qa-master/browser-evidence.json
+            reports/qa-master/route-inventory.json
+            reports/qa-master/contract-matrix.json
           if-no-files-found: warn
           retention-days: 7
       - name: QA summary
@@ -88,5 +97,6 @@ jobs:
         shell: bash
         run: |
           echo 'Nara QA Master: browser evidence belongs only to the attested QA target SHA.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Contracts and route inventory are not E2E certificates. Uncovered modules remain BLOCKED or NOT_COVERED.' >> "$GITHUB_STEP_SUMMARY"
           echo 'This job is not permission to merge or deploy; it cannot certify the entire platform.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No passwords, cookies, captures or raw traces are uploaded.' >> "$GITHUB_STEP_SUMMARY"
