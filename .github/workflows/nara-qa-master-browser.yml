@@ -29,7 +29,7 @@ jobs:
       GARCILOGA_QA_BROWSER_E2E: "1"
       GARCILOGA_QA_PROVIDER_E2E: "1"
       GARCILOGA_QA_ROUTE_HEALTH: "1"
-      GARCILOGA_QA_RECOVER_RUN_ID: 20261101-d3a99b8803
+      GARCILOGA_QA_RECOVER_RUN_ID: 20261101-a238318da1
       VERCEL_ENV: preview
       VERCEL_GIT_COMMIT_REF: feat/nara-qa-master-modular-certification-20261031
       VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
@@ -43,8 +43,8 @@ jobs:
       # Keep the tuple together in review; stale environment pointers tested old logout code.
       GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
       GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_SHA: c191160159e5536eaf36f285f99b7a1a721dce21
-      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_4TzcN6Esus5Wemu62QkUnXQfGVs1
+      GARCILOGA_QA_BROWSER_TARGET_SHA: 2e77c7a5652a85a53d62f22cc0b9f84a17000816
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_5ex8K66c7wDZePAsPSu6fptCSXKh
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:

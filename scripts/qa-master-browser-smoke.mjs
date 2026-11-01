@@ -265,6 +265,15 @@ async function installChromium(){
  }
 }
 let people=[];
+async function clearFixtureReadAudit(manifest,runId){
+ if(!/^\d{8}-[0-9a-f]{10}$/.test(runId))throw Error('QA_AUDIT_SCOPE_INVALID');
+ for(const org of manifest.organizations??[]){
+  if(!['A','B'].some(code=>org.name==='Nara QA '+runId+' '+code))throw Error('QA_AUDIT_SCOPE_INVALID');
+  const row=await admin.from('organizations').select('name').eq('id',org.id).maybeSingle();
+  if(row.error||row.data&&row.data.name!==org.name)throw Error('QA_AUDIT_SCOPE_INVALID');
+  if(row.data){const removed=await admin.from('client_core_audit').delete().eq('organization_id',org.id);if(removed.error)throw Error('QA_READ_AUDIT_CLEANUP_FAILED');}
+ }
+}
 try{
  try{browser??=await installChromium();record('chromium','PASS','REAL_BROWSER_STARTED');}
  catch(e){
@@ -281,6 +290,7 @@ try{
   if(listed.error||orgs.error)throw Error('QA_RECOVERY_LOOKUP_FAILED');
   const users=listed.data.users.filter(u=>u.email?.startsWith('nara-qa-'+oldRun+'-')&&u.email.endsWith('@example.invalid'));
   if(users.length>4||orgs.data.length>2||users.some(u=>!['learner','manager','owner','outsider'].some(role=>u.email==='nara-qa-'+oldRun+'-'+role+'@example.invalid'))||orgs.data.some(o=>!['A','B'].some(code=>o.name==='Nara QA '+oldRun+' '+code)))throw Error('QA_RECOVERY_SCOPE_INVALID');
+  await clearFixtureReadAudit({organizations:orgs.data},oldRun);
   const recovered=await cleanupFixture(admin,{roles:users.map(u=>({id:u.id})),organizations:orgs.data});
   if(!recovered.ok)throw Error('QA_RECOVERY_FAILED');
   record('previous-fixture-recovery','PASS','EXACT_FAILED_QA_RUN_REMOVED');
@@ -423,7 +433,10 @@ try{
  await browser?.close().catch(()=>{});
  if(fixture){
   let cleanup;
-  if(admin)cleanup=await cleanupFixture(admin,fixture);
+  if(admin){
+   let readAuditClean=true;try{await clearFixtureReadAudit(fixture,fixture.runId);}catch{readAuditClean=false;}
+   cleanup=await cleanupFixture(admin,fixture);if(!readAuditClean)cleanup.ok=false;
+  }
   else{try{cleanup=await brokerRequest('cleanup',{fixture,proof:fixtureProof});}
        catch{cleanup={ok:false,failures:['QA_BROKER_TEARDOWN_FAILED']};}}
   result.teardown=cleanup.ok?'PASS':'FAIL';
