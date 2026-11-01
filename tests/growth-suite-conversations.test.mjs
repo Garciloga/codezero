@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {EXTENDED_CONVERSATIONS} from '../lib/prisma-conversation/extended-catalog.ts';
 import {CONVERSATIONS} from '../lib/prisma-conversation/catalog.ts';
 import {compileConversation,conversationView} from '../lib/prisma-conversation/model.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -19,7 +20,20 @@ test('new scenarios preserve multilingual authored choices, memory and delayed e
  assert.ok((text.match(/terminal:true/g)||[]).length>=3);
  assert.ok((text.match(/memory:\[/g)||[]).length>=3);
  assert.ok((text.match(/later:\[/g)||[]).length>=2);
- assert.ok(text.includes('const T=(es:string,en:string,pt:string,fr:string)'));
+ let bundles=0;
+ const visit=(value)=>{
+  if(!value||typeof value!=='object')return;
+  if(Object.hasOwn(value,'es')){
+   bundles++;
+   for(const locale of ['es','en','pt','fr']){
+    assert.equal(typeof value[locale],'string',locale);
+    assert.ok(value[locale].trim().length>0,locale+' translation is empty');
+   }
+  }
+  for(const child of Object.values(value))visit(child);
+ };
+ for(const scenario of EXTENDED_CONVERSATIONS)visit(scenario);
+ assert.ok(bundles>=55,'all authored locale bundles must be present');
 });
 test('all new cases use the canonical replay contract and do not create official competency ratings',()=>{
  const model=read('lib/prisma-conversation/model.ts');
