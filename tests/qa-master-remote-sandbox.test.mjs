@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
@@ -5,14 +6,14 @@ import {readFileSync} from 'node:fs';
 const uri=new URL('../scripts/qa-master-remote-sandbox.mjs',import.meta.url);
 const src=readFileSync(uri,'utf8');
 test('remote runner is inert unless the QA branch explicitly starts one run',()=>{
- const r=spawnSync(process.execPath,[uri.pathname],{
+ const r=spawnSync(process.execPath,[fileURLToPath(uri)],{
   encoding:'utf8',timeout:8000,env:{PATH:process.env.PATH??'',VERCEL_ENV:'production'}
  });
  assert.equal(r.status,0,r.stderr);
  assert.match(r.stdout,/SKIPPED/);
 });
 test('an untrusted preview can never launch a remote privileged VM',()=>{
- const r=spawnSync(process.execPath,[uri.pathname,'--qa-once'],{
+ const r=spawnSync(process.execPath,[fileURLToPath(uri),'--qa-once'],{
   encoding:'utf8',timeout:8000,env:{
    PATH:process.env.PATH??'',VERCEL_ENV:'production',
    CODEZERO_ENVIRONMENT:'production'

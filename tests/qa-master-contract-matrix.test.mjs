@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -5,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 const path=new URL('../scripts/qa-master-contract-matrix.mjs',import.meta.url);
 const code=readFileSync(path,'utf8');
 test('production cannot run the QA unit matrix against external services',()=>{
- const r=spawnSync(process.execPath,[path.pathname],{
+ const r=spawnSync(process.execPath,[fileURLToPath(path)],{
   encoding:'utf8',timeout:8000,env:{PATH:process.env.PATH??'',VERCEL_ENV:'production'}
  });
  assert.equal(r.status,0,r.stderr);

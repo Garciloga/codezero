@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -85,7 +86,7 @@ test('a partial provision failure triggers cleanup of newly created QA identitie
 });
 test('setup entrypoint exposes a safe no-network plan, not a token or password',()=>{
  const p=new URL('../scripts/qa-master-provision.mjs',import.meta.url);
- const result=spawnSync(process.execPath,[p.pathname,'--plan'],{encoding:'utf8',timeout:7000});
+ const result=spawnSync(process.execPath,[fileURLToPath(p),'--plan'],{encoding:'utf8',timeout:7000});
  assert.equal(result.status,0);
  assert.match(result.stdout,/4 isolated Auth users/);
  assert.doesNotMatch(result.stdout,/https:\/\/|token|password|@example.invalid/i);

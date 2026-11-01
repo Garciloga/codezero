@@ -1,7 +1,8 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {scanNextPages,buildInventory} from '../scripts/qa-master-route-inventory.mjs';
@@ -15,7 +16,7 @@ test('new module routes are discovered automatically without editing QA catalog'
    'src/app/api/qa-master/fixtures/route.ts',
    'src/app/@modal/private/page.tsx'
   ]){
-   const full=join(dir,path),parent=full.substring(0,full.lastIndexOf('/'));
+   const full=join(dir,path),parent=dirname(full);
    mkdirSync(parent,{recursive:true});writeFileSync(full,'export default function Page(){}\n');
   }
   const pages=scanNextPages(join(dir,'src/app'));
@@ -47,7 +48,7 @@ test('no QA claims or provider writes occur in route inventory',()=>{
  const src=readFileSync(file,'utf8');
  assert.doesNotMatch(src,/SUPABASE_SECRET_KEY|STRIPE_SECRET_KEY|GARCILOGA_QA_FIXTURE_AGENT_KEY|fetch\(|createClient\(/);
  assert.match(src,/browserE2ECertified:false,productionAuthorized:false/);
- const r=spawnSync(process.execPath,['--check',file.pathname],{encoding:'utf8',timeout:5000});
+ const r=spawnSync(process.execPath,['--check',fileURLToPath(file)],{encoding:'utf8',timeout:5000});
  assert.equal(r.status,0,r.stderr);
 });
 

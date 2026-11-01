@@ -1,10 +1,11 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 const uri=new URL('../scripts/qa-master-autonomous-browser.mjs',import.meta.url);
 const source=readFileSync(uri,'utf8');
-const run=env=>spawnSync(process.execPath,[uri.pathname],{
+const run=env=>spawnSync(process.execPath,[fileURLToPath(uri)],{
  encoding:'utf8',timeout:6000,env:{PATH:process.env.PATH??'',...env}
 });
 test('ordinary builds never launch privileged Chromium',()=>{

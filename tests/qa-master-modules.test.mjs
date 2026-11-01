@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
@@ -63,10 +64,10 @@ test('a passing code test and read-only route cannot certify a module',()=>{
 });
 test('runner list and unknown-module input are deterministic and never contact a provider',()=>{
  const runner=new URL('../scripts/qa-master.mjs',import.meta.url);
- const list=spawnSync(process.execPath,[runner.pathname,'--list'],{encoding:'utf8',timeout:5000});
+ const list=spawnSync(process.execPath,[fileURLToPath(runner),'--list'],{encoding:'utf8',timeout:5000});
  assert.equal(list.status,0);
  assert.match(list.stdout,/soporte/);
  assert.match(list.stdout,/prisma/);
- const invalid=spawnSync(process.execPath,[runner.pathname,'--module=not-a-module'],{encoding:'utf8',timeout:5000});
+ const invalid=spawnSync(process.execPath,[fileURLToPath(runner),'--module=not-a-module'],{encoding:'utf8',timeout:5000});
  assert.equal(invalid.status,2);
 });

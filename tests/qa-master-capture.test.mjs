@@ -1,3 +1,4 @@
+import {fileURLToPath} from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -39,7 +40,7 @@ test('capture helper restricts browser network to login and stores only private 
  assert.match(src,/u\.origin!==target\.origin/);
  assert.match(src,/req\.method\(\)==='POST'&&u\.pathname==='\/api\/auth\/login'/);
  assert.doesNotMatch(src,/createUser|deleteUser|auth\.admin|stripe\.checkout|https:\/\/garciloga\.com/);
- const check=spawnSync(process.execPath,['--check',new URL('../scripts/qa-master-capture.mjs',import.meta.url).pathname],{encoding:'utf8',timeout:7000});
+ const check=spawnSync(process.execPath,['--check',fileURLToPath(new URL('../scripts/qa-master-capture.mjs',import.meta.url))],{encoding:'utf8',timeout:7000});
  assert.equal(check.status,0,check.stderr);
 });
 
