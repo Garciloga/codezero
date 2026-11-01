@@ -62,7 +62,7 @@ Criterio de %: 60 % backend+RLS+pruebas BD, 25 % UI funcional, 15 % E2E autentic
 ## Bloqueos
 
 1. **QA Supabase**: aplicar ambas migraciones en un proyecto QA y crear dos organizaciones sintéticas con sesiones `lead` y `learner` para ejecutar los 15 casos autenticados (`BUSINESS_OPS_QA_URL`, `BUSINESS_OPS_QA_ORG`, `BUSINESS_OPS_QA_FOREIGN_ORG`, `BUSINESS_OPS_QA_LEAD_STATE`, `BUSINESS_OPS_QA_MEMBER_STATE`). Requiere autorización.
-2. PR: el conector de GitHub no estuvo disponible en esta sesión; el PR DRAFT debe abrirse cuando se autorice/esté disponible.
+2. PR DRAFT abierto: #397 (sin fusionar).
 
 ## Riesgos de integración
 
