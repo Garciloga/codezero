@@ -56,7 +56,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
  const platform=owners.has(c.operatorRole??'');
  const help=[
   item('Notificaciones','/notifications','bell'),
-  item('Novedades','/news','help'),item('Soporte','/help','help'),
+  item('Novedades','/news','help'),item('Recursos','/resources','help'),item('Soporte','/help','help'),
   item('Mi perfil y ajustes','/profile','settings')
  ];
  if(workspace==='platform'){
