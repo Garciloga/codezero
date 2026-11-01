@@ -1,36 +1,6 @@
-import {CHAPTER_RELEASES,runtimeChapter} from '../../lib/detroid/chapter-runtime';
-import {advance,choiceEligible,replay,type Command,type Scenario,type Event,type Metrics} from '../../lib/detroid/engine';
-
-/** This preview is intentionally synthetic. It never writes user attempts or awards. */
-const DONE=19;
-function previewPath(s:Scenario,chapter:number){
- let state=replay(s,[]),commands:Command[]=[];
- const max=chapter<=DONE?s.nodes.length:chapter===20?1:0;
- for(let step=0;step<max&&!state.finished;step++){
-  const node=s.nodes.find(n=>n.id===state.node);
-  if(!node)throw Error('QA_PREVIEW_NODE_MISSING');
-  const choices=node.choices.filter(c=>choiceEligible(c,state.metrics));
-  if(!choices.length)throw Error('QA_PREVIEW_NO_ELIGIBLE_CHOICE');
-  const choice=choices[(chapter*7+step*11)%choices.length];
-  const cmd:Command={
-   requestId:'demo_'+chapter+'_'+step,node:node.id,choice:choice.id,
-   reason:'Recorrido sintético: contraste de riesgos, necesidades, alternativas y efectos.',
-   confidence:62+(chapter+step)%28,assistance:step===0&&chapter<5?'guided':'independent'
-  };
-  commands.push(cmd);
-  state=advance(s,state,cmd);
- }
- if(chapter<=DONE&&!state.finished)throw Error('QA_PREVIEW_COMPLETION_MISMATCH_'+chapter);
- if(chapter===20&&state.finished)throw Error('QA_PREVIEW_PROGRESS_MISMATCH');
- return {state,commands};
-}
-export function showcaseChapters(){
- return CHAPTER_RELEASES.filter(c=>c.status==='released').map(ch=>{
-  const scenario=runtimeChapter(ch.scenarioId,ch.version);
-  if(!scenario)throw Error('QA_PREVIEW_SCENARIO_MISSING_'+ch.chapter);
-  return {release:ch,scenario,...previewPath(scenario,ch.chapter)};
- });
-}
+import {showcaseChapters,QA_SHOWCASE_DONE} from '../../lib/detroid/qa-showcase-traces';
+import type {Event,Metrics} from '../../lib/detroid/engine';
+const DONE=QA_SHOWCASE_DONE;
 function numbers(delta:Metrics){
  return Object.entries(delta).filter(([,v])=>v!==0).map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · ')||'Sin cambio';
 }
