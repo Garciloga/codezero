@@ -1,6 +1,6 @@
 # Garciloga Business Intelligence & Services — PROGRESS
 
-Base SHA: `b6011eb` · Rama: `ccr-ff417e4b-6p6e53` · Fecha: 2026-11-01
+Base SHA: `b6011eb` · Evidencia QA registrada sobre: `4d5efb7` · Rama: `ccr-ff417e4b-6p6e53` · Fecha: 2026-11-01
 
 Estados: **IMPLEMENTED** (código + persistencia + UI) · **QA PASSED** (suites automáticas en verde) · **READY FOR RELEASE** (QA E2E con navegador autenticado + revisión) · **DEPLOYED** (producción). Ningún módulo está READY FOR RELEASE ni DEPLOYED: la migración no se ha aplicado a ningún entorno Supabase y no hay E2E autenticado.
 
