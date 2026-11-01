@@ -39,8 +39,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.GARCILOGA_QA_PUBLISHABLE_KEY }}
       # Reviewed READY Preview; server attestation returned this exact QA ref/SHA.
       # Keep the tuple together in review; stale environment pointers tested old logout code.
-      GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-p90374w2r-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-p90374w2r-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
       GARCILOGA_QA_BROWSER_TARGET_SHA: d92c1d5aa750c44066061bfdbd2d21d81abf4db0
       GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_DH6YTiMWAdFxxB1vmsgR4SnqUXmt
       # Short-lived QA Preview share only, optional for publicly accessible QA.
