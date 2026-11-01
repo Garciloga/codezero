@@ -35,6 +35,8 @@ jobs:
           persist-credentials: false
       - name: Set up isolated Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Inspect allowlisted OIDC identity metadata (no token output)
+        run: node scripts/qa-master-oidc-diagnose.mjs
       - name: VCR authentication using GitHub OIDC
         uses: vercel/vcr-action/login@6888f841cb0d2255ef9dab40f068cba07234ef47 # v1
         with:
