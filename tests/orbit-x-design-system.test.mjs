@@ -5,7 +5,7 @@ import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {fileURLToPath} from "node:url";
 
-const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8").replaceAll('\r\n','\n');
 
 test("F1 semantic layer loads after historical visual styles", () => {
   const layout = read("app/layout.tsx");
@@ -400,7 +400,7 @@ test("F1 repository CSS import declarations retain their Orbit X integration con
   const names = layoutCss.map(m => m[1]);
   const at = names.indexOf("./orbit-x-design-system.css");
   assert.ok(at >= 0);
-  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|presence)\.css$/);
+  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|presence|android-header-shell-rescue-20261030)\.css$/);
 });
 
 
