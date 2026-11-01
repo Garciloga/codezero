@@ -43,8 +43,8 @@ jobs:
       # Keep the tuple together in review; stale environment pointers tested old logout code.
       GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
       GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_SHA: a48a3e984c79beef03d582c1b5c33cd970098d35
-      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_Gn7mCmcCi6DXFDW2XdkRexLs39KE
+      GARCILOGA_QA_BROWSER_TARGET_SHA: c191160159e5536eaf36f285f99b7a1a721dce21
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_4TzcN6Esus5Wemu62QkUnXQfGVs1
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:
@@ -104,4 +104,5 @@ jobs:
           echo 'Contracts and route inventory are not E2E certificates. Uncovered modules remain BLOCKED or NOT_COVERED.' >> "$GITHUB_STEP_SUMMARY"
           echo 'This job is not permission to merge or deploy; it cannot certify the entire platform.' >> "$GITHUB_STEP_SUMMARY"
           echo 'No passwords, cookies, captures or raw traces are uploaded.' >> "$GITHUB_STEP_SUMMARY"
+
 

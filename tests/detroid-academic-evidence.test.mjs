@@ -221,7 +221,12 @@ test('participant feedback reuses human corrections, excludes self review and pr
 test('feedback pagination keeps timestamp ties, UUID order and microseconds across new corrections',async()=>{
  const db=await academicDatabase();try{
   const s=await finished(db);await s.submitEvidence(actor,'attempt-1',3,input);let expected=null;
-  for(let i=0;i<12;i++)expected=await review(db,expected,2+i%2);
+  for(let i=0;i<12;i++){
+   await review(db,expected,2+i%2);
+   // Embedded PostgreSQL can give adjacent transactions identical timestamps.
+   // Optimistic review uses the canonical timestamp/UUID order, not insertion order.
+   expected=(await db.query("select id from public.learning_evidence_history where submission_id=$1 and review_source='admin' order by observed_at desc,id desc limit 1",[request])).rows[0].id;
+  }
   const secondStart=new Date(Date.now()-86400000).toISOString().slice(0,19);
   // Fixture-only timestamps reproduce identical transaction times and sub-ms ties.
   await db.query("update public.learning_evidence_history set observed_at=$1 where review_source='admin'",[secondStart+'.123456Z']);
