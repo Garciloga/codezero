@@ -23,7 +23,7 @@ test('readiness identifies real missing image and browser authorization as BLOCK
 });
 test('even a fully configured browser cannot claim certification or deploy authorization',()=>{
  const out=spawnSync(process.execPath,[p.pathname],{env:{
-  ...safeEnv,GARCILOGA_QA_BROWSER_IMAGE:'nara-qa-browser:qa-reviewed-20261101',
+  ...safeEnv,GARCILOGA_QA_BROWSER_IMAGE:'nara-qa-browser@sha256:'+'a'.repeat(64),
   GARCILOGA_QA_BROWSER_E2E:'1',GARCILOGA_QA_AUTONOMOUS_FIXTURES:'1'
  },encoding:'utf8',timeout:6000});
  assert.equal(out.status,0,out.stderr);
