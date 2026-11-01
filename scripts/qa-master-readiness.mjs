@@ -21,7 +21,7 @@ add('server-attestation-flag',qaBranch&&e.GARCILOGA_QA_MASTER_ATTEST==='1','ATTE
 add('backend-auth-smoke',qaBranch&&e.GARCILOGA_QA_MASTER_AUTH_SMOKE==='1','AUTH_SMOKE_NOT_ENABLED');
 add('support-smoke',qaBranch&&e.GARCILOGA_QA_SUPPORT_SMOKE==='1','SUPPORT_SMOKE_NOT_ENABLED');
 add('browser-image-config',qaBranch&&
- /^nara-qa-browser:[a-z0-9][a-z0-9._-]{2,62}$/.test(e.GARCILOGA_QA_BROWSER_IMAGE??''),
+ /^nara-qa-browser@sha256:[0-9a-f]{64}$/.test(e.GARCILOGA_QA_BROWSER_IMAGE??''),
  'PREBUILT_IMAGE_NOT_PUBLISHED_OR_CONFIGURED');
 add('browser-run-opt-in',qaBranch&&e.GARCILOGA_QA_BROWSER_E2E==='1','REAL_BROWSER_NOT_ENABLED');
 add('temporary-fixture-broker',qaBranch&&
