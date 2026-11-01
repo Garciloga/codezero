@@ -38,11 +38,20 @@ jobs:
       - name: Inspect allowlisted OIDC identity metadata (no token output)
         run: node scripts/qa-master-oidc-diagnose.mjs
       - name: VCR authentication using GitHub OIDC
+        id: explicit-policy
         uses: vercel/vcr-action/login@6888f841cb0d2255ef9dab40f068cba07234ef47 # v1
         with:
           team: team_PKeGpyEciQp8ytan7ib1AMtJ
           audience: https://github.com/Garciloga
           policy: pol_2e8c3003-1d9d-4f1b-a80b-e1deca3ed67d
+      # Diagnostic only: the original failure still prevents image publication.
+      # Vercel must match the existing restricted policy; no permissions change.
+      - name: Diagnose automatic policy selection after explicit rejection
+        if: failure() && steps.explicit-policy.outcome == 'failure'
+        uses: vercel/vcr-action/login@6888f841cb0d2255ef9dab40f068cba07234ef47 # v1
+        with:
+          team: team_PKeGpyEciQp8ytan7ib1AMtJ
+          audience: https://github.com/Garciloga
       - name: Build QA-only Chromium and push immutable commit tag
         id: publish
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
