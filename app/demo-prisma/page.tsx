@@ -1,8 +1,9 @@
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
 import {workspaceUser} from '../../lib/workspace-server';
-import {workspaceSandboxEnabled} from '../../lib/workspace-sandbox';
-import {createAdminSupabase} from '../../lib/admin';
+import {workspaceSandboxEnabled,workspaceProductionEnabled} from '../../lib/workspace-sandbox';
+import {ownerPrismaShowcaseAllowed} from '../../lib/detroid/private-showcase-access';
+import {createAdminSupabase,requireOwner} from '../../lib/admin';
 import {personalDetroidSession} from '../../lib/detroid/server';
 import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
 import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
@@ -39,12 +40,17 @@ export default async function QaPrismaDemo(){
   process.env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&
   process.env.NEXT_PUBLIC_SUPABASE_URL==='https://lfbviwinvgcydgcpfezp.supabase.co'&&
   workspaceSandboxEnabled();
- if(!qaPreview&&!workspaceSandboxEnabled())notFound();
  const session=await workspaceUser().catch(()=>null);
  const boundDemo=!!session&&workspaceSandboxEnabled()&&
   process.env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&
   session.user.app_metadata?.garciloga_demo==='prisma_cs_am_showcase_v1';
- if(!qaPreview&&!boundDemo)notFound();
+ let ownerVerified=false;
+ if(session&&workspaceProductionEnabled()&&session.profile.role==='owner'){
+  try{await requireOwner(session.user.id);ownerVerified=true;}catch{ownerVerified=false;}
+ }
+ const ownerProduction=ownerPrismaShowcaseAllowed(process.env,session?.profile??null,ownerVerified);
+ if(!qaPreview&&!boundDemo&&!ownerProduction)notFound();
+ const showcaseVisible=qaPreview||ownerProduction;
  const live=boundDemo?await personalDetroidSession():null;
  const stored=boundDemo?await Promise.all([
   getAttempt('qa_demo_cs_am_ch01_initial',session?.user.id??''),
@@ -60,27 +66,27 @@ export default async function QaPrismaDemo(){
  const percentage=Math.round(finished/total*1000)/10;
  return <main style={{maxWidth:1160,margin:'0 auto',padding:'30px 18px 80px',color:'#effbf7',fontFamily:'inherit'}}>
   <header style={{...p,padding:'28px',marginBottom:16,background:'linear-gradient(120deg,#163c39,#11252b 65%,#142126)'}}>
-   <small style={{color:'#a0f2d3',letterSpacing:'.12em',fontWeight:800}}>GARCILOGA · PRISMA LABORATORIO QA</small>
+   <small style={{color:'#a0f2d3',letterSpacing:'.12em',fontWeight:800}}>GARCILOGA · PRISMA · DEMOSTRACIÓN PRIVADA</small>
    <h1 style={{fontSize:'clamp(27px,4vw,43px)',lineHeight:1.1,margin:'12px 0'}}>Mariana Vega <span style={{fontSize:15,color:'#a0f2d3'}}>DEMO · DATOS SINTÉTICOS</span></h1>
    <p style={{maxWidth:720,color:'#c3d9d5'}}>Comenzó como Customer Support. Sus decisiones y correcciones muestran señales para explorar Account Manager, sin representar una promoción ni una evaluación de empleabilidad.</p>
    <div style={{display:'flex',gap:12,flexWrap:'wrap',marginTop:16}}>
     <span style={{background:'#234f49',borderRadius:999,padding:'8px 14px'}}>Puesto actual: Customer Support</span>
     <span style={{background:'#234f49',borderRadius:999,padding:'8px 14px'}}>Exploración: Account Manager</span>
-    <span style={{background:'#573e23',borderRadius:999,padding:'8px 14px'}}>Solo QA · No certificable</span>
+    <span style={{background:'#573e23',borderRadius:999,padding:'8px 14px'}}>Datos sintéticos · No certificable</span>
    </div>
   </header>
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(215px,1fr))',gap:12,marginBottom:16}}>
    {[
     ['Progreso PRISMA',String(percentage)+'%',progress?'Leído de intentos en QA':'Simulado para revisión visual'],
     ['Capítulos completados',finished+' / '+total,'19 capítulos ≈ 80% objetivo'],
-    ['Catálogo disponible','24 / 24','Todos los árboles consultables en QA'],
+    ['Catálogo disponible','24 / 24',ownerProduction?'Vista privada del propietario':'Todos los árboles consultables en QA'],
     ['Casos del capítulo inicial',String(Number(!!first)+Number(!!recovered)),'Ruta con error y recuperación']
    ].map(([name,value,note])=><article key={name} style={p}>
      <div style={{fontSize:13,color:'#bdd0cd'}}>{name}</div><div style={{fontSize:30,fontWeight:850,margin:'5px 0'}}>{value}</div>
      <small style={{color:'#9eb9b4'}}>{note}</small>
     </article>)}
   </section>
-  {qaPreview&&<ShowcaseInsights/>}
+  {showcaseVisible&&<ShowcaseInsights/>}
   <section style={{...p,marginBottom:16}}>
    <h2 style={{fontSize:21,margin:'0 0 6px'}}>Árbol de decisiones · Cliente en riesgo</h2>
    <p style={{fontSize:13,color:'#acc2bf'}}>Cuando existe la cuenta, las decisiones se reconstruyen desde sus comandos guardados en QA. Antes de provisionarla, se muestran rutas ficticias del motor y alternativas no elegidas.</p>
@@ -111,8 +117,8 @@ export default async function QaPrismaDemo(){
    </div>}
    <p style={{marginBottom:0,fontSize:12,color:'#aec7c1'}}>La ruta contiene consecuencias inmediatas y diferidas, vinculadas a la decisión causante. No se muestran respuestas futuras de intentos activos.</p>
   </section>
-  {qaPreview&&<ShowcaseChapterTrees/>}
-  {qaPreview&&<ShowcasePortfolio/>}
+  {showcaseVisible&&<ShowcaseChapterTrees/>}
+  {showcaseVisible&&<ShowcasePortfolio/>}
   <section style={{...p,marginBottom:16}}>
    <h2 style={{fontSize:21,marginTop:0}}>Lectura de competencias · Hipótesis de desarrollo</h2>
    <p>Se observan en los casos de ejemplo habilidades transferibles de investigación de necesidades, coordinación y recuperación de situaciones complejas. Para recomendar una transición real faltan casos distintos, evaluación humana de entregables y suficiente cobertura por competencia.</p>
@@ -125,7 +131,7 @@ export default async function QaPrismaDemo(){
   {boundDemo?<nav style={{display:'flex',flexWrap:'wrap',gap:12}}>
    <Link href="/detroid" style={{padding:'12px 18px',borderRadius:14,background:'#80e8bd',color:'#092925',fontWeight:750}}>Abrir PRISMA autenticado</Link>
    <Link href="/analytics/prisma" style={{padding:'12px 18px',borderRadius:14,border:'1px solid #6daf9b',color:'#d8fff1'}}>Ver analíticas de la cuenta</Link>
-  </nav>:<p style={{color:'#b8d8c9',fontSize:13}}>Modo de observación visual: para navegar PRISMA como Mariana y consultar registros persistidos es necesario provisionar su cuenta de Supabase QA de forma segura.</p>}
-  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página está limitada al laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza recorridos sintéticos calculados por el motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
+  </nav>:<p style={{color:'#b8d8c9',fontSize:13}}>{ownerProduction?'Vista privada: esta simulación no crea una cuenta Mariana ni altera datos de usuarios o certificaciones.':'Modo de observación visual: para navegar PRISMA como Mariana y consultar registros persistidos es necesario provisionar su cuenta de Supabase QA de forma segura.'}</p>}
+  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>{ownerProduction?'Acceso exclusivo de la cuenta propietaria autenticada. Ningún cliente ni administrador sin el rol propietario puede consultar esta ruta. Todo el expediente es sintético, sin emisiones ni alteraciones académicas.':'Esta página está limitada al laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza recorridos sintéticos calculados por el motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.'}</p>
  </main>;
 }
