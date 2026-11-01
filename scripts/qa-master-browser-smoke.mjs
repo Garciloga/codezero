@@ -410,6 +410,11 @@ try{
   console.warn('NARA_QA_LOGOUT_DIAGNOSTIC stage='+logoutStage+' code='+reason);
   record('logout-ui','FAIL',reason);
  }
+ try{
+  const response=await person('owner').ctx.request.get(target.origin+'/api/qa-master/attestation',{headers:statefulHeaders,maxRedirects:0,timeout:12000});
+  const identity=response.status()===200?await response.json():null;
+  record('target-stability',identity?.environment==='qa'&&identity?.projectRef===QA_REF&&identity?.sha===targetSha?'PASS':'FAIL','SERVER_COMMIT_VERIFIED_AFTER_ENTIRE_RUN');
+ }catch{record('target-stability','FAIL','FINAL_SERVER_ATTESTATION_UNAVAILABLE');}
 }catch(e){
  if(!result.checks.some(x=>x.status==='FAIL'||x.status==='BLOCKED'))
   record('runner','BLOCKED','UNEXPECTED_QA_BROWSER_FAILURE');
