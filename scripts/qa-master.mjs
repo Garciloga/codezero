@@ -86,7 +86,7 @@ const checkBrowser=async(module,checks)=>{
  let chromium;
  try{({chromium}=await import('@playwright/test'));}catch{blocker('BROWSER_RUNTIME_UNAVAILABLE');return;}
  let browser;
- try{browser=await chromium.launch({headless:true});}
+ try{browser=await chromium.launch({headless:true,executablePath:env.GARCILOGA_QA_CHROMIUM_PATH||undefined});}
  catch{blocker('CHROMIUM_NOT_INSTALLED');return;}
  try{
   for(const [index,journey] of module.journeys.entries()){

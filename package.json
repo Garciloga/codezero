@@ -32,6 +32,8 @@
     "qa:master:capture": "node scripts/qa-master-capture.mjs",
     "qa:master:auth-smoke": "node scripts/qa-master-auth-smoke.mjs",
     "qa:master:browser-smoke": "node scripts/qa-master-browser-smoke.mjs",
+    "qa:impact": "node scripts/qa-master-impact.mjs --run",
+    "qa:integrity": "node scripts/qa-master-integrity.mjs",
     "test:e2e:release": "playwright test --config=playwright.release.config.mjs",
     "release:certify": "node scripts/certify-release.mjs",
     "test:eco-mobile": "node scripts/eco-mobile-layout-check.mjs",
