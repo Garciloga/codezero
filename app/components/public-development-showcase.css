@@ -53,5 +53,36 @@
 html[data-design="vivo"] .public-site .development-tree .btn.accent{background:#ff986f;color:#193126;-webkit-text-fill-color:#193126;border:1px solid #ffad8f;min-height:48px;white-space:normal;text-align:center}
 .development-showcase :is(a,summary):focus-visible{outline:3px solid currentColor;outline-offset:5px}
 @media(max-width:900px){.development-positions{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:600px){.development-positions,.development-fork{grid-template-columns:minmax(0,1fr)}.development-position{padding:20px}.development-view>summary{padding:18px}.development-stats{gap:8px}.development-stats>div{padding:12px 8px}.development-stats span{font-size:.78rem}.development-tree{padding:20px 16px}.development-tree-stages{padding-left:14px}.development-stage:before{left:-20px}.development-fork:before{left:0;right:auto;height:calc(100% - 15px);border-top:0;border-left:1px solid #86bca4}.development-fork{padding-left:12px}.development-tree-outcome{padding:18px}.development-tree-outcome .btn{width:100%}}
+/* La vista pública comparte estas métricas entre persona, líder y empresa.
+   En Android cada indicador ocupa su propia fila: evita tarjetas estrechas y
+   etiquetas letra por letra aun cuando las CSS globales se carguen después. */
+@media(max-width:600px){
+ .development-positions,.development-fork{grid-template-columns:minmax(0,1fr)}
+ .development-position{padding:20px}
+ .development-view>summary{padding:18px}
+ .development-view-body{min-width:0}
+ .development-showcase .development-stats{
+   display:grid;grid-template-columns:minmax(0,1fr);gap:10px;
+ }
+ .development-showcase .development-stats>div{
+   display:grid;grid-template-columns:max-content minmax(0,1fr);
+   align-items:center;column-gap:14px;min-width:0;min-height:72px;
+   padding:14px 16px;
+ }
+ .development-showcase .development-stats strong{
+   min-width:0;font-size:clamp(1.45rem,6vw,1.85rem);
+   white-space:nowrap;line-height:1.15;
+ }
+ .development-showcase .development-stats span{
+   min-width:0;font-size:.9rem;line-height:1.4;
+   overflow-wrap:break-word;word-break:normal;hyphens:none;
+ }
+ .development-tree{padding:20px 16px}
+ .development-tree-stages{padding-left:14px}
+ .development-stage:before{left:-20px}
+ .development-fork:before{left:0;right:auto;height:calc(100% - 15px);border-top:0;border-left:1px solid #86bca4}
+ .development-fork{padding-left:12px}
+ .development-tree-outcome{padding:18px}
+ .development-tree-outcome .btn{width:100%}
+}
 @media(forced-colors:active){.development-showcase,.development-tree,.development-branch,.development-position,.development-view,.development-insight,.development-stats>div,.development-tree-outcome{background:Canvas;color:CanvasText;border-color:CanvasText;backdrop-filter:none}.development-stage-heading>span,.development-tree .pill{background:Canvas;color:CanvasText}.development-tree :is(small,p,summary,strong){color:CanvasText}.development-stage:before{background:CanvasText}.development-tree-stages,.development-fork:before{border-color:CanvasText}html[data-design="vivo"] .public-site .development-tree .btn.accent{background:ButtonFace;color:ButtonText;-webkit-text-fill-color:ButtonText;border-color:ButtonText}}
