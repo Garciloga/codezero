@@ -271,6 +271,18 @@ try{
    record('chromium','BLOCKED',reason);
    throw Error('CHROMIUM_UNAVAILABLE');
   }
+ if(admin&&env.GARCILOGA_QA_RECOVER_RUN_ID){
+  const oldRun=env.GARCILOGA_QA_RECOVER_RUN_ID;
+  if(!/^\d{8}-[0-9a-f]{10}$/.test(oldRun))throw Error('QA_RECOVERY_RUN_INVALID');
+  const listed=await admin.auth.admin.listUsers({page:1,perPage:1000});
+  const orgs=await admin.from('organizations').select('id,name').like('name','Nara QA '+oldRun+' %');
+  if(listed.error||orgs.error)throw Error('QA_RECOVERY_LOOKUP_FAILED');
+  const users=listed.data.users.filter(u=>u.email?.startsWith('nara-qa-'+oldRun+'-')&&u.email.endsWith('@example.invalid'));
+  if(users.length>4||orgs.data.length>2||users.some(u=>!['learner','manager','owner','outsider'].some(role=>u.email==='nara-qa-'+oldRun+'-'+role+'@example.invalid'))||orgs.data.some(o=>!['A','B'].some(code=>o.name==='Nara QA '+oldRun+' '+code)))throw Error('QA_RECOVERY_SCOPE_INVALID');
+  const recovered=await cleanupFixture(admin,{roles:users.map(u=>({id:u.id})),organizations:orgs.data});
+  if(!recovered.ok)throw Error('QA_RECOVERY_FAILED');
+  record('previous-fixture-recovery','PASS','EXACT_FAILED_QA_RUN_REMOVED');
+ }
  if(admin)fixture=await provisionFixture(admin,{runId:makeRunId()});
  else{const result=await brokerRequest('create');fixture=result.fixture;fixtureProof=result.proof;}
  record('qa-fixtures','PASS','FOUR_TEMP_USERS_TWO_TEMP_ORGS');
