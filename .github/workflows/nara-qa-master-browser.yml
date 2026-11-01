@@ -41,8 +41,8 @@ jobs:
       # Keep the tuple together in review; stale environment pointers tested old logout code.
       GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
       GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_SHA: 4e7ffc25e26043bc7f1329317e419217be04851a
-      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_93aDEircKRNRhz69eo7BaVUMu6yK
+      GARCILOGA_QA_BROWSER_TARGET_SHA: fe086d6eec4eecc2d6af114b845b05d29ce017b1
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_HrG5dxePagoH5wvLZJQ7kPAt2wok
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:

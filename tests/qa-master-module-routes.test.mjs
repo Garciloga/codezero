@@ -12,7 +12,7 @@ test('every catalogued module executes its real route list and retains stateful 
   return {status:denied?403:200,path:new URL(path,'https://qa.invalid').pathname};
  }});
  assert.equal(results.length,QA_MODULES.length);
- assert.equal(calls,QA_MODULES.reduce((n,m)=>n+m.journeys.length,0));
+ assert.equal(calls,QA_MODULES.reduce((n,m)=>n+m.journeys.length+m.journeys.filter(j=>j.expect==='allow'&&j.path.includes('{orgA}')).length,0));
  assert.ok(results.every(m=>m.statefulCertified===false));
  assert.equal(results.find(m=>m.module==='finanzas').status,'FAIL');
 });
