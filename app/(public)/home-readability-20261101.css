@@ -1,0 +1,95 @@
+/* Desktop public landing contrast and header containment.
+   The new mint glass hero must never inherit the old dark-hero text palette.
+   This sheet is scoped to the home route; mobile keeps its approved navigation. */
+html[data-design="vivo"] .public-site .public-home{
+ --home-ink:var(--vivo-text,#15362b);
+ --home-muted:var(--vivo-muted,#476459);
+ --home-paper:var(--vivo-surface,#fffdfa);
+}
+@media screen and (min-width:768px){
+ html[data-design="vivo"] .public-site .public-home .public-hero{
+  color:var(--home-ink);-webkit-text-fill-color:initial;
+  background:
+   radial-gradient(ellipse at 95% 2%,rgba(60,186,132,.14),transparent 52%),
+   radial-gradient(ellipse at 0% 95%,rgba(55,170,127,.06),transparent 62%),
+   color-mix(in srgb,var(--home-paper) 94%,transparent);
+  border-color:color-mix(in srgb,var(--vivo-primary,#096c50) 30%,transparent);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero h1,
+ html[data-design="vivo"] .public-site .public-home .public-hero .public-eyebrow{
+  color:var(--home-ink);-webkit-text-fill-color:var(--home-ink);
+  opacity:1;filter:none;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero>div>p:not(.public-eyebrow){
+  color:var(--home-ink);-webkit-text-fill-color:var(--home-ink);
+  opacity:1;filter:none;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero>div>p.muted{
+  color:var(--home-muted);-webkit-text-fill-color:var(--home-muted);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview{
+  color:var(--home-ink);-webkit-text-fill-color:var(--home-ink);
+  background:color-mix(in srgb,var(--home-paper) 93%,transparent);
+  border-color:color-mix(in srgb,var(--home-ink) 22%,transparent);
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview :is(h2,h3,summary,p,strong){
+  color:var(--home-ink);-webkit-text-fill-color:var(--home-ink);opacity:1;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview .muted,
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview :is(small,.muted){
+  color:var(--home-muted);-webkit-text-fill-color:var(--home-muted);opacity:1;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .btn.secondary{
+  color:var(--home-ink);-webkit-text-fill-color:var(--home-ink);
+  border-color:color-mix(in srgb,var(--home-ink) 28%,transparent);
+  background:color-mix(in srgb,var(--home-paper) 92%,transparent);
+ }
+}
+@media screen and (min-width:1024px){
+ /* Keep the brand, language and account action visible on the first row.
+    Navigation receives its own row, rather than overlaying the hero title. */
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header{
+  background:color-mix(in srgb,var(--vivo-surface,#fffdfa) 97%,transparent);
+  color:var(--vivo-text,#123629);z-index:70;
+  -webkit-backdrop-filter:blur(13px) saturate(115%);
+  backdrop-filter:blur(13px) saturate(115%);
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner{
+  box-sizing:border-box;display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-areas:"brand locale auth" "navigation navigation navigation";
+  gap:6px 16px;align-items:center;
+  width:100%;min-width:0;max-width:var(--ancho-publico,1200px);
+  padding:10px 20px 8px;margin-inline:auto;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.public-brand{
+  grid-area:brand;min-width:0;justify-self:start;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.public-desktop-nav{
+  grid-area:navigation;display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;column-gap:clamp(10px,1.45vw,22px);
+  row-gap:2px;min-width:0;width:100%;margin:0;padding:0;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.public-desktop-nav a{
+  min-width:0;white-space:normal;font-size:clamp(.8rem,1vw,.96rem);
+  line-height:1.35;padding:7px 2px;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.public-auth{
+  grid-area:auth;min-width:0;justify-self:end;max-width:100%;margin:0;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.language-selector{
+  grid-area:locale;min-width:0;margin:0;padding:0;justify-self:end;
+ }
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header-inner>.public-mobile-menu{display:none}
+}
+@media(prefers-contrast:more),(forced-colors:active){
+ html[data-design="vivo"] .public-site .public-home .public-hero,
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview{
+  color:CanvasText;background:Canvas;border-color:CanvasText;
+  -webkit-text-fill-color:initial;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero :is(h1,h2,p,summary),
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview :is(h2,p,summary){
+  color:CanvasText;-webkit-text-fill-color:CanvasText;
+ }
+}
