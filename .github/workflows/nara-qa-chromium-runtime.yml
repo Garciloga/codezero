@@ -1,0 +1,47 @@
+# Secretless Chromium runtime proof on the isolated Nara QA branch.
+# Distinct from four-role authenticated E2E and from the VCR image build.
+name: Nara QA · Chromium real en GitHub Actions
+
+on:
+  push:
+    branches: [feat/nara-qa-master-modular-certification-20261031]
+    paths:
+      - .github/workflows/nara-qa-chromium-runtime.yml
+      - scripts/qa-master-browser-runtime-check.mjs
+      - package-lock.json
+      - package.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nara-qa-chromium-runtime
+  cancel-in-progress: true
+
+jobs:
+  verify-browser-runtime:
+    if: >-
+      github.repository == 'Garciloga/codezero' &&
+      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install reviewed project dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install real Chromium on the GitHub runner
+        run: npx playwright install --with-deps chromium
+      - name: Validate browser launch and input interaction
+        run: node scripts/qa-master-browser-runtime-check.mjs
+      - name: Explain evidence boundary
+        if: always()
+        run: |
+          echo 'Chromium runtime proof is not authenticated four-role E2E.' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No QA users, tokens, Supabase access or production changes were involved.' >> "$GITHUB_STEP_SUMMARY"
