@@ -157,7 +157,7 @@ async function persistJourney(admin,userId,release,variant='baseline'){
     current.scenarioVersion!==release.version||current.organizationId!==null)throw Error('DEMO_OWNERSHIP_DRIFT');
  if(current.commands.length>release.commands.length)throw Error('DEMO_LONGER_THAN_FIXTURE');
  for(let i=0;i<current.commands.length;i++){
-  if(JSON.stringify(current.commands[i])!==JSON.stringify(release.commands[i]))throw Error('DEMO_HISTORY_DRIFT_'+id);
+  if(['requestId','node','choice','reason','confidence','assistance'].some(k=>current.commands[i][k]!==release.commands[i][k]))throw Error('DEMO_HISTORY_DRIFT_'+id);
  }
  for(let i=current.commands.length;i<release.commands.length;i++){
   const command=release.commands[i];
