@@ -1,0 +1,888 @@
+{
+  "schemaVersion": 1,
+  "kind": "reviewed-route-baseline-not-certification",
+  "sourceSha": "69b5b71a48c3adf23d58762daa5d5d328132835a",
+  "routeCount": 220,
+  "routes": [
+    {
+      "source": "(public)/page.tsx",
+      "path": "/"
+    },
+    {
+      "source": "about/page.tsx",
+      "path": "/about"
+    },
+    {
+      "source": "admin/page.tsx",
+      "path": "/admin"
+    },
+    {
+      "source": "admin/activation/page.tsx",
+      "path": "/admin/activation"
+    },
+    {
+      "source": "admin/assessments-pilot/page.tsx",
+      "path": "/admin/assessments-pilot"
+    },
+    {
+      "source": "admin/backups/page.tsx",
+      "path": "/admin/backups"
+    },
+    {
+      "source": "admin/beta/page.tsx",
+      "path": "/admin/beta"
+    },
+    {
+      "source": "admin/clients/page.tsx",
+      "path": "/admin/clients"
+    },
+    {
+      "source": "admin/clients/[organizationId]/page.tsx",
+      "path": "/admin/clients/*"
+    },
+    {
+      "source": "admin/companies/page.tsx",
+      "path": "/admin/companies"
+    },
+    {
+      "source": "admin/companies/[organizationId]/invite/page.tsx",
+      "path": "/admin/companies/*/invite"
+    },
+    {
+      "source": "admin/companies/setup/page.tsx",
+      "path": "/admin/companies/setup"
+    },
+    {
+      "source": "admin/crm/page.tsx",
+      "path": "/admin/crm"
+    },
+    {
+      "source": "admin/curriculum/page.tsx",
+      "path": "/admin/curriculum"
+    },
+    {
+      "source": "admin/curriculum/drafts/page.tsx",
+      "path": "/admin/curriculum/drafts"
+    },
+    {
+      "source": "admin/curriculum/drafts/expanded/page.tsx",
+      "path": "/admin/curriculum/drafts/expanded"
+    },
+    {
+      "source": "admin/curriculum/drafts/next-20261011/page.tsx",
+      "path": "/admin/curriculum/drafts/next-20261011"
+    },
+    {
+      "source": "admin/curriculum/drafts/practices/page.tsx",
+      "path": "/admin/curriculum/drafts/practices"
+    },
+    {
+      "source": "admin/curriculum/drafts/professional-needs-20261011/page.tsx",
+      "path": "/admin/curriculum/drafts/professional-needs-20261011"
+    },
+    {
+      "source": "admin/curriculum/reviews/page.tsx",
+      "path": "/admin/curriculum/reviews"
+    },
+    {
+      "source": "admin/demo/page.tsx",
+      "path": "/admin/demo"
+    },
+    {
+      "source": "admin/demo-links/page.tsx",
+      "path": "/admin/demo-links"
+    },
+    {
+      "source": "admin/marketing/news-drafts/page.tsx",
+      "path": "/admin/marketing/news-drafts"
+    },
+    {
+      "source": "admin/metrics/page.tsx",
+      "path": "/admin/metrics"
+    },
+    {
+      "source": "admin/operations/page.tsx",
+      "path": "/admin/operations"
+    },
+    {
+      "source": "admin/operations/files/page.tsx",
+      "path": "/admin/operations/files"
+    },
+    {
+      "source": "admin/operations/monitoring/page.tsx",
+      "path": "/admin/operations/monitoring"
+    },
+    {
+      "source": "admin/p0-discounts/page.tsx",
+      "path": "/admin/p0-discounts"
+    },
+    {
+      "source": "admin/social/page.tsx",
+      "path": "/admin/social"
+    },
+    {
+      "source": "admin/support/page.tsx",
+      "path": "/admin/support"
+    },
+    {
+      "source": "admin/support/[id]/page.tsx",
+      "path": "/admin/support/*"
+    },
+    {
+      "source": "admin/support/reports/page.tsx",
+      "path": "/admin/support/reports"
+    },
+    {
+      "source": "admin/usage/page.tsx",
+      "path": "/admin/usage"
+    },
+    {
+      "source": "admin/users/history/page.tsx",
+      "path": "/admin/users/history"
+    },
+    {
+      "source": "analytics/page.tsx",
+      "path": "/analytics"
+    },
+    {
+      "source": "analytics/[section]/page.tsx",
+      "path": "/analytics/*"
+    },
+    {
+      "source": "analytics/prisma/page.tsx",
+      "path": "/analytics/prisma"
+    },
+    {
+      "source": "analytics/prisma/empresa/page.tsx",
+      "path": "/analytics/prisma/empresa"
+    },
+    {
+      "source": "analytics/prisma/equipo/page.tsx",
+      "path": "/analytics/prisma/equipo"
+    },
+    {
+      "source": "analytics/prisma/equipo/decisiones/page.tsx",
+      "path": "/analytics/prisma/equipo/decisiones"
+    },
+    {
+      "source": "beta/page.tsx",
+      "path": "/beta"
+    },
+    {
+      "source": "bi/[organizationId]/page.tsx",
+      "path": "/bi/*"
+    },
+    {
+      "source": "(public)/buscar-trabajo/page.tsx",
+      "path": "/buscar-trabajo"
+    },
+    {
+      "source": "certificate/page.tsx",
+      "path": "/certificate"
+    },
+    {
+      "source": "certificates/page.tsx",
+      "path": "/certificates"
+    },
+    {
+      "source": "checkout/page.tsx",
+      "path": "/checkout"
+    },
+    {
+      "source": "community/page.tsx",
+      "path": "/community"
+    },
+    {
+      "source": "community/[postId]/page.tsx",
+      "path": "/community/*"
+    },
+    {
+      "source": "(public)/como-funciona/page.tsx",
+      "path": "/como-funciona"
+    },
+    {
+      "source": "(public)/companies/page.tsx",
+      "path": "/companies"
+    },
+    {
+      "source": "competencies/page.tsx",
+      "path": "/competencies"
+    },
+    {
+      "source": "(public)/contact/page.tsx",
+      "path": "/contact"
+    },
+    {
+      "source": "courses/page.tsx",
+      "path": "/courses"
+    },
+    {
+      "source": "courses/[slug]/page.tsx",
+      "path": "/courses/*"
+    },
+    {
+      "source": "customer-success/page.tsx",
+      "path": "/customer-success"
+    },
+    {
+      "source": "customer-success/review/page.tsx",
+      "path": "/customer-success/review"
+    },
+    {
+      "source": "dashboard/page.tsx",
+      "path": "/dashboard"
+    },
+    {
+      "source": "decisions/page.tsx",
+      "path": "/decisions"
+    },
+    {
+      "source": "(public)/demo/cliente/[id]/[signature]/page.tsx",
+      "path": "/demo/cliente/*/*"
+    },
+    {
+      "source": "(public)/descargas/page.tsx",
+      "path": "/descargas"
+    },
+    {
+      "source": "detroid/page.tsx",
+      "path": "/detroid"
+    },
+    {
+      "source": "detroid/academia/page.tsx",
+      "path": "/detroid/academia"
+    },
+    {
+      "source": "detroid/capitulos/page.tsx",
+      "path": "/detroid/capitulos"
+    },
+    {
+      "source": "detroid/conversaciones/page.tsx",
+      "path": "/detroid/conversaciones"
+    },
+    {
+      "source": "detroid/experiencia/page.tsx",
+      "path": "/detroid/experiencia"
+    },
+    {
+      "source": "detroid/gestion/page.tsx",
+      "path": "/detroid/gestion"
+    },
+    {
+      "source": "detroid/laboratorio/page.tsx",
+      "path": "/detroid/laboratorio"
+    },
+    {
+      "source": "detroid/misiones/page.tsx",
+      "path": "/detroid/misiones"
+    },
+    {
+      "source": "detroid/studio/page.tsx",
+      "path": "/detroid/studio"
+    },
+    {
+      "source": "detroid/temporadas/page.tsx",
+      "path": "/detroid/temporadas"
+    },
+    {
+      "source": "(public)/diagnostico/page.tsx",
+      "path": "/diagnostico"
+    },
+    {
+      "source": "diferenciadores/page.tsx",
+      "path": "/diferenciadores"
+    },
+    {
+      "source": "diferenciadores/escenarios/page.tsx",
+      "path": "/diferenciadores/escenarios"
+    },
+    {
+      "source": "diplomas/[level]/page.tsx",
+      "path": "/diplomas/*"
+    },
+    {
+      "source": "employment-kit/page.tsx",
+      "path": "/employment-kit"
+    },
+    {
+      "source": "evolucion/[token]/page.tsx",
+      "path": "/evolucion/*"
+    },
+    {
+      "source": "(public)/experience-preview/page.tsx",
+      "path": "/experience-preview"
+    },
+    {
+      "source": "faq/page.tsx",
+      "path": "/faq"
+    },
+    {
+      "source": "growth/page.tsx",
+      "path": "/growth"
+    },
+    {
+      "source": "growth/mobility/page.tsx",
+      "path": "/growth/mobility"
+    },
+    {
+      "source": "guides/companies/page.tsx",
+      "path": "/guides/companies"
+    },
+    {
+      "source": "help/page.tsx",
+      "path": "/help"
+    },
+    {
+      "source": "help/suggestions/page.tsx",
+      "path": "/help/suggestions"
+    },
+    {
+      "source": "help/tickets/page.tsx",
+      "path": "/help/tickets"
+    },
+    {
+      "source": "help/tickets/[id]/page.tsx",
+      "path": "/help/tickets/*"
+    },
+    {
+      "source": "impacto/page.tsx",
+      "path": "/impacto"
+    },
+    {
+      "source": "inicio/page.tsx",
+      "path": "/inicio"
+    },
+    {
+      "source": "install/page.tsx",
+      "path": "/install"
+    },
+    {
+      "source": "internal/page.tsx",
+      "path": "/internal"
+    },
+    {
+      "source": "internal/[module]/page.tsx",
+      "path": "/internal/*"
+    },
+    {
+      "source": "internal/academic/courses/page.tsx",
+      "path": "/internal/academic/courses"
+    },
+    {
+      "source": "internal/academic/courses/[id]/page.tsx",
+      "path": "/internal/academic/courses/*"
+    },
+    {
+      "source": "internal/academic/workshops/page.tsx",
+      "path": "/internal/academic/workshops"
+    },
+    {
+      "source": "internal/career-lab/page.tsx",
+      "path": "/internal/career-lab"
+    },
+    {
+      "source": "internal/command-center/page.tsx",
+      "path": "/internal/command-center"
+    },
+    {
+      "source": "internal/enterprise-lab/page.tsx",
+      "path": "/internal/enterprise-lab"
+    },
+    {
+      "source": "internal/finance/page.tsx",
+      "path": "/internal/finance"
+    },
+    {
+      "source": "internal/finance/alerts/page.tsx",
+      "path": "/internal/finance/alerts"
+    },
+    {
+      "source": "internal/finance/cfdi/page.tsx",
+      "path": "/internal/finance/cfdi"
+    },
+    {
+      "source": "internal/finance/finops/page.tsx",
+      "path": "/internal/finance/finops"
+    },
+    {
+      "source": "internal/finance/planning/page.tsx",
+      "path": "/internal/finance/planning"
+    },
+    {
+      "source": "internal/finance/stripe/page.tsx",
+      "path": "/internal/finance/stripe"
+    },
+    {
+      "source": "internal/operations/page.tsx",
+      "path": "/internal/operations"
+    },
+    {
+      "source": "internal/team/page.tsx",
+      "path": "/internal/team"
+    },
+    {
+      "source": "leadership/page.tsx",
+      "path": "/leadership"
+    },
+    {
+      "source": "learn/[level]/page.tsx",
+      "path": "/learn/*"
+    },
+    {
+      "source": "learn/[level]/[lesson]/page.tsx",
+      "path": "/learn/*/*"
+    },
+    {
+      "source": "learn/[level]/exam/page.tsx",
+      "path": "/learn/*/exam"
+    },
+    {
+      "source": "learn/[level]/project/page.tsx",
+      "path": "/learn/*/project"
+    },
+    {
+      "source": "learn/draft-practice/page.tsx",
+      "path": "/learn/draft-practice"
+    },
+    {
+      "source": "learn/draft-progress/page.tsx",
+      "path": "/learn/draft-progress"
+    },
+    {
+      "source": "(public)/login/page.tsx",
+      "path": "/login"
+    },
+    {
+      "source": "logros-compartibles/page.tsx",
+      "path": "/logros-compartibles"
+    },
+    {
+      "source": "mentoring/page.tsx",
+      "path": "/mentoring"
+    },
+    {
+      "source": "mi-carrera/page.tsx",
+      "path": "/mi-carrera"
+    },
+    {
+      "source": "mi-evolucion/page.tsx",
+      "path": "/mi-evolucion"
+    },
+    {
+      "source": "mobile/page.tsx",
+      "path": "/mobile"
+    },
+    {
+      "source": "(public)/modular-preview/page.tsx",
+      "path": "/modular-preview"
+    },
+    {
+      "source": "modules/page.tsx",
+      "path": "/modules"
+    },
+    {
+      "source": "nara/desarrollo/page.tsx",
+      "path": "/nara/desarrollo"
+    },
+    {
+      "source": "news/page.tsx",
+      "path": "/news"
+    },
+    {
+      "source": "notifications/page.tsx",
+      "path": "/notifications"
+    },
+    {
+      "source": "notifications/email-settings/page.tsx",
+      "path": "/notifications/email-settings"
+    },
+    {
+      "source": "notifications/organization/[organizationId]/page.tsx",
+      "path": "/notifications/organization/*"
+    },
+    {
+      "source": "notifications/organizations/page.tsx",
+      "path": "/notifications/organizations"
+    },
+    {
+      "source": "offline/page.tsx",
+      "path": "/offline"
+    },
+    {
+      "source": "one-on-one/page.tsx",
+      "path": "/one-on-one"
+    },
+    {
+      "source": "oportunidades/page.tsx",
+      "path": "/oportunidades"
+    },
+    {
+      "source": "p0/upgrade/page.tsx",
+      "path": "/p0/upgrade"
+    },
+    {
+      "source": "pasaporte/page.tsx",
+      "path": "/pasaporte"
+    },
+    {
+      "source": "plan-90/page.tsx",
+      "path": "/plan-90"
+    },
+    {
+      "source": "portfolio/page.tsx",
+      "path": "/portfolio"
+    },
+    {
+      "source": "portfolio/share/[token]/page.tsx",
+      "path": "/portfolio/share/*"
+    },
+    {
+      "source": "positions/page.tsx",
+      "path": "/positions"
+    },
+    {
+      "source": "practicar/page.tsx",
+      "path": "/practicar"
+    },
+    {
+      "source": "practice/page.tsx",
+      "path": "/practice"
+    },
+    {
+      "source": "(public)/practice-preview/page.tsx",
+      "path": "/practice-preview"
+    },
+    {
+      "source": "(public)/pricing/page.tsx",
+      "path": "/pricing"
+    },
+    {
+      "source": "(public)/privacy/page.tsx",
+      "path": "/privacy"
+    },
+    {
+      "source": "profile/page.tsx",
+      "path": "/profile"
+    },
+    {
+      "source": "(public)/programas/page.tsx",
+      "path": "/programas"
+    },
+    {
+      "source": "(public)/programas/[position]/page.tsx",
+      "path": "/programas/*"
+    },
+    {
+      "source": "project-proof/page.tsx",
+      "path": "/project-proof"
+    },
+    {
+      "source": "radar-profesional/page.tsx",
+      "path": "/radar-profesional"
+    },
+    {
+      "source": "(public)/refunds/page.tsx",
+      "path": "/refunds"
+    },
+    {
+      "source": "reset-password/page.tsx",
+      "path": "/reset-password"
+    },
+    {
+      "source": "resources/page.tsx",
+      "path": "/resources"
+    },
+    {
+      "source": "retos/page.tsx",
+      "path": "/retos"
+    },
+    {
+      "source": "(public)/roadmap/page.tsx",
+      "path": "/roadmap"
+    },
+    {
+      "source": "role-skills/page.tsx",
+      "path": "/role-skills"
+    },
+    {
+      "source": "role-training/page.tsx",
+      "path": "/role-training"
+    },
+    {
+      "source": "role-training/approval-flow/page.tsx",
+      "path": "/role-training/approval-flow"
+    },
+    {
+      "source": "role-training/career-map/page.tsx",
+      "path": "/role-training/career-map"
+    },
+    {
+      "source": "role-training/mixed/page.tsx",
+      "path": "/role-training/mixed"
+    },
+    {
+      "source": "role-training/profiles/page.tsx",
+      "path": "/role-training/profiles"
+    },
+    {
+      "source": "role-training/reinforcements/page.tsx",
+      "path": "/role-training/reinforcements"
+    },
+    {
+      "source": "role-training/review/page.tsx",
+      "path": "/role-training/review"
+    },
+    {
+      "source": "(public)/ruta/page.tsx",
+      "path": "/ruta"
+    },
+    {
+      "source": "simulator/page.tsx",
+      "path": "/simulator"
+    },
+    {
+      "source": "skillproof/page.tsx",
+      "path": "/skillproof"
+    },
+    {
+      "source": "suite-desarrollo/page.tsx",
+      "path": "/suite-desarrollo"
+    },
+    {
+      "source": "support-return/page.tsx",
+      "path": "/support-return"
+    },
+    {
+      "source": "teams/page.tsx",
+      "path": "/teams"
+    },
+    {
+      "source": "teams/[organizationId]/page.tsx",
+      "path": "/teams/*"
+    },
+    {
+      "source": "teams/[organizationId]/[section]/page.tsx",
+      "path": "/teams/*/*"
+    },
+    {
+      "source": "teams/[organizationId]/academy/page.tsx",
+      "path": "/teams/*/academy"
+    },
+    {
+      "source": "teams/[organizationId]/academy/edit/page.tsx",
+      "path": "/teams/*/academy/edit"
+    },
+    {
+      "source": "teams/[organizationId]/continuity/page.tsx",
+      "path": "/teams/*/continuity"
+    },
+    {
+      "source": "teams/[organizationId]/courses/page.tsx",
+      "path": "/teams/*/courses"
+    },
+    {
+      "source": "teams/[organizationId]/credentials/page.tsx",
+      "path": "/teams/*/credentials"
+    },
+    {
+      "source": "teams/[organizationId]/departures/page.tsx",
+      "path": "/teams/*/departures"
+    },
+    {
+      "source": "teams/[organizationId]/eco/page.tsx",
+      "path": "/teams/*/eco"
+    },
+    {
+      "source": "teams/[organizationId]/eco/[module]/page.tsx",
+      "path": "/teams/*/eco/*"
+    },
+    {
+      "source": "teams/[organizationId]/eco/[module]/[itemId]/page.tsx",
+      "path": "/teams/*/eco/*/*"
+    },
+    {
+      "source": "teams/[organizationId]/eco/network/[guildId]/page.tsx",
+      "path": "/teams/*/eco/network/*"
+    },
+    {
+      "source": "teams/[organizationId]/eco/settings/page.tsx",
+      "path": "/teams/*/eco/settings"
+    },
+    {
+      "source": "teams/[organizationId]/endorsements/page.tsx",
+      "path": "/teams/*/endorsements"
+    },
+    {
+      "source": "teams/[organizationId]/enterprise-projects/page.tsx",
+      "path": "/teams/*/enterprise-projects"
+    },
+    {
+      "source": "teams/[organizationId]/evaluation/page.tsx",
+      "path": "/teams/*/evaluation"
+    },
+    {
+      "source": "teams/[organizationId]/evidence/page.tsx",
+      "path": "/teams/*/evidence"
+    },
+    {
+      "source": "teams/[organizationId]/feedback/page.tsx",
+      "path": "/teams/*/feedback"
+    },
+    {
+      "source": "teams/[organizationId]/growth-plan/page.tsx",
+      "path": "/teams/*/growth-plan"
+    },
+    {
+      "source": "teams/[organizationId]/impact/page.tsx",
+      "path": "/teams/*/impact"
+    },
+    {
+      "source": "teams/[organizationId]/import/page.tsx",
+      "path": "/teams/*/import"
+    },
+    {
+      "source": "teams/[organizationId]/labs/page.tsx",
+      "path": "/teams/*/labs"
+    },
+    {
+      "source": "teams/[organizationId]/league/page.tsx",
+      "path": "/teams/*/league"
+    },
+    {
+      "source": "teams/[organizationId]/licenses/page.tsx",
+      "path": "/teams/*/licenses"
+    },
+    {
+      "source": "teams/[organizationId]/mentor-match/page.tsx",
+      "path": "/teams/*/mentor-match"
+    },
+    {
+      "source": "teams/[organizationId]/mentoring-sessions/page.tsx",
+      "path": "/teams/*/mentoring-sessions"
+    },
+    {
+      "source": "teams/[organizationId]/messages/page.tsx",
+      "path": "/teams/*/messages"
+    },
+    {
+      "source": "teams/[organizationId]/monthly/page.tsx",
+      "path": "/teams/*/monthly"
+    },
+    {
+      "source": "teams/[organizationId]/my-onboarding/page.tsx",
+      "path": "/teams/*/my-onboarding"
+    },
+    {
+      "source": "teams/[organizationId]/onboarding/page.tsx",
+      "path": "/teams/*/onboarding"
+    },
+    {
+      "source": "teams/[organizationId]/one-on-ones/page.tsx",
+      "path": "/teams/*/one-on-ones"
+    },
+    {
+      "source": "teams/[organizationId]/person/[userId]/page.tsx",
+      "path": "/teams/*/person/*"
+    },
+    {
+      "source": "teams/[organizationId]/plans/page.tsx",
+      "path": "/teams/*/plans"
+    },
+    {
+      "source": "teams/[organizationId]/plans/[planId]/page.tsx",
+      "path": "/teams/*/plans/*"
+    },
+    {
+      "source": "teams/[organizationId]/playbooks/page.tsx",
+      "path": "/teams/*/playbooks"
+    },
+    {
+      "source": "teams/[organizationId]/playbooks/[playbookId]/page.tsx",
+      "path": "/teams/*/playbooks/*"
+    },
+    {
+      "source": "teams/[organizationId]/playbooks/[playbookId]/edit/page.tsx",
+      "path": "/teams/*/playbooks/*/edit"
+    },
+    {
+      "source": "teams/[organizationId]/playbooks/new/page.tsx",
+      "path": "/teams/*/playbooks/new"
+    },
+    {
+      "source": "teams/[organizationId]/project-proof/page.tsx",
+      "path": "/teams/*/project-proof"
+    },
+    {
+      "source": "teams/[organizationId]/radar/page.tsx",
+      "path": "/teams/*/radar"
+    },
+    {
+      "source": "teams/[organizationId]/readiness/page.tsx",
+      "path": "/teams/*/readiness"
+    },
+    {
+      "source": "teams/[organizationId]/settings/page.tsx",
+      "path": "/teams/*/settings"
+    },
+    {
+      "source": "teams/[organizationId]/skills/page.tsx",
+      "path": "/teams/*/skills"
+    },
+    {
+      "source": "teams/[organizationId]/succession/page.tsx",
+      "path": "/teams/*/succession"
+    },
+    {
+      "source": "teams/[organizationId]/training-campaigns/page.tsx",
+      "path": "/teams/*/training-campaigns"
+    },
+    {
+      "source": "teams/join/page.tsx",
+      "path": "/teams/join"
+    },
+    {
+      "source": "teams/seats/page.tsx",
+      "path": "/teams/seats"
+    },
+    {
+      "source": "technical-addon/page.tsx",
+      "path": "/technical-addon"
+    },
+    {
+      "source": "(public)/terms/page.tsx",
+      "path": "/terms"
+    },
+    {
+      "source": "tool-labs/page.tsx",
+      "path": "/tool-labs"
+    },
+    {
+      "source": "tutor/page.tsx",
+      "path": "/tutor"
+    },
+    {
+      "source": "tutor-preview/page.tsx",
+      "path": "/tutor-preview"
+    },
+    {
+      "source": "tutor/internal-preview/page.tsx",
+      "path": "/tutor/internal-preview"
+    },
+    {
+      "source": "verificar/[token]/page.tsx",
+      "path": "/verificar/*"
+    },
+    {
+      "source": "verify/[token]/page.tsx",
+      "path": "/verify/*"
+    },
+    {
+      "source": "weekly-cases/page.tsx",
+      "path": "/weekly-cases"
+    },
+    {
+      "source": "workshops/page.tsx",
+      "path": "/workshops"
+    }
+  ]
+}
