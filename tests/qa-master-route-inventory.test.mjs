@@ -50,3 +50,27 @@ test('no QA claims or provider writes occur in route inventory',()=>{
  const r=spawnSync(process.execPath,['--check',file.pathname],{encoding:'utf8',timeout:5000});
  assert.equal(r.status,0,r.stderr);
 });
+
+test('new routes are highlighted against a fixed previous route baseline',()=>{
+ const pages=[
+  {path:'/existing',source:'existing/page.tsx'},
+  {path:'/new-feature',source:'new-feature/page.tsx'}
+ ];
+ const plans=[{id:'core',journeys:[{path:'/existing',expect:'allow'}]}];
+ const report=buildInventory(pages,plans,[{source:'existing/page.tsx',path:'/existing'}]);
+ assert.equal(report.newRoutes,1);
+ assert.equal(report.unplannedNewRoutes,1);
+ assert.deepEqual(report.newRouteSources,['new-feature/page.tsx']);
+ assert.equal(report.routes.find(x=>x.path==='/existing').isNewRoute,false);
+ assert.equal(report.routes.find(x=>x.path==='/new-feature').isNewRoute,true);
+ assert.equal(report.browserE2ECertified,false);
+});
+
+test('baseline file preserves a known source SHA and captures existing routes',()=>{
+ const baseline=JSON.parse(readFileSync(new URL('../qa/baselines/next-routes-20261101.json',import.meta.url),'utf8'));
+ assert.equal(baseline.schemaVersion,1);
+ assert.equal(baseline.routeCount,220);
+ assert.match(baseline.sourceSha,/^[0-9a-f]{40}$/);
+ assert.equal(baseline.routes.length,new Set(baseline.routes.map(x=>x.source)).size);
+ assert.ok(baseline.routes.some(x=>x.path==='/'));
+});
