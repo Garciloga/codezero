@@ -179,5 +179,31 @@
     "gestión de cuentas clientes comercial ventas contas comptes account",
     "incorporación implementación bienvenida integração integração accueil intégration",
     "éxito del cliente retención cs sucesso cliente réussite client"
+  ],
+  "app/components/achievement-share-actions.tsx": [
+    "LinkedIn ↗"
+  ],
+  "app/components/orbit-welcome-wizard.tsx": [
+    "Essayer un défi"
+  ],
+  "app/inicio/orbit-home.tsx": [
+    "Ver analítica",
+    "Ver análise"
+  ],
+  "app/components/public-decision-explorer.tsx": [
+    "Δ"
+  ],
+  "app/components/public-development-showcase.tsx": [
+    "Alex · Customer Support",
+    "Alex · 80%",
+    "Mar · 65%",
+    "Dani · 59%"
+  ],
+  "app/teams/[organizationId]/mentoring-sessions/page.tsx": [
+    "UTC"
+  ],
+  "lib/prisma-conversation/extended-catalog.ts": [
+    "Álex",
+    "Elías"
   ]
 }

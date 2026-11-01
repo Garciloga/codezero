@@ -8,7 +8,10 @@ const layout=readFileSync("app/layout.tsx","utf8");
 const css=readFileSync("app/navigation-search.css","utf8");
 
 test("navigation search indexes only destinations already present in the authenticated menu",()=>{
-  assert.match(shell,/NavigationSearch groups=\{groups\}/);
+  assert.match(shell,/NavigationSearch groups=\{searchGroups\}/);
+  // Search covers only menus of workspaces the account is already permitted to open.
+  assert.match(shell,/const workspaces=availableWorkspaces\(config\);/);
+  assert.match(shell,/const searchGroups=workspaces\.flatMap\(space=>navigationForWorkspace\(config,space\.id\)/);
   assert.match(search,/groups\.flatMap\(/);
   assert.doesNotMatch(search,/fetch\(|supabase|service_role|\/api\//);
 });
@@ -37,7 +40,7 @@ test("style follows appearance tokens, touch targets, reduced motion, and safe-a
 });
 
 test("search coexists with the F6 compact mobile header at 320px",()=>{
-  assert.match(shell,/className="vivo-search-slot"><NavigationSearch groups=\{groups\}/);
+  assert.match(shell,/className="vivo-search-slot"><NavigationSearch groups=\{searchGroups\}/);
   assert.match(css,/grid-template-columns:minmax\(0,1fr\) 44px 44px auto/);
   assert.match(css,/max-width:360px/);
   assert.match(css,/max-width:min\(31vw,110px\)/);

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
+import LocalizedContent from '../../../components/localization/server';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid} from '../../../../lib/workspace-sandbox';
@@ -40,7 +41,7 @@ export default async function CorporateProjects({params,searchParams}:{params:Pr
   <small>Los eventos documentan cambios internos, no una certificación automática.</small>
  </details>;
  const q=await searchParams;
- return <main className={'wrap '+styles.page}>
+ return <LocalizedContent><main className={'wrap '+styles.page}>
  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · PROJECTPROOF</span><h1>Proyectos empresariales verificables</h1><p>El responsable asigna un proyecto, el empleado entrega su evidencia y el responsable aprueba o solicita cambios. La aprobación no emite un certificado automáticamente.</p><Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
  {q.done&&<p role="status">Cambio guardado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa tus permisos.</p>}
  {manager&&<section className={styles.panel}><h2>Asignar proyecto</h2><form method="post" action="/api/teams/enterprise-projects" className={styles.form}>
@@ -59,5 +60,5 @@ export default async function CorporateProjects({params,searchParams}:{params:Pr
  {timeline(p)}
  </li>)}</ul>}</section>}
  <p className={styles.footnote}>Los proyectos solo se muestran a la persona asignada y al responsable autorizado. No implican certificación, publicación o decisión laboral.</p>
- </main>;
+ </main></LocalizedContent>;
 }

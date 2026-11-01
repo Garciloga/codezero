@@ -23,10 +23,13 @@ test("F3: organization membership alone cannot expose the Teams dock tab",()=>{
  const tabs=source("app/components/mobile-tabs.tsx");
  const shell=source("app/components/vivo-shell.tsx");
  assert.match(tabs,/const showTeams=Boolean\(orgId&&teamTabAllowed\)/);
- assert.match(tabs,/href:showTeams\?"/);
- assert.match(tabs,/label:showTeams\?/);
+ // Team tabs render only inside the team workspace and only with the shell-supplied gate.
+ assert.match(tabs,/workspace==='team'&&showTeams&&orgId\?\[/);
  assert.match(shell,/teamTabAllowed=\{Boolean\(team\)\}/);
- assert.match(shell,/\.\.\.\(team\?\[\["Panel de equipos"/);
+ // Team destinations come only from the team workspace, which requires a leader role or an explicit grant.
+ const workspaces=source("lib/navigation-workspaces.ts");
+ assert.match(workspaces,/if\(org&&\(leaders\.has\(role\?\?''\)\|\|c\.canViewTeams\)\)options\.push\(\{id:'team'/);
+ assert.match(workspaces,/if\(!org\|\|!availableWorkspaces\(c\)\.some\(w=>w\.id==='team'\)\)return \[\];/);
  assert.match(shell,/const team = role && \(role !== "learner" \|\| org\?\.can_view_teams\)/);
 });
 
@@ -56,14 +59,19 @@ test("F3: native and browser WebViews reserve only their respective system inset
  assert.doesNotMatch(native,/addJavascriptInterface\s*\(/);
 });
 
-test("F3: all eight destinations remain server-filtered by the existing Orbit navigator",()=>{
- const navigation=source("lib/orbit-navigation.ts");
+test("F3: every workspace menu remains filtered by the scoped workspace navigator",async()=>{
  const shell=source("app/components/vivo-shell.tsx");
- const expected=["INICIO","ACADEMIA","PERSONAS","EQUIPOS","PRISMA","ANALÍTICA","OPERACIÓN","ADMINISTRACIÓN"];
- for(const title of expected)assert.ok(navigation.includes("'"+title+"'"),title);
- assert.match(navigation,/filter\(\(\[,items\]\)=>items\.length\)/);
- assert.match(shell,/orbitNavigation\(legacyGroups,/);
- assert.match(shell,/prismaActive\?\[\[/);
+ const {availableWorkspaces,navigationForWorkspace}=await import("../lib/navigation-workspaces.ts");
+ assert.match(shell,/const currentSpace=permittedWorkspace\(preferredSpace,workspaces\);/);
+ assert.match(shell,/const groups=navigationForWorkspace\(config,currentSpace\);/);
+ const org="11111111-1111-4111-8111-111111111111";
+ const base={organizationId:org,role:"learner",canViewTeams:false,operatorRole:null,courses:true,workshops:true,courseAssignments:true,playbooks:true,league:true,ecosystem:true,roleTraining:true,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:true};
+ assert.deepEqual(availableWorkspaces(base).map(w=>w.id),["personal"]);
+ for(const w of ["team","company","platform"])assert.deepEqual(navigationForWorkspace(base,w),[],w);
+ const groups=navigationForWorkspace(base,"personal");
+ assert.ok(groups.every(g=>g.items.length>0),"empty groups are removed");
+ assert.ok(!groups.flatMap(g=>g.items).some(i=>i[1].startsWith("/detroid")),"Prisma stays hidden without its gate");
+ assert.ok(navigationForWorkspace({...base,prisma:true},"personal").flatMap(g=>g.items).some(i=>i[1]==="/detroid"));
 });
 
 test("F3: test APK script is review-only and never signs or uploads builds",()=>{
@@ -142,7 +150,8 @@ test("F3: dock labels remain bounded to two lines with full accessible names",()
 
 test("F3: Escape only dismisses an open mobile navigation disclosure",()=>{
  const shell=source("app/components/vivo-shell.tsx");
- assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\("\(max-width:900px\)"\)\.matches/);
+ assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\(MOBILE_SHELL_QUERY\)\.matches/);
+ assert.match(shell,/const MOBILE_SHELL_QUERY = "\(max-width:900px\), /);
  assert.match(shell,/event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*menu\.current\.open = false;/);
  assert.match(shell,/menu\.current\.querySelector\("summary"\)\?\.focus\(\)/);
 });

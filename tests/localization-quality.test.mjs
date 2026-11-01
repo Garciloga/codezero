@@ -27,3 +27,16 @@ test('localization audit handles Windows and POSIX separators consistently',()=>
  for(const file of ['app/admin/page.tsx',windows('app','admin','page.tsx')])assert.equal(isLocalizationSource(file),false,file);
  assert.equal(normalizedAuditPath(windows('app','admin','page.tsx')),'app/admin/page.tsx');
 });
+
+test('positional (es,en,pt,fr) helpers count as inline bundles only when complete',async()=>{
+ const {authoredStringAnalysis}=await import('../scripts/localization-audit.mjs');
+ const helper="const T=(es:string,en:string,pt:string,fr:string)=>({es,en,pt,fr});";
+ const ok=authoredStringAnalysis('x.ts',helper+"export const a=T('Negociación bajo presión','Negotiation','Negociação','Négociation');");
+ assert.deepEqual(ok.strings,[]);assert.deepEqual(ok.inlineProblems,[]);
+ const empty=authoredStringAnalysis('x.ts',helper+"export const a=T('Negociación bajo presión','','Negociação','Négociation');");
+ assert.ok(empty.inlineProblems.length>0);
+ const short=authoredStringAnalysis('x.ts',helper+"export const a=T('Negociación bajo presión','Negotiation');");
+ assert.ok(short.strings.includes('Negociación bajo presión'));
+ const other=authoredStringAnalysis('x.ts',"const T=(es:string,en:string)=>({es,en});export const a=T('Negociación bajo presión','Negotiation');");
+ assert.ok(other.strings.includes('Negociación bajo presión'),'non-matching helpers are still scanned');
+});

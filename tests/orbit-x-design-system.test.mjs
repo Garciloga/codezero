@@ -396,11 +396,12 @@ test("F1 repository CSS import declarations retain their Orbit X integration con
   const importedCss = [...globals.matchAll(/^[\t ]*@import[\t ]+["'](\.\/[^"']+\.css)["'][\t ]*;/gm)];
   assert.ok(layoutCss.length >= 44);
   assert.ok(importedCss.length >= 24);
-  // Later dated Orbit X refinements (#297+) and the scoped presence layer may follow the design system.
+  // Later dated Orbit X refinements (#297+), dated Android stability layers (#370+)
+  // and the scoped presence layer may follow the design system.
   const names = layoutCss.map(m => m[1]);
   const at = names.indexOf("./orbit-x-design-system.css");
   assert.ok(at >= 0);
-  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|presence)\.css$/);
+  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|android-[a-z-]+-2026\d{4}|presence)\.css$/);
 });
 
 

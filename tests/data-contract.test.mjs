@@ -38,3 +38,10 @@ test('Prisma candidate journals, provenance and audits are classified without im
  assert.equal(dc.classify('public.detroid_unknown_future_table'),null);
  assert.equal(dc.classify('codezero_private.detroid_attempts').pii,'sensitive');
 });
+
+test('Growth Suite relations newer than the snapshot are classified without approving unknown suite tables',()=>{
+ for(const t of ['one_on_ones','growth_checkins','growth_amendments','mentoring_sessions','career_targets','enterprise_projects'])assert.equal(dc.classify('public.suite_'+t).pii,'sensitive',t);
+ assert.equal(dc.classify('public.suite_enterprise_project_events').role,'log');
+ assert.equal(dc.classify('public.suite_unknown_future_table'),null);
+ for(const t of ['suite_one_on_ones','suite_career_targets'])assert.equal(snap.relations['public.'+t],undefined,'snapshot is not rewritten');
+});

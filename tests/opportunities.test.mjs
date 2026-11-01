@@ -66,5 +66,5 @@ test('module is premium, server-only and wired into the shell', () => {
   assert.doesNotMatch(sql, /grant (select|all) [^;]* to authenticated/);
   const route = fs.readFileSync('app/api/opportunities/route.ts', 'utf8');
   assert.match(route, /hasOpportunitiesAccess/); assert.match(route, /trustedWorkspaceMutation/); assert.match(route, /eq\("user_id", g\.userId\)/);
-  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /"\/oportunidades"/);
+  assert.match(fs.readFileSync('lib/navigation-workspaces.ts', 'utf8'), /item\('Mis oportunidades','\/oportunidades','opportunities'\)/);
 });

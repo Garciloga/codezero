@@ -112,3 +112,18 @@ test('production support menu reaches an existing owner-authorized inbox; sandbo
  assert.match(prodAction,/requireAdmin\(user\.id\)/);
  assert.match(prodAction,/mutate_support_ticket/);
 });
+test('destinations kept from the previous menu stay reachable only behind their original gates',()=>{
+ for(const w of ['personal','team','company']){
+  const c=config('owner');
+  assert.ok(paths(c,w).includes('/resources'),w);
+  assert.ok(paths(c,w).includes('/descargas'),w);
+ }
+ assert.ok(paths(config('learner'),'personal').includes('/teams/'+org+'/league'));
+ assert.ok(!paths(config('learner',{league:false}),'personal').includes('/teams/'+org+'/league'));
+ assert.ok(paths(config(),'personal').every(x=>!x.includes('/league')));
+ const approval='/role-training/approval-flow?organization_id='+org;
+ assert.ok(paths(config('manager'),'team').includes(approval));
+ assert.ok(!paths(config('manager',{roleTraining:false}),'team').includes(approval));
+ assert.ok(!paths(config('learner',{canViewTeams:true}),'team').includes(approval));
+ assert.ok(!paths(config('learner'),'personal').includes(approval));
+});

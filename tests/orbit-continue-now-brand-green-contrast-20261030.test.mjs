@@ -22,7 +22,12 @@ test('Continue now keeps deep Garciloga green with white text in both light and 
 });
 
 test('Only the spotlight CTA is changed; forced color users get accessible system colors',()=>{
- const tail=css.slice(css.indexOf("/* Garciloga · 'Continuar ahora' only."));
+ // Scope the check to this patch block; later dated patches may follow it in the same module.
+ const start=css.indexOf("/* Garciloga · 'Continuar ahora' only.");
+ assert.ok(start>=0,'missing targeted regression patch');
+ const next=css.indexOf('\n/* ',start+1);
+ const tail=css.slice(start,next>start?next:undefined);
+ assert.match(tail,/\.heroSpotlight>a\{/);
  assert.ok(tail.length>0,'missing targeted regression patch');
  assert.match(tail,/@media\(forced-colors:active\)/);
  assert.match(tail,/background:Highlight !important;/);

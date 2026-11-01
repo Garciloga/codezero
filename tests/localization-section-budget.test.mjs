@@ -50,3 +50,15 @@ test("Analytics routes use their own localized client bundle rather than the pub
   assert.ok(api.includes("'analytics'"),"bounded section endpoint must accept Analytics");
   assert.ok(!script.includes("analytics:['app/components']"),"avoid unbounded global client bundle");
 });
+
+test("team pages left out of the client teams catalog are translated on the server", () => {
+  const listed = script.match(/const serverRenderedOnly=new Set\(\[([\s\S]*?)\]\.map/)[1];
+  for (const page of ["impact", "one-on-ones", "enterprise-projects", "growth-plan"]) {
+    const file = "app/teams/[organizationId]/" + page + "/page.tsx";
+    assert.ok(listed.includes("'" + file + "'"), file);
+    const source = readFileSync(file, "utf8");
+    assert.doesNotMatch(source, /^['"]use client['"]/m, file);
+    assert.match(source, /import LocalizedContent from '\.\.\/\.\.\/\.\.\/components\/localization\/server';/, file);
+    assert.match(source, /return <LocalizedContent><main/, file);
+  }
+});

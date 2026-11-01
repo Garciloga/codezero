@@ -11,6 +11,11 @@ const start=source.indexOf(marker);
 const end=source.indexOf('            }}>',start);
 assert.ok(start>=0&&end>start,'Could not locate actual mobile menu click handler');
 const body=source.slice(start+marker.length,end);
+// The handler reads the module-level breakpoint; inject the real value so the
+// harness evaluates the same mobile query the shell ships with.
+const queryMatch=source.match(/const MOBILE_SHELL_QUERY = ("[^"]+");/);
+assert.ok(queryMatch,'Could not locate MOBILE_SHELL_QUERY');
+const MOBILE_SHELL_QUERY=JSON.parse(queryMatch[1]);
 
 class MockElement{
  constructor(link=true){this.link=link}
@@ -21,8 +26,8 @@ function run(event={},options={}){
  const menu={current:{open:true}};
  let focusCount=0;
  const document={getElementById:id=>id==='main-content'?{focus(){focusCount++}}:null};
- const context={menu,document,Element:MockElement,
-  matchMedia:()=>({matches:options.mobile!==false})};
+ const context={menu,document,Element:MockElement,MOBILE_SHELL_QUERY,
+  matchMedia:query=>{assert.equal(query,MOBILE_SHELL_QUERY);return {matches:options.mobile!==false};}};
  const click=runInNewContext('(function(event){'+body+'})',context,{timeout:1000});
  click({button:0,defaultPrevented:false,target:new MockElement(options.link!==false),...event});
  return {open:menu.current.open,focusCount};
