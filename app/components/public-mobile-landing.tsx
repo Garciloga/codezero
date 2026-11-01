@@ -67,7 +67,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
       <div className="g26-mobile-hero-copy">
         <h1 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h1>
-        <p>Para ti: practica decisiones y descubre sus consecuencias en casos simulados. Para tu empresa: conoce el desarrollo de equipos y competencias con permisos.</p>
+        <p>Fórmate por puesto, practica decisiones y construye evidencias. Personas, Team Leaders y empresas encuentran contexto para su siguiente paso.</p>
       </div>
       <div className="g26-mobile-hero-art" aria-hidden="true">
         <div className="g26-mobile-hero-halo"/>
@@ -86,7 +86,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       </div>
       <div className="g26-mobile-hero-actions">
         <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
-        <Link prefetch={false} href="/programas" className="g26-mobile-action secondary">Explorar <span aria-hidden="true">→</span></Link>
+        <Link prefetch={false} href="#ejemplos-desarrollo" className="g26-mobile-action secondary">Ver ejemplos <span aria-hidden="true">→</span></Link>
       </div>
       <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>
@@ -131,3 +131,4 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     </nav>
   </div></LocalizedContent>;
 }
+

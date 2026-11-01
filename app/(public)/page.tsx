@@ -1,4 +1,5 @@
 import {publishedCatalogCounts} from '../../lib/published-catalog-server';
+import PublicDevelopmentShowcase from '../components/public-development-showcase';
 import ProductOverview from '../components/product-overview';
 import ProductWalkthrough from '../components/product-walkthrough';
 import ProductPillars from '../components/product-pillars';
@@ -11,7 +12,7 @@ import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { publicMetadata } from "../../lib/public-metadata";
 export async function generateMetadata() { return translatedMetadata(publicMetadata("Desarrolla habilidades para el trabajo real", "Para personas: experiencia práctica, decisiones y consecuencias en simulaciones. Para empresas: visibilidad de competencias, progreso y desarrollo de equipos con acceso autorizado.", "/")); }
-// Public editorial update, 2026-10-29. Curriculum counts remain sourced from the published catalogue.
+// Public editorial update, 2026-11-01. Curriculum counts remain sourced from the published catalogue.
 export default async function Home() {
   const counts=await publishedCatalogCounts();
   return <LocalizedContent><main className="wrap public-home">
@@ -21,13 +22,14 @@ export default async function Home() {
         <p className="public-eyebrow">Workforce Development &amp; Skills Intelligence Suite</p><h1>Desarrolla experiencia al decidir. Haz visible el talento de tu equipo.</h1>
         <p>Para ti: practica situaciones laborales, decide entre alternativas y comprende sus consecuencias en un entorno seguro. Para tu empresa: conecta puestos, habilidades y evidencias para conocer el avance y las oportunidades de desarrollo de cada equipo.</p>
         <p className="muted">Con Garciloga Prisma, explora escenarios de decisión y sus efectos simulados. La práctica no sustituye la experiencia laboral real; te ayuda a prepararte para ella.</p>
-        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/programas">Ver programas por puesto</Link></div>
+        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/programas">Ver programas por puesto</Link><Link prefetch={false} className="btn secondary" href="#ejemplos-desarrollo">Ver ejemplos de avance</Link></div>
         <p className="muted">Registro sin costo · Nivel 1 gratis · Módulos según plan y permisos</p>
       </div>
       <ProductWalkthrough/>
     </section>
+    <PublicDevelopmentShowcase/>
     <section className="public-section" aria-labelledby="audiencias-valor">
-      <span className="pill">Una plataforma · Dos perspectivas</span>
+      <span className="pill">Personas · Team Leaders · Empresas</span>
       <h2 id="audiencias-valor">¿Qué ganas con Garciloga?</h2>
       <div className="grid grid2">
         <article className="card"><p className="public-eyebrow">Para personas</p><h3>Experiencia práctica antes de enfrentar el reto</h3><p>Explora puestos y escenarios, toma decisiones, observa consecuencias simuladas, identifica qué cambiarías y conserva evidencias de lo aprendido. Desarrolla criterio, no solo respuestas memorizadas.</p><Link prefetch={false} href="/como-funciona">Descubre cómo se aprende decidiendo</Link></article>
@@ -50,7 +52,7 @@ export default async function Home() {
     </section>
     <ProductOverview/><ProductPillars/>
     <section className="public-section grid grid2"><article className="card"><p className="public-eyebrow">Antes</p><h2>Contenido suelto, progreso difícil de explicar</h2><p>Cursos aislados y evidencias dispersas hacen difícil reconocer qué necesita mejorar una persona o un equipo.</p></article><article className="card"><p className="public-eyebrow">Con Garciloga</p><h2>Una ruta con práctica y contexto</h2><p>Conecta puesto, casos, entregables y progreso. Los equipos revisan evidencias con permisos y las personas reconocen qué competencias necesitan reforzar.</p></article></section>
-    <section className="public-section public-value-section"><h2>Qué es Garciloga y para qué sirve</h2><p className="muted">Garciloga conecta formación por puesto, simulaciones de decisiones, consecuencias de cada alternativa, competencias y evidencia. Las personas desarrollan experiencia práctica; las organizaciones obtienen visibilidad autorizada sobre el progreso de aprendizaje.</p><div className="grid grid3"><article className="card"><span className="public-step-number">01</span><h3>Aprende según tu puesto</h3><p>Explora nueve programas y diagnostica qué necesitas reforzar. No es necesario estudiar programación.</p></article><article className="card"><span className="public-step-number">02</span><h3>Demuestra cómo decides</h3><p>En Prisma, compara alternativas, observa efectos simulados y explica por qué cambiarías o mantendrías tu decisión.</p></article><article className="card"><span className="public-step-number">03</span><h3>Crece con evidencia</h3><p>Conserva evidencias y retroalimentación; los líderes consultan indicadores de aprendizaje según su rol y permisos.</p></article></div></section>
+    <section className="public-section public-value-section"><h2>Qué es Garciloga y para qué sirve</h2><p className="muted">Garciloga es una suite de desarrollo profesional e inteligencia de competencias: conecta formación por puesto, decisiones, consecuencias simuladas, evidencias y seguimiento del talento. Las personas desarrollan experiencia práctica; las organizaciones obtienen visibilidad autorizada sobre el progreso de aprendizaje.</p><div className="grid grid3"><article className="card"><span className="public-step-number">01</span><h3>Aprende según tu puesto</h3><p>Explora nueve programas y diagnostica qué necesitas reforzar. No es necesario estudiar programación.</p></article><article className="card"><span className="public-step-number">02</span><h3>Demuestra cómo decides</h3><p>En Prisma, compara alternativas, observa efectos simulados y explica por qué cambiarías o mantendrías tu decisión.</p></article><article className="card"><span className="public-step-number">03</span><h3>Crece con evidencia</h3><p>Conserva evidencias y retroalimentación; los líderes consultan indicadores de aprendizaje según su rol y permisos.</p></article></div></section>
     <section className="public-section"><h2>Elige tu camino</h2><div className="public-paths">{[["Quiero crecer en mi puesto","Nueve programas con niveles, proyectos y decisiones por puesto.","/programas"],["Quiero especializarme","Compara caminos por puesto y la ruta técnica opcional.","/ruta"],["Quiero formar a mi equipo","Competencias, refuerzos y seguimiento dentro de cada compañía.","/companies"]].map(([title,text,href])=><article key={title}><h3>{title}</h3><p>{text}</p><Link prefetch={false} className="btn secondary" href={href}>Explorar</Link></article>)}</div></section>
     <section className="public-section"><h2>Practica tu trabajo</h2><ul className="job-cases">{PUBLIC_JOB_CASES.map(unit=><li key={unit.key}><h3>{unit.title}</h3><p>{unit.caseTitle}</p><Link prefetch={false} href={'/role-training/mixed?unit='+unit.key}>Explorar el caso</Link></li>)}</ul><aside className="job-answer"><span className="pill">Decisión respondida · Cuenta Faro</span><h3>Dos usuarios no pueden exportar. ¿Qué confirmas primero?</h3><p>Respuesta: compara permisos, pasos y alcance con una cuenta que sí funciona. Un error aislado no demuestra una caída general.</p></aside></section>
     {counts&&<section className="public-stats" aria-label="Catálogo publicado">{[[counts.levels,"niveles técnicos"],[counts.lessons,"lecciones publicadas"],[counts.technicalProjects,"proyectos técnicos"],[counts.roleProjects,"integradores por ruta"]].map(([n,label])=><div key={String(label)}><strong>{n}</strong><span>{label}</span></div>)}</section>}
@@ -75,6 +77,7 @@ export default async function Home() {
     <section className="public-close"><h2>Empieza hoy tu camino profesional, sin costo de registro.</h2><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link></section>
   </main></LocalizedContent>;
 }
+
 
 
 
