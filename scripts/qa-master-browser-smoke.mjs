@@ -21,6 +21,15 @@ if(env.GARCILOGA_QA_BROWSER_E2E!=='1'){
  process.exit(0);
 }
 const runnerSha=env.VERCEL_GIT_COMMIT_SHA,targetSha=env.GARCILOGA_QA_BROWSER_TARGET_SHA;
+function preflightBlocked(reason){
+ const folder=resolve(repo,'reports/qa-master');mkdirSync(folder,{recursive:true});
+ writeFileSync(resolve(folder,'browser-evidence.json'),JSON.stringify({
+  schemaVersion:1,kind:'real-browser-auth',certified:false,overall:'BLOCKED',
+  finishedAt:new Date().toISOString(),teardown:'NO_FIXTURE_CREATED',
+  checks:[{id:'preflight',status:'BLOCKED',reason}]
+ },null,2)+'\n',{mode:0o600});
+ console.error('NARA_QA_BROWSER_E2E BLOCKED · '+reason);process.exit(2);
+}
 const target=validatedQAPreview({
  GARCILOGA_QA_BASE_URL:env.GARCILOGA_QA_BROWSER_TARGET_URL,
  GARCILOGA_QA_APPROVED_HOST:env.GARCILOGA_QA_BROWSER_TARGET_HOST,
@@ -37,7 +46,7 @@ const allowed=env.VERCEL_ENV==='preview'&&env.VERCEL_GIT_COMMIT_REF===branch&&
  typeof env.SUPABASE_SECRET_KEY==='string'&&env.SUPABASE_SECRET_KEY.length>20 ||
  typeof env.GARCILOGA_QA_FIXTURE_AGENT_KEY==='string'&&env.GARCILOGA_QA_FIXTURE_AGENT_KEY.length>=48);
 if(!allowed){
- console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_BRANCH_OR_TARGET_INVALID');process.exit(2);
+ preflightBlocked('QA_BRANCH_OR_TARGET_INVALID');
 }
 // The target's own server independently validates its QA secret, DB and SHA.
 // Protected previews can require a short-lived Vercel share cookie. Never send
@@ -72,14 +81,14 @@ if(!attested&&env.GARCILOGA_QA_BROWSER_SHARE_TOKEN){
 }
 if(!attested){
  await browser?.close().catch(()=>{});
- console.error('NARA_QA_BROWSER_E2E BLOCKED · TARGET_QA_ATTESTATION_REJECTED');process.exit(2);
+ preflightBlocked('TARGET_QA_ATTESTATION_REJECTED');
 }
 const admin=env.SUPABASE_SECRET_KEY?createClient(QA_URL,env.SUPABASE_SECRET_KEY,{
  auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
 }):null;
 if(admin){
  const {error}=await admin.auth.admin.listUsers({page:1,perPage:1});
- if(error){console.error('NARA_QA_BROWSER_E2E BLOCKED · QA_ADMIN_NOT_AUTHORIZED');process.exit(2);}
+ if(error)preflightBlocked('QA_ADMIN_NOT_AUTHORIZED');
 }
 // The privileged QA credential never leaves the attested Preview server.
 async function brokerRequest(action,additional={}){
