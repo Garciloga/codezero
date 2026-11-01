@@ -27,7 +27,7 @@ export function verifyProviderRequest(body:unknown,timestamp:string,signature:st
 export async function providerOperation(body:any,req:Request){
  demand(providerContextAllowed(),'QA_PROVIDER_CONTEXT_REQUIRED');
  const origin=new URL(req.url).origin;demand(new URL(origin).hostname===HOST,'QA_PROVIDER_HOST_REQUIRED');
- demand(body&&['prepare','verify','cleanup'].includes(body.action),'INVALID_QA_PROVIDER_ACTION');
+ demand(body&&['prepare','verify','email','cleanup'].includes(body.action),'INVALID_QA_PROVIDER_ACTION');
  demand(/^\d{8}-[0-9a-f]{10}$/.test(body.runId),'INVALID_QA_RUN');
  demand([body.owner,body.learner].every(id=>typeof id==='string'&&/^[a-f0-9-]{36}$/.test(id))&&body.owner!==body.learner,'INVALID_QA_ACTORS');
  const admin=createAdminSupabase(),stripe=new Stripe(process.env.STRIPE_SECRET_KEY!);
@@ -82,11 +82,13 @@ export async function providerOperation(body:any,req:Request){
   let deleted=false;
   try{const removed=await stripe.customers.retrieve(state.customer);deleted='deleted' in removed&&removed.deleted===true;}catch(error){if((error as any)?.statusCode===404)deleted=true;else throw error;}
   demand(deleted,'QA_STRIPE_CUSTOMER_REMAINS');
-  await checkDB(admin.from('account_cancellation_history').delete().eq('user_id',state.learner),'QA_CANCELLATION_CLEANUP_FAILED');
+  const cancellations=await admin.from('account_cancellation_history').delete().eq('user_id',state.learner);
+  demand(!cancellations.error||['42P01','PGRST205'].includes(cancellations.error.code),'QA_CANCELLATION_CLEANUP_FAILED');
   if(events.length)await checkDB(admin.from('stripe_webhook_events').delete().in('event_id',[...new Set(events)]),'QA_STRIPE_EVENT_CLEANUP_FAILED');
   await checkDB(admin.from('profiles').update({plan_name:'starter',billing_status:null,stripe_customer_id:null,stripe_subscription_id:null}).eq('id',state.learner),'QA_BILLING_RESTORE_FAILED');
   return {ok:true,cleanup:'PASS'};
  }
+ if(body.action==='verify'){
  demand(typeof body.checkoutSession==='string'&&/^cs_test_[A-Za-z0-9]+$/.test(body.checkoutSession),'TEST_CHECKOUT_REQUIRED');
  const session=await stripe.checkout.sessions.retrieve(body.checkoutSession);
  demand(!session.livemode&&session.customer===state.customer&&session.metadata?.user_id===state.learner&&session.status==='complete'&&session.payment_status==='paid','REAL_CHECKOUT_PAYMENT_REQUIRED');
@@ -102,6 +104,8 @@ export async function providerOperation(body:any,req:Request){
  const invoices=await stripe.invoices.list({customer:state.customer,limit:10});
  const renewal=invoices.data.find(i=>i.billing_reason==='subscription_cycle'&&i.status==='paid'&&i.amount_paid>0&&!i.livemode);demand(renewal,'RENEWAL_PAYMENT_NOT_FOUND');
  await webhook(await findEvent('invoice.paid',renewal!.id));saved=await profile();demand(saved.billing_status==='active'&&saved.stripe_subscription_id===subscription.id,'RENEWAL_NOT_PERSISTED');
+ return {ok:true,stripe:{checkout:'PASS',activation:'PASS',renewal:'PASS',signatureRejection:'PASS',idempotency:'PASS',webhookTransport:'signed-replay-of-real-provider-events'}};
+ }
  const emailResults:any[]=[];
  try{
   for(const status of ['delivered','bounced','complained']){
@@ -128,5 +132,5 @@ export async function providerOperation(body:any,req:Request){
   await checkDB(admin.from('notification_email_preferences').delete().eq('user_id',state.learner),'QA_EMAIL_PREF_CLEANUP_FAILED');
   await checkDB(admin.from('notification_email_suppressions').delete().eq('user_id',state.learner),'QA_EMAIL_SUPPRESSION_CLEANUP_FAILED');
  }
- return {ok:true,stripe:{checkout:'PASS',activation:'PASS',renewal:'PASS',signatureRejection:'PASS',idempotency:'PASS',webhookTransport:'signed-replay-of-real-provider-events'},email:emailResults};
+ return {ok:true,email:emailResults};
 }
