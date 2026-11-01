@@ -52,5 +52,5 @@
 .bar>span{display:block;height:100%;background:var(--mint);border-radius:inherit}
 .bar[data-tone="danger"]>span{background:var(--danger)}
 .prose{white-space:pre-wrap;line-height:1.55}
-details summary{cursor:pointer;font-weight:700}
+.shell details summary{cursor:pointer;font-weight:700}
 @media (max-width:600px){.shell{padding-top:14px}.row{align-items:flex-start}.btn{width:100%}.inline .btn{width:auto}}
