@@ -6,19 +6,10 @@ import {createAdminSupabase} from '../../lib/admin';
 import {personalDetroidSession} from '../../lib/detroid/server';
 import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
 import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
-import {ShowcaseChapterTrees} from './showcase-chapters';
+import {ShowcaseChapterTrees,ShowcaseInsights} from './showcase-chapters';
 import {replay,type Command} from '../../lib/detroid/engine';
 
 export const dynamic='force-dynamic';
-const MONTHS=[
- {m:'Abr',v:40,signal:'Primeros casos guiados'},
- {m:'May',v:48,signal:'Documentación y diagnóstico'},
- {m:'Jun',v:57,signal:'Recuperación de incidentes'},
- {m:'Jul',v:64,signal:'Coordinación con otras áreas'},
- {m:'Ago',v:70,signal:'Renovación y adopción'},
- {m:'Sep',v:77,signal:'Negociación responsable'},
- {m:'Oct',v:83,signal:'Exploración de Account Management'}
-] as const;
 type AttemptRow={commands:Command[]}|null;
 async function getAttempt(id:string,userId:string):Promise<AttemptRow>{
  const {data,error}=await createAdminSupabase().rpc('detroid_attempt_store',{
@@ -81,29 +72,17 @@ export default async function QaPrismaDemo(){
    {[
     ['Progreso PRISMA',String(percentage)+'%',progress?'Leído de intentos en QA':'Simulado para revisión visual'],
     ['Capítulos completados',finished+' / '+total,'19 capítulos ≈ 80% objetivo'],
-    ['Acceso demostrativo','24 / 24','Vista QA; no cambia credenciales'],
+    ['Catálogo disponible','24 / 24','Todos los árboles consultables en QA'],
     ['Casos del capítulo inicial',String(Number(!!first)+Number(!!recovered)),'Ruta con error y recuperación']
    ].map(([name,value,note])=><article key={name} style={p}>
      <div style={{fontSize:13,color:'#bdd0cd'}}>{name}</div><div style={{fontSize:30,fontWeight:850,margin:'5px 0'}}>{value}</div>
      <small style={{color:'#9eb9b4'}}>{note}</small>
     </article>)}
   </section>
-  <section style={{...p,marginBottom:16}}>
-   <h2 style={{fontSize:21,margin:'0 0 6px'}}>Mapa de evolución · 7 meses</h2>
-   <p style={{fontSize:13,color:'#acc2bf',marginBottom:12}}>Vista narrativa ficticia para revisar el diseño. Las cifras son ejemplos, no resultados de evaluaciones persistidas.</p>
-   <div style={{display:'flex',alignItems:'end',gap:10,height:190,overflowX:'auto',paddingTop:16}}>
-    {MONTHS.map(x=><div key={x.m} style={{flex:'1 0 52px',textAlign:'center'}}>
-     <div style={{height:150,display:'flex',alignItems:'end',justifyContent:'center'}}>
-      <div title={x.signal} style={{height:x.v+'%',width:'min(100%,70px)',minHeight:18,borderRadius:'10px 10px 4px 4px',background:'linear-gradient(0deg,#198a75,#8de2bd)'}}/>
-     </div>
-     <small style={{color:'#d2eee6'}}>{x.m}</small>
-    </div>)}
-   </div>
-   <p style={{fontSize:12,color:'#b8d4cb'}}>Exploración del puesto destino: señal hipotética, no probabilidad de éxito laboral ni calificación personal.</p>
-  </section>
+  {qaPreview&&<ShowcaseInsights/>}
   <section style={{...p,marginBottom:16}}>
    <h2 style={{fontSize:21,margin:'0 0 6px'}}>Árbol de decisiones · Cliente en riesgo</h2>
-   <p style={{fontSize:13,color:'#acc2bf'}}>Las decisiones que aparecen debajo se reconstruyen desde los comandos guardados del usuario QA. Las demás alternativas se muestran como no elegidas.</p>
+   <p style={{fontSize:13,color:'#acc2bf'}}>Cuando existe la cuenta, las decisiones se reconstruyen desde sus comandos guardados en QA. Antes de provisionarla, se muestran rutas ficticias del motor y alternativas no elegidas.</p>
    {!first?<p style={{color:'#ffd398'}}>Aún no hay un recorrido sembrado en la base QA. Ejecuta el generador autorizado y recarga.</p>:<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(265px,1fr))',gap:12}}>
     {[
      {title:'Primer recorrido: error y consecuencias',state:first},
@@ -165,6 +144,6 @@ export default async function QaPrismaDemo(){
    <Link href="/detroid" style={{padding:'12px 18px',borderRadius:14,background:'#80e8bd',color:'#092925',fontWeight:750}}>Abrir PRISMA</Link>
    <Link href="/analytics/prisma" style={{padding:'12px 18px',borderRadius:14,border:'1px solid #6daf9b',color:'#d8fff1'}}>Ver analíticas normales</Link>
   </nav>
-  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página existe exclusivamente en el laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza rutas sintéticas del motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
+  <p style={{color:'#a4bdb7',fontSize:12,marginTop:16}}>Esta página está limitada al laboratorio QA. Cuando existe la cuenta QA, los intentos se leen desde la base; sin ella, el árbol utiliza recorridos sintéticos calculados por el motor. Los meses, trabajos y certificados son composiciones de demostración y no sustituyen los procesos académicos.</p>
  </main>;
 }
