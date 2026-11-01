@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {createHmac} from 'node:crypto';
 import vm from 'node:vm';
 import ts from 'typescript';
+import {runProviderJourney} from '../lib/qa-master/provider-journey.mjs';
+import {loadTs} from './helpers/load-typescript.mjs';
 const src=readFileSync(new URL('../lib/qa-master/provider-integrations.ts',import.meta.url),'utf8');
 const output=ts.transpileModule(src,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
 const exports={};const env={SUPABASE_SECRET_KEY:'test-only-signing-secret'};
@@ -21,4 +23,17 @@ test('provider request rejects tampering, stale and future signatures',()=>{
  assert.equal(exports.verifyProviderRequest(body,timestamp,signature,now+301000),false);
  assert.equal(exports.verifyProviderRequest(body,timestamp,signature,now-301000),false);
  assert.equal(exports.verifyProviderRequest(body,timestamp,'invalid',now),false);
+});
+test('provider browser journey refuses production before touching credentials or browser',async()=>{
+ await assert.rejects(runProviderJourney({target:{origin:'https://garciloga.com'}}),/QA_PROVIDER_HOST_REQUIRED/);
+});
+test('provider API is absent outside QA and rejects unsigned operations before provider access',async()=>{
+ let enabled=false,calls=0;
+ const route=loadTs('app/api/qa-master/integrations/route.ts',{
+  '../../../../lib/qa-master/provider-integrations':{providerContextAllowed:()=>enabled,verifyProviderRequest:()=>false,providerOperation:()=>{calls++;}},
+  '../../../../lib/bounded-json':{boundedJson:async()=>({action:'cleanup'})}
+ });
+ const request=()=>new Request('https://qa.invalid/api/qa-master/integrations',{method:'POST',headers:{origin:'https://qa.invalid','content-type':'application/json'},body:'{}'});
+ assert.equal((await route.POST(request())).status,404);enabled=true;
+ assert.equal((await route.POST(request())).status,403);assert.equal(calls,0);
 });
