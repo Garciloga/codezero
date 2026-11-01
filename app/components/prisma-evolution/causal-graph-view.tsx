@@ -4,7 +4,7 @@ import styles from './causal-graph-view.module.css';
 import {clampTreeZoom} from '../detroid/experience/tree-zoom';
 
 type Node={id:string;chapterTitle:string;stage:number;month:number;sequence:number;title:string;choice:string;kind:string};
-type Edge={from:string;to:string;kind:'sequence'|'carry';crossChapter:boolean};
+type Edge={from:string;to:string;kind:'sequence'|'carry';crossChapter:boolean;basis?:'condition'|'observed-effect'};
 type Graph={nodes:Node[];edges:Edge[];months:{month:number;stages:number[]}[];pendingByMonth:{month:number;count:number}[]};
 
 const COL=190,ROW=78,PAD=24,W=160,H=54,MONTH_STEP=3;
@@ -42,6 +42,8 @@ export default function CausalGraphView({attemptId,revision}:{attemptId:string;r
   return s;
  },[selected,graph]);
 
+ function fit(){const el=scroller.current;if(el&&view)setZoom(clampTreeZoom((el.clientWidth-24)/view.width));}
+ function showAll(){setMonths(Math.max(MONTH_STEP,lastMonth));setSelected(null);}
  function jump(fx:number,fy:number){const el=scroller.current;if(!el)return;
   el.scrollTo({left:fx*el.scrollWidth-el.clientWidth/2,top:fy*el.scrollHeight-el.clientHeight/2,behavior:'smooth'});}
 
@@ -55,16 +57,19 @@ export default function CausalGraphView({attemptId,revision}:{attemptId:string;r
 
  return <section className={styles.card} aria-labelledby="causal-title">
   <header className={styles.head}>
-   <div><h2 id="causal-title" className={styles.title}>Tu historial causal</h2>
-    <p className={styles.muted}>{graph.nodes.length} decisiones · {graph.edges.filter(e=>e.crossChapter).length} consecuencias entre capítulos{pending>0?' · '+pending+' consecuencias aún por descubrir':''}</p></div>
+   <div><h2 id="causal-title" className={styles.title}>Tu árbol de decisiones · Historial causal</h2>
+    <p className={styles.muted}>{graph.nodes.length} decisiones · {graph.edges.filter(e=>e.kind==='carry'&&e.crossChapter).length} consecuencias entre capítulos{pending>0?' · '+pending+' consecuencias aún por descubrir':''}</p></div>
    <div className={styles.tools} role="group" aria-label="Zoom">
     <button type="button" onClick={()=>setZoom(z=>clampTreeZoom(z/1.25))} aria-label="Alejar">−</button>
     <output aria-live="polite">{Math.round(zoom*100)} %</output>
     <button type="button" onClick={()=>setZoom(z=>clampTreeZoom(z*1.25))} aria-label="Acercar">+</button>
     <button type="button" onClick={()=>setZoom(1)}>100 %</button>
+    <button type="button" onClick={fit}>Ajustar mapa</button>
+    <button type="button" onClick={showAll}>Ver todo mi recorrido</button>
    </div>
   </header>
-  <div className={styles.legend} aria-hidden="true"><span className={styles.lSeq}/>Secuencia <span className={styles.lCarry}/>Consecuencia observada</div>
+  <p className={styles.muted}>Cada conexión parte de tu historial reconstruido. Selecciona una decisión para ver sus causas y efectos observados; los caminos futuros permanecen ocultos.</p>
+  <div className={styles.legend} aria-hidden="true"><span className={styles.lSeq}/>Secuencia <span className={styles.lCarry}/>Condición entre decisiones <span className={styles.lEffect}/>Efecto diferido activado</div>
   {view.firstVisible>1&&<button type="button" className={styles.more} onClick={()=>setMonths(m=>m+MONTH_STEP)}>Cargar meses anteriores (desde el mes {Math.max(1,view.firstVisible-MONTH_STEP)})</button>}
   <div className={styles.stage}>
    <div ref={scroller} className={styles.scroller} tabIndex={0} aria-label="Lienzo del grafo; desplázate para navegar">
@@ -74,7 +79,7 @@ export default function CausalGraphView({attemptId,revision}:{attemptId:string;r
       <text x={x+10} y={18} className={styles.bandLabel}>Mes {m.month}</text></g>;})}
      {view.edges.map(e=>{const a=view.pos.get(e.from)!,b=view.pos.get(e.to)!;const hot=related.has(e.from)&&related.has(e.to)&&e.kind==='carry';
       const d=`M${a.x+W} ${a.y+H/2} C ${a.x+W+60} ${a.y+H/2}, ${b.x-60} ${b.y+H/2}, ${b.x} ${b.y+H/2}`;
-      return <path key={e.kind+e.from+e.to} d={e.kind==='sequence'?`M${a.x+W/2} ${a.y+H} L${b.x+W/2} ${b.y}`:d} className={e.kind==='carry'?(hot?styles.carryHot:styles.carry):styles.seq}/>;})}
+      return <path key={e.kind+e.from+e.to} d={e.kind==='sequence'?`M${a.x+W/2} ${a.y+H} L${b.x+W/2} ${b.y}`:d} className={e.kind==='carry'?(e.basis==='observed-effect'?styles.delayed:hot?styles.carryHot:styles.carry):styles.seq}/>;})}
      {view.nodes.map(n=>{const p=view.pos.get(n.id)!;const dim=!!selected&&selected!==n.id&&!related.has(n.id);
       return <g key={n.id} transform={`translate(${p.x} ${p.y})`} className={[styles.node,styles['k_'+n.kind],selected===n.id?styles.sel:'',dim?styles.dim:''].join(' ')}
         tabIndex={0} role="button" aria-pressed={selected===n.id} aria-label={`Mes ${n.month}, ${n.chapterTitle}: ${n.title}. Elegiste: ${n.choice}`}
@@ -86,7 +91,7 @@ export default function CausalGraphView({attemptId,revision}:{attemptId:string;r
       </g>;})}
     </svg>
    </div>
-   <svg className={styles.minimap} viewBox={`0 0 ${view.width} ${view.height}`} role="button" aria-label="Minimapa: toca para desplazarte"
+   <svg className={styles.minimap} viewBox={`0 0 ${view.width} ${view.height}`} role="img" aria-label="Minimapa: toca para desplazarte; el lienzo también permite navegación por teclado"
     onClick={e=>{const r=e.currentTarget.getBoundingClientRect();jump((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height);}}>
     {view.nodes.map(n=>{const p=view.pos.get(n.id)!;return <rect key={n.id} x={p.x} y={p.y} width={W} height={H} className={related.has(n.id)||selected===n.id?styles.mHot:styles.mNode}/>;})}
    </svg>
@@ -101,3 +106,4 @@ export default function CausalGraphView({attemptId,revision}:{attemptId:string;r
   </aside>}
  </section>;
 }
+

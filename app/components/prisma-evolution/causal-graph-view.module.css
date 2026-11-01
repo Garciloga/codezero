@@ -37,3 +37,15 @@
 .detail ul{margin:.2rem 0 .6rem;padding-left:1.1rem}
 @media(max-width:640px){.card{padding:.85rem}.minimap{display:none}.scroller{max-height:60vh}}
 @media(prefers-reduced-motion:reduce){.carryHot{animation:none}.scroller svg,.node{transition:none}}
+
+
+/* Panoramic personal history: a presentation of authorized observed data only. */
+.card{--cg-line:#649b83;--cg-accent:#b7ffdc;--cg-carry:#9aefc2;--cg-band-a:#86efba08;--cg-band-b:#9aedd014;--cg-node:#134b3d;--cg-text:#f2fff7;--cg-muted:#c4e5d5;background:radial-gradient(ellipse at top left,#337a5d45,transparent 65%),linear-gradient(140deg,#0c4436,#062d26);border-radius:24px;padding:clamp(18px,3vw,30px);box-shadow:inset 0 1px 0 #abf4ca25,0 16px 36px #052e2318}
+:global([data-theme="dark"]) .card{--cg-carry:#9aefc2;--cg-band-a:#86efba08;--cg-band-b:#9aedd014}
+.title{font-size:1.2rem}.head>.tools{flex-wrap:wrap}.tools button{background:#ffffff0a}.tools button:hover,.more:hover{background:#ffffff1c}.legend{flex-wrap:wrap;line-height:1.6;margin-block:16px}.scroller{background:linear-gradient(#ffffff05 1px,transparent 1px),linear-gradient(90deg,#ffffff05 1px,transparent 1px),#062f2780;background-size:24px 24px}.lEffect{display:inline-block;width:22px;border-top:2px dashed #ffb39b;margin-left:.6rem}.delayed{fill:none;stroke:#ffb39b;stroke-width:2.5;stroke-dasharray:7 5}.node rect{filter:drop-shadow(0 3px 5px #001d1844)}.sel rect{filter:drop-shadow(0 0 5px #91ffc580)}.k_recovery rect{stroke:#ebce86}.minimap{background:#093d30;border-color:#98cfb0}.detail{padding:20px;border:1px solid #74a78a;border-radius:16px;background:#ffffff08}.tools button:focus-visible,.more:focus-visible{outline:3px solid #c6ffdf;outline-offset:3px}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .card{--cg-carry:#9aefc2;--cg-band-a:#86efba08;--cg-band-b:#9aedd014}}
+@media(forced-colors:active){.card,.scroller,.detail{background:Canvas;color:CanvasText;--cg-text:CanvasText;--cg-muted:CanvasText;--cg-line:CanvasText;--cg-node:Canvas;--cg-accent:Highlight;--cg-carry:LinkText}.delayed{stroke:LinkText}.node rect{filter:none}.minimap{background:Canvas}}
+
+:global(html[data-design="vivo"]) .card :is(h2,h3,p,li,summary,output){color:var(--cg-text)}
+:global(html[data-design="vivo"]) .card .muted{color:var(--cg-muted)}
+:global(html[data-design="vivo"]) .card :is(.tools button,.more){color:var(--cg-text);-webkit-text-fill-color:var(--cg-text);background:#ffffff0c;border-color:var(--cg-line)}

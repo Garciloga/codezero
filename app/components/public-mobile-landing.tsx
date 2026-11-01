@@ -86,7 +86,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       </div>
       <div className="g26-mobile-hero-actions">
         <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
-        <Link prefetch={false} href="#ejemplos-desarrollo" className="g26-mobile-action secondary">Ver ejemplos <span aria-hidden="true">→</span></Link>
+        <Link prefetch={false} href="#arbol-interactivo" className="g26-mobile-action secondary">Ver ejemplos <span aria-hidden="true">→</span></Link>
       </div>
       <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>

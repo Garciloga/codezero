@@ -1,3 +1,4 @@
+import PublicPrismaTree from '../components/public-prisma-tree';
 import {publishedCatalogCounts} from '../../lib/published-catalog-server';
 import PublicDevelopmentShowcase from '../components/public-development-showcase';
 import ProductOverview from '../components/product-overview';
@@ -22,11 +23,12 @@ export default async function Home() {
         <p className="public-eyebrow">Workforce Development &amp; Skills Intelligence Suite</p><h1>Desarrolla experiencia al decidir. Haz visible el talento de tu equipo.</h1>
         <p>Para ti: practica situaciones laborales, decide entre alternativas y comprende sus consecuencias en un entorno seguro. Para tu empresa: conecta puestos, habilidades y evidencias para conocer el avance y las oportunidades de desarrollo de cada equipo.</p>
         <p className="muted">Con Garciloga Prisma, explora escenarios de decisión y sus efectos simulados. La práctica no sustituye la experiencia laboral real; te ayuda a prepararte para ella.</p>
-        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/programas">Ver programas por puesto</Link><Link prefetch={false} className="btn secondary" href="#ejemplos-desarrollo">Ver ejemplos de avance</Link></div>
+        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/programas">Ver programas por puesto</Link><Link prefetch={false} className="btn secondary" href="#arbol-interactivo">Ver ejemplos de avance</Link></div>
         <p className="muted">Registro sin costo · Nivel 1 gratis · Módulos según plan y permisos</p>
       </div>
       <ProductWalkthrough/>
     </section>
+    <PublicPrismaTree/>
     <PublicDevelopmentShowcase/>
     <section className="public-section" aria-labelledby="audiencias-valor">
       <span className="pill">Personas · Team Leaders · Empresas</span>
