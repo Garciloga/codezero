@@ -36,6 +36,7 @@ export default async function InternalHome() {
       <a className="btn secondary" href="/dashboard">{t.myAccount}</a>
     </div>
     {access.owner && <section className="card"><h2>{t.commandCenter}</h2><p>{t.commandCenterDesc}</p><a className="btn" href="/internal/command-center">{t.openCommandCenter}</a></section>}
+    {access.owner && process.env.VERCEL_ENV==='preview' && process.env.CODEZERO_ENVIRONMENT==='sandbox' && <section className="card"><h2>Nara QA E2E</h2><p>Catálogo de módulos, descubrimiento de nuevas rutas y ejecución de pruebas QA desde un control.</p><a className="btn" href="/internal/nara-qa">Abrir laboratorio QA</a></section>}
     {available.length > 0 && <section aria-labelledby="operations-ready">
       <h2 id="operations-ready">{t.availableModules} ({available.length})</h2>
       <div className="grid grid3">{available.map(renderCard)}</div>
