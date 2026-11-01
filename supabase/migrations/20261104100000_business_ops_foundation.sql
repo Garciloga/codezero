@@ -26,6 +26,14 @@ language sql stable security definer set search_path='' as $$
   select 1 from public.organization_memberships m where m.organization_id=p_org and m.user_id=p_user and m.active)
 $$;
 
+-- Directorio mínimo para asignar responsables (nombre visible, rol, puesto). Sin email ni datos personales.
+-- Sólo devuelve miembros activos de una organización a la que pertenece el solicitante.
+create or replace function public.business_ops_directory(p_org uuid) returns table(user_id uuid,display_name text,role text,position_key text)
+language sql stable security definer set search_path='' as $$
+ select m.user_id,m.display_name,m.role,m.learning_position_key from public.organization_memberships m
+ where m.organization_id=p_org and m.active and public.business_ops_role(p_org) is not null order by m.display_name
+$$;
+
 -- ───────────────────────── Auditoría, eventos, notificaciones ─────────────────────────
 create table public.business_ops_audit (
  id bigint generated always as identity primary key,
@@ -721,4 +729,4 @@ grant select,insert,update on public.business_ops_settings,public.business_ops_h
 grant select,insert,update,delete on public.business_ops_handoff_items,public.business_ops_workflow_templates,public.business_ops_tasks,public.business_ops_onboarding_templates,public.business_ops_critical_roles,public.business_ops_absences to authenticated;
 grant all on public.business_ops_audit,public.business_ops_events,public.business_ops_notifications,public.business_ops_settings,public.business_ops_handoffs,public.business_ops_handoff_items,public.business_ops_workflow_templates,public.business_ops_workflows,public.business_ops_tasks,public.business_ops_comments,public.business_ops_articles,public.business_ops_article_versions,public.business_ops_onboarding_templates,public.business_ops_onboardings,public.business_ops_onboarding_tasks,public.business_ops_critical_roles,public.business_ops_absences,public.business_ops_pulse_snapshots to service_role;
 revoke all on function public.business_ops_start_workflow(uuid,uuid,text,uuid,date),public.business_ops_start_onboarding(uuid,uuid,uuid,date,uuid,uuid,uuid),public.business_ops_scan_alerts(uuid),public.business_ops_record_coverage_risk(uuid,uuid,text) from public,anon;
-grant execute on function public.business_ops_start_workflow(uuid,uuid,text,uuid,date),public.business_ops_start_onboarding(uuid,uuid,uuid,date,uuid,uuid,uuid),public.business_ops_scan_alerts(uuid),public.business_ops_record_coverage_risk(uuid,uuid,text),public.business_ops_role(uuid),public.business_ops_is_lead(uuid),public.business_ops_is_admin(uuid),public.business_ops_is_member_of(uuid,uuid),public.business_ops_can_see(text,uuid) to authenticated;
+grant execute on function public.business_ops_start_workflow(uuid,uuid,text,uuid,date),public.business_ops_start_onboarding(uuid,uuid,uuid,date,uuid,uuid,uuid),public.business_ops_scan_alerts(uuid),public.business_ops_record_coverage_risk(uuid,uuid,text),public.business_ops_role(uuid),public.business_ops_is_lead(uuid),public.business_ops_is_admin(uuid),public.business_ops_is_member_of(uuid,uuid),public.business_ops_can_see(text,uuid),public.business_ops_directory(uuid) to authenticated;
