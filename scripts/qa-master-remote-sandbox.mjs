@@ -19,6 +19,10 @@ if(process.argv.length!==3||process.argv[2]!=='--qa-once'){
  process.exit(0);
 }
 const runnerSha=e.VERCEL_GIT_COMMIT_SHA,targetSha=e.GARCILOGA_QA_BROWSER_TARGET_SHA;
+// VCR image must be prebuilt: no package or browser downloads are allowed at test time.
+const browserImage=e.GARCILOGA_QA_BROWSER_IMAGE;
+const validImage=typeof browserImage==='string'&&
+ /^nara-qa-browser:[a-z0-9][a-z0-9._-]{2,62}$/.test(browserImage);
 const target=validatedQAPreview({
  GARCILOGA_QA_BASE_URL:e.GARCILOGA_QA_BROWSER_TARGET_URL,
  GARCILOGA_QA_APPROVED_HOST:e.GARCILOGA_QA_BROWSER_TARGET_HOST,
@@ -36,6 +40,9 @@ const guarded=e.VERCEL_ENV==='preview'&&
  e.GARCILOGA_QA_FIXTURE_AGENT_KEY?.length>=48;
 if(!guarded){
  console.error('NARA_QA_SANDBOX_BROWSER BLOCKED · QA_BRANCH_CREDENTIAL_OR_TARGET_GUARD');process.exit(2);
+}
+if(!validImage){
+ console.error('NARA_QA_SANDBOX_BROWSER BLOCKED · PINNED_QA_BROWSER_IMAGE_REQUIRED');process.exit(2);
 }
 if(!await verifyServerAttestation(target,targetSha,{oidcToken:e.VERCEL_OIDC_TOKEN})){
  console.error('NARA_QA_SANDBOX_BROWSER BLOCKED · TARGET_QA_OIDC_ATTESTATION_REJECTED');process.exit(2);
@@ -59,9 +66,10 @@ try{
  stage='CREATE';
  sandbox=await Sandbox.create({
   projectId:e.VERCEL_PROJECT_ID,
+  image:browserImage,
   persistent:false,resources:{vcpus:2},
   timeout:720000,
-  networkPolicy:{mode:'allow-all'},
+  networkPolicy:{mode:'deny-all'},
   env:{
    GARCILOGA_QA_BROWSER_E2E:'1',
    VERCEL_ENV:'preview',
@@ -89,45 +97,22 @@ try{
  // New Vercel Sandboxes start in /vercel; an explicit cwd must exist
  // before any install command is run. This is safe before credentials.
  await command('WORKSPACE','mkdir',['-p','/vercel/sandbox/scripts','/vercel/sandbox/lib/qa-master']);
- stage='DEPENDENCIES';
- // No secrets have been routed to the VM. Only public packages can download.
- await command('DEPENDENCY_INSTALL','npm',['install','--ignore-scripts','--no-audit','--no-fund',
-  '--no-save','@playwright/test@1.62.1','@supabase/supabase-js@2.118.0'],
-  {cwd:'/vercel/sandbox'});
- stage='HOST_IDENTIFICATION';
- // Vercel's public images can change. Detect the actual OS in the VM,
- // do not assume Amazon Linux from an older Sandbox reference.
- const probe=await sandbox.runCommand({cmd:'bash',args:[
-  '-lc','. /etc/os-release; printf "%s" "$ID"'
- ]});
- if(probe.exitCode!==0)throw Error('HOST_DETECTION_FAILED');
- const host=(await probe.stdout()).trim();
- stage='CHROMIUM_DEPENDENCIES';
- if(host==='ubuntu'||host==='debian'){
-  // Root installs apt libraries. Install Playwright's browser separately
-  // as the ordinary VM user to avoid a root-only browser cache.
-  await command('CHROMIUM_LIBRARIES','bash',
-   ['-lc','npx playwright install-deps chromium'],
-   {cwd:'/vercel/sandbox',sudo:true});
- }else if(['amzn','fedora','rhel'].includes(host)){
-  await command('CHROMIUM_LIBRARIES','dnf',['install','-y',
-   'alsa-lib','at-spi2-atk','atk','cairo','cups-libs','dbus-libs',
-   'libXcomposite','libXdamage','libXrandr','libxkbcommon',
-   'mesa-libgbm','nspr','nss','pango'],{sudo:true});
- }else{
-  throw Error('UNSUPPORTED_CHROMIUM_HOST');
- }
- stage='CHROMIUM';
- await command('CHROMIUM_INSTALL','bash',['-lc','npx playwright install --only-shell chromium'],
-  {cwd:'/vercel/sandbox'});
+ stage='PREBUILT_BROWSER';
+ // Test-time egress stays deny-all. The VCR image must already contain
+ // Playwright, supabase-js, native browser libraries and Chromium.
+ await command('BROWSER_IMAGE_VERIFY','bash',[
+  '-lc', "test -d node_modules/@playwright/test && test -d node_modules/@supabase/supabase-js && node -e \"require('@playwright/test');require('@supabase/supabase-js')\""
+ ],{cwd:'/vercel/sandbox'});
+ // Runtime Chromium launch is checked in the browser suite before fixtures.
+ // If Chromium is unavailable no QA accounts are provisioned.
  stage='COPY_AUDITED_SOURCE';
  // QA source is copied into the absolute workspace created above.
  const files=['scripts/qa-master-browser-smoke.mjs','lib/qa-master/provision.mjs',
   'lib/qa-master/target.mjs','lib/qa-master/catalog.mjs'];
  await sandbox.writeFiles(files.map(path=>({path,content:readFileSync(resolve(repo,path))})));
  stage='BROKER';
- // Credentials are held by Vercel's outbound network transformer, never
- // available inside the Sandbox. Egress to npm and all other hosts is now denied.
+ // The build-time image is pre-provisioned: credentials are injected by the
+ // Vercel egress proxy, not in the VM or command environment.
  await sandbox.updateNetworkPolicy({allow:{
   [target.hostname]:[
    {match:{path:{exact:'/api/qa-master/fixtures'},method:['POST']},
