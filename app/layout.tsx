@@ -58,6 +58,7 @@ import "./garciloga-global-aurora-20261029.css";
 import "./orbit-x-mobile-contrast-stability-20261029.css";
 import "./orbit-x-scroll-glass-header-20261029.css";
 import "./android-header-shell-rescue-20261030.css";
+import "./android-visual-stability-20261101.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
