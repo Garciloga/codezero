@@ -34,6 +34,29 @@ try{
   await page.goto(origin,{waitUntil:'networkidle'});
   const section=page.locator('#arbol-interactivo');await section.waitFor({state:'visible'});
   assert.equal(await section.locator('.ppt-node').count(),9);
+  if(width<=390){
+   const results=section.locator('.ppt-results');
+   const initial=await results.innerText();
+   assert.ok(initial.includes('Toma una decisión'),'zero decisions must show an initial prompt');
+   const boxes=await results.locator('.ppt-metrics>div').evaluateAll(cards=>cards.map(card=>{
+    const rect=card.getBoundingClientRect(),label=card.querySelector('span').getBoundingClientRect();
+    const value=card.querySelector('strong').getBoundingClientRect();
+    const delta=card.querySelector('small').getBoundingClientRect();
+    return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,height:rect.height,
+      labelLeft:label.left,labelRight:label.right,labelWidth:label.width,
+      valueLeft:value.left,valueRight:value.right,deltaRight:delta.right};
+   }));
+   assert.equal(boxes.length,3);
+   for(const box of boxes){
+    assert.ok(box.height>=65&&box.height<=125,'metric card must be compact: '+JSON.stringify(box));
+    assert.ok(box.labelWidth>=70,'label has enough space: '+JSON.stringify(box));
+    assert.ok(box.labelRight<=box.valueLeft+1,'label and value must not overlap');
+    assert.ok(box.valueRight<=box.right+1,'metric value must stay inside card');
+    assert.ok(box.deltaRight<=box.valueLeft+1,'metric delta must stay under label');
+   }
+   for(let i=0;i<2;i++)assert.ok(boxes[i].bottom<=boxes[i+1].top+1,'metrics must stack, not squeeze across narrow columns');
+   await results.screenshot({path:`reports/prisma-panorama/panel-${engine}-${width}-${scheme}.png`});
+  }
   // Wait for hydration through a meaningful state change, never accept SSR alone.
   await section.getByRole('button',{name:'Ver ruta: investigar',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='70');
