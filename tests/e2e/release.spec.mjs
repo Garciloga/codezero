@@ -121,3 +121,42 @@ test('36 Android development metrics stay readable in all three public perspecti
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 });
+
+test('37 news mobile hero and footer social links fit without clipping on Android', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const response = await page.goto('/news');
+  expect(response.status()).toBe(200);
+
+  const hero = page.locator('.public-news .editorial-hero');
+  await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+  const actionLinks = hero.locator('.public-actions a');
+  await expect(actionLinks).toHaveCount(2);
+  const buttonsFit = await actionLinks.evaluateAll(links => {
+    const heroRect = links[0].closest('.editorial-hero').getBoundingClientRect();
+    return links.every(link => {
+      const rect = link.getBoundingClientRect();
+      return rect.width >= 160 && rect.left >= heroRect.left &&
+        rect.right <= heroRect.right + 1;
+    });
+  });
+  expect(buttonsFit).toBe(true);
+
+  const footerSocial = page.locator('.public-footer-social nav a');
+  await expect(footerSocial).toHaveCount(4);
+  const cards = await footerSocial.evaluateAll(links => links.map(link => {
+    const rect = link.getBoundingClientRect();
+    return { top: rect.top, bottom: rect.bottom, left: rect.left,
+      right: rect.right, width: rect.width,
+      logo: Boolean(link.querySelector('svg path')) };
+  }));
+  for (const card of cards) {
+    expect(card.width).toBeGreaterThan(160);
+    expect(card.logo).toBe(true);
+    expect(card.left).toBeGreaterThanOrEqual(0);
+    expect(card.right).toBeLessThanOrEqual(361);
+  }
+  for (let index = 1; index < cards.length; index++) {
+    expect(cards[index].top).toBeGreaterThanOrEqual(cards[index - 1].bottom);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+});

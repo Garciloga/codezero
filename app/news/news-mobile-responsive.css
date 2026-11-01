@@ -1,0 +1,143 @@
+/* News page, Android and narrow viewport containment.
+   Applies to /news only; other public routes keep their approved headers. */
+html[data-design="vivo"] .public-site .public-news{
+ width:100%;max-width:var(--ancho-publico,1180px);min-width:0;
+ box-sizing:border-box;grid-template-columns:minmax(0,1fr);
+}
+html[data-design="vivo"] .public-site .public-news>*{min-width:0;max-width:100%}
+html[data-design="vivo"] .public-site .public-news .editorial-hero{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ min-width:0;max-width:100%;width:100%;box-sizing:border-box;
+ isolation:isolate;
+}
+html[data-design="vivo"] .public-site .public-news .editorial-hero>*{
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
+html[data-design="vivo"] .public-site .public-news .editorial-hero :is(h1,p){
+ overflow-wrap:break-word;word-break:normal;hyphens:none;
+ white-space:normal;
+}
+html[data-design="vivo"] .public-site .public-news .editorial-hero .pill{
+ display:inline-flex;justify-self:start;align-items:center;
+ width:auto;max-width:100%;min-width:0;
+ white-space:normal;overflow-wrap:break-word;word-break:normal;
+ line-height:1.4;
+}
+html[data-design="vivo"] .public-site .public-news .editorial-news-grid,
+html[data-design="vivo"] .public-site .public-news .editorial-news-card,
+html[data-design="vivo"] .public-site .public-news .editorial-callout{
+ min-width:0;max-width:100%;box-sizing:border-box;
+}
+@media screen and (max-width:767px){
+ html[data-design="vivo"] .public-site .public-news{
+  padding:20px clamp(12px,4vw,18px) 30px;
+  gap:clamp(24px,7vw,38px);
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero{
+  padding:clamp(20px,5vw,26px) clamp(16px,4vw,22px);
+  border-radius:24px;gap:14px;max-width:100%;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero h1{
+  font-size:clamp(1.85rem,7.8vw,2.6rem);
+  line-height:1.14;letter-spacing:-.035em;text-wrap:balance;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero .editorial-lead{
+  font-size:clamp(.96rem,3.75vw,1.065rem);line-height:1.55;
+  max-width:100%;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero .pill{
+  padding:9px 13px;font-size:.84rem;max-width:100%;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero .public-actions,
+ html[data-design="vivo"] .public-site .public-news .editorial-callout .public-actions{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:12px;width:100%;min-width:0;max-width:100%;
+  margin:10px 0 0;padding:0;justify-items:stretch;
+ }
+ html[data-design="vivo"] .public-site .public-news .public-actions .btn{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+  width:100%;max-width:100%;min-width:0;min-height:52px;
+  padding:13px 14px;font-size:clamp(.91rem,3.65vw,1rem);
+  line-height:1.4;text-align:center;white-space:normal;
+  overflow-wrap:break-word;word-break:normal;hyphens:none;
+  border-radius:16px;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-section{
+  display:grid;grid-template-columns:minmax(0,1fr);min-width:0;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-news-grid{
+  grid-template-columns:minmax(0,1fr);
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-news-card{
+  padding:clamp(16px,4vw,22px);
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-news-card h3,
+ html[data-design="vivo"] .public-site .public-news .editorial-callout h2{
+  overflow-wrap:break-word;hyphens:none;line-height:1.32;
+ }
+ /* A dedicated two-row news header prevents authenticated controls
+    and the navigation from crossing the Android status bar/viewport. */
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,130px);
+  grid-template-areas:"brand locale" "auth navigation";
+  align-items:center;justify-content:stretch;
+  gap:8px;min-width:0;max-width:100%;width:100%;
+  padding:calc(9px + env(safe-area-inset-top,0px)) 12px 10px;
+  box-sizing:border-box;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-brand{
+  grid-area:brand;grid-column:1;grid-row:1;
+  align-self:center;justify-self:start;min-width:0;max-width:100%;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-brand .brand-logo{
+  max-width:min(100%,190px);height:auto;max-height:40px;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-auth{
+  grid-area:auth;grid-column:1;grid-row:2;min-width:0;max-width:100%;
+  display:flex;justify-content:flex-start;flex-wrap:wrap;
+  gap:6px;align-items:center;margin:0;padding:0;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-auth a{
+  max-width:100%;min-width:0;overflow-wrap:break-word;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-mobile-menu{
+  grid-area:navigation;grid-column:2;grid-row:2;
+  display:block;position:relative;min-width:0;width:100%!important;
+  max-width:100%;margin:0;justify-self:stretch;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.public-mobile-menu>summary{
+  min-width:0;max-width:100%;width:100%;min-height:44px;
+  font-size:clamp(.73rem,2.75vw,.86rem);padding:8px 10px;
+  line-height:1.3;white-space:normal;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.language-selector,
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner:has(.public-mobile-menu[open])>.language-selector{
+  grid-area:locale;grid-column:2;grid-row:1;
+  display:flex;justify-content:flex-end;align-items:center;
+  margin:0;padding:0;min-width:0;max-width:100%;width:100%;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner>.language-selector select{
+  min-width:0;max-width:100%;width:100%;min-height:44px;
+  font-size:.82rem;padding:6px;
+ }
+ html[data-design="vivo"] .public-site:has(.public-news) .public-mobile-menu[open]>.public-nav{
+  left:auto;right:0;max-width:calc(100vw - 24px);
+  width:min(320px,calc(100vw - 24px));box-sizing:border-box;
+ }
+}
+@media screen and (max-width:350px){
+ html[data-design="vivo"] .public-site:has(.public-news) .public-header-inner{
+  grid-template-columns:minmax(0,1fr) 116px;padding-inline:9px;
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero h1{
+  font-size:clamp(1.72rem,7.5vw,2rem);
+ }
+ html[data-design="vivo"] .public-site .public-news .editorial-hero{
+  padding-inline:15px;
+ }
+}
+@media(forced-colors:active){
+ html[data-design="vivo"] .public-site .public-news .editorial-hero{
+  background:Canvas;color:CanvasText;border:1px solid CanvasText;
+ }
+}

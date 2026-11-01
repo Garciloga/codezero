@@ -1,0 +1,76 @@
+/* Footer responsive release: preserve the verified channels and premium glass.
+   Avoid two cramped columns for Legal and official social links on Android. */
+html[data-design="vivo"] .public-site .public-footer-inner,
+html[data-design="vivo"] .public-site .public-footer-links,
+html[data-design="vivo"] .public-site .public-footer-links>div{min-width:0}
+html[data-design="vivo"] .public-site .public-footer .public-footer-social{grid-column:span 2;min-width:0}
+html[data-design="vivo"] .public-site .public-footer .public-footer-social nav{
+ padding:0;margin:0;max-width:100%;width:100%;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+html[data-design="vivo"] .public-site .public-footer .public-footer-social nav a{
+ text-decoration:none;color:var(--vivo-text,#193d32);
+ white-space:normal;min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .public-site .public-footer .public-footer-social nav a:hover{
+ text-decoration:none;border-color:var(--vivo-primary,#087957);
+}
+html[data-design="vivo"] .public-site .public-footer-links h2{
+ line-height:1.4;letter-spacing:.07em;
+}
+@media(max-width:767px){
+ html[data-design="vivo"] .public-site .public-footer-inner{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  gap:24px;padding:30px 18px 20px;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:start;gap:24px 16px;min-width:0;margin:0;padding:0;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-legal,
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-social{
+  grid-column:1/-1;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-legal{
+  padding-top:18px;border-top:1px solid var(--linea-suave,rgba(55,106,84,.18));
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-social{
+  padding-top:18px;border-top:1px solid var(--linea-suave,rgba(55,106,84,.18));
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links h2{
+  font-size:.84rem;line-height:1.4;margin-bottom:12px;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-legal ul{
+  display:grid;grid-template-columns:minmax(0,1fr);gap:5px;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-social nav{
+  display:grid;grid-template-columns:minmax(0,1fr);
+  align-items:stretch;gap:10px;min-width:0;margin:0;padding:0;
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-social nav a{
+  display:flex;align-items:center;justify-content:flex-start;width:100%;
+  min-width:0;min-height:54px;padding:10px 13px;
+  border-radius:15px;box-sizing:border-box;
+ }
+ html[data-design="vivo"] .public-site .public-footer-base{
+  padding:18px 18px calc(24px + env(safe-area-inset-bottom,0px));
+  gap:10px;font-size:.9rem;flex-wrap:wrap;
+ }
+ html[data-design="vivo"] .public-site .public-footer-tagline{
+  overflow-wrap:break-word;font-size:.72rem;letter-spacing:.13em;
+ }
+}
+@media(max-width:360px){
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links{
+  grid-template-columns:minmax(0,1fr);
+ }
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-legal,
+ html[data-design="vivo"] .public-site .public-footer .public-footer-links .public-footer-social{
+  grid-column:1;
+ }
+}
+@media(forced-colors:active){
+ html[data-design="vivo"] .public-site .public-footer .public-footer-social nav a{
+  color:LinkText;border-color:CanvasText;background:Canvas;
+ }
+}
