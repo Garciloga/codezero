@@ -44,6 +44,10 @@ html[data-design="vivo"] .public-site .public-home .public-hero .public-actions 
 html[data-design="vivo"] .public-site .public-home .public-hero .public-actions .btn.secondary:hover{
  color:var(--public-glass-text);background:var(--public-glass-paper);
 }
+html[data-design="vivo"] .public-site .public-home .launch-preview .pill{
+ color:var(--public-glass-text);-webkit-text-fill-color:currentColor;
+ background:var(--vivo-soft);border-color:var(--public-glass-line);
+}
 @media screen and (min-width:768px){
  html[data-design="vivo"] .public-site .public-home .public-hero{
   position:relative;isolation:isolate;overflow:hidden;

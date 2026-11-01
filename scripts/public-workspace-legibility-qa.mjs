@@ -45,7 +45,7 @@ try{
     const expected=theme==='light'?'rgb(20, 43, 36)':'rgb(238, 246, 242)';
     assert.equal(colors[1].color,expected,'hero heading uses content ink');
     for(const item of colors)assert.equal(item.fill,item.color,'text fill must match foreground: '+item.text);
-    const targets=page.locator('.public-hero :is(h1,h2,p,summary)');
+    const targets=page.locator('.public-hero :is(h1,h2,p,summary,.pill)');
     const samples=await targets.evaluateAll(elements=>elements.filter(el=>el.getBoundingClientRect().height>0).map(el=>{const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2,color:getComputedStyle(el).color};}));
     await targets.evaluateAll(elements=>elements.forEach(el=>el.style.visibility='hidden'));
     const {data,info}=await sharp(await page.screenshot({fullPage:true})).removeAlpha().raw().toBuffer({resolveWithObject:true});
@@ -62,10 +62,10 @@ try{
    locale=language;
    const ids=count===2?['personal','platform']:['personal','team','company','platform'];
    const markup=renderToStaticMarkup(React.createElement(Workspace,{options:ids.map(id=>({id,href:'#'+id})),selected:'platform',onSelect:()=>{}}));
-   await page.evaluate(({markup,theme})=>{
+   await page.evaluate(({markup,theme,name})=>{
     document.documentElement.dataset.appearance=theme;
-    document.body.innerHTML=`<div class="vivo-shell" data-menu-density="expanded"><aside class="vivo-sidebar" style="position:relative;width:240px;max-width:100vw;height:auto"><details open data-navigation-ready="true" class="vivo-mobile-navigation"><summary>Menú</summary><nav>${markup}</nav></details></aside></div>`;
-   },{markup,theme});
+    document.body.innerHTML=`<div class="vivo-shell" data-menu-density="expanded"><aside class="vivo-sidebar" style="position:relative;width:${name==='desktop'?'240px':'100%'};max-width:100vw;height:auto"><details open data-navigation-ready="true" class="vivo-mobile-navigation"><summary>Menú</summary><nav>${markup}</nav></details></aside></div>`;
+   },{markup,theme,name});
    const result=await page.locator('[data-workspace-switcher]').evaluate(wrapper=>({overflow:wrapper.scrollWidth>wrapper.clientWidth+1,labels:[...wrapper.querySelectorAll('.optionLabel')].map(el=>({text:el.textContent,width:el.clientWidth,height:el.clientHeight,line:parseFloat(getComputedStyle(el).lineHeight),overflow:el.scrollWidth>el.clientWidth+1})),links:[...wrapper.querySelectorAll('.option')].map(el=>({height:el.getBoundingClientRect().height,width:el.getBoundingClientRect().width}))}));
    assert.equal(result.overflow,false,JSON.stringify(result));
    for(const label of result.labels){assert.equal(label.overflow,false,JSON.stringify(label));assert.ok(label.height<=label.line*3+1,JSON.stringify(label));}
