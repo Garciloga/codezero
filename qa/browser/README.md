@@ -33,3 +33,26 @@ GARCILOGA_QA_BROWSER_IMAGE=nara-qa-browser:qa-review-20261101
 - The remote runner must verify SHA + QA ref via `/api/qa-master/attestation`; use role-specific temporary accounts and guarantee teardown before PASS.
 - The GitHub Actions fallback stays broken if jobs contain zero steps; no amount of code inside those jobs can repair missing runners.
 - No production changes, no credentials in VM or artifacts, no automatic merges.
+
+## GitHub Actions OIDC bootstrap (verified 1 Nov 2026)
+
+The source-controlled job `.github/workflows/nara-qa-browser-image.yml` now builds this Dockerfile and pushes a QA-branch-specific tag to VCR without long-lived credentials. A real GitHub Actions execution (run 41290588526) completed checkout and Buildx successfully, then **failed at Vercel OIDC exchange** with `Not authorized` (HTTP 400). No image was published by that run.
+
+**One-time account-owner authorization required:** In Vercel team `codezerov1`, open the [VCR OIDC policy setup](https://vercel.com/d?title=Add+a+VCR+OIDC+Policy&to=%2F%5Bteam%5D%2F~%2Fsettings%2Fbuild-and-deployment%3FaddOidcPolicy%3Dvcr). Configure **only**:
+- GitHub repository `Garciloga/codezero`;
+- workflow `.github/workflows/nara-qa-browser-image.yml`;
+- branch `feat/nara-qa-master-modular-certification-20261031`;
+- VCR registry **read-write**, restricted to the team/project scope; do not authorize deployment, production, or arbitrary repositories.
+
+After approval, rerun only failed job `publish-qa-image` from run `41290588526` or make a controlled change to this Dockerfile and push to the QA branch. Its job summary will report an actual `sha256:<digest>`. Validate a **non-privileged** Sandbox from that digest before enabling fixtures.
+
+**Only after a published image is verified**, configure the QA Preview branch variable:
+```text
+GARCILOGA_QA_BROWSER_IMAGE=nara-qa-browser@sha256:<64 hex digits from verified VCR image>
+```
+
+The runtime deliberately **rejects tag-only references**. Previous examples with `nara-qa-browser:qa-review-20261101` are obsolete for the executable runner and must not be enabled. Do not set `GARCILOGA_QA_BROWSER_E2E=1` or `GARCILOGA_QA_AUTONOMOUS_FIXTURES=1` before confirming QA attestation, broker and cleanup.
+
+### Secretless fallback: prove Chromium on GitHub Actions
+
+`.github/workflows/nara-qa-chromium-runtime.yml` uses GitHub-hosted Chromium (with no QA account credentials and no privileged access). The smoke launches headless Chromium and exercises a local input/click; **it cannot certify the four-role application journey**. GitHub Actions run `41290864158` was started to validate this path. If it passes, the remaining VCR image problem is specific to the Sandbox bootstrap, not GitHub's Chromium availability.
