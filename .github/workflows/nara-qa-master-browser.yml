@@ -29,6 +29,7 @@ jobs:
       # This is a disposable QA run, NEVER a production environment.
       GARCILOGA_QA_BROWSER_E2E: "1"
       GARCILOGA_QA_PROVIDER_E2E: "1"
+      GARCILOGA_QA_ROUTE_HEALTH: "1"
       GARCILOGA_QA_RECOVER_RUN_ID: 20261101-d3a99b8803
       VERCEL_ENV: preview
       VERCEL_GIT_COMMIT_REF: feat/nara-qa-master-modular-certification-20261031

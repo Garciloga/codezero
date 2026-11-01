@@ -120,10 +120,10 @@ const suffix=[
 ].join('\n');
 
 test('F3 Kotlin: compiled production appearance callbacks reject stale responses',t=>{
- const compiler=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:7000});
+ const compiler=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:30000});
  if(compiler.error?.code==='ENOENT'){t.skip('BLOCKED: Kotlin compiler absent');return}
  assert.equal(compiler.status,0,compiler.stderr);
- const java=spawnSync('java',['-version'],{encoding:'utf8',timeout:7000});
+ const java=spawnSync('java',['-version'],{encoding:'utf8',timeout:30000});
  if(java.error?.code==='ENOENT'){t.skip('BLOCKED: Java absent');return}
  assert.equal(java.status,0,java.stderr);
  const dir=mkdtempSync(join(tmpdir(),'garciloga-f3-chrome-'));

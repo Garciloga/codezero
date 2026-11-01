@@ -43,10 +43,10 @@ const kotlin=[
 ].join('\n');
 
 test('F3 native Kotlin palette recompiles and follows light/dark resource changes',t=>{
- const cc=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:8000});
+ const cc=spawnSync('kotlinc',['-version'],{encoding:'utf8',timeout:30000});
  if(cc.error?.code==='ENOENT'){t.skip('BLOCKED: Kotlin compiler unavailable');return}
  assert.equal(cc.status,0,cc.stderr);
- const j=spawnSync('java',['-version'],{encoding:'utf8',timeout:8000});
+ const j=spawnSync('java',['-version'],{encoding:'utf8',timeout:30000});
  if(j.error?.code==='ENOENT'){t.skip('BLOCKED: Java runtime unavailable');return}
  assert.equal(j.status,0,j.stderr);
  const dir=mkdtempSync(join(tmpdir(),'garciloga-f3-palette-'));

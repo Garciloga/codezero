@@ -15,7 +15,7 @@ test("authenticated workspace uses a single primary navigation and preserves rou
  assert.match(shell, /<OrbitModule/);
  assert.match(shell, /href=\{href\}/);
  assert.match(shell, /<PageMotion>\{children\}<\/PageMotion>/);
- assert.match(shell, /<NavigationSearch groups=\{groups\}\/>/);
+ assert.match(shell, /<NavigationSearch groups=\{searchGroups\}\/>/);
  assert.match(shell, /<NotificationBell\/>/);
  assert.match(layout, /orbit-x-desktop-navigation-20261029\.css/);
 });
