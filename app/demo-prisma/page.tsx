@@ -6,6 +6,7 @@ import {createAdminSupabase} from '../../lib/admin';
 import {personalDetroidSession} from '../../lib/detroid/server';
 import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
 import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
+import {ShowcaseChapterTrees} from './showcase-chapters';
 import {replay,type Command} from '../../lib/detroid/engine';
 
 export const dynamic='force-dynamic';
@@ -130,6 +131,7 @@ export default async function QaPrismaDemo(){
    </div>}
    <p style={{marginBottom:0,fontSize:12,color:'#aec7c1'}}>La ruta contiene consecuencias inmediatas y diferidas, vinculadas a la decisión causante. No se muestran respuestas futuras de intentos activos.</p>
   </section>
+  {qaPreview&&<ShowcaseChapterTrees/>}
   <section style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(270px,1fr))',gap:12,marginBottom:16}}>
    <article style={p}><h2 style={{fontSize:21,marginTop:0}}>Trabajos y entregables</h2>
     <p style={{fontSize:12,color:'#acc2bf'}}>Ejemplos visuales pendientes de revisión; no se registran como tareas aprobadas.</p>
