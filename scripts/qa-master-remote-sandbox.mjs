@@ -22,7 +22,7 @@ const runnerSha=e.VERCEL_GIT_COMMIT_SHA,targetSha=e.GARCILOGA_QA_BROWSER_TARGET_
 // VCR image must be prebuilt: no package or browser downloads are allowed at test time.
 const browserImage=e.GARCILOGA_QA_BROWSER_IMAGE;
 const validImage=typeof browserImage==='string'&&
- /^nara-qa-browser:[a-z0-9][a-z0-9._-]{2,62}$/.test(browserImage);
+ /^nara-qa-browser@sha256:[0-9a-f]{64}$/.test(browserImage);
 const target=validatedQAPreview({
  GARCILOGA_QA_BASE_URL:e.GARCILOGA_QA_BROWSER_TARGET_URL,
  GARCILOGA_QA_APPROVED_HOST:e.GARCILOGA_QA_BROWSER_TARGET_HOST,
