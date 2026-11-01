@@ -18,8 +18,8 @@ import {QA_MODULES} from '../lib/qa-master/catalog.mjs';
 
 const runner=fileURLToPath(new URL('../scripts/qa-master-impact.mjs',import.meta.url));
 const sh=(cwd,...a)=>{const r=spawnSync('git',a,{cwd,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return r.stdout.trim();};
-const nara=(cwd,base)=>{
- const r=spawnSync(process.execPath,[runner,'--root='+cwd,'--catalog='+join(cwd,'catalog.json'),'--base='+base,'--run'],{cwd,encoding:'utf8',env:{PATH:process.env.PATH,HOME:process.env.HOME}});
+const nara=(cwd,base,...options)=>{
+ const r=spawnSync(process.execPath,[runner,'--root='+cwd,'--catalog='+join(cwd,'catalog.json'),'--base='+base,'--run',...options],{cwd,encoding:'utf8',env:{PATH:process.env.PATH,HOME:process.env.HOME}});
  return {code:r.status,out:r.stdout+r.stderr,report:JSON.parse(readFileSync(join(cwd,'reports/qa-master/impact-evidence.json'),'utf8'))};
 };
 const feature=(dir,name,body)=>{
@@ -79,6 +79,13 @@ test('end-to-end autonomous cycle: detect → run → fail → diagnose → fix 
   r=nara(dir,'main');
   assert.equal(r.code,0);
   assert.deepEqual(r.report.selectedTests.map(t=>t.test).sort(),['tests/qa-demo-sum2.test.mjs','tests/qa-demo-total.test.mjs']);
+  // A capped run must account for every selected test and exit BLOCKED.
+  r=nara(dir,'main','--max-tests=1');
+  assert.equal(r.code,2,r.out);
+  assert.equal(r.report.totals.PASS,1);
+  assert.equal(r.report.totals.BLOCKED,1);
+  assert.equal(r.report.results.length,r.report.selectedTests.length);
+  assert.equal(r.report.results.find(x=>x.state==='BLOCKED').result,'BLOCKED');
  }finally{
   // 11: all temporary data removed and verified.
   rmSync(dir,{recursive:true,force:true});

@@ -17,7 +17,10 @@ import {record,append,load,testState} from '../lib/qa-master/ledger.mjs';
 const arg=(n,d=null)=>{const a=process.argv.find(x=>x.startsWith('--'+n+'='));return a?a.slice(n.length+3):process.argv.includes('--'+n)?true:d;};
 const root=resolve(arg('root',fileURLToPath(new URL('../',import.meta.url))));
 const head=arg('head','HEAD'),base=arg('base','origin/main');
-const MAX_TESTS=Number(arg('max-tests',80)),PER_TEST_MS=Number(arg('test-timeout-ms',120000));
+const MAX_TESTS=Number(arg('max-tests',Infinity)),PER_TEST_MS=Number(arg('test-timeout-ms',120000));
+if(!(MAX_TESTS===Infinity||Number.isSafeInteger(MAX_TESTS)&&MAX_TESTS>0)||!Number.isSafeInteger(PER_TEST_MS)||PER_TEST_MS<=0){
+ console.error('BLOCKED ENVIRONMENT invalid test budget or timeout');process.exit(2);
+}
 const git=(...p)=>{const r=spawnSync('git',p,{cwd:root,encoding:'utf8',timeout:15000});if(r.status!==0)throw Error('GIT_FAILED: '+p.join(' ')+' '+(r.stderr||'').trim());return r.stdout.trim();};
 const modules=arg('catalog')?JSON.parse(readFileSync(resolve(arg('catalog')),'utf8')):(await import('../lib/qa-master/catalog.mjs')).QA_MODULES;
 
@@ -58,7 +61,15 @@ if(arg('run')){
   results.push({test,module,result,state,durationMs:rec.durationMs,diagnosis:d});
   console.log(state.padEnd(10)+' '+test+(d?' · '+d.category+' ('+d.defectOf+')':''));
  }
- if(plan.selectedTests.length>MAX_TESTS)console.log('BLOCKED   '+(plan.selectedTests.length-MAX_TESTS)+' tests over budget --max-tests');
+ for(const {test} of plan.selectedTests.slice(queue.length)){
+  const module=owner(test);
+  const rec=record({module,feature:test,testType:'unit-integration',test,sha,branch,
+   environment:process.env.CI?'github-actions':'local',startedAt:new Date().toISOString(),durationMs:0,
+   result:'BLOCKED',cause:'TEST_BUDGET_EXCEEDED',proposal:'Run without --max-tests to execute the complete selection.'});
+  append(ledgerFile,rec);
+  results.push({test,module,result:'BLOCKED',state:'BLOCKED',durationMs:0,diagnosis:null});
+  console.log('BLOCKED    '+test+' · TEST_BUDGET_EXCEEDED');
+ }
 }
 for(const g of plan.coverageGaps)append(ledgerFile,record({module:'unassigned',feature:g.file,testType:g.required.join('+')||'unit',test:'gap:'+g.file,sha,branch,
  environment:'static',startedAt:new Date().toISOString(),durationMs:0,result:'NOT_COVERED',cause:g.reason,proposal:g.suggestion}));

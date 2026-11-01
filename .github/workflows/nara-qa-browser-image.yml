@@ -39,6 +39,8 @@ jobs:
         uses: vercel/vcr-action/login@6888f841cb0d2255ef9dab40f068cba07234ef47 # v1
         with:
           team: team_PKeGpyEciQp8ytan7ib1AMtJ
+          audience: https://github.com/Garciloga
+          policy: pol_2e8c3003-1d9d-4f1b-a80b-e1deca3ed67d
       - name: Build QA-only Chromium and push immutable commit tag
         id: publish
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6

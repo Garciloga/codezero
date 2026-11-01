@@ -51,7 +51,7 @@ jobs:
           elif [ "${{ github.event_name }}" = "schedule" ]; then BASE="HEAD~20";
           elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_name }}" = "main" ]; then BASE="${{ github.event.before }}";
           else BASE="${{ inputs.base || 'origin/main' }}"; fi
-          node scripts/qa-master-impact.mjs --base="$BASE" --head=HEAD --run --max-tests=120
+          node scripts/qa-master-impact.mjs --base="$BASE" --head=HEAD --run
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat reports/qa-master/impact-summary.md >> "$GITHUB_STEP_SUMMARY"
       - name: Upload sanitized evidence
@@ -65,6 +65,6 @@ jobs:
             reports/qa-master/ledger.jsonl
             reports/qa-master/route-inventory.json
           retention-days: 30
-      - name: Fail on FAIL/REGRESSION (BLOCKED is reported, never PASS)
-        if: steps.impact.outputs.code == '1'
+      - name: Fail on FAIL, REGRESSION or BLOCKED
+        if: steps.impact.outputs.code != '0'
         run: exit 1

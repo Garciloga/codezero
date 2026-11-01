@@ -8,6 +8,14 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // Explicit Growth Suite candidate schemas. Reuse existing learning retention;
+ // classification does not assert these migrations were installed remotely.
+ {match:/^public\.suite_(mentor_preferences|academy_read_progress)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.suite_(growth_checkins|career_targets)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.suite_(one_on_ones|enterprise_projects|growth_amendments|mentoring_sessions)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.suite_training_campaigns$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.suite_training_campaign_results$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.company}},
+ {match:/^public\.suite_enterprise_project_events$/,c:{domain:'learning',pii:'sensitive',role:'log',retention:R.company}},
  // Prepared Prisma relations added after the production snapshot. This is a
  // classification of candidate schemas, not a claim of remote installation.
  {match:/^public\.detroid_(evaluation_journals|team_assignments|team_assignment_seats|editorial_scenarios|company_library)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},

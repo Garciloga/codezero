@@ -1,6 +1,18 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {loadTs} from './helpers/load-typescript.mjs';
 const dc=loadTs('lib/data-contract.ts'),cc=loadTs('lib/command-center.ts');
 const snap=JSON.parse(fs.readFileSync('docs/data/production-permissions-20261022.json','utf8'));
+
+test('Growth Suite classifies personal journals and protected history explicitly',()=>{
+ for(const table of ['growth_checkins','career_targets','one_on_ones','enterprise_projects','growth_amendments','mentoring_sessions','enterprise_project_events']){
+  const c=dc.classify('public.suite_'+table);assert.equal(c.pii,'sensitive');assert.ok(c.owner&&c.retention);
+ }
+ for(const table of ['mentor_preferences','academy_read_progress','training_campaigns','training_campaign_results'])assert.equal(dc.classify('public.suite_'+table).pii,'personal');
+ for(const table of ['enterprise_project_events','training_campaign_results']){
+  assert.equal(dc.classify('public.suite_'+table).role,'log');
+  assert.ok(dc.permissionFindings({['public.suite_'+table]:{kind:'table',rls:true,policies:1,anon_select:false,auth_select:true,auth_write:true,client_write_scope:'own_rows'}}).some(f=>f.code==='CLIENT_WRITE_ON_PROTECTED'));
+ }
+ assert.equal(dc.classify('public.suite_unknown_future_table'),null);
+});
 test('every production relation is classified with owner, data level, role and retention',()=>{for(const name of Object.keys(snap.relations)){const c=dc.classify(name);assert.ok(c,name);assert.ok(c.owner&&c.retention&&c.domain&&c.pii&&c.role,name);}});
 test('no critical findings: RLS everywhere, nothing exposed without session, no client writes on protected data',()=>{assert.deepEqual(dc.permissionFindings(snap.relations).filter(f=>f.level==='critical'),[]);});
 test('every table in the snapshot has RLS enabled',()=>{for(const [n,p] of Object.entries(snap.relations))if(p.kind==='table')assert.equal(p.rls,true,n);});
