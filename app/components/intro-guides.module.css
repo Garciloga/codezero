@@ -1,0 +1,45 @@
+.desktopLinks{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%;min-width:0;padding:4px 0 12px;color:var(--vivo-text)}
+.desktopCaption{font:700 .77rem/1.4 var(--font-ui,system-ui);color:var(--vivo-muted);margin-inline-end:4px}
+.desktopLink{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;max-width:100%;padding:7px 12px;
+ border-radius:999px;border:1px solid color-mix(in srgb,var(--vivo-text) 18%,transparent);
+ background:color-mix(in srgb,var(--vivo-surface) 78%,transparent);color:var(--vivo-text);text-decoration:none;
+ font:650 .82rem/1.35 var(--font-ui,system-ui);letter-spacing:normal}
+.desktopLink span{min-width:0;white-space:normal;overflow-wrap:break-word}
+.desktopLink svg{flex:0 0 auto}
+.menuSection{display:none;min-width:0}
+.menuTitle{margin:0 0 7px;color:var(--vivo-sidebar-muted,#cbdfd5);font:700 .76rem/1.4 var(--font-ui,system-ui);letter-spacing:.02em}
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .menuLink{
+ box-sizing:border-box;display:grid;grid-template-columns:20px minmax(0,1fr) 16px;align-items:center;gap:10px;
+ width:100%;min-width:0;min-height:46px;margin:4px 0;padding:10px 12px;
+ border:1px solid color-mix(in srgb,#fff 20%,transparent);border-radius:12px;
+ background:color-mix(in srgb,#fff 7%,transparent);color:var(--vivo-sidebar-text,#fff);
+ text-align:left;text-decoration:none;font:650 .85rem/1.35 var(--font-ui,system-ui);letter-spacing:normal
+}
+.menuLink span{min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal}
+.menuLink svg{flex:none;color:inherit}
+.finish{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
+ margin-block:20px;padding:clamp(16px,3vw,24px);border-radius:17px;
+ border:1px solid color-mix(in srgb,var(--vivo-primary) 28%,transparent);
+ background:color-mix(in srgb,var(--vivo-surface) 92%,transparent);color:var(--vivo-text)}
+.finishCopy{min-width:min(100%,240px);flex:1 1 260px}
+.finishCopy strong{display:block;margin:0;font:750 1rem/1.4 var(--font-ui,system-ui);color:var(--vivo-text)}
+.finishCopy p{font:400 .89rem/1.5 var(--font-ui,system-ui);color:var(--vivo-muted);margin:6px 0 0}
+.finishButton,.undo{box-sizing:border-box;min-height:44px;max-width:100%;padding:10px 15px;border-radius:12px;
+ font:700 .9rem/1.35 var(--font-ui,system-ui);cursor:pointer;white-space:normal;text-wrap:balance}
+.finishButton{background:var(--vivo-primary);color:var(--user-accent-foreground,#fff);border:1px solid var(--vivo-primary)}
+.undo{background:var(--vivo-surface);color:var(--vivo-text);border:1px solid color-mix(in srgb,var(--vivo-text) 28%,transparent)}
+.error{width:100%;color:var(--vivo-text);font-size:.82rem}
+.desktopLinks :is(a):focus-visible,.menuSection a:focus-visible,.finish button:focus-visible{outline:3px solid var(--vivo-focus,#0a8563);outline-offset:2px}
+@media(max-width:900px){
+ .desktopLinks{display:none}
+ .menuSection{display:block;padding:10px 4px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb,#fff 17%,transparent)}
+ .finish{align-items:stretch}
+ .finishButton,.undo{width:100%}
+}
+@media(min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none){
+ .desktopLinks{display:none}
+ .menuSection{display:block;padding:10px 4px;margin-bottom:8px;border-bottom:1px solid color-mix(in srgb,#fff 17%,transparent)}
+ .finishButton,.undo{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.desktopLink,.menuLink,.finishButton{transition:none}}
+@media(forced-colors:active){.desktopLink,.menuLink,.finish,.finishButton,.undo{background:Canvas;color:CanvasText;border-color:CanvasText}}
