@@ -196,3 +196,20 @@
   grid-column:3!important;
  }
 }
+
+/* Standard mobile widths: logo | notices | workspace | profile/menu. */
+@media screen and (max-width:900px){
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar{
+  grid-template-columns:minmax(0,1fr) 44px 44px 48px;
+  column-gap:clamp(4px,1.5vw,8px);
+ }
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar>[data-mobile-workspace-selector="true"]{
+  display:block;grid-column:3;grid-row:1;
+ }
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation{
+  grid-column:4;grid-row:1;
+ }
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar>.vivo-logo{
+  min-width:0;max-width:100%;
+ }
+}
