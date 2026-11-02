@@ -14,6 +14,9 @@ test('Nara QA console is private to owner in sandbox preview and reports uncover
  assert.match(source,/workflowReady\(process\.env\.GARCILOGA_QA_DISPATCH_TOKEN\)/);
  assert.match(source,/registered/);
  assert.match(source,/latestWorkflowRun/);
+ assert.match(source,/runnerUnavailable/);
+ assert.match(source,/j\.runner_id===0/);
+ assert.match(source,/Infraestructura bloqueada/);
  assert.match(source,/workflow_runs/);
  assert.match(source,/head_branch/);
  assert.match(source,/sha\.slice\(0,12\)/);
