@@ -4,7 +4,10 @@ test('welcome is account-scoped device-only and cannot opt users into notificati
  const component=read('app/components/orbit-welcome-wizard.tsx');
  assert.match(component,/welcome:v3:'\+userId/);
  assert.match(component,/localStorage\.setItem/);
- assert.match(component,/setOpen\(!value\?\.completed\)/);
+ assert.match(component,/setOpen\(requested\)/);
+ assert.match(component,/createPortal\(<dialog/);
+ assert.match(component,/completed:true,goal/);
+ assert.match(read('app/components/onboarding-navigation.tsx'),/welcomePending&&/);
  assert.match(component,/Omitir por ahora/);
  assert.match(component,/href="\/profile"/);
  assert.doesNotMatch(component,/fetch\(|createAdminSupabase|subscribe|requestPermission|POST_NOTIFICATIONS/);
