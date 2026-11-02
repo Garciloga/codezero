@@ -1,12 +1,17 @@
 import 'server-only';
 import {controllablePeerTeams} from './team-peer-visibility-server';
+import {organizationView} from './organization-server';
 import type {trainingPlanContext} from './training-plans-server';
 type Context=NonNullable<Awaited<ReturnType<typeof trainingPlanContext>>>;
 /** A team leader may only see team choices within their authorized oversight scope.
  * Final recipient eligibility is always checked separately by company_course_assign RPC.
  */
 export async function companyCourseTeamOptions(context:Context,org:string){
- const scoped=await controllablePeerTeams(context,org);
+ // trainingPlanContext narrows people to label/ID pairs. Recover the full RLS-scoped
+ // organization view required by controllablePeerTeams; never fabricate a cast.
+ const fullView=await organizationView(org,['owner','admin','manager','supervisor']);
+ if(!fullView||fullView.user.id!==context.user.id)return [];
+ const scoped=await controllablePeerTeams(fullView,org);
  if(!scoped.length)return [];
  const ids=scoped.map(t=>t.id);
  // Never load unrestricted organization team names through the service client.
