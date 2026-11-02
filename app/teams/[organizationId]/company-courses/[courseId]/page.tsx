@@ -105,7 +105,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
     </form></>}
    {author&&<p className="muted">Esperando aprobación de otro administrador.</p>}
   </section>}
-  {course.status==='published'&&<section className="card"><h2>Contenido del curso</h2>
+  {['published','in_review','changes_requested'].includes(course.status)&&<section className="card"><h2>Contenido del curso</h2>
    {learning&&<p>Mi avance de lectura: <strong>{complete.size} de {content.lessons.length} lecciones · {progress}%</strong><progress value={complete.size} max={content.lessons.length||1} style={{width:'100%'}}/></p>}
    <ol>{content.lessons.map((lesson,i)=><li key={i} style={{marginBottom:20}}>
     <strong>{lesson.title}</strong> · {lesson.minutes} min
