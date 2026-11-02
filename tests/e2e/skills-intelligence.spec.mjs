@@ -43,7 +43,7 @@ test.describe('Eight connected opportunities · anonymous public UX',()=>{
  });
  test('public trust center links to actual policies and disclaimers',async({page})=>{
   await page.goto('/confianza');
-  await expect(page.getByRole('heading',{name:/Confianza y transparencia|Trust and transparency/i}).first()).toBeVisible();
+  await expect(page.getByRole('heading',{level:1,name:/Aprender con evidencia requiere claridad sobre los datos/i})).toBeVisible();
   for(const href of ['/privacy','/terms','/refunds','/contact'])await expect(page.locator('a[href="'+href+'"]').first()).toBeVisible();
  });
 });
