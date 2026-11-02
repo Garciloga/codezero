@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "name": "Fábrica de Willy",
+  "repository": "Garciloga/codezero",
+  "branch": "incubator/fabrica-de-willy-20261102",
+  "baseBranch": "main",
+  "policy": {
+    "draftOnly": true,
+    "allowMergeToMain": false,
+    "allowProductionDeploy": false,
+    "promoteByIndependentPR": true
+  },
+  "entries": [
+    {
+      "id": "NARA_QA_AUTONOMOUS_LAB",
+      "name": "Nara QA — laboratorio de certificación E2E autónomo",
+      "category": "quality-engineering",
+      "status": "QA_BLOCKED",
+      "ownerPR": 385,
+      "ownerPRTitle": "Nara QA: E2E aislado, regresión completa y pruebas de proveedores",
+      "sourceBranch": "feat/nara-qa-master-modular-certification-20261031",
+      "importedSnapshotSha": "301ba5f4f10cb02d7c99b0db1fada28815e5b230",
+      "incorporatedAs": "git-branch-content-snapshot",
+      "implementationInFactory": true,
+      "currentLimitations": [
+        "GitHub Actions jobs failed before any runner was assigned; browser E2E not executed on latest QA SHA",
+        "Critical journeys catalogued but full end-to-end evidence incomplete",
+        "Autonomous runner without GitHub Actions not implemented",
+        "All changes after imported SHA require explicit resynchronization from PR #385"
+      ],
+      "releaseCriteria": [
+        "QA-only runner and scoped credentials validated",
+        "Real browser E2E for approved critical journeys",
+        "Tenant/role isolation and destructive write safeguards",
+        "Idempotent fixture teardown and verified cleanup",
+        "Reproducible evidence on immutable QA deployment and exact commit SHA",
+        "Separate extraction PR reviewed and approved"
+      ],
+      "notes": "Do not equate PREVIEW READY or unit/contract PASS with full E2E certification."
+    }
+  ]
+}
