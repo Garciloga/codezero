@@ -22,6 +22,7 @@ import NotificationBell from './notification-bell';
 import PageMotion from './page-motion';
 import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
+import {IntroMobileMenu} from './intro-guides';
 import SignOutButton from "./signout-button";
 import NavigationSearch from "./navigation-search";
 const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
@@ -291,6 +292,7 @@ export default function VivoShell({
               }
             }}>
               <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
+              {userId&&<IntroMobileMenu userId={userId}/>}
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
                   setDesktopCompact(false);
