@@ -26,6 +26,8 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  const s=await workspaceUser();if(!s)redirect('/login');if(s.profile?.status!=='active')notFound();
  const {data:membership}=await s.supabase.from('organization_memberships').select('role').eq('organization_id',org).eq('user_id',s.user.id).eq('active',true).maybeSingle();
  if(!membership)notFound();
+ const activeCompany=await s.supabase.from('organizations').select('id').eq('id',org).eq('active',true).maybeSingle();
+ if(activeCompany.error||!activeCompany.data)notFound();
  const admin=createAdminSupabase();
  const {data:course,error}=await admin.from('company_authored_courses')
   .select('id,created_by,organization_id,status,review_note,content,published_at')
@@ -53,6 +55,11 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    Promise.resolve({data:[],error:null})
  ]);
  if(teamQuery.error||assignmentQuery.error||readQuery.error)throw Error('COMPANY_COURSE_READ_FAILED');
+ const managedIds=(assignmentQuery.data??[]).map(a=>a.id);
+ const managedReadQuery=managedIds.length?await admin.from('company_course_lesson_reads').select('assignment_id,lesson_index').in('assignment_id',managedIds).limit(7000):{data:[],error:null};
+ if(managedReadQuery.error)throw Error('COMPANY_COURSE_PROGRESS_UNAVAILABLE');
+ const managedCounts=new Map<string,number>();
+ for(const row of managedReadQuery.data??[])managedCounts.set(row.assignment_id,(managedCounts.get(row.assignment_id)??0)+1);
  const complete=new Set((readQuery.data??[]).map(r=>r.lesson_index));
  const progress=content.lessons.length?Math.round(complete.size*100/content.lessons.length):0;
  const q=await searchParams;
@@ -124,7 +131,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    </form>
    <h3>Asignaciones visibles · {(assignmentQuery.data??[]).length}</h3>
    {(assignmentQuery.data??[]).length?<ul>{(assignmentQuery.data??[]).map(a=><li key={a.id}>
-    {teamContext?.names.get(a.user_id)??'Colaborador'} · fecha objetivo {new Date(a.due_at).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}
+    {teamContext?.names.get(a.user_id)??'Colaborador'} · {managedCounts.get(a.id)??0} de {content.lessons.length} lecciones leídas · fecha objetivo {new Date(a.due_at).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}
     <form method="post" action="/api/teams/company-courses" style={{display:'inline'}}>
      <input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={a.id}/>
      <button className="btn secondary">Retirar</button>
