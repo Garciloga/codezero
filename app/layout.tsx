@@ -61,6 +61,7 @@ import "./android-header-shell-rescue-20261030.css";
 import "./android-visual-stability-20261101.css";
 import "./mobile-orientation-fix-20261102.css";
 import "./public-premium-asymmetric-menu-20261102.css";
+import "./mobile-typography-fit-20261102.css";
 import SupportLauncher from './components/support-launcher';
 import {supportContact} from '../lib/support-contact.mjs';
 import PlatformUsage from './components/platform-usage';
