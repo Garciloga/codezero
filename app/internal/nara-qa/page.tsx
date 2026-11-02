@@ -40,7 +40,23 @@ async function latestWorkflowRun(token:string|undefined){
      run?.head_branch!=='feat/nara-qa-master-modular-certification-20261031')return null;
   const status=['queued','requested','waiting','in_progress','completed'].includes(run.status)?run.status:'unknown';
   const conclusion=['success','failure','cancelled','skipped','timed_out','action_required','neutral'].includes(run.conclusion)?run.conclusion:null;
-  return {id:run.id,status,conclusion,sha:run.head_sha,
+  let runnerUnavailable=false;
+  if(status==='completed'&&conclusion==='failure'){
+   try{
+    const jobsResponse=await fetch('https://api.github.com/repos/Garciloga/codezero/actions/runs/'+run.id+'/jobs?per_page=20',{
+     headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+     cache:'no-store',signal:AbortSignal.timeout(8000)
+    });
+    if(jobsResponse.ok){
+     const jobs=(await jobsResponse.json())?.jobs;
+     // Failure without a single provisioned runner is infrastructure evidence,
+     // not a functional application test failure. Do not guess its root cause.
+     runnerUnavailable=Array.isArray(jobs)&&jobs.length>0&&jobs.every((j:{conclusion:string;runner_id:number;steps:unknown[]})=>
+      j.conclusion==='failure'&&j.runner_id===0&&Array.isArray(j.steps)&&j.steps.length===0);
+    }
+   }catch{/* Keep the ordinary failure status when job detail is unavailable. */}
+  }
+  return {id:run.id,status,conclusion,sha:run.head_sha,runnerUnavailable,
    url:'https://github.com/Garciloga/codezero/actions/runs/'+run.id};
  }catch{return null;}
 }
@@ -111,6 +127,7 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
    {!configured&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
    {configured&&!registered&&<p role="status">El workflow aún no aparece habilitado en la rama principal de GitHub o no puede verificarse. El botón se mantiene bloqueado: el PR #385 sigue aislado y no se fusionará solo para activarlo.</p>}
    {latestRun&&<p role="status">Última ejecución GitHub: <strong>{latestRun.conclusion??latestRun.status}</strong> · SHA <code>{latestRun.sha.slice(0,12)}</code>. <a href={latestRun.url} target="_blank" rel="noopener noreferrer">Ver ejecución y evidencias</a>. Incluso una ejecución correcta requiere revisión de certificación por módulo.</p>}
+   {latestRun?.runnerUnavailable&&<p role="alert">Infraestructura bloqueada: GitHub no asignó un runner y ninguna prueba E2E llegó a iniciarse. Revisar presupuesto/facturación, límites y permisos de GitHub Actions. No clasificar esta ejecución como error de Garciloga.</p>}
    <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>
   </section>
   <section className="card"><h2>Módulos catalogados ({modules.length})</h2>
