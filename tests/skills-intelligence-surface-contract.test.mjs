@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 const get=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('public demo uses the real Prisma public component',()=>{
  assert.match(get('app/(public)/experiencia/page.tsx'),/PublicPrismaTree/);
- assert.match(get('app/(public)/experiencia/page.tsx'),/Demo|Demostración|ilustrativ/);
+ assert.match(get('app/(public)/experiencia/page.tsx'),/Demostración|fictici|ilustraci[oó]n/i);
 });
 test('team actions require existing organization role-checked report reader',()=>{
  const source=get('app/teams/[organizationId]/insights/page.tsx');
