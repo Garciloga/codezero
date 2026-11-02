@@ -93,7 +93,10 @@ export default async function FinanzasDireccion(){
     <p>Equivalente mensual recurrente en MXN: <b>{partial||providers.unknownFX>0||providers.variableCount>0?'Incompleto':cents(providers.monthlyEquivalentCents)}</b></p>
     <p className="muted">Esta normalización mensual es una referencia de costos, NO el importe pagado este mes. Contratos por consumo y conversiones sin tipo de cambio impiden un total completo.</p>
     {(providers.unknownFX>0||providers.unknownDates>0||providers.variableCount>0)&&<p role="alert">Datos pendientes: {providers.unknownFX} sin tipo de cambio, {providers.unknownDates} sin vencimiento, {providers.variableCount} por consumo.</p>}
-    <Link className="btn secondary" href="/internal/finance/finops">Revisar proveedores</Link>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+     <Link className="btn" href="/admin/direccion/finanzas/presupuestos">Presupuestos por proveedor</Link>
+     <Link className="btn secondary" href="/internal/finance/finops">Revisar proveedores</Link>
+    </div>
    </article>
    <article className="card">
     <h2>Renovaciones próximas y vencidas</h2>
