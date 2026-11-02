@@ -11,6 +11,7 @@ import {join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pathToFileURL} from 'node:url';
 import {QA_MODULES} from '../lib/qa-master/catalog.mjs';
+import {MODULE_PATHS} from '../lib/qa-master/impact.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 
@@ -36,6 +37,51 @@ export function scanNextPages(appDir){
  walk(appDir);
  return found.sort((a,b)=>a.path.localeCompare(b.path)||a.source.localeCompare(b.source));
 }
+
+/**
+ * Enumerate Next.js route handlers and explicit HTTP methods, including
+ * API-only additions. This is source coverage inventory, never a live E2E test.
+ */
+export function scanNextHandlers(appDir){
+ const found=[];
+ const methodsPattern=/export\s+(?:async\s+)?function\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b|export\s+(?:const|let)\s+(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\b/g;
+ function walk(dir,parts=[]){
+  let items;
+  try{items=readdirSync(dir,{withFileTypes:true});}catch{return;}
+  for(const ent of items){
+   if(ent.isSymbolicLink())continue;
+   if(ent.isDirectory()){
+    if(ent.name.startsWith('@')||ent.name==='_private')continue;
+    walk(join(dir,ent.name),[...parts,ent.name]);
+    continue;
+   }
+   if(!ent.isFile()||!/^route\.(?:ts|js|tsx|jsx)$/.test(ent.name))continue;
+   const source=relative(appDir,join(dir,ent.name)).split(sep).join('/');
+   const segments=parts.filter(part=>!(/^\(.*\)$/.test(part))).map(part=>/^\[.+\]$/.test(part)?'*':part);
+   const path='/'+segments.join('/');
+   const content=readFileSync(join(dir,ent.name),'utf8');
+   const methods=[...new Set([...content.matchAll(methodsPattern)].map(m=>m[1]||m[2]))];
+   for(const method of methods.length?methods:['UNKNOWN'])
+    found.push({path,source,method});
+  }
+ }
+ walk(appDir);
+ return found.sort((a,b)=>a.path.localeCompare(b.path)||a.method.localeCompare(b.method)||a.source.localeCompare(b.source));
+}
+export function buildHandlerInventory(handlers,modules){
+ const entries=handlers.map(h=>{
+  const repositoryPath='app/'+h.source;
+  const moduleOwners=Object.entries(MODULE_PATHS)
+   .filter(([id,patterns])=>modules.some(m=>m.id===id)&&patterns.some(r=>r.test(repositoryPath)))
+   .map(([id])=>id).sort();
+  return {...h,moduleOwners,status:'NOT_COVERED',reason:moduleOwners.length?
+   'HANDLER_REQUIRES_AUTH_NEGATIVE_PERSISTENCE_AND_E2E_PROOF':'NO_MODULE_OWNS_HANDLER'};
+ });
+ return {kind:'discovered-http-handlers-not-certification',httpUnits:entries.length,
+  unownedUnits:entries.filter(e=>!e.moduleOwners.length).length,
+  browserE2ECertified:false,productionAuthorized:false,handlers:entries};
+}
+
 const normalizeJourney=path=>path.split(/[?#]/)[0].replace(/\{orgA\}/g,'*').replace(/\/+/g,'/').replace(/\/$/,'')||'/';
 export function buildInventory(pages,modules,baseline=[]){
  const oldSources=new Set(baseline.map(x=>x.source));
@@ -67,6 +113,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
  if(baseline.schemaVersion!==1||baseline.kind!=='reviewed-route-baseline-not-certification'||
     !Array.isArray(baseline.routes)||baseline.routeCount!==baseline.routes.length)throw Error('QA_ROUTE_BASELINE_INVALID');
  const result=buildInventory(scanNextPages(join(root,'app')),QA_MODULES,baseline.routes);
+ result.httpHandlers=buildHandlerInventory(scanNextHandlers(join(root,'app')),QA_MODULES);
  result.baselineSourceSha=baseline.sourceSha;
  result.generatedAt=new Date().toISOString();
  const dir=join(root,'reports','qa-master');
@@ -77,6 +124,8 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   ' · needs_qa_review='+result.unmappedRoutes+
   ' · newly_added='+result.newRoutes+
   ' · new_without_qa_plan='+result.unplannedNewRoutes+
+  ' · http_units_not_certified='+result.httpHandlers.httpUnits+
+  ' · unowned_http_units='+result.httpHandlers.unownedUnits+
   ' · evidence=reports/qa-master/route-inventory.json');
  // An unmapped route is an explicit QA debt, never a fabricated PASS.
 }
