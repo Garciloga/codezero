@@ -1,13 +1,13 @@
 name: Nara QA · full regression
 on:
   push:
-    branches: [feat/nara-qa-master-modular-certification-20261031]
+    branches: [incubator/fabrica-de-willy-20261102]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
-    if: github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[nara-qa-full]'))
+    if: github.ref == 'refs/heads/incubator/fabrica-de-willy-20261102' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[nara-qa-full]'))
     runs-on: ubuntu-latest
     concurrency:
       group: nara-qa-full-${{ github.ref }}

@@ -5,7 +5,7 @@ name: Nara QA · impacto y regresión
 on:
   pull_request:
   push:
-    branches: [main, feat/nara-qa-master-modular-certification-20261031]
+    branches: [main, incubator/fabrica-de-willy-20261102]
   schedule:
     - cron: '17 6 * * 1-5'
   workflow_dispatch:

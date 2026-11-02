@@ -29,7 +29,7 @@ async function latestWorkflowRun(token:string|undefined){
  if(!token)return null;
  // Display only metadata. A successful runner is not an E2E certification.
  try{
-  const response=await fetch('https://api.github.com/repos/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml/runs?branch=feat%2Fnara-qa-master-modular-certification-20261031&per_page=1',{
+  const response=await fetch('https://api.github.com/repos/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml/runs?branch=incubator%2Ffabrica-de-willy-20261102&per_page=1',{
    headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
    cache:'no-store',signal:AbortSignal.timeout(8000)
   });
@@ -37,7 +37,7 @@ async function latestWorkflowRun(token:string|undefined){
   const body=await response.json(),run=body?.workflow_runs?.[0];
   if(!Number.isSafeInteger(run?.id)||run.id<=0||
      !/^[a-f0-9]{40}$/i.test(run?.head_sha??'')||
-     run?.head_branch!=='feat/nara-qa-master-modular-certification-20261031')return null;
+     run?.head_branch!=='incubator/fabrica-de-willy-20261102')return null;
   const status=['queued','requested','waiting','in_progress','completed'].includes(run.status)?run.status:'unknown';
   const conclusion=['success','failure','cancelled','skipped','timed_out','action_required','neutral'].includes(run.conclusion)?run.conclusion:null;
   let runnerUnavailable=false;
@@ -125,7 +125,7 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
     <button className="btn" type="submit" disabled={!ready}>Ejecutar pruebas QA · todos los módulos</button>
    </form>
    {!configured&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
-   {configured&&!registered&&<p role="status">El workflow aún no aparece habilitado en la rama principal de GitHub o no puede verificarse. El botón se mantiene bloqueado: el PR #385 sigue aislado y no se fusionará solo para activarlo.</p>}
+   {configured&&!registered&&<p role="status">El workflow aún no aparece habilitado en la rama principal de GitHub o no puede verificarse. El botón se mantiene bloqueado: el PR #423 Fábrica de Willy sigue aislado y no se fusionará solo para activarlo.</p>}
    {latestRun&&<p role="status">Última ejecución GitHub: <strong>{latestRun.conclusion??latestRun.status}</strong> · SHA <code>{latestRun.sha.slice(0,12)}</code>. <a href={latestRun.url} target="_blank" rel="noopener noreferrer">Ver ejecución y evidencias</a>. Incluso una ejecución correcta requiere revisión de certificación por módulo.</p>}
    {latestRun?.runnerUnavailable&&<p role="alert">Infraestructura bloqueada: GitHub no asignó un runner y ninguna prueba E2E llegó a iniciarse. Revisar presupuesto/facturación, límites y permisos de GitHub Actions. No clasificar esta ejecución como error de Garciloga.</p>}
    <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>

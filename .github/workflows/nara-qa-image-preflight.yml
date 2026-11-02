@@ -4,7 +4,7 @@ name: Nara QA · Imagen Chromium local verificada
 
 on:
   push:
-    branches: [feat/nara-qa-master-modular-certification-20261031]
+    branches: [incubator/fabrica-de-willy-20261102]
     paths:
       - qa/browser/Dockerfile
       - .github/workflows/nara-qa-image-preflight.yml
@@ -21,7 +21,7 @@ jobs:
   browser-image-build:
     if: >-
       github.repository == 'Garciloga/codezero' &&
-      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+      github.ref == 'refs/heads/incubator/fabrica-de-willy-20261102'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

@@ -10,7 +10,7 @@ if(e.GARCILOGA_QA_BROWSER_AUTORUN!=='1'){
  console.log('NARA_QA_AUTONOMOUS_BROWSER SKIPPED · QA-only opt-in disabled');
  process.exit(0);
 }
-const branch='feat/nara-qa-master-modular-certification-20261031';
+const branch='incubator/fabrica-de-willy-20261102';
 const guarded=e.VERCEL_ENV==='preview'&&e.VERCEL_GIT_COMMIT_REF===branch&&
  e.CODEZERO_ENVIRONMENT==='sandbox'&&
  e.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'&&

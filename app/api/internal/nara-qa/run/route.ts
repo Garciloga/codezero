@@ -4,7 +4,7 @@ import {requireOwner} from '../../../../../lib/admin';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-const QA_BRANCH='feat/nara-qa-master-modular-certification-20261031';
+const QA_BRANCH='incubator/fabrica-de-willy-20261102';
 function next(request:Request,run:'requested'|'unavailable'){
  const url=new URL('/internal/nara-qa',request.url);url.searchParams.set('run',run);
  return NextResponse.redirect(url,{status:303,headers:{'Cache-Control':'private, no-store'}});

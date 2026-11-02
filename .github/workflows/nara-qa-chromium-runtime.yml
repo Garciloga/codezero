@@ -4,7 +4,7 @@ name: Nara QA · Chromium real en GitHub Actions
 
 on:
   push:
-    branches: [feat/nara-qa-master-modular-certification-20261031]
+    branches: [incubator/fabrica-de-willy-20261102]
     paths:
       - .github/workflows/nara-qa-chromium-runtime.yml
       - scripts/qa-master-browser-runtime-check.mjs
@@ -23,7 +23,7 @@ jobs:
   verify-browser-runtime:
     if: >-
       github.repository == 'Garciloga/codezero' &&
-      github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+      github.ref == 'refs/heads/incubator/fabrica-de-willy-20261102'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,7 +1,7 @@
 name: Nara QA · isolated Android device APK
 on:
   push:
-    branches: [feat/nara-qa-master-modular-certification-20261031]
+    branches: [incubator/fabrica-de-willy-20261102]
     paths: [mobile/android/**, .github/workflows/nara-qa-android-device.yml]
   workflow_dispatch:
 permissions:
@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   isolated-apk:
-    if: github.repository == 'Garciloga/codezero' && github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'
+    if: github.repository == 'Garciloga/codezero' && github.ref == 'refs/heads/incubator/fabrica-de-willy-20261102'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
