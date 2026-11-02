@@ -24,11 +24,33 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <section className="grid grid4">
    <div className="card"><span className="muted">Pronóstico ponderado</span><div className="stat">{formatMxn(pipeline.weightedCents)}</div><small className="muted">Estimación, no ingreso.</small></div>
-   <div className="card"><span className="muted">Ventas cerradas este mes</span><div className="stat">{formatMxn(pipeline.wonThisMonthCents)}</div></div>
+   <div className="card"><span className="muted">Valor esperado de ventas cerradas este mes</span><div className="stat">{formatMxn(pipeline.wonThisMonthCents)}</div></div>
    <div className="card"><span className="muted">Tasa de cierre</span><div className="stat">{pipeline.winRate==null?'—':Math.round(pipeline.winRate*100)+' %'}</div></div>
    <div className="card"><span className="muted">Seguimientos vencidos</span><div className="stat">{pipeline.overdue}</div></div>
   </section>
-  <section className="card"><h2>Embudo</h2><p>{CRM_STAGES.map(s=><Link prefetch={false} key={s} className="pill" href={`/admin/crm?stage=${s}`} style={{marginRight:8}}>{CRM_STAGE_LABELS[s]}: {pipeline.byStage[s].count}</Link>)} <Link prefetch={false} href="/admin/crm">Ver todo</Link></p></section>
+  <section className="card"><h2>Embudo comercial</h2>
+  <p className="muted">Tablero de seguimiento. Los importes representan oportunidades estimadas, nunca cobros recibidos.</p>
+  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))',gap:12,alignItems:'start'}}>
+   {CRM_STAGES.map(s=><div key={s} className="card" style={{padding:12,minWidth:0}}>
+    <h3 style={{fontSize:'1rem'}}>{CRM_STAGE_LABELS[s]}</h3>
+    <div className="stat">{pipeline.byStage[s].count}</div>
+    <small className="muted">{formatMxn(pipeline.byStage[s].cents)} estimados</small>
+    <div style={{display:'grid',gap:7,margin:'12px 0'}}>
+     {rows.filter(a=>a.stage===s).slice(0,3).map(a=><a key={a.id} style={{overflowWrap:'anywhere'}} href={'#account-'+a.id} translate="no">{a.name}</a>)}
+     {pipeline.byStage[s].count>3&&<small className="muted">Y {pipeline.byStage[s].count-3} más</small>}
+    </div>
+    <Link prefetch={false} className="btn secondary" href={`/admin/crm?stage=${s}`}>Ver etapa</Link>
+   </div>)}
+  </div>
+  <p><Link prefetch={false} href="/admin/crm">Ver todas las oportunidades</Link></p>
+ </section>
+ <section className="card"><h2>Seguimientos vencidos</h2>
+  <p className="muted">Oportunidades abiertas que necesitan atención. Se ordenan por fecha pendiente más antigua.</p>
+  {rows.filter(a=>!['won','lost'].includes(a.stage)&&a.next_step_at&&Date.parse(a.next_step_at)<Date.now())
+   .sort((a,b)=>Date.parse(a.next_step_at!)-Date.parse(b.next_step_at!)).slice(0,8).map(a=>
+   <p key={a.id}><a href={'#account-'+a.id} translate="no">{a.name}</a> · {a.next_step_at?.slice(0,10)} · {a.next_step||'Definir siguiente paso'}</p>)}
+  {!pipeline.overdue&&<p className="muted">Sin seguimientos vencidos.</p>}
+ </section>
   <section className="card"><h2>Alertas de retención abiertas</h2>{alerts.data?.length?<ul>{alerts.data.map(a=><li key={a.id}><strong>{ALERT_LABELS[a.kind as AlertKind]}</strong> · <span translate="no">{target(a)}</span> · <span className="pill">{a.severity==='critical'?'Crítica':a.severity==='warning'?'Atención':'Informativa'}</span> <form action="/api/admin/crm" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="resolve_alert"/><input type="hidden" name="alert_id" value={a.id}/><button className="btn secondary">Marcar atendida</button></form></li>)}</ul>:<p className="muted">Sin alertas abiertas. El cálculo corre una vez al día.</p>}</section>
   <section className="card"><h2>Nuevo prospecto</h2><form action="/api/admin/crm" method="post" className="grid grid2"><input type="hidden" name="action" value="create"/>
    <label>Empresa o persona<input name="name" required minLength={2} maxLength={160}/></label>
@@ -38,7 +60,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
    <label>Valor mensual estimado (MXN)<input name="expected_mxn" inputMode="decimal" maxLength={12}/></label><label>Próximo paso<input name="next_step" maxLength={300}/></label>
    <label>Fecha del próximo paso<input name="next_step_at" type="date"/></label><div><button className="btn">Guardar prospecto</button></div>
   </form></section>
-  {shown.map(r=><section className="card" key={r.id}>
+  {shown.map(r=><section className="card" id={'account-'+r.id} key={r.id}>
    <h2 translate="no">{r.name}</h2>
    <p><span className="pill">{CRM_STAGE_LABELS[r.stage]}</span> · {CRM_SOURCE_LABELS[r.source as keyof typeof CRM_SOURCE_LABELS]??r.source} · {r.expected_seats??'—'} asientos · {formatMxn(r.expected_mxn_cents)} al mes{r.lost_reason&&<> · Motivo: {CRM_LOST_LABELS[r.lost_reason as keyof typeof CRM_LOST_LABELS]}</>}{r.organization_id&&<> · Cliente: <span translate="no">{companyName(r.organization_id)}</span></>}</p>
    {r.crm_contacts.map((c,i)=><p key={i} className="muted" translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>)}
