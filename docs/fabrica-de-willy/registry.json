@@ -8,7 +8,9 @@
     "draftOnly": true,
     "allowMergeToMain": false,
     "allowProductionDeploy": false,
-    "promoteByIndependentPR": true
+    "promoteByIndependentPR": true,
+    "singleActiveDevelopmentPR": 423,
+    "legacyPRClosedForDuplicate": true
   },
   "entries": [
     {
@@ -16,9 +18,9 @@
       "name": "Nara QA — laboratorio de certificación E2E autónomo",
       "category": "quality-engineering",
       "status": "QA_BLOCKED",
-      "ownerPR": 385,
-      "ownerPRTitle": "Nara QA: E2E aislado, regresión completa y pruebas de proveedores",
-      "sourceBranch": "feat/nara-qa-master-modular-certification-20261031",
+      "ownerPR": 423,
+      "ownerPRTitle": "Fábrica de Willy",
+      "sourceBranch": "incubator/fabrica-de-willy-20261102",
       "importedSnapshotSha": "301ba5f4f10cb02d7c99b0db1fada28815e5b230",
       "incorporatedAs": "git-branch-content-snapshot",
       "implementationInFactory": true,
@@ -26,7 +28,7 @@
         "GitHub Actions jobs failed before any runner was assigned; browser E2E not executed on latest QA SHA",
         "Critical journeys catalogued but full end-to-end evidence incomplete",
         "Autonomous runner without GitHub Actions not implemented",
-        "All changes after imported SHA require explicit resynchronization from PR #385"
+        "QA Preview, branch-scoped secrets, and historical hard-coded QA host guards need verified migration before stateful E2E"
       ],
       "releaseCriteria": [
         "QA-only runner and scoped credentials validated",
@@ -36,7 +38,9 @@
         "Reproducible evidence on immutable QA deployment and exact commit SHA",
         "Separate extraction PR reviewed and approved"
       ],
-      "notes": "Do not equate PREVIEW READY or unit/contract PASS with full E2E certification."
+      "notes": "Single active PR #423. Old PR #385 closed without merge. Not certified and not authorized for production.",
+      "legacyClosedPR": 385,
+      "sourceBranchHistorical": "feat/nara-qa-master-modular-certification-20261031"
     }
   ]
 }
