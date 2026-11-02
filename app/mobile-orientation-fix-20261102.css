@@ -1,0 +1,66 @@
+/* Mobile orientation pages: do not let desktop editorial typography overflow cards. */
+.garciloga-orientation-page,
+.garciloga-orientation-page > *,
+.garciloga-orientation-page .editorial-hero,
+.garciloga-orientation-page .editorial-hero > * {box-sizing:border-box;min-width:0;max-width:100%}
+.garciloga-orientation-page .editorial-hero {width:100%;overflow:hidden}
+.garciloga-orientation-page .editorial-hero :is(h1,p,.pill) {
+ min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;white-space:normal;
+}
+html[data-design="vivo"] .garciloga-orientation-page .editorial-hero h1 {
+ color:#f7fff9!important;-webkit-text-fill-color:#f7fff9!important;
+ font-size:clamp(1.85rem,3.6vw,3.15rem)!important;line-height:1.16!important;
+ letter-spacing:-.025em;text-wrap:pretty;
+}
+html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .editorial-lead {
+ color:#eef9f2!important;-webkit-text-fill-color:#eef9f2!important;
+ font-size:clamp(1rem,1.6vw,1.15rem)!important;line-height:1.6!important;
+}
+html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .pill {
+ display:inline-flex;width:fit-content;max-width:100%;padding:8px 12px;line-height:1.35;
+ white-space:normal!important;overflow-wrap:anywhere;text-align:left;
+}
+.garciloga-orientation-page .public-actions{display:flex;gap:10px;flex-wrap:wrap;max-width:100%}
+.garciloga-orientation-page .public-actions .btn {min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary{
+ background:#f8fffa!important;color:#113b2d!important;-webkit-text-fill-color:#113b2d!important;
+ border:1px solid #d5e9df!important;
+}
+html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary:focus-visible{
+ outline:3px solid #f4d59e;outline-offset:3px;
+}
+.gx-onboarding-menu{display:none}
+@media screen and (max-width:900px), screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none){
+ .inicio-page .inicio-onboarding-shortcuts{display:none!important}
+ .gx-onboarding-menu{
+  display:grid;gap:6px;min-width:0;padding:12px;margin:8px 0;
+  border:1px solid color-mix(in srgb,var(--vivo-primary,#0c6e53) 22%,transparent);
+  border-radius:16px;background:color-mix(in srgb,var(--vivo-primary,#0c6e53) 7%,var(--vivo-surface,#fff));
+ }
+ .gx-onboarding-menu-heading{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;
+  color:var(--vivo-muted,#536a61);padding:4px 6px}
+ .gx-onboarding-menu a{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  min-height:44px;min-width:0;padding:10px 12px;border-radius:11px;
+  background:var(--vivo-surface,#fff);color:var(--vivo-text,#132e26);
+  font-size:.9rem;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;
+ }
+ .gx-onboarding-menu a small{font-weight:600;font-size:.7rem;opacity:.75;flex-shrink:0}
+ .gx-onboarding-menu a:focus-visible{outline:3px solid var(--vivo-primary,#0c6e53);outline-offset:2px}
+ .gx-onboarding-menu .gx-onboarding-menu-pending{background:var(--vivo-primary,#0c6e53);color:#fff}
+ .garciloga-orientation-page {width:100%;padding-inline:clamp(12px,4vw,20px)!important}
+ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero{
+  width:100%;padding:clamp(20px,5vw,28px)!important;border-radius:22px;gap:14px;
+ }
+ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero h1{
+  font-size:clamp(1.7rem,6.2vw,2.25rem)!important;line-height:1.16!important;
+ }
+ html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .editorial-lead{
+  font-size:clamp(.98rem,3.8vw,1.07rem)!important;line-height:1.56!important;
+ }
+ .garciloga-orientation-page .editorial-hero .public-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+ .garciloga-orientation-page .editorial-hero .public-actions .btn{width:100%;justify-content:center}
+}
+@media (forced-colors:active){
+ .gx-onboarding-menu,.gx-onboarding-menu a,html[data-design="vivo"] .garciloga-orientation-page .editorial-hero .public-actions .btn.secondary{border:1px solid CanvasText!important;background:Canvas!important;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}
+}
