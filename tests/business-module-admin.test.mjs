@@ -17,5 +17,5 @@ test('all per-company changes leave permanent DB audit without billing effects',
  assert.match(sql,/alter table public\.business_module_entitlement_audit enable row level security/);
  assert.match(sql,/revoke all on public\.business_module_entitlement_audit from public,anon,authenticated/);
  assert.match(action,/business_module_entitlements/);
- assert.doesNotMatch(action,/\\b(?:stripe|checkout|subscriptions)\\s*\\.|\\bcreatePayment\\s*\\(/i);
+ assert.ok(!action.includes('stripe.checkout') && !action.includes('createPayment(') && !action.includes('stripe.subscriptions'));
 });
