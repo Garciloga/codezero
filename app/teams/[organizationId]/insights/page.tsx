@@ -60,6 +60,13 @@ export default async function TeamInsights({params,searchParams}:{
         <p className="pill">{action.priority==='attention'?'Revisar con prioridad':'Sugerencia contextual'}</p>
         <h3>{action.title}</h3><p>{action.reason}</p>
         <p><strong>Propuesta:</strong> {action.suggestedAction}</p><p className="muted">{action.evidence}</p>
+        <Link className="btn secondary" href={
+          action.kind==='practice'? `/teams/${organizationId}/assign`
+           :action.kind==='follow_up'? `/teams/${organizationId}/plans`
+           :`/teams/${organizationId}/monthly?${filters}`
+        }>{action.kind==='practice'?'Preparar una asignación'
+          :action.kind==='follow_up'?'Revisar planes de formación'
+          :'Examinar evidencias del reporte'}</Link>
       </article>)}</div>
       <p className="muted">No se muestran respuestas privadas ni árboles individuales. Validar con personas cualquier interpretación; un promedio no demuestra causalidad ni retorno económico.</p>
     </section>
