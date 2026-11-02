@@ -33,3 +33,9 @@ test('entitlements enforce explicit per-organization allocation even if global r
  assert.match(acl,/grant select on public\.business_module_entitlements to authenticated/);
  assert.doesNotMatch(acl,/grant (insert|update|delete|all) on public\.business_module_entitlements to authenticated/i);
 });
+
+test('API loaders also respect global release switches in production',()=>{
+ const gate=read('lib/business-operations/server.ts');
+ assert.match(gate,/const globalFlag=product==='operations'/);
+ assert.match(gate,/if\(globalFlag!=='1'\)return null/);
+});

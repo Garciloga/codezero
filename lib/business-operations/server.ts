@@ -22,6 +22,8 @@ export async function opsContext(organizationId:string,product:'operations'|'int
  const company=await companyContext(organizationId);
  if(!company)return null;
  if(process.env.VERCEL_ENV==='production'){
+  const globalFlag=product==='operations'?process.env.GARCILOGA_BUSINESS_OPERATIONS_ENABLED:process.env.GARCILOGA_BUSINESS_INTELLIGENCE_ENABLED;
+  if(globalFlag!=='1')return null;
   const {data:entitlement,error}=await company.supabase.from('business_module_entitlements').select('operations_enabled,intelligence_enabled').eq('organization_id',company.company.id).maybeSingle();
   if(error||!entitlement||(product==='operations'?!entitlement.operations_enabled:!entitlement.intelligence_enabled))return null;
  }
