@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,devices} from '@playwright/test';
 import {randomUUID} from 'node:crypto';
 
 /** Real QA browser acceptance. No fixtures or mocked HTTP responses.
@@ -28,8 +28,8 @@ if(parsed.protocol!=='https:'||!parsed.hostname.endsWith('.vercel.app')||
 // Protect QA sessions; disable sensitive browser trace and HAR exports.
 test.describe.configure({mode:'serial'});
 const courseBase=()=>'\/teams\/'+org+'\/company-courses';
-async function openAs(browser,role,viewport){
- const context=await browser.newContext({baseURL:base,viewport});
+async function openAs(browser,role,viewport,deviceOptions){
+ const context=await browser.newContext({...deviceOptions,baseURL:base,viewport});
  const page=await context.newPage();
  // The Vercel share credential stays only in a protected initial navigation, never in reports.
  if(env.GARCILOGA_COMPANY_COURSE_QA_SHARE){
@@ -45,12 +45,13 @@ async function openAs(browser,role,viewport){
  return {context,page};
 }
 test('team leader creates, admin publishes, employee reads, other organization blocked',async({browser},info)=>{
+ const {defaultBrowserType,...deviceOptions}=devices[info.project.name==='android'?'Pixel 7':'Desktop Chrome'];
  const viewport=info.project.name==='android'?{width:390,height:844}:{width:1365,height:900};
  const opened=[];
  let courseId='';
  const title='E2E Formación empresarial '+randomUUID().slice(0,8);
  try{
-  const manager=await openAs(browser,'manager',viewport);opened.push(manager.context);
+  const manager=await openAs(browser,'manager',viewport,deviceOptions);opened.push(manager.context);
   const page=manager.page;
   await test.step('team leader creates private draft',async()=>{
    await page.goto(courseBase());
@@ -74,13 +75,13 @@ test('team leader creates, admin publishes, employee reads, other organization b
    await expect(page.getByText('Pendiente de aprobación')).toBeVisible();
    await expect(page.getByRole('button',{name:'Aprobar y publicar para la empresa'})).toHaveCount(0);
   });
-  const outsider=await openAs(browser,'outsider',viewport);opened.push(outsider.context);
+  const outsider=await openAs(browser,'outsider',viewport,deviceOptions);opened.push(outsider.context);
   await test.step('other company cannot open private course',async()=>{
    const response=await outsider.page.goto(courseBase()+'/'+courseId);
    expect(response?.status()).toBe(404);
    await expect(outsider.page.getByText(title)).toHaveCount(0);
   });
-  const admin=await openAs(browser,'admin',viewport);opened.push(admin.context);
+  const admin=await openAs(browser,'admin',viewport,deviceOptions);opened.push(admin.context);
   await test.step('company admin sees lessons and publishes without self approval',async()=>{
    const response=await admin.page.goto(courseBase()+'/'+courseId);
    expect(response?.status()).toBe(200);
@@ -89,7 +90,7 @@ test('team leader creates, admin publishes, employee reads, other organization b
    await expect(admin.page).toHaveURL(/done=publish/);
    await expect(admin.page.getByText('Publicado',{exact:true})).toBeVisible();
   });
-  const learner=await openAs(browser,'learner',viewport);opened.push(learner.context);
+  const learner=await openAs(browser,'learner',viewport,deviceOptions);opened.push(learner.context);
   await test.step('unassigned learner cannot read published course',async()=>{
    const response=await learner.page.goto(courseBase()+'/'+courseId);
    expect(response?.status()).toBe(404);
