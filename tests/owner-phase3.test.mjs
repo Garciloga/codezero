@@ -56,7 +56,8 @@ test('budgets are versioned owner-only and protected by service role + RLS',()=>
  assert.match(api,/isTrustedBrowserRequest/);
  assert.match(api,/owner_set_vendor_budget_v1/);
  assert.match(api,/owner_vendor_budgets/);
- assert.match(api,/saved','verified'/);
+ assert.match(api,/verify\.error/);
+ assert.match(api,/'check':'verified'/);
  const page=read('app/admin/direccion/finanzas/presupuestos/page.tsx');
  assert.match(page,/finops_payments/);
  assert.match(page,/finops_invoices/);
