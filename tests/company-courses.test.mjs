@@ -39,6 +39,6 @@ test('database isolates private content and enforces approval/assignment/reading
  assert.match(sql,/c\.created_by=p_actor/);
  assert.match(sql,/v_role not in\('owner','admin'\) or c\.created_by=p_actor/);
  assert.match(sql,/a\.viewer_id=p_actor and a\.target_id=target and a\.can_manage/);
- assert.match(sql,/a\.user_id=p_actor and revoked_at is null/);
+ assert.match(sql,/where id=p_assignment and organization_id=p_org and user_id=p_actor and revoked_at is null/);
  assert.match(sql,/status='published'/);
 });
