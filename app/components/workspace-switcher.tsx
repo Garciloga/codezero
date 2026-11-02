@@ -1,5 +1,7 @@
 "use client";
 import Link from 'next/link';
+import {useEffect,useId,useRef,useState} from 'react';
+import {usePathname} from 'next/navigation';
 import LineIcon from './line-icon';
 import {useLanguage} from './localization/provider';
 import type {WorkspaceId,WorkspaceOption} from '../../lib/navigation-workspaces';
@@ -45,4 +47,67 @@ export default function WorkspaceSwitcher({options,selected,onSelect,organizatio
     onClick={()=>onSelect('team')}><span translate="no">{org.name}</span></Link>)}</div>
   </details>}
  </section>;
+}
+
+
+/** Header-only workspace control on touch layouts: no oversized workspace cards in the mobile menu. */
+export function MobileWorkspaceSwitcher({options,selected,onSelect,organizations=[],organizationName}:{
+ options:WorkspaceOption[];selected:WorkspaceId;onSelect:(space:WorkspaceId)=>void;
+ organizations?:{organization_id:string;name:string}[];organizationName?:string
+}){
+ const {locale}=useLanguage();
+ const copy=COPY[locale as keyof typeof COPY]??COPY.es;
+ const [open,setOpen]=useState(false);
+ const container=useRef<HTMLDivElement>(null);
+ const trigger=useRef<HTMLButtonElement>(null);
+ const panelId=useId();
+ const pathname=usePathname();
+ useEffect(()=>setOpen(false),[pathname]);
+ useEffect(()=>{
+  if(!open)return;
+  const outside=(event:PointerEvent)=>{
+   if(container.current&&!container.current.contains(event.target as Node))setOpen(false);
+  };
+  const escape=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();setOpen(false);trigger.current?.focus();}
+  };
+  document.addEventListener('pointerdown',outside);
+  document.addEventListener('keydown',escape);
+  return ()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape);};
+ },[open]);
+ if(options.length<=1&&organizations.length<=1)return null;
+ const active=options.find(option=>option.id===selected);
+ const choose=(space:WorkspaceId)=>{onSelect(space);setOpen(false);};
+ return <div ref={container} className={styles.mobileSelector} data-mobile-workspace-selector="true">
+   <button type="button" ref={trigger} className={styles.mobileTrigger}
+     aria-label={copy.heading+': '+(active?copy[active.id]:copy.personal)}
+     aria-expanded={open} aria-controls={panelId}
+     title={copy.heading+' · '+(active?copy[active.id]:copy.personal)}
+     onClick={()=>setOpen(value=>!value)}>
+    <LineIcon kind={ICONS[selected]} size={21}/>
+    <span className={styles.mobileIndicator} aria-hidden="true"/>
+   </button>
+   {open&&<div id={panelId} className={styles.mobilePanel}>
+     <div className={styles.mobilePanelHeading}>
+      <strong>{copy.heading}</strong>
+      <button type="button" className={styles.mobileClose} aria-label={locale==='en'?'Close':locale==='pt'?'Fechar':locale==='fr'?'Fermer':'Cerrar'} onClick={()=>{setOpen(false);trigger.current?.focus();}}>×</button>
+     </div>
+     <nav aria-label={copy.heading} className={styles.mobileList}>
+      {options.map(option=><Link prefetch={false} key={option.id} href={option.href}
+        className={styles.mobileItem} data-active={option.id===selected?'true':'false'}
+        aria-current={option.id===selected?'page':undefined}
+        onClick={()=>choose(option.id)}>
+        <LineIcon kind={ICONS[option.id]} size={20}/>
+        <span>{copy[option.id]}</span>
+        {option.id===selected&&<span className={styles.mobileCheck} aria-hidden="true">✓</span>}
+      </Link>)}
+     </nav>
+     {organizations.length>1&&<details className={styles.mobileOrganizations}>
+       <summary>{copy.organizations}{organizationName?' · '+organizationName:''}</summary>
+       <div className={styles.mobileOrganizationList}>{organizations.map(org=><Link
+         prefetch={false} key={org.organization_id} href={'/teams/'+encodeURIComponent(org.organization_id)}
+         onClick={()=>choose('team')}><span translate="no">{org.name}</span></Link>)}</div>
+     </details>}
+   </div>}
+ </div>;
 }
