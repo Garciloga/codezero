@@ -27,7 +27,7 @@ test("Android install prompt is native browser controlled and accessible",()=>{
 
 test("no quarantined debug APK is advertised as a production download",()=>{
   assert.match(page,/APK de distribución/);
-  assert.match(page,/compilación de depuración 1\.3\.2 no se publica/);
+  assert.match(page,/compilación de depuración 1\.3\.2 se mantiene separada/);
   assert.match(page,/\{apk \? <>/);
   assert.match(page,/href="\/descargas\/android\.apk"/);
   assert.match(verified,/APPROVED_ANDROID_RELEASE\.distributable/);

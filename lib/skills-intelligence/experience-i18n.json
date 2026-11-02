@@ -3,7 +3,6 @@
   "en": {
     "Explora Garciloga · Experiencia conceptual": "Explore Garciloga · Concept experience",
     "De tu primer día a la evidencia de lo que aprendes": "From your first day to evidence of what you learn",
-    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Las muestras llevan una etiqueta clara: ilustración no equivale a función comercial certificada.": "Discover your path, identify what to practice and explore how a company can view learning progress. Every sample is clearly labelled: an illustration is not a certified commercial feature.",
     "Empezar recorrido": "Start the tour",
     "Consultar programas publicados": "Explore published programs",
     "04 · Prisma y consecuencias": "04 · Prisma and consequences",
@@ -92,12 +91,12 @@
     "Team Leader": "Team Leader",
     "Customer Support": "Customer Support",
     "Account Manager": "Account Manager",
-    "ilustrativo": "illustrative"
+    "ilustrativo": "illustrative",
+    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Los ejemplos utilizan datos ficticios para mostrar cómo funciona la experiencia.": "Explore your path, identify what to practice, and see how a company can track learning progress. These examples use fictional data to show how the experience works."
   },
   "pt": {
     "Explora Garciloga · Experiencia conceptual": "Explore Garciloga · Experiência conceitual",
     "De tu primer día a la evidencia de lo que aprendes": "Do primeiro dia às evidências do que você aprende",
-    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Las muestras llevan una etiqueta clara: ilustración no equivale a función comercial certificada.": "Descubra seu caminho, identifique o que praticar e veja como uma empresa pode acompanhar o progresso. Todos os exemplos são sinalizados: uma ilustração não é uma funcionalidade comercial certificada.",
     "Empezar recorrido": "Iniciar percurso",
     "Consultar programas publicados": "Ver programas publicados",
     "04 · Prisma y consecuencias": "04 · Prisma e consequências",
@@ -186,12 +185,12 @@
     "Team Leader": "Líder de equipe",
     "Customer Support": "Atendimento ao cliente",
     "Account Manager": "Gerente de contas",
-    "ilustrativo": "ilustrativo"
+    "ilustrativo": "ilustrativo",
+    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Los ejemplos utilizan datos ficticios para mostrar cómo funciona la experiencia.": "Descubra seu caminho, identifique o que praticar e veja como uma empresa pode acompanhar o progresso. Os exemplos usam dados fictícios para mostrar como funciona a experiência."
   },
   "fr": {
     "Explora Garciloga · Experiencia conceptual": "Découvrir Garciloga · Expérience conceptuelle",
     "De tu primer día a la evidencia de lo que aprendes": "Du premier jour aux preuves de vos apprentissages",
-    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Las muestras llevan una etiqueta clara: ilustración no equivale a función comercial certificada.": "Découvrez votre parcours, les compétences à exercer et la façon dont une entreprise peut suivre les progrès. Chaque exemple est clairement signalé : une illustration ne constitue pas une fonctionnalité commerciale certifiée.",
     "Empezar recorrido": "Commencer le parcours",
     "Consultar programas publicados": "Voir les programmes publiés",
     "04 · Prisma y consecuencias": "04 · Prisma et conséquences",
@@ -280,6 +279,7 @@
     "Team Leader": "Responsable d'équipe",
     "Customer Support": "Service client",
     "Account Manager": "Gestionnaire de comptes",
-    "ilustrativo": "illustratif"
+    "ilustrativo": "illustratif",
+    "Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Los ejemplos utilizan datos ficticios para mostrar cómo funciona la experiencia.": "Découvrez votre parcours, les compétences à exercer et la façon dont une entreprise peut suivre les progrès. Ces exemples utilisent des données fictives pour montrer le fonctionnement de l’expérience."
   }
 }

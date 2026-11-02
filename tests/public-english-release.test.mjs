@@ -12,12 +12,12 @@ const surfaces = {
     "Desarrolla experiencia al decidir. Haz visible el talento de tu equipo.",
     "¿Qué ganas con Garciloga?",
     "La visibilidad se limita al rol y a la organización. No se exponen árboles de decisiones personales o respuestas individuales a compañeros por defecto.",
-    "Instala la versión web oficial de Garciloga desde Chrome para Android y accede a las funciones publicadas. Las compilaciones APK de prueba se distribuyen por separado; todavía no son instaladores comerciales certificados. Google Play y App Store aún no están disponibles.",
+    "Instala Garciloga desde Chrome para Android y accede a las funciones disponibles. También puedes consultar las descargas Android de prueba. Google Play y App Store aún no están disponibles.",
     "Instalar versión web oficial",
   ],
   "app/(public)/descargas/page.tsx": [
-    "Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios. La beta es experimental y diferente del instalador comercial.",
-    "El APK nativo aún no cuenta con una versión de distribución que supere la verificación de firma e integridad. La compilación de depuración 1.3.2 no se publica como instalador oficial.",
+    "Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios. Para el uso diario, recomendamos la versión web instalable.",
+    "La descarga de distribución directa se habilitará cuando exista un archivo con firma e integridad verificadas. La compilación de depuración 1.3.2 se mantiene separada de ese canal.",
     "Si ya instalaste la 1.3.2, no la sustituyas por esta versión anterior.",
   ],
   "app/components/public-mobile-landing.tsx": [
@@ -39,7 +39,7 @@ test("critical public copy has reviewed English equivalents", () => {
     }
   }
 });
-test("official web release does not represent debug APKs as commercially signed", () => {
+test("official web release describes actual distribution channels without certification claims", () => {
   const home = read("app/(public)/page.tsx");
   const policy = read("lib/product-status.ts");
   const downloads = read("app/(public)/descargas/page.tsx");
