@@ -1,0 +1,143 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {isUuid,workspaceEnabled} from '../../../../../lib/workspace-sandbox';
+import {workspaceUser} from '../../../../../lib/workspace-server';
+import {createAdminSupabase} from '../../../../../lib/admin';
+import {trainingPlanContext} from '../../../../../lib/training-plans-server';
+import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-server';
+import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
+import LocalizedContent from '../../../../components/localization/server';
+export const dynamic='force-dynamic';
+export const metadata={title:'Curso de equipo | Garciloga',robots:{index:false,follow:false}};
+const MANAGERS=['owner','admin','manager','supervisor'];
+const LABELS:Record<string,string>={draft:'Borrador',in_review:'Pendiente de aprobación',changes_requested:'Solicitaron cambios',published:'Publicado'};
+const ERRORS:Record<string,string>={
+ INVALID_CONTENT:'Revisa el contenido y la duración de las lecciones. Los enlaces deben comenzar con https://.',
+ FORBIDDEN_TARGET:'Una o más personas no forman parte del equipo que puedes gestionar.',
+ FOUR_EYES:'No puedes aprobar tu propio curso. Debe revisarlo otro administrador de la empresa.',
+ FORBIDDEN:'No tienes permiso para completar esta acción.',NO_LESSONS:'Guarda al menos una lección antes de enviarlo a revisión.',
+ INVALID_TRANSITION:'El curso cambió de estado. Actualiza la página.',NOTE_REQUIRED:'La devolución necesita una explicación de al menos 20 caracteres.',
+ INVALID_DUE:'La fecha objetivo debe estar entre hoy y un año.',INVALID_TARGETS:'Elige personas o un equipo válido.',
+ COURSE_UNAVAILABLE:'El curso aún no está publicado.',UNKNOWN_TEAM:'Ese equipo no está disponible.',
+ NO_TARGETS:'No hay personas asignables.',INVALID_LESSON:'La lección no está disponible.',SAVE_FAILED:'No se pudo guardar. Revisa los datos o inténtalo nuevamente.'
+};
+export default async function CompanyCourseDetail({params,searchParams}:{params:Promise<{organizationId:string;courseId:string}>;searchParams:Promise<{error?:string;done?:string;count?:string}>}){
+ const {organizationId:org,courseId:id}=await params;
+ if(!isUuid(org)||!isUuid(id)||!workspaceEnabled()||process.env.GARCILOGA_COMPANY_COURSES!=='1')notFound();
+ const s=await workspaceUser();if(!s)redirect('/login');if(s.profile?.status!=='active')notFound();
+ const {data:membership}=await s.supabase.from('organization_memberships').select('role').eq('organization_id',org).eq('user_id',s.user.id).eq('active',true).maybeSingle();
+ if(!membership)notFound();
+ const activeCompany=await s.supabase.from('organizations').select('id').eq('id',org).eq('active',true).maybeSingle();
+ if(activeCompany.error||!activeCompany.data)notFound();
+ const admin=createAdminSupabase();
+ const {data:course,error}=await admin.from('company_authored_courses')
+  .select('id,created_by,organization_id,status,review_note,content,published_at')
+  .eq('id',id).eq('organization_id',org).maybeSingle();
+ if(error||!course)notFound();
+ const content=validateCompanyContent(course.content,true);if(!content)notFound();
+ const isManager=MANAGERS.includes(membership.role),approver=['owner','admin'].includes(membership.role),
+  author=course.created_by===s.user.id;
+ const ownAssignment=await admin.from('company_course_assignments').select('id,due_at')
+  .eq('organization_id',org).eq('course_id',id).eq('user_id',s.user.id).is('revoked_at',null).maybeSingle();
+ if(ownAssignment.error)throw Error('COURSE_ASSIGNMENTS_UNAVAILABLE');
+ const learning=course.status==='published'&&Boolean(ownAssignment.data);
+ if(!(approver||author||isManager&&course.status==='published'||learning))notFound();
+ const edit=author&&['draft','changes_requested'].includes(course.status);
+ const eligibleToAssign=isManager&&course.status==='published';
+ const teamContext=eligibleToAssign?await trainingPlanContext(org):null;
+ const people=teamContext?.people??[];
+ const visibleIds=people.map(p=>p.user_id);
+ const [teamOptions,assignmentQuery,readQuery]=await Promise.all([
+  eligibleToAssign&&teamContext?companyCourseTeamOptions(teamContext,org):Promise.resolve([]),
+  eligibleToAssign&&visibleIds.length?admin.from('company_course_assignments')
+   .select('id,user_id,due_at').eq('organization_id',org).eq('course_id',id).in('user_id',visibleIds).is('revoked_at',null).limit(500):
+    Promise.resolve({data:[],error:null}),
+  learning?admin.from('company_course_lesson_reads').select('lesson_index').eq('assignment_id',ownAssignment.data!.id):
+   Promise.resolve({data:[],error:null})
+ ]);
+ if(assignmentQuery.error||readQuery.error)throw Error('COMPANY_COURSE_READ_FAILED');
+ const managedIds=(assignmentQuery.data??[]).map(a=>a.id);
+ const managedReadQuery=managedIds.length?await admin.from('company_course_lesson_reads').select('assignment_id,lesson_index').in('assignment_id',managedIds).limit(7000):{data:[],error:null};
+ if(managedReadQuery.error)throw Error('COMPANY_COURSE_PROGRESS_UNAVAILABLE');
+ const managedCounts=new Map<string,number>();
+ for(const row of managedReadQuery.data??[])managedCounts.set(row.assignment_id,(managedCounts.get(row.assignment_id)??0)+1);
+ const complete=new Set((readQuery.data??[]).map(r=>r.lesson_index));
+ const progress=content.lessons.length?Math.round(complete.size*100/content.lessons.length):0;
+ const q=await searchParams;
+ const base='/teams/'+org+'/company-courses';
+ return <LocalizedContent><main className="wrap team-development-page">
+  <p><Link href={base} className="btn secondary">Todos los cursos</Link></p>
+  <span className="pill">Curso privado de empresa · {LABELS[course.status]??course.status}</span>
+  <h1>{content.title}</h1><p>{content.summary}</p>
+  {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
+  {q.done&&<p role="status">{q.done==='assigned'?`Curso asignado a ${q.count??'0'} personas.`:q.done==='progress'?'Avance actualizado.':q.done==='revoked'?'Asignación retirada.':q.done==='publish'?'Curso publicado para la empresa.':q.done==='submit'?'Enviado a revisión.':q.done==='reject'?'Se solicitaron cambios.':'Cambios guardados.'}</p>}
+  {course.status==='changes_requested'&&author&&course.review_note&&<section className="card"><h2>Correcciones solicitadas</h2><p>{course.review_note}</p></section>}
+  {edit&&<section className="card"><h2>Editar curso</h2>
+   <p>Agrega hasta {MAX_COMPANY_LESSONS} lecciones. Texto y recursos HTTPS; los recursos externos pueden incluir videos. Guarda antes de enviarlo a revisión.</p>
+   <form method="post" action="/api/teams/company-courses">
+    <input type="hidden" name="action" value="save"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+    <label>Título<input name="title" defaultValue={content.title} required minLength={3} maxLength={120}/></label>
+    <label>Objetivo y descripción<textarea name="summary" defaultValue={content.summary} required minLength={20} maxLength={1200} rows={4}/></label>
+    {Array.from({length:MAX_COMPANY_LESSONS},(_,i)=>{const lesson=content.lessons[i];return <fieldset key={i} style={{marginBlock:12}}>
+     <legend>Lección {i+1}{i===0?' · primera lección':''}</legend>
+     <label>Nombre<input name="lesson_title" maxLength={160} defaultValue={lesson?.title??''} placeholder="Ejemplo: cómo responder un ticket complejo"/></label>
+     <label>Contenido<textarea name="lesson_body" maxLength={8000} rows={5} defaultValue={lesson?.body??''} placeholder="Explica los pasos y ejemplos para el equipo."/></label>
+     <label>Duración estimada (minutos)<input name="lesson_minutes" type="number" min={1} max={240} defaultValue={lesson?.minutes??10}/></label>
+     <label>Material o video externo, URL HTTPS (opcional)<input name="lesson_url" type="url" maxLength={700} defaultValue={lesson?.resourceUrl??''} placeholder="https://..."/></label>
+    </fieldset>;})}
+    <button className="btn">Guardar borrador</button>
+   </form>
+   {content.lessons.length>0&&<form method="post" action="/api/teams/company-courses" style={{marginTop:12}}>
+    <input type="hidden" name="action" value="submit"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+    <button className="btn secondary">Enviar curso a revisión empresarial</button>
+   </form>}
+  </section>}
+  {approver&&course.status==='in_review'&&<section className="card"><h2>Revisión empresarial</h2>
+   <p>Solo un Owner o Admin de esta empresa, distinto del autor, puede aprobar y publicar el curso.</p>
+   {!author&&<>
+    <form method="post" action="/api/teams/company-courses">
+     <input type="hidden" name="action" value="publish"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+     <button className="btn">Aprobar y publicar para la empresa</button>
+    </form>
+    <form method="post" action="/api/teams/company-courses">
+     <input type="hidden" name="action" value="reject"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+     <label>Comentarios para el autor<textarea name="note" required minLength={20} maxLength={2000} rows={3}/></label>
+     <button className="btn secondary">Solicitar correcciones</button>
+    </form></>}
+   {author&&<p className="muted">Esperando aprobación de otro administrador.</p>}
+  </section>}
+  {['published','in_review','changes_requested'].includes(course.status)&&<section className="card"><h2>Contenido del curso</h2>
+   {learning&&<p>Mi avance de lectura: <strong>{complete.size} de {content.lessons.length} lecciones · {progress}%</strong><progress value={complete.size} max={content.lessons.length||1} style={{width:'100%'}}/></p>}
+   <ol>{content.lessons.map((lesson,i)=><li key={i} style={{marginBottom:20}}>
+    <strong>{lesson.title}</strong> · {lesson.minutes} min
+    {learning||isManager?<><p style={{whiteSpace:'pre-wrap'}}>{lesson.body}</p>
+      {lesson.resourceUrl&&<p><a href={lesson.resourceUrl} target="_blank" rel="noopener noreferrer">Abrir material de la lección</a></p>}
+      {learning&&<form method="post" action="/api/teams/company-courses">
+       <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={ownAssignment.data!.id}/><input type="hidden" name="lesson_index" value={i}/>
+       <button className="btn secondary" name="action" value={complete.has(i)?'unmark':'mark'}>{complete.has(i)?'Marcar como pendiente':'Marcar como leída'}</button>
+      </form>}</>:<p className="muted">Esta lección aparece cuando el curso te sea asignado.</p>}
+   </li>)}</ol>
+   <p className="muted">El avance acredita lectura, no califica habilidades ni emite certificaciones.</p>
+  </section>}
+  {eligibleToAssign&&<section className="card"><h2>Asignar al equipo</h2>
+   <p>Selecciona a tus colaboradores autorizados o un equipo completo. Garciloga verifica los permisos de cada integrante antes de asignar.</p>
+   <form method="post" action="/api/teams/company-courses">
+    <input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
+    <label>Fecha objetivo<input type="date" name="due_date" required min={new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}/></label>
+    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teamOptions.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+    <fieldset><legend>Colaboradores (opcional si eliges un equipo)</legend>
+     {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p>No hay colaboradores gestionables.</p>}
+    </fieldset>
+    <button className="btn">Asignar curso</button>
+   </form>
+   <h3>Asignaciones visibles · {(assignmentQuery.data??[]).length}</h3>
+   {(assignmentQuery.data??[]).length?<ul>{(assignmentQuery.data??[]).map(a=><li key={a.id}>
+    {teamContext?.names.get(a.user_id)??'Colaborador'} · {managedCounts.get(a.id)??0} de {content.lessons.length} lecciones leídas · fecha objetivo {new Date(a.due_at).toLocaleDateString('es-MX',{timeZone:'America/Mexico_City'})}
+    <form method="post" action="/api/teams/company-courses" style={{display:'inline'}}>
+     <input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={a.id}/>
+     <button className="btn secondary">Retirar</button>
+    </form>
+   </li>)}</ul>:<p>Aún no hay asignaciones visibles.</p>}
+  </section>}
+ </main></LocalizedContent>;
+}
