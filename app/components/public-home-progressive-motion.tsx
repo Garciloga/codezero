@@ -3,11 +3,9 @@
 import {useEffect} from 'react';
 
 /**
- * Scroll-led presentation for the PUBLIC landing page (/), never /inicio.
- *
- * Progressive enhancement: all content is visible in the server-rendered HTML.
- * No scroll listeners, fixed overlays, external animation packages or blocking
- * zero-opacity CSS. The IntersectionObserver only triggers each scene once.
+ * Public landing (/) only. Each visible scene stages its existing content
+ * on first entry; nothing is hidden in HTML or requires scroll for access.
+ * Small child layers animate on Android, never a full WebView page surface.
  */
 export default function PublicHomeProgressiveMotion(){
   useEffect(()=>{
@@ -22,49 +20,86 @@ export default function PublicHomeProgressiveMotion(){
     const touch=matchMedia('(hover:none) and (pointer:coarse)').matches;
     const animations:Animation[]=[];
     const scenes=Array.from(home.querySelectorAll<HTMLElement>(
-      ':scope > section, :scope > .public-close, :scope > .public-prisma-tree, .g26-mobile-home > section, .g26-mobile-home > .g26-mobile-trust-line'
+      ':scope > section, :scope > .public-stats, :scope > .public-close, :scope > .g26-mobile-home > section, :scope > .g26-mobile-home > .g26-mobile-trust-line, :scope > .g26-mobile-home > .g26-mobile-metrics, :scope > .g26-mobile-home > .g26-mobile-resume'
     )).filter(element=>element.getClientRects().length>0);
-    if(!scenes.length)return;
 
-    const order=new Map(scenes.map((element,index)=>[element,index]));
+    const play=(element:Element,frames:Keyframe[],options:KeyframeAnimationOptions)=>{
+      animations.push(element.animate(frames,options));
+    };
+
     const observer=new IntersectionObserver(entries=>{
       for(const entry of entries){
         if(!entry.isIntersecting)continue;
         observer.unobserve(entry.target);
         const element=entry.target as HTMLElement;
-        const index=order.get(element)??0;
 
-        // Android/WebView: opacity only; large transformed layers can stutter.
-        // Desktop: a restrained upward reveal, retaining layout and glass effects.
-        const frames=touch
-          ? [{opacity:.82},{opacity:1}]
-          : [{opacity:.66,transform:'translate3d(0,22px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
-        animations.push(element.animate(frames,{
-          duration:touch?310:650,
-          delay:Math.min(index%3,2)*(touch?35:60),
-          easing:'cubic-bezier(.22,1,.36,1)',
-        }));
+        // Touch: opacity only on the section; individual small children get
+        // stronger staggered movement. Avoid full-width WebView transforms.
+        const sceneFrames=touch
+          ? [{opacity:.56},{opacity:1}]
+          : [{opacity:.42,transform:'translate3d(0,28px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}];
+        play(element,sceneFrames,{
+          duration:touch?620:810,
+          easing:'cubic-bezier(.16,1,.3,1)'
+        });
 
-        // The public Prisma illustration is the only nested scene: connections
-        // and example nodes emerge in sequence without touching decision state.
-        if(element.id==='arbol-interactivo' && !touch){
-          const connections=element.querySelector<SVGSVGElement>('.ppt-links');
-          if(connections){
-            animations.push(connections.animate(
-              [{opacity:.25},{opacity:1}],
-              {duration:1100,delay:160,easing:'ease-out'}
-            ));
-          }
-          element.querySelectorAll<HTMLElement>('.ppt-node').forEach((node,nodeIndex)=>{
-            if(nodeIndex>18)return;
-            animations.push(node.animate(
-              [{opacity:.4},{opacity:1}],
-              {duration:520,delay:210+nodeIndex*42,easing:'ease-out'}
-            ));
+        const details=element.matches('.g26-mobile-hero')
+          ? '.g26-mobile-overline, .g26-mobile-hero-copy, .g26-mobile-glass-journey, .g26-mobile-hero-actions, .g26-mobile-hero-art'
+          :element.matches('.public-hero')
+          ? '.public-eyebrow, h1, .public-actions, .launch-preview'
+          :element.matches('.g26-mobile-metrics')
+          ? '.g26-mobile-metric'
+          :element.matches('.g26-mobile-benefits')
+          ? '.g26-mobile-section-title, .g26-mobile-feature'
+          :element.matches('.g26-mobile-continue')
+          ? '.g26-mobile-section-title, .g26-mobile-resume'
+          :':scope > h2, :scope > p, :scope > .grid > article, :scope > .editorial-feature-grid > article, :scope > .public-paths > article, :scope > .public-actions > a';
+
+        const children=Array.from(element.querySelectorAll<HTMLElement>(details))
+          .filter(child=>child.getClientRects().length>0)
+          .slice(0,8);
+        children.forEach((child,index)=>{
+          const isArt=child.matches('.g26-mobile-hero-art');
+          const translate=isArt?12:touch?18:24;
+          play(child,[
+            {opacity:isArt?.45:.22,transform:`translate3d(0,${translate}px,0)`},
+            {opacity:1,transform:'translate3d(0,0,0)'}
+          ],{
+            duration:touch?710:860,
+            delay:80+index*(touch?105:115),
+            easing:'cubic-bezier(.16,1,.3,1)'
+          });
+        });
+
+        // Prisma: the actual connected branches are progressively drawn.
+        // No changes to the decision engine, layout, controls or user data.
+        if(element.id==='arbol-interactivo'){
+          const paths=Array.from(element.querySelectorAll<SVGPathElement>('.ppt-links .ppt-link')).slice(0,36);
+          paths.forEach((path,index)=>{
+            if(touch){
+              play(path,[{opacity:.12},{opacity:1}],{
+                duration:700,delay:90+index*24,easing:'ease-out'
+              });
+              return;
+            }
+            const length=path.getTotalLength();
+            if(!Number.isFinite(length) || length<=0)return;
+            play(path,[
+              {strokeDasharray:`${length} ${length}`,strokeDashoffset:length,opacity:.3},
+              {strokeDasharray:`${length} ${length}`,strokeDashoffset:0,opacity:1}
+            ],{
+              duration:1050,delay:100+index*44,easing:'cubic-bezier(.22,1,.36,1)'
+            });
+          });
+          element.querySelectorAll<HTMLElement>('.ppt-node').forEach((node,index)=>{
+            if(index>=20)return;
+            play(node,[{opacity:.15},{opacity:1}],{
+              duration:750,delay:170+index*64,easing:'ease-out'
+            });
           });
         }
       }
-    },{threshold:.08,rootMargin:'0px 0px -7% 0px'});
+    },{threshold:.12,rootMargin:'0px 0px -8% 0px'});
 
     scenes.forEach(scene=>observer.observe(scene));
     return ()=>{
