@@ -35,3 +35,17 @@ test('accessibility and mobile motion preferences are preserved',()=>{
   assert.match(motion,/\.ppt-links/);
   assert.match(motion,/\.ppt-node/);
 });
+
+test('public scroll reveal is unmistakable in mobile and desktop, not a 310ms opacity wash',()=>{
+  assert.match(motion,/\.g26-mobile-hero-copy/);
+  assert.match(motion,/\.g26-mobile-glass-journey/);
+  assert.match(motion,/\.g26-mobile-feature/);
+  assert.match(motion,/\.public-actions/);
+  assert.match(motion,/strokeDashoffset/);
+  assert.match(motion,/strokeDasharray/);
+  assert.match(motion,/getTotalLength\(\)/);
+  assert.match(motion,/duration:touch\?710:860/);
+  assert.match(motion,/translate3d\(0/);
+  assert.doesNotMatch(motion,/duration:touch\?310:650/);
+  assert.doesNotMatch(motion,/opacity:\.82/);
+});
