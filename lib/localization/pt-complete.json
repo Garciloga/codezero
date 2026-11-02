@@ -4765,5 +4765,7 @@
   "Para instalar Garciloga hoy, utiliza la versión web; la APK beta es opcional para pruebas.": "Para instalar o Garciloga hoje, use a versão web; o APK beta é opcional para testes.",
   "La descarga de distribución aparecerá aquí cuando esté disponible.": "O download para distribuição aparecerá aqui quando estiver disponível.",
   "La disponibilidad de lecciones y actividades depende del programa, el plan y el estado de publicación de cada contenido.": "A disponibilidade de aulas e atividades depende do programa, do plano e do status de publicação de cada conteúdo.",
-  "Nombre o razón social (como en su constancia)": "Nome ou nome comercial legal (conforme indicado no certificado de registo fiscal)"
+  "Nombre o razón social (como en su constancia)": "Nome ou nome comercial legal (conforme indicado no certificado de registo fiscal)",
+  "Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios. Para el uso diario, recomendamos la versión web instalable.": "Você tem duas opções: instalar o Garciloga como aplicativo web ou baixar um APK beta nativo para testar e enviar comentários. Para uso diário, recomendamos o aplicativo web instalável.",
+  "(compilación debug con firma de desarrollo). Es una compilación de prueba destinada a instalación manual, distinta de la aplicación publicada por los canales habituales.": "(compilação de depuração com assinatura de desenvolvimento). Esta versão de teste se destina à instalação manual e é separada das versões distribuídas pelos canais habituais."
 }
