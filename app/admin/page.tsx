@@ -128,6 +128,7 @@ export default async function Admin({ searchParams }: PageProps) {
         <a className="btn secondary" href="/dashboard">Mi cuenta</a>
       </div>
       <nav className="admin-links" aria-label="Secciones de administración">
+        {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · CRM y Finanzas</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}

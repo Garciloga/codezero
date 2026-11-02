@@ -87,8 +87,28 @@ export async function POST(req:Request){
       bytes:bytes.length,original_name:safeName(file.name)}
    });
    if(error)throw Error(error.message.includes('DUPLICATE_DOCUMENT')?'DUPLICATE_DOCUMENT':'RECORD_REJECTED');
+   // A successful RPC is committed, but a visible success requires a read-back of
+   // BOTH the confirmed ledger entry and the exact invoice linked to that entry.
+   // If a read-back is unavailable we keep the committed upload and ask for review;
+   // never tell the owner the transaction failed and encourage a duplicate payment.
    keep=data?.attached===true;
-   return back(req,{month:date.slice(0,7),receipt:'saved'});
+   const entryId=typeof data?.entry_id==='string'&&uuidOk(data.entry_id)?data.entry_id:null;
+   const review=()=>{
+    const ref=randomUUID().slice(0,8);
+    console.warn(JSON.stringify({event:'finance_receipt_readback_unconfirmed',ref}));
+    return back(req,{month:date.slice(0,7),receipt:'check',receipt_ref:ref});
+   };
+   if(!entryId)return review();
+   try{
+    const [posted,linked]=await Promise.all([
+     s.admin.from('finance_entries').select('id,status,kind').eq('id',entryId).maybeSingle(),
+     s.admin.from('finance_documents').select('id').eq('target_type','finance_entry')
+      .eq('target_id',entryId).eq('sha256',hash).is('voided_at',null).maybeSingle(),
+    ]);
+    if(posted.error||linked.error||posted.data?.status!=='confirmed'||
+       posted.data?.kind!=='expense'||!linked.data?.id)return review();
+    return back(req,{month:date.slice(0,7),receipt:'verified',receipt_id:entryId});
+   }catch{return review();}
   }catch(e){
    const code=e instanceof Error&&e.message==='DUPLICATE_DOCUMENT'?'DUPLICATE_DOCUMENT':
     e instanceof Error&&e.message==='UPLOAD_FAILED'?'UPLOAD_FAILED':'RECORD_REJECTED';
