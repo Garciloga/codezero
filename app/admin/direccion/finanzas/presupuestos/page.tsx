@@ -37,7 +37,7 @@ export default async function Presupuestos({searchParams}:{
  if(contractData.error||paymentData.error)throw Error('OWNER_BUDGET_SOURCES_UNAVAILABLE');
  // Production is not migrated until the release gate; fail safely, not with fabricated totals.
  const migrationReady=!budgetData.error;
- if(budgetData.error&&budgetData.error.code!=='42P01')throw Error('OWNER_BUDGET_SOURCE_UNAVAILABLE');
+ if(budgetData.error&&!['42P01','PGRST205'].includes(budgetData.error.code))throw Error('OWNER_BUDGET_SOURCE_UNAVAILABLE');
  const partial=(contractData.data?.length??0)>500||(budgetData.data?.length??0)>500||
   (paymentData.data?.length??0)>500;
  const contracts=(contractData.data??[]).slice(0,500) as Contract[];
