@@ -39,3 +39,9 @@ test('API loaders also respect global release switches in production',()=>{
  assert.match(gate,/const globalFlag=product==='operations'/);
  assert.match(gate,/if\(globalFlag!=='1'\)return null/);
 });
+
+test('business ops storage blocks direct authenticated bucket reads despite inherited broad policies',()=>{
+ const s=read('supabase/migrations/20261104100600_business_ops_storage_read_deny.sql');
+ assert.match(s,/storage\.objects as restrictive for select to authenticated/);
+ assert.match(s,/bucket_id <> 'business-ops'/);
+});
