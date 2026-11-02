@@ -4,6 +4,7 @@ import {isUuid,workspaceEnabled} from '../../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {trainingPlanContext} from '../../../../../lib/training-plans-server';
+import {companyCourseTeamOptions} from '../../../../../lib/company-course-teams-server';
 import {validateCompanyContent,MAX_COMPANY_LESSONS} from '../../../../../lib/company-course-content';
 import LocalizedContent from '../../../../components/localization/server';
 export const dynamic='force-dynamic';
@@ -46,15 +47,15 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  const teamContext=eligibleToAssign?await trainingPlanContext(org):null;
  const people=teamContext?.people??[];
  const visibleIds=people.map(p=>p.user_id);
- const [teamQuery,assignmentQuery,readQuery]=await Promise.all([
-  eligibleToAssign?admin.from('organization_teams').select('id,name').eq('organization_id',org).order('name').limit(100):Promise.resolve({data:[],error:null}),
+ const [teamOptions,assignmentQuery,readQuery]=await Promise.all([
+  eligibleToAssign&&teamContext?companyCourseTeamOptions(teamContext,org):Promise.resolve([]),
   eligibleToAssign&&visibleIds.length?admin.from('company_course_assignments')
    .select('id,user_id,due_at').eq('organization_id',org).eq('course_id',id).in('user_id',visibleIds).is('revoked_at',null).limit(500):
     Promise.resolve({data:[],error:null}),
   learning?admin.from('company_course_lesson_reads').select('lesson_index').eq('assignment_id',ownAssignment.data!.id):
    Promise.resolve({data:[],error:null})
  ]);
- if(teamQuery.error||assignmentQuery.error||readQuery.error)throw Error('COMPANY_COURSE_READ_FAILED');
+ if(assignmentQuery.error||readQuery.error)throw Error('COMPANY_COURSE_READ_FAILED');
  const managedIds=(assignmentQuery.data??[]).map(a=>a.id);
  const managedReadQuery=managedIds.length?await admin.from('company_course_lesson_reads').select('assignment_id,lesson_index').in('assignment_id',managedIds).limit(7000):{data:[],error:null};
  if(managedReadQuery.error)throw Error('COMPANY_COURSE_PROGRESS_UNAVAILABLE');
@@ -123,7 +124,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
    <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="assign"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/>
     <label>Fecha objetivo<input type="date" name="due_date" required min={new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}/></label>
-    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{(teamQuery.data??[]).map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
+    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teamOptions.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
     <fieldset><legend>Colaboradores (opcional si eliges un equipo)</legend>
      {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p>No hay colaboradores gestionables.</p>}
     </fieldset>
