@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import {localeContext} from '../../../lib/localization/server';
+import {translator} from '../../../lib/localization/shared';
+import {translateTree} from '../../../lib/localization/tree';
+import experienceMessages from '../../../lib/skills-intelligence/experience-i18n.json';
 import PublicPrismaTree from '../../components/public-prisma-tree';
 import LaunchExperience from '../../components/launch-experience';
 import LocalizedContent from '../../components/localization/server';
@@ -12,8 +16,9 @@ export async function generateMetadata(){
  'Conoce una experiencia orientativa por perfil, un equipo ficticio y un árbol interactivo conectado al motor público de Prisma.',
  '/experiencia'));
 }
-export default function ExperienceGarciloga(){
- return <LocalizedContent><main className="wrap gl-experience">
+export default async function ExperienceGarciloga(){
+ const {locale}=await localeContext();
+ return translateTree(<LocalizedContent><main className="wrap gl-experience">
   <header className="gl-hero">
    <span className="pill">Explora Garciloga · Experiencia conceptual</span>
    <h1>De tu primer día a la evidencia de lo que aprendes</h1>
@@ -42,5 +47,5 @@ export default function ExperienceGarciloga(){
    <p>Elige un programa publicado o consulta las opciones para tu organización.</p>
    <div className="public-actions"><Link className="btn accent" href="/programas">Explorar programas</Link><Link className="btn secondary" href="/companies">Garciloga para empresas</Link></div>
   </section>
- </main></LocalizedContent>;
+ </main></LocalizedContent>,translator(experienceMessages[locale]));
 }
