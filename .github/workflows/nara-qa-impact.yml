@@ -37,7 +37,7 @@ jobs:
       - name: Install locked dependencies (integrity verified by npm ci)
         run: npm ci --ignore-scripts
       - name: Lab self-tests
-        run: node --experimental-strip-types --test tests/qa-master-impact.test.mjs tests/qa-master-diagnosis-ledger.test.mjs tests/qa-master-integrity.test.mjs
+        run: node --experimental-strip-types --test tests/qa-master-impact.test.mjs tests/qa-master-diagnosis-ledger.test.mjs tests/qa-master-integrity.test.mjs tests/qa-master-critical-coverage.test.mjs
       - name: Supply-chain integrity (versions, pinned actions, image digest)
         run: node scripts/qa-master-integrity.mjs
       - name: Route discovery (new modules become explicit QA debt)
@@ -54,6 +54,9 @@ jobs:
           node scripts/qa-master-impact.mjs --base="$BASE" --head=HEAD --run
           echo "code=$?" >> "$GITHUB_OUTPUT"
           cat reports/qa-master/impact-summary.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Critical E2E journey gaps (no certification)
+        if: always()
+        run: node scripts/qa-master-critical-coverage.mjs
       - name: Upload sanitized evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -64,6 +67,8 @@ jobs:
             reports/qa-master/impact-summary.md
             reports/qa-master/ledger.jsonl
             reports/qa-master/route-inventory.json
+            reports/qa-master/critical-coverage.json
+            reports/qa-master/critical-coverage.md
           retention-days: 30
       - name: Fail on FAIL, REGRESSION or BLOCKED
         if: steps.impact.outputs.code != '0'
