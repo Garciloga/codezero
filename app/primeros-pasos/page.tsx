@@ -22,7 +22,7 @@ export default async function FirstTenMinutes(){
  ];
  return <LocalizedContent><main className="wrap editorial-page" style={{paddingBlock:'2rem'}}>
   <header className="editorial-hero"><span className="pill">Tu primer recorrido</span><h1>Diez minutos para encontrar valor</h1>
-   <p className="editorial-lead">Esta guía usa tu contexto de cuenta y organización para sugerir un recorrido, sin cambiar permisos ni registrar tus elecciones.</p></header>
+   <p className="editorial-lead">Esta guía usa tu contexto de cuenta y organización para sugerir un recorrido sin cambiar permisos ni progreso académico. Al finalizar, puedes ocultar el acceso rápido en este navegador.</p></header>
   <section aria-labelledby="ten-minute-steps" className="editorial-section">
    <h2 id="ten-minute-steps">Tres pasos para empezar</h2><div className="grid grid3">
    {steps.map(step=><article className="card" key={step.minute}>
