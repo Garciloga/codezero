@@ -5,6 +5,7 @@ import ProductOverview from '../components/product-overview';
 import ProductWalkthrough from '../components/product-walkthrough';
 import ProductPillars from '../components/product-pillars';
 import PublicMobileLanding from '../components/public-mobile-landing';
+import PublicHomeProgressiveMotion from '../components/public-home-progressive-motion';
 import './launch.css';
 import './home-readability-20261101.css';
 import './orbit-x-mobile-home.css';
@@ -18,6 +19,7 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 export default async function Home() {
   const counts=await publishedCatalogCounts();
   return <LocalizedContent><main className="wrap public-home">
+    <PublicHomeProgressiveMotion/>
     <PublicMobileLanding counts={counts}/>
     <section className="public-hero">
       <div>
