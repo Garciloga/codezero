@@ -5,7 +5,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync,readFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
-import {scanNextPages,buildInventory} from '../scripts/qa-master-route-inventory.mjs';
+import {scanNextPages,buildInventory,scanNextHandlers,buildHandlerInventory} from '../scripts/qa-master-route-inventory.mjs';
 
 test('new module routes are discovered automatically without editing QA catalog',()=>{
  const dir=mkdtempSync(join(tmpdir(),'nara-qa-route-'));
@@ -74,4 +74,28 @@ test('baseline file preserves a known source SHA and captures existing routes',(
  assert.match(baseline.sourceSha,/^[0-9a-f]{40}$/);
  assert.equal(baseline.routes.length,new Set(baseline.routes.map(x=>x.source)).size);
  assert.ok(baseline.routes.some(x=>x.path==='/'));
+});
+
+test('HTTP method inventory discovers API-only modules and does not treat handlers as certified',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'nara-qa-api-'));
+ try{
+  const app=join(dir,'app');
+  const source=[
+   ['app/api/billing/route.ts','export async function GET(){}\nexport const POST=async()=>{};\n'],
+   ['app/api/unowned/route.js','const handler = true;\n']
+  ];
+  for(const [path,code] of source){
+   const file=join(dir,path);mkdirSync(dirname(file),{recursive:true});writeFileSync(file,code);
+  }
+  const handlers=scanNextHandlers(app);
+  assert.deepEqual(handlers.map(h=>h.method),['GET','POST','UNKNOWN']);
+  const inventory=buildHandlerInventory(handlers,[{id:'pagos'}]);
+  assert.equal(inventory.httpUnits,3);
+  assert.equal(inventory.unownedUnits,1);
+  assert.equal(inventory.browserE2ECertified,false);
+  assert.equal(inventory.productionAuthorized,false);
+  assert.deepEqual(inventory.handlers.filter(h=>h.path==='/api/billing').map(h=>h.moduleOwners),[['pagos'],['pagos']]);
+  assert.ok(inventory.handlers.every(h=>h.status==='NOT_COVERED'));
+  assert.equal(inventory.handlers.find(h=>h.path==='/api/unowned').reason,'NO_MODULE_OWNS_HANDLER');
+ }finally{rmSync(dir,{recursive:true,force:true});}
 });
