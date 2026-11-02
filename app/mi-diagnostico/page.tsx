@@ -19,7 +19,7 @@ export default async function MyBaseline(){
  const focus=nextPersonalFocus(source);
  const activity=focus?suggestedUnits(focus.key as Parameters<typeof suggestedUnits>[0])[0]:null;
  const href=activity?'/role-training?'+(orgId?'organization_id='+encodeURIComponent(orgId)+'&':'')+'activity='+encodeURIComponent(activity.key):'/competencies';
- return <LocalizedContent><main className="wrap editorial-page" style={{paddingBlock:'2rem'}}>
+ return <LocalizedContent><main className="wrap editorial-page garciloga-orientation-page" style={{paddingBlock:'2rem'}}>
   <header className="editorial-hero"><span className="pill">Diagnóstico basado en evidencias · Privado</span>
    <h1>Tu punto de partida profesional</h1>
    <p className="editorial-lead">Mostramos niveles únicamente cuando existen evidencias suficientes en tu historial. La referencia por puesto no equivale a rendimiento laboral ni certificación externa.</p>
