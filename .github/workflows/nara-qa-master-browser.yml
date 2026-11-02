@@ -1,0 +1,20 @@
+name: Nara QA Master · Playwright autenticado
+# Bootstrap workflow registration only. The complete QA runner remains DRAFT
+# in PR #385, and only that branch may execute its protected implementation.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  default-branch-registration-only:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - name: Refuse QA execution on main
+        run: |
+          echo 'This file only registers workflow_dispatch on the default branch.'
+          echo 'Use the protected PR #385 QA ref for authenticated QA execution.'
+          echo 'No tests, credentials, fixtures or production writes are run on main.'
