@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
+import {useRouter,useSearchParams} from 'next/navigation';
 import {smartWelcomeCopy,smartWelcomeDecision,type WelcomeGoal,type WelcomeSignals,type WelcomeLocale} from '../../lib/smart-welcome';
 import styles from './orbit-welcome-wizard.module.css';
 
@@ -22,7 +24,12 @@ const labels={
 
 export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:string;signals:WelcomeSignals;locale?:WelcomeLocale}){
  const key='garciloga:welcome:v3:'+userId;
+ const router=useRouter();
+ const params=useSearchParams();
+ const requested=params.get('guia')==='bienvenida';
+ const modal=useRef<HTMLDialogElement>(null);
  const [ready,setReady]=useState(false);
+ const [completed,setCompleted]=useState(false);
  const [open,setOpen]=useState(false);
  const [step,setStep]=useState(0);
  const [goal,setGoal]=useState<Goal|null>(null);
@@ -31,44 +38,83 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   try{
    const value=JSON.parse(localStorage.getItem(key)??'null') as Saved|null;
    if(value&&GOALS.some(g=>g.id===value.goal))setGoal(value.goal);
-   setOpen(!value?.completed);
-  }catch{setOpen(true);}
+   setCompleted(Boolean(value?.completed));
+  }catch{/* Private mode: leave the optional goal unselected. */setCompleted(false);}
+  // The welcome guide no longer takes over the home screen on every visit.
+  setOpen(requested);
   setReady(true);
- },[key]);
+ },[key,requested]);
+ useEffect(()=>{
+  const dialog=modal.current;
+  if(!open||!dialog)return;
+  if(!dialog.open)dialog.showModal();
+  return ()=>{if(dialog.open)dialog.close();};
+ },[open,ready]);
+ const clearGuideQuery=()=>{
+  if(!requested)return;
+  const next=new URLSearchParams(params.toString());
+  next.delete('guia');
+  router.replace('/inicio'+(next.size?'?'+next.toString():''),{scroll:false});
+ };
+ const dismiss=()=>{setOpen(false);clearGuideQuery();};
  const finish=()=>{
   try{localStorage.setItem(key,JSON.stringify({completed:true,goal} satisfies Saved));}catch{}
+  setCompleted(true);
   setOpen(false);
+  window.dispatchEvent(new Event('garciloga:welcome:updated'));
  };
+ const complete=()=>{finish();clearGuideQuery();};
  const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
  const suggestion=smartWelcomeCopy(locale,recommendation.reason);
  const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
  if(!ready)return null;
- return <section className={styles.root} aria-label={suggestion.eyebrow} data-welcome-reason={recommendation.reason}>
-  {!open?<div className={styles.suggestion}>
-   <div className={styles.suggestionCopy}>
-    <span className={styles.eyebrow}>{suggestion.eyebrow} · {suggestion.guide}</span>
-    <h2>{suggestion.title}</h2>
-    <p>{suggestion.detail}</p><small>{suggestion.context}</small>
+ const orientationLabels={
+  es:{title:'Tus primeros pasos',subtitle:'Una guía personalizada para orientar tu progreso y acercarte a tus objetivos profesionales.',action:'Continuar mi avance',step:'Paso',of:'de'},
+  en:{title:'Your first steps',subtitle:'A personal guide to explore your progress and move toward your career goals.',action:'Continue my progress',step:'Step',of:'of'},
+  pt:{title:'Seus primeiros passos',subtitle:'Um guia personalizado para acompanhar seu progresso e chegar aos seus objetivos profissionais.',action:'Continuar meu progresso',step:'Passo',of:'de'},
+  fr:{title:'Vos premiers pas',subtitle:'Un guide personnalisé pour suivre vos progrès et avancer vers vos objectifs professionnels.',action:'Poursuivre ma progression',step:'Étape',of:'sur'},
+ } as const;
+ const copy=orientationLabels[locale]??orientationLabels.es;
+ return <>
+  {!completed&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">
+   <div className={styles.welcomeHero}>
+    <div className={styles.welcomeCopy}><h2>{copy.title}</h2><p>{copy.subtitle}</p></div>
+    <svg className={styles.welcomeLandscape} viewBox="0 0 360 250" fill="none" aria-hidden="true" focusable="false">
+      <path d="M0 208Q58 158 125 181Q172 95 243 119Q292 45 360 98V250H0Z" fill="#a3cfae"/>
+      <path d="M0 237Q84 169 152 193Q230 145 274 176Q319 131 360 154V250H0Z" fill="#569c80"/>
+      <path d="M35 252C94 229 111 228 158 221C207 214 186 189 164 182C144 176 145 162 196 155C261 146 281 134 259 119C241 104 265 94 299 82" stroke="#F8F5D7" strokeWidth="22" strokeLinecap="round"/>
+      <path d="M299 84V26" stroke="#FAF8EA" strokeWidth="5" strokeLinecap="round"/>
+      <path d="M301 27Q321 16 346 31L301 43Z" fill="#E8EAA0"/>
+      <path d="M0 222Q20 197 45 215M340 207Q358 189 375 206" stroke="#D3EAD2" strokeWidth="13" strokeLinecap="round" opacity=".65"/>
+    </svg>
    </div>
-   <div className={styles.suggestionActions}>
-    <Link prefetch={false} className={styles.smartAction} href={recommendation.href}>{suggestion.action} <span aria-hidden="true">→</span></Link>
-    <button type="button" className={styles.reopen} onClick={()=>{setStep(0);setOpen(true);}}>{t.edit}</button>
+   <div className={styles.welcomeFoot}>
+    <div className={styles.welcomeProgress} role="group" aria-label={copy.step+' '+(step+1)+' '+copy.of+' '+STEPS.length}>
+     {STEPS.map((item,i)=><span key={item} className={i<=step?styles.welcomeProgressActive:''} />)}
+    </div>
+    <p className={styles.welcomeStep}>{copy.step} {step+1} {copy.of} {STEPS.length} · {t.progress}</p>
+    <button className={styles.welcomeStart} type="button" onClick={()=>setOpen(true)}>{copy.action} <span aria-hidden="true">→</span></button>
    </div>
-  </div>:
+  </section>}
+  {open&&createPortal(<dialog ref={modal} className={styles.dialog}
+  aria-label={t.tag}
+  onCancel={event=>{event.preventDefault();dismiss();}}
+  onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>
    <div className={styles.wizard}>
-    <div className={styles.top}><span className={styles.eyebrow}>{t.tag}</span><button type="button" className={styles.skip} onClick={finish}>{t.skip}</button></div>
+    <div className={styles.top}><span className={styles.eyebrow}>{t.tag}</span><button type="button" className={styles.skip} onClick={dismiss}>{t.skip}</button></div>
     <div className={styles.progress} role="group" aria-label={t.step+' '+(step+1)+' '+t.of+' '+STEPS.length}>
      {STEPS.map((label,i)=><span key={label} className={i<=step?styles.current:''} title={label}/>)}
     </div>
     <p className={styles.step}>{t.step} {step+1} {t.of} {STEPS.length} · {t.progress}</p>
     {step===0&&<><h2>{t.welcome}</h2><p>{t.welcomeDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div></>}
     {step===1&&<><h2>{t.goal}</h2><fieldset className={styles.choices}><legend>{t.choose}</legend>{choices.map((item,index)=><label key={item.id}><input type="radio" name={'goal-'+userId} value={item.id} checked={goal===item.id} onChange={()=>setGoal(item.id)}/>{t.options[item.id==='role'?0:item.id==='career'?1:2]}</label>)}</fieldset><small>{t.privacy}</small></>}
-    {step===2&&<><h2>{t.next}</h2><p>{t.nextDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div><div className={styles.links}><Link prefetch={false} href={recommendation.href} onClick={finish}>{suggestion.action}</Link><Link prefetch={false} href="/weekly-cases" onClick={finish}>{locale==='es'?'Probar un reto':locale==='pt'?'Experimentar um desafio':locale==='fr'?'Essayer un défi':'Try a challenge'}</Link></div></>}
-    {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={finish}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
+    {step===2&&<><h2>{t.next}</h2><p>{t.nextDetail}</p><div className={styles.advice}><strong>{suggestion.title}</strong><span>{suggestion.detail}</span></div><div className={styles.links}><Link prefetch={false} href={recommendation.href} onClick={()=>setOpen(false)}>{suggestion.action}</Link><Link prefetch={false} href="/weekly-cases" onClick={()=>setOpen(false)}>{locale==='es'?'Probar un reto':locale==='pt'?'Experimentar um desafio':locale==='fr'?'Essayer un défi':'Try a challenge'}</Link></div></>}
+    {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={()=>setOpen(false)}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
     <div className={styles.buttons}>
      {step>0&&<button type="button" className={styles.back} onClick={()=>setStep(s=>s-1)}>{t.before}</button>}
-     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?finish():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
+     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?complete():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
     </div>
-   </div>}
- </section>;
+   </div>
+ </dialog>,document.body)}
+ </>;
 }

@@ -19,7 +19,7 @@ export default async function FirstTenMinutes(){
   {minute:'Minutos 4–7',title:'Descubre tu punto de partida',detail:'Consulta lo que tu evidencia real permite afirmar; sin registros suficientes no se inventan niveles.',href:'/mi-diagnostico',button:'Mi diagnóstico con evidencia'},
   {minute:'Minutos 8–10',title:'Conoce tu pasaporte',detail:'Revisa tu propio historial y decide si deseas compartir algo mediante el portafolio.',href:'/pasaporte',button:'Abrir pasaporte'},
  ];
- return <LocalizedContent><main className="wrap editorial-page" style={{paddingBlock:'2rem'}}>
+ return <LocalizedContent><main className="wrap editorial-page garciloga-orientation-page" style={{paddingBlock:'2rem'}}>
   <header className="editorial-hero"><span className="pill">Tu primer recorrido</span><h1>Diez minutos para encontrar valor</h1>
    <p className="editorial-lead">Esta guía usa tu contexto de cuenta y organización para sugerir un recorrido, sin cambiar permisos ni registrar tus elecciones.</p></header>
   <section aria-labelledby="ten-minute-steps" className="editorial-section">

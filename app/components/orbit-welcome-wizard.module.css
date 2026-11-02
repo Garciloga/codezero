@@ -33,3 +33,88 @@
 .root :is(a,button,input):focus-visible{outline:3px solid var(--user-accent,var(--vivo-primary));outline-offset:3px}
 @media(max-width:580px){.suggestion{align-items:stretch}.suggestionActions{width:100%}.smartAction,.suggestionActions .reopen{flex:1 1 100%;width:100%}}
 @media(forced-colors:active){.suggestion,.advice{border:1px solid CanvasText}}
+
+
+/* The welcome experience is an optional, keyboard-accessible modal.
+   The home dashboard does not keep a completed onboarding card. */
+.dialog{
+ width:min(600px,calc(100dvw - 24px));max-width:calc(100dvw - 24px);
+ max-height:min(86dvh,880px);overflow:auto;overscroll-behavior:contain;
+ padding:0;border:0;border-radius:22px;background:var(--user-surface,var(--vivo-surface,#fff));
+ color:var(--user-text,var(--vivo-text,#102a21));
+ box-shadow:0 28px 90px rgba(0,24,18,.36);box-sizing:border-box;
+}
+.dialog::backdrop{background:rgba(1,24,19,.64);backdrop-filter:blur(7px)}
+.dialog .wizard{min-width:0;border:0;box-shadow:none;padding:clamp(18px,4vw,28px);color:var(--user-text,var(--vivo-text,#102a21))}
+.dialog .top{align-items:flex-start;min-width:0;flex-wrap:wrap}
+.dialog .eyebrow{display:block;max-width:100%;overflow-wrap:anywhere;letter-spacing:.035em;line-height:1.4}
+.dialog .wizard :is(h2,p,span,small,legend,label){max-width:100%;min-width:0;overflow-wrap:anywhere}
+.dialog .wizard h2{font-size:clamp(1.35rem,4vw,1.75rem);line-height:1.24;color:var(--user-text,var(--vivo-text,#102a21));-webkit-text-fill-color:currentColor}
+.dialog .wizard p{font-size:clamp(.96rem,2.4vw,1.05rem);line-height:1.54}
+.dialog .skip{font-size:.83rem;max-width:100%;flex:0 1 auto}
+.dialog .choices label{font-size:.93rem;line-height:1.36}
+.dialog .buttons button{min-width:102px}
+@media(max-width:520px){
+ .dialog{width:calc(100dvw - 20px);max-height:calc(90dvh - env(safe-area-inset-bottom,0px));border-radius:18px}
+ .dialog .wizard{padding:18px 15px}
+ .dialog .top{gap:8px}
+ .dialog .top .eyebrow{flex:1 1 180px}
+ .dialog .buttons{justify-content:stretch}
+ .dialog .buttons button{flex:1}
+}
+@media(prefers-reduced-transparency:reduce){.dialog::backdrop{backdrop-filter:none}}
+@media(forced-colors:active){.dialog{border:2px solid CanvasText}.dialog::backdrop{background:Canvas}}
+
+
+/* Approved Garciloga mobile-first concept: lush route illustration, glass and readable copy. */
+.welcomeCard{box-sizing:border-box;width:100%;min-width:0;overflow:hidden;border-radius:26px;
+ border:1px solid rgba(21,105,78,.19);background:#f5f9f5;color:#163d31;
+ box-shadow:0 18px 45px -32px rgba(0,60,40,.57),0 3px 8px rgba(18,73,54,.08);}
+.welcomeHero{box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;min-height:212px;
+ padding:clamp(24px,4.2vw,42px);background:
+ radial-gradient(circle at 91% 91%,rgba(87,180,134,.44),transparent 43%),
+ linear-gradient(145deg,#07513c 0%,#0a674e 54%,#15715a 100%);}
+.welcomeCopy{position:relative;z-index:2;display:grid;gap:13px;max-width:min(75%,560px);min-width:0;}
+.welcomeCopy h2{font-size:clamp(1.65rem,4vw,2.7rem)!important;line-height:1.12!important;
+ letter-spacing:-.03em!important;font-weight:800;margin:0!important;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;text-wrap:balance;overflow-wrap:anywhere;}
+.welcomeCopy p{font-size:clamp(.96rem,2vw,1.2rem)!important;line-height:1.5!important;
+ margin:0!important;color:#f1fff7!important;-webkit-text-fill-color:#f1fff7!important;
+ overflow-wrap:anywhere;text-wrap:pretty;}
+.welcomeLandscape{position:absolute;z-index:1;right:-17px;bottom:-8px;
+ width:clamp(185px,45%,360px);max-height:95%;opacity:.92;pointer-events:none;
+ filter:drop-shadow(0 6px 14px rgba(0,30,20,.12));}
+.welcomeFoot{display:grid;gap:15px;padding:clamp(20px,3vw,28px);
+ background:linear-gradient(165deg,rgba(255,255,255,.95),#eaf4ee);color:#3c5d50;}
+.welcomeProgress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
+ width:100%;min-width:0;}
+.welcomeProgress span{height:8px;min-width:0;border-radius:99px;background:#cadbd2;}
+.welcomeProgress .welcomeProgressActive{background:linear-gradient(90deg,#087553,#11a16d);}
+.welcomeStep{font-size:clamp(.87rem,2.5vw,1.04rem)!important;
+ color:#3f6256!important;-webkit-text-fill-color:#3f6256!important;line-height:1.4!important;
+ overflow-wrap:anywhere;margin:0!important;}
+.welcomeStart{justify-self:start;display:inline-flex;align-items:center;justify-content:center;gap:14px;
+ max-width:100%;min-height:48px;padding:12px 24px;border:1px solid rgba(6,79,56,.4);
+ border-radius:999px;background:linear-gradient(150deg,#0b7b59,#05513c);
+ color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:1rem;
+ font-weight:770;line-height:1.3;text-align:center;cursor:pointer;
+ box-shadow:0 8px 17px -12px rgba(2,45,29,.8);transition:transform .2s,box-shadow .2s;}
+.welcomeStart:hover{transform:translateY(-2px);box-shadow:0 12px 23px -14px rgba(2,45,29,.65)}
+.welcomeStart:focus-visible{outline:3px solid #ffba75;outline-offset:3px}
+@media(max-width:600px){
+ .welcomeCard{border-radius:22px}
+ .welcomeHero{min-height:248px;padding:24px 20px}
+ .welcomeCopy{max-width:85%;gap:12px}
+ .welcomeCopy h2{font-size:clamp(1.85rem,7vw,2.4rem)!important}
+ .welcomeCopy p{font-size:clamp(.94rem,3.5vw,1.03rem)!important;max-width:85%}
+ .welcomeLandscape{width:54%;max-height:70%;right:-16px;bottom:-5px;opacity:.76}
+ .welcomeFoot{gap:14px;padding:21px 20px 24px}
+ .welcomeStart{width:100%;font-size:1rem}
+}
+@media(max-width:360px){
+ .welcomeHero{min-height:254px}
+ .welcomeCopy{max-width:96%}
+ .welcomeLandscape{width:51%;opacity:.55}
+}
+@media(prefers-reduced-motion:reduce){.welcomeStart{transition:none}.welcomeStart:hover{transform:none}}
+@media(forced-colors:active){.welcomeCard,.welcomeStart{border:1px solid CanvasText;background:Canvas;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}}

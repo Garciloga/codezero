@@ -24,6 +24,7 @@ import LanguageSelector from "./localization/language-selector";
 import MobileTabs from "./mobile-tabs";
 import SignOutButton from "./signout-button";
 import NavigationSearch from "./navigation-search";
+import OnboardingNavigation from "./onboarding-navigation";
 const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
 type Organization = {
   organization_id: string;
@@ -314,6 +315,7 @@ export default function VivoShell({
                   })}
                 </OrbitModule>
               ))}
+              <OnboardingNavigation userId={userId}/>
               <div className="vivo-mobile-menu-account">
                 <Link prefetch={false} className="vivo-mobile-profile-shortcut" href="/profile" aria-label="Abrir ajustes y mi perfil">
                   <ProfileAvatar name={name} version={avatarVersion} userId={userId}/>

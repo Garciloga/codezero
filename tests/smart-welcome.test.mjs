@@ -63,7 +63,11 @@ test('existing device-only welcome remains voluntary and role-aware',()=>{
  const homepage=src('app/inicio/page.tsx');
  assert.match(wizard,/welcome:v3:'\+userId/);
  assert.match(wizard,/localStorage\.setItem/);
- assert.match(wizard,/setOpen\(!value\?\.completed\)/);
+ assert.match(wizard,/setOpen\(requested\)/);
+ assert.match(wizard,/createPortal\(<dialog/);
+ assert.match(wizard,/window\.dispatchEvent\(new Event\('garciloga:welcome:updated'\)\)/);
+ assert.match(wizard,/onClick=\{dismiss\}/);
+ assert.doesNotMatch(wizard,/setOpen\(!value\?\.completed\)/);
  assert.match(wizard,/signals\.canViewTeam/);
  assert.match(wizard,/smartWelcomeDecision/);
  assert.doesNotMatch(wizard,/requestPermission|POST_NOTIFICATIONS|\.subscribe\(|createAdminSupabase|fetch\(/);
@@ -72,4 +76,44 @@ test('existing device-only welcome remains voluntary and role-aware',()=>{
  assert.match(homepage,/data\.canViewTeam=views\.includes\('manager'\)/);
  assert.doesNotMatch(team,/createAdminSupabase|\.from\(|fetch\(/);
  assert.doesNotMatch(platform,/createAdminSupabase|\.from\(|fetch\(/);
+});
+
+test('mobile orientation moves shortcuts into the avatar menu and hides the completed welcome',()=>{
+ const home=src('app/inicio/page.tsx');
+ const shell=src('app/components/vivo-shell.tsx');
+ const menu=src('app/components/onboarding-navigation.tsx');
+ const styles=src('app/mobile-orientation-fix-20261102.css');
+ const baseline=src('app/mi-diagnostico/page.tsx');
+ const journey=src('app/primeros-pasos/page.tsx');
+ assert.match(home,/inicio-onboarding-shortcuts/);
+ assert.match(shell,/OnboardingNavigation userId=\{userId\}/);
+ assert.match(menu,/Mi recorrido inicial/);assert.match(menu,/Mi punto de partida/);
+ assert.match(menu,/welcomePending&&/);
+ assert.match(menu,/saved\?\.completed/);
+ assert.match(styles,/\.inicio-page \.inicio-onboarding-shortcuts\{display:none!important\}/);
+ assert.match(styles,/\.garciloga-orientation-page/);
+ assert.match(baseline,/garciloga-orientation-page/);
+ assert.match(journey,/garciloga-orientation-page/);
+});
+
+
+test('approved mobile mockup has a four-step welcome card that disappears when completed',()=>{
+ const wizard=src('app/components/orbit-welcome-wizard.tsx');
+ const cardStyle=src('app/components/orbit-welcome-wizard.module.css');
+ const menu=src('app/components/onboarding-navigation.tsx');
+ const menuStyle=src('app/mobile-orientation-fix-20261102.css');
+ assert.match(wizard,/!completed&&<section className=\{styles\.welcomeCard\}/);
+ assert.match(wizard,/Tus primeros pasos/);
+ assert.match(wizard,/className=\{styles\.welcomeLandscape\}/);
+ assert.match(wizard,/STEPS\.map\(\(item,i\)/);
+ assert.match(wizard,/setCompleted\(true\)/);
+ assert.match(wizard,/onClick=\{\(\)=>setOpen\(true\)\}/);
+ assert.match(wizard,/step===STEPS\.length-1\?complete\(\)/);
+ assert.match(menu,/LineIcon kind="task"/);
+ assert.match(menu,/LineIcon kind="route"/);
+ assert.match(menu,/LineIcon kind="map"/);
+ assert.match(menuStyle,/gx-onboarding-pending-pill/);
+ assert.match(cardStyle,/\.welcomeLandscape/);
+ assert.match(cardStyle,/\.welcomeProgressActive/);
+ assert.doesNotMatch(wizard,/onClick=\{finish\}>/);
 });
