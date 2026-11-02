@@ -2,12 +2,28 @@ import {notFound,redirect} from 'next/navigation';
 import {getServerUser} from '../../../lib/supabase-server';
 import {requireOwner} from '../../../lib/admin';
 import {QA_MODULES} from '../../../lib/qa-master/catalog.mjs';
+import {CRITICAL_JOURNEYS} from '../../../lib/qa-master/critical-journeys.mjs';
 import routeBaseline from '../../../qa/baselines/next-routes-20261101.json';
 
 export const dynamic='force-dynamic';
 type QAModule={id:string;title:string;unit:readonly string[];journeys:readonly {path:string}[]};
 const modules:readonly QAModule[]=QA_MODULES;
 const previewOnly=()=>process.env.VERCEL_ENV==='preview'&&process.env.CODEZERO_ENVIRONMENT==='sandbox';
+
+async function workflowReady(token:string|undefined){
+ if(!token)return false;
+ // GitHub Actions cannot dispatch a workflow that is not registered on main.
+ // Do not show an actionable button just because a token exists.
+ try{
+  const res=await fetch('https://api.github.com/repos/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml',{
+   headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+   cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!res.ok)return false;
+  const workflow=await res.json();
+  return workflow.path==='.github/workflows/nara-qa-master-browser.yml'&&workflow.state==='active';
+ }catch{return false;}
+}
 
 async function discoverNewRoutes(){
  const token=process.env.GARCILOGA_QA_DISPATCH_TOKEN;
@@ -53,8 +69,11 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
  const {data:{user}}=await getServerUser();
  if(!user)redirect('/login');
  try{await requireOwner(user.id);}catch{notFound();}
- const [newRoutes,{run}]=await Promise.all([discoverNewRoutes(),searchParams]);
- const ready=process.env.GARCILOGA_QA_ONE_CLICK_ENABLED==='1'&&Boolean(process.env.GARCILOGA_QA_DISPATCH_TOKEN);
+ const [newRoutes,{run},registered]=await Promise.all([
+  discoverNewRoutes(),searchParams,workflowReady(process.env.GARCILOGA_QA_DISPATCH_TOKEN)
+ ]);
+ const configured=process.env.GARCILOGA_QA_ONE_CLICK_ENABLED==='1'&&Boolean(process.env.GARCILOGA_QA_DISPATCH_TOKEN);
+ const ready=configured&&registered;
  return <main className="wrap">
   <div className="nav"><div><span className="pill">NARA QA MASTER · LABORATORIO PRIVADO</span>
    <h1>Certificación de módulos</h1>
@@ -68,7 +87,8 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
    <form action="/api/internal/nara-qa/run" method="post">
     <button className="btn" type="submit" disabled={!ready}>Ejecutar pruebas QA · todos los módulos</button>
    </form>
-   {!ready&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
+   {!configured&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
+   {configured&&!registered&&<p role="status">El workflow aún no aparece habilitado en la rama principal de GitHub o no puede verificarse. El botón se mantiene bloqueado: el PR #385 sigue aislado y no se fusionará solo para activarlo.</p>}
    <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>
   </section>
   <section className="card"><h2>Módulos catalogados ({modules.length})</h2>
@@ -77,6 +97,17 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
     {modules.map(m=><article className="card" key={m.id}>
      <h3>{m.title}</h3><p className="muted">Clave: {m.id} · {m.unit.length} contratos · {m.journeys.length} recorridos previstos</p>
      <span className="pill">QA: E2E pendiente · Producción: no verificada</span>
+    </article>)}
+   </div>
+  </section>
+  <section className="card">
+   <h2>14 recorridos críticos de lanzamiento</h2>
+   <p className="muted">Obligaciones trasladadas del Master integral #398. La existencia de un contrato o recorrido parcial no certifica el flujo completo. El reporte de GitHub Actions conserva evidencia por SHA.</p>
+   <div className="grid grid3">
+    {CRITICAL_JOURNEYS.map(j=><article className="card" key={j.id}>
+     <h3>{j.title}</h3><p className="muted">Módulos: {j.modules.join(', ')}</p>
+     <p className="muted">Verificaciones requeridas: {j.required.length}</p>
+     <span className="pill">E2E integral: requiere evidencia revisada</span>
     </article>)}
    </div>
   </section>
