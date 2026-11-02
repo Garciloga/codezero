@@ -37,7 +37,7 @@ export async function POST(req:Request){
   if(!course)return new Response(null,{status:400});
   const team=String(form.get('team_id')??''),due=String(form.get('due_date')??'');
   const targets=[...new Set(form.getAll('target').map(String))];
-  if((team&&!isUuid(team))||targets.some(t=>!isUuid(t))||targets.length>500||!/^\\d{4}-\\d{2}-\\d{2}$/.test(due)||(!team&&!targets.length))
+  if((team&&!isUuid(team))||targets.some(t=>!isUuid(t))||targets.length>500||!/^\d{4}-\d{2}-\d{2}$/.test(due)||(!team&&!targets.length))
    return redirectTo(home+'/'+course,{error:'INVALID_TARGETS'});
   const {data,error}=await admin.rpc('company_course_assign',{
    p_org:org,p_actor:session.user.id,p_course:course,p_targets:targets,p_team:team||null,p_due:due
@@ -46,7 +46,7 @@ export async function POST(req:Request){
  }
  if(action==='mark'||action==='unmark'){
   const assignment=String(form.get('assignment_id')??''),index=String(form.get('lesson_index')??'');
-  if(!course||!isUuid(assignment)||!/^\\d{1,2}$/.test(index)||Number(index)>11)return new Response(null,{status:400});
+  if(!course||!isUuid(assignment)||!/^\d{1,2}$/.test(index)||Number(index)>11)return new Response(null,{status:400});
   const {error}=await admin.rpc('company_course_mark',{
    p_org:org,p_actor:session.user.id,p_assignment:assignment,p_lesson:Number(index),p_mark:action==='mark'
   });
