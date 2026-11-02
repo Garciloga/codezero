@@ -62,7 +62,7 @@ export default function PublicHomeProgressiveMotion(){
           const isArt=child.matches('.g26-mobile-hero-art');
           const translate=isArt?12:touch?18:24;
           play(child,[
-            {opacity:isArt?.45:.22,transform:`translate3d(0,${translate}px,0)`},
+            {opacity:isArt ? 0.45 : 0.22,transform:`translate3d(0,${translate}px,0)`},
             {opacity:1,transform:'translate3d(0,0,0)'}
           ],{
             duration:touch?710:860,
