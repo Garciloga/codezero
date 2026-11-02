@@ -11,6 +11,7 @@ export type WorkspaceConfig={
 };
 const leaders=new Set(['owner','admin','manager','supervisor']);
 const owners=new Set(['owner','admin']);
+const businessOperationsVisible=process.env.NEXT_PUBLIC_GARCILOGA_BUSINESS_OPERATIONS==='1';
 const item=(label:string,href:string,icon:string):string[]=>[label,href,icon];
 const group=(title:string,items:string[][]):NavGroup=>({title,items});
 const nonempty=(sections:NavGroup[])=>sections.filter(s=>s.items.length>0);
@@ -101,6 +102,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Reporte mensual',base+'/monthly','analytics')
    ]),
    group('OPERACIÓN',[
+    ...(businessOperationsVisible&&org?[item('Operaciones empresariales','/business/operations/'+encodeURIComponent(org),'task')]:[]),
     item('Comunicación',base+'/messages','messages'),
     item('Configuración',base+'/settings','settings'),
     item('Módulos',base+'/modules','modules'),
@@ -122,7 +124,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Personas autorizadas',base+'/people','person'),
     item('Organigrama',base+'/organization','hierarchy'),
     item('Progreso',base+'/progress','progress'),
-    item('Competencias',base+'/skills','competency')
+    item('Competencias',base+'/skills','competency'),
+    ...(manager&&businessOperationsVisible?[item('Operaciones del equipo','/business/operations/'+encodeURIComponent(org),'task')]:[])
    ]),
    group('FORMACIÓN',manager?[
     item('Asignar aprendizaje',base+'/assign','assignment'),

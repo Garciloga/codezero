@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const sql=read('supabase/migrations/20261104100200_business_ops_rpc_privileges.sql');
+const nav=read('lib/navigation-workspaces.ts');
+const layout=read('app/business/operations/[organizationId]/layout.tsx');
+test('all privileged trigger procedures disallow direct API execution',()=>{
+ const section=sql.split('from public, anon, authenticated;')[0];
+ for(const x of ['audit_trg','touch','handoff_guard','handoff_item_guard','task_guard','task_after','article_guard','article_after','onboarding_guard','onboarding_task_guard','role_guard','role_after'])assert.ok(section.includes('public.business_ops_'+x+'()'),x);
+});
+test('membership helpers reject anonymous RPC calls',()=>{
+ const segment=sql.split('from public, anon, authenticated;')[1].split('from public, anon;')[0];
+ for(const x of ['directory(uuid)','role(uuid)','is_lead(uuid)','is_admin(uuid)','is_member_of(uuid,uuid)'])assert.ok(segment.includes('public.business_ops_'+x),x);
+});
+test('production requires an explicit business module release switch',()=>{
+ assert.match(layout,/VERCEL_ENV==='production'/);
+ assert.match(layout,/GARCILOGA_BUSINESS_OPERATIONS_ENABLED/);
+ assert.match(layout,/notFound\(\)/);
+});
+test('business menu is scoped to active organization and controlled by release flag',()=>{
+ assert.match(nav,/NEXT_PUBLIC_GARCILOGA_BUSINESS_OPERATIONS/);
+ assert.match(nav,/encodeURIComponent\(org\)/);
+ assert.match(nav,/\/business\/operations\//);
+});
