@@ -1,7 +1,7 @@
 // Print only policy-matching metadata. Never print or persist the OIDC token.
 const e=process.env;
 if(e.GITHUB_ACTIONS!=='true'||e.GITHUB_REPOSITORY!=='Garciloga/codezero'||
- e.GITHUB_REF!=='refs/heads/feat/nara-qa-master-modular-certification-20261031'){
+ e.GITHUB_REF!=='refs/heads/incubator/fabrica-de-willy-20261102'){
  console.log('NARA_QA_OIDC_IDENTITY SKIPPED');
 }else{
  try{

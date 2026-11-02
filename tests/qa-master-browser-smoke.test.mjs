@@ -38,8 +38,8 @@ test('dedicated browser CI runs only from QA branch with opt-in commit, uses lea
  for(const marker of [
   'workflow_dispatch:',
   'push:',
-  'branches: [feat/nara-qa-master-modular-certification-20261031]',
-  "github.ref == 'refs/heads/feat/nara-qa-master-modular-certification-20261031'",
+  'branches: [incubator/fabrica-de-willy-20261102]',
+  "github.ref == 'refs/heads/incubator/fabrica-de-willy-20261102'",
   "github.event_name == 'push'",
   "contains(github.event.head_commit.message, '[nara-qa-e2e]')",
   'environment:',

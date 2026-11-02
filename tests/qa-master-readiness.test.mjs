@@ -7,7 +7,7 @@ const p=new URL('../scripts/qa-master-readiness.mjs',import.meta.url);
 const script=readFileSync(p,'utf8');
 const safeEnv={
  PATH:process.env.PATH??'',VERCEL_ENV:'preview',
- VERCEL_GIT_COMMIT_REF:'feat/nara-qa-master-modular-certification-20261031',
+ VERCEL_GIT_COMMIT_REF:'incubator/fabrica-de-willy-20261102',
  VERCEL_GIT_COMMIT_SHA:'a'.repeat(40),CODEZERO_ENVIRONMENT:'sandbox',
  CODEZERO_SANDBOX_PROJECT_REF:'lfbviwinvgcydgcpfezp',
  NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co',

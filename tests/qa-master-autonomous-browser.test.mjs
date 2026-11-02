@@ -21,7 +21,7 @@ test('production cannot opt in to the QA browser',()=>{
 test('QA browser opt-in still requires signed target, image, broker and two independent flags',()=>{
  const r=run({
   GARCILOGA_QA_BROWSER_AUTORUN:'1',VERCEL_ENV:'preview',
-  VERCEL_GIT_COMMIT_REF:'feat/nara-qa-master-modular-certification-20261031',
+  VERCEL_GIT_COMMIT_REF:'incubator/fabrica-de-willy-20261102',
   CODEZERO_ENVIRONMENT:'sandbox',
   CODEZERO_SANDBOX_PROJECT_REF:'lfbviwinvgcydgcpfezp',
   NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co',

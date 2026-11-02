@@ -21,7 +21,7 @@ const target=validatedQAPreview({
  GARCILOGA_QA_ENV_CONFIRMED:'1'
 },{sha,clean:true});
 const guarded=e.VERCEL_ENV==='preview'&&
- e.VERCEL_GIT_COMMIT_REF==='feat/nara-qa-master-modular-certification-20261031'&&
+ e.VERCEL_GIT_COMMIT_REF==='incubator/fabrica-de-willy-20261102'&&
  e.CODEZERO_ENVIRONMENT==='sandbox'&&
  e.NEXT_PUBLIC_SUPABASE_URL===QA_URL&&
  e.CODEZERO_SANDBOX_PROJECT_REF===QA_REF&&

@@ -20,7 +20,7 @@ import {QA_REF,QA_URL,makeRunId,provisionFixture,cleanupFixture} from '../lib/qa
 import {validatedQAPreview,verifyServerAttestation} from '../lib/qa-master/target.mjs';
 
 const env=process.env,repo=fileURLToPath(new URL('../',import.meta.url));
-const branch='feat/nara-qa-master-modular-certification-20261031';
+const branch='incubator/fabrica-de-willy-20261102';
 if(env.GARCILOGA_QA_BROWSER_E2E!=='1'){
  console.log('NARA_QA_BROWSER_E2E SKIPPED · explicit QA-only opt-in required');
  process.exit(0);

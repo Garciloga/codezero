@@ -11,7 +11,7 @@ import {QA_PROJECT_REF} from '../lib/qa-master/catalog.mjs';
 import {validatedQAPreview} from '../lib/qa-master/target.mjs';
 
 const env=process.env;
-const branch='feat/nara-qa-master-modular-certification-20261031';
+const branch='incubator/fabrica-de-willy-20261102';
 if(env.GARCILOGA_QA_ANON_BROWSER!=='1'){
  console.log('NARA_QA_ANON_BROWSER SKIPPED · explicit QA opt-in required');
  process.exit(0);

@@ -12,7 +12,7 @@ const e=process.env,root=fileURLToPath(new URL('../',import.meta.url));
 const checked=[];
 const add=(id,pass,reason)=>checked.push({id,status:pass?'CONFIGURED':'BLOCKED',reason});
 const qaBranch=e.VERCEL_ENV==='preview'&&
- e.VERCEL_GIT_COMMIT_REF==='feat/nara-qa-master-modular-certification-20261031'&&
+ e.VERCEL_GIT_COMMIT_REF==='incubator/fabrica-de-willy-20261102'&&
  e.CODEZERO_ENVIRONMENT==='sandbox'&&
  e.CODEZERO_SANDBOX_PROJECT_REF===QA_PROJECT_REF&&
  e.NEXT_PUBLIC_SUPABASE_URL==='https://'+QA_PROJECT_REF+'.supabase.co';

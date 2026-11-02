@@ -8,7 +8,7 @@ import {createClient} from '@supabase/supabase-js';
 import {QA_REF,QA_URL,makeRunId,provisionFixture,cleanupFixture} from '../lib/qa-master/provision.mjs';
 import {runQASupportTicketJourney} from '../lib/qa-master/support-journey.mjs';
 const env=process.env;
-const branch='feat/nara-qa-master-modular-certification-20261031';
+const branch='incubator/fabrica-de-willy-20261102';
 const enabled=env.GARCILOGA_QA_MASTER_AUTH_SMOKE==='1';
 if(!enabled){
  console.log('NARA_QA_AUTH_SMOKE SKIPPED (opt-in disabled)');
