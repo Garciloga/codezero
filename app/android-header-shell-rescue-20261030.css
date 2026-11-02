@@ -183,3 +183,16 @@
  }
  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs .gx-support-dock-slot>button.gx-support-trigger[hidden]{display:none!important}
 }
+
+/* Touch desktops: reserve an actual top-bar slot for the compact workspace selector. */
+@media screen and (min-width:901px) and (max-width:1250px) and (pointer:coarse) and (hover:none){
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar{
+  grid-template-columns:minmax(0,1fr) 44px 48px!important;
+ }
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar>[data-mobile-workspace-selector="true"]{
+  display:block!important;grid-column:2!important;grid-row:1!important;
+ }
+ html[data-design="vivo"] .vivo-shell>.vivo-sidebar>.vivo-mobile-navigation{
+  grid-column:3!important;
+ }
+}
