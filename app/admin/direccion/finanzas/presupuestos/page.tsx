@@ -2,11 +2,11 @@ import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
-import {getServerUser} from '../../../../../../lib/supabase-server';
-import {requireAdmin,createAdminSupabase} from '../../../../../../lib/admin';
-import {financeEnabled} from '../../../../../../lib/finance-access';
-import {supportSession} from '../../../../../../lib/support-session';
-import {summarizeVendorBudgets,type PaidSupplierInvoice} from '../../../../../../lib/owner-vendor-budget';
+import {getServerUser} from '../../../../../lib/supabase-server';
+import {requireAdmin,createAdminSupabase} from '../../../../../lib/admin';
+import {financeEnabled} from '../../../../../lib/finance-access';
+import {supportSession} from '../../../../../lib/support-session';
+import {summarizeVendorBudgets,type PaidSupplierInvoice} from '../../../../../lib/owner-vendor-budget';
 
 export const dynamic='force-dynamic';
 const mxn=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
