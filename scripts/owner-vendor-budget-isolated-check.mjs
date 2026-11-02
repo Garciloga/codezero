@@ -51,7 +51,7 @@ try{
  await rejectWith(run(owner,request(7),'2026-11',uuid(999),25000,0),'UNKNOWN_CONTRACT');
  console.log('PASS create/update/replay/conflict/actor/period/contract');
  const rows=(await db.query('select period,budget_cents,version from public.owner_vendor_budgets')).rows;
- assert.equal(rows.length,1);assert.equal(rows[0].budget_cents,30000);assert.equal(rows[0].version,2);
+ assert.equal(rows.length,1);assert.equal(Number(rows[0].budget_cents),30000);assert.equal(rows[0].version,2);
  const audits=(await db.query("select metadata->>'version' as version from public.admin_audit_log where action='owner_vendor_budget_saved' order by (metadata->>'version')::integer")).rows;
  assert.deepEqual(audits.map(x=>x.version),['1','2']);
  console.log('PASS persistence and exactly-once audit');
