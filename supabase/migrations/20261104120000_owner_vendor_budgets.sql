@@ -14,6 +14,9 @@ create table if not exists public.owner_vendor_budgets(
  unique(period,contract_id)
 );
 create index if not exists owner_vendor_budgets_period_idx on public.owner_vendor_budgets(period);
+create index if not exists owner_vendor_budgets_contract_idx on public.owner_vendor_budgets(contract_id);
+create index if not exists owner_vendor_budgets_creator_idx on public.owner_vendor_budgets(created_by);
+create index if not exists owner_vendor_budgets_updater_idx on public.owner_vendor_budgets(updated_by);
 alter table public.owner_vendor_budgets enable row level security;
 revoke all on table public.owner_vendor_budgets from public,anon,authenticated;
 grant select,insert,update on table public.owner_vendor_budgets to service_role;
