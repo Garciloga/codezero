@@ -64,6 +64,6 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
    </li>)}</ul></section>)}
    {!visible.length&&<p>Tu empresa aún no agregó contenido para tu puesto.</p>}</>
   :<><h1>Academia de {company.data.name}</h1><p>{editor?'Tu academia todavía no está publicada. Puedes prepararla y publicarla cuando esté lista.':'Tu empresa todavía no publica su academia.'}</p></>}
-  <p>{editor&&<Link className="btn" href={`/teams/${org}/academy/edit`}>Editar academia</Link>} <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  <p>{editor&&<Link className="btn" href={`/teams/${org}/academy/edit`}>Editar academia</Link>} {process.env.GARCILOGA_COMPANY_COURSES==='1'&&<Link className="btn" href={`/teams/${org}/company-courses`}>Cursos de la empresa</Link>} <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
  </main></LocalizedContent>;
 }
