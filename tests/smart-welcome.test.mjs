@@ -95,3 +95,25 @@ test('mobile orientation moves shortcuts into the avatar menu and hides the comp
  assert.match(baseline,/garciloga-orientation-page/);
  assert.match(journey,/garciloga-orientation-page/);
 });
+
+
+test('approved mobile mockup has a four-step welcome card that disappears when completed',()=>{
+ const wizard=src('app/components/orbit-welcome-wizard.tsx');
+ const cardStyle=src('app/components/orbit-welcome-wizard.module.css');
+ const menu=src('app/components/onboarding-navigation.tsx');
+ const menuStyle=src('app/mobile-orientation-fix-20261102.css');
+ assert.match(wizard,/!completed&&<section className=\{styles\.welcomeCard\}/);
+ assert.match(wizard,/Tus primeros pasos/);
+ assert.match(wizard,/className=\{styles\.welcomeLandscape\}/);
+ assert.match(wizard,/STEPS\.map\(\(item,i\)/);
+ assert.match(wizard,/setCompleted\(true\)/);
+ assert.match(wizard,/onClick=\{\(\)=>setOpen\(true\)\}/);
+ assert.match(wizard,/step===STEPS\.length-1\?complete\(\)/);
+ assert.match(menu,/LineIcon kind="task"/);
+ assert.match(menu,/LineIcon kind="route"/);
+ assert.match(menu,/LineIcon kind="map"/);
+ assert.match(menuStyle,/gx-onboarding-pending-pill/);
+ assert.match(cardStyle,/\.welcomeLandscape/);
+ assert.match(cardStyle,/\.welcomeProgressActive/);
+ assert.doesNotMatch(wizard,/onClick=\{finish\}>/);
+});
