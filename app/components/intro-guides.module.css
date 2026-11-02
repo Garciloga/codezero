@@ -43,3 +43,9 @@
 }
 @media(prefers-reduced-motion:reduce){.desktopLink,.menuLink,.finishButton{transition:none}}
 @media(forced-colors:active){.desktopLink,.menuLink,.finish,.finishButton,.undo{background:Canvas;color:CanvasText;border-color:CanvasText}}
+
+/* Legacy sidebar heading rules must not shrink the mobile shortcut section title. */
+:global(html[data-design="vivo"] .vivo-shell .vivo-mobile-navigation nav) .menuTitle{
+ font:700 .78rem/1.4 var(--font-ui,system-ui);color:var(--vivo-sidebar-muted,#d6e7dc);
+ letter-spacing:.02em;overflow-wrap:normal;word-break:normal
+}
