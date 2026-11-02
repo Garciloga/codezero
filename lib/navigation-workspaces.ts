@@ -73,7 +73,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ...(c.operatorRole==='owner'?[
       item('Uso por persona','/admin/usage','analytics'),
       item('Enlaces de demo','/admin/demo-links','invite'),
-      item('Descuentos comerciales','/admin/p0-discounts','billing')
+      item('Descuentos comerciales','/admin/p0-discounts','billing'),
+      item('Módulos empresariales','/admin/business-modules','modules')
     ]:[])
    ]),
    group('CUENTA',help)

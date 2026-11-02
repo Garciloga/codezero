@@ -56,7 +56,7 @@
     "test:passport-summary": "node --test tests/passport-skillproof-summary.test.mjs",
     "test:growth-suite": "node --test tests/growth-suite-ten-modules.test.mjs tests/growth-suite-persisted-plan.test.mjs tests/growth-suite-advanced.test.mjs tests/growth-suite-weekly-checkins.test.mjs tests/growth-suite-conversations.test.mjs tests/growth-suite-replans.test.mjs tests/growth-suite-mentoring-sessions.test.mjs tests/growth-suite-remaining-modules.test.mjs tests/growth-suite-project-campaign-trace.test.mjs",
     "test:visual:fullhd": "node --test tests/garciloga-fullhd-fluid-20261031.test.mjs tests/garciloga-media-density-20261031.test.mjs tests/garciloga-p0-mobile-visual-recovery-20261031.test.mjs",
-    "test:business-expansion": "node --test tests/business-operations-domain.test.mjs tests/business-operations-static.test.mjs tests/business-ops-hardening.test.mjs tests/business-operations-handoff.test.mjs tests/business-intelligence-pricing.test.mjs tests/business-intelligence-surfaces.test.mjs && node scripts/business-ops-db-check.mjs && node scripts/business-bi-db-check.mjs"
+    "test:business-expansion": "node --test tests/business-operations-domain.test.mjs tests/business-operations-static.test.mjs tests/business-ops-hardening.test.mjs tests/business-operations-handoff.test.mjs tests/business-intelligence-pricing.test.mjs tests/business-intelligence-surfaces.test.mjs tests/business-module-admin.test.mjs && node scripts/business-ops-db-check.mjs && node scripts/business-bi-db-check.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
