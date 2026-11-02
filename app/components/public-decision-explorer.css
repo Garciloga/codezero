@@ -52,12 +52,47 @@ html[data-design="vivo"] .public-site .public-prisma-tree .ppt-node.current{bord
     width:100%;min-width:0;padding:10px 8px;overflow-wrap:break-word;
     word-break:normal;hyphens:none;
   }
+  /* An independent, two-row zoom panel keeps the % legible and the
+     fit action on its own line, even with Android text scaling. */
   .public-prisma-tree .ppt-zoom{
-    display:grid;grid-template-columns:44px minmax(44px,1fr) 44px auto;
-    align-items:center;justify-content:stretch;gap:8px;min-width:0;
+    display:grid;
+    grid-template-columns:44px minmax(0,1fr) 44px;
+    align-items:center;
+    justify-content:stretch;
+    gap:8px;
+    min-width:0;
+    width:100%;
+    padding:10px;
+    border:1px solid rgba(181,237,204,.38);
+    border-radius:18px;
+    background:linear-gradient(145deg,rgba(1,32,25,.35),rgba(255,255,255,.055));
   }
-  .public-prisma-tree .ppt-zoom output{min-width:0;font-variant-numeric:tabular-nums}
-  .public-prisma-tree .ppt-zoom button{min-width:0;padding:10px 8px}
+  .public-prisma-tree .ppt-zoom output{
+    display:flex;align-items:center;justify-content:center;
+    min-width:0;min-height:44px;padding:6px 8px;
+    border:1px solid rgba(170,236,205,.32);border-radius:12px;
+    background:rgba(1,38,31,.25);
+    color:#f2fff7;-webkit-text-fill-color:#f2fff7;
+    font-size:clamp(.875rem,3.6vw,1rem)!important;
+    font-weight:700;line-height:1.2;letter-spacing:0;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  .public-prisma-tree .ppt-zoom button{
+    min-width:0;min-height:44px;padding:8px 6px;
+    border-radius:12px;
+  }
+  .public-prisma-tree .ppt-zoom button:first-child,
+  .public-prisma-tree .ppt-zoom button:nth-child(3){
+    width:100%;font-size:1.125rem!important;font-weight:700!important;
+    line-height:1!important;padding:0!important;
+  }
+  .public-prisma-tree .ppt-zoom button:last-child{
+    grid-column:1/-1;width:100%;margin:2px 0 0;
+    min-height:44px;padding:10px 12px;
+    background:rgba(185,246,213,.12);
+    font-size:.875rem!important;font-weight:650!important;
+    line-height:1.3;letter-spacing:.01em;white-space:normal;
+  }
   .public-prisma-tree .ppt-hint{line-height:1.5}
   .public-prisma-tree .ppt-viewport{border-radius:15px;max-height:360px}
   .public-prisma-tree .ppt-legend{gap:8px 14px;line-height:1.4}
@@ -110,8 +145,8 @@ html[data-design="vivo"] .public-site .public-prisma-tree .ppt-node.current{bord
   .public-prisma-tree .ppt-cta a{width:100%;min-width:0;justify-content:center;text-align:center}
 }
 @media screen and (max-width:359px){
-  .public-prisma-tree .ppt-zoom{grid-template-columns:40px minmax(34px,1fr) 40px auto;gap:4px}
-  .public-prisma-tree .ppt-zoom button{font-size:.82rem;padding-inline:4px}
+  .public-prisma-tree .ppt-zoom{grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;padding:8px}
+  .public-prisma-tree .ppt-zoom button{padding-inline:4px}
   .public-prisma-tree .ppt-results .ppt-metrics>div{padding-inline:12px}
 }
 @media(prefers-reduced-motion:reduce){.public-prisma-tree *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
