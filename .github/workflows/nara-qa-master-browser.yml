@@ -87,6 +87,9 @@ jobs:
         run: node --test tests/qa-master-browser-smoke.test.mjs
       - name: Real QA-only Playwright E2E + per-run teardown
         run: node scripts/qa-master-browser-smoke.mjs
+      - name: Critical full-platform journey gap report
+        if: always()
+        run: node scripts/qa-master-critical-coverage.mjs
       - name: Upload sanitized evidence without browser credentials
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -96,6 +99,8 @@ jobs:
             reports/qa-master/browser-evidence.json
             reports/qa-master/route-inventory.json
             reports/qa-master/contract-matrix.json
+            reports/qa-master/critical-coverage.json
+            reports/qa-master/critical-coverage.md
           if-no-files-found: warn
           retention-days: 7
       - name: QA summary
