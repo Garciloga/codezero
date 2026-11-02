@@ -145,7 +145,7 @@ export default async function Inicio({searchParams}: PageProps) {
     <LocalizedContent>
       <main className="wrap inicio-page">
         <ActivationReturn userId={user.id}/>
-        <nav className="public-actions" aria-label="Orientación de mi cuenta" style={{paddingBlock:'10px'}}>
+        <nav className="public-actions inicio-onboarding-shortcuts" aria-label="Orientación de mi cuenta" style={{paddingBlock:'10px'}}>
           <Link prefetch={false} className="btn secondary" href="/primeros-pasos">Mi recorrido inicial</Link>
           <Link prefetch={false} className="btn secondary" href="/mi-diagnostico">Mi punto de partida</Link>
         </nav>
