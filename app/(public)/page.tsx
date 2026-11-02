@@ -30,6 +30,7 @@ export default async function Home() {
       <ProductWalkthrough/>
     </section>
     <PublicPrismaTree/>
+    <section className="public-section card" aria-labelledby="experiencia-completa"><span className="pill">Experiencia interactiva · Datos ilustrativos</span><h2 id="experiencia-completa">Descubre tu primer paso y cómo se ve el desarrollo de un equipo</h2><p>Explora una orientación inicial, un ejemplo empresarial y decisiones conectadas en Prisma sin compartir datos personales. Las muestras se identifican como ficticias.</p><Link className="btn accent" href="/experiencia">Abrir experiencia Garciloga</Link></section>
     <PublicDevelopmentShowcase/>
     <section className="public-section" aria-labelledby="audiencias-valor">
       <span className="pill">Personas · Team Leaders · Empresas</span>
