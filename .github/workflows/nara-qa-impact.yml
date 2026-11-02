@@ -37,7 +37,7 @@ jobs:
       - name: Install locked dependencies (integrity verified by npm ci)
         run: npm ci --ignore-scripts
       - name: Lab self-tests
-        run: node --experimental-strip-types --test tests/qa-master-impact.test.mjs tests/qa-master-diagnosis-ledger.test.mjs tests/qa-master-integrity.test.mjs tests/qa-master-critical-coverage.test.mjs
+        run: node --experimental-strip-types --test tests/qa-master-impact.test.mjs tests/qa-master-diagnosis-ledger.test.mjs tests/qa-master-integrity.test.mjs tests/qa-master-critical-coverage.test.mjs tests/qa-master-one-button.test.mjs tests/qa-master-route-inventory.test.mjs
       - name: Supply-chain integrity (versions, pinned actions, image digest)
         run: node scripts/qa-master-integrity.mjs
       - name: Route discovery (new modules become explicit QA debt)
