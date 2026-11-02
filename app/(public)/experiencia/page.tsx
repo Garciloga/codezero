@@ -22,7 +22,7 @@ export default async function ExperienceGarciloga(){
   <header className="gl-hero">
    <span className="pill">Explora Garciloga · Experiencia conceptual</span>
    <h1>De tu primer día a la evidencia de lo que aprendes</h1>
-   <p>Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Las muestras llevan una etiqueta clara: ilustración no equivale a función comercial certificada.</p>
+   <p>Descubre tu camino, identifica qué practicar y explora cómo puede ver el progreso una empresa. Los ejemplos utilizan datos ficticios para mostrar cómo funciona la experiencia.</p>
    <div className="public-actions"><Link className="btn accent" href="#gl-entry-title">Empezar recorrido</Link>
     <Link className="btn secondary" href="/programas">Consultar programas publicados</Link></div>
   </header>
