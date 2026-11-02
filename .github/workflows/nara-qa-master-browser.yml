@@ -41,12 +41,12 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
       SUPABASE_SECRET_KEY: ${{ secrets.GARCILOGA_QA_SERVICE_ROLE_KEY }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.GARCILOGA_QA_PUBLISHABLE_KEY }}
-      # Exact QA Preview tuple; runner independently verifies server attestation.
+      # Immutable READY QA Preview tuple, runner checks attestation; no moving alias.
       # Keep the tuple together in review; stale environment pointers tested old logout code.
-      GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-git-feat-nara-qa-master-modular-cert-bdf62b-codezerov1.vercel.app
-      GARCILOGA_QA_BROWSER_TARGET_SHA: c72f016af8e012ea5fb849e543f52f1480cea187
-      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_6pW7phhdiRBgwptFZ7fopzCyoRBR
+      GARCILOGA_QA_BROWSER_TARGET_URL: https://codezero-4o948e8kb-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_HOST: codezero-4o948e8kb-codezerov1.vercel.app
+      GARCILOGA_QA_BROWSER_TARGET_SHA: dffe3d37c012fcb05cbe3a0fca27ee6546ecbe18
+      GARCILOGA_QA_BROWSER_TARGET_DEPLOYMENT_ID: dpl_6Ar9ckTeLU4K3SKdhxrmt7a2uEng
       # Short-lived QA Preview share only, optional for publicly accessible QA.
       GARCILOGA_QA_BROWSER_SHARE_TOKEN: ${{ secrets.GARCILOGA_QA_BROWSER_SHARE_TOKEN }}
     steps:
