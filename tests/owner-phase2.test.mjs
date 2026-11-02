@@ -61,7 +61,9 @@ test('all relative imports in new owner routes resolve to an actual source file'
   'app/admin/direccion/finanzas/page.tsx',
  ]){
   const source=read(file);
-  for(const match of source.matchAll(/from\\s+['\"](\\.{1,2}\\/[^'\"]+)['\"]/g)){
+  for(const line of source.split('\n')){
+   const match=line.match(/from ['"]([^'"]+)['"]/);
+   if(!match||!match[1].startsWith('.'))continue;
    const location=resolve(root,dirname(file),match[1]);
    const extensions=['.ts','.tsx','.js','.mjs','/index.ts','/index.tsx'];
    assert.ok(extensions.some(ext=>existsSync(location+ext)),file+' cannot resolve '+match[1]);
