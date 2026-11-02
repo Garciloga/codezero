@@ -19,8 +19,9 @@ type Account={
  created_at:string;updated_at:string;closed_at:string|null;
 };
 
-export default async function Cliente360({params}:{params:Promise<{accountId:string}>}){
+export default async function Cliente360({params,searchParams}:{params:Promise<{accountId:string}>;searchParams:Promise<{result?:string}>}){
  const {accountId}=await params;
+ const {result}=await searchParams;
  if(!uuid.test(accountId)||!operationsEnabled())notFound();
  const {data:{user}}=await getServerUser();
  if(!user)redirect('/login');
@@ -55,6 +56,10 @@ export default async function Cliente360({params}:{params:Promise<{accountId:str
  const done=a.stage==='won'||a.stage==='lost';
  const money=formatMxn(a.expected_mxn_cents);
  const crmHref='/admin/crm#account-'+accountId;
+ const transitions=CRM_STAGES.filter(stage=>crmCanMove(a.stage,stage));
+ const linkedOptions=a.stage==='proposal'?await admin.from('organizations').select('id,name').order('name').limit(101):null;
+ const companies=linkedOptions&&!linkedOptions.error?(linkedOptions.data??[]).slice(0,100):[];
+ const companiesPartial=(linkedOptions?.data?.length??0)>100;
  return <LocalizedContent><main className="wrap admin-workspace">
   <div className="nav">
    <div><span className="pill">Privado · Propietario · CRM 360°</span><h1 translate="no">{a.name}</h1>
@@ -65,6 +70,7 @@ export default async function Cliente360({params}:{params:Promise<{accountId:str
     <Link className="btn secondary" href="/admin/crm">CRM</Link>
    </div>
   </div>
+  {result&&<p role={result==='saved'?'status':'alert'}>{result==='saved'?'Cambio registrado y auditado.':'El cambio no pudo guardarse. Revisa la etapa y vuelve a intentarlo.'}</p>}
   {partial&&<p role="alert">La ficha contiene más historial del permitido en una sola consulta. Mostrando los registros más recientes, no la totalidad.</p>}
   <div className="grid grid4">
    <article className="card"><div className="muted">Valor comercial esperado</div><div className="stat">{money}</div><small className="muted">Estimación en MXN, no ingreso</small></article>
@@ -79,14 +85,42 @@ export default async function Cliente360({params}:{params:Promise<{accountId:str
     <p>Fecha programada: <time>{date(a.next_step_at)}</time></p>
     {a.next_step_at&&!done&&new Date(a.next_step_at).getTime()<Date.now()&&<p role="alert">Seguimiento vencido.</p>}
     {a.lost_reason&&<p>Motivo de pérdida: {CRM_LOST_LABELS[a.lost_reason as keyof typeof CRM_LOST_LABELS]??'Otro'}</p>}
-    <p className="muted">La transición de etapa y las notas se guardan mediante las reglas del CRM; no se modifican desde esta vista de consulta.</p>
-    {!done&&<Link className="btn" href={crmHref}>Actualizar seguimiento en CRM</Link>}
+    {!done&&<details><summary>Registrar nota o próxima acción</summary>
+      <form action="/api/admin/direccion/crm" method="post" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
+       <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="note"/>
+       <label>Nota de actividad (opcional)<textarea name="body" maxLength={2000} rows={3}/></label>
+       <label>Próximo paso<input name="next_step" maxLength={300} placeholder="Ej. confirmar demostración"/></label>
+       <label>Fecha para seguimiento<input name="next_step_at" type="date"/></label>
+       <button className="btn">Guardar seguimiento</button>
+      </form>
+     </details>}
+    {!!transitions.length&&<details><summary>Cambiar etapa comercial</summary>
+      <p className="muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
+      <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
+       <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
+       <label>Etapa destino<select name="stage">{transitions.map(x=><option key={x} value={x}>{CRM_STAGE_LABELS[x]}</option>)}</select></label>
+       <label>Motivo de pérdida (solo al seleccionar Perdido)<select name="lost_reason">
+        <option value="">Seleccionar cuando aplique</option>
+        {Object.entries(CRM_LOST_LABELS).map(([key,label])=><option value={key} key={key}>{label}</option>)}
+       </select></label>
+       {a.stage==='proposal'&&<label>Organización asociada (al marcar Ganada)<select name="organization_id" defaultValue={a.organization_id??''}>
+        <option value="">Sin vínculo comercial verificado</option>
+        {companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}
+       </select></label>}
+       {companiesPartial&&<p role="alert">Lista limitada a 100 organizaciones. Valida el vínculo antes de cerrarla.</p>}
+       <label>Justificación opcional<textarea name="note" maxLength={2000} rows={2}/></label>
+       <button className="btn secondary">Registrar cambio de etapa</button>
+      </form>
+     </details>}
+    <p className="muted">Estas acciones usan el historial y las reglas transaccionales existentes. No crean cargos, planes ni suscripciones.</p>
    </article>
    <article className="card">
     <h2>Relación empresarial</h2>
     {!organization?<p>Sin organización cliente vinculada. No se infiere ninguna suscripción ni cobro de este prospecto.</p>:<>
       <p><b translate="no">{organization.name}</b> · {organization.active?'Activa':'Inactiva'}</p>
       {contract?<p>Contrato: {contract.plan_name} · {contract.seat_limit} asientos · {contract.active?'Activo':'Inactivo'} · Vigencia: {date(contract.valid_until)}</p>:<p>Sin contrato consultable.</p>}
+      <p className="muted">Este contrato interno no confirma una factura o suscripción cobrada en Stripe. La conciliación requiere evidencia del pago y un identificador verificado.</p>
+      <Link href="/internal/finance/stripe">Ver conciliación Stripe</Link>
       <Link className="btn secondary" href={'/admin/clients/'+organization.id}>Ver núcleo del cliente</Link>
     </>}
    </article>
