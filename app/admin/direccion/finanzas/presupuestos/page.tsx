@@ -59,7 +59,6 @@ export default async function Presupuestos({searchParams}:{
  }
  const summary=summarizeVendorBudgets(budgets,paid);
  const byPaid=new Map(summary.rows.map(r=>[r.contract_id,r]));
- const unbudgeted=summary.missingBudgets;
  const complete=migrationReady&&!partial&&summary.unknownFx===0;
  return <LocalizedContent><main className="wrap admin-workspace">
   <div className="nav"><div>
