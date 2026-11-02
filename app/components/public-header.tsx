@@ -60,12 +60,12 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
       <div className="public-auth">{authenticated ? <Link prefetch={false} className="btn" href="/dashboard">Ir a mi panel</Link> : <>
         <Link prefetch={false} href="/login">Entrar</Link><Link prefetch={false} className="btn" href="/login?modo=registro">Empezar gratis</Link>
       </>}</div>
-      <details ref={mobileMenu} className="public-mobile-menu" onKeyDown={event => {
+      <details ref={mobileMenu} className="public-mobile-menu public-mobile-menu--premium" onKeyDown={event => {
         if (event.key === "Escape" && mobileMenu.current?.open) {
           closeMenu();
           mobileMenu.current.querySelector("summary")?.focus();
         }
-      }}><summary>Explorar Garciloga <span className="menu-chevron" aria-hidden="true">⌄</span></summary>
+      }}><summary><span className="public-menu-toggle-label">Explorar Garciloga</span><span className="public-menu-toggle-icon" aria-hidden="true"><span className="public-menu-toggle-line"/><span className="public-menu-toggle-line"/><span className="public-menu-toggle-line"/></span></summary>
         <nav className="public-nav" aria-label="Navegación pública móvil" onClick={event => {
           if ((event.target as HTMLElement).closest("a")) closeMenu();
         }}>{navigation}</nav>
