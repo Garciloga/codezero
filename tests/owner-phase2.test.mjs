@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
+import {resolve,dirname} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {cashPlanning} from '../lib/finance-planning.ts';
 import {finopsSummary} from '../lib/finops.ts';
 
@@ -50,4 +52,19 @@ test('financial scenarios do not count proposed contracts as accounts payable or
  assert.equal(c.monthlyEquivalentCents,0);
  assert.equal(c.activeCount,0);
  assert.equal(c.suggestedCount,1);
+});
+
+test('all relative imports in new owner routes resolve to an actual source file',()=>{
+ const root=fileURLToPath(new URL('../',import.meta.url));
+ for(const file of [
+  'app/admin/direccion/clientes/[accountId]/page.tsx',
+  'app/admin/direccion/finanzas/page.tsx',
+ ]){
+  const source=read(file);
+  for(const match of source.matchAll(/from\\s+['\"](\\.{1,2}\\/[^'\"]+)['\"]/g)){
+   const location=resolve(root,dirname(file),match[1]);
+   const extensions=['.ts','.tsx','.js','.mjs','/index.ts','/index.tsx'];
+   assert.ok(extensions.some(ext=>existsSync(location+ext)),file+' cannot resolve '+match[1]);
+  }
+ }
 });
