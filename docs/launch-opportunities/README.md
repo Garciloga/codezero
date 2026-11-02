@@ -50,3 +50,13 @@ Corte: 2026-11-02. Rama de trabajo separada de `main`. **DRAFT / no fusionar ni 
 ## Integración
 
 No se incluyen nuevas migraciones ni secretos. Este PR puede revisarse sin afectar la facturación del 03/nov. La decisión de fusión queda condicionada a pruebas funcionales, de seguridad, de accesibilidad y validación de claims. 
+
+## Navegador y QA aislado
+
+Se añade `playwright.skills-intelligence.config.mjs` con pruebas del recorrido anónimo, autoexploración, vistas empresariales, motor Prisma y cierre de sesión en exportación privada. No se ejecuta contra producción.
+
+```bash
+GARCILOGA_SKILLS_QA_URL=https://<preview-aislada>-codezerov1.vercel.app npx playwright test --config=playwright.skills-intelligence.config.mjs
+```
+
+El target debe ser local o una Preview de Vercel con hostname de despliegue de `codezero`. Si la Preview está protegida, configurar acceso de pruebas autorizado antes de ejecutar. Los tests no implementan bypass ni se ejecutan sobre datos privados reales. Los resultados de E2E auténticas permanecen pendientes hasta que se ejecuten y documenten.
