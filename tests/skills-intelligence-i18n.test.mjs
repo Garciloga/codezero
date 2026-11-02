@@ -6,6 +6,7 @@ const source=JSON.parse(readFileSync(new URL('../lib/skills-intelligence/experie
 test('all language packs have matching nonempty keys',()=>{
  const names=Object.keys(source.en);
  assert.ok(names.length>=85);
+ assert.deepEqual([...('Área para explorar: {0}').matchAll(/\{\d+\}/g)].map(m=>m[0]),['{0}']);
  for(const lang of ['en','pt','fr'])for(const key of names){
   assert.equal(typeof source[lang][key],'string',lang+': '+key);
   assert.ok(source[lang][key].trim(),lang+': '+key);
@@ -13,7 +14,7 @@ test('all language packs have matching nonempty keys',()=>{
 });
 test('language packs preserve interpolation placeholders',()=>{
  for(const [lang,pack] of Object.entries(source))for(const [from,to] of Object.entries(pack)){
-  const tokens=s=>[...s.matchAll(/\\{\\d+\\}/g)].map(m=>m[0]).sort().join(',');
+  const tokens=s=>[...s.matchAll(/\{\d+\}/g)].map(m=>m[0]).sort().join(',');
   assert.equal(tokens(from),tokens(to),lang+': '+from);
  }
 });
