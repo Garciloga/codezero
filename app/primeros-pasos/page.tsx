@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {accountNavigation} from '../../lib/organization-server';
 import LocalizedContent from '../components/localization/server';
+import {IntroGuideFinish} from '../components/intro-guides';
 export const metadata={title:'Mis primeros pasos · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 export default async function FirstTenMinutes(){
@@ -29,6 +30,7 @@ export default async function FirstTenMinutes(){
     <Link href={step.href} className="btn secondary">{step.button}</Link>
    </article>)}</div>
   </section><p className="muted">Las duraciones son sugeridas, no tiempos de uso medidos. No garantizan resultados ni habilitan funciones fuera de tu plan.</p>
+  <IntroGuideFinish userId={account.user.id} guide="recorrido"/>
   <Link href="/inicio" className="btn secondary">Volver a mi inicio</Link>
  </main></LocalizedContent>;
 }
