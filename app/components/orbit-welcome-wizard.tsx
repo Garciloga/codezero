@@ -1,6 +1,8 @@
 'use client';
 import Link from 'next/link';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import {createPortal} from 'react-dom';
+import {useRouter,useSearchParams} from 'next/navigation';
 import {smartWelcomeCopy,smartWelcomeDecision,type WelcomeGoal,type WelcomeSignals,type WelcomeLocale} from '../../lib/smart-welcome';
 import styles from './orbit-welcome-wizard.module.css';
 
@@ -22,6 +24,10 @@ const labels={
 
 export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:string;signals:WelcomeSignals;locale?:WelcomeLocale}){
  const key='garciloga:welcome:v3:'+userId;
+ const router=useRouter();
+ const params=useSearchParams();
+ const requested=params.get('guia')==='bienvenida';
+ const modal=useRef<HTMLDialogElement>(null);
  const [ready,setReady]=useState(false);
  const [open,setOpen]=useState(false);
  const [step,setStep]=useState(0);
@@ -31,32 +37,40 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   try{
    const value=JSON.parse(localStorage.getItem(key)??'null') as Saved|null;
    if(value&&GOALS.some(g=>g.id===value.goal))setGoal(value.goal);
-   setOpen(!value?.completed);
-  }catch{setOpen(true);}
+  }catch{/* Private mode: leave the optional goal unselected. */}
+  // The welcome guide no longer takes over the home screen on every visit.
+  setOpen(requested);
   setReady(true);
- },[key]);
+ },[key,requested]);
+ useEffect(()=>{
+  const dialog=modal.current;
+  if(!open||!dialog)return;
+  if(!dialog.open)dialog.showModal();
+  return ()=>{if(dialog.open)dialog.close();};
+ },[open,ready]);
+ const clearGuideQuery=()=>{
+  if(!requested)return;
+  const next=new URLSearchParams(params.toString());
+  next.delete('guia');
+  router.replace('/inicio'+(next.size?'?'+next.toString():''),{scroll:false});
+ };
+ const dismiss=()=>{setOpen(false);clearGuideQuery();};
  const finish=()=>{
   try{localStorage.setItem(key,JSON.stringify({completed:true,goal} satisfies Saved));}catch{}
   setOpen(false);
+  window.dispatchEvent(new Event('garciloga:welcome:updated'));
  };
+ const complete=()=>{finish();clearGuideQuery();};
  const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
  const suggestion=smartWelcomeCopy(locale,recommendation.reason);
  const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
- if(!ready)return null;
- return <section className={styles.root} aria-label={suggestion.eyebrow} data-welcome-reason={recommendation.reason}>
-  {!open?<div className={styles.suggestion}>
-   <div className={styles.suggestionCopy}>
-    <span className={styles.eyebrow}>{suggestion.eyebrow} · {suggestion.guide}</span>
-    <h2>{suggestion.title}</h2>
-    <p>{suggestion.detail}</p><small>{suggestion.context}</small>
-   </div>
-   <div className={styles.suggestionActions}>
-    <Link prefetch={false} className={styles.smartAction} href={recommendation.href}>{suggestion.action} <span aria-hidden="true">→</span></Link>
-    <button type="button" className={styles.reopen} onClick={()=>{setStep(0);setOpen(true);}}>{t.edit}</button>
-   </div>
-  </div>:
+ if(!ready||!open)return null;
+ return createPortal(<dialog ref={modal} className={styles.dialog}
+  aria-label={t.tag}
+  onCancel={event=>{event.preventDefault();dismiss();}}
+  onClick={event=>{if(event.target===event.currentTarget)dismiss();}}>
    <div className={styles.wizard}>
-    <div className={styles.top}><span className={styles.eyebrow}>{t.tag}</span><button type="button" className={styles.skip} onClick={finish}>{t.skip}</button></div>
+    <div className={styles.top}><span className={styles.eyebrow}>{t.tag}</span><button type="button" className={styles.skip} onClick={dismiss}>{t.skip}</button></div>
     <div className={styles.progress} role="group" aria-label={t.step+' '+(step+1)+' '+t.of+' '+STEPS.length}>
      {STEPS.map((label,i)=><span key={label} className={i<=step?styles.current:''} title={label}/>)}
     </div>
@@ -67,8 +81,8 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
     {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={finish}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
     <div className={styles.buttons}>
      {step>0&&<button type="button" className={styles.back} onClick={()=>setStep(s=>s-1)}>{t.before}</button>}
-     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?finish():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
+     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?complete():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
     </div>
-   </div>}
- </section>;
+   </div>
+ </dialog>,document.body);
 }
