@@ -7,7 +7,7 @@ import {useEffect} from 'react';
  *
  * Progressive enhancement: all content is visible in the server-rendered HTML.
  * No scroll listeners, fixed overlays, external animation packages or blocking
- * opacity:0 styles. The IntersectionObserver only triggers each scene once.
+ * zero-opacity CSS. The IntersectionObserver only triggers each scene once.
  */
 export default function PublicHomeProgressiveMotion(){
   useEffect(()=>{
