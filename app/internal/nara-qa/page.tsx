@@ -25,6 +25,26 @@ async function workflowReady(token:string|undefined){
  }catch{return false;}
 }
 
+async function latestWorkflowRun(token:string|undefined){
+ if(!token)return null;
+ // Display only metadata. A successful runner is not an E2E certification.
+ try{
+  const response=await fetch('https://api.github.com/repos/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml/runs?branch=feat%2Fnara-qa-master-modular-certification-20261031&per_page=1',{
+   headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},
+   cache:'no-store',signal:AbortSignal.timeout(8000)
+  });
+  if(!response.ok)return null;
+  const body=await response.json(),run=body?.workflow_runs?.[0];
+  if(!Number.isSafeInteger(run?.id)||run.id<=0||
+     !/^[a-f0-9]{40}$/i.test(run?.head_sha??'')||
+     run?.head_branch!=='feat/nara-qa-master-modular-certification-20261031')return null;
+  const status=['queued','requested','waiting','in_progress','completed'].includes(run.status)?run.status:'unknown';
+  const conclusion=['success','failure','cancelled','skipped','timed_out','action_required','neutral'].includes(run.conclusion)?run.conclusion:null;
+  return {id:run.id,status,conclusion,sha:run.head_sha,
+   url:'https://github.com/Garciloga/codezero/actions/runs/'+run.id};
+ }catch{return null;}
+}
+
 async function discoverNewRoutes(){
  const token=process.env.GARCILOGA_QA_DISPATCH_TOKEN;
  const sha=process.env.VERCEL_GIT_COMMIT_SHA;
@@ -74,6 +94,7 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
  ]);
  const configured=process.env.GARCILOGA_QA_ONE_CLICK_ENABLED==='1'&&Boolean(process.env.GARCILOGA_QA_DISPATCH_TOKEN);
  const ready=configured&&registered;
+ const latestRun=registered?await latestWorkflowRun(process.env.GARCILOGA_QA_DISPATCH_TOKEN):null;
  return <main className="wrap">
   <div className="nav"><div><span className="pill">NARA QA MASTER · LABORATORIO PRIVADO</span>
    <h1>Certificación de módulos</h1>
@@ -89,6 +110,7 @@ export default async function NaraQALab({searchParams}:{searchParams:Promise<{ru
    </form>
    {!configured&&<p className="muted">Pendiente: habilitar la función y un token restringido de GitHub Actions solo en Preview QA.</p>}
    {configured&&!registered&&<p role="status">El workflow aún no aparece habilitado en la rama principal de GitHub o no puede verificarse. El botón se mantiene bloqueado: el PR #385 sigue aislado y no se fusionará solo para activarlo.</p>}
+   {latestRun&&<p role="status">Última ejecución GitHub: <strong>{latestRun.conclusion??latestRun.status}</strong> · SHA <code>{latestRun.sha.slice(0,12)}</code>. <a href={latestRun.url} target="_blank" rel="noopener noreferrer">Ver ejecución y evidencias</a>. Incluso una ejecución correcta requiere revisión de certificación por módulo.</p>}
    <p><a href="https://github.com/Garciloga/codezero/actions/workflows/nara-qa-master-browser.yml" target="_blank" rel="noopener noreferrer">Ver ejecuciones y evidencias en GitHub</a></p>
   </section>
   <section className="card"><h2>Módulos catalogados ({modules.length})</h2>
