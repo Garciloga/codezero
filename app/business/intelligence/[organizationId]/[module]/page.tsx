@@ -23,7 +23,7 @@ const trunc=(x:unknown,n=500)=>String(x??'').slice(0,n);
 const H=({org}:{org:string})=><input type="hidden" name="org" value={org}/>;
 export default async function IntelligenceModule({params,searchParams}:Props){
  const {organizationId,module}=await params;
- const c=await requireOps(organizationId);
+ const c=await requireOps(organizationId,'intelligence');
  const mod=MODULES.find(m=>m.id===module);
  if(!mod)notFound();
  if(['quality','customer-health','process-intelligence'].includes(module)&&!c.lead)notFound();

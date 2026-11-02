@@ -13,7 +13,7 @@ const save=async(c:OpsContext,table:string,row:Record<string,unknown>)=>{
  if(error)throw Error(errorCode(error));
 };
 async function action(f:FormData,mod:string,fn:(c:OpsContext)=>Promise<void>){
- const org=text(f,'org',64),c=await opsContext(org);
+ const org=text(f,'org',64),c=await opsContext(org,'intelligence');
  if(!c)redirect('/login');
  if(process.env.VERCEL_ENV==='production'&&process.env.GARCILOGA_BUSINESS_INTELLIGENCE_ENABLED!=='1')notFound();
  if(!allowed.has(mod))notFound();

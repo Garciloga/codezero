@@ -12,6 +12,7 @@ export type WorkspaceConfig={
 const leaders=new Set(['owner','admin','manager','supervisor']);
 const owners=new Set(['owner','admin']);
 const businessOperationsVisible=process.env.NEXT_PUBLIC_GARCILOGA_BUSINESS_OPERATIONS==='1';
+const businessIntelligenceVisible=process.env.NEXT_PUBLIC_GARCILOGA_BUSINESS_INTELLIGENCE==='1';
 const item=(label:string,href:string,icon:string):string[]=>[label,href,icon];
 const group=(title:string,items:string[][]):NavGroup=>({title,items});
 const nonempty=(sections:NavGroup[])=>sections.filter(s=>s.items.length>0);
@@ -99,7 +100,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Radar de talento',base+'/radar','analytics'),
     item('Preparación organizacional',base+'/readiness','analytics'),
     item('Sucesión y movilidad',base+'/succession','hierarchy'),
-    item('Reporte mensual',base+'/monthly','analytics')
+    item('Reporte mensual',base+'/monthly','analytics'),
+    ...(businessIntelligenceVisible&&org?[item('Business Intelligence','/business/intelligence/'+encodeURIComponent(org),'analytics')]:[])
    ]),
    group('OPERACIÓN',[
     ...(businessOperationsVisible&&org?[item('Operaciones empresariales','/business/operations/'+encodeURIComponent(org),'task')]:[]),

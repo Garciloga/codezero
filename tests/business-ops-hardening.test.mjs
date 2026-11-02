@@ -23,3 +23,13 @@ test('business menu is scoped to active organization and controlled by release f
  assert.match(nav,/encodeURIComponent\(org\)/);
  assert.match(nav,/\/business\/operations\//);
 });
+
+test('entitlements enforce explicit per-organization allocation even if global release is on',()=>{
+ const gate=read('lib/business-operations/server.ts');
+ const acl=read('supabase/migrations/20261104100400_business_module_entitlements.sql');
+ assert.match(gate,/business_module_entitlements/);
+ assert.match(gate,/intelligence_enabled/);
+ assert.match(gate,/operations_enabled/);
+ assert.match(acl,/grant select on public\.business_module_entitlements to authenticated/);
+ assert.doesNotMatch(acl,/grant (insert|update|delete|all) on public\.business_module_entitlements to authenticated/i);
+});

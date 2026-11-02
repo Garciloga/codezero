@@ -17,16 +17,20 @@ export const RESOURCE_TABLE:Record<ResourceType,string>={handoff:'business_ops_h
  * Resuelve el contexto autorizado en servidor. El organizationId de la URL sólo selecciona;
  * la autoridad proviene de la membresía activa verificada con la sesión (RLS).
  */
-export async function opsContext(organizationId:string){
+export async function opsContext(organizationId:string,product:'operations'|'intelligence'='operations'){
  if(!isUuid(organizationId))return null;
  const company=await companyContext(organizationId);
  if(!company)return null;
+ if(process.env.VERCEL_ENV==='production'){
+  const {data:entitlement,error}=await company.supabase.from('business_module_entitlements').select('operations_enabled,intelligence_enabled').eq('organization_id',company.company.id).maybeSingle();
+  if(error||!entitlement||(product==='operations'?!entitlement.operations_enabled:!entitlement.intelligence_enabled))return null;
+ }
  const {locale}=await localeContext();
  const ctx:BusinessContextV1=buildBusinessContext({organizationId:company.company.id,actorId:company.user.id,role:company.membership.role,locale,correlationId:randomUUID()});
  return {ctx,supabase:company.supabase,companyName:company.company.name as string,lead:isLeadRole(company.membership.role),admin:isAdminRole(company.membership.role)};
 }
 export type OpsContext=NonNullable<Awaited<ReturnType<typeof opsContext>>>;
-export async function requireOps(organizationId:string){const c=await opsContext(organizationId);if(!c)notFound();return c;}
+export async function requireOps(organizationId:string,product:'operations'|'intelligence'='operations'){const c=await opsContext(organizationId,product);if(!c)notFound();return c;}
 
 export type Member={user_id:string;display_name:string;role:string;position_key:string|null};
 export async function directory(c:OpsContext):Promise<Member[]>{
