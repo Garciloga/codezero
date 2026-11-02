@@ -12,6 +12,8 @@ const unsupportedCopy=[
 const violations=[];
 function check(value,path,kind){
  if(typeof value!=='string')return;
+ // Fiscal registration certificates are unrelated to commercial product certification.
+ if(/nome comercial legal[^.!?\n]{0,95}certificado de regis(?:to|tro) fiscal/i.test(value))return;
  for(const pattern of unsupportedCopy){
   const match=value.match(pattern);
   if(match){
