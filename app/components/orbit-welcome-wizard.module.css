@@ -33,3 +33,34 @@
 .root :is(a,button,input):focus-visible{outline:3px solid var(--user-accent,var(--vivo-primary));outline-offset:3px}
 @media(max-width:580px){.suggestion{align-items:stretch}.suggestionActions{width:100%}.smartAction,.suggestionActions .reopen{flex:1 1 100%;width:100%}}
 @media(forced-colors:active){.suggestion,.advice{border:1px solid CanvasText}}
+
+
+/* The welcome experience is an optional, keyboard-accessible modal.
+   The home dashboard does not keep a completed onboarding card. */
+.dialog{
+ width:min(600px,calc(100dvw - 24px));max-width:calc(100dvw - 24px);
+ max-height:min(86dvh,880px);overflow:auto;overscroll-behavior:contain;
+ padding:0;border:0;border-radius:22px;background:var(--user-surface,var(--vivo-surface,#fff));
+ color:var(--user-text,var(--vivo-text,#102a21));
+ box-shadow:0 28px 90px rgba(0,24,18,.36);box-sizing:border-box;
+}
+.dialog::backdrop{background:rgba(1,24,19,.64);backdrop-filter:blur(7px)}
+.dialog .wizard{min-width:0;border:0;box-shadow:none;padding:clamp(18px,4vw,28px);color:var(--user-text,var(--vivo-text,#102a21))}
+.dialog .top{align-items:flex-start;min-width:0;flex-wrap:wrap}
+.dialog .eyebrow{display:block;max-width:100%;overflow-wrap:anywhere;letter-spacing:.035em;line-height:1.4}
+.dialog .wizard :is(h2,p,span,small,legend,label){max-width:100%;min-width:0;overflow-wrap:anywhere}
+.dialog .wizard h2{font-size:clamp(1.35rem,4vw,1.75rem);line-height:1.24;color:var(--user-text,var(--vivo-text,#102a21));-webkit-text-fill-color:currentColor}
+.dialog .wizard p{font-size:clamp(.96rem,2.4vw,1.05rem);line-height:1.54}
+.dialog .skip{font-size:.83rem;max-width:100%;flex:0 1 auto}
+.dialog .choices label{font-size:.93rem;line-height:1.36}
+.dialog .buttons button{min-width:102px}
+@media(max-width:520px){
+ .dialog{width:calc(100dvw - 20px);max-height:calc(90dvh - env(safe-area-inset-bottom,0px));border-radius:18px}
+ .dialog .wizard{padding:18px 15px}
+ .dialog .top{gap:8px}
+ .dialog .top .eyebrow{flex:1 1 180px}
+ .dialog .buttons{justify-content:stretch}
+ .dialog .buttons button{flex:1}
+}
+@media(prefers-reduced-transparency:reduce){.dialog::backdrop{backdrop-filter:none}}
+@media(forced-colors:active){.dialog{border:2px solid CanvasText}.dialog::backdrop{background:Canvas}}
