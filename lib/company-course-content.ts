@@ -38,7 +38,7 @@ export function companyContentFromForm(form:FormData,create=false):CompanyCourse
   const title=titles[i],body=bodies[i],duration=minutes[i],url=urls[i];
   if([title,body,duration,url].some(x=>typeof x!=='string'))return null;
   if(!String(title).trim()&&!String(body).trim()&&!String(url).trim())continue;
-  if(!/^(?:[1-9]|[1-9]\\d|1\\d\\d|2[0-3]\\d|240)$/.test(String(duration)))return null;
+  if(!/^(?:[1-9]|[1-9]\d|1\d\d|2[0-3]\d|240)$/.test(String(duration)))return null;
   lessons.push({title:String(title),body:String(body),minutes:Number(duration),resourceUrl:String(url).trim()||null});
  }
  return validateCompanyContent({title,summary,lessons},true);
