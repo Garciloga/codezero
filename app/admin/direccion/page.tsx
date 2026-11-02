@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
 import {createAdminSupabase,requireAdmin} from '../../../lib/admin';
 import {getServerUser} from '../../../lib/supabase-server';
+import {supportSession} from '../../../lib/support-session';
 import {financeEnabled} from '../../../lib/finance-access';
 import {operationsEnabled} from '../../../lib/operations-feature';
 import {
@@ -17,6 +18,7 @@ export default async function Direccion(){
   // This route is an owner-only company command center, never a tenant dashboard.
   const {data:{user}}=await getServerUser();
   if(!user)redirect('/login');
+  if(await supportSession())notFound();
   let role:string;
   try{role=(await requireAdmin(user.id)).role;}catch{notFound();}
   if(role!=='owner')notFound();
@@ -114,6 +116,7 @@ export default async function Direccion(){
           <Link className="btn secondary" href="/internal/finance/finops">Proveedores</Link>
           <Link className="btn secondary" href="/internal/finance/stripe">Stripe</Link>
           <Link className="btn secondary" href="/internal/finance/alerts">Alertas</Link>
+          <Link className="btn" href="/admin/direccion/finanzas">Compromisos y renovaciones</Link>
         </div>}
         <p className="muted">Última conciliación: {sync?.error?'no disponible':latestSync?String(latestSync.state)+' · '+(latestSync.finished_at?new Date(latestSync.finished_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'sin finalizar'):'sin registros'}</p>
       </article>
@@ -125,7 +128,7 @@ export default async function Direccion(){
        !commercial.overdue.length?<p>Sin seguimientos vencidos.</p>:
        <div style={{overflowX:'auto'}}><table><thead><tr><th>Empresa</th><th>Próxima acción</th><th>Fecha vencida</th></tr></thead>
         <tbody>{commercial.overdue.slice(0,10).map(d=><tr key={d.id}>
-          <td>{d.name}</td><td>{d.next_step||'Definir siguiente paso'}</td>
+          <td><Link href={'/admin/direccion/clientes/'+d.id}>{d.name}</Link></td><td>{d.next_step||'Definir siguiente paso'}</td>
           <td>{d.next_step_at?.slice(0,10)}</td>
         </tr>)}</tbody></table></div>}
       {commercialReady&&!commercialPartial&&commercial.overdue.length>10&&<p className="muted">Mostrando los diez más antiguos. Abre el CRM para revisar todos.</p>}

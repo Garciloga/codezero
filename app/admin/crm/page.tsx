@@ -9,6 +9,7 @@ type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string
 /** CRM-01 · RET-05: prospects, contacts, closed sales and retention alerts (platform staff only). */
 export default async function CrmPage({searchParams}:{searchParams:Promise<{result?:string;stage?:string}>}){
  const staff=await operationsStaff();if(!staff)notFound();
+ const isOwner=staff.profile.role==='owner';
  const {result,stage}=await searchParams,admin=createAdminSupabase();
  const [accounts,alerts,companies]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)').order('updated_at',{ascending:false}).limit(500),
@@ -36,7 +37,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
     <div className="stat">{pipeline.byStage[s].count}</div>
     <small className="muted">{formatMxn(pipeline.byStage[s].cents)} estimados</small>
     <div style={{display:'grid',gap:7,margin:'12px 0'}}>
-     {rows.filter(a=>a.stage===s).slice(0,3).map(a=><a key={a.id} style={{overflowWrap:'anywhere'}} href={'#account-'+a.id} translate="no">{a.name}</a>)}
+     {rows.filter(a=>a.stage===s).slice(0,3).map(a=><a key={a.id} style={{overflowWrap:'anywhere'}} href={isOwner?'/admin/direccion/clientes/'+a.id:'#account-'+a.id} translate="no">{a.name}</a>)}
      {pipeline.byStage[s].count>3&&<small className="muted">Y {pipeline.byStage[s].count-3} más</small>}
     </div>
     <Link prefetch={false} className="btn secondary" href={`/admin/crm?stage=${s}`}>Ver etapa</Link>
@@ -48,7 +49,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
   <p className="muted">Oportunidades abiertas que necesitan atención. Se ordenan por fecha pendiente más antigua.</p>
   {rows.filter(a=>!['won','lost'].includes(a.stage)&&a.next_step_at&&Date.parse(a.next_step_at)<Date.now())
    .sort((a,b)=>Date.parse(a.next_step_at!)-Date.parse(b.next_step_at!)).slice(0,8).map(a=>
-   <p key={a.id}><a href={'#account-'+a.id} translate="no">{a.name}</a> · {a.next_step_at?.slice(0,10)} · {a.next_step||'Definir siguiente paso'}</p>)}
+   <p key={a.id}><a href={isOwner?'/admin/direccion/clientes/'+a.id:'#account-'+a.id} translate="no">{a.name}</a> · {a.next_step_at?.slice(0,10)} · {a.next_step||'Definir siguiente paso'}</p>)}
   {!pipeline.overdue&&<p className="muted">Sin seguimientos vencidos.</p>}
  </section>
   <section className="card"><h2>Alertas de retención abiertas</h2>{alerts.data?.length?<ul>{alerts.data.map(a=><li key={a.id}><strong>{ALERT_LABELS[a.kind as AlertKind]}</strong> · <span translate="no">{target(a)}</span> · <span className="pill">{a.severity==='critical'?'Crítica':a.severity==='warning'?'Atención':'Informativa'}</span> <form action="/api/admin/crm" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="resolve_alert"/><input type="hidden" name="alert_id" value={a.id}/><button className="btn secondary">Marcar atendida</button></form></li>)}</ul>:<p className="muted">Sin alertas abiertas. El cálculo corre una vez al día.</p>}</section>
@@ -62,6 +63,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
   </form></section>
   {shown.map(r=><section className="card" id={'account-'+r.id} key={r.id}>
    <h2 translate="no">{r.name}</h2>
+   {isOwner&&<p><Link className="btn secondary" href={'/admin/direccion/clientes/'+r.id}>Abrir ficha 360°</Link></p>}
    <p><span className="pill">{CRM_STAGE_LABELS[r.stage]}</span> · {CRM_SOURCE_LABELS[r.source as keyof typeof CRM_SOURCE_LABELS]??r.source} · {r.expected_seats??'—'} asientos · {formatMxn(r.expected_mxn_cents)} al mes{r.lost_reason&&<> · Motivo: {CRM_LOST_LABELS[r.lost_reason as keyof typeof CRM_LOST_LABELS]}</>}{r.organization_id&&<> · Cliente: <span translate="no">{companyName(r.organization_id)}</span></>}</p>
    {r.crm_contacts.map((c,i)=><p key={i} className="muted" translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>)}
    {r.next_step&&<p>Próximo paso: {r.next_step}{r.next_step_at&&<> ({r.next_step_at.slice(0,10)})</>}</p>}
