@@ -8,7 +8,7 @@ import {financeSummary,type FinanceEntry} from '../../../lib/finance-mx';
 import {localeContext} from '../../../lib/localization/server';
 import {internalCopy} from '../../../lib/localization/internal';
 import {FinanceNav} from './finance-nav';
-export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;error?:string;saved?:string}>}){
+export default async function Finance({searchParams}:{searchParams:Promise<{month?:string;created?:string;receipt?:string;receipt_error?:string;receipt_ref?:string;receipt_id?:string;error?:string;saved?:string}>}){
  if(!financeEnabled())notFound();
  const session=await financeSession();if(!session)redirect('/login');const {access}=session;if(!access.permissions.has('finance.view'))redirect('/internal');
  const locale=(await localeContext()).locale;
