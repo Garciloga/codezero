@@ -1,0 +1,1769 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/codezero/node_modules/.bin/playwright",
+      "test",
+      "--config=playwright.business-ops.config.mjs"
+    ],
+    "configFile": "/home/user/codezero/playwright.business-ops.config.mjs",
+    "rootDir": "/home/user/codezero/tests/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/codezero/reports/business-operations/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "/home/user/codezero/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "business-operations.spec.mjs"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/home/user/codezero/reports/business-operations/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "android",
+        "name": "android",
+        "testDir": "/home/user/codezero/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "business-operations.spec.mjs"
+        ],
+        "timeout": 45000
+      },
+      {
+        "outputDir": "/home/user/codezero/reports/business-operations/browser-artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "tablet",
+        "name": "tablet",
+        "testDir": "/home/user/codezero/tests/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "business-operations.spec.mjs"
+        ],
+        "timeout": 45000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "reports/business-operations/e2e.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.62.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "business-operations.spec.mjs",
+      "file": "business-operations.spec.mjs",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "límites anónimos",
+          "file": "business-operations.spec.mjs",
+          "line": 9,
+          "column": 6,
+          "specs": [
+            {
+              "title": "sin sesión / redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1256,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:18.931Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-940d96e581ed091a196c",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /handoff redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 910,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:21.217Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-bea6f94671f6f0b60c74",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /processes redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1055,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:22.143Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-bc13bfdc840aa9277013",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /knowledge redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 924,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:23.234Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-fa1d0b60996973aa2c98",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /onboarding redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 844,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:24.172Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-b308d170dbec6d17eb43",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /coverage redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 890,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:25.031Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-8c72b216bf3af3d076ff",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /pulse redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 841,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:25.933Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-70939522da39bb7c98ca",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "APIs sin sesión no revelan datos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 102,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.785Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-61e5c79e07c057c8969a",
+              "file": "business-operations.spec.mjs",
+              "line": 13,
+              "column": 2
+            },
+            {
+              "title": "sin sesión / redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1270,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:27.532Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-bbbffa6a6e220a923190",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /handoff redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1177,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:29.019Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-f776102c64f89900cc30",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /processes redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1195,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:30.222Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-a4b0146430a73d580d2b",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /knowledge redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1146,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:31.429Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-9bfc8d8619c69ef59d1a",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /onboarding redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1191,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:32.611Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-3d4d63ba5c117ff8d586",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /coverage redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1146,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:33.819Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-82c6eeb5c2f77faa8812",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /pulse redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1279,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:34.988Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-d4361311e3ca263b90a8",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "APIs sin sesión no revelan datos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 75,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.285Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-e94bcc9f8a2b510c2829",
+              "file": "business-operations.spec.mjs",
+              "line": 13,
+              "column": 2
+            },
+            {
+              "title": "sin sesión / redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1584,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:37.006Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-bc999184e8eb1e58b793",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /handoff redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1530,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:38.829Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-a5fb682ffef27ec6b267",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /processes redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1456,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:40.375Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-e54109fa791e83e69fc4",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /knowledge redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1559,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:41.854Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-7ba9c70aa072e0a1d907",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /onboarding redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1723,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:43.432Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-af627375401d5da9a194",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /coverage redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1550,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:45.176Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-7e35b243da10c0a33bee",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "sin sesión /pulse redirige a login",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 1398,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:46.756Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-b64e2d8c589f3eca7617",
+              "file": "business-operations.spec.mjs",
+              "line": 10,
+              "column": 25
+            },
+            {
+              "title": "APIs sin sesión no revelan datos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 60,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.181Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-d2fdbdc573ec1ad11a0b",
+              "file": "business-operations.spec.mjs",
+              "line": 13,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "líder autenticado (QA)",
+          "file": "business-operations.spec.mjs",
+          "line": 19,
+          "column": 6,
+          "specs": [
+            {
+              "title": "navegación local y vistas sin desbordamiento horizontal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.899Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-97aec2a8b80a097e7ba6",
+              "file": "business-operations.spec.mjs",
+              "line": 22,
+              "column": 2
+            },
+            {
+              "title": "handoff: crear expediente y agregar checklist",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.900Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-0991c0f47ed1c839af9a",
+              "file": "business-operations.spec.mjs",
+              "line": 29,
+              "column": 2
+            },
+            {
+              "title": "reporte CSV descargable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.900Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-0767fa8859569a91f49c",
+              "file": "business-operations.spec.mjs",
+              "line": 40,
+              "column": 2
+            },
+            {
+              "title": "aislamiento: organización ajena responde 404",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.900Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-3acda27afb673b6b54b5",
+              "file": "business-operations.spec.mjs",
+              "line": 44,
+              "column": 2
+            },
+            {
+              "title": "navegación local y vistas sin desbordamiento horizontal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.376Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-93b4daaa0de1d9f179d8",
+              "file": "business-operations.spec.mjs",
+              "line": 22,
+              "column": 2
+            },
+            {
+              "title": "handoff: crear expediente y agregar checklist",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.376Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-d62e599a70c186fa70ac",
+              "file": "business-operations.spec.mjs",
+              "line": 29,
+              "column": 2
+            },
+            {
+              "title": "reporte CSV descargable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.377Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-e7368b028e008f364043",
+              "file": "business-operations.spec.mjs",
+              "line": 40,
+              "column": 2
+            },
+            {
+              "title": "aislamiento: organización ajena responde 404",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.377Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-055b0b3dff764d07396f",
+              "file": "business-operations.spec.mjs",
+              "line": 44,
+              "column": 2
+            },
+            {
+              "title": "navegación local y vistas sin desbordamiento horizontal",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.258Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-70ee4467bcca6560e92e",
+              "file": "business-operations.spec.mjs",
+              "line": 22,
+              "column": 2
+            },
+            {
+              "title": "handoff: crear expediente y agregar checklist",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.258Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-b94fab969ed89adbe87e",
+              "file": "business-operations.spec.mjs",
+              "line": 29,
+              "column": 2
+            },
+            {
+              "title": "reporte CSV descargable",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.259Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-63257a02931fdfdfe2e2",
+              "file": "business-operations.spec.mjs",
+              "line": 40,
+              "column": 2
+            },
+            {
+              "title": "aislamiento: organización ajena responde 404",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 20,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.259Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_LEAD_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 20,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-f6063067c36cf369e397",
+              "file": "business-operations.spec.mjs",
+              "line": 44,
+              "column": 2
+            }
+          ]
+        },
+        {
+          "title": "colaborador autenticado (QA)",
+          "file": "business-operations.spec.mjs",
+          "line": 50,
+          "column": 6,
+          "specs": [
+            {
+              "title": "Team Pulse y reportes restringidos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 51,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "desktop",
+                  "projectName": "desktop",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:26.900Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 51,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-880fbc45417cce8a77f3",
+              "file": "business-operations.spec.mjs",
+              "line": 53,
+              "column": 2
+            },
+            {
+              "title": "Team Pulse y reportes restringidos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 51,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "android",
+                  "projectName": "android",
+                  "results": [
+                    {
+                      "workerIndex": 1,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:36.377Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 51,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-f3b68efdaf772812d292",
+              "file": "business-operations.spec.mjs",
+              "line": 53,
+              "column": 2
+            },
+            {
+              "title": "Team Pulse y reportes restringidos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 45000,
+                  "annotations": [
+                    {
+                      "type": "skip",
+                      "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                      "location": {
+                        "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                        "line": 51,
+                        "column": 7
+                      }
+                    }
+                  ],
+                  "expectedStatus": "skipped",
+                  "projectId": "tablet",
+                  "projectName": "tablet",
+                  "results": [
+                    {
+                      "workerIndex": 2,
+                      "parallelIndex": 0,
+                      "status": "skipped",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-01T11:47:48.259Z",
+                      "annotations": [
+                        {
+                          "type": "skip",
+                          "description": "BLOCKED: falta BUSINESS_OPS_QA_MEMBER_STATE",
+                          "location": {
+                            "file": "/home/user/codezero/tests/e2e/business-operations.spec.mjs",
+                            "line": 51,
+                            "column": 7
+                          }
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "skipped"
+                }
+              ],
+              "id": "ab6b5f5dcb1ae78f1115-189dcfb8097f074f824b",
+              "file": "business-operations.spec.mjs",
+              "line": 53,
+              "column": 2
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-01T11:47:18.400Z",
+    "duration": 29977.903,
+    "expected": 24,
+    "skipped": 15,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}
