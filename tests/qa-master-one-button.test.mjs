@@ -13,6 +13,11 @@ test('Nara QA console is private to owner in sandbox preview and reports uncover
  assert.match(source,/CRITICAL_JOURNEYS/);
  assert.match(source,/workflowReady\(process\.env\.GARCILOGA_QA_DISPATCH_TOKEN\)/);
  assert.match(source,/registered/);
+ assert.match(source,/latestWorkflowRun/);
+ assert.match(source,/workflow_runs/);
+ assert.match(source,/head_branch/);
+ assert.match(source,/sha\.slice\(0,12\)/);
+ assert.match(source,/requiere revisión de certificación por módulo/);
  assert.match(source,/routeBaseline\.routes/);
  assert.match(source,/NOT_COVERED/);
  assert.match(source,/method="post"/);
