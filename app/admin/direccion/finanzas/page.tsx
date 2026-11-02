@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import {notFound,redirect} from 'next/navigation';
-import LocalizedContent from '../../../../components/localization/server';
-import {createAdminSupabase,requireAdmin} from '../../../../../lib/admin';
-import {getServerUser} from '../../../../../lib/supabase-server';
-import {supportSession} from '../../../../../lib/support-session';
-import {financeEnabled} from '../../../../../lib/finance-access';
-import {cashPlanning,outstanding,type Obligation} from '../../../../../lib/finance-planning';
-import {finopsSummary,type FinopsContract} from '../../../../../lib/finops';
+import LocalizedContent from '../../../components/localization/server';
+import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
+import {getServerUser} from '../../../../lib/supabase-server';
+import {supportSession} from '../../../../lib/support-session';
+import {financeEnabled} from '../../../../lib/finance-access';
+import {cashPlanning,outstanding,type Obligation} from '../../../../lib/finance-planning';
+import {finopsSummary,type FinopsContract} from '../../../../lib/finops';
 
 export const dynamic='force-dynamic';
 const money=(n:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);
