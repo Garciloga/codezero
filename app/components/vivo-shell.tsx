@@ -1,7 +1,7 @@
 "use client";
 import {activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
 import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
-import WorkspaceSwitcher from "./workspace-switcher";
+import WorkspaceSwitcher, {MobileWorkspaceSwitcher} from "./workspace-switcher";
 import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
@@ -231,6 +231,7 @@ export default function VivoShell({
           <Link prefetch={false} className="vivo-logo g-brand-interactive" href={home} aria-label="Garciloga"><AnimatedBrand key={path}/><span className="vivo-compact-mark" aria-hidden="true"><AnimatedBrand key={path} compact/></span></Link>
           <div className="vivo-search-slot"><NavigationSearch groups={searchGroups}/></div>
           <div className="vivo-mobile-header-actions"><NotificationBell/></div>
+          <MobileWorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
           <button type="button" className="vivo-menu-toggle" onClick={toggleDesktopMenu}
             aria-label={desktopCompact ? "Expandir menú lateral" : "Compactar menú lateral"}
             title={desktopCompact ? "Expandir menú" : "Compactar menú"}
