@@ -1,0 +1,64 @@
+name: Business Operations (Frente 1)
+
+on:
+  pull_request:
+    paths:
+      - 'lib/business-operations/**'
+      - 'app/business/operations/**'
+      - 'app/api/business/operations/**'
+      - 'supabase/migrations/20261104100*_business_ops_*.sql'
+      - 'tests/business-operations-*.test.mjs'
+      - 'tests/e2e/business-operations.spec.mjs'
+      - 'scripts/business-ops-db-check.mjs'
+      - 'playwright.business-ops.config.mjs'
+      - '.github/workflows/business-operations.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: business-ops-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Unit + static tests
+        run: node --test tests/business-operations-domain.test.mjs tests/business-operations-static.test.mjs
+      - name: Database (RLS, multi-tenant, state machines) on PGlite
+        run: node scripts/business-ops-db-check.mjs
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: node scripts/localization-sections.mjs && npx next build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          SUPABASE_SECRET_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3296
+      - name: Playwright (anonymous boundaries; authenticated flows need QA secrets)
+        run: |
+          npx playwright install --with-deps chromium
+          (npx next start -p 3296 &) ; for i in $(seq 1 60); do curl -fsS -o /dev/null http://127.0.0.1:3296/login && break; sleep 2; done
+          npx playwright test --config=playwright.business-ops.config.mjs --project=desktop --project=android
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          SUPABASE_SECRET_KEY: ci-placeholder
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3296
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: business-operations-e2e
+          path: reports/business-operations
+          if-no-files-found: ignore
