@@ -5,8 +5,8 @@ Corte: 2026-11-02. Rama de trabajo separada de `main`. **DRAFT / no fusionar ni 
 
 | # | Oportunidad | Entregado en esta rama | Límite actual |
 |---|---|---|---|
-| 01 | Primeros 10 minutos | Selector de objetivo con rutas reales en `/experiencia` | Es público y temporal: no persiste el onboarding de cada cuenta; extender a primera sesión autenticada posteriormente |
-| 02 | Diagnóstico profesional | Autoexploración accesible que recomienda una práctica local y no almacena datos | No es diagnóstico psicométrico ni evaluación validada; reutilizar después el diagnóstico público existente `/diagnostico` bajo su flag |
+| 01 | Primeros 10 minutos | Selector de objetivo en `/experiencia` y recorrido contextual de cuenta en `/primeros-pasos` | No persiste una marca de finalización; añadir seguimiento opt-in tras autorizarlo |
+| 02 | Diagnóstico profesional | Autoexploración accesible sin almacenamiento + `/mi-diagnostico` con competencias y evidencias de cuenta | No es diagnóstico psicométrico ni evaluación validada; reutilizar después el diagnóstico público existente `/diagnostico` bajo su flag |
 | 03 | Demo empresarial | Empresa ficticia de cinco personas, tres vistas, indicadores y navegación | Datos 100% ficticios; nunca afirmar que los porcentajes provienen de empleados reales |
 | 04 | Prisma | Inserta `PublicPrismaTree` con motor de decisiones existente | Demo ficticia; los casos privados y sus permisos no se alteran |
 | 05 | Acciones para líderes | `/teams/[organizationId]/insights` con recomendaciones deterministas y procedencia, alimentadas por `loadMonthlyReport` | Solo lectura y agregados; requiere permisos de gestión; no asigna ni modifica objetivos automáticamente |

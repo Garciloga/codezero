@@ -14,8 +14,8 @@ export function personalInsights(skills:readonly PersonalCompetency[]):PersonalI
   const reason=status==='insufficient'
    ?'Todavía no existe evidencia suficiente para comparar niveles.'
    :status==='reinforce'
-    ?'La evidencia revisada está por debajo de la referencia de aprendizaje del puesto.'
-    :'Hay evidencia revisada; continúa practicando y buscando retroalimentación.';
+    ?'Las evidencias de aprendizaje indican un nivel inferior a la referencia formativa del puesto.'
+    :'Hay evidencia suficiente para una referencia orientativa; continúa practicando y buscando retroalimentación.';
   return {key:x.key,name:x.name,status,level:supported?x.level:null,expected,reason};
  });
 }
