@@ -15,17 +15,21 @@ const COPY={
  pt:{section:'Orientação inicial',recorrido:'Meu percurso inicial',diagnostico:'Meu ponto de partida',finishTour:'Concluí meu percurso',finishBaseline:'Revisei meu ponto de partida',done:'Concluído. O atalho não aparece mais entre os pendentes.',undo:'Mostrar atalho novamente',note:'Apenas o atalho é ocultado neste navegador. O progresso e as evidências permanecem.',lead:'Ao terminar de explorar, você pode retirar este atalho do início.'},
  fr:{section:'Premiers pas',recorrido:'Mon parcours initial',diagnostico:'Mon point de départ',finishTour:'J’ai terminé mon parcours',finishBaseline:'J’ai consulté mon point de départ',done:'Terminé. Ce raccourci n’apparaît plus parmi les éléments en attente.',undo:'Réafficher le raccourci',note:'Seul ce raccourci est masqué dans ce navigateur. Votre progression et vos preuves restent inchangées.',lead:'Après votre visite, vous pouvez retirer ce raccourci de l’accueil.'}
 } as const;
-const ITEMS:Record<Guide,{href:string;icon:string}>={recorrido:{href:'/primeros-pasos',icon:'route'},diagnostico:{href:'/mi-diagnostico',icon:'compass'}};
+const ITEMS:Record<Guide,{href:string;icon:string}>={recorrido:{href:'/primeros-pasos',icon:'route'},diagnostico:{href:'/mi-diagnostico',icon:'map'}};
 const CHANGE_EVENT='garciloga:intro-guides-changed';
 
 function useGuideStatus(userId:string){
  const pathname=usePathname();
  const [status,setStatus]=useState<Status|null>(null);
  useEffect(()=>{
-  const read=()=>setStatus({
-   recorrido:guideIsFinished(window.localStorage,userId,'recorrido'),
-   diagnostico:guideIsFinished(window.localStorage,userId,'diagnostico'),
-  });
+  const read=()=>{
+   let storage:Storage|null=null;
+   try{storage=window.localStorage;}catch{}
+   setStatus({
+    recorrido:guideIsFinished(storage,userId,'recorrido'),
+    diagnostico:guideIsFinished(storage,userId,'diagnostico'),
+   });
+  };
   read();
   window.addEventListener('storage',read);
   window.addEventListener(CHANGE_EVENT,read);
@@ -34,7 +38,9 @@ function useGuideStatus(userId:string){
  return status;
 }
 function updateGuide(userId:string,guide:Guide,completed:boolean){
- const ok=completed?finishGuide(window.localStorage,userId,guide):reopenGuide(window.localStorage,userId,guide);
+ let storage:Storage|null=null;
+ try{storage=window.localStorage;}catch{}
+ const ok=completed?finishGuide(storage,userId,guide):reopenGuide(storage,userId,guide);
  if(ok)window.dispatchEvent(new Event(CHANGE_EVENT));
  return ok;
 }
