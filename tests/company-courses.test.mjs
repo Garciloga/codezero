@@ -46,7 +46,8 @@ test('database isolates private content and enforces approval/assignment/reading
 test('team picker uses viewer-scoped organization oversight, never unrestricted service list',()=>{
  const helper=fs.readFileSync('lib/company-course-teams-server.ts','utf8');
  const page=fs.readFileSync('app/teams/[organizationId]/company-courses/[courseId]/page.tsx','utf8');
- assert.match(helper,/controllablePeerTeams\(context,org\)/);
+ assert.match(helper,/controllablePeerTeams\(fullView,org\)/);
+ assert.match(helper,/organizationView\(org,/);
  assert.match(helper,/members\.every\(id=>visible\.has\(id\)\|\|id===context\.user\.id\)/);
  assert.match(page,/companyCourseTeamOptions\(teamContext,org\)/);
  assert.doesNotMatch(page,/eligibleToAssign\?admin\.from\('organization_teams'\)/);
