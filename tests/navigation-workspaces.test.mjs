@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {availableWorkspaces,permittedWorkspace,navigationForWorkspace,workspaceFromRoute} from '../lib/navigation-workspaces.ts';
+import {availableWorkspaces,permittedWorkspace,navigationForWorkspace,workspaceFromRoute,publicTalentRoute,workspaceOrganizationFromRoute} from '../lib/navigation-workspaces.ts';
 
 const org='11111111-1111-4111-8111-111111111111';
 const outsiderOrg='22222222-2222-4222-8222-222222222222';
@@ -111,4 +111,29 @@ test('production support menu reaches an existing owner-authorized inbox; sandbo
  assert.match(detail,/if\(!enabled\(\)\) notFound\(\)/);
  assert.match(prodAction,/requireAdmin\(user\.id\)/);
  assert.match(prodAction,/mutate_support_ticket/);
+});
+
+test('Talent entry points follow the runtime flag and staff sourcing never appears in enterprise menus',()=>{
+ for(const workspace of ['personal','team','company','platform']){
+  const c=config('owner',{operatorRole:'owner',talent:true});
+  for(const href of ['/talent','/talent/planes','/talent/operaciones'])assert.ok(paths(c,workspace).includes(href),workspace+': '+href);
+  assert.equal(paths(c,workspace).includes('/admin/talent/sourcing'),workspace==='platform');
+  assert.ok(!paths({...c,talent:false},workspace).some(href=>href.startsWith('/talent')||href==='/admin/talent/sourcing'));
+ }
+ const ordinary=config(null,{talent:true});
+ assert.ok(paths(ordinary,'personal').includes('/talent'));
+ assert.ok(!paths(ordinary,'personal').some(href=>href.startsWith('/admin/')));
+ const english=navigationForWorkspace(config('owner',{talent:true,locale:'en'}),'company');
+ assert.ok(english.some(group=>group.items.some(([label])=>label==='Talent plans')));
+});
+test('Talent public pages keep a public header while private tools preserve their organization and workspace',()=>{
+ for(const href of ['/talent','/talent/planes','/talent/privacy','/talent/services/search','/talent/roles/manager_team_lead'])assert.equal(publicTalentRoute(href),true);
+ for(const href of ['/talent/operaciones','/talent/operaciones/'+org,'/talent/'+org+'/hiring','/talent/candidate/'+org,'/talent/desarrollo','/talent/finance'])assert.equal(publicTalentRoute(href),false);
+ assert.equal(workspaceOrganizationFromRoute('/talent/operaciones/'+org),org);
+ assert.equal(workspaceOrganizationFromRoute('/talent/'+org+'/assessment'),org);
+ assert.equal(workspaceOrganizationFromRoute('/talent/candidate/'+org),org);
+ assert.equal(workspaceOrganizationFromRoute('/talent/planes'),undefined);
+ assert.equal(workspaceFromRoute('/talent/operaciones/'+org),'company');
+ assert.equal(workspaceFromRoute('/talent/'+org+'/hiring'),'team');
+ assert.equal(permittedWorkspace(workspaceFromRoute('/talent/operaciones'),availableWorkspaces(config('learner'))),'personal');
 });
