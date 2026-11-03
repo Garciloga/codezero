@@ -1,0 +1,70 @@
+import {createHash} from 'node:crypto';
+import published from '../../../../../../lib/position-curricula/published.json' with {type:'json'};
+import {employerAccess} from '../../../../../../lib/talent/employer-requests';
+import {consumeRateLimit} from '../../../../../../lib/rate-limit';
+import {isTrustedBrowserRequest} from '../../../../../../lib/security';
+
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+type Context={params:Promise<{organizationId:string}>};
+const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const enabled=()=>process.env.TALENT_ENABLED==='1';
+const uuid=(s:unknown):s is string=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
+const cleanList=(v:unknown)=>{
+ if(!Array.isArray(v)||v.length<1||v.length>40)return null;
+ const values=v.map(x=>typeof x==='string'?x.trim():'');
+ if(values.some(x=>!x||x.length>500)||new Set(values).size!==values.length)return null;
+ return values;
+};
+async function bodyLimited(req:Request){
+ if(Number(req.headers.get('content-length')||0)>22000)return null;
+ const text=await req.text();
+ if(text.length>22000)return null;
+ try{return JSON.parse(text) as unknown;}catch{return null;}
+}
+export async function GET(_req:Request,{params}:Context){
+ if(!enabled())return reply({code:'TALENT_DISABLED'},404);
+ const {organizationId}=await params;
+ const ctx=await employerAccess(organizationId);
+ if(!ctx)return reply({code:'TALENT_FORBIDDEN'},403);
+ const {data,error}=await ctx.admin.from('talent_employer_requests')
+  .select('id,position_title,position_key,service_kind,openings,status,created_at,updated_at,quote_terms')
+  .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
+ if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
+ return reply({requests:data??[]});
+}
+export async function POST(req:Request,{params}:Context){
+ if(!enabled())return reply({code:'TALENT_DISABLED'},404);
+ if(!isTrustedBrowserRequest(req))return reply({code:'TALENT_FORBIDDEN'},403);
+ if(!req.headers.get('content-type')?.startsWith('application/json'))return reply({code:'TALENT_INVALID_INPUT'},415);
+ const {organizationId}=await params;
+ const ctx=await employerAccess(organizationId);
+ if(!ctx)return reply({code:'TALENT_FORBIDDEN'},403);
+ if(!(await consumeRateLimit('talent-employer-request:'+ctx.user.id,12,3600)).allowed)return reply({code:'RATE_LIMITED'},429);
+ const raw=await bodyLimited(req);
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return reply({code:'TALENT_INVALID_INPUT'},400);
+ const r=raw as Record<string,unknown>;
+ if(Object.keys(r).some(k=>!['requestKey','positionKey','service','openings','requirements','competencies','responsibilities','observableCriteria'].includes(k)))return reply({code:'TALENT_INVALID_INPUT'},400);
+ const publishedRole=published.find(p=>p.key===r.positionKey),service=r.service;
+ const openings=r.openings;
+ const requirements=cleanList(r.requirements),competencies=cleanList(r.competencies);
+ const responsibilities=cleanList(r.responsibilities),criteria=cleanList(r.observableCriteria);
+ if(!uuid(r.requestKey)||!publishedRole||!['evaluation','presentation','both'].includes(String(service))||
+    !Number.isInteger(openings)||Number(openings)<1||Number(openings)>500||
+    !requirements||!competencies||!responsibilities||!criteria)return reply({code:'TALENT_INVALID_INPUT'},400);
+ const payload={
+  organization_id:organizationId,requested_by:ctx.user.id,request_key:r.requestKey,
+  position_key:publishedRole.key,position_title:publishedRole.title,service_kind:service,
+  openings:Number(openings),requirements,competencies,responsibilities,observable_criteria:criteria,
+ };
+ const fingerprint=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+ const {data,error}=await ctx.admin.from('talent_employer_requests').insert({...payload,fingerprint}).select('id').single();
+ if(!error)return reply({id:data.id,status:'requested',message:'Solicitado. Cotización pendiente de Garciloga.'},201);
+ if(error.code!=='23505')return reply({code:'TALENT_UNAVAILABLE'},503);
+ const old=await ctx.admin.from('talent_employer_requests')
+  .select('id,fingerprint').eq('organization_id',organizationId).eq('requested_by',ctx.user.id)
+  .eq('request_key',r.requestKey).maybeSingle();
+ if(old.error||!old.data)return reply({code:'TALENT_UNAVAILABLE'},503);
+ if(old.data.fingerprint!==fingerprint)return reply({code:'TALENT_IDEMPOTENCY_CONFLICT'},409);
+ return reply({id:old.data.id,status:'requested',message:'Solicitud ya registrada.'},200);
+}
