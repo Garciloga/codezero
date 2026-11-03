@@ -34,16 +34,20 @@ export async function GET(req:Request,{params}:Context){
  if(!reqRow.data)return fail('TALENT_NOT_FOUND',404);
  try{
   const allowed=await activeLinks(ctx.admin,requestId);
-  const [feedback,offers,hires,events]=await Promise.all([
+  const [feedback,offers,hires,events,fees,invoices]=await Promise.all([
    ctx.admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',requestId).order('created_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,created_at')
     .eq('request_id',requestId).in('status',['presented','authorized','declined','hired','withdrawn']).order('created_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_hires').select('id,link_id,start_date,guarantee_end_at,status,hired_at')
     .eq('request_id',requestId).order('hired_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,created_at')
-    .eq('request_id',requestId).in('kind',['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure']).order('created_at',{ascending:false}).limit(100)
+    .eq('request_id',requestId).in('kind',['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure']).order('created_at',{ascending:false}).limit(100),
+   ctx.admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at')
+    .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100),
+   ctx.admin.from('talent_employer_service_invoices').select('id,milestone_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at')
+    .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100)
   ]);
-  if(feedback.error||offers.error||hires.error||events.error)return fail('TALENT_UNAVAILABLE',503);
+  if(feedback.error||offers.error||hires.error||events.error||fees.error||invoices.error)return fail('TALENT_UNAVAILABLE',503);
   const shownOffers=(offers.data??[]).filter(x=>allowed.has(x.link_id));
   const shownFeedback=(feedback.data??[]).filter(x=>allowed.has(x.link_id));
   // The buyer can follow contractual hire/guarantee states after consent expires,
@@ -54,6 +58,12 @@ export async function GET(req:Request,{params}:Context){
     startDate:h.start_date,guaranteeEndAt:h.guarantee_end_at,status:h.status,hiredAt:h.hired_at})),
    followups:(events.data??[]).filter(e=>['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure'].includes(e.kind))
      .map(e=>({id:e.id,hireId:e.hire_id,kind:e.kind,summary:e.kind==='replacement_requested'?'Solicitud de reemplazo recibida':e.summary,createdAt:e.created_at})),
+   fees:(fees.data??[]).map(x=>({id:x.id,kind:x.kind,dueWhen:x.due_when,description:x.description,
+    amountCents:Number(x.amount_cents),currency:x.currency,status:x.status,createdAt:x.created_at})),
+   invoices:(invoices.data??[]).map(x=>({id:x.id,milestoneId:x.milestone_id,mode:x.mode,state:x.state,
+    amountCents:Number(x.amount_cents),currency:x.currency,taxCents:x.tax_cents==null?null:Number(x.tax_cents),
+    totalCents:x.total_cents==null?null:Number(x.total_cents),
+    refundedCents:Number(x.refunded_cents),sentAt:x.sent_at})),
    requestStatus:reqRow.data.status,positionTitle:reqRow.data.position_title,openings:reqRow.data.openings
   },{headers:{'Cache-Control':'private, no-store'}});
  }catch{return fail('TALENT_UNAVAILABLE',503);}
