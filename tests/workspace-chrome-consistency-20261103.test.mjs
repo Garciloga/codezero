@@ -17,9 +17,15 @@ test('public marketing chrome is omitted when rendered inside the authenticated 
   assert.match(publicLayout, /header=\{<PublicHeader/);
   assert.match(publicLayout, /footer=\{<PublicFooter/);
   assert.match(shell, /<WorkspaceSurfaceProvider><PageMotion>\{children\}<\/PageMotion><\/WorkspaceSurfaceProvider>/);
-  // The standalone/public branch remains outside this provider.
-  assert.match(shell, /if\s*\(\s*publicPaths\.some/);
-  assert.ok(shell.indexOf('if (\n    publicPaths.some') < shell.indexOf('<WorkspaceSurfaceProvider>'));
+  const publicBranch = shell.slice(shell.indexOf('  if (\n    publicPaths.some'), shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
+  const workspaceBranch = shell.slice(shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
+  assert.match(publicBranch, /<PageMotion>\{children\}<\/PageMotion>/);
+  assert.doesNotMatch(publicBranch, /WorkspaceSurfaceProvider|vivo-announcement-region/);
+  assert.match(workspaceBranch, /<WorkspaceSurfaceProvider><PageMotion>\{children\}<\/PageMotion><\/WorkspaceSurfaceProvider>/);
+  assert.match(workspaceBranch, /className="vivo-announcement-region"/);
+  assert.match(shell, /publicPaths\s*=\s*\[/);
+  assert.match(shell, /"\/",/);
+  assert.match(shell, /import PublicHeader from "\.\/public-header"/);
 });
 
 test('announcements render in the authenticated content column, not above the entire shell', () => {
@@ -31,8 +37,11 @@ test('announcements render in the authenticated content column, not above the en
   assert.doesNotMatch(root, /\{user&&<AnnouncementBanners\/>\}/);
   assert.match(shell, /className="vivo-toolbar"/);
   assert.match(shell, /className="vivo-announcement-region">\{announcements\}/);
-  assert.ok(shell.indexOf('className="vivo-toolbar"') < shell.indexOf('className="vivo-announcement-region"'));
-  assert.ok(shell.indexOf('className="vivo-announcement-region"') < shell.indexOf('<WorkspaceSurfaceProvider>'));
+  const publicBranch = shell.slice(shell.indexOf('  if (\n    publicPaths.some'), shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
+  const workspaceBranch = shell.slice(shell.indexOf('  const requested = workspaceOrganizationFromRoute(path);'));
+  assert.doesNotMatch(publicBranch, /announcements|WorkspaceSurfaceProvider/);
+  assert.ok(workspaceBranch.indexOf('className="vivo-toolbar"') < workspaceBranch.indexOf('className="vivo-announcement-region"'));
+  assert.ok(workspaceBranch.indexOf('className="vivo-announcement-region"') < workspaceBranch.indexOf('<WorkspaceSurfaceProvider>'));
   assert.match(css, /\.vivo-content \.vivo-announcement-region \.announcement-stack/);
   assert.match(css, /\.vivo-content \.public-site--workspace/);
 });
