@@ -247,9 +247,10 @@ test("verified sessions, flags and candidate-specific filtering guard page and A
       }),
       context,
     );
-    assert.equal(withoutConsent.status, 400);
+    assert.equal(withoutConsent.status, 410, "public job-board apply is permanently blocked");
+    assert.equal((await withoutConsent.json()).error, "TALENT_JOB_BOARD_REMOVED");
     console.log(
-      "PASS verified / unconfirmed / suspended / flags / own data with dual roles / CSRF / export / explicit application consent",
+      "PASS verified / unconfirmed / suspended / flags / own data with dual roles / CSRF / export / job-board endpoint retired",
     );
   } finally {
     if (old === undefined) delete process.env.TALENT_ENABLED;
