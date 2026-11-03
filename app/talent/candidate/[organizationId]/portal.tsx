@@ -9,7 +9,6 @@ import {
   PRIVACY_KINDS,
   PRIVACY_STATUS,
   latestPreferences,
-  skillGaps,
   type PortalData,
   type Experience,
   type PreferenceScope,
@@ -20,8 +19,7 @@ import dynamic from "next/dynamic";
 const CandidateOffers=dynamic(()=>import("../../[organizationId]/hiring/workbench"));
 const tabs = [
   "Mi perfil",
-  "Oportunidades",
-  "Mis postulaciones",
+  "Mis procesos",
   "Ofertas",
   "Entrevistas y casos",
   "Documentos",
@@ -56,9 +54,7 @@ export default function CandidatePortal({
     [tab, setTab] = useState<Tab>("Mi perfil"),
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("");
-  const [query, setQuery] = useState(""),
-    [modality, setModality] = useState(""),
-    [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState("");
   const [coach, setCoach] = useState<ReturnType<typeof concierge> | null>(null);
   const retry=useRef<{operation:string;payload:Record<string,unknown>;file?:File}|null>(null);
   const endpoint = `/api/talent/candidate/${organizationId}`;
@@ -125,9 +121,9 @@ export default function CandidatePortal({
       <header className={styles.hero}>
         <div>
           <p className={styles.eyebrow}>GARCILOGA / TALENT</p>
-          <h1>Tu carrera, con dirección.</h1>
+          <h1>Tu talento, bajo tu control.</h1>
           <p>
-            Un espacio para tus oportunidades, tus evidencias y tu próximo paso.
+            Gestiona tu perfil privado, tus consentimientos y las invitaciones a procesos especializados. No somos una bolsa de trabajo.
           </p>
         </div>
         <a href="/inicio">Volver a Garciloga ↗</a>
@@ -139,11 +135,10 @@ export default function CandidatePortal({
       </p>
       {!profile ? (
         <section className={styles.card}>
-          <h2>Activa tu perfil de candidato</h2>
+          <h2>Activa tu perfil privado de talento</h2>
           <p>
             Tu cuenta está confirmada. Tu perfil y tus documentos serán
-            privados. Cada postulación pedirá autorización para procesar tus
-            datos y compartir tu candidatura.
+            privados. Participar es opcional. Cada invitación requerirá autorización específica antes de compartir tu identidad, evaluaciones o documentos con una empresa.
           </p>
           <form onSubmit={(e) => void submit(e, "enroll")}>
             <label>
@@ -180,7 +175,7 @@ export default function CandidatePortal({
             <section className={styles.summary}>
               <h2>{tab}</h2>
               <p>
-                {profile.full_name} · {data.applications.length} postulaciones ·{" "}
+                {profile.full_name} · {data.applications.length} procesos ·{" "}
                 {profile.skills.length} habilidades declaradas
               </p>
             </section>
@@ -192,120 +187,11 @@ export default function CandidatePortal({
                 save={(value) => run("profile", value)}
               />
             )}
-            {tab === "Oportunidades" && (
-              <>
-                <div className={styles.filters}>
-                  <label>
-                    Buscar vacantes
-                    <input
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      type="search"
-                      placeholder="Puesto o habilidad"
-                    />
-                  </label>
-                  <label>
-                    Modalidad
-                    <select
-                      value={modality}
-                      onChange={(e) => setModality(e.target.value)}
-                    >
-                      <option value="">Todas</option>
-                      <option value="remote">Remoto</option>
-                      <option value="hybrid">Híbrido</option>
-                      <option value="onsite">Presencial</option>
-                    </select>
-                  </label>
-                </div>
-                <div className={styles.grid}>
-                  {data.vacancies
-                    .filter(
-                      (v) =>
-                        (!modality || v.modality === modality) &&
-                        `${v.title} ${v.description} ${v.required_skills.join(" ")}`
-                          .toLowerCase()
-                          .includes(query.toLowerCase()),
-                    )
-                    .map((v) => {
-                      const applied = data.applications.some(
-                        (a) =>
-                          a.vacancy_id === v.vacancy_id &&
-                          !["withdrawn", "rejected"].includes(a.stage),
-                      );
-                      return (
-                        <article className={styles.card} key={v.vacancy_id}>
-                          <p className={styles.eyebrow}>
-                            {v.modality === "remote"
-                              ? "Remoto"
-                              : v.modality === "hybrid"
-                                ? "Híbrido"
-                                : "Presencial"}{" "}
-                            · {v.location}
-                          </p>
-                          <h3>{v.title}</h3>
-                          <p className={styles.pre}>{v.description}</p>
-                          <p>
-                            Habilidades:{" "}
-                            {v.required_skills.join(", ") ||
-                              "Sin requisitos publicados"}
-                          </p>
-                          <p>
-                            Por explorar:{" "}
-                            {skillGaps(profile.skills, v.required_skills).join(
-                              ", ",
-                            ) || "Sin brechas declaradas"}
-                          </p>
-                          <form
-                            onSubmit={(e) =>
-                              void submit(e, "apply", (f) => ({
-                                vacancy_id: v.vacancy_id,
-                                processing: f.get("processing") === "on",
-                                sharing: f.get("sharing") === "on",
-                              }))
-                            }
-                          >
-                            <label className={styles.check}>
-                              <input
-                                type="checkbox"
-                                name="processing"
-                                required
-                                disabled={applied}
-                              />
-                              Autorizo el tratamiento de mis datos para esta
-                              postulación.
-                            </label>
-                            <label className={styles.check}>
-                              <input
-                                type="checkbox"
-                                name="sharing"
-                                required
-                                disabled={applied}
-                              />
-                              Autorizo compartir mi candidatura con la empresa
-                              de esta vacante. Mis datos educativos y documentos
-                              privados no se comparten automáticamente.
-                            </label>
-                            <button disabled={busy || applied}>
-                              {applied ? "Ya te postulaste" : "Postularme"}
-                            </button>
-                          </form>
-                        </article>
-                      );
-                    })}
-                </div>
-                {data.vacancies.length === 0 && (
-                  <Empty>
-                    Cuando se publiquen vacantes autorizadas aparecerán aquí.
-                  </Empty>
-                )}
-              </>
-            )}
-            {tab === "Mis postulaciones" && (
+            {tab === "Mis procesos" && (
               <div className={styles.grid}>
                 {data.applications.length === 0 && (
                   <Empty>
-                    Todavía no tienes postulaciones. Explora las oportunidades
-                    disponibles.
+                    No participas en ningún proceso activo. Garciloga solo podrá considerarte para oportunidades privadas según los permisos que otorgues.
                   </Empty>
                 )}
                 {[...data.applications]
@@ -315,10 +201,10 @@ export default function CandidatePortal({
                       <h3>
                         {data.vacancies.find(
                           (v) => v.vacancy_id === a.vacancy_id,
-                        )?.title ?? "Vacante no publicada actualmente"}
+                        )?.title ?? "Proceso privado"}
                       </h3>
                       <p className={styles.badge}>{STAGE_LABELS[a.stage]}</p>
-                      <p>Postulación: {date(a.created_at)}</p>
+                      <p>Proceso iniciado: {date(a.created_at)}</p>
                       <p>Última actualización: {date(a.updated_at)}</p>
                       <p>
                         El estado refleja el proceso registrado; las decisiones
@@ -332,13 +218,13 @@ export default function CandidatePortal({
                           onClick={() => {
                             if (
                               window.confirm(
-                                "¿Quieres retirar esta postulación? Quedará en tu historial.",
+                                "¿Quieres retirarte de este proceso? Se conservará el historial exigible.",
                               )
                             )
                               void run("withdraw", { id: a.id,expectedVersion:a.version,requestId:crypto.randomUUID() });
                           }}
                         >
-                          Retirar postulación
+                          Retirarme del proceso
                         </button>
                       )}
                     </article>
@@ -510,7 +396,7 @@ export default function CandidatePortal({
                 <p className={styles.eyebrow}>CRECIMIENTO CON CRITERIO</p>
                 <h3>Prepara tu siguiente conversación</h3>
                 <p>
-                  La postulación no tiene coste. Esta orientación no incluye
+                  Participar en procesos no tiene coste. Esta orientación no incluye
                   servicios de representación ni coaching de pago. Guías
                   prácticas basadas en lo que declaras. No evalúan tu
                   empleabilidad ni garantizan un puesto.
@@ -670,11 +556,7 @@ export default function CandidatePortal({
                   <h4>Consentimientos de contratación</h4>
                   {[
                     ["processing", "Tratamiento para contratación"],
-                    [
-                      "sharing_with_client",
-                      "Compartir candidatura con la empresa",
-                    ],
-                    ["talent_pool", "Bolsa de talento"],
+                    ["talent_pool", "Autorizar consideración en búsquedas privadas de talento"],
                     ["assessments", "Evaluaciones"],
                     ["marketing", "Marketing"],
                   ].map(([purpose, label]) => (
@@ -697,9 +579,18 @@ export default function CandidatePortal({
                     </label>
                   ))}
                   <p>
-                    Revocar el consentimiento no retira automáticamente
-                    postulaciones previas. Puedes retirarlas en Mis
-                    postulaciones y solicitar la supresión de tus datos.
+                    Autorizar que Garciloga te considere en búsquedas privadas no autoriza que una empresa vea tu identidad,
+                    CV, evidencias académicas ni evaluaciones. Cada presentación requiere una invitación y un permiso
+                    específico de destinatario, finalidad, contenido y vigencia.
+                  </p>
+                  {data.consents.some(c => c.purpose === "sharing_with_client" && c.granted) && (
+                    <button disabled={busy} type="button" onClick={() => void run("consent", {purpose:"sharing_with_client",granted:false})}>
+                      Revocar permiso general anterior de compartir con empresas
+                    </button>
+                  )}
+                  <p>
+                    Revocar permisos bloquea nuevos usos; para retirarte de un proceso existente usa Mis procesos.
+                    Puedes solicitar acceso, rectificación o supresión de tus datos en esta sección.
                   </p>
                 </section>
                 <section className={styles.card}>
