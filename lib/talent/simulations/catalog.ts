@@ -107,6 +107,86 @@ export const CASES = {
       ],
     ],
   },
+  onboarding: {
+    title: "Onboarding Specialist · activación y adopción",
+    source: "lib/position-curricula/published.json",
+    topic: "Incorporación con criterios verificables",
+    scenes: [
+      ["Una nueva cuenta pide activar a 80 personas en una semana, pero los permisos y los responsables del cliente siguen indefinidos.",
+       "Acordar propietarios, prerequisitos y fases medibles","Prometer la activación total sin validar permisos",
+       "Priorizar un piloto controlado y documentar bloqueos"],
+      ["La primera sesión revela que dos áreas necesitan procesos incompatibles y el patrocinador quiere un único itinerario.",
+       "Diferenciar necesidades y validar resultados por equipo","Forzar una configuración estándar sin evidencia",
+       "Acordar una ruta común con variantes y responsables"],
+      ["La adopción inicial parece alta, pero el equipo de soporte recibe incidencias repetidas. Dirección pide declarar el proyecto cerrado.",
+       "Contrastar uso, incidencias y resultados antes del cierre","Cerrar basándose solo en accesos registrados",
+       "Documentar plan de estabilización con métricas y fecha de revisión"]
+    ],
+  },
+  tech_support_l3: {
+    title: "Tech Support L3 · incidente de alta severidad",
+    source: "lib/position-curricula/published.json",
+    topic: "Diagnóstico técnico y escalamiento verificable",
+    scenes: [
+      ["Un servicio pierde respuestas intermitentemente y no hay correlación de logs completa. Dos clientes exigen solución inmediata.",
+       "Aislar alcance y preservar evidencias antes de cambiar producción","Reiniciar todos los servicios sin plan de recuperación",
+       "Coordinar observabilidad y mitigación reversible con incident manager"],
+      ["Una mitigación reduce errores, pero aparecen señales de corrupción en un proceso secundario.",
+       "Revisar integridad y definir rollback medible","Desactivar validaciones para reducir ruido",
+       "Escalar impacto y preparar reversión controlada"],
+      ["Producto pide declarar recuperado el servicio y un cliente reporta pérdidas no cuantificadas.",
+       "Verificar recuperación, separar seguimiento y conservar incidentes abiertos","Cerrar todo sin postmortem",
+       "Documentar causa probable, incertidumbre y próximos responsables"]
+    ],
+  },
+  key_account_manager: {
+    title: "Key Account Manager · renovación estratégica",
+    source: "lib/position-curricula/published.json",
+    topic: "Negociación multiactor y valor del cliente",
+    scenes: [
+      ["Una cuenta de alto valor prepara licitación. Compras presiona por precio y operaciones cuestiona entregables anteriores.",
+       "Mapear decisores y compromisos verificables","Conceder descuento sin revisar margen ni servicio",
+       "Alinear plan de cuenta, áreas internas y métricas de valor"],
+      ["Un nuevo director exige garantías de resultados que los datos no respaldan.",
+       "Separar hipótesis de compromisos demostrables","Prometer el resultado sin capacidad validada",
+       "Construir una propuesta escalonada con métricas y responsables"],
+      ["A horas del cierre, legal propone cláusulas que podrían extender el alcance sin precio adicional.",
+       "Revisar consecuencias jurídicas y económicas antes de aceptar","Firmar para evitar el riesgo de perder la cuenta",
+       "Negociar anexos limitados y ruta de aprobación formal"]
+    ],
+  },
+  project_manager: {
+    title: "Project Manager · ruta crítica en riesgo",
+    source: "lib/position-curricula/published.json",
+    topic: "Gestión de dependencias, alcance y calidad",
+    scenes: [
+      ["Un proveedor anuncia un retraso que afecta la ruta crítica y patrocinio exige mantener la fecha sin más presupuesto.",
+       "Analizar dependencias y plantear escenarios de alcance","Mover hitos ocultando el impacto",
+       "Replanear con responsables y criterios de aceptación"],
+      ["Aparece un cambio regulatorio; un equipo propone saltarse revisión para recuperar tiempo.",
+       "Reevaluar riesgos, controles y opciones de entrega","Eliminar controles para cumplir el calendario",
+       "Acordar entregas parciales con evidencias y nuevas aprobaciones"],
+      ["El equipo reporta avance del 95 %, pero quedan defectos críticos y el contrato prevé penalización.",
+       "Distinguir avance reportado de aceptación demostrada","Declarar finalizado el proyecto con defectos abiertos",
+       "Presentar un cierre condicionado a correcciones, pruebas y responsables"]
+    ],
+  },
+  manager_team_lead: {
+    title: "Manager / Team Lead · desempeño y decisiones de equipo",
+    source: "lib/position-curricula/published.json",
+    topic: "Gestión justa, comunicación y prioridades",
+    scenes: [
+      ["Dos personas clave disputan prioridades. El equipo acusa carga desigual y hay una entrega urgente.",
+       "Escuchar hechos y redistribuir trabajo con criterios claros","Asignar todo al colaborador más eficiente",
+       "Definir prioridades de negocio, límites y seguimiento individual"],
+      ["Un indicador sube pero se multiplican errores. Dirección exige aumentar la meta sin recursos adicionales.",
+       "Analizar calidad y carga sostenible del equipo","Usar solo el indicador agregado para evaluar personas",
+       "Negociar metas con medidas de calidad y apoyo"],
+      ["Se propone una promoción. Hay retroalimentación contradictoria y poco historial objetivo.",
+       "Contrastar evidencias, sesgos y expectativas del puesto","Promover por percepción de disponibilidad",
+       "Acordar evaluación de competencias y plan de desarrollo transparente"]
+    ],
+  },
 } as const;
 export type CaseKey = keyof typeof CASES;
 const T = (s: string) => ({ "es-MX": s });

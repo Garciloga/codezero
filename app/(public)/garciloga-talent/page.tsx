@@ -14,8 +14,8 @@ export default function GarcilogaTalent() {
     <section className="public-section">
       <p className="public-eyebrow">Garciloga Talent</p>
       <h1>Contrata con evidencia, desarrolla con continuidad</h1>
-      <p>Garciloga Talent conecta búsqueda, evaluación y desarrollo: los criterios con los que eliges a una persona son los mismos con los que después la acompañas.</p>
-      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/talent/planes">Ver planes de Talent</Link><Link prefetch={false} className="btn secondary" href="/contact">Contactar a ventas</Link></div>
+      <p>Garciloga Talent conecta búsqueda, evaluación y desarrollo: los criterios con los que eliges a una persona son los mismos con los que después la acompañas. Cada empresa solicita una posición del catálogo; Garciloga realiza personalmente el headhunting y presenta candidatos autorizados. No operamos una bolsa de empleo.</p>
+      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/talent/empresa">Solicitar headhunting</Link><Link prefetch={false} className="btn secondary" href="/talent/planes">Ver planes de Talent</Link><Link prefetch={false} className="btn secondary" href="/contact">Contactar a ventas</Link></div>
     </section>
     <section className="public-section" aria-labelledby="talent-services-title">
       <h2 id="talent-services-title">Servicios</h2>

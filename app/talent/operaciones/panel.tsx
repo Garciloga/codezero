@@ -70,7 +70,7 @@ export default function OperationsPanel({organizationId,initialData,localeOverri
  }
  const label=(key:keyof typeof blank)=>({title:t.name,openings:t.openings,salary_min_cents:t.min,salary_max_cents:t.max,currency:t.currency,program_key:t.program,requirements:t.requirements,competencies:t.competencies,responsibilities:t.responsibilities,observableCriteria:t.observableCriteria})[key];
  return <main className={styles.panel} aria-busy={busy} lang={localeOverride??locale}>
-  <h1>{t.title}</h1><nav className={styles.nav} aria-label={t.title}><a href="/inicio">{t.back}</a><a href="/talent/operaciones">{t.workspace}</a><a href="#crm">{t.crm}</a><a href="#vacancies">{t.vacancies}</a><a href="#pipeline">{t.pipeline}</a></nav>
+  <h1>{t.title}</h1><nav className={styles.nav} aria-label={t.title}><a href="/inicio">{t.back}</a><a href="/talent/operaciones">{t.workspace}</a><a href={"/talent/empresa/"+organizationId}>Explorar talento por puesto</a><a href="#crm">{t.crm}</a><a href="#vacancies">{t.vacancies}</a><a href="#pipeline">{t.pipeline}</a></nav>
   <p>{t.separate}</p><p role={failed?'alert':'status'} aria-live="polite">{busy?t.loading:message}</p>
   {failed&&pending.current&&<button type="button" disabled={busy} onClick={()=>void send(pending.current!)}>{t.retry}</button>}
   {data.truncated&&<p role="status">{t.truncated}</p>}

@@ -1,0 +1,135 @@
+name: Talent employer-first E2E · mandatory QA
+on:
+  pull_request:
+    paths:
+      - 'app/talent/empresa/**'
+      - 'app/api/talent/empresa/**'
+      - 'app/admin/crm/**'
+      - 'lib/talent/employer-requests.ts'
+      - 'lib/talent/employer-shortlists.ts'
+      - 'app/api/talent/consentimiento/**'
+      - 'app/talent/consentimiento/**'
+      - 'app/api/admin/crm/talent/**'
+      - 'supabase/manual/20261103_talent_employer_candidate_links.sql'
+      - 'supabase/manual/20261103_talent_employer_transactional_events.sql'
+      - 'supabase/manual/20261103_talent_employer_quote_finance.sql'
+      - 'supabase/manual/20261103_talent_employer_requests_v1.sql'
+      - 'tests/talent-employer-first.test.mjs'
+      - 'tests/talent-employer-evidence-billing.test.mjs'
+      - 'tests/talent-employer-360.test.mjs'
+      - 'supabase/manual/20261103_talent_employer_candidate_offer_acceptance.sql'
+      - 'supabase/manual/20261103_talent_employer_case_sessions.sql'
+      - 'supabase/manual/20261103_talent_employer_service_agreements.sql'
+      - 'supabase/manual/20261103_talent_employer_case_native_engines.sql'
+      - 'supabase/manual/20261103_talent_employer_finance_ledger.sql'
+      - 'supabase/manual/20261103_talent_employer_case_closure.sql'
+      - 'app/admin/crm/talent/case-status-selector.tsx'
+      - 'lib/talent/simulations/catalog.ts'
+      - 'lib/talent/employer-commercial-billing.ts'
+      - 'app/api/talent/empresa/**/agreement/**'
+      - 'lib/talent/employer-billing.ts'
+      - 'app/api/admin/crm/talent/evidence/**'
+      - 'app/api/admin/crm/talent/billing/**'
+      - 'app/api/talent/stripe-qa/employer/**'
+      - 'supabase/manual/20261103_talent_employer_evidence_bridge.sql'
+      - 'supabase/manual/20261103_talent_employer_evidence_consent_audit.sql'
+      - 'supabase/manual/20261103_talent_employer_stripe_tax_qa.sql'
+      - 'supabase/manual/20261103_talent_employer_test_invoice_webhook_rpc.sql'
+      - 'tests/talent-employer-qa/**'
+      - 'scripts/qa/talent-employer-e2e-bootstrap.mjs'
+      - 'playwright.talent-employer.config.mjs'
+      - '.github/workflows/talent-employer-qa.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: talent-employer-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  contract:
+    name: Static contract and TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: node --check scripts/qa/talent-employer-e2e-bootstrap.mjs
+      - run: node --test tests/talent-employer-first.test.mjs tests/talent-employer-evidence-billing.test.mjs tests/talent-employer-360.test.mjs
+  authenticated-e2e:
+    name: Real employer owner candidate outsider journey
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - name: Require approved isolated QA target
+        env:
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          TALENT_EMPLOYER_E2E_ORG_ID: ${{ vars.TALENT_EMPLOYER_E2E_ORG_ID }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
+          TALENT_EMPLOYER_E2E_AUTO_FIXTURES: ${{ vars.TALENT_EMPLOYER_E2E_AUTO_FIXTURES }}
+        run: |
+          if [ "$TALENT_EMPLOYER_QA_APPROVED" != "1" ] || [ -z "$TALENT_EMPLOYER_QA_BASE_URL" ]; then
+            echo "::error::BLOCKED: isolated QA E2E target not approved"
+            exit 1
+          fi
+          if [ "$TALENT_EMPLOYER_E2E_AUTO_FIXTURES" != "1" ] && { [ -z "$TALENT_EMPLOYER_E2E_ORG_ID" ] || [ -z "$TALENT_EMPLOYER_E2E_CANDIDATE_ID" ]; }; then
+            echo "::error::BLOCKED: manual E2E fixtures missing; configure synthetic auto-fixtures instead"
+            exit 1
+          fi
+      - name: Provision synthetic isolated QA E2E fixtures
+        if: vars.TALENT_EMPLOYER_E2E_AUTO_FIXTURES == '1'
+        env:
+          TALENT_EMPLOYER_E2E_AUTO_FIXTURES: '1'
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
+          CODEZERO_SANDBOX_PROJECT_REF: lfbviwinvgcydgcpfezp
+          CODEZERO_ENVIRONMENT: sandbox
+          SUPABASE_SECRET_KEY: ${{ secrets.TALENT_EMPLOYER_QA_SUPABASE_SECRET_KEY }}
+          TALENT_CONTACT_PEPPER: ${{ secrets.TALENT_EMPLOYER_QA_CONTACT_PEPPER }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.TALENT_EMPLOYER_QA_VERCEL_BYPASS }}
+        run: node scripts/qa/talent-employer-e2e-bootstrap.mjs
+      - name: Run full authenticated privacy and commercial E2E
+        env:
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_PREVIEW_ONLY: '1'
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          TALENT_EMPLOYER_E2E_ORG_ID: ${{ vars.TALENT_EMPLOYER_E2E_ORG_ID }}
+          TALENT_EMPLOYER_E2E_COMPANY_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_COMPANY_STATE }}
+          TALENT_EMPLOYER_E2E_OWNER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OWNER_STATE }}
+          TALENT_EMPLOYER_E2E_OUTSIDER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OUTSIDER_STATE }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_CANDIDATE_STATE }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
+          TALENT_EMPLOYER_E2E_STRIPE_QA: ${{ vars.TALENT_EMPLOYER_E2E_STRIPE_QA }}
+          TALENT_EMPLOYER_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TALENT_EMPLOYER_E2E_ACCEPTED_BILLING_REQUEST_ID: ${{ vars.TALENT_EMPLOYER_E2E_ACCEPTED_BILLING_REQUEST_ID }}
+          TALENT_EMPLOYER_E2E_BILLING_EMAIL: ${{ secrets.TALENT_EMPLOYER_E2E_BILLING_EMAIL }}
+          TALENT_EMPLOYER_E2E_BILLING_LINE1: ${{ vars.TALENT_EMPLOYER_E2E_BILLING_LINE1 }}
+          TALENT_EMPLOYER_E2E_BILLING_CITY: ${{ vars.TALENT_EMPLOYER_E2E_BILLING_CITY }}
+          TALENT_EMPLOYER_E2E_BILLING_STATE: ${{ vars.TALENT_EMPLOYER_E2E_BILLING_STATE }}
+          TALENT_EMPLOYER_E2E_BILLING_POSTAL: ${{ vars.TALENT_EMPLOYER_E2E_BILLING_POSTAL }}
+        run: npx playwright test --config=playwright.talent-employer.config.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: talent-employer-e2e-evidence
+          path: reports/talent-employer-qa/
