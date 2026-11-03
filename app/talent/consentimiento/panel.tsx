@@ -37,7 +37,15 @@ export default function ConsentPanel({token}:{token:string}){
     <button className="btn" disabled={busy||!processing||!sharing} onClick={()=>void decide('accept')}>Autorizar presentación</button>
     <button className="btn secondary" disabled={busy} onClick={()=>void decide('decline')}>Rechazar invitación</button>
    </div>}
-   {data.canRevoke&&<button className="btn secondary" disabled={busy} onClick={()=>void decide('revoke')}>Retirar consentimiento y ocultar mi perfil</button>}
+   {data.canRevoke&&<section style={{display:'grid',gap:12}}>
+     <h3>Compartir evidencias de evaluación</h3>
+     <p>El resumen de entrevistas, evaluaciones o roleplays requiere tu permiso adicional para esta empresa. No se comparten documentos privados ni transcripciones. Puedes cambiar tu elección en cualquier momento.</p>
+     <p>Permiso de evidencias: <strong>{data.evidenceSharing?'Autorizado':'No autorizado'}</strong></p>
+     {data.evidenceSharing?
+      <button className="btn secondary" disabled={busy} onClick={()=>void decide('revoke_evidence')}>Retirar permiso de evidencias</button>:
+      <button className="btn secondary" disabled={busy||!data.eligible} onClick={()=>void decide('grant_evidence')}>Autorizar resumen de evidencias</button>}
+     <button className="btn secondary" disabled={busy} onClick={()=>void decide('revoke')}>Retirar consentimiento y ocultar mi perfil</button>
+    </section>}
    {data.status==='invited'&&!data.canAccept&&<p>La invitación está vencida o requiere permisos vigentes. Contacta a Garciloga si deseas resolverlo.</p>}
   </section>}
  </main>;
