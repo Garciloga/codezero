@@ -25,3 +25,7 @@
 .links{display:flex;flex-wrap:wrap;gap:24px;margin-top:18px}
 @media(max-width:840px){.layout{grid-template-columns:1fr}.page{padding:16px}.hero{border-radius:20px}}
 @media(prefers-color-scheme:light){.page{color:var(--text,#1f2e35)}.card :is(input,select,textarea){background:#fff;color:#1f2e35}.eyebrow{color:#1b7855}.hero{background:linear-gradient(120deg,#ebf8f0,#edf5fa)}}
+
+.footer form{margin-top:12px;padding:14px;border:1px solid rgba(90,154,136,.25);border-radius:12px;max-width:560px}
+.footer form label{display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.footer form input[type=checkbox]{width:20px;min-width:20px;height:20px;margin-top:2px;accent-color:#238763}
