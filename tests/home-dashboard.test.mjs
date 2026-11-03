@@ -1,12 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {navigationForWorkspace} from '../lib/navigation-workspaces.ts';
 import {
   availableHomeViews, resolveHomeView, personStatus, sortByAttention, statusCounts, assignedProgressSummary, lessonProgress,
   heatBand, competencyHeatmap, oneOnOneScript, returnSummary, progressByGroup,
   radarPoints, radarAxis, greeting,
 } from '../lib/home-dashboard.ts';
 
+const navHrefs=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[1]));
+const navLabels=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[0]));
 test('views follow organization and platform roles', () => {
   assert.deepEqual(availableHomeViews({}), ['alumno']);
   assert.deepEqual(availableHomeViews({orgRole: 'learner'}), ['alumno']);
@@ -259,7 +262,7 @@ test('new home is private, counted as dashboard usage and linked from navigation
   assert.equal(usageSection('/inicio?vista=manager&persona=x'), 'dashboard');
   assert.match(readFileSync('next.config.ts', 'utf8'), /source: "\/inicio\/:path\*", headers: privateHeaders/);
   assert.match(readFileSync('app/robots.ts', 'utf8'), /"\/inicio"/);
-  assert.match(readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Inicio", "\/inicio", "home"\]/);
+  assert.ok(navHrefs().some(h => h.split('?')[0] === '/inicio'), 'Inicio is linked from the navigation');
   assert.match(readFileSync('app/(public)/login/page.tsx', 'utf8'), /router\.push\("\/inicio"\)/);
 });
 

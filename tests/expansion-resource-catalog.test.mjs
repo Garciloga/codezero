@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RESOURCE_INDEX, RESOURCE_LOCALES, RESOURCE_GROUPS, searchResources} from '../lib/expansion/resource-catalog.mjs';
+import {navigationForWorkspace} from '../lib/navigation-workspaces.ts';
+const navHrefs=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[1]));
+const navLabels=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[0]));
 
 test('index destinations and ids are unique, local, and free of private URL parameters', () => {
   assert.equal(new Set(RESOURCE_INDEX.map(x=>x.id)).size, RESOURCE_INDEX.length);
@@ -42,7 +45,8 @@ test('index is static and contains no company/person identifiers or paid provide
 });
 test('5.1/5.2: center is in the menu and collaboration rules exist in every locale', async () => {
   const fs = await import('node:fs');
-  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /\["Recursos", "\/resources", "help"\]/);
+  assert.ok(navHrefs().includes('/resources'), 'resource center is in the personal menu');
+  assert.ok(navHrefs({organizationId:'o',role:'owner'},'company').includes('/resources'), 'and in every workspace help group');
   const { COLLABORATION_RULES } = await import('../lib/expansion/resource-catalog.mjs');
   for (const k of ['community', 'mentoring']) for (const l of ['es', 'en', 'pt', 'fr']) assert.ok(COLLABORATION_RULES[k][l].length > 20, k + l);
 });

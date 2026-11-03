@@ -11,6 +11,7 @@ const start=source.indexOf(marker);
 const end=source.indexOf('            }}>',start);
 assert.ok(start>=0&&end>start,'Could not locate actual mobile menu click handler');
 const body=source.slice(start+marker.length,end);
+const MOBILE_SHELL_QUERY=JSON.parse(/const MOBILE_SHELL_QUERY = ("[^"]+")/.exec(source)[1]);
 
 class MockElement{
  constructor(link=true){this.link=link}
@@ -21,7 +22,7 @@ function run(event={},options={}){
  const menu={current:{open:true}};
  let focusCount=0;
  const document={getElementById:id=>id==='main-content'?{focus(){focusCount++}}:null};
- const context={menu,document,Element:MockElement,
+ const context={menu,document,Element:MockElement,MOBILE_SHELL_QUERY,
   matchMedia:()=>({matches:options.mobile!==false})};
  const click=runInNewContext('(function(event){'+body+'})',context,{timeout:1000});
  click({button:0,defaultPrevented:false,target:new MockElement(options.link!==false),...event});

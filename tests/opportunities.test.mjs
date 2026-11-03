@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { cleanRecord, cleanFields, PROFILE_FIELDS, funnel, needsMove, isNewVacancy, toCsv, followupMessage, stagesOf } from '../lib/opportunities.ts';
 import { grossToNet, netToGross, isrMonthly, monthlyTakeHome } from '../lib/opportunities-tax.ts';
+import {navigationForWorkspace} from '../lib/navigation-workspaces.ts';
+const navHrefs=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[1]));
+const navLabels=(over={},space='personal')=>navigationForWorkspace({...{organizationId:null,role:null,canViewTeams:false,operatorRole:null,courses:true,workshops:false,courseAssignments:false,playbooks:false,league:false,ecosystem:false,roleTraining:false,prisma:false,prismaExperience:false,prismaAcademy:false,advanced:false},...over},space).flatMap(g=>g.items.map(i=>i[0]));
 
 test('records accept known fields only and default vacancy status', () => {
   const r = cleanRecord('vacancy', { company: ' Acme ', title: 'CSM', url: 'https://example.com/job' });
@@ -66,5 +69,5 @@ test('module is premium, server-only and wired into the shell', () => {
   assert.doesNotMatch(sql, /grant (select|all) [^;]* to authenticated/);
   const route = fs.readFileSync('app/api/opportunities/route.ts', 'utf8');
   assert.match(route, /hasOpportunitiesAccess/); assert.match(route, /trustedWorkspaceMutation/); assert.match(route, /eq\("user_id", g\.userId\)/);
-  assert.match(fs.readFileSync('app/components/vivo-shell.tsx', 'utf8'), /"\/oportunidades"/);
+  assert.ok(navHrefs().includes('/oportunidades'));
 });

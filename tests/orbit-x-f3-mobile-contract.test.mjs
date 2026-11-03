@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {renderMobileTabs} from "./helpers/render-mobile-tabs.mjs";
+import {availableWorkspaces} from "../lib/navigation-workspaces.ts";
 
 const source=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
 
@@ -23,10 +25,13 @@ test("F3: organization membership alone cannot expose the Teams dock tab",()=>{
  const tabs=source("app/components/mobile-tabs.tsx");
  const shell=source("app/components/vivo-shell.tsx");
  assert.match(tabs,/const showTeams=Boolean\(orgId&&teamTabAllowed\)/);
- assert.match(tabs,/href:showTeams\?"/);
- assert.match(tabs,/label:showTeams\?/);
+ // Teams tabs now live in the scoped "team" workspace; they still require teamTabAllowed.
+ const org="00000000-0000-4000-8000-000000000001";
+ assert.ok(!renderMobileTabs({orgId:org,workspace:'team'}).includes('href="/teams/'), 'membership alone shows no Teams tab');
+ assert.ok(renderMobileTabs({orgId:org,workspace:'team',teamTabAllowed:true}).includes('href="/teams/'+org+'"'));
+ assert.ok(!availableWorkspaces({organizationId:org,role:'learner',canViewTeams:false,operatorRole:null}).some(w=>w.id==='team'));
+ assert.ok(availableWorkspaces({organizationId:org,role:'learner',canViewTeams:true,operatorRole:null}).some(w=>w.id==='team'));
  assert.match(shell,/teamTabAllowed=\{Boolean\(team\)\}/);
- assert.match(shell,/\.\.\.\(team\?\[\["Panel de equipos"/);
  assert.match(shell,/const team = role && \(role !== "learner" \|\| org\?\.can_view_teams\)/);
 });
 
@@ -62,8 +67,9 @@ test("F3: all eight destinations remain server-filtered by the existing Orbit na
  const expected=["INICIO","ACADEMIA","PERSONAS","EQUIPOS","PRISMA","ANALÍTICA","OPERACIÓN","ADMINISTRACIÓN"];
  for(const title of expected)assert.ok(navigation.includes("'"+title+"'"),title);
  assert.match(navigation,/filter\(\(\[,items\]\)=>items\.length\)/);
- assert.match(shell,/orbitNavigation\(legacyGroups,/);
- assert.match(shell,/prismaActive\?\[\[/);
+ // The shell now renders permission-scoped workspace menus (lib/navigation-workspaces.ts).
+ assert.match(shell,/navigationForWorkspace\(config,currentSpace\)/);
+ assert.match(shell,/prisma:prismaActive/);
 });
 
 test("F3: test APK script is review-only and never signs or uploads builds",()=>{
@@ -142,7 +148,8 @@ test("F3: dock labels remain bounded to two lines with full accessible names",()
 
 test("F3: Escape only dismisses an open mobile navigation disclosure",()=>{
  const shell=source("app/components/vivo-shell.tsx");
- assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\("\(max-width:900px\)"\)\.matches/);
+ assert.match(shell,/event\.key === "Escape" &&\s*menu\.current\?\.open &&\s*matchMedia\(MOBILE_SHELL_QUERY\)\.matches/);
+ assert.match(shell,/const MOBILE_SHELL_QUERY = "\(max-width:900px\)/);
  assert.match(shell,/event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*menu\.current\.open = false;/);
  assert.match(shell,/menu\.current\.querySelector\("summary"\)\?\.focus\(\)/);
 });

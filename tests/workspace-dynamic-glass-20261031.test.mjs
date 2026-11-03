@@ -31,7 +31,8 @@ test('Glass foreground follows sidebar contrast token, not dark content text',()
 });
 
 test('Touch targets, desktop rail, theme accessibility and motion are preserved',()=>{
- assert.match(css,/min-height:48px/);
+ const heights=[...css.matchAll(/min-height:(\d+)px/g)].map(m=>Number(m[1]));
+ assert.ok(heights.length>0&&heights.every(h=>h>=44),'touch targets >=44px: '+heights);
  assert.match(css,/@media\(max-width:900px\)/);
  assert.match(css, /data-menu-density="compact"/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);

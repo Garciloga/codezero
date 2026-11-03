@@ -72,9 +72,10 @@ test("Authenticated Inicio links to mobile toolkit while five tabs retain course
   assert.equal((html.match(/<a /g)??[]).length,4);
   assert.match(html,/gx-support-dock-slot/);
   assert.match(html,/href="\/courses"/);
-  // Organization accounts use the Orbit X Teams tab; individual routes remain available.
-  assert.ok(html.includes('href="/teams/00000000-0000-4000-8000-000000000001"'));
-  assert.match(html,/aria-label="Equipos"/);
+  // Teams tabs moved into the scoped "team" workspace; the personal dock keeps courses and route.
+  const team=renderMobileTabs({teamTabAllowed:true,orgId:'00000000-0000-4000-8000-000000000001',workspace:'team'});
+  assert.ok(team.includes('href="/teams/00000000-0000-4000-8000-000000000001"'));
+  assert.match(team,/aria-label="Equipo"/);
   const individual=renderMobileTabs({coursesEnabled:true,roleTrainingActive:true,orgId:null});
   assert.ok(individual.includes('href="/positions'));
   assert.ok(!individual.includes('href="/teams/'));

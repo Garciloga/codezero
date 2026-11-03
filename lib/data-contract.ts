@@ -8,6 +8,14 @@ const R={account:'Mientras la cuenta exista; baja según solicitud LIF-01',fisca
 type Rule={match:RegExp;c:Omit<Classification,'owner'>};
 // Order matters: first match wins. Specific names go before prefixes.
 const RULES:Rule[]=[
+ // Growth Suite (2026-11-03) and owner vendor budgets (2026-11-04): migrations newer than the production snapshot.
+ {match:/^public\.suite_(one_on_ones|mentoring_sessions|growth_checkins|growth_amendments)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.suite_career_targets$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.account}},
+ {match:/^public\.suite_(mentor_preferences|academy_read_progress)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.suite_(enterprise_projects|training_campaigns)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.suite_training_campaign_results$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.company}},
+ {match:/^public\.suite_enterprise_project_events$/,c:{domain:'learning',pii:'personal',role:'log',retention:R.audit}},
+ {match:/^public\.owner_vendor_budgets$/,c:{domain:'finance',pii:'financial',role:'truth',retention:R.fiscal}},
  // Prepared Prisma relations added after the production snapshot. This is a
  // classification of candidate schemas, not a claim of remote installation.
  {match:/^public\.detroid_(evaluation_journals|team_assignments|team_assignment_seats|editorial_scenarios|company_library)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},

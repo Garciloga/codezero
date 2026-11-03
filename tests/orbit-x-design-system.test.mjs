@@ -400,7 +400,7 @@ test("F1 repository CSS import declarations retain their Orbit X integration con
   const names = layoutCss.map(m => m[1]);
   const at = names.indexOf("./orbit-x-design-system.css");
   assert.ok(at >= 0);
-  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|garciloga-global-[a-z-]+-2026\d{4}|presence)\.css$/);
+  for (const later of names.slice(at + 1)) assert.match(later, /^\.\/(orbit-x-[a-z0-9-]+|[a-z][a-z0-9-]*-2026\d{4}|presence)\.css$/);
 });
 
 

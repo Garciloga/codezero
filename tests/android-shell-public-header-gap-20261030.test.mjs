@@ -17,7 +17,7 @@ test('public mobile landing owns a single-row header even if pathname does not s
   assert.match(css,/>\.public-auth,[\s\S]*?>\.public-desktop-nav\{/);
   assert.match(css,/display:none!important/);
   assert.match(css,/\.public-mobile-menu>summary::before/);
-  assert.match(header,/className="public-mobile-menu"/);
+  assert.match(header,/className="public-mobile-menu[ "]/);
 });
 
 test('touch-only Chrome desktop-site viewport receives compact shell while desktop mouse remains unchanged',()=>{

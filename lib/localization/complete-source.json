@@ -4761,5 +4761,13 @@
   "Adjuntar factura a este movimiento",
   "Adjuntar",
   "Hasta su vencimiento o revocación; auditoría del creador",
-  "93 días (historial diario, cron); estado actual mientras exista la cuenta"
+  "93 días (historial diario, cron); estado actual mientras exista la cuenta",
+  "Los ejemplos utilizan datos ficticios para mostrar cómo funciona la experiencia.",
+  "Para el uso diario, recomendamos la versión web instalable.",
+  "Es una compilación de prueba destinada a instalación manual, distinta de la aplicación publicada por los canales habituales.",
+  "La descarga de distribución directa se habilitará cuando exista un archivo con firma e integridad verificadas. La compilación de depuración 1.3.2 se mantiene separada de ese canal.",
+  "Para instalar Garciloga hoy, utiliza la versión web; la APK beta es opcional para pruebas.",
+  "La descarga de distribución aparecerá aquí cuando esté disponible.",
+  "La disponibilidad de lecciones y actividades depende del programa, el plan y el estado de publicación de cada contenido.",
+  "Tienes dos opciones: instalar Garciloga como aplicación web o descargar una APK beta nativa para probarla y enviarnos comentarios. Para el uso diario, recomendamos la versión web instalable."
 ]
