@@ -7,6 +7,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {candidateInviteEligible,candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
 import NativeEvidencePicker from './evidence-picker';
+import CaseStatusSelector from './case-status-selector';
 import type {Candidate} from '../../../../lib/talent/network/model.ts';
 export const dynamic='force-dynamic';
 export const metadata={robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -18,6 +19,7 @@ async function changeStatus(form:FormData){
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const id=String(form.get('requestId')??''),status=String(form.get('status')??'');
  const quote=String(form.get('quoteTerms')??'').trim(),note=String(form.get('ownerNotes')??'').trim();
+ const closureKind=String(form.get('closureKind')??'').trim(),closureNote=String(form.get('closureNote')??'').trim();
  const feeInput=String(form.get('quoteFee')??'').trim(),currency=String(form.get('quoteCurrency')??'MXN');
  const feeModel=String(form.get('quoteFeeModel')??'fixed');
  const feeValid=/^\d{1,9}(?:\.\d{1,2})?$/.test(feeInput)&&Number(feeInput)>0;
@@ -30,6 +32,7 @@ async function changeStatus(form:FormData){
  if(prior.error||!prior.data)redirect('/admin/crm/talent?result=failed');
  if(!next[prior.data.status]?.includes(status))redirect('/admin/crm/talent?result=invalid');
  if(status==='quoted'&&quote.length<10)redirect('/admin/crm/talent?result=invalid');
+ if(status==='completed'&&(!['filled','partially_filled','unfilled','evaluations_delivered'].includes(closureKind)||closureNote.length<12||closureNote.length>2400))redirect('/admin/crm/talent?result=invalid');
  if(status==='shortlist_ready'){
   const published=await admin.from('talent_employer_candidate_links').select('id,candidate_id')
    .eq('request_id',id).eq('consent_status','accepted').not('published_at','is',null).limit(100);
@@ -43,7 +46,9 @@ async function changeStatus(form:FormData){
   quoted_fee_cents:status==='quoted'?feeCents:prior.data.quoted_fee_cents,
   quoted_currency:status==='quoted'?currency:prior.data.quoted_currency,
   quoted_fee_model:status==='quoted'?feeModel:prior.data.quoted_fee_model,
-  owner_notes:note||null,handled_by:staff.user.id,changed_by:staff.user.id,updated_at:new Date().toISOString()
+  owner_notes:note||null,
+  ...(status==='completed'?{closure_kind:closureKind,closure_note:closureNote,closed_at:new Date().toISOString(),closed_by:staff.user.id}:{}),
+  handled_by:staff.user.id,changed_by:staff.user.id,updated_at:new Date().toISOString()
  }).eq('id',id).eq('status',prior.data.status).select('id').maybeSingle();
  if(changed.error||!changed.data)redirect('/admin/crm/talent?result=failed');
  revalidatePath('/admin/crm/talent');
@@ -158,7 +163,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
       </section>}
       {options.length>0&&<form action={changeStatus} style={{display:'grid',gap:10,maxWidth:650,marginTop:16}}>
        <input type="hidden" name="requestId" value={r.id}/>
-       <label>Próxima etapa<select name="status" required>{options.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></label>
+       <CaseStatusSelector options={options.map(s=>({value:s,label:labels[s]}))}/>
        {r.status==='requested'&&<>
         <label>Honorarios propuestos (antes de IVA)<input name="quoteFee" type="number" step="0.01" min="0.01" max="999999999"/></label>
         <label>Moneda<select name="quoteCurrency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
@@ -171,6 +176,6 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
      </article>;
     })}</div>}
   </section>
-  <p>Presenta candidatos únicamente mediante el proceso privado con consentimiento. La automatización de Stripe, impuestos e hitos queda fuera de esta entrega hasta su certificación.</p>
+  <p>Presenta candidatos únicamente mediante el proceso privado con consentimiento. La facturación por hitos, Stripe Tax y conciliación están preparados en el PR; los cobros LIVE no se activarán hasta verificar webhook, contrato y requisitos fiscales.</p>
  </main>;
 }
