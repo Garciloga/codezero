@@ -2,6 +2,8 @@
 
 Fecha: 3 de noviembre de 2026. Repositorio: `Garciloga/codezero`.
 
+**Continuación posterior:** [catálogo modular y licencias](modular/INFORME.md), código `20589445`, 130 pruebas PASS. La nueva migración QA sigue bloqueada por una confirmación caducada del conector, incluso después de la autorización expresa. El detalle siguiente conserva la evidencia del primer lote.
+
 **Entrega parcial integrada en rama y QA; no certificación de las diez solicitudes.** Hay código funcional nuevo, migraciones aplicadas en QA y evidencia reproducible. No se fusionó el PR ni se modificó producción. Las funciones sin validación completa siguen marcadas como parciales o pendientes.
 
 ## 1. Inventario y estado inicial de las diez solicitudes
@@ -100,7 +102,7 @@ Referencias de remediación: [RLS sin políticas](https://supabase.com/docs/guid
 - PR: [Garciloga/codezero #482](https://github.com/Garciloga/codezero/pull/482), **borrador, sin fusionar**.
 - QA DB: las tres migraciones aplicadas y verificadas. Producción DB: sin cambios.
 - Primer staging: `dpl_5C11sNQ2vqeTEBXTCrXs3b1TDjY7`, commit `4d251bc4`, estado READY, `/suite` HTTP 200.
-- Staging del último código: `dpl_78ADt6TUjWQ9XAsn6wJPt84KhZYq`, commit `0746c89b`, URL `https://codezero-a22tv53wm-codezerov1.vercel.app`. Estado **READY**, `/suite` HTTP **200**; evidencia en [deployment-final.json](deployment-final.json). El estado GitHub `Vercel – codezero` es `success`; no implica que todos los workflows de CI hayan terminado.
+- Staging verificado del primer lote: `dpl_78ADt6TUjWQ9XAsn6wJPt84KhZYq`, commit `0746c89b`, URL `https://codezero-a22tv53wm-codezerov1.vercel.app`. Estado **READY**, `/suite` HTTP **200**; evidencia en [deployment-final.json](deployment-final.json). El estado GitHub `Vercel – codezero` es `success`; no implica que todos los workflows de CI hayan terminado.
 - Producción web: no promovida. No se afirma que estas capacidades estén disponibles para clientes productivos.
 
 La API rechazó `target=preview`. La revisión automática rechazó omitir el destino por riesgo de producción. Se consultó la documentación oficial y se utilizó el destino explícito **staging**, aceptado y confirmado por Vercel; no se eludió la restricción con una promoción productiva.

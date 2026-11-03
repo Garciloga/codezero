@@ -1,0 +1,13 @@
+{
+ "migration":"20261103140635_suite_modular_catalog_and_licenses.sql",
+ "project":"garciloga-qa",
+ "project_ref":"lfbviwinvgcydgcpfezp",
+ "authorization":"User explicitly approved this migration in QA only",
+ "application":"BLOCKED",
+ "attempts":3,
+ "connector_response":"This confirmation expired after 2 minutes. Call apply_migration again to get a new confirmation.",
+ "last_readback":{"suite_module_access":null,"addons_suite_managed_column_exists":false,"migration_history_rows":0},
+ "remote_transactional_test":"NOT RUN: migration absent",
+ "local_postgres_tests":"PASS",
+ "production_modified":false
+}
