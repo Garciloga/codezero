@@ -1,3 +1,4 @@
+import {checkoutTaxParams,taxCompatiblePrice} from '../../../../lib/stripe-tax-config';
 import {supportSession} from '../../../../lib/support-session';
 import {boundedJson} from '../../../../lib/bounded-json';
 import Stripe from "stripe";
@@ -120,6 +121,8 @@ export async function POST(req: Request) {
   }
 
   const approvedPrice=await stripe.prices.retrieve(price);
+  // With Stripe Tax on, only tax-inclusive prices are sold: the customer total never changes.
+  if(!taxCompatiblePrice(approvedPrice))return NextResponse.json({error:'PRICE_TAX_BEHAVIOR_MISMATCH'},{status:503});
   const expected=monthlyAmount(plan as PaidPlan,currency);
   if(!approvedPrice.active||approvedPrice.currency!==currency||approvedPrice.billing_scheme!=='per_unit'||approvedPrice.transform_quantity||!approvedPrice.recurring||approvedPrice.recurring.usage_type!=='licensed'||approvedPrice.recurring.interval!==interval||approvedPrice.recurring.interval_count!==1||(interval==='month'&&approvedPrice.unit_amount!==expected))return NextResponse.json({error:'PRICE_CONFIGURATION_MISMATCH'},{status:409});
   // The browser never sends a price, percentage or coupon: the grant is selected and
@@ -160,6 +163,7 @@ export async function POST(req: Request) {
     mode: "subscription",
     currency,
     line_items: [{ price, quantity: 1 }],
+    ...checkoutTaxParams(Boolean(profile.stripe_customer_id)),
     ...(profile.stripe_customer_id
       ? { customer: profile.stripe_customer_id }
       : { customer_email: user.email }),

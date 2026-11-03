@@ -64,11 +64,39 @@ cambia la configuración de Stripe Tax.
    (`stripe events resend evt_…`) y confirmar que no se duplica.
 5. Ejecutar "Importar y conciliar" y comprobar que no reporta diferencias.
 
-## 4. Requiere aprobación específica (no realizado)
+## 4. Activación de Stripe Tax: lista para despliegue (aprobada 2026-11-03)
 
-- Suscribir el endpoint de webhook **live** a los eventos nuevos (`credit_note.*`, `refund.*`,
-  `charge.refunded`, `invoice.finalized|voided|marked_uncollectible|updated`). Sin ello, la conciliación
-  diaria igualmente captura facturas y notas de crédito.
-- Activar Stripe Tax/registro fiscal o `automatic_tax` en los Checkouts no-Talent. Este cambio no lo
-  hace: activarlo cambiaría el importe cobrado al cliente.
-- Aplicar la migración en producción.
+El código queda listo y **apagado** hasta que se defina `GARCILOGA_STRIPE_TAX_ENABLED=1`.
+
+- `lib/stripe-tax-config.ts`: con la bandera activa, los Checkouts de plan, asientos y oportunidades
+  usan `automatic_tax`, piden dirección de facturación y aceptan RFC/Tax ID.
+- **Impuesto incluido en el precio** (`tax_behavior: inclusive`): el cliente paga lo mismo que hoy
+  (249/699 MXN, etc.) y Stripe separa el IVA. Un precio que no sea explícitamente inclusivo se rechaza
+  (`PRICE_TAX_BEHAVIOR_MISMATCH`), así que no se puede subir un precio ni cobrar impuesto dos veces.
+  No se usan `tax_rates` manuales junto con `automatic_tax`.
+- `scripts/stripe-webhook-tax-events.mjs`: agrega los eventos fiscales al endpoint existente. Corre en
+  modo de prueba (dry run) por defecto; con una llave live exige `--live` y solo agrega eventos, nunca
+  quita ninguno.
+
+### Pasos para el despliegue (los hace el propietario con acceso a Stripe)
+
+1. Dashboard de Stripe → Tax: domicilio de origen, código fiscal del producto (servicios digitales o
+   educación, según el contador) y **registro en México**. Sin registro, Stripe calcula 0
+   (`not_collecting`).
+2. Precios Starter/Pro (mensual/anual, MXN/USD), asientos y tutor IA: `tax_behavior = inclusive`.
+   Stripe no permite cambiar este campo en un precio existente que ya fijó su comportamiento: se crea
+   un precio nuevo con el mismo importe y se actualizan los `STRIPE_*_PRICE_ID`.
+3. Primero en modo de prueba: `STRIPE_SECRET_KEY=sk_test_… node scripts/stripe-webhook-tax-events.mjs --url https://<host>/api/stripe/webhook --apply`.
+4. Aplicar la migración `20261106090000_finance_stripe_tax_documents.sql`.
+5. Definir `GARCILOGA_STRIPE_TAX_ENABLED=1`, hacer un Checkout de prueba con la tarjeta 4242 y una
+   dirección MX, y verificar el IVA incluido en `/internal/finance/stripe`.
+6. Repetir los pasos 3 y 5 en live con `--live`.
+
+### Limitaciones conocidas
+
+- Las suscripciones existentes no cambian (siguen sin `automatic_tax`). Migrarlas es una acción aparte.
+- El flujo de mejora con descuento del propietario (`lib/p0/owner-amendment-server.ts`) excluye a
+  propósito las suscripciones con impuesto automático: para esas suscripciones la mejora con descuento
+  no se ofrece. No se relajó porque prorratear con impuesto requiere revisarlo aparte.
+- El tratamiento del IVA (tasa general, exención educativa del art. 15-IV, RFC, CFDI) lo debe confirmar
+  el contador (`PRICING.md`).

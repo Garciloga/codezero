@@ -127,3 +127,16 @@ test('recorder: refund before its credit note is flagged, then cleared once the 
  await r.mod.recordStripeTaxEvent(r.stripe,r.admin,{id:'evt_test_other',type:'customer.created',data:{object:{id:'cus_x'}}});
  assert.ok(r.stripeCalls.every(c=>/\.(retrieve|list)$/.test(c)),'Stripe is only read');
 });
+
+import {stripeTaxEnabled,taxCompatiblePrice,checkoutTaxParams,INCLUSIVE_PRICE_DATA} from '../lib/stripe-tax-config.ts';
+test('Stripe Tax activation: off by default, inclusive-only, never raises a price',()=>{
+ const on={GARCILOGA_STRIPE_TAX_ENABLED:'1'},off={};
+ assert.equal(stripeTaxEnabled(off),false);assert.deepEqual(checkoutTaxParams(true,off),{});assert.deepEqual(INCLUSIVE_PRICE_DATA(off),{});
+ assert.equal(taxCompatiblePrice({tax_behavior:'exclusive'},off),true);
+ assert.equal(taxCompatiblePrice({tax_behavior:'inclusive'},on),true);
+ for(const b of ['exclusive','unspecified',null,undefined])assert.equal(taxCompatiblePrice({tax_behavior:b},on),false,'non-inclusive price refused: '+b);
+ assert.deepEqual(checkoutTaxParams(false,on).automatic_tax,{enabled:true});assert.equal(checkoutTaxParams(false,on).customer_update,undefined);
+ assert.deepEqual(checkoutTaxParams(true,on).customer_update,{address:'auto',name:'auto'});assert.deepEqual(INCLUSIVE_PRICE_DATA(on),{tax_behavior:'inclusive'});
+ for(const f of ['app/api/stripe/checkout/route.ts','app/api/stripe/seats/route.ts','app/api/opportunities/checkout/route.ts'])assert.match(readFileSync(f,'utf8'),/checkoutTaxParams\(/,f);
+ assert.doesNotMatch(readFileSync('app/api/stripe/checkout/route.ts','utf8')+readFileSync('app/api/stripe/seats/route.ts','utf8'),/default_tax_rates|tax_rates:/,'no manual tax rates alongside automatic tax');
+});
