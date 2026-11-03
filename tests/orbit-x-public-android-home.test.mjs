@@ -16,7 +16,7 @@ test("Android home stays scoped to public root and preserves original desktop he
   assert.match(css,/\.g26-mobile-home \{display:none\}/);
 });
 test("public content names capabilities and links to actual routes without fabricated progress",()=>{
-  for(const name of ["Rutas por puesto","Casos y decisiones","Evidencias y certificados","Desarrollo y analítica","Progreso individual y de equipo"]){
+  for(const name of ["Rutas por puesto","Casos y decisiones","Evidencias y certificados","Prisma y analíticas","Progreso individual y de equipo"]){
     assert.ok(component.includes(name),name);
   }
   assert.match(component,/counts\?\.levels/);

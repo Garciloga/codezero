@@ -32,15 +32,15 @@ const features = [
     color: "green",
   },
   {
-    title: "Desarrollo y analítica",
-    description: "Conecta tus competencias, próximos pasos y progreso.",
+    title: "Prisma y analíticas",
+    description: "Explora tu historia de decisiones y consulta indicadores de aprendizaje.",
     href: "/inicio",
     icon: "analytics",
     color: "violet",
   },
   {
     title: "Progreso individual y de equipo",
-    description: "Visualiza el aprendizaje de tu equipo según permisos.",
+    description: "Identifica avances, competencias y necesidades de refuerzo de tu equipo.",
     href: "/companies",
     icon: "team",
     color: "blue",
@@ -67,7 +67,7 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
       <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
       <div className="g26-mobile-hero-copy">
         <h1 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h1>
-        <p>Fórmate por puesto, practica decisiones y construye evidencias. Personas, Team Leaders y empresas encuentran contexto para su siguiente paso.</p>
+        <p>Conecta formación por puesto, decisiones en Prisma, evidencias y planificación profesional. Desarrolla tus habilidades o acompaña el crecimiento de tu equipo.</p>
       </div>
       <div className="g26-mobile-hero-art" aria-hidden="true">
         <div className="g26-mobile-hero-halo"/>
@@ -131,5 +131,6 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     </nav>
   </div></LocalizedContent>;
 }
+
 
 

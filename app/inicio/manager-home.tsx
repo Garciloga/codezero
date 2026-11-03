@@ -191,3 +191,4 @@ export default function ManagerHome({data,evidence,management,unavailable=false,
     </LocalizedContent>
   );
 }
+

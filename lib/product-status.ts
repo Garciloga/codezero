@@ -1,10 +1,10 @@
 /** Editorial snapshot. Presence in source does not imply entitlement or activation. */
-export const PRODUCT_STATUS_DATE = '2026-10-25';
-export const PRODUCT_BASELINE = '6ab85c62';
+export const PRODUCT_STATUS_DATE = '2026-11-02';
+export const PRODUCT_BASELINE = 'b4fe1e75';
 export const PRODUCT_AUDIENCES = [
   {title:'Aprende por tu cuenta',text:'Explora un puesto, toma decisiones en escenarios simulados, observa consecuencias y reúne evidencias para fortalecer tu criterio a tu ritmo.',href:'/programas'},
   {title:'Desarrolla a tu equipo',text:'Gana visibilidad del avance individual y por equipo, identifica competencias y necesidades de refuerzo y consulta entregables con acceso autorizado.',href:'/companies'},
-  {title:'Refuerza competencias por puesto',text:'Contrasta nueve temarios públicos, procesos, decisiones y proyectos; aprende de sus riesgos y consecuencias simuladas.',href:'/ruta'},
+  {title:'Acompaña como Team Leader',text:'Relaciona asignaciones, competencias y evidencias. Identifica dónde apoyar a tu equipo y prepara conversaciones de desarrollo dentro de tu alcance autorizado.',href:'/guides/companies'},
 ] as const;
 export const RELEASE_TRACKS = [
   {id:'RV-1',title:'Experiencia y navegación',current:'Inicio y navegación adaptable, marca renovada, contraste y soporte actualizados en la web y el contenido conectado de Android.',next:'Validar el recorrido completo por perfil y revisar accesibilidad en dispositivos reales.'},
@@ -14,4 +14,5 @@ export const RELEASE_TRACKS = [
   {id:'RV-5',title:'Finanzas y suscripciones',current:'Planes, suscripciones y controles comerciales en el repositorio; contratar depende de la configuración vigente.',next:'Pagos USD, integración fiscal, conciliación y renovaciones requieren comprobación antes de anunciarse como terminados.'},
   {id:'RV-6',title:'Expansión y empleabilidad',current:'Mis oportunidades, recursos y bases de diferenciadores incorporados; cada ruta conserva sus controles de acceso.',next:'Validar SkillProof, Career GPS, BI e integraciones de extremo a extremo. API empresarial condicionada a activación; iOS y tiendas pendientes; versión web instalable disponible; APK nativa comercial pendiente de firma y verificación.'},
 ] as const;
+
 

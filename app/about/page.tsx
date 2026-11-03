@@ -60,7 +60,7 @@ export default async function About(){
  <p>Durante su evolución surgió una visión más amplia: las personas no solo necesitan aprender herramientas técnicas, sino también comprender procesos, resolver problemas, comunicarse, tomar decisiones y desarrollar las competencias necesarias para crecer profesionalmente.</p>
  <p>Así nació Garciloga como una propuesta de formación laboral integral.</p>
  <h3>Dónde está hoy</h3>
- <p>Hoy, el proyecto busca conectar el conocimiento con la práctica mediante rutas profesionales, ejercicios, escenarios de trabajo, proyectos y herramientas para que las personas y los equipos identifiquen sus fortalezas y oportunidades de mejora.</p>
+ <p>Hoy, Garciloga conecta formación por puesto, decisiones en Prisma, evidencias de competencias y herramientas de desarrollo. El Radar profesional orienta próximos pasos de aprendizaje y las vistas empresariales ayudan a priorizar refuerzos con información autorizada.</p>
  <p className="about-story-lead">Nuestra historia está comenzando y queremos construir una plataforma que evolucione junto con las personas que aprenden en ella.</p>
  </div></section>
  <section className="public-section" aria-labelledby="about-values"><h2 id="about-values">Valores</h2>
@@ -71,5 +71,6 @@ export default async function About(){
  <section className="public-close"><h2>Explora la formación por puesto y elige por dónde empezar.</h2><Link className="btn accent" href="/programas">Ver la formación por puesto</Link></section>
  <ProductOverview/></main></LocalizedContent><PublicFooter/></div>;
 }
+
 
 

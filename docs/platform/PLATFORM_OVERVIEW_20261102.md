@@ -89,3 +89,5 @@ Configuración efectiva, pagos reales, distribución nativa, autonomía del labo
 - La instalación completa y el build se verifican mediante la Preview del SHA candidato; este entorno solo dispone del snapshot de fuentes y no tiene las dependencias Next instaladas.
 - Las ejecuciones CI de la base revisada fallaron antes de ejecutar steps. No se cuentan como pruebas ejecutadas ni se atribuyen a esta edición.
 - No se ejecutaron E2E autenticadas de todos los módulos ni pruebas en un Android físico.
+
+Integración concurrente: se conserva el contenido de Marketing y los objetivos por puesto de #439 (f392c73f). Su bloque ProductCapabilities reutiliza la presentación multilingüe de esta edición; se evita duplicar capacidades y guías en Inicio.
