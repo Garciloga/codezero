@@ -59,7 +59,24 @@
     "test:prisma-positions": "node --test tests/prisma-position-trees.test.mjs tests/prisma-position-f1-structure.test.mjs tests/prisma-position-f1-playthrough.test.mjs tests/prisma-position-f1-progress.test.mjs tests/prisma-position-f2-commercial.test.mjs tests/prisma-position-f3-inventory.test.mjs tests/prisma-position-f3-trajectories.test.mjs tests/prisma-position-f3-safety.test.mjs tests/prisma-position-integration.test.mjs tests/prisma-position-qa-security.test.mjs tests/prisma-position-complementary.test.mjs",
     "test:talent": "node --experimental-strip-types --test tests/talent-core-contract.test.mjs",
     "test:talent:db": "node scripts/talent-foundation-db-check.mjs",
-    "test:talent:network": "node --experimental-strip-types --test tests/talent-network.test.mjs"
+    "test:talent:network": "node --experimental-strip-types --test tests/talent-network.test.mjs",
+    "test:talent:candidate": "node --experimental-strip-types tests/talent-candidate.test.mjs && node --experimental-strip-types tests/talent-candidate-session.test.mjs",
+    "test:talent:candidate:db": "node scripts/talent-candidate-db-check.mjs",
+    "test:talent:candidate:browser": "node scripts/talent-candidate-browser-check.mjs",
+    "test:talent:simulations": "node --experimental-strip-types --test tests/talent-simulations.test.mjs tests/talent-simulations-http.test.mjs",
+    "test:talent:simulations:browser": "node --experimental-strip-types scripts/talent-simulations-browser.mjs",
+    "test:talent:05": "node scripts/talent-05-templates.mjs --check && node --experimental-strip-types tests/talent-05-assessment.test.mjs && node --experimental-strip-types tests/talent-05-flow.mjs && node scripts/talent-05/db-check.mjs",
+    "test:talent:05:browser": "node --experimental-strip-types scripts/talent-05/browser-check.mjs",
+    "test:talent:02": "node --experimental-strip-types tests/talent-operations.test.mjs && node --experimental-strip-types tests/talent-operations-http.test.mjs",
+    "test:talent:02:db": "node --experimental-strip-types scripts/talent-02/db-check.mjs",
+    "test:talent:02:concurrency": "node scripts/talent-02/concurrency-check.mjs",
+    "test:talent:02:browser": "node --experimental-strip-types scripts/talent-02/browser-check.mjs",
+    "test:talent:finance": "node --experimental-strip-types --test tests/talent-finance.test.mjs tests/talent-finance-webhook.test.mjs && node --experimental-strip-types scripts/talent-finance-db-check.mjs",
+    "test:talent:07": "node --experimental-strip-types tests/talent-07/domain.test.mjs && node scripts/talent-07/db-check.mjs && node --experimental-strip-types tests/talent-07/http.mjs",
+    "test:talent:07:browser": "node --experimental-strip-types scripts/talent-07/browser-check.mjs",
+    "test:talent:07:concurrency": "node scripts/talent-07/concurrency-check.mjs",
+    "test:talent:integration": "node scripts/talent-integration-12-audit.mjs",
+    "test:talent:integration:e2e": "playwright test --config=playwright.talent-integration.config.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
@@ -85,6 +102,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "fake-indexeddb": "6.2.6",
-    "typescript": "^5.8.0"
+    "typescript": "^5.8.0",
+    "esbuild": "0.25.12"
   }
 }
