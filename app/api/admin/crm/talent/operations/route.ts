@@ -120,9 +120,10 @@ export async function POST(req:Request){
  if(action==='hire'){
   const offerId=val('offerId'),start=val('startDate');
   if(!isUuid(offerId)||!/^\d{4}-\d{2}-\d{2}$/.test(start))return err('TALENT_INVALID_INPUT');
-  const offer=await admin.from('talent_employer_offers').select('id,link_id,status')
+  const offer=await admin.from('talent_employer_offers').select('id,link_id,status,candidate_decision')
    .eq('id',offerId).eq('request_id',requestId).eq('status','authorized').maybeSingle();
   if(offer.error||!offer.data)return err('TALENT_OFFER_NOT_AUTHORIZED',409);
+  if(offer.data.candidate_decision!=='accepted')return err('TALENT_CANDIDATE_ACCEPTANCE_REQUIRED',409);
   if(!(await ensureVisible(offer.data.link_id)))return err('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
   const saved=await admin.rpc('talent_employer_confirm_hire',{
    p_request:requestId,p_offer:offerId,p_actor:actor,p_start:start
