@@ -1,0 +1,267 @@
+[
+  {
+    "viewport": "mobile-360",
+    "path": "/",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Decide, aprende y haz visible tu progreso.",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/overview",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Una suite para aprender, decidir, crecer y contratar mejor",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/soluciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Funcionalidades agrupadas por beneficio empresarial",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/productos",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Seis productos que funcionan juntos",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/garciloga-talent",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata con evidencia, desarrolla con continuidad",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/posiciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Posiciones con programa publicado",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/planes",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata la suite a la medida de tu organización",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "/contact",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contacta a Garciloga",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "mobile-360",
+    "path": "mobile-menu → /soluciones",
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Decide, aprende y haz visible tu progreso.",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/overview",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Una suite para aprender, decidir, crecer y contratar mejor",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/soluciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Funcionalidades agrupadas por beneficio empresarial",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/productos",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Seis productos que funcionan juntos",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/garciloga-talent",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata con evidencia, desarrolla con continuidad",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/posiciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Posiciones con programa publicado",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/planes",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata la suite a la medida de tu organización",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "/contact",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contacta a Garciloga",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "tablet-768",
+    "path": "mobile-menu → /soluciones",
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Decide, aprende y haz visible tu progreso.",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/overview",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Una suite para aprender, decidir, crecer y contratar mejor",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/soluciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Funcionalidades agrupadas por beneficio empresarial",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/productos",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Seis productos que funcionan juntos",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/garciloga-talent",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata con evidencia, desarrolla con continuidad",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/posiciones",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Posiciones con programa publicado",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/planes",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contrata la suite a la medida de tu organización",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1440",
+    "path": "/contact",
+    "status": 200,
+    "overflow": 0,
+    "h1": "Contacta a Garciloga",
+    "navOk": true,
+    "errors": [],
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1280",
+    "path": "/overview [en]",
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1280",
+    "path": "/overview [pt]",
+    "ok": true
+  },
+  {
+    "viewport": "desktop-1280",
+    "path": "/overview [fr]",
+    "ok": true
+  }
+]
