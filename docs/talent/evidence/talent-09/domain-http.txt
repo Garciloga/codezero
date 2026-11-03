@@ -1,0 +1,23 @@
+(node:2336) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/talent-repo/lib/talent/intelligence/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/talent-repo/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ escenario completo 1: duplicar clientes, desarrollar y comparar costos sin sumar personas ficticias (3.824441ms)
+✔ escenario completo 2: pérdida de colaborador clave y automatización explícita (0.792371ms)
+✔ escenario completo 3: promoción y reorganización conservan plantilla y muestran backfill (0.901175ms)
+✔ consistencia: rechaza sobreasignación, doble consumo, horizonte insuficiente y capacidades inválidas (1.362558ms)
+✔ aislamiento: rechaza otra organización y otro cliente incluso en memoria (0.477127ms)
+✔ matching sin evidencia no penaliza, costos desconocidos no se inventan (0.583047ms)
+✔ observados: conversión usa intersección de cohortes, cero no es desconocido, monedas separadas (0.481514ms)
+✔ benchmark autorizado: mediana anual con procedencia, costos y fuentes; sin mezclar cohortes (0.642396ms)
+✔ flujo HTTP real: consultar → simular → guardar → recuperar → exportar con auditoría (32.978476ms)
+✔ HTTP niega cruces, CSRF, campos sensibles, datos sin autorización y carga excesiva (4.03687ms)
+✔ HTTP deniega exportar historial corrupto o con versión desconocida y no filtra errores SQL (1.319434ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.035405
