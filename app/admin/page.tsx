@@ -13,6 +13,7 @@ import {workspaceEnabled} from "../../lib/workspace-sandbox";
 import { createAdminSupabase, requireAdmin } from "../../lib/admin";
 import {roleTrainingEnabled} from '../../lib/role-training-policy';
 import AdminUserList from '../components/admin-user-list';
+import {talentEnabled} from '../../lib/talent/crm/feature';
 import OwnerUserCreate from '../components/owner-user-create';
 
 type PageProps = {
@@ -140,6 +141,7 @@ export default async function Admin({ searchParams }: PageProps) {
         <a className="btn" href="/admin/clients">Clientes y núcleo empresarial</a>
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
         {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
+        {talentEnabled()&&<a className="btn" href="/admin/talent">Talento · selección, vacantes y RPO</a>}
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
