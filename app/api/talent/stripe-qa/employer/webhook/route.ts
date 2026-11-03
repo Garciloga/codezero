@@ -40,7 +40,7 @@ export async function POST(req:Request){
  if(invoice.customer!==billing.stripe_customer_id||
    invoice.currency!==billing.currency.toLowerCase()||
    invoice.automatic_tax.enabled!==true||invoice.automatic_tax.status!=='complete'||
-   invoice.total_excluding_tax!==billing.quoted_fee_cents||
+   invoice.total_excluding_tax==null||invoice.total_excluding_tax!==billing.quoted_fee_cents||
    invoice.total!==billing.total_cents||
    invoice.total-invoice.total_excluding_tax!==billing.tax_cents)
   return new Response('Provider invoice mismatch',{status:409});
