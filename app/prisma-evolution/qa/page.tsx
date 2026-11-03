@@ -15,7 +15,7 @@ export default async function PositionQaPage(){
     <header style={{marginBottom:'1.5rem'}}>
       <p style={{fontWeight:700,letterSpacing:'.09em'}}>GARCILOGA · PRISMA EVOLUTION 2.0</p>
       <h1>Laboratorio de árboles por puesto</h1>
-      <p>16 posiciones, 36 capítulos cada una y 12 meses de decisiones acumulativas. Acceso exclusivo de QA.</p>
+      <p>16 posiciones con 72 capítulos por recorrido: 36 transversales y 36 especializados; 12 meses complementarios. Acceso exclusivo de QA.</p>
     </header>
     <PositionQaPlayer positions={positions}/>
   </main>;
