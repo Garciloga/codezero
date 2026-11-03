@@ -1,0 +1,80 @@
+{
+  "target": "http://localhost:3001",
+  "environment": "local optimized Next.js build; placeholder Supabase configuration; no authenticated session",
+  "results": [
+    {
+      "locale": "es",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "es",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "pt",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "pt",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "fr",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "locale": "fr",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false
+    },
+    {
+      "route": "/api/welcome-preferences",
+      "status": "PASS",
+      "assertion": "anonymous request denied with 401"
+    },
+    {
+      "route": "/api/announcements",
+      "status": "PASS",
+      "assertion": "anonymous request denied with 401"
+    }
+  ]
+}
