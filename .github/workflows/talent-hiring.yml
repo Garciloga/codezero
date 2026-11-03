@@ -1,0 +1,32 @@
+name: Talent 07 isolated QA
+on:
+  pull_request:
+    paths:
+      - 'lib/talent/hiring/**'
+      - 'app/**/talent/hiring/**'
+      - 'docs/talent/schema-proposals/hiring-room*'
+      - 'tests/talent-hiring*'
+      - 'scripts/talent-hiring*'
+      - '.github/workflows/talent-hiring.yml'
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: node --experimental-strip-types --test tests/talent-hiring.test.mjs tests/talent-hiring-api.test.mjs tests/talent-core-contract.test.mjs
+      - run: node scripts/talent-foundation-db-check.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/talent-hiring-browser-check.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-hiring-qa
+          path: reports/talent-hiring
