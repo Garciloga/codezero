@@ -97,3 +97,65 @@ la oferta Talent07, firma contractual, envío de correo, generación de
 Checkout/Stripe Invoice, pagos reales, conciliación del IVA y éxito
 comercial se deben integrar y probar antes de declarar el circuito completo.
 No basta con tener campos de cotización.
+
+## Avance: evaluación, entrevistas, roleplays y facturación con Stripe TEST (03/11/2026)
+
+### Puente de evidencias
+`supabase/manual/20261103_talent_employer_evidence_bridge.sql` añade la identidad
+verificada del candidato (`consented_by`) y una autorización independiente para
+compartir evidencias, más un expediente `talent_employer_case_evidence`.
+El propietario puede registrar una observación manual, o vincular una revisión
+**Talent05 human_validated**, un caso sintético **Talent06 revisado**, o una entrevista
+nativa completada. La vinculación nativa comprueba `organization_id`,
+`talent_candidate_profiles.user_id=consented_by`, `talent_applications.candidate_id`,
+la posición de la rúbrica y el artefacto fuente; no basta con proporcionar IDs.
+
+Ningún expediente se comparte automáticamente: el candidato acepta aparte
+`grant_evidence`, el propietario pulsa compartir, y el servidor verifica
+`share_approved`, consentimiento específico, consentimiento general vigente y
+publicación de la shortlist **en cada lectura**. Rechazo, supresión o revocación
+retiran la visualización. La empresa solo recibe la síntesis profesional y su
+procedencia, nunca respuestas originales, transcripciones, CV, correo o teléfono.
+Los roleplays se etiquetan como simulaciones sintéticas revisadas, no evidencia
+predictiva de desempeño ni decisión automática de contratación.
+
+### Factura Stripe Tax de prueba
+`supabase/manual/20261103_talent_employer_stripe_tax_qa.sql` y
+`supabase/manual/20261103_talent_employer_test_invoice_webhook_rpc.sql`
+guardan operaciones de prueba y conciliación transaccional idempotente.
+
+- Únicamente propietario autenticado, en QA/preview, con
+  `TALENT_EMPLOYER_STRIPE_QA_ENABLED=1` y una clave `STRIPE_TEST_SECRET_KEY`
+  puede preparar la factura tras aceptación expresa de la propuesta.
+- El propietario introduce correo y domicilio de facturación de prueba (México).
+  El sistema consulta Stripe Tax: requiere ajustes activos y registro fiscal MX.
+- Se crea un borrador `send_invoice`, `auto_advance:false`,
+  `automatic_tax:{enabled:true}`, con línea de servicio
+  `tax_behavior:'exclusive'`. La factura no se finaliza sin segunda acción.
+- Finalizar exige subtotal correcto y cálculo Stripe Tax `complete`; el sistema
+  usa el total y el impuesto reportados por Stripe, **nunca un IVA fijo**.
+- La empresa accede únicamente a su propia factura test mediante un redirect
+  validado contra `invoice.stripe.com` tras volver a verificar IDs y total.
+- `/api/talent/stripe-qa/employer/webhook` verifica firma con
+  `TALENT_EMPLOYER_STRIPE_QA_WEBHOOK_SECRET`, obtiene la factura directamente
+  de Stripe TEST, comprueba cliente, empresa, importe y cálculo de impuesto y
+  aplica el evento transaccional al registro de QA.
+- Los estados `paid`, `open`, `void` etc. corresponden solo a **sandbox**;
+  no son ingresos, facturas fiscales ni depósitos de producción.
+- El flujo live sigue **desactivado** hasta certificación E2E, configuración de
+  obligaciones fiscales, integración con conciliación contable y aprobación
+  de su ruta independiente.
+
+### Pruebas y pendientes
+`tests/talent-employer-evidence-billing.test.mjs` verifica reglas estáticas
+del puente, autorización y Stripe. El E2E autenticado extendido comprueba
+la aceptación/revocación granular de evidencias. Ninguna prueba está
+certificada PASS del último commit. Las integraciones nativas necesitan
+fixtures con identidades reales de QA enlazadas al candidato autorizado.
+
+**E2E obligatorias antes de merge/deploy:** privacidad y aislamiento entre
+empresas, identidad nativa correcta, revisión humana Talent05, simulación
+Talent06, entrevista completada, aceptación/revocación granular,
+Stripe TEST Tax completo, invoice paid/failed/refunded/void, idempotencia,
+y conciliación del CRM/contabilidad. No desplegar automáticamente con
+simples pruebas de contrato.
