@@ -6,6 +6,7 @@ import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {isTrustedBrowserRequest} from '../../../../../../lib/security';
 import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
+import {hasConsent} from '../../../../../../lib/talent/network/consent.ts';
 import {simulationCard} from '../../../../../../lib/talent/hiring/adapters';
 import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 
@@ -27,7 +28,7 @@ export async function POST(req:Request){
  if(!isUuid(requestId)||!isUuid(linkId)||!['record','share','unshare'].includes(action))return fail('TALENT_INVALID_INPUT');
  const admin=createAdminSupabase();
  const [request,link]=await Promise.all([
-  admin.from('talent_employer_requests').select('id,organization_id,position_key,status').eq('id',requestId).maybeSingle(),
+  admin.from('talent_employer_requests').select('id,organization_id,position_key,position_title,status').eq('id',requestId).maybeSingle(),
   admin.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,consented_by,published_at,evidence_sharing_granted_at,evidence_sharing_revoked_at').eq('id',linkId).eq('request_id',requestId).maybeSingle()
  ]);
  if(request.error||link.error)return fail('TALENT_UNAVAILABLE',503);
@@ -74,6 +75,25 @@ export async function POST(req:Request){
    .eq('candidate_id',matchedProfile.data.candidate_id).maybeSingle();
   if(application.error)return fail('TALENT_UNAVAILABLE',503);
   if(!application.data)return fail('TALENT_NATIVE_APPLICATION_MISMATCH',409);
+  // A Talent02 application for a different catalog position cannot be attached to this case.
+  const fullApp=await admin.from('talent_applications').select('vacancy_id')
+   .eq('id',applicationId).eq('organization_id',request.data.organization_id)
+   .eq('candidate_id',matchedProfile.data.candidate_id).maybeSingle();
+  if(fullApp.error||!fullApp.data)return fail('TALENT_NATIVE_APPLICATION_MISMATCH',409);
+  const vacancy=await admin.from('talent_vacancies').select('title')
+   .eq('id',fullApp.data.vacancy_id).eq('organization_id',request.data.organization_id).maybeSingle();
+  if(vacancy.error||!vacancy.data)return fail('TALENT_NATIVE_VACANCY_MISMATCH',409);
+  const normalize=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase('es-MX').replace(/\\s+/g,' ');
+  if(normalize(vacancy.data.title)!==normalize(request.data.position_title))
+   return fail('TALENT_NATIVE_POSITION_MISMATCH',409);
+  // Reuse of previous assessment or simulation evidence requires the purpose-specific Talent Network consent.
+  if(source==='talent05'||source==='talent06'){
+   const network=await admin.from('talent_network_candidates')
+    .select('id,status,consents').eq('id',link.data.candidate_id).maybeSingle();
+   if(network.error)return fail('TALENT_UNAVAILABLE',503);
+   if(!network.data||!hasConsent(network.data as Candidate,'reuse_assessment'))
+    return fail('TALENT_REUSE_ASSESSMENT_CONSENT_REQUIRED',409);
+  }
   if(source==='talent05'){
    const rev=await admin.from('talent05_revisions').select('id,run_id,review')
     .eq('id',sourceId).eq('organization_id',request.data.organization_id).maybeSingle();
