@@ -42,7 +42,7 @@ test("el inicio de sesión conserva el flujo original mientras se habilita el re
 });
 
 test("valida destino confiable y enlaces de 64 caracteres sin enviar correo",()=>{
- const js=`
+ const js=String.raw`
 import assert from "node:assert/strict";
 import {garcilogaAppOrigin,garcilogaRecoveryLink,garcilogaRecoveryMessage} from "./lib/garciloga-auth-recovery.ts";
 assert.equal(garcilogaAppOrigin("https://garciloga.com"),"https://garciloga.com");
