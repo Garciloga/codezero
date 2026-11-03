@@ -32,14 +32,11 @@ async function changeStatus(form:FormData){
  }
  const changed=await admin.from('talent_employer_requests').update({
   status,quote_terms:status==='quoted'?quote:prior.data.quote_terms,
-  owner_notes:note||null,handled_by:staff.user.id,updated_at:new Date().toISOString()
+  owner_notes:note||null,handled_by:staff.user.id,changed_by:staff.user.id,updated_at:new Date().toISOString()
  }).eq('id',id).eq('status',prior.data.status).select('id').maybeSingle();
  if(changed.error||!changed.data)redirect('/admin/crm/talent?result=failed');
- const event=await admin.from('talent_employer_request_events').insert({
-  request_id:id,actor_id:staff.user.id,old_status:prior.data.status,new_status:status,note:note||null
- });
  revalidatePath('/admin/crm/talent');
- redirect('/admin/crm/talent?result='+(event.error?'audit_failed':'saved'));
+ redirect('/admin/crm/talent?result=saved');
 }
 type RequestRow={id:string;organization_id:string;requested_by:string;position_title:string;service_kind:string;openings:number;requirements:string[];competencies:string[];responsibilities:string[];observable_criteria:string[];status:string;quote_terms:string|null;owner_notes:string|null;created_at:string};
 export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string;invite?:string;case?:string}>}){
