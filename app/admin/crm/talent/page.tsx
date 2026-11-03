@@ -119,6 +119,41 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
            <input type="hidden" name="action" value={link.published_at?'unpublish':'publish'}/>
            <button className="btn secondary" disabled={!link.published_at&&!eligible}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</button>
           </form>}
+         {link.consent_status==='accepted'&&<section style={{display:'grid',gap:10,marginTop:14}}>
+           <h4>Expediente de entrevistas, evaluación y roleplay</h4>
+           <p>Solo tus síntesis revisadas; los resultados no producen selección ni rechazo automático.</p>
+           <form method="post" action="/api/admin/crm/talent/evidence" style={{display:'grid',gap:8}}>
+            <input name="requestId" type="hidden" value={r.id}/>
+            <input name="linkId" type="hidden" value={link.id}/>
+            <input name="action" type="hidden" value="record"/>
+            <label>Etapa<select name="kind"><option value="interview">Entrevista</option><option value="assessment">Evaluación</option><option value="roleplay">Roleplay</option></select></label>
+            <label>Origen<select name="source" defaultValue="manual">
+              <option value="manual">Observación humana de Garciloga</option>
+              <option value="talent_interview">Entrevista completada en Talent</option>
+              <option value="talent05">Evaluación oficial Talent05, validación humana</option>
+              <option value="talent06">Roleplay Talent06 revisado</option>
+            </select></label>
+            <label>Aplicación Talent (para fuentes nativas)<input name="applicationId" placeholder="UUID, opcional si es manual" maxLength={36}/></label>
+            <label>ID de evidencia nativa (para fuentes nativas)<input name="sourceId" placeholder="UUID, opcional si es manual" maxLength={36}/></label>
+            <label>Título<input name="title" required minLength={3} maxLength={180} placeholder="Entrevista por competencias"/></label>
+            <label>Síntesis profesional revisada<textarea name="summary" required minLength={12} maxLength={2400} rows={3} placeholder="Habilidades observables y conclusiones; nunca datos sensibles"/></label>
+            <button className="btn secondary">Registrar evidencia privada</button>
+           </form>
+           {(evidence.data??[]).filter(e=>e.link_id===link.id).map(e=><article key={e.id} style={{borderTop:'1px solid #8885',paddingTop:8}}>
+             <strong>{e.title}</strong> · {e.kind==='assessment'?'Evaluación':e.kind==='roleplay'?'Roleplay':'Entrevista'}
+             <p>{e.summary}</p>
+             <p><small>{e.source==='manual'?'Síntesis manual':e.source==='talent05'?'Fuente Talent05':e.source==='talent06'?'Fuente Talent06':'Fuente de entrevista'} · {e.share_approved?'Presentada':'Privada'}</small></p>
+             <form method="post" action="/api/admin/crm/talent/evidence">
+              <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="linkId" value={link.id}/>
+              <input type="hidden" name="evidenceId" value={e.id}/>
+              <input type="hidden" name="action" value={e.share_approved?'unshare':'share'}/>
+              <button className="btn secondary" disabled={!e.share_approved&&(!eligible||!link.published_at||!link.evidence_sharing_granted_at||!!link.evidence_sharing_revoked_at)}>
+               {e.share_approved?'Retirar resumen':'Compartir resumen autorizado'}
+              </button>
+             </form>
+           </article>)}
+           {!link.evidence_sharing_granted_at||link.evidence_sharing_revoked_at?<p><small>La persona debe autorizar expresamente el uso de sus evidencias desde su invitación privada.</small></p>:null}
+         </section>}
          </li>;
         })}</ul>}
       </section>}
