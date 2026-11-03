@@ -29,3 +29,71 @@ La migración se aplicó en **Supabase QA** el 3/11/2026 y se verificó la creac
 - `npx playwright test --config=playwright.talent-employer.config.mjs`: E2E real en QA (empresa, owner, outsider), **falla de forma explícita sin variables y estados de sesión**. Debe constar PASS verificable del run, no solo que el workflow existe.
 - En CI, `.github/workflows/talent-employer-qa.yml` ejecuta typecheck, regresión y E2E autenticado. Se requieren `TALENT_EMPLOYER_QA_APPROVED=1`, `TALENT_EMPLOYER_QA_BASE_URL` y `TALENT_EMPLOYER_E2E_ORG_ID` en variables, y tres estados de sesión secretos `TALENT_EMPLOYER_E2E_COMPANY_STATE`, `_OWNER_STATE`, `_OUTSIDER_STATE` en QA.
 - Aparte de este E2E, correr los escenarios de invitación/consentimiento/revocación, RBAC, compartición de shortlist y cierre de la bolsa laboral. Sin PASS, mantener PR sin fusionar ni desplegar.
+
+## Ampliación de implementación · proceso privado de candidatos
+
+La rama agrega `supabase/manual/20261103_talent_employer_candidate_links.sql`,
+`supabase/manual/20261103_talent_employer_transactional_events.sql` y
+`supabase/manual/20261103_talent_employer_quote_finance.sql`. Estas migraciones
+**se aplicaron a QA**, no a producción.
+
+- El propietario, desde `/admin/crm/talent`, selecciona personas que **él** obtuvo
+  legalmente en su Talent Network y que mantienen permisos de `contact` y
+  `talent_pool`. No se importan candidatos al sistema mediante registro espontáneo.
+- Se crea invitación por caso empresarial. Token aleatorio de 192 bits, hash único
+  SHA-256 en base de datos y caducidad de 14 días. El propietario copia el enlace y
+  lo entrega personalmente; **ningún correo sale automáticamente**.
+- El candidato con cuenta verificada y correo que coincide con el hash previamente
+  autorizado ve una página en `/talent/consentimiento?token=...`.
+  Debe aceptar expresamente el tratamiento y la presentación a **esa empresa y puesto**;
+  puede rechazar o retirar su autorización con el mismo enlace.
+- El propietario puede publicar el perfil desde el CRM solo después de la aceptación.
+  La empresa recibe exclusivamente `display_name` y `skills` de candidatos
+  cuyo permiso particular sigue aceptado y publicado, y cuyo consentimiento general
+  de Talent Network sigue vigente. **Cada consulta vuelve a validar los permisos**.
+  El candidato puede retirar el consentimiento, ocultándose el perfil incluso si el
+  propietario no actualizó la página.
+- El historial `talent_employer_candidate_events` y
+  `talent_employer_request_events` lo generan triggers PostgreSQL **dentro de la
+  misma transacción** que cambia el estado; no dependen de una segunda inserción
+  que pudiera fallar.
+- La cotización registra honorarios positivos en centavos, moneda MXN o USD,
+  modelo fijo/éxito/anticipo/mixto y condiciones. Son cantidades propuestas
+  **antes de impuestos**, NO un cobro, depósito, CFDI o factura confirmada.
+
+### Nuevos controles técnicos
+- Los cuatro registros privados mantienen RLS y ninguna concesión directa de
+  SELECT/INSERT a `anon` o `authenticated`.
+- `app/api/admin/crm/talent/candidates/route.ts` exige sesión de staff propietario,
+  protege origen, limita solicitudes, verifica la solicitud y consentimiento antes
+  de invitar/publicar.
+- `app/api/talent/consentimiento/route.ts` exige usuario con correo confirmado
+  que corresponde exactamente al hash del candidato; una cuenta ajena no puede
+  aceptar, leer ni revocar el permiso.
+- Todas las rutas se gestionan del lado servidor con `service_role` sin exponer
+  llaves de servicio al navegador.
+
+### E2E pendiente de ejecución real
+El escenario `tests/talent-employer-qa/e2e.spec.mjs` se amplió:
+empresa crea encargo → propietario cotiza → empresa acepta →
+propietario inicia búsqueda → genera invitación →
+candidato verificado autoriza → propietario publica →
+empresa ve shortlist → candidato retira →
+empresa deja de verla → outsider no accede.
+
+Las credenciales QA adicionales son
+`TALENT_EMPLOYER_E2E_CANDIDATE_STATE` (secreto) y
+`TALENT_EMPLOYER_E2E_CANDIDATE_ID` (variable), además de las tres
+sesiones ya indicadas y URL QA compatible con el PR.
+
+Este escenario **no se ha podido certificar PASS**. La infraestructura
+GitHub Actions está reportando fallos sin registros accesibles; la QA de
+seguridad de tablas se comprobó directamente, pero NO sustituye el E2E.
+No fusionar, no desplegar.
+
+### Fuera del alcance todavía
+La asociación automática a rubricas Talent05 / roleplays Talent06,
+la oferta Talent07, firma contractual, envío de correo, generación de
+Checkout/Stripe Invoice, pagos reales, conciliación del IVA y éxito
+comercial se deben integrar y probar antes de declarar el circuito completo.
+No basta con tener campos de cotización.
