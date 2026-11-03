@@ -70,12 +70,12 @@ language sql stable security definer set search_path='' as $$
 create function codezero_private.announcement_audience_match(a public.platform_announcements,p_user uuid) returns boolean
 language sql stable security definer set search_path='' as $$
  select exists(select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null
-   and (a.organization_id is not null or cardinality(a.audience_roles)=0 or p.role=any(a.audience_roles)))
+   and (a.organization_id is not null or cardinality(a.audience_roles)=0 or p.role::text=any(a.audience_roles)))
  and (cardinality(a.audience_user_ids)=0 or p_user=any(a.audience_user_ids))
  and (a.organization_id is null or exists(
    select 1 from public.organization_memberships m join public.organizations o on o.id=m.organization_id
    where m.organization_id=a.organization_id and m.user_id=p_user and m.active and o.active
-   and (cardinality(a.audience_roles)=0 or m.role=any(a.audience_roles))
+   and (cardinality(a.audience_roles)=0 or m.role::text=any(a.audience_roles))
    and (cardinality(a.audience_team_ids)=0 or exists(
      select 1 from public.organization_team_members t where t.organization_id=a.organization_id
      and t.user_id=p_user and t.team_id=any(a.audience_team_ids)))))
