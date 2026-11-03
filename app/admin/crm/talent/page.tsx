@@ -16,9 +16,15 @@ async function changeStatus(form:FormData){
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const id=String(form.get('requestId')??''),status=String(form.get('status')??'');
  const quote=String(form.get('quoteTerms')??'').trim(),note=String(form.get('ownerNotes')??'').trim();
+ const feeInput=String(form.get('quoteFee')??'').trim(),currency=String(form.get('quoteCurrency')??'MXN');
+ const feeModel=String(form.get('quoteFeeModel')??'fixed');
+ const feeValid=/^\d{1,9}(?:\.\d{1,2})?$/.test(feeInput)&&Number(feeInput)>0;
+ const feeCents=feeValid?Math.round(Number(feeInput)*100):null;
+ if(status==='quoted'&&(!feeValid||!['MXN','USD'].includes(currency)||!['fixed','success','retainer','hybrid'].includes(feeModel)))
+   redirect('/admin/crm/talent?result=invalid');
  if(!isUuid(id)||!labels[status]||quote.length>4000||note.length>4000)redirect('/admin/crm/talent?result=invalid');
  const admin=createAdminSupabase();
- const prior=await admin.from('talent_employer_requests').select('id,status,quote_terms').eq('id',id).maybeSingle();
+ const prior=await admin.from('talent_employer_requests').select('id,status,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model').eq('id',id).maybeSingle();
  if(prior.error||!prior.data)redirect('/admin/crm/talent?result=failed');
  if(!next[prior.data.status]?.includes(status))redirect('/admin/crm/talent?result=invalid');
  if(status==='quoted'&&quote.length<10)redirect('/admin/crm/talent?result=invalid');
@@ -32,19 +38,22 @@ async function changeStatus(form:FormData){
  }
  const changed=await admin.from('talent_employer_requests').update({
   status,quote_terms:status==='quoted'?quote:prior.data.quote_terms,
+  quoted_fee_cents:status==='quoted'?feeCents:prior.data.quoted_fee_cents,
+  quoted_currency:status==='quoted'?currency:prior.data.quoted_currency,
+  quoted_fee_model:status==='quoted'?feeModel:prior.data.quoted_fee_model,
   owner_notes:note||null,handled_by:staff.user.id,changed_by:staff.user.id,updated_at:new Date().toISOString()
  }).eq('id',id).eq('status',prior.data.status).select('id').maybeSingle();
  if(changed.error||!changed.data)redirect('/admin/crm/talent?result=failed');
  revalidatePath('/admin/crm/talent');
  redirect('/admin/crm/talent?result=saved');
 }
-type RequestRow={id:string;organization_id:string;requested_by:string;position_title:string;service_kind:string;openings:number;requirements:string[];competencies:string[];responsibilities:string[];observable_criteria:string[];status:string;quote_terms:string|null;owner_notes:string|null;created_at:string};
+type RequestRow={id:string;organization_id:string;requested_by:string;position_title:string;service_kind:string;openings:number;requirements:string[];competencies:string[];responsibilities:string[];observable_criteria:string[];status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null;owner_notes:string|null;created_at:string};
 export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string;invite?:string;case?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
  const [requests,companies,people,links,candidates]=await Promise.all([
-  admin.from('talent_employer_requests').select('id,organization_id,requested_by,position_title,service_kind,openings,requirements,competencies,responsibilities,observable_criteria,status,quote_terms,owner_notes,created_at').order('created_at',{ascending:false}).limit(200),
+  admin.from('talent_employer_requests').select('id,organization_id,requested_by,position_title,service_kind,openings,requirements,competencies,responsibilities,observable_criteria,status,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model,owner_notes,created_at').order('created_at',{ascending:false}).limit(200),
   admin.from('organizations').select('id,name').limit(300),
   admin.from('profiles').select('id,full_name,email').limit(300),
   admin.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,published_at,invite_expires_at').order('created_at',{ascending:false}).limit(1000),
@@ -81,6 +90,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
        <h3>Responsabilidades</h3><ul>{r.responsibilities.map((v,i)=><li key={i}>{v}</li>)}</ul>
        <h3>Criterios observables</h3><ul>{r.observable_criteria.map((v,i)=><li key={i}>{v}</li>)}</ul>
       </details>
+      {r.quoted_fee_cents!=null&&<p><strong>Honorarios propuestos:</strong> {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(r.quoted_fee_cents/100)} ({r.quoted_fee_model??'fixed'}; antes de impuestos, no es pago recibido)</p>}
       {r.quote_terms&&<p><strong>Propuesta:</strong> {r.quote_terms}</p>}
       {r.owner_notes&&<p><strong>Notas privadas:</strong> {r.owner_notes}</p>}
 
@@ -113,7 +123,12 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
       {options.length>0&&<form action={changeStatus} style={{display:'grid',gap:10,maxWidth:650,marginTop:16}}>
        <input type="hidden" name="requestId" value={r.id}/>
        <label>Próxima etapa<select name="status" required>{options.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></label>
-       {r.status==='requested'&&<label>Propuesta comercial (necesaria para cotizar)<textarea name="quoteTerms" maxLength={4000} rows={3} placeholder="Honorarios, alcance, anticipo, hitos, condiciones y vigencia"/></label>}
+       {r.status==='requested'&&<>
+        <label>Honorarios propuestos (antes de IVA)<input name="quoteFee" type="number" step="0.01" min="0.01" max="999999999" required/></label>
+        <label>Moneda<select name="quoteCurrency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
+        <label>Modelo comercial<select name="quoteFeeModel"><option value="fixed">Monto fijo</option><option value="success">Al contratar</option><option value="retainer">Anticipo / Retainer</option><option value="hybrid">Mixto</option></select></label>
+        <label>Propuesta comercial (necesaria para cotizar)<textarea name="quoteTerms" maxLength={4000} rows={3} required minLength={10} placeholder="Alcance, anticipo, hitos, impuestos que calcula Stripe, condiciones y vigencia"/></label>
+       </>}
        <label>Nota privada del propietario<textarea name="ownerNotes" maxLength={4000} defaultValue={r.owner_notes??''} rows={2}/></label>
        <button className="btn" type="submit">Actualizar solicitud</button>
       </form>}
