@@ -62,6 +62,8 @@
     "Controls localized ES/EN/PT/FR; source evidence retains original language."
   ],
   "sourceManifest": "source-sha256.json",
-  "remoteCI": "PENDING_PUSH",
-  "unresolvedLocalFailures": 0
+  "remoteCI": "BLOCKED_BILLING",
+  "unresolvedLocalFailures": 0,
+  "implementationCommit": "6ffaccc36f0b0cb53827634165ce935b72202217",
+  "remoteRun": 41605123046
 }

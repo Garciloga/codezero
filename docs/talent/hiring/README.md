@@ -82,6 +82,8 @@ Los tests SQL usan baseline stub de 01; navegador usa handler/servicio/SQL reale
 
 Resultados ejecutados, hashes y matriz para 12: `evidence/`, `capabilities.json`, `qa.json`. Ningún PASS de otro autor se atribuye a esta rama.
 
+CI remota: el run 07 `41605123046` del commit de implementación `6ffaccc36f0b0cb53827634165ce935b72202217` terminó failure sin ejecutar pasos. GitHub anotó que el job no inició por pagos recientes fallidos o límite de gasto insuficiente. No se modificó billing ni se reintentó el run. `evidence/remote-ci.json` conserva la anotación; esto es BLOCKED de infraestructura, no PASS remoto. El run 05 `41605122775` también figura failure sin pasos; no se presume su causa por analogía.
+
 ## Bloqueos antes de certificar
 
 1. Adopción del contrato por 01/12, aplicación en baseline Supabase QA real, advisors y Auth/PostgREST/RLS reales, suspensión/roles duales y revocación bajo sesión autenticada.
