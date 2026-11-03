@@ -1,0 +1,33 @@
+{
+  "module": "Talent live subscriptions",
+  "state": "PREPARED_BLOCKED",
+  "certified": false,
+  "sourceSha": "9d373ffc5fd2cecab564b8a474a7da5be467d7c9",
+  "requiredHostedScenarios": [
+    18,
+    25,
+    26,
+    27,
+    28,
+    30
+  ],
+  "requiredChecks": [
+    "owner/admin enrollment and cross-tenant denial",
+    "paid vs unpaid activation and usage quota",
+    "Stripe Tax effective jurisdiction/product calculation",
+    "invoice.paid, invoice.payment_failed, renewal and signed retries",
+    "dispute, refund, fraud hold and cancellation",
+    "recovery without duplicate Checkout, invoice or entitlement"
+  ],
+  "hostedE2EStatus": "BLOCKED",
+  "localEvidence": "reports/talent-live/",
+  "productionBlockers": [
+    "automatic approval rejection of complete schema adoption",
+    "Stripe Tax head office missing, no active registrations; verification pending"
+  ],
+  "resourcesCreated": {
+    "liveProducts": 6,
+    "livePrices": 12,
+    "charges": 0
+  }
+}

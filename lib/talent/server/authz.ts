@@ -1,4 +1,5 @@
 import "server-only";
+import {liveBillingEnabled} from "../finance/live";
 import { cache } from "react";
 import { createServerSupabase, getServerUser } from "../../supabase-server";
 import { createAdminSupabase } from "../../admin";
@@ -29,6 +30,14 @@ export const getTalentContext = cache(async (organizationId: string): Promise<Ta
   const { data: { user } } = await getServerUser();
   if (!user) return null;
   const admin = createAdminSupabase();
+  if(liveBillingEnabled()){
+    const {data,error}=await admin.rpc('talent_live_context_v1',{p_org:organizationId,p_actor:user.id});
+    if(error||!data)return null;
+    const staff=(TALENT_ROLES as readonly string[]).includes(data.staff)?data.staff as TalentStaffRole:null;
+    const candidateIds=(data.candidateIds??[]) as Uuid[];
+    const role=staff??(candidateIds.length?'candidate':null);
+    return role?{userId:user.id,organizationId,role,candidateIds,flags:data.flags??[]}:null;
+  }
   const priv = admin.schema("talent_private");
   const [{ data: roleRow }, { data: links }, { data: profile }, { data: flags }] = await Promise.all([
     priv.from("member_roles").select("role,active").eq("organization_id", organizationId).eq("user_id", user.id).maybeSingle(),

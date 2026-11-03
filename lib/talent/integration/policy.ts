@@ -4,7 +4,7 @@ export function integrationEnabled(env:FlagEnv):boolean {
  const off=globallyDisabled(env);
  return talentGloballyEnabled(env)&&env.TALENT_INTEGRATION_ENABLED==='1'
   &&env.TALENT_INTEGRATION_SCHEMA_APPROVED==='1.2.0'
-  &&env.VERCEL_ENV!=='production'&&!off.has('talent.core')&&!off.has('talent.integration');
+  &&(env.VERCEL_ENV!=='production'||(env.TALENT_PRODUCTION_ENABLED==='1'&&env.TALENT_LIVE_SCHEMA_APPROVED==='1.0.0'))&&!off.has('talent.core')&&!off.has('talent.integration');
 }
 export type HireConfirmation={eventId:string;projectId:string;projectVersion:number;startDate:string;evidence:string;requestId:string};
 export type HiringQueueItem={eventId:string;offerId:string;vacancyId:string;clientId:string;vacancy:string;candidate:string;startDate:string|null;placementId:string|null;memberReady:boolean};

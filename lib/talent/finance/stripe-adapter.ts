@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import {assertMode} from './live.ts';
 import { stripeCatalog, type Plan, type Channel, subscriptionPrice } from './catalog.ts';
 import { balanceRow } from '../../stripe-reconciliation.ts';
 
@@ -8,10 +9,10 @@ export function testStripe(env: NodeJS.ProcessEnv = process.env) {
   return new Stripe(key, { maxNetworkRetries: 2 });
 }
 export function assertTest(value: { livemode?: boolean }) { if (value.livemode !== false) throw Error('LIVE_RESOURCE_REJECTED'); }
-export async function testCustomer(stripe: Stripe, id: string) {
+export async function testCustomer(stripe: Stripe, id: string, live=false) {
   const c = await stripe.customers.retrieve(id);
   if (c.deleted) throw Error('CUSTOMER_DELETED');
-  assertTest(c); return c;
+  assertMode(c,live); return c;
 }
 export async function provisionTestCatalog(stripe: Stripe) {
   const result: Record<string, string> = {};
@@ -34,12 +35,12 @@ export async function provisionTestCatalog(stripe: Stripe) {
   }
   return result;
 }
-export async function talentPrice(stripe: Stripe, plan: Plan, channel: Channel, interval: 'month' | 'year') {
+export async function talentPrice(stripe: Stripe, plan: Plan, channel: Channel, interval: 'month' | 'year', live=false) {
   const key = `talent_${channel}_${plan}_${interval}`;
   const list = await stripe.prices.list({ lookup_keys: [key], limit: 2, expand: ['data.product'] });
   const price = list.data[0];
   if (!price) throw Error('TEST_PRICE_NOT_PROVISIONED');
-  assertTest(price);
+  assertMode(price,live);
   const product = price.product;
   if (typeof product === 'string' || product.deleted || product.metadata.family !== 'talent' || price.currency !== 'mxn' || price.unit_amount !== subscriptionPrice(plan, channel, interval) || price.recurring?.interval !== interval || !price.active || price.tax_behavior !== 'exclusive') throw Error('TEST_PRICE_MISMATCH');
   return price;
@@ -55,8 +56,8 @@ export async function draftInvoice(stripe: Stripe, args: { customer: string; key
   if (args.taxBps) await stripe.invoices.updateLineItem(invoice.id, lines.data[0].id, { tax_amounts: [{ amount: args.taxCents, taxable_amount: args.net, tax_rate_data: { display_name: 'IVA', country: 'MX', inclusive: false, percentage: args.taxBps / 100 } }] }, { idempotencyKey: `${args.key}:tax` });
   return stripe.invoices.retrieve(invoice.id);
 }
-export async function reconciliationRow(stripe: Stripe, paymentIntentId: string) {
-  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge.balance_transaction'] }); assertTest(intent);
+export async function reconciliationRow(stripe: Stripe, paymentIntentId: string, live=false) {
+  const intent = await stripe.paymentIntents.retrieve(paymentIntentId, { expand: ['latest_charge.balance_transaction'] }); assertMode(intent,live);
   const charge = intent.latest_charge;
   if (!charge || typeof charge === 'string') return null;
   const balance = charge.balance_transaction;
