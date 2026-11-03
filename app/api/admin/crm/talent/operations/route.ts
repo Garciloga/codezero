@@ -140,7 +140,7 @@ export async function POST(req:Request){
   if(!hireKinds.has(kind)||summary.length<8||summary.length>2000||
    (at&&!/^\d{4}-\d{2}-\d{2}$/.test(at)))return err('TALENT_INVALID_INPUT');
   const saved=await admin.from('talent_employer_hire_events').insert({
-   request_id:requestId,hire_id:hireId,kind,summary,
+   request_id:requestId,hire_id:hireId,kind,summary,visible_to_employer:f.get('visibleToEmployer')==='yes',
    next_action_at:at?new Date(at+'T12:00:00.000Z').toISOString():null,actor_id:actor
   });
   if(saved.error)return err('TALENT_UNAVAILABLE',503);
