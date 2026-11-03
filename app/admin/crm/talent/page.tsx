@@ -56,7 +56,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
      const person=byPerson.get(r.requested_by),options=next[r.status]??[];
      return <article className="card" key={r.id} style={{minWidth:0,overflowWrap:'anywhere'}}>
       <p><strong>{r.position_title}</strong> · {labels[r.status]??r.status}</p>
-      <p><strong>Empresa:</strong> {byOrg.get(r.organization_id)??r.organization_id} · <strong>Contrataciones:</strong> {r.openings}</p>
+      <p><small>Referencia: <code>{r.id}</code></small></p>\n      <p><strong>Empresa:</strong> {byOrg.get(r.organization_id)??r.organization_id} · <strong>Contrataciones:</strong> {r.openings}</p>
       <p><strong>Solicitante:</strong> {person?.full_name??'Representante empresarial'}{person?.email?' · '+person.email:''}</p>
       <p><strong>Servicio:</strong> {r.service_kind==='both'?'Headhunting integral':r.service_kind==='evaluation'?'Evaluación':'Búsqueda y shortlist'}</p>
       <p><strong>Fecha:</strong> {new Date(r.created_at).toLocaleString('es-MX')}</p>
