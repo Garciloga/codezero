@@ -1,5 +1,5 @@
 import {defineConfig} from '@playwright/test';
-const target=process.env.TALENT_QA_BASE_URL??'http://127.0.0.1:3377';
+const target=process.env.TALENT_QA_BASE_URL??'http://localhost:3377';
 const url=new URL(target);
 if(url.protocol!=='http:'||!['localhost','127.0.0.1'].includes(url.hostname)||url.username||url.password||url.pathname!=='/'||url.search||url.hash)
  throw Error('BLOCKED: only a local QA server is permitted');
