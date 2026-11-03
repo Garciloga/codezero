@@ -91,3 +91,21 @@ test('admin sourcing page is mobile friendly and accessible',()=>{
  assert.match(page,/<label/);assert.match(page,/aria-/);
  assert.doesNotMatch(page,/gender|ethnicity|birth/i);
 });
+import {contactPepper,invitationUsable,validInvitationToken,invitationHash} from '../lib/talent/network/index.ts';
+test('production requires a strong contact pepper',()=>{
+ assert.throws(()=>contactPepper({NODE_ENV:'production'}),/PEPPER_REQUIRED/);
+ assert.equal(contactPepper({NODE_ENV:'production',TALENT_CONTACT_PEPPER:'x'.repeat(32)}),'x'.repeat(32));
+});
+test('invitation tokens are hashed, shaped and expire',()=>{
+ assert.equal(validInvitationToken('a'.repeat(32)),true);assert.equal(validInvitationToken('a<b'),false);
+ assert.notEqual(invitationHash('a'.repeat(32)),'a'.repeat(32));
+ assert.equal(invitationUsable({status:'invited',invitation_expires_at:'2026-11-10T00:00:00Z'},now),true);
+ assert.equal(invitationUsable({status:'invited',invitation_expires_at:'2026-11-01T00:00:00Z'},now),false);
+ assert.equal(invitationUsable({status:'candidate',invitation_expires_at:'2026-11-10T00:00:00Z'},now),false);
+});
+test('public invitation page is mobile friendly and admin manages partners',()=>{
+ const pub=readFileSync(new URL('../app/(public)/talento/invitacion/page.tsx',import.meta.url),'utf8');
+ assert.match(pub,/aria-live/);assert.match(pub,/minHeight:44/);assert.match(pub,/index:false/);
+ const admin=readFileSync(new URL('../app/admin/talent/sourcing/page.tsx',import.meta.url),'utf8');
+ assert.match(admin,/create_partner/);assert.match(admin,/<legend>/);
+});

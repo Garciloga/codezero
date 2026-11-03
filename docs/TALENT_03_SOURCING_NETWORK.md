@@ -9,4 +9,6 @@
 - Referral: sin contacto hasta que la persona referida confirme. Alumni y referidos entran como fuentes.
 - Prospección humana: tareas con recordatorio; nada se envía automáticamente. La invitación genera un enlace que el reclutador envía; la persona pasa a candidata solo al aceptarlo.
 - Revocación/supresión cancelan seguimientos pendientes; auditoría append-only encadenada por hash (búsquedas, vistas, partner, cambios).
-- Pruebas: `npm run test:talent`.
+- Invitación pública: `/talento/invitacion?token=…` (aceptar → candidata; rechazar → retira permisos). Partners: alta y baja en el panel.
+- Producción exige `TALENT_CONTACT_PEPPER` (≥32 caracteres); sin ella la importación falla cerrada.
+- Pruebas: `npm run test:talent` (incluido en `prebuild`).
