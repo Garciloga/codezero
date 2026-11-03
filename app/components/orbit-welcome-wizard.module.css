@@ -118,3 +118,18 @@
 }
 @media(prefers-reduced-motion:reduce){.welcomeStart{transition:none}.welcomeStart:hover{transform:none}}
 @media(forced-colors:active){.welcomeCard,.welcomeStart{border:1px solid CanvasText;background:Canvas;color:CanvasText!important;-webkit-text-fill-color:CanvasText!important}}
+
+/* Dismiss control: glass pill on the hero, ≥44px target, preference stored per account. */
+.welcomeClose{position:absolute;z-index:3;top:14px;right:14px;display:inline-grid;place-items:center;width:44px;height:44px;
+ border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(255,255,255,.14);color:#f5fbf7;cursor:pointer;
+ -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:background .18s ease,transform .18s ease}
+.welcomeClose:hover{background:rgba(255,255,255,.26);transform:scale(1.04)}
+.welcomeClose:focus-visible{outline:3px solid #ffba75;outline-offset:2px}
+.welcomeHiddenNotice{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;width:100%;
+ padding:12px 12px 12px 18px;border-radius:16px;border:1px solid rgba(21,105,78,.19);background:#f5f9f5;color:#163d31;font-size:.94rem}
+.welcomeHiddenNotice span{flex:1 1 220px;min-width:0}
+.welcomeHiddenNotice button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(8,117,83,.35);background:transparent;color:#087553;font-weight:700;cursor:pointer}
+.welcomeHiddenNotice .welcomeNoticeClose{width:40px;padding:0;font-size:1.3rem;line-height:1;border-color:transparent}
+.welcomeHiddenNotice button:focus-visible{outline:3px solid #ffba75;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.welcomeClose{transition:none}.welcomeClose:hover{transform:none}}
+@media(forced-colors:active){.welcomeClose,.welcomeHiddenNotice{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
