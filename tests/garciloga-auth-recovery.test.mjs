@@ -5,6 +5,14 @@ import {spawnSync} from "node:child_process";
 
 const file=(name)=>readFileSync(new URL("../"+name,import.meta.url),"utf8");
 
+test("el formulario distingue contraseñas reutilizadas de enlaces caducados",()=>{
+ const page=file("app/reset-password/page.tsx");
+ assert.match(page,/error\.code === "same_password"/);
+ assert.match(page,/distinta de la anterior/);
+ assert.match(page,/error\.code === "session_not_found"/);
+ assert.doesNotMatch(page,/setMsg\("El enlace puede haber expirado\./);
+});
+
 test("recuperación de Garciloga tiene un único remitente y nunca solicita una sexta cuenta",()=>{
  const auth=file("lib/garciloga-auth-recovery.ts");
  assert.match(auth,/acceso@garciloga\.com/);
