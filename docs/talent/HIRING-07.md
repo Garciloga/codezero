@@ -141,3 +141,7 @@ advisors de seguridad, carreras con dos conexiones Postgres reales, sesiones aut
 de empresa, integración de consumidores y validación contractual humana. No se certifica
 el shell global ni se ejecuta despliegue o build de producción. El workflow aislado
 no utiliza secretos ni bases remotas. Ningún flag se habilitó fuera de tests locales.
+
+CI remoto: el run `41600441067` falló antes de ejecutar pasos (`steps: []`, runner 0).
+La causa no está confirmada; el conector no permite leer sus anotaciones.
+No se presenta como CI aprobado. Evidencia en `reports/talent-hiring/github-actions.txt`.
