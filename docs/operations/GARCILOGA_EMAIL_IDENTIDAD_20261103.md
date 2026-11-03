@@ -68,3 +68,18 @@ Se agregó `scripts/garciloga-auth-email.mjs`, que usa la API oficial de adminis
 - El repositorio aún no tiene un ejecutor verificado con ambos secretos para hacer el PATCH remoto. **No se ha aplicado a QA ni producción**.
 - Los tres workflows iniciales del PR #498 reportaron fallo; no se pudo descargar sus logs con el conector. Deben revisarse antes de certificación.
 - No afirmar que cinco cuentas Zoho existen: solo está definido el esquema de direcciones.
+
+## Alternativa sin acceso de Management API: recuperación vía Garciloga
+Hay una nueva implementación en este PR que **no necesita configurar SMTP en Supabase** para recuperar contraseña:
+- `app/api/auth/recovery/route.ts`: servidor protegido que genera el token de recuperación de Supabase (`auth.admin.generateLink`) y envía un correo de marca Garciloga mediante Resend API.
+- `app/api/auth/recovery/confirm/route.ts`: el enlace abre primero una página de confirmación sin consumir el token por GET; al confirmar mediante POST verifica el token y conduce a `/reset-password`.
+- `lib/garciloga-auth-recovery.ts`: renderizado HTML y texto con `acceso@garciloga.com`; no se crean buzones.
+- `app/(public)/login/page.tsx`: solicita recuperación desde Garciloga, preservando el mecanismo anterior mientras la función esté deshabilitada o sin credenciales.
+- `tests/garciloga-auth-recovery.test.mjs`: comprobaciones de rutas, protección y contenido; requiere ejecución real antes de dar por certificado.
+
+Activación controlada: bandera `GARCILOGA_AUTH_EMAIL_RESEND=1` solo en preview de la rama `chore/garciloga-email-branding-five-mailboxes-20261103`.
+También se añadieron **solo en esa rama** valores no sensibles para QA: URL y clave pública de Supabase QA, origen HTTPS de preview, `CODEZERO_ENVIRONMENT=sandbox`, `CODEZERO_WORKSPACE_SANDBOX=1` y `CODEZERO_SANDBOX_PROJECT_REF` apuntando a QA.
+
+**Bloqueo pendiente de QA**: no se copiaron las variables secretas `RESEND_API_KEY` y `SUPABASE_SECRET_KEY` porque las existentes están restringidas a otras ramas. Deben provisionarse por el administrador en las variables protegidas de Vercel para este preview; no pegarlas en chat ni registrar sus valores. El endpoint responde 503 si no tiene las credenciales, y la UI conserva el mecanismo anterior. La mera presencia de variables públicas no verifica envíos.
+
+Esta alternativa cubre recuperación personalizada. **No sustituye por sí sola** el SMTP o Auth Hook de Supabase para los emails generados directamente por el servicio (como confirmación de registro y cambios de correo). Para cubrir absolutamente todos, sigue siendo necesaria la conexión Resend ↔ Supabase Auth y las plantillas hospedadas (se pueden configurar con la integración oficial de Resend).
