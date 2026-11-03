@@ -10,17 +10,17 @@ type Graph={nodes:Node[];edges:Edge[];months:{month:number;stages:number[]}[];pe
 const COL=190,ROW=78,PAD=24,W=160,H=54,MONTH_STEP=3;
 
 /** Progressive, zoomable view of decisions already made; never renders unvisited futures. */
-export default function CausalGraphView({attemptId,revision}:{attemptId:string;revision:number}){
+export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma-evolution/season'}:{attemptId:string;revision:number;apiPath?:'/api/prisma-evolution/season'|'/api/prisma-evolution/positions-qa'}){
  const [graph,setGraph]=useState<Graph|null>(null),[error,setError]=useState<string|null>(null);
  const [months,setMonths]=useState(MONTH_STEP),[zoom,setZoom]=useState(1),[selected,setSelected]=useState<string|null>(null);
  const scroller=useRef<HTMLDivElement>(null);
 
  useEffect(()=>{let live=true;
-  fetch('/api/prisma-evolution/season?id='+encodeURIComponent(attemptId)+'&view=graph',{cache:'no-store'})
+  fetch(apiPath+'?id='+encodeURIComponent(attemptId)+'&view=graph',{cache:'no-store'})
    .then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error??'SEASON_UNAVAILABLE');return d as Graph;})
    .then(g=>{if(live){setGraph(g);setError(null);}}).catch(e=>{if(live)setError((e as Error).message);});
   return()=>{live=false;};
- },[attemptId,revision]);
+ },[attemptId,revision,apiPath]);
 
  const lastMonth=graph?.months.at(-1)?.month??0;
  const view=useMemo(()=>{
