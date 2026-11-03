@@ -63,6 +63,14 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
+      // Override only these billing paths; keep the global form-action restricted to self.
+      ...["/talent/planes", "/api/talent/billing/checkout"].map(source => ({ source, headers: [{
+        key: "Content-Security-Policy",
+        value: securityHeaders.find(header => header.key === "Content-Security-Policy")!.value.replace(
+          "form-action 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com"
+        ),
+      }] })),
       // Lote 7.1 · the service worker must always revalidate and may only load same-origin code (after the global rule so its CSP wins).
       { source: "/sw.js", headers: [
         { key: "Content-Type", value: "application/javascript; charset=utf-8" },
