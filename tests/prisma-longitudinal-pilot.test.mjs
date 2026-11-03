@@ -83,9 +83,63 @@ test('editorial coverage is honest: 576 target, nothing reviewed or enabled yet'
   const c=editorialCoverage();
   assert.equal(c.target,576);assert.equal(EDITORIAL_TARGET,576);
   assert.equal(Object.values(c.counts).reduce((a,b)=>a+b,0),576);
-  assert.deepEqual(c.counts,{not_authored:477,structure:96,drafted:3,reviewed:0,enabled:0});
+  assert.deepEqual(c.counts,{not_authored:474,structure:95,drafted:7,reviewed:0,enabled:0});
   const am=positionCatalog('account_manager');
   assert.equal(am.length,36);
   assert.deepEqual(am.filter(s=>s.month===1).map(s=>s.status),['drafted','drafted','drafted']);
   assert.ok(positionCatalog('developer').every(s=>s.status!=='drafted'));
+});
+
+import {AM_LONGITUDINAL_ARC} from '../lib/prisma-evolution/longitudinal/account-manager-m02-m03.ts';
+const longArc=AM_LONGITUDINAL_ARC.map(c=>({...c,status:'approved'}));
+async function playLong(order,id='long'){
+  const repo=memoryRepository(),svc=createSeasonService(longArc,repo);
+  let v=await svc.start({attemptId:id,actorId:'u',role:'employee',experience:'practiced'}),seq=0;const seen=[];
+  while(!v.finishedArc&&seq<80){
+    const c=order.map(x=>v.node.choices.find(c=>c.id===x)).find(Boolean)??v.node.choices[0];
+    seen.push(v.chapter.key+':'+v.node.node+':'+c.id);
+    v=await svc.decide(id,'u',v.revision,{requestId:'r'+seq++,node:v.node.node,choice:c.id,reason:'Reviso historial y margen.',confidence:50,assistance:'independent'});
+  }
+  assert.ok(v.finishedArc);
+  return {seen,played:replaySeason(longArc,await repo.load(id))};
+}
+
+test('7 longitudinal chapters compile for all roles in clean and indebted worlds',()=>{
+  assert.deepEqual(AM_LONGITUDINAL_ARC.map(c=>c.order),[1,2,3,4,5,6,7]);
+  const worlds=[EMPTY_WORLD,{...EMPTY_WORLD,flags:['am_price_locked','am_service_overpromised','am_discount_unverified'],
+    hooks:[AM_HOOKS.renewal],relations:{rita:-1,hector:-1}}];
+  for(const ch of AM_LONGITUDINAL_ARC)for(const role of ['employee','team_leader','admin'])for(const world of worlds)
+    validateScenario(compileChapter(ch,{role,experience:'new',world}).scenario);
+});
+
+test('month-1 discount is consumed in month 3: inherited price node appears only for that history',async()=>{
+  const fast=await playLong(['grant-now','deflect','confirm-real','minimize','check-service','phase-plan','keep-price','tiered-price']);
+  const careful=await playLong(['check-margin','propose-nine','confirm-real','margin-checklist','check-service','phase-plan','transparent-terms','prepare-history'],'care');
+  assert.ok(fast.seen.some(s=>s.startsWith('am-y-m03-c1:inherited-price:tiered-price')));
+  assert.ok(!careful.seen.some(s=>s.includes('inherited-price')),'no invented causal link');
+  const w=fast.played.at(-1).worldAfter;
+  assert.ok(!w.hooks.some(h=>h.id==='am-m3-renewal-base'),'month-3 hook resolved');
+  for(const id of ['am-m6-peer-discount','am-m9-service-budget','am-m12-contract-review'])assert.ok(w.hooks.some(h=>h.id===id),id+' still pending');
+  const l=consequenceLedger(fast.played,3);
+  assert.ok(l.entries.some(e=>e.kind==='recovered'&&e.detail==='am-m3-renewal-base'&&e.chapter==='am-y-m03-c1'));
+  assert.ok(l.entries.some(e=>e.kind==='deferred'&&e.detail==='am-m3-renewal-base'&&e.chapter==='am-y-m01-c1'),'origin traced');
+});
+
+test('a month-1 price promise resurfaces in month 2 as a recoverable conflict',async()=>{
+  const r=await playLong(['check-margin','propose-nine','confirm-real','check-service','phase-plan','keep-price','clarify-clause','explain-criteria','acknowledge']);
+  assert.ok(r.seen.includes('am-y-m02-c3:promise-conflict:acknowledge'));
+  assert.ok(!r.played[5].worldAfter.flags.includes('am_price_locked'));
+});
+
+test('long arc random walks never dead-end and replay deterministically',async()=>{
+  let x=11;const rnd=()=>(x=(x*1103515245+12345)%2147483648)/2147483648;
+  for(let s=0;s<25;s++){
+    const repo=memoryRepository(),svc=createSeasonService(longArc,repo),id='rw'+s;
+    let v=await svc.start({attemptId:id,actorId:'u',role:['employee','team_leader','admin'][s%3],experience:'senior'}),seq=0;
+    while(!v.finishedArc&&seq<80){const cs=v.node.choices;const c=cs[Math.floor(rnd()*cs.length)];
+      v=await svc.decide(id,'u',v.revision,{requestId:'r'+seq++,node:v.node.node,choice:c.id,reason:'Decisión aleatoria.',confidence:5,assistance:'guided'});}
+    assert.ok(v.finishedArc);
+    const a=await repo.load(id);
+    assert.deepEqual(replaySeason(longArc,a).map(r=>r.worldAfter),replaySeason(longArc,structuredClone(a)).map(r=>r.worldAfter));
+  }
 });

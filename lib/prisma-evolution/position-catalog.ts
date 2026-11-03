@@ -12,6 +12,7 @@ import type {CareerPositionKey} from '../career-guidance.ts';
 import type {AuthoredChapter} from './narrative/types.ts';
 import {POSITION_TREE_KEYS} from './position-trees.ts';
 import {AM_MONTH_01} from './longitudinal/account-manager-m01.ts';
+import {AM_MONTH_02,AM_MONTH_03_PARTIAL} from './longitudinal/account-manager-m02-m03.ts';
 
 export const MONTHS = 12, CHAPTERS_PER_MONTH = 3;
 export const CHAPTERS_PER_POSITION = MONTHS * CHAPTERS_PER_MONTH;
@@ -20,7 +21,7 @@ export type SlotStatus = 'not_authored'|'structure'|'drafted'|'reviewed'|'enable
 
 /** Hand-authored longitudinal chapters, by position and month. */
 export const LONGITUDINAL: Readonly<Partial<Record<CareerPositionKey, Readonly<Record<number, readonly AuthoredChapter[]>>>>> = Object.freeze({
-  account_manager: {1: AM_MONTH_01},
+  account_manager: {1: AM_MONTH_01, 2: AM_MONTH_02, 3: AM_MONTH_03_PARTIAL},
 });
 /** Human editorial approvals: chapter key → reviewer role + date. Append-only; empty until review happens. */
 export const REVIEWS: Readonly<Record<string, Readonly<{reviewer: string; at: string}>>> = Object.freeze({});

@@ -100,3 +100,10 @@ Un capítulo solo pasa a `reviewed` cuando se registra en `REVIEWS`, y a `enable
 **QA visual** (`npm run test:prisma-position:visual`, con `PRISMA_QA_CHROMIUM=/opt/pw-browsers/chromium` en este entorno): 104/104 PASS. Comprueba que no haya desbordamiento horizontal ni texto cortado, contraste del texto secundario ≥ 4,5:1, nombres accesibles, ninguna etapa bloqueada con contenido y ningún indicador con su clave interna. Corrigió un defecto real: aparecían las claves `portfolio`/`accuracy` sin traducir.
 
 **Seguridad**: el límite de peticiones de la analítica ahora se cuenta por usuario autenticado y no por organización antes de autenticar.
+
+## Fase 6 (incremento 5): continuidad entre meses
+
+- `lib/prisma-evolution/longitudinal/account-manager-m02-m03.ts` añade el mes 2 (implementación, pronóstico y cláusula de precio) y el capítulo 1 del mes 3 (renovación).
+- Aquí se retoma por primera vez el gancho `am-m3-renewal-base` del mes 1. Solo quien concedió el descuento sin verificar ve el nodo del precio heredado. Puede recuperarlo poniendo un precio distinto a las licencias nuevas o repetir el patrón; los ganchos de los meses 6, 9 y 12 siguen pendientes.
+- Una promesa de precio hecha en el mes 1 reaparece en el mes 2 como un conflicto que se puede corregir.
+- Catálogo actualizado: 474 sin escribir + 95 de estructura + 7 redactados + 0 revisados + 0 habilitados = 576. El capítulo 3 del mes 2 sustituye la plantilla que ocupaba ese lugar.
