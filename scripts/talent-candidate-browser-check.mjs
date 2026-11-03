@@ -78,16 +78,6 @@ try {
         return route.fulfill({ json: data });
       const body = route.request().postData() ?? "";
       writes.push(body);
-      if (body.includes('name="operation"\r\n\r\napply'))
-        data.applications = [
-          {
-            id: "app-qa",
-            vacancy_id: data.vacancies[0].vacancy_id,
-            stage: "sourced",
-            created_at: "2026-11-03T10:00:00Z",
-            updated_at: "2026-11-03T10:00:00Z",
-          },
-        ];
       if (body.includes('name="operation"\r\n\r\nconcierge'))
         return route.fulfill({
           json: {
@@ -102,33 +92,12 @@ try {
       return route.fulfill({ json: { ok: true } });
     });
     await page.goto(origin);
-    await page
-      .getByRole("heading", { name: "Tu carrera, con dirección." })
-      .waitFor();
-    await page
-      .getByRole("button", { name: "Oportunidades", exact: true })
-      .click();
-    await page.getByRole("button", { name: "Postularme", exact: true }).click();
-    assert.equal(
-      writes.length,
-      0,
-      "native consent validation prevents an unapproved application",
-    );
-    await page.getByRole("checkbox").nth(0).check();
-    await page.getByRole("checkbox").nth(1).check();
-    await page.getByRole("button", { name: "Postularme", exact: true }).click();
-    await page.getByRole("button", { name: "Ya te postulaste" }).waitFor();
-    assert.equal(writes.length, 1);
-    assert.match(writes[0], /"processing":true/);
-    assert.match(writes[0], /"sharing":true/);
-    await page.screenshot({
-      path: join(evidence, `opportunities-${width}.png`),
-      fullPage: true,
-    });
-    await page
-      .getByRole("button", { name: "Mis postulaciones", exact: true })
-      .click();
-    await page.getByText("Postulación recibida", { exact: true }).waitFor();
+    await page.getByRole("heading", {name:"Tu talento, bajo tu control."}).waitFor();
+    assert.equal(await page.getByRole("button", {name:"Oportunidades",exact:true}).count(),0);
+    assert.equal(await page.getByRole("button", {name:"Postularme",exact:true}).count(),0);
+    await page.getByRole("button", {name:"Mis procesos",exact:true}).click();
+    await page.screenshot({path:join(evidence, `private-processes-${width}.png`),fullPage:true});
+    assert.equal(writes.length,0,"no public job applications can be submitted");
     await page
       .getByRole("button", { name: "Career Concierge", exact: true })
       .click();
@@ -145,8 +114,7 @@ try {
     });
     for (const tab of [
       "Mi perfil",
-      "Oportunidades",
-      "Mis postulaciones",
+      "Mis procesos",
       "Entrevistas y casos",
       "Documentos",
       "Career Concierge",
