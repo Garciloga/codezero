@@ -58,6 +58,7 @@ const nextConfig: NextConfig = {
       { source: "/login", headers: privateHeaders },
       { source: "/reset-password", headers: privateHeaders },
       { source: "/api/:path*", headers: privateApiHeaders },
+      { source: "/talent/:path*", headers: privateHeaders },
       {
         source: "/:path*",
         headers: securityHeaders,
