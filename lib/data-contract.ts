@@ -17,6 +17,10 @@ const RULES:Rule[]=[
  {match:/^codezero_private\.detroid_(attempts|academic_submissions)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^codezero_private\.detroid_chapter_rubrics$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.catalog}},
  {match:/^codezero_private\.laboratory_grants$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.company}},
+ // Centro Global de Comunicados (20261106); classification does not claim they exist in the production snapshot.
+ {match:/^public\.platform_announcements$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.platform_announcement_dismissals$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.account}},
+ {match:/^public\.platform_announcement_audit$/,c:{domain:'operations',pii:'personal',role:'log',retention:'Calendario de retención pendiente de aprobación; auditoría de comunicados'}},
  // F8 tables integrated from Zona; classification does not claim they exist in the production snapshot.
  {match:/^public\.notification_email_preferences$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.account}},
  {match:/^public\.notification_email_templates$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},

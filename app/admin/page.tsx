@@ -137,6 +137,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/demo-links">Enlaces de demo para clientes</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/p0-discounts">Descuentos comerciales</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/backups">Respaldo y recuperación</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/communications">Comunicados</a>}
         <a className="btn" href="/admin/clients">Clientes y núcleo empresarial</a>
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
         {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}

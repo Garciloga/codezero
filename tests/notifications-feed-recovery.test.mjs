@@ -13,7 +13,7 @@ function feed({failed=[],rejected=[],signedIn=true}={}){
   };
   const chain=new Proxy({}, {get(_t,key){if(key==='then')return (resolve,reject)=>result().then(resolve,reject);return (...args)=>{row.filters.push([key,...args]);return chain;};}});return chain;
  }
- const session={user:{id:uid},supabase:{from:table=>query(table,false)}};
+ const session={user:{id:uid},supabase:{from:table=>query(table,false),rpc:name=>query(name,false)}};
  const module=loadTs('lib/notifications-server.ts',{
   './workspace-server':{workspaceUser:async()=>signedIn?session:null},
   './admin':{createAdminSupabase:()=>({from:table=>query(table,true)})},
