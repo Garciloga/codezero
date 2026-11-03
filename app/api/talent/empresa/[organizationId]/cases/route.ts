@@ -28,7 +28,7 @@ export async function GET(req:Request,{params}:Context){
  if(!ctx)return fail('TALENT_FORBIDDEN',403);
  const requestId=new URL(req.url).searchParams.get('requestId');
  if(!isUuid(requestId))return fail('TALENT_INVALID_INPUT');
- const reqRow=await ctx.admin.from('talent_employer_requests').select('id,status,openings,position_title')
+ const reqRow=await ctx.admin.from('talent_employer_requests').select('id,status,openings,position_title,closure_kind,closed_at')
   .eq('id',requestId).eq('organization_id',organizationId).maybeSingle();
  if(reqRow.error)return fail('TALENT_UNAVAILABLE',503);
  if(!reqRow.data)return fail('TALENT_NOT_FOUND',404);
@@ -67,7 +67,7 @@ export async function GET(req:Request,{params}:Context){
     amountCents:Number(x.amount_cents),currency:x.currency,taxCents:x.tax_cents==null?null:Number(x.tax_cents),
     totalCents:x.total_cents==null?null:Number(x.total_cents),
     refundedCents:Number(x.refunded_cents),sentAt:x.sent_at})),
-   requestStatus:reqRow.data.status,positionTitle:reqRow.data.position_title,openings:reqRow.data.openings
+   requestStatus:reqRow.data.status,closureKind:reqRow.data.closure_kind,closedAt:reqRow.data.closed_at,positionTitle:reqRow.data.position_title,openings:reqRow.data.openings
   },{headers:{'Cache-Control':'private, no-store'}});
  }catch{return fail('TALENT_UNAVAILABLE',503);}
 }
