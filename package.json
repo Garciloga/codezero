@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
+    "test:talent:finance": "node --experimental-strip-types --test tests/talent-finance.test.mjs tests/talent-finance-webhook.test.mjs && node --experimental-strip-types scripts/talent-finance-db-check.mjs",
     "lint": "npm run typecheck",
     "smoke": "node scripts/smoke.mjs",
     "audit:curriculum": "node scripts/audit-published-positions.mjs",
