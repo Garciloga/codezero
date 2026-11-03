@@ -48,3 +48,16 @@ test('wide desktop landing expands consistently without touching mobile layout',
  assert.ok(desktopEnhancement);
  assert.doesNotMatch(desktopEnhancement, /max-width:767px|\.g26-mobile-home/);
 });
+
+test('desktop home uses the wider real main container without altering mobile or private shells', () => {
+ const enhancement = css.split('/* Wide desktop follow-up (2026-11-03):')[1];
+ assert.ok(enhancement,'wide desktop override must be present');
+ assert.match(enhancement, /@media screen and \(min-width:1200px\)/);
+ assert.match(enhancement, /\.public-site main\.wrap\.public-home\s*\{[\s\S]*?width:calc\(100% - clamp\(40px,5\.5vw,112px\)\)/);
+ assert.match(enhancement, /\.public-site main\.wrap\.public-home\s*\{[\s\S]*?max-width:1480px/);
+ assert.match(enhancement, /\.public-site main\.wrap\.public-home > \.public-hero\s*\{[\s\S]*?grid-template-columns:minmax\(0,1\.04fr\) minmax\(0,\.96fr\)/);
+ assert.match(enhancement, /@media screen and \(min-width:1400px\)/);
+ assert.match(enhancement, /\.suite-card-grid\s*\{[\s\S]*?grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(enhancement, /\.public-site:has\(\.public-home\) \.public-header \.public-header-inner\.public-header-layout/);
+ assert.doesNotMatch(enhancement, /max-width:767px|\.vivo-content|\.vivo-sidebar|\.g26-mobile-home/);
+});
