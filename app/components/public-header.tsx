@@ -4,6 +4,7 @@ import LanguageSelector from "./localization/language-selector";
 
 import Link from "next/link";
 import AnimatedBrand from "./animated-brand";
+import PublicSuiteMenu from "./public-suite-menu";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -53,7 +54,7 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
   return <LocalizedContent><header className={"public-header"+(isMobileHome?" public-header--orbit-home":"")} data-home-scrolled={isMobileHome && glass ? "true" : undefined}>
     <div className="public-header-inner public-header-layout">
       <Link prefetch={false} className="public-brand g-brand-interactive" href="/" aria-label="Garciloga · Inicio"><AnimatedBrand key={pathname}/></Link>
-      <nav className="public-nav public-desktop-nav" aria-label="Navegación pública">{navigation}</nav>
+      <nav className="public-nav public-desktop-nav suite-public-desktop-nav" aria-label="Navegación pública"><Link prefetch={false} href="/" aria-current={pathname==="/"?"page":undefined}>Inicio</Link><PublicSuiteMenu/><Link prefetch={false} href="/garciloga-talent" aria-current={pathname==="/garciloga-talent"?"page":undefined}>Garciloga Talent</Link></nav>
       <div className="public-auth">{authenticated ? <Link prefetch={false} className="btn" href="/dashboard">Ir a mi panel</Link> : <>
         <Link prefetch={false} href="/login">Entrar</Link><Link prefetch={false} className="btn" href="/login?modo=registro">Empezar gratis</Link>
       </>}</div>
