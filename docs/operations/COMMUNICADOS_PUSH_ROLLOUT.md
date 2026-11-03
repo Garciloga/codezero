@@ -21,5 +21,18 @@ Implementado en rama para pruebas. **No** se ha aplicado la migración ni activa
 6. E2E: en QA, enviar anuncio a un usuario de prueba (y otro excluido), programar uno futuro, reintentar la ejecución del worker, comprobar un único envío FCM en el teléfono autorizado con app cerrada, y verificar que cancelar o quitar opt-in antes del claim elimina el envío. Verificar botón al tocar la notificación, campana y banner, tanto en web como APK.
 7. Documentar evidencia: versión APK, SHA del backend, ID del anuncio, cantidad en cola, estado `sent` sin tokens, trazas de proveedor y captura Android. No registrar tokens en logs.
 
+
+## Configuración Firebase para el APK Android
+
+En GitHub → Garciloga/codezero → Settings → Secrets and variables → Actions:
+- Variable `GARCILOGA_FCM_PROJECT_ID`: ID del proyecto Firebase.
+- Variable `GARCILOGA_FCM_ANDROID_APP_ID`: App ID de Android Firebase.
+- Variable `GARCILOGA_FCM_SENDER_ID`: Sender ID de Cloud Messaging.
+- Secreto `GARCILOGA_FCM_ANDROID_API_KEY`: API key cliente de Firebase (se incorpora al APK; no es una clave de servidor).
+
+El workflow `.github/workflows/android-apk.yml` ya puede componer `fcm.local.properties` durante la compilación de Android y borrarlo antes de publicar el artefacto. Si falta cualquiera de las cuatro configuraciones, el workflow compila una APK sin push y deja advertencia. **Una APK anterior sin FCM no se transforma en compatible al actualizar únicamente la web.** Debe compilarse y distribuirse una APK nueva probada.
+
+Para el backend usa un **service account distinto** en Vercel: `FCM_SERVICE_ACCOUNT_JSON` (solo server-side, no publicarlo en el repo, cliente ni logs). Revisar habilitación de la API Firebase Cloud Messaging HTTP v1 y el flag general `GARCILOGA_MOBILE_PUSH=1`. No habilitar la difusión `GARCILOGA_ANNOUNCEMENT_PUSH` hasta comprobar un envío a una audiencia de QA con consentimiento.
+
 ## Límites
 El worker existente es cada ~5 minutos; un aviso programado no genera push exactamente al segundo de su inicio. Una notificación **ya entregada** por FCM/APNs no se puede retractar. Para los usuarios sin consentimiento, el banner y la campana siguen disponibles al abrir Garciloga.
