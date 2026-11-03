@@ -48,3 +48,23 @@ Proyectos Supabase confirmados:
 - No enviar campañas de marketing desde el mismo flujo transaccional de autenticación.
 - No activar configuraciones hosted mediante cambios locales sin revisión.
 - Estado de activación remota: **PENDIENTE**. La conexión disponible de Supabase en ChatGPT no proporciona una acción de modificación de Auth SMTP/plantillas hosted.
+
+## Sincronizador de Supabase alojado (noviembre 2026)
+Se agregó `scripts/garciloga-auth-email.mjs`, que usa la API oficial de administración de Supabase; no usa la configuración local como sustituto de los ajustes alojados.
+
+- Comprobación local sin enviar mensajes ni modificar proyectos: `node scripts/garciloga-auth-email.mjs --target qa --check`.
+- Aplicación a **QA únicamente**, en un entorno confiable con secretos introducidos directamente en un gestor de secretos: `node scripts/garciloga-auth-email.mjs --target qa --apply`.
+- Variables secretas requeridas en ese entorno: `SUPABASE_ACCESS_TOKEN` (token de la Management API) y `RESEND_API_KEY` (clave con permiso de envío para garciloga.com).
+- No guardar claves en repositorio, PR, archivos de log, tickets ni chat.
+- El script hace GET previo, PATCH y GET posterior; valida remitente, SMTP y seis plantillas sin mostrar credenciales. Esto comprueba configuración, **no** entrega real ni E2E de aceptación/recuperación.
+- Para producción, el script requiere además `GARCILOGA_EMAIL_PRODUCTION_E2E_APPROVED=yes`. Este indicador es una salvaguarda operativa, **no** sustituye evidencia de pruebas.
+- El HTML `invite.html` se conserva para el flujo sandbox `/auth/invite` con `.RedirectTo` y `.TokenHash`; el sincronizador aloja `invite_hosted.html` con `.ConfirmationURL` para evitar interferir con el sandbox.
+- `tests/garciloga-auth-email-config.test.mjs` valida seis plantillas y cinco direcciones, y debe ejecutarse como `node --test tests/garciloga-auth-email-config.test.mjs`.
+
+### Estado real y limitaciones de la sesión
+- Verificado en Resend: garciloga.com, envío habilitado, registros DKIM y SPF verificados.
+- Detectado en Vercel preview: existe una variable `RESEND_API_KEY` protegida; no se extrajo ni se copió su valor.
+- La conexión actual de Supabase permite administrar DB y funciones, pero no modificar Auth SMTP/plantillas hospedadas ni invocar de forma arbitraria su Management API.
+- El repositorio aún no tiene un ejecutor verificado con ambos secretos para hacer el PATCH remoto. **No se ha aplicado a QA ni producción**.
+- Los tres workflows iniciales del PR #498 reportaron fallo; no se pudo descargar sus logs con el conector. Deben revisarse antes de certificación.
+- No afirmar que cinco cuentas Zoho existen: solo está definido el esquema de direcciones.
