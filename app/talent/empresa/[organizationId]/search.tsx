@@ -10,7 +10,7 @@ const statuses:Record<string,string>={requested:'En revisión',quoted:'Cotizaci�
 const lines=(s:string)=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);
 export default function EnterpriseSearch({organizationId,organizationName}:{organizationId:string;organizationName:string}){
  const [rows,setRows]=useState<RequestRow[]>([]);
- const [shortlists,setShortlists]=useState<Record<string,{name:string;skills:string[]}[]>>({});
+ const [shortlists,setShortlists]=useState<Record<string,{name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [search,setSearch]=useState(''),[program,setProgram]=useState(''),[service,setService]=useState<Service>('both');
  const [saved,setSaved]=useState<string|null>(null);
@@ -100,7 +100,15 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
      <p>Estas personas aceptaron expresamente compartir sus habilidades con tu empresa. La disponibilidad puede cambiar si retiran su autorización.</p>
      <ul>{shortlists[r.id].map((candidate,index)=><li key={index}>
       <strong>{candidate.name}</strong><p>{candidate.skills.join(', ')}</p>
-      <p>Para entrevistas, evaluaciones y condiciones de contratación, contacta directamente a Garciloga. No se proporcionan datos personales de contacto.</p>
+      {candidate.evidence.length>0&&<section aria-label="Evidencias revisadas">
+       <h4>Entrevistas y evidencias compartidas con autorización</h4>
+       <ul>{candidate.evidence.map((item,j)=><li key={j}>
+        <strong>{item.title}</strong> · {item.kind==='roleplay'?'Roleplay de práctica':item.kind==='assessment'?'Evaluación':'Entrevista'}
+        <p>{item.summary}</p>
+        {item.source==='talent06'&&<small>Simulación sintética, revisada por una persona; no predice desempeño laboral.</small>}
+       </li>)}</ul>
+      </section>}
+      <p>Para entrevistas, evaluaciones y condiciones de contratación, contacta directamente a Garciloga. No se proporcionan datos personales de contacto. Las recomendaciones no toman decisiones automáticas de contratación.</p>
      </li>)}</ul>
     </section>}
     {r.status==='quoted'&&r.quote_terms&&r.quoted_fee_cents&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
