@@ -35,3 +35,35 @@ test('no se expone una bolsa de trabajo o accion de postularme',async()=>{
  assert.match(sql,/portal_application_insert/);
  assert.match(sql,/talent_private.portal_owns/);
 });
+
+test('solo el propietario ejecuta el headhunting; cliente paga por servicio',async()=>{
+ const [ui,portal,adminPage,adminApi,candidateApi,sourceKinds]=await Promise.all([
+  read('app/talent/empresa/[organizationId]/search.tsx'),
+  read('app/talent/candidate/[organizationId]/portal.tsx'),
+  read('app/admin/talent/sourcing/page.tsx'),
+  read('app/api/admin/talent/sourcing/route.ts'),
+  read('app/api/talent/candidate/[organizationId]/route.ts'),
+  read('lib/talent/network/model.ts'),
+ ]);
+ assert.match(ui,/Contrata headhunting especializado/);
+ assert.match(ui,/Solicitar cotización de headhunting/);
+ assert.match(ui,/Garciloga cotizará el servicio/);
+ assert.doesNotMatch(ui,/CandidateDirectory|directory\/route|perfiles del directorio/);
+ assert.match(adminPage,/staff\.profile\.role!=='owner'/);
+ assert.match(adminApi,/staff\.profile\.role!=='owner'/);
+ assert.doesNotMatch(portal,/talent\/participar|void submit\(e, "enroll"\)/);
+ assert.match(candidateApi,/TALENT_INVITATION_REQUIRED/);
+ assert.doesNotMatch(sourceKinds,/self_opt_in/);
+});
+test('sin rutas de marketplace ni registro voluntario',async()=>{
+ const forbidden=[
+  'app/talent/participar/page.tsx',
+  'app/api/talent/directory/route.ts',
+  'app/api/talent/empresa/[organizationId]/directory/route.ts',
+  'app/talent/empresa/[organizationId]/candidate-directory.tsx',
+  'lib/talent/directory/server.ts',
+  'supabase/manual/20261103_talent_opt_in_directory.sql'
+ ];
+ for(const path of forbidden)
+   await assert.rejects(read(path),{code:'ENOENT'},path+' must not exist');
+});
