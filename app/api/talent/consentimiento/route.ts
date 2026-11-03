@@ -19,7 +19,7 @@ async function verified(token:string){
  if(!email)return {error:'TALENT_FORBIDDEN',status:403} as const;
  const admin=createAdminSupabase();
  const link=await admin.from('talent_employer_candidate_links').select(
-  'id,request_id,candidate_id,consent_status,consent_policy_version,invite_expires_at,consented_at,revoked_at,published_at,evidence_sharing_granted_at,evidence_sharing_revoked_at'
+  'id,request_id,candidate_id,consent_status,consent_policy_version,invite_expires_at,consented_at,consented_by,revoked_at,published_at,evidence_sharing_granted_at,evidence_sharing_revoked_at'
  ).eq('invite_hash',digest(token)).maybeSingle();
  if(link.error)return {error:'TALENT_UNAVAILABLE',status:503} as const;
  if(!link.data)return {error:'TALENT_NOT_FOUND',status:404} as const;
