@@ -36,7 +36,7 @@ test('cliente empresarial solo ve solicitudes de su empresa, owner gestiona en C
  assert.match(api,/\.eq\('organization_id',organizationId\)/);
  assert.match(api,/ctx\.user\.id/);
  assert.match(crm,/staff\.profile\.role!=='owner'/);
- assert.match(crm,/talent_employer_request_events/);
+ assert.match(crm,/talent_employer_candidate_links/);
  assert.match(crm,/status==='quoted'&&quote.length<10/);
  assert.match(crm,/No se pudo guardar/);
  assert.match(nav,/href="\/admin\/crm\/talent"/);
@@ -77,4 +77,43 @@ test('solo propietario ejecuta sourcing, sin portal abierto de candidatos',async
   'app/talent/empresa/[organizationId]/candidate-directory.tsx',
   'lib/talent/directory/server.ts'
  ])await assert.rejects(read(path),{code:'ENOENT'});
+});
+
+test('solo el propietario vincula talento, candidato decide y puede retirar consentimiento',async()=>{
+ const [ownerApi,privateApi,ownerUi,privateUi,sql,triggers]=await Promise.all([
+  read('app/api/admin/crm/talent/candidates/route.ts'),
+  read('app/api/talent/consentimiento/route.ts'),
+  read('app/admin/crm/talent/page.tsx'),
+  read('app/talent/consentimiento/panel.tsx'),
+  read('supabase/manual/20261103_talent_employer_candidate_links.sql'),
+  read('supabase/manual/20261103_talent_employer_transactional_events.sql')
+ ]);
+ assert.match(ownerApi,/staff\.profile\.role!=='owner'/);
+ assert.match(ownerApi,/candidateInviteEligible/);
+ assert.match(ownerApi,/candidateShareEligible/);
+ assert.match(ownerApi,/consent_status','accepted'/);
+ assert.match(privateApi,/email_hash!==contactHash\(email\)/);
+ assert.match(privateApi,/isTrustedBrowserRequest/);
+ assert.match(privateApi,/candidateShareEligible/);
+ assert.match(privateApi,/published_at:null/);
+ assert.match(ownerUi,/Presentar a esta empresa/);
+ assert.match(privateUi,/Retirar consentimiento/);
+ assert.match(sql,/unique \(request_id,candidate_id\)/);
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/revoke all on public.talent_employer_candidate_links from public,anon,authenticated/);
+ assert.match(triggers,/security invoker/);
+ assert.match(triggers,/after insert or update of consent_status,published_at/);
+});
+
+test('empresa recibe solo shortlist publicada con consentimiento verificado al leer',async()=>{
+ const [api,ui]=await Promise.all([
+  read('app/api/talent/empresa/[organizationId]/requests/route.ts'),
+  read('app/talent/empresa/[organizationId]/search.tsx')
+ ]);
+ assert.match(api,/\.eq\('consent_status','accepted'\)/);
+ assert.match(api,/candidateShareEligible\(p as Candidate\)/);
+ assert.match(api,/\.eq\('organization_id',organizationId\)/);
+ assert.match(api,/\.not\('published_at','is',null\)/);
+ assert.match(ui,/shortlists\[r.id\]/);
+ assert.doesNotMatch(ui,/candidate\.email|candidate\.phone|candidateId/);
 });
