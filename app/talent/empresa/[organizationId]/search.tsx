@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
 import type {WorkspaceData} from '../../../../lib/talent/operations/ui-types';
+import CandidateDirectory from './candidate-directory';
 import styles from './search.module.css';
 type Service='evaluation'|'presentation'|'both';
 type Client=WorkspaceData['clients'][number];
@@ -87,6 +88,7 @@ export default function EnterpriseSearch({organizationId,canRequest}:{organizati
     {!loading&&!permitted.length&&<p>Necesitas una cuenta cliente de Talent activa y permisos de operación en CRM. Configúrala en <Link href={'/talent/operaciones/'+organizationId}>Operaciones</Link>.</p>}
    </section>
   </section>
+  <CandidateDirectory organizationId={organizationId} program={program} clientId={client} service={service} canRequest={canRequest}/>
   <section className={styles.footer}><h2>¿Qué sucede después?</h2><ol><li>Un responsable revisa la solicitud y los criterios del puesto oficial.</li><li>Garciloga identifica perfiles participantes y solicita el consentimiento para este proceso.</li><li>Solo se evalúan evidencias autorizadas. Las decisiones finales son humanas.</li><li>La presentación y cualquier oferta pasan por Hiring Room con permisos por empresa, vacante y candidato.</li></ol><div className={styles.links}><Link href={'/talent/'+organizationId+'/assessment'}>Interview OS y evaluaciones</Link><Link href={'/talent/'+organizationId+'/hiring'}>Hiring Room</Link></div></section>
  </main>;
 }
