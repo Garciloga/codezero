@@ -117,3 +117,21 @@ test('empresa recibe solo shortlist publicada con consentimiento verificado al l
  assert.match(ui,/shortlists\[r.id\]/);
  assert.doesNotMatch(ui,/candidate\.email|candidate\.phone|candidateId/);
 });
+
+test('cotización económica explícita sin crear pago Stripe ni calcular IVA en el CRM',async()=>{
+ const [owner,client,api,sql]=await Promise.all([
+  read('app/admin/crm/talent/page.tsx'),
+  read('app/talent/empresa/[organizationId]/search.tsx'),
+  read('app/api/talent/empresa/[organizationId]/requests/route.ts'),
+  read('supabase/manual/20261103_talent_employer_quote_finance.sql')
+ ]);
+ assert.match(owner,/quoted_fee_cents/);
+ assert.match(owner,/quoted_currency/);
+ assert.match(owner,/quoted_fee_model/);
+ assert.match(owner,/Honorarios propuestos \(antes de IVA\)/);
+ assert.match(client,/quoted_fee_cents/);
+ assert.match(client,/antes de impuestos/);
+ assert.match(api,/!quote\.data\.quoted_fee_cents/);
+ assert.match(sql,/check \(quoted_currency is null or quoted_currency in \('MXN','USD'\)\)/);
+ assert.doesNotMatch(owner,/stripe\.checkout\.sessions\.create|createPaymentIntent|stripe\.invoices\.create/);
+});
