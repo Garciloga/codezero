@@ -44,7 +44,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   admin.from('talent_employer_hires').select('id,link_id,offer_id,start_date,guarantee_end_at,status,hired_at').eq('request_id',selected.id).order('hired_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
-  admin.from('talent_employer_service_invoices').select('id,milestone_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
+  admin.from('talent_employer_service_invoices').select('id,milestone_id,invoice_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_service_agreements').select('id,version,position_title,fee_cents,currency,fee_model,terms,status,proposed_at,resolved_at').eq('request_id',selected.id).order('version',{ascending:false}).limit(30)
  ]);
  if([links,people,activities,sessions,feedback,offers,hires,events,fees,invoices,agreements].some(x=>x.error))throw Error('TALENT_OPERATIONS_UNAVAILABLE');
@@ -160,6 +160,8 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    feeModel={selected.quoted_fee_model??'pendiente'} canWork={!!canWork} agreements={agreements.data??[]}/>
   <section className="card" style={flex}><h2>5 · Honorarios, anticipos y pagos por éxito</h2>
    <p>El importe máximo es el aprobado por la empresa. Los hitos permiten distribuir la cotización entre anticipo, avance y contratación. No se genera ningún pago automático ni se usa un IVA fijo.</p>
+   <p><Link href="/api/admin/crm/talent/finance/export?mode=live">Exportar conciliación Stripe LIVE (CSV)</Link> ·
+    <Link href="/api/admin/crm/talent/finance/export?mode=test"> Exportar pruebas Stripe TEST (CSV)</Link></p>
    <p><strong>Total cotizado sin impuestos:</strong> {selected.quoted_fee_cents!=null&&selected.quoted_currency?money(Number(selected.quoted_fee_cents),selected.quoted_currency):'Pendiente'} · <strong>Asignado a hitos:</strong> {money(plannedNet,selected.quoted_currency??'MXN')} · <strong>Restante:</strong> {money(Math.max(0,Number(selected.quoted_fee_cents??0)-plannedNet),selected.quoted_currency??'MXN')}</p>
    {selected.quoted_fee_cents!=null&&canWork&&<form action="/api/admin/crm/talent/finance" method="post" style={{display:'grid',gap:10,maxWidth:670}}>
     <input type="hidden" name="action" value="plan"/><input type="hidden" name="requestId" value={selected.id}/>
@@ -199,6 +201,15 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
         {invoice.tax_cents!=null&&<p>Impuestos calculados por Stripe: {money(Number(invoice.tax_cents),invoice.currency)}</p>}
         {invoice.total_cents!=null&&<p>Total: {money(Number(invoice.total_cents),invoice.currency)}</p>}
         {Number(invoice.refunded_cents)>0&&<p>Reembolsos reportados: {money(Number(invoice.refunded_cents),invoice.currency)}</p>}
+        {billingMode===invoice.mode&&invoice.invoice_id&&
+         ['open','payment_failed','paid','uncollectible'].includes(invoice.state)&&
+         <form method="post" action="/api/admin/crm/talent/finance">
+          <input type="hidden" name="requestId" value={selected.id}/>
+          <input type="hidden" name="milestoneId" value={fee.id}/>
+          <input type="hidden" name="action" value="reconcile"/>
+          <button className="btn secondary">Consultar Stripe y conciliar estado</button>
+          <small>Solo lectura en Stripe. No crea nuevos cobros. Los reembolsos se confirman por webhook firmado.</small>
+         </form>}
         {billingMode===invoice.mode&&['draft','open','payment_failed'].includes(invoice.state)&&<div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
          {invoice.state==='draft'&&<form method="post" action="/api/admin/crm/talent/finance">
           <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="finalize"/>
