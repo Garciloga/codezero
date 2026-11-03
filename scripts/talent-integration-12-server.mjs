@@ -1,4 +1,4 @@
-// Local Next server in one process, avoiding dev CLI worker restart loops in managed runners.
+// Local optimized Next server in one process; requires a successful isolated build.
 process.env.NODE_ENV='production';
 process.env.NEXT_TELEMETRY_DISABLED='1';
 const {startServer}=await import('next/dist/server/lib/start-server.js');

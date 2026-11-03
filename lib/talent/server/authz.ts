@@ -4,7 +4,7 @@ import { createServerSupabase, getServerUser } from "../../supabase-server";
 import { createAdminSupabase } from "../../admin";
 import { isUuid } from "../../workspace-sandbox";
 import {
-  TalentError, TALENT_RPC, TALENT_ROLES, can, isTalentFeatureEnabled, talentErrorFromDb,
+  TalentError, TALENT_RPC, TALENT_ROLES, can, isTalentFeatureEnabled, talentGloballyEnabled, globallyDisabled, talentErrorFromDb,
   type MoveApplicationInput, type MoveApplicationResult, type TalentActorRole, type TalentFlag,
   type TalentPermission, type TalentStaffRole, type Uuid,
 } from "../core/index.ts";
@@ -45,6 +45,8 @@ export const getTalentContext = cache(async (organizationId: string): Promise<Ta
 });
 
 export async function requireTalent(organizationId: string, permission: TalentPermission, flag: TalentFlag = "talent.core"): Promise<TalentContext> {
+  const disabled = globallyDisabled(process.env);
+  if (!talentGloballyEnabled(process.env) || disabled.has("talent.core") || disabled.has(flag)) throw new TalentError("TALENT_DISABLED");
   const ctx = await getTalentContext(organizationId);
   if (!ctx) throw new TalentError("TALENT_FORBIDDEN");
   if (!isTalentFeatureEnabled(flag, process.env, ctx.flags)) throw new TalentError("TALENT_DISABLED");

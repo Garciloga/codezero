@@ -60,7 +60,7 @@ jobs:
       - name: Delivered browser suites independent of Nara
         run: node scripts/talent-integration-12-checks.mjs --browser
       - name: Build isolated Next application for route smoke
-        run: node scripts/localization-sections.mjs && node node_modules/next/dist/bin/next build --webpack
+        run: node scripts/localization-sections.mjs && NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096" node node_modules/next/dist/bin/next build --webpack
         env:
           GARCILOGA_BUILD_CPUS: '2'
           TALENT_ENABLED: '0'

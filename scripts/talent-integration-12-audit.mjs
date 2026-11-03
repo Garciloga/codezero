@@ -1,9 +1,12 @@
-import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
+import {readFileSync, readdirSync, mkdirSync, writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const root = 'docs/talent/integration-12/';
 const registry = JSON.parse(readFileSync(root+'certification-registry.json','utf8'));
 const matrix = JSON.parse(readFileSync(root+'qa-matrix.json','utf8'));
 assert.equal(registry.modules.length,11);
+assert.equal(registry.capabilities.length,30);
+const sources=(dir)=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?sources(dir+'/'+e.name):/\.(ts|tsx)$/.test(e.name)?[readFileSync(dir+'/'+e.name,'utf8')]:[]);
+const talentSource=sources('lib/talent').join('\n');
 assert.equal(new Set(registry.modules.map(m=>m.front)).size,11);
 assert.equal(matrix.roles.length,8);
 assert.equal(matrix.scenarios.length,30);
@@ -17,6 +20,8 @@ for(const c of matrix.cases) {
 }
 for(const m of registry.modules) {
   if(m.pr) assert.match(m.sha,/^[a-f0-9]{40}$/);
+  assert.ok(Array.isArray(m.flags)&&m.flags.length>0,'module flags required: '+m.front);
+  for(const flag of m.flags)assert.ok(talentSource.includes(flag),'missing flag: '+flag);
   for(const id of m.requiredScenarios) assert.ok(matrix.scenarios.some(s=>s.id===id));
   if(m.certified) {
     assert.equal(m.integrated,true);
