@@ -39,7 +39,7 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
  const name=(id:string)=>pool.find(c=>c.id===id)?.display_name??'—';
  return <LocalizedContent><main className="wrap">
   <h1>Sourcing y Talent Network</h1>
-  <p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link></p>
+  <p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/talent/directorio">Solicitudes del directorio</Link></p>
   <p className="muted">Prospección humana con base legal y consentimiento. Sin scraping, sin contacto automático a terceros y sin reutilizar CV o assessment sin consentimiento específico. Toda búsqueda y cambio queda auditado.</p>
   {result&&<p role="status" aria-live="polite">{result==='saved'?'Cambios guardados.':result.startsWith('imported_')?(([c,m,r,s])=>`Importación verificada: ${c} nuevos, ${m} fusionados por contacto consentido, ${r} rechazados, ${s} en lista de supresión.`)(result.split('_').slice(1)):result==='four_eyes'?'La fuente debe aprobarla otra persona del equipo.':result==='invited'?'Invitación creada. Envíala tú mismo; no se envía automáticamente.':result.startsWith('blocked_')?'Acción bloqueada: no hay consentimiento vigente o el estado no lo permite.':'Revisa los datos o tus permisos.'}</p>}
   {invite&&<p className="card" role="note">Enlace de invitación (válido 14 días): <code style={{overflowWrap:'anywhere'}}>{'/talento/invitacion?token='+encodeURIComponent(invite)}</code></p>}
