@@ -58,7 +58,7 @@ export default async function Direccion(){
     <div className="nav">
       <div>
         <span className="pill">Solo propietario · Garciloga</span>
-        <h1>Dirección general</h1><p><Link href="/admin/direccion/facturacion">Facturación, impuestos y suscripciones Stripe</Link></p><p><Link href="/admin/announcements">Centro global de comunicados</Link> · <Link href="/notifications">Notificaciones comerciales</Link></p>
+        <h1>Dirección general</h1>{process.env.GARCILOGA_SUITE_MODULES_ENABLED==='1'&&<p><Link href="/admin/direccion/modulos">Catálogo modular y licencias</Link></p>}<p><Link href="/admin/direccion/facturacion">Facturación, impuestos y suscripciones Stripe</Link></p><p><Link href="/admin/announcements">Centro global de comunicados</Link> · <Link href="/notifications">Notificaciones comerciales</Link></p>
         <p className="muted">CRM y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
       </div>
       <Link className="btn secondary" href="/admin">Administración</Link>

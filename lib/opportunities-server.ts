@@ -1,3 +1,4 @@
+import {suiteModuleAccess} from './suite/modules-server';
 import { createAdminSupabase } from "./admin";
 import { opportunitiesIncluded } from "./opportunity-pricing";
 
@@ -13,5 +14,6 @@ export async function hasOpportunitiesAccess(session: Session) {
   if (opportunitiesIncluded(session.profile)) return true;
   const { data } = await createAdminSupabase().from("account_addons").select("status,paid_until")
     .eq("user_id", session.user.id).eq("addon_key", "opportunities").maybeSingle();
-  return data?.status === "active" && Date.parse(data.paid_until??'') > Date.now();
+  if(data?.status === "active" && Date.parse(data.paid_until??'') > Date.now())return true;
+  return suiteModuleAccess(session.user.id,"opportunities");
 }
