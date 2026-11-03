@@ -86,6 +86,17 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
   await client.reload();
   await expect(client.getByText('Personas presentadas por Garciloga')).toBeVisible();
   await expect(client.getByText('Entrevista estructurada QA')).toHaveCount(0);
+  // Regrant never restores a previously shared report until the owner publishes it again.
+  await person.getByRole('button',{name:'Autorizar resumen de evidencias'}).click();
+  await expect(person.getByText('Autorizado',{exact:true})).toBeVisible();
+  await client.reload();
+  await expect(client.getByText('Entrevista estructurada QA')).toHaveCount(0);
+  await admin.goto('/admin/crm/talent');
+  const restoredCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
+  await restoredCard.getByRole('button',{name:'Compartir resumen autorizado'}).click();
+  await expect(admin.getByText('Resumen compartido.')).toBeVisible();
+  await client.reload();
+  await expect(client.getByText('Entrevista estructurada QA')).toBeVisible();
   const untrusted=await other.request.get('/api/talent/consentimiento?token='+privateToken);
   expect(untrusted.status()).toBe(404);
   await person.getByRole('button',{name:'Retirar consentimiento y ocultar mi perfil'}).click();
