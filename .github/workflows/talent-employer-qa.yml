@@ -23,10 +23,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: talent-employer-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
-  authenticated-e2e:
+  contract:
+    name: Static contract and TypeScript
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -38,8 +42,33 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: node --test tests/talent-employer-first.test.mjs
+  authenticated-e2e:
+    name: Real employer owner candidate outsider journey
+    needs: contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
-      - name: Run authenticated QA E2E with employer owner invited candidate and outsider
+      - name: Require approved isolated QA target
+        env:
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          TALENT_EMPLOYER_E2E_ORG_ID: ${{ vars.TALENT_EMPLOYER_E2E_ORG_ID }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
+        run: |
+          if [ "$TALENT_EMPLOYER_QA_APPROVED" != "1" ] || [ -z "$TALENT_EMPLOYER_QA_BASE_URL" ] || [ -z "$TALENT_EMPLOYER_E2E_ORG_ID" ] || [ -z "$TALENT_EMPLOYER_E2E_CANDIDATE_ID" ]; then
+            echo "::error::BLOCKED: isolated QA E2E target and fixtures are not configured"
+            exit 1
+          fi
+      - name: Run full authenticated privacy and commercial E2E
         env:
           TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
           TALENT_EMPLOYER_PREVIEW_ONLY: '1'
@@ -51,3 +80,8 @@ jobs:
           TALENT_EMPLOYER_E2E_CANDIDATE_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_CANDIDATE_STATE }}
           TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
         run: npx playwright test --config=playwright.talent-employer.config.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: talent-employer-e2e-evidence
+          path: reports/talent-employer-qa/
