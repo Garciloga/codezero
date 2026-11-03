@@ -93,3 +93,35 @@ html[data-design="vivo"] .public-site .public-home{
   color:CanvasText;-webkit-text-fill-color:CanvasText;
  }
 }
+
+/* 2026-11-03: Let the homepage use desktop screens without shrinking into a narrow column.
+   The override is home-only; other public pages and the approved mobile layout stay as-is. */
+@media screen and (min-width:1200px){
+ html[data-design="vivo"] .public-site:has(.public-home){
+  --ancho-publico:1440px;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero{
+  grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+  gap:clamp(28px,3.5vw,56px);
+  padding:clamp(30px,3.1vw,48px);
+  align-items:center;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero h1{
+  font-size:clamp(2.65rem,3.35vw,3.75rem);
+  line-height:1.08;
+  max-width:22ch;
+  margin:14px 0 20px;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero>div>p:not(.public-eyebrow){
+  font-size:clamp(1rem,1.18vw,1.16rem);
+  line-height:1.5;
+  max-width:66ch;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .public-actions{
+  margin-block:20px 10px;
+ }
+ html[data-design="vivo"] .public-site .public-home .public-hero .launch-preview{
+  width:100%;
+  max-width:100%;
+ }
+}
