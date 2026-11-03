@@ -97,6 +97,30 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
       {r.quoted_fee_cents!=null&&<p><strong>Honorarios propuestos:</strong> {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(r.quoted_fee_cents/100)} ({r.quoted_fee_model??'fixed'}; antes de impuestos, no es pago recibido)</p>}
       {r.quote_terms&&<p><strong>Propuesta:</strong> {r.quote_terms}</p>}
       {r.owner_notes&&<p><strong>Notas privadas:</strong> {r.owner_notes}</p>}
+      {process.env.TALENT_EMPLOYER_STRIPE_QA_ENABLED==='1'&&process.env.VERCEL_ENV!=='production'&&
+       ['approved','in_progress','shortlist_ready','completed'].includes(r.status)&&
+       <section className="card" style={{display:'grid',gap:8}}>
+        <h3>Facturación de prueba · Stripe Tax</h3>
+        <p>No se utiliza la llave live, no se generan ingresos reales, no se emite CFDI. Stripe calcula los impuestos al finalizar el borrador.</p>
+        {billing?<div>
+         <p><strong>Estado:</strong> {billing.state} · <strong>Factura Stripe:</strong> {billing.stripe_invoice_id??'Pendiente de creación'}</p>
+         {billing.tax_cents!=null&&<p>Impuestos reportados por Stripe: {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(Number(billing.tax_cents)/100)}</p>}
+         {billing.total_cents!=null&&<p>Total de prueba: {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(Number(billing.total_cents)/100)}</p>}
+         {billing.state==='draft'&&<form action="/api/admin/crm/talent/billing" method="post">
+          <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="action" value="finalize"/>
+          <button className="btn secondary">Finalizar factura Stripe de prueba con impuestos calculados</button>
+         </form>}
+         {billing.state==='preparing'&&<p>Estado en preparación: no reintentar para evitar duplicar una factura; revisar reconciliación QA.</p>}
+        </div>:<form action="/api/admin/crm/talent/billing" method="post" style={{display:'grid',gap:8,maxWidth:590}}>
+         <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="action" value="prepare"/>
+         <label>Correo de facturación de prueba<input type="email" name="billingEmail" required maxLength={200}/></label>
+         <label>Calle y número de facturación<input name="billingLine1" required minLength={5} maxLength={160}/></label>
+         <label>Ciudad<input name="billingCity" required minLength={2} maxLength={90}/></label>
+         <label>Estado<input name="billingState" required minLength={2} maxLength={90}/></label>
+         <label>Código postal de México<input name="billingPostalCode" required pattern="[0-9]{5}" maxLength={5}/></label>
+         <button className="btn secondary">Preparar borrador de factura en Stripe TEST</button>
+        </form>}
+       </section>}
 
       {['in_progress','shortlist_ready'].includes(r.status)&&<section style={{display:'grid',gap:12,marginTop:12}}>
         <h3>Mi búsqueda privada y shortlist</h3>
