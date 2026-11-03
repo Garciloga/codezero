@@ -63,7 +63,7 @@ export async function POST(req:Request){
  if('error' in ctx)return reply({code:ctx.error},ctx.status);
  if(!(await consumeRateLimit('talent-private-consent:'+ctx.user.id,20,3600)).allowed)return reply({code:'RATE_LIMITED'},429);
  const accept=r.decision==='accept',decline=r.decision==='decline';
- if(accept&&(!r.processing||r.sharing!==true||r.policyVersion!==candidatePrivacyVersion))return reply({code:'TALENT_CONSENT_REQUIRED'},400);
+ if(accept&&(r.processing!==true||r.sharing!==true||r.policyVersion!==candidatePrivacyVersion))return reply({code:'TALENT_CONSENT_REQUIRED'},400);
  if(accept&&!candidateShareEligible(ctx.candidate))return reply({code:'TALENT_CONSENT_WITHDRAWN'},409);
  if((accept||decline)&&(ctx.link.consent_status!=='invited'||Date.parse(ctx.link.invite_expires_at)<=Date.now()))
   return reply({code:'TALENT_INVITATION_EXPIRED'},409);
