@@ -1,9 +1,7 @@
 import 'server-only';
-import {workspaceSandboxEnabled} from '../../workspace-sandbox.ts';
 import {workspaceUser} from '../../workspace-server';
 import {personalDetroidSession} from '../../detroid/server';
 import {createAdminSupabase} from '../../admin';
-import {prismaSeasonsEnabled} from '../narrative/server';
 import {createSeasonService} from '../narrative/season-service.ts';
 import {supabaseSeasonRepository} from '../narrative/supabase-season-repository.ts';
 import {replaySeason} from '../narrative/season-runtime.ts';
@@ -14,20 +12,9 @@ import type {ExperienceBand, NarrativeRole, AuthoredChapter} from '../narrative/
 import type {Command} from '../../detroid/engine.ts';
 import {positionChronology} from './chronology.ts';
 import {positionSeason} from './registry.ts';
+import {prismaPositionQaEnabled} from './position-qa-flag.ts';
 
-const QA_REF = 'lfbviwinvgcydgcpfezp';
 const PREFIX = 'pz_';
-
-/**
- * Separate, explicit QA gate. It CANNOT run in production, even if an
- * administrator sets CODEZERO_PRISMA_POSITIONS_QA accidentally there.
- */
-export function prismaPositionQaEnabled(env: Record<string,string|undefined> = process.env) {
-  return env.CODEZERO_PRISMA_POSITIONS_QA === '1' &&
-    env.CODEZERO_SANDBOX_PROJECT_REF === QA_REF &&
-    workspaceSandboxEnabled(env) &&
-    prismaSeasonsEnabled(env);
-}
 
 function knownPosition(value: unknown): value is CareerPositionKey {
   return typeof value === 'string' && (POSITION_TREE_KEYS as readonly string[]).includes(value);
