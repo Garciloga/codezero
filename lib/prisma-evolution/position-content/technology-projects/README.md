@@ -49,7 +49,7 @@ La capacidad inicial baja y el riesgo inicial sube con el nivel. Los deltas esca
 - **DRAFT**: requiere revisión profesional por puesto, traducción, QA editorial, autorización server-side de `positionKey`, RLS y UI antes de publicar.
 - El ritmo de siembra/eco comparte una plantilla base (`F3_SCHEDULE`), ajustada por capítulo donde el sentido profesional lo exigía; los textos de nodos genéricos (eco, dividendo, conflicto, estrategia) se parametrizan con el contenido del puesto.
 - Los hilos sembrados en el trimestre final (órdenes ≥ 31) pueden quedar como compromisos pendientes para la temporada siguiente (p. ej. PM 33 C y 35 D).
-- Un intento guardado que terminó el arco de 6 etapas no abre automáticamente el capítulo 7 con `createSeasonService` (el servicio compartido solo abre el siguiente capítulo al terminar uno). Continuarlo requiere una operación server-side que no se implementó para no modificar el motor compartido. Su replay sí es idéntico.
+- Un intento guardado que terminó el arco de 6 etapas se continúa con `continueIntoF3` (solo servidor, tras autorizar al dueño): agrega la corrida del capítulo 7 sin tocar las existentes; luego el servicio compartido sigue normalmente. Probado hasta el capítulo 36.
 - En el calendario de 36 capítulos el ejemplo del Developer ocurre en los meses 3, 3, 5, 7, 10 y 12 (las etapas originales ocupan los meses 1–2).
 
 ## Inventario de capítulos

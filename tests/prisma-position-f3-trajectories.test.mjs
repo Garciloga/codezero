@@ -4,7 +4,7 @@ import {replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts'
 import {createSeasonService,memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {projectCausalGraph,graphWindow} from '../lib/prisma-evolution/causal-graph.ts';
 import {positionArc} from '../lib/prisma-evolution/position-trees.ts';
-import {F3_POSITIONS,f3LearningProjection} from '../lib/prisma-evolution/position-content/technology-projects/index.ts';
+import {F3_POSITIONS,f3LearningProjection,continueIntoF3} from '../lib/prisma-evolution/position-content/technology-projects/index.ts';
 import {simulate,visited,approved} from './prisma-position-f3-harness.mjs';
 
 test('all six positions finish 36 chapters under three different policies (no dead ends)', async () => {
@@ -90,6 +90,17 @@ test('compatibility: attempts stored against the PR #432 six-stage arc replay un
   const view = await svc2.view('legacy', 'o');
   assert.equal(view.chapter.order, 6);
   assert.equal(view.chapter.of, 36);
+  // Server-side continuation appends run 7 without touching stored runs, then the shared service plays on.
+  const cont = continueIntoF3('project_manager', legacy, arc);
+  assert.deepEqual(cont.runs.slice(0, 6), legacy.runs);
+  await repo.save({...cont, revision: legacy.revision + 1}, legacy.revision);
+  let v2 = await svc2.view('legacy', 'o'); let m = 0;
+  assert.equal(v2.chapter.order, 7);
+  while (!v2.finishedArc) v2 = await svc2.decide('legacy', 'o', v2.revision, {requestId: 'k' + m++, node: v2.node.node, choice: v2.node.choices[0].id, reason: 'Continuación del intento histórico.', confidence: 50, assistance: 'independent'});
+  const full = replaySeason(arc, await repo.load('legacy'));
+  assert.equal(full.length, 36);
+  assert.ok(full[6].state.events.some(e => e.node === 'echo' || e.node === 'dividend'), 'stage debts reach chapter 7');
+  assert.throws(() => continueIntoF3('project_manager', {...legacy, runs: []}), /NOTHING_TO_CONTINUE|CHAPTER/);
 });
 
 test('large graph performance: six full arcs project and window within budget', async () => {

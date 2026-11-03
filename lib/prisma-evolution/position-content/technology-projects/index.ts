@@ -9,7 +9,8 @@
 import {positionArc} from '../../position-trees.ts';
 import {projectCausalGraph} from '../../causal-graph.ts';
 import type {AuthoredChapter} from '../../narrative/types.ts';
-import type {ReplayedChapter} from '../../narrative/season-runtime.ts';
+import {replaySeason,type ReplayedChapter,type SeasonAttempt} from '../../narrative/season-runtime.ts';
+import {compileChapter} from '../../narrative/compiler.ts';
 import {F3_FIRST_ORDER,F3_LAST_ORDER,F3_SCHEDULE,buildChapter,levelOf,monthOf,threadFlag,watchFlag} from './builder.ts';
 import type {PositionProfile} from './types.ts';
 import {DEVELOPER} from './developer.ts';
@@ -103,4 +104,17 @@ export function f3AggregateProjection(organizationId: string, rows: readonly Sco
       averageComplexityExposure: avg(r => r.complexityExposure), averageConsequencesResolved: avg(r => r.consequencesResolved),
       averagePartialRecoveries: avg(r => r.partialRecoveries), basis: 'fictional_simulation' as const, comparisonIsNotRanking: true, notJobPerformance: true}];
   });
+}
+
+/**
+ * Server-only migration step: an attempt that finished the six PR #432 stages has no
+ * open run for chapter 7. Returns a NEW attempt with that run appended (existing runs
+ * and commands untouched). Caller must authorize the owner and persist with revision checks.
+ */
+export function continueIntoF3<A extends SeasonAttempt>(position: F3Position, attempt: A, arc: readonly AuthoredChapter[] = f3Arc(position)): A {
+  const played = replaySeason(arc, attempt);
+  if (played.length === 0 || played.length >= arc.length || !played.at(-1)!.state.finished) throw new Error('NOTHING_TO_CONTINUE');
+  const next = arc[played.length];
+  const compiled = compileChapter(next, {role: attempt.role, experience: attempt.experience, world: played.at(-1)!.worldAfter});
+  return {...attempt, runs: [...attempt.runs, {chapterKey: next.key, scenarioId: compiled.scenario.id, version: compiled.scenario.version, commands: []}]};
 }
