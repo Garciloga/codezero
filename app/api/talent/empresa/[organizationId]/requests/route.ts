@@ -35,7 +35,7 @@ export async function GET(_req:Request,{params}:Context){
   .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
  const requests=data??[],active=requests.filter(x=>['in_progress','shortlist_ready','completed'].includes(x.status));
- const shortlists:Record<string,{name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>={};
+ const shortlists:Record<string,{linkId:string;name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>={};
  if(active.length){
   const ids=active.map(x=>x.id);
   const links=await ctx.admin.from('talent_employer_candidate_links')
@@ -65,7 +65,7 @@ export async function GET(_req:Request,{params}:Context){
     const person=allowed.get(link.candidate_id);
     if(!person)continue;
     (shortlists[link.request_id]??=[]).push({
-     name:person.display_name,skills:(person.skills??[]).slice(0,20),
+     linkId:link.id,name:person.display_name,skills:(person.skills??[]).slice(0,20),
      evidence:evidenceByLink.get(link.id)??[]
     });
    }
