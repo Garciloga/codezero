@@ -16,9 +16,7 @@ export function translationGate(file,env=process.env){
   'app/components/enterprise/draft-decision-review.tsx',
   'app/admin/curriculum/drafts/next-20261011/page.tsx',
   'app/admin/curriculum/drafts/professional-needs-20261011/page.tsx'
- ].includes(file)
-  // Prisma position trees (PR #432) and F3 extended chapters: DRAFT, unrouted, ES-only editorial source.
-  ||file==='lib/prisma-evolution/position-trees.ts'||file.startsWith('lib/prisma-evolution/position-content/');
+ ].includes(file);
  // Operations release (CRM, Excel import, licenses, retention, evaluation reports, closed beta)
  // ships behind GARCILOGA_OPERATIONS_ENABLED / GARCILOGA_CLOSED_BETA in Spanish only. Translate
  // before enabling for non-Spanish customers; until then report missing EN/PT/FR as warnings.
