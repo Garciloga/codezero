@@ -6,6 +6,7 @@ import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {candidateInviteEligible,candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
+import NativeEvidencePicker from './evidence-picker';
 import type {Candidate} from '../../../../lib/talent/network/model.ts';
 export const dynamic='force-dynamic';
 export const metadata={robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -132,15 +133,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
             <input name="requestId" type="hidden" value={r.id}/>
             <input name="linkId" type="hidden" value={link.id}/>
             <input name="action" type="hidden" value="record"/>
-            <label>Etapa<select name="kind"><option value="interview">Entrevista</option><option value="assessment">Evaluación</option><option value="roleplay">Roleplay</option></select></label>
-            <label>Origen<select name="source" defaultValue="manual">
-              <option value="manual">Observación humana de Garciloga</option>
-              <option value="talent_interview">Entrevista completada en Talent</option>
-              <option value="talent05">Evaluación oficial Talent05, validación humana</option>
-              <option value="talent06">Roleplay Talent06 revisado</option>
-            </select></label>
-            <label>Aplicación Talent (para fuentes nativas)<input name="applicationId" placeholder="UUID, opcional si es manual" maxLength={36}/></label>
-            <label>ID de evidencia nativa (para fuentes nativas)<input name="sourceId" placeholder="UUID, opcional si es manual" maxLength={36}/></label>
+            <NativeEvidencePicker requestId={r.id} linkId={link.id}/>
             <label>Título<input name="title" required minLength={3} maxLength={180} placeholder="Entrevista por competencias"/></label>
             <label>Síntesis profesional revisada<textarea name="summary" required minLength={12} maxLength={2400} rows={3} placeholder="Habilidades observables y conclusiones; nunca datos sensibles"/></label>
             <button className="btn secondary">Registrar evidencia privada</button>
