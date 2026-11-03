@@ -1,7 +1,8 @@
 import {privateJson} from '../../../../lib/detroid/http';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
-import {prismaPositionQaEnabled,prismaPositionQaSession} from '../../../../lib/prisma-evolution/position-content/qa-server';
+import {prismaPositionQaSession} from '../../../../lib/prisma-evolution/position-content/qa-server';
+import {prismaPositionQaEnabled} from '../../../../lib/prisma-evolution/position-content/position-qa-flag';
 import {decodePositionWrite} from '../../../../lib/prisma-evolution/position-content/position-http';
 import {seasonId,seasonFailureStatus} from '../../../../lib/prisma-evolution/narrative/http';
 
