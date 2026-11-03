@@ -1,7 +1,12 @@
-import test from 'node:test';
+import test, {after} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {TalentNetwork,verifyImport,validateSource,grantConsent,hasConsent,searchTalent,passiveRadar,rediscover,verifyAudit,planOutreach,dueReminders,acceptReferral,inviteToApply,acceptInvitation,expiringConsents,contactHash} from '../lib/talent/network/index.ts';
+// Synthetic contacts must use a fixture key even when prebuild runs in production mode.
+// Never depend on, or change, the deployed application's contact pepper.
+const previousPepper=process.env.TALENT_CONTACT_PEPPER;
+process.env.TALENT_CONTACT_PEPPER='qa-only-network-unit-fixture-pepper-2026';
+after(()=>{if(previousPepper===undefined)delete process.env.TALENT_CONTACT_PEPPER;else process.env.TALENT_CONTACT_PEPPER=previousPepper;});
 const now=new Date('2026-11-03T12:00:00Z');
 let n=0;const id=()=>'c'+(++n);
 const src={id:'s1',kind:'authorized_list',name:'Feria CDMX',origin:'event_signup',legal_basis:'consent',evidence:'Formulario firmado feria 2026',owner:'u1',approved:true,expires_at:'2027-11-01T00:00:00Z'};
