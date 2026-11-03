@@ -1,0 +1,10 @@
+.main{max-width:1160px;margin:auto;padding:clamp(16px,4vw,48px);line-height:1.6}
+.main header,.main section{margin-bottom:24px;padding:clamp(16px,3vw,28px);border:1px solid currentColor;border-radius:16px;scroll-margin-top:80px}
+.main h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1}.main h2{font-size:1.55rem}
+.main nav{display:flex;flex-wrap:wrap;gap:16px}.main a{text-decoration:underline;text-underline-offset:4px}
+.form{display:grid;gap:14px;max-width:640px;margin:20px 0}.form label{display:grid;gap:6px}.form fieldset label{display:flex;align-items:flex-start;margin:14px 0;gap:12px}
+.form input:not([type=checkbox]),.form select,.form textarea{font:inherit;max-width:100%;min-width:0;padding:10px;border:1px solid currentColor;border-radius:6px;background:Canvas;color:CanvasText}
+.form button{font:inherit;min-height:44px;padding:10px 20px;cursor:pointer}.form textarea{min-height:100px}.main summary{cursor:pointer;padding:12px 0}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:20px}.phases article{padding:16px;border:1px solid currentColor;border-radius:10px;min-width:0}
+.scroll{overflow:auto}.main table{border-collapse:collapse;width:100%}.main th,.main td{text-align:left;padding:10px;border-bottom:1px solid currentColor}
+.main :focus-visible{outline:3px solid currentColor;outline-offset:4px}.main input[type=checkbox]{min-width:20px;min-height:20px}
