@@ -3,67 +3,78 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import published from '../lib/position-curricula/published.json' with {type:'json'};
 const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
-test('empresa usa catalogo canonico, permisos CRM y creacion draft existente',async()=>{
- const [page,ui,operations]=await Promise.all([
+
+test('empresa compra servicio desde catálogo sin permisos de reclutamiento',async()=>{
+ const [landing,page,ui,access,api]=await Promise.all([
+  read('app/talent/empresa/page.tsx'),
   read('app/talent/empresa/[organizationId]/page.tsx'),
   read('app/talent/empresa/[organizationId]/search.tsx'),
-  read('lib/talent/operations/commands.ts'),
+  read('lib/talent/employer-requests.ts'),
+  read('app/api/talent/empresa/[organizationId]/requests/route.ts'),
  ]);
- assert.ok(published.length>0,'el catálogo publicado debe tener posiciones');
- assert.match(page,/requireTalent\(organizationId,'vacancies.read','talent.pipeline'\)/);
+ assert.ok(published.length>0,'catálogo debe tener posiciones');
+ assert.match(landing,/organization_memberships/);
+ assert.match(access,/new Set\(\['owner','admin'\]\)/);
+ assert.match(access,/profiles/);
+ assert.match(page,/employerAccess\(organizationId\)/);
  assert.match(ui,/position-curricula\/published.json/);
- assert.match(ui,/can_operate/);
- assert.match(ui,/action:'vacancy'/);
- assert.match(ui,/operation:'create'/);
- assert.match(ui,/program_key:program/);
- assert.match(operations,/published.some\(row=>row.key===program_key\)/);
- assert.doesNotMatch(ui,/talent_candidate_apply_v1|candidate_id/);
+ assert.match(ui,/Solicitar cotización/);
+ assert.match(api,/talent_employer_requests/);
+ assert.match(api,/published\.find\(p=>p.key===r.positionKey\)/);
+ assert.match(api,/isTrustedBrowserRequest/);
+ assert.match(api,/consumeRateLimit/);
+ assert.match(api,/fingerprint/);
+ for(const source of [landing,page,ui,api])assert.doesNotMatch(source,/requireTalent\(|CandidateDirectory|talent_candidate_apply_v1|operation:'create'|can_operate/);
 });
-test('no se expone una bolsa de trabajo o accion de postularme',async()=>{
- const [ui,route,service,sql]=await Promise.all([
+
+test('cliente empresarial solo ve solicitudes de su empresa, owner gestiona en CRM',async()=>{
+ const [api,crm,nav]=await Promise.all([
+  read('app/api/talent/empresa/[organizationId]/requests/route.ts'),
+  read('app/admin/crm/talent/page.tsx'),
+  read('app/admin/crm/page.tsx'),
+ ]);
+ assert.match(api,/\.eq\('organization_id',organizationId\)/);
+ assert.match(api,/ctx\.user\.id/);
+ assert.match(crm,/staff\.profile\.role!=='owner'/);
+ assert.match(crm,/talent_employer_request_events/);
+ assert.match(crm,/status==='quoted'&&quote.length<10/);
+ assert.match(crm,/No se pudo guardar/);
+ assert.match(nav,/href="\/admin\/crm\/talent"/);
+});
+
+test('RLS deniega Data API directa y consentimiento independiente de bolsa',async()=>{
+ const [sql,ui,route,shutdown]=await Promise.all([
+  read('supabase/manual/20261103_talent_employer_requests_v1.sql'),
   read('app/talent/candidate/[organizationId]/portal.tsx'),
   read('app/api/talent/candidate/[organizationId]/route.ts'),
-  read('lib/talent/candidate/server.ts'),
   read('supabase/manual/20261103_talent_job_board_shutdown.sql'),
  ]);
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/revoke all on public.talent_employer_requests from public,anon,authenticated/);
+ assert.match(sql,/request_key uuid not null/);
+ assert.match(sql,/unique \(organization_id, requested_by, request_key\)/);
  assert.doesNotMatch(ui,/Buscar vacantes|Postularme|tab === "Oportunidades"/);
  assert.match(ui,/Mis procesos/);
  assert.match(route,/TALENT_JOB_BOARD_REMOVED/);
- assert.doesNotMatch(route,/talent_candidate_apply_v1/);
- assert.match(service,/applications.map\(a => a.vacancy_id\)/);
- assert.match(sql,/revoke all on function public.talent_candidate_apply_v1/);
- assert.match(sql,/portal_application_insert/);
- assert.match(sql,/talent_private.portal_owns/);
+ assert.match(route,/TALENT_INVITATION_REQUIRED/);
+ assert.match(shutdown,/revoke all on function public.talent_candidate_apply_v1/);
 });
 
-test('solo el propietario ejecuta el headhunting; cliente paga por servicio',async()=>{
- const [ui,portal,adminPage,adminApi,candidateApi,sourceKinds]=await Promise.all([
-  read('app/talent/empresa/[organizationId]/search.tsx'),
-  read('app/talent/candidate/[organizationId]/portal.tsx'),
+test('solo propietario ejecuta sourcing, sin portal abierto de candidatos',async()=>{
+ const [ownerPage,ownerApi,portal,network]=await Promise.all([
   read('app/admin/talent/sourcing/page.tsx'),
   read('app/api/admin/talent/sourcing/route.ts'),
-  read('app/api/talent/candidate/[organizationId]/route.ts'),
+  read('app/talent/candidate/[organizationId]/portal.tsx'),
   read('lib/talent/network/model.ts'),
  ]);
- assert.match(ui,/Contrata headhunting especializado/);
- assert.match(ui,/Solicitar cotización de headhunting/);
- assert.match(ui,/Garciloga cotizará el servicio/);
- assert.doesNotMatch(ui,/CandidateDirectory|directory\/route|perfiles del directorio/);
- assert.match(adminPage,/staff\.profile\.role!=='owner'/);
- assert.match(adminApi,/staff\.profile\.role!=='owner'/);
+ assert.match(ownerPage,/staff\.profile\.role!=='owner'/);
+ assert.match(ownerApi,/staff\.profile\.role!=='owner'/);
  assert.doesNotMatch(portal,/talent\/participar|void submit\(e, "enroll"\)/);
- assert.match(candidateApi,/TALENT_INVITATION_REQUIRED/);
- assert.doesNotMatch(sourceKinds,/self_opt_in/);
-});
-test('sin rutas de marketplace ni registro voluntario',async()=>{
- const forbidden=[
-  'app/talent/participar/page.tsx',
-  'app/api/talent/directory/route.ts',
+ assert.doesNotMatch(network,/self_opt_in/);
+ for(const path of [
+  'app/talent/participar/page.tsx','app/api/talent/directory/route.ts',
   'app/api/talent/empresa/[organizationId]/directory/route.ts',
   'app/talent/empresa/[organizationId]/candidate-directory.tsx',
-  'lib/talent/directory/server.ts',
-  'supabase/manual/20261103_talent_opt_in_directory.sql'
- ];
- for(const path of forbidden)
-   await assert.rejects(read(path),{code:'ENOENT'},path+' must not exist');
+  'lib/talent/directory/server.ts'
+ ])await assert.rejects(read(path),{code:'ENOENT'});
 });
