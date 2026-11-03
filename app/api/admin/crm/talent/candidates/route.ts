@@ -44,10 +44,6 @@ export async function POST(req:Request){
    consent_status:'invited',consent_policy_version:candidatePrivacyVersion,changed_by:staff.user.id
   }).select('id').single();
   if(inserted.error)return error(inserted.error.code==='23505'?'TALENT_ALREADY_INVITED':'TALENT_UNAVAILABLE',inserted.error.code==='23505'?409:503);
-  const audit=await admin.from('talent_employer_candidate_events').insert({
-   link_id:inserted.data.id,actor_id:staff.user.id,action:'invite',policy_version:candidatePrivacyVersion
-  });
-  if(audit.error)return back('audit_failed');
   return back('invited',{invite:token});
  }
  const link=await admin.from('talent_employer_candidate_links').select('id,candidate_id,consent_status,published_at')
@@ -68,9 +64,5 @@ export async function POST(req:Request){
  .select('id').maybeSingle();
  if(changed.error)return error('TALENT_UNAVAILABLE',503);
  if(!changed.data)return error('TALENT_INVALID_TRANSITION',409);
- const audit=await admin.from('talent_employer_candidate_events').insert({
-  link_id:linkId,actor_id:staff.user.id,action:action as 'publish'|'unpublish',policy_version:candidatePrivacyVersion
- });
- if(audit.error)return back('audit_failed');
  return back(action==='publish'?'published':'unpublished');
 }
