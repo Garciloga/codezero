@@ -10,13 +10,14 @@ const statuses:Record<string,string>={requested:'En revisión',quoted:'Cotizaci�
 const lines=(s:string)=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);
 export default function EnterpriseSearch({organizationId,organizationName}:{organizationId:string;organizationName:string}){
  const [rows,setRows]=useState<RequestRow[]>([]);
+ const [shortlists,setShortlists]=useState<Record<string,{name:string;skills:string[]}[]>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [search,setSearch]=useState(''),[program,setProgram]=useState(''),[service,setService]=useState<Service>('both');
  const [saved,setSaved]=useState<string|null>(null);
  const last=useRef<{fingerprint:string;key:string}|null>(null);
  const endpoint='/api/talent/empresa/'+organizationId+'/requests';
  useEffect(()=>{let active=true;
-  fetch(endpoint,{cache:'no-store'}).then(async response=>{const result=await response.json();if(!response.ok)throw Error(result.code??'UNAVAILABLE');if(active)setRows(result.requests??[]);})
+  fetch(endpoint,{cache:'no-store'}).then(async response=>{const result=await response.json();if(!response.ok)throw Error(result.code??'UNAVAILABLE');if(active){setRows(result.requests??[]);setShortlists(result.shortlists??{});}})
    .catch(()=>{if(active)setError('No se pudo cargar el historial de solicitudes. Puede faltar la migración de Talent para empresas.');})
    .finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;};
@@ -93,6 +94,14 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
   <section className={styles.footer}><h2>Mis solicitudes empresariales</h2>
    {loading?<p role="status">Consultando tu historial…</p>:!rows.length?<p>No hay solicitudes registradas todavía.</p>:
    <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}
+    {(shortlists[r.id]?.length??0)>0&&<section className={styles.confirm}>
+     <h3>Personas presentadas por Garciloga</h3>
+     <p>Estas personas aceptaron expresamente compartir sus habilidades con tu empresa. La disponibilidad puede cambiar si retiran su autorización.</p>
+     <ul>{shortlists[r.id].map((candidate,index)=><li key={index}>
+      <strong>{candidate.name}</strong><p>{candidate.skills.join(', ')}</p>
+      <p>Para entrevistas, evaluaciones y condiciones de contratación, contacta directamente a Garciloga. No se proporcionan datos personales de contacto.</p>
+     </li>)}</ul>
+    </section>}
     {r.status==='quoted'&&r.quote_terms&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
       <label><input type="checkbox" required/> He leído y acepto expresamente la propuesta comercial y sus condiciones.</label>
       <button type="submit" disabled={busy} className={styles.primary}>Aceptar propuesta comercial</button>
