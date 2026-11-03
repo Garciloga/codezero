@@ -11,7 +11,6 @@ import {
   latestPreferences,
   CONNECTIONS,
 } from "../../../../../lib/talent/candidate/model";
-import { createAdminSupabase } from "../../../../../lib/admin";
 import { boundedForm } from "../../../../../lib/bounded-form";
 import { isUuid } from "../../../../../lib/workspace-sandbox";
 import { consumeRateLimit } from "../../../../../lib/rate-limit";
@@ -107,16 +106,9 @@ export async function POST(req: Request, context: RouteContext) {
     if (!input || typeof input !== "object" || Array.isArray(input))
       throw new Error("TALENT_INVALID_INPUT");
     if (op === "enroll") {
-      const { error } = await createAdminSupabase().rpc(
-        "talent_candidate_enroll_v1",
-        {
-          p_org: ctx.organizationId,
-          p_user: ctx.user.id,
-          p_name: text(input.full_name, 160, 1),
-        },
-      );
-      checked(error);
-      return json({ ok: true });
+      // El registro espontáneo del candidato no forma parte del headhunting.
+      // El alta legítima se realiza únicamente al aceptar una invitación privada Talent.
+      return json({ error: "TALENT_INVITATION_REQUIRED" }, 410);
     }
     if (!ctx.profile) return json({ error: "TALENT_FORBIDDEN" }, 403);
     const own = {
