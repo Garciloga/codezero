@@ -1,7 +1,7 @@
 /** TALENT-03 · Sourcing, Talent Network y alianzas: tipos y catálogos compartidos. */
 export const SOURCE_KINDS=['application','referral','event','alumni','partner','authorized_list','manual_human','rediscovery'] as const;
 export type SourceKind=typeof SOURCE_KINDS[number];
-export const SOURCE_LABELS:Record<SourceKind,string>={application:'Postulación directa',referral:'Referido',event:'Evento o feria',alumni:'Alumni',partner:'Talent Partner',authorized_list:'Lista autorizada',manual_human:'Prospección humana',rediscovery:'Talent Rediscovery'};
+export const SOURCE_LABELS:Record<SourceKind,string>={application:'Origen histórico privado',referral:'Referido',event:'Evento o feria',alumni:'Alumni',partner:'Talent Partner',authorized_list:'Lista autorizada',manual_human:'Prospección humana',rediscovery:'Talent Rediscovery'};
 /** Orígenes nunca aceptados: scraping, compra de bases, extracción automática de perfiles. */
 export const FORBIDDEN_ORIGINS=['scraping','scraped','crawler','purchased_list','bought_database','auto_extract','harvested'] as const;
 export const LEGAL_BASES=['consent','pre_contract','legitimate_interest_reviewed'] as const;
