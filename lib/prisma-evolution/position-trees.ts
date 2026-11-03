@@ -13,6 +13,7 @@ import {POSITION_WEIGHTS, type CareerPositionKey} from '../career-guidance.ts';
 import type {AuthoredChapter, AuthoredChoice, AuthoredNode, Domain, FutureHook} from './narrative/types.ts';
 import type {ReplayedChapter} from './narrative/season-runtime.ts';
 import {projectCausalGraph} from './causal-graph.ts';
+import {DIFFICULTY_LEVELS,LONG_SHADOW_MONTHS,positionProfile,type DifficultyLevel} from './position-profiles.ts';
 
 export const POSITION_TREE_VERSION = 1;
 export const POSITION_TREE_STAGES = 6;
@@ -83,15 +84,25 @@ function hook(position: CareerPositionKey, stage: number): FutureHook {
   return {id: position + '_audit_' + stage, month: Math.min(12,stage+2),
     summary:T('Una decisión anterior de ' + BRIEFS[position].name + ' vuelve a requerir explicaciones.')};
 }
+/** Month-1 shortcut planted as one flag with four hooks in months 3/6/9/12. */
+export function longShadowFlag(position: CareerPositionKey) { return position + '_long_shadow'; }
+export function longShadowHooks(position: CareerPositionKey): FutureHook[] {
+  const p = positionProfile(position);
+  return LONG_SHADOW_MONTHS.map((month,i)=>({id:position+'_shadow_m'+month,month,
+    summary:T('Consecuencia de «' + p.longShadow.origin + '»: ' + p.longShadow.echoes[i] + '.')}));
+}
 function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
-  const b = BRIEFS[position], topic = b.dilemmas[stage-1];
+  const b = BRIEFS[position], topic = b.dilemmas[stage-1], p = positionProfile(position);
+  const [lead, peer, counterpart] = p.cast, kpi = p.kpis[(stage-1)%3];
   const previous = stage >= 3 ? stage-2 : 0, old = previous ? debt(position,previous) : '';
   const oldHook = previous ? hook(position,previous).id : '';
   const nextHook = stage <= 4 ? [hook(position,stage)] : [];
   const actions: AuthoredChoice[] = [
     {id:'verify',label:T(b.actions[0]),next:'review',delta:{quality:7,risk:-4,capacity:-7,[b.metric]:6},domains:[b.domain,'ethics']},
     {id:'accelerate',label:T(b.actions[1]),next:'pressure',delta:{quality:-5,risk:9,capacity:7,[b.metric]:-3},
-      carry:{flags:[debt(position,stage)],hooks:nextHook,lesson:T('Una solución rápida sin evidencia crea obligaciones futuras.')},domains:[b.domain,'finance']},
+      carry:{flags:[debt(position,stage),...(stage===1?[longShadowFlag(position)]:[])],
+        hooks:[...nextHook,...(stage===1?longShadowHooks(position):[])],
+        lesson:T('Una solución rápida sin evidencia crea obligaciones futuras.')},domains:[b.domain,'finance']},
   ];
   if(stage>=2)actions.push({id:'coordinate',label:T(b.actions[2]),next:'coordination',
     delta:{capacity:-4,trust:5,quality:3,[b.metric]:3},domains:[b.domain,'leadership']});
@@ -112,16 +123,17 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
     next:'crossfire',delta:{trust:3,capacity:-5,evidence:5},minimumMetrics:{evidence:17},
     domains:['leadership','operations']});
   const nodes: AuthoredNode[] = [
-    {id:'brief',kind:'decision',title:T('Etapa ' + stage + ': ' + topic + '. La presión: ' + b.pressure + '.'),
+    {id:'brief',kind:'decision',title:T('Etapa ' + stage + ' (' + DIFFICULTY_LEVELS[stage as DifficultyLevel].name + ') en ' + p.company + ': ' + topic + '. '
+      + lead.name + ' (' + lead.role + ') pide una decisión; la presión: ' + b.pressure + '.'),
       unknowns:['impacto sobre otros compromisos','costo de retrasar la decisión'],choices:actions},
-    {id:'review',kind:'decision',title:T('La revisión revela un dato contrario al objetivo inmediato de ' + b.goal + '.'),
+    {id:'review',kind:'decision',title:T('La revisión de ' + kpi + ' revela un dato contrario al objetivo de ' + b.goal + '. ' + peer.name + ' (' + peer.role + ') lo cuestiona.'),
       choices:[
         {id:'verify-scope',label:T('Validar con una segunda fuente y preservar trazabilidad'),next:'checkpoint',
           delta:{evidence:9,capacity:-5,risk:-3},domains:['ethics',b.domain]},
         {id:'limit-work',label:T('Acotar el trabajo y dejar documentada la deuda restante'),next:'checkpoint',
           delta:{quality:2,capacity:3,evidence:3},domains:['operations',b.domain]},
       ]},
-    {id:'pressure',kind:'decision',title:T('La decisión acelerada deja una dependencia sin resolver. Un área pide pruebas.'),
+    {id:'pressure',kind:'decision',title:T('La decisión acelerada deja una dependencia sin resolver con ' + p.dependsOn[0] + '. ' + counterpart.name + ' (' + counterpart.role + ') pide pruebas.'),
       choices:[
         {id:'disclose',label:T('Explicar la incertidumbre y ofrecer reparación'),next:'checkpoint',
           delta:{trust:3,evidence:5,capacity:-5},domains:['ethics',b.domain]},
@@ -136,7 +148,8 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
         {id:'unowned',label:T('Mantener el plan sin asignar un responsable'),next:'checkpoint',
           delta:{risk:5,capacity:4,trust:-3},domains:['operations',b.domain]},
       ]},
-    {id:'checkpoint',kind:'decision',title:T('Antes del cierre, otra prioridad entra en conflicto con ' + b.goal + '.'),
+    {id:'checkpoint',kind:'decision',title:T(stage>=2 ? 'Antes del cierre surge un dilema ético: ' + p.ethical + '. Choca con ' + b.goal + '.'
+      : 'Antes del cierre, otra prioridad entra en conflicto con ' + b.goal + '.'),
       choices:checkpoint},
     {id:'recovery',kind:'recovery',title:T('El compromiso antiguo reabre el caso actual. Debes demostrar cómo repararlo.'),
       choices:[
@@ -168,7 +181,7 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
   const used = nodes.filter(n => n.id!=='coordination'||stage>=2).filter(n=>n.id!=='crossfire'||stage>=5).filter(n=>n.id!=='recovery'||!!previous).filter(n=>n.id!=='legacy-recovery'||stage===6);
   return {key:'position-'+position+'-s'+stage,seasonId:'position-'+position,order:stage,contentVersion:POSITION_TREE_VERSION,
     status:'draft',title:T(STAGE_NAMES[stage-1] + ' · ' + topic),
-    competencies:[b.goal,'análisis de consecuencias','decisiones bajo presión'],
+    competencies:[b.goal,...p.rubric],
     initial:{quality:50,capacity:65,risk:20,trust:50,evidence:10,[b.metric]:50},
     initialWhen: previous ? [
       {when:{flag:old},delta:{risk:10,capacity:-8,[b.metric]:-5}},
@@ -188,7 +201,27 @@ export function positionTreeManifest() {
   return POSITION_TREE_KEYS.map(position=>({
     position, name:BRIEFS[position].name, stages:POSITION_TREE_STAGES,
     metric:BRIEFS[position].metric, titles:[...BRIEFS[position].dilemmas],status:'draft' as const,
+    company:positionProfile(position).company, kpis:[...positionProfile(position).kpis],
+    rubric:[...positionProfile(position).rubric],
+    levels:Array.from({length:POSITION_TREE_STAGES},(_,i)=>DIFFICULTY_LEVELS[(i+1) as DifficultyLevel].name),
   }));
+}
+
+/**
+ * Deterministic lineage of the month-1 long shadow. Only reports echoes when a
+ * recorded event in this history actually planted the flag (no correlation),
+ * and only months already reached (no spoilers of future content).
+ */
+export function traceLongShadow(position: CareerPositionKey, played: readonly ReplayedChapter[], currentMonth: number) {
+  const flag=longShadowFlag(position);
+  const originIndex=played.findIndex(r=>!r.worldBefore.flags.includes(flag)&&r.worldAfter.flags.includes(flag));
+  if(originIndex<0)return {planted:false as const, echoes:[] as const};
+  const origin=played[originIndex], cause=origin.state.events.find(e=>e.choice==='accelerate');
+  const last=played.at(-1)!.worldAfter;
+  const resolved=new Set(LONG_SHADOW_MONTHS.map(m=>position+'_shadow_m'+m).filter(id=>!last.hooks.some(h=>h.id===id)));
+  return {planted:true as const, origin:{chapter:origin.chapter.key, choice:cause?.choice??null, sequence:cause?.sequence??null},
+    echoes:LONG_SHADOW_MONTHS.filter(m=>m<=currentMonth).map(month=>({month,hook:position+'_shadow_m'+month,
+      pending:!resolved.has(position+'_shadow_m'+month)}))};
 }
 
 /** Private, server-authorised individual simulation projection, not competence certification. */
