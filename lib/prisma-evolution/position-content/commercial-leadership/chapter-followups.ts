@@ -146,7 +146,7 @@ export const F2_CHAPTER_FOLLOWUPS: Readonly<Record<F2Position, readonly Pair[]>>
     [['Aceptar las condiciones de Ricardo por escrito', {e: 2, r: -2}], ['Aceptarlas de palabra', {t: 1, r: 2}]],
     [['Repartir las tareas de Valeria con un plan', {m: 2, e: 2, c: -2}], ['Asignarlas a Lidia', {n: 2, m: -3}]],
     [['Hablar con Tomás de su crecimiento con un plan', {m: 3, c: -2}], ['Darle la plantilla del plan', {c: 2}]],
-    [['Aceptar el acompañamiento de Patricia', {t: 2, e: 2}], ['Resolverlo tú', {c: 2, r: 2}]],
+    [['Aceptar el acompañamiento de Patricia', {t: 2, e: 2}], ['Resolver la crisis de confianza tú solo', {c: 2, r: 2}]],
     [['Priorizar con Ricardo lo que se deja fuera', {e: 3, n: 2}], ['Pedir todo lo solicitado', {r: 2}]],
     [['Responder al equipo con los hechos revisados', {t: 3, e: 2}], ['Responder defendiendo al equipo', {t: 2, r: 2}]],
     [['Aceptar la revisión con evidencia', {e: 3, t: 2}], ['Mantener la evaluación', {c: 2, t: -2}]],

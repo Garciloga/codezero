@@ -214,3 +214,17 @@ test('experience variants and per-chapter follow-ups: every chapter has its own 
     }
   }
 });
+
+test('editorial QA: fictional brands only, no protected attributes or dismissal threats, readable lengths', () => {
+  const realBrands = /\b(Walmart|Amazon|Google|Microsoft|Oracle|SAP|Salesforce|HubSpot|Coca[- ]Cola|Bimbo|Cemex|Telmex|Stripe)\b/i;
+  const protectedAttr = /\b(embaraz\w*|religi\w*|raza|étnic\w*|discapacit\w*|orientación sexual|edad de|viej[oa]s?|señorita|histéric\w*)\b/i;
+  const threats = /\b(despedir\w*|despido\w*|correr al|amenazar con despedir)\b/i;
+  for (const p of F2_POSITIONS) for (const c of f2Chapters(p)) {
+    const texts = [c.title['es-MX'], ...c.nodes.flatMap(n => [n.title['es-MX'], ...n.choices.map(x => x.label['es-MX'])])];
+    for (const t of texts) {
+      assert.ok(t.trim().length >= 18, c.key + ' too short: ' + t);
+      assert.ok(t.length <= 220, c.key + ' too long: ' + t);
+      for (const [name, re] of [['brand', realBrands], ['protected', protectedAttr], ['threat', threats]]) assert.ok(!re.test(t), c.key + ' ' + name + ': ' + t);
+    }
+  }
+});
