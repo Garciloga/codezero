@@ -34,11 +34,11 @@ export async function GET(_req:Request,{params}:Context){
   .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
  const requests=data??[],active=requests.filter(x=>['in_progress','shortlist_ready','completed'].includes(x.status));
- const shortlists:Record<string,{name:string;skills:string[]}[]>={};
+ const shortlists:Record<string,{name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>={};
  if(active.length){
   const ids=active.map(x=>x.id);
   const links=await ctx.admin.from('talent_employer_candidate_links')
-   .select('request_id,candidate_id').in('request_id',ids)
+   .select('id,request_id,candidate_id,evidence_sharing_granted_at,evidence_sharing_revoked_at').in('request_id',ids)
    .eq('consent_status','accepted').not('published_at','is',null).limit(500);
   if(links.error)return reply({code:'TALENT_UNAVAILABLE'},503);
   const candidateIds=[...new Set((links.data??[]).map(x=>x.candidate_id))];
@@ -47,10 +47,26 @@ export async function GET(_req:Request,{params}:Context){
     .select('id,display_name,skills,status,consents').in('id',candidateIds).limit(500);
    if(people.error)return reply({code:'TALENT_UNAVAILABLE'},503);
    const allowed=new Map((people.data??[]).filter(p=>candidateShareEligible(p as Candidate)).map(p=>[p.id,p]));
+   const consenting=(links.data??[]).filter(x=>allowed.has(x.candidate_id)&&x.evidence_sharing_granted_at&&!x.evidence_sharing_revoked_at);
+   const evidenceByLink=new Map<string,{kind:string;title:string;summary:string;source:string}[]>();
+   if(consenting.length){
+    const reports=await ctx.admin.from('talent_employer_case_evidence')
+      .select('link_id,kind,title,summary,source').in('link_id',consenting.map(x=>x.id))
+      .eq('share_approved',true).limit(500);
+    if(reports.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+    for(const entry of reports.data??[]){
+     const list=evidenceByLink.get(entry.link_id)??[];
+     list.push({kind:entry.kind,title:entry.title,summary:entry.summary,source:entry.source});
+     evidenceByLink.set(entry.link_id,list);
+    }
+   }
    for(const link of links.data??[]){
     const person=allowed.get(link.candidate_id);
     if(!person)continue;
-    (shortlists[link.request_id]??=[]).push({name:person.display_name,skills:(person.skills??[]).slice(0,20)});
+    (shortlists[link.request_id]??=[]).push({
+     name:person.display_name,skills:(person.skills??[]).slice(0,20),
+     evidence:evidenceByLink.get(link.id)??[]
+    });
    }
   }
  }
