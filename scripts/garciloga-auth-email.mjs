@@ -9,6 +9,8 @@
  * Supabase autenticados mediante HTTPS. No modifica usuarios ni Zoho Mail.
  */
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 
 export const PROJECTS = Object.freeze({
   qa: "lfbviwinvgcydgcpfezp",
@@ -142,7 +144,7 @@ async function main() {
     ". Ejecutar E2E de entrega y acceso por correo antes de liberar.");
 }
 
-if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   main().catch((err) => {
     console.error("Error: " + err.message);
     process.exitCode = 1;
