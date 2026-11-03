@@ -158,6 +158,14 @@ CHROMIUM_PATH=/usr/bin/chromium npm run test:talent:05:browser
 Evidencia: [directorio](evidence/talent-05/), capturas con datos de prueba y
 `browser.json`. Workflow separado: `.github/workflows/talent-05.yml`.
 
+**CI alojada bloqueada por la cuenta:** el run
+[41593855870](https://github.com/Garciloga/codezero/actions/runs/41593855870)
+del commit de implementación `18033dfd1bf3a41c3898c77c709fb84cfc5acae6` no inició
+ningún paso. GitHub informó: “The job was not started because recent account payments
+have failed or your spending limit needs to be increased.” Las pruebas anteriores
+corresponden a la ejecución local, no a un resultado satisfactorio de GitHub Actions.
+La configuración de facturación no se modificó.
+
 Antes de habilitar en una empresa real, el frente 01/12 debe revisar esta extensión,
 convertirla a migración con su flujo de ownership y bump de contrato, validar el baseline
 real de #455 y correr QA en un branch de base. Permanecen pendientes: dos sesiones
