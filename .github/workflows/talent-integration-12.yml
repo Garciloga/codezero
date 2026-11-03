@@ -1,0 +1,34 @@
+name: Talent 12 inventory and contract checks
+on:
+  pull_request:
+    paths:
+      - 'docs/talent/integration-12/**'
+      - 'scripts/talent-integration-12-audit.mjs'
+      - 'tests/talent-integration-12/**'
+      - 'playwright.talent-integration.config.mjs'
+      - '.github/workflows/talent-integration-12.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: talent-12-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  inventory-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Shared foundation contract (no remote services)
+        run: node --experimental-strip-types tests/talent-core-contract.test.mjs
+      - name: Registry validity and honest readiness (not release certification)
+        run: node scripts/talent-integration-12-audit.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-12-readiness
+          path: reports/talent-integration-12/
+          if-no-files-found: error

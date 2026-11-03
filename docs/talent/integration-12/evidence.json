@@ -1,0 +1,204 @@
+{
+  "source": "GitHub connector read-only source retrieval, local execution",
+  "foundationSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+  "sourceBlobs": {
+    "lib/talent/core/errors.ts": "4d9974d03d2637f70be914923e0fb97b7d05383f",
+    "lib/talent/core/flags.ts": "b214b68398d671e5f63e2f733b014d264fbf041f",
+    "lib/talent/core/index.ts": "50b061c9528da2da4ebbfb89302346b7d04baf29",
+    "lib/talent/core/permissions.ts": "0fba101b8f3c563ad2a55028a3a1d1d7afe2e992",
+    "lib/talent/core/pipeline.ts": "5e551d989de9f819e1915c4fd2fd862e02bd1ea7",
+    "lib/talent/core/types.ts": "2a7812e14780c745257ee33d1e6e4a3888ca49d5",
+    "lib/talent/server/authz.ts": "b77391496ca1f7271ff71854ff3cc1343b58d6a1",
+    "supabase/migrations/20261105090000_talent_foundation.sql": "936477ba3c783155a87299d0c6ebe54c62ea06b0",
+    "tests/talent-core-contract.test.mjs": "2be1143992043c31dffec9dfc4bcc568acaa7e01"
+  },
+  "sourceIntegrity": "All 9 downloaded file Git blob SHA1 values verified locally before final test run",
+  "runtime": "Node v24.19.0",
+  "executed": [
+    {
+      "command": "node --experimental-strip-types tests/talent-core-contract.test.mjs",
+      "status": "PASS",
+      "tests": 9,
+      "fail": 0,
+      "skip": 0
+    },
+    {
+      "command": "node scripts/talent-integration-12-audit.mjs",
+      "status": "PASS",
+      "scope": "registry schema and matrix coverage only",
+      "readiness": "BLOCKED",
+      "cases": {
+        "PASS": 0,
+        "FAIL": 0,
+        "BLOCKED": 240
+      }
+    },
+    {
+      "command": "node scripts/talent-integration-12-audit.mjs --certify",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "scope": "expected refusal to certify incomplete integration"
+    },
+    {
+      "command": "node --check playwright.talent-integration.config.mjs; node --check tests/talent-integration-12/disabled.spec.mjs",
+      "status": "PASS",
+      "scope": "syntax only; Playwright NOT EXECUTED"
+    }
+  ],
+  "notExecuted": [
+    "npm ci",
+    "PGlite database suites",
+    "typecheck",
+    "complete build",
+    "Playwright execution",
+    "authenticated E2E",
+    "Stripe TEST",
+    "remote SQL",
+    "new GitHub Actions workflow"
+  ],
+  "remoteCI": [
+    {
+      "pr": 455,
+      "sha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41589593289,
+            "name": "CodeZero Security",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2302,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593289/logs",
+            "workflow_id": 377048042
+          },
+          {
+            "id": 41589593247,
+            "name": "Release certification evidence",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1342,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593247/logs",
+            "workflow_id": 393502077
+          },
+          {
+            "id": 41589593316,
+            "name": "CodeZero CI",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2616,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41589593316/logs",
+            "workflow_id": 376876343
+          }
+        ]
+      }
+    },
+    {
+      "pr": 456,
+      "sha": "788979fc4f93b2ddad5eee306dcb29b98e4984fa",
+      "result": {
+        "workflow_runs": []
+      }
+    },
+    {
+      "pr": 457,
+      "sha": "5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41592585383,
+            "name": "Talent candidate portal · isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41592585383/logs",
+            "workflow_id": 405386334
+          }
+        ]
+      }
+    },
+    {
+      "pr": 458,
+      "sha": "cec679f42def7e150c241aaba5b1140dc77f8759",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41593229518,
+            "name": "Talent simulations isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41593229518/logs",
+            "workflow_id": 405390691
+          }
+        ]
+      }
+    },
+    {
+      "pr": 459,
+      "sha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41594055426,
+            "name": "Talent 05 Assessment QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 2,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41594055426/logs",
+            "workflow_id": 405394909
+          }
+        ]
+      }
+    },
+    {
+      "pr": 460,
+      "sha": "dd776edbd980642568cc09c4db744eb45592dd8e",
+      "result": {
+        "workflow_runs": []
+      }
+    },
+    {
+      "pr": 461,
+      "sha": "3f3adba16125ce0f84ccde1ffabdf97128a1ef2f",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41597501737,
+            "name": "Talent 11 commercial preview",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41597501737/logs",
+            "workflow_id": 405418582
+          }
+        ]
+      }
+    },
+    {
+      "pr": 462,
+      "sha": "b4c73a04002a77395bd5bec5f672847c74fcd77d",
+      "result": {
+        "workflow_runs": [
+          {
+            "id": 41598345407,
+            "name": "Talent 09 isolated QA",
+            "status": "completed",
+            "conclusion": "failure",
+            "run_number": 1,
+            "jobs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/jobs",
+            "logs_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41598345407/logs",
+            "workflow_id": 405424264
+          }
+        ]
+      }
+    }
+  ],
+  "certified": false
+}

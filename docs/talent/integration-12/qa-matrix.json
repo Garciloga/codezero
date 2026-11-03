@@ -1,0 +1,2297 @@
+{
+  "schemaVersion": 1,
+  "roles": [
+    "garciloga_owner",
+    "talent_operator",
+    "company_recruiter",
+    "hiring_manager",
+    "candidate",
+    "external_recruiter",
+    "unauthorized_user",
+    "external_company"
+  ],
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "Registro de empresa"
+    },
+    {
+      "id": 2,
+      "name": "Alta de cliente"
+    },
+    {
+      "id": 3,
+      "name": "Creación de vacante"
+    },
+    {
+      "id": 4,
+      "name": "Publicación autorizada"
+    },
+    {
+      "id": 5,
+      "name": "Registro de candidatos"
+    },
+    {
+      "id": 6,
+      "name": "Prospección"
+    },
+    {
+      "id": 7,
+      "name": "Consentimientos"
+    },
+    {
+      "id": 8,
+      "name": "Postulación"
+    },
+    {
+      "id": 9,
+      "name": "Entrevistas"
+    },
+    {
+      "id": 10,
+      "name": "Evaluaciones"
+    },
+    {
+      "id": 11,
+      "name": "Roleplays"
+    },
+    {
+      "id": 12,
+      "name": "Árbol de decisiones"
+    },
+    {
+      "id": 13,
+      "name": "Evidencias"
+    },
+    {
+      "id": 14,
+      "name": "Presentación de finalistas"
+    },
+    {
+      "id": 15,
+      "name": "Comité de contratación"
+    },
+    {
+      "id": 16,
+      "name": "Oferta laboral"
+    },
+    {
+      "id": 17,
+      "name": "Contratación"
+    },
+    {
+      "id": 18,
+      "name": "Facturación Stripe TEST"
+    },
+    {
+      "id": 19,
+      "name": "Garantía"
+    },
+    {
+      "id": 20,
+      "name": "Onboarding"
+    },
+    {
+      "id": 21,
+      "name": "Seguimiento 30/60/90"
+    },
+    {
+      "id": 22,
+      "name": "Movilidad interna"
+    },
+    {
+      "id": 23,
+      "name": "Reportes empresariales"
+    },
+    {
+      "id": 24,
+      "name": "Acceso móvil"
+    },
+    {
+      "id": 25,
+      "name": "Privacidad multiempresa"
+    },
+    {
+      "id": 26,
+      "name": "Revocación de accesos"
+    },
+    {
+      "id": 27,
+      "name": "Reintentos y errores Stripe"
+    },
+    {
+      "id": 28,
+      "name": "Recuperación ante fallos"
+    },
+    {
+      "id": 29,
+      "name": "Accesibilidad"
+    },
+    {
+      "id": 30,
+      "name": "Seguridad APIs"
+    }
+  ],
+  "cases": [
+    {
+      "id": "T12-garciloga_owner-01",
+      "role": "garciloga_owner",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-02",
+      "role": "garciloga_owner",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-03",
+      "role": "garciloga_owner",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-04",
+      "role": "garciloga_owner",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-05",
+      "role": "garciloga_owner",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-06",
+      "role": "garciloga_owner",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-07",
+      "role": "garciloga_owner",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-08",
+      "role": "garciloga_owner",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-09",
+      "role": "garciloga_owner",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-10",
+      "role": "garciloga_owner",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-11",
+      "role": "garciloga_owner",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-12",
+      "role": "garciloga_owner",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-13",
+      "role": "garciloga_owner",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-14",
+      "role": "garciloga_owner",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-15",
+      "role": "garciloga_owner",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-16",
+      "role": "garciloga_owner",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-17",
+      "role": "garciloga_owner",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-18",
+      "role": "garciloga_owner",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-19",
+      "role": "garciloga_owner",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-20",
+      "role": "garciloga_owner",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-21",
+      "role": "garciloga_owner",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-22",
+      "role": "garciloga_owner",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-23",
+      "role": "garciloga_owner",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-24",
+      "role": "garciloga_owner",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-25",
+      "role": "garciloga_owner",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-26",
+      "role": "garciloga_owner",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-27",
+      "role": "garciloga_owner",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-28",
+      "role": "garciloga_owner",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-29",
+      "role": "garciloga_owner",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-garciloga_owner-30",
+      "role": "garciloga_owner",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-01",
+      "role": "talent_operator",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-02",
+      "role": "talent_operator",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-03",
+      "role": "talent_operator",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-04",
+      "role": "talent_operator",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-05",
+      "role": "talent_operator",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-06",
+      "role": "talent_operator",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-07",
+      "role": "talent_operator",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-08",
+      "role": "talent_operator",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-09",
+      "role": "talent_operator",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-10",
+      "role": "talent_operator",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-11",
+      "role": "talent_operator",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-12",
+      "role": "talent_operator",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-13",
+      "role": "talent_operator",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-14",
+      "role": "talent_operator",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-15",
+      "role": "talent_operator",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-16",
+      "role": "talent_operator",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-17",
+      "role": "talent_operator",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-18",
+      "role": "talent_operator",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-19",
+      "role": "talent_operator",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-20",
+      "role": "talent_operator",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-21",
+      "role": "talent_operator",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-22",
+      "role": "talent_operator",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-23",
+      "role": "talent_operator",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-24",
+      "role": "talent_operator",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-25",
+      "role": "talent_operator",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-26",
+      "role": "talent_operator",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-27",
+      "role": "talent_operator",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-28",
+      "role": "talent_operator",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-29",
+      "role": "talent_operator",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-talent_operator-30",
+      "role": "talent_operator",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-01",
+      "role": "company_recruiter",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-02",
+      "role": "company_recruiter",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-03",
+      "role": "company_recruiter",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-04",
+      "role": "company_recruiter",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-05",
+      "role": "company_recruiter",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-06",
+      "role": "company_recruiter",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-07",
+      "role": "company_recruiter",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-08",
+      "role": "company_recruiter",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-09",
+      "role": "company_recruiter",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-10",
+      "role": "company_recruiter",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-11",
+      "role": "company_recruiter",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-12",
+      "role": "company_recruiter",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-13",
+      "role": "company_recruiter",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-14",
+      "role": "company_recruiter",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-15",
+      "role": "company_recruiter",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-16",
+      "role": "company_recruiter",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-17",
+      "role": "company_recruiter",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-18",
+      "role": "company_recruiter",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-19",
+      "role": "company_recruiter",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-20",
+      "role": "company_recruiter",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-21",
+      "role": "company_recruiter",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-22",
+      "role": "company_recruiter",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-23",
+      "role": "company_recruiter",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-24",
+      "role": "company_recruiter",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-25",
+      "role": "company_recruiter",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-26",
+      "role": "company_recruiter",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-27",
+      "role": "company_recruiter",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-28",
+      "role": "company_recruiter",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-29",
+      "role": "company_recruiter",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-company_recruiter-30",
+      "role": "company_recruiter",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-01",
+      "role": "hiring_manager",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-02",
+      "role": "hiring_manager",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-03",
+      "role": "hiring_manager",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-04",
+      "role": "hiring_manager",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-05",
+      "role": "hiring_manager",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-06",
+      "role": "hiring_manager",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-07",
+      "role": "hiring_manager",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-08",
+      "role": "hiring_manager",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-09",
+      "role": "hiring_manager",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-10",
+      "role": "hiring_manager",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-11",
+      "role": "hiring_manager",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-12",
+      "role": "hiring_manager",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-13",
+      "role": "hiring_manager",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-14",
+      "role": "hiring_manager",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-15",
+      "role": "hiring_manager",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-16",
+      "role": "hiring_manager",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-17",
+      "role": "hiring_manager",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-18",
+      "role": "hiring_manager",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-19",
+      "role": "hiring_manager",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-20",
+      "role": "hiring_manager",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-21",
+      "role": "hiring_manager",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-22",
+      "role": "hiring_manager",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-23",
+      "role": "hiring_manager",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-24",
+      "role": "hiring_manager",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-25",
+      "role": "hiring_manager",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-26",
+      "role": "hiring_manager",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-27",
+      "role": "hiring_manager",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-28",
+      "role": "hiring_manager",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-29",
+      "role": "hiring_manager",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-hiring_manager-30",
+      "role": "hiring_manager",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-01",
+      "role": "candidate",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-02",
+      "role": "candidate",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-03",
+      "role": "candidate",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-04",
+      "role": "candidate",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-05",
+      "role": "candidate",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-06",
+      "role": "candidate",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-07",
+      "role": "candidate",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-08",
+      "role": "candidate",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-09",
+      "role": "candidate",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-10",
+      "role": "candidate",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-11",
+      "role": "candidate",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-12",
+      "role": "candidate",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-13",
+      "role": "candidate",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-14",
+      "role": "candidate",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-15",
+      "role": "candidate",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-16",
+      "role": "candidate",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-17",
+      "role": "candidate",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-18",
+      "role": "candidate",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-19",
+      "role": "candidate",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-20",
+      "role": "candidate",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-21",
+      "role": "candidate",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-22",
+      "role": "candidate",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-23",
+      "role": "candidate",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-24",
+      "role": "candidate",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-25",
+      "role": "candidate",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-26",
+      "role": "candidate",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-27",
+      "role": "candidate",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-28",
+      "role": "candidate",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-29",
+      "role": "candidate",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-candidate-30",
+      "role": "candidate",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Ejecutar flujo autorizado dentro del alcance; repetir con tenant/actor/recurso ajeno, flag off, consentimiento retirado y sesión revocada según corresponda.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-01",
+      "role": "external_recruiter",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-02",
+      "role": "external_recruiter",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-03",
+      "role": "external_recruiter",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-04",
+      "role": "external_recruiter",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-05",
+      "role": "external_recruiter",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-06",
+      "role": "external_recruiter",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-07",
+      "role": "external_recruiter",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-08",
+      "role": "external_recruiter",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-09",
+      "role": "external_recruiter",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-10",
+      "role": "external_recruiter",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-11",
+      "role": "external_recruiter",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-12",
+      "role": "external_recruiter",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-13",
+      "role": "external_recruiter",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-14",
+      "role": "external_recruiter",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-15",
+      "role": "external_recruiter",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-16",
+      "role": "external_recruiter",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-17",
+      "role": "external_recruiter",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-18",
+      "role": "external_recruiter",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-19",
+      "role": "external_recruiter",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-20",
+      "role": "external_recruiter",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-21",
+      "role": "external_recruiter",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-22",
+      "role": "external_recruiter",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-23",
+      "role": "external_recruiter",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-24",
+      "role": "external_recruiter",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-25",
+      "role": "external_recruiter",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-26",
+      "role": "external_recruiter",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-27",
+      "role": "external_recruiter",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-28",
+      "role": "external_recruiter",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-29",
+      "role": "external_recruiter",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_recruiter-30",
+      "role": "external_recruiter",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Resolver contrato del rol sin elevar a owner ni reutilizar privilegios implícitos; luego probar permisos mínimos.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-01",
+      "role": "unauthorized_user",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-02",
+      "role": "unauthorized_user",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-03",
+      "role": "unauthorized_user",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-04",
+      "role": "unauthorized_user",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-05",
+      "role": "unauthorized_user",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-06",
+      "role": "unauthorized_user",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-07",
+      "role": "unauthorized_user",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-08",
+      "role": "unauthorized_user",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-09",
+      "role": "unauthorized_user",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-10",
+      "role": "unauthorized_user",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-11",
+      "role": "unauthorized_user",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-12",
+      "role": "unauthorized_user",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-13",
+      "role": "unauthorized_user",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-14",
+      "role": "unauthorized_user",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-15",
+      "role": "unauthorized_user",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-16",
+      "role": "unauthorized_user",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-17",
+      "role": "unauthorized_user",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-18",
+      "role": "unauthorized_user",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-19",
+      "role": "unauthorized_user",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-20",
+      "role": "unauthorized_user",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-21",
+      "role": "unauthorized_user",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-22",
+      "role": "unauthorized_user",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-23",
+      "role": "unauthorized_user",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-24",
+      "role": "unauthorized_user",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-25",
+      "role": "unauthorized_user",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-26",
+      "role": "unauthorized_user",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-27",
+      "role": "unauthorized_user",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-28",
+      "role": "unauthorized_user",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-29",
+      "role": "unauthorized_user",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-unauthorized_user-30",
+      "role": "unauthorized_user",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-01",
+      "role": "external_company",
+      "scenario": 1,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-02",
+      "role": "external_company",
+      "scenario": 2,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-03",
+      "role": "external_company",
+      "scenario": 3,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-04",
+      "role": "external_company",
+      "scenario": 4,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-05",
+      "role": "external_company",
+      "scenario": 5,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-06",
+      "role": "external_company",
+      "scenario": 6,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-07",
+      "role": "external_company",
+      "scenario": 7,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-08",
+      "role": "external_company",
+      "scenario": 8,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-09",
+      "role": "external_company",
+      "scenario": 9,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-10",
+      "role": "external_company",
+      "scenario": 10,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-11",
+      "role": "external_company",
+      "scenario": 11,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-12",
+      "role": "external_company",
+      "scenario": 12,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-13",
+      "role": "external_company",
+      "scenario": 13,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-14",
+      "role": "external_company",
+      "scenario": 14,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-15",
+      "role": "external_company",
+      "scenario": 15,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-16",
+      "role": "external_company",
+      "scenario": 16,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-17",
+      "role": "external_company",
+      "scenario": 17,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-18",
+      "role": "external_company",
+      "scenario": 18,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-19",
+      "role": "external_company",
+      "scenario": 19,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-20",
+      "role": "external_company",
+      "scenario": 20,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-21",
+      "role": "external_company",
+      "scenario": 21,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-22",
+      "role": "external_company",
+      "scenario": 22,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-23",
+      "role": "external_company",
+      "scenario": 23,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-24",
+      "role": "external_company",
+      "scenario": 24,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-25",
+      "role": "external_company",
+      "scenario": 25,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-26",
+      "role": "external_company",
+      "scenario": 26,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-27",
+      "role": "external_company",
+      "scenario": 27,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-28",
+      "role": "external_company",
+      "scenario": 28,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-29",
+      "role": "external_company",
+      "scenario": 29,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    },
+    {
+      "id": "T12-external_company-30",
+      "role": "external_company",
+      "scenario": 30,
+      "status": "BLOCKED",
+      "evidence": null,
+      "expected": "Denegar acceso privado y mutaciones; ningún dato de otro tenant. Formularios públicos solo dentro de su contrato.",
+      "acceptance": "Verificar identidad y tenant reales; aserciones en UI, API y persistencia; registrar SHA, comandos, pasos y resultado; limpiar fixtures solo en QA."
+    }
+  ]
+}
