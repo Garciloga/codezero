@@ -78,7 +78,10 @@
     "test:talent:07:concurrency": "node scripts/talent-07/concurrency-check.mjs",
     "test:talent:integration": "node scripts/talent-integration-12-audit.mjs",
     "test:talent:integration:e2e": "playwright test --config=playwright.talent-integration.config.mjs",
-    "test:talent:live": "node scripts/talent-live/schema-bundle.mjs && node --experimental-strip-types --test tests/talent-live-billing.test.mjs tests/talent-live-adoption-rollback.test.mjs tests/talent-finance-webhook.test.mjs"
+    "test:talent:live": "node scripts/talent-live/schema-bundle.mjs && node --experimental-strip-types --test tests/talent-live-billing.test.mjs tests/talent-live-adoption-rollback.test.mjs tests/talent-finance-webhook.test.mjs",
+    "test:commercial": "node --experimental-strip-types --test tests/commercial-catalog.test.mjs && node scripts/commercial-modules-db-check.mjs",
+    "test:commercial:e2e": "playwright test --config=playwright.commercial.config.mjs",
+    "test:commercial:stripe-test": "node --experimental-strip-types scripts/commercial-stripe-test-mode.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
