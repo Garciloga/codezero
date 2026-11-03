@@ -5,6 +5,8 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {isUuid} from '../../../../lib/workspace-sandbox';
+import {candidateInviteEligible,candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
+import type {Candidate} from '../../../../lib/talent/network/model.ts';
 export const dynamic='force-dynamic';
 const labels:Record<string,string>={requested:'Nueva solicitud',quoted:'Cotizada',approved:'Servicio aprobado',in_progress:'Búsqueda en curso',shortlist_ready:'Shortlist lista',completed:'Concluida',rejected:'Rechazada',canceled:'Cancelada'};
 const next:Record<string,string[]>={requested:['quoted','rejected','canceled'],quoted:['rejected','canceled'],approved:['in_progress','canceled'],in_progress:['shortlist_ready','canceled'],shortlist_ready:['completed','in_progress','canceled'],completed:[],rejected:[],canceled:[]};
@@ -20,6 +22,14 @@ async function changeStatus(form:FormData){
  if(prior.error||!prior.data)redirect('/admin/crm/talent?result=failed');
  if(!next[prior.data.status]?.includes(status))redirect('/admin/crm/talent?result=invalid');
  if(status==='quoted'&&quote.length<10)redirect('/admin/crm/talent?result=invalid');
+ if(status==='shortlist_ready'){
+  const published=await admin.from('talent_employer_candidate_links').select('id,candidate_id')
+   .eq('request_id',id).eq('consent_status','accepted').not('published_at','is',null).limit(100);
+  if(published.error||!published.data?.length)redirect('/admin/crm/talent?result=invalid');
+  const ids=published.data.map(x=>x.candidate_id);
+  const candidates=await admin.from('talent_network_candidates').select('id,status,consents').in('id',ids);
+  if(candidates.error||!candidates.data?.some(x=>candidateShareEligible(x as Candidate)))redirect('/admin/crm/talent?result=invalid');
+ }
  const changed=await admin.from('talent_employer_requests').update({
   status,quote_terms:status==='quoted'?quote:prior.data.quote_terms,
   owner_notes:note||null,handled_by:staff.user.id,updated_at:new Date().toISOString()
@@ -32,31 +42,39 @@ async function changeStatus(form:FormData){
  redirect('/admin/crm/talent?result='+(event.error?'audit_failed':'saved'));
 }
 type RequestRow={id:string;organization_id:string;requested_by:string;position_title:string;service_kind:string;openings:number;requirements:string[];competencies:string[];responsibilities:string[];observable_criteria:string[];status:string;quote_terms:string|null;owner_notes:string|null;created_at:string};
-export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string}>}){
+export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string;invite?:string;case?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
- const [requests,companies,people]=await Promise.all([
+ const [requests,companies,people,links,candidates]=await Promise.all([
   admin.from('talent_employer_requests').select('id,organization_id,requested_by,position_title,service_kind,openings,requirements,competencies,responsibilities,observable_criteria,status,quote_terms,owner_notes,created_at').order('created_at',{ascending:false}).limit(200),
   admin.from('organizations').select('id,name').limit(300),
   admin.from('profiles').select('id,full_name,email').limit(300),
+  admin.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,published_at,invite_expires_at').order('created_at',{ascending:false}).limit(1000),
+  admin.from('talent_network_candidates').select('id,display_name,skills,email_hash,status,consents').order('created_at',{ascending:false}).limit(2000),
  ]);
- if(requests.error||companies.error||people.error)throw Error('TALENT_EMPLOYER_CRM_UNAVAILABLE');
+ if(requests.error||companies.error||people.error||links.error||candidates.error)throw Error('TALENT_EMPLOYER_CRM_UNAVAILABLE');
  const byOrg=new Map((companies.data??[]).map(o=>[o.id,o.name]));
  const byPerson=new Map((people.data??[]).map(p=>[p.id,p]));
+ const byCandidate=new Map((candidates.data??[]).map(x=>[x.id,x as Candidate]));
+ const availableCandidates=(candidates.data??[]).filter(x=>candidateInviteEligible(x as Candidate));
+
  const {result}=await searchParams;
  return <main className="wrap"><header>
   <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link></p>
   <h1>Solicitudes de Garciloga Talent</h1>
   <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
-  {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':'No se pudo guardar la transición.'}</p>}
+  {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':'No se pudo guardar la transición.'}</p>}
+  {result==='invited'&&<section className="card"><h2>Enlace de invitación confidencial</h2><p>Envíalo tú personalmente. Este enlace funciona únicamente con la cuenta verificada de la persona seleccionada.</p><code style={{overflowWrap:'anywhere'}}>{'/talent/consentimiento?token='+encodeURIComponent((await searchParams).invite??'')}</code><p>Al salir de esta pantalla no volverá a mostrarse el token.</p></section>}
   <section className="card"><h2>Encargos recibidos · {requests.data?.length??0}</h2>
    {!requests.data?.length?<p>Todavía no hay solicitudes.</p>:
     <div style={{display:'grid',gap:18}}>{(requests.data as RequestRow[]).map(r=>{
      const person=byPerson.get(r.requested_by),options=next[r.status]??[];
+     const caseLinks=(links.data??[]).filter(x=>x.request_id===r.id);
      return <article className="card" key={r.id} style={{minWidth:0,overflowWrap:'anywhere'}}>
       <p><strong>{r.position_title}</strong> · {labels[r.status]??r.status}</p>
-      <p><small>Referencia: <code>{r.id}</code></small></p>\n      <p><strong>Empresa:</strong> {byOrg.get(r.organization_id)??r.organization_id} · <strong>Contrataciones:</strong> {r.openings}</p>
+      <p><small>Referencia: <code>{r.id}</code></small></p>
+      <p><strong>Empresa:</strong> {byOrg.get(r.organization_id)??r.organization_id} · <strong>Contrataciones:</strong> {r.openings}</p>
       <p><strong>Solicitante:</strong> {person?.full_name??'Representante empresarial'}{person?.email?' · '+person.email:''}</p>
       <p><strong>Servicio:</strong> {r.service_kind==='both'?'Headhunting integral':r.service_kind==='evaluation'?'Evaluación':'Búsqueda y shortlist'}</p>
       <p><strong>Fecha:</strong> {new Date(r.created_at).toLocaleString('es-MX')}</p>
@@ -68,6 +86,33 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
       </details>
       {r.quote_terms&&<p><strong>Propuesta:</strong> {r.quote_terms}</p>}
       {r.owner_notes&&<p><strong>Notas privadas:</strong> {r.owner_notes}</p>}
+
+      {['in_progress','shortlist_ready'].includes(r.status)&&<section style={{display:'grid',gap:12,marginTop:12}}>
+        <h3>Mi búsqueda privada y shortlist</h3>
+        <p>Primero selecciona una persona de tu Talent Network autorizada para contacto. Garciloga envía personalmente su invitación. Solo después de su autorización explícita podrás compartir su perfil.</p>
+        <form action="/api/admin/crm/talent/candidates" method="post" style={{display:'grid',gap:8,maxWidth:600}}>
+         <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="action" value="invite"/>
+         <label>Candidato contactable<select name="candidateId" required defaultValue="">
+          <option value="">Selecciona una persona</option>
+          {availableCandidates.filter(c=>!caseLinks.some(l=>l.candidate_id===c.id)).map(c=><option key={c.id} value={c.id}>{c.display_name} · {(c.skills??[]).slice(0,3).join(', ')}</option>)}
+         </select></label>
+         <button className="btn" disabled={!availableCandidates.some(c=>!caseLinks.some(l=>l.candidate_id===c.id))}>Generar invitación privada</button>
+        </form>
+        {caseLinks.length>0&&<ul>{caseLinks.map(link=>{
+         const c=byCandidate.get(link.candidate_id),eligible=candidateShareEligible(c);
+         return <li key={link.id} style={{padding:12,border:'1px solid var(--line, #7775)',borderRadius:12}}>
+          <strong>{c?.display_name??'Persona no disponible'}</strong>
+          {' · '}{link.consent_status==='accepted'?'Autorización registrada':link.consent_status==='invited'?'Esperando decisión':link.consent_status==='declined'?'Rechazó':link.consent_status==='revoked'?'Retiró permiso':'Sin permiso'}
+          {link.published_at&&<strong> · Publicado</strong>}
+          {!eligible&&<small> · No disponible por consentimiento general o supresión</small>}
+          {link.consent_status==='accepted'&&<form method="post" action="/api/admin/crm/talent/candidates" style={{marginTop:8}}>
+           <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="linkId" value={link.id}/>
+           <input type="hidden" name="action" value={link.published_at?'unpublish':'publish'}/>
+           <button className="btn secondary" disabled={!link.published_at&&!eligible}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</button>
+          </form>}
+         </li>;
+        })}</ul>}
+      </section>}
       {options.length>0&&<form action={changeStatus} style={{display:'grid',gap:10,maxWidth:650,marginTop:16}}>
        <input type="hidden" name="requestId" value={r.id}/>
        <label>Próxima etapa<select name="status" required>{options.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></label>
