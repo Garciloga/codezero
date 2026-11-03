@@ -33,5 +33,21 @@ minimum_password_length = 12
 enable_signup = true
 enable_confirmations = true
 [auth.email.template.invite]
-subject = "CodeZero: invitación de prueba"
+subject = "Garciloga | Te invitamos a formar parte"
 content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.confirmation]
+subject = "Garciloga | Confirma tu correo"
+content_path = "./supabase/templates/confirmation.html"
+[auth.email.template.recovery]
+subject = "Garciloga | Restablece tu contraseña"
+content_path = "./supabase/templates/recovery.html"
+[auth.email.template.magic_link]
+subject = "Garciloga | Tu acceso seguro"
+content_path = "./supabase/templates/magic_link.html"
+[auth.email.template.email_change]
+subject = "Garciloga | Confirma tu nuevo correo"
+content_path = "./supabase/templates/email_change.html"
+[auth.email.template.reauthentication]
+subject = "Garciloga | Tu código de verificación"
+content_path = "./supabase/templates/reauthentication.html"

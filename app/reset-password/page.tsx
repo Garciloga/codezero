@@ -34,7 +34,15 @@ export default function ResetPasswordPage() {
     setBusy(false);
 
     if (error) {
-      setMsg("El enlace puede haber expirado. Solicita uno nuevo desde Iniciar sesión.");
+      if (error.code === "same_password") {
+        setMsg("La nueva contraseña debe ser distinta de la anterior. Elige otra e inténtalo de nuevo.");
+      } else if (error.code === "weak_password") {
+        setMsg("La contraseña no cumple los requisitos de seguridad. Utiliza una opción más segura.");
+      } else if (error.code === "session_not_found" || error.status === 401 || error.status === 403) {
+        setMsg("Tu sesión de recuperación ya no está activa. Solicita un nuevo enlace desde Iniciar sesión.");
+      } else {
+        setMsg("No pudimos actualizar la contraseña. Intenta con una diferente o solicita un nuevo enlace.");
+      }
       return;
     }
 
