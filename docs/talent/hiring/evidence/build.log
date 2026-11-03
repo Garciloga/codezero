@@ -1,0 +1,1800 @@
+
+> codezero-saas@0.1.0 prebuild
+> npm run test:prisma-positions && node scripts/audit-commercial-certification-copy.mjs && node --experimental-strip-types --test tests/company-courses.test.mjs && node scripts/owner-vendor-budget-isolated-check.mjs && node --experimental-strip-types --test tests/owner-direction.test.mjs tests/owner-phase2.test.mjs tests/owner-phase3.test.mjs && node --test tests/desktop-home-workspaces-contrast-20261101.test.mjs && node --experimental-strip-types --test tests/navigation-workspaces.test.mjs && node --test tests/localization-fr-release.test.mjs tests/public-english-release.test.mjs tests/garciloga-android-install-entry.test.mjs && npm run test:prisma-team-map && node --test tests/organization-command.test.mjs tests/organization-talent-map.test.mjs tests/enterprise-intelligence.test.mjs tests/future-radar.test.mjs tests/growth-suite-ten-modules.test.mjs tests/growth-suite-persisted-plan.test.mjs tests/growth-suite-advanced.test.mjs tests/growth-suite-weekly-checkins.test.mjs tests/growth-suite-conversations.test.mjs tests/growth-suite-replans.test.mjs tests/growth-suite-mentoring-sessions.test.mjs tests/growth-suite-remaining-modules.test.mjs tests/growth-suite-project-campaign-trace.test.mjs tests/smart-welcome.test.mjs tests/garciloga-evolution-highlights.test.mjs tests/shareable-achievements.test.mjs tests/cooperative-mission-review.test.mjs tests/passport-skillproof-summary.test.mjs && node scripts/localization-sections.mjs && node --test tests/pt-br-release.test.mjs && npm run test:portal && node --test tests/garciloga-unified-experience-20261024.test.mjs tests/garciloga-proposal-f-brand.test.mjs tests/garciloga-living-experience-20261024.test.mjs tests/garciloga-brand-contrast-hotfix-20261024.test.mjs tests/garciloga-visible-motion-20261024.test.mjs && node --test tests/mobile-downloads.test.mjs tests/approved-android-artifact.test.mjs && npm run test:launchpad && node --test tests/orbit-x-premium-all-modules.test.mjs tests/orbit-x-f3-tabs.test.mjs tests/mobile-experience.test.mjs tests/mobile-nav-breathing.test.mjs && node --test tests/orbit-x-21-experience.test.mjs && node --test tests/orbit-x-22-desktop-parity.test.mjs && node --test tests/orbit-x-desktop-visible.test.mjs && npm run test:orbit-x-3 && node --test tests/android-public-beta-release.test.mjs && node scripts/prepare-android-public-beta.mjs && node --test tests/p0-live-owner-checkout.test.mjs && node --test tests/p0-prorated-discounts.test.mjs && node --test tests/p0-owner-annual-discounts.test.mjs && npm run test:backups && node --test tests/platform-presence.test.mjs && node --test tests/finance-invoice-expense.test.mjs && node --test tests/workshop-reminders-security.test.mjs && node --experimental-strip-types --test tests/mobile-push-config-audit.test.mjs && node --experimental-strip-types --test tests/stripe-checkout-activation-guard.test.mjs && node --test tests/stripe-subscription-event-fencing.test.mjs && node --test tests/stripe-tutor-lifecycle-fence.test.mjs && node --test tests/seat-checkout-activation.test.mjs && node --test tests/opportunity-billing.test.mjs && node --experimental-strip-types --test tests/malformed-path.test.mjs && npm run test:nara && node --test tests/practice-review-quota-audit.test.mjs && npm run test:visual:fullhd && node --test tests/mobile-typography-fit-20261102.test.mjs && node --test tests/public-decision-zoom-mobile-20261102.test.mjs && node --experimental-strip-types --test tests/qa-prisma-cs-am-showcase.test.mjs && node --experimental-strip-types --test tests/skills-intelligence-*.test.mjs
+
+
+> codezero-saas@0.1.0 test:prisma-positions
+> node --test tests/prisma-position-trees.test.mjs tests/prisma-position-f1-structure.test.mjs tests/prisma-position-f1-playthrough.test.mjs tests/prisma-position-f1-progress.test.mjs tests/prisma-position-f2-commercial.test.mjs tests/prisma-position-f3-inventory.test.mjs tests/prisma-position-f3-trajectories.test.mjs tests/prisma-position-f3-safety.test.mjs tests/prisma-position-integration.test.mjs tests/prisma-position-qa-security.test.mjs tests/prisma-position-complementary.test.mjs
+
+(node:8029) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/narrative/arc.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 16 professions: 36 transversal + 36 specialist = 72 per role, 612 unique authored chapters (204.542142ms)
+✔ owner approval locks all 27 specialist content sources; any change requires new explicit approval (1.666772ms)
+✔ empty owner history reveals no future chapter titles nor fabricated cross-track links (2.944218ms)
+✔ complementary progress reuses replayed commands without altering legacy or specialist history (1064.463154ms)
+✔ partial completed chapters count once even when an attempted chapter is still in progress (15.549725ms)
+(node:8136) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/narrative/season-runtime.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F1: every position completes 36 chapters under many policies, roles and seeds (no dead ends) (22549.966562ms)
+✔ F1: replay is deterministic and the year/semester reviews run on the 36-chapter season (2393.509877ms)
+✔ F1: shortcuts change later chapters and the causal graph links them across chapters (2529.421579ms)
+✔ F1: customer_support — the month-3 refund promise reshapes month 10 (559.524926ms)
+✔ F1: legacy recovery clears the debt, containment keeps it pending (1681.410482ms)
+✔ F1: simulation outcomes are fictional-case metrics, never participant performance (295.153896ms)
+(node:9647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/narrative/season-runtime.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F1 progress: full 36-chapter seasons report 100 % with fictional basis (1495.792058ms)
+✔ F1 progress: partial seasons use the 36-chapter denominators (202.725106ms)
+✔ F1 progress: history shapes recoveries, legacy and unresolved debts (838.158632ms)
+✔ F1 progress: rejects foreign or out-of-order history (219.393108ms)
+✔ F1 aggregate: suppresses small cells, refuses mixed orgs, exposes no raw data (226.326352ms)
+(node:9654) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F1: exactly 150 new chapters, 30 per position, appended after the six untouched base chapters (14.398759ms)
+✔ F1: every chapter compiles for every role and experience, with and without history (107.943064ms)
+✔ F1: content is editorially distinct — no tree is a renamed copy of another (1.359978ms)
+✔ F1: causal contracts are real — every consumed flag is planted earlier, including long-range and base-arc links (3.511772ms)
+✔ F1: future options are not revealed before they exist (13.523831ms)
+✔ F1: manifest is draft, fictional and not job performance (2.20344ms)
+(node:9661) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ coverage: 5 positions × 30 draft chapters = 150, orders 7–36, months 3–12, 3 per month (31.394316ms)
+✔ exclusive content per position: titles, flags and cast never shared (1.052432ms)
+✔ dependencies: every echo has an earlier cause, every early cause has a future echo with a matching hook month (2.652958ms)
+✔ valid paths: every position finishes under first/last/alternating strategies (2050.893394ms)
+✔ long-term effects: Account Manager month-1 discount propagates to months 3,4,6,8,9,11,12; alternative route avoids them (291.933713ms)
+✔ recoveries: repairing the first echo clears the consequence for the rest of the year (817.253098ms)
+✔ determinism: same commands replay to identical state and world (732.679412ms)
+✔ engine compatibility: PR #432 stages untouched and reused as orders 1–6 (1.624911ms)
+✔ no spoilers: consequence nodes and causal metadata never reach a learner who did not cause them (5.233466ms)
+✔ measurement separates completion, complexity, consequences and rubric; never HR output (119.860559ms)
+✔ session-role variants: team_leader and admin each get one extra lever; employees never see it (7.114168ms)
+✔ experience variants and per-chapter follow-ups: every chapter has its own closing decision (9.099353ms)
+✔ editorial QA: fictional brands only, no protected attributes or dismissal threats, readable lengths (6.342387ms)
+(node:9668) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ exactly 180 additional chapters: 30 per position, orders 7–36, all DRAFT (9.407421ms)
+✔ the six PR #432 stages are an untouched prefix of every arc (3.973056ms)
+✔ levels and months progress: six levels × six chapters, twelve months × three chapters (1.754634ms)
+✔ every chapter compiles and validates for every role × experience × relevant world (no cycles) (165.896939ms)
+✔ content is role-specific: no duplicated titles, situations or opening actions across positions (0.77459ms)
+✔ causal plan: every plant before the year-end window has a later echo; every echo has an earlier cause (0.872585ms)
+✔ versioning: content fingerprints match the lock (bump contentVersion to change content) (7.323969ms)
+(node:9675) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/engine.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ DRAFT content cannot start or replay through the season service (26.749678ms)
+✔ learner view never leaks future nodes, flags, hooks, carries or gated recovery paths (20.535466ms)
+✔ causal graph exposes only decisions already made and pending counts without summaries (470.913168ms)
+✔ learning projection measures completion, complexity, decisions, resolved consequences and reasoning evidence (809.742688ms)
+✔ aggregate projection suppresses cells under five and refuses mixed organizations (347.345527ms)
+(node:9682) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/narrative/season-runtime.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all six positions finish 36 chapters under three different policies (no dead ends) (6072.24565ms)
+✔ developer example: a skipped critical test in month 3 resurfaces in later months until repaired (619.13386ms)
+✔ repairing in chapter 8 changes the rest of the year; the story depends on executed decisions (698.842077ms)
+✔ corrections append new events; earlier chapters and commands are never rewritten (718.773105ms)
+✔ deterministic reconstruction: replay of stored commands yields identical states, worlds and graph (1739.528159ms)
+✔ the six trees diverge in problems, actions and indicators (2263.070303ms)
+✔ compatibility: attempts stored against the PR #432 six-stage arc replay unchanged in the 36-chapter arc (594.949157ms)
+✔ large graph performance: six full arcs project and window within budget (2257.357962ms)
+(node:9690) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/position-trees.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ integration catalogs 16 distinct 36-chapter draft seasons, one per canonical role (39.299759ms)
+✔ empty retrospective has no future titles, choices, nodes or metrics (1.223505ms)
+✔ personal history follows completed events across all three integrated content families (719.716877ms)
+(node:9697) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/position-content/position-qa-flag.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ QA feature requires its own flag, Detroid, Prisma, verified sandbox and exact QA project (0.948578ms)
+✔ strict request decoder accepts canonical role-specific starts and valid decisions (1.524442ms)
+✔ strict request decoder rejects injected metadata, spoofed positions and explorations (0.228279ms)
+✔ every preview source remains editorial draft and cannot be published by the decoder (38.506902ms)
+(node:9704) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/career-guidance.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every canonical position has six distinct, unexposed and role-specific authored episodes (19.271838ms)
+✔ all 16 positions reach completion without dead ends (156.588781ms)
+✔ an early shortcut changes later choices and is linked back two chapters (28.121651ms)
+✔ unvisited future content stays hidden in learner view (0.325994ms)
+✔ manager/admin aggregate suppresses small cells and refuses mixed organizations (9.724461ms)
+✔ role catalog never mutates canonical source weights or advertises certification (0.138305ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59201.629717
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+PASS: no commercial-certification disclaimers in user-facing product sources.
+(node:9743) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/company-course-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ drafts may start empty but cannot be submitted without lessons (1.412026ms)
+✔ lessons reject malformed titles, empty bodies, invalid minutes and excessive content (0.411521ms)
+✔ form parsing skips empty slots and retains aligned lessons (22.582852ms)
+✔ database isolates private content and enforces approval/assignment/reading authorization (0.408847ms)
+✔ team picker uses viewer-scoped organization oversight, never unrestricted service list (0.340765ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 132.86488
+PASS RLS and direct role grants
+PASS create/update/replay/conflict/actor/period/contract
+PASS persistence and exactly-once audit
+(node:9817) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/owner-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ commercial pipeline estimates never become booked cash (1.342743ms)
+✔ confirmed ledger totals reject void entries and leave taxes and cash separate (17.506109ms)
+✔ direction route is owner-only, read-only and surfaces partial/unavailable datasets (0.846576ms)
+✔ receipt success requires a readback of the confirmed entry and its attached invoice (0.388226ms)
+(node:9824) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/finance-planning.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CRM 360 requires owner, rejects support sessions and limits history (4.398082ms)
+✔ Finance command only reads obligations and FinOps without booking cash (0.392622ms)
+✔ financial scenarios do not count proposed contracts as accounts payable or bank cash (0.975387ms)
+✔ all relative imports in new owner routes resolve to an actual source file (1.830406ms)
+(node:9831) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/owner-vendor-budget.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ MXN vendor budgets parse exact cents and reject unsafe values (0.913376ms)
+✔ budget versus paid vendor invoices never counts unlinked Stripe cash (0.287697ms)
+✔ CRM update endpoint requires owner, origin, support isolation and checks allowed transitions (0.518349ms)
+✔ budgets are versioned owner-only and protected by service role + RLS (0.389238ms)
+✔ all phase 3 source imports resolve (1.67057ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 319.69429
+✔ desktop public hero uses legible ink for headings, paragraphs and its interactive panel (0.898484ms)
+✔ desktop public header is readable and uses bounded two-row navigation (0.211274ms)
+✔ expanded workspace switcher stacks options instead of spelling labels vertically (0.9977ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.798125
+(node:9857) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/navigation-workspaces.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ individual has personal only, with complete professional journey and no enterprise href (1.81951ms)
+✔ learner membership does not create team oversight without an explicit grant (0.225705ms)
+✔ explicit team viewer gets team read navigation without manager actions (0.27617ms)
+✔ manager keeps a separate personal experience; cannot see company billing (0.89645ms)
+✔ admin sees enterprise with ROI but no owner-only billing (0.352453ms)
+✔ company owner sees company billing but platform role requires separate explicit privilege (0.22895ms)
+✔ scope confinement and advanced feature gate (0.434735ms)
+✔ route attribution and fallback are safe for direct deep links (0.466252ms)
+✔ production support menu reaches an existing owner-authorized inbox; sandbox-only operator desk remains isolated (0.578398ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 94.673688
+✔ Android has visible entry points on mobile and public home (0.712467ms)
+✔ Android install prompt is native browser controlled and accessible (0.220868ms)
+✔ no quarantined debug APK is advertised as a production download (0.844864ms)
+(node:9877) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ French editorial corrections cover actual catalog entries and preserve interpolation contracts (1.951226ms)
+✔ French and English public locales are released without lifting curriculum review gates (0.352513ms)
+✔ French correction layer is applied after generic catalogs and preserves code literals (45.328294ms)
+(node:9884) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/release-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ critical public copy has reviewed English equivalents (1.114584ms)
+✔ official web release describes actual distribution channels without certification claims (0.378672ms)
+✔ Prisma and personal dashboard translate user-facing copy inside their own server components (0.305002ms)
+✔ nested marketing components translate in their own server rendering boundary (0.24258ms)
+✔ English language selector is released without labelling the entire curriculum as certified (1.59658ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 322.784683
+
+> codezero-saas@0.1.0 test:prisma-team-map
+> node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs tests/prisma-team-individual-season.test.mjs
+
+(node:9910) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/team-decision-map.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ corporate participant sees only own two actual decisions, even when team turns intervene (2.849239ms)
+✔ corporate projection rejects audit attribution and timestamp tampering (0.741581ms)
+(node:9917) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/team-decision-map.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ twelve authored months fill twelve columns with 36 decisions (6.121594ms)
+✔ layout refuses silhouette with missing real decision anchor (1.982372ms)
+✔ all planned months are reachable without a seven-month cutoff (1.92725ms)
+✔ pagination works for a 30-month recorded career without future guesses (1.818669ms)
+(node:9924) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/team-decision-map.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ complete planned-month synthetic projection has exactly the recorded choices and eligible silhouettes (4.209988ms)
+✔ sanitized DTO contains neither rejected labels nor scenario internals (1.183667ms)
+✔ projector rejects missing or unsorted timestamps (0.537498ms)
+✔ each silhouette belongs to an actual, visited, eligible decision (1.412216ms)
+✔ ineligible choices never turn into silhouettes (0.457889ms)
+✔ preview derives from the full implemented monthly catalog, never the seven-month mockup (1.775094ms)
+(node:9931) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-evolution/narrative/season-service.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ one individual replay reveals only chosen scenes, eligible silhouettes, logical months, no reasons or future content (18.55814ms)
+✔ invalid or blank member labels are refused, no inferred identity (15.496387ms)
+✔ season consent differs from personal comparisonAuthorization (0.534213ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 585.711132
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+(node:9944) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/evolution/cooperative-mission.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ descriptive review reuses fictional roles, never exposes the actual employees (8.065189ms)
+✔ absent fictional roles produce a coverage recommendation, not an employee rating (0.233095ms)
+✔ handoffs and delayed cross-role causality have distinct coaching paths (0.174199ms)
+✔ empty mission and tampered / identifying payloads fail closed (0.448185ms)
+✔ coaching text exists in four languages with no employment scoring (0.361377ms)
+✔ existing mission API and authorization stay intact; changes of scope invalidate stale responses (0.56603ms)
+(node:9951) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/enterprise-intelligence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only sufficiently evidenced strengths, explicit role gaps, and missing data are returned (7.814406ms)
+✔ no career readiness claims, employee rank or invented gaps without expected profile (0.31661ms)
+✔ missing history and profiles fail closed; learner cannot see intelligence (0.214648ms)
+✔ UI remains within the existing authorized organization projection (0.668292ms)
+(node:9958) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/future-radar.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ compares verified competencies only, with a target role and transparent evidence counts (1.510422ms)
+✔ does not infer a deficit from missing evidence or missing target profile (6.362512ms)
+✔ missing source fails closed, and a zero expected target is not benchmarked (0.333124ms)
+✔ radar is personal, only reads existing evidence and never writes career decisions (0.672648ms)
+(node:9965) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/evolution/monthly-highlights.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ monthly chart counts only competencies with reviewed evidence threshold and non-zero levels (1.92043ms)
+✔ focus is based on measured deficits; zero evidence is not a professional weakness (0.333355ms)
+✔ month alignment, private origin and absent data fail closed (0.484119ms)
+✔ the existing owner-only page and guarded sharing are reused, without new data readers or new permits (0.706939ms)
+(node:9972) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/growth-suite/mentor-match.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all advanced features are disabled by default and require explicit workspace-scoped rollout (0.88273ms)
+✔ mentor matching is based solely on voluntary opt-in, same organization, topics and language (1.498493ms)
+✔ mentor preference rejects unapproved topics, invalid language and too many interests (0.227908ms)
+✔ One-on-One requires bilateral acceptance and employee approval of manager agreements (0.646078ms)
+✔ Enterprise ProjectProof has assignment, submission, reviewer decision and revision gates (0.243271ms)
+✔ Campaign schedule accepts future UTC date, valid selected members, and limits recipients (0.324722ms)
+✔ staged SQL enables RLS, participant only reads and direct authenticated writes are revoked (0.493612ms)
+✔ advanced actions are disabled before migration and verify identity, CSRF origin and tenant scope (0.307106ms)
+✔ scheduled job authenticates worker, uses idempotent deduplication, respects revoked courses and opt-outs (0.326764ms)
+✔ QA hardening revokes every inherited destructive table privilege (0.274938ms)
+✔ campaigns email queue uses existing consent and provider suppression infrastructure (0.207488ms)
+(node:9979) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/prisma-conversation/catalog.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Conversation Lab exposes three new professional settings via the existing catalog (1.399857ms)
+✔ new scenarios preserve multilingual authored choices, memory and delayed effects (0.293125ms)
+✔ all new cases use the canonical replay contract and do not create official competency ratings (0.33693ms)
+✔ full runtime conversation compilation is valid for all six scenarios and locales (3.483609ms)
+(node:9986) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/growth-suite/mentoring-sessions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ mutual acceptance and matching organization are required for mentoring (0.778946ms)
+✔ invitee accepts; mentor documents; mentee confirms completion (0.213046ms)
+✔ scheduled dates must be real, in future and within 90 days in UTC (0.51237ms)
+✔ session writes verify both active members, actor and revision; RLS restricts direct reads (0.864993ms)
+✔ daily session reminders are deduplicated, authenticated and skip revoked memberships and mentoring (0.272855ms)
+✔ participant-only mentoring agreement RLS fixes nested session read without outsider access (0.146888ms)
+✔ unsent training campaigns may be rescheduled by their creator only, with version lock (0.318002ms)
+✔ mentoring matching and session screens include all four supported languages (1.00374ms)
+✔ separate campaign email approval flag must gate queueing as well as sending (0.281748ms)
+(node:9993) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ development goals require 3 reviewed evidence and an actual deliverable of the same skill (1.669497ms)
+✔ no profile, no activity or unmeasured profile cannot yield a proposal (0.298302ms)
+✔ selected goals derive all trusted fields on server and reject duplicates or arbitrary keys (0.260737ms)
+✔ employee accepts/comments only existing own RLS-scoped plan and concurrency revision (0.607953ms)
+✔ company and learner screens keep explicit consent and restrict data to permitted scopes (0.40442ms)
+✔ one-on-one persists consented 180-degree feedback through existing workflow (0.197844ms)
+✔ corporate ProjectProof scopes all project runs to visible authorized people (0.240487ms)
+✔ ProjectProof stores immutable-by-client evidence snapshots via transactional trigger (1.229765ms)
+✔ training campaign processing audit is confidential and never invents delivered emails (1.139371ms)
+✔ advanced campaign emails remain doubly gated and never sent in QA fixture checks (0.259155ms)
+✔ training campaign cron atomically claims, fences completion and recovers abandoned work (0.227848ms)
+✔ campaign scheduling and processing states show accurate ES/EN/PT/FR labels (0.26913ms)
+(node:10007) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/growth-suite/impact-report.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Academy learning acknowledgements are self-owned, tenant-scoped and never certifications (1.222514ms)
+✔ Career Mobility aspirations are private to their owner and cannot change the job itself (0.358702ms)
+✔ Onboarding self-service always requests actor and target as the signed-in user (0.223372ms)
+✔ Learning ROI checks actual baseline, source, samples and comparison without guessing (1.972387ms)
+✔ CSV sanitizes spreadsheet formulas and quotes, preserving actual negative numbers (0.176262ms)
+✔ ROI export always rechecks active owner/admin, study organization, and no-store headers (0.228519ms)
+✔ read-only self onboarding preserves manager-only confirmation flow (0.212666ms)
+✔ academy direct API inserts cannot mark material hidden by partner audience or position (0.219706ms)
+✔ replans cannot modify agreed goals before employee acceptance (1.028877ms)
+✔ both RPCs require service-side identity and actual active organization permissions (0.218985ms)
+✔ manager proposal always derives goals from evidence and checks role while employee response is own-only (1.169445ms)
+(node:10021) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/competency-matrix.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ten distinct scoped modules in each of the four locales (1.746973ms)
+✔ role and organization boundaries: user never receives owner-only links (0.217994ms)
+✔ feature flags never link to disabled workflows (0.621823ms)
+✔ GrowthPlan uses verified evidence and never calls absent levels zero (0.762511ms)
+✔ GrowthPlan rejects malformed future metrics, duplicate competencies and invalid timestamps (0.466251ms)
+✔ training campaigns group assignments by course and target month without person data (6.605102ms)
+✔ campaigns fail closed on duplicate assignments or inconsistent totals (0.296891ms)
+✔ pages use authorization and existing flows; new one-on-one drafts never persist private data (0.846296ms)
+(node:10028) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/growth-suite/weekly-checkins.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ weekly check-ins cannot be recorded for future weeks or outside 13 week duration (0.800989ms)
+✔ reflections require bounded content and privacy defaults to off (0.167348ms)
+✔ weekly RLS allows only accepted plan owner to write; manager sees exclusively shared notes (0.362898ms)
+✔ weekly mutations enforce current user, organization, session and accepted status (0.443508ms)
+✔ accepted plan revisions cannot reset, overwrite or extend the original check-in window (0.267908ms)
+(node:10035) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/organization-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ hierarchy retains registered edges, redacts out-of-scope parents and handles a deep chain without recursion (19.627508ms)
+✔ cycles and their descendants are marked for review, never repaired or silently dropped (0.257672ms)
+✔ projection intersects authorized directory and RLS rows and excludes private fields and missing parents (2.542554ms)
+✔ additional person links require existing owner, self, direct-report or explicit team permission (0.547042ms)
+✔ unknown sources remain unknown; actual zero and unassigned people retain their meaning (0.562525ms)
+✔ team membership is explicit, scoped, deduplicated and never inferred from names (0.404039ms)
+✔ scenes connect only actual parents visible on this page, with no cyclic or artificial edges (0.616314ms)
+✔ HomeInsights exposes team memberships only within the authorized, filtered scope (0.251023ms)
+✔ server loader fails closed without a directory and batches only authorized members using viewer-scoped grants (133.460018ms)
+(node:10042) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/organization-command.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Talent Map shows current job independently of career goal and isolates other companies (3.821872ms)
+✔ Missing or unauthorized career data never fabricates a target or learning progress (0.549335ms)
+✔ Career changes are server-validated, managed and audited; training position remains separate (0.671587ms)
+✔ Talent Map supports 2D, 3D, list and Android, with contrast and reduced motion (0.460984ms)
+✔ Individual invitations capture a real position and optional goal with transactional acceptance (0.421505ms)
+(node:10049) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/evolution/skillproof/passport-summary.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ approved human SkillProof is distinct from pending, rejected and revoked (1.466386ms)
+✔ revoked or rejected proofs never count as valid approvals (0.173547ms)
+✔ unauthorized org/subject records fail closed instead of being silently merged (0.122452ms)
+✔ empty but authorized data is distinguished from a failed read (0.142451ms)
+✔ invalid, incomplete or duplicate proof records never become approved proof (0.243051ms)
+✔ passport queries the current owner and organization only, with opt-in review/sharing workflow (0.59304ms)
+(node:10056) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/shareable-achievements.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ private skill evidence is measured only at canonical independent threshold (1.351245ms)
+✔ an issued certificate remains PRIVATE until its verified publication is active (0.466993ms)
+✔ public share URLs cannot come from arbitrary paths or unverified certificate IDs (0.500212ms)
+✔ missing publications or certificate sources fail closed, not as zero accomplishments (0.112266ms)
+✔ new gallery reads only session owner and invokes existing explicit consent flows (1.045421ms)
+(node:10063) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/smart-welcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ new learner sees an actual route action and never an invented percentage (1.751359ms)
+✔ learner with actual progress resumes; finished lessons do not imply certification (0.258143ms)
+✔ saved goal changes the recommendation but cannot unlock team access (0.179667ms)
+✔ missing evidence remains unknown and notification count is based on real data (0.419352ms)
+✔ manager sees only scoped team metrics; unavailable never becomes zero (0.3239ms)
+✔ platform view is separately permissioned and empty stats never pretend to be unavailable (0.169221ms)
+✔ four locales have a safe, actionable recommendation for every reason (0.476467ms)
+✔ existing device-only welcome remains voluntary and role-aware (0.737875ms)
+✔ mobile orientation moves shortcuts into the avatar menu and hides the completed welcome (0.388647ms)
+✔ approved mobile mockup has a four-step welcome card that disappears when completed (0.725056ms)
+ℹ tests 113
+ℹ suites 0
+ℹ pass 113
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2079.902906
+(node:10070) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/dashboard-widget-labels.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  en: {
+    before: 1012856,
+    prisma: 203907,
+    analytics: 20908,
+    common: 14176,
+    public: 174582,
+    focus: 158340,
+    learning: 199637,
+    teams: 210090,
+    internal: 164710,
+    admin: 154563,
+    help: 118426
+  },
+  pt: {
+    before: 1125991,
+    prisma: 218633,
+    analytics: 22053,
+    common: 14872,
+    public: 188914,
+    focus: 171694,
+    learning: 216717,
+    teams: 226919,
+    internal: 171368,
+    admin: 169334,
+    help: 130398
+  },
+  fr: {
+    before: 1103105,
+    prisma: 219078,
+    analytics: 22990,
+    common: 15519,
+    public: 188621,
+    focus: 169793,
+    learning: 215822,
+    teams: 228176,
+    internal: 176966,
+    admin: 166988,
+    help: 126977
+  }
+}
+✔ pt-BR corrections cover authored copy without changing placeholders or identifiers (3.650808ms)
+✔ pt-BR corrections are merged last in server, curriculum and scoped client delivery (0.286335ms)
+✔ Portuguese, French and English are released in the language selector (0.229421ms)
+✔ critical pt-BR messages keep denials, evidence requirements and privacy boundaries (0.152286ms)
+✔ all 84 real-world assessment prompts render as pt-BR (4.248375ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 104.440031
+
+> codezero-saas@0.1.0 test:portal
+> node --check scripts/portal-browser-qa.mjs && node --check scripts/portal-matrix-qa.mjs && node --test tests/public-program-explorer.test.mjs tests/portal-browser-contract.test.mjs tests/portal-console-policy.test.mjs tests/public-notifications-guard.test.mjs tests/portal-browser-matrix-contract.test.mjs tests/programas-mobile-hero-20261024.test.mjs && node --test tests/orbit-x-public-android-home.test.mjs tests/public-home-premium-glass-20261031.test.mjs tests/garciloga-android-install-entry.test.mjs
+
+✔ portal browser QA: apunta a un host QA exacto, evita mutaciones y fugas de token (0.887597ms)
+✔ portal browser QA: prueba búsquedas, navegación, cuatro tamaños y teclado (0.205505ms)
+✔ QA de teclado verifica hidratación antes de afirmar foco y errores no silenciados (0.983399ms)
+✔ QA captura fallos de recursos de Next sin ocultar 401 de la propia aplicación (0.127168ms)
+✔ el reporte final puede leer el diagnóstico de assets después de cerrar Chromium (0.328377ms)
+✔ las comprobaciones de scope de Chromium son compatibles con CRLF de Windows (0.213697ms)
+✔ el navegador espera a que React adjunte onChange antes de enviar la búsqueda (0.13474ms)
+✔ runner soporta tres motores y WCAG 2.2 AA sin desproteger Vercel (0.126798ms)
+✔ matriz cubre Chromium Firefox WebKit y WCAG obligatoria (0.68024ms)
+✔ matriz no convierte fallos del navegador en aprobaciones (0.234628ms)
+✔ se ignora exclusivamente el bloqueo CSP conocido de comentarios de Vercel (0.912855ms)
+✔ el 401 de feedback Vercel se reconoce por origen de recurso, nunca por el código solo (0.208129ms)
+✔ TypeError de la aplicación nunca se oculta (0.102432ms)
+✔ CSP, 401 y recursos bloqueados de cualquier URL ajena permanecen visibles (0.172336ms)
+✔ the exact /programas heading, links and nine-role catalog remain intact (0.928048ms)
+✔ outer Programas grid and inner hero use shrinkable tracks (0.427364ms)
+✔ pills, long copy and links wrap rather than paint outside the viewport (0.145656ms)
+✔ phone styling uses one-column touch actions and readable disclaimer (0.272505ms)
+✔ fix stays scoped to the public Programas catalog, without globally hiding overflow (0.295098ms)
+✔ sin sesión, las páginas públicas no montan la campana que solicita avisos protegidos (0.943079ms)
+✔ la API de avisos mantiene 401 cuando no hay sesión (0.16845ms)
+✔ las vistas autenticadas conservan el centro de avisos (0.169471ms)
+✔ catálogo: búsqueda insensible a acentos, mayúsculas y espacios (1.824768ms)
+✔ catálogo: sin coincidencias, sin mutar la lista y reseteable (0.239866ms)
+✔ catálogo: interfaz y ruta conectadas con resultados accesibles (4.289701ms)
+✔ temario de 15 niveles: índice accesible y destinos enlazados (0.359674ms)
+✔ catálogo: contador plural legible en los cuatro idiomas (0.310501ms)
+✔ resultados de búsqueda tienen un landmark accesible con nombre (0.183132ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 324.563577
+✔ Android has visible entry points on mobile and public home (2.216114ms)
+✔ Android install prompt is native browser controlled and accessible (0.177974ms)
+✔ no quarantined debug APK is advertised as a production download (0.912594ms)
+✔ Android home stays scoped to public root and preserves original desktop hero (1.44222ms)
+✔ public content names capabilities and links to actual routes without fabricated progress (0.317361ms)
+✔ glass header is sticky, scroll-driven and menu-accessible on Android (0.149352ms)
+✔ theme, bottom safe area and mobile support clearance remain present (0.143543ms)
+✔ the public root / is styled, not the private /inicio dashboard (1.584431ms)
+✔ the mobile hero has actual capability copy with no invented metrics (0.297171ms)
+✔ the public mobile menu stays accessible and no longer fills the viewport (0.414685ms)
+✔ glass effects remain legible for Android touch, both themes, high contrast and motion (0.169461ms)
+✔ Android journey labels fit in three glass cards without clipping on narrow or enlarged-text screens (0.298603ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.249022
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ brand animates after hydration, not invisibly before paint (1.046873ms)
+✔ admin dashboard screenshot labels and roadmap override legacy pale text (0.824003ms)
+✔ chosen text colors meet WCAG AA for normal text on representative backgrounds (0.397419ms)
+✔ mobile shares CSS while legacy fallback and forced colors stay intact (0.336689ms)
+✔ real brand G remounts on route navigation instead of stale CSS-only animation (0.914557ms)
+✔ large G watermark respects light/dark, reading contrast and mobile (0.878073ms)
+✔ the ten visual upgrades use real data, design tokens and accessible controls (0.210362ms)
+✔ responsive Android WebView and safety modes remain intact (0.351892ms)
+✔ approved Proposal F has two exact geometry paths across web and native Android (0.895278ms)
+✔ G is embedded as initial, not duplicated before Garciloga (1.094485ms)
+✔ Inicio watermark respects light and dark contrast and remains decorative (0.243652ms)
+✔ PWA and Android native launcher use current identity (0.400274ms)
+✔ G ribbon reveals on entry and responds to mouse and keyboard focus (0.165415ms)
+✔ G Aurora watermark is visible in light/dark, masked away from content (0.121851ms)
+✔ unified theme layer is final and keeps palette variables (1.231197ms)
+✔ reference surfaces are consistent across six core areas (1.003499ms)
+✔ four active tabs retain feature gates and account settings via avatar menu (0.192896ms)
+✔ desktop retains edge-to-edge shell and buttons/support remain functional (0.155181ms)
+✔ new motion layer is last, and leaves non-animated surfaces intact (1.22624ms)
+✔ staggered home entrance and live icons are genuine animations (0.150133ms)
+✔ routing becomes visible without a readability fade (0.236631ms)
+✔ 3D affordance is hover-only and reduced motion is honored (0.116353ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 280.204751
+✔ Historical APKs retain original bytes in quarantine and neither debug artifact is publicly distributed (6.511734ms)
+✔ Quarantined debug release cannot be enabled by defaults or environment flags (0.708672ms)
+✔ Rejects insecure and incomplete APK releases (0.160128ms)
+✔ HTTPS metadata cannot approve a replacement APK (0.108812ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 115.391944
+
+> codezero-saas@0.1.0 test:launchpad
+> node --test tests/recorrido.test.mjs tests/recorrido-ui.test.mjs tests/sala-espera-menu-legibility-20261024.test.mjs tests/inicio-legibility-20261024.test.mjs tests/learning-ecosystem.test.mjs
+
+✔ light and dark notice badges use readable foregrounds (1.459927ms)
+✔ the real learner summary keeps all three badges and CTA without changing their data (4.303576ms)
+✔ mobile dock has five equal columns and does not split Comunidad mid-word (0.266686ms)
+✔ native status bar clearance is scoped and desktop layout stays responsive (0.205576ms)
+✔ the override loads last, after animated brand and glass treatments (0.137344ms)
+(node:10279) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/eco/ecosystem.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ registry covers exactly the ten Prompt 1 modules, mirrors SQL kinds and plan gates (2.963929ms)
+✔ item form validation rejects unsafe links, unknown kinds and incomplete sessions (2.235808ms)
+✔ launch tasks parse, round-trip and reject forward dependencies or days past the phase (0.84919ms)
+✔ rubrics are explicit and scored by people within bounds (0.371221ms)
+✔ pulse queue puts overdue reviews first and respects the daily goal; streak counts consecutive days (6.75909ms)
+✔ ICS invitation is RFC 5545 shaped, escaped and never carries the meeting link (0.520182ms)
+✔ offline queue collapses conflicts without duplicating progress; grants expire, revoke and go stale (0.428596ms)
+✔ tree and search helpers (0.745727ms)
+✔ starter content is real, reviewable and carries explicit rubrics for every role path and language (0.815239ms)
+✔ SQL keeps writes behind service_role functions and RLS on every eco table (0.617957ms)
+✔ offline vault encrypts at rest, binds copies to the organization and fails closed (17.016343ms)
+✔ language level and AI recommendations are explicit, orientative and need human-graded evidence (0.553211ms)
+✔ uploads are typed by bytes and active PDFs are rejected (1.791458ms)
+✔ rich text parses into safe blocks without raw HTML or unsafe links (2.618376ms)
+✔ guild thread search matches posts and replies, accent-insensitive (0.779757ms)
+✔ knowledge categories are bounded hierarchical paths with counted tree navigation (1.059422ms)
+✔ recorrido visual: seis módulos funcionales sin backend (23.497121ms)
+✔ escenario de 7 empleados sin mutar el inicial (2.513921ms)
+✔ curso asignable una sola vez y solo a persona activa (0.771365ms)
+✔ CRM mueve etapas una por una y se detiene en Ganado (0.231103ms)
+✔ simulación financiera recalcula asientos + IVA sin red ni cargo (0.267007ms)
+✔ ticket simulado normaliza texto y rechaza entradas inválidas (0.394194ms)
+✔ recorrido solo cliente: módulos reales aislados por datos ficticios (1.436852ms)
+✔ altas ficticias permanecen pendientes y no se facturan antes de activarse (0.530537ms)
+✔ importación CSV: nombres ficticios, comillas, límites e integración atómica (1.092712ms)
+✔ activación simulada requiere invitación previa y actualiza asientos únicamente entonces (0.595664ms)
+✔ invitaciones por equipo no modifican otras áreas (0.449176ms)
+✔ nombres Unicode equivalentes no generan duplicados ni direcciones invisibles (0.421946ms)
+✔ Vercel aísla las rutas visuales sin bloquear el resto del sitio (0.381737ms)
+✔ nueva capa se carga después del arreglo desktop y solo en shell autenticado (1.301392ms)
+✔ rail compacto mantiene texto de enlaces en el árbol accesible (1.112872ms)
+✔ panel móvil desplegado gana prioridad sin afectar dock ni safe-areas (0.347846ms)
+✔ contraste ligero se limita a superficie conocida y respeta temas personalizados (0.225715ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 438.323483
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ Mobile dashboard reads actual progress and routes instead of fabricated metrics (1.77231ms)
+✔ Mobile dock keeps practice and development while profile remains in the avatar menu (1.119901ms)
+✔ Android marker is presentation-only; share is guarded by trusted HTTPS origin (0.452952ms)
+✔ Mobile CSS preserves nav safe area and keyboard focus (0.193468ms)
+(node:10324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/mobile-experience.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ mobile nav groups remain scrollable, accessible and separated without hiding routes (0.894848ms)
+✔ bottom nav keeps four distinct destinations with avatar access to profile (102.425036ms)
+(node:10331) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/mobile-experience.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ F3 tabs fail closed without an explicit Teams permission (93.223236ms)
+✔ F3 preserves personal route and shows scoped team navigation only in team context (35.702333ms)
+✔ F3 tabs immediately fall back to personal routes when authorization is revoked (12.549894ms)
+✔ F3 tabs keep personal navigation for users without an organization (14.338999ms)
+✔ F3 tabs do not expose disabled course destinations (9.97255ms)
+✔ F3 Prisma dock entry depends on the existing feature flag (26.119501ms)
+✔ F3 mobile labels remain available across four locales in both workspaces (102.117089ms)
+✔ F3 company and platform menus require separate privileges (39.207185ms)
+(node:10338) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/mobile-experience.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ mobile bottom dock contains four functional destinations, no duplicate settings (137.667327ms)
+✔ avatar menu retains direct profile destination and organization navigation (0.160098ms)
+✔ shared premium layer covers cards, buttons, inputs, reading disclosures and a11y (0.360234ms)
+✔ academia, routes and analytics show concise summaries without losing protected content (0.466512ms)
+✔ regression: green CTAs derive accessible text in both themes and custom palettes (0.571878ms)
+✔ regression: mobile Support is a fifth dock action instead of covering card text (2.0074ms)
+✔ specific Prisma launcher stays white on brand green in light, dark and Android (0.273226ms)
+✔ login and registration use the same Orbit X access surface with genuine signup validation (0.311743ms)
+✔ Prisma Comenzar mi historia stays legible on the deep green button (0.486222ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1627.246307
+✔ 1: compact mobile header preserves navigation trigger and safe-area (0.995357ms)
+✔ 5: team aggregate uses authorized people only and retains personal switch (0.85531ms)
+✔ 6: device-only draft recovery is account-scoped, expiring and not uploaded (0.453974ms)
+✔ 7-8: shorter transition, cancellable notices and bounded permission-filtered search (0.33ms)
+✔ 9: help stays above mobile dock and avoids covering active editing (0.247096ms)
+✔ 10: notifications are grouped without new data sources or visibility expansion (0.16175ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.992815
+✔ desktop Orbit X 2.2 loads after approved mobile and 2.1 layers (1.521388ms)
+✔ desktop toolbar exposes avatar profile shortcut, existing real notices and language without duplicating search (0.264633ms)
+✔ desktop competency cards show canonical gaps and full table remains accessible (0.182531ms)
+✔ PC components share responsive cards, inputs, controls and unchanged native functionality (0.274958ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.375283
+✔ desktop spotlight is added to every real role-specific Inicio screen (2.612086ms)
+✔ actual Orbit CSS module produces real desktop layout, not global legacy-only tweaks (0.516026ms)
+✔ actual Courses route has executive cover and count, with content disclaimer retained (0.378331ms)
+✔ the desktop fix preserves the mobile bar and the live content contract (0.320526ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 58.892223
+
+> codezero-saas@0.1.0 test:orbit-x-3
+> node --test tests/orbit-x-3-integral-home.test.mjs tests/orbit-x-3-focus-access.test.mjs tests/orbit-x-3-welcome-milestones.test.mjs tests/orbit-x-3-peer-endorsement.test.mjs tests/orbit-x-3-android-quick-actions.test.mjs tests/android-notification-branding.test.mjs tests/orbit-x-3-peer-feature-guard.test.mjs tests/garciloga-global-brand-20261029.test.mjs tests/orbit-x-scroll-glass-header.test.mjs tests/inicio-premium-glass-20261031.test.mjs
+
+✔ notification icon is the authorized monochrome G adapted to 24dp (1.296774ms)
+✔ all local and remote notifications use G, including lock-screen privacy versions (0.375918ms)
+✔ authenticated shell keeps Garciloga brand on every subroute, not only Inicio (1.434209ms)
+✔ desktop toolbar has only real actions and removes the duplicate workspace label (0.17549ms)
+✔ watermark honors light, dark, focus, mobile and high-contrast without blocking content (0.945223ms)
+✔ Inicio Premium Glass displays real learner values rather than mockup numbers (0.824904ms)
+✔ Quick access preserves role and feature authorization (0.156763ms)
+✔ Premium sections keep actual content, translations, and screen reader semantics (0.438921ms)
+✔ Only the learner home gets the glass enhancement and retains accessibility (0.211504ms)
+✔ notifications reuse the 1.3.1-approved G and add authenticated quick navigation (1.345537ms)
+✔ new native actions are translated and staged for a NEW 1.3.2 APK (1.740924ms)
+✔ Windows local build uses selected JAVA_HOME without fragile Gradle -D quoting (0.18859ms)
+✔ Android AAPT2 resource strings escape ASCII apostrophes in all new localized actions (0.669584ms)
+✔ focus is available on real answer and deliverable editors, not public pages (0.843242ms)
+✔ mobile offers persistent focus exit without changing persistence of drafts (0.445752ms)
+✔ Orbit X 3.0 uses real personal data and safe fallbacks (2.299168ms)
+✔ personal dashboard contains the approved integrated UI, responsive and accessible (1.363463ms)
+✔ authorized team and platform screens share the design without widening data scope (0.64675ms)
+✔ peer endorsement SQL is opt-in, team-scoped, anti-self and not a certification (1.030118ms)
+✔ secure server actions derive author from session and limit traffic (0.324181ms)
+✔ peer endorsements cannot activate before a separate approved integration (1.297706ms)
+✔ snooze reminders refuse cross-account replays (0.201809ms)
+✔ welcome is account-scoped device-only and cannot opt users into notifications or biometrics (1.210917ms)
+✔ microinteractions require explicit tap, reduced-motion, and real completion status (1.215774ms)
+✔ scroll state is shared and rAF-throttled on PC and Android WebView (0.928168ms)
+✔ desktop and mobile header switch to glass without changing layout height (0.357301ms)
+✔ open menu, accessibility modes and print revert to legible solid colors (0.175561ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 541.905772
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ public beta references only verified existing bytes, not the user's newer 1.3.2 (3.977903ms)
+✔ commercial APK stays gated and older debug beta is distinctly labelled (0.246246ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.461687
+Android beta 1.3.0 staged for optional download; pinned SHA-256: 3fc957790860248dbdd5579ee6436c142bd7fdfadef4945505c27c35dd86b2cd
+✔ only owner-authorized product-specific once-only live coupon is accepted (1.674926ms)
+✔ discounted Checkout uses a separate production kill switch and server-only owner grants (0.655282ms)
+✔ customer is shown a quote before consent and webhook captures only signed paid sessions (1.076758ms)
+✔ read-only quote is permissioned and computed from server-approved prices (0.177343ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60.634148
+✔ discount is calculated only on positive net proration, not the gross new price (1.198749ms)
+✔ proration refuses unrelated invoice items, tax, negative net, oversized discounts and USD (0.305744ms)
+✔ credit is a single, negative invoice item with reservation metadata (0.351692ms)
+✔ owner-only grants cannot leak between first purchase, added seats and upgrades (0.527533ms)
+✔ new credit changes are kill-switched independently from existing live checkout (0.349038ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.057659
+✔ annual coupon only matches year-priced product and Live stripe (1.025452ms)
+✔ annual grants are separate from monthly and only owner can issue a user grant (0.526531ms)
+✔ annual checkout requires owner and separate Live switch; uses paid session capture (1.141124ms)
+✔ customer quote obtains actual annual Stripe amount and no monthly seat borrowing (0.259285ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.346797
+
+> codezero-saas@0.1.0 test:backups
+> node --check scripts/backups/encryption.mjs && node --check scripts/backups/offsite.mjs && node --check scripts/backups/verify.mjs && node --test tests/backups-encryption.test.mjs tests/backups-archive-readability.test.mjs
+
+✔ a verification result requires complete private object inventory (0.845124ms)
+✔ decrypted backup must contain a readable PostgreSQL 17 custom archive and valid Git bundle (0.145906ms)
+✔ archive verification never falsely claims the database was restored (0.165616ms)
+✔ encrypted backup decrypts byte-for-byte and has an authenticated ciphertext SHA (161.396276ms)
+✔ rejects wrong keys and detects tampered bytes (224.613232ms)
+✔ fail-closed backups require explicit production allowlist and completion marker (0.718707ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 487.612414
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+(node:10596) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/platform-presence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ bounded presence never accepts identity, client time or typed data (0.834238ms)
+✔ presence times are bounded to nonnegative minutes (0.151295ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.018388
+✔ invoice expense upload is authenticated, bounded, validated and private (0.951342ms)
+✔ CFDI subtotal is checked and retained tax scenarios are blocked from automatic import (0.187859ms)
+✔ database RPC creates invoice-linked expense transactionally and prevents repeat uploads (1.594476ms)
+✔ invoice receipts are visible in the finance ledger and monthly expense dashboard (0.12144ms)
+✔ finance failures are visible to user and searchable by safe reference (0.151976ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.042011
+✔ workshop reminders privileged body is private and never directly exposed to users (0.817122ms)
+✔ public workshop RPC keeps service-only SECURITY INVOKER signature (0.198995ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 54.932071
+(node:10653) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/mobile-push.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ push credentials must parse as a real Google service account before jobs can be claimed (69.070462ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.918349
+(node:10666) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/stripe-checkout-verification.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a verified paid checkout must have a persisted matching active entitlement (1.025112ms)
+✔ webhook readback blocks acknowledgement and discount capture if no row was updated (0.262179ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.371787
+✔ subscription lifecycle updates require matching current subscription and active profile (0.890281ms)
+✔ cancellation history cannot bind an obsolete subscription solely through its metadata user ID (0.130424ms)
+✔ paid checkout remains the sole path for initially binding a base subscription (0.122282ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.152533
+✔ a subscription.created/updated/deleted event cannot create an AI Tutor paid binding (1.173031ms)
+✔ paid Checkout still binds AI Tutor, while lifecycle updates preserve existing identity fields (0.264383ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.677449
+✔ paid seat Checkout is acknowledged only after its order and contract persisted (1.160642ms)
+✔ webhook validates every paid seat Checkout before discount capture or success ACK (0.310651ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.322855
+✔ normal price is 60 MXN, Pro discount is exactly 20%, Pro does not grant free access (0.751245ms)
+✔ fulfillment rejects forged amount, currency, interval, quantity and subscription identity (0.283852ms)
+✔ only a paid invoice grants dated access and never updates the base plan (0.910271ms)
+✔ customer mismatch fails closed, deletion revokes, stale replacement event cannot overwrite (0.450438ms)
+✔ old subscription events cannot resurrect an expired or canceled newer opportunities subscription (0.503357ms)
+✔ checkout prices come from the verified plan, never submitted amounts or identities (77.697525ms)
+✔ checkout requires trusted origin, authenticated account, consent and no existing subscription (60.303362ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 458.468828
+(node:10732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/malformed-path.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ ordinary navigation and valid API paths are unchanged (0.742872ms)
+✔ malformed Windows-like separators are caught before Next resolves a nonexistent module (0.163853ms)
+✔ proxy explicitly rejects malformed routes before session refresh and canonical redirection (0.281457ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.686968
+
+> codezero-saas@0.1.0 test:nara
+> node --test tests/nara-guidance.test.mjs tests/nara-ticket-draft.test.mjs tests/nara-flow-contract.test.mjs tests/nara-dialogue.test.mjs tests/nara-02-ticket.test.mjs tests/nara-support-rls.test.mjs tests/nara-case-summary.test.mjs tests/nara-knowledge-gate.test.mjs tests/nara-privacy-check.test.mjs tests/nara-ticket-status.test.mjs tests/nara-support-api-contract.test.mjs tests/nara-ticket-lookup.test.mjs tests/nara-support-preparation.test.mjs tests/nara-verified-support-topics.test.mjs tests/nara-handoff.test.mjs tests/nara-shared-summary.test.mjs tests/nara-mobile-a11y.test.mjs tests/nara-input-safety.test.mjs tests/nara-article-actions.test.mjs
+
+✔ Nara 0.2 creates a scoped, reviewable ticket summary and routing hints (3.215011ms)
+✔ Nara rejects other accounts and expired 0.2 drafts (0.18878ms)
+✔ Nara refuses injected classification, unknown modules and oversize details (0.399233ms)
+✔ Legacy drafts still display and a version-only edit is invalid (0.197644ms)
+✔ Tampering with an otherwise valid 0.2 draft cannot insert detected secrets (0.258073ms)
+✔ The verified ticket-creation guide uses the exact label shown by Nara (0.960495ms)
+✔ Four reviewed workflow answers offer only trusted internal destinations (0.381286ms)
+✔ Non-action articles remain free from misleading buttons (0.120179ms)
+✔ Unreviewed or altered FAQ records cannot inject an action or external destination (0.19522ms)
+✔ Caller-controlled properties cannot change the destination of an approved answer (0.820788ms)
+✔ Nara summarizes all user messages without inventing additional details (2.52026ms)
+✔ Summary preview and submitted draft carry exactly the same issue context (1.705892ms)
+✔ An ambiguous issue never gains invented company, user or routing identifiers (0.213426ms)
+✔ Empty, overly long and excessive input cannot create a preview (0.159106ms)
+✔ Editing an earlier message drops downstream context instead of preserving stale conclusions (0.2557ms)
+✔ Nara keeps a deterministic conversation across separate messages (3.625841ms)
+✔ Nara identifies only known categories and affected modules (1.642017ms)
+✔ Unknown issues and ambiguous categories do not get a made-up classification (0.331492ms)
+✔ First message has priority over unrelated context in followup (0.228639ms)
+✔ No false matches inside unrelated words (0.216421ms)
+✔ Input and turn counts are bounded (0.116092ms)
+✔ Nara adds targeted account and billing questions without asking for sensitive data (0.598298ms)
+✔ Nara never confirms actions nor invents solutions during diagnosis (0.731285ms)
+✔ Nara discovers verified help when the second user message clarifies the issue (1.538994ms)
+✔ Nara does not repeat an article already offered in a prior turn (0.712367ms)
+✔ Nara can discover a new article in a third or fourth message without exceeding two (7.973603ms)
+✔ Follow-up recommendations fail closed for invalid turns and unrelated messages (0.199156ms)
+✔ A common support keyword alone cannot trigger an unrelated follow-up article (0.254167ms)
+✔ Nara only receives existing published FAQ content, not privileged records (1.30692ms)
+✔ Ticket creation remains behind the authenticated, bounded, rate-limited API (0.257632ms)
+✔ The user explicitly reviews and submits the ticket; drafts are ephemeral (0.25595ms)
+✔ Nara is responsive, keyboard-visible and integrated into global support (0.19529ms)
+✔ The local resolution action cannot create a ticket and clears stale drafts (0.241659ms)
+✔ The customer can inspect and correct the draft before ticket handoff (0.278954ms)
+✔ Nara only receives explicitly reviewed and version-pinned FAQ entries from the server (0.234788ms)
+✔ Nara offers local starter subjects without automatically submitting a message (0.869661ms)
+✔ Potential sensitive data cannot be copied to a new ticket via Nara (0.283862ms)
+✔ Empty ticket navigation destroys any stale local draft (0.391551ms)
+✔ Nara ticket tracking is owner-scoped, read-only and displays no private ticket contents (0.400425ms)
+✔ Nara offers authenticated, user-initiated status refresh without new mutation endpoints (0.233837ms)
+✔ Existing case status is terminal and never creates an extra support ticket (0.159256ms)
+✔ Nara calls out verified cases waiting on the customer without disclosing ticket text (0.109372ms)
+✔ Ticket-number lookup only routes to owner-scoped existing ticket detail, no data API (0.176372ms)
+✔ Ticket status guidance uses only normalized server-provided next steps (0.228109ms)
+✔ Preparation guidance is optional, module-aware, local and protects privacy (0.229491ms)
+✔ Nara merges code-verified support answers without approving stale database FAQs (0.132958ms)
+✔ A verified answer asks for feedback and preserves original context if unhelpful (0.140599ms)
+✔ Helpful feedback follows the latest verified answer, never an older turn (0.172906ms)
+✔ Handoff never navigates without verifying the one-time browser draft (0.220657ms)
+✔ Starting a new consultation clears both old ticket lookup and failed handoff state (0.084586ms)
+✔ Restricted sessionStorage access cannot crash the support handoff (0.091286ms)
+✔ Clients explicitly choose which optional details reach support (0.120078ms)
+✔ Even a manipulated browser draft must pass privacy inspection in the ticket form (0.095822ms)
+✔ Nara blocks potentially sensitive text before it enters the conversation log (0.230973ms)
+✔ Verified workflow content has a safe local next action, with no unreviewed FAQ links (0.221278ms)
+✔ Verified support links clear any old staged draft before opening the general form (0.072127ms)
+✔ Nara solo devuelve respuestas presentes en la base publicada (1.251177ms)
+✔ Nara no inventa respuestas cuando no tiene coincidencia (0.685878ms)
+✔ Nara normaliza acentos y prioriza el título y sus palabras clave (4.463915ms)
+✔ Nara rechaza entradas excesivas y consultas vacías (0.186467ms)
+✔ Nara respeta el límite de resultados (0.372123ms)
+✔ Nara does not suggest an unrelated FAQ from answer text alone (0.147259ms)
+✔ Nara never matches a token only because it appears in a longer unrelated word (0.12779ms)
+✔ The ticket form receives a verified, owner-scoped draft only after staging succeeds (3.799879ms)
+✔ Every new handoff replaces a stale draft instead of leaking a prior query (0.259926ms)
+✔ Blocked browser storage fails closed and does not claim the draft was prepared (0.231694ms)
+✔ An unreadable or altered draft fails closed and removes the draft (0.279896ms)
+✔ Sensitive messages cannot be staged, even if the caller forgets to check privacy warnings (0.189371ms)
+✔ Invalid identities and malformed summaries cannot create an ostensibly ready handoff (0.169591ms)
+✔ Ordinary troubleshooting messages can enter the Nara conversation (2.39204ms)
+✔ Credential assignments are blocked before entering the conversation log (0.362087ms)
+✔ Potential valid payment cards are blocked without echoing numbers (0.236221ms)
+✔ Empty, invalid and oversized text cannot pass the preflight (0.935509ms)
+✔ The local preflight never changes any earlier message or source text (0.17479ms)
+✔ Only pinned and explicitly reviewed FAQ answers can reach Nara (1.511834ms)
+✔ No publication flag or old brand automatically approves unverified policy text (0.237242ms)
+✔ An edited article is blocked immediately until editorial reapproval (0.13494ms)
+✔ Malformed input and inherited keys cannot bypass the editorial gate (0.137574ms)
+✔ The content gate does not mutate backend records (0.263972ms)
+✔ Conversation remains keyboard-scrollable and accessible without auto-focusing (0.998391ms)
+✔ Selected ticket details have distinct screen-reader names and a bounded live count (0.22906ms)
+✔ Android-sized screens use readable touch inputs, buttons and contained summaries (1.009639ms)
+✔ Navigation and data handling do not gain new capabilities from accessibility changes (0.219636ms)
+✔ A complaint about a forgotten password is not a leaked password (2.155008ms)
+✔ Local gate detects credential assignments and never repeats their values (0.53179ms)
+✔ Potential payment cards are detected using checksum, not merely length (0.361476ms)
+✔ Unknown invalid input fails closed and does not leak raw user input (1.314771ms)
+✔ Sensitive values in later dialogue turns are still detected (0.334606ms)
+✔ Keys and bearer tokens are blocked even without a field label (0.123503ms)
+✔ Sharing selected non-sensitive details does not copy excluded sensitive content (3.849903ms)
+✔ Including a sensitive detail still prevents handoff, even if marked as approved (0.273496ms)
+✔ Customers may omit all optional details but cannot silently omit the original question (0.151314ms)
+✔ Malformed omitted indexes fail closed instead of silently re-adding a message (0.307386ms)
+✔ The original conversation is never mutated or erased by sharing choices (0.142622ms)
+✔ Cases waiting for customers link directly to the authenticated reply input (0.813558ms)
+✔ Ticket creation checks origin, session, size, rate limit and module (0.992213ms)
+✔ Replies use the current session, never a client-supplied actor (0.129883ms)
+✔ Ticket detail is strictly owner-scoped (0.104905ms)
+✔ Customer state changes remain opt-in and session-authorized (0.133458ms)
+✔ Every known module has three specific optional suggestions (0.989158ms)
+✔ Account, billing, teams and Prisma explicitly protect sensitive customer information (0.462226ms)
+✔ Unrecognized, prototype keys and missing routes fail to generic guidance (1.069052ms)
+✔ Guidance does not invent support response times, guarantee solutions or trigger a side effect (0.473142ms)
+✔ Guidance is deterministic and never reflects the user input (0.966774ms)
+✔ Nara FAQ and support RLS keeps unrelated clients isolated in PostgreSQL (2072.06733ms)
+✔ Nara creates a reviewable, bounded ticket draft for the same account (1.807051ms)
+✔ Another user in the same browser cannot consume the draft (0.428065ms)
+✔ Expired, future and unsupported drafts are rejected (1.106752ms)
+✔ Malformed or oversized client data never reaches ticket form (0.23639ms)
+✔ Client draft only carries user, question, version and time, not credentials or authority (0.631166ms)
+✔ Legacy 0.1 drafts cannot inject detected credentials into the ticket form (0.259856ms)
+✔ Valid simple support case numbers are accepted (0.796732ms)
+✔ Only safe positive decimal case numbers may form routes (0.164644ms)
+✔ Ticket number parsing is independent of accounts and cannot grant permissions (0.11469ms)
+✔ Nara only returns minimal ticket identity and verified status (no descriptions) (2.145884ms)
+✔ All current database support ticket statuses have explicit and truthful labels (0.144765ms)
+✔ Invalid or anonymous data cannot create status links (0.102773ms)
+✔ Nara understands a request to check ticket status without claiming a ticket exists (0.923911ms)
+✔ Ticket-state conversations do not fabricate another support diagnosis (0.20898ms)
+✔ Only waiting_user requires a response (0.130674ms)
+✔ Every known status has a safe next step and never invents promised deadlines (0.357461ms)
+✔ Unknown status strings and inherited keys fail closed (0.201529ms)
+✔ Nara has seven explicitly reviewed local workflow guides (0.701371ms)
+✔ Nara can answer workflow questions even when the historical public FAQ collection is empty (8.88953ms)
+✔ Verified guides contain no automatic-action or business-price claims (0.326043ms)
+✔ The guide corpus is returned by value and never reflects mutable caller data (0.70718ms)
+✔ Specific read-only guidance is matched without cross-module hallucinations (0.604908ms)
+ℹ tests 127
+ℹ suites 0
+ℹ pass 127
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3206.558605
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ practice review checks idempotent replay before daily quota under a per-user transaction lock (0.719508ms)
+✔ practice review RPC remains restricted to signed-in users, with no direct table writes granted (0.237182ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.771677
+
+> codezero-saas@0.1.0 test:visual:fullhd
+> node --test tests/garciloga-fullhd-fluid-20261031.test.mjs tests/garciloga-media-density-20261031.test.mjs tests/garciloga-p0-mobile-visual-recovery-20261031.test.mjs
+
+✔ Full HD and fluency layer loads last without disturbing Android header fixes (1.686011ms)
+✔ theme colors, fine typography, keyboard focus and vector charts are responsive (0.194318ms)
+✔ Android and coarse touch avoid costly perpetual motions and excessive blur (0.186587ms)
+✔ route transition stays available on desktop, not on Android or data saver (1.029908ms)
+✔ PWA app icons have adequate native density and remain small (1.862393ms)
+✔ Brand and dashboard art are actual infinitely scalable vector sources (0.458951ms)
+✔ Startup splash images decode as genuine PNG files with usable dimensions (0.555204ms)
+✔ Android shares web visuals while retaining secure native rendering (4.358978ms)
+✔ P0: global Full HD visual override is no longer mounted (0.832636ms)
+✔ P0: Prisma cards collapse to a single comfortable column on Android and mobile (0.344842ms)
+✔ P0: primary buttons have intentional green fill and readable white ink (0.311673ms)
+✔ P0: admin mobile dock has exactly one Support entry (0.119247ms)
+✔ P0: no global changes to payment, permissions or scroll geometry (0.280737ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.213624
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
+✔ mobile typography fix is wired after prior visual layers (0.905985ms)
+✔ real Programas notice, diagnostic and search controls are present and fitted (0.261318ms)
+✔ copy wraps without artificial syllable breaks or clipped card heights (0.254348ms)
+✔ desktop and brand colors stay untouched; high-contrast remains supported (0.942068ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.090222
+✔ public decision tree mobile zoom percentage has a stable compact size (0.805686ms)
+✔ zoom interactions and fit-to-map action remain connected (0.14826ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 56.610003
+(node:10980) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/detroid/private-showcase-access.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ QA demo preview generates 19/24 real chapter journeys without external writes (134.901001ms)
+✔ QA seeder rejects accidental application against production even with no key (143.75326ms)
+✔ showcase access is server-verified, QA-only and never issues real certificates (0.267537ms)
+✔ read-only QA visual exposes every node and never marks incomplete chapters as completed (0.386113ms)
+✔ all 24 actual PRISMA scenarios replay in the QA preview with exactly 19 completed (122.878839ms)
+✔ QA persistent seed accepts semantically equal JSONB commands after PostgreSQL reordering (0.233897ms)
+✔ production PRISMA showcase permits only an active server-verified platform owner (33.57754ms)
+✔ production route validates owner on server, includes only private owner navigation, and never issues certificates (0.330049ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 499.962908
+(node:11014) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/skills-intelligence/personal-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reviewed evidence excludes self-assessments, automatic attempts and critical failures (1.271137ms)
+✔ newer independent evidence wins without duplicating a repeat submission (0.151475ms)
+✔ CSV defangs formulas and never includes private feedback or decision histories (0.683194ms)
+✔ CSV with no reviewed evidence returns a truthful empty header only (0.283921ms)
+(node:11021) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/localization/shared.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ all language packs have matching nonempty keys (1.403953ms)
+✔ language packs preserve interpolation placeholders (1.146742ms)
+✔ translated experience preserves brand and maps core customer journey (1.23356ms)
+(node:11028) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/skills-intelligence/personal.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing evidence is not scored as a professional deficit (1.016278ms)
+✔ a verified lower-than-reference level is an orientative focus (0.164605ms)
+✔ no role reference never invents a gap (0.11441ms)
+✔ empty training profile yields no invented recommendation (0.157744ms)
+(node:11035) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/skills-intelligence/public-experience.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ onboarding never routes the public visitor to a fabricated endpoint (0.629113ms)
+✔ partial or invalid self reflection never produces a diagnostic result (0.210362ms)
+✔ self reflection takes the lowest perceived skill, not a clinical score (0.16227ms)
+✔ public executive scenario carries synthetic-only five-member counts (0.16175ms)
+(node:11042) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/skills-intelligence/recommendations.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ never fabricates ratings when evidence is missing (1.294221ms)
+✔ does not expose member identifiers or raw private decisions (0.322819ms)
+✔ prioritizes overdue work and goals before learning suggestions (0.16152ms)
+✔ reports only supported finite 0..4 competency aggregates (0.126928ms)
+✔ does not make performance or promotion predictions from changing averages (0.354446ms)
+✔ empty scope does not display a negative employee finding (0.157043ms)
+✔ public demo uses the real Prisma public component (1.082337ms)
+✔ team actions require existing organization role-checked report reader (0.273516ms)
+✔ private passport always derives user identifier from session (0.261388ms)
+✔ public trust has actual document links and avoids guarantees (0.95028ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 495.519449
+
+> codezero-saas@0.1.0 build
+> next build
+
+▲ Next.js 16.4.3 (Turbopack)
+✓ Running next.config.ts took 30ms
+- Experiments (use with caution):
+  ⨯ useTypeScriptCli
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.1s
+  Running TypeScript ...
+  Finished TypeScript in 53s ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/253) ...
+  Generating static pages using 2 workers (63/253)
+  Generating static pages using 2 workers (126/253)
+  Generating static pages using 2 workers (189/253)
+✓ Generating static pages using 2 workers (253/253) in 689ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /.well-known/apple-app-site-association
+├ ƒ /.well-known/assetlinks.json
+├ ƒ /.well-known/security.txt
+├ ƒ /about
+├ ƒ /admin
+├ ƒ /admin/activation
+├ ƒ /admin/assessments-pilot
+├ ƒ /admin/backups
+├ ƒ /admin/beta
+├ ƒ /admin/clients
+├ ƒ /admin/clients/[organizationId]
+├ ƒ /admin/companies
+├ ƒ /admin/companies/[organizationId]/invite
+├ ƒ /admin/companies/setup
+├ ƒ /admin/crm
+├ ƒ /admin/curriculum
+├ ƒ /admin/curriculum/drafts
+├ ƒ /admin/curriculum/drafts/expanded
+├ ƒ /admin/curriculum/drafts/next-20261011
+├ ƒ /admin/curriculum/drafts/practices
+├ ƒ /admin/curriculum/drafts/professional-needs-20261011
+├ ƒ /admin/curriculum/reviews
+├ ƒ /admin/curriculum/reviews/export
+├ ƒ /admin/demo
+├ ƒ /admin/demo-links
+├ ƒ /admin/direccion
+├ ƒ /admin/direccion/clientes/[accountId]
+├ ƒ /admin/direccion/finanzas
+├ ƒ /admin/direccion/finanzas/presupuestos
+├ ƒ /admin/marketing/news-drafts
+├ ƒ /admin/metrics
+├ ƒ /admin/operations
+├ ƒ /admin/operations/files
+├ ƒ /admin/operations/monitoring
+├ ƒ /admin/p0-discounts
+├ ƒ /admin/social
+├ ƒ /admin/support
+├ ƒ /admin/support/[id]
+├ ƒ /admin/support/reports
+├ ƒ /admin/support/reports/export
+├ ƒ /admin/usage
+├ ƒ /admin/users/history
+├ ƒ /analytics
+├ ƒ /analytics/[section]
+├ ƒ /analytics/export
+├ ƒ /analytics/prisma
+├ ƒ /analytics/prisma/empresa
+├ ƒ /analytics/prisma/empresa/informe
+├ ƒ /analytics/prisma/equipo
+├ ƒ /analytics/prisma/equipo/decisiones
+├ ƒ /api/addon-waitlist
+├ ƒ /api/admin/beta
+├ ƒ /api/admin/crm
+├ ƒ /api/admin/curriculum/reviews
+├ ƒ /api/admin/demo-links
+├ ƒ /api/admin/demo-links/[id]
+├ ƒ /api/admin/direccion/budgets
+├ ƒ /api/admin/direccion/crm
+├ ƒ /api/admin/operations/files
+├ ƒ /api/admin/operations/monitoring
+├ ƒ /api/admin/owner-self-reset
+├ ƒ /api/admin/p0-discounts
+├ ƒ /api/admin/projects/review
+├ ƒ /api/admin/support/evidence-review
+├ ƒ /api/admin/support/evidence-review/actions
+├ ƒ /api/admin/support/evidence-review/history
+├ ƒ /api/admin/support/evidence-review/pages
+├ ƒ /api/admin/support/evidence-review/verify
+├ ƒ /api/admin/support/tickets/action
+├ ƒ /api/admin/support/tickets/update
+├ ƒ /api/admin/users/become
+├ ƒ /api/admin/users/create
+├ ƒ /api/admin/users/delete
+├ ƒ /api/admin/users/invite
+├ ƒ /api/admin/users/reset-progress
+├ ƒ /api/admin/users/return
+├ ƒ /api/admin/users/update
+├ ƒ /api/ai/checkout
+├ ƒ /api/ai/tutor
+├ ƒ /api/ai/tutor/internal-preview
+├ ƒ /api/auth/activate
+├ ƒ /api/auth/login
+├ ƒ /api/auth/signout
+├ ƒ /api/beta
+├ ƒ /api/bi/[organizationId]/export
+├ ƒ /api/certificates/share
+├ ƒ /api/clients/core
+├ ƒ /api/clients/export
+├ ƒ /api/community
+├ ƒ /api/company/[organizationId]/brand
+├ ƒ /api/company/manage
+├ ƒ /api/company/messages
+├ ƒ /api/company/setup
+├ ƒ /api/courses/read
+├ ƒ /api/cron/bi-refresh
+├ ƒ /api/cron/company-invitations
+├ ƒ /api/cron/company-lifecycle
+├ ƒ /api/cron/finance
+├ ƒ /api/cron/growth-campaigns
+├ ƒ /api/cron/monitoring
+├ ƒ /api/cron/operations
+├ ƒ /api/cron/ops
+├ ƒ /api/cron/private-files
+├ ƒ /api/customer-success
+├ ƒ /api/customer-success/review
+├ ƒ /api/decisions/step
+├ ƒ /api/decisions/submit
+├ ƒ /api/detroid
+├ ƒ /api/detroid/academy
+├ ƒ /api/detroid/campaign
+├ ƒ /api/detroid/laboratory
+├ ƒ /api/detroid/management
+├ ƒ /api/detroid/management/team-decision-map
+├ ƒ /api/development-plan
+├ ƒ /api/diplomas/[level]/pdf
+├ ƒ /api/diplomas/issue
+├ ƒ /api/evolucion/compartir
+├ ƒ /api/exams/submit
+├ ƒ /api/exercises/submit
+├ ƒ /api/growth-checkins
+├ ƒ /api/growth-plan
+├ ƒ /api/growth-revisions
+├ ƒ /api/growth/mobility-target
+├ ƒ /api/health
+├ ƒ /api/impacto/export
+├ ƒ /api/internal/academic/courses
+├ ƒ /api/internal/academic/workshops
+├ ƒ /api/internal/career-lab
+├ ƒ /api/internal/finance/alerts
+├ ƒ /api/internal/finance/cfdi
+├ ƒ /api/internal/finance/documents
+├ ƒ /api/internal/finance/documents/[id]
+├ ƒ /api/internal/finance/entries
+├ ƒ /api/internal/finance/entries/with-document
+├ ƒ /api/internal/finance/finops
+├ ƒ /api/internal/finance/finops/export
+├ ƒ /api/internal/finance/obligations
+├ ƒ /api/internal/finance/stripe
+├ ƒ /api/internal/notification-email
+├ ƒ /api/internal/notification-email/receipt
+├ ƒ /api/internal/operations
+├ ƒ /api/internal/staff
+├ ƒ /api/internal/workspaces/[module]
+├ ƒ /api/learn/draft-decision
+├ ƒ /api/learn/draft-practice
+├ ƒ /api/lessons/checkpoint
+├ ƒ /api/lessons/complete
+├ ƒ /api/locale
+├ ƒ /api/localization/section
+├ ƒ /api/mentoring
+├ ƒ /api/metrics/visit
+├ ƒ /api/mobile/devices
+├ ƒ /api/mobile/engagement
+├ ƒ /api/mobile/engagement/state
+├ ƒ /api/mobile/evidence
+├ ƒ /api/mobile/evidence/[id]
+├ ƒ /api/mobile/push
+├ ƒ /api/mobile/sync
+├ ƒ /api/mobile/widget
+├ ƒ /api/mobile/widget-token
+├ ƒ /api/nara/desarrollo
+├ ƒ /api/news/read
+├ ƒ /api/notifications
+├ ƒ /api/notifications/email-preferences
+├ ƒ /api/notifications/email-schedule
+├ ƒ /api/notifications/organization/[organizationId]/templates
+├ ƒ /api/onboarding/milestone
+├ ƒ /api/opportunities
+├ ƒ /api/opportunities/checkout
+├ ƒ /api/opportunities/discover
+├ ƒ /api/p0/discount-preview
+├ ƒ /api/p0/seat-change-preview
+├ ƒ /api/p0/upgrade
+├ ƒ /api/p0/upgrade-preview
+├ ƒ /api/pasaporte/evidencias
+├ ƒ /api/portfolio
+├ ƒ /api/positions
+├ ƒ /api/practice-progress
+├ ƒ /api/practice-review
+├ ƒ /api/preferences
+├ ƒ /api/presence
+├ ƒ /api/prisma-evolution/positions-qa
+├ ƒ /api/prisma-evolution/season
+├ ƒ /api/prisma-evolution/team-map
+├ ƒ /api/prisma-evolution/team-share
+├ ƒ /api/prisma/conversation
+├ ƒ /api/prisma/conversation/attempts
+├ ƒ /api/prisma/templates
+├ ƒ /api/profile/export
+├ ƒ /api/profile/photo
+├ ƒ /api/profile/update
+├ ƒ /api/projects/submit
+├ ƒ /api/retos
+├ ƒ /api/role-training
+├ ƒ /api/role-training/approval-flow
+├ ƒ /api/role-training/mixed
+├ ƒ /api/role-training/review
+├ ƒ /api/simulator/attempt
+├ ƒ /api/skillproof
+├ ƒ /api/stripe/checkout
+├ ƒ /api/stripe/portal
+├ ƒ /api/stripe/seats
+├ ƒ /api/stripe/webhook
+├ ƒ /api/support/feedback
+├ ƒ /api/support/suggestions
+├ ƒ /api/support/tickets
+├ ƒ /api/support/tickets/[id]/evidence
+├ ƒ /api/support/tickets/[id]/reply
+├ ƒ /api/support/tickets/[id]/state
+├ ƒ /api/talent/[organizationId]/assessment
+├ ƒ /api/talent/[organizationId]/hiring
+├ ƒ /api/teams/[organizationId]/departures
+├ ƒ /api/teams/[organizationId]/evaluation
+├ ƒ /api/teams/[organizationId]/import
+├ ƒ /api/teams/[organizationId]/import/staging
+├ ƒ /api/teams/[organizationId]/import/template
+├ ƒ /api/teams/[organizationId]/monthly
+├ ƒ /api/teams/[organizationId]/people
+├ ƒ /api/teams/[organizationId]/report
+├ ƒ /api/teams/[organizationId]/seats
+├ ƒ /api/teams/academy
+├ ƒ /api/teams/academy/progress
+├ ƒ /api/teams/accept
+├ ƒ /api/teams/api-keys
+├ ƒ /api/teams/career-target
+├ ƒ /api/teams/company-courses
+├ ƒ /api/teams/course-assign
+├ ƒ /api/teams/course-assignments
+├ ƒ /api/teams/course-decision-review
+├ ƒ /api/teams/course-unit-review
+├ ƒ /api/teams/credentials
+├ ƒ /api/teams/eco
+├ ƒ /api/teams/eco/assets
+├ ƒ /api/teams/eco/ics
+├ ƒ /api/teams/eco/sync
+├ ƒ /api/teams/endorsements
+├ ƒ /api/teams/enterprise-projects
+├ ƒ /api/teams/feedback
+├ ƒ /api/teams/impact
+├ ƒ /api/teams/impact/report
+├ ƒ /api/teams/manage
+├ ƒ /api/teams/mentor-match
+├ ƒ /api/teams/mentoring-sessions
+├ ƒ /api/teams/one-on-ones
+├ ƒ /api/teams/password
+├ ƒ /api/teams/peer-progress
+├ ƒ /api/teams/peer-progress/photo
+├ ƒ /api/teams/peer-progress/visibility
+├ ƒ /api/teams/playbooks
+├ ƒ /api/teams/succession
+├ ƒ /api/teams/training-campaigns
+├ ƒ /api/teams/training-plans
+├ ƒ /api/teams/weekly-league
+├ ƒ /api/tool-labs/attempt
+├ ƒ /api/tutor-preview
+├ ƒ /api/usage
+├ ƒ /api/v1/assignments
+├ ƒ /api/webhooks/resend
+├ ƒ /api/workshops
+├ ○ /apple-icon.png
+├ ƒ /auth/invite
+├ ƒ /beta
+├ ƒ /bi/[organizationId]
+├ ƒ /buscar-trabajo
+├ ƒ /certificate
+├ ƒ /certificates
+├ ƒ /checkout
+├ ƒ /community
+├ ƒ /community/[postId]
+├ ƒ /como-funciona
+├ ƒ /companies
+├ ƒ /competencies
+├ ƒ /confianza
+├ ƒ /contact
+├ ƒ /courses
+├ ƒ /courses/[slug]
+├ ƒ /customer-success
+├ ƒ /customer-success/review
+├ ƒ /dashboard
+├ ƒ /decisions
+├ ƒ /demo-prisma
+├ ƒ /demo/cliente/[id]/[signature]
+├ ƒ /descargas
+├ ƒ /descargas/android.apk
+├ ƒ /detroid
+├ ƒ /detroid/academia
+├ ƒ /detroid/capitulos
+├ ƒ /detroid/conversaciones
+├ ƒ /detroid/experiencia
+├ ƒ /detroid/gestion
+├ ƒ /detroid/laboratorio
+├ ƒ /detroid/misiones
+├ ƒ /detroid/studio
+├ ƒ /detroid/temporadas
+├ ƒ /diagnostico
+├ ƒ /diferenciadores
+├ ƒ /diferenciadores/escenarios
+├ ƒ /diplomas/[level]
+├ ƒ /employment-kit
+├ ƒ /evolucion/[token]
+├ ƒ /experience-preview
+├ ƒ /experiencia
+├ ƒ /faq
+├ ƒ /growth
+├ ƒ /growth/mobility
+├ ƒ /guides/companies
+├ ƒ /help
+├ ƒ /help/suggestions
+├ ƒ /help/tickets
+├ ƒ /help/tickets/[id]
+├ ○ /icon.svg
+├ ƒ /impacto
+├ ƒ /inicio
+├ ƒ /install
+├ ƒ /internal
+├ ƒ /internal/[module]
+├ ƒ /internal/academic/courses
+├ ƒ /internal/academic/courses/[id]
+├ ƒ /internal/academic/workshops
+├ ƒ /internal/career-lab
+├ ƒ /internal/command-center
+├ ƒ /internal/enterprise-lab
+├ ƒ /internal/finance
+├ ƒ /internal/finance/alerts
+├ ƒ /internal/finance/cfdi
+├ ƒ /internal/finance/finops
+├ ƒ /internal/finance/planning
+├ ƒ /internal/finance/stripe
+├ ƒ /internal/operations
+├ ƒ /internal/team
+├ ƒ /leadership
+├ ƒ /learn/[level]
+├ ƒ /learn/[level]/[lesson]
+├ ƒ /learn/[level]/exam
+├ ƒ /learn/[level]/project
+├ ƒ /learn/draft-practice
+├ ƒ /learn/draft-progress
+├ ƒ /login
+├ ƒ /logros-compartibles
+├ ○ /manifest.webmanifest
+├ ƒ /mentoring
+├ ƒ /mi-carrera
+├ ƒ /mi-diagnostico
+├ ƒ /mi-evolucion
+├ ƒ /mobile
+├ ƒ /modular-preview
+├ ƒ /modules
+├ ƒ /nara/desarrollo
+├ ƒ /news
+├ ƒ /notifications
+├ ƒ /notifications/email-settings
+├ ƒ /notifications/organization/[organizationId]
+├ ƒ /notifications/organizations
+├ ƒ /offline
+├ ƒ /one-on-one
+├ ƒ /oportunidades
+├ ƒ /p0/upgrade
+├ ƒ /pasaporte
+├ ƒ /pasaporte/evidencias
+├ ƒ /plan-90
+├ ƒ /portfolio
+├ ƒ /portfolio/share/[token]
+├ ƒ /positions
+├ ƒ /practicar
+├ ƒ /practice
+├ ƒ /practice-preview
+├ ƒ /pricing
+├ ƒ /primeros-pasos
+├ ƒ /prisma-evolution/qa
+├ ƒ /privacy
+├ ƒ /profile
+├ ƒ /programas
+├ ƒ /programas/[position]
+├ ƒ /project-proof
+├ ƒ /radar-profesional
+├ ƒ /refunds
+├ ƒ /reset-password
+├ ƒ /resources
+├ ƒ /retos
+├ ƒ /roadmap
+├ ○ /robots.txt
+├ ƒ /role-skills
+├ ƒ /role-training
+├ ƒ /role-training/approval-flow
+├ ƒ /role-training/career-map
+├ ƒ /role-training/mixed
+├ ƒ /role-training/profiles
+├ ƒ /role-training/reinforcements
+├ ƒ /role-training/review
+├ ƒ /ruta
+├ ƒ /simulator
+├ ○ /sitemap.xml
+├ ƒ /skillproof
+├ ƒ /social/codezero
+├ ƒ /suite-desarrollo
+├ ƒ /support-return
+├ ƒ /talent/[organizationId]/assessment
+├ ƒ /talent/[organizationId]/hiring
+├ ƒ /teams
+├ ƒ /teams/[organizationId]
+├ ƒ /teams/[organizationId]/[section]
+├ ƒ /teams/[organizationId]/academy
+├ ƒ /teams/[organizationId]/academy/edit
+├ ƒ /teams/[organizationId]/api
+├ ƒ /teams/[organizationId]/company-courses
+├ ƒ /teams/[organizationId]/company-courses/[courseId]
+├ ƒ /teams/[organizationId]/continuity
+├ ƒ /teams/[organizationId]/courses
+├ ƒ /teams/[organizationId]/credentials
+├ ƒ /teams/[organizationId]/departures
+├ ƒ /teams/[organizationId]/eco
+├ ƒ /teams/[organizationId]/eco/[module]
+├ ƒ /teams/[organizationId]/eco/[module]/[itemId]
+├ ƒ /teams/[organizationId]/eco/network/[guildId]
+├ ƒ /teams/[organizationId]/eco/settings
+├ ƒ /teams/[organizationId]/endorsements
+├ ƒ /teams/[organizationId]/enterprise-projects
+├ ƒ /teams/[organizationId]/evaluation
+├ ƒ /teams/[organizationId]/evidence
+├ ƒ /teams/[organizationId]/evidence/export
+├ ƒ /teams/[organizationId]/feedback
+├ ƒ /teams/[organizationId]/growth-plan
+├ ƒ /teams/[organizationId]/impact
+├ ƒ /teams/[organizationId]/import
+├ ƒ /teams/[organizationId]/insights
+├ ƒ /teams/[organizationId]/labs
+├ ƒ /teams/[organizationId]/league
+├ ƒ /teams/[organizationId]/licenses
+├ ƒ /teams/[organizationId]/mentor-match
+├ ƒ /teams/[organizationId]/mentoring-sessions
+├ ƒ /teams/[organizationId]/messages
+├ ƒ /teams/[organizationId]/monthly
+├ ƒ /teams/[organizationId]/my-onboarding
+├ ƒ /teams/[organizationId]/onboarding
+├ ƒ /teams/[organizationId]/one-on-ones
+├ ƒ /teams/[organizationId]/person/[userId]
+├ ƒ /teams/[organizationId]/plans
+├ ƒ /teams/[organizationId]/plans/[planId]
+├ ƒ /teams/[organizationId]/playbooks
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]
+├ ƒ /teams/[organizationId]/playbooks/[playbookId]/edit
+├ ƒ /teams/[organizationId]/playbooks/new
+├ ƒ /teams/[organizationId]/project-proof
+├ ƒ /teams/[organizationId]/radar
+├ ƒ /teams/[organizationId]/readiness
+├ ƒ /teams/[organizationId]/settings
+├ ƒ /teams/[organizationId]/skills
+├ ƒ /teams/[organizationId]/succession
+├ ƒ /teams/[organizationId]/training-campaigns
+├ ƒ /teams/join
+├ ƒ /teams/seats
+├ ƒ /technical-addon
+├ ƒ /terms
+├ ƒ /tool-labs
+├ ƒ /tutor
+├ ƒ /tutor-preview
+├ ƒ /tutor/internal-preview
+├ ƒ /verificar/[token]
+├ ƒ /verify/[token]
+├ ƒ /weekly-cases
+└ ƒ /workshops
+
+
+ƒ Proxy (Middleware)
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

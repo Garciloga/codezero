@@ -1,0 +1,69 @@
+{
+  "schema": "talent.evidence.front07.v1",
+  "asOf": "2026-11-03T08:39:29.698500+00:00",
+  "branch": "feature/talent-07-hiring-room-offers",
+  "baseSha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
+  "node": "v24.19.0",
+  "certified": false,
+  "integration": "BLOCKED",
+  "production": "BLOCKED",
+  "results": [
+    {
+      "command": "npm run test:talent:07 (4 domain tests, 11 PGlite blocks, real handler/service SQL flow)",
+      "status": "PASS",
+      "evidence": "suite.log"
+    },
+    {
+      "command": "HTTP with reused committee opinion + audited human decision",
+      "status": "PASS",
+      "evidence": "http.log"
+    },
+    {
+      "command": "npm run test:talent:07:concurrency (5 real two-session PostgreSQL 17 races)",
+      "status": "PASS",
+      "evidence": "concurrency.log"
+    },
+    {
+      "command": "CHROMIUM_PATH=/usr/bin/chromium npm run test:talent:07:browser (8 checks)",
+      "status": "PASS",
+      "evidence": "browser.log"
+    },
+    {
+      "command": "npm run test:talent (9)",
+      "status": "PASS",
+      "evidence": "foundation.log"
+    },
+    {
+      "command": "npm run test:talent:db (13 blocks)",
+      "status": "PASS",
+      "evidence": "foundation-db.log"
+    },
+    {
+      "command": "npm run test:talent:05 (9 domain, real route flow, 17 DB blocks)",
+      "status": "PASS",
+      "evidence": "assessment-05.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "evidence": "typecheck.log"
+    },
+    {
+      "command": "GARCILOGA_BUILD_CPUS=2 npm run build (complete prebuild + Next build)",
+      "status": "PASS",
+      "evidence": "build.log"
+    }
+  ],
+  "limits": [
+    "Baseline stub for both PostgreSQL runtimes; sessions and Supabase transport are fixtures.",
+    "Browser checks keyboard focus and width, not complete WCAG/axe/screen reader.",
+    "No real 08 consumer or Supabase QA migrations/Auth/advisors.",
+    "All required integrated E2E remain BLOCKED in qa.json.",
+    "Controls localized ES/EN/PT/FR; source evidence retains original language."
+  ],
+  "sourceManifest": "source-sha256.json",
+  "remoteCI": "BLOCKED_BILLING",
+  "unresolvedLocalFailures": 0,
+  "implementationCommit": "6ffaccc36f0b0cb53827634165ce935b72202217",
+  "remoteRun": 41605123046
+}
