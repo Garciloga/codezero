@@ -1,0 +1,97 @@
+{
+  "front": "02",
+  "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+  "sharedContract": "1.0.0",
+  "certified": false,
+  "status": "BLOCKED",
+  "requiredE2E": [
+    {
+      "id": "client-crm",
+      "capability": "Alta de cliente y vínculo explícito cuenta/contacto CRM",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Acción autorizada atómica, contacto de la cuenta, sin duplicar CRM; rechazo de referencias ajenas",
+      "evidence": null
+    },
+    {
+      "id": "vacancy-lifecycle",
+      "capability": "Crear, editar, revisar, autorizar, publicar y cerrar vacante",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Persistencia de brief, actor y versión; edición invalida aprobación; cierre retira proyección pública",
+      "evidence": null
+    },
+    {
+      "id": "publication-denial",
+      "capability": "Denegar publicación sin autorización verificable",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Probar API y SQL directo como recruiter/owner sin autorización, revocada, versión anterior y cliente ajeno",
+      "evidence": null
+    },
+    {
+      "id": "application",
+      "capability": "Postulación con candidato y vacante originales",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "No crea identidad/consentimiento; rechaza vacante cerrada y carrera de cierre; índice activo evita duplicados",
+      "evidence": null
+    },
+    {
+      "id": "pipeline",
+      "capability": "Movimiento, reintento y conflicto de versión",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "RPC compartido real, request idéntico replay y distinto destino conflicto; dos sesiones concurrentes, misma versión",
+      "evidence": null
+    },
+    {
+      "id": "isolation",
+      "capability": "Dos organizaciones y dos clientes del mismo tenant",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "API y SQL con matrices de acceso propias y ajenas; lectura/escritura/exportación; no service_role en lecturas ordinarias",
+      "evidence": null
+    },
+    {
+      "id": "revocation-flags",
+      "capability": "Revocación y flags OFF",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Global, org core, org pipeline, kill switch, membresía/perfil inactivos; denegación en siguiente petición y guard transaccional",
+      "evidence": null
+    },
+    {
+      "id": "commercial",
+      "capability": "Formulario 11 → CRM → acción autorizada crea vacante",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Captura solo cuenta/contacto/actividad; seguimiento existente; acción separada con scope; cero candidatos/consentimientos/cobros implícitos",
+      "evidence": null
+    },
+    {
+      "id": "consumers",
+      "capability": "Contratos 03/04/05/07/09/11",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Mismos IDs; proyección de vacante publicada autorizada; evaluaciones no divulgadas; inteligencia filtrada por cliente",
+      "evidence": null
+    },
+    {
+      "id": "mobile-a11y-i18n",
+      "capability": "Navegación responsive, teclado, accesibilidad ES/EN/PT/FR",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "360/390/768/1440 px sin overflow, foco visible, labels, orden de tabulación, errores accesibles y traducciones de flujos completos",
+      "evidence": null
+    },
+    {
+      "id": "audit",
+      "capability": "Responsable, actividades, seguimiento y auditoría",
+      "status": "BLOCKED",
+      "certified": false,
+      "criterion": "Actor derivado de sesión, historial persistente inmutable, seguimiento CRM, reintento sin duplicar eventos",
+      "evidence": null
+    }
+  ]
+}

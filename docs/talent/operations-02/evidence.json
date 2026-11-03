@@ -1,0 +1,83 @@
+{
+  "source": "GitHub connector; partial local source recovery",
+  "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+  "runtime": "Node v24.19.0",
+  "sourceIntegrity": [
+    {
+      "path": "AGENTS.md",
+      "sha": "af3b7c84114bafeee578bf1adff2ef74af2cc6a2"
+    },
+    {
+      "path": "lib/crm.ts",
+      "sha": "7a47eb964663e8f1bf4984ca93cd7a9950c28477"
+    },
+    {
+      "path": "lib/talent/core/errors.ts",
+      "sha": "4d9974d03d2637f70be914923e0fb97b7d05383f"
+    },
+    {
+      "path": "lib/talent/core/flags.ts",
+      "sha": "b214b68398d671e5f63e2f733b014d264fbf041f"
+    },
+    {
+      "path": "lib/talent/core/index.ts",
+      "sha": "50b061c9528da2da4ebbfb89302346b7d04baf29"
+    },
+    {
+      "path": "lib/talent/core/permissions.ts",
+      "sha": "0fba101b8f3c563ad2a55028a3a1d1d7afe2e992"
+    },
+    {
+      "path": "lib/talent/core/pipeline.ts",
+      "sha": "5e551d989de9f819e1915c4fd2fd862e02bd1ea7"
+    },
+    {
+      "path": "lib/talent/core/types.ts",
+      "sha": "2a7812e14780c745257ee33d1e6e4a3888ca49d5"
+    },
+    {
+      "path": "lib/talent/server/authz.ts",
+      "sha": "b77391496ca1f7271ff71854ff3cc1343b58d6a1"
+    },
+    {
+      "path": "supabase/migrations/20261105090000_talent_foundation.sql",
+      "sha": "936477ba3c783155a87299d0c6ebe54c62ea06b0"
+    },
+    {
+      "path": "tests/talent-core-contract.test.mjs",
+      "sha": "2be1143992043c31dffec9dfc4bcc568acaa7e01"
+    }
+  ],
+  "executed": [
+    {
+      "command": "node --experimental-strip-types tests/talent-operations.test.mjs",
+      "status": "PASS",
+      "tests": 12,
+      "fail": 0,
+      "scope": "domain/service with substituted repository, authz and move RPC"
+    },
+    {
+      "command": "node --experimental-strip-types tests/talent-core-contract.test.mjs",
+      "status": "PASS",
+      "tests": 9,
+      "fail": 0,
+      "scope": "static shared contract; no SQL executed"
+    },
+    {
+      "command": "node --experimental-strip-types --check lib/talent/operations/server.ts",
+      "status": "PASS",
+      "scope": "syntax only"
+    }
+  ],
+  "blocked": [
+    "complete checkout / npm ci / SDK typecheck / build",
+    "SQL proposal implementation and adoption by 01/12",
+    "real baseline RLS / concurrent sessions / publication authorization",
+    "CRM account/contact link and authorized client creation",
+    "Architect persistence / general audit / followup connection",
+    "API/UI routing / mobile / keyboard / accessibility / ES/EN/PT/FR",
+    "authenticated E2E / remote CI execution"
+  ],
+  "certified": false,
+  "status": "BLOCKED"
+}
