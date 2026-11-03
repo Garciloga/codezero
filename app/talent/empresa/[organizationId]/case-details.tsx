@@ -8,7 +8,7 @@ type Followup={id:string;hireId:string;kind:string;summary:string;createdAt:stri
 type Fee={id:string;kind:string;dueWhen:string;description:string;amountCents:number;currency:string;status:string};
 type Invoice={id:string;milestoneId:string;mode:string;state:string;amountCents:number;currency:string;taxCents:number|null;totalCents:number|null;refundedCents:number;sentAt:string|null};
 type Agreement={id:string;version:number;position_title:string;fee_cents:number;currency:string;fee_model:string;terms:string;terms_sha:string;status:string;proposed_at:string;resolved_at:string|null};
-type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];fees:Fee[];invoices:Invoice[];agreements:Agreement[];requestStatus:string};
+type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];fees:Fee[];invoices:Invoice[];agreements:Agreement[];requestStatus:string;closureKind:string|null;closedAt:string|null};
 export default function TalentCaseDetails({organizationId,requestId,shortlist}:{organizationId:string;requestId:string;shortlist:Shortlist[]}){
  const [open,setOpen]=useState(false),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false);
  const [data,setData]=useState<State|null>(null),[error,setError]=useState(''),[result,setResult]=useState('');
@@ -49,6 +49,15 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
    {loading&&<p role="status">Cargando expediente empresarial…</p>}
    {error&&<p role="alert">{error}</p>}{result&&<p role="status">{result}</p>}
    {data&&<>
+    {data.requestStatus==='completed'&&<section className="card" aria-label="Resultado del encargo" style={{display:'grid',gap:8}}>
+     <h4>Resultado final del servicio</h4>
+     <p><strong>{data.closureKind==='filled'?'Todas las plazas cubiertas':
+      data.closureKind==='partially_filled'?'Cobertura parcial':
+      data.closureKind==='unfilled'?'Vacante cerrada sin contratación':
+      data.closureKind==='evaluations_delivered'?'Evaluaciones entregadas':'Cierre registrado'}</strong></p>
+     {data.closedAt&&<small>Fecha de cierre: {new Date(data.closedAt).toLocaleDateString('es-MX')}</small>}
+     <p>Las garantías y los compromisos financieros vigentes se siguen administrando por separado.</p>
+    </section>}
     {shortlist.length>0&&<section style={{display:'grid',gap:14}}>
      <h4>Decisiones sobre los candidatos presentados</h4>
      {shortlist.map(c=><form key={c.linkId} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
