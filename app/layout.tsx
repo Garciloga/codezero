@@ -95,6 +95,7 @@ const orbitHeading=localFont({src:[
 ],variable:"--font-orbit-heading",display:"swap",adjustFontFallback:"Arial"});
 const editorial=localFont({src:"../node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-normal.woff2",weight:"400",style:"normal",variable:"--font-editorial",display:"swap",adjustFontFallback:"Times New Roman"});
 import VivoShell from "./components/vivo-shell";
+import {talentGloballyEnabled,globallyDisabled} from "../lib/talent/core/flags";
 import {accountNavigation} from "../lib/organization-server";
 import {VIVO_CSS_VARIABLES, VIVO_THEME_CSS} from "../lib/vivo-design";
 import type {CSSProperties} from "react";
@@ -166,7 +167,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {support&&<SupportSessionBanner expires={support.expires}/>}
         <AppearanceProvider userId={user?.id ?? null} serverPreference={preference} />
         <LocalizedServer><a className="skip-link" href="#main-content">Saltar al contenido</a></LocalizedServer>
-        <VivoShell growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
+        <VivoShell talentActive={talentGloballyEnabled(process.env)&&!globallyDisabled(process.env).has("talent.core")} growthAdvancedActive={growthAdvancedEnabled()} prismaActive={detroidEnabled()} prismaExperienceActive={prismaExperienceEnabled()} prismaAcademyActive={prismaAcademyEnabled()} operatorRole={navigation?.profile?.role} newsRead={preference?.news_read??null} userId={user?.id} roleTrainingActive={roleTrainingEnabled()} academyLinks={{workshops:workshopsEnabled(),courses:publishedCoursesEnabled(),courseAssignments:courseAssignmentsEnabled(),playbooks:playbooksEnabled(),league:weeklyLeagueEnabled(),ecosystem:ecosystemEnabled()}} avatarVersion={navigation?.profile?.avatar_version} authenticated={Boolean(navigation)} name={navigation?.profile?.full_name || "Mi cuenta"} plan={navigation?.profile?.plan_name || "Free"} organizations={(navigation?.organizations ?? []) as any} selected={navigation?.organization?.organization_id ?? null}>{children}</VivoShell>
         <GlassEffects/>
         <MobileViewport/>
         <SupportLauncher contact={supportContact()} authenticated={Boolean(user)}/>
