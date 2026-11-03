@@ -73,7 +73,8 @@ function LoginForm() {
         const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
         if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
-        if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
+        if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
+        else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else if(/^\/talento\/invitacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else router.push("/inicio");

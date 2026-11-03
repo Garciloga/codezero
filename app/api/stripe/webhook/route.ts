@@ -1,3 +1,5 @@
+import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
+import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
 import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
 import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
 import {observeOperation} from "../../../../lib/operation-observability";
@@ -55,6 +57,12 @@ async function handlePOST(req: Request) {
   }
 
   const admin = createAdminSupabase();
+  // Talent uses the existing signed endpoint, isolated mappings and a separate durable lease namespace.
+  if(process.env.TALENT_LIVE_SCHEMA_APPROVED==='1.0.0'){
+    try{
+      if(await ownsTalentEvent(stripe,admin,event))return talentWebhook(new Request(req.url,{method:'POST',headers:req.headers,body}),{stripe:()=>stripe,db:()=>admin,secret:()=>webhookSecret,livemode:true});
+    }catch{return new Response('Talent routing unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
   const now = new Date();
   const nowIso = now.toISOString();
 

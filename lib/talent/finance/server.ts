@@ -1,4 +1,5 @@
 import 'server-only';
+import {liveBillingEnabled} from './live';
 import { createHash } from 'node:crypto';
 import { createAdminSupabase } from '../../admin';
 import { createServerSupabase } from '../../supabase-server';
@@ -29,7 +30,7 @@ export async function readFinance(org: string) {
   }
   const [clients, vacancies] = await Promise.all([db.from('talent_clients').select('id,name').eq('organization_id', org), db.from('talent_vacancies').select('id,client_id,title').eq('organization_id', org)]);
   if (clients.error || vacancies.error) throw Error('CLIENT_READ_FAILED');
-  return { ...out, clients: clients.data, vacancies: vacancies.data, hiringQueue:await hiringQueue(org) };
+  return { ...out, clients: clients.data, vacancies: vacancies.data, hiringQueue:await hiringQueue(org),billingMode:liveBillingEnabled()?'live':'test' };
 }
 /** Uses the session-bound client so a platform owner cannot bypass per-client grants. */
 export async function assertFinanceClient(org:string,clientId:string){
@@ -126,6 +127,7 @@ export async function command(org: string, c: Command) {
   return { version: saved.data, replay: false };
 }
 export async function bindCustomer(org: string, clientId: string, customerId: string) {
+  if(liveBillingEnabled())throw Error('LIVE_CUSTOMER_BINDING_SERVER_ONLY');
   const { db, actor } = await session(org, true);
   await assertFinanceClient(org,clientId);
   if (!isUuid(clientId)) throw Error('INVALID_CLIENT');
@@ -136,6 +138,7 @@ export async function bindCustomer(org: string, clientId: string, customerId: st
   if (a.error) throw Error('AUDIT_FAILED');
 }
 export async function issueInvoice(org: string, projectId: string, milestone: string) {
+  if(liveBillingEnabled())throw Error('LIVE_PROJECT_INVOICING_NOT_ENABLED');
   const { db } = await session(org, true), stripe = testStripe();
   const r = await db.from('talent_finance_projects').select('*').eq('organization_id', org).eq('id', projectId).single();
   if (r.error) throw Error('PROJECT_NOT_FOUND');
@@ -157,6 +160,7 @@ export async function issueInvoice(org: string, projectId: string, milestone: st
   return { id: draft.id, status: 'draft' };
 }
 export async function invoiceAction(org: string, id: string, action: 'finalize' | 'void') {
+  if(liveBillingEnabled())throw Error('LIVE_PROJECT_INVOICING_NOT_ENABLED');
   const { db } = await session(org, true), stripe = testStripe();
   const row = await db.from('talent_finance_invoices').select('*').eq('organization_id', org).eq('stripe_invoice_id', id).single();
   if (row.error) throw Error('INVOICE_NOT_FOUND');
