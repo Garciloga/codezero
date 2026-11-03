@@ -4,6 +4,7 @@ import {employerAccess} from '../../../../../../lib/talent/employer-requests';
 import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {isTrustedBrowserRequest} from '../../../../../../lib/security';
 import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
+import {employerStripeQAEnabled} from '../../../../../../lib/talent/employer-billing';
 import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 
 export const runtime='nodejs';
@@ -70,7 +71,19 @@ export async function GET(_req:Request,{params}:Context){
    }
   }
  }
- return reply({requests,shortlists});
+ const billing:Record<string,{state:string;netCents:number;taxCents:number|null;totalCents:number|null}>={};
+ if(employerStripeQAEnabled()&&requests.length){
+  const entries=await ctx.admin.from('talent_employer_test_invoices')
+    .select('request_id,state,quoted_fee_cents,tax_cents,total_cents')
+    .in('request_id',requests.map(r=>r.id)).limit(100);
+  if(entries.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  for(const inv of entries.data??[])billing[inv.request_id]={
+   state:inv.state,netCents:Number(inv.quoted_fee_cents),
+   taxCents:inv.tax_cents==null?null:Number(inv.tax_cents),
+   totalCents:inv.total_cents==null?null:Number(inv.total_cents)
+  };
+ }
+ return reply({requests,shortlists,billing});
 }
 export async function POST(req:Request,{params}:Context){
  if(!enabled())return reply({code:'TALENT_DISABLED'},404);
