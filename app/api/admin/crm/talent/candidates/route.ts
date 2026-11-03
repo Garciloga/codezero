@@ -44,7 +44,7 @@ export async function POST(req:Request){
    consent_status:'invited',consent_policy_version:candidatePrivacyVersion,changed_by:staff.user.id
   }).select('id').single();
   if(inserted.error)return error(inserted.error.code==='23505'?'TALENT_ALREADY_INVITED':'TALENT_UNAVAILABLE',inserted.error.code==='23505'?409:503);
-  return back('invited',{invite:token});
+  return back('invited',{invite:token,inviteUrl:new URL('/talent/consentimiento?token='+encodeURIComponent(token),req.url).toString()});
  }
  const link=await admin.from('talent_employer_candidate_links').select('id,candidate_id,consent_status,published_at')
    .eq('id',linkId).eq('request_id',requestId).maybeSingle();
