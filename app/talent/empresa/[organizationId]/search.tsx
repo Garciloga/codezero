@@ -22,7 +22,7 @@ export default function EnterpriseSearch({organizationId,canRequest}:{organizati
   return()=>{active=false;};
  },[endpoint]);
  const positions=useMemo(()=>published.filter(p=>(p.title+' '+p.key).toLowerCase().includes(search.toLowerCase())),[search]);
- const permitted=useMemo(()=>data?.clients.filter((c:Client)=>c.status==='active'&&data.accounts.some(a=>a.id===c.crm_account_id&&a.can_operate))??[],[data]);
+ const permitted=useMemo(()=>{if(!data)return [];return data.clients.filter((c:Client)=>c.status==='active'&&data.accounts.some(a=>a.id===c.crm_account_id&&a.can_operate));},[data]);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(busy||!canRequest||!program||!client)return;
   const form=new FormData(event.currentTarget),pick=(k:string)=>String(form.get(k)??'').trim();
@@ -68,8 +68,9 @@ export default function EnterpriseSearch({organizationId,canRequest}:{organizati
     {loading?<p role="status">Consultando empresas autorizadas…</p>:null}
     {error&&<p role="alert" className={styles.error}>{error}</p>}
     {saved?<div className={styles.confirm} role="status"><h3>Solicitud privada registrada</h3><p>La solicitud quedó como borrador de posición para revisión empresarial. No se publicó una vacante ni se compartió información de candidatos.</p><p>Referencia: <code>{saved}</code></p><Link href={'/talent/operaciones/'+organizationId}>Revisar y autorizar en Operaciones</Link><p>Después de validar competencias, Garciloga solicitará consentimiento específico para evaluar y presentar candidatos; la Hiring Room gestiona la presentación final.</p></div>:null}
+    {saved&&<button type="button" className={styles.primary} onClick={()=>{setSaved(null);last.current=null;}}>Nueva solicitud</button>}
     <form onSubmit={submit}>
-     <fieldset disabled={!canRequest||busy||loading||!permitted.length||!program}>
+     <fieldset disabled={!canRequest||busy||loading||!permitted.length||!program||!!saved}>
       <label>Empresa o cuenta cliente autorizada<select value={client} required onChange={e=>{setClient(e.target.value);setSaved(null);last.current=null;}}><option value="">Selecciona un cliente</option>{permitted.map(c=><option value={c.id} key={c.id}>{c.name}</option>)}</select></label>
       <label>Posición del catálogo<input value={published.find(p=>p.key===program)?.title??'Selecciona una posición'} readOnly/></label>
       <label>Servicio solicitado<select value={service} onChange={e=>setService(e.target.value as Service)}><option value="both">{modes.both}</option><option value="evaluation">{modes.evaluation}</option><option value="presentation">{modes.presentation}</option></select></label>
