@@ -12,9 +12,9 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
  const staff=await operationsStaff();if(!staff)notFound();
  const {result,skills,mode,invite}=await searchParams,admin=createAdminSupabase();
  const [pool,sources,tasks,partners]=await Promise.all([loadCandidates(admin),
-  admin.from('talent_sources').select('*').order('created_at',{ascending:false}).limit(200),
-  admin.from('talent_outreach_tasks').select('*').eq('status','pending').order('due_at').limit(200),
-  admin.from('talent_partners').select('id,name,scopes,allowed_skills,active,expires_at').order('created_at',{ascending:false}).limit(100)]);
+  admin.from('talent_network_sources').select('*').order('created_at',{ascending:false}).limit(200),
+  admin.from('talent_network_outreach_tasks').select('*').eq('status','pending').order('due_at').limit(200),
+  admin.from('talent_network_partners').select('id,name,scopes,allowed_skills,active,expires_at').order('created_at',{ascending:false}).limit(100)]);
  if(sources.error||tasks.error||partners.error)throw Error('TALENT_DATA_UNAVAILABLE');
  const wanted=(skills??'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,10);
  const valid=wanted.length?validateQuery({skills:wanted}):null;

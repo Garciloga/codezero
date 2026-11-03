@@ -1,6 +1,6 @@
 # TALENT-03 · Sourcing, Talent Network y alianzas
 
-- Código: `lib/talent/network/*`, UI `app/admin/talent/sourcing`, API `app/api/admin/talent/sourcing`, migración `20261105120000_talent_sourcing_network.sql`.
+- Código: `lib/talent/network/*`, UI `app/admin/talent/sourcing`, API `app/api/admin/talent/sourcing`, migración `20261105120000_talent_network.sql`.
 - Fuentes: registro con base legal, evidencia y vigencia; aprobación por una segunda persona; scraping/listas compradas rechazados (lib + CHECK SQL).
 - Importación verificada: fuente aprobada y vigente, evidencia de consentimiento por fila, deduplicación solo por correo/teléfono consentido (hash con pimienta `TALENT_CONTACT_PEPPER`), suppression list, atributos protegidos descartados.
 - Consentimientos por finalidad (contacto, Talent Network, reutilizar CV, reutilizar assessment, compartir con partner), caducidad (365 días por defecto, máx. 730) y retirada; reutilizar CV/assessment o compartir exige consentimiento expreso.
@@ -11,4 +11,4 @@
 - Revocación/supresión cancelan seguimientos pendientes; auditoría append-only encadenada por hash (búsquedas, vistas, partner, cambios).
 - Invitación pública: `/talento/invitacion?token=…` (aceptar → candidata; rechazar → retira permisos). Partners: alta y baja en el panel.
 - Producción exige `TALENT_CONTACT_PEPPER` (≥32 caracteres); sin ella la importación falla cerrada.
-- Pruebas: `npm run test:talent` (incluido en `prebuild`).
+- Pruebas: `npm run test:talent:network` (incluido en `prebuild`).
