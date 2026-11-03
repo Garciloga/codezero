@@ -51,6 +51,7 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run typecheck
+      - run: node --check scripts/qa/talent-employer-e2e-bootstrap.mjs
       - run: node --test tests/talent-employer-first.test.mjs tests/talent-employer-evidence-billing.test.mjs
   authenticated-e2e:
     name: Real employer owner candidate outsider journey
