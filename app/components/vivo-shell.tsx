@@ -28,6 +28,11 @@ import SignOutButton from "./signout-button";
 import NavigationSearch from "./navigation-search";
 import OnboardingNavigation from "./onboarding-navigation";
 const publicHeaderPaths = ["/descargas", "/buscar-trabajo", "/", "/about", "/pricing", "/roadmap", "/login", "/terms", "/privacy", "/refunds", "/contact", "/experience-preview", "/practice-preview", "/modular-preview", "/companies", "/help", "/news", "/como-funciona", "/programas", "/ruta", "/diagnostico"];
+// Routes that already render <PublicHeader/> (app/(public) plus standalone public pages).
+// The shell must not add a second language selector there: it duplicated the
+// control and its id="codezero-language" on /planes, /soluciones, /faq, etc.
+const publicHeaderSections = ["/buscar-trabajo", "/como-funciona", "/companies", "/confianza", "/contact", "/demo", "/descargas", "/diagnostico", "/experience-preview", "/experiencia", "/garciloga-talent", "/login", "/modular-preview", "/overview", "/planes", "/posiciones", "/practice-preview", "/pricing", "/privacy", "/productos", "/programas", "/refunds", "/roadmap", "/ruta", "/social", "/soluciones", "/talento", "/terms", "/about", "/faq", "/news", "/guides/companies"];
+const rendersPublicHeader = (path: string) => publicHeaderPaths.includes(path) || publicHeaderSections.some((p) => path === p || path.startsWith(p + "/"));
 type Organization = {
   organization_id: string;
   name: string;
@@ -190,7 +195,7 @@ export default function VivoShell({
     return (
       <div id="main-content" tabIndex={-1}>
         {path.startsWith("/talent/")&&<div className="public-site"><PublicHeader authenticated={authenticated}/></div>}
-        {!path.startsWith("/talent/")&&!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
+        {!path.startsWith("/talent/")&&!rendersPublicHeader(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
         {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
         <PageMotion>{children}</PageMotion>
       </div>
