@@ -5,7 +5,9 @@ type Offer={id:string;link_id:string;job_title:string;salary_cents:number;curren
 type Hire={id:string;linkId:string|null;startDate:string;guaranteeEndAt:string|null;status:string;hiredAt:string};
 type Feedback={id:string;link_id:string;decision:string;note:string;created_at:string};
 type Followup={id:string;hireId:string;kind:string;summary:string;createdAt:string};
-type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];requestStatus:string};
+type Fee={id:string;kind:string;dueWhen:string;description:string;amountCents:number;currency:string;status:string};
+type Invoice={id:string;milestoneId:string;mode:string;state:string;amountCents:number;currency:string;taxCents:number|null;totalCents:number|null;refundedCents:number;sentAt:string|null};
+type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];fees:Fee[];invoices:Invoice[];requestStatus:string};
 export default function TalentCaseDetails({organizationId,requestId,shortlist}:{organizationId:string;requestId:string;shortlist:Shortlist[]}){
  const [open,setOpen]=useState(false),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false);
  const [data,setData]=useState<State|null>(null),[error,setError]=useState(''),[result,setResult]=useState('');
@@ -83,6 +85,26 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       </div>}
       {x.status==='authorized'&&<p>Autorización recibida. Garciloga confirmará personalmente la contratación cuando se cierre el acuerdo.</p>}
      </article>)}
+    </section>}
+    {data.fees.length>0&&<section style={{display:'grid',gap:12}}>
+     <h4>Honorarios del servicio y comprobantes de Stripe</h4>
+     <p>Los importes siguientes son honorarios profesionales de Garciloga, no remuneración de los candidatos. Stripe calcula los impuestos conforme a la configuración fiscal aplicable. No se emiten CFDI desde esta vista.</p>
+     {data.fees.map(fee=>{
+      const invoice=data.invoices.find(inv=>inv.milestoneId===fee.id);
+      return <article key={fee.id} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:8}}>
+       <strong>{fee.description} · {payment(fee.amountCents,fee.currency)} antes de impuestos</strong>
+       <p>Concepto: {fee.kind==='success'?'Por contratación':fee.kind==='retainer'?'Anticipo':fee.kind==='interim'?'Entrega intermedia':'Monto fijo'} · Estado: {fee.status}</p>
+       {invoice&&<><p>Factura Stripe {invoice.mode==='test'?'de prueba':'real'} · Estado: <strong>{invoice.state}</strong>{invoice.sentAt?' · Notificada':''}</p>
+        {invoice.taxCents!=null&&<p>Impuestos calculados por Stripe: {payment(invoice.taxCents,invoice.currency)}</p>}
+        {invoice.totalCents!=null&&<p>Total: {payment(invoice.totalCents,invoice.currency)}</p>}
+        {invoice.refundedCents>0&&<p>Reembolsado: {payment(invoice.refundedCents,invoice.currency)}</p>}
+        {['open','payment_failed','paid'].includes(invoice.state)&&<a
+         href={'/api/talent/empresa/'+encodeURIComponent(organizationId)+'/payment?invoiceId='+encodeURIComponent(invoice.id)}
+         target="_blank" rel="noopener noreferrer">Abrir factura y comprobante en Stripe {invoice.mode==='test'?'TEST':'LIVE'}</a>}
+        {invoice.mode==='test'&&<p><small>Entorno sandbox: no se realiza ningún movimiento bancario real.</small></p>}
+       </>}
+      </article>;
+     })}
     </section>}
     {data.hires.length>0&&<section style={{display:'grid',gap:12}}>
      <h4>Incorporación, seguimiento y reemplazos</h4>
