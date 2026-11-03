@@ -7,7 +7,8 @@ type Feedback={id:string;link_id:string;decision:string;note:string;created_at:s
 type Followup={id:string;hireId:string;kind:string;summary:string;createdAt:string};
 type Fee={id:string;kind:string;dueWhen:string;description:string;amountCents:number;currency:string;status:string};
 type Invoice={id:string;milestoneId:string;mode:string;state:string;amountCents:number;currency:string;taxCents:number|null;totalCents:number|null;refundedCents:number;sentAt:string|null};
-type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];fees:Fee[];invoices:Invoice[];requestStatus:string};
+type Agreement={id:string;version:number;position_title:string;fee_cents:number;currency:string;fee_model:string;terms:string;terms_sha:string;status:string;proposed_at:string;resolved_at:string|null};
+type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];fees:Fee[];invoices:Invoice[];agreements:Agreement[];requestStatus:string};
 export default function TalentCaseDetails({organizationId,requestId,shortlist}:{organizationId:string;requestId:string;shortlist:Shortlist[]}){
  const [open,setOpen]=useState(false),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false);
  const [data,setData]=useState<State|null>(null),[error,setError]=useState(''),[result,setResult]=useState('');
@@ -85,6 +86,30 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
         Rechazar propuesta</button>
       </div>}
       {x.status==='authorized'&&<p>Autorización recibida. Garciloga confirmará personalmente la contratación cuando se cierre el acuerdo.</p>}
+     </article>)}
+    </section>}
+    {data.agreements?.length>0&&<section style={{display:'grid',gap:12}}>
+     <h4>Contrato y condiciones del servicio de Garciloga Talent</h4>
+     <p>Estos términos regulan el servicio que contrata tu empresa con Garciloga, no el contrato laboral del candidato. La aceptación queda registrada en el expediente, pero no es una firma electrónica certificada.</p>
+     {data.agreements.map((a,index)=><article key={a.id} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:10}}>
+      <strong>Versión {a.version} · {a.status==='accepted'?'Aceptada':a.status==='declined'?'Rechazada':'Pendiente de tu decisión'}</strong>
+      <p>Servicio: {a.position_title} · Honorarios: {payment(a.fee_cents,a.currency)} antes de impuestos · Modelo: {a.fee_model}</p>
+      <p style={{whiteSpace:'pre-wrap'}}>{a.terms}</p>
+      {a.resolved_at&&<p>Respuesta registrada: {new Date(a.resolved_at).toLocaleString('es-MX')}</p>}
+      {index===0&&a.status==='proposed'&&<form style={{display:'grid',gap:10}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+       event.preventDefault();const f=new FormData(event.currentTarget);
+       void post({action:'accept_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:f.get('confirmed')==='on'});
+      }}>
+       <label><input name="confirmed" type="checkbox" required/> He leído y acepto expresamente estos términos en representación de mi empresa.</label>
+       <button className="btn" disabled={busy}>Aceptar condiciones de servicio</button>
+      </form>}
+      {index===0&&a.status==='proposed'&&<form style={{display:'grid',gap:10}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+       event.preventDefault();const f=new FormData(event.currentTarget);
+       void post({action:'decline_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:true,note:String(f.get('note'))});
+      }}>
+       <label>Motivo para renegociar o rechazar<textarea name="note" minLength={8} maxLength={2000} required rows={3}/></label>
+       <button className="btn secondary" disabled={busy}>Rechazar y solicitar nueva versión</button>
+      </form>}
      </article>)}
     </section>}
     {data.fees.length>0&&<section style={{display:'grid',gap:12}}>
