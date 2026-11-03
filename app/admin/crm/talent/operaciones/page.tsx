@@ -229,6 +229,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
      </select></label>
      <label>Resultado y próxima acción<textarea name="summary" minLength={8} maxLength={2000} rows={3} required/></label>
      <label>Próxima fecha<input name="nextActionAt" type="date"/></label>
+     <label><input name="visibleToEmployer" type="checkbox" value="yes"/> Compartir esta síntesis con la empresa (sin datos privados)</label>
      <button className="btn secondary">Registrar seguimiento</button>
     </form>
     {(events.data??[]).filter(e=>e.hire_id===h.id).map(e=><p key={e.id}><strong>{e.kind}</strong> · {e.summary} <small>{new Date(e.created_at).toLocaleDateString('es-MX')}</small></p>)}
