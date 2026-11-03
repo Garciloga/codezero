@@ -58,3 +58,12 @@ test('Stripe QA invoices require manual finalization, Stripe Tax and a signed we
  assert.match(client,/employerAccess\(organizationId\)/);
  assert.match(client,/address\.hostname!=='invoice\.stripe\.com'/);
 });
+
+test('withdrawal is transactionally audited and removes existing evidence publication',async()=>{
+ const migration=await read('supabase/manual/20261103_talent_employer_evidence_consent_audit.sql');
+ assert.match(migration,/grant_evidence/);
+ assert.match(migration,/revoke_evidence/);
+ assert.match(migration,/talent_employer_depublish_evidence_on_withdrawal/);
+ assert.match(migration,/share_approved=false/);
+ assert.match(migration,/enable row level security|security invoker/);
+});
