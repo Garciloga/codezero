@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+const read=path=>readFile(new URL('../'+path,import.meta.url),'utf8');
+
+test('only owner may operate headhunting sessions, and finished evidence remains private',async()=>{
+ const [route,ui,sql]=await Promise.all([
+  read('app/api/admin/crm/talent/operations/route.ts'),
+  read('app/admin/crm/talent/operaciones/case-sessions.tsx'),
+  read('supabase/manual/20261103_talent_employer_case_sessions.sql')
+ ]);
+ assert.match(route,/staff\.profile\.role!=='owner'/);
+ for(const action of ['session_create','session_start','session_finish','session_cancel'])
+  assert.match(route,new RegExp(action));
+ assert.match(route,/talent_employer_finish_case_session/);
+ assert.match(route,/ensureVisible/);
+ assert.match(ui,/Concluir y guardar evidencia privada/);
+ assert.match(sql,/share_approved\)\s*values[\s\S]*false\)/);
+ assert.match(sql,/create or replace function public\.talent_employer_finish_case_session/);
+ assert.match(sql,/enable row level security/);
+ assert.match(sql,/revoke all on public\.talent_employer_case_sessions from public,anon,authenticated/);
+});
+
+test('candidate must accept the exact authorized private offer before hire',async()=>{
+ const [privateRoute,privateUi,owner,db]=await Promise.all([
+  read('app/api/talent/consentimiento/route.ts'),
+  read('app/talent/consentimiento/panel.tsx'),
+  read('app/api/admin/crm/talent/operations/route.ts'),
+  read('supabase/manual/20261103_talent_employer_candidate_offer_acceptance.sql')
+ ]);
+ assert.match(privateRoute,/email_hash!==contactHash\(email\)/);
+ assert.match(privateRoute,/r\.confirmed!==true/);
+ assert.match(privateRoute,/accept_offer/);
+ assert.match(privateRoute,/candidate_decision:decision/);
+ assert.match(privateRoute,/candidate_terms_digest:termsHash/);
+ assert.match(privateUi,/Aceptar oferta/);
+ assert.match(privateUi,/Rechazar oferta/);
+ assert.match(owner,/TALENT_CANDIDATE_ACCEPTANCE_REQUIRED/);
+ assert.match(db,/TALENT_CANDIDATE_ACCEPTANCE_REQUIRED/);
+ assert.match(db,/TALENT_ACCEPTED_OFFER_TERMS_IMMUTABLE/);
+ assert.match(db,/talent_employer_offer_candidate_audit/);
+});
+
+test('commercial service agreement requires explicit employer decision before Stripe invoice',async()=>{
+ const [owner,buyer,buyerUi,finance,sql]=await Promise.all([
+  read('app/api/admin/crm/talent/operations/route.ts'),
+  read('app/api/talent/empresa/[organizationId]/cases/route.ts'),
+  read('app/talent/empresa/[organizationId]/case-details.tsx'),
+  read('app/api/admin/crm/talent/finance/route.ts'),
+  read('supabase/manual/20261103_talent_employer_service_agreements.sql')
+ ]);
+ assert.match(owner,/agreement_propose/);
+ assert.match(owner,/staff\.profile\.role!=='owner'/);
+ assert.match(buyer,/employerAccess\(organizationId\)/);
+ assert.match(buyer,/accept_agreement/);
+ assert.match(buyer,/decline_agreement/);
+ assert.match(buyer,/agreement\.terms_sha!==r\.termsSha/);
+ assert.match(buyerUi,/Aceptar condiciones de servicio/);
+ assert.match(finance,/TALENT_AGREEMENT_ACCEPTANCE_REQUIRED/);
+ assert.match(finance,/TALENT_AGREEMENT_QUOTE_CHANGED/);
+ assert.match(sql,/TALENT_AGREEMENT_IMMUTABLE/);
+ assert.match(sql,/enable row level security/);
+});
+
+test('no open job board or unsolicited candidate self-enrollment in new B2B flows',async()=>{
+ const paths=[
+  'app/api/admin/crm/talent/operations/route.ts',
+  'app/admin/crm/talent/operaciones/case-sessions.tsx',
+  'app/admin/crm/talent/operaciones/case-agreements.tsx',
+  'app/talent/consentimiento/panel.tsx'
+ ];
+ for(const path of paths){
+  const code=await read(path);
+  assert.doesNotMatch(code,/talent_candidate_apply_v1|self_opt_in|postularme|registrar postulaci[oó]n/i);
+ }
+});
