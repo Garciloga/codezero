@@ -2,12 +2,14 @@ import 'server-only';
 import {createAdminSupabase} from './admin';
 import {refreshFinanceAlerts,deliverFinanceAlerts,todayMx} from './finance-alerts-server';
 import {syncStripeBalance} from './stripe-reconciliation-server';
+import {syncStripeTaxDocuments} from './stripe-tax-ledger-server';
 import {querySatStatus} from './cfdi-server';
 /** Daily finance pass: last 3 days from Stripe, pending SAT checks, alert refresh and digest enqueue. Each step reports separately. */
 export async function runFinanceDaily(admin=createAdminSupabase()){
  const out:Record<string,unknown>={},failedSteps:string[]=[];
  if(process.env.GARCILOGA_FINANCE_ENABLED!=='1'&&process.env.GARCILOGA_INTERNAL_CENTER_ENABLED!=='1')return {out:{disabled:true},failed:false,failedSteps};
  try{const end=new Date(),start=new Date(end.getTime()-3*86400000);out.stripe=await syncStripeBalance(null,start,end,undefined,admin);}catch{out.stripe='failed';failedSteps.push('stripe');}
+ try{const end=new Date(),start=new Date(end.getTime()-3*86400000);const t=await syncStripeTaxDocuments(start,end,undefined,admin);out.stripeTax={state:t.state,documents:t.documents,corrected:t.corrected.length,missing:t.missing.length};}catch{out.stripeTax='failed';failedSteps.push('stripe_tax');}
  try{
   const pending=await admin.from('finance_cfdi').select('id,issuer_rfc,receiver_rfc,total_cents,fiscal_uuid').not('fiscal_uuid','is',null).in('sat_status',['unverified','error']).order('created_at').limit(10);
   if(pending.error)throw Error();let checked=0;

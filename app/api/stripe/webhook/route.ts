@@ -13,6 +13,7 @@ import { createAdminSupabase } from "../../../../lib/admin";
 import { basePriceToPlan } from "../../../../lib/billing-interval";
 import {recordSeatInvoicePayment} from '../../../../lib/business-intelligence/finance-ledger.mjs';
 import {syncOpportunitySubscription} from '../../../../lib/opportunity-billing';
+import {recordStripeTaxEvent} from '../../../../lib/stripe-tax-ledger-server';
 
 // Monthly and, when configured, annual prices resolve to the same plan.
 const priceToPlan: Record<string, "starter" | "pro" | "enterprise" | undefined> = basePriceToPlan(process.env);
@@ -72,6 +73,9 @@ async function handlePOST(req: Request) {
   if(lease.state==='busy')return new Response('Webhook busy',{status:503,headers:{'Retry-After':'30'}});
 
   try {
+    // Fiscal snapshot first: Stripe's own subtotal, discounts, taxes and total, re-read from Stripe.
+    // It only reads Stripe and upserts by object id, so retries never duplicate or recompute tax.
+    await recordStripeTaxEvent(stripe,admin,event);
     // Dedicated add-on events must never overwrite or cancel the customer's base plan.
     let opportunitySub:Stripe.Subscription|null=null;
     if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'){

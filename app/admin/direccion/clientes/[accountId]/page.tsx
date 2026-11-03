@@ -5,6 +5,7 @@ import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase,requireAdmin} from '../../../../../lib/admin';
 import {supportSession} from '../../../../../lib/support-session';
 import {operationsEnabled} from '../../../../../lib/operations-feature';
+import {StripeTaxKpis,StripeTaxTable,TAX_DOCUMENT_COLUMNS,type StoredTaxDocument} from '../../../../components/stripe-tax-breakdown';
 import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,CRM_STAGES} from '../../../../../lib/crm';
 
 export const dynamic='force-dynamic';
@@ -52,6 +53,13 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   organization=o.data;contract=c.data;
+ }
+ // Fiscal operations come only from Stripe snapshots linked to this verified organization.
+ let taxDocs:StoredTaxDocument[]=[],taxPartial=false;
+ if(a.organization_id){
+  const t=await admin.from('finance_stripe_tax_documents').select(TAX_DOCUMENT_COLUMNS).eq('organization_id',a.organization_id).order('issued_at',{ascending:false}).limit(101);
+  if(t.error)throw Error('CRM_TAX_UNAVAILABLE');
+  taxDocs=((t.data??[]) as unknown as StoredTaxDocument[]).slice(0,100);taxPartial=(t.data?.length??0)>100;
  }
  const done=a.stage==='won'||a.stage==='lost';
  const money=formatMxn(a.expected_mxn_cents);
@@ -125,6 +133,13 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </>}
    </article>
   </section>
+  {organization&&<section className="card">
+   <h2>Desglose fiscal de operaciones (Stripe)</h2>
+   <p className="muted">Subtotal, descuentos, impuestos y total tal como Stripe los calculó en cada factura, nota de crédito o pago. No se aplican tasas fijas ni se recalcula ningún impuesto.</p>
+   <StripeTaxKpis docs={taxDocs}/>
+   <StripeTaxTable docs={taxDocs}/>
+   {taxPartial&&<p role="alert">Mostrando las 100 operaciones más recientes; los indicadores corresponden solo a ellas.</p>}
+  </section>}
   <section className="card">
    <h2>Contactos</h2>
    {!contacts.length?<p>No hay contactos registrados.</p>:<div className="grid grid2">
