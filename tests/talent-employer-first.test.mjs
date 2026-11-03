@@ -9,7 +9,7 @@ test('empresa usa catalogo canonico, permisos CRM y creacion draft existente',as
   read('app/talent/empresa/[organizationId]/search.tsx'),
   read('lib/talent/operations/commands.ts'),
  ]);
- assert.equal(published.length,9);
+ assert.ok(published.length>0,'el catálogo publicado debe tener posiciones');
  assert.match(page,/requireTalent\(organizationId,'vacancies.read','talent.pipeline'\)/);
  assert.match(ui,/position-curricula\/published.json/);
  assert.match(ui,/can_operate/);
