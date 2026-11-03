@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CaseSessions from './case-sessions';
 import CaseAgreements from './case-agreements';
+import CaseOutcomes from './case-outcomes';
 import {randomUUID} from 'node:crypto';
 import {serviceBillingMode} from '../../../../../lib/talent/employer-commercial-billing';
 import {notFound} from 'next/navigation';
@@ -74,6 +75,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <p><strong>Honorarios acordados:</strong> {selected.quoted_fee_cents&&selected.quoted_currency?money(Number(selected.quoted_fee_cents),selected.quoted_currency):'Pendientes'}</p>
    <p><Link href={'/admin/crm/talent?case='+encodeURIComponent(selected.id)}>Ver solicitud y expediente de evidencias</Link> · <Link href="/admin/talent/sourcing">Buscar talento en red privada</Link></p>
   </section>
+  <CaseOutcomes startedAt={selected.created_at} openings={selected.openings} currency={selected.quoted_currency??'MXN'} links={links.data??[]} hires={hires.data??[]} invoices={invoices.data??[]}/>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,490px),1fr))',gap:18}}>
    <section className="card" style={flex}><h2>1 · Prospección y seguimiento</h2>
     {canWork&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
