@@ -217,3 +217,28 @@ nada de QA a producción.
 sin los secretos QA requeridos, el E2E real sigue BLOCKED.** Ni un
 build Vercel ni tests estáticos pueden sustituir la evidencia Playwright
 o la validación de pagos emitidos en Stripe TEST.
+
+
+## Extensión funcional del servicio 360° (03/11/2026, PR #487)
+
+**Este apartado sustituye las listas históricas de funciones "fuera del alcance" anteriores en lo que se refiere a los cambios aquí descritos.** El código está implementado en el PR draft. No equivale a despliegue certificado ni a cobros live.
+
+### Operación comercial, candidatos y ofertas
+- Continúan activos los módulos de búsqueda privada dirigida exclusivamente por el propietario, pipeline por candidato, notas/actividades y próximos pasos, feedback de la empresa, ofertas, contrataciones, onboarding, garantía de reemplazo y eventos de seguimiento.
+- Migración `supabase/manual/20261103_talent_employer_candidate_offer_acceptance.sql`: un candidato invitado con cuenta y consentimiento verificados puede **aceptar o rechazar** ofertas previamente autorizadas por el representante empresarial desde `/talent/consentimiento?token=...`. Se guarda actor, fecha y huella SHA-256 de los términos. Un trigger de base de datos prohíbe registrar contrataciones que no tengan aceptación del candidato. No sustituye un contrato laboral ni una firma electrónica avanzada.
+
+### Evaluación dentro del expediente, sin enlazar evidencias manualmente
+- Migración `supabase/manual/20261103_talent_employer_case_sessions.sql`: sesiones privadas `interview`, `assessment` y `roleplay` con guion, criterios, planificación y registro del resultado humano (0-100). Solo el propietario puede preparar, iniciar, cancelar o finalizar sesiones desde `/admin/crm/talent/operaciones?case=...`.
+- Al finalizar, la RPC `talent_employer_finish_case_session` crea **atómicamente** un resumen en `talent_employer_case_evidence`, asociado al mismo encargo y candidato. `share_approved=false` por defecto: la empresa no ve el resultado hasta que el candidato concede consentimiento específico de evidencias y el propietario aprueba compartirlo.
+- Alcance real: gestor de entrevistas/roleplays **conducidos por Garciloga y evaluados por una persona**, no simulador conversacional automático ni generador/ejecutor autónomo de Talent05/Talent06. La ejecución profunda y directa de los motores nativos Talent05/06 desde el mismo expediente sigue pendiente de desarrollo.
+
+### Contrato de servicio y anticipo/éxito
+- Migración `supabase/manual/20261103_talent_employer_service_agreements.sql`: versiones inmutables de condiciones B2B con instantánea de importe, moneda, modelo, texto contractual, SHA-256 y aprobación/rechazo explícitos del comprador autorizado. El propietario redacta cada versión en el CRM; si el comprador rechaza puede proponer otra. No se sustituye silenciosamente una versión aceptada.
+- La ruta de Finanzas rechaza preparar/finalizar/enviar/anular facturas Stripe si la última versión contractual no está aceptada o si sus honorarios no coinciden con la última cotización. Los hitos de anticipo/entrega/contratación siguen bajo control del propietario; no se cobra automáticamente al aceptar.
+- El módulo Stripe de hitos TEST/LIVE y webhook firmado/idempotente del PR previo continúa operando bajo sus banderas. **La capacidad de código LIVE no es habilitación de Stripe LIVE ni validación fiscal, de CFDI o de conciliación bancaria real.** Antes de activar cobros hay que configurar y validar llaves/live tax/webhook/contabilidad en el entorno correcto y revisar términos fiscales/contractuales reales.
+
+### Estado de migraciones y liberación
+- **QA Supabase** `lfbviwinvgcydgcpfezp`: las 3 migraciones anteriores se aplicaron el 03/11/2026. Comprobado que tablas de sesiones, acuerdos y ofertas tienen RLS y que ni `anon` ni `authenticated` reciben SELECT directo.
+- **Producción Supabase**: ninguna de estas tres migraciones ha sido aplicada. El PR #487 permanece DRAFT y fuera de producción.
+- Orden de dependencias: `20261103_talent_employer_requests_v1.sql` → candidate links → evidence bridge → operations end-to-end → **candidate offer acceptance** → **case sessions** → **service agreements**. Deben existir las tablas auxiliares de historial y consentimiento previamente creadas por el PR.
+- Para cierre funcional integral aún se requiere el motor de evaluación nativo dentro de la mesa, política de servicio legal/fiscal validada, flujo live con conciliación de pagos verificada, estados finales de cierre de vacante y resultados comerciales consolidados. Separadamente, compilar el SHA exacto, ejecutar QA/E2E autenticadas y migrar a producción para liberar. Sin evidencia de ejecución no declarar PASS.
