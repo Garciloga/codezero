@@ -135,18 +135,9 @@ export async function POST(req: Request, context: RouteContext) {
       });
       checked(error);
     } else if (op === "apply") {
-      if (
-        input.processing !== true ||
-        input.sharing !== true ||
-        !isUuid(String(input.vacancy_id))
-      )
-        throw new Error("TALENT_INVALID_INPUT");
-      const { error } = await ctx.db.rpc("talent_candidate_apply_v1", {
-        p_org: ctx.organizationId,
-        p_candidate: ctx.profile.candidate_id,
-        p_vacancy: input.vacancy_id,
-      });
-      checked(error);
+      // Bolsa de trabajo retirada: ninguna postulación abierta puede iniciarse en esta API.
+      // Las invitaciones individuales conservan su propio flujo privado y consentimiento.
+      return json({ error: "TALENT_JOB_BOARD_REMOVED" }, 410);
     } else if (op === "withdraw") {
       if (!isUuid(String(input.id)) || !isUuid(String(input.requestId)) || !Number.isSafeInteger(input.expectedVersion) || Number(input.expectedVersion)<1) throw new Error("TALENT_INVALID_INPUT");
       const {error}=await ctx.db.rpc("talent_move_application_v1",{p_application:input.id,p_expected_version:input.expectedVersion,p_to_stage:"withdrawn",p_request_id:input.requestId});
