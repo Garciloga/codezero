@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import {randomUUID} from 'node:crypto';
+import {serviceBillingMode} from '../../../../../lib/talent/employer-commercial-billing';
 import {notFound} from 'next/navigation';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
@@ -29,19 +31,24 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <Link href={'/admin/crm/talent/operaciones?case='+r.id}>{r.position_title} · {statusLabel[r.status]??r.status}</Link>
   </p>):<p>Aún no hay encargos empresariales.</p>}</section>
  </main>;
- const [links,people,activities,feedback,offers,hires,events]=await Promise.all([
+ const [links,people,activities,feedback,offers,hires,events,fees,invoices]=await Promise.all([
   admin.from('talent_employer_candidate_links').select('id,candidate_id,consent_status,pipeline_stage,published_at').eq('request_id',selected.id).limit(500),
   admin.from('talent_network_candidates').select('id,display_name,skills,status').limit(2000),
   admin.from('talent_employer_case_activities').select('id,link_id,kind,status,summary,private_details,next_step,due_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hires').select('id,link_id,offer_id,start_date,guarantee_end_at,status,hired_at').eq('request_id',selected.id).order('hired_at',{ascending:false}).limit(100),
-  admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200)
+  admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
+  admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
+  admin.from('talent_employer_service_invoices').select('id,milestone_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100)
  ]);
- if([links,people,activities,feedback,offers,hires,events].some(x=>x.error))throw Error('TALENT_OPERATIONS_UNAVAILABLE');
+ if([links,people,activities,feedback,offers,hires,events,fees,invoices].some(x=>x.error))throw Error('TALENT_OPERATIONS_UNAVAILABLE');
  const names=new Map((people.data??[]).map(p=>[p.id,p.display_name]));
  const byLink=new Map((links.data??[]).map(l=>[l.id,names.get(l.candidate_id)??'Persona privada']));
  const hiresCount=(hires.data??[]).filter(h=>h.status!=='replaced').length;
+ const byInvoiceMilestone=new Map((invoices.data??[]).map(x=>[x.milestone_id,x]));
+ const plannedNet=(fees.data??[]).filter(x=>x.status!=='void').reduce((s,x)=>s+Number(x.amount_cents),0);
+ const billingMode=serviceBillingMode();
  const canWork=selected&&['in_progress','shortlist_ready','approved'].includes(selected.status);
  const candidateOptions=(links.data??[]).filter(l=>l.consent_status==='accepted').map(l=>({id:l.id,label:byLink.get(l.id)??'Persona privada',stage:l.pipeline_stage}));
  return <main className="wrap" style={{maxWidth:1350}}>
@@ -140,7 +147,67 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     </article>)}
    </section>
   </div>
-  <section className="card" style={flex}><h2>5 · Incorporación, permanencia y garantías</h2>
+  <section className="card" style={flex}><h2>5 · Honorarios, anticipos y pagos por éxito</h2>
+   <p>El importe máximo es el aprobado por la empresa. Los hitos permiten distribuir la cotización entre anticipo, avance y contratación. No se genera ningún pago automático ni se usa un IVA fijo.</p>
+   <p><strong>Total cotizado sin impuestos:</strong> {selected.quoted_fee_cents!=null&&selected.quoted_currency?money(Number(selected.quoted_fee_cents),selected.quoted_currency):'Pendiente'} · <strong>Asignado a hitos:</strong> {money(plannedNet,selected.quoted_currency??'MXN')} · <strong>Restante:</strong> {money(Math.max(0,Number(selected.quoted_fee_cents??0)-plannedNet),selected.quoted_currency??'MXN')}</p>
+   {selected.quoted_fee_cents!=null&&canWork&&<form action="/api/admin/crm/talent/finance" method="post" style={{display:'grid',gap:10,maxWidth:670}}>
+    <input type="hidden" name="action" value="plan"/><input type="hidden" name="requestId" value={selected.id}/>
+    <input type="hidden" name="milestoneKey" value={randomUUID()}/>
+    <label>Concepto<select name="kind"><option value="fixed">Honorario fijo</option><option value="retainer">Anticipo / retainer</option><option value="interim">Entrega intermedia</option><option value="success">Honorario por contratación</option></select></label>
+    <label>Se vuelve exigible cuando<select name="dueWhen"><option value="accepted">La empresa acepta la propuesta</option><option value="search_started">Comienza la búsqueda</option><option value="hire_confirmed">Se confirma contratación</option><option value="manual">Se acuerda el hito manualmente</option></select></label>
+    <label>Descripción<input name="description" minLength={8} maxLength={350} required placeholder="Anticipo del servicio empresarial"/></label>
+    <label>Importe antes de impuestos ({selected.quoted_currency??'MXN'})<input name="amount" type="number" min="0.01" step="0.01" required/></label>
+    <button className="btn">Registrar hito sin cobrar</button>
+   </form>}
+   {(fees.data??[]).length===0?<p>Todavía no hay hitos; la aceptación comercial no crea facturas automáticamente.</p>:
+    <div style={{display:'grid',gap:16}}>{(fees.data??[]).map(fee=>{
+      const invoice=byInvoiceMilestone.get(fee.id);
+      return <article key={fee.id} style={smallCard}>
+       <h3>{fee.description} · {money(Number(fee.amount_cents),fee.currency)}</h3>
+       <p>{fee.kind} · Exigible: {fee.due_when} · Estado: <strong>{fee.status}</strong></p>
+       {fee.status==='planned'&&<form action="/api/admin/crm/talent/finance" method="post">
+        <input name="action" type="hidden" value="approve"/><input name="requestId" type="hidden" value={selected.id}/>
+        <input name="milestoneId" type="hidden" value={fee.id}/>
+        <button className="btn secondary">Aprobar hito para facturar (validar vencimiento)</button>
+       </form>}
+       {billingMode&&fee.status==='approved'&&(!invoice||invoice.state==='preparing')&&<form action="/api/admin/crm/talent/finance" method="post" style={{display:'grid',gap:8}}>
+        <input name="action" type="hidden" value="prepare"/><input name="requestId" type="hidden" value={selected.id}/>
+        <input name="milestoneId" type="hidden" value={fee.id}/>
+        <p><strong>Preparar factura en Stripe {billingMode==='test'?'TEST':'LIVE'}</strong>. El comprador solo recibe enlace después de finalizarla.</p>
+        <label>Razón social<input name="billingName" minLength={3} maxLength={150} required/></label>
+        <label>Correo de facturación<input name="billingEmail" type="email" maxLength={255} required/></label>
+        <label>Calle y número<input name="billingLine1" minLength={5} maxLength={160} required/></label>
+        <label>Ciudad<input name="billingCity" minLength={2} maxLength={90} required/></label>
+        <label>Estado<input name="billingState" minLength={2} maxLength={90} required/></label>
+        <label>Código postal de México<input name="billingPostalCode" pattern="[0-9]{5}" maxLength={5} required/></label>
+        <button className="btn secondary">Preparar borrador en Stripe {billingMode==='test'?'TEST':'LIVE'}</button>
+       </form>}
+       {invoice&&<section style={{display:'grid',gap:8,paddingTop:8}}>
+        <p>Factura <strong>{invoice.mode.toUpperCase()}</strong> · Estado Stripe: <strong>{invoice.state}</strong>
+         {invoice.sent_at?' · Enviada manualmente':''}</p>
+        {invoice.tax_cents!=null&&<p>Impuestos calculados por Stripe: {money(Number(invoice.tax_cents),invoice.currency)}</p>}
+        {invoice.total_cents!=null&&<p>Total: {money(Number(invoice.total_cents),invoice.currency)}</p>}
+        {Number(invoice.refunded_cents)>0&&<p>Reembolsos reportados: {money(Number(invoice.refunded_cents),invoice.currency)}</p>}
+        {billingMode===invoice.mode&&['draft','open','payment_failed'].includes(invoice.state)&&<div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+         {invoice.state==='draft'&&<form method="post" action="/api/admin/crm/talent/finance">
+          <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="finalize"/>
+          <button className="btn secondary">Finalizar con Stripe Tax</button>
+         </form>}
+         {invoice.state==='open'&&!invoice.sent_at&&<form method="post" action="/api/admin/crm/talent/finance">
+          <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="send"/>
+          <button className="btn secondary">Enviar factura al contacto de facturación</button>
+         </form>}
+         {['open','payment_failed'].includes(invoice.state)&&<form method="post" action="/api/admin/crm/talent/finance">
+          <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="milestoneId" value={fee.id}/><input type="hidden" name="action" value="void"/>
+          <button className="btn secondary">Anular factura sin cobrar</button>
+         </form>}
+        </div>}
+       </section>}
+      </article>;
+     })}</div>}
+   {!billingMode&&<p>El cobro online se habilitará únicamente cuando se configuren de forma explícita Stripe Tax, webhook firmado y la bandera del entorno correspondiente. La planeación y aprobación de hitos ya funciona sin Stripe.</p>}
+  </section>
+  <section className="card" style={flex}><h2>6 · Incorporación, permanencia y garantías</h2>
    {!hires.data?.length?<p>Una vez que una empresa autorice una oferta y confirmes la contratación aparecerá el seguimiento aquí.</p>:
    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,430px),1fr))',gap:16}}>{hires.data.map(h=><article key={h.id} style={smallCard}>
     <h3>{byLink.get(h.link_id)??'Candidato del expediente'}</h3>
