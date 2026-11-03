@@ -9,7 +9,7 @@ export function employerStripeQAEnabled(env:NodeJS.ProcessEnv=process.env){
  try{host=new URL(qaUrl).hostname;}catch{return false;}
  return (env.VERCEL_ENV==='preview'||(env.VERCEL_ENV===undefined&&env.NODE_ENV==='development'))
   &&host==='lfbviwinvgcydgcpfezp.supabase.co'
-  &&env.CODEZERO_ENVIRONMENT==='qa'
+  &&['qa','sandbox'].includes(env.CODEZERO_ENVIRONMENT??'')
   &&env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'
   &&env.TALENT_ENABLED==='1'&&env.TALENT_EMPLOYER_STRIPE_QA_ENABLED==='1'
   &&/^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY??'');
