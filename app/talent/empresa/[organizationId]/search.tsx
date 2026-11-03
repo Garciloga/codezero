@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
 import styles from './search.module.css';
+import TalentCaseDetails from './case-details';
 type Service='evaluation'|'presentation'|'both';
 type RequestRow={id:string;position_title:string;service_kind:Service;openings:number;status:string;created_at:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null};
 const modes:Record<Service,string>={evaluation:'Evaluación de talento reclutado por Garciloga',presentation:'Búsqueda y presentación de shortlist',both:'Headhunting integral · búsqueda, evaluación y presentación'};
@@ -10,7 +11,7 @@ const statuses:Record<string,string>={requested:'En revisión',quoted:'Cotizaci�
 const lines=(s:string)=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);
 export default function EnterpriseSearch({organizationId,organizationName}:{organizationId:string;organizationName:string}){
  const [rows,setRows]=useState<RequestRow[]>([]);
- const [shortlists,setShortlists]=useState<Record<string,{name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>>({});
+ const [shortlists,setShortlists]=useState<Record<string,{linkId:string;name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>>({});
  const [billing,setBilling]=useState<Record<string,{state:string;netCents:number;taxCents:number|null;totalCents:number|null}>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [search,setSearch]=useState(''),[program,setProgram]=useState(''),[service,setService]=useState<Service>('both');
@@ -120,6 +121,8 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
       <p>Para entrevistas, evaluaciones y condiciones de contratación, contacta directamente a Garciloga. No se proporcionan datos personales de contacto. Las recomendaciones no toman decisiones automáticas de contratación.</p>
      </li>)}</ul>
     </section>}
+    {['approved','in_progress','shortlist_ready','completed'].includes(r.status)&&
+     <TalentCaseDetails organizationId={organizationId} requestId={r.id} shortlist={shortlists[r.id]??[]}/>}
     {r.status==='quoted'&&r.quote_terms&&r.quoted_fee_cents&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
       <label><input type="checkbox" required/> He leído y acepto expresamente la propuesta comercial y sus condiciones.</label>
       <button type="submit" disabled={busy} className={styles.primary}>Aceptar propuesta comercial</button>
