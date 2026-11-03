@@ -9,7 +9,7 @@ export function noticeInstant(at:string){const t=Date.parse(at);return Number.is
 /** Event content is read with the user's RLS client. Never copy message or submission bodies. */
 export async function loadNotices(){
  const s=await workspaceUser();if(!s)return null;const cutoff=new Date(Date.now()-90*86400000).toISOString(),events:Omit<Notice,'read'>[]=[];
- const sources=["learning_assignments","learning_evidence_history","learning_project_review_runs","support_ticket_messages","organization_messages","mentoring_requests","notice_read_states","notice_preferences","organization_invitations","user_inbox_notifications"];
+ const sources=["learning_assignments","learning_evidence_history","learning_project_review_runs","support_ticket_messages","organization_messages","mentoring_requests","notice_read_states","notice_preferences","organization_invitations","user_inbox_notifications","platform_announcements"];
  const settled=await Promise.allSettled([
  s.supabase.from('learning_assignments').select('organization_id,activity_key,created_at,due_at,title').eq('user_id',s.user.id).gte('created_at',cutoff).order('created_at',{ascending:false}).limit(80),
  s.supabase.from('learning_evidence_history').select('id,organization_id,observed_at').eq('user_id',s.user.id).in('review_source',['manager','admin']).gte('observed_at',cutoff).order('observed_at',{ascending:false}).limit(80),
@@ -23,6 +23,8 @@ export async function loadNotices(){
  s.user.email_confirmed_at&&s.user.email?createAdminSupabase().from('organization_invitations').select('id,expires_at').ilike('email',s.user.email.replace(/[\\%_]/g,'\\$&')).is('accepted_at',null).is('revoked_at',null).gt('expires_at',new Date().toISOString()).limit(30):Promise.resolve({data:[],error:null}),
  // In-app channel (F8): rows written by the server, read here through the user's own RLS policy.
  s.supabase.from('user_inbox_notifications').select('id,category,title,href,created_at').eq('user_id',s.user.id).gte('created_at',cutoff).order('created_at',{ascending:false}).limit(80),
+ // Centro Global de Comunicados: mismo filtro de audiencia, vigencia y RLS que los banners.
+ Promise.resolve().then(()=>s.supabase.rpc('announcements_for_me')),
  ]);
  const unavailable:string[]=[];
  function result<T extends {data:unknown;error:unknown}>(value:PromiseSettledResult<T>,index:number):T{
@@ -31,7 +33,7 @@ export async function loadNotices(){
   console.error('NOTIFICATIONS_SOURCE_UNAVAILABLE',sources[index]);
   return {data:null,error:true} as T;
  }
- const results=[result(settled[0],0),result(settled[1],1),result(settled[2],2),result(settled[3],3),result(settled[4],4),result(settled[5],5),result(settled[6],6),result(settled[7],7),result(settled[8],8),result(settled[9],9)] as const;
+ const results=[result(settled[0],0),result(settled[1],1),result(settled[2],2),result(settled[3],3),result(settled[4],4),result(settled[5],5),result(settled[6],6),result(settled[7],7),result(settled[8],8),result(settled[9],9),result(settled[10],10)] as const;
  // Read states and preferences must remain reliable: do not disclose disabled categories
  // or claim that a previously read notice is unread when these reads fail.
  if(results[6].error||results[7].error)throw Error('NOTIFICATIONS_UNAVAILABLE');
@@ -45,6 +47,7 @@ export async function loadNotices(){
  for(const i of results[8].data??[])add('invitation:'+i.id,'invitation','Invitación a una compañía','/teams/join?id='+i.id,new Date(Date.parse(i.expires_at)-7*86400000).toISOString());
  for(const w of publishedWeeklyCases())add('weekly:'+w.key,'weekly','Caso semanal disponible','/weekly-cases',WEEKLY_CASE_SEEDS[WEEKLY_CASES.indexOf(w)][0]+'T00:00:00-06:00');
  for(const n of results[9].data??[])add('inbox:'+n.id,n.category as NoticeType,n.title,n.href,n.created_at);
+ for(const a of (results[10].data??[]) as {id:string;title:string;priority:string;published_at:string|null;starts_at:string}[])add('announcement:'+a.id,a.priority==='info'?'news':'operations',a.title,'/notifications',a.published_at&&a.published_at>a.starts_at?a.published_at:a.starts_at);
  for(const n of RELEASE_NOTES)if(n.date>=cutoff.slice(0,10))add('news:'+n.id,'news',n.title,'/news',n.date+'T00:00:00Z');
  const disabled=results[7].data?.disabled_types??[],read=new Set((results[6].data??[]).map(r=>r.event_key));
  const notices=events.filter(e=>!disabled.includes(e.type)).sort((a,b)=>noticeInstant(b.at)-noticeInstant(a.at)).slice(0,150).map(e=>({...e,read:read.has(e.id)}));return {session:s,notices,disabled,unavailable};
