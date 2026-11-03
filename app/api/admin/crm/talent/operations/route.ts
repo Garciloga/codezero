@@ -84,7 +84,7 @@ export async function POST(req:Request){
   if(!isUuid(linkId)||!['interview','assessment','roleplay'].includes(kind)||
      title.length<3||title.length>180||instructions.length<15||instructions.length>6000||
      criteria.length<8||criteria.length>3000||!Number.isInteger(duration)||duration<10||duration>240||
-     (date!==''&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)))return err('TALENT_INVALID_INPUT');
+     (date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(date)))return err('TALENT_INVALID_INPUT');
   if(!(await ensureVisible(linkId)))return err('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
   const scheduled=date?new Date(date+'T12:00:00Z'):null;
   if(scheduled&&Number.isNaN(scheduled.getTime()))return err('TALENT_INVALID_INPUT');
