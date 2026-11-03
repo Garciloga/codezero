@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {createAdminSupabase} from '../../../../../../lib/admin';
 import {operationsStaff} from '../../../../../../lib/operations-server';
 import {supportSession} from '../../../../../../lib/support-session';
@@ -20,7 +20,7 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,12000);}catch{return err('TALENT_INVALID_INPUT',413);}
  const val=(key:string)=>String(f.get(key)??'').trim();
  const requestId=val('requestId'),action=val('action');
- if(!isUuid(requestId)||!['plan','approve','prepare','finalize','send','void'].includes(action))
+ if(!isUuid(requestId)||!['plan','approve','prepare','finalize','send','void','reconcile'].includes(action))
   return err('TALENT_INVALID_INPUT');
  const admin=createAdminSupabase();
  const request=await admin.from('talent_employer_requests')
@@ -85,7 +85,7 @@ export async function POST(req:Request){
  if(!mode)return err('TALENT_BILLING_DISABLED',404);
  const stripe=employerServiceStripe(mode);
  const existing=await admin.from('talent_employer_service_invoices')
-  .select('id,milestone_id,request_id,mode,state,invoice_id,customer_id,amount_cents,currency,tax_cents,total_cents,sent_at')
+  .select('id,milestone_id,request_id,mode,state,invoice_id,customer_id,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at')
   .eq('milestone_id',milestoneId).eq('request_id',requestId).maybeSingle();
  if(existing.error)return err('TALENT_UNAVAILABLE',503);
  if(existing.data&&existing.data.mode!==mode)return err('TALENT_INVOICE_MODE_MISMATCH',409);
@@ -106,7 +106,7 @@ export async function POST(req:Request){
    const reserved=await admin.from('talent_employer_service_invoices').insert({
     milestone_id:milestoneId,request_id:requestId,mode,state:'preparing',
     amount_cents:milestoneRow.amount_cents,currency:milestoneRow.currency,owner_id:staff.user.id
-   }).select('id,milestone_id,request_id,mode,state,invoice_id,customer_id,amount_cents,currency,tax_cents,total_cents,sent_at').single();
+   }).select('id,milestone_id,request_id,mode,state,invoice_id,customer_id,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at').single();
    if(reserved.error)return err(reserved.error.code==='23505'?'TALENT_INVOICE_ALREADY_PREPARED':'TALENT_UNAVAILABLE',reserved.error.code==='23505'?409:503);
    invoiceRow=reserved.data;
   }
@@ -128,6 +128,38 @@ export async function POST(req:Request){
     existing.data.currency!==milestoneRow.currency)return err('TALENT_INVOICE_NOT_READY',409);
  const bill=existing.data;
  try{
+  if(action==='reconcile'){
+   if(!['open','payment_failed','paid','disputed','uncollectible'].includes(bill.state))
+    return err('TALENT_RECONCILE_NOT_READY',409);
+   if(bill.state==='disputed')return err('TALENT_DISPUTE_REQUIRES_REVIEW',409);
+   const current=await stripe.invoices.retrieve(bill.invoice_id);
+   if(current.livemode!==(mode==='live')||
+     current.metadata?.family!=='talent_employer_service'||
+     current.metadata?.milestone_id!==milestoneId||
+     current.metadata?.request_id!==requestId||
+     current.metadata?.organization_id!==row.organization_id||
+     current.customer!==bill.customer_id||
+     current.currency!==bill.currency.toLowerCase()||
+     !current.automatic_tax.enabled||current.automatic_tax.status!=='complete'||
+     current.total_excluding_tax!==Number(bill.amount_cents)||
+     current.total!==Number(bill.total_cents)||
+     current.total-current.total_excluding_tax!==Number(bill.tax_cents))
+    return err('TALENT_INVOICE_MISMATCH',409);
+   const state=current.status==='paid'?'paid':current.status==='void'?'void':
+    current.status==='uncollectible'?'uncollectible':null;
+   if(!state)return err('TALENT_RECONCILE_NO_CONFIRMED_CHANGE',409);
+   if(state==='paid'&&current.amount_paid!==current.total)return err('TALENT_PAYMENT_NOT_SETTLED',409);
+   const type=state==='paid'?'invoice.paid':state==='void'?'invoice.voided':'invoice.marked_uncollectible';
+   const fingerprint=createHash('sha256').update(JSON.stringify({
+    mode,invoiceId:current.id,status:state,total:current.total,paid:current.amount_paid
+   })).digest('hex');
+   const reconciled=await admin.rpc('talent_employer_apply_invoice_event',{
+    p_invoice:bill.id,p_provider_event:'owner-reconcile-'+fingerprint,
+    p_type:type,p_state:state,p_refunded:Number(bill.refunded_cents??0)
+   });
+   if(reconciled.error)return err('TALENT_RECONCILIATION_FAILED',503);
+   return back(reconciled.data?'invoice_reconciled':'invoice_already_reconciled');
+  }
   if(action==='finalize'){
    if(bill.state!=='draft'||milestoneRow.status!=='approved')return err('TALENT_INVALID_TRANSITION',409);
    const result=await finalizeEmployerServiceInvoice(stripe,mode,{
