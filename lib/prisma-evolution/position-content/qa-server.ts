@@ -13,6 +13,9 @@ import type {Command} from '../../detroid/engine.ts';
 import {positionChronology,positionAnnualSummary} from './chronology.ts';
 import {positionSeason} from './registry.ts';
 import {prismaPositionQaEnabled} from './position-qa-flag.ts';
+import {PRISMA_ARC} from '../narrative/arc.ts';
+import {versionResolver} from '../narrative/history.ts';
+import {complementaryPersonalChronology} from './complementary-history.ts';
 
 const PREFIX = 'pz_';
 
@@ -91,6 +94,32 @@ export async function prismaPositionQaSession() {
     async chronology(id:string) {
       const {record,position,arc} = await existing(id);
       return positionChronology(position, replaySeason(arc, record));
+    },
+    /**
+     * Combine an existing, previously saved transversal attempt with the
+     * specialist attempt of this owner. No data migration or event rewrite.
+     * A legacy arc has a different universe: report complementary progress
+     * without asserting unobserved causal edges between two tracks.
+     */
+    async complementary(id:string) {
+      const {record,position,arc} = await existing(id);
+      const specialist = replaySeason(arc,record);
+      const candidates = (await repo.listOwned?.(50) ?? []).filter(row =>
+        row.ownerId===actorId && row.runs[0]?.chapterKey===PRISMA_ARC[0].key
+      );
+      let transversal:ReturnType<typeof replaySeason>=[];
+      let legacyAttemptFound=false;
+      for(const candidate of candidates) {
+        try {
+          transversal = replaySeason(PRISMA_ARC,candidate,versionResolver());
+          legacyAttemptFound=true;
+          break;
+        } catch {
+          // Invalid/retired-unregistered records do not contaminate an owner view.
+        }
+      }
+      return {...complementaryPersonalChronology(position,transversal,specialist),
+        legacyAttemptFound};
     },
   };
 }
