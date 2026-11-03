@@ -46,6 +46,18 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
    setError(code==='TALENT_FORBIDDEN'?'Solo los administradores de esta empresa pueden solicitar el servicio.':code==='RATE_LIMITED'?'Has alcanzado el límite de solicitudes.':code==='TALENT_IDEMPOTENCY_CONFLICT'?'El registro cambió durante un reintento; vuelve a crear una solicitud.':'No se pudo confirmar la solicitud. Revisa el estado antes de volver a enviarla.');
   }finally{setBusy(false);}
  }
+ async function acceptQuote(id:string){
+  if(busy)return;
+  setBusy(true);setError('');
+  try{
+   const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'accept_quote',requestId:id,confirmed:true})});
+   const body=await res.json();
+   if(!res.ok)throw Error(body.code??'UNAVAILABLE');
+   setRows(previous=>previous.map(item=>item.id===id?{...item,status:'approved'}:item));
+  }catch{setError('No se confirmó la aceptación. Revisa la solicitud y vuelve a intentarlo.');}
+  finally{setBusy(false);}
+ }
  return <main className={styles.page} aria-busy={busy||loading}>
   <header className={styles.hero}><p className={styles.eyebrow}>GARCILOGA TALENT · EMPRESAS</p><h1>Solicita talento especializado.</h1>
    <p>Empresa: <strong>{organizationName}</strong>. Selecciona una de las posiciones que cubre Garciloga y contrata nuestro servicio. El headhunting, filtros, entrevistas y presentación los realiza personalmente Garciloga. No existe directorio de personas ni registro espontáneo.</p>
@@ -80,7 +92,11 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
   </section>
   <section className={styles.footer}><h2>Mis solicitudes empresariales</h2>
    {loading?<p role="status">Consultando tu historial…</p>:!rows.length?<p>No hay solicitudes registradas todavía.</p>:
-   <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}</li>)}</ul>}
+   <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}
+    {r.status==='quoted'&&r.quote_terms&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
+      <label><input type="checkbox" required/> He leído y acepto expresamente la propuesta comercial y sus condiciones.</label>
+      <button type="submit" disabled={busy} className={styles.primary}>Aceptar propuesta comercial</button>
+    </form>}</li>)}</ul>}
    <p className={styles.muted}>El seguimiento del servicio y las shortlists autorizadas se coordinan directamente con Garciloga. Los candidatos invitados conservan control sobre sus datos y consentimiento.</p>
    <div className={styles.links}><Link href="/talent">Conocer el servicio Talent</Link></div>
   </section>
