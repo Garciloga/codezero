@@ -113,6 +113,10 @@ test('complementary progress reuses replayed commands without altering legacy or
  assert.ok(view.months.every(m=>m.monthCompleted&&m.chaptersCompleted===6));
  assert.ok(view.decisions>72);
  assert.equal(view.graph.crossTrackCausalEdges,0);
+ assert.equal(view.graph.months.length,12);
+ assert.ok(view.graph.months.every(m=>m.stages.length===6));
+ assert.ok(view.graph.nodes.every(n=>n.id.startsWith(n.track+':')));
+ assert.ok(view.graph.pendingByMonth.every(m=>Number.isInteger(m.month)&&m.count>=0));
  assert.ok(view.graph.edges.every(e=>
    e.from.startsWith(e.track+':')&&e.to.startsWith(e.track+':')));
  assert.equal(JSON.stringify(shared.saved),oldJson);
