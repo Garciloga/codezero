@@ -96,6 +96,12 @@ export function complementaryPersonalChronology(
     ...roleGraph.edges.map(e=>({...e,from:'specialist:'+e.from,to:'specialist:'+e.to,track:'specialist' as const})),
   ];
   const causalConnections=edges.filter(e=>e.kind==='carry'&&e.crossChapter).length;
+  const graphMonths=Array.from(new Set(nodes.map(n=>n.month))).sort((a,b)=>a-b)
+    .map(month=>({month,stages:Array.from(new Set(nodes.filter(n=>n.month===month).map(n=>n.stage))).sort((a,b)=>a-b)}));
+  const pending=new Map<number,number>();
+  for (const row of [...coreGraph.pendingByMonth,...roleGraph.pendingByMonth])
+    pending.set(row.month,(pending.get(row.month)??0)+row.count);
+  const pendingByMonth=[...pending.entries()].sort(([a],[b])=>a-b).map(([month,count])=>({month,count}));
 
   return {
     position,
@@ -111,7 +117,7 @@ export function complementaryPersonalChronology(
     causalConnections,
     decisions:nodes.length,
     // Causal graph represents only visited decisions and separate causal lanes.
-    graph:{nodes,edges,causalConnections,trackCount:2,
+    graph:{nodes,edges,months:graphMonths,pendingByMonth,causalConnections,trackCount:2,
       crossTrackCausalEdges:0,
       pendingFutureContentsExposed:false},
     finishedProgram:finishedCount===COMBINED_POSITION_CHAPTERS,
