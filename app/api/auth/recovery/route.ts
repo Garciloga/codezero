@@ -1,9 +1,9 @@
 import {createHmac} from "node:crypto";
-import {createAdminSupabase} from "../../../../../lib/admin";
-import {boundedForm} from "../../../../../lib/bounded-form";
-import {consumeRateLimit} from "../../../../../lib/rate-limit";
-import {isTrustedBrowserRequest} from "../../../../../lib/security";
-import {GARCILOGA_AUTH_FROM,garcilogaAppOrigin,garcilogaRecoveryLink,garcilogaRecoveryMessage} from "../../../../../lib/garciloga-auth-recovery";
+import {createAdminSupabase} from "../../../../lib/admin";
+import {boundedForm} from "../../../../lib/bounded-form";
+import {consumeRateLimit} from "../../../../lib/rate-limit";
+import {isTrustedBrowserRequest} from "../../../../lib/security";
+import {GARCILOGA_AUTH_FROM,garcilogaAppOrigin,garcilogaRecoveryLink,garcilogaRecoveryMessage} from "../../../../lib/garciloga-auth-recovery";
 
 export const runtime = "nodejs";
 const headers = {"Cache-Control":"private, no-store"};
