@@ -27,6 +27,8 @@
     "test:prisma-f3:visual": "node scripts/prisma-analytics-visual-check.mjs",
     "test:prisma-f4": "node --test tests/prisma-evolution-f4-integration.test.mjs tests/prisma-evolution-f2-integration.test.mjs tests/prisma-evolution-f2-narrative.test.mjs tests/prisma-analytics.test.mjs",
     "test:prisma-f4:db": "node scripts/prisma-season-db-check.mjs",
+    "test:prisma-position": "node --test tests/prisma-position-trees.test.mjs tests/prisma-position-profiles.test.mjs tests/prisma-position-history.test.mjs tests/prisma-position-panels.test.mjs",
+    "test:prisma-position:db": "node scripts/prisma-position-scope-db-check.mjs",
     "test:bi-concurrency": "node scripts/bi-db-concurrency-check.mjs",
     "test:e2e:release": "playwright test --config=playwright.release.config.mjs",
     "release:certify": "node scripts/certify-release.mjs",
