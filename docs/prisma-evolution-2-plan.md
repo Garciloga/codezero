@@ -32,12 +32,12 @@ Base: PR #432 (`feat/position-specific-causal-trees-20261102`, `ddc1687`). Todo 
 | 1 Auditoría y base | PROBADO (local) |
 | 2 Niveles + causal diferido | PROBADO (local): perfiles, sombra larga 3/6/9/12, relaciones por personaje que abren o cierran opciones desde el nivel 4 |
 | 3 Persistencia/versionado | PROBADO (local, repositorio en memoria): `position-history.ts` reutiliza el almacén existente `prisma_season_attempts` (RLS, solo propietario, revisión optimista) sin migración nueva; ids por puesto, resolutor de versiones retiradas, huellas por capítulo, libro de consecuencias. Pendiente: prueba contra Postgres real (`test:prisma-f4:db`) |
-| 4 UI individual y móvil | DESARROLLADO + PROBADO (unitario y contrato estático). Pendiente: verificación visual en navegador real (móvil y PC) |
+| 4 UI individual y móvil | PROBADO: unitario, contrato y Chromium real a 320/390/768/1440 px en tema claro y oscuro (104/104). Pendiente: E2E con sesión real |
 | 5 Team Leaders / admin | DESARROLLADO + PROBADO (unitario y PostgreSQL 16 real, 18/18). Pendiente: prueba E2E autenticada con Supabase |
-| 6 Expansión a 36 capítulos/puesto (576) | PENDIENTE: 96 estructuras plantilla existentes, 0 capítulos redactados y revisados editorialmente |
-| 7 QA/E2E/seguridad | PENDIENTE |
+| 6 Expansión a 36 capítulos/puesto (576) | EN CURSO: catálogo honesto (`position-catalog.ts`); piloto de 3 capítulos redactados a mano (Account Manager, mes 1). 0 revisados, 0 habilitados |
+| 7 QA/E2E/seguridad | EN CURSO: QA visual en navegador y QA de BD reales automatizados; falta E2E autenticado y revisión de seguridad externa |
 
-Avance estimado global: ~40 % (base de motor y diferenciación estructural; sin UI, persistencia dedicada, paneles ni contenido editorial revisado).
+Avance estimado global: ~45 % (base de motor y diferenciación estructural; sin UI, persistencia dedicada, paneles ni contenido editorial revisado).
 
 ## Riesgos
 
@@ -73,3 +73,30 @@ Todo detrás de `CODEZERO_PRISMA_POSITION_TREES=1` (además de los flags de temp
 - `npm run test:prisma-position`: unitarias y de contrato.
 - `npm run test:prisma-position:db`: PostgreSQL 16 real y desechable, 18/18 PASS. Cubre aislamiento entre empresas, permisos de responsable y de administrador, comparticiones revocadas, eliminación de razones, que `anon`/`authenticated` no pueden ejecutarla, la protección contra reaplicar la migración y el rollback.
 - Suite completa (`node --test tests/*.test.mjs`): 4375 pruebas, 25 fallos, **los mismos 25 que ya fallan en la base `ddc1687`**, en 17 archivos de navegación, localización y contrato de datos ajenos a Prisma.
+
+## Fases 6–7 (incremento 4)
+
+**Catálogo editorial** (`lib/prisma-evolution/position-catalog.ts`). Solo cuenta lo que realmente existe:
+
+| Estado | Capítulos |
+|---|---|
+| not_authored | 477 |
+| structure (plantilla con perfil del puesto) | 96 |
+| drafted (redactado a mano y con pruebas) | 3 |
+| reviewed (revisión editorial humana) | 0 |
+| enabled | 0 |
+| **Objetivo** | **576** |
+
+Un capítulo solo pasa a `reviewed` cuando se registra en `REVIEWS`, y a `enabled` cuando además su estado es `approved` o `published`.
+
+**Piloto: Account Manager, mes 1** (`lib/prisma-evolution/longitudinal/account-manager-m01.ts`). Personajes: Elena Prado, Héctor Bravo y Rita Solís, de Metalúrgica Norte.
+- Conceder el 18 % sin verificar el margen deja consecuencias para los meses 3, 6, 9 y 12 (renovación, contagio a otro cliente, presupuesto de servicio, contrato anual).
+- Esa misma decisión impide contratar capacidad externa en el capítulo 3.
+- Ocultar el descuento abre una ruta de recuperación en el capítulo 2.
+- Hay dos rutas cuidadosas distintas y defendibles.
+- Pruebas: compila para todos los roles, recorridos aleatorios sin bloqueos, consecuencias rastreadas hasta su causa y sin spoilers.
+- Aún falta redactar los meses 2–12: los ganchos ya están plantados, pero no hay capítulos que los consuman.
+
+**QA visual** (`npm run test:prisma-position:visual`, con `PRISMA_QA_CHROMIUM=/opt/pw-browsers/chromium` en este entorno): 104/104 PASS. Comprueba que no haya desbordamiento horizontal ni texto cortado, contraste del texto secundario ≥ 4,5:1, nombres accesibles, ninguna etapa bloqueada con contenido y ningún indicador con su clave interna. Corrigió un defecto real: aparecían las claves `portfolio`/`accuracy` sin traducir.
+
+**Seguridad**: el límite de peticiones de la analítica ahora se cuenta por usuario autenticado y no por organización antes de autenticar.

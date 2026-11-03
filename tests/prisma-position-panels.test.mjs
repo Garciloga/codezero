@@ -123,7 +123,9 @@ test('API and server contract: flag-gated, release-gated, strict params, no enum
   assert.match(server,/import 'server-only'/);
   assert.match(api,/write\.action==='explore'/);assert.match(api,/comparisonAuthorized:false/);
   assert.match(an,/status===403\?404/);
-  for(const f of [api,an])assert.match(f,/consumeRateLimit/);
+  assert.match(api,/consumeRateLimit/);
+  assert.match(server,/consumeRateLimit\('prisma-position-analytics:' \+ s\.user\.id/,'rate limit keyed by authenticated viewer');
+  assert.ok(!/consumeRateLimit/.test(an),'no pre-auth org-keyed limit');
 });
 
 test('migration contract: additive, authorized via existing scope, shared-only, reasons stripped',()=>{

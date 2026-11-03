@@ -54,7 +54,7 @@ export default function PositionTreePanel({view}: {view: PositionTreeView}) {
         <article className={styles.card} aria-labelledby="indicators-title">
           <h3 id="indicators-title">Indicadores simulados</h3>
           <dl className={styles.stats}>
-            {Object.entries(view.simulatedIndicators).map(([k, v]) => <div key={k}><dt>{INDICATOR_LABEL[k] ?? k}</dt><dd>{v}</dd></div>)}
+            {Object.entries(view.simulatedIndicators).map(([k, v]) => <div key={k}><dt>{INDICATOR_LABEL[k] ?? (k === view.roleIndicator.key ? view.roleIndicator.label.charAt(0).toUpperCase() + view.roleIndicator.label.slice(1) : 'Indicador del puesto')}</dt><dd>{v}</dd></div>)}
           </dl>
         </article>
         <article className={styles.card} aria-labelledby="practice-title">

@@ -50,6 +50,7 @@ export function positionTreeView(position: CareerPositionKey, played: readonly R
       recovered: ledger.entries.filter(e => e.kind === 'recovered').map(e => ({chapter: e.chapter, detail: e.detail}))},
     historicalLinks: progress.historicalLinks,
     longShadow: traceLongShadow(position, played, currentMonth),
+    roleIndicator: {key: Object.keys(arc[0].initial).at(-1) ?? '', label: profile.kpis[0]},
     simulatedIndicators: Object.fromEntries(Object.entries(metrics).map(([k, v]) => [k, Math.round(v)])),
     practiceAreas: practice,
     basis: 'fictional_simulation' as const, notJobPerformance: true, notCompetencyEvidence: true,

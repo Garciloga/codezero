@@ -1,5 +1,6 @@
 import 'server-only';
 import {workspaceUser} from '../workspace-server';
+import {consumeRateLimit} from '../rate-limit';
 import {createAdminSupabase} from '../admin';
 import {personalDetroidSession} from '../detroid/server';
 import {prismaSeasonsEnabled} from './narrative/server';
@@ -49,6 +50,8 @@ type ScopeResult = {level: string; teams: {id: string; name: string}[]; rows: Om
 async function readScope(org: string, level: 'team'|'organization') {
   if (!positionTreesEnabled() || !prismaAnalyticsEnabled() || !UUID.test(org)) throw Error('NOT_FOUND');
   const s = await workspaceUser(); if (!s) throw Error('UNAUTHENTICATED');
+  // Per authenticated viewer, so one user cannot exhaust another viewer's budget for the same organization.
+  if (!(await consumeRateLimit('prisma-position-analytics:' + s.user.id, 30, 600)).allowed) throw Error('RATE_LIMITED');
   const {data, error} = await createAdminSupabase().rpc('prisma_position_progress_scope', {p_actor: s.user.id, p_org: org, p_level: level});
   if (error) throw Error(error.code === '42501' ? 'FORBIDDEN' : 'ANALYTICS_UNAVAILABLE');
   const r = data as ScopeResult;
