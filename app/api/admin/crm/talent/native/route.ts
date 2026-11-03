@@ -1,15 +1,15 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {createAdminSupabase} from '../../../../../../../lib/admin';
-import {operationsStaff} from '../../../../../../../lib/operations-server';
-import {supportSession} from '../../../../../../../lib/support-session';
-import {isUuid} from '../../../../../../../lib/workspace-sandbox';
-import {isTrustedBrowserRequest} from '../../../../../../../lib/security';
-import {consumeRateLimit} from '../../../../../../../lib/rate-limit';
-import {candidateShareEligible} from '../../../../../../../lib/talent/employer-shortlists';
-import {officialTemplate,validateReview,report} from '../../../../../../../lib/talent/assessment/domain.ts';
-import {CASES,caseKey} from '../../../../../../../lib/talent/simulations/catalog.ts';
-import {startSimulation,decideSimulation,simulationView,reviewedReport,type Simulation} from '../../../../../../../lib/talent/simulations/adapter.ts';
-import type {Candidate} from '../../../../../../../lib/talent/network/model.ts';
+import {createAdminSupabase} from '../../../../../../lib/admin';
+import {operationsStaff} from '../../../../../../lib/operations-server';
+import {supportSession} from '../../../../../../lib/support-session';
+import {isUuid} from '../../../../../../lib/workspace-sandbox';
+import {isTrustedBrowserRequest} from '../../../../../../lib/security';
+import {consumeRateLimit} from '../../../../../../lib/rate-limit';
+import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
+import {officialTemplate,validateReview,report} from '../../../../../../lib/talent/assessment/domain.ts';
+import {CASES,caseKey} from '../../../../../../lib/talent/simulations/catalog.ts';
+import {startSimulation,decideSimulation,simulationView,reviewedReport,type Simulation} from '../../../../../../lib/talent/simulations/adapter.ts';
+import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -92,7 +92,8 @@ export async function POST(req:Request){
    const review=validateReview(rubric,data.review);
    if(review.status!=='human_validated')return reply({code:'TALENT_HUMAN_REVIEW_REQUIRED'},409);
    const result=report(rubric,review);
-   const score=Math.round(((result.score??0)-1)*100/3);
+   if(result.coverage!==1||result.score==null)return reply({code:'TALENT_HUMAN_REVIEW_INCOMPLETE'},409);
+   const score=Math.round((result.score-1)*100/3);
    const summary=('Talent05 · '+rubric.title+'. Evaluación humana con rúbrica '+rubric.version+
     '; cobertura '+Math.round(result.coverage*100)+'%; resultado '+score+'/100. Fortalezas: '+
     (result.strengths.join(', ')||'sin criterios superiores')+
