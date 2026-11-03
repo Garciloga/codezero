@@ -4,6 +4,7 @@ import {integratedHttpFixture} from '../fixtures/talent-integrated-http.mjs';
 import {users,ORG_A,ORG_B,uuid} from '../fixtures/talent-integrated.mjs';
 import {readFileSync} from 'node:fs';
 import {evidenceArtifact} from '../../lib/talent/simulations/evidence.ts';
+import {contactHash} from '../../lib/talent/network/identity.ts';
 
 test('actual candidate routes apply, CAS-withdraw and deny foreign users against all schemas',async()=>{
  const f=await integratedHttpFixture();
@@ -18,6 +19,24 @@ test('actual candidate routes apply, CAS-withdraw and deny foreign users against
   r=await f.request('candidate',users.candidateB,{method:'POST',org:ORG_A,form:withdraw()});assert.notEqual(r.status,200);
   for(let i=0;i<2;i++){r=await f.request('candidate',users.candidateA,{method:'POST',form:withdraw()});assert.equal(r.status,200,await r.text());}
   r=await f.request('candidate',users.candidateA,{method:'POST',form:withdraw(),origin:'https://foreign.invalid'});assert.equal(r.status,403);
+ }finally{await f.close();}
+});
+
+test('actual sourcing and invitation handlers require the verified recipient and explicit consent before atomic enrollment',async()=>{
+ const f=await integratedHttpFixture();
+ try{
+  await f.publish();const source=uuid(780),network=uuid(781);
+  await f.db.query("insert into talent_network_sources(id,kind,name,origin,legal_basis,evidence,owner,approved,approved_by,expires_at) values($1,'manual_human','QA source','QA human','consent','QA permission',$2,true,$3,now()+interval '1 day')",[source,users.recruiterA,users.ownerA]);
+  await f.db.query("insert into talent_network_candidates(id,display_name,email_hash,source,source_id,consents) values($1,'QA Invitee',$2,'manual_human',$3,$4)",[network,contactHash('ana@example.test'),source,[{purpose:'contact',basis:'consent',granted_at:new Date().toISOString(),expires_at:new Date(Date.now()+86400000).toISOString(),withdrawn_at:null,evidence:'Explicit QA contact consent'}]]);
+  const token=await f.asUser(users.recruiterA,()=>f.source.integration.inviteNetwork(ORG_A,network,f.vacancy,crypto.randomUUID()));
+  const form=(sharing=true)=>{const x=new FormData();x.set('token',token);x.set('decision','accept');x.set('processing','on');if(sharing)x.set('sharing','on');return x;};
+  let r=await f.request('invitation',null,{method:'POST',form:form()});assert.equal(r.status,303);assert.match(r.headers.get('location'),/\/login\?next=/);
+  r=await f.request('invitation',users.outsider,{method:'POST',form:form()});assert.match(r.headers.get('location'),/result=invalid/);
+  r=await f.request('invitation',users.candidateA,{method:'POST',form:form(false)});assert.match(r.headers.get('location'),/result=invalid/);
+  assert.equal((await f.db.query('select count(*)::int n from talent12_network_links')).rows[0].n,0);
+  for(let i=0;i<2;i++){r=await f.request('invitation',users.candidateA,{method:'POST',form:form()});assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location')).pathname,'/talent/candidate/'+ORG_A);}
+  assert.equal((await f.db.query('select count(*)::int n from talent_applications where vacancy_id=$1',[f.vacancy])).rows[0].n,1);
+  assert.equal((await f.db.query('select count(*)::int n from talent12_network_links')).rows[0].n,1);
  }finally{await f.close();}
 });
 
