@@ -13,3 +13,6 @@ export function parseAnnouncement(form:FormData){
  if(scope==='users'&&(!users.length||users.length>100||users.some(v=>!uuid(v))))return null;
  return {title,body,kind,scope,tone,priority,state,organization_id:['organization','team','role'].includes(scope)?org:null,team_id:scope==='team'?team:null,target_role:scope==='role'?role:null,target_users:scope==='users'?[...new Set(users)]:[],starts_at:new Date(starts).toISOString(),ends_at:ends?new Date(ends).toISOString():null,dismissible:form.get('dismissible')==='on'};
 }
+
+/** Audience responses never serialize segmentation or recipient identities. */
+export type AnnouncementDisplay=Pick<Announcement,'id'|'title'|'body'|'kind'|'priority'|'tone'|'dismissible'>;

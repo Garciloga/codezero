@@ -17,7 +17,7 @@ grant select on public.organizations,public.profiles,public.organization_members
 insert into auth.users values('${owner}'),('${alice}'),('${bob}'),('${admin}');
 insert into public.profiles values('${owner}','owner','active'),('${alice}','student','active'),('${bob}','student','active'),('${admin}','admin','active');
 insert into public.organizations(id) values('${org}');insert into public.organization_teams values('${org}','${team}');
-insert into public.organization_memberships values('${org}','${alice}',true,'learner');insert into public.organization_team_members values('${org}','${team}','${alice}');`);await db.exec(migration);return db;}
+insert into public.organization_memberships values('${org}','${alice}',true,'learner');insert into public.organization_team_members values('${org}','${team}','${alice}');`);await db.exec(migration);await db.exec(readFileSync(new URL('../supabase/migrations/20261103131630_master_suite_audience_privacy.sql',import.meta.url),'utf8'));return db;}
 async function asUser(db,id,fn){await db.exec(`begin;set local role authenticated;set local "test.uid"='${id}';`);try{const r=await fn();await db.exec('commit');return r;}catch(e){await db.exec('rollback');throw e;}}
 const create=(db,extra={})=>{const row={author_id:owner,title:'Aviso de prueba',body:'Mensaje operativo de prueba',kind:'operational',scope:'global',state:'published',...extra};const keys=Object.keys(row);return db.query(`insert into platform_announcements(${keys.join(',')}) values(${keys.map((_,i)=>'$'+(i+1)).join(',')}) returning id`,Object.values(row));};
 test('announcements: owner-only publishing, tenant/team/role/user isolation, scheduling, dismissal and revocation',async()=>{const db=await setup();try{
@@ -32,6 +32,8 @@ await asUser(db,owner,()=>create(db,{starts_at:'2000-01-01',ends_at:'2001-01-01'
 await asUser(db,owner,()=>create(db,{state:'draft'}));
 assert.equal((await asUser(db,alice,()=>db.query('select id from platform_announcements'))).rows.length,5);
 assert.equal((await asUser(db,bob,()=>db.query('select id from platform_announcements'))).rows.length,1);
+await assert.rejects(()=>asUser(db,alice,()=>db.query('select target_users from platform_announcements')));
+assert.equal((await asUser(db,alice,()=>db.query('select id,title,body from platform_announcements'))).rows.length,5);
 await asUser(db,alice,()=>db.query('insert into announcement_receipts(announcement_id,user_id,dismissed) values($1,$2,true)',[global,alice]));
 assert.equal((await asUser(db,bob,()=>db.query('select * from announcement_receipts'))).rows.length,0);
 await assert.rejects(()=>asUser(db,bob,()=>db.query('insert into announcement_receipts(announcement_id,user_id) values($1,$2)',[global,alice])));
@@ -42,6 +44,8 @@ const critical=(await asUser(db,owner,()=>create(db,{priority:3,dismissible:fals
 await assert.rejects(()=>asUser(db,alice,()=>db.query('insert into announcement_receipts(announcement_id,user_id,dismissed) values($1,$2,true)',[critical,alice])));
 await asUser(db,owner,()=>db.query("update platform_announcements set state='canceled' where id=$1",[global]));
 assert.equal((await asUser(db,bob,()=>db.query('select id from platform_announcements'))).rows.length,1);
+await assert.rejects(()=>asUser(db,alice,()=>db.query('select target_users from platform_announcements')));
+assert.equal((await asUser(db,alice,()=>db.query('select id,title,body from platform_announcements'))).rows.length,5);
 await db.query('update organization_memberships set active=false where user_id=$1',[alice]);
 assert.equal((await asUser(db,alice,()=>db.query('select id from platform_announcements'))).rows.length,2);
 }finally{await db.close();}});

@@ -1,8 +1,8 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ANNOUNCEMENT_KINDS,type Announcement} from '../../lib/announcements';
+import {ANNOUNCEMENT_KINDS,type AnnouncementDisplay} from '../../lib/announcements';
 import './announcement-banner.css';
-export default function AnnouncementBanner({announcements,locale='es'}:{announcements:Announcement[];locale?:string}){
+export default function AnnouncementBanner({announcements,locale='es'}:{announcements:AnnouncementDisplay[];locale?:string}){
  const [hidden,setHidden]=useState<string[]>([]),[error,setError]=useState(false);
  const copy=locale==='en'?{hide:'Dismiss',error:'Could not save. Try again.'}:locale==='pt'?{hide:'Ocultar',error:'Não foi possível salvar. Tente novamente.'}:locale==='fr'?{hide:'Masquer',error:'Enregistrement impossible. Réessayez.'}:{hide:'Ocultar',error:'No se pudo guardar. Intenta de nuevo.'};
  useEffect(()=>{for(const a of announcements){const form=new FormData();form.set('action','read');form.set('id',a.id);void fetch('/api/announcements',{method:'POST',body:form}).catch(()=>{});}},[announcements]);

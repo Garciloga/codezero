@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {getServerUser,createServerSupabase} from '../../../lib/supabase-server';
-import {requireOwner} from '../../../lib/admin';
+import {getServerUser} from '../../../lib/supabase-server';
+import {requireOwner,createAdminSupabase} from '../../../lib/admin';
 import {supportSession} from '../../../lib/support-session';
 import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_SCOPES,type Announcement} from '../../../lib/announcements';
 import AnnouncementPreview from './preview';
@@ -9,7 +9,7 @@ export const dynamic='force-dynamic';
 export default async function Announcements({searchParams}:{searchParams:Promise<{edit?:string;result?:string}>}){
  const {data:{user}}=await getServerUser();if(!user||await supportSession())notFound();
  try{await requireOwner(user.id);}catch{notFound();}
- const params=await searchParams,db=await createServerSupabase();
+ const params=await searchParams,db=createAdminSupabase();
  const [rows,receipts]=await Promise.all([db.from('platform_announcements').select('*').order('created_at',{ascending:false}).limit(200),db.from('announcement_receipts').select('announcement_id,dismissed').limit(10001)]);
  if(rows.error||receipts.error)return <main className="wrap"><h1>Comunicados</h1><p role="alert">No se pudieron cargar los comunicados. Revisa que la migración esté aplicada.</p></main>;
  const items=(rows.data??[]) as Announcement[],edit=items.find(a=>a.id===params.edit);

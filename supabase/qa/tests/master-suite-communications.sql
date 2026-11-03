@@ -19,6 +19,7 @@ select set_config('request.jwt.claim.sub',(select learner_id::text from suite_qa
 set local role authenticated;
 do $$begin
  if (select count(*) from public.platform_announcements where id=(select announcement_id from suite_qa_context))<>1 then raise exception 'FAIL: audience';end if;
+ begin perform target_users from public.platform_announcements;raise exception 'FAIL: audience identity disclosure';exception when insufficient_privilege then null;end;
  begin
   insert into public.platform_announcements(author_id,title,body,kind,scope) select learner_id,'Unauthorized','Must be rejected','operational','global' from suite_qa_context;
   raise exception 'FAIL: unauthorized publication accepted';
