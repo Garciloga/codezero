@@ -77,9 +77,5 @@ export async function POST(req:Request){
  .select('id').maybeSingle();
  if(changed.error)return reply({code:'TALENT_UNAVAILABLE'},503);
  if(!changed.data)return reply({code:'TALENT_INVALID_TRANSITION'},409);
- const logged=await ctx.admin.from('talent_employer_candidate_events').insert({
-  link_id:ctx.link.id,actor_id:ctx.user.id,action:r.decision,policy_version:candidatePrivacyVersion
- });
- if(logged.error)return reply({code:'TALENT_AUDIT_PENDING'},503);
  return reply({status,submitted:true});
 }
