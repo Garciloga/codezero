@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
-const requireQA=(key)=>{const v=process.env[key];if(!v)throw Error('BLOCKED: missing Stripe TEST E2E setup '+key);return v;};
+const requireQA=(key)=>{const v=process.env[key];if(!v)throw Error('BLOCKED: missing Stripe TEST QA fixture '+key);return v;};
 const fixtures=process.env.TALENT_EMPLOYER_E2E_FIXTURES_FILE?
  JSON.parse(readFileSync(process.env.TALENT_EMPLOYER_E2E_FIXTURES_FILE,'utf8')):null;
 const org=fixtures?.org??requireQA('TALENT_EMPLOYER_E2E_ORG_ID');
@@ -9,40 +9,52 @@ const state=(role,key)=>fixtures?JSON.parse(readFileSync(fixtures.states[role],'
 const owner=state('owner','TALENT_EMPLOYER_E2E_OWNER_STATE');
 const employer=state('company','TALENT_EMPLOYER_E2E_COMPANY_STATE');
 const billingValue=(key,field)=>fixtures?String(fixtures.billing[field]):requireQA(key);
-if(requireQA('TALENT_EMPLOYER_E2E_STRIPE_QA')!=='1')
- throw Error('BLOCKED: real test-mode Stripe Tax E2E is mandatory');
-test('QA Stripe Tax invoice: owner drafts, finalizes and company sees only sandbox invoice',async({browser,baseURL})=>{
- const staff=await browser.newContext({baseURL,storageState:owner});
- const company=await browser.newContext({baseURL,storageState:employer});
+if(requireQA('TALENT_EMPLOYER_E2E_STRIPE_QA')!=='1')throw Error('BLOCKED: Stripe TEST must be explicitly approved');
+test('Talent B2B: owner plans exact fee, approves and finalizes Stripe Tax TEST; buyer accesses own invoice',async({browser,baseURL})=>{
+ const staff=await browser.newContext({baseURL,storageState:owner}),buyer=await browser.newContext({baseURL,storageState:employer});
  try{
-  const admin=await staff.newPage(),buyer=await company.newPage();
-  const expectedSha=process.env.TALENT_EMPLOYER_EXPECTED_SHA;
-  if(!expectedSha||!/^[0-9a-f]{40}$/.test(expectedSha))throw Error('BLOCKED: exact QA PR commit required');
-  const revision=await company.request.get('/api/talent/empresa/'+org+'/requests');
-  expect(revision.ok()).toBe(true);
-  expect(revision.headers()['x-garciloga-commit']).toBe(expectedSha);
-  await admin.goto('/admin/crm/talent');
-  const caseCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
-  await expect(caseCard.getByText('Facturación de prueba · Stripe Tax')).toBeVisible();
-  const form=caseCard.locator('form[action="/api/admin/crm/talent/billing"]');
-  await form.locator('input[name="billingEmail"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_EMAIL','email'));
-  await form.locator('input[name="billingLine1"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_LINE1','line1'));
-  await form.locator('input[name="billingCity"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_CITY','city'));
-  await form.locator('input[name="billingState"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_STATE','state'));
-  await form.locator('input[name="billingPostalCode"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_POSTAL','postal'));
-  await form.getByRole('button',{name:'Preparar borrador de factura en Stripe TEST'}).click();
-  await expect(admin.getByText('Borrador Stripe de prueba preparado.')).toBeVisible();
-  const draft=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
-  await draft.getByRole('button',{name:'Finalizar factura Stripe de prueba con impuestos calculados'}).click();
-  await expect(admin.getByText('Factura de prueba finalizada.')).toBeVisible();
-  await buyer.goto('/talent/empresa/'+org);
-  await expect(buyer.getByText('Factura de prueba con Stripe Tax')).toBeVisible();
-  await expect(buyer.getByText(/Impuestos calculados por Stripe/)).toBeVisible();
-  const endpoint='/api/talent/empresa/'+org+'/test-payment?requestId='+requestId;
-  const res=await company.request.get(endpoint,{maxRedirects:0});
-  expect(res.status()).toBe(303);
-  const destination=new URL(res.headers()['location']);
-  expect(destination.protocol).toBe('https:');
-  expect(destination.hostname).toBe('invoice.stripe.com');
- }finally{await Promise.all([staff.close(),company.close()]);}
+  const admin=await staff.newPage(),client=await buyer.newPage();
+  const expectedSha=requireQA('TALENT_EMPLOYER_EXPECTED_SHA');
+  const rev=await buyer.request.get('/api/talent/empresa/'+org+'/requests');
+  expect(rev.ok()).toBe(true);
+  expect(rev.headers()['x-garciloga-commit']).toBe(expectedSha);
+  await admin.goto('/admin/crm/talent/operaciones?case='+requestId);
+  await expect(admin.getByRole('heading',{name:/Honorarios, anticipos y pagos por éxito/})).toBeVisible();
+  const fee=admin.locator('form[action="/api/admin/crm/talent/finance"]').filter({has:admin.locator('input[name="action"][value="plan"]')});
+  await fee.locator('input[name="description"]').fill('Cuota profesional fija de QA');
+  await fee.locator('input[name="amount"]').fill('2500');
+  await fee.getByRole('button',{name:'Registrar hito sin cobrar'}).click();
+  await expect(admin.getByText(/fee planned/)).toBeVisible();
+  const approve=admin.locator('form[action="/api/admin/crm/talent/finance"]').filter({has:admin.locator('input[name="action"][value="approve"]')}).first();
+  await approve.getByRole('button',{name:/Aprobar hito/}).click();
+  await expect(admin.getByText(/fee approved/)).toBeVisible();
+  const prepare=admin.locator('form[action="/api/admin/crm/talent/finance"]').filter({has:admin.locator('input[name="action"][value="prepare"]')}).first();
+  await prepare.locator('input[name="billingName"]').fill('QA Talent Empresa');
+  await prepare.locator('input[name="billingEmail"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_EMAIL','email'));
+  await prepare.locator('input[name="billingLine1"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_LINE1','line1'));
+  await prepare.locator('input[name="billingCity"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_CITY','city'));
+  await prepare.locator('input[name="billingState"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_STATE','state'));
+  await prepare.locator('input[name="billingPostalCode"]').fill(billingValue('TALENT_EMPLOYER_E2E_BILLING_POSTAL','postal'));
+  await prepare.getByRole('button',{name:/Preparar borrador/}).click();
+  await expect(admin.getByText(/invoice draft/)).toBeVisible();
+  const finalize=admin.locator('form[action="/api/admin/crm/talent/finance"]').filter({has:admin.locator('input[name="action"][value="finalize"]')}).first();
+  await finalize.getByRole('button',{name:'Finalizar con Stripe Tax'}).click();
+  await expect(admin.getByText(/invoice open/)).toBeVisible();
+  const results=await buyer.request.get('/api/talent/empresa/'+org+'/cases?requestId='+requestId);
+  expect(results.ok()).toBe(true);
+  const doc=await results.json();
+  expect(doc.invoices?.length).toBeGreaterThan(0);
+  const invoice=doc.invoices.find(v=>v.state==='open'&&v.mode==='test');
+  expect(invoice).toBeTruthy();
+  expect(invoice.taxCents).toBeGreaterThanOrEqual(0);
+  expect(invoice.totalCents).toBeGreaterThan(0);
+  const link=await buyer.request.get('/api/talent/empresa/'+org+'/payment?invoiceId='+invoice.id,{maxRedirects:0});
+  expect(link.status()).toBe(303);
+  const uri=new URL(link.headers()['location']);
+  expect(uri.protocol).toBe('https:');
+  expect(uri.hostname).toBe('invoice.stripe.com');
+  await client.goto('/talent/empresa/'+org);
+  await client.getByRole('button',{name:/Ver decisiones, ofertas, contratación y garantías/}).first().click();
+  await expect(client.getByText(/Impuestos calculados por Stripe/).first()).toBeVisible();
+ }finally{await staff.close();await buyer.close();}
 });
