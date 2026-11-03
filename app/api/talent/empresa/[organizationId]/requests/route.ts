@@ -75,15 +75,10 @@ export async function POST(req:Request,{params}:Context){
   if(quote.error)return reply({code:'TALENT_UNAVAILABLE'},503);
   if(!quote.data?.quote_terms?.trim())return reply({code:'TALENT_INVALID_TRANSITION'},409);
   const done=await ctx.admin.from('talent_employer_requests').update({
-   status:'approved',updated_at:new Date().toISOString()
+   status:'approved',changed_by:ctx.user.id,updated_at:new Date().toISOString()
   }).eq('id',r.requestId).eq('organization_id',organizationId).eq('status','quoted').select('id').maybeSingle();
   if(done.error)return reply({code:'TALENT_UNAVAILABLE'},503);
   if(!done.data)return reply({code:'TALENT_INVALID_TRANSITION'},409);
-  const audit=await ctx.admin.from('talent_employer_request_events').insert({
-   request_id:r.requestId,actor_id:ctx.user.id,old_status:'quoted',new_status:'approved',
-   note:'Aceptación expresa de propuesta comercial por representante empresarial'
-  });
-  if(audit.error)return reply({code:'TALENT_AUDIT_PENDING',id:r.requestId},503);
   return reply({id:r.requestId,status:'approved',message:'Propuesta aceptada. Garciloga puede iniciar el servicio.'});
  }
 
