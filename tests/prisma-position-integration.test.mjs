@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {POSITION_TREE_KEYS, positionArc} from '../lib/prisma-evolution/position-trees.ts';
 import {positionEditorManifest, positionSeason, positionContentFamily} from '../lib/prisma-evolution/position-content/registry.ts';
-import {positionChronology} from '../lib/prisma-evolution/position-content/chronology.ts';
+import {positionChronology,positionAnnualSummary} from '../lib/prisma-evolution/position-content/chronology.ts';
 import {createSeasonService, memoryRepository} from '../lib/prisma-evolution/narrative/season-service.ts';
 import {replaySeason} from '../lib/prisma-evolution/narrative/season-runtime.ts';
 
@@ -82,6 +82,11 @@ test('personal history follows completed events across all three integrated cont
     assert.ok(view.months.every(m => m.chapters.every(c => c.decisions.length > 0)));
     assert.equal(view.notCompetencyEvidence, true);
     assert.equal(view.notJobPerformance, true);
+    const summary=positionAnnualSummary(view);
+    assert.equal(summary.length,5);
+    assert.ok(summary.some(x=>x.includes('historial') || x.includes('conexiones causales')));
+    assert.ok(!summary.some(x=>/despido|promoci[oó]n|contrataci[oó]n/i.test(x)));
+    assert.throws(()=>positionAnnualSummary(first),/YEAR_INCOMPLETE/);
     assert.equal(first.months.reduce((n,m) => n + m.chapters.length, 0), 1);
     assert.equal(first.months.filter(m => m.chapters.length > 0).length, 1);
     assert.throws(() => positionChronology('onboarding', [{chapter: {key: 'position-developer-s1', order: 1}, state: {finished: true}}]), /INVALID_POSITION_HISTORY/);
