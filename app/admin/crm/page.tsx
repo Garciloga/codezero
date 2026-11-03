@@ -65,7 +65,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
    <nav className="crm-links" aria-label="Accesos relacionados">
     <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
     {isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}
-    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link>}
+    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}
    </nav>
   </header>
   {result&&<p role="status" className={'crm-flash '+(result==='saved'?'ok':'bad')}>{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
