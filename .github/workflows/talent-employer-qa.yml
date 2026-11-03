@@ -1,0 +1,44 @@
+name: Talent employer-first E2E · mandatory QA
+on:
+  pull_request:
+    paths:
+      - 'app/talent/empresa/**'
+      - 'app/api/talent/empresa/**'
+      - 'app/admin/crm/**'
+      - 'lib/talent/employer-requests.ts'
+      - 'supabase/manual/20261103_talent_employer_requests_v1.sql'
+      - 'tests/talent-employer-first.test.mjs'
+      - 'tests/talent-employer-qa/**'
+      - 'playwright.talent-employer.config.mjs'
+      - '.github/workflows/talent-employer-qa.yml'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  authenticated-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: node --test tests/talent-employer-first.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Run QA E2E with separate employer owner and outsider sessions
+        env:
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_PREVIEW_ONLY: '1'
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          TALENT_EMPLOYER_E2E_ORG_ID: ${{ vars.TALENT_EMPLOYER_E2E_ORG_ID }}
+          TALENT_EMPLOYER_E2E_COMPANY_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_COMPANY_STATE }}
+          TALENT_EMPLOYER_E2E_OWNER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OWNER_STATE }}
+          TALENT_EMPLOYER_E2E_OUTSIDER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OUTSIDER_STATE }}
+        run: npx playwright test --config=playwright.talent-employer.config.mjs
