@@ -34,7 +34,7 @@ export async function GET(req:Request,{params}:Context){
  if(!reqRow.data)return fail('TALENT_NOT_FOUND',404);
  try{
   const allowed=await activeLinks(ctx.admin,requestId);
-  const [feedback,offers,hires,events,fees,invoices]=await Promise.all([
+  const [feedback,offers,hires,events,fees,invoices,agreements]=await Promise.all([
    ctx.admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',requestId).order('created_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,candidate_decision,created_at')
     .eq('request_id',requestId).in('status',['presented','authorized','declined','hired','withdrawn']).order('created_at',{ascending:false}).limit(50),
@@ -45,15 +45,18 @@ export async function GET(req:Request,{params}:Context){
    ctx.admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at')
     .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100),
    ctx.admin.from('talent_employer_service_invoices').select('id,milestone_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at')
-    .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100)
+    .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100),
+   ctx.admin.from('talent_employer_service_agreements')
+    .select('id,version,position_title,fee_cents,currency,fee_model,terms,terms_sha,status,proposed_at,resolved_at')
+    .eq('request_id',requestId).order('version',{ascending:false}).limit(20)
   ]);
-  if(feedback.error||offers.error||hires.error||events.error||fees.error||invoices.error)return fail('TALENT_UNAVAILABLE',503);
+  if(feedback.error||offers.error||hires.error||events.error||fees.error||invoices.error||agreements.error)return fail('TALENT_UNAVAILABLE',503);
   const shownOffers=(offers.data??[]).filter(x=>allowed.has(x.link_id));
   const shownFeedback=(feedback.data??[]).filter(x=>allowed.has(x.link_id));
   // The buyer can follow contractual hire/guarantee states after consent expires,
   // but must not see private sourcing notes or a revoked person's identity.
   return Response.json({
-   offers:shownOffers,feedback:shownFeedback,
+   offers:shownOffers,feedback:shownFeedback,agreements:agreements.data??[],
    hires:(hires.data??[]).map(h=>({id:h.id,linkId:allowed.has(h.link_id)?h.link_id:null,
     startDate:h.start_date,guaranteeEndAt:h.guarantee_end_at,status:h.status,hiredAt:h.hired_at})),
    followups:(events.data??[]).filter(e=>['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure'].includes(e.kind))
@@ -81,12 +84,38 @@ export async function POST(req:Request,{params}:Context){
  let payload:unknown;try{payload=JSON.parse(text);}catch{return fail('TALENT_INVALID_INPUT');}
  if(!payload||typeof payload!=='object'||Array.isArray(payload))return fail('TALENT_INVALID_INPUT');
  const r=payload as Record<string,unknown>,action=String(r.action??''),requestId=r.requestId;
- if(!isUuid(requestId)||!['feedback','authorize_offer','decline_offer','replacement','posthire_feedback'].includes(action))
+ if(!isUuid(requestId)||!['feedback','authorize_offer','decline_offer','replacement','posthire_feedback','accept_agreement','decline_agreement'].includes(action))
   return fail('TALENT_INVALID_INPUT');
  const request=await ctx.admin.from('talent_employer_requests').select('id,status,organization_id')
   .eq('id',requestId).eq('organization_id',organizationId).maybeSingle();
  if(request.error)return fail('TALENT_UNAVAILABLE',503);
  if(!request.data)return fail('TALENT_NOT_FOUND',404);
+ if(action==='accept_agreement'||action==='decline_agreement'){
+  if(!['approved','in_progress','shortlist_ready'].includes(request.data.status)||
+     !isUuid(r.agreementId)||r.confirmed!==true||
+     typeof r.termsSha!=='string'||!(/^[0-9a-f]{64}$/).test(r.termsSha)||
+     Object.keys(r).some(k=>!['action','requestId','agreementId','confirmed','termsSha','note'].includes(k)))
+   return fail('TALENT_INVALID_INPUT',400);
+  const note=typeof r.note==='string'?r.note.trim():'';
+  if(action==='decline_agreement'&&(note.length<8||note.length>2000))
+   return fail('TALENT_INVALID_INPUT',400);
+  const latest=await ctx.admin.from('talent_employer_service_agreements')
+   .select('id,version,status,terms_sha').eq('request_id',requestId)
+   .order('version',{ascending:false}).limit(1);
+  if(latest.error)return fail('TALENT_UNAVAILABLE',503);
+  const agreement=latest.data?.[0];
+  if(!agreement||agreement.id!==r.agreementId||agreement.status!=='proposed'||
+     agreement.terms_sha!==r.termsSha)return fail('TALENT_AGREEMENT_STALE',409);
+  const status=action==='accept_agreement'?'accepted':'declined';
+  const changed=await ctx.admin.from('talent_employer_service_agreements').update({
+   status,resolved_by:ctx.user.id,resolved_at:new Date().toISOString(),
+   decision_note:status==='declined'?note:null
+  }).eq('id',agreement.id).eq('request_id',requestId).eq('status','proposed')
+   .eq('terms_sha',agreement.terms_sha).select('id').maybeSingle();
+  if(changed.error)return fail('TALENT_UNAVAILABLE',503);
+  if(!changed.data)return fail('TALENT_AGREEMENT_STALE',409);
+  return Response.json({recorded:true,status,message:'Tu respuesta contractual quedó registrada en el expediente privado.'});
+ }
  if(!active.includes(request.data.status))return fail('TALENT_INVALID_TRANSITION',409);
  try{
   if(action==='feedback'){
