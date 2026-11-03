@@ -1,0 +1,38 @@
+import Link from 'next/link';
+import LocalizedContent from '../../components/localization/server';
+import PublicPrismaTree from '../../components/public-prisma-tree';
+import SuiteVisuals from '../../components/suite-visuals';
+import SuiteCta from '../../components/suite-cta';
+import {SUITE_AUDIENCES, SUITE_SOLUTIONS, SUITE_USE_CASES} from '../../../lib/public-suite';
+import {publicMetadata} from '../../../lib/public-metadata';
+import {translatedMetadata} from '../../../lib/localization/metadata';
+import '../../components/suite-visuals.css';
+
+export async function generateMetadata() { return translatedMetadata(publicMetadata('Overview de la suite', 'Visión general de Garciloga: formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica, desarrollo y Garciloga Talent.', '/overview')); }
+
+export default function Overview() {
+  return <LocalizedContent><main className="wrap public-home suite-page">
+    <section className="public-section">
+      <p className="public-eyebrow">Overview · Suite empresarial modular</p>
+      <h1>Una suite para aprender, decidir, crecer y contratar mejor</h1>
+      <p>Garciloga reúne formación por puesto, práctica de decisiones, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y servicios de talento. Cada organización activa los módulos que necesita.</p>
+      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/soluciones">Ver soluciones</Link><Link prefetch={false} className="btn secondary" href="/productos">Ver productos</Link></div>
+    </section>
+    <section className="public-section" aria-labelledby="overview-map">
+      <h2 id="overview-map">Siete soluciones, una plataforma</h2>
+      <div className="suite-card-grid">{SUITE_SOLUTIONS.map(s => <article className="card" key={s.id}><p className="public-eyebrow">{s.audience}</p><h3>{s.title}</h3><p>{s.benefit}</p><Link prefetch={false} href={'/soluciones#' + s.id}>Ver módulos →</Link></article>)}</div>
+    </section>
+    <SuiteVisuals/>
+    <PublicPrismaTree/>
+    <section className="public-section" aria-labelledby="overview-audiences">
+      <h2 id="overview-audiences">Para personas, equipos y empresas</h2>
+      <div className="suite-card-grid">{SUITE_AUDIENCES.map(a => <article className="card" key={a.id}><p className="public-eyebrow">{a.title}</p><h3>{a.promise}</h3><ul className="suite-list">{a.items.map(i => <li key={i}>{i}</li>)}</ul><Link prefetch={false} className="btn secondary" href={a.href}>{a.cta}</Link></article>)}</div>
+    </section>
+    <section className="public-section" aria-labelledby="overview-cases">
+      <h2 id="overview-cases">Casos de uso</h2>
+      <div className="suite-card-grid">{SUITE_USE_CASES.map(c => <article className="card" key={c.title}><p className="public-eyebrow">{c.who}</p><h3>{c.title}</h3><ol>{c.steps.map(s => <li key={s}>{s}</li>)}</ol></article>)}</div>
+      <p className="muted">Ejemplos ilustrativos. La disponibilidad de cada módulo depende del plan, la configuración y los permisos.</p>
+    </section>
+    <SuiteCta/>
+  </main></LocalizedContent>;
+}
