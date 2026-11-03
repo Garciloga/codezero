@@ -2,10 +2,10 @@ import Link from 'next/link';
 import {localeContext} from '../../lib/localization/server';
 import {can,isTalentFeatureEnabled,type TalentActorRole,type OrgFlagRow,type TalentPermission,type TalentFlag} from '../../lib/talent/core';
 const labels={
- es:['Navegación Talent','Operaciones','Entrevistas y evidencias','Hiring Room y ofertas','Finanzas','Inteligencia','Portal candidato'],
- en:['Talent navigation','Operations','Interviews and evidence','Hiring Room and offers','Finance','Intelligence','Candidate portal'],
- pt:['Navegação Talent','Operações','Entrevistas e evidências','Hiring Room e ofertas','Finanças','Inteligência','Portal do candidato'],
- fr:['Navigation Talent','Opérations','Entretiens et preuves','Hiring Room et offres','Finances','Intelligence','Portail candidat'],
+ es:['Navegación Talent','Operaciones','Entrevistas y evidencias','Hiring Room y ofertas','Finanzas','Inteligencia','Portal candidato','Onboarding y seguimiento','Simulaciones'],
+ en:['Talent navigation','Operations','Interviews and evidence','Hiring Room and offers','Finance','Intelligence','Candidate portal','Onboarding and follow-up','Simulations'],
+ pt:['Navegação Talent','Operações','Entrevistas e evidências','Hiring Room e ofertas','Finanças','Inteligência','Portal do candidato','Integração e acompanhamento','Simulações'],
+ fr:['Navigation Talent','Opérations','Entretiens et preuves','Hiring Room et offres','Finances','Intelligence','Portail candidat','Intégration et suivi','Simulations'],
 };
 /** Navigation reuses the shared grants; every destination also enforces its own authorization. */
 export default async function TalentNavigation({org,role,flags}:{org:string;role:TalentActorRole;flags:OrgFlagRow[]}){
@@ -16,6 +16,8 @@ export default async function TalentNavigation({org,role,flags}:{org:string;role
   ['/talent/'+org+'/hiring','shortlists.read','talent.shortlists',3,process.env.TALENT_HIRING_ENABLED==='1'],
   ['/talent/finance?organization='+org,'billing.read','talent.billing',4,true],
   ['/talent/inteligencia?organizationId='+org,'billing.read','talent.intelligence',5,process.env.TALENT_INTELLIGENCE_ENABLED==='1'],
+  ['/talent/desarrollo?organization_id='+org,'candidates.read','talent.outcomes',7,process.env.TALENT_POSTHIRE_ENABLED==='1'],
+  ['/talent/simulaciones','assessments.write','talent.assessments',8,process.env.TALENT_SIMULATIONS_ENABLED==='1'],
   ['/talent/candidate/'+org,'offers.read_own','talent.candidate_portal',6,true],
  ];
  return <nav aria-label={t[0]} style={{display:'flex',flexWrap:'wrap',gap:16,padding:'16px'}}>

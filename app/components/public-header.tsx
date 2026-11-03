@@ -13,6 +13,7 @@ const links = [
   { label: "Programas", href: "/programas" },
   { label: "La ruta", href: "/ruta" },
   { label: "Para empresas", href: "/companies" },
+  { label: "Garciloga Talent", href: "/talent" },
   { label: "Buscar trabajo", href: "/buscar-trabajo" },
   { label: "Precios", href: "/pricing" },
   { label: "Descargas", href: "/descargas" },
