@@ -36,7 +36,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   admin.from('talent_network_candidates').select('id,display_name,skills,status').limit(2000),
   admin.from('talent_employer_case_activities').select('id,link_id,kind,status,summary,private_details,next_step,due_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
-  admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
+  admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,candidate_decision,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hires').select('id,link_id,offer_id,start_date,guarantee_end_at,status,hired_at').eq('request_id',selected.id).order('hired_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
@@ -132,13 +132,13 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     {(offers.data??[]).length===0?<p>No hay ofertas todavía.</p>:(offers.data??[]).map(o=><article key={o.id} style={smallCard}>
       <h3>{o.job_title} · {byLink.get(o.link_id)}</h3>
       <p>{money(Number(o.salary_cents),o.currency)} / {o.salary_period==='month'?'mes':'año'} · {o.status}</p>
-      <p>{o.terms}</p><small>Garantía: {o.guarantee_days} días</small>
+      <p>{o.terms}</p><small>Garantía: {o.guarantee_days} días · Respuesta del candidato: <strong>{o.candidate_decision==='accepted'?'Aceptó':o.candidate_decision==='declined'?'Rechazó':'Pendiente'}</strong></small>
       {['draft','presented','authorized'].includes(o.status)&&<form action="/api/admin/crm/talent/operations" method="post">
        <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="offerId" value={o.id}/>
        <input type="hidden" name="action" value={o.status==='draft'?'publish_offer':'withdraw_offer'}/>
        <button className="btn secondary">{o.status==='draft'?'Enviar oferta para autorización de empresa':'Retirar oferta'}</button>
       </form>}
-      {o.status==='authorized'&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
+      {o.status==='authorized'&&o.candidate_decision==='accepted'&&<form action="/api/admin/crm/talent/operations" method="post" style={flex}>
        <input type="hidden" name="action" value="hire"/><input type="hidden" name="requestId" value={selected.id}/>
        <input type="hidden" name="offerId" value={o.id}/>
        <label>Fecha real de inicio<input name="startDate" type="date" defaultValue={o.proposed_start_date??undefined} required/></label>
