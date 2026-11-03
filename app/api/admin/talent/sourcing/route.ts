@@ -14,7 +14,7 @@ import {recordTalentAudit,loadCandidates} from '../../../../../lib/talent/networ
 export async function POST(req:Request){
  if(!networkEnvironmentEnabled(process.env))return Response.json({code:"TALENT_DISABLED"},{status:404});
  if(!isTrustedBrowserRequest(req))return new Response(null,{status:403});
- const staff=await operationsStaff();if(!staff)return new Response(null,{status:404});
+ const staff=await operationsStaff();if(!staff||staff.profile.role!=='owner')return new Response(null,{status:404});
  const rate=await consumeRateLimit('admin-talent-sourcing:'+staff.user.id,120,3600);if(!rate.allowed)return new Response(null,{status:429});
  let form:FormData;try{form=await boundedForm(req,600000);}catch{return new Response(null,{status:413});}
  const text=(k:string)=>String(form.get(k)??''),admin=createAdminSupabase(),actor=staff.user.id;
