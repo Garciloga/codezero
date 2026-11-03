@@ -21,6 +21,13 @@ revoke all on function public.talent_candidate_apply_v1(uuid,uuid,uuid) from pub
 drop policy if exists portal_application_insert on public.talent_applications;
 create policy portal_application_insert on public.talent_applications
  for insert to authenticated with check (false);
+-- Explicitly RESTRICT all other permissive INSERT policies for logged-in non-staff
+-- actors. Invited acceptance uses a separate server-only service_role RPC.
+drop policy if exists talent_employer_only_application_insert on public.talent_applications;
+create policy talent_employer_only_application_insert on public.talent_applications
+ as restrictive for insert to authenticated
+ with check (talent_private.has_role(organization_id,array['owner','recruiter']));
+
 
 -- Do not expose all published job projections to any candidate just because they
 -- own a Talent profile. Show only positions for their EXISTING private processes.
