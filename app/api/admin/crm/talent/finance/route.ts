@@ -32,9 +32,13 @@ export async function POST(req:Request){
  const row=request.data;
  if(!['plan','approve'].includes(action)){
   const agreement=await admin.from('talent_employer_service_agreements')
-   .select('status,version').eq('request_id',requestId).order('version',{ascending:false}).limit(1);
+   .select('status,version,fee_cents,currency,fee_model').eq('request_id',requestId)
+   .order('version',{ascending:false}).limit(1);
   if(agreement.error)return err('TALENT_AGREEMENT_UNAVAILABLE',503);
-  if(agreement.data?.[0]?.status!=='accepted')return err('TALENT_AGREEMENT_ACCEPTANCE_REQUIRED',409);
+  const signed=agreement.data?.[0];
+  if(signed?.status!=='accepted')return err('TALENT_AGREEMENT_ACCEPTANCE_REQUIRED',409);
+  if(Number(signed.fee_cents)!==Number(row.quoted_fee_cents)||signed.currency!==row.quoted_currency||
+     signed.fee_model!==row.quoted_fee_model)return err('TALENT_AGREEMENT_QUOTE_CHANGED',409);
  }
  const back=(result:string)=>{
   const url=new URL('/admin/crm/talent/operaciones',req.url);
