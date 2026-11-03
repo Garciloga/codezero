@@ -1,0 +1,10 @@
+
+> codezero-saas@0.1.0 test:talent:02:concurrency
+> node scripts/talent-02/concurrency-check.mjs
+
+{"runtime":"PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit","pipeline":{"status":"PASS","sessions":2,"winners":1,"versionConflicts":1,"replay":true},"scope":"Real PostgreSQL 17 local fixture; not hosted Supabase baseline or auth"}
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice

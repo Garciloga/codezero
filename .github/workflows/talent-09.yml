@@ -1,0 +1,32 @@
+name: Talent 09 isolated QA
+on:
+  pull_request:
+    paths:
+      [
+        "lib/talent/intelligence/**",
+        "app/talent/inteligencia/**",
+        "app/api/talent/intelligence/**",
+        "tests/talent-intelligence.test.mjs",
+        "scripts/talent-09/**",
+        ".github/workflows/talent-09.yml",
+      ]
+permissions:
+  contents: read
+jobs:
+  intelligence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: node --experimental-strip-types tests/talent-intelligence.test.mjs
+      - run: node scripts/talent-09/db-check.mjs
+      - run: npm run test:talent
+      - run: npm run test:talent:db
+      - run: npm install --prefix /tmp/talent-09-tools --ignore-scripts --no-audit --no-fund esbuild@0.25.12
+      - run: npx playwright install --with-deps chromium
+      - run: TALENT_ESBUILD_PATH=/tmp/talent-09-tools/node_modules/esbuild/lib/main.js node --experimental-strip-types scripts/talent-09/browser-check.mjs

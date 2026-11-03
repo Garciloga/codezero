@@ -1,0 +1,12 @@
+PASS schema composes foundation + existing committee, without new evaluation or committee tables
+PASS flags default off, one room per vacancy, explicit access, assigned/unassigned HM and tenant denial
+PASS only existing same-vacancy shortlisted applications can be presented; private evidence excluded
+PASS granular candidate authorization, consent revocation and regrant do not revive old evidence links
+PASS existing committee reused, immutable human decision audit, internal notes excluded, room revocation immediate
+PASS versioned immutable conditions, two-person authorization, revision resets approval, explicit portal publication
+PASS candidate own-offer scope, foreign candidate/tenant denial and response bound to presented conditions
+PASS acceptance retry exactly once, accepted offer cannot be withdrawn, one transactional handoff and no placement/finance writes
+PASS second acceptance blocked, decline, withdrawal and lazy/explicit expiration exercised in PostgreSQL
+PASS RPC restricted to server role, private terms inaccessible directly, revocation also fences reads and idempotent retries
+PASS ambiguous same-timestamp consent is denied by hiring adapter even when foundation UUID ordering selects granted
+PASS 11 DB blocks (PGlite baseline stub; NOT live Auth/RLS or real two-session concurrency)

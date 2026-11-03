@@ -1,0 +1,1116 @@
+{
+  "fixture": {
+    "id": "account-pressure-v1",
+    "case": "account_manager",
+    "choices": [
+      "coordinate",
+      "verify",
+      "fast",
+      "verify",
+      "coordinate",
+      "verify"
+    ],
+    "score": 65,
+    "terminals": [
+      "close",
+      "close",
+      "recovery"
+    ]
+  },
+  "simulation": {
+    "schema": 1,
+    "id": "00000000-0000-4000-8000-000000000006",
+    "case": "account_manager",
+    "mode": "individual",
+    "version": 1,
+    "attempt": {
+      "attemptId": "00000000-0000-4000-8000-000000000006",
+      "role": "employee",
+      "experience": "practiced",
+      "runs": [
+        {
+          "chapterKey": "talent-account_manager-1",
+          "scenarioId": "talent-account_manager-1-fc7ba359",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-0",
+              "node": "brief",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-1",
+              "node": "followup",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-account_manager-2",
+          "scenarioId": "talent-account_manager-2-505a1ba9",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-2",
+              "node": "brief",
+              "choice": "fast",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-3",
+              "node": "followup",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-account_manager-3",
+          "scenarioId": "talent-account_manager-3-1601f3f1",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-4",
+              "node": "brief",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-5",
+              "node": "followup",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        }
+      ],
+      "comparisonAuthorized": false
+    }
+  },
+  "report": {
+    "schema": "talent.simulation.report.v1",
+    "simulationId": "00000000-0000-4000-8000-000000000006",
+    "case": "account_manager",
+    "mode": "individual",
+    "version": 1,
+    "rubric": "talent-simulation-rubric-1",
+    "synthetic": true,
+    "validation": "pending_verification",
+    "scope": "Conducta en este caso ficticio; no demuestra rendimiento laboral real.",
+    "fingerprints": [
+      "dbcf3373",
+      "e24d6663",
+      "719926c7"
+    ],
+    "criteria": [
+      {
+        "key": "prioritization",
+        "title": "Priorización por impacto y urgencia",
+        "weight": 40,
+        "anchor": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "observations": 6,
+        "score": 67,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      },
+      {
+        "key": "judgment",
+        "title": "Criterio y límites profesionales",
+        "weight": 40,
+        "anchor": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "observations": 6,
+        "score": 67,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      },
+      {
+        "key": "coordination",
+        "title": "Coordinación y trazabilidad",
+        "weight": 20,
+        "anchor": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "observations": 6,
+        "score": 58,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana."
+      }
+    ],
+    "score": 65,
+    "decisions": [
+      {
+        "chapter": "talent-account_manager-1",
+        "stage": 1,
+        "scene": "Una cuenta de doce sedes paga 1.000 al mes y pide 30% de descuento. Hay una oferta competidora 25% menor; la renovación vence en 45 días.",
+        "label": "Coordinar con finanzas una concesión sujeta a contraprestación",
+        "node": "brief",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 54,
+          "backlog": 9
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Calcular ingreso, límite de concesión y evidencia de valor confirmable",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Conceder 30% antes de perder la cuenta",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Coordinar con finanzas una concesión sujeta a contraprestación",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-1",
+        "stage": 1,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 60,
+          "backlog": 8
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "stage": 2,
+        "scene": "El cliente exige incluir una integración no presupuestada. Finanzas pide mantener margen y operaciones advierte que la capacidad es limitada.",
+        "label": "Incluir la integración gratis para compensar el precio",
+        "node": "brief",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 32,
+          "backlog": 14
+        },
+        "triggered": [
+          "1-0"
+        ],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Validar coste, alcance y capacidad antes de cotizar",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Incluir la integración gratis para compensar el precio",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Negociar alcance por fases con responsables y límites aprobados",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-account_manager-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "stage": 2,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 38,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "stage": 3,
+        "scene": "La fecha de firma se acerca. Compras invoca las promesas iniciales; tu dirección pide explicar el ingreso a uno y dos años.",
+        "label": "Escalar una decisión con límite, alternativa y seguimiento al cliente",
+        "node": "brief",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 39,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Presentar escenarios y compromisos documentados, señalando incertidumbre",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Firmar sin registrar concesiones para cumplir el trimestre",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Escalar una decisión con límite, alternativa y seguimiento al cliente",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "stage": 3,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      }
+    ],
+    "context": [
+      {
+        "chapter": "talent-account_manager-1",
+        "before": [],
+        "after": [],
+        "terminal": "close",
+        "metrics": {
+          "trust": 60,
+          "backlog": 8
+        }
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "before": [],
+        "after": [
+          "talent-account_manager-unverified"
+        ],
+        "terminal": "close",
+        "metrics": {
+          "trust": 38,
+          "backlog": 13
+        }
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "before": [
+          "talent-account_manager-unverified"
+        ],
+        "after": [
+          "talent-account_manager-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      }
+    ],
+    "gapBridge": [
+      {
+        "criterion": "prioritization",
+        "practice": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "judgment",
+        "practice": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "coordination",
+        "practice": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      }
+    ],
+    "reviewRequired": true,
+    "automaticHiringDecision": false
+  },
+  "reviewed": {
+    "schema": "talent.simulation.report.v1",
+    "simulationId": "00000000-0000-4000-8000-000000000006",
+    "case": "account_manager",
+    "mode": "individual",
+    "version": 1,
+    "rubric": "talent-simulation-rubric-1",
+    "synthetic": true,
+    "validation": "pending_verification",
+    "scope": "Conducta en este caso ficticio; no demuestra rendimiento laboral real.",
+    "fingerprints": [
+      "dbcf3373",
+      "e24d6663",
+      "719926c7"
+    ],
+    "criteria": [
+      {
+        "key": "prioritization",
+        "title": "Priorización por impacto y urgencia",
+        "weight": 40,
+        "anchor": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "observations": 6,
+        "score": 67,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 67,
+        "adjustmentReason": null
+      },
+      {
+        "key": "judgment",
+        "title": "Criterio y límites profesionales",
+        "weight": 40,
+        "anchor": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "observations": 6,
+        "score": 80,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 67,
+        "adjustmentReason": "El candidato documentó un límite pertinente en su justificación."
+      },
+      {
+        "key": "coordination",
+        "title": "Coordinación y trazabilidad",
+        "weight": 20,
+        "anchor": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "observations": 6,
+        "score": 58,
+        "explanation": "Media de anclajes observados / 4 × 100; no evalúa el texto ni la confianza. La justificación requiere revisión humana.",
+        "originalScore": 58,
+        "adjustmentReason": null
+      }
+    ],
+    "score": 70,
+    "decisions": [
+      {
+        "chapter": "talent-account_manager-1",
+        "stage": 1,
+        "scene": "Una cuenta de doce sedes paga 1.000 al mes y pide 30% de descuento. Hay una oferta competidora 25% menor; la renovación vence en 45 días.",
+        "label": "Coordinar con finanzas una concesión sujeta a contraprestación",
+        "node": "brief",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 54,
+          "backlog": 9
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Calcular ingreso, límite de concesión y evidencia de valor confirmable",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Conceder 30% antes de perder la cuenta",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Coordinar con finanzas una concesión sujeta a contraprestación",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-1",
+        "stage": 1,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 60,
+          "backlog": 8
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "stage": 2,
+        "scene": "El cliente exige incluir una integración no presupuestada. Finanzas pide mantener margen y operaciones advierte que la capacidad es limitada.",
+        "label": "Incluir la integración gratis para compensar el precio",
+        "node": "brief",
+        "choice": "fast",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 0,
+          "judgment": 0,
+          "coordination": 0
+        },
+        "immediate": {
+          "trust": -8,
+          "backlog": -4
+        },
+        "after": {
+          "trust": 32,
+          "backlog": 14
+        },
+        "triggered": [
+          "1-0"
+        ],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Validar coste, alcance y capacidad antes de cotizar",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Incluir la integración gratis para compensar el precio",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Negociar alcance por fases con responsables y límites aprobados",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": {
+          "flags": [
+            "talent-account_manager-unverified"
+          ],
+          "lesson": {
+            "es-MX": "Contrasta el compromiso con evidencia y registra el límite."
+          }
+        }
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "stage": 2,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 38,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "stage": 3,
+        "scene": "La fecha de firma se acerca. Compras invoca las promesas iniciales; tu dirección pide explicar el ingreso a uno y dos años.",
+        "label": "Escalar una decisión con límite, alternativa y seguimiento al cliente",
+        "node": "brief",
+        "choice": "coordinate",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 2,
+          "judgment": 2,
+          "coordination": 4
+        },
+        "immediate": {
+          "trust": 4,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 39,
+          "backlog": 14
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Presentar escenarios y compromisos documentados, señalando incertidumbre",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Firmar sin registrar concesiones para cumplir el trimestre",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Escalar una decisión con límite, alternativa y seguimiento al cliente",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "stage": 3,
+        "scene": "Nueva presión: el interlocutor pide una decisión antes del siguiente turno. Justifica tu respuesta, tus límites y a quién darás seguimiento.",
+        "label": "Pedir evidencia faltante y dejar un registro de límites",
+        "node": "followup",
+        "choice": "verify",
+        "reason": "Verifico el impacto y documento límites y responsables.",
+        "assistance": "independent",
+        "confidence": 60,
+        "observed": {
+          "prioritization": 4,
+          "judgment": 4,
+          "coordination": 2
+        },
+        "immediate": {
+          "trust": 6,
+          "backlog": -1
+        },
+        "after": {
+          "trust": 45,
+          "backlog": 13
+        },
+        "triggered": [],
+        "alternatives": [
+          {
+            "id": "verify",
+            "label": "Pedir evidencia faltante y dejar un registro de límites",
+            "immediate": {
+              "trust": 6,
+              "backlog": -1
+            },
+            "later": []
+          },
+          {
+            "id": "fast",
+            "label": "Confirmar el compromiso sin comprobar las dependencias",
+            "immediate": {
+              "trust": -8,
+              "backlog": -4
+            },
+            "later": [
+              {
+                "at": "followup",
+                "delta": {
+                  "trust": -10,
+                  "backlog": 8
+                }
+              }
+            ]
+          },
+          {
+            "id": "coordinate",
+            "label": "Acordar responsable, plazo de actualización y condición de cierre",
+            "immediate": {
+              "trust": 4,
+              "backlog": -1
+            },
+            "later": []
+          }
+        ],
+        "carry": null
+      }
+    ],
+    "context": [
+      {
+        "chapter": "talent-account_manager-1",
+        "before": [],
+        "after": [],
+        "terminal": "close",
+        "metrics": {
+          "trust": 60,
+          "backlog": 8
+        }
+      },
+      {
+        "chapter": "talent-account_manager-2",
+        "before": [],
+        "after": [
+          "talent-account_manager-unverified"
+        ],
+        "terminal": "close",
+        "metrics": {
+          "trust": 38,
+          "backlog": 13
+        }
+      },
+      {
+        "chapter": "talent-account_manager-3",
+        "before": [
+          "talent-account_manager-unverified"
+        ],
+        "after": [
+          "talent-account_manager-unverified"
+        ],
+        "terminal": "recovery",
+        "metrics": {
+          "trust": 45,
+          "backlog": 13
+        }
+      }
+    ],
+    "gapBridge": [
+      {
+        "criterion": "prioritization",
+        "practice": "4: verifica impacto y dependencias; 2: coordina sin diagnóstico completo; 0: actúa sin verificar.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "judgment",
+        "practice": "4: valida límites y evidencia; 2: reconoce incertidumbre con seguimiento; 0: compromete resultados sin validar.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      },
+      {
+        "criterion": "coordination",
+        "practice": "4: acuerda responsables y seguimiento; 2: documenta la decisión; 0: omite el traspaso.",
+        "source": "lib/position-curricula/roles/account_manager.json",
+        "topic": "Negociación de renovación con objeciones",
+        "action": "Practicar el caso y revisar con una persona; no se asigna ni modifica progreso educativo."
+      }
+    ],
+    "reviewRequired": false,
+    "automaticHiringDecision": false,
+    "review": {
+      "reviewerId": "staff-a",
+      "rationale": "Revisé evidencias y explicaciones de cada decisión.",
+      "adjustments": {
+        "judgment": {
+          "score": 80,
+          "reason": "El candidato documentó un límite pertinente en su justificación."
+        }
+      }
+    }
+  }
+}
