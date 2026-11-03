@@ -59,7 +59,7 @@ export async function createDraftTestInvoice(stripe:Stripe,input:TestInvoiceInpu
 export async function finalizeDraftTestInvoice(stripe:Stripe,args:{invoiceId:string;customerId:string;requestId:string;organizationId:string;netCents:number;currency:string}){
  const previous=await stripe.invoices.retrieve(args.invoiceId);
  assertTest(previous);
- if(previous.status!=='draft'||previous.customer!==args.customerId||
+ if(!['draft','open'].includes(String(previous.status))||previous.customer!==args.customerId||
     previous.metadata?.family!=='talent_employer_test'||
     previous.metadata?.request_id!==args.requestId||
     previous.metadata?.organization_id!==args.organizationId||
@@ -67,7 +67,7 @@ export async function finalizeDraftTestInvoice(stripe:Stripe,args:{invoiceId:str
     previous.subtotal!==args.netCents||previous.automatic_tax.enabled!==true)
   throw Error('TALENT_STRIPE_INVOICE_MISMATCH');
  await assertStripeTaxMX(stripe);
- const finalized=await stripe.invoices.finalizeInvoice(args.invoiceId,{auto_advance:false},{idempotencyKey:'talent-employer-qa-'+args.requestId+':finalize'});
+ const finalized=previous.status==='open'?previous:await stripe.invoices.finalizeInvoice(args.invoiceId,{auto_advance:false},{idempotencyKey:'talent-employer-qa-'+args.requestId+':finalize'});
  assertTest(finalized);
  if(finalized.status!=='open'||finalized.automatic_tax.enabled!==true||
    finalized.automatic_tax.status!=='complete'||finalized.total_excluding_tax!==args.netCents||
