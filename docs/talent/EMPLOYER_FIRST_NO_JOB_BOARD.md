@@ -159,3 +159,61 @@ Talent06, entrevista completada, aceptación/revocación granular,
 Stripe TEST Tax completo, invoice paid/failed/refunded/void, idempotencia,
 y conciliación del CRM/contabilidad. No desplegar automáticamente con
 simples pruebas de contrato.
+
+## Endurecimiento del 03/11 · QA E2E autónoma, no producción
+
+Se corrigieron errores de compilación detectados por un build **real de Vercel preview**
+(`tokenOk` debe estrechar `unknown` a `string`; el total de factura sin IVA
+de Stripe puede ser `null`). El preview queda bajo una rama privada y
+credenciales **específicas del proyecto Supabase QA**.
+
+El entorno de Stripe TEST está ahora habilitado únicamente si se cumplen
+simultáneamente el entorno Vercel `preview`/desarrollo local, bandera
+`TALENT_EMPLOYER_STRIPE_QA_ENABLED=1`, entorno `sandbox/qa`, URL y ref
+exactos del proyecto QA `lfbviwinvgcydgcpfezp` y clave `sk_test_...` o
+`rk_test_...`. Nunca utilizar credenciales Stripe live o datos productivos.
+
+La vinculación a evidencias de Talent05/Talent06 requiere propósito específico
+`reuse_assessment` en Talent Network y posición nativa comprobada contra
+el catálogo contratado. Se corrigió además la redirección después de
+iniciar sesión a `/talent/consentimiento?token=...` para que la persona no
+pierda su invitación privada.
+
+La nueva migración `20261103_talent_employer_evidence_consent_audit.sql`
+registra la autorización y retirada de evidencias, y despublica **en la misma
+transacción** todos los resúmenes compartidos cuando se revoca el permiso o
+se oculta el candidato. Volver a consentir NO republica evidencias previas;
+el propietario debe aprobarlas otra vez.
+
+### Datos E2E sintéticos y aislados
+
+QA no tenía solicitudes, candidatos, runs Talent05, evaluaciones ni entrevistas;
+por lo tanto, la suite anterior no contaba con fixtures completos. Se añadió
+`scripts/qa/talent-employer-e2e-bootstrap.mjs`, capaz de generar
+cuentas sintéticas separadas (owner QA, empresa QA, candidato QA y outsider QA),
+una organización QA, origen/consentimientos Talent Network, y una solicitud
+de cobro de prueba expresamente marcada como sandbox. El script inicia
+sesiones contra `/api/auth/login`, crea estados de navegador en archivos
+temporales privados y entrega un manifiesto de rutas a Playwright; no imprime
+contraseñas ni tokens y no publica esos archivos como artifacts.
+
+Para activarlo en GitHub Actions deben existir las variables
+`TALENT_EMPLOYER_QA_APPROVED=1`,
+`TALENT_EMPLOYER_E2E_AUTO_FIXTURES=1`,
+`TALENT_EMPLOYER_QA_BASE_URL` (preview correcto y actualizado),
+`TALENT_EMPLOYER_E2E_STRIPE_QA=1`, y los secretos
+`TALENT_EMPLOYER_QA_SUPABASE_SECRET_KEY`,
+`TALENT_EMPLOYER_QA_CONTACT_PEPPER` (idéntico al de Vercel QA) y,
+si la preview está protegida, `TALENT_EMPLOYER_QA_VERCEL_BYPASS`.
+Nunca usar un service key productivo en estos campos.
+
+La ejecución comprueba también el SHA del preview; si no coincide con el
+SHA real del PR no se inicia la prueba de aceptación.
+Los usuarios creados son completamente sintéticos, pero deben purgarse
+del entorno QA con un procedimiento validado tras las pruebas; no copiar
+nada de QA a producción.
+
+**Sin GitHub Actions funcionando (jobs reportados sin pasos ni logs), o
+sin los secretos QA requeridos, el E2E real sigue BLOCKED.** Ni un
+build Vercel ni tests estáticos pueden sustituir la evidencia Playwright
+o la validación de pagos emitidos en Stripe TEST.
