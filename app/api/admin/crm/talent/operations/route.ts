@@ -1,4 +1,5 @@
 import {NextResponse} from 'next/server';
+import {createHash} from 'node:crypto';
 import {createAdminSupabase} from '../../../../../../lib/admin';
 import {operationsStaff} from '../../../../../../lib/operations-server';
 import {supportSession} from '../../../../../../lib/support-session';
@@ -26,11 +27,11 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,13500);}catch{return err('TALENT_INVALID_INPUT',413);}
  const val=(key:string)=>String(f.get(key)??'').trim();
  const action=val('action'),requestId=val('requestId'),linkId=val('linkId'),actor=staff.user.id;
- if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status','session_create','session_start','session_finish','session_cancel'].includes(action))
+ if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status','session_create','session_start','session_finish','session_cancel','agreement_propose'].includes(action))
   return err('TALENT_INVALID_INPUT');
  const admin=createAdminSupabase();
  const request=await admin.from('talent_employer_requests')
-  .select('id,organization_id,status,openings,position_title').eq('id',requestId).maybeSingle();
+  .select('id,organization_id,status,openings,position_title,quoted_fee_cents,quoted_currency,quoted_fee_model').eq('id',requestId).maybeSingle();
  if(request.error)return err('TALENT_UNAVAILABLE',503);
  if(!request.data)return err('TALENT_NOT_FOUND',404);
  if(!activeStatuses.includes(request.data.status)&&!(action==='hire_event'||action==='hire_status'))
@@ -55,6 +56,28 @@ export async function POST(req:Request){
   return candidateShareEligible(c.data as Candidate|null)?link:null;
  };
  try{
+ if(action==='agreement_propose'){
+  const terms=val('terms');
+  if(terms.length<30||terms.length>8000||!request.data.quoted_currency||
+     !request.data.quoted_fee_model||!Number.isSafeInteger(Number(request.data.quoted_fee_cents))||
+     Number(request.data.quoted_fee_cents)<=0)return err('TALENT_AGREEMENT_INVALID',400);
+  const latest=await admin.from('talent_employer_service_agreements')
+   .select('id,version,status').eq('request_id',requestId)
+   .order('version',{ascending:false}).limit(1);
+  if(latest.error)return err('TALENT_AGREEMENT_UNAVAILABLE',503);
+  if(latest.data?.[0]&&latest.data[0].status!=='declined')
+   return err('TALENT_AGREEMENT_ALREADY_PROPOSED',409);
+  const version=Number(latest.data?.[0]?.version??0)+1;
+  const amount=Number(request.data.quoted_fee_cents);
+  const currency=request.data.quoted_currency,model=request.data.quoted_fee_model;
+  const digest=createHash('sha256').update(JSON.stringify([requestId,version,amount,currency,model,terms])).digest('hex');
+  const saved=await admin.from('talent_employer_service_agreements').insert({
+   request_id:requestId,version,position_title:request.data.position_title,
+   fee_cents:amount,currency,fee_model:model,terms,terms_sha:digest,proposed_by:actor
+  }).select('id').single();
+  if(saved.error)return err(saved.error.code==='23505'?'TALENT_AGREEMENT_CONFLICT':'TALENT_AGREEMENT_UNAVAILABLE',409);
+  return back('agreement_proposed');
+ }
  if(action==='session_create'){
   const kind=val('kind'),title=val('title'),instructions=val('instructions'),
    criteria=val('criteria'),date=val('scheduledDay'),duration=Number(val('durationMinutes')||45);
