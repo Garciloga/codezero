@@ -1,0 +1,286 @@
+{
+  "scope": "local-fixtures-only",
+  "certified": false,
+  "results": [
+    {
+      "id": "01-contract",
+      "command": "node --experimental-strip-types tests/talent-core-contract.test.mjs",
+      "startedAt": "2026-11-03T11:22:11.942Z",
+      "finishedAt": "2026-11-03T11:22:12.077Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/01-contract.log"
+    },
+    {
+      "id": "01-db",
+      "command": "node --experimental-strip-types scripts/talent-foundation-db-check.mjs",
+      "startedAt": "2026-11-03T11:22:12.079Z",
+      "finishedAt": "2026-11-03T11:22:18.971Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/01-db.log"
+    },
+    {
+      "id": "12-security",
+      "command": "node --experimental-strip-types tests/talent-integration-12/security.test.mjs",
+      "startedAt": "2026-11-03T11:22:18.971Z",
+      "finishedAt": "2026-11-03T11:22:24.618Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/12-security.log"
+    },
+    {
+      "id": "12-journey",
+      "command": "node --experimental-strip-types tests/talent-integration-12/journey.test.mjs",
+      "startedAt": "2026-11-03T11:22:24.618Z",
+      "finishedAt": "2026-11-03T11:22:54.371Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/12-journey.log"
+    },
+    {
+      "id": "12-http",
+      "command": "node --experimental-strip-types tests/talent-integration-12/http.test.mjs",
+      "startedAt": "2026-11-03T11:22:54.371Z",
+      "finishedAt": "2026-11-03T11:23:13.771Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/12-http.log"
+    },
+    {
+      "id": "02-domain",
+      "command": "node --experimental-strip-types tests/talent-operations.test.mjs",
+      "startedAt": "2026-11-03T11:23:13.779Z",
+      "finishedAt": "2026-11-03T11:23:14.285Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/02-domain.log"
+    },
+    {
+      "id": "02-http",
+      "command": "node --experimental-strip-types tests/talent-operations-http.test.mjs",
+      "startedAt": "2026-11-03T11:23:14.286Z",
+      "finishedAt": "2026-11-03T11:23:14.735Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/02-http.log"
+    },
+    {
+      "id": "02-db",
+      "command": "node --experimental-strip-types scripts/talent-02/db-check.mjs",
+      "startedAt": "2026-11-03T11:23:14.735Z",
+      "finishedAt": "2026-11-03T11:23:21.706Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/02-db.log"
+    },
+    {
+      "id": "03-domain",
+      "command": "node --experimental-strip-types tests/talent-network.test.mjs",
+      "startedAt": "2026-11-03T11:23:21.706Z",
+      "finishedAt": "2026-11-03T11:23:21.919Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/03-domain.log"
+    },
+    {
+      "id": "04-domain",
+      "command": "node --experimental-strip-types tests/talent-candidate.test.mjs",
+      "startedAt": "2026-11-03T11:23:21.919Z",
+      "finishedAt": "2026-11-03T11:23:22.180Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/04-domain.log"
+    },
+    {
+      "id": "04-session",
+      "command": "node --experimental-strip-types tests/talent-candidate-session.test.mjs",
+      "startedAt": "2026-11-03T11:23:22.180Z",
+      "finishedAt": "2026-11-03T11:23:22.552Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/04-session.log"
+    },
+    {
+      "id": "04-db",
+      "command": "node --experimental-strip-types scripts/talent-candidate-db-check.mjs",
+      "startedAt": "2026-11-03T11:23:22.552Z",
+      "finishedAt": "2026-11-03T11:23:28.000Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/04-db.log"
+    },
+    {
+      "id": "05-domain",
+      "command": "node --experimental-strip-types tests/talent-05-assessment.test.mjs",
+      "startedAt": "2026-11-03T11:23:28.000Z",
+      "finishedAt": "2026-11-03T11:23:29.029Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/05-domain.log"
+    },
+    {
+      "id": "05-flow",
+      "command": "node --experimental-strip-types tests/talent-05-flow.mjs",
+      "startedAt": "2026-11-03T11:23:29.029Z",
+      "finishedAt": "2026-11-03T11:23:36.640Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/05-flow.log"
+    },
+    {
+      "id": "05-db",
+      "command": "node --experimental-strip-types scripts/talent-05/db-check.mjs",
+      "startedAt": "2026-11-03T11:23:36.640Z",
+      "finishedAt": "2026-11-03T11:23:43.228Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/05-db.log"
+    },
+    {
+      "id": "06-domain",
+      "command": "node --experimental-strip-types tests/talent-simulations.test.mjs",
+      "startedAt": "2026-11-03T11:23:43.228Z",
+      "finishedAt": "2026-11-03T11:23:52.898Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/06-domain.log"
+    },
+    {
+      "id": "06-http",
+      "command": "node --experimental-strip-types tests/talent-simulations-http.test.mjs",
+      "startedAt": "2026-11-03T11:23:52.899Z",
+      "finishedAt": "2026-11-03T11:23:53.606Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/06-http.log"
+    },
+    {
+      "id": "07-domain",
+      "command": "node --experimental-strip-types tests/talent-07/domain.test.mjs",
+      "startedAt": "2026-11-03T11:23:53.606Z",
+      "finishedAt": "2026-11-03T11:23:53.798Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/07-domain.log"
+    },
+    {
+      "id": "07-http",
+      "command": "node --experimental-strip-types tests/talent-07/http.mjs",
+      "startedAt": "2026-11-03T11:23:53.799Z",
+      "finishedAt": "2026-11-03T11:24:00.492Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/07-http.log"
+    },
+    {
+      "id": "07-db",
+      "command": "node --experimental-strip-types scripts/talent-07/db-check.mjs",
+      "startedAt": "2026-11-03T11:24:00.492Z",
+      "finishedAt": "2026-11-03T11:24:07.024Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/07-db.log"
+    },
+    {
+      "id": "08-domain",
+      "command": "node --experimental-strip-types tests/talent-finance.test.mjs",
+      "startedAt": "2026-11-03T11:24:07.024Z",
+      "finishedAt": "2026-11-03T11:24:07.678Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/08-domain.log"
+    },
+    {
+      "id": "08-webhook",
+      "command": "node --experimental-strip-types tests/talent-finance-webhook.test.mjs",
+      "startedAt": "2026-11-03T11:24:07.678Z",
+      "finishedAt": "2026-11-03T11:24:08.232Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/08-webhook.log"
+    },
+    {
+      "id": "08-db",
+      "command": "node --experimental-strip-types scripts/talent-finance-db-check.mjs",
+      "startedAt": "2026-11-03T11:24:08.233Z",
+      "finishedAt": "2026-11-03T11:24:14.403Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/08-db.log"
+    },
+    {
+      "id": "09-domain-http",
+      "command": "node --experimental-strip-types tests/talent-intelligence.test.mjs",
+      "startedAt": "2026-11-03T11:24:14.403Z",
+      "finishedAt": "2026-11-03T11:24:15.038Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/09-domain-http.log"
+    },
+    {
+      "id": "09-db",
+      "command": "node --experimental-strip-types scripts/talent-09/db-check.mjs",
+      "startedAt": "2026-11-03T11:24:15.038Z",
+      "finishedAt": "2026-11-03T11:24:20.971Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/09-db.log"
+    },
+    {
+      "id": "10-domain",
+      "command": "node --experimental-strip-types tests/talent-development.test.mjs",
+      "startedAt": "2026-11-03T11:24:20.971Z",
+      "finishedAt": "2026-11-03T11:24:21.273Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/10-domain.log"
+    },
+    {
+      "id": "10-db",
+      "command": "node --experimental-strip-types scripts/talent-development-db-check.mjs",
+      "startedAt": "2026-11-03T11:24:21.274Z",
+      "finishedAt": "2026-11-03T11:24:29.136Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/10-db.log"
+    },
+    {
+      "id": "11-domain",
+      "command": "node --experimental-strip-types tests/talent-commercial.test.mjs",
+      "startedAt": "2026-11-03T11:24:29.136Z",
+      "finishedAt": "2026-11-03T11:24:35.071Z",
+      "sha": "0754cfacab00a213a3c82bcfcabb20360e9ce5cf",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-live/regressions/11-domain.log"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+
+> codezero-saas@0.1.0 test:talent:live
+> node scripts/talent-live/schema-bundle.mjs && node --experimental-strip-types --test tests/talent-live-billing.test.mjs tests/talent-live-adoption-rollback.test.mjs tests/talent-finance-webhook.test.mjs
+
+{"files":["supabase/migrations/20261105090000_talent_foundation.sql","scripts/talent-02/schema.sql","docs/talent/schema-proposals/candidate-portal.sql","scripts/talent-05/schema.sql","scripts/talent-07/schema.sql","supabase/migrations/20261105090100_talent_recruitment_finance.sql","scripts/talent-09/schema.sql","docs/talent/sql/posthire-proposal.sql","supabase/migrations/20261105120000_talent_network.sql","scripts/talent-integration-12/schema.sql","scripts/talent-live/schema.sql"],"bytes":261438,"sha256":"5a11d217522163310fc6aa07bba6ecbac0c8dd1926dd15907e9f09d13610b47d"}
+(node:23928) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/webhook-handler.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ real SDK signature verification rejects tampering and live events before DB (27.685137ms)
+✔ invoice object mapping, duplicate delivery, durable lease namespace (3.045054ms)
+✔ transient failures return retry and release lease, subsequent delivery succeeds (2.501506ms)
+✔ busy events retry; missing TEST setup cannot process any event (2.53789ms)
+✔ live webhook uses its own namespace and rejects sandbox events before claiming (2.620986ms)
+✔ complete adoption is atomic: rollback preserves baseline tables, functions, grants and storage (6534.21495ms)
+(node:23972) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/finance/live.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ live has independent adoption, kill switch and key-mode guards (0.96346ms)
+✔ automatic tax blocks pending settings, missing/expired registrations and mixed Stripe modes (0.645231ms)
+✔ company enrollment is owner-only, idempotent and grants no access before verified payment (6696.057825ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14588.930905
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
