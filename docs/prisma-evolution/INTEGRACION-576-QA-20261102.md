@@ -83,3 +83,62 @@ métricas bajo autorización y reglas de supresión de celdas pequeñas.
 
 **La rama integrada es un candidato técnico para QA, no un producto listo
 para despliegue.**
+
+## Conexión real con Supabase QA (preparada en código, sin desplegar)
+
+No se crea una nueva tabla. Se reutiliza la tabla privada y existente
+`codezero_private.prisma_season_attempts` a través del RPC ya implementado
+`public.prisma_season_attempt_store` (solo `service_role`) y la
+autenticación personal de Detroid. El identificador del puesto se obtiene de
+la clave del **primer capítulo almacenado**, no de un parámetro GET manipulable.
+
+Nuevos archivos:
+- `lib/prisma-evolution/position-content/position-qa-flag.ts`: gate con flag
+  `CODEZERO_PRISMA_POSITIONS_QA=1`, junto a `CODEZERO_PRISMA_SEASONS=1`,
+  `CODEZERO_DETROID=1`, `CODEZERO_WORKSPACE_SANDBOX=1` y
+  `CODEZERO_ENVIRONMENT=sandbox`; exige host exacto
+  `lfbviwinvgcydgcpfezp.supabase.co`, `CODEZERO_SANDBOX_PROJECT_REF`
+  igual al proyecto QA y `VERCEL_ENV != production`.
+- `qa-server.ts`: lectura y guardado privados, asociación del intento con el
+  arco correcto, validación del replay completo e historial retrospectivo.
+  Únicamente cuenta QA del dueño o demo QA marcado con
+  `app_metadata.garciloga_demo` verificable. Las copias con status
+  `approved` existen solo en memoria durante esta revisión QA;
+  **el material real continúa DRAFT/OFF**.
+- `position-http.ts`: valida la forma exacta del JSON y 16 posiciones.
+- `app/api/prisma-evolution/positions-qa/route.ts`: GET vista, grafo,
+  cronología; POST iniciar/decidir; actor del servidor, CSRF de mismo origen,
+  validación estricta, límite de peticiones, `Cache-Control: private, no-store`.
+- `app/prisma-evolution/qa/page.tsx` y
+  `app/components/prisma-evolution/position-qa-player.tsx`: selector de
+  puesto, avance guardado, justificación de decisiones, vista mensual
+  y árbol histórico privado. No existe enlace público en la navegación.
+- `causal-graph-view.tsx`: admite el endpoint QA seguro, preservando por
+  defecto el endpoint de la temporada histórica original.
+- `tests/prisma-position-qa-security.test.mjs`: supuestos de aislamiento de
+  QA/producción, decoder y protección de DRAFT.
+
+### Verificación read-only de la base QA
+
+- Tabla privada presente y `RLS = true`.
+- El RPC es ejecutable por `service_role` y no por `anon` ni
+  `authenticated` (privilegios verificados).
+- 0 intentos en QA al comprobar; no se ha escrito ni alterado la base.
+- No hay evidencia de una sesión real de inicio/decisión; las pruebas CI del
+  nuevo candidato tienen el bloqueo de runner sin pasos ni logs.
+
+### Puertas para activar en un preview QA
+
+1. Verificar que se puedan ejecutar pruebas unitarias, TypeScript y build.
+2. Confirmar configuración del preview contra el proyecto QA, no producción.
+3. Aprobar el acceso de QA, activar el flag **solo** en ese preview y desplegar
+   el PR de integración a preview.
+4. Ejecutar login QA, iniciar un recorrido, guardar, salir, regresar,
+   comprobar el historial mensual, probar aislamiento entre dos usuarios
+   y la ausencia de filtración de escenarios futuros.
+5. Certificar y revisar los textos; no publicar DRAFT en producción.
+
+El servicio actual reutilizado para este laboratorio es **personal y
+exclusivo del propietario**; NO se habilitó exposición de detalles individuales
+para Team Leaders ni administradores empresariales. Esas vistas requieren
+consentimiento, scopes por organización y política de agregados.
