@@ -36,7 +36,7 @@ export async function GET(req:Request,{params}:Context){
   const allowed=await activeLinks(ctx.admin,requestId);
   const [feedback,offers,hires,events,fees,invoices]=await Promise.all([
    ctx.admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',requestId).order('created_at',{ascending:false}).limit(50),
-   ctx.admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,created_at')
+   ctx.admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,candidate_decision,created_at')
     .eq('request_id',requestId).in('status',['presented','authorized','declined','hired','withdrawn']).order('created_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_hires').select('id,link_id,start_date,guarantee_end_at,status,hired_at')
     .eq('request_id',requestId).order('hired_at',{ascending:false}).limit(50),
