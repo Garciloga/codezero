@@ -75,6 +75,7 @@ function LoginForm() {
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
         if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
+        else if(/^\/talento\/invitacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else router.push("/inicio");
         router.refresh(); return;
       }
