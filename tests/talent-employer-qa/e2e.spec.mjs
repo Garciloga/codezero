@@ -19,6 +19,11 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
  const candidate=await browser.newContext({baseURL,storageState:candidateState});
  try{
   const client=await company.newPage(),admin=await owner.newPage(),other=await outsider.newPage(),person=await candidate.newPage();
+  const expectedSha=process.env.TALENT_EMPLOYER_EXPECTED_SHA;
+  if(!expectedSha||!/^[0-9a-f]{40}$/.test(expectedSha))throw Error('BLOCKED: exact QA PR commit required');
+  const revision=await company.request.get('/api/talent/empresa/'+org+'/requests');
+  expect(revision.ok()).toBe(true);
+  expect(revision.headers()['x-garciloga-commit']).toBe(expectedSha);
   await client.goto('/talent/empresa/'+org);
   await expect(client.getByRole('heading',{name:'Solicita talento especializado.'})).toBeVisible();
   await client.getByRole('button',{name:role.title,exact:true}).click();
