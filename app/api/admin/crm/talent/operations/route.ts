@@ -26,7 +26,7 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,13500);}catch{return err('TALENT_INVALID_INPUT',413);}
  const val=(key:string)=>String(f.get(key)??'').trim();
  const action=val('action'),requestId=val('requestId'),linkId=val('linkId'),actor=staff.user.id;
- if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status'].includes(action))
+ if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status','session_create','session_start','session_finish','session_cancel'].includes(action))
   return err('TALENT_INVALID_INPUT');
  const admin=createAdminSupabase();
  const request=await admin.from('talent_employer_requests')
@@ -55,6 +55,52 @@ export async function POST(req:Request){
   return candidateShareEligible(c.data as Candidate|null)?link:null;
  };
  try{
+ if(action==='session_create'){
+  const kind=val('kind'),title=val('title'),instructions=val('instructions'),
+   criteria=val('criteria'),date=val('scheduledDay'),duration=Number(val('durationMinutes')||45);
+  if(!isUuid(linkId)||!['interview','assessment','roleplay'].includes(kind)||
+     title.length<3||title.length>180||instructions.length<15||instructions.length>6000||
+     criteria.length<8||criteria.length>3000||!Number.isInteger(duration)||duration<10||duration>240||
+     (date!==''&&!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)))return err('TALENT_INVALID_INPUT');
+  if(!(await ensureVisible(linkId)))return err('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
+  const scheduled=date?new Date(date+'T12:00:00Z'):null;
+  if(scheduled&&Number.isNaN(scheduled.getTime()))return err('TALENT_INVALID_INPUT');
+  const row=await admin.from('talent_employer_case_sessions').insert({
+   request_id:requestId,link_id:linkId,kind,title,instructions,criteria,
+   scheduled_at:scheduled?.toISOString()??null,duration_minutes:duration,created_by:actor
+  }).select('id').single();
+  if(row.error)return err('TALENT_SESSION_UNAVAILABLE',503);
+  return back('session_planned');
+ }
+ if(action==='session_start'||action==='session_finish'||action==='session_cancel'){
+  const sessionId=val('sessionId');
+  if(!isUuid(sessionId))return err('TALENT_INVALID_INPUT');
+  const session=await admin.from('talent_employer_case_sessions')
+   .select('id,request_id,link_id,status').eq('id',sessionId).eq('request_id',requestId).maybeSingle();
+  if(session.error)return err('TALENT_SESSION_UNAVAILABLE',503);
+  if(!session.data)return err('TALENT_SESSION_NOT_FOUND',404);
+  if(!(await ensureVisible(session.data.link_id)))return err('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
+  if(action==='session_finish'){
+   const score=Number(val('score')),summary=val('summary'),privateNotes=val('privateNotes');
+   if(!Number.isInteger(score)||score<0||score>100||summary.length<12||summary.length>2400||
+      privateNotes.length>6000)return err('TALENT_INVALID_INPUT');
+   const done=await admin.rpc('talent_employer_finish_case_session',{
+    p_session:sessionId,p_actor:actor,p_score:score,p_summary:summary,p_notes:privateNotes
+   });
+   if(done.error)return err('TALENT_SESSION_CANNOT_COMPLETE',409);
+   return back('session_completed');
+  }
+  if(action==='session_start'&&session.data.status!=='planned')return err('TALENT_INVALID_TRANSITION',409);
+  if(action==='session_cancel'&&!['planned','in_progress'].includes(session.data.status))return err('TALENT_INVALID_TRANSITION',409);
+  const changed=await admin.from('talent_employer_case_sessions').update({
+   status:action==='session_start'?'in_progress':'canceled',
+   started_at:action==='session_start'?new Date().toISOString():undefined,
+   updated_at:new Date().toISOString()
+  }).eq('id',sessionId).eq('request_id',requestId).eq('status',session.data.status)
+   .select('id').maybeSingle();
+  if(changed.error||!changed.data)return err('TALENT_INVALID_TRANSITION',409);
+  return back(action==='session_start'?'session_started':'session_canceled');
+ }
  if(action==='activity'){
   const kind=val('kind'),summary=val('summary'),details=val('privateDetails'),
    next=val('nextStep'),status=val('status'),date=val('dueAt');
