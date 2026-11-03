@@ -1,3 +1,4 @@
+import CaseNativeStudio from './case-native-studio';
 import Link from 'next/link';
 type Candidate={id:string;label:string};
 type Session={
@@ -37,6 +38,11 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
      <input type="hidden" name="sessionId" value={a.id}/>
      <button className="btn">Iniciar sesión guiada</button>
     </form>}
+    {a.status==='in_progress'&&['assessment','roleplay'].includes(a.kind)&&
+     <details style={{display:'grid',gap:10}}>
+      <summary>Ejecutar motor nativo {a.kind==='assessment'?'Talent05':'Talent06'} desde este expediente</summary>
+      <CaseNativeStudio requestId={requestId} sessionId={a.id} kind={a.kind as 'assessment'|'roleplay'}/>
+     </details>}
     {a.status==='in_progress'&&<form action="/api/admin/crm/talent/operations" method="post" style={style}>
      <input type="hidden" name="action" value="session_finish"/><input type="hidden" name="requestId" value={requestId}/>
      <input type="hidden" name="sessionId" value={a.id}/>
