@@ -24,6 +24,7 @@ if(process.env.TALENT_EMPLOYER_E2E_AUTO_FIXTURES!=='1'||process.env.TALENT_EMPLO
    env('TALENT_CONTACT_PEPPER').length<32)
  throw Error('BLOCKED: QA fixture isolation or approval missing');
 
+if(!process.env.GITHUB_ENV)throw Error('QA_GITHUB_ENV_REQUIRED');
 const admin=createClient(qaUrl,env('SUPABASE_SECRET_KEY'),{auth:{persistSession:false,autoRefreshToken:false}});
 const id=randomUUID().slice(0,8),now=Date.now(),expires=new Date(now+90*86400000).toISOString();
 const credentials={};
@@ -111,6 +112,16 @@ const variables={
  TALENT_EMPLOYER_E2E_BILLING_STATE:'Ciudad de Mexico',
  TALENT_EMPLOYER_E2E_BILLING_POSTAL:'06500'
 };
-if(!process.env.GITHUB_ENV)throw Error('QA_GITHUB_ENV_REQUIRED');
-await appendFile(process.env.GITHUB_ENV,Object.entries(variables).map(([k,v])=>k+'='+v).join('\n')+'\n');
+const manifestPath=join(dir,'fixture-manifest.json');
+await writeFile(manifestPath,JSON.stringify({
+ org,candidateId:candidate.data.id,billingRequestId:billed.data.id,
+ states:files,billing:{
+  email:variables.TALENT_EMPLOYER_E2E_BILLING_EMAIL,
+  line1:variables.TALENT_EMPLOYER_E2E_BILLING_LINE1,
+  city:variables.TALENT_EMPLOYER_E2E_BILLING_CITY,
+  state:variables.TALENT_EMPLOYER_E2E_BILLING_STATE,
+  postal:variables.TALENT_EMPLOYER_E2E_BILLING_POSTAL
+ }
+}),{mode:0o600});
+await appendFile(process.env.GITHUB_ENV,'TALENT_EMPLOYER_E2E_FIXTURES_FILE='+manifestPath+'\n');
 console.log('QA fixture prepared: isolated roles, candidate consent, employer case and billing case; synthetic only');
