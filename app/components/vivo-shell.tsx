@@ -180,7 +180,7 @@ export default function VivoShell({
     document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
-  if(publicTalentRoute(path))return <><PublicHeader authenticated={authenticated}/><div id="main-content" tabIndex={-1}>{children}</div></>;
+  if(publicTalentRoute(path))return <div className="public-site"><PublicHeader authenticated={authenticated}/><div id="main-content" tabIndex={-1}>{children}</div></div>;
   if (
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
@@ -189,7 +189,7 @@ export default function VivoShell({
   )
     return (
       <div id="main-content" tabIndex={-1}>
-        {path.startsWith("/talent/")&&<PublicHeader authenticated={authenticated}/>}
+        {path.startsWith("/talent/")&&<div className="public-site"><PublicHeader authenticated={authenticated}/></div>}
         {!path.startsWith("/talent/")&&!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
         {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
         <PageMotion>{children}</PageMotion>
