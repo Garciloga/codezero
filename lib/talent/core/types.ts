@@ -1,7 +1,7 @@
 // Talent shared contract v1. Mirrors supabase/migrations/20261105090000_talent_foundation.sql.
 // Changing anything here is a contract change: bump TALENT_CONTRACT_VERSION and update the
 // migration + scripts/talent-foundation-db-check.mjs in the same PR (front 01 owns this file).
-export const TALENT_CONTRACT_VERSION = "1.0.0" as const;
+export const TALENT_CONTRACT_VERSION = "1.2.0" as const;
 
 export type Uuid = string;
 export type IsoDateTime = string;

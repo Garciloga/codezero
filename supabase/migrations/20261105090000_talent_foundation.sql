@@ -473,6 +473,9 @@ create function public.talent_move_application_v1(p_application uuid, p_expected
 returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare r public.talent_applications;
 begin
+  if p_expected_version is null or p_expected_version < 1 or p_request_id is null then
+    raise exception 'TALENT_INVALID_INPUT';
+  end if;
   select * into r from public.talent_applications where id = p_application for update;
   if not found then raise exception 'TALENT_NOT_FOUND'; end if;
   if r.last_request_id = p_request_id then

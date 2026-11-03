@@ -1,0 +1,15 @@
+{
+  ".github/workflows/talent-09.yml": "5f45d63bc823404e9a3bf92b7ff9093c4f7714f0004488c3325920d8a1f6b924",
+  "app/api/talent/intelligence/route.ts": "d4d0e84c72bcaa1d8ed1b272f53ea517c96112b8596543b13d4f493d907b4a0f",
+  "app/talent/inteligencia/page.tsx": "ba8713fa04b23f7501d70df59f4ac6d2629236d0bbe0da83651f5fc090fbb30b",
+  "app/talent/inteligencia/workforce.module.css": "7dea354861095ea805723fb40e7eb5ff9f72739b71e3ea626e74fc956c9efa35",
+  "lib/position-curricula/published.json": "2c80b6faca16a56996d2a5f25fb5ac4841edaf00e53e48df10af22bdd0717f59",
+  "lib/talent/intelligence/engine.ts": "8440244ecc733b5485a97f4a27b18507cca6657377b3cc2eae768ce2177c9193",
+  "lib/talent/intelligence/http.ts": "85c550f646117ebdab177d54cbecb3af9f9c9cc0faf6e29f56e69ba765fcaa09",
+  "lib/talent/intelligence/server.ts": "209857464a5312c774b10cdf22fd07f45af774d252613052f9fa67c4467b0964",
+  "scripts/talent-09/browser-check.mjs": "ed04d9396665c8230c343dd8e8d4e84360898469ab58292c48a0496487a223c3",
+  "scripts/talent-09/db-check.mjs": "ebf6a35fdbb84255911dc363e8f11415e5304b88fd752a1ee3df2e6b14d67b5b",
+  "scripts/talent-09/rollback.sql": "1be19d5120c3cc0bdc2653cfe83eaa1008a89dcec37f5966e32343b19021c2a9",
+  "scripts/talent-09/schema.sql": "9286f668b24c5fb0bfa605130a4b79a300a4201ca937a6f2938f50bedc308bc6",
+  "tests/talent-intelligence.test.mjs": "716e63c9626b813167fd00cc80a1cbd35db626d4bd1529277995fc7c14cd820e"
+}

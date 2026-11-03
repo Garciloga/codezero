@@ -1,0 +1,1 @@
+PASS: tenant/client FK, owner RLS, forged actor, anon, immutable history, export audit, suspension, rollback/reapply. Baseline is a fixture.

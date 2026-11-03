@@ -1,0 +1,11 @@
+import type {Architect} from './domain.ts';
+export type Account={id:string;name:string;stage:string;next_step:string|null;next_step_at:string|null;
+ crm_contacts:{id:string;full_name:string|null}[];can_operate:boolean;can_authorize:boolean};
+export type Client={id:string;name:string;crm_account_id:string;crm_contact_id:string|null;status:string};
+export type Vacancy={id:string;client_id:string;title:string;status:string;version:number;openings:number;
+ salary_min_cents:number|null;salary_max_cents:number|null;currency:string};
+export type Brief={vacancy_id:string;revision:number;phase:string;spec:Architect;program_key:string|null;responsible_id:string};
+export type WorkspaceData={clients:Client[];accounts:Account[];vacancies:Vacancy[];briefs:Brief[];
+ candidates:{candidate_id:string;full_name:string}[];applications:{id:string;vacancy_id:string;candidate_id:string;stage:string;version:number}[];
+ audit:{id:number;entity_id:string;entity:string;action:string;summary:Record<string,unknown>;occurred_at:string}[];
+ activities:{id:string;kind:string;body:string|null;created_at:string}[];truncated:boolean};

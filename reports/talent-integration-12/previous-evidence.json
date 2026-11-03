@@ -1,0 +1,125 @@
+{
+  "asOf": "2026-11-03T09:34:23.286953+00:00",
+  "branch": "review/garciloga-talent-12",
+  "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+  "applicationSha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
+  "codeAndHarnessSha": "47074f1a1c01a8cf81de090af3baf48f1e28a6ba",
+  "certified": false,
+  "integrationReadiness": "BLOCKED",
+  "productionReadiness": "BLOCKED",
+  "executed": [
+    {
+      "command": "npm ci --ignore-scripts",
+      "status": "PASS",
+      "scope": "Dependency installation completed with permitted network; lockfile preserved."
+    },
+    {
+      "command": "npm run prebuild",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/prebuild.log"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/typecheck.log",
+      "note": "Independent tsc passed; final source also typechecked by complete Next build."
+    },
+    {
+      "command": "node scripts/talent-integration-12-checks.mjs",
+      "status": "PASS",
+      "suites": 26,
+      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
+      "artifact": "reports/talent-integration-12/local/results.json"
+    },
+    {
+      "command": "CHROMIUM_PATH=/usr/bin/chromium node scripts/talent-integration-12-checks.mjs --browser",
+      "status": "PASS",
+      "suites": 6,
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "artifact": "reports/talent-integration-12/browser/results.json",
+      "scope": "Delivered real components/handlers with fixture identity/transport/baseline as documented per module; not hosted E2E."
+    },
+    {
+      "command": "node scripts/talent-integration-12-schema.mjs",
+      "status": "PASS",
+      "scope": "Eight schema extensions composed on disposable PGlite baseline stub, RLS metadata and ungranted-role denial. Not hosted migration certification.",
+      "artifact": "reports/talent-integration-12/schema.json"
+    },
+    {
+      "command": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096\" GARCILOGA_BUILD_CPUS=2 TALENT_ENABLED=0 NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=qa-only-placeholder node node_modules/next/dist/bin/next build --webpack",
+      "status": "PASS",
+      "exitCode": 0,
+      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
+      "pages": 262,
+      "artifact": "reports/talent-integration-12/build-final.log"
+    },
+    {
+      "command": "npm run test:talent:integration:e2e",
+      "status": "PASS",
+      "exitCode": 0,
+      "tests": 9,
+      "skipped": 0,
+      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
+      "harnessSha": "47074f1a1c01a8cf81de090af3baf48f1e28a6ba",
+      "scope": "Real optimized Next handlers with global OFF; local server, no authenticated journeys or Stripe calls.",
+      "artifact": "reports/talent-integration-12/playwright.json"
+    },
+    {
+      "command": "node scripts/talent-integration-12-audit.mjs",
+      "status": "PASS",
+      "artifact": "reports/talent-integration-12/registry-audit.log"
+    },
+    {
+      "command": "node scripts/talent-integration-12-audit.mjs --certify",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "artifact": "reports/talent-integration-12/certification-gate.log",
+      "note": "Correct refusal to certify 240 unexecuted hosted cases."
+    }
+  ],
+  "hostedE2E": {
+    "PASS": 0,
+    "FAIL": 0,
+    "BLOCKED": 240
+  },
+  "notExecuted": [
+    "Hosted Supabase Auth/PostgREST/Storage E2E",
+    "Integrated multi-session PostgreSQL concurrency",
+    "Real Stripe TEST SDK/webhook/renewal/ledger E2E",
+    "Full axe/screen-reader/device audit",
+    "Nara backend registration"
+  ],
+  "failedAttempts": [
+    {
+      "status": "FAIL",
+      "scope": "Default-heap Next build exited 1 after compilation at TypeScript worker; memory diagnosis confirmed in the thread attempt.",
+      "artifact": "reports/talent-integration-12/build.log"
+    },
+    {
+      "status": "FAIL",
+      "scope": "Next TypeScript worker memory; isolated thread diagnostic exposed ERR_WORKER_OUT_OF_MEMORY",
+      "artifact": "reports/talent-integration-12/build-threads.log"
+    },
+    {
+      "status": "FAIL",
+      "scope": "First optimized route smoke: 8 passed, simulation POST origin mismatch on 127.0.0.1. Harness aligned to canonical localhost; final 9/9 rerun passed."
+    }
+  ],
+  "limits": [
+    "No remote schema/flag/role writes. QA foundation absent, read-only catalog inspection.",
+    "No Stripe account accessed, no charges/products/prices created, no production migrations, no deploy or merge to main.",
+    "Browser suites ran on cd829590; subsequent app change only adds early requireTalent denial, covered by final local suites and real Next smoke on 99fbe9d8. Full source/harness fingerprint recorded."
+  ],
+  "remoteCI": {
+    "observedSha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
+    "run": 41612336578,
+    "githubConclusion": "failure",
+    "execution": "BLOCKED",
+    "jobs": 2,
+    "executedSteps": 0,
+    "artifact": "docs/talent/integration-12/integration-ci-observed.json",
+    "note": "No job step ran. The connector cannot read annotations; do not assert a new official failure reason."
+  }
+}

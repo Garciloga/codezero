@@ -1,0 +1,36 @@
+name: Talent 07 isolated QA
+on:
+  pull_request:
+    paths:
+      - 'lib/talent/hiring/**'
+      - 'lib/talent/assessment/server.ts'
+      - 'app/**/hiring/**'
+      - 'scripts/talent-07/**'
+      - 'tests/talent-07/**'
+      - 'tests/fixtures/talent-07/**'
+      - '.github/workflows/talent-07.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  isolated-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run test:talent && npm run test:talent:db && npm run test:talent:07
+      - run: npx --no-install playwright install --with-deps chromium
+      - run: npm run test:talent:07:browser
+      - run: npm run test:talent:07:concurrency
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-07-isolated-evidence
+          path: docs/talent/hiring/evidence/
+          if-no-files-found: error

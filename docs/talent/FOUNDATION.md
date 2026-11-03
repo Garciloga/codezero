@@ -1,8 +1,10 @@
 # Talent — Frente 01: arquitectura compartida, RBAC, RLS y datos
 
-Contrato: `TALENT_CONTRACT_VERSION = 1.0.0` (`lib/talent/core/types.ts`).
+Contrato integrado: `TALENT_CONTRACT_VERSION = 1.1.0` (`lib/talent/core/types.ts`).
 Este frente es **propietario exclusivo** de `lib/talent/core/**`, `lib/talent/server/authz.ts`,
 `supabase/migrations/*_talent_*.sql` y sus pruebas. Los frentes 2–11 consumen; no editan.
+
+La integración 12 adopta el rechazo de versiones/request IDs inválidos, el kill switch core transitivo y el gate compartido de inteligencia. El baseline original de los PR sigue siendo 1.0.0; las extensiones SQL permanecen propuestas hasta validación del baseline QA real. No se aplicaron migraciones remotas.
 
 ## 1. Cómo se modeló (y qué se reutiliza)
 

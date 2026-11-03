@@ -5,6 +5,7 @@ import {operationsStaff} from '../../../lib/operations-server';
 import {CRM_STAGES,CRM_STAGE_LABELS,CRM_SOURCES,CRM_SOURCE_LABELS,CRM_LOST_REASONS,CRM_LOST_LABELS,crmCanMove,crmPipeline,formatMxn,type CrmDeal} from '../../../lib/crm';
 import {ALERT_LABELS,type AlertKind} from '../../../lib/retention-alerts';
 import LocalizedContent from '../../components/localization/server';
+import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/operations/workspace';
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 /** CRM-01 · RET-05: prospects, contacts, closed sales and retention alerts (platform staff only). */
 export default async function CrmPage({searchParams}:{searchParams:Promise<{result?:string;stage?:string}>}){
@@ -22,6 +23,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
  const target=(a:{organization_id:string|null;user_id:string|null;crm_account_id:string|null})=>a.organization_id?companyName(a.organization_id)??'Compañía':a.crm_account_id?rows.find(r=>r.id===a.crm_account_id)?.name??'Oportunidad':'Alumno de pago';
  return <LocalizedContent><main className="wrap">
   <h1>CRM: prospectos, contactos y ventas</h1><p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link> · <Link prefetch={false} href="/admin/beta">Beta cerrada</Link></p>
+  {talentOperationsEnabled()&&<p><Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link></p>}
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <section className="grid grid4">
    <div className="card"><span className="muted">Pronóstico ponderado</span><div className="stat">{formatMxn(pipeline.weightedCents)}</div><small className="muted">Estimación, no ingreso.</small></div>

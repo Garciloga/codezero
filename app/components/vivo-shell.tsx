@@ -175,6 +175,8 @@ export default function VivoShell({
     document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
+  // Talent 11 owns its preview header. No changes to home, theme or navigation.
+  if(path==='/talent'||path.startsWith('/talent/'))return <div id="main-content" tabIndex={-1}>{children}</div>;
   if (
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
