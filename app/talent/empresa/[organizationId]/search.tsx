@@ -11,13 +11,14 @@ const lines=(s:string)=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolea
 export default function EnterpriseSearch({organizationId,organizationName}:{organizationId:string;organizationName:string}){
  const [rows,setRows]=useState<RequestRow[]>([]);
  const [shortlists,setShortlists]=useState<Record<string,{name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>>({});
+ const [billing,setBilling]=useState<Record<string,{state:string;netCents:number;taxCents:number|null;totalCents:number|null}>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState('');
  const [search,setSearch]=useState(''),[program,setProgram]=useState(''),[service,setService]=useState<Service>('both');
  const [saved,setSaved]=useState<string|null>(null);
  const last=useRef<{fingerprint:string;key:string}|null>(null);
  const endpoint='/api/talent/empresa/'+organizationId+'/requests';
  useEffect(()=>{let active=true;
-  fetch(endpoint,{cache:'no-store'}).then(async response=>{const result=await response.json();if(!response.ok)throw Error(result.code??'UNAVAILABLE');if(active){setRows(result.requests??[]);setShortlists(result.shortlists??{});}})
+  fetch(endpoint,{cache:'no-store'}).then(async response=>{const result=await response.json();if(!response.ok)throw Error(result.code??'UNAVAILABLE');if(active){setRows(result.requests??[]);setShortlists(result.shortlists??{});setBilling(result.billing??{});}})
    .catch(()=>{if(active)setError('No se pudo cargar el historial de solicitudes. Puede faltar la migración de Talent para empresas.');})
    .finally(()=>{if(active)setLoading(false);});
   return()=>{active=false;};
@@ -95,6 +96,14 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
    {loading?<p role="status">Consultando tu historial…</p>:!rows.length?<p>No hay solicitudes registradas todavía.</p>:
    <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quoted_fee_cents!=null&&<p><strong>Honorarios propuestos:</strong> {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(r.quoted_fee_cents/100)} · {r.quoted_fee_model==='success'?'Al contratar':r.quoted_fee_model==='retainer'?'Anticipo':r.quoted_fee_model==='hybrid'?'Mixto':'Monto fijo'} · antes de impuestos.</p>}
     {r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}
+    {billing[r.id]&&<section className={styles.confirm}>
+      <h4>Factura de prueba con Stripe Tax</h4>
+      <p><strong>Estado:</strong> {billing[r.id].state==='paid'?'Pagada en sandbox (no real)':billing[r.id].state==='open'?'Disponible para pagar en sandbox':billing[r.id].state==='draft'?'Borrador interno':billing[r.id].state==='preparing'?'En preparación':billing[r.id].state}</p>
+      {billing[r.id].taxCents!=null&&<p>Impuestos calculados por Stripe: {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format((billing[r.id].taxCents??0)/100)}</p>}
+      {billing[r.id].totalCents!=null&&<p>Total de prueba: {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format((billing[r.id].totalCents??0)/100)}</p>}
+      {billing[r.id].state==='open'&&<a href={'/api/talent/empresa/'+organizationId+'/test-payment?requestId='+encodeURIComponent(r.id)} target="_blank" rel="noopener noreferrer">Abrir factura de prueba en Stripe</a>}
+      <p><small>Pruebas únicamente. Ningún movimiento aquí confirma un cobro real ni genera CFDI.</small></p>
+    </section>}
     {(shortlists[r.id]?.length??0)>0&&<section className={styles.confirm}>
      <h3>Personas presentadas por Garciloga</h3>
      <p>Estas personas aceptaron expresamente compartir sus habilidades con tu empresa. La disponibilidad puede cambiar si retiran su autorización.</p>
