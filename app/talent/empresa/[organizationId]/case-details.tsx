@@ -1,0 +1,117 @@
+'use client';
+import {useCallback,useState,type FormEvent} from 'react';
+type Shortlist={linkId:string;name:string;skills:string[]};
+type Offer={id:string;link_id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string};
+type Hire={id:string;linkId:string|null;startDate:string;guaranteeEndAt:string|null;status:string;hiredAt:string};
+type Feedback={id:string;link_id:string;decision:string;note:string;created_at:string};
+type Followup={id:string;hireId:string;kind:string;summary:string;createdAt:string};
+type State={offers:Offer[];hires:Hire[];feedback:Feedback[];followups:Followup[];requestStatus:string};
+export default function TalentCaseDetails({organizationId,requestId,shortlist}:{organizationId:string;requestId:string;shortlist:Shortlist[]}){
+ const [open,setOpen]=useState(false),[loading,setLoading]=useState(false),[busy,setBusy]=useState(false);
+ const [data,setData]=useState<State|null>(null),[error,setError]=useState(''),[result,setResult]=useState('');
+ const endpoint='/api/talent/empresa/'+encodeURIComponent(organizationId)+'/cases';
+ const load=useCallback(async()=>{
+  setLoading(true);setError('');
+  try{
+   const response=await fetch(endpoint+'?requestId='+encodeURIComponent(requestId),{cache:'no-store'});
+   const body=await response.json();
+   if(!response.ok)throw Error(body.code??'TALENT_UNAVAILABLE');
+   setData(body as State);
+  }catch{setError('No se pudo consultar el estado de tu servicio. Intenta nuevamente.');}
+  finally{setLoading(false);}
+ },[endpoint,requestId]);
+ const post=async(payload:Record<string,unknown>)=>{
+  if(busy)return;setBusy(true);setError('');setResult('');
+  try{
+   const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({requestId,...payload})});
+   const body=await response.json();
+   if(!response.ok)throw Error(body.code??'TALENT_UNAVAILABLE');
+   setResult('Tu respuesta quedó registrada. Garciloga coordinará el siguiente paso.');
+   await load();
+  }catch(e){setError(e instanceof Error&&e.message==='TALENT_GUARANTEE_EXPIRED'?
+   'La garantía de este caso ha vencido. Contacta directamente a Garciloga.':
+   'No se pudo guardar la respuesta. Verifica el estado del proceso.');}
+  finally{setBusy(false);}
+ };
+ const name=(id:string|null)=>id?shortlist.find(x=>x.linkId===id)?.name??'Candidato privado':'Candidato privado';
+ const payment=(cents:number,code:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:code}).format(Number(cents)/100);
+ return <section style={{marginTop:18,padding:16,border:'1px solid #a3b8ae',borderRadius:16,display:'grid',gap:12}}>
+  <button type="button" className="btn secondary" aria-expanded={open} onClick={()=>{setOpen(v=>!v);if(!open)void load();}}>
+    {open?'Ocultar seguimiento':'Ver decisiones, ofertas, contratación y garantías'}
+  </button>
+  {open&&<>
+   <h3>Seguimiento empresarial del headhunting</h3>
+   <p>Garciloga coordina personalmente la evaluación y presentación. Puedes solicitar entrevistas, informar tu decisión y autorizar ofertas, sin acceder a la información privada de contacto.</p>
+   {loading&&<p role="status">Cargando expediente empresarial…</p>}
+   {error&&<p role="alert">{error}</p>}{result&&<p role="status">{result}</p>}
+   {data&&<>
+    {shortlist.length>0&&<section style={{display:'grid',gap:14}}>
+     <h4>Decisiones sobre los candidatos presentados</h4>
+     {shortlist.map(c=><form key={c.linkId} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+      event.preventDefault();const f=new FormData(event.currentTarget);
+      void post({action:'feedback',linkId:c.linkId,decision:String(f.get('decision')),note:String(f.get('note'))});
+     }} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:10}}>
+      <strong>{c.name}</strong>
+      <label>Tu respuesta<select name="decision">
+       <option value="interview">Solicitar entrevista con Garciloga</option>
+       <option value="advance">Solicitar siguiente filtro</option>
+       <option value="request_details">Solicitar más información</option>
+       <option value="select">Seleccionar como finalista</option>
+       <option value="decline">Descartar para este proceso</option>
+      </select></label>
+      <label>Justificación y observaciones<textarea name="note" minLength={8} maxLength={1500} rows={3} required placeholder="Qué necesitas confirmar o qué factores observaste"/></label>
+      <button className="btn secondary" type="submit" disabled={busy}>Enviar decisión a Garciloga</button>
+     </form>)}
+    </section>}
+    {data.feedback.length>0&&<section>
+     <h4>Historial de decisiones empresariales</h4>
+     <ul>{data.feedback.map(x=><li key={x.id}><strong>{name(x.link_id)} · {x.decision}</strong>: {x.note} <small>{new Date(x.created_at).toLocaleDateString('es-MX')}</small></li>)}</ul>
+    </section>}
+    {data.offers.length>0&&<section style={{display:'grid',gap:12}}>
+     <h4>Ofertas coordinadas por Garciloga</h4>
+     {data.offers.map(x=><article key={x.id} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:8}}>
+      <strong>{x.job_title} · {name(x.link_id)}</strong>
+      <p>Remuneración propuesta: {payment(x.salary_cents,x.currency)} por {x.salary_period==='month'?'mes':'año'}.</p>
+      <p>Fecha de inicio propuesta: {x.proposed_start_date??'Por acordar'}. Garantía: {x.guarantee_days} días.</p>
+      <p>Condiciones: {x.terms}</p><p>Estado: <strong>{x.status}</strong></p>
+      {x.status==='presented'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
+       <button className="btn" type="button" disabled={busy} onClick={()=>void post({action:'authorize_offer',offerId:x.id,confirmed:true})}>
+        Autorizar expresamente la oferta</button>
+       <button className="btn secondary" type="button" disabled={busy} onClick={()=>void post({action:'decline_offer',offerId:x.id,confirmed:true})}>
+        Rechazar propuesta</button>
+      </div>}
+      {x.status==='authorized'&&<p>Autorización recibida. Garciloga confirmará personalmente la contratación cuando se cierre el acuerdo.</p>}
+     </article>)}
+    </section>}
+    {data.hires.length>0&&<section style={{display:'grid',gap:12}}>
+     <h4>Incorporación, seguimiento y reemplazos</h4>
+     {data.hires.map(h=><article key={h.id} style={{padding:14,border:'1px solid #b4c8bf',borderRadius:12,display:'grid',gap:10}}>
+      <strong>{name(h.linkId)} · {h.status}</strong>
+      <p>Fecha de inicio: {h.startDate}. Garantía vigente hasta: {h.guaranteeEndAt??'No contratada'}.</p>
+      <form onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+       event.preventDefault();const f=new FormData(event.currentTarget);void post({action:'posthire_feedback',hireId:h.id,note:String(f.get('note'))});
+      }} style={{display:'grid',gap:8}}>
+       <label>Retroalimentación de incorporación<textarea name="note" required rows={2} minLength={8} maxLength={2000} placeholder="Seguimiento de onboarding y primeros resultados"/></label>
+       <button className="btn secondary" disabled={busy}>Enviar seguimiento a Garciloga</button>
+      </form>
+      {h.guaranteeEndAt&&h.guaranteeEndAt>=new Date().toISOString().slice(0,10)&&
+       ['onboarding','active','exited'].includes(h.status)&&
+       <form onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+        event.preventDefault();const f=new FormData(event.currentTarget);
+        void post({action:'replacement',hireId:h.id,note:String(f.get('reason'))});
+       }} style={{display:'grid',gap:8}}>
+        <label>Solicitud de reemplazo dentro de la garantía<textarea name="reason" required rows={3} minLength={8} maxLength={2000}
+         placeholder="Razón específica y antecedentes que Garciloga debe revisar"/></label>
+        <button className="btn secondary" disabled={busy}>Solicitar evaluación de reemplazo</button>
+       </form>}
+      {data.followups.filter(x=>x.hireId===h.id).map(x=><p key={x.id}>
+       <strong>{x.kind}</strong> · {x.summary} <small>{new Date(x.createdAt).toLocaleDateString('es-MX')}</small>
+      </p>)}
+     </article>)}
+    </section>}
+    {!shortlist.length&&!data.offers.length&&!data.hires.length&&<p>Todavía no hay candidatos presentados. Garciloga registrará aquí los avances que puedan compartirse contigo.</p>}
+   </>}
+  </>}
+ </section>;
+}
