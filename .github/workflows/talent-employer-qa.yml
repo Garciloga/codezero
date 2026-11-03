@@ -6,6 +6,12 @@ on:
       - 'app/api/talent/empresa/**'
       - 'app/admin/crm/**'
       - 'lib/talent/employer-requests.ts'
+      - 'lib/talent/employer-shortlists.ts'
+      - 'app/api/talent/consentimiento/**'
+      - 'app/talent/consentimiento/**'
+      - 'app/api/admin/crm/talent/**'
+      - 'supabase/manual/20261103_talent_employer_candidate_links.sql'
+      - 'supabase/manual/20261103_talent_employer_transactional_events.sql'
       - 'supabase/manual/20261103_talent_employer_requests_v1.sql'
       - 'tests/talent-employer-first.test.mjs'
       - 'tests/talent-employer-qa/**'
@@ -32,7 +38,7 @@ jobs:
       - run: npm run typecheck
       - run: node --test tests/talent-employer-first.test.mjs
       - run: npx playwright install --with-deps chromium
-      - name: Run QA E2E with separate employer owner and outsider sessions
+      - name: Run authenticated QA E2E with employer owner invited candidate and outsider
         env:
           TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
           TALENT_EMPLOYER_PREVIEW_ONLY: '1'
@@ -41,4 +47,6 @@ jobs:
           TALENT_EMPLOYER_E2E_COMPANY_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_COMPANY_STATE }}
           TALENT_EMPLOYER_E2E_OWNER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OWNER_STATE }}
           TALENT_EMPLOYER_E2E_OUTSIDER_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_OUTSIDER_STATE }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_CANDIDATE_STATE }}
+          TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
         run: npx playwright test --config=playwright.talent-employer.config.mjs
