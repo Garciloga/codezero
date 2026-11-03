@@ -125,3 +125,47 @@ html[data-design="vivo"] .public-site .public-home{
   max-width:100%;
  }
 }
+
+/* Wide desktop follow-up (2026-11-03): the previous 1440px custom property
+   could still leave the home visually constrained by an older .wrap rule.
+   Target the actual <main> element, rather than widening the whole public
+   site or authenticated pages. Keep the approved phone/tablet treatment. */
+@media screen and (min-width:1200px){
+ html[data-design="vivo"] .public-site main.wrap.public-home {
+  box-sizing:border-box;
+  width:calc(100% - clamp(40px,5.5vw,112px));
+  max-width:1480px;
+  padding-inline:clamp(20px,2vw,32px);
+  margin-inline:auto;
+ }
+ html[data-design="vivo"] .public-site main.wrap.public-home > .public-hero {
+  box-sizing:border-box;
+  width:100%;
+  grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);
+  gap:clamp(30px,3vw,60px);
+  padding:clamp(32px,3.2vw,54px);
+ }
+ html[data-design="vivo"] .public-site main.wrap.public-home > .public-hero > * {
+  min-width:0;
+ }
+}
+@media screen and (min-width:1200px) and (max-width:1399px){
+ html[data-design="vivo"] .public-site main.wrap.public-home .suite-card-grid {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(14px,1.35vw,20px);
+ }
+}
+@media screen and (min-width:1400px){
+ html[data-design="vivo"] .public-site main.wrap.public-home .suite-card-grid {
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(16px,1.35vw,24px);
+ }
+ /* Match the logo/header alignment to the wider editorial content only
+    on spacious screens, without changing the compact mega-menu controls. */
+ html[data-design="vivo"] .public-site:has(.public-home) .public-header .public-header-inner.public-header-layout {
+  box-sizing:border-box;
+  width:calc(100% - clamp(40px,5.5vw,112px));
+  max-width:1480px;
+  padding-inline:clamp(20px,2vw,32px);
+ }
+}
