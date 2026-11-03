@@ -2,7 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {networkEnvironmentEnabled} from '../lib/talent/network/policy.ts';
 import {commercialPreviewEnabled} from '../lib/talent/commercial/policy.ts';
-import {developmentEnvironmentEnabled,developmentEnabled} from '../lib/talent/development/model.ts';
+import {buildSync} from 'esbuild';
+// Bundle the existing Next/TypeScript module so its extensionless educational
+// imports resolve just as they do in the application build.
+const bundled=buildSync({entryPoints:[new URL('../lib/talent/development/model.ts',import.meta.url).pathname],bundle:true,write:false,platform:'node',format:'esm',packages:'external'}).outputFiles[0].text;
+const {developmentEnvironmentEnabled,developmentEnabled}=await import('data:text/javascript;base64,'+Buffer.from(bundled).toString('base64'));
 const enabled={NODE_ENV:'production',VERCEL_ENV:'production',TALENT_ENABLED:'1',TALENT_PRODUCTION_ENABLED:'1',TALENT_INTEGRATION_ENABLED:'1',TALENT_INTEGRATION_SCHEMA_APPROVED:'1.2.0',TALENT_LIVE_SCHEMA_APPROVED:'1.0.0',TALENT_NETWORK_ENABLED:'1',TALENT_COMMERCIAL_PREVIEW:'1',TALENT_POSTHIRE_ENABLED:'1'};
 test('production modules require explicit integration and adopted live schema',()=>{
  for(const gate of [networkEnvironmentEnabled,commercialPreviewEnabled,developmentEnvironmentEnabled]){
