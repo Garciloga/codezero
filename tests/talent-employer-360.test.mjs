@@ -126,3 +126,23 @@ test('production Talent billing enforces signed webhook, contract and manual liv
  assert.match(agreement,/employerAccess\(organizationId\)/);
  assert.match(agreement,/\.eq\('status','accepted'\)/);
 });
+
+test('owner closes vacancy with auditable outcome and employer can inspect final status',async()=>{
+ const [owner,selectUi,buyer,clientUi,sql]=await Promise.all([
+  read('app/admin/crm/talent/page.tsx'),
+  read('app/admin/crm/talent/case-status-selector.tsx'),
+  read('app/api/talent/empresa/[organizationId]/cases/route.ts'),
+  read('app/talent/empresa/[organizationId]/case-details.tsx'),
+  read('supabase/manual/20261103_talent_employer_case_closure.sql')
+ ]);
+ assert.match(owner,/staff\.profile\.role!=='owner'/);
+ assert.match(owner,/closure_kind:closureKind/);
+ assert.match(selectUi,/filled/);
+ assert.match(selectUi,/partially_filled/);
+ assert.match(selectUi,/evaluations_delivered/);
+ assert.match(buyer,/closureKind:reqRow\.data\.closure_kind/);
+ assert.match(clientUi,/Resultado final del servicio/);
+ assert.match(sql,/TALENT_CLOSURE_CAPACITY_NOT_FILLED/);
+ assert.match(sql,/TALENT_CLOSURE_PENDING_OFFERS/);
+ assert.match(sql,/TALENT_CLOSURE_EVIDENCE_REQUIRED/);
+});
