@@ -39,12 +39,12 @@ test('expanded workspace switcher stacks options instead of spelling labels vert
 });
 
 test('wide desktop landing expands consistently without touching mobile layout', () => {
- assert.match(css, /@media screen and \\(min-width:1200px\\)/);
- assert.match(css, /\\.public-site:has\\(\\.public-home\\)\\{\\s*--ancho-publico:1440px/);
- assert.match(css, /\\.public-home \\.public-hero\\{[\\s\\S]*?grid-template-columns:minmax\\(0,1\\.08fr\\) minmax\\(0,\\.92fr\\)/);
- assert.match(css, /\\.public-home \\.public-hero h1\\{[\\s\\S]*?max-width:22ch/);
- assert.match(css, /\\.public-home \\.public-hero \\.public-actions\\{[\\s\\S]*?margin-block:20px 10px/);
+ assert.match(css, /@media screen and \(min-width:1200px\)/);
+ assert.match(css, /\.public-site:has\(\.public-home\)\{\s*--ancho-publico:1440px/);
+ assert.match(css, /\.public-home \.public-hero\{[\s\S]*?grid-template-columns:minmax\(0,1\.08fr\) minmax\(0,\.92fr\)/);
+ assert.match(css, /\.public-home \.public-hero h1\{[\s\S]*?max-width:22ch/);
+ assert.match(css, /\.public-home \.public-hero \.public-actions\{[\s\S]*?margin-block:20px 10px/);
  const desktopEnhancement = css.split('/* 2026-11-03: Let the homepage use desktop screens')[1];
  assert.ok(desktopEnhancement);
- assert.doesNotMatch(desktopEnhancement, /max-width:767px|\\.g26-mobile-home/);
+ assert.doesNotMatch(desktopEnhancement, /max-width:767px|\.g26-mobile-home/);
 });
