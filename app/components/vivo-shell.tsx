@@ -330,6 +330,29 @@ export default function VivoShell({
                   })}
                 </OrbitModule>
               ))}
+              <details className="vivo-suite-explore" onKeyDown={event=>{
+                if(event.key==="Escape" && event.currentTarget.open){
+                  event.preventDefault();event.stopPropagation();
+                  event.currentTarget.open=false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}>
+                <summary title="Explorar la suite Garciloga" aria-label="Explorar la suite Garciloga" onClick={()=>{
+                  if(desktopCompact && window.matchMedia("(min-width: 901px)").matches)toggleDesktopMenu();
+                }}>
+                  <LineIcon kind="modules" size={20}/>
+                  <span>{locale==="en"?"Explore the suite":locale==="pt"?"Explorar a suite":locale==="fr"?"Découvrir la suite":"Explorar la suite"}</span>
+                  <span className="vivo-suite-explore-chevron"><LineIcon kind="navigate" size={16}/></span>
+                </summary>
+                <div className="vivo-suite-explore-links">
+                  <Link prefetch={false} href="/overview">Overview</Link>
+                  <Link prefetch={false} href="/soluciones">{locale==="en"?"Solutions":locale==="pt"?"Soluções":locale==="fr"?"Solutions":"Soluciones"}</Link>
+                  <Link prefetch={false} href="/productos">{locale==="en"?"Products":locale==="pt"?"Produtos":locale==="fr"?"Produits":"Productos"}</Link>
+                  <Link prefetch={false} href="/garciloga-talent">Garciloga Talent</Link>
+                  <Link prefetch={false} href="/posiciones">{locale==="en"?"Positions":locale==="pt"?"Cargos":locale==="fr"?"Métiers":"Posiciones"}</Link>
+                  <Link prefetch={false} href="/planes">{locale==="en"?"Plans":locale==="pt"?"Planos":locale==="fr"?"Offres":"Planes"}</Link>
+                </div>
+              </details>
               <OnboardingNavigation userId={userId}/>
               <div className="vivo-mobile-menu-account">
                 <Link prefetch={false} className="vivo-mobile-profile-shortcut" href="/profile" aria-label="Abrir ajustes y mi perfil">
