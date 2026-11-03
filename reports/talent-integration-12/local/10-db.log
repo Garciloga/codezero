@@ -1,0 +1,9 @@
+PASS invite requires hired placement, confirmed identity and active same-tenant membership; recruiter and foreign tenant denied
+PASS explicit self-only consent, current policy, mobility cannot imply learning disclosure
+PASS sequential 30/60/90, CAS conflicts and atomic duplicate rollback; self report separated from canonical observed outcomes
+PASS tenant-scoped vacancy, role changes, promotion, canonical membership update and preserved temporal/profile-version history
+PASS RLS self/authorized owner only; unrelated staff, foreign tenant, outsider, anon and direct RPC/ledger mutations denied
+PASS revocation stops sharing and progression; tenant flag and membership removal fail closed immediately
+PASS no added SECURITY DEFINER and RLS enabled on every extension table
+PASS extension rollback/reapply leaves foundation intact (destructive extension rollback is disposable QA only)
+8 database scenarios passed (disposable baseline stub, no production).
