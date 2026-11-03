@@ -96,6 +96,9 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       <p>Servicio: {a.position_title} · Honorarios: {payment(a.fee_cents,a.currency)} antes de impuestos · Modelo: {a.fee_model}</p>
       <p style={{whiteSpace:'pre-wrap'}}>{a.terms}</p>
       {a.resolved_at&&<p>Respuesta registrada: {new Date(a.resolved_at).toLocaleString('es-MX')}</p>}
+      {a.status==='accepted'&&<p><a href={'/api/talent/empresa/'+encodeURIComponent(organizationId)+
+       '/agreement?requestId='+encodeURIComponent(requestId)+'&agreementId='+encodeURIComponent(a.id)}>
+       Descargar constancia de términos aceptados (TXT)</a></p>}
       {index===0&&a.status==='proposed'&&<form style={{display:'grid',gap:10}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
        event.preventDefault();const f=new FormData(event.currentTarget);
        void post({action:'accept_agreement',agreementId:a.id,termsSha:a.terms_sha,confirmed:f.get('confirmed')==='on'});
