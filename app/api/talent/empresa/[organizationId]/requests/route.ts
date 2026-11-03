@@ -30,7 +30,7 @@ export async function GET(_req:Request,{params}:Context){
  const ctx=await employerAccess(organizationId);
  if(!ctx)return reply({code:'TALENT_FORBIDDEN'},403);
  const {data,error}=await ctx.admin.from('talent_employer_requests')
-  .select('id,position_title,position_key,service_kind,openings,status,created_at,updated_at,quote_terms')
+  .select('id,position_title,position_key,service_kind,openings,status,created_at,updated_at,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model')
   .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
  const requests=data??[],active=requests.filter(x=>['in_progress','shortlist_ready','completed'].includes(x.status));
@@ -70,10 +70,10 @@ export async function POST(req:Request,{params}:Context){
  if(r.action==='accept_quote'){
   if(Object.keys(r).some(k=>!['action','requestId','confirmed'].includes(k))||!uuid(r.requestId)||r.confirmed!==true)
    return reply({code:'TALENT_INVALID_INPUT'},400);
-  const quote=await ctx.admin.from('talent_employer_requests').select('id,quote_terms')
+  const quote=await ctx.admin.from('talent_employer_requests').select('id,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model')
    .eq('id',r.requestId).eq('organization_id',organizationId).eq('status','quoted').maybeSingle();
   if(quote.error)return reply({code:'TALENT_UNAVAILABLE'},503);
-  if(!quote.data?.quote_terms?.trim())return reply({code:'TALENT_INVALID_TRANSITION'},409);
+  if(!quote.data?.quote_terms?.trim()||!quote.data.quoted_fee_cents||!quote.data.quoted_currency||!quote.data.quoted_fee_model)return reply({code:'TALENT_INVALID_TRANSITION'},409);
   const done=await ctx.admin.from('talent_employer_requests').update({
    status:'approved',changed_by:ctx.user.id,updated_at:new Date().toISOString()
   }).eq('id',r.requestId).eq('organization_id',organizationId).eq('status','quoted').select('id').maybeSingle();
