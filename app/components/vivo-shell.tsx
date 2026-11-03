@@ -1,7 +1,9 @@
 "use client";
 import {activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
-import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
+import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,publicTalentRoute,workspaceOrganizationFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
 import WorkspaceSwitcher from "./workspace-switcher";
+import PublicHeader from "./public-header";
+import {useLanguage} from "./localization/provider";
 import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
@@ -73,6 +75,7 @@ export default function VivoShell({
   prismaExperienceActive=false,
   prismaAcademyActive=false,
   growthAdvancedActive=false,
+  talentActive=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -90,15 +93,17 @@ export default function VivoShell({
   prismaExperienceActive?:boolean;
   prismaAcademyActive?:boolean;
   growthAdvancedActive?:boolean;
+  talentActive?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
 }) {
   const path = usePathname();
+  const {locale}=useLanguage();
   const [preferredSpace,setPreferredSpace]=useState<WorkspaceId>('personal');
   // Hooks run before public-page early return; never conditionally read persisted workspace.
   useEffect(()=>{
-    const directOrg=path.startsWith('/teams/')?path.split('/')[2]:undefined;
+    const directOrg=workspaceOrganizationFromRoute(path);
     const activeOrg=organizations.find(o=>o.organization_id===(directOrg??selected))??organizations[0]??null;
     const options=availableWorkspaces({organizationId:activeOrg?.organization_id??null,
       role:activeOrg?.role??null,canViewTeams:Boolean(activeOrg?.can_view_teams),operatorRole:operatorRole??null});
@@ -175,8 +180,7 @@ export default function VivoShell({
     document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
-  // Talent 11 owns its preview header. No changes to home, theme or navigation.
-  if(path==='/talent'||path.startsWith('/talent/'))return <div id="main-content" tabIndex={-1}>{children}</div>;
+  if(publicTalentRoute(path))return <><PublicHeader authenticated={authenticated}/><div id="main-content" tabIndex={-1}>{children}</div></>;
   if (
     publicPaths.some(
       (p) => path === p || (p === "/verify" && path.startsWith("/verify/")),
@@ -185,12 +189,13 @@ export default function VivoShell({
   )
     return (
       <div id="main-content" tabIndex={-1}>
-        {!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
+        {path.startsWith("/talent/")&&<PublicHeader authenticated={authenticated}/>}
+        {!path.startsWith("/talent/")&&!publicHeaderPaths.includes(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
         {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
         <PageMotion>{children}</PageMotion>
       </div>
     );
-  const requested = path.match(/^\/teams\/([0-9a-f-]{36})(?:\/|$)/)?.[1];
+  const requested = workspaceOrganizationFromRoute(path);
   const org =
     organizations.find((o) => o.organization_id === (requested ?? selected)) ??
     organizations[0];
@@ -207,7 +212,7 @@ export default function VivoShell({
     league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
     roleTraining:roleTrainingActive,prisma:prismaActive,
     prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
-    advanced:growthAdvancedActive
+    advanced:growthAdvancedActive,talent:talentActive,locale
   };
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);
