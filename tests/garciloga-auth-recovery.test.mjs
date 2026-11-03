@@ -34,6 +34,15 @@ test("enlace de recuperación exige confirmación humana por POST",()=>{
  assert.match(confirm,/Cache-Control/);
 });
 
+test("la invitación empresarial usa nombre Garciloga y enlace a la suite",()=>{
+ const source=file("lib/company-invitation-delivery.ts");
+ assert.match(source,/Garciloga <acceso@garciloga\\.com>/);
+ assert.match(source,/Garciloga \\| Invitación a tu equipo/);
+ assert.match(source,/https:\\/\\/api\\.resend\\.com\\/emails/);
+ assert.match(source,/Aceptar invitación/);
+ assert.match(source,/CODEZERO_INVITATION_EMAIL/);
+});
+
 test("el inicio de sesión conserva el flujo original mientras se habilita el remitente oficial",()=>{
  const login=file("app/(public)/login/page.tsx");
  assert.match(login,/fetch\("\/api\/auth\/recovery"/);
