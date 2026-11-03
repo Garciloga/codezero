@@ -124,10 +124,10 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
        <input type="hidden" name="requestId" value={r.id}/>
        <label>Próxima etapa<select name="status" required>{options.map(s=><option key={s} value={s}>{labels[s]}</option>)}</select></label>
        {r.status==='requested'&&<>
-        <label>Honorarios propuestos (antes de IVA)<input name="quoteFee" type="number" step="0.01" min="0.01" max="999999999" required/></label>
+        <label>Honorarios propuestos (antes de IVA)<input name="quoteFee" type="number" step="0.01" min="0.01" max="999999999"/></label>
         <label>Moneda<select name="quoteCurrency"><option value="MXN">MXN</option><option value="USD">USD</option></select></label>
         <label>Modelo comercial<select name="quoteFeeModel"><option value="fixed">Monto fijo</option><option value="success">Al contratar</option><option value="retainer">Anticipo / Retainer</option><option value="hybrid">Mixto</option></select></label>
-        <label>Propuesta comercial (necesaria para cotizar)<textarea name="quoteTerms" maxLength={4000} rows={3} required minLength={10} placeholder="Alcance, anticipo, hitos, impuestos que calcula Stripe, condiciones y vigencia"/></label>
+        <label>Propuesta comercial (necesaria para cotizar)<textarea name="quoteTerms" maxLength={4000} rows={3} placeholder="Alcance, anticipo, hitos, impuestos que calcula Stripe, condiciones y vigencia"/></label>
        </>}
        <label>Nota privada del propietario<textarea name="ownerNotes" maxLength={4000} defaultValue={r.owner_notes??''} rows={2}/></label>
        <button className="btn" type="submit">Actualizar solicitud</button>
