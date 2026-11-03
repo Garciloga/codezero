@@ -1,4 +1,5 @@
 import {employerAccess} from '../../../../../../lib/talent/employer-requests';
+import type {createAdminSupabase} from '../../../../../../lib/admin';
 import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
 import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 import {isTrustedBrowserRequest} from '../../../../../../lib/security';
@@ -9,7 +10,7 @@ export const dynamic='force-dynamic';
 type Context={params:Promise<{organizationId:string}>};
 const fail=(code:string,status=400)=>Response.json({code},{status,headers:{'Cache-Control':'private, no-store'}});
 const active=['in_progress','shortlist_ready','completed'];
-async function activeLinks(admin:Awaited<ReturnType<typeof employerAccess>> extends infer T?NonNullable<T>['admin']:never,requestId:string){
+async function activeLinks(admin:ReturnType<typeof createAdminSupabase>,requestId:string){
  const links=await admin.from('talent_employer_candidate_links').select('id,candidate_id')
   .eq('request_id',requestId).eq('consent_status','accepted').not('published_at','is',null).limit(500);
  if(links.error)throw Error('TALENT_UNAVAILABLE');
