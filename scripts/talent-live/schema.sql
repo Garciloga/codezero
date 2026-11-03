@@ -60,7 +60,7 @@ declare a public.talent_live_accounts; crm uuid; begin
  end if;
  select crm_account_id into crm from public.talent_clients where organization_id=p_org and id=a.client_id;
  insert into talent02_private.account_grants values(p_org,crm,a.actor_id,true,true,true) on conflict do nothing;
- insert into public.talent_feature_flags(organization_id,flag,enabled) select p_org,unnest(array['talent.core','talent.pipeline','talent.billing','talent.interviews','talent.assessments','talent.shortlists','talent.offers','talent.placements','talent.candidate_portal','talent.integration']),true on conflict do nothing;
+ insert into public.talent_feature_flags(organization_id,flag,enabled) select p_org,unnest(array['talent.core','talent.pipeline','talent.billing','talent.interviews','talent.assessments','talent.shortlists','talent.offers','talent.placements','talent.candidate_portal','talent.integration','talent.intelligence','talent.outcomes','talent.network']),true on conflict do nothing;
  update public.talent_live_accounts set activated_at=coalesce(activated_at,clock_timestamp()) where organization_id=p_org;
  return true;
 end $$;
