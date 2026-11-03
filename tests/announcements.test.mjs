@@ -41,3 +41,10 @@ test('banners en el layout, sección en Administrar y avisos en la campana',()=>
  assert.match(read('lib/notifications-server.ts'),/rpc\('announcements_for_me'\)\)/);
  assert.match(read('app/components/announcement-banner-list.tsx'),/!a\.mandatory&&<button/);
 });
+test('selector de audiencia: opciones y vista previa solo para el propietario, alcance calculado en la base',()=>{
+ const opts=read('app/api/admin/announcements/options/route.ts'),prev=read('app/api/admin/announcements/preview/route.ts'),picker=read('app/components/announcement-audience-picker.tsx');
+ for(const src of [opts,prev]){assert.match(src,/requireOwner\(user\.id\)/);assert.match(src,/supportSession\(\)/);assert.match(src,/consumeRateLimit/);}
+ assert.match(prev,/rpc\('announcement_audience_count'/);assert.match(opts,/\.eq\('organization_id',org\)/);
+ assert.match(picker,/name="audience_user_ids"/);assert.match(picker,/Llegará a/);
+ assert.match(read('app/admin/communications/page.tsx'),/<AnnouncementAudiencePicker/);
+});

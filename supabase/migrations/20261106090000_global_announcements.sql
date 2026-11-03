@@ -66,11 +66,10 @@ language sql stable security definer set search_path='' as $$
   select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null and p.role='owner')
  and (p_org is null or exists(select 1 from public.organizations o where o.id=p_org and o.active)) $$;
 
--- ¿Debe p_user ver el anuncio (publicado, vigente y dentro de su audiencia)?
-create function public.announcement_visible_to(a public.platform_announcements,p_user uuid) returns boolean
+-- ¿Cae p_user en la audiencia del anuncio? (sin estado ni vigencia; base de la visibilidad y de la vista previa)
+create function codezero_private.announcement_audience_match(a public.platform_announcements,p_user uuid) returns boolean
 language sql stable security definer set search_path='' as $$
- select p_user is not null and (auth.uid() is null or p_user=auth.uid()) and a.status='published' and a.starts_at<=now() and (a.expires_at is null or a.expires_at>now())
- and exists(select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null
+ select exists(select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null
    and (a.organization_id is not null or cardinality(a.audience_roles)=0 or p.role=any(a.audience_roles)))
  and (cardinality(a.audience_user_ids)=0 or p_user=any(a.audience_user_ids))
  and (a.organization_id is null or exists(
@@ -80,6 +79,13 @@ language sql stable security definer set search_path='' as $$
    and (cardinality(a.audience_team_ids)=0 or exists(
      select 1 from public.organization_team_members t where t.organization_id=a.organization_id
      and t.user_id=p_user and t.team_id=any(a.audience_team_ids)))))
+$$;
+
+-- ¿Debe p_user ver el anuncio (publicado, vigente y dentro de su audiencia)?
+create function public.announcement_visible_to(a public.platform_announcements,p_user uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select p_user is not null and (auth.uid() is null or p_user=auth.uid()) and a.status='published' and a.starts_at<=now()
+ and (a.expires_at is null or a.expires_at>now()) and codezero_private.announcement_audience_match(a,p_user)
 $$;
 
 alter table public.platform_announcements enable row level security;
@@ -199,6 +205,18 @@ language sql stable security definer set search_path='' as $$
  order by case a.priority when 'critical' then 0 when 'warning' then 1 else 2 end,a.starts_at desc
  limit 5 $$;
 
+-- Vista previa del alcance: cuántas personas activas recibirían esta audiencia. Solo propietario.
+create function public.announcement_audience_count(p_org uuid,p_roles text[],p_teams uuid[],p_users uuid[]) returns integer
+language plpgsql stable security definer set search_path='' as $$
+declare a public.platform_announcements;
+begin
+ if not public.can_manage_announcements(auth.uid(),p_org) then raise exception 'FORBIDDEN' using errcode='42501'; end if;
+ a.organization_id=p_org;a.audience_roles=coalesce(p_roles,'{}');a.audience_team_ids=coalesce(p_teams,'{}');a.audience_user_ids=coalesce(p_users,'{}');
+ return (select count(*)::int from public.profiles p where p.status='active' and p.deleted_at is null and codezero_private.announcement_audience_match(a,p.id));
+end $$;
+
+revoke all on function public.announcement_audience_count(uuid,text[],uuid[],uuid[]),codezero_private.announcement_audience_match(public.platform_announcements,uuid) from public,anon,authenticated;
+grant execute on function public.announcement_audience_count(uuid,text[],uuid[],uuid[]) to authenticated;
 revoke all on function public.can_manage_announcements(uuid,uuid),public.announcement_visible_to(public.platform_announcements,uuid),
  public.announcement_save(uuid,jsonb,integer),public.announcement_set_status(uuid,text),public.announcement_dismiss(uuid),
  public.announcements_for_me(),codezero_private.announcement_snapshot(public.platform_announcements) from public,anon;

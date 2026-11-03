@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import LocalizedContent from '../../components/localization/server';
+import AnnouncementAudiencePicker from '../../components/announcement-audience-picker';
 import {createServerSupabase} from '../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../lib/admin';
-import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ROLES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
+import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
 type Search={edit?:string;saved?:string;error?:string};
 const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.'};
 const STATUS_BUTTON:Record<string,string>={published:'Publicar',inactive:'Desactivar',cancelled:'Cancelar definitivamente'};
@@ -43,15 +44,7 @@ try{await requireOwner(user.id);}catch{redirect('/admin');}
     </div>
     <label>Título<input name="title" required minLength={3} maxLength={140} defaultValue={e?.title}/></label>
     <label>Mensaje<textarea name="body" required minLength={3} maxLength={2000} rows={4} defaultValue={e?.body}/></label>
-    <fieldset><legend>Audiencia</legend>
-     <label><input type="radio" name="scope" value="global" defaultChecked={!e?.organization_id}/> Todos los usuarios de Garciloga</label>
-     <label><input type="radio" name="scope" value="organization" defaultChecked={Boolean(e?.organization_id)}/> Una empresa</label>
-     <label>Empresa<select name="organization_id" defaultValue={e?.organization_id??''}><option value="">— Selecciona —</option>{(orgs??[]).map(o=><option key={o.id} value={o.id} translate="no">{o.name}</option>)}</select></label>
-     <p className="muted">Filtros opcionales; si eliges varios, la persona debe cumplir todos.</p>
-     <div role="group" aria-label="Roles">{Object.entries(ANNOUNCEMENT_ROLES).map(([k,v])=><label key={k} style={{marginRight:12}}><input type="checkbox" name="audience_roles" value={k} defaultChecked={e?.audience_roles.includes(k)}/> {v}</label>)}</div>
-     <label>Grupos (ID de equipo, separados por coma; solo con empresa)<input name="audience_team_ids" defaultValue={e?.audience_team_ids.join(', ')}/></label>
-     <label>Usuarios (ID de usuario, separados por coma)<input name="audience_user_ids" defaultValue={e?.audience_user_ids.join(', ')}/></label>
-    </fieldset>
+    <AnnouncementAudiencePicker key={e?.id??'new'} orgs={(orgs??[]) as {id:string;name:string}[]} initial={e?{organization_id:e.organization_id,audience_roles:e.audience_roles,audience_team_ids:e.audience_team_ids,audience_user_ids:e.audience_user_ids}:null}/>
     <div className="grid grid2">
      <label>Inicio (hora Centro de México)<input type="datetime-local" name="starts_at" defaultValue={local(e?.starts_at??null)}/></label>
      <label>Expiración (opcional)<input type="datetime-local" name="expires_at" defaultValue={local(e?.expires_at??null)}/></label>

@@ -124,4 +124,12 @@ assert.ok(!(await mine(managerA)).includes('Empresa A'));
 await db.query(`update organizations set active=false where id=$1`,[orgA]);
 await assert.rejects(()=>save(owner,{...base,organization_id:orgA}),/FORBIDDEN/);
 console.log('PASS inactive membership/company loses visibility; inactive company cannot be targeted');
+// Vista previa del alcance: misma regla que la visibilidad; solo propietario.
+await db.query(`update organization_memberships set active=true where user_id=$1`,[managerA]);await db.query(`update organizations set active=true where id=$1`,[orgA]);
+const count=(uid,org,roles=[],teams=[],users=[])=>as(uid,`select announcement_audience_count($1,$2,$3,$4) n`,[org,roles,teams,users]).then(r=>r[0].n);
+assert.equal(await count(owner,null),9);assert.equal(await count(owner,null,['admin']),2);assert.equal(await count(owner,null,[],[],[learnerB]),1);
+assert.equal(await count(owner,orgA),3);assert.equal(await count(owner,orgA,['manager']),1);assert.equal(await count(owner,orgA,[],[teamA]),1);assert.equal(await count(owner,orgA,[],[],[learnerB]),0);
+await assert.rejects(()=>count(orgAdminA,orgA),/FORBIDDEN/);await assert.rejects(()=>count(staff,null),/FORBIDDEN/);
+await assert.rejects(()=>as(owner,`select codezero_private.announcement_audience_match(null::platform_announcements,$1)`,[owner]));
+console.log('PASS audience preview counts match visibility rules; owner only');
 console.log('ANNOUNCEMENTS_DB_CHECK OK');
