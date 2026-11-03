@@ -9,7 +9,7 @@ export const metadata={title:'Talent para empresas · Garciloga',robots:{index:f
 export default async function EnterpriseOrganizations(){
  if(!operationsEnabled())notFound();
  const {data:{user}}=await getServerUser();
- if(!user)return <main className="wrap"><h1>Talent para empresas</h1><p>Accede con tu cuenta empresarial para buscar por especialidad.</p><Link href="/login?next=%2Ftalent%2Fempresa">Iniciar sesión</Link></main>;
+ if(!user)return <main className="wrap"><h1>Talent para empresas</h1><p>Accede con tu empresa para solicitar un servicio de headhunting gestionado por Garciloga.</p><Link href="/login?next=%2Ftalent%2Fempresa">Iniciar sesión</Link></main>;
  const db=await createServerSupabase();
  const memberships=await db.from('organization_memberships').select('organization_id').eq('user_id',user.id).eq('active',true).limit(100);
  if(memberships.error)throw Error('TALENT_UNAVAILABLE');
@@ -19,8 +19,8 @@ export default async function EnterpriseOrganizations(){
  }))).filter((id):id is string=>!!id);
  const companies=allowed.length?await db.from('organizations').select('id,name').in('id',allowed):{data:[],error:null};
  if(companies.error)throw Error('TALENT_UNAVAILABLE');
- return <main className="wrap"><h1>Garciloga Talent · Empresas</h1><p>Busca talento por los puestos oficiales de Garciloga y solicita evaluación o presentación privada. No hay bolsa de trabajo ni postulaciones abiertas.</p>
+ return <main className="wrap"><h1>Garciloga Talent · Empresas</h1><p>Selecciona un puesto del catálogo y solicita una cotización. Garciloga realiza personalmente el headhunting, filtros, entrevistas, evaluación y presentación. No hay bolsa de trabajo ni directorio de candidatos para clientes.</p>
  <section className="card"><h2>Selecciona tu empresa</h2>
- {companies.data?.length?<ul>{companies.data.map(c=><li key={c.id}><Link prefetch={false} href={'/talent/empresa/'+c.id}>{c.name} · Explorar especialidades</Link></li>)}</ul>:<p>Tu cuenta no tiene un espacio empresarial Talent habilitado. Contacta a la administración de Garciloga.</p>}
+ {companies.data?.length?<ul>{companies.data.map(c=><li key={c.id}><Link prefetch={false} href={'/talent/empresa/'+c.id}>{c.name} · Solicitar headhunting</Link></li>)}</ul>:<p>Tu cuenta no tiene un espacio empresarial Talent habilitado. Contacta a la administración de Garciloga.</p>}
  </section></main>;
 }
