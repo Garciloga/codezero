@@ -10,7 +10,7 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const reply=(data:unknown,status=200)=>Response.json(data,{status,headers});
-const tokenOk=(v:unknown)=>typeof v==='string'&&/^[A-Za-z0-9_-]{32}$/.test(v);
+const tokenOk=(v:unknown):v is string=>typeof v==='string'&&/^[A-Za-z0-9_-]{32}$/.test(v);
 const digest=(value:string)=>createHash('sha256').update(value).digest('hex');
 async function verified(token:string){
  const {data:{user}}=await getServerUser();
