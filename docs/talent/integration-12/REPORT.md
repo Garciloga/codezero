@@ -70,6 +70,8 @@ Consultar `evidence.json`, logs y resultados en `reports/talent-integration-12/`
 
 El build inicial falló por catálogos de localización ausentes; se generaron con el script existente. Un intento posterior agotó memoria del worker; el build final pasó con heap 4096 MB. El smoke inicial tuvo 8/9 PASS por Origin local de simulaciones; el arnés usa localhost canónico y la repetición completa pasó 9/9. Logs y fuente exacta en evidence.json y source-sha256.json. No se relajó la validación de Origin ni se omitieron comprobaciones de tipos.
 
+CI remota de esta PR: [run 41612336578](https://github.com/Garciloga/codezero/actions/runs/41612336578), corte `f9f1f770`. Los jobs `composed-qa` e `inventory-contract` finalizaron en failure con **0 pasos**, sin runner asignado. Ejecución remota BLOCKED; no es una repetición de los PASS locales. El conector no permite consultar las anotaciones de ese job, por lo que no se atribuye una causa oficial nueva. Recibo: `integration-ci-observed.json`.
+
 ## Seguridad y bloqueos críticos
 
 1. **Corregido y probado localmente:** NULL de versión en RPC; kill switch core; gate ausente en sourcing. El contrato hardening sigue pendiente de certificación sobre el baseline real.

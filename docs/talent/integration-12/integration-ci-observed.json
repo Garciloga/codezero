@@ -1,0 +1,62 @@
+{
+  "observedSha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
+  "run": 41612336578,
+  "execution": "BLOCKED",
+  "jobs": [
+    {
+      "id": 125837077159,
+      "run_id": 41612336578,
+      "workflow_name": "Talent 12 inventory and contract checks",
+      "head_branch": "review/garciloga-talent-12",
+      "run_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41612336578",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU-Jys88AAAAdTHlqpw",
+      "head_sha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
+      "url": "https://api.github.com/repos/Garciloga/codezero/actions/jobs/125837077159",
+      "html_url": "https://github.com/Garciloga/codezero/actions/runs/41612336578/job/125837077159",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-03T09:36:06Z",
+      "started_at": "2026-11-03T09:36:06Z",
+      "completed_at": "2026-11-03T09:36:08Z",
+      "name": "composed-qa",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Garciloga/codezero/check-runs/125837077159",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    },
+    {
+      "id": 125837077651,
+      "run_id": 41612336578,
+      "workflow_name": "Talent 12 inventory and contract checks",
+      "head_branch": "review/garciloga-talent-12",
+      "run_url": "https://api.github.com/repos/Garciloga/codezero/actions/runs/41612336578",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOU-Jys88AAAAdTHlskw",
+      "head_sha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
+      "url": "https://api.github.com/repos/Garciloga/codezero/actions/jobs/125837077651",
+      "html_url": "https://github.com/Garciloga/codezero/actions/runs/41612336578/job/125837077651",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-11-03T09:36:06Z",
+      "started_at": "2026-11-03T09:36:06Z",
+      "completed_at": "2026-11-03T09:36:08Z",
+      "name": "inventory-contract",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/Garciloga/codezero/check-runs/125837077651",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 0,
+      "runner_name": "",
+      "runner_group_id": 0,
+      "runner_group_name": ""
+    }
+  ],
+  "annotationAvailability": "GitHub connector rejected annotations endpoint; no new official reason asserted."
+}

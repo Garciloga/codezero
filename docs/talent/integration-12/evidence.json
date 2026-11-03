@@ -111,5 +111,15 @@
     "No remote schema/flag/role writes. QA foundation absent, read-only catalog inspection.",
     "No Stripe account accessed, no charges/products/prices created, no production migrations, no deploy or merge to main.",
     "Browser suites ran on cd829590; subsequent app change only adds early requireTalent denial, covered by final local suites and real Next smoke on 99fbe9d8. Full source/harness fingerprint recorded."
-  ]
+  ],
+  "remoteCI": {
+    "observedSha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
+    "run": 41612336578,
+    "githubConclusion": "failure",
+    "execution": "BLOCKED",
+    "jobs": 2,
+    "executedSteps": 0,
+    "artifact": "docs/talent/integration-12/integration-ci-observed.json",
+    "note": "No job step ran. The connector cannot read annotations; do not assert a new official failure reason."
+  }
 }
