@@ -1171,13 +1171,23 @@
       "pr": 465,
       "front": "07",
       "selected": false,
-      "reason": "Alternativa con colocaciones; se selecciona 468 que reutiliza 05/06 y evita doble comité/evidence store."
+      "reason": "Alternativa con colocaciones; se selecciona 468 que reutiliza 05/06 y evita doble comité/evidence store.",
+      "branch": "feature/talent-07-hiring-placements",
+      "sha": "71b688c742d657b4efab7e4507d101d3e54c3fd7",
+      "base": "ccr-18ea941f-7a6j0j",
+      "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
+      "url": "https://github.com/Garciloga/codezero/pull/465"
     },
     {
       "pr": 464,
       "front": "08",
       "selected": false,
-      "reason": "Entrega parcial paralela; se selecciona 467 con persistencia, RLS y consola financiera."
+      "reason": "Entrega parcial paralela; se selecciona 467 con persistencia, RLS y consola financiera.",
+      "branch": "feature/talent-08-finance-placements",
+      "sha": "d7d443ce9f57fe322871c9466601d38a7c3849f0",
+      "base": "integration/garciloga-talent",
+      "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
+      "url": "https://github.com/Garciloga/codezero/pull/464"
     }
   ]
 }

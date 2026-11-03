@@ -1,0 +1,16 @@
+{
+  "api": {
+    "runtime": "Next.js 16.4.3 / actual route handler",
+    "globalFlag": "off",
+    "status": "PASS",
+    "httpStatus": 404,
+    "response": { "error": "TALENT_DISABLED" }
+  },
+  "fullPage": {
+    "status": "BLOCKED",
+    "httpStatus": 500,
+    "boundary": "Existing root layout creates Supabase server client without configured project URL/publishable key",
+    "priorSetup": "Generated existing localization sections using scripts/localization-sections.mjs",
+    "fullStackE2E": "NOT CERTIFIED; needs validated QA baseline, approved schema and actual Auth/Storage runtime"
+  }
+}

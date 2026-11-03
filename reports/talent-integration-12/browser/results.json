@@ -1,0 +1,66 @@
+{
+  "scope": "local-fixtures-only",
+  "certified": false,
+  "results": [
+    {
+      "id": "02-browser",
+      "command": "node --experimental-strip-types scripts/talent-02/browser-check.mjs",
+      "startedAt": "2026-11-03T09:20:17.102Z",
+      "finishedAt": "2026-11-03T09:20:37.030Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/02-browser.log"
+    },
+    {
+      "id": "04-browser",
+      "command": "node --experimental-strip-types scripts/talent-candidate-browser-check.mjs",
+      "startedAt": "2026-11-03T09:20:37.032Z",
+      "finishedAt": "2026-11-03T09:20:48.490Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/04-browser.log"
+    },
+    {
+      "id": "05-browser",
+      "command": "node --experimental-strip-types scripts/talent-05/browser-check.mjs",
+      "startedAt": "2026-11-03T09:20:48.490Z",
+      "finishedAt": "2026-11-03T09:20:56.478Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/05-browser.log"
+    },
+    {
+      "id": "06-browser",
+      "command": "node --experimental-strip-types scripts/talent-simulations-browser.mjs",
+      "startedAt": "2026-11-03T09:20:56.478Z",
+      "finishedAt": "2026-11-03T09:21:18.072Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/06-browser.log"
+    },
+    {
+      "id": "07-browser",
+      "command": "node --experimental-strip-types scripts/talent-07/browser-check.mjs",
+      "startedAt": "2026-11-03T09:21:18.072Z",
+      "finishedAt": "2026-11-03T09:21:32.728Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/07-browser.log"
+    },
+    {
+      "id": "09-browser",
+      "command": "node --experimental-strip-types scripts/talent-09/browser-check.mjs",
+      "startedAt": "2026-11-03T09:21:32.728Z",
+      "finishedAt": "2026-11-03T09:21:40.145Z",
+      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
+      "status": "PASS",
+      "exitCode": 0,
+      "artifact": "reports/talent-integration-12/browser/09-browser.log"
+    }
+  ]
+}

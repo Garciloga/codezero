@@ -1,0 +1,409 @@
+{
+  "status": "PASS",
+  "scope": "PGlite with minimal baseline stub",
+  "certified": false,
+  "results": [
+    {
+      "file": "scripts/talent-02/schema.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "docs/talent/schema-proposals/candidate-portal.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "scripts/talent-05/schema.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "scripts/talent-07/schema.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "supabase/migrations/20261105090100_talent_recruitment_finance.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "scripts/talent-09/schema.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "docs/talent/sql/posthire-proposal.sql",
+      "status": "PASS"
+    },
+    {
+      "file": "supabase/migrations/20261105120000_talent_network.sql",
+      "status": "PASS"
+    }
+  ],
+  "tables": [
+    {
+      "schema": "public",
+      "name": "talent02_audit",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent02_brief_versions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent02_briefs",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_committee",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_documents",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_exports",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_revisions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_rubrics",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent05_runs",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_accepted_outbox",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_decisions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_offer_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_offer_terms",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_presentations",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent07_room_access",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_applications",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_assessments",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_billing_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_documents",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_messages",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_preferences",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_privacy_requests",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_profiles",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_submissions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_tasks",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidate_vacancies",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_candidates",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_clients",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_consents",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_development_bridges",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_development_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_development_reviews",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_evidence",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_feature_flags",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_audit",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_customers",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_fiscal",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_invoices",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_leases",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_projects",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_receipts",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_requests",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_subscriptions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_finance_usage",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_intelligence_exports",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_intelligence_scenarios",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_interviews",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_audit_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_candidates",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_outreach_tasks",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_partners",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_sources",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_network_suppression",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_offers",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_outcomes",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_pipeline_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_placements",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_shortlist_items",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_shortlists",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_subscriptions",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_vacancies",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_vacancy_members",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent_warranties",
+      "rls": true
+    },
+    {
+      "schema": "talent_private",
+      "name": "candidate_links",
+      "rls": true
+    },
+    {
+      "schema": "talent_private",
+      "name": "member_roles",
+      "rls": true
+    }
+  ],
+  "views": [
+    {
+      "relname": "talent02_candidate_scope",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "relname": "talent02_crm_accounts",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "relname": "talent02_crm_contacts",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "relname": "talent02_permissions",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "relname": "talent07_consent_state",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    },
+    {
+      "relname": "talent_consent_state",
+      "reloptions": [
+        "security_invoker=true"
+      ]
+    }
+  ]
+}
