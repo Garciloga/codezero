@@ -11,10 +11,11 @@ const BASIS_LABELS:Record<string,string>={consent:'Consentimiento',pre_contract:
 export default async function TalentSourcingPage({searchParams}:{searchParams:Promise<{result?:string;skills?:string;mode?:string;invite?:string}>}){
  const staff=await operationsStaff();if(!staff)notFound();
  const {result,skills,mode,invite}=await searchParams,admin=createAdminSupabase();
- const [pool,sources,tasks]=await Promise.all([loadCandidates(admin),
+ const [pool,sources,tasks,partners]=await Promise.all([loadCandidates(admin),
   admin.from('talent_sources').select('*').order('created_at',{ascending:false}).limit(200),
-  admin.from('talent_outreach_tasks').select('*').eq('status','pending').order('due_at').limit(200)]);
- if(sources.error||tasks.error)throw Error('TALENT_DATA_UNAVAILABLE');
+  admin.from('talent_outreach_tasks').select('*').eq('status','pending').order('due_at').limit(200),
+  admin.from('talent_partners').select('id,name,scopes,allowed_skills,active,expires_at').order('created_at',{ascending:false}).limit(100)]);
+ if(sources.error||tasks.error||partners.error)throw Error('TALENT_DATA_UNAVAILABLE');
  const wanted=(skills??'').split(',').map(s=>s.trim()).filter(Boolean).slice(0,10);
  const valid=wanted.length?validateQuery({skills:wanted}):null;
  const hits=valid?.ok?(mode==='radar'?passiveRadar(pool,wanted):mode==='rediscovery'?rediscover(pool,wanted):searchTalent(pool,{skills:wanted,match:'any'})):[];
@@ -27,7 +28,7 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
   <p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link></p>
   <p className="muted">Prospección humana con base legal y consentimiento. Sin scraping, sin contacto automático a terceros y sin reutilizar CV o assessment sin consentimiento específico. Toda búsqueda y cambio queda auditado.</p>
   {result&&<p role="status" aria-live="polite">{result==='saved'?'Cambios guardados.':result.startsWith('imported_')?(([c,m,r,s])=>`Importación verificada: ${c} nuevos, ${m} fusionados por contacto consentido, ${r} rechazados, ${s} en lista de supresión.`)(result.split('_').slice(1)):result==='four_eyes'?'La fuente debe aprobarla otra persona del equipo.':result==='invited'?'Invitación creada. Envíala tú mismo; no se envía automáticamente.':result.startsWith('blocked_')?'Acción bloqueada: no hay consentimiento vigente o el estado no lo permite.':'Revisa los datos o tus permisos.'}</p>}
-  {invite&&<p className="card" role="note">Enlace de invitación (válido 14 días): <code style={{overflowWrap:'anywhere'}}>/talento/invitacion?token={invite}</code></p>}
+  {invite&&<p className="card" role="note">Enlace de invitación (válido 14 días): <code style={{overflowWrap:'anywhere'}}>{'/talento/invitacion?token='+encodeURIComponent(invite)}</code></p>}
   <section style={grid} aria-label="Indicadores">
    <div className="card"><span className="muted">Personas en la red</span><div className="stat">{pool.length}</div></div>
    <div className="card"><span className="muted">Recordatorios vencidos</span><div className="stat">{reminders.length}</div></div>
@@ -75,6 +76,18 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
     <label>Vigencia hasta<input type="date" name="expires_at" required/></label>
     <small id="origin-help" className="muted">No se aceptan listas obtenidas por scraping, compradas o extraídas automáticamente.</small>
     <button className="btn">Registrar fuente</button>
+   </form>
+  </section>
+  <section className="card" aria-labelledby="partner-h"><h2 id="partner-h">Talent Partner Network</h2>
+   <p className="muted">Cada partner solo ve identificador y skills permitidas de personas que aceptaron compartirse, mientras su acuerdo esté vigente.</p>
+   <ul>{(partners.data??[]).map(p=><li key={p.id}><strong translate="no">{p.name}</strong> · {(p.scopes as string[]).map(s=>PURPOSE_LABELS[s as keyof typeof PURPOSE_LABELS]??s).join(', ')} · skills: <span style={{overflowWrap:'anywhere'}}>{(p.allowed_skills as string[]).join(', ')}</span> · vence {String(p.expires_at).slice(0,10)} · <span className="pill">{p.active&&Date.parse(p.expires_at)>Date.now()?'Activo':'Inactivo'}</span>
+    {p.active&&<form action="/api/admin/talent/sourcing" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="deactivate_partner"/><input type="hidden" name="partner_id" value={p.id}/> <button className="btn secondary" aria-label={`Desactivar partner ${p.name}`}>Desactivar</button></form>}</li>)}</ul>
+   <form action="/api/admin/talent/sourcing" method="post" style={grid}><input type="hidden" name="action" value="create_partner"/>
+    <label>Nombre<input name="name" required minLength={2} maxLength={160}/></label>
+    <label>Skills permitidas (coma)<input name="allowed_skills" required maxLength={600}/></label>
+    <label>Vigencia hasta (máx. 2 años)<input type="date" name="expires_at" required/></label>
+    <fieldset><legend>Finalidades</legend>{PURPOSES.map(p=><label key={p} style={{display:'block'}}><input type="checkbox" name="scopes" value={p} defaultChecked={p==='share_with_partner'}/> {PURPOSE_LABELS[p]}</label>)}</fieldset>
+    <button className="btn">Alta de partner</button>
    </form>
   </section>
   <section className="card" aria-labelledby="imp-h"><h2 id="imp-h">Importación verificada</h2>

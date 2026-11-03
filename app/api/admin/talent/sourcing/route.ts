@@ -1,12 +1,12 @@
 import {NextResponse} from 'next/server';
-import {randomBytes,createHash,randomUUID} from 'node:crypto';
+import {randomBytes,randomUUID} from 'node:crypto';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
 import {operationsStaff} from '../../../../../lib/operations-server';
-import {validateSource,verifyImport,parseCsv,planOutreach,inviteToApply,withdrawConsent,PURPOSES,type AuthorizedSource,type Candidate,type Purpose} from '../../../../../lib/talent/network/index.ts';
+import {validateSource,verifyImport,parseCsv,planOutreach,inviteToApply,withdrawConsent,invitationHash,normalizeSkills,PURPOSES,type AuthorizedSource,type Candidate,type Purpose} from '../../../../../lib/talent/network/index.ts';
 import {recordTalentAudit,loadCandidates} from '../../../../../lib/talent/network/server.ts';
 /** TALENT-03: acciones de staff. Ninguna acción contacta a nadie automáticamente. */
 export async function POST(req:Request){
@@ -43,6 +43,17 @@ export async function POST(req:Request){
   await audit('import',id,{received:report.received,created:report.created.length,merged:report.merged.length,rejected:report.rejected.length,suppressed:report.suppressed,stripped:report.stripped_fields.join(',')});
   return back(`imported_${report.created.length}_${report.merged.length}_${report.rejected.length}_${report.suppressed}`);
  }
+ if(action==='create_partner'){
+  const name=text('name').trim(),scopes=form.getAll('scopes').map(String),skills=normalizeSkills(text('allowed_skills')),exp=Date.parse(text('expires_at'));
+  if(name.length<2||name.length>160||!scopes.length||scopes.some(s=>!PURPOSES.includes(s as Purpose))||!skills.length||Number.isNaN(exp)||exp<=Date.now()||exp>Date.now()+730*86400000)return back('invalid');
+  const r=await admin.from('talent_partners').insert({name,scopes,allowed_skills:skills,expires_at:new Date(exp).toISOString(),active:true}).select('id').single();
+  if(r.error)return back('failed');await audit('partner_created',r.data.id,{scopes:scopes.join(','),skills:skills.join(',')});return back('saved');
+ }
+ if(action==='deactivate_partner'){
+  const id=text('partner_id');if(!isUuid(id))return back('invalid');
+  const r=await admin.from('talent_partners').update({active:false}).eq('id',id);if(r.error)return back('failed');
+  await audit('partner_deactivated',id);return back('saved');
+ }
  const cid=text('candidate_id');if(!isUuid(cid))return back('invalid');
  const row=await admin.from('talent_candidates').select('*').eq('id',cid).single();if(row.error)return back('failed');
  const c=row.data as Candidate;
@@ -68,7 +79,7 @@ export async function POST(req:Request){
  if(action==='invite'){
   const token=randomBytes(24).toString('base64url');
   let inv;try{inv=inviteToApply(c,token);}catch(e){return back('blocked_'+(e as Error).message.toLowerCase());}
-  const r=await admin.from('talent_candidates').update({status:'invited',invitation_token_hash:createHash('sha256').update(token).digest('hex'),invitation_expires_at:inv.invitation.expires_at}).eq('id',cid);
+  const r=await admin.from('talent_candidates').update({status:'invited',invitation_token_hash:invitationHash(token),invitation_expires_at:inv.invitation.expires_at}).eq('id',cid);
   if(r.error)return back('failed');
   await audit('invited',cid);
   // El enlace se muestra al reclutador para enviarlo manualmente; nada se envía automáticamente.
