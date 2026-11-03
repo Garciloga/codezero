@@ -23,9 +23,10 @@ export async function GET(req:Request){
  ]);
  if(caseRow.error||link.error)return fail('TALENT_UNAVAILABLE',503);
  if(!caseRow.data||!link.data)return fail('TALENT_NOT_FOUND',404);
- if(!['in_progress','shortlist_ready'].includes(caseRow.data.status)||link.data.consent_status!=='accepted'||!link.data.consented_by)
+ const caseInfo=caseRow.data;
+ if(!['in_progress','shortlist_ready'].includes(caseInfo.status)||link.data.consent_status!=='accepted'||!link.data.consented_by)
   return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
- const org=caseRow.data.organization_id,normalize=(s:string)=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
+ const org=caseInfo.organization_id,normalize=(s:string)=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
  const profile=await admin.from('talent_candidate_profiles').select('candidate_id')
   .eq('organization_id',org).eq('user_id',link.data.consented_by).maybeSingle();
  if(profile.error)return fail('TALENT_UNAVAILABLE',503);
@@ -37,7 +38,7 @@ export async function GET(req:Request){
  if(!vacancies.length)return Response.json({options:[]},{headers:{'Cache-Control':'private, no-store'}});
  const vac=await admin.from('talent_vacancies').select('id,title').eq('organization_id',org).in('id',vacancies);
  if(vac.error)return fail('TALENT_UNAVAILABLE',503);
- const matches=new Set((vac.data??[]).filter(x=>normalize(x.title)===normalize(caseRow.data.position_title)).map(x=>x.id));
+ const matches=new Set((vac.data??[]).filter(x=>normalize(x.title)===normalize(caseInfo.position_title)).map(x=>x.id));
  const appIds=(applications.data??[]).filter(a=>matches.has(a.vacancy_id)).map(x=>x.id);
  if(!appIds.length)return Response.json({options:[],note:'No hay una aplicación de la misma posición en Talent.'},{headers:{'Cache-Control':'private, no-store'}});
  const options:{source:'talent05'|'talent06'|'talent_interview';kind:'assessment'|'roleplay'|'interview';sourceId:string;applicationId:string;label:string}[]=[];
@@ -60,7 +61,7 @@ export async function GET(req:Request){
   const checkedRubrics=rubrics.length?await admin.from('talent05_rubrics').select('id,program')
    .eq('organization_id',org).in('id',rubrics):{data:[],error:null};
   if(checkedRubrics.error)return fail('TALENT_UNAVAILABLE',503);
-  const validRubric=new Set((checkedRubrics.data??[]).filter(x=>x.program===caseRow.data.position_key).map(x=>x.id));
+  const validRubric=new Set((checkedRubrics.data??[]).filter(x=>x.program===caseInfo.position_key).map(x=>x.id));
   const validRuns=(runs.data??[]).filter(x=>validRubric.has(x.rubric_id));
   if(validRuns.length){
    const rev=await admin.from('talent05_revisions').select('id,run_id,review')
