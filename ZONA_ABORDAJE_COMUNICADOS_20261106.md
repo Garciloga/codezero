@@ -49,5 +49,18 @@ Haz un despliegue manual de `main` a producción en Vercel.
 - E2E en navegador: NOT RUN (advisory).
 
 ## Pendiente aparte
-- **QA (`garciloga-qa`)** tiene una tabla `platform_announcements` anterior, con otras columnas, vacía y sin migración registrada. La migración fallará ahí hasta que se decida si se borra esa tabla.
+- **QA (`garciloga-qa`, ref `lfbviwinvgcydgcpfezp`) · limpieza aprobada por el propietario, pendiente de ejecutar.** Ahí queda un sistema de anuncios anterior: `platform_announcements`, `announcement_history` y `announcement_receipts` (las 3 vacías al 2026-11-03) más la función `audit_announcement`. No tiene migración registrada y bloquea la migración nueva. Para limpiarlo, ejecuta en el SQL Editor de QA:
+  ```sql
+  begin;
+  do $$ begin
+   if (select count(*) from public.platform_announcements)+(select count(*) from public.announcement_history)+(select count(*) from public.announcement_receipts)>0
+   then raise exception 'NOT_EMPTY: revisar antes de borrar'; end if;
+  end $$;
+  drop table public.announcement_receipts;
+  drop table public.announcement_history;
+  drop table public.platform_announcements;
+  drop function public.audit_announcement();
+  commit;
+  ```
+  Después aplica `20261106090000_global_announcements.sql` en QA y corre la verificación del paso 2.
 - En producción tampoco están aplicadas las migraciones del repo del 4 y 5 de noviembre (`owner_vendor_budgets`, `talent_*`). Comunicados no depende de ellas.
