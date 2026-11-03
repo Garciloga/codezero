@@ -25,6 +25,7 @@ on:
       - 'supabase/manual/20261103_talent_employer_stripe_tax_qa.sql'
       - 'supabase/manual/20261103_talent_employer_test_invoice_webhook_rpc.sql'
       - 'tests/talent-employer-qa/**'
+      - 'scripts/qa/talent-employer-e2e-bootstrap.mjs'
       - 'playwright.talent-employer.config.mjs'
       - '.github/workflows/talent-employer-qa.yml'
       - 'package.json'
@@ -72,11 +73,29 @@ jobs:
           TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
           TALENT_EMPLOYER_E2E_ORG_ID: ${{ vars.TALENT_EMPLOYER_E2E_ORG_ID }}
           TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
+          TALENT_EMPLOYER_E2E_AUTO_FIXTURES: ${{ vars.TALENT_EMPLOYER_E2E_AUTO_FIXTURES }}
         run: |
-          if [ "$TALENT_EMPLOYER_QA_APPROVED" != "1" ] || [ -z "$TALENT_EMPLOYER_QA_BASE_URL" ] || [ -z "$TALENT_EMPLOYER_E2E_ORG_ID" ] || [ -z "$TALENT_EMPLOYER_E2E_CANDIDATE_ID" ]; then
-            echo "::error::BLOCKED: isolated QA E2E target and fixtures are not configured"
+          if [ "$TALENT_EMPLOYER_QA_APPROVED" != "1" ] || [ -z "$TALENT_EMPLOYER_QA_BASE_URL" ]; then
+            echo "::error::BLOCKED: isolated QA E2E target not approved"
             exit 1
           fi
+          if [ "$TALENT_EMPLOYER_E2E_AUTO_FIXTURES" != "1" ] && { [ -z "$TALENT_EMPLOYER_E2E_ORG_ID" ] || [ -z "$TALENT_EMPLOYER_E2E_CANDIDATE_ID" ]; }; then
+            echo "::error::BLOCKED: manual E2E fixtures missing; configure synthetic auto-fixtures instead"
+            exit 1
+          fi
+      - name: Provision synthetic isolated QA E2E fixtures
+        if: vars.TALENT_EMPLOYER_E2E_AUTO_FIXTURES == '1'
+        env:
+          TALENT_EMPLOYER_E2E_AUTO_FIXTURES: '1'
+          TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
+          TALENT_EMPLOYER_QA_BASE_URL: ${{ vars.TALENT_EMPLOYER_QA_BASE_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
+          CODEZERO_SANDBOX_PROJECT_REF: lfbviwinvgcydgcpfezp
+          CODEZERO_ENVIRONMENT: sandbox
+          SUPABASE_SECRET_KEY: ${{ secrets.TALENT_EMPLOYER_QA_SUPABASE_SECRET_KEY }}
+          TALENT_CONTACT_PEPPER: ${{ secrets.TALENT_EMPLOYER_QA_CONTACT_PEPPER }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.TALENT_EMPLOYER_QA_VERCEL_BYPASS }}
+        run: node scripts/qa/talent-employer-e2e-bootstrap.mjs
       - name: Run full authenticated privacy and commercial E2E
         env:
           TALENT_EMPLOYER_QA_APPROVED: ${{ vars.TALENT_EMPLOYER_QA_APPROVED }}
@@ -89,6 +108,7 @@ jobs:
           TALENT_EMPLOYER_E2E_CANDIDATE_STATE: ${{ secrets.TALENT_EMPLOYER_E2E_CANDIDATE_STATE }}
           TALENT_EMPLOYER_E2E_CANDIDATE_ID: ${{ vars.TALENT_EMPLOYER_E2E_CANDIDATE_ID }}
           TALENT_EMPLOYER_E2E_STRIPE_QA: ${{ vars.TALENT_EMPLOYER_E2E_STRIPE_QA }}
+          TALENT_EMPLOYER_EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           TALENT_EMPLOYER_E2E_ACCEPTED_BILLING_REQUEST_ID: ${{ vars.TALENT_EMPLOYER_E2E_ACCEPTED_BILLING_REQUEST_ID }}
           TALENT_EMPLOYER_E2E_BILLING_EMAIL: ${{ secrets.TALENT_EMPLOYER_E2E_BILLING_EMAIL }}
           TALENT_EMPLOYER_E2E_BILLING_LINE1: ${{ vars.TALENT_EMPLOYER_E2E_BILLING_LINE1 }}
