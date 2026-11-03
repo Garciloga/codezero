@@ -30,7 +30,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const talentOn=talentOperationsEnabled(),financeOn=isOwner&&financeEnabled();
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()),month=today.slice(0,7);
  const [y,m]=month.split('-').map(Number),monthEnd=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
- const [accounts,alerts,companies,activities,contracts,subs,ledger]=await Promise.all([
+ const [accounts,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)').order('updated_at',{ascending:false}).limit(500),
   admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100),
   admin.from('organizations').select('id,name,active,created_at').order('name'),
@@ -38,6 +38,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   safe<Contract>(admin.from('organization_contracts').select('organization_id,plan_name,seat_limit,valid_until,active')),
   talentOn?safe<TalentSub>(admin.from('talent_subscriptions').select('organization_id,plan,status,current_period_end')):Promise.resolve(null),
   financeOn?safe<LedgerRow>(admin.from('finance_entries').select('kind,amount_net,iva_amount,withheld_isr,withheld_iva,status').gte('operation_date',month+'-01').lt('operation_date',monthEnd).limit(1001)):Promise.resolve(null),
+  isOwner?safe<{id:string;status:string;organization_id:string}>(admin.from('talent_employer_requests').select('id,status,organization_id').limit(501)):Promise.resolve(null),
  ]);
  if(accounts.error||alerts.error||companies.error)throw Error('CRM_DATA_UNAVAILABLE');
  const rows=(accounts.data??[]) as Account[],pipeline=crmPipeline(rows),orgs=companies.data??[];
@@ -72,6 +73,17 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   <nav className="crm-tabs" aria-label="Vistas del CRM">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
 
   {view==='resumen'&&<>
+   {isOwner&&<section className="crm-card">
+    <h2>Garciloga Talent · Headhunting empresarial</h2>
+    {talentCases==null?<p>La integración de Talent aún no está disponible en este entorno.</p>:
+     talentCases.length>500?<p>Más de 500 expedientes, abre la cartera para obtener cifras completas.</p>:
+     <p><strong>{talentCases.filter(x=>['approved','in_progress','shortlist_ready'].includes(x.status)).length}</strong> servicios activos ·
+      <strong> {talentCases.filter(x=>x.status==='requested').length}</strong> por cotizar ·
+      <strong> {talentCases.filter(x=>x.status==='completed').length}</strong> concluidos.</p>}
+    <p><Link href="/admin/crm/talent/operaciones">Ver solicitudes, embudo, ofertas, garantías y facturación por hitos</Link></p>
+    <p className="crm-muted">La cotización es una previsión, no dinero recibido. Los ingresos confirmados figuran en Finanzas cuando Stripe los concilia.</p>
+   </section>}
+
    <section className="crm-kpis" aria-label="Indicadores comerciales">
     <article className="crm-kpi"><span>Pronóstico ponderado</span><b>{formatMxn(pipeline.weightedCents)}</b><small>Estimación mensual, no ingreso</small></article>
     <article className="crm-kpi"><span>Ventas cerradas este mes</span><b>{formatMxn(pipeline.wonThisMonthCents)}</b><small>Valor esperado registrado</small></article>
