@@ -38,11 +38,14 @@ export default async function FinanzasDireccion(){
  if(obligationsResult.error||contractsResult.error)throw Error('OWNER_FINANCE_PLAN_UNAVAILABLE');
  const talentAvailable=!talentInvoices.error&&!talentRequests.error;
  const talentPartial=(talentInvoices.data?.length??0)>500||(talentRequests.data?.length??0)>500;
- const talentGroups=new Map<string,{mode:string;currency:string;invoiced:number;paid:number;refunds:number;due:number;count:number}>();
+ const talentGroups=new Map<string,{mode:string;currency:string;invoiced:number;tax:number;paid:number;refunds:number;due:number;count:number}>();
  if(talentAvailable&&!talentPartial)for(const row of talentInvoices.data??[]){
-  const key=row.mode+':'+row.currency,old=talentGroups.get(key)??{mode:row.mode,currency:row.currency,invoiced:0,paid:0,refunds:0,due:0,count:0};
+  const key=row.mode+':'+row.currency,old=talentGroups.get(key)??{mode:row.mode,currency:row.currency,invoiced:0,tax:0,paid:0,refunds:0,due:0,count:0};
   old.count+=1;
-  if(['open','paid','payment_failed','disputed'].includes(row.state))old.invoiced+=Number(row.total_cents??0);
+  if(['open','paid','payment_failed','disputed'].includes(row.state)){
+   old.invoiced+=Number(row.total_cents??0);
+   old.tax+=Number(row.tax_cents??0);
+  }
   if(row.state==='paid')old.paid+=Math.max(0,Number(row.total_cents??0)-Number(row.refunded_cents??0));
   if(['open','payment_failed'].includes(row.state))old.due+=Number(row.total_cents??0);
   old.refunds+=Number(row.refunded_cents??0);
@@ -95,17 +98,22 @@ export default async function FinanzasDireccion(){
    <p><strong>Encargos empresariales activos:</strong> {talentAvailable&&!talentPartial?talentActiveCases:'—'}</p>
    {(!talentAvailable||talentPartial)&&<p role="alert">La información de Talent no está completa o el esquema aún no está disponible. No se muestran totales sin verificar.</p>}
    {talentAvailable&&!talentPartial&&<div style={{overflowX:'auto'}}><table>
-    <thead><tr><th>Entorno</th><th>Moneda</th><th>Facturas</th><th>Total facturado</th><th>Cobrado neto de reembolsos</th><th>Reembolsos</th><th>Por cobrar</th></tr></thead>
+    <thead><tr><th>Entorno</th><th>Moneda</th><th>Facturas</th><th>Total facturado</th><th>Impuestos según Stripe</th><th>Cobrado neto de reembolsos</th><th>Reembolsos</th><th>Por cobrar</th></tr></thead>
     <tbody>{[...talentGroups.values()].map(x=><tr key={x.mode+x.currency}>
      <td>{x.mode==='live'?'Producción':'Solo pruebas'}</td><td>{x.currency}</td><td>{x.count}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.invoiced/100)}</td>
+     <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.tax/100)}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.paid/100)}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.refunds/100)}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.due/100)}</td>
     </tr>)}</tbody></table></div>}
    {talentAvailable&&!talentPartial&&!talentGroups.size&&<p>Sin facturas de headhunting registradas todavía.</p>}
-   <p><Link className="btn secondary" href="/admin/crm/talent/operaciones">Abrir cartera, hitos y cobranza de Talent</Link></p>
-   <small className="muted">No representa una factura fiscal CFDI ni un saldo bancario. Los reembolsos y disputas requieren conciliación del proveedor.</small>
+   <p style={{display:'flex',gap:10,flexWrap:'wrap'}}>
+    <Link className="btn secondary" href="/admin/crm/talent/operaciones">Abrir cartera, hitos y cobranza de Talent</Link>
+    <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=live">Exportar conciliación LIVE (CSV)</Link>
+    <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=test">Exportar comprobantes TEST (CSV)</Link>
+   </p>
+   <small className="muted">No representa una factura fiscal CFDI ni un saldo bancario. Los impuestos mostrados corresponden al cálculo original de Stripe, sin asignación contable a reembolsos; las disputas y devoluciones requieren revisión y conciliación del proveedor.</small>
   </section>
   <section className="card">
    <h2>Escenarios de compromisos a 30, 60 y 90 días</h2>
