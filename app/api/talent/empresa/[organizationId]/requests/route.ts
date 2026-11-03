@@ -44,6 +44,26 @@ export async function POST(req:Request,{params}:Context){
  const raw=await bodyLimited(req);
  if(!raw||typeof raw!=='object'||Array.isArray(raw))return reply({code:'TALENT_INVALID_INPUT'},400);
  const r=raw as Record<string,unknown>;
+ if(r.action==='accept_quote'){
+  if(Object.keys(r).some(k=>!['action','requestId','confirmed'].includes(k))||!uuid(r.requestId)||r.confirmed!==true)
+   return reply({code:'TALENT_INVALID_INPUT'},400);
+  const quote=await ctx.admin.from('talent_employer_requests').select('id,quote_terms')
+   .eq('id',r.requestId).eq('organization_id',organizationId).eq('status','quoted').maybeSingle();
+  if(quote.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  if(!quote.data?.quote_terms?.trim())return reply({code:'TALENT_INVALID_TRANSITION'},409);
+  const done=await ctx.admin.from('talent_employer_requests').update({
+   status:'approved',updated_at:new Date().toISOString()
+  }).eq('id',r.requestId).eq('organization_id',organizationId).eq('status','quoted').select('id').maybeSingle();
+  if(done.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  if(!done.data)return reply({code:'TALENT_INVALID_TRANSITION'},409);
+  const audit=await ctx.admin.from('talent_employer_request_events').insert({
+   request_id:r.requestId,actor_id:ctx.user.id,old_status:'quoted',new_status:'approved',
+   note:'Aceptación expresa de propuesta comercial por representante empresarial'
+  });
+  if(audit.error)return reply({code:'TALENT_AUDIT_PENDING',id:r.requestId},503);
+  return reply({id:r.requestId,status:'approved',message:'Propuesta aceptada. Garciloga puede iniciar el servicio.'});
+ }
+
  if(Object.keys(r).some(k=>!['requestKey','positionKey','service','openings','requirements','competencies','responsibilities','observableCriteria'].includes(k)))return reply({code:'TALENT_INVALID_INPUT'},400);
  const publishedRole=published.find(p=>p.key===r.positionKey),service=r.service;
  const openings=r.openings;
