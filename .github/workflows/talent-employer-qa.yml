@@ -21,6 +21,7 @@ on:
       - 'app/api/admin/crm/talent/billing/**'
       - 'app/api/talent/stripe-qa/employer/**'
       - 'supabase/manual/20261103_talent_employer_evidence_bridge.sql'
+      - 'supabase/manual/20261103_talent_employer_evidence_consent_audit.sql'
       - 'supabase/manual/20261103_talent_employer_stripe_tax_qa.sql'
       - 'supabase/manual/20261103_talent_employer_test_invoice_webhook_rpc.sql'
       - 'tests/talent-employer-qa/**'
