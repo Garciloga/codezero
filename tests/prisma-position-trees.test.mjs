@@ -26,7 +26,7 @@ test('every canonical position has six distinct, unexposed and role-specific aut
      for(const experience of ['new','practiced','senior']){
        const compiled=compileChapter(arc[0],{role,experience,world:EMPTY_WORLD});
        validateScenario(compiled.scenario);
-       assert.equal(compiled.scenario.nodes.length,4);
+       assert.equal(compiled.scenario.nodes.length,5);
      }
    }
    fingerprints.add(JSON.stringify(arc.map(x=>({title:x.title,metric:Object.keys(x.initial).at(-1),actions:x.nodes[0].choices.map(c=>c.label)}))));
