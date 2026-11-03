@@ -3,6 +3,8 @@ import published from '../../../../../../lib/position-curricula/published.json' 
 import {employerAccess} from '../../../../../../lib/talent/employer-requests';
 import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {isTrustedBrowserRequest} from '../../../../../../lib/security';
+import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
+import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -31,7 +33,28 @@ export async function GET(_req:Request,{params}:Context){
   .select('id,position_title,position_key,service_kind,openings,status,created_at,updated_at,quote_terms')
   .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
- return reply({requests:data??[]});
+ const requests=data??[],active=requests.filter(x=>['in_progress','shortlist_ready','completed'].includes(x.status));
+ const shortlists:Record<string,{name:string;skills:string[]}[]>={};
+ if(active.length){
+  const ids=active.map(x=>x.id);
+  const links=await ctx.admin.from('talent_employer_candidate_links')
+   .select('request_id,candidate_id').in('request_id',ids)
+   .eq('consent_status','accepted').not('published_at','is',null).limit(500);
+  if(links.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  const candidateIds=[...new Set((links.data??[]).map(x=>x.candidate_id))];
+  if(candidateIds.length){
+   const people=await ctx.admin.from('talent_network_candidates')
+    .select('id,display_name,skills,status,consents').in('id',candidateIds).limit(500);
+   if(people.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+   const allowed=new Map((people.data??[]).filter(p=>candidateShareEligible(p as Candidate)).map(p=>[p.id,p]));
+   for(const link of links.data??[]){
+    const person=allowed.get(link.candidate_id);
+    if(!person)continue;
+    (shortlists[link.request_id]??=[]).push({name:person.display_name,skills:(person.skills??[]).slice(0,20)});
+   }
+  }
+ }
+ return reply({requests,shortlists});
 }
 export async function POST(req:Request,{params}:Context){
  if(!enabled())return reply({code:'TALENT_DISABLED'},404);
