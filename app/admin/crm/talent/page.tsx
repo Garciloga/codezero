@@ -71,7 +71,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
 
  const {result}=await searchParams;
  return <main className="wrap"><header>
-  <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link></p>
+  <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link> · <Link href="/admin/crm/talent/operaciones">Mesa de headhunting 360°</Link></p>
   <h1>Solicitudes de Garciloga Talent</h1>
   <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
   {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':result==='evidence_recorded'?'Evidencia registrada.':result==='evidence_shared'?'Resumen compartido.':result==='evidence_unshared'?'Resumen retirado.':result==='billing_draft'?'Borrador Stripe de prueba preparado.':result==='billing_open'?'Factura de prueba finalizada.':'No se pudo guardar la transición.'}</p>}
@@ -84,6 +84,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
      return <article className="card" key={r.id} style={{minWidth:0,overflowWrap:'anywhere'}}>
       <p><strong>{r.position_title}</strong> · {labels[r.status]??r.status}</p>
       <p><small>Referencia: <code>{r.id}</code></small></p>
+      <p><Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(r.id)}>Administrar búsqueda, entrevistas, ofertas y seguimiento de esta solicitud</Link></p>
       <p><strong>Empresa:</strong> {byOrg.get(r.organization_id)??r.organization_id} · <strong>Contrataciones:</strong> {r.openings}</p>
       <p><strong>Solicitante:</strong> {person?.full_name??'Representante empresarial'}{person?.email?' · '+person.email:''}</p>
       <p><strong>Servicio:</strong> {r.service_kind==='both'?'Headhunting integral':r.service_kind==='evaluation'?'Evaluación':'Búsqueda y shortlist'}</p>
