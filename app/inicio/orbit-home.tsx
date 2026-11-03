@@ -1,5 +1,6 @@
 import LocalizedContent from '../components/localization/server';
 import Link from 'next/link';
+import DashboardPurpose from '../components/dashboard-purpose';
 import type {CSSProperties} from 'react';
 import type {StudentHomeData} from './student-home';
 import LineIcon from '../components/line-icon';
@@ -84,6 +85,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
     </Link>)}
    </nav>
   </section>
+  <DashboardPurpose audience="personal"/>
   <div className={hub.quickHeader}><h2>{premiumCopy.nextActions}</h2></div>
   <section className={hub.actionHub} aria-label="Tus siguientes acciones">
    <Link prefetch={false} className={hub.actionCard + ' ' + hub.actionPrimary} href={href}>
@@ -170,3 +172,4 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
  </div></LocalizedContent>;
 }
+
