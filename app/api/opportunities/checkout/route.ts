@@ -1,3 +1,4 @@
+import {checkoutTaxParams,INCLUSIVE_PRICE_DATA} from '../../../../lib/stripe-tax-config';
 import Stripe from 'stripe';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
@@ -34,7 +35,7 @@ export async function POST(req:Request){
   const reservation=reserved.data as {operation_id:string;amount_cents:number;expires_at:string};
   const metadata={user_id:session.user.id,addon_key:'opportunities',billing_version:'opportunities-v1'};
   const integrationSuffix=reservation.operation_id.replace(/-/g,'').slice(0,8).replace(/[0-9a-f]/g,c=>String.fromCharCode(97+parseInt(c,16)));
-  const checkout=await stripe.checkout.sessions.create({customer:customerId,mode:'subscription',client_reference_id:session.user.id,metadata,subscription_data:{metadata},line_items:[{quantity:1,price_data:{currency:'mxn',unit_amount:reservation.amount_cents,recurring:{interval:'month'},product_data:{name:'Mis oportunidades',description:reservation.amount_cents===4800?'Suscripción mensual con 20% de descuento por Pro':'Suscripción mensual'}}}],expires_at:Math.floor(new Date(reservation.expires_at).getTime()/1000),success_url:process.env.NEXT_PUBLIC_APP_URL+'/oportunidades?pago=pendiente',cancel_url:process.env.NEXT_PUBLIC_APP_URL+'/oportunidades',integration_identifier:'garciloga_opportunities_'+integrationSuffix},{idempotencyKey:'opportunity-checkout-'+reservation.operation_id});
+  const checkout=await stripe.checkout.sessions.create({customer:customerId,mode:'subscription',client_reference_id:session.user.id,metadata,subscription_data:{metadata},...checkoutTaxParams(true),line_items:[{quantity:1,price_data:{currency:'mxn',unit_amount:reservation.amount_cents,...INCLUSIVE_PRICE_DATA(),recurring:{interval:'month'},product_data:{name:'Mis oportunidades',description:reservation.amount_cents===4800?'Suscripción mensual con 20% de descuento por Pro':'Suscripción mensual'}}}],expires_at:Math.floor(new Date(reservation.expires_at).getTime()/1000),success_url:process.env.NEXT_PUBLIC_APP_URL+'/oportunidades?pago=pendiente',cancel_url:process.env.NEXT_PUBLIC_APP_URL+'/oportunidades',integration_identifier:'garciloga_opportunities_'+integrationSuffix},{idempotencyKey:'opportunity-checkout-'+reservation.operation_id});
   if(!checkout.url)return Response.json({error:'Esta sesión de pago ya terminó. Revisa tu acceso antes de iniciar otra.'},{status:409});
   return Response.json({url:checkout.url});
  }catch{return Response.json({error:'No se pudo preparar el pago. No confirmamos ningún cobro; revisa facturación antes de reintentar.'},{status:503});}

@@ -1,3 +1,4 @@
+import {checkoutTaxParams,taxCompatiblePrice} from '../../../../lib/stripe-tax-config';
 import Stripe from 'stripe';
 import {createHash} from 'node:crypto';
 import {NextResponse} from 'next/server';
@@ -29,7 +30,7 @@ export async function POST(req:Request){
  if(!priceId||!process.env.STRIPE_SECRET_KEY)return NextResponse.json({error:'STRIPE_NOT_CONFIGURED'},{status:503});
  const stripe=new Stripe(process.env.STRIPE_SECRET_KEY),admin=createAdminSupabase(),base=process.env.NEXT_PUBLIC_APP_URL!;
  try{
-  const price=await stripe.prices.retrieve(priceId);if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro',currency),currency))return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
+  const price=await stripe.prices.retrieve(priceId);if(!price.active||!taxCompatiblePrice(price)||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro',currency),currency))return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
   let orderId=request;
   if(profile.stripe_subscription_id){
    const subscription=await stripe.subscriptions.retrieve(profile.stripe_subscription_id,{expand:['latest_invoice']});
@@ -101,6 +102,7 @@ export async function POST(req:Request){
   let checkout:Stripe.Checkout.Session;
   try{
    checkout=await stripe.checkout.sessions.create({integration_identifier:'garciloga-seats-'+suffix,mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],
+    ...checkoutTaxParams(Boolean(profile.stripe_customer_id)),
     ...(profile.stripe_customer_id?{customer:profile.stripe_customer_id}:{customer_email:user.email}),
     client_reference_id:user.id,metadata,subscription_data:{metadata},
     ...(discount?{discounts:[{coupon:discount.couponId}],expires_at:Math.floor(Date.now()/1000)+30*60}:{}),

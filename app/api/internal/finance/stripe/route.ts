@@ -4,6 +4,7 @@ import {boundedForm} from '../../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {syncRange} from '../../../../../lib/stripe-reconciliation';
 import {syncStripeBalance} from '../../../../../lib/stripe-reconciliation-server';
+import {syncStripeTaxDocuments} from '../../../../../lib/stripe-tax-ledger-server';
 export const maxDuration=120;
 /** Read-only import from Stripe; it never creates charges, refunds or payouts. */
 export async function POST(req:Request){
@@ -14,7 +15,10 @@ export async function POST(req:Request){
  const page=new URL('/internal/finance/stripe',req.url);
  try{
   const {start,end}=syncRange(String(form.get('from')??''),String(form.get('to')??''));
-  const r=await syncStripeBalance(s.user.id,start,end,undefined,s.admin);page.searchParams.set('sync',r.state);
+  const r=await syncStripeBalance(s.user.id,start,end,undefined,s.admin);
+  // Fiscal reconciliation: stored tax snapshots that differ from Stripe are replaced by Stripe's values.
+  const t=r.state==='busy'?null:await syncStripeTaxDocuments(start,end,undefined,s.admin);
+  page.searchParams.set('sync',t&&t.state==='partial'?'partial':r.state);
  }catch(e){page.searchParams.set('error',e instanceof Error&&e.message==='INVALID_RANGE'?'INVALID_RANGE':'SYNC_FAILED');}
  return Response.redirect(page,303);
 }
