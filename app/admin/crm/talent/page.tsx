@@ -8,6 +8,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {candidateInviteEligible,candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
 import type {Candidate} from '../../../../lib/talent/network/model.ts';
 export const dynamic='force-dynamic';
+export const metadata={robots:{index:false,follow:false},referrer:'no-referrer'};
 const labels:Record<string,string>={requested:'Nueva solicitud',quoted:'Cotizada',approved:'Servicio aprobado',in_progress:'Búsqueda en curso',shortlist_ready:'Shortlist lista',completed:'Concluida',rejected:'Rechazada',canceled:'Cancelada'};
 const next:Record<string,string[]>={requested:['quoted','rejected','canceled'],quoted:['rejected','canceled'],approved:['in_progress','canceled'],in_progress:['shortlist_ready','canceled'],shortlist_ready:['completed','in_progress','canceled'],completed:[],rejected:[],canceled:[]};
 async function changeStatus(form:FormData){
@@ -48,7 +49,7 @@ async function changeStatus(form:FormData){
  redirect('/admin/crm/talent?result=saved');
 }
 type RequestRow={id:string;organization_id:string;requested_by:string;position_title:string;service_kind:string;openings:number;requirements:string[];competencies:string[];responsibilities:string[];observable_criteria:string[];status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null;owner_notes:string|null;created_at:string};
-export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string;invite?:string;case?:string}>}){
+export default async function TalentRequestsInCrm({searchParams}:{searchParams:Promise<{result?:string;invite?:string;inviteUrl?:string;case?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
@@ -71,7 +72,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
   <h1>Solicitudes de Garciloga Talent</h1>
   <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
   {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':'No se pudo guardar la transición.'}</p>}
-  {result==='invited'&&<section className="card"><h2>Enlace de invitación confidencial</h2><p>Envíalo tú personalmente. Este enlace funciona únicamente con la cuenta verificada de la persona seleccionada.</p><code style={{overflowWrap:'anywhere'}}>{'/talent/consentimiento?token='+encodeURIComponent((await searchParams).invite??'')}</code><p>Al salir de esta pantalla no volverá a mostrarse el token.</p></section>}
+  {result==='invited'&&<section className="card"><h2>Enlace de invitación confidencial</h2><p>Envíalo tú personalmente. Este enlace funciona únicamente con la cuenta verificada de la persona seleccionada.</p><code style={{overflowWrap:'anywhere'}}>{(await searchParams).inviteUrl??'/talent/consentimiento?token='+encodeURIComponent((await searchParams).invite??'')}</code><p>Al salir de esta pantalla no volverá a mostrarse el token.</p></section>}
   <section className="card"><h2>Encargos recibidos · {requests.data?.length??0}</h2>
    {!requests.data?.length?<p>Todavía no hay solicitudes.</p>:
     <div style={{display:'grid',gap:18}}>{(requests.data as RequestRow[]).map(r=>{
