@@ -29,6 +29,7 @@ lib/suite-leads-server.ts
 scripts/master-suite-browser-check.mjs
 supabase/migrations/20261103125656_master_suite_communications.sql
 supabase/migrations/20261103130043_master_suite_lead_intake.sql
+supabase/migrations/20261103131630_master_suite_audience_privacy.sql
 supabase/qa/tests/master-suite-communications.sql
 supabase/qa/tests/master-suite-leads.sql
 supabase/rollback/master-suite-2026.sql

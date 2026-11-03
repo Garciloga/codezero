@@ -38,6 +38,7 @@ Migraciones aplicadas únicamente en `garciloga-qa` (`lfbviwinvgcydgcpfezp`):
 
 1. `supabase/migrations/20261103125656_master_suite_communications.sql`.
 2. `supabase/migrations/20261103130043_master_suite_lead_intake.sql`.
+3. `supabase/migrations/20261103131630_master_suite_audience_privacy.sql`: los destinatarios no pueden consultar las listas de usuarios objetivo; se verificó también con privilegios de columna en QA.
 
 Las versiones coinciden con `supabase_migrations.schema_migrations` en QA. La CLI local no pudo crear su directorio de configuración en el filesystem de solo lectura; se conservaron las versiones canónicas generadas y registradas por el servicio al aplicar las migraciones.
 
@@ -47,7 +48,7 @@ Reversión preparada en `supabase/rollback/master-suite-2026.sql`. **No ejecutad
 
 - Las cinco tablas nuevas tienen RLS. `anon` no puede leer ninguna; `suite_lead_receipts` tampoco es legible por `authenticated`.
 - Publicar/editar comunicados requiere propietario activo tanto en servidor como en políticas. Los roles empresariales no reciben derechos de propietario.
-- Lectura de comunicados usa la sesión del usuario, no `service_role`; verifica publicación, ventana temporal, perfil activo, pertenencia y segmento. Las relaciones de grupo tienen FK compuesta por empresa/grupo.
+- La superficie de lectura de comunicados usa la sesión del usuario, no `service_role`; verifica publicación, ventana temporal, perfil activo, pertenencia y segmento. Las relaciones de grupo tienen FK compuesta por empresa/grupo. El banner serializa solo sus campos visibles. El panel propietario consulta los metadatos de segmentación mediante el cliente de servidor después de comprobar propietario y sesión; los destinatarios carecen de SELECT sobre listas de usuarios, rol, grupo o autor.
 - Recibos de lectura/ocultamiento pertenecen al usuario. La base rechaza descartar avisos no descartables. Un crítico tiene borde y semántica de alerta diferenciados.
 - Historial de comunicados solo legible por propietario; ningún cliente puede insertar, editar ni borrar sus versiones. El trigger de auditoría privado valida al actor y usa `search_path` vacío; no es RPC público.
 - Intake comercial verifica origen configurado, token HMAC, antigüedad, tamaño, campos únicos, trampa de bots, consentimiento y límites. Solo el servidor determina actor/propietario. La RPC es ejecutable únicamente por `service_role` y comprueba propietario activo.
@@ -59,14 +60,14 @@ Reversión preparada en `supabase/rollback/master-suite-2026.sql`. **No ejecutad
 
 | Comprobación | Resultado | Evidencia y límites |
 |---|---|---|
-| TypeScript | PASS | `npm run typecheck`; [typecheck.log](typecheck.log). Repetido tras el ajuste de lecturas Stripe. |
-| Regresiones seleccionadas + nuevas | PASS, 116/116 | [regression-tests.log](regression-tests.log). Incluye Stripe, Talent, intake comercial, onboarding, marca y localización. No es la totalidad de `npm test`. |
-| Suite focal tras último ajuste | PASS, 8/8 | [focused-final-tests.log](focused-final-tests.log); políticas fiscales, RLS, recibos, deduplicación y copia. |
-| Compilación optimizada Next.js | PASS | [next-build.log](next-build.log): compilación, TypeScript y 267 páginas generadas. Build local del commit de implementación; usa configuración ficticia, sin acceso a producción. No sustituye la certificación completa de release. |
+| TypeScript | PASS | `npm run typecheck`; [typecheck.txt](typecheck.txt). Repetido tras el ajuste de lecturas Stripe y privacidad de audiencias. |
+| Regresiones seleccionadas + nuevas | PASS, 116/116 | [regression-tests.txt](regression-tests.txt). Incluye Stripe, Talent, intake comercial, onboarding, marca y localización. No es la totalidad de `npm test`. |
+| Suite focal tras último ajuste | PASS, 8/8 | [focused-final-tests.txt](focused-final-tests.txt); políticas fiscales, RLS, ocultación de listas de destinatarios, recibos, deduplicación y copia. |
+| Compilación optimizada Next.js | PASS | [next-build.txt](next-build.txt): compilación, TypeScript y 267 páginas generadas. Build local con el ajuste de botones verdes; usa configuración ficticia, sin acceso a producción. No sustituye la certificación completa de release. |
 | PostgreSQL aislado | PASS | PGlite ejecuta SQL real: audiencias, fechas, permisos, recibos, auditoría, preferencias, contacto/demo/cotización y notificaciones atómicas. |
 | Supabase QA, comunicados/onboarding | PASS | `supabase/qa/tests/master-suite-communications.sql`; propietario permitido, no propietario rechazado, audiencia, auditoría, crítico no descartable, recibos y preferencia. Fixtures con `ROLLBACK`. |
 | Supabase QA, prospectos | PASS | `supabase/qa/tests/master-suite-leads.sql`: captura, reintento, reutilización de cuenta y notificaciones; fixtures con `ROLLBACK`. [qa-database-results.json](qa-database-results.json). |
-| Chromium, Suite | PASS | Cuatro idiomas × anchos 390 y 1440 = ocho escenarios; sin desbordamiento horizontal ni excepciones de página. Capturas `suite-<idioma>-<ancho>.png` y [browser-results.json](browser-results.json). Build optimizado local sin sesión. |
+| Chromium, Suite | PASS | Cuatro idiomas × anchos 390 y 1440 = ocho escenarios; sin desbordamiento horizontal ni excepciones de página; color de acción verde comprobado mediante estilo computado. Capturas `suite-<idioma>-<ancho>.png` y [browser-results.json](browser-results.json). Build optimizado local sin sesión. |
 | API anónima | PASS | GET preferencias y POST comunicados rechazan con 401. Es control de acceso anónimo, no prueba de sesión propietaria. |
 | Integridad de baseline | PASS | `node scripts/migration-baseline-check.mjs`: 61 hashes históricos conservados. No demuestra backup de datos ni restauración cloud. |
 | Staging HTTP, primer commit | PASS | `/suite` HTTP 200 y presencia de título/enlace a precios. [staging-http-result.json](staging-http-result.json). |
@@ -84,7 +85,7 @@ Durante la verificación se corrigieron la ausencia de archivos generados de loc
 3. Habilitar el formulario comercial únicamente después de configurar actor propietario y secreto en QA; no hay una credencial o propietario por defecto. Los canales externos de correo/WhatsApp no tienen ingestión nueva.
 4. Ejecutar E2E autenticado de publicación, segmentación, lectura, ocultamiento, segundo inicio de sesión, CRM y candidato/reclutador/cliente. No se usó el laboratorio Nara como requisito de este lote.
 5. Revisar el diseño y accesibilidad del resto de pantallas; no se certifican todos los dashboards, contrastes, temas o teléfonos por probar una ruta.
-6. QA ya mostraba 124 avisos informativos de tablas con RLS sin políticas, 18 advertencias de funciones `SECURITY DEFINER` ejecutables por usuarios y protección contra contraseñas filtradas desactivada. La revisión posterior a la primera migración no añadió hallazgos para anuncios/preferencias. Son hallazgos a revisar, no prueba automática de explotación. En particular, tablas solo servidor pueden tener RLS sin políticas deliberadamente.
+6. QA ya mostraba 124 avisos informativos de tablas con RLS sin políticas, 18 advertencias de funciones `SECURITY DEFINER` ejecutables por usuarios y protección contra contraseñas filtradas desactivada. La revisión posterior a la primera migración no añadió hallazgos para anuncios/preferencias. Tras las tres migraciones, el contador informativo es 125: se añade el recibo idempotente `suite_lead_receipts`, deliberadamente solo servidor y sin permisos para anon/authenticated. No aparecieron advertencias WARN nuevas para este lote. Son hallazgos a revisar, no prueba automática de explotación. En particular, tablas solo servidor pueden tener RLS sin políticas deliberadamente.
 
 Referencias de remediación: [RLS sin políticas](https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy), [funciones definer](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable), [contraseñas filtradas](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
@@ -93,17 +94,20 @@ Referencias de remediación: [RLS sin políticas](https://supabase.com/docs/guid
 - Rama: `feat/master-suite-2026`.
 - Implementación: `4d251bc4293d6734e2afb0b40f009e8b7d96d55d`.
 - Ajuste de lecturas Stripe acotadas/paralelas y precisión del script de QA: `ec172fdf0b5a2e45e70492f1e9e27a0cc22b9f2f`.
+- Botones verdes bajo las capas visuales existentes: `04c3f6f5536ece13b474dad52b45319c63a4b3cf`.
+- Privacidad de segmentación y campos serializados: `0746c89bd8bfd6056ca317598a5a4687e78681a4`.
+- Evidencia inicial: `4442d5e79eb1da4d98d374f2b2862474ce3b062e`; el commit final de evidencia se consulta en el historial del PR.
 - PR: [Garciloga/codezero #482](https://github.com/Garciloga/codezero/pull/482), **borrador, sin fusionar**.
-- QA DB: ambas migraciones aplicadas y verificadas. Producción DB: sin cambios.
+- QA DB: las tres migraciones aplicadas y verificadas. Producción DB: sin cambios.
 - Primer staging: `dpl_5C11sNQ2vqeTEBXTCrXs3b1TDjY7`, commit `4d251bc4`, estado READY, `/suite` HTTP 200.
-- Staging del último código: `dpl_8DUd2AiEu9B71w156wYWoZjJ33t6`, commit `ec172fdf`, URL `https://codezero-kd1b7rsb2-codezerov1.vercel.app`. Estado **READY**, `/suite` HTTP **200**; evidencia en [deployment-final.json](deployment-final.json). El estado GitHub `Vercel – codezero` es `success`; no implica que todos los workflows de CI hayan terminado.
+- Staging del último código: `dpl_78ADt6TUjWQ9XAsn6wJPt84KhZYq`, commit `0746c89b`, URL `https://codezero-a22tv53wm-codezerov1.vercel.app`. Estado **READY**, `/suite` HTTP **200**; evidencia en [deployment-final.json](deployment-final.json). El estado GitHub `Vercel – codezero` es `success`; no implica que todos los workflows de CI hayan terminado.
 - Producción web: no promovida. No se afirma que estas capacidades estén disponibles para clientes productivos.
 
 La API rechazó `target=preview`. La revisión automática rechazó omitir el destino por riesgo de producción. Se consultó la documentación oficial y se utilizó el destino explícito **staging**, aceptado y confirmado por Vercel; no se eludió la restricción con una promoción productiva.
 
 ## 7. Activación y pasos concretos restantes
 
-1. Revisar el PR y los dos SQL de QA. Mantener el borrador hasta resolver el alcance comercial pendiente y los controles de integración.
+1. Revisar el PR y los SQL de QA. Mantener el borrador hasta resolver el alcance comercial pendiente y los controles de integración.
 2. Para QA de comunicados, configurar `GARCILOGA_ANNOUNCEMENTS_ENABLED=1` en el entorno de QA. El panel de publicación sigue siendo exclusivo del propietario.
 3. Para QA del formulario, conservar `GARCILOGA_OPERATIONS_ENABLED=1` y configurar `GARCILOGA_COMMERCIAL_FORM_SECRET` (mínimo 32 caracteres), `GARCILOGA_COMMERCIAL_CRM_ACTOR_ID` (propietario activo) y `NEXT_PUBLIC_APP_URL` correcto. No copiar secretos a archivos versionados. Probar contacto, demo y cotización antes de exponerlo comercialmente.
 4. Proveer mediante el gestor de secretos el entorno Stripe Test Mode; completar escenarios de IVA inclusivo/exclusivo, exención, descuento, renovación, prorrateo, impago y reembolso. No activar impuestos automáticos sin comprobar las configuraciones y registros aplicables.

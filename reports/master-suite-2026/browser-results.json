@@ -1,5 +1,5 @@
 {
-  "target": "http://localhost:3001",
+  "target": "http://localhost:3002",
   "environment": "local optimized Next.js build; placeholder Supabase configuration; no authenticated session",
   "results": [
     {
@@ -8,7 +8,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "es",
@@ -16,7 +17,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "en",
@@ -24,7 +26,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "en",
@@ -32,7 +35,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "pt",
@@ -40,7 +44,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "pt",
@@ -48,7 +53,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "fr",
@@ -56,7 +62,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "locale": "fr",
@@ -64,7 +71,8 @@
       "status": "PASS",
       "route": "/suite",
       "pageErrors": 0,
-      "horizontalOverflow": false
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
     },
     {
       "route": "/api/welcome-preferences",

@@ -1,7 +1,7 @@
 {
-  "deployment": "dpl_8DUd2AiEu9B71w156wYWoZjJ33t6",
-  "url": "https://codezero-kd1b7rsb2-codezerov1.vercel.app/suite",
-  "commit": "ec172fdf0b5a2e45e70492f1e9e27a0cc22b9f2f",
+  "deployment": "dpl_78ADt6TUjWQ9XAsn6wJPt84KhZYq",
+  "url": "https://codezero-a22tv53wm-codezerov1.vercel.app/suite",
+  "commit": "0746c89bd8bfd6056ca317598a5a4687e78681a4",
   "target": "staging",
   "state": "READY",
   "httpStatus": 200,
@@ -9,5 +9,6 @@
   "pricingLinkPresent": true,
   "status": "PASS",
   "productionPromoted": false,
-  "authenticatedE2E": "BLOCKED"
+  "authenticatedE2E": "BLOCKED",
+  "githubVercelStatus": "success"
 }

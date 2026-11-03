@@ -1,0 +1,20 @@
+(node:4366) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/suite-lead-intake.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ announcements: owner-only publishing, tenant/team/role/user isolation, scheduling, dismissal and revocation (3917.064879ms)
+✔ welcome preference persists per account without changing learning or appearance; CRM owner notification is atomic and deduplicated (1611.715402ms)
+✔ public lead HTTP → actual CRM SQL: exact retries and repeated contact update one account, owner notifications, consent and private receipts (1613.762653ms)
+✔ intake rejects duplicate scalars, forged solutions, bot traps and missing setup (1.867457ms)
+✔ invoice tax is Stripe truth: discounts, inclusive, exclusive, exemption, partial payment and credit adjustments (20.298433ms)
+✔ MRR separates currencies, normalizes annual and seats, excludes canceled and metered (1.138394ms)
+✔ announcement rejects malformed segments and time windows, strips unused recipients (0.865874ms)
+✔ suite copy parity in ES EN PT FR, public destinations and no internal project labels (0.350424ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7378.476891
