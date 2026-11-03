@@ -107,8 +107,17 @@ function LoginForm() {
     if (!email) { setErrors({ email: "Escribe primero tu correo para enviar el enlace." }); document.getElementById("email")?.focus(); return; }
     setBusy(true); setMsg("");
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
-      setMsg(error ? "No pudimos enviar el correo de recuperación." : "Te enviamos un enlace para restablecer tu contraseña.");
+      const form = new FormData(); form.set("email", email);
+      const custom = await fetch("/api/auth/recovery", { method:"POST", body:form, credentials:"same-origin" });
+      if (custom.status === 503) {
+        // Graceful rollout: keep the original Supabase recovery until branded
+        // delivery is explicitly enabled and verified in the environment.
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/reset-password` });
+        setMsg(error ? "No pudimos enviar el correo de recuperación." : "Si tu cuenta existe, recibirás un enlace para restablecer tu contraseña.");
+      } else {
+        setMsg(custom.ok ? "Si tu cuenta existe, recibirás un enlace de Garciloga para restablecer tu contraseña."
+          : "No pudimos procesar tu solicitud. Intenta nuevamente más tarde.");
+      }
     } catch { setMsg("No pudimos conectar. Intenta de nuevo en unos momentos."); }
     finally { setBusy(false); }
   }
