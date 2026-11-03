@@ -1,3 +1,4 @@
+import {integrationEnabled} from '../integration/policy.ts';
 import {globallyDisabled, talentGloballyEnabled, type FlagEnv} from '../core/flags.ts';
 
 export const SERVICES = ['search','assessment','intelligence','development','advisory','success','employer-brand'] as const;
@@ -7,13 +8,12 @@ export type Locale = typeof LOCALES[number];
 export const localeOf = (value: unknown): Locale => LOCALES.includes(value as Locale) ? value as Locale : 'es';
 export const CONSENT_VERSION = 'talent-commercial-preview-2026-11-03';
 
-/** Public, synthetic marketing only: no tenant data or private Talent permissions.
- * Cannot be enabled on production, even with flags set. Private integrations retain
- * requireTalent/isTalentFeatureEnabled; integration owns a future public launch gate. */
+/** Public marketing only, with synthetic demos. Production requires explicit integration adoption; private permissions remain separate. */
 export function commercialPreviewEnabled(env: FlagEnv): boolean {
   return talentGloballyEnabled(env) && !globallyDisabled(env).has('talent.core') &&
-    env.TALENT_COMMERCIAL_PREVIEW === '1' && env.VERCEL_ENV !== 'production' &&
-    (env.NODE_ENV !== 'production' || env.VERCEL_ENV === 'preview');
+    env.TALENT_COMMERCIAL_PREVIEW === '1' &&
+    (env.VERCEL_ENV === 'production' ? integrationEnabled(env) :
+      (env.NODE_ENV !== 'production' || env.VERCEL_ENV === 'preview'));
 }
 
 export interface Lead {

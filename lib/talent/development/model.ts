@@ -3,6 +3,7 @@ import { competencyProfile, type CompetencyEvidence, type JobProfile } from '../
 import { passportStatus } from '../../professional-passport.ts';
 import { suggestedUnits } from '../../role-training-content.ts';
 import { ONBOARDING_MILESTONES, evaluateOnboarding, type OnboardingState } from '../../people-development.ts';
+import { integrationEnabled } from '../integration/policy.ts';
 import { workspaceSandboxEnabled } from '../../workspace-sandbox.ts';
 
 export const DEVELOPMENT_POLICY = 'talent-development-v1';
@@ -25,7 +26,7 @@ export type CareerEvent = {
 
 export function developmentEnvironmentEnabled(env: FlagEnv) {
   const disabled=globallyDisabled(env);
-  return talentGloballyEnabled(env) && env.TALENT_POSTHIRE_ENABLED === '1' && workspaceSandboxEnabled(env)
+  return talentGloballyEnabled(env) && env.TALENT_POSTHIRE_ENABLED === '1' && (workspaceSandboxEnabled(env) || (env.VERCEL_ENV === 'production' && integrationEnabled(env)))
     && !disabled.has('talent.core') && !disabled.has('talent.outcomes');
 }
 export function developmentEnabled(env: FlagEnv, flags: readonly OrgFlagRow[]) {
