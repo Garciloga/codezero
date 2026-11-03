@@ -51,7 +51,8 @@ jobs:
             tests/prisma-position-f3-inventory.test.mjs \
             tests/prisma-position-f3-trajectories.test.mjs \
             tests/prisma-position-f3-safety.test.mjs \
-            tests/prisma-position-integration.test.mjs
+            tests/prisma-position-integration.test.mjs \
+            tests/prisma-position-qa-security.test.mjs
 
   typescript:
     name: TypeScript y componentes de la integración
