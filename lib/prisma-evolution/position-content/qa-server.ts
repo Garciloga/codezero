@@ -10,7 +10,7 @@ import {POSITION_TREE_KEYS} from '../position-trees.ts';
 import type {CareerPositionKey} from '../../career-guidance.ts';
 import type {ExperienceBand, NarrativeRole, AuthoredChapter} from '../narrative/types.ts';
 import type {Command} from '../../detroid/engine.ts';
-import {positionChronology} from './chronology.ts';
+import {positionChronology,positionAnnualSummary} from './chronology.ts';
 import {positionSeason} from './registry.ts';
 import {prismaPositionQaEnabled} from './position-qa-flag.ts';
 
@@ -76,7 +76,13 @@ export async function prismaPositionQaSession() {
     },
     async decide(id:string, revision:number, command:Command) {
       const {position} = await existing(id);
-      return {...await service(position).decide(id, actorId, revision, command), position};
+      const result = await service(position).decide(id, actorId, revision, command);
+      if (!result.finishedArc) return {...result,position};
+      // The legacy season has a different year-end dilemma; never reuse that
+      // role-inaccurate text for the new position-specific trajectories.
+      const {record,arc} = await existing(id);
+      const history = positionChronology(position, replaySeason(arc,record));
+      return {...result,position,year:positionAnnualSummary(history)};
     },
     async graph(id:string) {
       const {record,arc} = await existing(id);
