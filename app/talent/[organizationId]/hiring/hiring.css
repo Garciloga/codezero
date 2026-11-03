@@ -1,0 +1,101 @@
+.hiring-workbench {
+  max-width: 72rem;
+  margin: auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+  color: #172636;
+  background: #f7fafc;
+  overflow-wrap: anywhere;
+}
+.hiring-workbench header,
+.hiring-workbench nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.hiring-workbench section,
+.hiring-workbench article {
+  margin-block: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #b5c4d2;
+  border-radius: 0.5rem;
+  background: white;
+}
+.hiring-workbench form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.hiring-workbench fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-width: 0;
+  width: 100%;
+  border: 1px solid #b5c4d2;
+}
+.hiring-workbench label {
+  display: grid;
+  gap: 0.3rem;
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.hiring-workbench input,
+.hiring-workbench select,
+.hiring-workbench textarea,
+.hiring-workbench button {
+  font: inherit;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.hiring-workbench input,
+.hiring-workbench textarea,
+.hiring-workbench select {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #718399;
+  border-radius: 0.25rem;
+}
+.hiring-workbench input[type="checkbox"] {
+  width: 1.5rem;
+}
+.hiring-workbench button {
+  padding: 0.6rem 1rem;
+  background: #174d68;
+  color: white;
+  border: 0;
+  border-radius: 0.25rem;
+  cursor: pointer;
+}
+.hiring-workbench button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.hiring-workbench :focus-visible {
+  outline: 3px solid #b25400;
+  outline-offset: 3px;
+}
+.hiring-workbench dd {
+  margin-inline-start: 1rem;
+}
+.hiring-workbench .conditions {
+  white-space: pre-wrap;
+}
+@media (max-width: 480px) {
+  .hiring-workbench form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hiring-workbench fieldset {
+    display: grid;
+    width: auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hiring-workbench label {
+    width: 100%;
+  }
+}

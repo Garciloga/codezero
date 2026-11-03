@@ -1,0 +1,28 @@
+name: Talent finance safe validation
+on:
+  pull_request:
+    paths:
+      - 'lib/talent/finance/**'
+      - 'app/talent/finance/**'
+      - 'app/api/talent/**'
+      - 'tests/talent-finance*'
+      - 'scripts/talent-finance*'
+      - 'supabase/migrations/*talent_recruitment_finance.sql'
+      - '.github/workflows/talent-finance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  safe-finance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test:talent:finance
+      - run: node --experimental-strip-types scripts/talent-foundation-db-check.mjs

@@ -1,103 +1,93 @@
-# Talent 12 — revisión maestra, 3 noviembre 2026
+# Garciloga Talent — integración 12
 
-**Integración: BLOCKED. Producción: BLOCKED. Ningún módulo certificado.**
-Esta rama contiene la fundación #455 y preparación de QA; no contiene una división Talent integrada.
-No se reimplementan los frentes faltantes ni se interpreta su documentación como certificación.
+**Puentes funcionales implementados y verificados localmente. Preparado para ensayo sobre baseline QA alojado. Certificación integral y producción: BLOCKED; cero módulos certificados.**
 
-## Inventario fijado a SHA
+Épica [#441](https://github.com/Garciloga/codezero/issues/441), rama `review/garciloga-talent-12`, PR de revisión [#469](https://github.com/Garciloga/codezero/pull/469) hacia `integration/garciloga-talent`. No se despliega ni se fusiona automáticamente.
 
-| Frente | Alcance | PR | Rama | SHA | Estado de certificación |
-|---|---|---|---|---|---|
-| 01 | Fundación, contratos, RBAC y RLS | [#455](https://github.com/Garciloga/codezero/pull/455) | ccr-18ea941f-7a6j0j | 7cded714d9df9e1c1fc1682ddff297ede9ee14ae | BLOCKED |
-| 02 | CRM, clientes, vacantes y pipeline | No localizado | — | — | BLOCKED |
-| 03 | Sourcing, Network y partners | [#456](https://github.com/Garciloga/codezero/pull/456) | ccr-65bb4814-qzxjvb | 788979fc4f93b2ddad5eee306dcb29b98e4984fa | BLOCKED |
-| 04 | Portal candidato y Career Concierge | [#457](https://github.com/Garciloga/codezero/pull/457) | feature/talent-04-candidate-portal | 5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af | BLOCKED |
-| 05 | Interview OS y Evidence Room | [#459](https://github.com/Garciloga/codezero/pull/459) | feature/talent-05-assessment | e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b | BLOCKED |
-| 06 | Simulation Studio y árbol de decisiones | [#458](https://github.com/Garciloga/codezero/pull/458) | feature/talent-06-simulations | cec679f42def7e150c241aaba5b1140dc77f8759 | BLOCKED |
-| 07 | Hiring Room, comité y ofertas | No localizado | — | — | BLOCKED |
-| 08 | Contratación, garantías, finanzas y Stripe TEST | No localizado | — | — | BLOCKED |
-| 09 | Dashboards, inteligencia y Workforce Twin | [#462](https://github.com/Garciloga/codezero/pull/462) | feature/talent-09-intelligence | b4c73a04002a77395bd5bec5f672847c74fcd77d | BLOCKED |
-| 10 | Academia, onboarding, movilidad y 30/60/90 | [#460](https://github.com/Garciloga/codezero/pull/460) | feature/talent-10-posthire | dd776edbd980642568cc09c4db744eb45592dd8e | BLOCKED |
-| 11 | Web comercial y formularios CRM | [#461](https://github.com/Garciloga/codezero/pull/461) | feature/talent-11-commercial-site | 3f3adba16125ce0f84ccde1ffabdf97128a1ef2f | BLOCKED |
+## Inventario y procedencia
 
-Los ocho PR encontrados estaban abiertos y en draft. Los frentes 03–11 encontrados están apilados sobre #455.
-La búsqueda incluyó Talent, números 02/07/08 y CRM/Hiring Room/Offer Desk/Recruitment Finance.
-Las otras PR de CRM localizadas no se atribuyen a Talent sin evidencia. No localizado no significa inexistente.
+| Frente | Módulo | PR | SHA fuente | Estado de certificación |
+|---|---|---|---|---|
+| 01 | Fundación, contratos, RBAC y RLS | [#455](https://github.com/Garciloga/codezero/pull/455) | `7cded714d9df9e1c1fc1682ddff297ede9ee14ae` | BLOCKED |
+| 02 | CRM, clientes, vacantes y pipeline | [#466](https://github.com/Garciloga/codezero/pull/466) | `5d9b71b4dfc4bf1349f07c3eef7e10a5c0199cfd` | BLOCKED |
+| 03 | Sourcing, Network y partners | [#456](https://github.com/Garciloga/codezero/pull/456) | `788979fc4f93b2ddad5eee306dcb29b98e4984fa` | BLOCKED |
+| 04 | Portal candidato y Career Concierge | [#457](https://github.com/Garciloga/codezero/pull/457) | `5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af` | BLOCKED |
+| 05 | Interview OS y Evidence Room | [#459](https://github.com/Garciloga/codezero/pull/459) | `e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b` | BLOCKED |
+| 06 | Simulation Studio y árbol de decisiones | [#458](https://github.com/Garciloga/codezero/pull/458) | `cec679f42def7e150c241aaba5b1140dc77f8759` | BLOCKED |
+| 07 | Hiring Room, comité y ofertas | [#468](https://github.com/Garciloga/codezero/pull/468) | `e13e16faf8f598d8135a5e76eec8b04ee33b75eb` | BLOCKED |
+| 08 | Contratación, garantías, finanzas y Stripe TEST | [#467](https://github.com/Garciloga/codezero/pull/467) | `8d9947616ae5975a718319568e1b161e09b44f21` | BLOCKED |
+| 09 | Dashboards, inteligencia y Workforce Twin | [#462](https://github.com/Garciloga/codezero/pull/462) | `b4c73a04002a77395bd5bec5f672847c74fcd77d` | BLOCKED |
+| 10 | Academia, onboarding, movilidad y 30/60/90 | [#460](https://github.com/Garciloga/codezero/pull/460) | `dd776edbd980642568cc09c4db744eb45592dd8e` | BLOCKED |
+| 11 | Web comercial y formularios CRM | [#461](https://github.com/Garciloga/codezero/pull/461) | `3f3adba16125ce0f84ccde1ffabdf97128a1ef2f` | BLOCKED |
 
-## Evidencia ejecutada aquí
+Ramas, bases, SHA, resultados CI observados y flags: `source-prs.json` y `certification-registry.json`. Todos los SHA seleccionados son ancestros del commit de composición, verificado con git merge-base. La fuente 07 #468 se apila sobre 05; se incorporó después de 05.
 
-- PASS: `node --experimental-strip-types tests/talent-core-contract.test.mjs`: **9 pruebas**, 0 fallos, 0 omitidas, Node 24.19.0.
-- Alcance: archivos recuperados del SHA de foundation indicado, en directorio parcial. No es build, SQL ejecutado ni E2E.
-- BLOCKED: checkout completo: `git ls-remote` falló por conexión al proxy:8080. No hay checkout inicial ni credenciales de ejecución declaradas por el entorno.
-- BLOCKED: npm ci, PGlite, typecheck/build integral, Auth/Storage/PostgREST, concurrencia real, navegador autenticado y Stripe TEST no ejecutados.
-- Los PASS de descripciones de otros PR son **declaraciones de sus autores**; no se transfieren al resultado de esta rama.
-- Los runs remotos de foundation y 04/05/06/09/11 consultados tienen conclusion=failure. Para 04/05/09/11 jobs devueltos con steps=null y logs_url=null: la causa no queda demostrada por esta respuesta. 03 y 10 devolvieron lista vacía en la consulta de runs PR (primera página); no implica ausencia universal de CI.
-- #459 documenta un bloqueo de billing de Actions en un run anterior; no se generaliza sin anotaciones para los otros runs.
+Se seleccionó #468 en lugar de la propuesta paralela #465 de Hiring Room/colocaciones, y #467 en lugar de la entrega parcial #464 de finanzas. No se agregaron dos comités, motores de evidencia ni adaptadores de facturación alternativos. El pool staff de 03 permanece separado del candidato tenant de 01/04: eliminarlo perdería funcionalidades; su puente explícito de identidad y consentimiento queda implementado en el contrato 1.2.
 
-## Incompatibilidades y conexiones pendientes
+## Implementación de los puentes pendientes
 
-1. **P0 funcional:** sin entregas identificadas 02/07/08; CRM → vacante → finalistas → oferta → contratación → Stripe TEST no puede certificarse.
-2. **P0 datos:** extensiones en `docs/talent/schema-proposals/candidate-portal.sql`, `scripts/talent-05/schema.sql`, `scripts/talent-09/schema.sql`, `docs/talent/sql/posthire-proposal.sql` requieren adopción/versionado y pruebas conjuntas. No se movieron ciegamente a migraciones ejecutables.
-3. **P0 flags:** catálogo foundation declara 10 flags: `talent.core`, `talent.pipeline`, `talent.interviews`, `talent.assessments`, `talent.shortlists`, `talent.offers`, `talent.placements`, `talent.billing`, `talent.candidate_portal`, `talent.outcomes`. `talent.intelligence` aparece como opt-in leído por #462 pero no está en TALENT_FLAGS; requiere reconciliación TS/SQL/kill switch. Auditoría exhaustiva de todos los gates pendiente; no se presume que cada capacidad tenga flag.
-4. **P0 permisos:** foundation ofrece owner/recruiter/hiring_manager/candidate. Operador Talent, reclutador externo y empresa externa no tienen equivalencia certificada. No conceder owner por conveniencia. Hiring Manager carece de consent.read, lo que bloquea facilitación de simulaciones según #458.
-5. **P1 integración:** #458 guarda `talent.simulation.evidence.v1` en assessment.notes; #459 aún requiere adaptador/UI en Evidence Room. Reconciliar provenance, consentimiento, versión y límites sin duplicar motores.
-6. **P1 CRM:** #461 captura cuenta/contacto/actividad mediante crm_create_account; no crea vacante ni candidato. Falta enlace contractual al pipeline Talent.
-7. **P1 desarrollo:** #460 requiere placement confirmado en mismo tenant y permisos de Academia; no crea membresía automáticamente ni copia evaluaciones. Sin frente 08 no existe cadena certificada.
-8. **P1 web:** catálogo comercial con catch-all opcional `app/talent/[[...path]]` y rutas privadas específicas requieren prueba Next real de routing, sesión, cabecera, navegación y ES/EN/PT/FR. Traducciones completas del portal candidato pendientes declaradas por #457.
-9. **P1 recuperación:** #458 declara sesión activa en pestaña de dos horas sin recuperación anterior a guardado. Probar expiración, reconexión y persistencia; no prometer recuperación integral.
-10. **P1 build:** #461 reporta fallos de prebuild en qa-prisma-cs-am-showcase también en base. No reproducido aquí; conservar bloqueo hasta ejecución.
+El contrato 1.2 compone las once entregas existentes. Reutiliza sus servicios, RPC, componentes y adaptadores; no introduce otro motor de ofertas, evaluación o facturación.
 
-## Conflictos, dependencias y duplicación
+- Publicación 02 → portal 04: proyección atómica de vacante autorizada con campos públicos, verificación actual del aprobador y grants CRM. Retirar aprobación o acceso oculta la publicación. El candidato no puede leer notas ni criterios privados de la vacante fuente.
+- Sourcing 03 → candidato 04 → CRM 02: invitación ligada a organización/cliente/vacante autorizada; identidad derivada del Auth confirmado y hash de email, preview privado de empresa/vacante, consentimientos explícitos e independientes. Aceptación, perfil, postulación, asignación de cliente y auditoría se guardan juntos. Sin reutilización implícita de CV o evaluaciones; sin envío automático de mensajes.
+- Consentimientos: un ledger ordenado por servidor bajo bloqueo del candidato; timestamps del cliente no deciden vigencia. Revocación y expiración alimentan el mismo estado para 04/05/06/07. Sin UPDATE/DELETE autenticado del historial. Las etapas exigen versión y request ID incluso en DML directo.
+- Simulaciones 06 → Evidence Room 05: consume el adaptador existente de evidencia revisada, procedencia, límites y rúbrica; no muestra transcript ni inventa resultados. Revocar consentimiento elimina la tarjeta del dossier.
+- Portal 04 → ofertas 07: pestaña de ofertas carga el Workbench existente en modo candidato, con catálogo propio y sin controles de staff. Retirada CAS y botón de reintento conservan la intención original.
+- Ofertas 07 → contratación/finanzas 08: consumidor transaccional de outbox, inbox único por eventId, placement único, transición hired con auditoría de actor, evidencia de inicio del contrato y acuse. Exige propietario con grants, oferta aceptada, consentimiento vigente, contrato aceptado de la misma vacante y confirmación humana del inicio efectivo. Usa honorario acordado MXN; no inventa impuesto ni crea factura/cobro.
+- Contratación 08 → Academia/onboarding 10: cola en finanzas y enlace con placement al flujo existente. Mantiene membresía empresarial previa y consentimiento independiente; contratar no crea seats automáticamente.
+- Permisos: wrappers de 07 y finanzas verifican el cliente/vacante actual además del rol. Lecturas financieras restringidas al cliente; recibos/auditoría conservan su cliente original ante cambios de suscripción. Identidades externas no reciben privilegios nuevos.
+- Comercial 11 → CRM, dashboards 09 y navegación localizada existentes se conservan. El catálogo público sigue siendo `lib/position-curricula/published.json`, sin alteraciones.
 
-Intersección de listas de archivos de los siete PR apilados: `package.json` en #456, #457, #458, #459.
-Esto detecta colisión de edición, no conflictos de merge ejecutados ni duplicación semántica.
-Conservar todos los scripts y gates al reconciliar package.json; validar lockfile contra npm ci.
-Revisar además next.config.ts (#459), next-env.d.ts (#456), login y lockfile (#457), VivoShell (#461).
-No hay análisis completo de dependencias, licencias, CVE ni duplicación de implementaciones sin checkout íntegro.
-Reutilizar Academia/Prisma/Detroid y componentes existentes; no sustituirlos para aparentar integración.
+## Evidencia ejecutada
 
-## Matriz y automatización
+Comandos, exit codes, alcance y huella de fuentes: `evidence.json` y `reports/talent-integration-12/`. Cada PASS se limita a la ejecución indicada. Los resultados locales no sustituyen los 240 casos alojados.
 
-`qa-matrix.json` registra **8 roles × 30 escenarios = 240 casos**, todos BLOCKED sin evidencia integrada.
-`certification-registry.json` fija PR/SHA/estado y escenarios requeridos por frente para futura ingestión al laboratorio.
-La prueba Playwright independiente añadida verifica solo kill switches de APIs ya integradas, sin Nara.
-Su preflight exige rutas implementadas, servidor local y Supabase QA exacto; **no fue ejecutada** y no cubre los 30 journeys.
-El workflow ejecuta validaciones documentales y el contrato; un job verde de estas validaciones **no certifica Talent**.
-La certificación requiere cero fallos críticos y ejecución real de cada caso aplicable; toda excepción debe justificarse y revisarse.
+La batería incorpora suites entregadas, recorrido SQL combinado, handlers reales con todos los esquemas, navegador móvil combinado, composición RLS y pruebas con dos sesiones PostgreSQL 17 en contenedor sin red. El recorrido de navegador usa componentes y handlers reales, con Auth y transporte SDK de fixtures. El recorrido SQL enlaza publicación, candidatura, pipeline, oferta aceptada, contratación, contrato financiero y onboarding con consentimiento.
 
-## Seguridad y aprobaciones pendientes
+Se provoca un fallo al final de contratación y se comprueba rollback de placement, inbox, acuse, etapa y versión financiera antes de reintentar. Dos sesiones reales comprueban CAS obsoleto, consumo único del outbox y orden de grant/revocación. Se prueban acceso entre empresas/clientes, revocación de aprobador, consentimiento expirado y persistencia del cliente histórico en recibos. No hay llamadas reales a Stripe en estas pruebas.
 
-RLS/tenant compuesto y permisos del contrato tienen pruebas estáticas PASS, no seguridad desplegada certificada.
-Pendientes: baseline real y advisors, dos sesiones concurrentes, SQL/HTTP cross-tenant, autorización de descargas,
-revocación inmediata, ARCO/retención, cuarentena de archivos, CSRF/rate limits y logs sin PII.
-#456 necesita revisar integración staff/service_role con RBAC tenant y configurar pepper seguro en QA.
-No se afirma una vulnerabilidad explotable nueva sin reproducción; los puntos anteriores son riesgos/gates pendientes.
+## Resultados finales
 
-Bloqueos comerciales/legales: STPS/DOF vigente, privacidad y consentimientos, contratos/garantías,
-prohibición de cobro de colocación a trabajadores, márgenes, IVA/CFDI y aprobación de precios.
-No se verificó legislación externa ni se aprobaron borradores legales. Mantener planes actuales intactos.
-Stripe TEST: faltan frente 08, configuración sandbox, eventos firmados/idempotencia, reintentos, créditos y errores.
-No se usó Stripe live ni se activaron cobros.
+| Ejecución | Resultado | Evidencia |
+|---|---|---|
+| 28 suites locales | PASS | local/results.json; núcleo 2a57f81a |
+| 7 suites de navegador | PASS | browser/results.json; incluye recorrido móvil combinado |
+| HTTP combinado ampliado | PASS 3/3 | local/12-http-expanded.log |
+| Dos sesiones PostgreSQL 17 | PASS 3/3 | concurrency/results.json |
+| 9 extensiones SQL y RLS | PASS | schema.json; baseline mínimo desechable |
+| Typecheck y build completo | PASS | aplicación cc7caa15; 262 páginas |
+| Handlers Next con global apagado | PASS 9/9, 0 skips | playwright.json |
+| Certificación alojada | BLOCKED 240/240 | qa-matrix.json; no ejecutados |
+| GitHub Actions remoto | BLOCKED | run 41619537475: failure, ambos jobs con 0 pasos |
 
-## Orden de cierre y reversión
+SHA y comandos completos en `evidence.json`. El último cambio de aplicación agrega el retorno estricto de login a invitación; build/tipos finales lo incluyen. El arnés HTTP ampliado queda en 53fca19c. No hay FAIL local pendiente en las ejecuciones finales; esto no implica ausencia de defectos fuera de su alcance.
 
-1. Recuperar checkout y ejecución local/CI; identificar entregas 02/07/08 antes de implementar sustitutos.
-2. Validar foundation en baseline QA aislado, advisors y concurrencia; acordar contrato aditivo.
-3. Integrar PR por SHA en rama revisión; reconciliar scripts/lockfile/config y SQL en orden, manteniendo flags OFF.
-4. Conectar los adaptadores pendientes; ejecutar suites por módulo, typecheck/build y matriz real 240 casos.
-5. Revisar evidencia por SHA, seguridad, legal/comercial; producción permanece BLOCKED hasta autorización de release.
+## Estado por módulo
 
-Reversión actual: abandonar esta rama o revertir exclusivamente su commit de preparación; ninguna DB fue modificada.
-Durante futura QA: backup/restauración verificados antes de SQL; rollback de extensiones en orden inverso;
-foundation.down elimina TODOS los datos Talent y solo se permite en QA desechable tras preservar evidencia.
-Producción: kill switch y reversión de aplicación requieren plan aprobado; no ejecutar rollback destructivo automático.
-No se fusionó main, no hubo despliegue, migración remota, envío de mensajes ni cambios comerciales.
+- **01 — Fundación, contratos, RBAC y RLS:** Contrato 1.2: ledger común, CAS directo y RPC; validación local combinada y concurrencia PostgreSQL. Baseline/Auth alojados pendientes.
+- **02 — CRM, clientes, vacantes y pipeline:** Proyección pública aprobada y grants CRM conectados al portal; pruebas combinadas locales. Grants y baseline QA reales pendientes.
+- **03 — Sourcing, Network y partners:** Puente transaccional de invitación/identidad/consentimientos por vacante y cliente, preview privado y auditoría. Auth y revisión de fuentes reales pendientes.
+- **04 — Portal candidato y Career Concierge:** Portal conectado a publicación 02 y ofertas 07 reutilizadas, retirada CAS y reintento. Auth/Storage alojados pendientes.
+- **05 — Interview OS y Evidence Room:** Evidence Room consume adaptador 06 y ledger compartido; revocación inmediata probada con servicio real y SQL compuesto. Calibración humana y QA alojada pendientes.
+- **06 — Simulation Studio y árbol de decisiones:** Adaptador original reutilizado en 05 y 07; sin motor duplicado. Calibración/editorial y certificación alojada pendientes.
+- **07 — Hiring Room, comité y ofertas:** Ofertas propias en portal, scope CRM y outbox consumido con inbox/eventId/placement/ack atómico; concurrencia PostgreSQL local probada. Auth alojado pendiente.
+- **08 — Contratación, garantías, finanzas y Stripe TEST:** Confirmación humana crea placement y evidencia financiera en una transacción; no cobra. Recibos conservan cliente original. Stripe TEST real y conciliación alojada pendientes.
+- **09 — Dashboards, inteligencia y Workforce Twin:** Extensión compuesta y regresiones locales verificadas; aggregates empresariales autorizados y QA alojada pendientes.
+- **10 — Academia, onboarding, movilidad y 30/60/90:** Enlace contextual desde contratación a onboarding existente; membresía previa y consentimiento conservados, puente SQL probado. Academia/Auth alojados pendientes.
+- **11 — Web comercial y formularios CRM:** Captura existente CRM conservada y regresiones locales ejecutadas; revisión comercial/legal/fiscal/STPS y QA alojada pendientes.
 
-## Verificación de los artefactos de preparación
+## Bloqueos de certificación y producción
 
-Se verificaron los Git blob SHA de los nueve archivos recuperados antes de repetir las 9 pruebas de contrato.
-El auditor del registro y cobertura 8×30 ejecutó PASS; readiness siguió BLOCKED con 240 casos pendientes.
-El modo --certify rechazó la certificación con exit 1, como corresponde. Los dos archivos Playwright pasaron
-node --check únicamente; no se ejecutó Playwright. Evidencia estructurada en evidence.json.
-El registro incluye las seis verticales y 24 módulos adicionales, todos sin certificar; el mapeo de frentes es de planificación,
-no una declaración de implementación completa. La auditoría exhaustiva de flags por capacidad continúa pendiente.
+- El baseline QA inspeccionado en modo lectura tiene CRM pero carece de foundation Talent. No se aplicó SQL remoto. Hace falta ensayar el orden completo sobre una copia desechable del baseline real, revisar políticas/advisors y adoptar migraciones con el procedimiento de la plataforma. PGlite/PostgreSQL local usan stubs de Auth/Storage/Academia.
+- Los 240 casos de 8 personas × 30 escenarios permanecen BLOCKED en `qa-matrix.json`; no se afirma ejecución alojada. Auth/PostgREST/Storage reales, Stripe TEST con firmas y reintentos reales, dispositivos/lector de pantalla/axe y calibración humana siguen pendientes.
+- Asesores del baseline previo: 110 INFO RLS sin política, 18 WARN funciones SECURITY DEFINER ejecutables por authenticated y 1 WARN protección de contraseñas filtradas apagada. No corresponden a un esquema Talent alojado, todavía ausente. Ver `qa-baseline.json`.
+- Registro Nara preparado en JSON con flags y escenarios requeridos; no se afirma ingestión en un backend cuyo contrato no está disponible. GitHub Actions puede ejecutar los arneses independientes; el último recibo remoto previo tuvo 0 pasos ejecutados, sin atribuir causa no comprobada.
+- Legal/comercial: validar fuentes y consentimientos, privacidad/retención, autorización para presentar candidatos, términos laborales y garantía, STPS, IVA/CFDI y autoridad comercial. Precios y planes siguen siendo propuestas; ninguna prueba técnica constituye aprobación legal.
+
+El readiness local es **READY_FOR_HOSTED_QA**. El readiness de integración certificada y de producción permanece **BLOCKED**. Esto no declara terminadas todas las promesas comerciales de la épica.
+
+## Activación y reversión
+
+Extensión QA en `scripts/talent-integration-12/schema.sql`, aplicada al final del orden documentado. Runtime exige `TALENT_ENABLED=1`, `TALENT_INTEGRATION_ENABLED=1`, `TALENT_INTEGRATION_SCHEMA_APPROVED=1.2.0`, flags por organización y gates de módulo. Producción Vercel sigue bloqueada. No activar estos valores antes del ensayo/adopción del esquema.
+
+No hay despliegue, migración remota, precio ni cobro nuevo que revertir. Apagar `talent.integration` o global y los gates de módulo detiene los puentes. Si se incorpora después a integración, revertir commits de integración conservando historiales/auditoría; restaurar checkpoint en QA desechable. No borrar ofertas aceptadas, placements ni ledger como mecanismo de rollback. Ver `RUNBOOK.md`.

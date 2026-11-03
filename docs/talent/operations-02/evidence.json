@@ -1,0 +1,151 @@
+{
+  "status": "BLOCKED_HOSTED_CERTIFICATION",
+  "certified": false,
+  "runtime": "Node v24.19.0; PostgreSQL 17.11; PGlite 0.5.8; Next 16.4.3",
+  "testedAt": "2026-11-03T08:55:00.961709+00:00",
+  "inputParentSha": "78dabad948c0b1aa1937bc7532fc3010aa317e85",
+  "sharedContract": "1.0.0 unchanged",
+  "testedSourceBlobs": {
+    ".github/workflows/talent-02.yml": "59a1aba7cce8da2f98b32ecfdc95642b3aef188d",
+    "app/admin/crm/page.tsx": "87d78307aae26c9db962f5351f3e267a694537fb",
+    "app/api/talent/operations/[organizationId]/route.ts": "7f690c775f62649332f3158302b712dd60db1b01",
+    "app/talent/operaciones/[organizationId]/page.tsx": "68d3755b8d85da1098fcc5dc735f1abc30eabe96",
+    "app/talent/operaciones/page.tsx": "5c2c58acf3492fed1baadebe68980a5d9e952e4c",
+    "app/talent/operaciones/panel.module.css": "31bba3fb305ab16d8e1ac43f253b842bb2724cd6",
+    "app/talent/operaciones/panel.tsx": "419b8cc5d26c4577b06ba42aab9f39541b272671",
+    "lib/talent/operations/commands.ts": "45c268ffa467825514a53fe9cd3bcfd9d22dbca3",
+    "lib/talent/operations/copy.ts": "5fed7a4433eddf74edcc467a56e4c026ffbb5b40",
+    "lib/talent/operations/domain.ts": "403b3ba79594ac0a37186ac6041bf4802f9b5d45",
+    "lib/talent/operations/executor.ts": "e44ebe4ff0a0bc0b37892c883fd26393bd4f6a39",
+    "lib/talent/operations/http.ts": "2e228ab7947b7923a325272f1151565d83b325fa",
+    "lib/talent/operations/server.ts": "f84c9fdeca202ebcd8f80978bbe91b83fe0870db",
+    "lib/talent/operations/service.ts": "ba010834908b56bfd872e57942286a5ba9600f49",
+    "lib/talent/operations/ui-types.ts": "c6b1d10eb119a97cf5191ffa62260ec6dcbab5c6",
+    "lib/talent/operations/workspace.ts": "230ea07a2c57dfddf7e8d0e9607a461530f97e09",
+    "package.json": "9e861d697669d81945daa4311f934e05b5bbcee1",
+    "scripts/talent-02/browser-check.mjs": "9cf599ece1de4f1a80f1e6f82a4d306df170e4ff",
+    "scripts/talent-02/browser-entry.tsx": "6c12af7f9f52f8f7c1971d4b2d9cd1e29e2bd38a",
+    "scripts/talent-02/concurrency-check.mjs": "4cf12bc38325cd5b3f4cbddf9b9611f77483302a",
+    "scripts/talent-02/css-loader.cjs": "5227b94e65cf7c4525a47d72902eb74fb7463076",
+    "scripts/talent-02/db-check.mjs": "c59f6ea52708a3eaee8d0b52080a530aba418abc",
+    "scripts/talent-02/foundation-hardening.patch": "70b168239daa3764b171d541eaf330f36062b467",
+    "scripts/talent-02/rollback.sql": "cc0f0604e3d5325d0e3097a58945607c10f74d32",
+    "scripts/talent-02/schema.sql": "b9d67a6b972d3d410fde4d05904e70d83148f432",
+    "scripts/talent-02/shared-contract-finding.mjs": "7fc46360ff754c94303d003b1e555700a2fd775b",
+    "scripts/talent-02/tsx-loader.cjs": "9f6b4382abefc37a3d09d1daff81bb451d9044ca",
+    "tests/talent-operations-http.test.mjs": "c8a143a57ff71af85f078b8233cb498bd587149e",
+    "tests/talent-operations.test.mjs": "cc5213bdd12440e8e7e44ea09e9bd5cc2dcc3025"
+  },
+  "executed": [
+    {
+      "command": "npm ci --ignore-scripts --cache /tmp/talent-npm-cache",
+      "status": "PASS"
+    },
+    {
+      "command": "npm run test:talent:02",
+      "status": "PASS",
+      "tests": 15,
+      "details": "8 domain/service, 7 HTTP",
+      "artifact": "executed/policy-http.txt"
+    },
+    {
+      "command": "node --experimental-strip-types tests/talent-core-contract.test.mjs",
+      "status": "PASS",
+      "tests": 9,
+      "scope": "static contract",
+      "artifact": "executed/core.txt"
+    },
+    {
+      "command": "npm run test:talent:db",
+      "status": "PASS",
+      "blocks": 13,
+      "scope": "foundation PGlite stub",
+      "artifact": "executed/foundation-db.txt"
+    },
+    {
+      "command": "npm run test:talent:02:db",
+      "status": "PASS",
+      "blocks": 15,
+      "scope": "real handler/dispatcher + SQL; session and transport substituted; stub baseline",
+      "artifact": "executed/operations-db.txt"
+    },
+    {
+      "command": "npm run test:talent:02:concurrency",
+      "status": "PASS",
+      "scope": "two independent psql sessions, real local PostgreSQL 17.11; no hosted baseline/auth",
+      "artifact": "executed/concurrency.json"
+    },
+    {
+      "command": "npm run test:talent:02:browser",
+      "status": "PASS",
+      "locales": [
+        "es",
+        "en",
+        "pt",
+        "fr"
+      ],
+      "widths": [
+        360,
+        390,
+        768,
+        1440
+      ],
+      "scope": "real React component, fixture API; keyboard/labels/focus smoke, not exhaustive accessibility",
+      "artifact": "executed/browser/summary.json"
+    },
+    {
+      "command": "npm run typecheck",
+      "status": "PASS",
+      "artifact": "executed/typecheck.txt"
+    },
+    {
+      "command": "npm run build",
+      "status": "PASS",
+      "artifact": "executed/build.txt"
+    },
+    {
+      "command": "next build (final source)",
+      "status": "PASS",
+      "artifact": "executed/build-final.txt"
+    },
+    {
+      "command": "GET/POST actual Next API with global OFF",
+      "status": "PASS",
+      "artifact": "executed/disabled-http.json"
+    },
+    {
+      "command": "Supabase QA read-only schema metadata",
+      "status": "PASS",
+      "artifact": "executed/qa-baseline.json",
+      "scope": "foundation and extension absent; not security or flow certification"
+    }
+  ],
+  "findings": [
+    {
+      "status": "FAIL",
+      "owner": "01/12",
+      "expected": "shared stage RPC rejects NULL expected_version",
+      "actual": "accepted and advanced version",
+      "artifact": "executed/shared-contract-finding.json",
+      "mitigation02": "HTTP parser rejects invalid version; proposed SQL patch tested in memory only"
+    }
+  ],
+  "blocked": [
+    "01/12 schema/contract adoption and publication projection reconciliation with 04",
+    "hosted baseline/RLS/advisors/Auth/PostgREST authenticated E2E",
+    "approved identity/consent bridge 03/04 and combined consumers 05/07/09/11",
+    "shared RPC hardening adoption",
+    "hosted CI outcome and exhaustive accessibility review"
+  ],
+  "remoteDDLExecuted": false,
+  "remoteRowsModified": false,
+  "productionChanged": false,
+  "deploymentExecuted": false,
+  "reviewChecks": {
+    "gitDiffWhitespace": "PASS",
+    "proposedPatchApplyCheck": "PASS",
+    "sharedOwnedFilesChanged": false,
+    "localDockerCleanup": "PASS",
+    "logs": "Whitespace/progress CR normalized; no semantic output removed"
+  }
+}

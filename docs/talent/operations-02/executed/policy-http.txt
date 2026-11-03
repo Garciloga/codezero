@@ -1,0 +1,43 @@
+
+> codezero-saas@0.1.0 test:talent:02
+> node --experimental-strip-types tests/talent-operations.test.mjs && node --experimental-strip-types tests/talent-operations-http.test.mjs
+
+(node:9369) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/operations/service.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ draft input rejects ownership/status injection, fractional seats, unsafe cents and reversed salary (9.985908ms)
+✔ architect requires observable criteria and bounded, distinct entries in all four sections (2.510846ms)
+✔ cross-organization and cross-client vacancy results fail closed before writes or moves (1.305692ms)
+✔ application uses existing candidate/vacancy, never creates identity or consent (0.667285ms)
+✔ duplicate application maps unique violation without leaking SQL (0.545756ms)
+✔ stage retry preserves original request ID and version for shared RPC replay (1.505873ms)
+✔ shared RPC version and idempotency conflicts propagate (1.268518ms)
+✔ authorization revocation/flags stop all repository access (1.25155ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 452.714918
+(node:9376) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero-full/lib/talent/operations/http.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/codezero-full/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ flags OFF deny before auth/data even without Supabase config (132.559043ms)
+✔ exact origin prevents forged forwarding headers from authorizing writes (3.664797ms)
+✔ bounded body rejects 96KB plus one and unknown fields without mutation (2.749992ms)
+✔ verified command has explicit org/account and response is no-store (3.837819ms)
+✔ version conflict, revocation and storage failure are stable, SQL details not disclosed (4.273339ms)
+✔ rate limit denies before data query/mutation (1.724337ms)
+✔ catalog accepts only published curriculum keys (2.879659ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.926755

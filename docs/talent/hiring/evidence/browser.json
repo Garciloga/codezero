@@ -1,0 +1,20 @@
+{
+  "kind": "real React + HTTP handler/service/PGlite; verified session, transport and baseline fixtures",
+  "checks": [
+    "candidate reads own presented version",
+    "candidate accepts; one atomic handoff",
+    "foreign candidate denied and previous offer cleared",
+    "assigned HM sees consented 05/06 cards without private responses",
+    "ES/EN/PT/FR navigation",
+    "no overflow 320/390/768/1440",
+    "keyboard focus reaches controls",
+    "consent revocation removes evidence in open page on refresh (15s polling bound)"
+  ],
+  "consoleErrors": [],
+  "notCertified": [
+    "Supabase Auth",
+    "real baseline",
+    "two-session concurrency",
+    "screen reader and axe"
+  ]
+}

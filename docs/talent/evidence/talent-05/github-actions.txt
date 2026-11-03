@@ -1,0 +1,10 @@
+Implementation commit: 18033dfd1bf3a41c3898c77c709fb84cfc5acae6
+Run: https://github.com/Garciloga/codezero/actions/runs/41593855870
+Job: 125776520897
+Conclusion: failure before any step was started; runner_id 0; steps [].
+Check-run failure annotation:
+The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+
+This is an account-level GitHub Actions billing/spending block.
+Local QA passed as recorded in checks.txt, typecheck.txt and browser.json.
+No account billing settings were modified and no rerun was requested.

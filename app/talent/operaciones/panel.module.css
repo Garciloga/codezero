@@ -1,0 +1,12 @@
+.panel{max-width:1200px;margin:auto;padding:20px;overflow-wrap:anywhere}
+.nav,.actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.section{border:1px solid #677888;border-radius:14px;padding:18px;margin:20px 0;min-width:0}
+.panel label{display:flex;flex-direction:column;gap:6px;margin:12px 0;min-width:0}
+.panel input,.panel select,.panel textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:44px;padding:10px;font:inherit;color:inherit;background:transparent;border:1px solid #677888;border-radius:6px}
+.panel textarea{min-height:100px;resize:vertical}
+.panel button,.nav a{min-height:44px;padding:10px 14px;white-space:normal;font:inherit;cursor:pointer}
+.panel :focus-visible{outline:3px solid #1577d2;outline-offset:3px}
+.panel button:disabled{cursor:wait;opacity:.6}
+.panel ul{padding-left:22px}.panel li{margin-bottom:12px}
+@media(max-width:480px){.panel{padding:12px}.section{padding:12px}.actions>*{flex:1 1 140px}}

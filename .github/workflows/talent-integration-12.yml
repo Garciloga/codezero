@@ -3,6 +3,19 @@ on:
   pull_request:
     paths:
       - 'docs/talent/integration-12/**'
+      - 'lib/talent/**'
+      - 'app/talent/**'
+      - 'app/api/talent/**'
+      - 'app/api/admin/talent/**'
+      - 'app/components/talent-navigation.tsx'
+      - 'scripts/talent-integration-12*'
+      - 'scripts/talent-integration-12/**'
+      - 'tests/fixtures/talent-integrated*.mjs'
+      - 'app/components/talent-hiring-handoff.tsx'
+      - 'app/(public)/talento/invitacion/**'
+      - 'app/admin/talent/sourcing/**'
+      - 'package*.json'
+      - 'supabase/migrations/*talent*'
       - 'scripts/talent-integration-12-audit.mjs'
       - 'tests/talent-integration-12/**'
       - 'playwright.talent-integration.config.mjs'
@@ -30,5 +43,41 @@ jobs:
         if: always()
         with:
           name: talent-12-readiness
+          path: reports/talent-integration-12/
+          if-no-files-found: error
+
+  composed-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - name: Delivered suites on the integrated checkout (fixtures, not hosted certification)
+        run: node scripts/talent-integration-12-checks.mjs
+      - name: Composed SQL and RLS metadata on disposable baseline stub
+        run: node scripts/talent-integration-12-schema.mjs
+      - name: Two PostgreSQL sessions, isolated disposable container
+        run: node --experimental-strip-types scripts/talent-integration-12/concurrency-check.mjs
+      - run: npx --no-install playwright install --with-deps chromium
+      - name: Delivered browser suites independent of Nara
+        run: node scripts/talent-integration-12-checks.mjs --browser
+      - name: Build isolated Next application for route smoke
+        run: node scripts/localization-sections.mjs && NODE_OPTIONS="${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096" node node_modules/next/dist/bin/next build --webpack
+        env:
+          GARCILOGA_BUILD_CPUS: '2'
+          TALENT_ENABLED: '0'
+          NEXT_PUBLIC_SUPABASE_URL: https://lfbviwinvgcydgcpfezp.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: qa-only-placeholder
+      - name: Real Next route kill switches
+        run: npm run test:talent:integration:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: talent-12-composed-qa-${{ github.sha }}
           path: reports/talent-integration-12/
           if-no-files-found: error
