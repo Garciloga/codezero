@@ -86,3 +86,18 @@ export function positionChronology(
 }
 
 export type PositionChronology = ReturnType<typeof positionChronology>;
+
+/** Factual year-end narrative, never a professional assessment. */
+export function positionAnnualSummary(history: PositionChronology): readonly string[] {
+  if (!history.finishedSeason) throw new Error('YEAR_INCOMPLETE');
+  const first = history.months[0], last = history.months[11];
+  const recovered = history.months.reduce((n, month) => n + month.recovered, 0);
+  const pending = last.pendingConsequenceCount ?? 0;
+  return [
+    'Completaste los 36 capítulos de la simulación de ' + history.position + ' durante 12 meses.',
+    'En el primer mes registraste ' + first.decisions + ' decisiones; en el mes 12 registraste ' + last.decisions + '. Esto describe actividad, no nivel de competencia.',
+    'El historial muestra ' + history.historicalConnections.length + ' conexiones causales observadas entre capítulos.',
+    'Visitaste ' + recovered + ' rutas de recuperación a lo largo de la trayectoria; quedaron ' + pending + ' compromisos simulados pendientes al cierre.',
+    'Revisa tus decisiones y sus consecuencias sin interpretarlas como desempeño laboral ni certificación.',
+  ];
+}
