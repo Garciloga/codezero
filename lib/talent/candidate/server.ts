@@ -127,14 +127,14 @@ export async function portalData(
   ] as const;
   const entries = await Promise.all(
     queries.map(async ([key, table, columns]) => {
-      if ((key === "interviews" || key === "tasks") && !applicationIds.length)
+      if (((key === "interviews" || key === "tasks") && !applicationIds.length) || (key === "vacancies" && !applications.length))
         return [key, []];
       const data = await collect((from, to) => {
         let query = ctx.db
           .from(table)
           .select(columns)
           .eq("organization_id", ctx.organizationId);
-        if (key === "vacancies") query = query.eq("published", true);
+        if (key === "vacancies") query = query.eq("published", true).in("vacancy_id", [...new Set(applications.map(a => a.vacancy_id))]);
         else if (key === "interviews" || key === "tasks")
           query = query.in("application_id", applicationIds);
         else query = query.eq("candidate_id", ctx.profile!.candidate_id);
