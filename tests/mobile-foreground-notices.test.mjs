@@ -9,7 +9,7 @@ test("Foreground updates are user-opt-in and cannot poll while app is hidden",()
  assert.match(source,/!document\.hidden && Date\.now\(\)-lastRefresh\.current>=120_000/);
  assert.doesNotMatch(source,/setInterval\(/);
  assert.match(source,/newCount>0 && watchWhileOpen/);
- assert.match(source,/Push remoto sigue pendiente/);
+ assert.match(source,/Las notificaciones push necesitan/);
 });
 test("Notice retrieval remains private and abortable",()=>{
  assert.match(source,/credentials:"same-origin"/);

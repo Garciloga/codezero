@@ -62,8 +62,38 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      # Variables and a scoped secret configured in GitHub Actions by the project owner.
+      # This is the APK's PUBLIC Firebase client configuration, never a service-account key.
+      # Do not print values or commit generated fcm.local.properties.
+      - name: Configure Android Firebase Messaging
+        shell: bash
+        env:
+          FCM_PROJECT_ID: ${{ vars.GARCILOGA_FCM_PROJECT_ID }}
+          FCM_APP_ID: ${{ vars.GARCILOGA_FCM_ANDROID_APP_ID }}
+          FCM_SENDER_ID: ${{ vars.GARCILOGA_FCM_SENDER_ID }}
+          FCM_API_KEY: ${{ secrets.GARCILOGA_FCM_ANDROID_API_KEY }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${FCM_PROJECT_ID}" || -z "${FCM_APP_ID}" || -z "${FCM_SENDER_ID}" || -z "${FCM_API_KEY}" ]]; then
+            echo "::warning::FCM Android not fully configured. Debug APK will have native push disabled."
+            exit 0
+          fi
+          # Kotlin/Gradle permits only the restricted value format already validated in build.gradle.kts.
+          for name in FCM_PROJECT_ID FCM_APP_ID FCM_SENDER_ID FCM_API_KEY; do
+            value="${!name}"
+            [[ "${value}" =~ ^[A-Za-z0-9:._-]+$ ]] || { echo "::error::Invalid Firebase client setting: ${name}"; exit 1; }
+          done
+          umask 077
+          printf 'fcmProjectId=%s\nfcmAppId=%s\nfcmSenderId=%s\nfcmApiKey=%s\n' \
+            "${FCM_PROJECT_ID}" "${FCM_APP_ID}" "${FCM_SENDER_ID}" "${FCM_API_KEY}" > fcm.local.properties
+
       - name: Assemble Android debug APK
         run: gradle --no-daemon --stacktrace :app:assembleDebug
+
+      - name: Remove generated Firebase client config
+        if: always()
+        shell: bash
+        run: rm -f fcm.local.properties
 
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
