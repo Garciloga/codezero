@@ -1,6 +1,9 @@
 -- Comunicados Globales -> push móvil (opt-in). Ejecutar después de 20261106090000.
 -- Reutiliza el outbox existente; NO envía a dispositivos sin consentimiento "operations".
 -- Feature flag en servidor: GARCILOGA_ANNOUNCEMENT_PUSH=1 (activar solo tras validar migración y proveedor).
+-- La función es SECURITY INVOKER: el trabajador necesita permisos explícitos aun con RLS bypass.
+grant select on public.profiles,public.platform_announcements,public.mobile_devices,public.user_inbox_notifications to service_role;
+grant insert on public.user_inbox_notifications to service_role;
 grant usage on schema codezero_private to service_role;
 grant execute on function codezero_private.announcement_audience_match(public.platform_announcements,uuid) to service_role;
 
