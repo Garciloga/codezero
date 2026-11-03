@@ -5,13 +5,16 @@ const org=env('TALENT_EMPLOYER_E2E_ORG_ID');
 const employerState=JSON.parse(env('TALENT_EMPLOYER_E2E_COMPANY_STATE'));
 const ownerState=JSON.parse(env('TALENT_EMPLOYER_E2E_OWNER_STATE'));
 const outsiderState=JSON.parse(env('TALENT_EMPLOYER_E2E_OUTSIDER_STATE'));
+const candidateState=JSON.parse(env('TALENT_EMPLOYER_E2E_CANDIDATE_STATE'));
+const candidateId=env('TALENT_EMPLOYER_E2E_CANDIDATE_ID');
 const role=published[0];
 test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser,baseURL})=>{
  const company=await browser.newContext({baseURL,storageState:employerState});
  const owner=await browser.newContext({baseURL,storageState:ownerState});
  const outsider=await browser.newContext({baseURL,storageState:outsiderState});
+ const candidate=await browser.newContext({baseURL,storageState:candidateState});
  try{
-  const client=await company.newPage(),admin=await owner.newPage(),other=await outsider.newPage();
+  const client=await company.newPage(),admin=await owner.newPage(),other=await outsider.newPage(),person=await candidate.newPage();
   await client.goto('/talent/empresa/'+org);
   await expect(client.getByRole('heading',{name:'Solicita talento especializado.'})).toBeVisible();
   await client.getByRole('button',{name:role.title,exact:true}).click();
@@ -42,12 +45,38 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
   await approvedCard.getByLabel('Próxima etapa').selectOption('in_progress');
   await approvedCard.getByRole('button',{name:'Actualizar solicitud'}).click();
   await expect(admin.getByText('Solicitud actualizada.')).toBeVisible();
+  await admin.reload();
+  const workingCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
+  await workingCard.locator('select[name="candidateId"]').selectOption(candidateId);
+  await workingCard.getByRole('button',{name:'Generar invitación privada'}).click();
+  await expect(admin.getByText('Invitación privada creada. Envía el enlace personalmente.')).toBeVisible();
+  const privateToken=new URL(admin.url()).searchParams.get('invite');
+  expect(privateToken).toMatch(/^[A-Za-z0-9_-]{32}$/);
+  await person.goto('/talent/consentimiento?token='+encodeURIComponent(privateToken));
+  await expect(person.getByRole('heading',{name:'Tú decides si se presenta tu perfil.'})).toBeVisible();
+  await expect(person.getByText('Pendiente de tu decisión')).toBeVisible();
+  await person.getByLabel(/Acepto el tratamiento de mis datos/).check();
+  await person.getByLabel(/Autorizo específicamente a Garciloga/).check();
+  await person.getByRole('button',{name:'Autorizar presentación'}).click();
+  await expect(person.getByText('Consentimiento otorgado')).toBeVisible();
+  await admin.goto('/admin/crm/talent');
+  const consentedCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
+  await consentedCard.getByRole('button',{name:'Presentar a esta empresa'}).click();
+  await expect(admin.getByText('Candidato compartido con consentimiento vigente.')).toBeVisible();
+  await client.reload();
+  await expect(client.getByText('Personas presentadas por Garciloga')).toBeVisible();
+  const untrusted=await other.request.get('/api/talent/consentimiento?token='+privateToken);
+  expect(untrusted.status()).toBe(404);
+  await person.getByRole('button',{name:'Retirar consentimiento y ocultar mi perfil'}).click();
+  await expect(person.getByText('Consentimiento retirado')).toBeVisible();
+  await client.reload();
+  await expect(client.getByText('Personas presentadas por Garciloga')).toHaveCount(0);
   const outsiderResponse=await other.goto('/talent/empresa/'+org);
   expect(outsiderResponse?.status()).toBe(404);
   const api=await outsider.request.get('/api/talent/empresa/'+org+'/requests');
   expect(api.status()).toBe(403);
   await expect(client.getByRole('button',{name:'Postularme'})).toHaveCount(0);
  }finally{
-  await Promise.all([company.close(),owner.close(),outsider.close()]);
+  await Promise.all([company.close(),owner.close(),outsider.close(),candidate.close()]);
  }
 });
