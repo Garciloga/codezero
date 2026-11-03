@@ -68,7 +68,7 @@ export default function EnterpriseSearch({organizationId,canRequest}:{organizati
     <h2 id="solicitud">Solicitar talento especializado</h2>
     {loading?<p role="status">Consultando empresas autorizadas…</p>:null}
     {error&&<p role="alert" className={styles.error}>{error}</p>}
-    {saved?<div className={styles.confirm} role="status"><h3>Solicitud privada registrada</h3><p>La solicitud quedó como borrador de posición para revisión empresarial. No se publicó una vacante ni se compartió información de candidatos.</p><p>Referencia: <code>{saved}</code></p><Link href={'/talent/operaciones/'+organizationId}>Revisar y autorizar en Operaciones</Link><p>Después de validar competencias, Garciloga solicitará consentimiento específico para evaluar y presentar candidatos; la Hiring Room gestiona la presentación final.</p></div>:null}
+    {saved?<div className={styles.confirm} role="status"><h3>Solicitud privada registrada</h3><p>La solicitud quedó como borrador de posición para revisión empresarial. No se publicó una vacante ni se compartió información de candidatos.</p><p>Referencia: <code>{saved}</code></p><Link href={'/talent/operaciones/'+organizationId}>Revisar y autorizar en Operaciones</Link><p>Después de autorizar y publicar el proceso privado, vuelve aquí para solicitar perfiles del directorio.</p><p>Después de validar competencias, Garciloga solicitará consentimiento específico para evaluar y presentar candidatos; la Hiring Room gestiona la presentación final.</p></div>:null}
     {saved&&<button type="button" className={styles.primary} onClick={()=>{setSaved(null);last.current=null;}}>Nueva solicitud</button>}
     <form onSubmit={submit}>
      <fieldset disabled={!canRequest||busy||loading||!permitted.length||!program||!!saved}>
