@@ -272,3 +272,9 @@ Las versiones comerciales conservan precio, condiciones y hash SHA-256 de la ver
 - El PR #487 continúa DRAFT. Se añadió el test estático de contrato `tests/talent-employer-360.test.mjs` y amplió el workflow. Un test estático no sustituye una E2E autenticada.
 - No se aplicaron estas dos migraciones en producción, no se activó Stripe LIVE, no se envió factura real ni se realizó ningún cobro.
 - Faltan: certificar compilación y recorrido E2E del SHA exacto (roles owner/empresa/candidato/externo, revisiones y simulaciones, revocación, anticipo, success fee, webhook paid/refund/dispute), verificar activación legal/fiscal, confirmar webhook LIVE específico y preparar un release separado de producción.
+
+
+### Cierre del encargo y resultado empresarial
+- Migración `20261103_talent_employer_case_closure.sql` aplicada en Supabase QA. Cuando el propietario cierra una solicitud desde la bandeja de Talent, debe indicar si se cubrieron todas las plazas, parcialmente, ninguna, o si se entregaron evaluaciones, junto con un acta privada. Un trigger valida los contratados de la solicitud y que no haya ofertas pendientes, y exige evidencia compartida para un cierre basado en evaluaciones. No crea contratación ni pago automáticamente.
+- En la vista empresarial, el cierre muestra un resultado descriptivo y fecha; los compromisos de garantías y facturación subsisten después del cierre.
+- Las pruebas de contrato revisan el trigger de cierre y la respuesta filtrada por organización. Sin pruebas integrales de los cuatro roles y CI del SHA exacto, esta funcionalidad no se considera certificada.
