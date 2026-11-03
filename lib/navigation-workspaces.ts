@@ -6,6 +6,7 @@ export type WorkspaceOption={id:WorkspaceId;href:string};
 export type NavGroup={title:string;items:string[][]};
 export type WorkspaceConfig={
  organizationId:string|null;role:string|null;canViewTeams:boolean;operatorRole:string|null;
+ talent?:boolean;locale?:string;
  courses:boolean;workshops:boolean;courseAssignments:boolean;playbooks:boolean;league:boolean;ecosystem:boolean;
  roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;
 };
@@ -27,9 +28,20 @@ export function availableWorkspaces(c:Pick<WorkspaceConfig,'organizationId'|'rol
  if(owners.has(c.operatorRole??''))options.push({id:'platform',href:'/inicio?vista=admin'});
  return options;
 }
+/** Public Talent keeps the public header; authorized tools use the Garciloga shell. */
+export function publicTalentRoute(path:string):boolean {
+ return path==='/talent'||path==='/talent/planes'||path==='/talent/privacy'||path.startsWith('/talent/services/')||path.startsWith('/talent/roles/');
+}
+export function workspaceOrganizationFromRoute(path:string):string|undefined {
+ return path.match(/^\/teams\/([0-9a-f-]{36})(?:\/|$)/i)?.[1]
+  ??path.match(/^\/talent\/(?:operaciones|candidate|candidato)\/([0-9a-f-]{36})(?:\/|$)/i)?.[1]
+  ??path.match(/^\/talent\/([0-9a-f-]{36})\/(?:assessment|hiring)(?:\/|$)/i)?.[1];
+}
 /** Return null for ordinary personal pages; direct URLs never grant access. */
 export function workspaceFromRoute(path:string,query:string=''):WorkspaceId|null{
  if(path.startsWith('/admin'))return 'platform';
+ if(/^\/talent\/(?:operaciones|finance|inteligencia)(?:\/|$)/.test(path))return 'company';
+ if(/^\/talent\/[0-9a-f-]{36}\/(?:assessment|hiring)(?:\/|$)/i.test(path))return 'team';
  if(path==='/inicio'){
   const view=new URLSearchParams(query.startsWith('?')?query.slice(1):query).get('vista');
   if(view==='admin')return 'platform';
@@ -54,6 +66,18 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
  const manager=Boolean(org&&leaders.has(c.role??''));
  const company=Boolean(org&&owners.has(c.role??''));
  const platform=owners.has(c.operatorRole??'');
+ const talentCopy=({
+  es:['Servicios Talent','Planes Talent','Operaciones Talent','Sourcing y Talent Network'],
+  en:['Talent services','Talent plans','Talent operations','Sourcing and Talent Network'],
+  pt:['Serviços Talent','Planos Talent','Operações Talent','Sourcing e Talent Network'],
+  fr:['Services Talent','Offres Talent','Opérations Talent','Sourcing et Talent Network'],
+ } as Record<string,string[]>)[c.locale??'es']??['Servicios Talent','Planes Talent','Operaciones Talent','Sourcing y Talent Network'];
+ const talentGroup=group('GARCILOGA TALENT',c.talent?[
+  item(talentCopy[0],'/talent','company'),
+  item(talentCopy[2],'/talent/operaciones','team'),
+  ...(workspace==='platform'&&platform?[item(talentCopy[3],'/admin/talent/sourcing','person')]:[]),
+  item(talentCopy[1],'/talent/planes','billing'),
+ ]:[]);
  const help=[
   item('Notificaciones','/notifications','bell'),
   item('Novedades','/news','help'),item('Soporte','/help','help'),
@@ -74,6 +98,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
       item('Descuentos comerciales','/admin/p0-discounts','billing')
     ]:[])
    ]),
+   talentGroup,
    group('CUENTA',help)
   ]);
  }
@@ -111,6 +136,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Invitar personas',base+'/invite','invite'),
     ...(c.role==='owner'?[item('Facturación',base+'/billing','billing')]:[])
    ]),
+   talentGroup,
    group('AYUDA',help)
   ]);
  }
@@ -143,6 +169,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Avance y reportes',base+'/monthly','analytics'),
     item('Centro de análisis','/analytics','analytics')
    ]),
+   talentGroup,
    group('AYUDA',help)
   ]);
  }
@@ -193,6 +220,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    item('Módulos opcionales','/modules','modules'),
    item('Catálogo de desarrollo','/suite-desarrollo','modules')
   ]),
+  talentGroup,
   group('AYUDA',help)
  ]);
 }
