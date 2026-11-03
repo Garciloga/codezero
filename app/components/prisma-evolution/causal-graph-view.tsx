@@ -10,17 +10,17 @@ type Graph={nodes:Node[];edges:Edge[];months:{month:number;stages:number[]}[];pe
 const COL=190,ROW=78,PAD=24,W=160,H=54,MONTH_STEP=3;
 
 /** Progressive, zoomable view of decisions already made; never renders unvisited futures. */
-export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma-evolution/season'}:{attemptId:string;revision:number;apiPath?:'/api/prisma-evolution/season'|'/api/prisma-evolution/positions-qa'}){
+export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma-evolution/season',graphView='graph'}:{attemptId:string;revision:number;apiPath?:'/api/prisma-evolution/season'|'/api/prisma-evolution/positions-qa';graphView?:'graph'|'complementary'}){
  const [graph,setGraph]=useState<Graph|null>(null),[error,setError]=useState<string|null>(null);
  const [months,setMonths]=useState(MONTH_STEP),[zoom,setZoom]=useState(1),[selected,setSelected]=useState<string|null>(null);
  const scroller=useRef<HTMLDivElement>(null);
 
  useEffect(()=>{let live=true;
-  fetch(apiPath+'?id='+encodeURIComponent(attemptId)+'&view=graph',{cache:'no-store'})
-   .then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error??'SEASON_UNAVAILABLE');return d as Graph;})
+  fetch(apiPath+'?id='+encodeURIComponent(attemptId)+'&view='+graphView,{cache:'no-store'})
+   .then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error??'SEASON_UNAVAILABLE');return graphView==='complementary'?(d as {graph:Graph}).graph:d as Graph;})
    .then(g=>{if(live){setGraph(g);setError(null);}}).catch(e=>{if(live)setError((e as Error).message);});
   return()=>{live=false;};
- },[attemptId,revision,apiPath]);
+ },[attemptId,revision,apiPath,graphView]);
 
  const lastMonth=graph?.months.at(-1)?.month??0;
  const view=useMemo(()=>{
@@ -57,7 +57,7 @@ export default function CausalGraphView({attemptId,revision,apiPath='/api/prisma
 
  return <section className={styles.card} aria-labelledby="causal-title">
   <header className={styles.head}>
-   <div><h2 id="causal-title" className={styles.title}>Tu árbol de decisiones · Historial causal</h2>
+   <div><h2 id="causal-title" className={styles.title}>{graphView==='complementary'?'Tu árbol completo · 72 capítulos':'Tu árbol de decisiones · Historial causal'}</h2>
     <p className={styles.muted}>{graph.nodes.length} decisiones · {graph.edges.filter(e=>e.kind==='carry'&&e.crossChapter).length} consecuencias entre capítulos{pending>0?' · '+pending+' consecuencias aún por descubrir':''}</p></div>
    <div className={styles.tools} role="group" aria-label="Zoom">
     <button type="button" onClick={()=>setZoom(z=>clampTreeZoom(z/1.25))} aria-label="Alejar">−</button>

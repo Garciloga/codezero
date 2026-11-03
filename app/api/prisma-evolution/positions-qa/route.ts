@@ -19,14 +19,15 @@ export async function GET(req:Request) {
   if (!prismaPositionQaEnabled()) return privateJson({error:'NOT_FOUND'},404);
   const params = new URL(req.url).searchParams, id = params.get('id'), view = params.get('view');
   if (!seasonId(id) || [...params.keys()].some(k=>k!=='id'&&k!=='view') ||
-    (view !== null && view !== 'chronology' && view !== 'graph')) return privateJson({error:'INVALID_REQUEST'},400);
+    (view !== null && view !== 'chronology' && view !== 'graph' && view !== 'complementary')) return privateJson({error:'INVALID_REQUEST'},400);
   try {
     const session = await prismaPositionQaSession();
     if (!session) return privateJson({error:'NOT_FOUND'},404);
     if (!(await consumeRateLimit('prisma-position-qa-read:'+session.actorId,40,600)).allowed)
       return privateJson({error:'RATE_LIMITED'},429);
     return privateJson(view === 'chronology' ? await session.chronology(id) :
-      view === 'graph' ? await session.graph(id) : await session.view(id));
+      view === 'graph' ? await session.graph(id) :
+      view === 'complementary' ? await session.complementary(id) : await session.view(id));
   } catch(error) {return fail(error);}
 }
 

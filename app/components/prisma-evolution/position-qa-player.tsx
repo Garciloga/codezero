@@ -2,7 +2,9 @@
 import {useEffect,useState} from 'react';
 import CausalGraphView from './causal-graph-view';
 import PositionChronologyPanel from './position-chronology';
+import PositionComplementaryPanel from './position-complementary';
 import type {PositionChronology} from '../../../lib/prisma-evolution/position-content/chronology.ts';
+import type {ComplementaryPersonalChronology} from '../../../lib/prisma-evolution/position-content/complementary-history.ts';
 import styles from './season-player.module.css';
 
 type Position = {key:string;label:string};
@@ -42,7 +44,8 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState<string|null>(null);
   const [history,setHistory] = useState<PositionChronology|null>(null);
-  const [panel,setPanel] = useState<'months'|'graph'>('months');
+  const [complementary,setComplementary] = useState<(ComplementaryPersonalChronology & {legacyAttemptFound:boolean})|null>(null);
+  const [panel,setPanel] = useState<'complete'|'months'|'graph'|'specialistGraph'>('complete');
 
   useEffect(()=>{
     const id = storedId();
@@ -54,11 +57,15 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
   },[]);
 
   useEffect(()=>{
-    if(!current) {setHistory(null);return;}
+    if(!current) {setHistory(null);setComplementary(null);return;}
     let mounted=true;
     fetch(API+'?id='+encodeURIComponent(current.attemptId)+'&view=chronology',{cache:'no-store'})
       .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error??'HISTORY_UNAVAILABLE');return data as PositionChronology;})
       .then(data=>{if(mounted){setHistory(data);setError(null);}})
+      .catch(err=>{if(mounted)setError((err as Error).message);});
+    fetch(API+'?id='+encodeURIComponent(current.attemptId)+'&view=complementary',{cache:'no-store'})
+      .then(async response=>{const data=await response.json();if(!response.ok)throw new Error(data.error??'COMPLEMENTARY_HISTORY_UNAVAILABLE');return data as ComplementaryPersonalChronology & {legacyAttemptFound:boolean};})
+      .then(data=>{if(mounted)setComplementary(data);})
       .catch(err=>{if(mounted)setError((err as Error).message);});
     return ()=>{mounted=false;};
   },[current?.attemptId,current?.revision]);
@@ -71,7 +78,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
       const next=await request(id,{method:'POST',body:JSON.stringify({
         action:'start',id,position,role,experience,comparisonAuthorized:consent,
       })});
-      saveId(id);setHistory(null);setCurrent(next);setPanel('months');
+      saveId(id);setHistory(null);setComplementary(null);setCurrent(next);setPanel('complete');
     } catch(err){setError((err as Error).message);}
     finally{setBusy(false);}
   }
@@ -93,7 +100,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     finally{setBusy(false);}
   }
 
-  function reset() {saveId(null);setCurrent(null);setHistory(null);setSelected(null);setReason('');setError(null);}
+  function reset() {saveId(null);setCurrent(null);setHistory(null);setComplementary(null);setSelected(null);setReason('');setError(null);}
 
   if (!current) return <section className={styles.card} aria-labelledby="prisma-qa-start">
     <p className={styles.meta}>Laboratorio privado · Contenido DRAFT · Datos de práctica</p>
@@ -125,7 +132,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     <section className={styles.card}>
       <p className={styles.meta}>Prisma Evolution 2.0 · QA interno · {positions.find(row=>row.key===current.position)?.label??current.position}</p>
       <h2 className={styles.title}>Capítulo {current.chapter.order} de {current.chapter.of} · {current.chapter.title}</h2>
-      <p className={styles.meta}>Tus decisiones se guardan en Supabase QA bajo tu usuario. Ningún capítulo DRAFT se habilita en producción.</p>
+      <p className={styles.meta}>La especialidad contiene 36 capítulos; el núcleo transversal conserva otros 36. Ambos se muestran como un recorrido complementario de 72. Los datos permanecen en QA.</p>
       <button type="button" onClick={reset}>Cambiar de recorrido / Nuevo intento</button>
     </section>
     {current.reflection&&<section className={styles.card}>
@@ -139,7 +146,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
       <ul className={styles.list}>{current.year.map((line,i)=><li key={i}>{line}</li>)}</ul></section>}
     <section className={styles.card} aria-live="polite">
       <h3 className={styles.title}>{current.finishedArc?'Trayectoria anual completada':current.node.title}</h3>
-      {current.finishedArc?<p>Completaste 36 capítulos. Revisa abajo tu evolución mes a mes.</p>:<>
+      {current.finishedArc?<p>Completaste los 36 capítulos de tu especialidad. La vista combinada mostrará también el núcleo transversal, hasta completar 72.</p>:<>
         <div role="group" aria-label="Opciones de decisión" className={styles.choices}>
           {current.node.choices.map(option=><button type="button" key={option.id} className={styles.choice}
             aria-pressed={selected===option.id} onClick={()=>setSelected(option.id)}>{option.label}</button>)}
@@ -158,10 +165,14 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
     </section>
     <section aria-label="Consultar mi historial" className={styles.card}>
       <div role="group" aria-label="Modo de historial" className={styles.choices}>
-        <button type="button" onClick={()=>setPanel('months')} aria-pressed={panel==='months'}>Evolución por meses</button>
-        <button type="button" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal completo</button>
+        <button type="button" onClick={()=>setPanel('complete')} aria-pressed={panel==='complete'}>Recorrido completo · 72</button>
+        <button type="button" onClick={()=>setPanel('months')} aria-pressed={panel==='months'}>Solo especialidad · 36</button>
+        <button type="button" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal conjunto · 72</button>
+        <button type="button" onClick={()=>setPanel('specialistGraph')} aria-pressed={panel==='specialistGraph'}>Solo árbol del puesto</button>
       </div>
-      {panel==='months' ? (history?<PositionChronologyPanel history={history}/>:<p aria-busy="true">Reconstruyendo historial…</p>)
+      {panel==='complete' ? (complementary?<PositionComplementaryPanel data={complementary}/>:<p aria-busy="true">Reconstruyendo las dos trayectorias…</p>)
+        : panel==='months' ? (history?<PositionChronologyPanel history={history}/>:<p aria-busy="true">Reconstruyendo historial…</p>)
+        : panel==='graph' ? <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API} graphView="complementary"/>
         : <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API}/>}
     </section>
   </>;
