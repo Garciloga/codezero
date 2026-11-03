@@ -1,0 +1,11 @@
+{
+  "code_commit": "20589445481e6192287742532dfbfb4ca3dac3c3",
+  "deployment": "dpl_GEJ8egXK36h8niHn2sNPGtgB2rgi",
+  "target": "staging",
+  "state": "READY",
+  "url": "https://codezero-ekv2r2ak6-codezerov1.vercel.app/suite",
+  "http_status": 200,
+  "feature_endpoint_http_status": 404,
+  "new_feature_enabled_in_staging": false,
+  "production_promoted": false
+}

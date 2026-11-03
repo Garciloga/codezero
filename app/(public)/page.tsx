@@ -1,3 +1,4 @@
+import SuiteOverview from '../components/suite-overview';
 import PublicPrismaTree from '../components/public-prisma-tree';
 import {publishedCatalogCounts} from '../../lib/published-catalog-server';
 import PublicDevelopmentShowcase from '../components/public-development-showcase';
@@ -14,7 +15,7 @@ import { translatedMetadata } from '../../lib/localization/metadata';
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { publicMetadata } from "../../lib/public-metadata";
-export async function generateMetadata() { return translatedMetadata(publicMetadata("Desarrollo profesional e inteligencia de competencias", "Formación por puesto, Garciloga Prisma, evidencias, Radar profesional y herramientas para desarrollar personas y equipos.", "/")); }
+export async function generateMetadata() { return translatedMetadata(publicMetadata("Garciloga Suite · Desarrollo e inteligencia profesional", "Suite modular de formación especializada, decisiones, simulación, analítica de competencias y desarrollo de equipos.", "/")); }
 // Public editorial update, 2026-11-01. Curriculum counts remain sourced from the published catalogue.
 export default async function Home() {
   const counts=await publishedCatalogCounts();
@@ -30,6 +31,7 @@ export default async function Home() {
       </div>
       <ProductWalkthrough/>
     </section>
+    <SuiteOverview compact/>
     <PublicPrismaTree/>
     <section className="public-section card" aria-labelledby="experiencia-completa"><span className="pill">Experiencia interactiva · Datos ilustrativos</span><h2 id="experiencia-completa">Descubre tu primer paso y cómo se ve el desarrollo de un equipo</h2><p>Explora una orientación inicial, un ejemplo empresarial y decisiones conectadas en Prisma sin compartir datos personales. Las muestras se identifican como ficticias.</p><Link className="btn accent" href="/experiencia">Abrir experiencia Garciloga</Link></section>
     <PublicDevelopmentShowcase/>

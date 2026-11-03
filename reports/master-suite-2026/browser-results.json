@@ -1,0 +1,88 @@
+{
+  "target": "http://localhost:3002",
+  "environment": "local optimized Next.js build; placeholder Supabase configuration; no authenticated session",
+  "results": [
+    {
+      "locale": "es",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "es",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "en",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "pt",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "pt",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "fr",
+      "width": 390,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "locale": "fr",
+      "width": 1440,
+      "status": "PASS",
+      "route": "/suite",
+      "pageErrors": 0,
+      "horizontalOverflow": false,
+      "actionColor": "rgb(36, 95, 69)"
+    },
+    {
+      "route": "/api/welcome-preferences",
+      "status": "PASS",
+      "assertion": "anonymous request denied with 401"
+    },
+    {
+      "route": "/api/announcements",
+      "status": "PASS",
+      "assertion": "anonymous request denied with 401"
+    }
+  ]
+}

@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
+  { label: "Garciloga Suite", href: "/suite" },
   { label: "Sobre Garciloga", href: "/about" },
   { label: "Cómo funciona", href: "/como-funciona" },
   { label: "Programas", href: "/programas" },

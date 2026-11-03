@@ -22,7 +22,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<{resu
  const companyName=(id:string|null)=>companies.data?.find(c=>c.id===id)?.name??null;
  const target=(a:{organization_id:string|null;user_id:string|null;crm_account_id:string|null})=>a.organization_id?companyName(a.organization_id)??'Compañía':a.crm_account_id?rows.find(r=>r.id===a.crm_account_id)?.name??'Oportunidad':'Alumno de pago';
  return <LocalizedContent><main className="wrap">
-  <h1>CRM: prospectos, contactos y ventas</h1><p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link> · <Link prefetch={false} href="/admin/beta">Beta cerrada</Link></p>
+  <h1>CRM: prospectos, contactos y ventas</h1>{isOwner&&<p><Link href="/admin/direccion/facturacion">Facturación e impuestos reales de Stripe</Link> · <Link href="/notifications">Prospectos y notificaciones</Link></p>}<p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link> · <Link prefetch={false} href="/admin/beta">Beta cerrada</Link></p>
   {talentOperationsEnabled()&&<p><Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link></p>}
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <section className="grid grid4">

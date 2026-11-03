@@ -1,0 +1,11 @@
+{
+  "deployment": "dpl_5C11sNQ2vqeTEBXTCrXs3b1TDjY7",
+  "url": "https://codezero-qqkalzujh-codezerov1.vercel.app/suite",
+  "commit": "4d251bc4293d6734e2afb0b40f009e8b7d96d55d",
+  "target": "staging",
+  "deploymentState": "READY",
+  "httpStatus": 200,
+  "suiteTitlePresent": true,
+  "pricingLinkPresent": true,
+  "status": "PASS"
+}

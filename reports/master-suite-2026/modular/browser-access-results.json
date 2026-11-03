@@ -1,0 +1,47 @@
+{
+  "environment": "optimized local build; feature enabled; placeholder Supabase; no session",
+  "results": [
+    {
+      "route": "/admin/direccion/modulos",
+      "width": 390,
+      "status": "PASS",
+      "assertion": "anonymous 404; owner forms absent"
+    },
+    {
+      "route": "/my-modules",
+      "width": 390,
+      "status": "PASS",
+      "assertion": "anonymous session redirected to login"
+    },
+    {
+      "route": "/admin/direccion/modulos",
+      "width": 1440,
+      "status": "PASS",
+      "assertion": "anonymous 404; owner forms absent"
+    },
+    {
+      "route": "/my-modules",
+      "width": 1440,
+      "status": "PASS",
+      "assertion": "anonymous session redirected to login"
+    },
+    {
+      "route": "GET /api/suite/modules",
+      "status": "PASS",
+      "httpStatus": 401
+    },
+    {
+      "route": "POST /api/suite/modules",
+      "status": "PASS",
+      "assertion": "cross-origin denied",
+      "httpStatus": 403
+    },
+    {
+      "route": "POST /api/suite/modules",
+      "status": "PASS",
+      "assertion": "anonymous mutation denied",
+      "httpStatus": 401
+    }
+  ],
+  "authenticatedE2E": "BLOCKED: no QA browser session"
+}

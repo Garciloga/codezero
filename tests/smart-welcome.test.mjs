@@ -55,7 +55,7 @@ test('four locales have a safe, actionable recommendation for every reason',()=>
   assert.ok(t.title.length>5 && t.detail.length>5 && t.action.length>4);
  }
 });
-test('existing device-only welcome remains voluntary and role-aware',()=>{
+test('existing welcome with persisted dismissal remains voluntary and role-aware',()=>{
  const wizard=src('app/components/orbit-welcome-wizard.tsx');
  const orbit=src('app/inicio/orbit-home.tsx');
  const team=src('app/inicio/orbit-team-home.tsx');
@@ -70,7 +70,7 @@ test('existing device-only welcome remains voluntary and role-aware',()=>{
  assert.doesNotMatch(wizard,/setOpen\(!value\?\.completed\)/);
  assert.match(wizard,/signals\.canViewTeam/);
  assert.match(wizard,/smartWelcomeDecision/);
- assert.doesNotMatch(wizard,/requestPermission|POST_NOTIFICATIONS|\.subscribe\(|createAdminSupabase|fetch\(/);
+ assert.doesNotMatch(wizard,/requestPermission|POST_NOTIFICATIONS|\.subscribe\(|createAdminSupabase/);
  assert.match(orbit,/OrbitWelcomeWizard userId=\{userId\}/);
  assert.match(team,/SmartWelcomeBrief/);assert.match(platform,/SmartWelcomeBrief/);
  assert.match(homepage,/data\.canViewTeam=views\.includes\('manager'\)/);
@@ -102,7 +102,7 @@ test('approved mobile mockup has a four-step welcome card that disappears when c
  const cardStyle=src('app/components/orbit-welcome-wizard.module.css');
  const menu=src('app/components/onboarding-navigation.tsx');
  const menuStyle=src('app/mobile-orientation-fix-20261102.css');
- assert.match(wizard,/!completed&&<section className=\{styles\.welcomeCard\}/);
+ assert.match(wizard,/!completed&&!hidden&&<section className=\{styles\.welcomeCard\}/);
  assert.match(wizard,/Tus primeros pasos/);
  assert.match(wizard,/className=\{styles\.welcomeLandscape\}/);
  assert.match(wizard,/STEPS\.map\(\(item,i\)/);

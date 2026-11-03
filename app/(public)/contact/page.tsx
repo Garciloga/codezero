@@ -1,3 +1,6 @@
+import SuiteLeadForm from '../../components/suite-lead-form';
+import {suiteLeadToken} from '../../../lib/suite-leads-server';
+import {localeContext} from '../../../lib/localization/server';
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
 import Link from "next/link";
@@ -18,6 +21,7 @@ export default async function ContactPage({ searchParams }: {
   searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string }>;
 }) {
   const q = await searchParams;
+  const token=suiteLeadToken(),{locale}=await localeContext();
   const contact = supportContact();
   const body = [q.name, q.company, q.size, q.positions]
     .filter((v): v is string => typeof v === "string")
@@ -38,6 +42,7 @@ export default async function ContactPage({ searchParams }: {
         </div>
         <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
       </div>
+      {token&&<SuiteLeadForm token={token} locale={locale}/>}
       <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
         <article className="card">
           <h2>Correo electrónico</h2>

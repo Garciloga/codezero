@@ -1,0 +1,75 @@
+{
+  "environment": "garciloga-qa",
+  "project_ref": "lfbviwinvgcydgcpfezp",
+  "production_modified": false,
+  "migrations": [
+    {
+      "version": "20261103125656",
+      "name": "master_suite_communications",
+      "status": "PASS"
+    },
+    {
+      "version": "20261103130043",
+      "name": "master_suite_lead_intake",
+      "status": "PASS"
+    },
+    {
+      "version": "20261103131630",
+      "name": "master_suite_audience_privacy",
+      "status": "PASS"
+    }
+  ],
+  "transactional_tests": [
+    {
+      "script": "supabase/qa/tests/master-suite-communications.sql",
+      "status": "PASS",
+      "checks": [
+        "owner publication",
+        "non-owner denial",
+        "audience RLS",
+        "immutable history",
+        "non-dismissible critical notice",
+        "own receipts",
+        "welcome preference"
+      ],
+      "fixtures": "ROLLBACK"
+    },
+    {
+      "script": "supabase/qa/tests/master-suite-leads.sql",
+      "status": "PASS",
+      "checks": [
+        "capture",
+        "retry idempotency",
+        "same contact reuses CRM account",
+        "receipts",
+        "owner notifications"
+      ],
+      "fixtures": "ROLLBACK"
+    }
+  ],
+  "privilege_checks": {
+    "rls_enabled_on_all_five_new_tables": true,
+    "anonymous_select_denied": true,
+    "lead_receipts_select_denied_to_authenticated": true,
+    "recipient_lists_readable_to_authenticated": false,
+    "message_title_readable_to_authenticated": true
+  },
+  "security_advisors_after_first_migration": {
+    "new_findings_for_announcements_or_welcome": 0,
+    "existing_rls_enabled_no_policy_info_count": 124,
+    "existing_authenticated_security_definer_function_warn_count": 18,
+    "existing_leaked_password_protection_disabled_warn_count": 1
+  },
+  "limitations": [
+    "SQL tests do not prove authenticated browser sessions",
+    "Stripe Test Mode not executed",
+    "No production migration"
+  ],
+  "security_advisors_final": {
+    "rls_enabled_no_policy_info_count": 125,
+    "new_suite_service_only_table_info": "suite_lead_receipts: RLS enabled, no client grants, intentionally no client policies",
+    "authenticated_security_definer_function_warn_count": 18,
+    "leaked_password_protection_disabled_warn_count": 1,
+    "new_suite_warn_findings": 0
+  }
+}

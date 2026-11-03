@@ -1,0 +1,14 @@
+{
+  "deployment": "dpl_78ADt6TUjWQ9XAsn6wJPt84KhZYq",
+  "url": "https://codezero-a22tv53wm-codezerov1.vercel.app/suite",
+  "commit": "0746c89bd8bfd6056ca317598a5a4687e78681a4",
+  "target": "staging",
+  "state": "READY",
+  "httpStatus": 200,
+  "suiteTitlePresent": true,
+  "pricingLinkPresent": true,
+  "status": "PASS",
+  "productionPromoted": false,
+  "authenticatedE2E": "BLOCKED",
+  "githubVercelStatus": "success"
+}
