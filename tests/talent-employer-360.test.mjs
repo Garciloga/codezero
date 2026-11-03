@@ -146,3 +146,19 @@ test('owner closes vacancy with auditable outcome and employer can inspect final
  assert.match(sql,/TALENT_CLOSURE_PENDING_OFFERS/);
  assert.match(sql,/TALENT_CLOSURE_EVIDENCE_REQUIRED/);
 });
+
+test('legacy public Talent job-board preview and intake are retired',async()=>{
+ const [page,intake,publicLanding,employer]=await Promise.all([
+  read('app/talent/[[...path]]/page.tsx'),
+  read('app/api/talent/commercial/leads/route.ts'),
+  read('app/(public)/garciloga-talent/page.tsx'),
+  read('app/talent/empresa/page.tsx')
+ ]);
+ assert.match(page,/redirect\('\/talent\/empresa'\)/);
+ assert.match(page,/redirect\('\/garciloga-talent'\)/);
+ assert.doesNotMatch(page,/LeadForm|issueFormToken|data-talent-commercial/);
+ assert.match(intake,/status:410/);
+ assert.doesNotMatch(intake,/commercialIntake/);
+ assert.match(publicLanding,/href="\/talent\/empresa"/);
+ assert.match(employer,/Sin bolsa de empleo ni directorio de candidatos/);
+});
