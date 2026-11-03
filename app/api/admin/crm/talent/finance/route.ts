@@ -141,7 +141,7 @@ export async function POST(req:Request){
      current.customer!==bill.customer_id||
      current.currency!==bill.currency.toLowerCase()||
      !current.automatic_tax.enabled||current.automatic_tax.status!=='complete'||
-     current.total_excluding_tax!==Number(bill.amount_cents)||
+     current.total_excluding_tax==null||current.total_excluding_tax!==Number(bill.amount_cents)||
      current.total!==Number(bill.total_cents)||
      current.total-current.total_excluding_tax!==Number(bill.tax_cents))
     return err('TALENT_INVOICE_MISMATCH',409);
