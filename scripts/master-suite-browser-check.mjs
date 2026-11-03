@@ -16,8 +16,10 @@ try{
   assert.ok(await page.locator('a[href="/pricing"]').count());
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false,locale+' '+width+' horizontal overflow');
   assert.deepEqual(errors,[]);
+  const actionColor=await page.locator('.suite-overview .btn.accent').first().evaluate(el=>getComputedStyle(el).backgroundColor);
+  assert.equal(actionColor,'rgb(36, 95, 69)','Suite actions retain the approved green');
   await page.screenshot({path:`${output}/suite-${locale}-${width}.png`,fullPage:true});
-  results.push({locale,width,status:'PASS',route:'/suite',pageErrors:errors.length,horizontalOverflow:overflow});
+  results.push({locale,width,status:'PASS',route:'/suite',pageErrors:errors.length,horizontalOverflow:overflow,actionColor});
   await context.close();
  }
  const page=await browser.newPage();
