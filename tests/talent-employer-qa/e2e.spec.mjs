@@ -1,12 +1,16 @@
 import {test,expect} from '@playwright/test';
 import published from '../../lib/position-curricula/published.json' with {type:'json'};
+import {readFileSync} from 'node:fs';
 const env=(key)=>{const value=process.env[key];if(!value)throw Error('BLOCKED: missing E2E QA configuration '+key);return value;};
-const org=env('TALENT_EMPLOYER_E2E_ORG_ID');
-const employerState=JSON.parse(env('TALENT_EMPLOYER_E2E_COMPANY_STATE'));
-const ownerState=JSON.parse(env('TALENT_EMPLOYER_E2E_OWNER_STATE'));
-const outsiderState=JSON.parse(env('TALENT_EMPLOYER_E2E_OUTSIDER_STATE'));
-const candidateState=JSON.parse(env('TALENT_EMPLOYER_E2E_CANDIDATE_STATE'));
-const candidateId=env('TALENT_EMPLOYER_E2E_CANDIDATE_ID');
+const fixtures=process.env.TALENT_EMPLOYER_E2E_FIXTURES_FILE?
+ JSON.parse(readFileSync(process.env.TALENT_EMPLOYER_E2E_FIXTURES_FILE,'utf8')):null;
+const org=fixtures?.org??env('TALENT_EMPLOYER_E2E_ORG_ID');
+const state=(role,key)=>fixtures?JSON.parse(readFileSync(fixtures.states[role],'utf8')):JSON.parse(env(key));
+const employerState=state('company','TALENT_EMPLOYER_E2E_COMPANY_STATE');
+const ownerState=state('owner','TALENT_EMPLOYER_E2E_OWNER_STATE');
+const outsiderState=state('outsider','TALENT_EMPLOYER_E2E_OUTSIDER_STATE');
+const candidateState=state('candidate','TALENT_EMPLOYER_E2E_CANDIDATE_STATE');
+const candidateId=fixtures?.candidateId??env('TALENT_EMPLOYER_E2E_CANDIDATE_ID');
 const role=published[0];
 test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser,baseURL})=>{
  const company=await browser.newContext({baseURL,storageState:employerState});
