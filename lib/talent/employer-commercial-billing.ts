@@ -9,8 +9,10 @@ export type Mode='test'|'live';
 export function serviceBillingMode(env:NodeJS.ProcessEnv=process.env):Mode|null{
  if(employerStripeQAEnabled(env))return 'test';
  if(env.VERCEL_ENV==='production'&&env.TALENT_EMPLOYER_LIVE_ENABLED==='1'&&
-  env.TALENT_EMPLOYER_SERVICE_SCHEMA_APPROVED==='1'&&liveBillingEnabled(env)&&
-  /^(sk|rk)_live_[A-Za-z0-9]+$/.test(env.STRIPE_SECRET_KEY??''))return 'live';
+  env.TALENT_EMPLOYER_SERVICE_SCHEMA_APPROVED==='1'&&
+  env.TALENT_EMPLOYER_LEGAL_APPROVED==='1'&&env.TALENT_EMPLOYER_FINANCE_APPROVED==='1'&&
+  /^whsec_[A-Za-z0-9]+$/.test(env.TALENT_EMPLOYER_SERVICE_WEBHOOK_LIVE_SECRET??'')&&
+  liveBillingEnabled(env)&&/^(sk|rk)_live_[A-Za-z0-9]+$/.test(env.STRIPE_SECRET_KEY??''))return 'live';
  return null;
 }
 export function employerServiceStripe(mode:Mode):Stripe{
