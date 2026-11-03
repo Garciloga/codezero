@@ -31,7 +31,7 @@ async function verified(token:string){
  if(candidate.error||request.error||profile.error)return {error:'TALENT_UNAVAILABLE',status:503} as const;
  if(!candidate.data||!request.data||profile.data?.status!=='active')return {error:'TALENT_NOT_FOUND',status:404} as const;
  if(candidate.data.email_hash!==contactHash(email))return {error:'TALENT_NOT_FOUND',status:404} as const;
- if(request.data.status==='canceled'||request.data.status==='rejected')return {error:'TALENT_CLOSED',status:409} as const;
+
  const company=await admin.from('organizations').select('name').eq('id',request.data.organization_id).maybeSingle();
  if(company.error||!company.data)return {error:'TALENT_UNAVAILABLE',status:503} as const;
  return {admin,user,link:link.data,candidate:candidate.data as Candidate,request:request.data,company:company.data.name} as const;
@@ -46,7 +46,7 @@ export async function GET(req:Request){
   status:ctx.link.consent_status,consentPolicyVersion:ctx.link.consent_policy_version,
   expiresAt:ctx.link.invite_expires_at,
   eligible:candidateShareEligible(ctx.candidate),
-  canAccept:ctx.link.consent_status==='invited'&&Date.parse(ctx.link.invite_expires_at)>Date.now()&&candidateShareEligible(ctx.candidate),
+  canAccept:ctx.link.consent_status==='invited'&&!['canceled','rejected','completed'].includes(ctx.request.status)&&Date.parse(ctx.link.invite_expires_at)>Date.now()&&candidateShareEligible(ctx.candidate),
   canRevoke:ctx.link.consent_status==='accepted',
  });
 }
@@ -65,6 +65,7 @@ export async function POST(req:Request){
  const accept=r.decision==='accept',decline=r.decision==='decline';
  if(accept&&(r.processing!==true||r.sharing!==true||r.policyVersion!==candidatePrivacyVersion))return reply({code:'TALENT_CONSENT_REQUIRED'},400);
  if(accept&&!candidateShareEligible(ctx.candidate))return reply({code:'TALENT_CONSENT_WITHDRAWN'},409);
+ if((accept||decline)&&['canceled','rejected','completed'].includes(ctx.request.status))return reply({code:'TALENT_CLOSED'},409);
  if((accept||decline)&&(ctx.link.consent_status!=='invited'||Date.parse(ctx.link.invite_expires_at)<=Date.now()))
   return reply({code:'TALENT_INVITATION_EXPIRED'},409);
  if(r.decision==='revoke'&&ctx.link.consent_status!=='accepted')return reply({code:'TALENT_INVALID_TRANSITION'},409);
