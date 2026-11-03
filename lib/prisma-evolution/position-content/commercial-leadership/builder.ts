@@ -41,6 +41,10 @@ export type RoleBook = Readonly<{
   followups: readonly Pair[];
   /** Extra brief option shown only to team_leader / admin session roles (same case, different lever). */
   roleOptions: Readonly<{team_leader: Opt; admin: Opt}>;
+  /** Extra brief option for the `new` and `senior` experience bands. */
+  experienceOptions?: Readonly<{new: Opt; senior: Opt}>;
+  /** Per-chapter follow-ups (index 0 = chapter 7); overridden by a spec's own `fo`. */
+  chapterFollowups?: readonly Pair[];
   chapters: readonly Spec[];
 }>;
 
@@ -92,6 +96,12 @@ export function buildChapter(b: RoleBook, index: number): AuthoredChapter {
     options.push({id: r.id, label: T(r.label), next: 'followup', ...(nextWhen.length ? {nextWhen} : {}),
       delta: expand(b, r.d), when: {roles: [role]}, domains: ['leadership', b.domain]});
   }
+  for (const band of ['new', 'senior'] as const) {
+    const r = b.experienceOptions?.[band]; if (!r) continue;
+    const nextWhen = after(-1);
+    options.push({id: r.id, label: T(r.label), next: 'followup', ...(nextWhen.length ? {nextWhen} : {}),
+      delta: expand(b, r.d), when: {experience: [band]}, domains: [b.domain, 'ethics']});
+  }
   const echoNodes: AuthoredNode[] = echoes.map((e, i) => {
     const nw = after(i), clears = [e.flag, ...(e.also ?? [])];
     return {id: 'echo-' + i, kind: 'recovery', when: {flag: e.flag}, title: T('Consecuencia: ' + e.s),
@@ -103,7 +113,7 @@ export function buildChapter(b: RoleBook, index: number): AuthoredChapter {
           delta: expand(b, e.holdD ?? {r: -2, c: 2, e: 1}), domains: ['operations', b.domain]},
       ]};
   });
-  const pair = spec.fo ?? b.followups[index % b.followups.length];
+  const pair = spec.fo ?? b.chapterFollowups?.[index] ?? b.followups[index % b.followups.length];
   const nodes: AuthoredNode[] = [
     {id: 'brief', kind: 'decision', title: T('Mes ' + month + ' · ' + spec.s), unknowns: [...spec.u], choices: options},
     ...echoNodes,

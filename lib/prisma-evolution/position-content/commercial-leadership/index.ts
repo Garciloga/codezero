@@ -17,16 +17,31 @@ import {KEY_ACCOUNT_MANAGER_BOOK} from './key-account-manager.ts';
 import {SDR_BDR_BOOK} from './sdr-bdr.ts';
 import {ACCOUNT_EXECUTIVE_BOOK} from './account-executive.ts';
 import {MANAGER_TEAM_LEAD_BOOK} from './manager-team-lead.ts';
+import {F2_CHAPTER_FOLLOWUPS} from './chapter-followups.ts';
+import {o} from './builder.ts';
+
+/**
+ * Experience-band levers: `new` can ask for structured support, `senior` can
+ * take a higher-leverage but riskier move. Neither is the "right" answer.
+ */
+const EXPERIENCE: Record<F2Position, RoleBook['experienceOptions']> = {
+  account_manager: {new: o('new-ask-finance', 'Pedir a Marta que revise contigo el cálculo de margen antes de responder', {e: 3, m: 1, c: -3}), senior: o('senior-reframe', 'Replantear la negociación como un acuerdo de cuenta completo, no de precio', {n: 3, r: 3, c: -2})},
+  key_account_manager: {new: o('new-shadow', 'Preparar la respuesta con un KAM con más experiencia', {e: 3, n: 1, c: -3}), senior: o('senior-board', 'Ir directamente al consejo del cliente con una propuesta estratégica', {n: 4, r: 4})},
+  sdr_bdr: {new: o('new-script-review', 'Pedir a Jorge que revise tu guion de calificación antes del contacto', {q: 3, e: 2, c: -3}), senior: o('senior-account-plan', 'Diseñar un plan de cuenta multicontacto coordinado con Paula', {n: 3, c: -3, r: 2})},
+  account_executive: {new: o('new-deal-desk', 'Llevar el caso a la mesa de deals antes de comprometer términos', {e: 3, r: -2, c: -3}), senior: o('senior-exec-sponsor', 'Abrir una conversación entre directivos para cambiar los términos del acuerdo', {n: 3, r: 3})},
+  manager_team_lead: {new: o('new-hr-coaching', 'Pedir a Patricia acompañamiento antes de decidir', {e: 3, t: 1, c: -3}), senior: o('senior-redesign', 'Rediseñar la forma de trabajo del equipo en lugar de resolver el caso aislado', {m: 3, n: -2, r: 2})},
+};
+const withExtras = (b: RoleBook): RoleBook => ({...b, experienceOptions: EXPERIENCE[b.position], chapterFollowups: F2_CHAPTER_FOLLOWUPS[b.position]});
 
 export {F2_POSITIONS, F2_FIRST_ORDER, F2_LAST_ORDER, monthOf, tierOf};
 export type {F2Position, RoleBook};
 
 export const F2_BOOKS: Readonly<Record<F2Position, RoleBook>> = Object.freeze({
-  account_manager: ACCOUNT_MANAGER_BOOK,
-  key_account_manager: KEY_ACCOUNT_MANAGER_BOOK,
-  sdr_bdr: SDR_BDR_BOOK,
-  account_executive: ACCOUNT_EXECUTIVE_BOOK,
-  manager_team_lead: MANAGER_TEAM_LEAD_BOOK,
+  account_manager: withExtras(ACCOUNT_MANAGER_BOOK),
+  key_account_manager: withExtras(KEY_ACCOUNT_MANAGER_BOOK),
+  sdr_bdr: withExtras(SDR_BDR_BOOK),
+  account_executive: withExtras(ACCOUNT_EXECUTIVE_BOOK),
+  manager_team_lead: withExtras(MANAGER_TEAM_LEAD_BOOK),
 });
 
 /**

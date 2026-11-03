@@ -199,3 +199,18 @@ test('session-role variants: team_leader and admin each get one extra lever; emp
   const lasts = F2_POSITIONS.map(p => JSON.stringify(F2_BOOKS[p].chapters.slice(-3).map(c => [c.fo, c.o.map(x => x.label)])));
   assert.equal(new Set(lasts).size, 5, 'closing chapters differ per position');
 });
+
+test('experience variants and per-chapter follow-ups: every chapter has its own closing decision', () => {
+  for (const p of F2_POSITIONS) {
+    const b = F2_BOOKS[p];
+    assert.equal(b.chapterFollowups.length, 27, p);
+    const labels = new Set();
+    for (const c of f2Chapters(p)) {
+      const ids = experience => compileChapter(c, {role: 'employee', experience, world: EMPTY_WORLD}).scenario.nodes.find(n => n.id === 'brief').choices.map(x => x.id);
+      assert.deepEqual(ids('new'), [...ids('practiced'), b.experienceOptions.new.id]);
+      assert.deepEqual(ids('senior'), [...ids('practiced'), b.experienceOptions.senior.id]);
+      const fu = c.nodes.find(n => n.id === 'followup').choices.map(x => x.label['es-MX']).join('|');
+      assert.ok(!labels.has(fu), p + ' repeated follow-up at ' + c.order); labels.add(fu);
+    }
+  }
+});

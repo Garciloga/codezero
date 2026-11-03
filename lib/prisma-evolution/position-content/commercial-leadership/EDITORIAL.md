@@ -37,8 +37,8 @@ Nada de esto es desempeño laboral ni sirve para contratar o promover.
 ## Pendientes editoriales (antes de pasar a in_review)
 
 1. Revisión profesional por puesto (AM, KAM, SDR, AE, liderazgo) de la verosimilitud de cifras y diálogos.
-2. Las preguntas de seguimiento rotan entre seis pares por puesto; los capítulos 34–36 ya tienen pares propios, faltan los capítulos 7–33.
+2. ~~Preguntas finales rotadas~~: los 150 capítulos tienen su propia pregunta final (`chapter-followups.ts` para 7–33 y `fo` para 34–36).
 3. ~~Cierres repetidos~~: la retrospectiva del capítulo 36 ya es distinta en cada puesto. Falta revisión profesional.
-4. Variantes por rol de sesión: `team_leader` y `admin` reciben una opción extra propia del puesto en cada capítulo. Faltan variantes por experiencia (`new/practiced/senior`).
+4. Variantes: `team_leader` y `admin` reciben una opción propia del puesto, y también `new` (pedir apoyo estructurado) y `senior` (jugada de más alcance y más riesgo). Falta revisión profesional.
 5. Traducción `en`, revisión de sesgos y lenguaje inclusivo.
 6. Persistir `positionKey` con autorización del servidor, RLS y E2E antes de cualquier ruta pública.
