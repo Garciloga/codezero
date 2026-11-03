@@ -242,3 +242,33 @@ o la validación de pagos emitidos en Stripe TEST.
 - **Producción Supabase**: ninguna de estas tres migraciones ha sido aplicada. El PR #487 permanece DRAFT y fuera de producción.
 - Orden de dependencias: `20261103_talent_employer_requests_v1.sql` → candidate links → evidence bridge → operations end-to-end → **candidate offer acceptance** → **case sessions** → **service agreements**. Deben existir las tablas auxiliares de historial y consentimiento previamente creadas por el PR.
 - Para cierre funcional integral aún se requiere el motor de evaluación nativo dentro de la mesa, política de servicio legal/fiscal validada, flujo live con conciliación de pagos verificada, estados finales de cierre de vacante y resultados comerciales consolidados. Separadamente, compilar el SHA exacto, ejecutar QA/E2E autenticadas y migrar a producción para liberar. Sin evidencia de ejecución no declarar PASS.
+
+
+## Integración nativa Talent05 / Talent06 y conciliación fiscal (ampliación posterior del 03/11/2026)
+
+### Evaluaciones oficiales dentro de la carpeta B2B
+Se incorporó `app/api/admin/crm/talent/native/route.ts` y el estudio `case-native-studio.tsx` dentro de sesiones de `/admin/crm/talent/operaciones`. La API solo acepta al propietario autenticado, rechazo de soporte delegado, origen confiable, estado activo del encargo y sesión, consentimiento vigente y publicación autorizada. Nunca crea `talent_applications` ni vacantes públicas.
+
+- **Talent05:** usa `officialTemplate`, `validateReview` y `report` del motor oficial sobre el `position_key` del encargo. Presenta todas las preguntas, competencias observables, cuatro anclas y pesos; exige calificaciones y justificación humana para la totalidad de los criterios antes de completar.
+- **Talent06:** reutiliza `startSimulation`, `decideSimulation`, `simulationView` y `reviewedReport` del motor de decisiones; las escenas ficticias se amplían a las nueve posiciones publicadas. Cada decisión cambia el escenario posterior y queda en una sesión privada con revisión humana, sin inferir capacidad laboral futura.
+- La nueva migración `20261103_talent_employer_case_native_engines.sql` guarda estado, versión optimista, motor, artefacto detallado y huella de integridad. La función `talent_employer_finish_native_session` genera y vincula de forma atómica la evidencia en la misma transacción, con origen `case_talent05` o `case_talent06`. Se comparte solo mediante el flujo específico de consentimiento y aprobación ya disponible; no se publican respuestas, notas ni transcripciones.
+- Los artefactos `case_talent05` y `case_talent06` son **nativos del nuevo expediente de contratación**, no suplantan registros de `talent05_runs` o `talent_assessments` antiguos de vacantes. Es una integración real de motores sin dependencias de la bolsa de empleo.
+- El sistema también conserva la alternativa de sesiones humanas libres sin motor para entrevistas y casos no estandarizados.
+
+### Contratos y conformidad
+Las versiones comerciales conservan precio, condiciones y hash SHA-256 de la versión exacta. Se añadió descarga de constancia electrónica desde la cuenta empresarial, con actor autenticado, fecha y contenido versionado. Este acuse **no** es una firma electrónica certificada ni un CFDI. Antes de usarlo como contrato formal para un cliente real debe revisarlo el asesor legal y definir los campos fiscales/las cláusulas necesarios.
+
+### Stripe LIVE, impuestos y conciliación por expediente
+- Confirmación de lectura, 03/11/2026: la cuenta Stripe conectada muestra **Tax settings ACTIVE** y una inscripción fiscal activa para MX. Esto no prueba obligaciones SAT/CFDI cumplidas.
+- Se agregó `20261103_talent_employer_finance_ledger.sql`: una vista de conciliación derivada de facturas Stripe, solo para el propietario y `service_role`, segregada por `mode` TEST/LIVE y `currency` MXN/USD. Muestra gross/net/IVA según Stripe, devoluciones y saldos pendientes, sin convertir monedas ni duplicar ingresos contables.
+- La ruta `/api/admin/crm/talent/finance/export?mode=live|test` permite CSV en Finanzas; debe preservarse su aislamiento. Las rutas web y el webhook firmado son autoritativos para confirmar `invoice.paid`; los anticipos y honorarios por éxito siguen sujetos a hitos manualmente aprobados.
+- Se añadió acción `reconcile`: el propietario consulta la factura directamente en Stripe, valida importe, cliente, empresa, estado, impuestos y `livemode`, y registra el nuevo resultado como evento idempotente. La acción **no realiza pagos**. No afirma reembolsos no documentados; los reembolsos y disputas dependen de webhooks y revisión.
+- El habilitador LIVE requiere además `TALENT_EMPLOYER_LEGAL_APPROVED=1`, `TALENT_EMPLOYER_FINANCE_APPROVED=1` y `TALENT_EMPLOYER_SERVICE_WEBHOOK_LIVE_SECRET` configurado, además de las banderas anteriores. **No habilitar estas variables automáticamente**.
+- Bloqueo de infraestructura: el webhook LIVE de Stripe existente apunta a `https://garciloga.com/api/stripe/webhook` para suscripciones. Todavía no existe endpoint LIVE registrado para `/api/talent/employer-service/stripe-live/webhook`; debe crearse solo después de liberar y validar la ruta y colocar el secreto firmado sin exponerlo.
+- Las facturas de Stripe no sustituyen CFDI; se requiere proceso fiscal con timbrado conforme al régimen aplicable, R.F.C. y uso CFDI del cliente antes de operación comercial formal.
+
+### Ambiente y validación
+- Las migraciones `20261103_talent_employer_case_native_engines.sql` y `20261103_talent_employer_finance_ledger.sql` se aplicaron y comprobaron en **Supabase QA** `lfbviwinvgcydgcpfezp`; ambas mantienen privilegios de tablas/vista y RPC privados.
+- El PR #487 continúa DRAFT. Se añadió el test estático de contrato `tests/talent-employer-360.test.mjs` y amplió el workflow. Un test estático no sustituye una E2E autenticada.
+- No se aplicaron estas dos migraciones en producción, no se activó Stripe LIVE, no se envió factura real ni se realizó ningún cobro.
+- Faltan: certificar compilación y recorrido E2E del SHA exacto (roles owner/empresa/candidato/externo, revisiones y simulaciones, revocación, anticipo, success fee, webhook paid/refund/dispute), verificar activación legal/fiscal, confirmar webhook LIVE específico y preparar un release separado de producción.
