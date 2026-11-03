@@ -68,7 +68,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
   }
 
   return (
-    <LocalizedContent><div className="public-site">{!user&&<PublicHeader authenticated={false}/>}<main className="wrap">
+    <LocalizedContent><div className="public-site">{!user&&<PublicHeader authenticated={false}/>}<main className="wrap"><p><Link href="/inicio?guia=bienvenida">Volver a consultar mis primeros pasos</Link></p>
       <div className="nav">
         <div>
           <span className="pill">GARCILOGA SUPPORT</span>

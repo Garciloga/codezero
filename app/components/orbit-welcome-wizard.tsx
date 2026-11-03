@@ -30,6 +30,9 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
  const modal=useRef<HTMLDialogElement>(null);
  const [ready,setReady]=useState(false);
  const [completed,setCompleted]=useState(false);
+ const [hidden,setHidden]=useState(false);
+ const [saving,setSaving]=useState(false);
+ const [saveError,setSaveError]=useState(false);
  const [open,setOpen]=useState(false);
  const [step,setStep]=useState(0);
  const [goal,setGoal]=useState<Goal|null>(null);
@@ -42,7 +45,13 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   }catch{/* Private mode: leave the optional goal unselected. */setCompleted(false);}
   // The welcome guide no longer takes over the home screen on every visit.
   setOpen(requested);
-  setReady(true);
+  let active=true;
+  void fetch('/api/welcome-preferences',{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(async response=>{
+   if(!response.ok)return;
+   const value=await response.json();
+   if(active){setHidden(value.hidden===true);if(value.completed===true)setCompleted(true);}
+  }).catch(()=>{}).finally(()=>{if(active)setReady(true);});
+  return ()=>{active=false;};
  },[key,requested]);
  useEffect(()=>{
   const dialog=modal.current;
@@ -57,13 +66,21 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   router.replace('/inicio'+(next.size?'?'+next.toString():''),{scroll:false});
  };
  const dismiss=()=>{setOpen(false);clearGuideQuery();};
- const finish=()=>{
+ const persist=async(action:'hide'|'complete')=>{
+  setSaving(true);setSaveError(false);
+  const form=new FormData();form.set('action',action);
+  try{const response=await fetch('/api/welcome-preferences',{method:'POST',body:form});if(!response.ok)throw Error();setHidden(true);return true;}
+  catch{setSaveError(true);return false;}finally{setSaving(false);}
+ };
+ const finish=async()=>{
+  if(!await persist('complete'))return;
   try{localStorage.setItem(key,JSON.stringify({completed:true,goal} satisfies Saved));}catch{}
   setCompleted(true);
   setOpen(false);
   window.dispatchEvent(new Event('garciloga:welcome:updated'));
+  clearGuideQuery();
  };
- const complete=()=>{finish();clearGuideQuery();};
+ const complete=()=>{void finish();};
  const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
  const suggestion=smartWelcomeCopy(locale,recommendation.reason);
  const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
@@ -76,9 +93,10 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
  } as const;
  const copy=orientationLabels[locale]??orientationLabels.es;
  return <>
-  {!completed&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">
+  {saveError&&<p role="alert">{locale==='en'?'Could not save. Try again.':locale==='pt'?'Não foi possível salvar. Tente novamente.':locale==='fr'?'Enregistrement impossible. Réessayez.':'No se pudo guardar. Intenta de nuevo.'}</p>}
+  {!completed&&!hidden&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">
    <div className={styles.welcomeHero}>
-    <div className={styles.welcomeCopy}><h2>{copy.title}</h2><p>{copy.subtitle}</p></div>
+    <div className={styles.welcomeCopy}><button type="button" className={styles.skip} disabled={saving} onClick={()=>void persist('hide')}>{locale==='en'?'Hide guide':locale==='pt'?'Ocultar guia':locale==='fr'?'Masquer le guide':'Ocultar guía'}</button><h2>{copy.title}</h2><p>{copy.subtitle}</p></div>
     <svg className={styles.welcomeLandscape} viewBox="0 0 360 250" fill="none" aria-hidden="true" focusable="false">
       <path d="M0 208Q58 158 125 181Q172 95 243 119Q292 45 360 98V250H0Z" fill="#a3cfae"/>
       <path d="M0 237Q84 169 152 193Q230 145 274 176Q319 131 360 154V250H0Z" fill="#569c80"/>
@@ -112,7 +130,7 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
     {step===3&&<><h2>{t.notifications}</h2><p>{t.notificationsDetail}</p><div className={styles.links}><Link prefetch={false} href="/profile" onClick={()=>setOpen(false)}>{t.notificationsLink}</Link></div><small>{t.privacy}</small></>}
     <div className={styles.buttons}>
      {step>0&&<button type="button" className={styles.back} onClick={()=>setStep(s=>s-1)}>{t.before}</button>}
-     <button type="button" className={styles.next} onClick={()=>step===STEPS.length-1?complete():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
+     <button type="button" className={styles.next} disabled={saving} onClick={()=>step===STEPS.length-1?complete():setStep(s=>s+1)}>{step===STEPS.length-1?t.done:t.forward}</button>
     </div>
    </div>
  </dialog>,document.body)}

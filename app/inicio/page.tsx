@@ -1,3 +1,4 @@
+import AnnouncementSurface from '../components/announcement-surface';
 import {DASHBOARD_WIDGET_LABELS as WIDGETS} from '../../lib/localization/dashboard-widget-labels';
 import OrbitPlatformHome from './orbit-platform-home';
 import OrbitTeamHome from './orbit-team-home';
@@ -145,6 +146,7 @@ export default async function Inicio({searchParams}: PageProps) {
     <LocalizedContent>
       <main className="wrap inicio-page">
         <ActivationReturn userId={user.id}/>
+        <Suspense fallback={null}><AnnouncementSurface locale={pageLocale}/></Suspense>
         <nav className="public-actions inicio-onboarding-shortcuts" aria-label="Orientación de mi cuenta" style={{paddingBlock:'10px'}}>
           <Link prefetch={false} className="btn secondary" href="/primeros-pasos">Mi recorrido inicial</Link>
           <Link prefetch={false} className="btn secondary" href="/mi-diagnostico">Mi punto de partida</Link>
