@@ -7,10 +7,10 @@ export const metadata={title:'Planes Garciloga Talent'};
 export default async function TalentPlans({searchParams}:{searchParams:Promise<{result?:string}>}){
  const {result}=await searchParams;
  const {data:{user}}=await getServerUser();
- const db=createAdminSupabase();
- const memberships=user?.email_confirmed_at?await db.from('organization_memberships').select('organization_id').eq('user_id',user.id).eq('active',true).in('role',['owner','admin']):null;
+ const db=user?.email_confirmed_at?createAdminSupabase():null;
+ const memberships=db&&user?await db.from('organization_memberships').select('organization_id').eq('user_id',user.id).eq('active',true).in('role',['owner','admin']):null;
  const ids=memberships?.data?.map(m=>m.organization_id)??[];
- const organizations=ids.length?await db.from('organizations').select('id,name').in('id',ids).eq('active',true):null;
+ const organizations=ids.length&&db?await db.from('organizations').select('id,name').in('id',ids).eq('active',true):null;
  const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
  return <main className="wrap"><h1>Planes Garciloga Talent</h1><p>Suscripción independiente de tu plan educativo. El impuesto aplicable y el total se muestran en Stripe antes de confirmar el pago.</p>
   {result==='pending'&&<p role="status">Estamos confirmando el pago. Podrás entrar a Talent cuando se confirme.</p>}
