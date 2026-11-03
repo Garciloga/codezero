@@ -1,0 +1,89 @@
+{
+  "schema": "talent.capabilities.front07.v1",
+  "epic": 441,
+  "integrationPr": 463,
+  "front": "07",
+  "branch": "feature/talent-07-hiring-room-offers",
+  "basePr": 459,
+  "certified": false,
+  "status": "BLOCKED",
+  "globalFlags": {
+    "TALENT_ENABLED": false,
+    "TALENT_HIRING_ENABLED": false
+  },
+  "organizationFlagsDefault": false,
+  "capabilities": [
+    {
+      "id": "hiring_room",
+      "implementation": "QA_DRAFT",
+      "flags": [
+        "talent.core",
+        "talent.shortlists",
+        "talent.assessments"
+      ],
+      "models": [
+        "talent_shortlists",
+        "talent_shortlist_items"
+      ],
+      "requiredE2E": [
+        "HR01",
+        "HR02",
+        "HR03",
+        "HR05",
+        "SEC01",
+        "LIVE01",
+        "INT01",
+        "UI01",
+        "UI02",
+        "A11Y01"
+      ]
+    },
+    {
+      "id": "hiring_committee",
+      "implementation": "REUSE_05",
+      "flags": [
+        "talent.core",
+        "talent.assessments",
+        "talent.interviews",
+        "talent.shortlists"
+      ],
+      "models": [
+        "talent05_committee",
+        "talent07_decisions"
+      ],
+      "requiredE2E": [
+        "HR04",
+        "HR03",
+        "LIVE01",
+        "INT01"
+      ]
+    },
+    {
+      "id": "offer_desk",
+      "implementation": "QA_DRAFT",
+      "flags": [
+        "talent.core",
+        "talent.offers"
+      ],
+      "models": [
+        "talent_offers",
+        "talent07_offer_terms",
+        "talent07_offer_events",
+        "talent07_accepted_outbox"
+      ],
+      "requiredE2E": [
+        "OD01",
+        "OD02",
+        "OD03",
+        "OD04",
+        "OD05",
+        "HANDOFF08",
+        "LEGAL01",
+        "LIVE01",
+        "UI01",
+        "A11Y01"
+      ]
+    }
+  ],
+  "threshold": "Cero fallos críticos y cero casos obligatorios bloqueados; pruebas integradas por SHA con baseline y Auth reales. PASS aislado no certifica."
+}

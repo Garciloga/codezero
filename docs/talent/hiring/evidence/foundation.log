@@ -1,0 +1,30 @@
+
+> codezero-saas@0.1.0 test:talent
+> node --experimental-strip-types --test tests/talent-core-contract.test.mjs
+
+(node:7608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/full-codezero/lib/talent/core/index.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /workspace/full-codezero/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ contract version is semver (0.877411ms)
+✔ every contract table exists in the migration with RLS enabled (1.11189ms)
+✔ enums match SQL check constraints (0.210152ms)
+✔ TS state machine mirrors talent_private.stage_transition_allowed (5.164613ms)
+✔ permission matrix: candidate never sees internal evaluation or money (0.194588ms)
+✔ flags default off and require global + org core (0.397791ms)
+✔ db errors map to stable codes (0.204534ms)
+✔ authz never trusts user_metadata and is server-only (0.219486ms)
+✔ no service_role key reaches client code under lib/talent/core (0.35711ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 781.805814
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.1
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.1
+npm notice To update run: npm install -g npm@12.2.1
+npm notice
