@@ -1,0 +1,20 @@
+{
+  "fixture": true,
+  "widths": [
+    360,
+    390,
+    768,
+    1440
+  ],
+  "flow": [
+    "load",
+    "draft save",
+    "knowledge scoring",
+    "human validation",
+    "unobserved preserved",
+    "document upload",
+    "unsaved notes preserved",
+    "rubric version editing"
+  ],
+  "consoleErrors": []
+}
