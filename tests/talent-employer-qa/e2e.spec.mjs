@@ -31,6 +31,7 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
   const caseCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
   await expect(caseCard).toBeVisible();
   await caseCard.getByLabel('Próxima etapa').selectOption('quoted');
+  await caseCard.getByLabel('Honorarios propuestos (antes de IVA)').fill('2500');
   await caseCard.getByLabel('Propuesta comercial (necesaria para cotizar)').fill('Cotización QA E2E. Sujeta a acuerdo, sin cargos automáticos.');
   await caseCard.getByRole('button',{name:'Actualizar solicitud'}).click();
   await expect(admin.getByText('Solicitud actualizada.')).toBeVisible();
