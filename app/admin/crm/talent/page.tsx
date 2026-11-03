@@ -60,7 +60,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
   admin.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,published_at,invite_expires_at,evidence_sharing_granted_at,evidence_sharing_revoked_at').order('created_at',{ascending:false}).limit(1000),
   admin.from('talent_network_candidates').select('id,display_name,skills,email_hash,status,consents').order('created_at',{ascending:false}).limit(2000),
   admin.from('talent_employer_case_evidence').select('id,request_id,link_id,kind,source,title,summary,share_approved,reviewed_at').order('created_at',{ascending:false}).limit(1500),
-  admin.from('talent_employer_test_invoices').select('request_id,state,stripe_invoice_id,quoted_fee_cents,tax_cents,total_cents').order('created_at',{ascending:false}).limit(200),
+  process.env.TALENT_EMPLOYER_STRIPE_QA_ENABLED==='1'&&process.env.VERCEL_ENV!=='production'?admin.from('talent_employer_test_invoices').select('request_id,state,stripe_invoice_id,quoted_fee_cents,tax_cents,total_cents').order('created_at',{ascending:false}).limit(200):Promise.resolve({data:[],error:null}),
  ]);
  if(requests.error||companies.error||people.error||links.error||candidates.error||evidence.error||billings.error)throw Error('TALENT_EMPLOYER_CRM_UNAVAILABLE');
  const byOrg=new Map((companies.data??[]).map(o=>[o.id,o.name]));
