@@ -19,7 +19,7 @@ async function verified(token:string){
  if(!email)return {error:'TALENT_FORBIDDEN',status:403} as const;
  const admin=createAdminSupabase();
  const link=await admin.from('talent_employer_candidate_links').select(
-  'id,request_id,candidate_id,consent_status,consent_policy_version,invite_expires_at,consented_at,revoked_at,published_at'
+  'id,request_id,candidate_id,consent_status,consent_policy_version,invite_expires_at,consented_at,revoked_at,published_at,evidence_sharing_granted_at,evidence_sharing_revoked_at'
  ).eq('invite_hash',digest(token)).maybeSingle();
  if(link.error)return {error:'TALENT_UNAVAILABLE',status:503} as const;
  if(!link.data)return {error:'TALENT_NOT_FOUND',status:404} as const;
@@ -48,6 +48,7 @@ export async function GET(req:Request){
   eligible:candidateShareEligible(ctx.candidate),
   canAccept:ctx.link.consent_status==='invited'&&!['canceled','rejected','completed'].includes(ctx.request.status)&&Date.parse(ctx.link.invite_expires_at)>Date.now()&&candidateShareEligible(ctx.candidate),
   canRevoke:ctx.link.consent_status==='accepted',
+  evidenceSharing:ctx.link.consent_status==='accepted'&&!!ctx.link.evidence_sharing_granted_at&&!ctx.link.evidence_sharing_revoked_at,
  });
 }
 export async function POST(req:Request){
@@ -57,12 +58,27 @@ export async function POST(req:Request){
  let input:unknown;try{input=JSON.parse(raw);}catch{return reply({code:'TALENT_INVALID_INPUT'},400);}
  if(!input||typeof input!=='object'||Array.isArray(input))return reply({code:'TALENT_INVALID_INPUT'},400);
  const r=input as Record<string,unknown>;
- if(Object.keys(r).some(k=>!['token','decision','processing','sharing','policyVersion'].includes(k))||
-  !tokenOk(r.token)||!['accept','decline','revoke'].includes(String(r.decision)))return reply({code:'TALENT_INVALID_INPUT'},400);
+ if(Object.keys(r).some(k=>!['token','decision','processing','sharing','policyVersion','evidenceSharing'].includes(k))||
+  !tokenOk(r.token)||!['accept','decline','revoke','grant_evidence','revoke_evidence'].includes(String(r.decision)))return reply({code:'TALENT_INVALID_INPUT'},400);
  const ctx=await verified(r.token as string);
  if('error' in ctx)return reply({code:ctx.error},ctx.status);
  if(!(await consumeRateLimit('talent-private-consent:'+ctx.user.id,20,3600)).allowed)return reply({code:'RATE_LIMITED'},429);
  const accept=r.decision==='accept',decline=r.decision==='decline';
+ if(r.decision==='grant_evidence'||r.decision==='revoke_evidence'){
+  if(ctx.link.consent_status!=='accepted')return reply({code:'TALENT_INVALID_TRANSITION'},409);
+  if(r.decision==='grant_evidence'&&
+     (r.evidenceSharing!==true||r.policyVersion!==candidatePrivacyVersion||!candidateShareEligible(ctx.candidate)))
+   return reply({code:'TALENT_CONSENT_REQUIRED'},400);
+  const grant=r.decision==='grant_evidence';
+  const {data,error}=await ctx.admin.from('talent_employer_candidate_links').update({
+   evidence_sharing_granted_at:grant?new Date().toISOString():ctx.link.evidence_sharing_granted_at,
+   evidence_sharing_revoked_at:grant?null:new Date().toISOString(),
+   changed_by:ctx.user.id,updated_at:new Date().toISOString()
+  }).eq('id',ctx.link.id).eq('consent_status','accepted').select('id').maybeSingle();
+  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  if(!data)return reply({code:'TALENT_INVALID_TRANSITION'},409);
+  return reply({status:'accepted',evidenceSharing:grant});
+ }
  if(accept&&(r.processing!==true||r.sharing!==true||r.policyVersion!==candidatePrivacyVersion))return reply({code:'TALENT_CONSENT_REQUIRED'},400);
  if(accept&&!candidateShareEligible(ctx.candidate))return reply({code:'TALENT_CONSENT_WITHDRAWN'},409);
  if((accept||decline)&&['canceled','rejected','completed'].includes(ctx.request.status))return reply({code:'TALENT_CLOSED'},409);
@@ -72,6 +88,8 @@ export async function POST(req:Request){
  const status=accept?'accepted':decline?'declined':'revoked';
  const changed=await ctx.admin.from('talent_employer_candidate_links').update({
   consent_status:status,consented_at:accept?new Date().toISOString():ctx.link.consented_at,
+  consented_by:accept?ctx.user.id:null,
+  evidence_sharing_revoked_at:r.decision==='revoke'?new Date().toISOString():null,
   revoked_at:r.decision==='revoke'?new Date().toISOString():null,
   published_at:null,changed_by:ctx.user.id,updated_at:new Date().toISOString()
  }).eq('id',ctx.link.id).eq('consent_status',accept||decline?'invited':'accepted')
