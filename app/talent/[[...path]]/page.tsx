@@ -14,7 +14,7 @@ import LeadForm from '../../components/talent-commercial/lead-form';
 import styles from '../../components/talent-commercial/site.module.css';
 
 export const dynamic='force-dynamic';
-export const metadata:Metadata={title:'Garciloga Talent · Preview',robots:{index:false,follow:false}};
+export const metadata:Metadata={title:'Garciloga Talent',robots:{index:false,follow:false}};
 type Props={params:Promise<{path?:string[]}>;searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default async function TalentCommercial({params,searchParams}:Props) {
   if(!commercialPreviewEnabled(process.env))notFound();
@@ -43,7 +43,7 @@ export default async function TalentCommercial({params,searchParams}:Props) {
         <a className={styles.brand} href={href()}><img src="/brand-g.svg" width="42" height="42" alt=""/>Garciloga <span>Talent</span></a>
         <nav className={styles.languages} aria-label={c.language}>{LOCALES.map(l=><a key={l} lang={l} href={`/talent${path.length?'/'+path.join('/'):''}?lang=${l}`} aria-current={l===lang?'page':undefined}>{l.toUpperCase()}</a>)}</nav>
       </header>
-      <p className={styles.notice}>{c.preview}</p>
+      <p className={styles.notice}>{c.preview} · <a href="/talent/planes">{{es:"Ver planes",en:"View plans",pt:"Ver planos",fr:"Voir les offres"}[lang]}</a></p>
       {path.length>0&&<a className={styles.textLink} href={href()}>← {c.back}</a>}
       <section className={styles.hero}>
         <div><p className={styles.kicker}>{c.eyebrow}</p><h1>{title}</h1><p>{privacy?c.legalText:service?c.serviceDescriptions[index]:role?c.roleText:c.intro}</p>
