@@ -20,9 +20,13 @@ export async function reconcileEmployerInvoiceWebhook(req:Request,mode:Mode){
  if(event.type.startsWith('invoice.')){
   invoiceId=(event.data.object as {id?:string}).id??null;
  }else{
-  const charge=event.data.object as unknown as {id?:string;invoice?:string|{id:string};amount_refunded?:number};
-  if(!charge.id)return new Response('Invalid charge',{status:400});
-  let fetched;try{fetched=await stripe.charges.retrieve(charge.id);}catch{return new Response('Charge unavailable',{status:503});}
+  const charge=event.data.object as unknown as {id?:string;charge?:string|{id:string};invoice?:string|{id:string};amount_refunded?:number};
+  // A dispute event is a dispute (dp_), not a charge (ch_). Never retrieve dp_ as a charge.
+  const chargeId=event.type==='charge.dispute.created'
+   ?(typeof charge.charge==='string'?charge.charge:charge.charge?.id)
+   :charge.id;
+  if(!chargeId||!/^ch_[A-Za-z0-9]+$/.test(chargeId))return Response.json({received:true,ignored:true});
+  let fetched;try{fetched=await stripe.charges.retrieve(chargeId);}catch{return new Response('Charge unavailable',{status:503});}
   if(fetched.livemode!==(mode==='live'))return new Response('Charge mode mismatch',{status:400});
   const rawInvoice=(fetched as unknown as {invoice?:string|{id:string}}).invoice;
   invoiceId=typeof rawInvoice==='string'?rawInvoice:rawInvoice?.id??null;
