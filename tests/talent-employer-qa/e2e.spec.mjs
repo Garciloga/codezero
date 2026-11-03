@@ -34,6 +34,14 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
   await client.reload();
   await expect(client.getByText('Cotización emitida')).toBeVisible();
   await expect(client.getByText(/Cotización QA E2E/)).toBeVisible();
+  await client.getByLabel(/He leído y acepto expresamente/).check();
+  await client.getByRole('button',{name:'Aceptar propuesta comercial'}).click();
+  await expect(client.getByText('Servicio autorizado')).toBeVisible();
+  await admin.reload();
+  const approvedCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
+  await approvedCard.getByLabel('Próxima etapa').selectOption('in_progress');
+  await approvedCard.getByRole('button',{name:'Actualizar solicitud'}).click();
+  await expect(admin.getByText('Solicitud actualizada.')).toBeVisible();
   const outsiderResponse=await other.goto('/talent/empresa/'+org);
   expect(outsiderResponse?.status()).toBe(404);
   const api=await outsider.request.get('/api/talent/empresa/'+org+'/requests');
