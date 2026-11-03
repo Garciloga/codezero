@@ -10,7 +10,7 @@ import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 type Context={params:Promise<{organizationId:string}>};
-const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Garciloga-Commit':process.env.VERCEL_GIT_COMMIT_SHA??''}});
 const enabled=()=>process.env.TALENT_ENABLED==='1';
 const uuid=(s:unknown):s is string=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(s);
 const cleanList=(v:unknown)=>{
