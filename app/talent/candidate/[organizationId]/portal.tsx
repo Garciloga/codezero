@@ -126,7 +126,7 @@ export default function CandidatePortal({
             Gestiona tu perfil privado, tus consentimientos y las invitaciones a procesos especializados. No somos una bolsa de trabajo.
           </p>
         </div>
-        <a href="/inicio">Volver a Garciloga ↗</a>
+        <a href="/inicio">Volver a Garciloga ↗</a><a href="/talent/participar">Mis permisos en el directorio Talent</a>
       </header>
       {data.developmentEnabled&&<a href={`/talent/desarrollo?organization_id=${organizationId}`}>Abrir incorporación y Academia</a>}
       {retry.current&&!busy&&<button onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</button>}
