@@ -3,6 +3,7 @@ import {activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
 import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,publicTalentRoute,workspaceOrganizationFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
 import WorkspaceSwitcher from "./workspace-switcher";
 import PublicHeader from "./public-header";
+import { WorkspaceSurfaceProvider } from "./workspace-surface";
 import {useLanguage} from "./localization/provider";
 import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
@@ -68,6 +69,7 @@ const publicPaths = [
 const MOBILE_SHELL_QUERY = "(max-width:900px), ((pointer:coarse) and (hover:none) and (max-width:1250px))";
 export default function VivoShell({
   children,
+  announcements,
   newsRead=null,
   name,
   plan,
@@ -86,6 +88,7 @@ export default function VivoShell({
   operatorRole,
 }: {
   children: ReactNode;
+  announcements?: ReactNode;
   newsRead?:string|null;
   name: string;
   plan: string;
@@ -197,7 +200,8 @@ export default function VivoShell({
         {path.startsWith("/talent/")&&<div className="public-site"><PublicHeader authenticated={authenticated}/></div>}
         {!path.startsWith("/talent/")&&!rendersPublicHeader(path) && <div className="vivo-toolbar">{authenticated&&<NotificationBell/>}<LanguageSelector /></div>}
         {focusAvailable && <div className="ox3-focus-mobile-control" role="group" aria-label="Concentración en aprendizaje"><FocusModeToggle active={focusActive} onToggle={toggleFocusMode}/></div>}
-        <PageMotion>{children}</PageMotion>
+        <div className="vivo-announcement-region">{announcements}</div>
+        <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>
     );
   const requested = workspaceOrganizationFromRoute(path);
