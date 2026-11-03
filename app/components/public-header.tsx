@@ -8,18 +8,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 const links = [
-  { label: "Sobre Garciloga", href: "/about" },
-  { label: "Cómo funciona", href: "/como-funciona" },
-  { label: "Programas", href: "/programas" },
-  { label: "La ruta", href: "/ruta" },
-  { label: "Para empresas", href: "/companies" },
-  { label: "Garciloga Talent", href: "/talent" },
-  { label: "Buscar trabajo", href: "/buscar-trabajo" },
-  { label: "Precios", href: "/pricing" },
-  { label: "Descargas", href: "/descargas" },
-  { label: "Próximamente", href: "/roadmap" },
-  { label: "Novedades", href: "/news" },
-  { label: "Preguntas", href: "/faq" },
+  { label: "Inicio", href: "/" },
+  { label: "Overview", href: "/overview" },
+  { label: "Soluciones", href: "/soluciones" },
+  { label: "Productos", href: "/productos" },
+  { label: "Garciloga Talent", href: "/garciloga-talent" },
+  { label: "Posiciones", href: "/posiciones" },
+  { label: "Planes", href: "/planes" },
+  { label: "Contacto", href: "/contact" },
 ];
 export default function PublicHeader({ authenticated }: { authenticated: boolean }) {
   const pathname = usePathname();

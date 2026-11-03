@@ -1,0 +1,28 @@
+import Link from 'next/link';
+import LocalizedContent from '../../components/localization/server';
+import SuiteCta from '../../components/suite-cta';
+import {SuiteAnalyticsVisual, SuiteDashboardVisual, SuiteDecisionTreeVisual, SuiteSkillsVisual} from '../../components/suite-visuals';
+import {SUITE_PRODUCTS} from '../../../lib/public-suite';
+import {publicMetadata} from '../../../lib/public-metadata';
+import {translatedMetadata} from '../../../lib/localization/metadata';
+import '../../components/suite-visuals.css';
+
+export async function generateMetadata() { return translatedMetadata(publicMetadata('Productos', 'Productos de la suite Garciloga: Academy, Prisma, Skills Intelligence, Growth Suite, Orbit Analytics y Garciloga Talent.', '/productos')); }
+
+export default function Products() {
+  return <LocalizedContent><main className="wrap public-home suite-page">
+    <section className="public-section">
+      <p className="public-eyebrow">Productos</p>
+      <h1>Seis productos que funcionan juntos</h1>
+      <p>Empieza con uno y suma los demás cuando tu organización lo necesite. Todos comparten identidad, permisos y datos de cada empresa.</p>
+    </section>
+    <section className="public-section" aria-label="Productos">
+      <div className="suite-card-grid">{SUITE_PRODUCTS.map(p => <article className="card" key={p.name}><span className="pill">{p.tag}</span><h2 translate="no">{p.name}</h2><p>{p.detail}</p><Link prefetch={false} className="btn secondary" href={p.href}>Conocer más</Link></article>)}</div>
+    </section>
+    <section className="public-section" aria-labelledby="prod-visuals">
+      <h2 id="prod-visuals">Vistas del producto</h2>
+      <div className="suite-visual-grid"><SuiteDashboardVisual/><SuiteDecisionTreeVisual/><SuiteSkillsVisual/><SuiteAnalyticsVisual/></div>
+    </section>
+    <SuiteCta/>
+  </main></LocalizedContent>;
+}

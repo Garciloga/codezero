@@ -6,7 +6,8 @@ import GarcilogaSocialLinks from "./garciloga-social-links";
 import "./public-footer-responsive.css";
 
 const groups: [string, [string, string][]][] = [
-  ["Explora", [["Sobre Garciloga", "/about"], ["Cómo funciona", "/como-funciona"], ["Programas", "/programas"], ["La ruta", "/ruta"], ["Para empresas", "/companies"], ["Experiencia interactiva", "/experiencia"], ["Buscar trabajo", "/buscar-trabajo"], ["Precios", "/pricing"], ["Próximamente", "/roadmap"], ["Preguntas", "/faq"], ["Novedades", "/news"]]],
+  ["Suite", [["Overview", "/overview"], ["Soluciones", "/soluciones"], ["Productos", "/productos"], ["Garciloga Talent", "/garciloga-talent"], ["Posiciones", "/posiciones"], ["Planes", "/planes"], ["Precios", "/pricing"]]],
+  ["Explora", [["Sobre Garciloga", "/about"], ["Cómo funciona", "/como-funciona"], ["Programas", "/programas"], ["La ruta", "/ruta"], ["Para empresas", "/companies"], ["Experiencia interactiva", "/experiencia"], ["Buscar trabajo", "/buscar-trabajo"], ["Próximamente", "/roadmap"], ["Preguntas", "/faq"], ["Novedades", "/news"]]],
   ["Ayuda", [["Centro de ayuda", "/help"], ["Contacto", "/contact"], ["Descargas", "/descargas"]]],
   ["Legal", [["Términos", "/terms"], ["Privacidad", "/privacy"], ["Confianza y transparencia", "/confianza"], ["Cancelaciones y reembolsos", "/refunds"]]],
 ];
