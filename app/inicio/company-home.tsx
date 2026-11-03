@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import DashboardPurpose from '../components/dashboard-purpose';
 import LocalizedContent from '../components/localization/server';
 import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {progressByGroup, returnSummary} from '../../lib/home-dashboard';
@@ -38,7 +39,7 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
       <section className="inicio-hero" aria-label="Resumen de la empresa">
         <div className="inicio-hero-main">
           <div style={{display: 'flex', flexDirection: 'column', gap: 10}}>
-            <p className="inicio-eyebrow"><span translate="no">{data.organizationName}</span> · Formación de la empresa</p>
+            <p className="inicio-eyebrow"><span translate="no">{data.organizationName}</span> · Desarrollo e inteligencia de competencias</p>
             <h1>{data.greeting}, <span translate="no">{data.name}</span>.</h1>
             <p className="inicio-hero-lead">{used === 1 ? `1 persona activa · ${report.completed} de ${report.total} actividades completas.` : `${used} personas activas · ${report.completed} de ${report.total} actividades completas.`}</p>
           </div>
@@ -77,6 +78,7 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
         <div className="inicio-kpi accent"><span className="inicio-kpi-label">Participación</span><span className="inicio-kpi-value">{report.peopleWithAssignments}/{data.people.length}</span><span className="inicio-kpi-note">con formación asignada</span></div>
       </div>
 
+      <DashboardPurpose audience="company"/>
       {management}
       {evidence}
       <div className="inicio-row">
@@ -107,8 +109,8 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
       <section className="inicio-card gx-enterprise-impact" aria-labelledby="retorno-title" style={{gap: 22}}>
         <div className="inicio-card-head">
           <div className="inicio-stack">
-            <span className="inicio-next-label">Reporte de retorno</span>
-            <h2 id="retorno-title" style={{fontSize: 28}}>Lo que la empresa ha ganado con la formación</h2>
+            <span className="inicio-next-label">Evolución del aprendizaje</span>
+            <h2 id="retorno-title" style={{fontSize: 28}}>Qué está desarrollando tu empresa con la formación</h2>
           </div>
           <div className="inicio-chips">
             <Link prefetch={false} className="inicio-btn" href={data.base + '/monthly'}>Descargar reporte</Link>
@@ -136,3 +138,4 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
     </LocalizedContent>
   );
 }
+
