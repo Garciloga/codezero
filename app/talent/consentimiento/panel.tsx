@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
-type Invite={positionTitle:string;company:string;status:'invited'|'accepted'|'declined'|'revoked';expiresAt:string;canAccept:boolean;canRevoke:boolean;eligible:boolean;consentPolicyVersion:string};
+type Invite={positionTitle:string;company:string;status:'invited'|'accepted'|'declined'|'revoked';expiresAt:string;canAccept:boolean;canRevoke:boolean;eligible:boolean;consentPolicyVersion:string;evidenceSharing:boolean};
 export default function ConsentPanel({token}:{token:string}){
  const [data,setData]=useState<Invite|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[processing,setProcessing]=useState(false),[sharing,setSharing]=useState(false);
  const [needsLogin,setNeedsLogin]=useState(false);
@@ -10,14 +10,14 @@ export default function ConsentPanel({token}:{token:string}){
   .catch(e=>{if(active){const login=e instanceof Error&&e.message==='TALENT_SIGN_IN_REQUIRED';setNeedsLogin(login);setError(login?'Inicia sesión con el correo al que Garciloga envió esta invitación.':'No se pudo validar la invitación o la cuenta no coincide con la persona invitada.');}});
   return()=>{active=false;};
  },[token]);
- async function decide(decision:'accept'|'decline'|'revoke'){
+ async function decide(decision:'accept'|'decline'|'revoke'|'grant_evidence'|'revoke_evidence'){
   if(busy||!data)return;
   setBusy(true);setError('');
   try{
    const r=await fetch('/api/talent/consentimiento',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({token,decision,processing,sharing,policyVersion:data.consentPolicyVersion})});
+    body:JSON.stringify({token,decision,processing,sharing,evidenceSharing:decision==='grant_evidence',policyVersion:data.consentPolicyVersion})});
    const body=await r.json();if(!r.ok)throw Error(body.code??'UNAVAILABLE');
-   setData(old=>old?{...old,status:body.status,canAccept:false,canRevoke:body.status==='accepted'}:old);
+   setData(old=>old?{...old,status:body.status,canAccept:false,canRevoke:body.status==='accepted',evidenceSharing:typeof body.evidenceSharing==='boolean'?body.evidenceSharing:decision==='revoke'?false:old.evidenceSharing}:old);
   }catch{setError('No fue posible registrar tu decisión. Revisa si la invitación sigue vigente.');}
   finally{setBusy(false);}
  }
