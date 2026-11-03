@@ -74,3 +74,55 @@ test('no open job board or unsolicited candidate self-enrollment in new B2B flow
   assert.doesNotMatch(code,/talent_candidate_apply_v1|self_opt_in|postularme|registrar postulaci[oó]n/i);
  }
 });
+
+test('native Talent05 and Talent06 execute within the owner-only case, without vacancy applications',async()=>{
+ const [owner,engine,studio,sql,catalog,rubrics]=await Promise.all([
+  read('app/api/admin/crm/talent/operations/route.ts'),
+  read('app/api/admin/crm/talent/native/route.ts'),
+  read('app/admin/crm/talent/operaciones/case-native-studio.tsx'),
+  read('supabase/manual/20261103_talent_employer_case_native_engines.sql'),
+  read('lib/talent/simulations/catalog.ts'),
+  read('lib/talent/assessment/official-templates.json')
+ ]);
+ assert.match(owner,/staff\.profile\.role!=='owner'/);
+ assert.match(engine,/staff\.profile\.role!=='owner'/);
+ assert.match(engine,/officialTemplate\(request\.position_key\)/);
+ assert.match(engine,/validateReview/);
+ assert.match(engine,/report\(rubric,review\)/);
+ assert.match(engine,/startSimulation/);
+ assert.match(engine,/decideSimulation/);
+ assert.match(engine,/reviewedReport/);
+ assert.match(engine,/candidateShareEligible/);
+ assert.match(engine,/talent_employer_finish_native_session/);
+ assert.match(sql,/source='case_'\|\|p_engine/);
+ assert.match(sql,/share_approved=false/);
+ assert.match(studio,/Validar rúbrica y terminar sesión Talent05/);
+ assert.match(studio,/Iniciar árbol de decisiones Talent06/);
+ const official=JSON.parse(rubrics).map(x=>x.program);
+ for(const role of official) assert.match(catalog,new RegExp('\\b'+role+': \\{'));
+ assert.equal(official.length,9);
+ assert.doesNotMatch(engine,/talent_candidate_apply_v1|talent_applications/);
+});
+
+test('production Talent billing enforces signed webhook, contract and manual live acceptance',async()=>{
+ const [billing,finance,ledger,exportRoute,agreement]=await Promise.all([
+  read('lib/talent/employer-commercial-billing.ts'),
+  read('app/api/admin/crm/talent/finance/route.ts'),
+  read('supabase/manual/20261103_talent_employer_finance_ledger.sql'),
+  read('app/api/admin/crm/talent/finance/export/route.ts'),
+  read('app/api/talent/empresa/[organizationId]/agreement/route.ts')
+ ]);
+ assert.match(billing,/TALENT_EMPLOYER_LEGAL_APPROVED/);
+ assert.match(billing,/TALENT_EMPLOYER_FINANCE_APPROVED/);
+ assert.match(billing,/TALENT_EMPLOYER_SERVICE_WEBHOOK_LIVE_SECRET/);
+ assert.match(finance,/TALENT_AGREEMENT_ACCEPTANCE_REQUIRED/);
+ assert.match(finance,/action==='reconcile'/);
+ assert.match(finance,/TALENT_INVOICE_MISMATCH/);
+ assert.match(finance,/talent_employer_apply_invoice_event/);
+ assert.match(ledger,/security_invoker=true/);
+ assert.match(ledger,/revoke all on public\.talent_employer_finance_ledger from public,anon,authenticated/);
+ assert.match(exportRoute,/staff\.profile\.role!=='owner'/);
+ assert.match(exportRoute,/\.eq\('mode',mode\)/);
+ assert.match(agreement,/employerAccess\(organizationId\)/);
+ assert.match(agreement,/\.eq\('status','accepted'\)/);
+});
