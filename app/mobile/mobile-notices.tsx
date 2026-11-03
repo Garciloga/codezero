@@ -71,7 +71,7 @@ export default function MobileNotices(){
       : <p role="status">No hay avisos pendientes en los resultados disponibles.</p>)}
     {state==="ready" && incomplete && <p role="status">Algunas fuentes de avisos no respondieron; consulta también la bandeja completa.</p>}
     {state==="error" && <p role="status">No pudimos consultar los avisos. Puedes intentar de nuevo.</p>}
-    <small>Los avisos se consultan solo con la app abierta. Push remoto sigue pendiente de FCM/APNs.</small>
+    <small>Los avisos se consultan solo con la app abierta. Las notificaciones push necesitan el permiso del teléfono y un proveedor de envíos configurado.</small>
     <Link href="/notifications">Abrir bandeja completa →</Link>
   </section>;
 }

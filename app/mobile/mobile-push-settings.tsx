@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import {isNativeApp,onNative} from "./native-bridge";
-const CATEGORIES:[string,string][]=[["assignment","Asignaciones"],["review","Revisiones"],["message","Mensajes de compañía"],["mentoring","Mentorías"],["ticket","Respuestas de soporte"],["weekly","Casos semanales"],["workshop","Talleres guiados"],["news","Novedades"]];
+const CATEGORIES:[string,string][]=[["assignment","Asignaciones"],["review","Revisiones"],["message","Mensajes de compañía"],["mentoring","Mentorías"],["ticket","Respuestas de soporte"],["weekly","Casos semanales"],["workshop","Talleres guiados"],["news","Novedades"],["operations","Comunicados de plataforma, mantenimiento e incidentes"]];
 const ERRORS:Record<string,string>={PERMISSION_DENIED:"El teléfono no dio permiso de notificaciones. Actívalo en los ajustes del sistema.",NOT_CONFIGURED:"Esta versión de la app todavía no tiene el servicio de avisos configurado.",UNAVAILABLE:"No pudimos obtener el registro de avisos del teléfono."};
 
 /** M2: consentimiento por categoría y registro del token push de este teléfono. */

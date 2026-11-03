@@ -5,6 +5,7 @@ import {JOB_PROVIDERS,PROVIDER_LIMITS,retryableStatus,render,type JobKind} from 
 import {runFinanceDaily} from './finance-daily';
 import {workshopsEnabled} from './workshops';
 import {dispatchMobilePush} from './mobile-push-server';
+import {mobilePushEnabled} from './mobile-push';
 import {purgeExpiredEvidence} from './mobile-evidence-server';
 type Admin=ReturnType<typeof createAdminSupabase>;
 type Job={id:string;kind:JobKind;lease:string;attempts:number;max_attempts:number;payload:Record<string,unknown>};
@@ -34,7 +35,17 @@ const HANDLERS:Record<JobKind,(admin:Admin,job:Job)=>Promise<JobResult>>={
  // B3.5: in-app reminders 30 days before an internal credential expires; idempotent per award.
  'credentials.reminders':async admin=>{const r=await admin.rpc('credential_expiry_reminders');return r.error?{ok:false,error:'CREDENTIAL_REMINDERS_FAILED',retryable:true}:{ok:true,result:{notified:r.data as number}};},
  // PR #220 · M2: remote push from the inbox queue; skipped while flags or provider keys are missing.
- 'push.dispatch':async admin=>{const r=await dispatchMobilePush(admin);return {ok:true,result:r};},
+ 'push.dispatch':async admin=>{
+  // Un comunicado solo entra a la cola tras la migración y el opt-in de producción.
+  let announcementsQueued=0;
+  if(mobilePushEnabled()&&process.env.GARCILOGA_ANNOUNCEMENT_PUSH==='1'){
+   const due=await admin.rpc('announcement_push_due',{p_limit:5000});
+   if(due.error)throw Error('ANNOUNCEMENTS_PUSH_UNAVAILABLE');
+   announcementsQueued=Number(due.data??0);
+  }
+  const r=await dispatchMobilePush(admin);
+  return {ok:true,result:{...r,announcementsQueued}};
+ },
  // PR #220 · M3/M12: expired or withdrawn mobile evidence leaves private storage.
  'evidence.retention':async admin=>{const r=await purgeExpiredEvidence(admin);return {ok:true,result:r};},
  // AC-08: 24 h workshop reminders (in-app + email queue); idempotent per person.
