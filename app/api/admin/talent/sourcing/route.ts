@@ -1,3 +1,4 @@
+import {networkEnvironmentEnabled} from '../../../../../lib/talent/network/policy';
 import {NextResponse} from 'next/server';
 import {randomBytes,randomUUID} from 'node:crypto';
 import {createAdminSupabase} from '../../../../../lib/admin';
@@ -10,6 +11,7 @@ import {validateSource,verifyImport,parseCsv,planOutreach,inviteToApply,withdraw
 import {recordTalentAudit,loadCandidates} from '../../../../../lib/talent/network/server.ts';
 /** TALENT-03: acciones de staff. Ninguna acción contacta a nadie automáticamente. */
 export async function POST(req:Request){
+ if(!networkEnvironmentEnabled(process.env))return Response.json({code:"TALENT_DISABLED"},{status:404});
  if(!isTrustedBrowserRequest(req))return new Response(null,{status:403});
  const staff=await operationsStaff();if(!staff)return new Response(null,{status:404});
  const rate=await consumeRateLimit('admin-talent-sourcing:'+staff.user.id,120,3600);if(!rate.allowed)return new Response(null,{status:429});

@@ -61,7 +61,7 @@ try {
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   const origin = `http://127.0.0.1:${server.address().port}`;
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
   const results = [];
   for (const width of [390, 1440]) {
     const context = await browser.newContext({

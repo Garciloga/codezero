@@ -55,7 +55,7 @@ export async function requireTalent(organizationId: string, permission: TalentPe
 /** RLS-bound stage move with optimistic concurrency and idempotency (request id). */
 export async function moveApplication(organizationId: string, input: MoveApplicationInput): Promise<MoveApplicationResult> {
   await requireTalent(organizationId, "applications.move", "talent.pipeline");
-  if (!isUuid(input.applicationId) || !isUuid(input.requestId) || !Number.isInteger(input.expectedVersion)) {
+  if (!isUuid(input.applicationId) || !isUuid(input.requestId) || !Number.isSafeInteger(input.expectedVersion) || input.expectedVersion < 1) {
     throw new TalentError("TALENT_INVALID_INPUT");
   }
   const supabase = await createServerSupabase();

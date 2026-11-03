@@ -26,7 +26,7 @@ export function intelligenceDependencies(): IntelligenceDependencies {
     async authorize(org) {
       if (process.env.TALENT_INTELLIGENCE_ENABLED !== "1")
         throw Error("TALENT_DISABLED");
-      const ctx = await requireTalent(org, "billing.read", "talent.core");
+      const ctx = await requireTalent(org, "billing.read", "talent.intelligence");
       if (
         ctx.role !== "owner" ||
         !ctx.flags.some((f) => f.flag === "talent.intelligence" && f.enabled)

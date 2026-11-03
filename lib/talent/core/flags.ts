@@ -2,7 +2,7 @@
 // Default OFF everywhere. Fronts 2–11 must gate their routes with isTalentFeatureEnabled.
 export const TALENT_FLAGS = [
   "talent.core", "talent.pipeline", "talent.interviews", "talent.assessments", "talent.shortlists",
-  "talent.offers", "talent.placements", "talent.billing", "talent.candidate_portal", "talent.outcomes",
+  "talent.intelligence", "talent.offers", "talent.placements", "talent.billing", "talent.candidate_portal", "talent.outcomes",
 ] as const;
 export type TalentFlag = (typeof TALENT_FLAGS)[number];
 
@@ -18,7 +18,8 @@ export function globallyDisabled(env: FlagEnv): Set<string> {
 }
 
 export function isTalentFeatureEnabled(flag: TalentFlag, env: FlagEnv, orgFlags: readonly OrgFlagRow[]): boolean {
-  if (!talentGloballyEnabled(env) || globallyDisabled(env).has(flag)) return false;
+  const disabled = globallyDisabled(env);
+  if (!talentGloballyEnabled(env) || disabled.has("talent.core") || disabled.has(flag)) return false;
   const on = (f: string) => orgFlags.some((row) => row.flag === f && row.enabled === true);
   return on("talent.core") && (flag === "talent.core" || on(flag));
 }

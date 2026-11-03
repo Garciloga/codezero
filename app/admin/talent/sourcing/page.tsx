@@ -1,3 +1,4 @@
+import {networkEnvironmentEnabled} from '../../../../lib/talent/network/policy';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -9,6 +10,7 @@ const grid={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,
 const BASIS_LABELS:Record<string,string>={consent:'Consentimiento',pre_contract:'Medidas precontractuales',legitimate_interest_reviewed:'Interés legítimo revisado por Legal'};
 /** TALENT-03 · Sourcing, Talent Network y alianzas (solo staff). */
 export default async function TalentSourcingPage({searchParams}:{searchParams:Promise<{result?:string;skills?:string;mode?:string;invite?:string}>}){
+ if(!networkEnvironmentEnabled(process.env))notFound();
  const staff=await operationsStaff();if(!staff)notFound();
  const {result,skills,mode,invite}=await searchParams,admin=createAdminSupabase();
  const [pool,sources,tasks,partners]=await Promise.all([loadCandidates(admin),

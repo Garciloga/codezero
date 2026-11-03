@@ -1,3 +1,4 @@
+import {networkEnvironmentEnabled} from '../../../../lib/talent/network/policy';
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isTrustedBrowserRequest} from '../../../../lib/security';
@@ -7,6 +8,7 @@ import {invitationHash,invitationUsable,validInvitationToken} from '../../../../
 import {recordTalentAudit} from '../../../../lib/talent/network/server.ts';
 /** La persona acepta o rechaza la invitación; solo así pasa a candidata (o se retira). */
 export async function POST(req:Request){
+ if(!networkEnvironmentEnabled(process.env))return Response.json({code:"TALENT_DISABLED"},{status:404});
  if(!isTrustedBrowserRequest(req))return new Response(null,{status:403});
  const ip=(req.headers.get('x-forwarded-for')??'').split(',')[0].trim()||'unknown';
  const rate=await consumeRateLimit('talent-invitation:'+ip,20,3600);if(!rate.allowed)return new Response(null,{status:429});

@@ -1,7 +1,10 @@
+import {notFound} from 'next/navigation';
+import {networkEnvironmentEnabled} from '../../../../lib/talent/network/policy';
 import type {Metadata} from 'next';
 export const metadata:Metadata={title:'Invitación a postular',robots:{index:false,follow:false}};
 /** Página pública de la invitación: la persona decide; sin aceptación no hay candidatura. */
 export default async function TalentInvitationPage({searchParams}:{searchParams:Promise<{token?:string;result?:string}>}){
+ if(!networkEnvironmentEnabled(process.env))notFound();
  const {token,result}=await searchParams;
  const message=result==='accepted'?'Listo. Ya eres candidata o candidato; el equipo te contactará con los siguientes pasos.':result==='declined'?'Entendido. Retiramos tus permisos y no volveremos a contactarte.':result?'El enlace no es válido o ya caducó. Pide uno nuevo a la persona que te invitó.':null;
  return <main className="wrap" style={{maxWidth:640,padding:'24px 16px'}}>

@@ -93,7 +93,7 @@ try {
       !bundle.includes("TALENT_SIMULATIONS_SIGNING_SECRET"),
     "bundle excludes future case content and server secret",
   );
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH });
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
   });
