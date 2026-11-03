@@ -1,7 +1,7 @@
 'use client';
 import {useCallback,useState,type FormEvent} from 'react';
 type Shortlist={linkId:string;name:string;skills:string[]};
-type Offer={id:string;link_id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string};
+type Offer={id:string;link_id:string;job_title:string;salary_cents:number;currency:string;salary_period:string;proposed_start_date:string|null;guarantee_days:number;terms:string;status:string;candidate_decision:'pending'|'accepted'|'declined'};
 type Hire={id:string;linkId:string|null;startDate:string;guaranteeEndAt:string|null;status:string;hiredAt:string};
 type Feedback={id:string;link_id:string;decision:string;note:string;created_at:string};
 type Followup={id:string;hireId:string;kind:string;summary:string;createdAt:string};
@@ -77,6 +77,7 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       <p>Remuneración propuesta: {payment(x.salary_cents,x.currency)} por {x.salary_period==='month'?'mes':'año'}.</p>
       <p>Fecha de inicio propuesta: {x.proposed_start_date??'Por acordar'}. Garantía: {x.guarantee_days} días.</p>
       <p>Condiciones: {x.terms}</p><p>Estado: <strong>{x.status}</strong></p>
+       {['authorized','hired'].includes(x.status)&&<p>Respuesta privada del candidato: <strong>{x.candidate_decision==='accepted'?'Aceptó':x.candidate_decision==='declined'?'Rechazó':'Pendiente'}</strong></p>}
       {x.status==='presented'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
        <button className="btn" type="button" disabled={busy} onClick={()=>void post({action:'authorize_offer',offerId:x.id,confirmed:true})}>
         Autorizar expresamente la oferta</button>
