@@ -32,13 +32,15 @@ const T = (s: string) => ({'es-MX': s} as const);
 export type D = Partial<Record<'q'|'c'|'r'|'t'|'e'|'m'|'n', number>>;
 export type Opt = Readonly<{id: string; label: string; d: D; plant?: readonly string[]; clear?: readonly string[]; when?: Condition; lesson?: string; domains?: readonly Domain[]}>;
 export type Echo = Readonly<{flag: string; s: string; d: D; fix: string; fixD?: D; hold: string; holdD?: D; also?: readonly string[]}>;
-export type Spec = Readonly<{t: string; s: string; u: readonly string[]; o: readonly Opt[]; f: string; e?: readonly Echo[]}>;
+export type Spec = Readonly<{t: string; s: string; u: readonly string[]; o: readonly Opt[]; f: string; e?: readonly Echo[]; fo?: Pair}>;
 export type Pair = readonly [readonly [string, D], readonly [string, D]];
 
 export type RoleBook = Readonly<{
   position: F2Position; name: string; metric: string; secondary: string; domain: Domain;
   cast: Readonly<Record<string, string>>;
   followups: readonly Pair[];
+  /** Extra brief option shown only to team_leader / admin session roles (same case, different lever). */
+  roleOptions: Readonly<{team_leader: Opt; admin: Opt}>;
   chapters: readonly Spec[];
 }>;
 
@@ -85,6 +87,11 @@ export function buildChapter(b: RoleBook, index: number): AuthoredChapter {
       delta: expand(b, o.d), ...(o.when ? {when: o.when} : {}), ...(carry ? {carry} : {}),
       domains: o.domains ?? [b.domain, 'finance']};
   });
+  for (const role of ['team_leader', 'admin'] as const) {
+    const r = b.roleOptions[role], nextWhen = after(-1);
+    options.push({id: r.id, label: T(r.label), next: 'followup', ...(nextWhen.length ? {nextWhen} : {}),
+      delta: expand(b, r.d), when: {roles: [role]}, domains: ['leadership', b.domain]});
+  }
   const echoNodes: AuthoredNode[] = echoes.map((e, i) => {
     const nw = after(i), clears = [e.flag, ...(e.also ?? [])];
     return {id: 'echo-' + i, kind: 'recovery', when: {flag: e.flag}, title: T('Consecuencia: ' + e.s),
@@ -96,7 +103,7 @@ export function buildChapter(b: RoleBook, index: number): AuthoredChapter {
           delta: expand(b, e.holdD ?? {r: -2, c: 2, e: 1}), domains: ['operations', b.domain]},
       ]};
   });
-  const pair = b.followups[index % b.followups.length];
+  const pair = spec.fo ?? b.followups[index % b.followups.length];
   const nodes: AuthoredNode[] = [
     {id: 'brief', kind: 'decision', title: T('Mes ' + month + ' · ' + spec.s), unknowns: [...spec.u], choices: options},
     ...echoNodes,

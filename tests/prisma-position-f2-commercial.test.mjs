@@ -188,3 +188,14 @@ test('measurement separates completion, complexity, consequences and rubric; nev
   assert.equal(s.noOverallScore, true);
   assert.throws(() => f2Progress('manager_team_lead', r.played.slice(1)), /INVALID_F2_HISTORY/);
 });
+
+test('session-role variants: team_leader and admin each get one extra lever; employees never see it', () => {
+  for (const p of F2_POSITIONS) for (const c of f2Chapters(p)) {
+    const ids = role => compileChapter(c, {role, experience: 'practiced', world: EMPTY_WORLD}).scenario.nodes.find(n => n.id === 'brief').choices.map(x => x.id);
+    const base = ids('employee');
+    assert.deepEqual(ids('team_leader'), [...base, F2_BOOKS[p].roleOptions.team_leader.id]);
+    assert.deepEqual(ids('admin'), [...base, F2_BOOKS[p].roleOptions.admin.id]);
+  }
+  const lasts = F2_POSITIONS.map(p => JSON.stringify(F2_BOOKS[p].chapters.slice(-3).map(c => [c.fo, c.o.map(x => x.label)])));
+  assert.equal(new Set(lasts).size, 5, 'closing chapters differ per position');
+});

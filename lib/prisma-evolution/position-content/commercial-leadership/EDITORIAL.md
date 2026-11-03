@@ -37,8 +37,8 @@ Nada de esto es desempeño laboral ni sirve para contratar o promover.
 ## Pendientes editoriales (antes de pasar a in_review)
 
 1. Revisión profesional por puesto (AM, KAM, SDR, AE, liderazgo) de la verosimilitud de cifras y diálogos.
-2. Las preguntas de seguimiento (`followups`) rotan entre seis pares por puesto; convendría escribir una propia por capítulo.
-3. Los capítulos de cierre (meses 11–12) repiten la estructura de retrospectiva entre puestos; diferenciarlos más.
-4. Variantes por rol de sesión (`employee/team_leader/admin`) y por experiencia: hoy el F2 no las usa.
+2. Las preguntas de seguimiento rotan entre seis pares por puesto; los capítulos 34–36 ya tienen pares propios, faltan los capítulos 7–33.
+3. ~~Cierres repetidos~~: la retrospectiva del capítulo 36 ya es distinta en cada puesto. Falta revisión profesional.
+4. Variantes por rol de sesión: `team_leader` y `admin` reciben una opción extra propia del puesto en cada capítulo. Faltan variantes por experiencia (`new/practiced/senior`).
 5. Traducción `en`, revisión de sesgos y lenguaje inclusivo.
 6. Persistir `positionKey` con autorización del servidor, RLS y E2E antes de cualquier ruta pública.
