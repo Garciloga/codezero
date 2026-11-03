@@ -1,0 +1,44 @@
+import {notFound} from 'next/navigation';
+import Link from 'next/link';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {operationsStaff} from '../../../../lib/operations-server';
+import {supportSession} from '../../../../lib/support-session';
+import {loadLeadInbox} from '../../../../lib/crm-leads-server';
+import {channelLabel,contactMethod,productLabel} from '../../../../lib/crm-leads';
+import '../crm-premium.css';
+
+export const dynamic='force-dynamic';
+const FILTERS={pendientes:'pending',leidas:'read',todas:'all'} as const;
+const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(iso));
+
+/** CRM-03: private prospect notification center (owner/admin only, service-role reads after staff check). */
+export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
+ const staff=await operationsStaff();if(!staff||await supportSession())notFound();
+ const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
+ const {items,pending,total}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
+ return <main className="wrap crm-x">
+  <header className="crm-head"><div><span className="crm-eyebrow">Privado · Personal autorizado</span><h1>Solicitudes de prospectos</h1>
+   <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en el CRM. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
+   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">CRM</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
+  </header>
+  <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
+  {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
+  {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
+   <li key={r.id} id={'solicitud-'+r.id} data-state={r.read?'read':'pending'} aria-current={sp.id===r.id?'true':undefined} className={'crm-card'+(r.read?'':' warn')}>
+    <p><span className="crm-pill">{r.read?'Leída':'Pendiente'}</span> {r.account_created?'Prospecto nuevo':'Prospecto existente actualizado'}{r.repeat_count>0?` · ${r.repeat_count} reintento${r.repeat_count===1?'':'s'} agrupado${r.repeat_count===1?'':'s'}`:''}</p>
+    <h2>{r.company??r.contact_name??'Solicitud web'}</h2>
+    <dl>
+     <dt>Nombre</dt><dd>{r.contact_name??'—'}</dd>
+     <dt>Empresa</dt><dd>{r.company??'—'}</dd>
+     <dt>Medio de contacto</dt><dd>{contactMethod(r)}{r.contact_email?<> · <a href={'mailto:'+r.contact_email}>{r.contact_email}</a></>:null}{r.contact_phone?' · '+r.contact_phone:''}</dd>
+     <dt>Producto de interés</dt><dd>{productLabel(r.product)}</dd>
+     <dt>Fecha</dt><dd><time dateTime={r.created_at}>{date(r.created_at)}</time></dd>
+     <dt>Origen</dt><dd>{channelLabel(r.channel)}{r.origin?` (${r.origin})`:''}</dd>
+    </dl>
+    <form method="post" action="/api/admin/crm/leads"><input type="hidden" name="id" value={r.id}/><input type="hidden" name="filtro" value={key}/>
+     <button type="submit" name="action" value="open">Abrir expediente</button>
+     {!r.read&&<button type="submit" name="action" value="read">Marcar como leída</button>}
+    </form>
+   </li>)}</ul>}
+ </main>;
+}
