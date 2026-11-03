@@ -11,12 +11,3 @@ export async function liveAnnouncements():Promise<LiveAnnouncement[]>{
   return (data??[]) as LiveAnnouncement[];
  }catch{return [];}
 }
-/** Permisos efectivos de la sesión, resueltos por la misma función que aplica RLS. */
-export async function announcementPermissions(userId:string){
- const supabase=await createServerSupabase();
- const [{data:global},{data:auth}]=await Promise.all([
-  supabase.rpc('can_manage_announcements',{p_user:userId,p_org:null}),
-  supabase.from('platform_announcement_authorizations').select('user_id').eq('user_id',userId).is('revoked_at',null).maybeSingle(),
- ]);
- return {global:global===true,explicitlyAuthorized:Boolean(auth)};
-}

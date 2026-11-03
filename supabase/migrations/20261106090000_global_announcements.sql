@@ -2,23 +2,12 @@
 -- Anuncios de mantenimiento, incidentes, novedades, actualizaciones y comunicados generales,
 -- segmentables por empresa, rol, grupo (equipo) o usuario, con historial y auditoría.
 --
--- Reglas de permiso (todas se validan en servidor, dentro de funciones security definer):
---   * Anuncio global (organization_id is null): solo el propietario de la plataforma
---     (profiles.role='owner') o un administrador de plataforma con autorización expresa
---     y vigente en platform_announcement_authorizations (otorgada solo por el propietario).
---   * Anuncio de empresa (organization_id not null): propietario/administrador de plataforma
---     o propietario/administrador activo de ESA empresa. Nunca de otra.
---   * Esta migración no modifica roles ni permisos existentes de ningún administrador:
---     la tabla de autorizaciones nace vacía.
+-- Regla de permiso (validada en servidor, dentro de funciones security definer):
+--   * Crear, editar, publicar, desactivar o cancelar comunicados es EXCLUSIVO del propietario
+--     de la plataforma (profiles.role='owner'), sea el anuncio global o segmentado.
+--   * Ningún administrador de plataforma ni de empresa puede crearlos.
+--   * Esta migración no modifica roles ni permisos existentes de ningún administrador.
 -- Los usuarios no escriben tablas directamente; RLS solo permite leer lo que les corresponde.
-
-create table public.platform_announcement_authorizations(
- user_id uuid primary key references public.profiles(id) on delete cascade,
- granted_by uuid not null references public.profiles(id),
- granted_at timestamptz not null default now(),
- revoked_at timestamptz,
- revoked_by uuid references public.profiles(id)
-);
 
 create table public.platform_announcements(
  id uuid primary key default gen_random_uuid(),
@@ -60,7 +49,7 @@ create table public.platform_announcement_audit(
  announcement_id uuid references public.platform_announcements(id) on delete set null,
  organization_id uuid,
  actor_user_id uuid not null,
- action text not null check(action in('created','updated','published','inactivated','reactivated','cancelled','authorization_granted','authorization_revoked')),
+ action text not null check(action in('created','updated','published','inactivated','reactivated','cancelled')),
  target_user_id uuid,
  before_state jsonb,
  after_state jsonb,
@@ -69,23 +58,13 @@ create table public.platform_announcement_audit(
 create index platform_announcement_audit_idx on public.platform_announcement_audit(announcement_id,created_at desc);
 create index platform_announcement_audit_org_idx on public.platform_announcement_audit(organization_id,created_at desc);
 
--- ¿Puede p_user administrar anuncios del ámbito p_org (null = global)?
+-- ¿Puede p_user administrar comunicados? Solo el propietario, para cualquier ámbito.
 create function public.can_manage_announcements(p_user uuid,p_org uuid) returns boolean
 language sql stable security definer set search_path='' as $$
  -- Una sesión solo puede consultar sus propios permisos (no revela el rol de terceros).
- select case when p_user is null or (auth.uid() is not null and p_user<>auth.uid()) then false
- when p_org is null then exists(
-   select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null
-   and (p.role='owner' or (p.role='admin' and exists(
-     select 1 from public.platform_announcement_authorizations a where a.user_id=p.id and a.revoked_at is null))))
- else exists(
-   select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null and p.role in('owner','admin'))
-  or exists(
-   select 1 from public.organization_memberships m join public.organizations o on o.id=m.organization_id
-   join public.profiles p on p.id=m.user_id
-   where m.organization_id=p_org and m.user_id=p_user and m.active and o.active
-   and p.status='active' and p.deleted_at is null and m.role in('owner','admin'))
- end $$;
+ select p_user is not null and (auth.uid() is null or p_user=auth.uid()) and exists(
+  select 1 from public.profiles p where p.id=p_user and p.status='active' and p.deleted_at is null and p.role='owner')
+ and (p_org is null or exists(select 1 from public.organizations o where o.id=p_org and o.active)) $$;
 
 -- ¿Debe p_user ver el anuncio (publicado, vigente y dentro de su audiencia)?
 create function public.announcement_visible_to(a public.platform_announcements,p_user uuid) returns boolean
@@ -103,7 +82,6 @@ language sql stable security definer set search_path='' as $$
      and t.user_id=p_user and t.team_id=any(a.audience_team_ids)))))
 $$;
 
-alter table public.platform_announcement_authorizations enable row level security;
 alter table public.platform_announcements enable row level security;
 alter table public.platform_announcement_dismissals enable row level security;
 alter table public.platform_announcement_audit enable row level security;
@@ -115,11 +93,9 @@ create policy announcement_dismissals_own on public.platform_announcement_dismis
  using(user_id=(select auth.uid()));
 create policy announcement_audit_read on public.platform_announcement_audit for select to authenticated
  using(public.can_manage_announcements((select auth.uid()),organization_id));
-create policy announcement_authorizations_read on public.platform_announcement_authorizations for select to authenticated
- using(user_id=(select auth.uid()) or exists(select 1 from public.profiles p where p.id=(select auth.uid()) and p.role='owner' and p.status='active'));
 
-revoke all on public.platform_announcement_authorizations,public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit from anon,authenticated;
-grant select on public.platform_announcement_authorizations,public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit to authenticated;
+revoke all on public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit from anon,authenticated;
+grant select on public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit to authenticated;
 
 create function codezero_private.announcement_snapshot(a public.platform_announcements) returns jsonb
 language sql immutable set search_path='' as $$
@@ -223,29 +199,9 @@ language sql stable security definer set search_path='' as $$
  order by case a.priority when 'critical' then 0 when 'warning' then 1 else 2 end,a.starts_at desc
  limit 5 $$;
 
--- Autorización expresa para anuncios globales: solo el propietario la otorga o revoca, y solo a administradores.
-create function public.announcement_authorize(p_user uuid,p_grant boolean) returns boolean
-language plpgsql security definer set search_path='' as $$
-declare actor uuid=auth.uid();
-begin
- if not exists(select 1 from public.profiles p where p.id=actor and p.role='owner' and p.status='active' and p.deleted_at is null) then
-  raise exception 'FORBIDDEN' using errcode='42501'; end if;
- if p_grant then
-  if not exists(select 1 from public.profiles p where p.id=p_user and p.role='admin' and p.status='active' and p.deleted_at is null) then
-   raise exception 'ADMIN_REQUIRED' using errcode='22023'; end if;
-  insert into public.platform_announcement_authorizations(user_id,granted_by) values(p_user,actor)
-  on conflict(user_id) do update set granted_by=excluded.granted_by,granted_at=now(),revoked_at=null,revoked_by=null;
- else
-  update public.platform_announcement_authorizations set revoked_at=now(),revoked_by=actor where user_id=p_user and revoked_at is null;
- end if;
- insert into public.platform_announcement_audit(actor_user_id,action,target_user_id)
- values(actor,case when p_grant then 'authorization_granted' else 'authorization_revoked' end,p_user);
- return p_grant;
-end $$;
-
 revoke all on function public.can_manage_announcements(uuid,uuid),public.announcement_visible_to(public.platform_announcements,uuid),
  public.announcement_save(uuid,jsonb,integer),public.announcement_set_status(uuid,text),public.announcement_dismiss(uuid),
- public.announcements_for_me(),public.announcement_authorize(uuid,boolean),codezero_private.announcement_snapshot(public.platform_announcements) from public,anon;
+ public.announcements_for_me(),codezero_private.announcement_snapshot(public.platform_announcements) from public,anon;
 grant execute on function public.can_manage_announcements(uuid,uuid),public.announcement_visible_to(public.platform_announcements,uuid),
  public.announcement_save(uuid,jsonb,integer),public.announcement_set_status(uuid,text),public.announcement_dismiss(uuid),
- public.announcements_for_me(),public.announcement_authorize(uuid,boolean) to authenticated;
+ public.announcements_for_me() to authenticated;

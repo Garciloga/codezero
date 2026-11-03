@@ -2,11 +2,10 @@ import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import LocalizedContent from '../../components/localization/server';
 import {createServerSupabase} from '../../../lib/supabase-server';
-import {createAdminSupabase,requireAdmin} from '../../../lib/admin';
-import {announcementPermissions} from '../../../lib/announcements-server';
+import {createAdminSupabase,requireOwner} from '../../../lib/admin';
 import {ANNOUNCEMENT_KINDS,ANNOUNCEMENT_PRIORITIES,ANNOUNCEMENT_ROLES,ANNOUNCEMENT_ACTIONS,STATUS_TRANSITIONS,EFFECTIVE_LABELS,effectiveStatus,audienceSummary,announcementErrorMessage,isUuid,type Announcement} from '../../../lib/announcements-policy.mjs';
 type Search={edit?:string;saved?:string;error?:string};
-const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.',authorize:'Autorización global otorgada.',revoke:'Autorización global revocada.'};
+const SAVED:Record<string,string>={draft:'Borrador guardado.',updated:'Comunicado actualizado.',published:'Comunicado publicado.',inactive:'Comunicado desactivado.',cancelled:'Comunicado cancelado.'};
 const STATUS_BUTTON:Record<string,string>={published:'Publicar',inactive:'Desactivar',cancelled:'Cancelar definitivamente'};
 /** datetime-local en hora del Centro de México (UTC-6, sin horario de verano). */
 const local=(iso:string|null)=>iso?new Date(Date.parse(iso)-6*3600e3).toISOString().slice(0,16):'';
@@ -15,8 +14,7 @@ export default async function Communications({searchParams}:{searchParams:Promis
  const params=await searchParams;
  const supabase=await createServerSupabase();
  const {data:{user}}=await supabase.auth.getUser();if(!user)redirect('/login');
- let role='';try{role=(await requireAdmin(user.id)).role;}catch{redirect('/dashboard');}
- const perms=await announcementPermissions(user.id);
+try{await requireOwner(user.id);}catch{redirect('/admin');}
  // Historial y auditoría se leen con el cliente RLS: cada quien ve solo lo que puede administrar.
  const [{data:rows},{data:audit},{data:orgs}]=await Promise.all([
   supabase.from('platform_announcements').select('*').order('created_at',{ascending:false}).limit(100),
@@ -26,14 +24,11 @@ export default async function Communications({searchParams}:{searchParams:Promis
  const list=(rows??[]) as Announcement[];
  const orgName=new Map((orgs??[]).map(o=>[o.id as string,o.name as string]));
  const editing=isUuid(params.edit)?list.find(a=>a.id===params.edit&&a.status!=='cancelled')??null:null;
- const admins=role==='owner'?(await createAdminSupabase().from('profiles').select('id,email,full_name').eq('role','admin').eq('status','active').is('deleted_at',null).limit(100)).data??[]:[];
- const {data:grants}=role==='owner'?await supabase.from('platform_announcement_authorizations').select('user_id,granted_at,revoked_at'):{data:[]};
- const active=new Set((grants??[]).filter(g=>!g.revoked_at).map(g=>g.user_id));
  const e=editing;
  return <LocalizedContent><main className="wrap">
   <p><Link href="/admin">Administración</Link> · <Link href="/notifications">Centro de avisos</Link></p>
   <h1>Centro Global de Comunicados</h1>
-  <p className="muted">Mantenimientos, incidentes, novedades, actualizaciones y comunicados generales. Los anuncios globales están reservados al propietario{perms.global&&role!=='owner'?' y a administradores con autorización expresa (la tienes)':' y a administradores con autorización expresa'}. Los anuncios de empresa solo alcanzan a integrantes activos de esa empresa.</p>
+  <p className="muted">Mantenimientos, incidentes, novedades, actualizaciones y comunicados generales. Crear y administrar comunicados es exclusivo del propietario de Garciloga.</p>
   {params.saved&&SAVED[params.saved]&&<p className="card" role="status">{SAVED[params.saved]}</p>}
   {params.error&&<p className="card" role="alert">{announcementErrorMessage(params.error)}</p>}
 
@@ -49,8 +44,8 @@ export default async function Communications({searchParams}:{searchParams:Promis
     <label>Título<input name="title" required minLength={3} maxLength={140} defaultValue={e?.title}/></label>
     <label>Mensaje<textarea name="body" required minLength={3} maxLength={2000} rows={4} defaultValue={e?.body}/></label>
     <fieldset><legend>Audiencia</legend>
-     <label><input type="radio" name="scope" value="global" defaultChecked={!e?.organization_id} disabled={!perms.global}/> Todos los usuarios de Garciloga {!perms.global&&'(requiere autorización del propietario)'}</label>
-     <label><input type="radio" name="scope" value="organization" defaultChecked={Boolean(e?.organization_id)||!perms.global}/> Una empresa</label>
+     <label><input type="radio" name="scope" value="global" defaultChecked={!e?.organization_id}/> Todos los usuarios de Garciloga</label>
+     <label><input type="radio" name="scope" value="organization" defaultChecked={Boolean(e?.organization_id)}/> Una empresa</label>
      <label>Empresa<select name="organization_id" defaultValue={e?.organization_id??''}><option value="">— Selecciona —</option>{(orgs??[]).map(o=><option key={o.id} value={o.id} translate="no">{o.name}</option>)}</select></label>
      <p className="muted">Filtros opcionales; si eliges varios, la persona debe cumplir todos.</p>
      <div role="group" aria-label="Roles">{Object.entries(ANNOUNCEMENT_ROLES).map(([k,v])=><label key={k} style={{marginRight:12}}><input type="checkbox" name="audience_roles" value={k} defaultChecked={e?.audience_roles.includes(k)}/> {v}</label>)}</div>
@@ -83,10 +78,5 @@ export default async function Communications({searchParams}:{searchParams:Promis
    </tbody></table>}
   </section>
 
-  {role==='owner'&&<section className="card" aria-labelledby="auth-title"><h2 id="auth-title">Autorización para anuncios globales</h2>
-   <p className="muted">Solo el propietario otorga o revoca este permiso. No cambia ningún otro permiso del administrador.</p>
-   {!admins.length?<p className="muted">No hay administradores activos.</p>:<ul>{admins.map(a=><li key={a.id}>{a.full_name||a.email} <span className="muted">{a.email}</span>{' '}
-    <form method="post" action="/api/admin/announcements" style={{display:'inline'}}><input type="hidden" name="action" value={active.has(a.id)?'revoke':'authorize'}/><input type="hidden" name="user_id" value={a.id}/><button className="btn secondary">{active.has(a.id)?'Revocar':'Autorizar'}</button></form></li>)}</ul>}
-  </section>}
  </main></LocalizedContent>;
 }

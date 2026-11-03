@@ -20,7 +20,7 @@ await db.query(`insert into organization_teams values($1,$2),($3,$4)`,[teamA,org
 await db.query(`insert into organization_team_members values($1,$2,$3)`,[orgA,teamA,learnerA]);
 await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261106090000_global_announcements.sql',import.meta.url),'utf8'));
 await db.exec(`grant select on all tables in schema public to authenticated;`); // emulate Supabase default grants; RLS must still restrict
-await db.exec(`revoke all on public.platform_announcement_authorizations,public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit from authenticated;grant select on public.platform_announcement_authorizations,public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit to authenticated;`);
+await db.exec(`revoke all on public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit from authenticated;grant select on public.platform_announcements,public.platform_announcement_dismissals,public.platform_announcement_audit to authenticated;`);
 async function as(uid,sql,args=[]){
  await db.exec('begin');
  try{await db.query(`select set_config('request.jwt.uid',$1,true)`,[uid??'']);await db.exec('set local role authenticated');const r=await db.query(sql,args);await db.exec('commit');return r.rows;}
@@ -37,31 +37,30 @@ await assert.rejects(()=>save(orgAdminA,base),/FORBIDDEN/);
 await assert.rejects(()=>save(learnerA,base),/FORBIDDEN/);
 await assert.rejects(()=>save(null,base),/AUTH_REQUIRED/);
 const g=await save(owner,{...base,title:'Global'});
-console.log('PASS global announcements: owner only by default (admins and company admins rejected)');
-await assert.rejects(()=>as(staff,`select announcement_authorize($1,true)`,[staffAuth]),/FORBIDDEN/);
-await assert.rejects(()=>as(owner,`select announcement_authorize($1,true)`,[learnerA]),/ADMIN_REQUIRED/);
-await as(owner,`select announcement_authorize($1,true)`,[staffAuth]);
-const g2=await save(staffAuth,{...base,kind:'feature',title:'Novedad global',priority:'info'});
-await assert.rejects(()=>save(staff,base),/FORBIDDEN/);
-console.log('PASS explicit authorization: only owner grants, only to platform admins; other admins unchanged');
+await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgA}),/FORBIDDEN/);
+await assert.rejects(()=>save(staff,{...base,organization_id:orgA}),/FORBIDDEN/);
+console.log('PASS only the owner creates announcements (platform admins and company admins rejected, global or company)');
+const g2=await save(owner,{...base,kind:'feature',title:'Novedad global',priority:'info'});
+await assert.rejects(()=>as(owner,`select announcement_authorize($1,true)`,[staff]));
 
 // Borrador no visible; publicación visible a todos.
 assert.deepEqual(await mine(learnerB),[]);
-await status(owner,g,'published');await status(staffAuth,g2,'published');
+await status(owner,g,'published');await status(owner,g2,'published');
 for(const u of [learnerA,learnerB,outsider,orgAdminB])assert.deepEqual(await mine(u),['Global','Novedad global']);
 assert.equal((await as(outsider,`select count(*)::int n from platform_announcements`))[0].n,2);
 console.log('PASS publication: drafts hidden, published global visible to every active user');
 
 // Segmentación por empresa, rol, grupo y usuario + aislamiento.
-const a1=await save(orgAdminA,{kind:'incident',title:'Empresa A',body:'Incidente en A',priority:'critical',organization_id:orgA,mandatory:true});
-const a2=await save(orgAdminA,{kind:'update',title:'Gerentes A',body:'Solo gerentes',organization_id:orgA,audience_roles:['manager']});
-const a3=await save(orgAdminA,{kind:'general',title:'Grupo A',body:'Solo equipo',organization_id:orgA,audience_team_ids:[teamA]});
+const a1=await save(owner,{kind:'incident',title:'Empresa A',body:'Incidente en A',priority:'critical',organization_id:orgA,mandatory:true});
+const a2=await save(owner,{kind:'update',title:'Gerentes A',body:'Solo gerentes',organization_id:orgA,audience_roles:['manager']});
+const a3=await save(owner,{kind:'general',title:'Grupo A',body:'Solo equipo',organization_id:orgA,audience_team_ids:[teamA]});
 const a4=await save(owner,{kind:'general',title:'Usuario B',body:'Solo una persona',audience_user_ids:[learnerB]});
 const a5=await save(owner,{kind:'general',title:'Rol admin',body:'Solo staff',audience_roles:['admin']});
 await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgB}),/FORBIDDEN/);
-await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgA,audience_team_ids:[teamB]}),/TEAM_OUTSIDE_ORGANIZATION/);
-await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgA,audience_user_ids:[learnerB]}),/USER_OUTSIDE_ORGANIZATION/);
-await assert.rejects(()=>save(orgAdminA,{...base,organization_id:null},a1),/FORBIDDEN/); // escalar a global
+await assert.rejects(()=>save(owner,{...base,organization_id:orgA,audience_team_ids:[teamB]}),/TEAM_OUTSIDE_ORGANIZATION/);
+await assert.rejects(()=>save(owner,{...base,organization_id:orgA,audience_user_ids:[learnerB]}),/USER_OUTSIDE_ORGANIZATION/);
+await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgA},a1),/FORBIDDEN/);
+await assert.rejects(()=>status(staff,a1,'published'),/FORBIDDEN/);
 await assert.rejects(()=>status(orgAdminB,a1,'published'),/FORBIDDEN/);
 for(const id of [a1,a2,a3,a4,a5])await status(owner,id,'published');
 assert.deepEqual(await mine(learnerA),['Empresa A','Global','Grupo A','Novedad global']);
@@ -72,7 +71,8 @@ assert.deepEqual(await mine(staff),['Global','Novedad global','Rol admin']);
 assert.equal((await as(learnerB,`select count(*)::int n from platform_announcements where organization_id=$1`,[orgA]))[0].n,0);
 assert.equal((await as(orgAdminB,`select count(*)::int n from platform_announcements where organization_id=$1`,[orgA]))[0].n,0);
 assert.equal((await as(orgAdminB,`select count(*)::int n from platform_announcement_audit where organization_id=$1`,[orgA]))[0].n,0);
-assert.ok((await as(orgAdminA,`select count(*)::int n from platform_announcement_audit where organization_id=$1`,[orgA]))[0].n>=6);
+assert.equal((await as(orgAdminA,`select count(*)::int n from platform_announcement_audit`))[0].n,0);
+assert.ok((await as(owner,`select count(*)::int n from platform_announcement_audit where organization_id=$1`,[orgA]))[0].n>=6);
 await assert.rejects(()=>as(orgAdminB,`select announcement_dismiss($1)`,[a1]),/NOT_FOUND/);
 console.log('PASS segmentation by company, role, group and user; cross-company reads, writes and audit isolated');
 
@@ -81,7 +81,6 @@ await assert.rejects(()=>as(owner,`insert into platform_announcements(kind,title
 await assert.rejects(()=>as(orgAdminA,`update platform_announcements set title='hack' where id=$1`,[a1]));
 await assert.rejects(()=>as(learnerA,`insert into platform_announcement_dismissals values($1,$2)`,[a1,learnerA]));
 assert.equal((await as(learnerA,`select can_manage_announcements($1,null) ok`,[owner]))[0].ok,false);
-assert.equal((await as(learnerA,`select count(*)::int n from platform_announcement_authorizations`))[0].n,0);
 await assert.rejects(()=>as(null,`select * from announcements_for_me()`).then(()=>db.exec('set role anon')).then(()=>db.query('select announcement_dismiss(gen_random_uuid())')));
 await db.exec('reset role');
 console.log('PASS RLS: no direct writes, no third-party permission probing');
@@ -119,14 +118,10 @@ await assert.rejects(()=>status(owner,old,'published'),/ANNOUNCEMENT_EXPIRED/);
 await assert.rejects(()=>save(owner,{...base,starts_at:'2026-11-10T00:00:00Z',expires_at:'2026-11-09T00:00:00Z'}));
 console.log('PASS schedule: future hidden, expired hidden, expired cannot be published, end before start rejected');
 
-// Revocar autorización global.
-await as(owner,`select announcement_authorize($1,false)`,[staffAuth]);
-await assert.rejects(()=>save(staffAuth,base),/FORBIDDEN/);
-assert.ok(await save(staffAuth,{...base,organization_id:orgA})); // sigue siendo admin de plataforma para empresas
 // Membresía inactiva o empresa inactiva pierden visibilidad.
 await db.query(`update organization_memberships set active=false where user_id=$1`,[managerA]);
 assert.ok(!(await mine(managerA)).includes('Empresa A'));
 await db.query(`update organizations set active=false where id=$1`,[orgA]);
-await assert.rejects(()=>save(orgAdminA,{...base,organization_id:orgA}),/FORBIDDEN/);
-console.log('PASS revocation removes global rights; inactive membership/company loses visibility and management');
+await assert.rejects(()=>save(owner,{...base,organization_id:orgA}),/FORBIDDEN/);
+console.log('PASS inactive membership/company loses visibility; inactive company cannot be targeted');
 console.log('ANNOUNCEMENTS_DB_CHECK OK');

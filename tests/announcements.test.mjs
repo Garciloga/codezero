@@ -26,18 +26,18 @@ test('estado efectivo: programado, en vigor, expirado',()=>{
 test('las rutas validan permisos en servidor y escriben solo por RPC con la sesión del usuario',()=>{
  const admin=read('app/api/admin/announcements/route.ts'),dismiss=read('app/api/announcements/dismiss/route.ts');
  for(const src of [admin,dismiss]){assert.match(src,/isTrustedBrowserRequest\(req\)/);assert.match(src,/supportSession\(\)/);assert.match(src,/consumeRateLimit/);assert.doesNotMatch(src,/createAdminSupabase/);}
- assert.match(admin,/requireAdmin\(user\.id\)/);assert.match(admin,/rpc\('announcement_save'/);assert.match(dismiss,/rpc\('announcement_dismiss'/);
+ assert.match(admin,/requireOwner\(user\.id\)/);assert.match(admin,/rpc\('announcement_save'/);assert.match(dismiss,/rpc\('announcement_dismiss'/);
 });
 test('la migración restringe anuncios globales y aplica RLS sin tocar permisos existentes',()=>{
  const sql=read('supabase/migrations/20261106090000_global_announcements.sql');
- for(const t of ['platform_announcements','platform_announcement_dismissals','platform_announcement_audit','platform_announcement_authorizations'])assert.match(sql,new RegExp(`alter table public\\.${t} enable row level security`));
- assert.match(sql,/p\.role='owner' or \(p\.role='admin' and exists\(/);
+ for(const t of ['platform_announcements','platform_announcement_dismissals','platform_announcement_audit'])assert.match(sql,new RegExp(`alter table public\\.${t} enable row level security`));
+ assert.match(sql,/p\.deleted_at is null and p\.role='owner'\)/);assert.doesNotMatch(sql,/m\.role in\('owner','admin'\)/);
  assert.doesNotMatch(sql,/update public\.(profiles|organization_memberships)/);assert.doesNotMatch(sql,/alter table public\.(profiles|organization_memberships)/);
  assert.doesNotMatch(sql,/grant (insert|update|delete)/i);
 });
 test('banners en el layout, sección en Administrar y avisos en la campana',()=>{
  assert.match(read('app/layout.tsx'),/\{user&&<AnnouncementBanners\/>\}/);
- assert.match(read('app/admin/page.tsx'),/href="\/admin\/communications">Comunicados</);
+ assert.match(read('app/admin/page.tsx'),/operatorRole==='owner'&&<a className="btn" href="\/admin\/communications">Comunicados</);
  assert.match(read('lib/notifications-server.ts'),/rpc\('announcements_for_me'\)\)/);
  assert.match(read('app/components/announcement-banner-list.tsx'),/!a\.mandatory&&<button/);
 });
