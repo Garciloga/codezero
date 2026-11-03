@@ -16,6 +16,11 @@ test('QA Stripe Tax invoice: owner drafts, finalizes and company sees only sandb
  const company=await browser.newContext({baseURL,storageState:employer});
  try{
   const admin=await staff.newPage(),buyer=await company.newPage();
+  const expectedSha=process.env.TALENT_EMPLOYER_EXPECTED_SHA;
+  if(!expectedSha||!/^[0-9a-f]{40}$/.test(expectedSha))throw Error('BLOCKED: exact QA PR commit required');
+  const revision=await company.request.get('/api/talent/empresa/'+org+'/requests');
+  expect(revision.ok()).toBe(true);
+  expect(revision.headers()['x-garciloga-commit']).toBe(expectedSha);
   await admin.goto('/admin/crm/talent');
   const caseCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
   await expect(caseCard.getByText('Facturación de prueba · Stripe Tax')).toBeVisible();
