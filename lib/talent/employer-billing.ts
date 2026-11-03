@@ -4,8 +4,14 @@ import {createHash} from 'node:crypto';
 import {testStripe,assertTest} from './finance/stripe-adapter.ts';
 
 export function employerStripeQAEnabled(env:NodeJS.ProcessEnv=process.env){
- return env.VERCEL_ENV!=='production'&&env.TALENT_ENABLED==='1'
-  &&env.TALENT_EMPLOYER_STRIPE_QA_ENABLED==='1'
+ const qaUrl=env.NEXT_PUBLIC_SUPABASE_URL??'';
+ let host='';
+ try{host=new URL(qaUrl).hostname;}catch{return false;}
+ return (env.VERCEL_ENV==='preview'||(env.VERCEL_ENV===undefined&&env.NODE_ENV==='development'))
+  &&host==='lfbviwinvgcydgcpfezp.supabase.co'
+  &&env.CODEZERO_ENVIRONMENT==='qa'
+  &&env.CODEZERO_SANDBOX_PROJECT_REF==='lfbviwinvgcydgcpfezp'
+  &&env.TALENT_ENABLED==='1'&&env.TALENT_EMPLOYER_STRIPE_QA_ENABLED==='1'
   &&/^(sk|rk)_test_[A-Za-z0-9]+$/.test(env.STRIPE_TEST_SECRET_KEY??'');
 }
 export function financeFingerprint(value:{requestId:string;netCents:number;currency:string;terms:string}){
