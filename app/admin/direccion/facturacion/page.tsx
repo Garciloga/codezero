@@ -19,9 +19,10 @@ export default async function OwnerBilling({searchParams}:{searchParams:Promise<
  let detail:Stripe.Invoice|null=null,credits:Stripe.ApiList<Stripe.CreditNote>|null=null,refunds:Stripe.Refund[]=[],partialPayments=false;
  if(params.invoice){if(!/^in_[A-Za-z0-9]+$/.test(params.invoice))notFound();
   detail=await stripe.invoices.retrieve(params.invoice);
-  const [notes,payments]=await Promise.all([stripe.creditNotes.list({invoice:detail.id,limit:100}),stripe.invoicePayments.list({invoice:detail.id,limit:100})]);credits=notes;partialPayments=payments.has_more;
+  const [notes,payments]=await Promise.all([stripe.creditNotes.list({invoice:detail.id,limit:100}),stripe.invoicePayments.list({invoice:detail.id,limit:10})]);credits=notes;partialPayments=payments.has_more;
   const intents=[...new Set(payments.data.map(p=>id(p.payment.payment_intent)).filter((v):v is string=>Boolean(v)))];
-  for(const intent of intents){const result=await stripe.refunds.list({payment_intent:intent,limit:100});refunds.push(...result.data);partialPayments=partialPayments||result.has_more;}
+  const refundPages=await Promise.all(intents.map(intent=>stripe.refunds.list({payment_intent:intent,limit:100})));
+  for(const result of refundPages){refunds.push(...result.data);partialPayments=partialPayments||result.has_more;}
  }
  const row=detail?invoiceFinancialView(detail):null;
  const rateIds=[...new Set(row?.breakdown.map(t=>t.taxRate).filter((v):v is string=>Boolean(v))??[])];

@@ -17,14 +17,14 @@ try{
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1);assert.equal(overflow,false,locale+' '+width+' horizontal overflow');
   assert.deepEqual(errors,[]);
   await page.screenshot({path:`${output}/suite-${locale}-${width}.png`,fullPage:true});
-  results.push({locale,width,status:'PASS',route:'/suite',consoleErrors:errors.length,horizontalOverflow:overflow});
+  results.push({locale,width,status:'PASS',route:'/suite',pageErrors:errors.length,horizontalOverflow:overflow});
   await context.close();
  }
  const page=await browser.newPage();
  for(const route of ['/api/welcome-preferences','/api/announcements']){
-  const response=route.endsWith('preferences')?await page.request.get(base+route):await page.request.post(base+route,{headers:{Origin:base},form:{action:'save'}});
+  const response=route.endsWith('preferences')?await page.request.get(base+route):await page.request.post(base+route,{headers:{Origin:process.env.MASTER_SUITE_QA_ORIGIN??base},form:{action:'save'}});
   assert.equal(response.status(),401);results.push({route,status:'PASS',assertion:'anonymous request denied with 401'});
  }
- await writeFile(output+'/browser-results.json',JSON.stringify({target:base,environment:'local; placeholder Supabase configuration; no authenticated session',results},null,2));
+ await writeFile(output+'/browser-results.json',JSON.stringify({target:base,environment:'local optimized Next.js build; placeholder Supabase configuration; no authenticated session',results},null,2));
  console.log(JSON.stringify(results,null,2));
 }finally{await browser.close();}
