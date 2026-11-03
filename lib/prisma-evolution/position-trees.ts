@@ -105,6 +105,9 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
   if(previous)checkpoint.push({id:'revisit',when:{all:[{flag:old},{hook:oldHook}]},
     label:T('Reabrir la decisión tomada hace dos etapas y corregir su consecuencia'),
     next:'recovery',delta:{evidence:7,capacity:-8,risk:-7},domains:['ethics',b.domain]});
+  if(stage===6)checkpoint.push({id:'legacy-revisit',when:{any:[{flag:debt(position,1)},{flag:debt(position,2)}]},
+    label:T('Resolver un compromiso temprano que todavía afecta el cierre anual'),next:'legacy-recovery',
+    delta:{risk:-4,evidence:5,capacity:-8},domains:['ethics',b.domain]});
   if(stage>=5)checkpoint.push({id:'cross-functional',label:T('Escalar el conflicto entre áreas con un plan verificable'),
     next:'crossfire',delta:{trust:3,capacity:-5,evidence:5},minimumMetrics:{evidence:17},
     domains:['leadership','operations']});
@@ -150,14 +153,27 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
         {id:'split',label:T('Dividir esfuerzos y revisar resultados antes de ampliar alcance'),next:'close',
           delta:{capacity:-3,evidence:6,trust:2},domains:['operations','leadership']},
       ]},
+    {id:'legacy-recovery',kind:'recovery',title:T('Un compromiso del principio de la trayectoria sigue causando efectos.'),
+      choices:[
+        {id:'rectify',label:T('Corregir la causa y verificar los impactos acumulados'),next:'close',
+          delta:{quality:6,risk:-12,trust:7,capacity:-8},
+          carry:{clearFlags:[debt(position,1),debt(position,2)],
+            resolveHooks:[hook(position,1).id,hook(position,2).id]},domains:['ethics',b.domain]},
+        {id:'monitor',label:T('Documentar una contención con revisión obligatoria'),next:'close',
+          delta:{evidence:5,risk:-2,capacity:-3},domains:['operations',b.domain]},
+      ]},
     {id:'close',kind:'close',terminal:true,title:T('Cierre de caso: documentar hipótesis, decisión y consecuencias.'),choices:[]},
   ];
   // Reachability validation requires optional branches to be omitted from early arcs.
-  const used = nodes.filter(n => n.id!=='coordination'||stage>=2).filter(n=>n.id!=='crossfire'||stage>=5).filter(n=>n.id!=='recovery'||!!previous);
+  const used = nodes.filter(n => n.id!=='coordination'||stage>=2).filter(n=>n.id!=='crossfire'||stage>=5).filter(n=>n.id!=='recovery'||!!previous).filter(n=>n.id!=='legacy-recovery'||stage===6);
   return {key:'position-'+position+'-s'+stage,seasonId:'position-'+position,order:stage,contentVersion:POSITION_TREE_VERSION,
     status:'draft',title:T(STAGE_NAMES[stage-1] + ' · ' + topic),
     competencies:[b.goal,'análisis de consecuencias','decisiones bajo presión'],
     initial:{quality:50,capacity:65,risk:20,trust:50,evidence:10,[b.metric]:50},
+    initialWhen: previous ? [
+      {when:{flag:old},delta:{risk:10,capacity:-8,[b.metric]:-5}},
+      ...(stage>=5 ? [{when:{flag:debt(position,1)},delta:{risk:6,trust:-5}}] : []),
+    ] : [],
     start:'brief',nodes:used};
 }
 
