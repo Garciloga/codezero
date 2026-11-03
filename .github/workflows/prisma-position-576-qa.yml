@@ -1,0 +1,82 @@
+name: Prisma Evolution 576 — QA aislado
+
+on:
+  push:
+    branches:
+      - integration/prisma-evolution-576-qa-20261102
+    paths:
+      - 'lib/prisma-evolution/**'
+      - 'app/components/prisma-evolution/**'
+      - 'tests/prisma-position-*.test.mjs'
+      - 'docs/prisma-evolution/**'
+      - '.github/workflows/prisma-position-576-qa.yml'
+  pull_request:
+    branches:
+      - feat/position-specific-causal-trees-20261102
+    paths:
+      - 'lib/prisma-evolution/**'
+      - 'app/components/prisma-evolution/**'
+      - 'tests/prisma-position-*.test.mjs'
+      - '.github/workflows/prisma-position-576-qa.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prisma-position-576-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  position-suite:
+    name: 576 capítulos · contratos, recorridos y seguridad
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Pruebas de catálogo, 16 posiciones y 12 meses
+        run: |
+          node --test \
+            tests/prisma-position-trees.test.mjs \
+            tests/prisma-position-f1-structure.test.mjs \
+            tests/prisma-position-f1-playthrough.test.mjs \
+            tests/prisma-position-f1-progress.test.mjs \
+            tests/prisma-position-f2-commercial.test.mjs \
+            tests/prisma-position-f3-inventory.test.mjs \
+            tests/prisma-position-f3-trajectories.test.mjs \
+            tests/prisma-position-f3-safety.test.mjs \
+            tests/prisma-position-integration.test.mjs
+
+  typescript:
+    name: TypeScript y componentes de la integración
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+
+  platform-regression:
+    name: Regresión integral · diagnóstico, no publicación
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Suite completa (registrar todos los FAIL)
+        run: npm test
