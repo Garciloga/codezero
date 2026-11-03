@@ -12,6 +12,7 @@ on:
       - 'app/api/admin/crm/talent/**'
       - 'supabase/manual/20261103_talent_employer_candidate_links.sql'
       - 'supabase/manual/20261103_talent_employer_transactional_events.sql'
+      - 'supabase/manual/20261103_talent_employer_quote_finance.sql'
       - 'supabase/manual/20261103_talent_employer_requests_v1.sql'
       - 'tests/talent-employer-first.test.mjs'
       - 'tests/talent-employer-qa/**'
