@@ -1,0 +1,167 @@
+.root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 80px;
+  color: #102c35;
+  background: #f5f8f9;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+}
+.header h1 {
+  font-size: clamp(28px, 4vw, 44px);
+  margin: 12px 0;
+}
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: #235c64;
+  font-weight: 700;
+}
+.root a {
+  color: #12505b;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 32px 0;
+}
+.metrics > div,
+.panel {
+  background: white;
+  border: 1px solid #cbdcde;
+  border-radius: 16px;
+  padding: 24px;
+}
+.metrics strong {
+  display: block;
+  font-size: 30px;
+  margin-bottom: 6px;
+}
+.panel {
+  margin-bottom: 24px;
+}
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.scroll {
+  overflow-x: auto;
+}
+.root table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+}
+.root td,
+.root th {
+  padding: 14px;
+  border-bottom: 1px solid #d8e4e5;
+}
+.root label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.root input,
+.root select,
+.root textarea {
+  font: inherit;
+  border: 1px solid #78969d;
+  border-radius: 8px;
+  padding: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  background: white;
+  color: #102c35;
+}
+.root textarea {
+  min-height: 100px;
+}
+.root button,
+.button {
+  font: inherit;
+  border: 1px solid #315b65;
+  border-radius: 8px;
+  background: #edf5f5;
+  color: #133d47;
+  padding: 11px 14px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+.root button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.root button[aria-pressed='true'],
+.root .primary {
+  background: #134b55;
+  color: white;
+}
+.root :focus-visible {
+  outline: 3px solid #007c91;
+  outline-offset: 3px;
+}
+.root article {
+  padding: 14px 0;
+  border-bottom: 1px solid #dce6e7;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.timeline {
+  padding-left: 20px;
+}
+.timeline li {
+  margin: 20px 0;
+}
+.root small {
+  overflow-wrap: anywhere;
+  color: #47656d;
+}
+.root p {
+  line-height: 1.6;
+}
+.root h4 {
+  margin-bottom: 4px;
+}
+@media (max-width: 760px) {
+  .root {
+    padding: 20px 14px 60px;
+  }
+  .header {
+    align-items: start;
+    flex-direction: column;
+  }
+  .metrics {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 24px 0;
+  }
+  .metrics > div,
+  .panel {
+    padding: 18px;
+  }
+  .columns {
+    grid-template-columns: 1fr;
+  }
+  .metrics strong {
+    font-size: 24px;
+  }
+  .root table {
+    min-width: 530px;
+  }
+}

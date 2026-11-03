@@ -1,0 +1,13 @@
+Workflow: Talent 07 isolated QA
+Run: https://github.com/Garciloga/codezero/actions/runs/41600441067
+Commit: d3fdc3f8e4bbcc2f281f06e586e4c63907b304ac
+Conclusion: failure
+Job: isolated-qa / 125797652694
+Steps: []
+Runner id: 0
+Started: 2026-11-03T08:03:16Z
+Completed: 2026-11-03T08:03:19Z
+The job did not execute any validation steps. Cause unconfirmed.
+Check annotations endpoint was rejected by the connector as unsupported.
+Local verification results are separate; remote CI is NOT passing.
+GitGuardian check for the same commit: success, no secrets detected.

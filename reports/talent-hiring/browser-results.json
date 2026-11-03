@@ -1,0 +1,44 @@
+{
+  "scope": "Real React, mocked HTTP; not authenticated E2E",
+  "results": [
+    {
+      "width": 390,
+      "actions": [
+        "comment",
+        "shortlist",
+        "interview",
+        "cancel_interview",
+        "accept_offer",
+        "placement"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "actions": [
+        "comment",
+        "shortlist",
+        "interview",
+        "cancel_interview",
+        "accept_offer",
+        "placement"
+      ],
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "actions": [
+        "comment",
+        "shortlist",
+        "interview",
+        "cancel_interview",
+        "accept_offer",
+        "placement"
+      ],
+      "overflow": false,
+      "errors": []
+    }
+  ]
+}
