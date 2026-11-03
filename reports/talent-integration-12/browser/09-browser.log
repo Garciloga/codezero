@@ -6,7 +6,7 @@
   consoleErrors: [],
   limitations: 'Real React + real HTTP handler; repository/auth are fixtures. PostgreSQL is tested separately.'
 }
-(node:13313) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/intelligence/http.ts is not specified and it doesn't parse as CommonJS.
+(node:21162) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/intelligence/http.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

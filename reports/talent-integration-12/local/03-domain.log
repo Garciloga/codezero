@@ -1,15 +1,15 @@
-✔ verified import dedupes by consented contact, rejects missing consent and strips protected attributes (3.530524ms)
-✔ unauthorized or scraped sources are refused (0.291779ms)
-✔ suppression list blocks re-import (0.19268ms)
-✔ CV/assessment reuse and partner sharing require explicit consent (0.688626ms)
-✔ search is skill-based and refuses protected attributes (0.932223ms)
-✔ partner scope is bounded by skills, consent and expiry; denials are audited (0.700855ms)
-✔ revocation stops contact, cancels human follow-ups and is audited with tamper detection (0.858592ms)
-✔ consent expiry, referral and invitation flow require the person to act (0.339631ms)
-✔ admin sourcing page is mobile friendly and accessible (19.768413ms)
-✔ production requires a strong contact pepper (0.249816ms)
-✔ invitation tokens are hashed, shaped and expire (0.3657ms)
-✔ public invitation page is mobile friendly and admin manages partners (0.208374ms)
+✔ verified import dedupes by consented contact, rejects missing consent and strips protected attributes (2.891281ms)
+✔ unauthorized or scraped sources are refused (0.315355ms)
+✔ suppression list blocks re-import (0.380062ms)
+✔ CV/assessment reuse and partner sharing require explicit consent (0.754996ms)
+✔ search is skill-based and refuses protected attributes (0.642166ms)
+✔ partner scope is bounded by skills, consent and expiry; denials are audited (0.795707ms)
+✔ revocation stops contact, cancels human follow-ups and is audited with tamper detection (0.823078ms)
+✔ consent expiry, referral and invitation flow require the person to act (0.429456ms)
+✔ admin sourcing page is mobile friendly and accessible (0.822498ms)
+✔ production requires a strong contact pepper (0.231078ms)
+✔ invitation tokens are hashed, shaped and expire (0.386341ms)
+✔ public invitation page is mobile friendly and admin manages partners (0.215124ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,8 +17,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 34.093706
-(node:14316) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/network/index.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 15.886994
+(node:20338) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/network/index.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

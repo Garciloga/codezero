@@ -15,7 +15,7 @@ node scripts/talent-integration-12-audit.mjs --certify
 
 `--certify` debe salir con código 1 y BLOCKED mientras falte cualquier caso de certificación. El runner guarda cada comando, SHA, exit code y log; sale con error si falla una suite. No modifica la matriz de certificación ni traslada PASS del autor de un PR.
 
-El smoke SQL compone foundation, CRM existente y las extensiones 02/04/05/07/08/09/10/03 en una PGlite desechable. Usa baseline mínimo de Auth/organizaciones/Storage/Academia, por lo que NO certifica Supabase hospedado. Su prueba negativa confirma que el rol sin grant explícito de cliente no obtiene candidatos tras componer 02.
+El smoke SQL compone foundation, CRM existente y las extensiones 02/04/05/07/08/09/10/03 y contrato 1.2 en una PGlite desechable. Usa baseline mínimo de Auth/organizaciones/Storage/Academia, por lo que NO certifica Supabase hospedado. Su prueba negativa confirma que el rol sin grant explícito de cliente no obtiene candidatos tras componer 02.
 
 ## Navegador con fixtures
 
@@ -30,7 +30,7 @@ Alternativa con Chromium instalado:
 CHROMIUM_PATH=/usr/bin/chromium node scripts/talent-integration-12-checks.mjs --browser
 ```
 
-Ejecuta los arneses originales 02/04/05/06/07/09. Las identidades/transporte/baseline usan fixtures con los límites documentados en cada módulo. No son E2E alojadas. Los arneses originales escriben capturas en sus directorios; conservar evidencia integrada en `reports/talent-integration-12/` sin sobrescribir la evidencia histórica de sus autores al preparar el commit final.
+Ejecuta los arneses originales 02/04/05/06/07/09 y el recorrido combinado 12 (portal → oferta → finanzas). Las identidades/transporte/baseline usan fixtures con los límites documentados en cada módulo. No son E2E alojadas. Los arneses originales escriben capturas en sus directorios; conservar evidencia integrada en `reports/talent-integration-12/` sin sobrescribir la evidencia histórica de sus autores al preparar el commit final.
 
 ## Rutas Next con global apagado
 
@@ -48,7 +48,17 @@ El arnés inicia un servidor Next local sobre ese build con global apagado, sin 
 
 No ejecutar `supabase db push` a ciegas. La inspección READ ONLY confirmó CRM pero ausencia de foundation en garciloga-qa. Preparar un branch desechable del baseline real, revisar historia, ensayar las propuestas SQL en orden y evaluar las políticas en conjunto antes de adoptar migraciones versionadas. No instalar todavía extensiones como migraciones productivas. Usar `schema.json` únicamente como evidencia local.
 
-Cerrar primero los puentes 03→04 (identidad/consentimiento), 02→04 (publicación autorizada y proyección), 04→07 (ofertas), 07→08 (inbox/eventId/placement/ack atómico), 08→10 (contratación confirmada); adoptar un orden total y revocación conservadora para el ledger de consentimientos. No aumentar privilegios para eludir una política restrictiva.
+Los puentes están implementados en el contrato 1.2 y probados localmente. Ensayar TODOS los esquemas del manifest `scripts/talent-integration-12/schema-order.json` antes de adoptar la extensión; no aplicar únicamente el último archivo sobre una base sin foundation. Las extensiones son propuestas de adopción, no una autorización para producción.
+
+Gates explícitos: `TALENT_INTEGRATION_ENABLED=1`, `TALENT_INTEGRATION_SCHEMA_APPROVED=1.2.0`, global, flags por organización y gates de módulo. No escribir estos valores en entornos remotos hasta validar el baseline. `VERCEL_ENV=production` bloquea integración.
+
+Con Docker local disponible, ejecutar las pruebas reales de dos sesiones (contenedor PostgreSQL 17 fijado por digest, sin red y destruido al finalizar):
+
+```sh
+node --experimental-strip-types scripts/talent-integration-12/concurrency-check.mjs
+```
+
+Comprueba CAS obsoleto, outbox consumido una sola vez y orden de consentimiento tras bloqueo. No necesita base remota ni credenciales.
 
 ## Laboratorio y certificación
 
@@ -56,7 +66,7 @@ El registro incluye 11 frentes, 30 capacidades, flags y requiredScenarios. La ma
 
 Para cada caso registrar SHA exacto de aplicación/arnés, proyecto QA, identidad/tenant verificados, precondiciones, comando, fecha, assertions UI/API/SQL, artefacto y limpieza. Nunca guardar tokens, storageState, PII o secretos en Git/artefactos. Probar dos tenants, dos clientes dentro del mismo tenant, candidato con rol dual, revocación con página abierta y concurrencia real. Stripe solo TEST con claves exclusivas y firmas reales; los tests actuales usan dobles del SDK y no contactan Stripe.
 
-Axe/teclado/lector de pantalla, móvil real, recuperación, concurrencia PostgreSQL y Auth/PostgREST/Storage reales siguen siendo requisitos de certificación aunque las suites de fixtures pasen. Revisar legal/STPS/privacidad/condiciones/IVA/CFDI y mantener planes actuales y precios Talent como propuestas.
+Axe/teclado/lector de pantalla, móvil real, recuperación sobre baseline alojado y Auth/PostgREST/Storage reales siguen siendo requisitos de certificación aunque las suites de fixtures pasen. Revisar legal/STPS/privacidad/condiciones/IVA/CFDI y mantener planes actuales y precios Talent como propuestas.
 
 ## Reversión
 

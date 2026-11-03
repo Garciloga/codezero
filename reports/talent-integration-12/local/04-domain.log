@@ -1,7 +1,7 @@
-✔ profile validates content and never accepts identity fields (1.60809ms)
-✔ skill gaps are explicit comparisons of declared skills (0.509997ms)
-✔ connections default denied and revocation wins independently per scope (6.76974ms)
-✔ candidate portal flags default off and honor kill switch (0.241573ms)
+✔ profile validates content and never accepts identity fields (1.439225ms)
+✔ skill gaps are explicit comparisons of declared skills (0.457117ms)
+✔ connections default denied and revocation wins independently per scope (12.328979ms)
+✔ candidate portal flags default off and honor kill switch (0.417728ms)
 ℹ tests 4
 ℹ suites 0
 ℹ pass 4
@@ -9,8 +9,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 15.078245
-(node:14324) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/candidate/model.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 22.941477
+(node:20345) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/candidate/model.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

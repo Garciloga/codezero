@@ -1,15 +1,15 @@
-✔ versioned complete path: support-prudent-v1 (50.3094ms)
-✔ versioned complete path: success-recovery-v1 (7.667818ms)
-✔ versioned complete path: account-pressure-v1 (5.697874ms)
-✔ all four cases, including Product Specialist, complete on every uniform branch (42.203653ms)
-✔ all 729 choice sequences per role replay and serialize without impossible branches (8034.77175ms)
-✔ early decisions cause delayed effects and alter later context and terminal branch (2.428053ms)
-✔ what-if recomputes a full future without modifying the observed transcript (8.399197ms)
-✔ invalid, stale, and conflicting commands fail; exact retry does not score twice (3.849602ms)
-✔ session signature binds actor, organization, application, expiry, and transcript (1.812247ms)
-✔ human adjustments preserve originals, require explanations, and do not automate hiring (3.331573ms)
-✔ team arena only compares distinct complete same-case versioned attempts (3.426766ms)
-✔ adapter boundary contains no writes to educational progress or privileged DB client (0.796048ms)
+✔ versioned complete path: support-prudent-v1 (110.596001ms)
+✔ versioned complete path: success-recovery-v1 (34.590932ms)
+✔ versioned complete path: account-pressure-v1 (71.467118ms)
+✔ all four cases, including Product Specialist, complete on every uniform branch (99.997504ms)
+✔ all 729 choice sequences per role replay and serialize without impossible branches (12184.334992ms)
+✔ early decisions cause delayed effects and alter later context and terminal branch (2.535467ms)
+✔ what-if recomputes a full future without modifying the observed transcript (5.415451ms)
+✔ invalid, stale, and conflicting commands fail; exact retry does not score twice (2.230449ms)
+✔ session signature binds actor, organization, application, expiry, and transcript (1.34533ms)
+✔ human adjustments preserve originals, require explanations, and do not automate hiring (3.398382ms)
+✔ team arena only compares distinct complete same-case versioned attempts (7.003184ms)
+✔ adapter boundary contains no writes to educational progress or privileged DB client (0.514723ms)
 ℹ tests 12
 ℹ suites 0
 ℹ pass 12
@@ -17,8 +17,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 8189.048015
-(node:14419) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/simulations/adapter.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 12590.817744
+(node:20747) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/simulations/adapter.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

@@ -1,12 +1,12 @@
-✔ exactly the nine published programs with pinned curriculum provenance (746.069188ms)
-✔ invalid rubrics cannot introduce competencies or lose provenance (1.772919ms)
-✔ missing evidence stays unobserved, never a failing score (0.682708ms)
-✔ weighted results, strengths, gaps and coverage are derived only from observations (0.359331ms)
-✔ human validation requires explicit coverage, recommendation and justification (0.742487ms)
-✔ automatic knowledge scoring is preliminary and cannot infer observable skills (0.528095ms)
-✔ comparison requires distinct candidates in the same vacancy and immutable rubric (0.581025ms)
-✔ document size, signature, encoding, MIME and filenames are validated (5.019284ms)
-✔ calendar adapter preserves UTC and cancellation without personal information (1.400678ms)
+✔ exactly the nine published programs with pinned curriculum provenance (755.520291ms)
+✔ invalid rubrics cannot introduce competencies or lose provenance (1.804283ms)
+✔ missing evidence stays unobserved, never a failing score (3.408246ms)
+✔ weighted results, strengths, gaps and coverage are derived only from observations (0.517899ms)
+✔ human validation requires explicit coverage, recommendation and justification (5.138348ms)
+✔ automatic knowledge scoring is preliminary and cannot infer observable skills (0.521605ms)
+✔ comparison requires distinct candidates in the same vacancy and immutable rubric (0.719282ms)
+✔ document size, signature, encoding, MIME and filenames are validated (0.949628ms)
+✔ calendar adapter preserves UTC and cancellation without personal information (29.744005ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -14,8 +14,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 789.901266
-(node:14376) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/assessment/domain.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 851.838449
+(node:20531) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/assessment/domain.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

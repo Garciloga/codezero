@@ -34,6 +34,10 @@
     {
       "file": "supabase/migrations/20261105120000_talent_network.sql",
       "status": "PASS"
+    },
+    {
+      "file": "scripts/talent-integration-12/schema.sql",
+      "status": "PASS"
     }
   ],
   "tables": [
@@ -110,6 +114,26 @@
     {
       "schema": "public",
       "name": "talent07_room_access",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent12_events",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent12_hire_inbox",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent12_network_invitations",
+      "rls": true
+    },
+    {
+      "schema": "public",
+      "name": "talent12_network_links",
       "rls": true
     },
     {

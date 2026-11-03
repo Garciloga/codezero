@@ -16,7 +16,7 @@
       "branch": "ccr-18ea941f-7a6j0j",
       "sha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
       "baseSha": "6f73303f679768b653e0a6c359d27a9f34d7431c",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -27,7 +27,7 @@
         30
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Baseline QA real ausente; hardening 1.1.0 local; revisar DML directo y orden total de consentimientos.",
+      "reason": "Contrato 1.2: ledger común, CAS directo y RPC; validación local combinada y concurrencia PostgreSQL. Baseline/Auth alojados pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -75,7 +75,7 @@
       "branch": "feature/talent-02-crm-pipeline",
       "sha": "5d9b71b4dfc4bf1349f07c3eef7e10a5c0199cfd",
       "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -87,7 +87,7 @@
         6
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Faltan grants empresariales QA y composición de proyección pública 04.",
+      "reason": "Proyección pública aprobada y grants CRM conectados al portal; pruebas combinadas locales. Grants y baseline QA reales pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -115,7 +115,7 @@
       "branch": "ccr-65bb4814-qzxjvb",
       "sha": "788979fc4f93b2ddad5eee306dcb29b98e4984fa",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -125,13 +125,14 @@
         26
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Pool staff global separado de candidatos tenant; falta puente de identidad/consentimiento 03/04 y tenant scope; bloqueado en producción.",
+      "reason": "Puente transaccional de invitación/identidad/consentimientos por vacante y cliente, preview privado y auditoría. Auth y revisión de fuentes reales pendientes.",
       "ci": {
         "workflow_runs": []
       },
       "flags": [
         "TALENT_NETWORK_ENABLED",
-        "talent.network"
+        "talent.network",
+        "talent.integration"
       ]
     },
     {
@@ -142,7 +143,7 @@
       "branch": "feature/talent-04-candidate-portal",
       "sha": "5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -154,7 +155,7 @@
         26
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Proyección de vacantes publicadas de 02 y catálogo/ofertas de 07 aún sin componer; Auth/Storage QA pendiente.",
+      "reason": "Portal conectado a publicación 02 y ofertas 07 reutilizadas, retirada CAS y reintento. Auth/Storage alojados pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -170,7 +171,8 @@
         ]
       },
       "flags": [
-        "talent.candidate_portal"
+        "talent.candidate_portal",
+        "talent.integration"
       ]
     },
     {
@@ -181,7 +183,7 @@
       "branch": "feature/talent-05-assessment",
       "sha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -193,7 +195,7 @@
         15
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Esquema propuesto compuesto localmente; pendientes baseline/Auth y adopción conjunta del ledger de consentimiento.",
+      "reason": "Evidence Room consume adaptador 06 y ledger compartido; revocación inmediata probada con servicio real y SQL compuesto. Calibración humana y QA alojada pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -220,7 +222,7 @@
       "branch": "feature/talent-06-simulations",
       "sha": "cec679f42def7e150c241aaba5b1140dc77f8759",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -231,7 +233,7 @@
         28
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Artefactos reutilizados por 07; integración visual en Evidence Room 05 y calibración/editorial pendientes.",
+      "reason": "Adaptador original reutilizado en 05 y 07; sin motor duplicado. Calibración/editorial y certificación alojada pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -260,7 +262,7 @@
       "branch": "feature/talent-07-hiring-room-offers",
       "sha": "e13e16faf8f598d8135a5e76eec8b04ee33b75eb",
       "baseSha": "e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -270,7 +272,7 @@
         16
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Reutiliza 05/06; productor outbox requiere consumidor 08 inbox UNIQUE(eventId)+placement+ack atómico.",
+      "reason": "Ofertas propias en portal, scope CRM y outbox consumido con inbox/eventId/placement/ack atómico; concurrencia PostgreSQL local probada. Auth alojado pendiente.",
       "ci": {
         "workflow_runs": [
           {
@@ -298,7 +300,8 @@
       "flags": [
         "talent.shortlists",
         "talent.offers",
-        "TALENT_HIRING_ENABLED"
+        "TALENT_HIRING_ENABLED",
+        "talent.integration"
       ]
     },
     {
@@ -309,7 +312,7 @@
       "branch": "feature/talent-08-finance-stripe",
       "sha": "8d9947616ae5975a718319568e1b161e09b44f21",
       "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -321,7 +324,7 @@
         28
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Consume placements existentes; falta consumidor del outbox 07, Stripe TEST remoto y conciliación del lifecycle.",
+      "reason": "Confirmación humana crea placement y evidencia financiera en una transacción; no cobra. Recibos conservan cliente original. Stripe TEST real y conciliación alojada pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -337,7 +340,8 @@
         ]
       },
       "flags": [
-        "talent.billing"
+        "talent.billing",
+        "talent.integration"
       ]
     },
     {
@@ -348,7 +352,7 @@
       "branch": "feature/talent-09-intelligence",
       "sha": "b4c73a04002a77395bd5bec5f672847c74fcd77d",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -357,7 +361,7 @@
         25
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Extensión probada localmente; requiere baseline y aggregates empresariales autorizados.",
+      "reason": "Extensión compuesta y regresiones locales verificadas; aggregates empresariales autorizados y QA alojada pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -385,7 +389,7 @@
       "branch": "feature/talent-10-posthire",
       "sha": "dd776edbd980642568cc09c4db744eb45592dd8e",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -396,7 +400,7 @@
         26
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Onboarding requiere placement confirmado, membresía previa y consentimiento; sin consumidor 07/08 ni E2E alojada.",
+      "reason": "Enlace contextual desde contratación a onboarding existente; membresía previa y consentimiento conservados, puente SQL probado. Academia/Auth alojados pendientes.",
       "ci": {
         "workflow_runs": []
       },
@@ -413,7 +417,7 @@
       "branch": "feature/talent-11-commercial-site",
       "sha": "3f3adba16125ce0f84ccde1ffabdf97128a1ef2f",
       "baseSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-      "state": "CODE_COMPOSED",
+      "state": "INTEGRATED_LOCAL_TESTED",
       "integrated": true,
       "certified": false,
       "status": "BLOCKED",
@@ -425,7 +429,7 @@
         30
       ],
       "e2eStatus": "BLOCKED",
-      "reason": "Captura usa CRM; lead no crea vacante/candidato/cobro. Revisión comercial/legal/fiscal/STPS pendiente.",
+      "reason": "Captura existente CRM conservada y regresiones locales ejecutadas; revisión comercial/legal/fiscal/STPS y QA alojada pendientes.",
       "ci": {
         "workflow_runs": [
           {
@@ -1189,5 +1193,48 @@
       "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
       "url": "https://github.com/Garciloga/codezero/pull/464"
     }
-  ]
+  ],
+  "contractVersion": "1.2.0",
+  "localIntegrationReadiness": "READY_FOR_HOSTED_QA",
+  "integrationExtension": {
+    "front": "12",
+    "contractVersion": "1.2.0",
+    "state": "IMPLEMENTED_LOCAL_TESTED",
+    "flags": [
+      "talent.core",
+      "talent.integration",
+      "talent.network"
+    ],
+    "requiredScenarios": [
+      4,
+      5,
+      7,
+      8,
+      13,
+      16,
+      17,
+      18,
+      20,
+      25,
+      26,
+      27,
+      28,
+      30
+    ],
+    "e2eStatus": "BLOCKED",
+    "certified": false,
+    "localEvidence": [
+      "reports/talent-integration-12/local/12-journey.log",
+      "reports/talent-integration-12/local/12-http.log",
+      "reports/talent-integration-12/browser/12-composed/results.json",
+      "reports/talent-integration-12/concurrency/results.json"
+    ],
+    "hostedRequirements": [
+      "Verified Auth invitations and portal return",
+      "Explicit CRM grants for two clients and two tenants",
+      "Real PostgREST/Storage and consent revocation",
+      "Signed Stripe TEST webhook retry and reconciliation",
+      "Rollback and concurrency on adopted baseline"
+    ]
+  }
 }

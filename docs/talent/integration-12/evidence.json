@@ -1,57 +1,69 @@
 {
-  "asOf": "2026-11-03T09:34:23.286953+00:00",
+  "asOf": "2026-11-03T10:31:42.619566+00:00",
   "branch": "review/garciloga-talent-12",
-  "baseSha": "1486e48c7488d2c30d6e91c8365e1b3e5d4125bf",
-  "applicationSha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
-  "codeAndHarnessSha": "47074f1a1c01a8cf81de090af3baf48f1e28a6ba",
+  "applicationSha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
+  "coreIntegrationSha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+  "codeAndHarnessSha": "53fca19cd8db06eda10d1590ca2c38d6f28ef773",
+  "contract": "1.2.0",
   "certified": false,
+  "localIntegrationReadiness": "READY_FOR_HOSTED_QA",
   "integrationReadiness": "BLOCKED",
   "productionReadiness": "BLOCKED",
   "executed": [
     {
-      "command": "npm ci --ignore-scripts",
+      "command": "node scripts/talent-integration-12-checks.mjs",
       "status": "PASS",
-      "scope": "Dependency installation completed with permitted network; lockfile preserved."
+      "suites": 28,
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "artifact": "reports/talent-integration-12/local/results.json",
+      "scope": "Delivered regressions plus combined SQL journey and real-handler fixtures; Auth/SDK transport are fixtures."
     },
     {
-      "command": "npm run prebuild",
+      "command": "CHROMIUM_PATH=/usr/bin/chromium node scripts/talent-integration-12-checks.mjs --browser",
       "status": "PASS",
-      "exitCode": 0,
-      "artifact": "reports/talent-integration-12/prebuild.log"
+      "suites": 7,
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "artifact": "reports/talent-integration-12/browser/results.json",
+      "scope": "Six delivered component suites plus combined portal/offers/hire mobile journey; no hosted Auth/Stripe."
+    },
+    {
+      "command": "node --experimental-strip-types tests/talent-integration-12/http.test.mjs",
+      "status": "PASS",
+      "tests": 3,
+      "applicationSha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
+      "harnessSha": "53fca19cd8db06eda10d1590ca2c38d6f28ef773",
+      "artifact": "reports/talent-integration-12/local/12-http-expanded.log",
+      "scope": "Expanded final candidate/invitation/Evidence Room handler suite; synthetic verified Auth and SDK transport over all real schemas."
+    },
+    {
+      "command": "node --experimental-strip-types scripts/talent-integration-12/concurrency-check.mjs",
+      "status": "PASS",
+      "checks": 3,
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "artifact": "reports/talent-integration-12/concurrency/results.json",
+      "log": "reports/talent-integration-12/concurrency/execution.log",
+      "scope": "Two PostgreSQL 17 sessions, all schemas, network-isolated disposable container, stub Auth/Storage/Academia."
+    },
+    {
+      "command": "node scripts/talent-integration-12-schema.mjs",
+      "status": "PASS",
+      "extensions": 9,
+      "sha": "2a57f81a8942f038dfb49ca304e38d6e5722013e",
+      "artifact": "reports/talent-integration-12/schema.json",
+      "scope": "Composed SQL/RLS on disposable baseline stub. No hosted DDL."
     },
     {
       "command": "npm run typecheck",
       "status": "PASS",
       "exitCode": 0,
-      "artifact": "reports/talent-integration-12/typecheck.log",
-      "note": "Independent tsc passed; final source also typechecked by complete Next build."
+      "sha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
+      "artifact": "reports/talent-integration-12/typecheck.log"
     },
     {
-      "command": "node scripts/talent-integration-12-checks.mjs",
-      "status": "PASS",
-      "suites": 26,
-      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
-      "artifact": "reports/talent-integration-12/local/results.json"
-    },
-    {
-      "command": "CHROMIUM_PATH=/usr/bin/chromium node scripts/talent-integration-12-checks.mjs --browser",
-      "status": "PASS",
-      "suites": 6,
-      "sha": "cd82959085256eed40d16f04ff3a03183c6729dd",
-      "artifact": "reports/talent-integration-12/browser/results.json",
-      "scope": "Delivered real components/handlers with fixture identity/transport/baseline as documented per module; not hosted E2E."
-    },
-    {
-      "command": "node scripts/talent-integration-12-schema.mjs",
-      "status": "PASS",
-      "scope": "Eight schema extensions composed on disposable PGlite baseline stub, RLS metadata and ungranted-role denial. Not hosted migration certification.",
-      "artifact": "reports/talent-integration-12/schema.json"
-    },
-    {
-      "command": "NODE_OPTIONS=\"${NODE_OPTIONS:+$NODE_OPTIONS }--max-old-space-size=4096\" GARCILOGA_BUILD_CPUS=2 TALENT_ENABLED=0 NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=qa-only-placeholder node node_modules/next/dist/bin/next build --webpack",
+      "command": "NODE_OPTIONS=--max-old-space-size=4096 GARCILOGA_BUILD_CPUS=2 TALENT_ENABLED=0 NEXT_PUBLIC_SUPABASE_URL=https://lfbviwinvgcydgcpfezp.supabase.co NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=qa-only-placeholder node node_modules/next/dist/bin/next build --webpack",
       "status": "PASS",
       "exitCode": 0,
-      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
+      "sha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
       "pages": 262,
       "artifact": "reports/talent-integration-12/build-final.log"
     },
@@ -61,10 +73,10 @@
       "exitCode": 0,
       "tests": 9,
       "skipped": 0,
-      "sha": "99fbe9d8185ce553d522cb7f0d0cae2dfe56d553",
-      "harnessSha": "47074f1a1c01a8cf81de090af3baf48f1e28a6ba",
-      "scope": "Real optimized Next handlers with global OFF; local server, no authenticated journeys or Stripe calls.",
-      "artifact": "reports/talent-integration-12/playwright.json"
+      "applicationSha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
+      "artifact": "reports/talent-integration-12/playwright.json",
+      "log": "reports/talent-integration-12/next-smoke.log",
+      "scope": "Optimized Next handlers, global OFF; actual TALENT_DISABLED required. No authenticated hosted journey."
     },
     {
       "command": "node scripts/talent-integration-12-audit.mjs",
@@ -76,7 +88,7 @@
       "status": "BLOCKED",
       "exitCode": 1,
       "artifact": "reports/talent-integration-12/certification-gate.log",
-      "note": "Correct refusal to certify 240 unexecuted hosted cases."
+      "scope": "Correct refusal: 240 hosted cases unexecuted."
     }
   ],
   "hostedE2E": {
@@ -85,41 +97,35 @@
     "BLOCKED": 240
   },
   "notExecuted": [
-    "Hosted Supabase Auth/PostgREST/Storage E2E",
-    "Integrated multi-session PostgreSQL concurrency",
-    "Real Stripe TEST SDK/webhook/renewal/ledger E2E",
-    "Full axe/screen-reader/device audit",
-    "Nara backend registration"
+    "Hosted Supabase Auth/PostgREST/Storage and adopted baseline E2E",
+    "Real Stripe TEST signed webhook, retry and reconciliation E2E",
+    "Full axe/screen-reader/device audit and human calibration",
+    "Nara backend ingestion and legal/commercial/fiscal approval"
+  ],
+  "remoteCI": {
+    "observedSha": "cc7caa1559ea43d73cd5e85c8915181e57496a65",
+    "run": 41619537475,
+    "githubConclusion": "failure",
+    "execution": "BLOCKED",
+    "executedSteps": 0,
+    "artifact": "docs/talent/integration-12/integration-ci-observed.json",
+    "note": "Both master jobs report zero steps; no official cause inferred."
+  },
+  "limits": [
+    "No hosted schema, membership or flag writes; QA foundation still absent.",
+    "No Stripe API calls, new charges, live changes, production migration, deployment or main merge.",
+    "Public published.json unchanged; no Prisma QA programs activated.",
+    "28-suite and browser receipts use core commit; later application change only adds strict invitation login return, compiled/typechecked in final build. Expanded HTTP harness recorded separately."
   ],
   "failedAttempts": [
     {
       "status": "FAIL",
-      "scope": "Default-heap Next build exited 1 after compilation at TypeScript worker; memory diagnosis confirmed in the thread attempt.",
-      "artifact": "reports/talent-integration-12/build.log"
+      "scope": "First combined browser harness used role=tab for existing navigation buttons. Selector corrected; all seven browser suites then passed."
     },
     {
-      "status": "FAIL",
-      "scope": "Next TypeScript worker memory; isolated thread diagnostic exposed ERR_WORKER_OUT_OF_MEMORY",
-      "artifact": "reports/talent-integration-12/build-threads.log"
-    },
-    {
-      "status": "FAIL",
-      "scope": "First optimized route smoke: 8 passed, simulation POST origin mismatch on 127.0.0.1. Harness aligned to canonical localhost; final 9/9 rerun passed."
+      "status": "BLOCKED",
+      "scope": "Build interrupted to include final login change; first restart saw prior build lock. Prior owned build stopped; final complete build exited 0."
     }
   ],
-  "limits": [
-    "No remote schema/flag/role writes. QA foundation absent, read-only catalog inspection.",
-    "No Stripe account accessed, no charges/products/prices created, no production migrations, no deploy or merge to main.",
-    "Browser suites ran on cd829590; subsequent app change only adds early requireTalent denial, covered by final local suites and real Next smoke on 99fbe9d8. Full source/harness fingerprint recorded."
-  ],
-  "remoteCI": {
-    "observedSha": "f9f1f7709f6cdc10e4b56a09d7c6be3c79a46532",
-    "run": 41612336578,
-    "githubConclusion": "failure",
-    "execution": "BLOCKED",
-    "jobs": 2,
-    "executedSteps": 0,
-    "artifact": "docs/talent/integration-12/integration-ci-observed.json",
-    "note": "No job step ran. The connector cannot read annotations; do not assert a new official failure reason."
-  }
+  "previousSessionEvidence": "reports/talent-integration-12/previous-evidence.json"
 }

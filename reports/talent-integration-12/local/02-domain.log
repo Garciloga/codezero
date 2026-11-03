@@ -1,11 +1,11 @@
-✔ draft input rejects ownership/status injection, fractional seats, unsafe cents and reversed salary (1.709706ms)
-✔ architect requires observable criteria and bounded, distinct entries in all four sections (3.529921ms)
-✔ cross-organization and cross-client vacancy results fail closed before writes or moves (1.265446ms)
-✔ application uses existing candidate/vacancy, never creates identity or consent (0.492622ms)
-✔ duplicate application maps unique violation without leaking SQL (0.582918ms)
-✔ stage retry preserves original request ID and version for shared RPC replay (0.298279ms)
-✔ shared RPC version and idempotency conflicts propagate (38.320662ms)
-✔ authorization revocation/flags stop all repository access (0.422497ms)
+✔ draft input rejects ownership/status injection, fractional seats, unsafe cents and reversed salary (1.377713ms)
+✔ architect requires observable criteria and bounded, distinct entries in all four sections (49.437189ms)
+✔ cross-organization and cross-client vacancy results fail closed before writes or moves (1.148789ms)
+✔ application uses existing candidate/vacancy, never creates identity or consent (0.39197ms)
+✔ duplicate application maps unique violation without leaking SQL (0.499061ms)
+✔ stage retry preserves original request ID and version for shared RPC replay (0.891291ms)
+✔ shared RPC version and idempotency conflicts propagate (1.151422ms)
+✔ authorization revocation/flags stop all repository access (0.746874ms)
 ℹ tests 8
 ℹ suites 0
 ℹ pass 8
@@ -13,8 +13,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 63.19918
-(node:14282) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/operations/service.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 68.776295
+(node:20240) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/operations/service.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)

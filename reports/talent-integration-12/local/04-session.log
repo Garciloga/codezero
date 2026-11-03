@@ -1,5 +1,5 @@
 PASS verified / unconfirmed / suspended / flags / own data with dual roles / CSRF / export / explicit application consent
-✔ verified sessions, flags and candidate-specific filtering guard page and API (83.99927ms)
+✔ verified sessions, flags and candidate-specific filtering guard page and API (359.946679ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -7,4 +7,4 @@ PASS verified / unconfirmed / suspended / flags / own data with dual roles / CSR
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 94.794739
+ℹ duration_ms 368.716934

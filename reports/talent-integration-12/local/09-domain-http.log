@@ -1,14 +1,14 @@
-✔ escenario completo 1: duplicar clientes, desarrollar y comparar costos sin sumar personas ficticias (4.58518ms)
-✔ escenario completo 2: pérdida de colaborador clave y automatización explícita (0.637179ms)
-✔ escenario completo 3: promoción y reorganización conservan plantilla y muestran backfill (0.751541ms)
-✔ consistencia: rechaza sobreasignación, doble consumo, horizonte insuficiente y capacidades inválidas (2.683858ms)
-✔ aislamiento: rechaza otra organización y otro cliente incluso en memoria (0.754175ms)
-✔ matching sin evidencia no penaliza, costos desconocidos no se inventan (0.563858ms)
-✔ observados: conversión usa intersección de cohortes, cero no es desconocido, monedas separadas (0.638841ms)
-✔ benchmark autorizado: mediana anual con procedencia, costos y fuentes; sin mezclar cohortes (1.524183ms)
-✔ flujo HTTP real: consultar → simular → guardar → recuperar → exportar con auditoría (43.645351ms)
-✔ HTTP niega cruces, CSRF, campos sensibles, datos sin autorización y carga excesiva (4.666803ms)
-✔ HTTP deniega exportar historial corrupto o con versión desconocida y no filtra errores SQL (24.12162ms)
+✔ escenario completo 1: duplicar clientes, desarrollar y comparar costos sin sumar personas ficticias (47.81762ms)
+✔ escenario completo 2: pérdida de colaborador clave y automatización explícita (0.434312ms)
+✔ escenario completo 3: promoción y reorganización conservan plantilla y muestran backfill (3.436916ms)
+✔ consistencia: rechaza sobreasignación, doble consumo, horizonte insuficiente y capacidades inválidas (3.934363ms)
+✔ aislamiento: rechaza otra organización y otro cliente incluso en memoria (3.276965ms)
+✔ matching sin evidencia no penaliza, costos desconocidos no se inventan (3.469715ms)
+✔ observados: conversión usa intersección de cohortes, cero no es desconocido, monedas separadas (0.476466ms)
+✔ benchmark autorizado: mediana anual con procedencia, costos y fuentes; sin mezclar cohortes (0.48581ms)
+✔ flujo HTTP real: consultar → simular → guardar → recuperar → exportar con auditoría (205.746153ms)
+✔ HTTP niega cruces, CSRF, campos sensibles, datos sin autorización y carga excesiva (9.775702ms)
+✔ HTTP deniega exportar historial corrupto o con versión desconocida y no filtra errores SQL (7.417669ms)
 ℹ tests 11
 ℹ suites 0
 ℹ pass 11
@@ -16,8 +16,8 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 104.100096
-(node:14555) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/intelligence/engine.ts is not specified and it doesn't parse as CommonJS.
+ℹ duration_ms 315.345764
+(node:21061) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///workspace/codezero/lib/talent/intelligence/engine.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /workspace/codezero/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
