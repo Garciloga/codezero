@@ -1,0 +1,18 @@
+
+> codezero-saas@0.1.0 test:talent:db
+> node scripts/talent-foundation-db-check.mjs
+
+PASS preflight refuses an unvalidated baseline
+PASS migration is not re-appliable blindly
+PASS RLS on every table, nothing for anon, single justified SECURITY DEFINER
+PASS anon denied
+PASS cross-tenant and non-talent members see nothing of other tenants
+PASS editable user_metadata grants nothing
+PASS hiring_manager limited to assigned vacancies
+PASS candidate sees only own data, cannot self-link, consent ledger latest-wins
+PASS composite FKs, immutable tenant, forged actor/event/money writes rejected
+PASS optimistic concurrency, idempotent replay, state machine, single active application, audited events
+PASS hire gated by a single accepted offer; terminal stages are final
+PASS membership deactivation and profile suspension revoke talent access
+PASS rollback is clean and the migration re-applies reproducibly
+talent foundation: 13 checks passed

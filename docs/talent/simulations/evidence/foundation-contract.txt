@@ -1,0 +1,13 @@
+
+> codezero-saas@0.1.0 test:talent
+> node --experimental-strip-types --test tests/talent-core-contract.test.mjs
+
+✔ tests/talent-core-contract.test.mjs (157.265355ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 166.232931
