@@ -91,6 +91,23 @@ export function longShadowHooks(position: CareerPositionKey): FutureHook[] {
   return LONG_SHADOW_MONTHS.map((month,i)=>({id:position+'_shadow_m'+month,month,
     summary:T('Consecuencia de «' + p.longShadow.origin + '»: ' + p.longShadow.echoes[i] + '.')}));
 }
+/** Relationship keys per cast member: lead / peer / counterpart of the position. */
+export type CastSlot = 'lead'|'peer'|'counterpart';
+export function relationKey(position: CareerPositionKey, slot: CastSlot) { return position + '_' + slot; }
+/** Which relationship each authored choice moves (+ trust earned, − trust spent). */
+const RELATION_EFFECTS: Readonly<Record<string, Partial<Record<CastSlot, number>>>> = {
+  'brief:verify':{lead:1}, 'brief:accelerate':{peer:-1}, 'brief:coordinate':{peer:1},
+  'review:verify-scope':{peer:1}, 'pressure:disclose':{counterpart:1}, 'pressure:silence':{counterpart:-2},
+  'coordination:capacity':{peer:1}, 'coordination:unowned':{lead:-1},
+  'checkpoint:trade':{lead:-1}, 'recovery:repair':{counterpart:1}, 'legacy-recovery:rectify':{lead:1,counterpart:1},
+};
+function withRelations(position: CareerPositionKey, nodes: AuthoredNode[]): AuthoredNode[] {
+  return nodes.map(n=>({...n,choices:n.choices.map(c=>{
+    const fx=RELATION_EFFECTS[n.id+':'+c.id]; if(!fx)return c;
+    const relations=Object.fromEntries(Object.entries(fx).map(([slot,v])=>[relationKey(position,slot as CastSlot),v]));
+    return {...c,carry:{...(c.carry??{}),relations}};
+  })}));
+}
 function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
   const b = BRIEFS[position], topic = b.dilemmas[stage-1], p = positionProfile(position);
   const [lead, peer, counterpart] = p.cast, kpi = p.kpis[(stage-1)%3];
@@ -119,6 +136,13 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
   if(stage===6)checkpoint.push({id:'legacy-revisit',when:{any:[{flag:debt(position,1)},{flag:debt(position,2)}]},
     label:T('Resolver un compromiso temprano que todavía afecta el cierre anual'),next:'legacy-recovery',
     delta:{risk:-4,evidence:5,capacity:-8},domains:['ethics',b.domain]});
+  // Level 4+: accumulated relationships open or close options (priority conflicts between people).
+  if(stage>=4)checkpoint.push({id:'ally-support',when:{relationAtLeast:{who:relationKey(position,'lead'),value:2}},
+    label:T('Pedir a ' + lead.name + ' que respalde la decisión con la confianza ganada'),next:'close',
+    delta:{trust:4,risk:-3,capacity:2},domains:['leadership',b.domain]});
+  if(stage>=4)checkpoint.push({id:'mend-relationship',when:{relationBelow:{who:relationKey(position,'counterpart'),value:0}},
+    label:T('Reparar primero la relación con ' + counterpart.name + ', dañada por decisiones previas'),next:'close',
+    delta:{trust:5,capacity:-6,evidence:2},carry:{relations:{[relationKey(position,'counterpart')]:2}},domains:['ethics',b.domain]});
   if(stage>=5)checkpoint.push({id:'cross-functional',label:T('Escalar el conflicto entre áreas con un plan verificable'),
     next:'crossfire',delta:{trust:3,capacity:-5,evidence:5},minimumMetrics:{evidence:17},
     domains:['leadership','operations']});
@@ -187,7 +211,7 @@ function chapter(position: CareerPositionKey, stage: number): AuthoredChapter {
       {when:{flag:old},delta:{risk:10,capacity:-8,[b.metric]:-5}},
       ...(stage>=5 ? [{when:{flag:debt(position,1)},delta:{risk:6,trust:-5}}] : []),
     ] : [],
-    start:'brief',nodes:used};
+    start:'brief',nodes:withRelations(position,used)};
 }
 
 export const POSITION_TREE_KEYS: readonly CareerPositionKey[] = Object.freeze(Object.keys(POSITION_WEIGHTS) as CareerPositionKey[]);

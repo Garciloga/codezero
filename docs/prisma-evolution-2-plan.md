@@ -30,17 +30,24 @@ Base: PR #432 (`feat/position-specific-causal-trees-20261102`, `ddc1687`). Todo 
 | Fase | Estado |
 |---|---|
 | 1 Auditoría y base | PROBADO (local) |
-| 2 Niveles + causal diferido | DESARROLLADO parcialmente: perfiles y sombra larga; falta grafo de prioridades/relaciones por personaje |
-| 3 Persistencia/versionado | PENDIENTE: tabla de intentos por puesto + RLS, migración versionada `POSITION_TREE_VERSION` |
+| 2 Niveles + causal diferido | PROBADO (local): perfiles, sombra larga 3/6/9/12, relaciones por personaje que abren o cierran opciones desde el nivel 4 |
+| 3 Persistencia/versionado | PROBADO (local, repositorio en memoria): `position-history.ts` reutiliza el almacén existente `prisma_season_attempts` (RLS, solo propietario, revisión optimista) sin migración nueva; ids por puesto, resolutor de versiones retiradas, huellas por capítulo, libro de consecuencias. Pendiente: prueba contra Postgres real (`test:prisma-f4:db`) |
 | 4 UI individual y móvil | PENDIENTE |
 | 5 Team Leaders / admin | PENDIENTE: endpoint server con Supabase Auth + RLS sobre `aggregatePositionProgress` |
 | 6 Expansión a 36 capítulos/puesto (576) | PENDIENTE: 96 estructuras plantilla existentes, 0 capítulos redactados y revisados editorialmente |
 | 7 QA/E2E/seguridad | PENDIENTE |
 
-Avance estimado global: ~15 % (base de motor y diferenciación estructural; sin UI, persistencia dedicada, paneles ni contenido editorial revisado).
+Avance estimado global: ~25 % (base de motor y diferenciación estructural; sin UI, persistencia dedicada, paneles ni contenido editorial revisado).
 
 ## Riesgos
 
 - El contenido sigue siendo generado por plantilla + perfil; requiere redacción y revisión humana antes de habilitar.
 - Sin CI operativo no hay evidencia remota.
 - Las métricas son ficticias de simulación; no son evidencia laboral ni de competencia.
+
+## Fases 2–3 (incremento 2)
+
+- Relaciones: cada decisión mueve la confianza con el responsable, el colega o la contraparte (`<puesto>_lead|peer|counterpart`). En el nivel 4 o superior, la confianza acumulada abre `ally-support` y una relación dañada exige `mend-relationship`.
+- `lib/prisma-evolution/position-history.ts`: `createPositionService` (no acepta intentos de otro puesto y no permite jugar capítulos en borrador), `replayPosition`, `positionVersionResolver`, `positionFingerprints` y `consequenceLedger`. Este último separa efectos inmediatos, diferidos, recuperados y de relación; vincula cada uno con la decisión guardada y oculta los meses futuros.
+- Pruebas: `tests/prisma-position-history.test.mjs`.
+- Antes de aprobar la primera versión hay que congelar sus huellas en una lista de bloqueo. Cualquier cambio posterior exige subir `contentVersion` y añadir la versión anterior a `RETIRED_POSITION_VERSIONS`.
