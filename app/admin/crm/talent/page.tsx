@@ -7,7 +7,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 export const dynamic='force-dynamic';
 const labels:Record<string,string>={requested:'Nueva solicitud',quoted:'Cotizada',approved:'Servicio aprobado',in_progress:'Búsqueda en curso',shortlist_ready:'Shortlist lista',completed:'Concluida',rejected:'Rechazada',canceled:'Cancelada'};
-const next:Record<string,string[]>={requested:['quoted','rejected','canceled'],quoted:['approved','rejected','canceled'],approved:['in_progress','canceled'],in_progress:['shortlist_ready','canceled'],shortlist_ready:['completed','in_progress','canceled'],completed:[],rejected:[],canceled:[]};
+const next:Record<string,string[]>={requested:['quoted','rejected','canceled'],quoted:['rejected','canceled'],approved:['in_progress','canceled'],in_progress:['shortlist_ready','canceled'],shortlist_ready:['completed','in_progress','canceled'],completed:[],rejected:[],canceled:[]};
 async function changeStatus(form:FormData){
  'use server';
  const staff=await operationsStaff();
@@ -48,7 +48,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
  return <main className="wrap"><header>
   <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link></p>
   <h1>Solicitudes de Garciloga Talent</h1>
-  <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
+  <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
   {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':'No se pudo guardar la transición.'}</p>}
   <section className="card"><h2>Encargos recibidos · {requests.data?.length??0}</h2>
    {!requests.data?.length?<p>Todavía no hay solicitudes.</p>:
