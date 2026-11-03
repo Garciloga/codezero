@@ -1,113 +1,105 @@
-# Frente 02 — propuesta aditiva para 01/12
+# Contrato aditivo Talent 02 — propuesta ejecutable para 01/12
 
-Estado: PROPUESTA, NO ADOPTADA, NO MIGRADA. Contrato base intacto: 1.0.0.
-No habilitar el frente con este documento ni con las pruebas unitarias.
+Contrato compartido conservado: 1.0.0. Extensión: proposal-v1, NO adoptada.
+Fuentes: scripts/talent-02/schema.sql, rollback.sql, db-check.mjs y concurrency-check.mjs.
+No se modifica lib/talent/core, lib/talent/server/authz.ts ni supabase/migrations.
 
-## Base y hallazgos que impiden completar el flujo
+## Modelo y permisos
 
-Base propuesta para revisión: `integration/garciloga-talent` en
-`1486e48c7488d2c30d6e91c8365e1b3e5d4125bf`, que conserva #455
-`7cded714d9df9e1c1fc1682ddff297ede9ee14ae`.
-No se negoció ni se cambió esa base con otros responsables; esta entrega la propone mediante PR.
-
-El CRM reutilizable es `crm_accounts`, `crm_contacts`, `crm_activities` y sus RPC
-`crm_create_account`, `crm_move_stage`, `crm_add_note`; política comercial en `lib/crm.ts`.
-La migración `20261021120000_operations_crm_seats_retention_beta.sql` revoca a
-authenticated todo acceso CRM. Las lecturas CRM de este frente NO pueden usar el
-cliente privilegiado como alternativa. La fundación no tiene referencias CRM, Architect,
-aprobaciones, autorización por cliente ni historial general de operaciones.
-
-`talent_vacancies` permite insertar/actualizar `open` a owner/recruiter directamente.
-Por tanto denegar publicación en un servicio NO prueba una prohibición en base de datos.
-El servicio entregado deniega publicar y no está conectado a rutas; la protección contra
-escrituras directas sigue BLOCKED hasta adoptar y ejecutar los guards siguientes.
-
-## Entidades y restricciones propuestas
-
-Son nuevas tablas/índices/triggers; no renombrar ni sustituir entidades del contrato 1.0.0.
-La migración final, rollback, bump de contrato y pruebas SQL pertenecen a 01/12.
-
-| Tabla propuesta | Claves y restricciones exigidas |
+| Pieza | Contrato |
 | --- | --- |
-| `talent_crm_links` | PK `(organization_id, client_id)`; FK al cliente compuesto; `crm_account_id` y `crm_contact_id` explícitos; contacto opcional, pero si existe debe pertenecer a la cuenta; cuenta/cliente no se reasignan sin proceso auditable. UNIQUE `(organization_id, crm_account_id)` evita duplicar el mismo cliente. |
-| `talent_crm_account_scopes` | Cuenta CRM → organización operativa y autorización de cliente, aprobada por staff verificado y owner empresarial legítimo. No inferirla del correo/dominio o de `crm_accounts.organization_id`, que puede ser null o representar la empresa compradora. Una cuenta no se puede copiar a dos tenants por conveniencia. |
-| `talent_client_access` | `(organization_id, client_id, user_id)` con FK a membresía activa; capacidades específicas `operate`, `authorize_publication`, `crm_followup`; vigencia y revocación. Ningún valor por defecto otorga acceso. No cambia roles compartidos. |
-| `talent_vacancy_briefs` | FK compuesto a vacante Y cliente verificado contra vacante; `vacancy_version`, requisitos, competencias, responsabilidades, criterios observables, responsable, fecha, autor. Inmutable por versión. Arrays de 1–40 textos de 1–500 caracteres. |
-| `talent_vacancy_reviews` | FK a versión exacta de brief; revisión append-only, autor verificado, decisión y motivo. No se usa un boolean enviado por navegador como autorización. |
-| `talent_publication_authorizations` | Vacante/cliente/tenant/versión exacta + autor autorizado, evidencia verificable, fecha, revocación; append-only. Revalidar permiso vigente del autorizador y revisión aprobada al publicar. Una edición invalida la aprobación previa. |
-| `talent_operations_events` | Tenant, cliente, entidad, versión, actor derivado de sesión, acción, fecha y request_id; sin notas sensibles de candidato ni SQL crudo. Append-only, sin INSERT directo de authenticated. |
-| `talent_operations_requests` | UNIQUE `(organization_id, actor_id, request_id)`; hash canónico de acción/cliente/entidad/versión/payload y resultado. Replay idéntico devuelve resultado; distinto payload da conflicto. No reemplaza el contrato de movimientos de postulaciones. |
+| talent_clients.crm_account_id / crm_contact_id | Referencias explícitas al CRM existente, scope organización/cuenta y FK contacto/cuenta. Una cuenta no se vincula a dos tenants. Contacto/cuenta no se reasignan silenciosamente. |
+| talent02_private.crm_scopes | Binding empresarial aprobado, aprobador y referencia; solo servidor. No se deduce de crm_accounts.organization_id, correo o dominio. |
+| talent02_private.account_grants | Usuario, organización, cuenta; operate y authorize_publication separados, active=false por defecto. Requiere rol/membresía empresarial existentes. |
+| talent02_private.candidate_assignments | Referencia al candidato original por cliente y tenant; escritura solo servidor, tras flujo aprobado de identidad/consentimiento 03/04. No crea consentimiento ni identidad. |
+| talent02_briefs | Architect, responsable, revisión, fase y última petición. draft/review/authorized usan estado base draft; published usa open; closed usa cancelled. |
+| talent02_brief_versions | Snapshot inmutable del brief y vacante por revisión. SELECT solo con RLS de la vacante; sin DML para usuarios. |
+| talent02_audit | Eventos append-only con actor derivado de sesión, estado/revisión/digest y referencia de autorización. Sin respuestas de entrevistas ni adjuntos. |
+| talent02_candidate_scope / talent02_crm_accounts / talent02_crm_contacts / talent02_permissions | Vistas security_invoker, consultadas con sesión y organización explícita. No exponen esquemas privados mediante PostgREST. |
 
-Todas las FKs internas incluyen organización; toda relación cliente/vacante valida ambos.
-Índices sobre FKs, alcance cliente, responsable y fecha de seguimiento. No cascadear CRM
-para borrar Talent ni viceversa. Contactos no son candidatos y nunca reciben consentimiento implícito.
+Se reutilizan CRM_STAGES/crm_accounts/crm_contacts/crm_activities y APPLICATION_STAGES.
+El pipeline comercial no mueve postulaciones y las postulaciones no cierran ventas.
 
-## Roles: correspondencia explícita
+RLS aditivo RESTRICTIVE estrecha los permisos de la fundación para clientes, vacantes,
+candidatos/consentimientos, postulaciones y entidades relacionadas por aplicación/vacante.
+No sustituye ni amplía los roles compartidos. Las cuentas/contactos/actividades CRM ganan
+solo las lecturas y escrituras de seguimiento expresamente acotadas; no se concede escritura
+comercial de stage, owner_id o vinculación empresarial. Validar todos los consumidores al adoptar.
 
-| Persona | Acceso exigido |
-| --- | --- |
-| Personal Garciloga con perfil platform owner/admin | No equivale a Talent owner. Necesita membresía y rol Talent recruiter provisionados por flujo autorizado; además alcance explícito a cliente. |
-| Operador Garciloga | `recruiter` existente + alcance cliente; no puede autorizar publicación por ese solo rol. |
-| Reclutador empresarial | Membresía y `recruiter` existentes + alcance de su cliente. |
-| Hiring manager | `hiring_manager` y vacantes asignadas; acceso de lectura del contrato, no movimiento ni publicación. |
-| Autorizador empresarial | Capacidad explícita por cliente y vigente; no inventar un rol compartido ni promover a owner. |
-| Reclutador externo | Denegado hasta contrato de delegación/consentimiento adoptado; no equiparar a recruiter interno. |
-| Candidato | Identidad enlazada por frente 04; sin CRM, notas internas o publicación. |
+Dos SECURITY DEFINER nuevos, con search_path vacío y EXECUTE público revocado:
+- publication_authority: lookup booleano de autorización de otro aprobador; comprueba scope
+  del llamador y rol/membresía/perfil/grant vigentes del aprobador. No devuelve datos de negocio.
+- audit: solo trigger, sin EXECUTE para authenticated/service_role; escribe auditoría e historia
+  que los usuarios no pueden falsificar. Sus lecturas se limitan a la vacante referenciada por FK.
+El resto es SECURITY INVOKER. No se usa service_role para lecturas ordinarias.
 
-Hoy el contrato da owner/recruiter acceso a todos los clientes del tenant. Una capa de UI
-no puede estrechar por sí sola ese RLS. 01/12 debe reconciliar el acceso por cliente para
-TODOS los consumidores antes de considerar PASS aislamiento empresarial interno.
+## RPC
 
-## RPC y transacciones propuestas
+- talent02_grant_account_v1(staff, org, account, user, operate, publish, business_approver, reference):
+  EXECUTE solo service_role; exige staff platform activo y aprobación de owner/admin empresarial,
+  más rol Talent y membresía activos del destinatario. Nunca inserta/modifica member_roles.
+  El llamador servidor debe verificar la sesión y evidencia del aprobador; no aceptar actor del navegador.
+- talent02_client_v1(org, account, contact): binding idempotente bajo lock por organización/cuenta;
+  valida permisos, contacto y cliente original. Cambiar el contacto en un reintento da conflicto.
+- talent02_vacancy_v1(org, client, id, expected_version, request_id, action, payload):
+  create/save/submit/review/authorize/publish/revoke/close. Lock de vacante, CAS e idempotencia.
+  Misma petición/payload devuelve replay; payload distinto da conflicto. NULL de versión se rechaza.
+  create recibe UUID estable y expected=0. save/create exigen draft+Architect completos.
+  Publicación sin revisión y autorización vigente falla también mediante DML directo.
+  Retirar publicación vuelve a draft conservando ID; nueva edición requiere nueva autorización.
+  Historia guarda qué contenido fue revisado/autorizado aunque posteriormente se edite o revoque.
+- talent02_followup_v1(org, account, request_id, body, next, at):
+  nota+fecha de seguimiento en CRM, sin mover etapa. Request único actor/cuenta, hash y replay.
+- talent_move_application_v1 permanece EXCLUSIVO para etapas. Se conserva moveApplication,
+  request_id, expectedVersion y máquina de estados. No hay segunda máquina de postulaciones.
 
-RPC `SECURITY INVOKER`, `search_path=''`, EXECUTE revocado a PUBLIC/anon.
-Usuario verificado, RLS y permisos vivos en cada llamada; no aceptar `p_actor` del navegador.
-La política CRM debe permitir únicamente columnas/filas ligadas al alcance aprobado.
-No conceder lectura CRM general ni crear SECURITY DEFINER para sortear este bloqueo.
+La API /api/talent/operations/[organizationId] valida comandos, origen exacto, bytes reales y
+rate limit. Su actor se obtiene con requireTalent; datos por createServerSupabase.
+TALENT_ENABLED + flags core/pipeline por organización + TALENT_FLAGS_DISABLED compartidos.
+Gate adicional de adopción TALENT_OPERATIONS_SCHEMA_APPROVED=proposal-v1, ausente por defecto.
+El SQL no inserta flags ni scopes/grants de usuarios reales.
 
-1. `talent_link_crm_client_v1(org, client, account, contact, request)` valida cuenta/contacto,
-   alcance aprobado y cliente. Alta opcional de cliente debe ser atómica con el vínculo;
-   si la cuenta ya está vinculada devuelve el cliente existente. No crear oportunidades paralelas.
-2. `talent_save_vacancy_brief_v1(org, client, vacancy, expected_version, draft, brief, request)`
-   bloquea fila, CAS, inserta versión de brief y auditoría; siempre conserva `draft` al editar.
-   Si ya publicada, un cambio requiere retirar publicación y nueva revisión de forma atómica.
-3. `talent_review_vacancy_v1(...)` registra revisión; `talent_authorize_publication_v1(...)`
-   exige capacidad empresarial específica y evidencia. Workflow de sidecar:
-   borrador → revisión → autorizado → publicado → cerrado. Estados base siguen
-   `draft` hasta publicación, `open` al publicar, `filled`/`cancelled` al cerrar.
-4. `talent_publish_vacancy_v1(...)` bloquea vacante y autorización, verifica versión,
-   organización/cliente, revisión, autorización no revocada y permiso vivo, y actualiza estado
-   con evento en la misma transacción. Un trigger antes de INSERT/UPDATE de `talent_vacancies`
-   exige esa misma autorización para cualquier `open`/`on_hold`; no confiar en una variable
-   de sesión que un cliente SQL pueda fijar. Edición directa de una vacante publicada debe
-   invalidar/retirar su publicación antes de incrementar versión, sin ventana pública intermedia.
-5. `talent_attach_application_v1(...)` vincula candidato existente con vacante abierta del
-   cliente, con bloqueo/validación atómicos. Mantiene el índice único de postulación activa.
-   No crea candidato, claim, consentimiento, oferta ni cobro. El adaptador actual usa INSERT
-   del contrato y necesita este guard SQL antes de certificar la carrera cierre/postulación.
-6. Movimientos: conservar exclusivamente `talent_move_application_v1` y `moveApplication`.
-   Su replay solo cubre el último request_id: documentar esa ventana; no prometer deduplicación
-   histórica ilimitada. No introducir una segunda máquina de etapas.
-7. Seguimiento comercial: continuar `crm_add_note`/actividades y fechas de seguimiento;
-   proponer variante invoker con permiso CRM acotado. Un lead #461 continúa como lead CRM.
-   Crear cliente/vacante requiere acción humana separada, scope y request; no altera automáticamente
-   `crm_accounts.stage`, candidatos, consentimientos o facturación.
+## Correspondencia de roles
 
-## Consumidores y dependencias verificadas
+Personal Garciloga platform owner/admin: puede participar en provisionamiento aprobado; eso NO
+lo convierte en owner empresarial. Para operar necesita membresía y rol Talent recruiter
+preexistentes y scope explícito. Recruiter empresarial: mismas condiciones de scope.
+Hiring manager: lectura de vacantes asignadas y scope correspondiente; sin permiso de escritura
+del frente. Autorizador: capacidad empresarial explícita y vigente, no un rol implícito.
+Candidato: su vínculo original; sin CRM ni datos internos. Externo: denegado hasta delegación aprobada.
 
-| Frente | Contrato existente que se conserva / enlace pendiente |
-| --- | --- |
-| 03 — #456 `788979f…` | Identidades `talent_network_*` y hashes con pepper separados de `talent_candidates`. Falta puente de identidad aprobado; no convertir hashes en candidatos nuevos automáticamente. |
-| 04 — #457 `5cf6548…` | `talent_candidate_profiles.candidate_id`, aplicaciones y vista/tabla propuesta `talent_candidate_vacancies` con `published`, descripción, ubicación, modalidad, skills. La publicación debe actualizar esa proyección atómicamente desde la autorización; no habrá un segundo botón independiente. |
-| 05 — #459 `e91f1b9…` | Consume `application_id`, candidato/vacante originales y RLS; `assessmentContext` requiere flags assessments e interviews. Brief/rúbrica no se copian sin versión/procedencia. Evaluaciones y exports siguen su consentimiento; este frente no los expone. |
-| 07 | Sin PR localizado en inventario #463/consulta de ramas Talent. Se ofrece application_id/vacancy_id/client_id/version/stage; no inventar ofertas, comité o autorizaciones de exportación en este frente. |
-| 09 — #462 `b4c73a0…` | Consulta vacantes por organización/cliente, aplicaciones por vacante y pipeline_events por aplicación. Mantener estados, IDs, openings, salarios y timestamps. No transferir CRM PII o evaluaciones. Su flag intelligence requiere reconciliación por 01/12. |
-| 11 — #461 `3f3adba…` | `saveCommercialLead` usa `crm_create_account` para cuenta/contacto/actividad y nada de Talent. Mantener esa captura; alcance empresarial explícito posterior. No editar su web ni intake desde aquí. |
+## Consumidores fijados durante investigación
 
-Catálogo público exclusivamente `lib/position-curricula/published.json`; el adaptador
-entregado no lee ningún catálogo ni activa posiciones Prisma QA. La UI pendiente debe
-consumir el catálogo publicado mediante el patrón existente y no otro inventario.
+| Frente | Fuente | Integración |
+| --- | --- | --- |
+| 03 | #456, 788979fc4f93b2ddad5eee306dcb29b98e4984fa | talent_network_* sigue separado. Puente de identidad aprobado debe usar candidato existente y poblar assignments, sin duplicación ni consentimiento inferido. |
+| 04 | #457, 5cf654855c88ace1dd18ab3d06ce0b2d2c45a8af | candidate_profiles.candidate_id y applications originales. Reconciliar su proyección talent_candidate_vacancies/published con autorización 02; no se importa ese esquema aquí. |
+| 05 | #459, e91f1b9f1e27d919a6ae13ed3fb292744f76ec3b | Mismos application_id/vacancy_id/client_id; RLS por aplicación. No se exportan notas/evaluaciones desde 02. Flags de entrevistas/assessment y su consentimiento se conservan. |
+| 07 | Sin entrega identificada en #463 | Consume IDs, versión y etapa; implementar Hiring Room/ofertas corresponde a 07, no a esta extensión. |
+| 09 | #462, b4c73a04002a77395bd5bec5f672847c74fcd77d | Vacantes por cliente, aplicaciones y pipeline_events conservados; RLS más restrictivo. Su flag intelligence y contrato requieren revisión 01/12. |
+| 11 | #461, 3f3adba16125ce0f84ccde1ffabdf97128a1ef2f | Captura original crm_create_account intacta. Asignación de scope y seguimiento posteriores autorizados; vacante solo por acción explícita. |
 
-Flags existentes `talent.core` + `talent.pipeline`, global `TALENT_ENABLED`, kill switch
-`TALENT_FLAGS_DISABLED`; todo OFF por defecto. Nuevas capacidades/permisos requieren revisión
-y bump. No añadir flags desconocidos silenciosamente al contrato.
+Catálogo exclusivo lib/position-curricula/published.json. program_key es referencia opcional
+validada por la API; el campo NO publica ni activa programas. SQL no copia el catálogo ni crea posiciones Prisma.
+
+## Hallazgos compartidos que 01/12 debe revisar
+
+El RPC de foundation compara expected_version con <>: se reprodujo que SQL NULL salta esa comparación (executed/shared-contract-finding.json).
+02 lo rechaza antes de invocar; su RPC de vacantes también lo rechaza en SQL. Se propone que 01
+valide NULL/entero positivo en talent_move_application_v1 y añada prueba, sin cambiar ese archivo aquí.
+Foundation también permite DML directo de stage/last_request_id: el trigger conserva máquina de estados,
+pero CAS/idempotencia son garantías del RPC, no de cualquier UPDATE directo. Acordar el privilegio
+final con todos los frentes antes de certificar. No se declara resuelto ese contrato por una validación UI. El parche foundation-hardening.patch se probó en una copia SQL en memoria: rechaza NULL/cero/negativos y conserva transición/replay/conflicto. No está aplicado a los archivos compartidos.
+
+## Adopción
+
+Revisar la extensión, generar migración+rollback por el propietario 01/12 y versionar el contrato.
+Preflight exige CRM con RLS, foundation y vacantes existentes reconciliadas a draft; aborta con
+publicaciones previas no revisadas. Clientes legacy sin binding quedan fuera del nuevo alcance
+hasta backfill aprobado; no inventar referencias. Revisar default privileges, advisors y baseline real.
+Ejecutar Nara si está disponible; las suites de esta entrega son independientes y no requieren Nara.
+Mantener configuración OFF hasta completar escenarios aplicables de capabilities.json.
+
+Rollback solo QA desechable. Preserva entidades fundacionales/CRM; elimina datos de extensión.
+Quitar las políticas aditivas restaura el alcance más amplio original: no hacerlo en producción
+ni como supuesto kill switch. Sin migraciones remotas, merge a main o despliegues en esta entrega.

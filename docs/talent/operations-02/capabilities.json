@@ -11,7 +11,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Acción autorizada atómica, contacto de la cuenta, sin duplicar CRM; rechazo de referencias ajenas",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "vacancy-lifecycle",
@@ -19,7 +25,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Persistencia de brief, actor y versión; edición invalida aprobación; cierre retira proyección pública",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "publication-denial",
@@ -27,7 +39,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Probar API y SQL directo como recruiter/owner sin autorización, revocada, versión anterior y cliente ajeno",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "application",
@@ -35,7 +53,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "No crea identidad/consentimiento; rechaza vacante cerrada y carrera de cierre; índice activo evita duplicados",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "pipeline",
@@ -43,7 +67,14 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "RPC compartido real, request idéntico replay y distinto destino conflicto; dos sesiones concurrentes, misma versión",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt",
+        "executed/concurrency.json"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "isolation",
@@ -51,7 +82,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "API y SQL con matrices de acceso propias y ajenas; lectura/escritura/exportación; no service_role en lecturas ordinarias",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "revocation-flags",
@@ -59,7 +96,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Global, org core, org pipeline, kill switch, membresía/perfil inactivos; denegación en siguiente petición y guard transaccional",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "commercial",
@@ -67,7 +110,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Captura solo cuenta/contacto/actividad; seguimiento existente; acción separada con scope; cero candidatos/consentimientos/cobros implícitos",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "consumers",
@@ -75,7 +124,11 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Mismos IDs; proyección de vacante publicada autorizada; evaluaciones no divulgadas; inteligencia filtrada por cliente",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "DEPENDENCY",
+      "localStatus": "BLOCKED",
+      "localEvidence": [],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "mobile-a11y-i18n",
@@ -83,7 +136,13 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "360/390/768/1440 px sin overflow, foco visible, labels, orden de tabulación, errores accesibles y traducciones de flujos completos",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/browser/summary.json"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     },
     {
       "id": "audit",
@@ -91,7 +150,15 @@
       "status": "BLOCKED",
       "certified": false,
       "criterion": "Actor derivado de sesión, historial persistente inmutable, seguimiento CRM, reintento sin duplicar eventos",
-      "evidence": null
+      "evidence": null,
+      "implementationStatus": "IMPLEMENTED_LOCAL",
+      "localStatus": "PASS",
+      "localEvidence": [
+        "executed/operations-db.txt"
+      ],
+      "hostedBlocker": "Foundation #455 and extension absent from hosted QA; adoption 01/12 and authenticated E2E required"
     }
-  ]
+  ],
+  "implementationStatus": "IMPLEMENTED_LOCAL",
+  "sharedContractGap": "Foundation RPC accepts NULL version; reproduced, proposed patch tested but not adopted"
 }

@@ -65,17 +65,3 @@ export function applicationStage(value: unknown) {
 export function operationalRole(role: TalentActorRole | null): 'recruiter' | 'owner' | null {
   return role === 'recruiter' || role === 'owner' ? role : null;
 }
-export type PublicationAuthorization = {
-  organization_id: string; client_id: string; vacancy_id: string; vacancy_version: number;
-  authorized_by: string; authorized_at: string; revoked_at: string | null;
-};
-/** Preliminary UI/server policy only; proposed SQL must enforce this atomically as well. */
-export function hasPublicationAuthorization(scope: ClientScope, vacancy: TalentVacancy,
-  approval: PublicationAuthorization | null, now = Date.now()): boolean {
-  assertScope(scope, vacancy);
-  return !!approval && vacancy.status === 'draft' && approval.organization_id === scope.organizationId &&
-    approval.client_id === scope.clientId && approval.vacancy_id === vacancy.id &&
-    approval.vacancy_version === vacancy.version && approval.revoked_at === null &&
-    /^[0-9a-f-]{36}$/i.test(approval.authorized_by) &&
-    Number.isFinite(Date.parse(approval.authorized_at)) && Date.parse(approval.authorized_at) <= now;
-}

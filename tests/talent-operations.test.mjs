@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {operations} from '../lib/talent/operations/service.ts';
-import {parseDraft, parseArchitect, hasPublicationAuthorization, operationalRole} from '../lib/talent/operations/domain.ts';
+import {parseDraft, parseArchitect, operationalRole} from '../lib/talent/operations/domain.ts';
 import {TalentError, isTalentFeatureEnabled} from '../lib/talent/core/index.ts';
 
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -17,8 +17,6 @@ function harness(overrides={}) {
     vacancy:async(s,id)=>{calls.push(['vacancy',s,id]);return ok(vacancy);},
     candidate:async(org,id)=>{calls.push(['candidate',org,id]);return ok({id:candidateId});},
     application:async(org,id)=>{calls.push(['application',org,id]);return ok(application);},
-    insertDraft:async(s,a,d)=>{calls.push(['insertDraft',s,a,d]);return ok(vacancy);},
-    updateDraft:async(s,id,v,d)=>{calls.push(['updateDraft',s,id,v,d]);return ok({...vacancy,...d,version:v+1});},
     insertApplication:async(s,a,v,c)=>{calls.push(['insertApplication',s,a,v,c]);return ok(application);},
     ...overrides.repository,
   };
@@ -41,23 +39,11 @@ test('architect requires observable criteria and bounded, distinct entries in al
   assert.throws(()=>parseArchitect({...spec,competencies:['x','x']}));
   assert.throws(()=>parseArchitect({...spec,extra:'untrusted'}));
 });
-test('draft uses verified actor and client context; edit returns incremented version',async()=>{
-  const {service,calls}=harness();
-  await service.createDraft(scope,draft);
-  assert.deepEqual(calls.at(-1),['insertDraft',scope,actor,draft]);
-  const edited=await service.editDraft(scope,vacancyId,1,{...draft,title:'Support Lead'});
-  assert.equal(edited.version,2);
-});
-test('edit refuses stale version, concurrent lost update and published vacancy',async()=>{
-  await rejects(()=>harness().service.editDraft(scope,vacancyId,2,draft),'TALENT_VERSION_CONFLICT');
-  await rejects(()=>harness({repository:{updateDraft:async()=>ok(null)}}).service.editDraft(scope,vacancyId,1,draft),'TALENT_VERSION_CONFLICT');
-  await rejects(()=>harness({repository:{vacancy:async()=>ok({...vacancy,status:'open'})}}).service.editDraft(scope,vacancyId,1,draft),'TALENT_INVALID_TRANSITION');
-});
 test('cross-organization and cross-client vacancy results fail closed before writes or moves',async()=>{
   for(const row of [{...vacancy,organization_id:id(10)},{...vacancy,client_id:id(10)}]) {
     const {service,calls}=harness({repository:{vacancy:async()=>ok(row)}});
-    await rejects(()=>service.editDraft(scope,vacancyId,1,draft),'TALENT_NOT_FOUND');
-    assert.ok(!calls.some(c=>c[0]==='updateDraft'));
+    await rejects(()=>service.apply(scope,vacancyId,candidateId),'TALENT_NOT_FOUND');
+    assert.ok(!calls.some(c=>c[0]==='insertApplication'));
   }
 });
 test('application uses existing candidate/vacancy, never creates identity or consent',async()=>{
@@ -88,25 +74,11 @@ test('shared RPC version and idempotency conflicts propagate',async()=>{
 test('authorization revocation/flags stop all repository access',async()=>{
   for(const code of ['TALENT_FORBIDDEN','TALENT_DISABLED']) {
     const {service,calls}=harness({authorize:async()=>{throw new TalentError(code);}});
-    await rejects(()=>service.createDraft(scope,draft),code); assert.equal(calls.length,0);
+    await rejects(()=>service.apply(scope,vacancyId,candidateId),code); assert.equal(calls.length,0);
   }
   assert.equal(isTalentFeatureEnabled('talent.pipeline',{},[]),false);
   assert.equal(operationalRole('hiring_manager'),null);
   assert.equal(operationalRole('candidate'),null);
   assert.equal(operationalRole('recruiter'),'recruiter');
   assert.equal(operationalRole(null),null);
-});
-test('publication is disabled even for authorized writer until database authorization contract exists',async()=>{
-  const {service,calls}=harness();
-  await rejects(()=>service.publish(scope,vacancyId),'TALENT_DISABLED');
-  assert.ok(!calls.some(c=>['updateDraft','move'].includes(c[0])));
-});
-test('publication policy rejects missing, revoked, future, wrong client and stale approvals',()=>{
-  const approval={organization_id:scope.organizationId,client_id:scope.clientId,vacancy_id:vacancyId,
-    vacancy_version:1,authorized_by:actor,authorized_at:'2026-01-01T00:00:00Z',revoked_at:null};
-  const now=Date.parse('2026-11-03T00:00:00Z');
-  assert.equal(hasPublicationAuthorization(scope,vacancy,approval,now),true);
-  for(const a of [null,{...approval,revoked_at:'2026-02-01T00:00:00Z'},
-    {...approval,client_id:id(8)},{...approval,vacancy_version:2},{...approval,authorized_at:'2099-01-01T00:00:00Z'}])
-    assert.equal(hasPublicationAuthorization(scope,vacancy,a,now),false);
 });

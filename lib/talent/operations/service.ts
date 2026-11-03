@@ -1,6 +1,6 @@
-import { TalentError, TALENT_TABLES, talentErrorFromDb, type TalentApplication, type TalentVacancy,
+import { TalentError, talentErrorFromDb, type TalentApplication, type TalentVacancy,
   type TalentPermission, type MoveApplicationInput, type MoveApplicationResult } from '../core/index.ts';
-import { applicationStage, assertScope, parseDraft, uuid, version, type ClientScope } from './domain.ts';
+import { applicationStage, assertScope, uuid, version, type ClientScope } from './domain.ts';
 
 type Result<T> = { data: T | null; error: { message: string; code?: string } | null };
 export interface OperationsRepository {
@@ -8,8 +8,6 @@ export interface OperationsRepository {
   vacancy(scope: ClientScope, id: string): Promise<Result<TalentVacancy>>;
   candidate(organizationId: string, id: string): Promise<Result<{ id: string }>>;
   application(organizationId: string, id: string): Promise<Result<TalentApplication>>;
-  insertDraft(scope: ClientScope, actor: string, draft: ReturnType<typeof parseDraft>): Promise<Result<TalentVacancy>>;
-  updateDraft(scope: ClientScope, id: string, expectedVersion: number, draft: ReturnType<typeof parseDraft>): Promise<Result<TalentVacancy>>;
   insertApplication(scope: ClientScope, actor: string, vacancyId: string, candidateId: string): Promise<Result<TalentApplication>>;
 }
 export interface OperationsDependencies {
@@ -37,20 +35,6 @@ export function operations(deps: OperationsDependencies) {
     return row;
   }
   return {
-    async createDraft(scope: ClientScope, input: unknown) {
-      const draft = parseDraft(input), ctx = await context(scope, 'vacancies.write');
-      return checked(await deps.repository.insertDraft(scope, ctx.userId, draft));
-    },
-    async editDraft(scope: ClientScope, id: string, expectedVersion: number, input: unknown) {
-      version(expectedVersion); const draft = parseDraft(input);
-      await context(scope, 'vacancies.write');
-      const row = await vacancy(scope, id);
-      if (row.status !== 'draft') throw new TalentError('TALENT_INVALID_TRANSITION');
-      if (row.version !== expectedVersion) throw new TalentError('TALENT_VERSION_CONFLICT');
-      const result = await deps.repository.updateDraft(scope, id, expectedVersion, draft);
-      if (!result.error && !result.data) throw new TalentError('TALENT_VERSION_CONFLICT');
-      return checked(result);
-    },
     async apply(scope: ClientScope, vacancyId: string, candidateId: string) {
       uuid(candidateId); const ctx = await context(scope, 'applications.create');
       const row = await vacancy(scope, vacancyId);
@@ -68,11 +52,5 @@ export function operations(deps: OperationsDependencies) {
       // Do not check current version/stage here: the shared RPC handles replay BEFORE CAS.
       return deps.move(scope.organizationId, input);
     },
-    async publish(scope: ClientScope, id: string): Promise<never> {
-      await context(scope, 'vacancies.write'); await vacancy(scope, id);
-      // v1.0.0 has no verifiable publication authority. Never infer it from owner/recruiter.
-      throw new TalentError('TALENT_DISABLED');
-    },
   };
 }
-export { TALENT_TABLES };
