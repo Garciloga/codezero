@@ -1,3 +1,4 @@
+import {DashboardValue} from '../components/platform-value';
 import Link from 'next/link';
 import PlatformHome,{type PlatformHomeData} from './platform-home';
 import styles from '../components/orbit-surface.module.css';
@@ -28,7 +29,9 @@ export default function OrbitPlatformHome({data,locale='es'}:{data:PlatformHomeD
   </Link>
  </section>
  <section className={styles.metrics} aria-label="Indicadores operativos de plataforma">{[['Usuarios registrados',data.users],['Nuevos usuarios',data.newUsers],['Organizaciones',data.organizations],['Visitas registradas',data.visits]].map(([label,value])=><article className={styles.metric} key={label}><span>{label}</span><strong>{value===null?'—':value}</strong><small>Lectura operativa autorizada</small></article>)}</section>
+ <DashboardValue view="platform" locale={locale}/>
  <nav className={styles.actions} aria-label="Accesos operativos"><Link prefetch={false} className={styles.button} href="/admin/clients">Clientes →</Link><Link prefetch={false} className={styles.button} href="/admin/metrics">Indicadores →</Link><Link prefetch={false} className={styles.button} href="/inicio?vista=alumno">Mi desarrollo →</Link></nav>
  <details className={styles.panel}><summary>Consultar operación detallada</summary><PlatformHome data={data}/></details>
  </div>;
 }
+

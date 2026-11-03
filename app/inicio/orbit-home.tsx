@@ -1,3 +1,4 @@
+import {DashboardValue} from '../components/platform-value';
 import LocalizedContent from '../components/localization/server';
 import Link from 'next/link';
 import type {CSSProperties} from 'react';
@@ -147,6 +148,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
    </nav>
   </section>
 
+  <DashboardValue view="personal" locale={language}/>
   <div className={hub.bottomGrid}>
    <section className={hub.panel} aria-labelledby="orbit-recommend-title">
     <div className={hub.sectionHeading}><div><p className={hub.kicker}>TU SIGUIENTE APRENDIZAJE</p><h2 id="orbit-recommend-title">Continúa leyendo</h2></div><Link prefetch={false} href="/courses">Catálogo <LineIcon kind="navigate" size={16}/></Link></div>
@@ -170,3 +172,4 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
  </div></LocalizedContent>;
 }
+

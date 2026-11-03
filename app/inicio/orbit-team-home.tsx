@@ -1,3 +1,4 @@
+import {DashboardValue} from '../components/platform-value';
 import Link from 'next/link';
 import type {TeamPerson} from './manager-home';
 import styles from '../components/orbit-surface.module.css';
@@ -6,7 +7,7 @@ import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
 import SmartWelcomeBrief from '../components/smart-welcome-brief';
 import type {WelcomeLocale} from '../../lib/smart-welcome';
 /** Retains existing authorized management views without making them the home cover. */
-export default function OrbitTeamHome({name,greeting,organizationName,base,people,unavailable,locale='es',children}:{name:string;greeting:string;organizationName:string;base:string;people:TeamPerson[];unavailable?:boolean;locale?:WelcomeLocale;children:React.ReactNode}){
+export default function OrbitTeamHome({name,greeting,organizationName,base,people,unavailable,locale='es',view='manager',children}:{name:string;greeting:string;organizationName:string;base:string;people:TeamPerson[];unavailable?:boolean;locale?:WelcomeLocale;view?:'manager'|'company';children:React.ReactNode}){
  const completed=people.reduce((sum,p)=>sum+p.completed,0),total=people.reduce((sum,p)=>sum+p.total,0);
  const measurable=people.filter(p=>typeof p.percent==='number'&&Number.isFinite(p.percent)&&p.percent>=0&&p.percent<=100);
  const average=measurable.length?Math.round(measurable.reduce((sum,p)=>sum+(p.percent??0),0)/measurable.length):null;
@@ -48,7 +49,9 @@ export default function OrbitTeamHome({name,greeting,organizationName,base,peopl
   </nav>
  </section>}
  {unavailable&&<p className={styles.notice} role="status">Información no disponible. No se sustituyen lecturas fallidas por ceros.</p>}
+ <DashboardValue view={view} locale={locale} base={base}/>
  <section className={styles.panel}><h2>Gestiona desde cada módulo</h2><nav className={styles.actions}>{[['Personas',base+'/people'],['Equipos y jerarquía',base+'/organization'],['Asignaciones',base+'/assign'],['Competencias',base+'/skills'],...(orbitPeerEndorsementsEnabled()?[['Reconocimientos',base+'/endorsements']]:[]),['Analítica','/analytics']].map(([label,href])=><Link prefetch={false} className={styles.button} key={href} href={href}>{label} →</Link>)}</nav></section>
  <details className={styles.panel}><summary>Abrir gestión detallada y configuración de visibilidad</summary>{children}</details>
  </div>;
 }
+

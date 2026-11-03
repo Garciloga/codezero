@@ -32,8 +32,8 @@ const features = [
     color: "green",
   },
   {
-    title: "Prisma y analíticas",
-    description: "Contrasta decisiones, efectos e indicadores según tu acceso.",
+    title: "Desarrollo y analítica",
+    description: "Conecta tus competencias, próximos pasos y progreso.",
     href: "/inicio",
     icon: "analytics",
     color: "violet",
@@ -131,4 +131,5 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
     </nav>
   </div></LocalizedContent>;
 }
+
 

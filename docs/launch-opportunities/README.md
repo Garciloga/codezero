@@ -1,4 +1,6 @@
 # Garciloga · Ocho oportunidades conectadas · Zona de abordaje
+
+> Actualización de contexto · 2 de noviembre de 2026: las ocho entradas descritas están presentes en main en el corte b4fe1e75. «Zona de abordaje» y las restricciones siguientes corresponden al registro original, no a una lectura actual de producción. Esta nota no declara aprobadas las E2E pendientes. Consultar [inventario actual](../platform/PLATFORM_OVERVIEW_20261102.md).
 Corte: 2026-11-02. Rama de trabajo separada de `main`. **DRAFT / no fusionar ni desplegar a producción** antes de pruebas.
 
 ## Alcance real de esta entrega
@@ -60,3 +62,4 @@ GARCILOGA_SKILLS_QA_URL=https://<preview-aislada>-codezerov1.vercel.app npx play
 ```
 
 El target debe ser local o una Preview de Vercel con hostname de despliegue de `codezero`. Si la Preview está protegida, configurar acceso de pruebas autorizado antes de ejecutar. Los tests no implementan bypass ni se ejecutan sobre datos privados reales. Los resultados de E2E auténticas permanecen pendientes hasta que se ejecuten y documenten.
+

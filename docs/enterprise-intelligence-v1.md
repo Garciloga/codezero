@@ -1,5 +1,7 @@
 # Garciloga · Inteligencia empresarial V1
 
+> Actualización de contexto · 2 de noviembre de 2026: los componentes y rutas descritos ya forman parte de main en el corte b4fe1e75. Las siguientes secciones conservan el estado y los requisitos de la entrega original; no son prueba del despliegue ni de QA actual. Consultar [inventario actual](platform/PLATFORM_OVERVIEW_20261102.md).
+
 ## Estado
 Implementación de primera fase en rama independiente. No fusionar ni desplegar a producción sin evidencia de pruebas, revisión RLS y QA visual móvil/escritorio.
 
@@ -27,3 +29,4 @@ Si la historia de evidencias, el perfil o los miembros fallan, el panel no muest
 - QA visual: Android 1.3.2/web, modo claro/oscuro, anchos 320–1440 px, navegación por teclado y lectores de pantalla.
 - Confirmar 4 idiomas, consistencia de términos, y contenido sin conclusiones laborales automáticas.
 - Sin despliegue a producción hasta certificación y aprobación final.
+

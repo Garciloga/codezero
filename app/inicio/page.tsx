@@ -107,7 +107,7 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // If access or reading fails, show the shared unavailable state, not a fictitious empty team.
     content = team ? (
-      <OrbitTeamHome locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={people} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <OrbitTeamHome view="manager" locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={people} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
       <ManagerHome translate={translate} data={{name: firstName, greeting: hello, organizationName: org?.name ?? 'Tu empresa', base, people, selected: typeof params.persona === 'string' ? params.persona : null}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="manager" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'empresa' && orgId) {
@@ -130,7 +130,7 @@ export default async function Inicio({searchParams}: PageProps) {
     ]):[null,[]];
     // A read failure or revoked role is not an organization with zero employees.
     content = team ? (
-      <OrbitTeamHome locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={insight?toTeamPeople(team.people,insight):[]} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
+      <OrbitTeamHome view="company" locale={pageLocale} name={firstName} greeting={hello} organizationName={org?.name??'Tu empresa'} base={base} people={insight?toTeamPeople(team.people,insight):[]} unavailable={!insight||insight.errors.some(e=>['assignments','results','members'].includes(e))}>
       <CompanyHome translate={translate} data={{greeting: hello, name: firstName, organizationName: org?.name ?? 'Tu empresa', base, isOwner: org?.role === 'owner', people: toTeamPeople(team.people,insight!),activeMembers:team.people.length, contract: contractLoad.contract, contractState: contractLoad.state}} unavailable={insight?.errors.some(e=>['assignments','results','history','profiles','members'].includes(e))} management={<>{leader&&<LeadershipDashboard data={leader} base={base}/>} {sharing.length>0&&<TeamPeerVisibilityControl organizationId={orgId} options={sharing}/>}</>} evidence={insight?<EvidencePanel accountKey={user.id} data={insight} view="empresa" filters={filters} base={base} locale={pageLocale}/>:null}/></OrbitTeamHome>
     ) : null;
   } else if (view === 'admin') {
@@ -312,5 +312,6 @@ async function platformData(name: string, hello: string, isOwner: boolean): Prom
     roadmap: roadmapItems().map(r => ({key: r.key, label: r.label, audience: r.audience})),
   };
 }
+
 
 

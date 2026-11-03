@@ -1,5 +1,7 @@
 # Formation by role
 
+> Current catalog note · 2 November 2026: main now imports nine public role programs through lib/position-curriculum.ts and lists them in lib/position-curricula/published.json. The SUG-28 phase-one draft description below is historical; it does not describe the current imports. Prisma’s private 16-position expansion is a separate catalog. See [current overview](platform/PLATFORM_OVERVIEW_20261102.md). Runtime availability and editorial approval remain separate checks.
+
 SUG-26/27: `/positions` starts with the job and situational diagnostic. `/dashboard` shows the job and the existing competency matrix before the optional technical path. Technical lesson IDs, existing progress and the original CS pilot are preserved.
 
 Customer Success: 15 levels, 92 application lessons, two formative decisions each (184), 15 situational assessments with five questions/keys each (75), two projects at levels 8 and 15. The existing 29 authored common/CS units provide referenced teaching, case data, deliverable templates, examples and feedback. The 92 application titles, specific decision criteria, usable deliverable specifications, 184 formative prompts and level sequence are new; they are not 92 independent newly researched source texts. Canonical Faro facts remain unchanged. The final project adds an explicitly fictional portfolio.
@@ -21,3 +23,4 @@ SUG-28 phase 1: eight `*.draft.json` files under `docs/position-curricula` provi
 5. Keep draft material out of `POSITION_ITEMS` and production seeds until the curriculum is complete.
 6. Run integrity, scope, quota, progression and browser checks, plus all existing CI.
 7. Publish and verify the exact production SHA before moving the original Notion suggestion to Roadmap/Hecho.
+
