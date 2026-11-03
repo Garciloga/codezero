@@ -1,0 +1,1 @@
+module.exports=function(source){const names=[...source.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m=>m[1]);return `const css=${JSON.stringify(source)};const tag=document.createElement('style');tag.textContent=css;document.head.appendChild(tag);export default ${JSON.stringify(Object.fromEntries(names.map(n=>[n,n])))};`;};

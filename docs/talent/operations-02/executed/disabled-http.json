@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "scope": "Actual built Next API, global OFF, no Supabase session/data accessed",
+  "results": [
+    {
+      "method": "GET",
+      "status": 404,
+      "body": {
+        "code": "TALENT_DISABLED"
+      },
+      "cacheControl": "private, no-store, max-age=0"
+    },
+    {
+      "method": "POST",
+      "status": 404,
+      "body": {
+        "code": "TALENT_DISABLED"
+      },
+      "cacheControl": "private, no-store, max-age=0"
+    }
+  ]
+}
