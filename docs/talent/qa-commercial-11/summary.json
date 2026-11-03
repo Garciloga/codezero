@@ -1,0 +1,177 @@
+{
+  "status": "PASS",
+  "matrix": [
+    {
+      "locale": "es",
+      "width": 360,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "es",
+      "width": 768,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "es",
+      "width": 1440,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "en",
+      "width": 360,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "en",
+      "width": 768,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "en",
+      "width": 1440,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "pt",
+      "width": 360,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "pt",
+      "width": 768,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "pt",
+      "width": 1440,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "fr",
+      "width": 360,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "fr",
+      "width": 768,
+      "status": "PASS",
+      "axe": "PASS"
+    },
+    {
+      "locale": "fr",
+      "width": 1440,
+      "status": "PASS",
+      "axe": "PASS"
+    }
+  ],
+  "crmLeads": 4,
+  "routes": 16,
+  "backend": "Disposable PGlite + local RPC facade; not hosted Supabase",
+  "lighthouse": {
+    "version": "13.6.0",
+    "category": "accessibility",
+    "score": 100,
+    "mode": "Next development, local Chromium; no performance claim"
+  },
+  "axe": [
+    {
+      "case": "axe-en-1440",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-en-360",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-en-768",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-es-1440",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-es-360",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-es-768",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-fr-1440",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-fr-360",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-fr-768",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-pt-1440",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-pt-360",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    },
+    {
+      "case": "axe-pt-768",
+      "violations": 0,
+      "manualReview": [
+        "color-contrast"
+      ]
+    }
+  ],
+  "contrast": "CSS palette luminance AA assertions pass across gradient endpoints and translucent card bounds; screenshots inspected. Axe color-contrast has incomplete items requiring manual review.",
+  "productionDefaults": {
+    "landing": 404,
+    "api": 404
+  }
+}
