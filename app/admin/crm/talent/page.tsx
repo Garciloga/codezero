@@ -53,18 +53,20 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
- const [requests,companies,people,links,candidates,evidence]=await Promise.all([
+ const [requests,companies,people,links,candidates,evidence,billings]=await Promise.all([
   admin.from('talent_employer_requests').select('id,organization_id,requested_by,position_title,service_kind,openings,requirements,competencies,responsibilities,observable_criteria,status,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model,owner_notes,created_at').order('created_at',{ascending:false}).limit(200),
   admin.from('organizations').select('id,name').limit(300),
   admin.from('profiles').select('id,full_name,email').limit(300),
   admin.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,published_at,invite_expires_at,evidence_sharing_granted_at,evidence_sharing_revoked_at').order('created_at',{ascending:false}).limit(1000),
   admin.from('talent_network_candidates').select('id,display_name,skills,email_hash,status,consents').order('created_at',{ascending:false}).limit(2000),
   admin.from('talent_employer_case_evidence').select('id,request_id,link_id,kind,source,title,summary,share_approved,reviewed_at').order('created_at',{ascending:false}).limit(1500),
+  admin.from('talent_employer_test_invoices').select('request_id,state,stripe_invoice_id,quoted_fee_cents,tax_cents,total_cents').order('created_at',{ascending:false}).limit(200),
  ]);
- if(requests.error||companies.error||people.error||links.error||candidates.error||evidence.error)throw Error('TALENT_EMPLOYER_CRM_UNAVAILABLE');
+ if(requests.error||companies.error||people.error||links.error||candidates.error||evidence.error||billings.error)throw Error('TALENT_EMPLOYER_CRM_UNAVAILABLE');
  const byOrg=new Map((companies.data??[]).map(o=>[o.id,o.name]));
  const byPerson=new Map((people.data??[]).map(p=>[p.id,p]));
  const byCandidate=new Map((candidates.data??[]).map(x=>[x.id,x as Candidate]));
+ const byBilling=new Map((billings.data??[]).map(x=>[x.request_id,x]));
  const availableCandidates=(candidates.data??[]).filter(x=>candidateInviteEligible(x as Candidate));
 
  const {result}=await searchParams;
@@ -72,13 +74,13 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
   <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link></p>
   <h1>Solicitudes de Garciloga Talent</h1>
   <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
-  {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':result==='evidence_recorded'?'Evidencia registrada.':result==='evidence_shared'?'Resumen compartido.':result==='evidence_unshared'?'Resumen retirado.':'No se pudo guardar la transición.'}</p>}
+  {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':result==='evidence_recorded'?'Evidencia registrada.':result==='evidence_shared'?'Resumen compartido.':result==='evidence_unshared'?'Resumen retirado.':result==='billing_draft'?'Borrador Stripe de prueba preparado.':result==='billing_open'?'Factura de prueba finalizada.':'No se pudo guardar la transición.':'No se pudo guardar la transición.'}</p>}
   {result==='invited'&&<section className="card"><h2>Enlace de invitación confidencial</h2><p>Envíalo tú personalmente. Este enlace funciona únicamente con la cuenta verificada de la persona seleccionada.</p><code style={{overflowWrap:'anywhere'}}>{(await searchParams).inviteUrl??'/talent/consentimiento?token='+encodeURIComponent((await searchParams).invite??'')}</code><p>Al salir de esta pantalla no volverá a mostrarse el token.</p></section>}
   <section className="card"><h2>Encargos recibidos · {requests.data?.length??0}</h2>
    {!requests.data?.length?<p>Todavía no hay solicitudes.</p>:
     <div style={{display:'grid',gap:18}}>{(requests.data as RequestRow[]).map(r=>{
      const person=byPerson.get(r.requested_by),options=next[r.status]??[];
-     const caseLinks=(links.data??[]).filter(x=>x.request_id===r.id);
+     const caseLinks=(links.data??[]).filter(x=>x.request_id===r.id),billing=byBilling.get(r.id);
      return <article className="card" key={r.id} style={{minWidth:0,overflowWrap:'anywhere'}}>
       <p><strong>{r.position_title}</strong> · {labels[r.status]??r.status}</p>
       <p><small>Referencia: <code>{r.id}</code></small></p>
