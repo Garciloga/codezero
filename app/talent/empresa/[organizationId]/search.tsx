@@ -4,7 +4,7 @@ import Link from 'next/link';
 import published from '../../../../lib/position-curricula/published.json';
 import styles from './search.module.css';
 type Service='evaluation'|'presentation'|'both';
-type RequestRow={id:string;position_title:string;service_kind:Service;openings:number;status:string;created_at:string;quote_terms:string|null};
+type RequestRow={id:string;position_title:string;service_kind:Service;openings:number;status:string;created_at:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null};
 const modes:Record<Service,string>={evaluation:'Evaluación de talento reclutado por Garciloga',presentation:'Búsqueda y presentación de shortlist',both:'Headhunting integral · búsqueda, evaluación y presentación'};
 const statuses:Record<string,string>={requested:'En revisión',quoted:'Cotización emitida',approved:'Servicio autorizado',in_progress:'Búsqueda en proceso',shortlist_ready:'Candidatos presentados',completed:'Concluido',rejected:'No aceptado',canceled:'Cancelado'};
 const lines=(s:string)=>[...new Set(s.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,40);
@@ -41,7 +41,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
    const response=await result.json();
    if(!result.ok)throw Error(response.code??'UNAVAILABLE');
    setSaved(response.id);last.current=null;
-   setRows(previous=>[{id:response.id,position_title:selected.title,service_kind:service,openings:request.openings,status:'requested',created_at:new Date().toISOString(),quote_terms:null},...previous.filter(r=>r.id!==response.id)]);
+   setRows(previous=>[{id:response.id,position_title:selected.title,service_kind:service,openings:request.openings,status:'requested',created_at:new Date().toISOString(),quote_terms:null,quoted_fee_cents:null,quoted_currency:null,quoted_fee_model:null},...previous.filter(r=>r.id!==response.id)]);
   }catch(e){
    const code=e instanceof Error?e.message:'UNAVAILABLE';
    setError(code==='TALENT_FORBIDDEN'?'Solo los administradores de esta empresa pueden solicitar el servicio.':code==='RATE_LIMITED'?'Has alcanzado el límite de solicitudes.':code==='TALENT_IDEMPOTENCY_CONFLICT'?'El registro cambió durante un reintento; vuelve a crear una solicitud.':'No se pudo confirmar la solicitud. Revisa el estado antes de volver a enviarla.');
@@ -93,7 +93,8 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
   </section>
   <section className={styles.footer}><h2>Mis solicitudes empresariales</h2>
    {loading?<p role="status">Consultando tu historial…</p>:!rows.length?<p>No hay solicitudes registradas todavía.</p>:
-   <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}
+   <ul>{rows.map(r=><li key={r.id}><strong>{r.position_title}</strong> · {r.openings} contratación(es) · {statuses[r.status]??r.status} <small>{new Date(r.created_at).toLocaleDateString('es-MX')}</small>{r.quoted_fee_cents!=null&&<p><strong>Honorarios propuestos:</strong> {new Intl.NumberFormat('es-MX',{style:'currency',currency:r.quoted_currency??'MXN'}).format(r.quoted_fee_cents/100)} · {r.quoted_fee_model==='success'?'Al contratar':r.quoted_fee_model==='retainer'?'Anticipo':r.quoted_fee_model==='hybrid'?'Mixto':'Monto fijo'} · antes de impuestos.</p>}
+    {r.quote_terms&&<p>Propuesta: {r.quote_terms}</p>}
     {(shortlists[r.id]?.length??0)>0&&<section className={styles.confirm}>
      <h3>Personas presentadas por Garciloga</h3>
      <p>Estas personas aceptaron expresamente compartir sus habilidades con tu empresa. La disponibilidad puede cambiar si retiran su autorización.</p>
@@ -102,7 +103,7 @@ export default function EnterpriseSearch({organizationId,organizationName}:{orga
       <p>Para entrevistas, evaluaciones y condiciones de contratación, contacta directamente a Garciloga. No se proporcionan datos personales de contacto.</p>
      </li>)}</ul>
     </section>}
-    {r.status==='quoted'&&r.quote_terms&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
+    {r.status==='quoted'&&r.quote_terms&&r.quoted_fee_cents&&<form onSubmit={e=>{e.preventDefault();void acceptQuote(r.id);}}>
       <label><input type="checkbox" required/> He leído y acepto expresamente la propuesta comercial y sus condiciones.</label>
       <button type="submit" disabled={busy} className={styles.primary}>Aceptar propuesta comercial</button>
     </form>}</li>)}</ul>}
