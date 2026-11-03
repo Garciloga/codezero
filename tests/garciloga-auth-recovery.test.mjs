@@ -42,7 +42,7 @@ test("el inicio de sesión conserva el flujo original mientras se habilita el re
 });
 
 test("valida destino confiable y enlaces de 64 caracteres sin enviar correo",()=>{
- const js=String.raw\`
+ const js=`
 import assert from "node:assert/strict";
 import {garcilogaAppOrigin,garcilogaRecoveryLink,garcilogaRecoveryMessage} from "./lib/garciloga-auth-recovery.ts";
 assert.equal(garcilogaAppOrigin("https://garciloga.com"),"https://garciloga.com");
@@ -54,7 +54,7 @@ assert.throws(()=>garcilogaRecoveryLink("https://garciloga.com","bad"));
 const m=garcilogaRecoveryMessage(link);
 assert.match(m.html,/Garciloga/); assert.match(m.text,/Garciloga/);
 assert.doesNotMatch(m.html,/Supabase/);
-\`;
+`;
  const run=spawnSync(process.execPath,["--experimental-strip-types","--input-type=module","-e",js],{cwd:new URL("../",import.meta.url),encoding:"utf8",timeout:10000});
  assert.equal(run.status,0,(run.stderr||"").slice(0,1200));
 });
