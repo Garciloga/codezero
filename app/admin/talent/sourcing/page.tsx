@@ -1,3 +1,7 @@
+import {requireTalent} from '../../../../lib/talent/server/authz';
+import {createServerSupabase} from '../../../../lib/supabase-server';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import {integrationEnabled} from '../../../../lib/talent/integration/policy';
 import {networkEnvironmentEnabled} from '../../../../lib/talent/network/policy';
 import {notFound} from 'next/navigation';
 import Link from 'next/link';
@@ -9,10 +13,18 @@ import LocalizedContent from '../../../components/localization/server';
 const grid={display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,260px),1fr))',gap:12} as const;
 const BASIS_LABELS:Record<string,string>={consent:'Consentimiento',pre_contract:'Medidas precontractuales',legitimate_interest_reviewed:'Interés legítimo revisado por Legal'};
 /** TALENT-03 · Sourcing, Talent Network y alianzas (solo staff). */
-export default async function TalentSourcingPage({searchParams}:{searchParams:Promise<{result?:string;skills?:string;mode?:string;invite?:string}>}){
+export default async function TalentSourcingPage({searchParams}:{searchParams:Promise<{result?:string;skills?:string;mode?:string;invite?:string;organization_id?:string}>}){
  if(!networkEnvironmentEnabled(process.env))notFound();
  const staff=await operationsStaff();if(!staff)notFound();
- const {result,skills,mode,invite}=await searchParams,admin=createAdminSupabase();
+ const {result,skills,mode,invite,organization_id:org}=await searchParams,admin=createAdminSupabase();
+ let vacancies:{id:string;title:string}[]=[];
+ if(org&&isUuid(org)&&integrationEnabled(process.env)){
+  try{await requireTalent(org,'candidates.write','talent.network');const db=await createServerSupabase();
+   const r=await db.from('talent_vacancies').select('id,title').eq('organization_id',org).eq('status','open').limit(100);
+   if(!r.error)vacancies=r.data??[];
+  }catch{notFound();}
+ }
+
  const [pool,sources,tasks,partners]=await Promise.all([loadCandidates(admin),
   admin.from('talent_network_sources').select('*').order('created_at',{ascending:false}).limit(200),
   admin.from('talent_network_outreach_tasks').select('*').eq('status','pending').order('due_at').limit(200),
@@ -54,7 +66,7 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
      <label>Nota<input name="note" maxLength={1000}/></label>
      <button className="btn secondary" aria-label={`Planear seguimiento humano para ${h.display_name}`}>Planear seguimiento</button></form>:<p className="muted">Sin consentimiento de contacto vigente.</p>}
     <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
-     {c.status==='prospect'&&hasConsent(c,'contact')&&<form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="invite"/><input type="hidden" name="candidate_id" value={h.id}/><button className="btn secondary">Invitar a postular</button></form>}
+     {['prospect','candidate'].includes(c.status)&&hasConsent(c,'contact')&&vacancies.length>0&&<form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="invite"/><input type="hidden" name="candidate_id" value={h.id}/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="request_id" value={crypto.randomUUID()}/><label>Vacante autorizada<select name="vacancy_id" required>{vacancies.map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label><button className="btn secondary">Invitar a postular</button></form>}
      <form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="candidate_id" value={h.id}/>
       <label>Retirar permiso<select name="purpose" defaultValue="all"><option value="all">Todos</option>{PURPOSES.map(p=><option key={p} value={p}>{PURPOSE_LABELS[p]}</option>)}</select></label><button className="btn secondary">Retirar</button></form>
      <form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="suppress"/><input type="hidden" name="candidate_id" value={h.id}/><button className="btn secondary" aria-label={`Suprimir a ${h.display_name} y no volver a contactar`}>Suprimir</button></form>

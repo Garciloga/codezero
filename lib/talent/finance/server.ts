@@ -7,6 +7,7 @@ import { isUuid } from '../../workspace-sandbox';
 import { accept, quote, due, workCost, claimWarranty, cfdiDraft, type Project, type QuoteInput, type Work, type Fiscal } from './domain.ts';
 import { testStripe, draftInvoice, testCustomer } from './stripe-adapter.ts';
 import { integer } from './catalog.ts';
+import {hiringQueue} from '../integration/server';
 
 export const digest = (value: unknown): string => createHash('sha256').update(JSON.stringify(value, (_key, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(k => [k, v[k]])) : v)).digest('hex');
 export async function session(org: string, write = false) {
@@ -28,13 +29,22 @@ export async function readFinance(org: string) {
   }
   const [clients, vacancies] = await Promise.all([db.from('talent_clients').select('id,name').eq('organization_id', org), db.from('talent_vacancies').select('id,client_id,title').eq('organization_id', org)]);
   if (clients.error || vacancies.error) throw Error('CLIENT_READ_FAILED');
-  return { ...out, clients: clients.data, vacancies: vacancies.data };
+  return { ...out, clients: clients.data, vacancies: vacancies.data, hiringQueue:await hiringQueue(org) };
+}
+/** Uses the session-bound client so a platform owner cannot bypass per-client grants. */
+export async function assertFinanceClient(org:string,clientId:string){
+ const db=await createServerSupabase();
+ const r=await db.from('talent_clients').select('id').eq('organization_id',org).eq('id',clientId).maybeSingle();
+ if(r.error||!r.data)throw Error('TALENT_FORBIDDEN');
 }
 type Command = { requestId: string; projectId: string; version: number; action: string; clientId?: string; vacancyId?: string; input?: QuoteInput; termsText?: string; termsVersion?: string; expiresAt?: string; signerName?: string; authority?: boolean; trigger?: string; evidence?: string; work?: Work; commission?: { beneficiary: string; bps: number }; commissionId?: string; reason?: string; replacementId?: string };
 export async function command(org: string, c: Command) {
   const { actor, db } = await session(org, true);
   if (!isUuid(c.requestId) || !isUuid(c.projectId) || !Number.isInteger(c.version) || c.version < 0) throw Error('INVALID_COMMAND');
   const fingerprint = digest(c);
+  const scope=await db.from('talent_finance_projects').select('client_id').eq('organization_id',org).eq('id',c.projectId).maybeSingle();
+  if(scope.error)throw Error('PROJECT_LOOKUP_FAILED');
+  await assertFinanceClient(org,scope.data?.client_id??c.clientId??'');
   const replay = await db.from('talent_finance_requests').select('*').eq('organization_id', org).eq('request_id', c.requestId).maybeSingle();
   if (replay.error) throw Error('REQUEST_LOOKUP_FAILED');
   if (replay.data) {
@@ -117,6 +127,7 @@ export async function command(org: string, c: Command) {
 }
 export async function bindCustomer(org: string, clientId: string, customerId: string) {
   const { db, actor } = await session(org, true);
+  await assertFinanceClient(org,clientId);
   if (!isUuid(clientId)) throw Error('INVALID_CLIENT');
   await testCustomer(testStripe(), customerId);
   const r = await db.from('talent_finance_customers').insert({ organization_id: org, client_id: clientId, stripe_customer_id: customerId });
@@ -128,6 +139,7 @@ export async function issueInvoice(org: string, projectId: string, milestone: st
   const { db } = await session(org, true), stripe = testStripe();
   const r = await db.from('talent_finance_projects').select('*').eq('organization_id', org).eq('id', projectId).single();
   if (r.error) throw Error('PROJECT_NOT_FOUND');
+  await assertFinanceClient(org,r.data.client_id);
   const state = r.data.state as Project, part = due(state, milestone);
   const customer = await db.from('talent_finance_customers').select('stripe_customer_id').eq('organization_id', org).eq('client_id', r.data.client_id).single();
   if (customer.error) throw Error('TEST_CUSTOMER_REQUIRED');
@@ -148,6 +160,9 @@ export async function invoiceAction(org: string, id: string, action: 'finalize' 
   const { db } = await session(org, true), stripe = testStripe();
   const row = await db.from('talent_finance_invoices').select('*').eq('organization_id', org).eq('stripe_invoice_id', id).single();
   if (row.error) throw Error('INVOICE_NOT_FOUND');
+  const scope=await db.from('talent_finance_projects').select('client_id').eq('organization_id',org).eq('id',row.data.project_id).single();
+  if(scope.error)throw Error('TALENT_FORBIDDEN');
+  await assertFinanceClient(org,scope.data.client_id);
   if (row.data.status === 'void' && action === 'void') return { id, status: 'void' };
   const current = await stripe.invoices.retrieve(id);
   if (current.livemode !== false) throw Error('LIVE_RESOURCE_REJECTED');
@@ -161,6 +176,7 @@ export async function invoiceAction(org: string, id: string, action: 'finalize' 
 }
 export async function fiscal(org: string, clientId: string, data: Fiscal, projectId: string) {
   const { db } = await session(org, true);
+  await assertFinanceClient(org,clientId);
   const p = await db.from('talent_finance_projects').select('state').eq('organization_id', org).eq('client_id', clientId).eq('id', projectId).single();
   if (p.error) throw Error('PROJECT_NOT_FOUND'); const draft = cfdiDraft(data, (p.data.state as Project).quote);
   const r = await db.from('talent_finance_fiscal').upsert({ organization_id: org, client_id: clientId, data });

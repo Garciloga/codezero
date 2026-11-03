@@ -1,0 +1,16 @@
+{
+  "contract": "1.2.0",
+  "foundation": "supabase/migrations/20261105090000_talent_foundation.sql",
+  "requires": "Reviewed existing CRM/Auth/Storage/Academia baseline; never run stubs on hosted QA",
+  "extensions": [
+    "scripts/talent-02/schema.sql",
+    "docs/talent/schema-proposals/candidate-portal.sql",
+    "scripts/talent-05/schema.sql",
+    "scripts/talent-07/schema.sql",
+    "supabase/migrations/20261105090100_talent_recruitment_finance.sql",
+    "scripts/talent-09/schema.sql",
+    "docs/talent/sql/posthire-proposal.sql",
+    "supabase/migrations/20261105120000_talent_network.sql",
+    "scripts/talent-integration-12/schema.sql"
+  ]
+}

@@ -1,7 +1,7 @@
 // Feature flags: global kill-switch (env) AND per-organization opt-in (talent_feature_flags).
 // Default OFF everywhere. Fronts 2–11 must gate their routes with isTalentFeatureEnabled.
 export const TALENT_FLAGS = [
-  "talent.core", "talent.pipeline", "talent.interviews", "talent.assessments", "talent.shortlists",
+  "talent.core", "talent.integration", "talent.network", "talent.pipeline", "talent.interviews", "talent.assessments", "talent.shortlists",
   "talent.intelligence", "talent.offers", "talent.placements", "talent.billing", "talent.candidate_portal", "talent.outcomes",
 ] as const;
 export type TalentFlag = (typeof TALENT_FLAGS)[number];

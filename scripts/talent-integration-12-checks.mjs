@@ -4,6 +4,7 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 const browser=process.argv.includes('--browser');
 const suites=browser ? [
+ ['12-composed-browser','scripts/talent-integration-12/browser-check.mjs'],
  ['02-browser','scripts/talent-02/browser-check.mjs'],
  ['04-browser','scripts/talent-candidate-browser-check.mjs'],
  ['05-browser','scripts/talent-05/browser-check.mjs'],
@@ -14,6 +15,8 @@ const suites=browser ? [
  ['01-contract','tests/talent-core-contract.test.mjs'],
  ['01-db','scripts/talent-foundation-db-check.mjs'],
  ['12-security','tests/talent-integration-12/security.test.mjs'],
+ ['12-journey','tests/talent-integration-12/journey.test.mjs'],
+ ['12-http','tests/talent-integration-12/http.test.mjs'],
  ['02-domain','tests/talent-operations.test.mjs'],
  ['02-http','tests/talent-operations-http.test.mjs'],
  ['02-db','scripts/talent-02/db-check.mjs'],

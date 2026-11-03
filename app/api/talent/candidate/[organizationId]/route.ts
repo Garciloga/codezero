@@ -148,16 +148,9 @@ export async function POST(req: Request, context: RouteContext) {
       });
       checked(error);
     } else if (op === "withdraw") {
-      if (!isUuid(String(input.id))) throw new Error("TALENT_INVALID_INPUT");
-      const { data, error } = await ctx.db
-        .from("talent_applications")
-        .update({ stage: "withdrawn" })
-        .eq("organization_id", ctx.organizationId)
-        .eq("candidate_id", ctx.profile.candidate_id)
-        .eq("id", input.id)
-        .select("id");
+      if (!isUuid(String(input.id)) || !isUuid(String(input.requestId)) || !Number.isSafeInteger(input.expectedVersion) || Number(input.expectedVersion)<1) throw new Error("TALENT_INVALID_INPUT");
+      const {error}=await ctx.db.rpc("talent_move_application_v1",{p_application:input.id,p_expected_version:input.expectedVersion,p_to_stage:"withdrawn",p_request_id:input.requestId});
       checked(error);
-      if (!data?.length) throw new Error("TALENT_NOT_FOUND");
     } else if (op === "preference") {
       if (
         !["academy", "passport", "decisions", "communications"].includes(

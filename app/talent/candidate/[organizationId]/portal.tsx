@@ -1,5 +1,5 @@
 "use client";
-import { useState, type FormEvent } from "react";
+import { useState, useRef, type FormEvent } from "react";
 import {
   CONNECTIONS,
   STAGE_LABELS,
@@ -16,10 +16,13 @@ import {
   type concierge,
 } from "../../../../lib/talent/candidate/model";
 import styles from "./portal.module.css";
+import dynamic from "next/dynamic";
+const CandidateOffers=dynamic(()=>import("../../[organizationId]/hiring/workbench"));
 const tabs = [
   "Mi perfil",
   "Oportunidades",
   "Mis postulaciones",
+  "Ofertas",
   "Entrevistas y casos",
   "Documentos",
   "Career Concierge",
@@ -57,6 +60,7 @@ export default function CandidatePortal({
     [modality, setModality] = useState(""),
     [selected, setSelected] = useState("");
   const [coach, setCoach] = useState<ReturnType<typeof concierge> | null>(null);
+  const retry=useRef<{operation:string;payload:Record<string,unknown>;file?:File}|null>(null);
   const endpoint = `/api/talent/candidate/${organizationId}`;
   const preferences = latestPreferences(data.preferences);
   async function run(
@@ -67,6 +71,7 @@ export default function CandidatePortal({
     if (busy) return null;
     setBusy(true);
     setStatus("");
+    retry.current={operation,payload,file};
     try {
       const body = new FormData();
       body.set("operation", operation);
@@ -86,6 +91,7 @@ export default function CandidatePortal({
       const refresh = await fetch(endpoint, { cache: "no-store" });
       if (!refresh.ok) throw new Error("TALENT_NOT_FOUND");
       setData(await refresh.json());
+      retry.current=null;
       setStatus("Cambios guardados.");
       return result;
     } catch (error) {
@@ -126,6 +132,8 @@ export default function CandidatePortal({
         </div>
         <a href="/inicio">Volver a Garciloga ↗</a>
       </header>
+      {data.developmentEnabled&&<a href={`/talent/desarrollo?organization_id=${organizationId}`}>Abrir incorporación y Academia</a>}
+      {retry.current&&!busy&&<button onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</button>}
       <p className={styles.status} role="status" aria-live="polite">
         {busy ? "Guardando…" : status}
       </p>
@@ -327,7 +335,7 @@ export default function CandidatePortal({
                                 "¿Quieres retirar esta postulación? Quedará en tu historial.",
                               )
                             )
-                              void run("withdraw", { id: a.id });
+                              void run("withdraw", { id: a.id,expectedVersion:a.version,requestId:crypto.randomUUID() });
                           }}
                         >
                           Retirar postulación
@@ -337,6 +345,7 @@ export default function CandidatePortal({
                   ))}
               </div>
             )}
+            {tab === "Ofertas" && (data.offersEnabled?<CandidateOffers organizationId={organizationId} candidateOnly embedded/>:<p>Las ofertas aparecerán cuando el equipo habilite este espacio.</p>)}
             {tab === "Entrevistas y casos" && (
               <div className={styles.grid}>
                 <section className={styles.card}>

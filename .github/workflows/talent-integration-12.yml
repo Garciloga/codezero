@@ -9,6 +9,11 @@ on:
       - 'app/api/admin/talent/**'
       - 'app/components/talent-navigation.tsx'
       - 'scripts/talent-integration-12*'
+      - 'scripts/talent-integration-12/**'
+      - 'tests/fixtures/talent-integrated*.mjs'
+      - 'app/components/talent-hiring-handoff.tsx'
+      - 'app/(public)/talento/invitacion/**'
+      - 'app/admin/talent/sourcing/**'
       - 'package*.json'
       - 'supabase/migrations/*talent*'
       - 'scripts/talent-integration-12-audit.mjs'
@@ -56,6 +61,8 @@ jobs:
         run: node scripts/talent-integration-12-checks.mjs
       - name: Composed SQL and RLS metadata on disposable baseline stub
         run: node scripts/talent-integration-12-schema.mjs
+      - name: Two PostgreSQL sessions, isolated disposable container
+        run: node --experimental-strip-types scripts/talent-integration-12/concurrency-check.mjs
       - run: npx --no-install playwright install --with-deps chromium
       - name: Delivered browser suites independent of Nara
         run: node scripts/talent-integration-12-checks.mjs --browser

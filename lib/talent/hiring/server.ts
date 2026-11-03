@@ -58,7 +58,7 @@ export async function readOffer(org: string, id: string, candidate = true) {
   });
 }
 export async function hiringCatalog(org: string, candidate = true) {
-  enabled("room");
+  enabled(candidate ? "offer" : "room");
   const result = await rpc("talent07_catalog", {
     p_org: uuid(org),
     p_actor: await actor(),

@@ -4,8 +4,10 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {isTrustedBrowserRequest} from '../../../../lib/security';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {boundedForm} from '../../../../lib/bounded-form';
-import {invitationHash,invitationUsable,validInvitationToken} from '../../../../lib/talent/network/invitation.ts';
-import {recordTalentAudit} from '../../../../lib/talent/network/server.ts';
+import {invitationHash,validInvitationToken} from '../../../../lib/talent/network/invitation.ts';
+import {getServerUser} from '../../../../lib/supabase-server';
+import {contactHash,normalizeEmail} from '../../../../lib/talent/network/identity.ts';
+import {integrationEnabled} from '../../../../lib/talent/integration/policy.ts';
 /** La persona acepta o rechaza la invitación; solo así pasa a candidata (o se retira). */
 export async function POST(req:Request){
  if(!networkEnvironmentEnabled(process.env))return Response.json({code:"TALENT_DISABLED"},{status:404});
@@ -16,15 +18,22 @@ export async function POST(req:Request){
  const token=form.get('token'),decision=String(form.get('decision')??'');
  const back=(r:string)=>NextResponse.redirect(new URL('/talento/invitacion?result='+r,req.url),303);
  if(!validInvitationToken(token)||!['accept','decline'].includes(decision))return back('invalid');
- const admin=createAdminSupabase(),hash=invitationHash(token);
- const row=await admin.from('talent_network_candidates').select('id,status,invitation_expires_at,consents').eq('invitation_token_hash',hash).maybeSingle();
- if(row.error||!invitationUsable(row.data))return back('invalid');
- const now=new Date().toISOString();
- const update=decision==='accept'?{status:'candidate',invitation_token_hash:null,invitation_expires_at:null,last_activity_at:now}
-  :{status:'prospect',invitation_token_hash:null,invitation_expires_at:null,consents:(row.data!.consents as {withdrawn_at?:string|null}[]).map(c=>c.withdrawn_at?c:{...c,withdrawn_at:now})};
- const r=await admin.from('talent_network_candidates').update(update).eq('id',row.data!.id).eq('invitation_token_hash',hash);
- if(r.error)return back('failed');
- if(decision==='decline')await admin.from('talent_network_outreach_tasks').update({status:'cancelled'}).eq('candidate_id',row.data!.id).eq('status','pending');
- await recordTalentAudit(admin,{actor:'candidate',action:decision==='accept'?'invitation_accepted':'invitation_declined',subject:row.data!.id});
- return back(decision==='accept'?'accepted':'declined');
+ if(!integrationEnabled(process.env))return back('invalid');
+ let userId:string|null=null,emailHash:string|null=null;
+ if(decision==='accept'){
+  const {data:{user}}=await getServerUser();
+  if(!user?.email_confirmed_at||!user.email){
+   const target=new URL('/login',req.url);target.searchParams.set('next','/talento/invitacion?token='+token);
+   return NextResponse.redirect(target,303);
+  }
+  userId=user.id;emailHash=contactHash(normalizeEmail(user.email));
+ }
+ const {data,error}=await createAdminSupabase().rpc('talent12_network_decide',{
+  p_hash:invitationHash(token),p_user:userId,p_email_hash:emailHash,p_decision:decision,
+  p_processing:form.get('processing')==='on',p_sharing:form.get('sharing')==='on',
+  p_assessments:form.get('assessments')==='on',p_pool:form.get('talent_pool')==='on',
+ });
+ if(error)return back('invalid');
+ if(decision==='accept'&&typeof data?.organizationId==='string')return NextResponse.redirect(new URL('/talent/candidate/'+data.organizationId,req.url),303);
+ return back('declined');
 }

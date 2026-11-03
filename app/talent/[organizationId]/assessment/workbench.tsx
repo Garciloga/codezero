@@ -149,6 +149,13 @@ export default function Workbench({org,role,templates,applications,runs:initialR
       <ul>{room.documents.map(d=><li key={d.id}><a href={api+"?action=document&id="+d.id}>{d.name}</a> · {d.byte_size} bytes
         <small>SHA-256: {d.sha256}</small></li>)}</ul>
     </section>
+    <section><h2>Simulaciones y roleplays vinculados</h2>
+      <p>Se muestran referencias revisadas del mismo expediente, sin copiar respuestas ni modificar el progreso académico.</p>
+      {(room.simulationEvidence??[]).length?(room.simulationEvidence??[]).map(card=><article key={card.sourceId}>
+       <h3>Simulación revisada · versión {card.sourceVersion}</h3><p>Revisión humana: {card.humanReviewer}</p>
+       <p>Rúbrica: {card.rubricVersion}</p><ul>{card.limits.map(limit=><li key={limit}>{limit}</li>)}</ul>
+      </article>):<p>No hay simulaciones revisadas con consentimiento vigente para mostrar.</p>}
+    </section>
     <section><h2>Calendario de entrevistas</h2><a href={api+"?action=calendar&run="+room.run.id}>Descargar calendario ICS</a>
       {staff?<fieldset disabled={busy}><legend>Programar entrevista</legend><label>Fecha y hora local<input type="datetime-local" value={date} onChange={e=>setDate(e.target.value)}/></label>
         <p>La hora se convierte a UTC desde la zona del navegador al guardar.</p>

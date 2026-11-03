@@ -1,3 +1,4 @@
+import {inviteNetwork} from '../../../../../lib/talent/integration/server';
 import {networkEnvironmentEnabled} from '../../../../../lib/talent/network/policy';
 import {NextResponse} from 'next/server';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -79,13 +80,12 @@ export async function POST(req:Request){
   if(r.error)return back('failed');await audit('suppressed',cid);return back('saved');
  }
  if(action==='invite'){
-  const token=randomBytes(24).toString('base64url');
-  let inv;try{inv=inviteToApply(c,token);}catch(e){return back('blocked_'+(e as Error).message.toLowerCase());}
-  const r=await admin.from('talent_network_candidates').update({status:'invited',invitation_token_hash:invitationHash(token),invitation_expires_at:inv.invitation.expires_at}).eq('id',cid);
-  if(r.error)return back('failed');
-  await audit('invited',cid);
-  // El enlace se muestra al reclutador para enviarlo manualmente; nada se envía automáticamente.
-  return NextResponse.redirect(new URL('/admin/talent/sourcing?result=invited&invite='+encodeURIComponent(token),req.url),303);
+  try {
+   const org=text('organization_id');
+   const token=await inviteNetwork(org,cid,text('vacancy_id'),text('request_id'));
+   const target=new URL('/admin/talent/sourcing',req.url);target.searchParams.set('organization_id',org);target.searchParams.set('result','invited');target.searchParams.set('invite',token);
+   return NextResponse.redirect(target,303);
+  }catch(e){return back('blocked_'+((e as Error).message).toLowerCase());}
  }
  if(action==='complete_task'){
   const tid=text('task_id');if(!isUuid(tid))return back('invalid');

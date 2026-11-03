@@ -13,6 +13,7 @@ const files=[
  'scripts/talent-09/schema.sql',
  'docs/talent/sql/posthire-proposal.sql',
  'supabase/migrations/20261105120000_talent_network.sql',
+ 'scripts/talent-integration-12/schema.sql',
 ];
 const results=[];
 try{

@@ -54,11 +54,12 @@ export type Vacancy = {
   title: string;
   description: string;
   location: string;
-  modality: string;
+  modality: string | null;
   required_skills: string[];
 };
 export type Application = {
   id: string;
+  version: number;
   vacancy_id: string;
   stage: ApplicationStage;
   created_at: string;
@@ -79,6 +80,8 @@ export type CandidateTask = {
   closed: boolean;
 };
 export type PortalData = {
+  offersEnabled?: boolean;
+  developmentEnabled?: boolean;
   profile: CandidateProfile | null;
   vacancies: Vacancy[];
   applications: Application[];

@@ -137,7 +137,7 @@ export async function fixture() {
     },
   };
   const assessmentServer=load('lib/talent/assessment/server.ts',{
-    'server-only':{},'../core/index.ts':core,'./domain.ts':domain,'./documents.ts':documents,'./calendar.ts':calendar,
+    'server-only':{},'../core/index.ts':core,'./domain.ts':domain,'./documents.ts':documents,'./calendar.ts':calendar,'../hiring/adapters.ts':adapters,
     '../server/authz':{requireTalent:async(org,permission,flag)=>{
       const {rows}=await db.query('select role from talent_private.member_roles where organization_id=$1 and user_id=$2 and active',[org,actor.id]);
       const flags=(await db.query('select flag,enabled from public.talent_feature_flags where organization_id=$1',[org])).rows;

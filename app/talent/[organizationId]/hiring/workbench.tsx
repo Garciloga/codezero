@@ -75,9 +75,11 @@ type Offer = {
   terms: OfferTerms | null;
 };
 export default function Workbench({
-  organizationId,
+  organizationId, candidateOnly=false, embedded=false,
 }: {
   organizationId: string;
+  candidateOnly?: boolean;
+  embedded?: boolean;
 }) {
   const [locale, setLocale] = useState<Locale>("es"),
     [candidate, setCandidate] = useState(true),
@@ -204,8 +206,9 @@ export default function Workbench({
       },
     });
   }
+  const Container=embedded?"section":"main";
   return (
-    <main className="hiring-workbench" lang={locale}>
+    <Container className="hiring-workbench" lang={locale}>
       <a href="#hiring-content">{t.title}</a>
       <header>
         <h1>{t.title}</h1>
@@ -220,12 +223,12 @@ export default function Workbench({
         </select>
       </header>
       <nav aria-label={t.title}>
-        <a href="#finalists">{t.room}</a>
+        {!candidateOnly&&<a href="#finalists">{t.room}</a>}
         <a href="#offers">{t.offers}</a>
-        <a href={`/talent/${organizationId}/assessment`}>{t.committee}</a>
+        {!candidateOnly&&<a href={`/talent/${organizationId}/assessment`}>{t.committee}</a>}
       </nav>
       <p>{t.notice}</p>
-      <label>
+      {!candidateOnly&&<label>
         <input
           type="checkbox"
           checked={candidate}
@@ -237,7 +240,7 @@ export default function Workbench({
           }}
         />
         {t.candidate}
-      </label>
+      </label>}
       <p role="status" aria-live="polite">
         {status}
       </p>
@@ -484,7 +487,7 @@ export default function Workbench({
               <p>{t.empty}</p>
             )}
           </section>
-        ) : (
+        ) : candidateOnly ? null : (
           <section>
             <h2>{t.evidence}</h2>
             <form
@@ -720,6 +723,6 @@ export default function Workbench({
       <button disabled={busy} onClick={() => void refresh()}>
         {t.refresh}
       </button>
-    </main>
+    </Container>
   );
 }

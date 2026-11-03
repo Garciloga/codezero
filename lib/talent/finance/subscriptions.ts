@@ -1,5 +1,5 @@
 import 'server-only';
-import { session } from './server';
+import { session,assertFinanceClient } from './server';
 import { subscriptionQuote } from './domain.ts';
 import { type Plan, type Channel } from './catalog.ts';
 import { assertTest, talentPrice, testStripe, testCustomer } from './stripe-adapter.ts';
@@ -14,6 +14,7 @@ async function enterpriseActive(org: string) {
 export async function checkout(org: string, clientId: string, plan: Plan, channel: Channel, interval: 'month' | 'year') {
   const { db } = await session(org, true), stripe = testStripe();
   subscriptionQuote(plan, channel, interval, channel === 'enterprise' ? await enterpriseActive(org) : false);
+  await assertFinanceClient(org,clientId);
   const mapping = await db.from('talent_finance_customers').select('*').eq('organization_id', org).eq('client_id', clientId).single();
   if (mapping.error) throw Error('CUSTOMER_NOT_BOUND');
   await testCustomer(stripe, mapping.data.stripe_customer_id);
@@ -53,6 +54,7 @@ export async function changeSubscription(org: string, action: 'cancel' | 'resume
   const { db } = await session(org, true), stripe = testStripe();
   const r = await db.from('talent_finance_subscriptions').select('*').eq('organization_id', org).single();
   if (r.error || !r.data.stripe_subscription_id) throw Error('SUBSCRIPTION_NOT_FOUND');
+  await assertFinanceClient(org,r.data.client_id);
   const sub = await stripe.subscriptions.retrieve(r.data.stripe_subscription_id); assertTest(sub);
   if (sub.items.data.length !== 1) throw Error('SUBSCRIPTION_REVIEW_REQUIRED');
   if (action === 'cancel' || action === 'resume') {

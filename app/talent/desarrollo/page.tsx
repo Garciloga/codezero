@@ -50,7 +50,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
       {d.ctx.owner&&<details><summary>Ofrecer incorporación a una persona contratada</summary>
         <p>Requiere una colocación activa y una cuenta verificada con membresía en esta empresa. La membresía se gestiona con las herramientas existentes de la empresa.</p>
         <Command org={org} id={crypto.randomUUID()} version={0} action="invite">
-          <label>Identificador de colocación <input name="placement_id" required pattern="[0-9a-fA-F-]{36}"/></label>
+          <label>Identificador de colocación <input name="placement_id" required pattern="[0-9a-fA-F-]{36}" defaultValue={typeof params.placement_id==='string'?params.placement_id:''}/></label>
           <PositionSelect available={available}/><button disabled={!available.length}>Preparar invitación</button>
         </Command></details>}
       {!d.bridges.length?<p>No hay incorporaciones autorizadas para mostrar.</p>:<form method="get" className={styles.form}>

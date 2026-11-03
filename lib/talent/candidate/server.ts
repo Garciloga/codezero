@@ -4,6 +4,8 @@ import { createAdminSupabase } from "../../admin";
 import { isUuid } from "../../workspace-sandbox";
 import { isTalentFeatureEnabled, TalentError } from "../core/index";
 import type { PortalData } from "./model";
+import {integrationEnabled} from "../integration/policy.ts";
+import {developmentEnvironmentEnabled} from "../development/model.ts";
 async function collect<T>(
   read: (
     from: number,
@@ -56,6 +58,7 @@ export async function candidateContext(organizationId: string) {
     user,
     organizationId,
     profile: profile as PortalData["profile"],
+    flags: flags ?? [],
   };
 }
 export async function portalData(
@@ -63,6 +66,8 @@ export async function portalData(
 ): Promise<PortalData> {
   const empty: PortalData = {
     profile: null,
+    offersEnabled: integrationEnabled(process.env) && process.env.TALENT_HIRING_ENABLED === "1" && isTalentFeatureEnabled("talent.integration",process.env,ctx.flags) && isTalentFeatureEnabled("talent.offers",process.env,ctx.flags),
+    developmentEnabled: developmentEnvironmentEnabled(process.env) && isTalentFeatureEnabled("talent.outcomes",process.env,ctx.flags),
     vacancies: [],
     applications: [],
     interviews: [],
@@ -78,7 +83,7 @@ export async function portalData(
   const applications = await collect((from, to) =>
     ctx.db
       .from("talent_applications")
-      .select("id,vacancy_id,stage,created_at,updated_at")
+      .select("id,vacancy_id,stage,version,created_at,updated_at")
       .eq("organization_id", ctx.organizationId)
       .eq("candidate_id", ctx.profile!.candidate_id)
       .order("id")

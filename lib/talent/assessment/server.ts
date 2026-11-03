@@ -6,6 +6,7 @@ import {TalentError,talentErrorFromDb} from "../core/index.ts";
 import {uuid,text,invalid,validateRubric,validateReview,officialTemplate,report,compare,type Rubric,type Review} from "./domain.ts";
 import {validateDocument} from "./documents.ts";
 import {ICalendarAdapter} from "./calendar.ts";
+import {simulationCard,type EvidenceCard} from "../hiring/adapters.ts";
 
 function checked<T>(result:{data:T;error:{message:string;code?:string}|null}):NonNullable<T> {
   if(result.error) throw new TalentError(result.error.code==="23505"?"TALENT_VERSION_CONFLICT":talentErrorFromDb(result.error.message));
@@ -55,15 +56,21 @@ export async function dossier(org:string,runId:string) {
   const run=checked(await db.from("talent05_runs").select("*").eq("organization_id",org).eq("id",uuid(runId)).single());
   const rubricRow=checked(await db.from("talent05_rubrics").select("*").eq("organization_id",org).eq("id",run.rubric_id).single());
   const app=await application(org,run.application_id);
-  const [revisions,documents,interviews,candidate,committee]=await Promise.all([
+  const [revisions,documents,interviews,candidate,committee,simulations,assessmentConsent]=await Promise.all([
     db.from("talent05_revisions").select("*").eq("organization_id",org).eq("run_id",run.id).order("version",{ascending:false}),
     db.from("talent05_documents").select("id,name,mime,byte_size,sha256,client_shareable,created_at,created_by").eq("organization_id",org).eq("application_id",app.id).order("created_at"),
     db.from("talent_interviews").select("*").eq("organization_id",org).eq("application_id",app.id).order("scheduled_at"),
     db.from("talent_candidates").select("id,full_name").eq("organization_id",org).eq("id",app.candidate_id).single(),
     db.from("talent05_committee").select("*").eq("organization_id",org).order("created_at",{ascending:false}).limit(500),
+    db.from("talent_assessments").select("id,organization_id,application_id,author_id,notes").eq("organization_id",org).eq("application_id",app.id),
+    db.from("talent_consent_state").select("granted").eq("organization_id",org).eq("candidate_id",app.candidate_id).eq("purpose","assessments"),
   ]);
   const versions=checked(revisions);
-  return {run,app,rubric:rubricRow.definition as Rubric,revisions:versions,documents:checked(documents),
+  const simulationEvidence:EvidenceCard[]=[];
+  if(checked(assessmentConsent).some(c=>c.granted))for(const row of checked(simulations)){
+    try{simulationEvidence.push(simulationCard({organizationId:org,applicationId:app.id},row));}catch{/* Non-simulation notes and corrupt artifacts are never projected. */}
+  }
+  return {run,app,rubric:rubricRow.definition as Rubric,revisions:versions,simulationEvidence,documents:checked(documents),
     interviews:checked(interviews),candidate:checked(candidate),
     committee:checked(committee).filter(v=>versions.some(r=>r.id===v.revision_id))};
 }

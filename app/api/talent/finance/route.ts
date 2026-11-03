@@ -1,5 +1,6 @@
 import { readFinance, command, bindCustomer, issueInvoice, invoiceAction, fiscal } from '../../../../lib/talent/finance/server';
 import { checkout, changeSubscription } from '../../../../lib/talent/finance/subscriptions';
+import {confirmHire} from '../../../../lib/talent/integration/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 function failure(error: unknown) {
@@ -18,7 +19,8 @@ export async function POST(req: Request) {
   try {
     const body = JSON.parse(raw); const org = body.organization;
     let result: unknown;
-    if (body.operation === 'command') result = await command(org, body.command);
+    if (body.operation === 'hire') result=await confirmHire(org,body.command);
+    else if (body.operation === 'command') result = await command(org, body.command);
     else if (body.operation === 'customer') result = await bindCustomer(org, body.clientId, body.customerId);
     else if (body.operation === 'invoice') result = await issueInvoice(org, body.projectId, body.milestone);
     else if (body.operation === 'invoice_action' && ['finalize', 'void'].includes(body.action)) result = await invoiceAction(org, body.invoiceId, body.action);

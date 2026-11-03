@@ -1,3 +1,4 @@
+import * as adapters from '../lib/talent/hiring/adapters.ts';
 // Actual route -> actual service -> real PostgreSQL (PGlite).
 // Only session resolution and Supabase transport are replaced; RLS and SQL are real.
 import assert from 'node:assert/strict';
@@ -56,7 +57,7 @@ const service=load('lib/talent/assessment/server.ts',{
     if(requestOrg!==org||!core.can(role,permission))throw new core.TalentError('TALENT_FORBIDDEN');
     return {userId:actor,organizationId:org,role,candidateIds:[],flags:[]};
   }},
-  '../core/index.ts':core,'./domain.ts':domain,'./documents.ts':documents,'./calendar.ts':calendar,
+  '../core/index.ts':core,'./domain.ts':domain,'./documents.ts':documents,'./calendar.ts':calendar,'../hiring/adapters.ts':adapters,
 });
 const route=load('app/api/talent/[organizationId]/assessment/route.ts',{
   '../../../../../lib/talent/core/index.ts':core,
