@@ -14,6 +14,7 @@ const GOALS=[
 ] as const;
 type Goal=WelcomeGoal;
 type Saved={completed:boolean;goal:Goal|null};
+export const WELCOME_CARD_HIDDEN_PREFIX='garciloga:welcome:card-hidden:v1:';
 const STEPS=['Bienvenida','Tu objetivo','Primera ruta','Recordatorios y seguridad'] as const;
 const labels={
  es:{tag:'TU GARCILOGA · PRIMEROS PASOS',skip:'Omitir por ahora',step:'Paso',of:'de',welcome:'Tu futuro profesional empieza aquí',welcomeDetail:'Una recomendación basada en tu aprendizaje real, sin estimar avances.',goal:'¿Qué deseas desarrollar?',choose:'Elige un objetivo personal',options:['Desarrollarme en mi puesto actual','Prepararme para una nueva posición','Fortalecer el trabajo de mi equipo'],privacy:'Tu preferencia se guarda únicamente en este dispositivo y no cambia permisos ni asignaciones.',next:'Tu siguiente paso',nextDetail:'Esta recomendación utiliza los datos disponibles de tu cuenta.',notifications:'Tus recordatorios y seguridad',notificationsDetail:'Administra tus avisos en Perfil. Las funciones biométricas y notificaciones de Android se activan solo con tu consentimiento, desde sus propios controles.',notificationsLink:'Preferencias de avisos',before:'Anterior',forward:'Continuar',done:'Terminar',edit:'Configurar mi experiencia',view:'Abrir mi siguiente paso',progress:'Tu camino, paso a paso'},
@@ -30,6 +31,10 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
  const modal=useRef<HTMLDialogElement>(null);
  const [ready,setReady]=useState(false);
  const [completed,setCompleted]=useState(false);
+ // Card visibility is a separate, per-account UI preference: hiding never alters onboarding progress.
+ const hiddenKey=WELCOME_CARD_HIDDEN_PREFIX+userId;
+ const [cardHidden,setCardHidden]=useState(false);
+ const [justHidden,setJustHidden]=useState(false);
  const [open,setOpen]=useState(false);
  const [step,setStep]=useState(0);
  const [goal,setGoal]=useState<Goal|null>(null);
@@ -40,10 +45,11 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
    if(value&&GOALS.some(g=>g.id===value.goal))setGoal(value.goal);
    setCompleted(Boolean(value?.completed));
   }catch{/* Private mode: leave the optional goal unselected. */setCompleted(false);}
+  try{setCardHidden(localStorage.getItem(hiddenKey)==='1');}catch{setCardHidden(false);}
   // The welcome guide no longer takes over the home screen on every visit.
   setOpen(requested);
   setReady(true);
- },[key,requested]);
+ },[key,hiddenKey,requested]);
  useEffect(()=>{
   const dialog=modal.current;
   if(!open||!dialog)return;
@@ -64,20 +70,38 @@ export default function OrbitWelcomeWizard({userId,signals,locale='es'}:{userId:
   window.dispatchEvent(new Event('garciloga:welcome:updated'));
  };
  const complete=()=>{finish();clearGuideQuery();};
+ const hideCard=()=>{
+  try{localStorage.setItem(hiddenKey,'1');}catch{}
+  setCardHidden(true);setJustHidden(true);
+  window.dispatchEvent(new Event('garciloga:welcome:updated'));
+ };
+ const restoreCard=()=>{
+  try{localStorage.removeItem(hiddenKey);}catch{}
+  setCardHidden(false);setJustHidden(false);
+  window.dispatchEvent(new Event('garciloga:welcome:updated'));
+ };
  const recommendation=smartWelcomeDecision({...signals,goal:goal===null?null:goal});
  const suggestion=smartWelcomeCopy(locale,recommendation.reason);
  const choices=GOALS.filter(item=>item.id!=='team'||signals.canViewTeam);
  if(!ready)return null;
  const orientationLabels={
-  es:{title:'Tus primeros pasos',subtitle:'Una guía personalizada para orientar tu progreso y acercarte a tus objetivos profesionales.',action:'Continuar mi avance',step:'Paso',of:'de'},
-  en:{title:'Your first steps',subtitle:'A personal guide to explore your progress and move toward your career goals.',action:'Continue my progress',step:'Step',of:'of'},
-  pt:{title:'Seus primeiros passos',subtitle:'Um guia personalizado para acompanhar seu progresso e chegar aos seus objetivos profissionais.',action:'Continuar meu progresso',step:'Passo',of:'de'},
-  fr:{title:'Vos premiers pas',subtitle:'Un guide personnalisé pour suivre vos progrès et avancer vers vos objectifs professionnels.',action:'Poursuivre ma progression',step:'Étape',of:'sur'},
+  es:{hide:'Ocultar guía',hidden:'Guía oculta. Puedes consultarla cuando quieras desde Ayuda o en «Tu orientación» de tu menú.',undo:'Deshacer',closeNotice:'Cerrar aviso',title:'Tus primeros pasos',subtitle:'Una guía personalizada para orientar tu progreso y acercarte a tus objetivos profesionales.',action:'Continuar mi avance',step:'Paso',of:'de'},
+  en:{hide:'Hide guide',hidden:'Guide hidden. You can open it anytime from Help or “Your orientation” in your menu.',undo:'Undo',closeNotice:'Dismiss notice',title:'Your first steps',subtitle:'A personal guide to explore your progress and move toward your career goals.',action:'Continue my progress',step:'Step',of:'of'},
+  pt:{hide:'Ocultar guia',hidden:'Guia oculto. Você pode consultá-lo quando quiser na Ajuda ou em «Sua orientação» no seu menu.',undo:'Desfazer',closeNotice:'Fechar aviso',title:'Seus primeiros passos',subtitle:'Um guia personalizado para acompanhar seu progresso e chegar aos seus objetivos profissionais.',action:'Continuar meu progresso',step:'Passo',of:'de'},
+  fr:{hide:'Masquer le guide',hidden:'Guide masqué. Vous pouvez le consulter à tout moment depuis l’Aide ou « Votre orientation » dans votre menu.',undo:'Annuler',closeNotice:'Fermer l’avis',title:'Vos premiers pas',subtitle:'Un guide personnalisé pour suivre vos progrès et avancer vers vos objectifs professionnels.',action:'Poursuivre ma progression',step:'Étape',of:'sur'},
  } as const;
  const copy=orientationLabels[locale]??orientationLabels.es;
  return <>
-  {!completed&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">
+  {justHidden&&<div className={styles.welcomeHiddenNotice} role="status" data-welcome-card="hidden-notice">
+   <span>{copy.hidden}</span>
+   <button type="button" onClick={restoreCard}>{copy.undo}</button>
+   <button type="button" className={styles.welcomeNoticeClose} aria-label={copy.closeNotice} onClick={()=>setJustHidden(false)}>×</button>
+  </div>}
+  {!completed&&!cardHidden&&<section className={styles.welcomeCard} aria-label={copy.title} data-welcome-card="pending">
    <div className={styles.welcomeHero}>
+    <button type="button" className={styles.welcomeClose} onClick={hideCard} aria-label={copy.hide} title={copy.hide} data-welcome-card-hide>
+     <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/></svg>
+    </button>
     <div className={styles.welcomeCopy}><h2>{copy.title}</h2><p>{copy.subtitle}</p></div>
     <svg className={styles.welcomeLandscape} viewBox="0 0 360 250" fill="none" aria-hidden="true" focusable="false">
       <path d="M0 208Q58 158 125 181Q172 95 243 119Q292 45 360 98V250H0Z" fill="#a3cfae"/>

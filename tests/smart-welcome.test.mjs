@@ -102,7 +102,7 @@ test('approved mobile mockup has a four-step welcome card that disappears when c
  const cardStyle=src('app/components/orbit-welcome-wizard.module.css');
  const menu=src('app/components/onboarding-navigation.tsx');
  const menuStyle=src('app/mobile-orientation-fix-20261102.css');
- assert.match(wizard,/!completed&&<section className=\{styles\.welcomeCard\}/);
+ assert.match(wizard,/!completed&&!cardHidden&&<section className=\{styles\.welcomeCard\}/);
  assert.match(wizard,/Tus primeros pasos/);
  assert.match(wizard,/className=\{styles\.welcomeLandscape\}/);
  assert.match(wizard,/STEPS\.map\(\(item,i\)/);

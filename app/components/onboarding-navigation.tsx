@@ -24,6 +24,7 @@ export default function OnboardingNavigation({userId}:{userId?:string}){
   {welcomePending&&<Link prefetch={false} href="/inicio?vista=alumno&guia=bienvenida" className="gx-onboarding-menu-pending">
    <LineIcon kind="task" size={20}/><span>Completar bienvenida</span><small className="gx-onboarding-pending-pill">Pendiente</small>
   </Link>}
+  {!welcomePending&&<Link prefetch={false} href="/inicio?vista=alumno&guia=bienvenida" data-welcome-guide-link><LineIcon kind="task" size={20}/><span>Ver guía de bienvenida</span></Link>}
   <Link prefetch={false} href="/primeros-pasos"><LineIcon kind="route" size={20}/><span>Mi recorrido inicial</span></Link>
   <Link prefetch={false} href="/mi-diagnostico"><LineIcon kind="map" size={20}/><span>Mi punto de partida</span></Link>
  </section>;
