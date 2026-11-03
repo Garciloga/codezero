@@ -30,6 +30,12 @@ export async function POST(req:Request){
  if(!request.data||!['approved','in_progress','shortlist_ready','completed'].includes(request.data.status))
   return err('TALENT_QUOTE_NOT_ACCEPTED',409);
  const row=request.data;
+ if(!['plan','approve'].includes(action)){
+  const agreement=await admin.from('talent_employer_service_agreements')
+   .select('status,version').eq('request_id',requestId).order('version',{ascending:false}).limit(1);
+  if(agreement.error)return err('TALENT_AGREEMENT_UNAVAILABLE',503);
+  if(agreement.data?.[0]?.status!=='accepted')return err('TALENT_AGREEMENT_ACCEPTANCE_REQUIRED',409);
+ }
  const back=(result:string)=>{
   const url=new URL('/admin/crm/talent/operaciones',req.url);
   url.searchParams.set('case',requestId);url.searchParams.set('result',result);
