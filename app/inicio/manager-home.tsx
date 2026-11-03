@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import DashboardPurpose from '../components/dashboard-purpose';
 import LocalizedContent from '../components/localization/server';
 import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {
@@ -70,7 +69,6 @@ export default function ManagerHome({data,evidence,management,unavailable=false,
         </div>
       </section>
 
-      <DashboardPurpose audience="manager"/>
       {management}
       {evidence}
       <section className="inicio-card" aria-labelledby="semaforo-title">

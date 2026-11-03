@@ -45,3 +45,4 @@ test("theme, bottom safe area and mobile support clearance remain present",()=>{
   assert.match(css,/data-mobile-keyboard="true"/);
   assert.match(css,/g26-mobile-bottom-nav a\[aria-current="page"\]/);
 });
+

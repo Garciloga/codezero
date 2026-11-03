@@ -1,3 +1,4 @@
+import PlatformValue from '../components/platform-value';
 import ProductOverview from "../components/product-overview";
 import Link from 'next/link';
 import PublicHeader from '../components/public-header';
@@ -40,6 +41,7 @@ export default async function About(){
     <article className="card"><h3>Empresas que necesitan visibilidad del talento</h3><p>Si diriges personas, lideras un equipo o gestionas aprendizaje, consulta competencias, entregables y avances dentro de los permisos autorizados. Identifica necesidades de capacitación sin confundir la práctica con resultados laborales.</p><Link href="/companies">Conoce Garciloga para empresas</Link></article>
   </div>
 </section>
+<PlatformValue/>
 <section className="about-mission" aria-labelledby="about-mission"><h2 id="about-mission" className="public-eyebrow">Nuestra misión</h2>
  <p className="about-statement">Impulsar el crecimiento profesional de las personas mediante una formación práctica, accesible y enfocada en el mundo laboral real.</p>
  <div className="about-columns"><p>En Garciloga ayudamos a desarrollar conocimientos, habilidades y competencias para desempeñarse con confianza en distintos puestos de trabajo, desde los primeros pasos profesionales hasta posiciones de liderazgo y dirección.</p>
@@ -69,5 +71,6 @@ export default async function About(){
  <section className="public-close"><h2>Explora la formación por puesto y elige por dónde empezar.</h2><Link className="btn accent" href="/programas">Ver la formación por puesto</Link></section>
  <ProductOverview/></main></LocalizedContent><PublicFooter/></div>;
 }
+
 
 

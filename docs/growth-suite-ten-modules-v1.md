@@ -1,5 +1,7 @@
 # Suite de desarrollo integral · 10 módulos · V1 de integración segura
 
+> Actualización de contexto · 2 de noviembre de 2026: este documento registra varias fases. La tabla V1 siguiente no reemplaza el catálogo ejecutable lib/growth-suite/catalog.ts ni las ampliaciones descritas más adelante. El estado de cada acceso se calcula con el contexto real de cuenta y organización. Consultar [inventario actual](platform/PLATFORM_OVERVIEW_20261102.md).
+
 ## Alcance real
 Se prioriza **reutilizar** los sistemas empresariales y profesionales ya presentes. La vista `/suite-desarrollo` integra diez accesos con comprobaciones de organización y rol, en cuatro idiomas y con indicación explícita cuando el sistema está deshabilitado. No declara completadas prestaciones que todavía no existen.
 
@@ -186,3 +188,4 @@ Estas puertas son necesarias para considerar los **diez módulos terminados y li
 - Privilegios en QA: `authenticated` no ejecuta la función, `anon` no la ejecuta y `service_role` sí. El asesor de seguridad no arrojó nuevos hallazgos relacionados con la función o `suite_training_campaigns`; se mantienen avisos históricos de otras áreas.
 - La regresión de fuente se agregó a `tests/growth-suite-project-campaign-trace.test.mjs`. La validación SQL en QA fue positiva; no afirmar que este cambio pasó por `node --test`, `npm run typecheck`, `npm run build` ni E2E hasta ejecutar cada uno en el nuevo SHA.
 - **Puertas aún abiertas:** compilación del nuevo SHA, cron real con cuentas de QA y consentimientos/revocaciones, pruebas autenticadas de los diez módulos, y confirmación de notificaciones. La bandera avanzada y el despacho de email siguen apagados. PR #382 permanece DRAFT, sin fusión ni despliegue productivo.
+

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import DashboardPurpose from '../components/dashboard-purpose';
 import LocalizedContent from '../components/localization/server';
 import EnterpriseHomePersonalizer from '../components/enterprise-home-personalizer';
 import {progressByGroup, returnSummary} from '../../lib/home-dashboard';
@@ -78,7 +77,6 @@ export default function CompanyHome({data,evidence,management,unavailable=false,
         <div className="inicio-kpi accent"><span className="inicio-kpi-label">Participación</span><span className="inicio-kpi-value">{report.peopleWithAssignments}/{data.people.length}</span><span className="inicio-kpi-note">con formación asignada</span></div>
       </div>
 
-      <DashboardPurpose audience="company"/>
       {management}
       {evidence}
       <div className="inicio-row">
