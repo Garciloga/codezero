@@ -45,7 +45,7 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
   const [error,setError] = useState<string|null>(null);
   const [history,setHistory] = useState<PositionChronology|null>(null);
   const [complementary,setComplementary] = useState<(ComplementaryPersonalChronology & {legacyAttemptFound:boolean})|null>(null);
-  const [panel,setPanel] = useState<'complete'|'months'|'graph'>('complete');
+  const [panel,setPanel] = useState<'complete'|'months'|'graph'|'specialistGraph'>('complete');
 
   useEffect(()=>{
     const id = storedId();
@@ -167,10 +167,12 @@ export default function PositionQaPlayer({positions}:{positions:readonly Positio
       <div role="group" aria-label="Modo de historial" className={styles.choices}>
         <button type="button" onClick={()=>setPanel('complete')} aria-pressed={panel==='complete'}>Recorrido completo · 72</button>
         <button type="button" onClick={()=>setPanel('months')} aria-pressed={panel==='months'}>Solo especialidad · 36</button>
-        <button type="button" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal de especialidad</button>
+        <button type="button" onClick={()=>setPanel('graph')} aria-pressed={panel==='graph'}>Árbol causal conjunto · 72</button>
+        <button type="button" onClick={()=>setPanel('specialistGraph')} aria-pressed={panel==='specialistGraph'}>Solo árbol del puesto</button>
       </div>
       {panel==='complete' ? (complementary?<PositionComplementaryPanel data={complementary}/>:<p aria-busy="true">Reconstruyendo las dos trayectorias…</p>)
         : panel==='months' ? (history?<PositionChronologyPanel history={history}/>:<p aria-busy="true">Reconstruyendo historial…</p>)
+        : panel==='graph' ? <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API} graphView="complementary"/>
         : <CausalGraphView attemptId={current.attemptId} revision={current.revision} apiPath={API}/>}
     </section>
   </>;
