@@ -70,6 +70,13 @@ export async function POST(req:Request){
   const p=text('purpose');if(p!=='all'&&!PURPOSES.includes(p as Purpose))return back('invalid');
   const r=await admin.from('talent_network_candidates').update({consents:withdrawConsent(c.consents,p as Purpose|'all')}).eq('id',cid);if(r.error)return back('failed');
   if(p==='all'||p==='contact')await admin.from('talent_network_outreach_tasks').update({status:'cancelled'}).eq('candidate_id',cid).eq('status','pending');
+  if(p==='all'||p==='talent_pool'){
+   const close=await admin.from('talent_employer_candidate_links').update({
+    consent_status:'revoked',revoked_at:new Date().toISOString(),published_at:null,
+    changed_by:actor,updated_at:new Date().toISOString()
+   }).eq('candidate_id',cid).eq('consent_status','accepted');
+   if(close.error)return back('failed');
+  }
   await audit('consent_withdrawn',cid,{purpose:p});return back('saved');
  }
  if(action==='suppress'){
@@ -77,7 +84,13 @@ export async function POST(req:Request){
   if(hashes.length)await admin.from('talent_network_suppression').upsert(hashes);
   await admin.from('talent_network_outreach_tasks').update({status:'cancelled'}).eq('candidate_id',cid).eq('status','pending');
   const r=await admin.from('talent_network_candidates').update({status:'suppressed',display_name:'Suprimido',skills:[],consents:withdrawConsent(c.consents,'all'),invitation_token_hash:null}).eq('id',cid);
-  if(r.error)return back('failed');await audit('suppressed',cid);return back('saved');
+  if(r.error)return back('failed');
+  const revokeLinks=await admin.from('talent_employer_candidate_links').update({
+   consent_status:'revoked',revoked_at:new Date().toISOString(),published_at:null,
+   changed_by:actor,updated_at:new Date().toISOString()
+  }).eq('candidate_id',cid).eq('consent_status','accepted');
+  if(revokeLinks.error)return back('failed');
+  await audit('suppressed',cid);return back('saved');
  }
  if(action==='invite'){
   try {
