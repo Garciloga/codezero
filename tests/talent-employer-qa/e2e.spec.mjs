@@ -74,8 +74,8 @@ test('empresa normal solicita, dueño cotiza, outsider no accede',async({browser
   await admin.goto('/admin/crm/talent');
   const evidenceCard=admin.getByText(requestId,{exact:true}).locator('xpath=ancestor::article');
   const evidenceForm=evidenceCard.locator('form[action="/api/admin/crm/talent/evidence"]').first();
-  await evidenceForm.locator('select[name="kind"]').selectOption('interview');
-  await evidenceForm.locator('select[name="source"]').selectOption('manual');
+  await expect(evidenceForm.locator('input[name="kind"]')).toHaveValue('interview');
+  await expect(evidenceForm.locator('input[name="source"]')).toHaveValue('manual');
   await evidenceForm.locator('input[name="title"]').fill('Entrevista estructurada QA');
   await evidenceForm.locator('textarea[name="summary"]').fill('Observación humana QA: respuestas justificadas con evidencia verificable.');
   await evidenceForm.getByRole('button',{name:'Registrar evidencia privada'}).click();
