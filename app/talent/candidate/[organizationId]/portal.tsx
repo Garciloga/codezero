@@ -126,7 +126,7 @@ export default function CandidatePortal({
             Gestiona tu perfil privado, tus consentimientos y las invitaciones a procesos especializados. No somos una bolsa de trabajo.
           </p>
         </div>
-        <a href="/inicio">Volver a Garciloga ↗</a><a href="/talent/participar">Mis permisos en el directorio Talent</a>
+        <a href="/inicio">Volver a Garciloga ↗</a>
       </header>
       {data.developmentEnabled&&<a href={`/talent/desarrollo?organization_id=${organizationId}`}>Abrir incorporación y Academia</a>}
       {retry.current&&!busy&&<button onClick={()=>{const pending=retry.current;if(pending)void run(pending.operation,pending.payload,pending.file);}}>Reintentar última acción</button>}
@@ -135,23 +135,9 @@ export default function CandidatePortal({
       </p>
       {!profile ? (
         <section className={styles.card}>
-          <h2>Activa tu perfil privado de talento</h2>
-          <p>
-            Tu cuenta está confirmada. Tu perfil y tus documentos serán
-            privados. Participar es opcional. Cada invitación requerirá autorización específica antes de compartir tu identidad, evaluaciones o documentos con una empresa.
-          </p>
-          <form onSubmit={(e) => void submit(e, "enroll")}>
-            <label>
-              Nombre profesional
-              <input
-                name="full_name"
-                required
-                maxLength={160}
-                autoComplete="name"
-              />
-            </label>
-            <button disabled={busy}>Activar mi perfil</button>
-          </form>
+          <h2>Acceso por invitación de Garciloga</h2>
+          <p>Este espacio se habilita para personas que Garciloga contactó e invitó a un proceso privado de headhunting. Aquí no hay registro abierto de candidatos ni bolsa de trabajo.</p>
+          <p>Si recibiste una invitación, ábrela para decidir si autorizas el tratamiento y la presentación de tus datos a la empresa correspondiente.</p>
           <a href="/privacy">Aviso de privacidad</a>
         </section>
       ) : (
@@ -191,7 +177,7 @@ export default function CandidatePortal({
               <div className={styles.grid}>
                 {data.applications.length === 0 && (
                   <Empty>
-                    No participas en ningún proceso activo. Garciloga solo podrá considerarte para oportunidades privadas según los permisos que otorgues.
+                    No participas en ningún proceso activo. Garciloga gestiona las invitaciones a procesos privados; tú decides si participar.
                   </Empty>
                 )}
                 {[...data.applications]
@@ -556,7 +542,6 @@ export default function CandidatePortal({
                   <h4>Consentimientos de contratación</h4>
                   {[
                     ["processing", "Tratamiento para contratación"],
-                    ["talent_pool", "Autorizar consideración en búsquedas privadas de talento"],
                     ["assessments", "Evaluaciones"],
                     ["marketing", "Marketing"],
                   ].map(([purpose, label]) => (
