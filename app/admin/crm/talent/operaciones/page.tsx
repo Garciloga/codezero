@@ -23,7 +23,13 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   .order('created_at',{ascending:false}).limit(200);
  if(requests.error)throw Error('TALENT_OPERATIONS_UNAVAILABLE');
  const selected=isUuid(caseId)?requests.data?.find(r=>r.id===caseId):null;
- const [links,people,activities,feedback,offers,hires,events]=selected?await Promise.all([
+ if(!selected)return <main className="wrap" style={{maxWidth:1350}}>
+  <header><p><Link href="/admin/crm/talent">CRM Talent</Link></p><h1>Mesa de operaciones · Headhunting 360°</h1><p>Elige un encargo para administrar candidatos, actividades, ofertas y contrataciones.</p></header>
+  <section className="card"><h2>Encargos</h2>{requests.data?.length?requests.data.map(r=><p key={r.id}>
+   <Link href={'/admin/crm/talent/operaciones?case='+r.id}>{r.position_title} · {statusLabel[r.status]??r.status}</Link>
+  </p>):<p>Aún no hay encargos empresariales.</p>}</section>
+ </main>;
+ const [links,people,activities,feedback,offers,hires,events]=await Promise.all([
   admin.from('talent_employer_candidate_links').select('id,candidate_id,consent_status,pipeline_stage,published_at').eq('request_id',selected.id).limit(500),
   admin.from('talent_network_candidates').select('id,display_name,skills,status').limit(2000),
   admin.from('talent_employer_case_activities').select('id,link_id,kind,status,summary,private_details,next_step,due_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
@@ -31,7 +37,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hires').select('id,link_id,offer_id,start_date,guarantee_end_at,status,hired_at').eq('request_id',selected.id).order('hired_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200)
- ]):Array.from({length:7},()=>({data:[],error:null}));
+ ]);
  if([links,people,activities,feedback,offers,hires,events].some(x=>x.error))throw Error('TALENT_OPERATIONS_UNAVAILABLE');
  const names=new Map((people.data??[]).map(p=>[p.id,p.display_name]));
  const byLink=new Map((links.data??[]).map(l=>[l.id,names.get(l.candidate_id)??'Persona privada']));
