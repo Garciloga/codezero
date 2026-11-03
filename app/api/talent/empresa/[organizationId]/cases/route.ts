@@ -41,7 +41,7 @@ export async function GET(req:Request,{params}:Context){
    ctx.admin.from('talent_employer_hires').select('id,link_id,start_date,guarantee_end_at,status,hired_at')
     .eq('request_id',requestId).order('hired_at',{ascending:false}).limit(50),
    ctx.admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,created_at')
-    .eq('request_id',requestId).in('kind',['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure']).order('created_at',{ascending:false}).limit(100),
+    .eq('request_id',requestId).eq('visible_to_employer',true).in('kind',['onboarding','checkin','feedback','replacement_requested','replacement_started','replacement_completed','closure']).order('created_at',{ascending:false}).limit(100),
    ctx.admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at')
     .eq('request_id',requestId).order('created_at',{ascending:false}).limit(100),
    ctx.admin.from('talent_employer_service_invoices').select('id,milestone_id,mode,state,amount_cents,currency,tax_cents,total_cents,refunded_cents,sent_at')
@@ -134,7 +134,7 @@ export async function POST(req:Request,{params}:Context){
   if(!['onboarding','active','exited','replacement_requested','replacement_started'].includes(hire.data.status))
    return fail('TALENT_INVALID_TRANSITION',409);
   const result=await ctx.admin.from('talent_employer_hire_events').insert({
-   request_id:requestId,hire_id:hireId,kind:'feedback',summary:r.note.trim(),actor_id:ctx.user.id
+   request_id:requestId,hire_id:hireId,kind:'feedback',summary:r.note.trim(),actor_id:ctx.user.id,visible_to_employer:true
   }).select('id').single();
   if(result.error)return fail('TALENT_UNAVAILABLE',503);
   return Response.json({id:result.data.id,recorded:true});
