@@ -63,7 +63,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <h1>CRM comercial</h1>
     <p className="crm-sub">Prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>
    <nav className="crm-links" aria-label="Accesos relacionados">
-    <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
+    <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
     {isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}
     {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link>}
    </nav>

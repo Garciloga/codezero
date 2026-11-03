@@ -59,3 +59,10 @@ export function previewSearchPricing(raw?:string): readonly SearchTier[] {
     return {key:r.key,rate:r.rate,minimumCents:r.minimumCents};
   });
 }
+
+/** CRM-03 capture payload: prospect fields plus consent evidence, no free text. */
+export function leadCapture(lead:Lead, now=new Date()) {
+  return {channel:'talent_commercial',origin:`/talent?lang=${lead.locale}`,company:lead.company,name:lead.name,email:lead.email,
+    phone:null,product:lead.service,detail:{intent:lead.intent,role:lead.role||null,locale:lead.locale,consent:CONSENT_VERSION,
+      consent_at:now.toISOString(),marketing:lead.marketing}};
+}

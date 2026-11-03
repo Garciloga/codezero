@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {formToken,validFormToken,handleIntake} from '../lib/talent/commercial/intake.ts';
-import {parseLead,commercialPreviewEnabled,CONSENT_VERSION,previewSearchPricing,crmLeadArgs,localeOf} from '../lib/talent/commercial/policy.ts';
+import {parseLead,commercialPreviewEnabled,CONSENT_VERSION,previewSearchPricing,crmLeadArgs,leadCapture,localeOf} from '../lib/talent/commercial/policy.ts';
 import {commercialDb,ACTOR} from './fixtures/talent-commercial-db.mjs';
+import {captureArgs} from '../lib/crm-leads.ts';
 const secret='qa-only-'.repeat(8),now=Date.UTC(2026,10,3,10,10);
 const env={TALENT_ENABLED:'1',TALENT_COMMERCIAL_PREVIEW:'1',NODE_ENV:'test',TALENT_COMMERCIAL_FORM_SECRET:secret,TALENT_COMMERCIAL_CRM_ACTOR_ID:ACTOR,GARCILOGA_OPERATIONS_ENABLED:'1',TALENT_COMMERCIAL_INTAKE_APPROVED:'1',TALENT_COMMERCIAL_ORIGIN:'http://qa.local'};
 function form(overrides={}){return new URLSearchParams({company:'Empresa QA',name:'Contacto Sintético',email:'qa@example.test',role:'Customer Success',intent:'vacancy',service:'assessment',locale:'es',consent:'yes',consentVersion:CONSENT_VERSION,token:formToken(secret,now-3000),...overrides});}
@@ -68,12 +69,14 @@ test('actual CSS palette meets AA text contrast across gradient and translucent 
 test('HTTP → real disposable CRM SQL: lead, contact, consent, no duplicate parallel submission',async()=>{
   const qa=await commercialDb();
   try{
-    const deps={env,now:()=>now,consume:qa.consume,save:lead=>qa.save(crmLeadArgs(lead,ACTOR,new Date(now)))};
+    const deps={env,now:()=>now,consume:qa.consume,save:(lead,key)=>qa.capture(captureArgs(ACTOR,key,leadCapture(lead,new Date(now))))};
     const body=form(),results=await Promise.all([handleIntake(req(body),deps),handleIntake(req(body),deps)]);
-    assert.deepEqual(results.map(r=>r.status).sort(),[201,409]);
-    const {rows}=await qa.db.query('select a.stage,a.source,a.organization_id,a.owner_id,a.next_step,c.email from crm_accounts a join crm_contacts c on c.account_id=a.id');
-    assert.equal(rows.length,1);assert.equal(rows[0].stage,'lead');assert.equal(rows[0].source,'web');assert.equal(rows[0].organization_id,null);assert.equal(rows[0].owner_id,ACTOR);assert.equal(rows[0].email,'qa@example.test');assert.equal(JSON.parse(rows[0].next_step).c,CONSENT_VERSION);
-    assert.equal((await qa.db.query('select count(*)::int as n from crm_activities')).rows[0].n,1);
+    // A technical retry of the same signed submission is idempotent: both succeed, one prospect.
+    assert.deepEqual(results.map(r=>r.status).sort(),[201,201]);
+    const {rows}=await qa.db.query('select a.stage,a.source,a.organization_id,a.owner_id,c.email from crm_accounts a join crm_contacts c on c.account_id=a.id');
+    assert.equal(rows.length,1);assert.equal(rows[0].stage,'lead');assert.equal(rows[0].source,'web');assert.equal(rows[0].organization_id,null);assert.equal(rows[0].owner_id,ACTOR);assert.equal(rows[0].email,'qa@example.test');
+    const intake=(await qa.db.query('select detail,repeat_count from crm_lead_intakes')).rows;assert.equal(intake.length,1);assert.equal(intake[0].detail.consent,CONSENT_VERSION);assert.equal(intake[0].repeat_count,1);
+    assert.equal((await qa.db.query("select count(*)::int as n from crm_activities where kind='created'")).rows[0].n,1);
     await qa.db.exec('reset role;set role anon');await assert.rejects(qa.db.query('select * from crm_contacts'),/permission denied/);
   }finally{await qa.db.close();}
 });

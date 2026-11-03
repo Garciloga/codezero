@@ -19,7 +19,8 @@ export function validFormToken(token:string, secret:string, now=Date.now()) {
 export interface IntakeDependencies {
   env:Record<string,string|undefined>;
   consume:(bucket:string,limit:number,seconds:number)=>Promise<boolean>;
-  save:(lead:Lead)=>Promise<void>;
+  /** Idempotent by dedupeKey: a technical retry returns the original intake. */
+  save:(lead:Lead,dedupeKey:string)=>Promise<unknown>;
   now?:()=>number;
 }
 /** Dependencies allow the exact HTTP handler to be exercised against disposable QA DB. */
@@ -45,9 +46,9 @@ export async function handleIntake(req:Request, deps:IntakeDependencies):Promise
     // Global cap prevents email rotation abuse; email bucket contains no raw PII.
     if(!await deps.consume('talent-commercial:global',100,3600) ||
       !await deps.consume('talent-commercial:email:'+hash(lead.email),3,3600))return reply(429,'rate');
-    // Atomic distributed one-use claim BEFORE save prevents parallel duplicate creates.
-    if(!await deps.consume('talent-commercial:token:'+hash(token),1,3600))return reply(409,'expired');
-    await deps.save(lead);
+    // One signed token = one intake. The CRM RPC serializes on this key, so a
+    // replayed or parallel retry returns the original prospect instead of a copy.
+    await deps.save(lead,'talent_commercial:'+hash(token).slice(0,64));
     return reply(201,'saved');
   }catch{return reply(503,'unavailable');}
 }

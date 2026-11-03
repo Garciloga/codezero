@@ -17,6 +17,7 @@ const api=http.createServer(async(req,res)=>{
     if(req.url==='/rest/v1/rpc/consume_api_rate_limit'){
       const allowed=await qa.consume(args.p_bucket_key,args.p_limit,args.p_window_seconds);data={allowed};
     }else if(req.url==='/rest/v1/rpc/crm_create_account')data=await qa.save(args);
+    else if(req.url==='/rest/v1/rpc/crm_capture_lead')data=await qa.capture(args);
     else {res.writeHead(404);res.end('{}');return;}
     res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify(data));
   }catch{res.writeHead(503,{'content-type':'application/json'});res.end('{"error":"QA_RPC_FAILED"}');}
@@ -61,9 +62,9 @@ try{
       if(width===360||width===1440)await page.screenshot({path:`${output}/${locale}-${width}.png`,fullPage:true});
       results.push({locale,width,status:'PASS',axe:axePath?'PASS':'BLOCKED: set AXE_PATH'});console.log(`PASS ${locale} ${width}`);
     }
-    await page.goto(`${base}/talent/services/assessment?lang=${locale}&intent=vacancy`);
-    assert.equal(await page.locator('select[name=service]').inputValue(),'assessment');
-    assert.equal(await page.locator('select[name=intent]').inputValue(),'vacancy');
+    // Public form on the Talent landing (service pages are now served by the workspace shell).
+    await page.goto(`${base}/talent?lang=${locale}`);
+    await page.locator('select[name=intent]').selectOption('vacancy');await page.locator('select[name=service]').selectOption('assessment');
     await page.locator('input[name=company]').fill('Talent QA '+locale);await page.locator('input[name=name]').fill('Synthetic QA');
     await page.locator('input[name=email]').fill(`browser-${locale}@example.test`);await page.locator('input[name=role]').fill('Customer Success');
     await page.locator('input[name=consent]').check();
@@ -72,15 +73,18 @@ try{
     await page.getByRole('button',{name:c.submit,exact:true}).click();const submitted=await responsePromise;
     assert.equal(submitted.status(),201,await submitted.text());await page.getByText(c.saved,{exact:true}).waitFor();console.log(`PASS CRM ${locale}`);
   }
-  for(const s of ['search','assessment','intelligence','development','advisory','success','employer-brand'])assert.equal((await page.request.get(base+'/talent/services/'+s)).status(),200);
+  console.log('PASS public form → CRM → notifications for 4 locales');
   const published=JSON.parse(readFileSync('lib/position-curricula/published.json'));
   for(const role of published)assert.equal((await page.request.get(base+'/talent/roles/'+role.key+'?lang=fr')).status(),200);
   assert.equal((await page.request.get(base+'/talent/services/unknown')).status(),404);
   assert.equal((await page.request.get(base+'/talent/roles/private-candidate-id')).status(),404);
   await page.goto(base+'/talent?lang=unknown');assert.equal(await page.locator('[data-talent-commercial]').getAttribute('lang'),'es');
   await page.emulateMedia({reducedMotion:'reduce'});await page.keyboard.press('Tab');
-  const {rows}=await qa.db.query('select a.next_step,c.email from crm_accounts a join crm_contacts c on c.account_id=a.id');
-  assert.equal(rows.length,4);assert.ok(rows.every(r=>r.email.endsWith('@example.test')&&JSON.parse(r.next_step).m===false));
+  const {rows}=await qa.db.query('select i.detail,i.product,c.email from crm_lead_intakes i join crm_contacts c on c.account_id=i.account_id');
+  assert.equal(rows.length,4);assert.ok(rows.every(r=>r.email.endsWith('@example.test')&&r.detail.marketing===false&&r.product==='assessment'));
+  // CRM-03: every public submission notified each active owner/admin exactly once, with a deep link.
+  const notices=(await qa.db.query("select count(*)::int n,bool_and(href like '/admin/crm/solicitudes?id=%') linked from user_inbox_notifications where dedupe_key like 'crm-lead:%'")).rows[0];
+  assert.deepEqual(notices,{n:8,linked:true});console.log('PASS CRM-03 owner notifications 8/8');
   if(process.env.LIGHTHOUSE_CLI){
     const lighthouse=spawn(process.execPath,[process.env.LIGHTHOUSE_CLI,base+'/talent?lang=es','--only-categories=accessibility','--chrome-flags=--headless --no-sandbox --disable-dev-shm-usage','--output=json',`--output-path=${output}/lighthouse.json`,'--quiet'],{env:{...process.env,CHROME_PATH:process.env.CHROMIUM_PATH??'/usr/bin/chromium'},stdio:['ignore','pipe','pipe']});
     let diagnostic='';lighthouse.stderr.on('data',d=>diagnostic+=d);
