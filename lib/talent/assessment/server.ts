@@ -77,8 +77,8 @@ export async function saveReview(org:string,runId:string,expectedVersion:number,
 export async function committeeVote(org:string,revisionId:string,recommendation:string,rationale:string) {
   const {ctx,db}=await assessmentContext(org,true);
   if(!["advance","hold","request_evidence","decline"].includes(recommendation) || !text(rationale,4000).trim()) invalid();
-  checked(await db.from("talent05_committee").insert({organization_id:org,revision_id:uuid(revisionId),
-    recommendation,rationale,created_by:ctx.userId}).select("id").single());
+  return checked(await db.from("talent05_committee").insert({organization_id:org,revision_id:uuid(revisionId),
+    recommendation,rationale,created_by:ctx.userId}).select("id").single()).id as string;
 }
 export async function schedule(org:string,appId:string,date:string,duration:number) {
   const {ctx,db}=await assessmentContext(org,true);

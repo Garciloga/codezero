@@ -1,0 +1,104 @@
+{
+  "sourceSha": "cec679f42def7e150c241aaba5b1140dc77f8759",
+  "sourcePath": "docs/talent/simulations/evidence/support-prudent-v1.json",
+  "simulation": {
+    "schema": 1,
+    "id": "00000000-0000-4000-8000-000000000006",
+    "case": "customer_support",
+    "mode": "individual",
+    "version": 1,
+    "attempt": {
+      "attemptId": "00000000-0000-4000-8000-000000000006",
+      "role": "employee",
+      "experience": "practiced",
+      "runs": [
+        {
+          "chapterKey": "talent-customer_support-1",
+          "scenarioId": "talent-customer_support-1-f39f72b3",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-0",
+              "node": "brief",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-1",
+              "node": "followup",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-customer_support-2",
+          "scenarioId": "talent-customer_support-2-4476e7a2",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-2",
+              "node": "brief",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-3",
+              "node": "followup",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        },
+        {
+          "chapterKey": "talent-customer_support-3",
+          "scenarioId": "talent-customer_support-3-7f587255",
+          "version": 1,
+          "commands": [
+            {
+              "requestId": "step-4",
+              "node": "brief",
+              "choice": "verify",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            },
+            {
+              "requestId": "step-5",
+              "node": "followup",
+              "choice": "coordinate",
+              "reason": "Verifico el impacto y documento límites y responsables.",
+              "confidence": 60,
+              "assistance": "independent"
+            }
+          ]
+        }
+      ],
+      "comparisonAuthorized": false
+    }
+  },
+  "review": {
+    "reviewerId": "staff-a",
+    "rationale": "Revisé evidencias y explicaciones de cada decisión.",
+    "adjustments": {
+      "judgment": {
+        "score": 80,
+        "reason": "El candidato documentó un límite pertinente en su justificación."
+      }
+    }
+  },
+  "fingerprints": [
+    "9fd9bbf9",
+    "a3fdae75",
+    "db6d13e3"
+  ],
+  "rubric": "talent-simulation-rubric-1"
+}
