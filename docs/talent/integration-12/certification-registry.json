@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "epic": 441,
   "asOf": "2026-11-03",
-  "branch": "review/garciloga-talent-12",
+  "branch": "main",
   "foundationSha": "7cded714d9df9e1c1fc1682ddff297ede9ee14ae",
-  "integrationReadiness": "BLOCKED",
-  "productionReadiness": "BLOCKED",
+  "integrationReadiness": "DEPLOYED",
+  "productionReadiness": "DEPLOYED_OWNER_AUTHORIZED_E2E_ADVISORY",
   "certified": false,
   "modules": [
     {
@@ -65,7 +65,9 @@
       "flags": [
         "TALENT_ENABLED",
         "talent.core"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "02",
@@ -105,7 +107,9 @@
       "flags": [
         "talent.pipeline",
         "TALENT_OPERATIONS_SCHEMA_APPROVED"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "03",
@@ -133,7 +137,9 @@
         "TALENT_NETWORK_ENABLED",
         "talent.network",
         "talent.integration"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "04",
@@ -173,7 +179,9 @@
       "flags": [
         "talent.candidate_portal",
         "talent.integration"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "05",
@@ -212,7 +220,9 @@
       },
       "flags": [
         "talent.assessments"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "06",
@@ -252,7 +262,9 @@
         "talent.assessments",
         "TALENT_SIMULATIONS_ENABLED",
         "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "07",
@@ -302,7 +314,9 @@
         "talent.offers",
         "TALENT_HIRING_ENABLED",
         "talent.integration"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "08",
@@ -342,7 +356,9 @@
       "flags": [
         "talent.billing",
         "talent.integration"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "09",
@@ -379,7 +395,9 @@
       "flags": [
         "talent.intelligence",
         "TALENT_INTELLIGENCE_ENABLED"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "10",
@@ -407,7 +425,9 @@
       "flags": [
         "talent.outcomes",
         "TALENT_POSTHIRE_ENABLED"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     },
     {
       "front": "11",
@@ -447,7 +467,9 @@
       "flags": [
         "TALENT_COMMERCIAL_PREVIEW",
         "TALENT_COMMERCIAL_INTAKE_APPROVED"
-      ]
+      ],
+      "productionEnabled": true,
+      "productionAccess": "Existing role, tenant flags and consent remain required; paid tenant access activates only after verified payment. Global sourcing remains platform-staff-only."
     }
   ],
   "capabilities": [
@@ -578,6 +600,10 @@
         30
       ],
       "moduleFlags": {
+        "11": [
+          "TALENT_COMMERCIAL_PREVIEW",
+          "TALENT_COMMERCIAL_INTAKE_APPROVED"
+        ],
         "02": [
           "talent.pipeline",
           "TALENT_OPERATIONS_SCHEMA_APPROVED"
@@ -585,10 +611,6 @@
         "09": [
           "talent.intelligence",
           "TALENT_INTELLIGENCE_ENABLED"
-        ],
-        "11": [
-          "TALENT_COMMERCIAL_PREVIEW",
-          "TALENT_COMMERCIAL_INTAKE_APPROVED"
         ]
       }
     },
@@ -997,14 +1019,14 @@
         26
       ],
       "moduleFlags": {
+        "10": [
+          "talent.outcomes",
+          "TALENT_POSTHIRE_ENABLED"
+        ],
         "06": [
           "talent.assessments",
           "TALENT_SIMULATIONS_ENABLED",
           "TALENT_SIMULATIONS_EDITORIAL_APPROVED"
-        ],
-        "10": [
-          "talent.outcomes",
-          "TALENT_POSTHIRE_ENABLED"
         ]
       }
     },
@@ -1158,13 +1180,13 @@
         22
       ],
       "moduleFlags": {
-        "03": [
-          "TALENT_NETWORK_ENABLED",
-          "talent.network"
-        ],
         "10": [
           "talent.outcomes",
           "TALENT_POSTHIRE_ENABLED"
+        ],
+        "03": [
+          "TALENT_NETWORK_ENABLED",
+          "talent.network"
         ]
       }
     }
@@ -1235,6 +1257,27 @@
       "Real PostgREST/Storage and consent revocation",
       "Signed Stripe TEST webhook retry and reconciliation",
       "Rollback and concurrency on adopted baseline"
+    ],
+    "productionEnabled": true
+  },
+  "releasePolicy": {
+    "decisionDate": "2026-11-03",
+    "ownerAuthorizedProduction": true,
+    "e2eRequiredForProduction": false,
+    "e2eFollowup": true,
+    "instructions": "AGENTS.md",
+    "statusMeaning": "Module status/e2eStatus remain certification evidence, separate from production deployment."
+  },
+  "productionRelease": {
+    "applicationSha": "256367aac70c348de62a361ffbf58e75db7d9118",
+    "publicUrl": "https://garciloga.com/talent",
+    "state": "READY",
+    "report": "docs/talent/integration-12/production-release-20261103.md",
+    "prs": [
+      475,
+      476,
+      477,
+      478
     ]
   }
 }
