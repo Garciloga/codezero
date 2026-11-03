@@ -83,7 +83,7 @@ export async function POST(req:Request){
   const vacancy=await admin.from('talent_vacancies').select('title')
    .eq('id',fullApp.data.vacancy_id).eq('organization_id',request.data.organization_id).maybeSingle();
   if(vacancy.error||!vacancy.data)return fail('TALENT_NATIVE_VACANCY_MISMATCH',409);
-  const normalize=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase('es-MX').replace(/\\s+/g,' ');
+  const normalize=(s:string)=>s.normalize('NFKC').trim().toLocaleLowerCase('es-MX').replace(/\s+/g,' ');
   if(normalize(vacancy.data.title)!==normalize(request.data.position_title))
    return fail('TALENT_NATIVE_POSITION_MISMATCH',409);
   // Reuse of previous assessment or simulation evidence requires the purpose-specific Talent Network consent.
