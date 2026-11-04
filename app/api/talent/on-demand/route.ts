@@ -98,8 +98,12 @@ export async function POST(request:Request){
   return response({id:saved.data.id},201);
  }
  if(body.action==='accept_quote'){
-  if(!validUUID(body.requestId)||!validUUID(body.quoteId)||body.agreed!==true)return response({code:'INVALID_ACCEPTANCE'},400);
-  const {data,error}=await db.rpc('talent_od_accept_quote_v1',{p_request:body.requestId,p_quote:body.quoteId,p_actor:user.id});
+  if(!validUUID(body.requestId)||!validUUID(body.quoteId)||body.agreed!==true||
+     typeof body.quoteHash!=='string'||!/^[a-f0-9]{64}$/.test(body.quoteHash))
+     return response({code:'INVALID_ACCEPTANCE'},400);
+  const {data,error}=await db.rpc('talent_od_accept_quote_secure_v1',{
+   p_request:body.requestId,p_quote:body.quoteId,p_actor:user.id,p_expected_hash:body.quoteHash
+  });
   if(error)return response({code:'QUOTE_UNAVAILABLE'},409);
   return response({accepted:data===true});
  }
