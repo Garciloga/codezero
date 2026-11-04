@@ -55,9 +55,13 @@ create table if not exists public.talent_od_requests (
  check(status not in ('approved','in_progress','shortlist_ready','hired','completed')
        or (accepted_at is not null and quote_version>0)),
  check(accepted_at is null or (quote_terms is not null and quoted_fee_cents is not null)),
- check((deadline_at is null and started_at is null) or
-       (started_at is not null and (modality='talent_on_demand' or deadline_at=started_at+interval '30 days'))),
- check(modality<>'talent_on_demand' or deadline_at is null)
+ check(
+  (started_at is null and deadline_at is null)
+  or (started_at is not null and
+    ((modality='headhunting' and deadline_at is not null
+       and deadline_at=started_at+interval '30 days')
+      or (modality='talent_on_demand' and deadline_at is null)))
+ )
 );
 create index if not exists talent_od_requests_customer_recent
  on public.talent_od_requests(account_id,created_at desc);
