@@ -27,14 +27,14 @@ export async function POST(req:Request){
  let f:FormData;try{f=await boundedForm(req,13500);}catch{return err('TALENT_INVALID_INPUT',413);}
  const val=(key:string)=>String(f.get(key)??'').trim();
  const action=val('action'),requestId=val('requestId'),linkId=val('linkId'),actor=staff.user.id;
- if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status','session_create','session_start','session_finish','session_cancel','agreement_propose'].includes(action))
+ if(!isUuid(requestId)||!['activity','stage','offer','publish_offer','withdraw_offer','hire','hire_event','hire_status','session_create','session_start','session_finish','session_cancel','agreement_propose','activity_complete'].includes(action))
   return err('TALENT_INVALID_INPUT');
  const admin=createAdminSupabase();
  const request=await admin.from('talent_employer_requests')
   .select('id,organization_id,status,openings,position_title,quoted_fee_cents,quoted_currency,quoted_fee_model').eq('id',requestId).maybeSingle();
  if(request.error)return err('TALENT_UNAVAILABLE',503);
  if(!request.data)return err('TALENT_NOT_FOUND',404);
- if(!activeStatuses.includes(request.data.status)&&!(action==='hire_event'||action==='hire_status'))
+ if(!activeStatuses.includes(request.data.status)&&!(action==='hire_event'||action==='hire_status'||action==='activity_complete'))
   return err('TALENT_INVALID_TRANSITION',409);
  const back=(result:string)=>{
   const url=new URL('/admin/crm/talent/operaciones',req.url);url.searchParams.set('case',requestId);url.searchParams.set('result',result);
@@ -56,6 +56,17 @@ export async function POST(req:Request){
   return candidateShareEligible(c.data as Candidate|null)?link:null;
  };
  try{
+ if(action==='activity_complete'){
+  const activityId=val('activityId');
+  if(!isUuid(activityId))return err('TALENT_INVALID_INPUT');
+  const done=await admin.from('talent_employer_case_activities')
+   .update({status:'completed',completed_at:new Date().toISOString(),updated_at:new Date().toISOString(),updated_by:actor})
+   .eq('id',activityId).eq('request_id',requestId).in('status',['planned','in_progress'])
+   .select('id').maybeSingle();
+  if(done.error)return err('TALENT_UNAVAILABLE',503);
+  if(!done.data)return err('TALENT_INVALID_TRANSITION',409);
+  return NextResponse.redirect(new URL('/admin/crm/headhunting/agenda',req.url),303);
+ }
  if(action==='agreement_propose'){
   const terms=val('terms');
   if(terms.length<30||terms.length>8000||!request.data.quoted_currency||
