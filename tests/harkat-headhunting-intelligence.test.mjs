@@ -32,7 +32,8 @@ test('Harkat dashboard is owner only, sourced from private business records',()=
   assert.ok(p.includes("db.from('"+name+"')"),'Missing '+name);
  assert.match(p,/headhuntingSignal\(/);
  assert.match(p,/case='\+encodeURIComponent\(c\.id\)/);
- assert.match(p,/Rentabilidad:.*No calculable/);
+ assert.match(p,/Rentabilidad:.*por encargo/);
+ assert.match(p,/href=\{'\/admin\/crm\/headhunting\/costos\?case='/);
  assert.match(p,/mode==='live'/);
  assert.doesNotMatch(p,/\.insert\(|\.update\(|\.upsert\(|\.rpc\(/);
 });
@@ -72,4 +73,22 @@ test('new modules respect appearance settings and provide mobile layouts',()=>{
  assert.match(crm,/href="\/admin\/crm\/headhunting"/);
  assert.match(crm,/href="\/admin\/crm\/evaluaciones"/);
  assert.doesNotMatch(c,/prefers-color-scheme:\s*dark/);
+});
+
+test('cost ledger is owner-only, immutable after entry and never treats proposed fees as revenue',()=>{
+ const sql=read('supabase/manual/20261103_talent_employer_case_costs.sql');
+ const api=read('app/api/admin/crm/headhunting/costs/route.ts');
+ const page=read('app/admin/crm/headhunting/costos/page.tsx');
+ for(const v of ['enable row level security','revoke all on public.talent_employer_case_costs from public,anon,authenticated',
+   'talent_employer_case_costs_immutable','grant select,insert,update on public.talent_employer_case_costs to service_role'])
+  assert.ok(sql.includes(v),v);
+ for(const v of ["staff.profile.role!=='owner'",'await supportSession()','isTrustedBrowserRequest',
+   'consumeRateLimit', "action==='void'",'TALENT_COST_CURRENCY_MISMATCH'])
+  assert.ok(api.includes(v),v);
+ assert.match(page,/mode==='live'&&x.state==='paid'/);
+ assert.match(page,/Number\(x.refunded_cents\?\?0\)>0/);
+ assert.match(page,/const canEstimate=fullData&&!refunds&&sameCurrency&&amountsVerified&&posted.length>0&&paid.length>0/);
+ assert.match(page,/No calculable/);
+ assert.match(page,/no incluye comisiones sin documentar/);
+ assert.doesNotMatch(api,/STRIPE_SECRET_KEY|createInvoice|stripe\.invoices\.create/);
 });
