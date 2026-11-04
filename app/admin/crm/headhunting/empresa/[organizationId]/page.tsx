@@ -1,7 +1,7 @@
 import 'server-only';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
-import {ArrowUpRight,AlertTriangle,CalendarClock,ClipboardCheck,FileText,Wallet,UsersRound} from 'lucide-react';
+import {ArrowUpRight,AlertTriangle,ClipboardCheck,FileText,Wallet,UsersRound} from 'lucide-react';
 import {createAdminSupabase} from '../../../../../../lib/admin';
 import {operationsStaff} from '../../../../../../lib/operations-server';
 import {supportSession} from '../../../../../../lib/support-session';
@@ -16,7 +16,6 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Informe interno por cliente',robots:{index:false,follow:false},referrer:'no-referrer'};
 const money=(cents:number,currency:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency}).format(cents/100);
 const date=(iso:string|null|undefined)=>iso?new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso)):'Sin fecha';
-const activeStatuses=new Set(['requested','quoted','approved','in_progress','shortlist_ready']);
 const readable:Record<string,string>={requested:'Pendiente de cotización',quoted:'Propuesta en revisión',approved:'Servicio aprobado',in_progress:'Búsqueda activa',shortlist_ready:'Shortlist preparada',completed:'Concluido',canceled:'Cancelado',rejected:'Rechazado'};
 
 export default async function PrivateCompanyReport({params}:{params:Promise<{organizationId:string}>}){
