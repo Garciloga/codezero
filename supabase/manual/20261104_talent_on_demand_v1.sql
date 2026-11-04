@@ -83,6 +83,11 @@ create or replace function public.talent_od_limit_requests() returns trigger
  language plpgsql security invoker set search_path='' as $$
 begin
  perform pg_advisory_xact_lock(hashtextextended(new.account_id::text, 90421));
+ -- Reintentos de la misma petición alcanzan la restricción UNIQUE sin fallar por cupo.
+ if exists(select 1 from public.talent_od_requests
+           where account_id=new.account_id and request_key=new.request_key) then
+   return new;
+ end if;
  if (select count(*) from public.talent_od_requests
      where account_id=new.account_id and status not in ('completed','rejected','canceled')) >= 2 then
    raise exception 'TALENT_OD_MAX_TWO_ACTIVE';
