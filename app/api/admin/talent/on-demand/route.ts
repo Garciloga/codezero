@@ -2,6 +2,7 @@ import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../../../lib/admin';
 import {clean,validUUID} from '../../../../../lib/talent/on-demand';
 import {parseTalentRubric,scoreTalentCandidate} from '../../../../../lib/talent/on-demand-scoring';
+import {parseTalentInterview} from '../../../../../lib/talent/on-demand-interviews';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const respond=(value:object,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -22,14 +23,15 @@ export async function GET(){
  const ids=(requests.data??[]).map(r=>r.id);
  const accounts=await db.from('talent_od_accounts').select('id,company_name,contact_name,contact_email,contact_phone,industry,legal_name').limit(100);
  if(accounts.error)return respond({code:'UNAVAILABLE'},503);
- if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[]});
- const [quotes,profiles,placements]=await Promise.all([
+ if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[],interviews:[]});
+ const [quotes,profiles,placements,interviews]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
   db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at').in('request_id',ids),
   db.from('talent_od_placements').select('*').in('request_id',ids),
+  db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status,owner_note,created_at').in('request_id',ids).order('start_at',{ascending:true}).limit(500),
  ]);
- if(quotes.error||profiles.error||placements.error)return respond({code:'UNAVAILABLE'},503);
- return respond({requests:requests.data,accounts:accounts.data,quotes:quotes.data,profiles:profiles.data,placements:placements.data});
+ if(quotes.error||profiles.error||placements.error||interviews.error)return respond({code:'UNAVAILABLE'},503);
+ return respond({requests:requests.data,accounts:accounts.data,quotes:quotes.data,profiles:profiles.data,placements:placements.data,interviews:interviews.data});
 }
 export async function POST(request:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return respond({code:'NOT_ENABLED'},503);
@@ -42,6 +44,30 @@ export async function POST(request:Request){
  const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id,scorecard').eq('id',body.requestId).maybeSingle();
  if(existing.error)return respond({code:'UNAVAILABLE'},503);if(!existing.data)return respond({code:'NOT_FOUND'},404);
  const item=existing.data;
+ if(body.action==='schedule_interview'){
+  if(!['shortlist','interviews'].includes(item.status)||!validUUID(body.profileId))
+   return respond({code:'INVALID_INTERVIEW_STAGE'},409);
+  const details=parseTalentInterview({provider:body.provider,meetingUrl:body.meetingUrl,
+   startAt:body.startAt,endAt:body.endAt,note:body.note??''});
+  if(!details)return respond({code:'INVALID_INTERVIEW_LINK_OR_TIME'},400);
+  const candidate=await db.from('talent_od_profiles')
+   .select('id,consent_reference,consent_verified_at').eq('id',body.profileId)
+   .eq('request_id',item.id).maybeSingle();
+  if(candidate.error)return respond({code:'UNAVAILABLE'},503);
+  if(!candidate.data?.consent_reference||!candidate.data.consent_verified_at)
+   return respond({code:'CONSENT_REQUIRED'},409);
+  const created=await db.from('talent_od_interviews').insert({
+   ...details,request_id:item.id,profile_id:body.profileId,
+   owner_user_id:item.owner_user_id,created_by:user.id
+  }).select('id').single();
+  if(created.error)return respond({code:'INTERVIEW_NOT_SCHEDULED'},503);
+  await db.from('talent_od_events').insert({
+   request_id:item.id,event_type:'interview_scheduled',
+   detail:'Se registró una entrevista virtual con un perfil autorizado',
+   visibility:'client',actor_id:user.id
+  });
+  return respond({interviewId:created.data.id},201);
+ }
  if(body.action==='scorecard'){
   if(!['accepted','sourcing'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
   const rubric=parseTalentRubric(body.rubric);
