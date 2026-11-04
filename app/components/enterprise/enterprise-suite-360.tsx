@@ -7,14 +7,16 @@ import {Activity,ArrowRight,BookOpenCheck,BriefcaseBusiness,Building2,CalendarDa
 import {commandSummary,type OrganizationCommand,type CommandPerson} from '../../../lib/organization-command';
 import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence';
 import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
+import type {EnterpriseSharedDecision} from '../../../lib/enterprise-shared-decision';
 import styles from './enterprise-suite-360.module.css';
 
 export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
-type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection};
+type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
 const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loading:()=> <p role="status">Conectando registros y evidencias de esta organización…</p>});
+const SharedTeamDecisionMap=dynamic(()=>import('../prisma-team-decision-map/team-decision-map'),{loading:()=> <p role="status">Abriendo decisiones realmente compartidas…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
   {id:'resumen',name:'Suite 360',Icon:Layers3},
   {id:'personas',name:'Personas y equipos',Icon:UsersRound},
@@ -52,7 +54,7 @@ function learningMatrix(people:CommandPerson[]){
  });
  return {total:eligible.length,counts:[2,1,0].map(y=>[0,1,2].map(x=>eligible.filter(p=>p.x===x&&p.y===y).length))};
 }
-export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline,initialSection='resumen'}:Props){
+export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline,initialSection='resumen',sharedDecision=null}:Props){
  const [section,setSection]=useState<Section>(initialSection);
  const [team,setTeam]=useState('');
  const [query,setQuery]=useState('');
@@ -196,6 +198,32 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
    </div>}
    {sectionTitle==='decisiones'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>PRISMA · DECISIONES REALES</span><h2>Historial, decisiones y consecuencias</h2><p>En producción no se crean 84 situaciones ficticias por cada empleado. Se muestran los recorridos reales disponibles y autorizados.</p></div>
+     <div className={styles.panel}><h3>Árboles de decisiones · intentos reales y consentidos</h3>
+       <p>Elige un integrante autorizado. El servidor verifica que compartió un intento específico con esta empresa antes de cargar el árbol, sus elecciones jugadas y sus consecuencias registradas. No se presentan rutas futuras como resultados.</p>
+       {capabilities.shared?<div className={styles.linkList}>{openable.slice(0,35).map(p=>
+         <Link key={p.id} prefetch={false} href={companyRoot+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:p.id})}>
+           {p.name} · Consultar árbol compartido <GitBranch size={14}/>
+         </Link>)}</div>:<p className={styles.notAvailable}>La publicación de decisiones individuales no está habilitada en este entorno.</p>}
+       {sharedDecision&&<div className={styles.realDecision}>
+         <h4>{sharedDecision.memberName}</h4>
+         {sharedDecision.attempts.length?<><div className={styles.actionRow}>
+           {sharedDecision.attempts.map((attempt,index)=><Link key={attempt.id} prefetch={false}
+             aria-current={attempt.id===sharedDecision.selectedAttempt?'page':undefined}
+             href={companyRoot+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:sharedDecision.memberId,intento:attempt.id})}>
+               Recorrido {index+1} · {attempt.updatedAt.slice(0,10)}
+             </Link>)}
+         </div>
+         {sharedDecision.snapshot?<div className={styles.decisionFrame}><SharedTeamDecisionMap snapshot={sharedDecision.snapshot}/></div>
+           :<p role="status">No hay un intento compartido disponible para representar.</p>}</>
+          :<p role="status">Este integrante no ha compartido intentos de PRISMA con la organización. No se muestran decisiones privadas.</p>}
+         <div className={styles.actionRow}>
+           <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:sharedDecision.memberId})}>
+              Ver la trazabilidad de sus evidencias <Network size={15}/>
+           </Link>
+         </div>
+       </div>}
+       {openable.length>35&&<p className={styles.disclaimer}>Se muestran 35 accesos directos. Filtra por equipo o nombre para localizar otras personas autorizadas.</p>}
+     </div>
      <div className={styles.split}><div className={styles.panel}><h3>Mapa de decisiones del equipo</h3><p>Consulta el motor PRISMA y los recorridos que cumplan las condiciones de acceso.</p>
        {shared?<Link href={shared} prefetch={false}>Abrir mapa de decisiones compartidas <GitBranch size={16}/></Link>:
          <p className={styles.notAvailable}>PRISMA compartido no está habilitado en este entorno.</p>}
