@@ -200,7 +200,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
    </div>}
    {sectionTitle==='evolucion'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>TRAZABILIDAD · 24 MESES</span><h2>Evolución longitudinal con evidencias reales</h2>
-       <p>La línea de tiempo cuenta revisiones humanas registradas en la organización. No extrapola desempeño, causalidad ni decisiones privadas de PRISMA.</p></div>
+       <p>La línea de tiempo cuenta revisiones humanas registradas en la organización. No se interpolan porcentajes ni se extrapola desempeño, causalidad o decisiones privadas de PRISMA.</p></div>
      {evidenceTimeline.status==='unavailable'?<div className={styles.notice} role="status">La fuente de evidencias no está disponible. No se muestran cantidades inventadas.</div>
       :!evidenceSeries?<div className={styles.notice} role="status">El grupo seleccionado tiene menos de cinco personas con acceso autorizado, por lo que no se publica una serie agregada.</div>:
       <>
