@@ -157,7 +157,7 @@ export function buildWeightedLearning(input:{
       if(scored.length<MIN_AGGREGATE_PEOPLE){
         return {month,score:null,coveragePercent:null,assessedPeople:null,
           status:profilesFound<MIN_AGGREGATE_PEOPLE?'missing_profiles':
-          results.some(r=>r.skills>0)?'insufficient_coverage':'insufficient_evidence'};
+          results.some(r=>r.profile&&r.skills>=MIN_MEASURED_COMPETENCIES&&r.score===null)?'insufficient_coverage':'insufficient_evidence'};
       }
       return {month,
         score:round(scored.reduce((n,r)=>n+r.score!,0)/scored.length),
