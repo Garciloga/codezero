@@ -1,3 +1,12 @@
+/** Status snapshots from the linked GitHub repository (2026-11-04). A merged PR is NOT proof of a live deployment. */
+export const EDITORIAL_UPDATES = [
+ {id:'suite-editorial',date:'2026-11-04',status:'Fusionado a main',title:'Garciloga explica toda la suite',body:'Se integró una explicación renovada de la suite en portada, overview, cómo funciona, ayuda, preguntas, catálogo y navegación por roles. Su aparición en el sitio depende del despliegue confirmado.'},
+ {id:'suite360-prisma',date:'2026-11-04',status:'Fusionado a main',title:'Más herramientas para empresas, líderes y Prisma',body:'Se integraron misiones empresariales, Desempeño 360° y trayectorias de decisiones con consentimiento. Su utilización depende del entorno, plan, permisos y verificación.'},
+ {id:'talent-ondemand',date:'2026-11-04',status:'En integración',title:'Talent On Demand y HeadHunting independiente',body:'Se trabaja en solicitudes empresariales, búsqueda operada por Garciloga, entrevistas, evaluación con consentimiento y seguimiento. No hay habilitación comercial general ni cobros confirmados.'},
+ {id:'business-suite',date:'2026-11-04',status:'En integración',title:'Operación empresarial, inteligencia y licencias modulares',body:'Estas capacidades se preparan para integración conjunta. Todavía no representan contratación, facturación ni activación automática.'},
+ {id:'people-ops',date:'2026-11-04',status:'Próximamente',title:'Clock In, Time Tracking, Time Off y Documentos',body:'Cuatro nuevas propuestas en la hoja de ruta: asistencia, registro de tiempo, vacaciones y ausencias, y expediente documental. Están en fase de diseño, sin disponibilidad ni fecha comercial.'},
+] as const;
+
 /** Public release notes. Only describe features evidenced by completed production releases. */
 export const RELEASE_NOTES=[
  {id:"2026-10-25-android-130",date:"2026-10-25",tag:"Android oficial",title:"Garciloga Android 1.3.0 disponible por descarga oficial",body:"Por autorización del propietario se publica la APK 1.3.0 con Firebase desde Descargas. Conserva firma Android Debug, diferente de la 1.2.0: no permite actualizar directamente aquella instalación. No desinstales ni borres datos para forzarla. La validación física y la entrega real de notificaciones siguen pendientes; Google Play e iOS no están publicados."},
