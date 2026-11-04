@@ -48,7 +48,7 @@ export async function POST(request:Request){
  try{const raw=await request.text();if(raw.length>16000)throw Error();body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return respond({code:'INVALID_JSON'},400);}
  if(!validUUID(body.requestId))return respond({code:'INVALID_REQUEST'},400);
  const db=createAdminSupabase();
- const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id,scorecard').eq('id',body.requestId).maybeSingle();
+ const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id,scorecard,salary_min,salary_max').eq('id',body.requestId).maybeSingle();
  if(existing.error)return respond({code:'UNAVAILABLE'},503);if(!existing.data)return respond({code:'NOT_FOUND'},404);
  const item=existing.data;
  if(body.action==='schedule_interview'){
@@ -171,14 +171,35 @@ export async function POST(request:Request){
   if(!visible)return respond({code:'CONSENT_UNAVAILABLE'},503);
   if(!visible.some(p=>p.id===body.profileId))return respond({code:'CONSENT_REQUIRED_OR_WITHDRAWN'},409);
   const proof=clean(body.hireEvidence,1500);
-  if(body.hireVerified!==true||proof.length<20)return respond({code:'HIRE_DOCUMENTATION_REQUIRED'},400);
-  const placed=await db.from('talent_od_placements').insert({request_id:item.id,profile_id:body.profileId,effective_start:body.startDate,verified_by:user.id,invoice_status:'review'}).select('id').single();
+  const gross=typeof body.monthlyGross==='string'?body.monthlyGross:'';
+  if(body.hireVerified!==true||proof.length<20||!/^[0-9]{1,8}(?:\\.[0-9]{1,2})?$/.test(gross))
+   return respond({code:'HIRE_DOCUMENTATION_REQUIRED'},400);
+  const salaryMonthlyCents=Math.round(Number(gross)*100);
+  if(salaryMonthlyCents<100||salaryMonthlyCents>5000000000||
+   (item.salary_min!=null&&salaryMonthlyCents<item.salary_min*100)||
+   (item.salary_max!=null&&salaryMonthlyCents>item.salary_max*100))
+   return respond({code:'MONTHLY_SALARY_OUTSIDE_AGREED_BRIEF'},409);
+  const quote=await db.from('talent_od_quotes').select('percentage,quote_hash,model,currency,state')
+   .eq('request_id',item.id).eq('state','accepted').maybeSingle();
+  if(quote.error)return respond({code:'UNAVAILABLE'},503);
+  const percent=Number(quote.data?.percentage);
+  if(!quote.data||quote.data.model!=='success_percentage'||quote.data.currency!=='MXN'||
+   !quote.data.quote_hash||!Number.isFinite(percent)||percent<1||percent>40)
+   return respond({code:'SIGNED_SUCCESS_FEE_REQUIRED'},409);
+  const netCents=Math.round(salaryMonthlyCents*12*percent/100);
+  if(!Number.isSafeInteger(netCents)||netCents<=0)return respond({code:'INVALID_HONORARIUM'},400);
+  const placed=await db.from('talent_od_placements').insert({
+   request_id:item.id,profile_id:body.profileId,effective_start:body.startDate,
+   verified_by:user.id,invoice_status:'review',
+   salary_monthly_cents:salaryMonthlyCents,fee_net_cents:netCents,
+   fee_percentage:percent,fee_currency:'MXN',quote_hash:quote.data.quote_hash,hire_evidence:proof
+  }).select('id').single();
   if(placed.error)return respond({code:'PLACEMENT_CONFLICT'},409);
   await db.from('talent_od_requests').update({status:'hired',updated_at:new Date().toISOString()}).eq('id',item.id);
   await db.from('talent_od_events').insert({request_id:item.id,event_type:'placement_verified',
    detail:'Incorporación verificada manualmente; revisión de evidencia obligatoria en Harkat: '+proof.slice(0,850),
    visibility:'internal',actor_id:user.id});
-  return respond({placementId:placed.data.id,invoiceStatus:'review'},201);
+  return respond({placementId:placed.data.id,invoiceStatus:'review',feeNetCents:netCents,currency:'MXN'},201);
  }
  return respond({code:'UNKNOWN_ACTION'},400);
 }
