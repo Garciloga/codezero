@@ -18,8 +18,8 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
  const {items,pending,total}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
  return <main className="wrap crm-x">
   <header className="crm-head"><div><span className="crm-eyebrow">Privado · Personal autorizado</span><h1>Solicitudes de prospectos</h1>
-   <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en el CRM. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
-   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">CRM</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
+   <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
+   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
   </header>
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
   {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
