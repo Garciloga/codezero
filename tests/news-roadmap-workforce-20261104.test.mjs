@@ -21,7 +21,7 @@ test('news and homepage distinguish status from availability', () => {
   const notes = read('lib/release-notes.ts');
   const home = read('app/(public)/page.tsx');
   assert.match(news, /EDITORIAL_UPDATES\.map/);
-  assert.match(news, /Un PR fusionado no equivale a producción activada/);
+  assert.match(news, /Un cambio integrado en el código no significa que el servicio ya esté habilitado para clientes/);
   assert.match(news, /4 de noviembre de 2026/);
   assert.match(notes, /Fusionado a main/);
   assert.match(notes, /En integración/);
