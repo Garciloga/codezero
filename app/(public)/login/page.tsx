@@ -18,6 +18,7 @@ function LoginForm() {
   const supabase = createBrowserSupabase();
   const router = useRouter();
   const requestedMode = searchParams.get("modo");
+  const talentOnDemand = searchParams.get("next")==="/talent/on-demand";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -73,7 +74,8 @@ function LoginForm() {
         const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
         if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
-        if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
+        if(talentOnDemand)router.push("/talent/on-demand");
+        else if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
         else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else if(/^\/talento\/invitacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
@@ -98,7 +100,9 @@ function LoginForm() {
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
       try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}
-      router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
+      if(talentOnDemand)router.push("/talent/on-demand");
+      else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position));
+      router.refresh();
     } catch {
       setMsg("No pudimos conectar. Intenta de nuevo en unos momentos.");
     } finally { setBusy(false); }
@@ -136,9 +140,9 @@ function LoginForm() {
             }}>{tab === "login" ? "Entrar" : "Crear cuenta"}</button>)}
         </div>
         <div id="account-panel" role="tabpanel" aria-labelledby={mode + "-tab"}>
-          <p className="auth-orbit-eyebrow">{mode === "login" ? "BIENVENIDO DE NUEVO" : "EMPIEZA TU DESARROLLO"}</p>
+          <p className="auth-orbit-eyebrow">{talentOnDemand ? "GARCILOGA TALENT · EMPRESAS" : mode === "login" ? "BIENVENIDO DE NUEVO" : "EMPIEZA TU DESARROLLO"}</p>
           <h1>{mode === "login" ? "Iniciar sesión" : "Crea tu cuenta"}</h1>
-          <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje en Garciloga." : "Únete y desarrolla tus habilidades con aprendizaje y práctica profesional."}</p>
+          <p className="muted">{talentOnDemand ? "Tu cuenta es gratuita y permite gestionar búsquedas empresariales sin contratar una suscripción." : mode === "login" ? "Continúa tu ruta de aprendizaje en Garciloga." : "Únete y desarrolla tus habilidades con aprendizaje y práctica profesional."}</p>
 
           <form onSubmit={submit} className="grid" noValidate aria-busy={busy}>
             {mode === "signup" && <>
@@ -146,10 +150,10 @@ function LoginForm() {
                 <input id="full_name" name="full_name" autoComplete="name" value={fullName} onChange={e => { setFullName(e.target.value); clearError("full_name"); }} required minLength={2} maxLength={100} disabled={busy} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} />
                 {fieldError("full_name")}
               </div>
-              <div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
+              {!talentOnDemand&&<div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
                 <select id="learning_position_key" name="learning_position_key" value={position} onChange={e => setPosition(e.target.value)} disabled={busy} aria-describedby="position-help">{publishedPositions.map(p => <option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select>
                 <p id="position-help" className="public-field-help">Empiezas con su diagnóstico inicial. Puedes cambiar de puesto cuando quieras; ninguna ruta se bloquea.</p>
-              </div>
+              </div>}
               <div><label htmlFor="age"><b>Edad en años (opcional)</b></label>
                 <input id="age" name="age" type="text" inputMode="numeric" value={age} onChange={e => { setAge(e.target.value); clearError("age"); }} disabled={busy} aria-invalid={!!errors.age} aria-describedby={errors.age ? "age-help age-error" : "age-help"} />
                 <p id="age-help" className="public-field-help">Es un dato de registro. La autorización se confirma abajo.</p>{fieldError("age")}

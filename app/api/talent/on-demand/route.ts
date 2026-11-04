@@ -73,9 +73,11 @@ export async function POST(req:Request){
       existing.data.legal_name!==record.legal_name||existing.data.tax_id!==record.tax_id))
      return reply({code:'ACCOUNT_LEGAL_DETAILS_LOCKED'},409);
   }
-  const saved=await ctx.admin.from('talent_od_accounts')
-   .upsert({...record,owner_user_id:ctx.user.id,updated_at:new Date().toISOString()},
-     {onConflict:'owner_user_id'}).select('id').single();
+  const saved=existing.data
+   ? await ctx.admin.from('talent_od_accounts').update({...record,updated_at:new Date().toISOString()})
+       .eq('id',existing.data.id).eq('owner_user_id',ctx.user.id).eq('active',true).select('id').single()
+   : await ctx.admin.from('talent_od_accounts')
+       .insert({...record,owner_user_id:ctx.user.id}).select('id').single();
   if(saved.error)return reply({code:'TALENT_UNAVAILABLE'},503);
   return reply({id:saved.data.id,status:'active'});
  }
@@ -115,7 +117,8 @@ export async function POST(req:Request){
  const created=await ctx.admin.from('talent_od_requests')
   .insert({...payload,fingerprint,last_changed_by:ctx.user.id}).select('id').single();
  if(!created.error)return reply({id:created.data.id,status:'requested'},201);
- if(created.error.code!=='23505')return reply({code:'TALENT_UNAVAILABLE',hint:'Máximo dos vacantes activas por cuenta.'},503);
+ if(created.error.message?.includes('TALENT_OD_MAX_TWO_ACTIVE'))return reply({code:'MAX_TWO_ACTIVE_REQUESTS'},409);
+ if(created.error.code!=='23505')return reply({code:'TALENT_UNAVAILABLE'},503);
  const previous=await ctx.admin.from('talent_od_requests').select('id,fingerprint')
   .eq('account_id',account.data.id).eq('request_key',body.request_key).maybeSingle();
  if(previous.error||!previous.data)return reply({code:'TALENT_UNAVAILABLE'},503);

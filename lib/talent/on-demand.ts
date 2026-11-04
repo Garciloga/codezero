@@ -64,10 +64,10 @@ export function cleanOdRequest(raw:unknown,positions:readonly {key:string;title:
  if(Object.keys(r).some(k=>!keys.includes(k)))return null;
  if(!isOdUuid(r.requestKey)||!OD_MODES.includes(r.modality as OnDemandMode))return null;
  const role=positions.find(p=>p.key===r.positionKey);
- if(!role||!Number.isInteger(r.openings)||Number(r.openings)<1||Number(r.openings)>2)return null;
+ if(!role||typeof r.openings!=='number'||!Number.isInteger(r.openings)||r.openings<1||r.openings>2)return null;
  if(!['public','confidential','strict'].includes(String(r.confidentiality)))return null;
  if(!['MXN','USD'].includes(String(r.currency)))return null;
- if(!Number.isSafeInteger(r.salaryMin)||!Number.isSafeInteger(r.salaryMax))return null;
+ if(typeof r.salaryMin!=='number'||typeof r.salaryMax!=='number'||!Number.isSafeInteger(r.salaryMin)||!Number.isSafeInteger(r.salaryMax))return null;
  const min=Number(r.salaryMin),max=Number(r.salaryMax);
  if(min<=0||max<min||max>1_000_000_000)return null;
  if(!r.brief||typeof r.brief!=='object'||Array.isArray(r.brief))return null;

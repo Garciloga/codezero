@@ -89,13 +89,15 @@ create trigger talent_od_limit_requests_trigger before insert on public.talent_o
 create or replace function public.talent_od_audit_request() returns trigger
  language plpgsql security invoker set search_path='' as $$
 begin
- if tg_op='INSERT' or new.status is distinct from old.status
+ if tg_op='INSERT' then
+   insert into public.talent_od_events(request_id,actor_id,old_status,new_status,quote_version)
+   values(new.id,coalesce(new.last_changed_by,new.requested_by),null,new.status,new.quote_version);
+ elsif new.status is distinct from old.status
     or new.quote_version is distinct from old.quote_version then
    insert into public.talent_od_events
     (request_id,actor_id,old_status,new_status,quote_version)
    values(new.id,coalesce(new.last_changed_by,new.requested_by),
-          case when tg_op='INSERT' then null else old.status end,
-          new.status,new.quote_version);
+          old.status,new.status,new.quote_version);
  end if;
  return new;
 end $$;
