@@ -65,3 +65,23 @@ test('client cannot see Live payment until every gate and runtime key is present
  includes(ui,"/api/talent/on-demand/payments/live/checkout");
  assert.ok(!api.includes("process.env.VERCEL_ENV==='production'?'live':'test'"));
 });
+
+test('unrelated Stripe checkout events are acknowledged and not marked as Talent',()=>{
+ for(const p of [
+  'app/api/talent/on-demand/payments/live/webhook/route.ts',
+  'app/api/talent/on-demand/payments/webhook/route.ts'
+ ]){
+  const s=read(p);
+  includes(s,'if(session.metadata?.family!==');
+  includes(s,'return Response.json({ignored:true}');
+ }
+});
+test('HeadHunting remains available while paid intake is hidden until verified billing',()=>{
+ const api=read('app/api/talent/on-demand/route.ts');
+ const ui=read('app/talent/on-demand/portal/portal.tsx');
+ const page=read('app/talent/on-demand/page.tsx');
+ includes(api,"service==='talent_per_use'&&paymentMode()==='none'");
+ includes(api,"PAID_SERVICE_NOT_ENABLED");
+ includes(ui,"data.paymentMode!=='none'");
+ includes(page,"{paidAvailable&&");
+});
