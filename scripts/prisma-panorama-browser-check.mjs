@@ -33,7 +33,7 @@ try{
   await page.route('**/*',route=>{const u=new URL(route.request().url());return [origin,dbOrigin].includes(u.origin)?route.continue():route.abort();});
   await page.goto(origin,{waitUntil:'networkidle'});
   const section=page.locator('#arbol-interactivo');await section.waitFor({state:'visible'});
-  assert.equal(await section.locator('.ppt-node').count(),9);
+  assert.equal(await section.locator('.ppt-node').count(),24);
   if(width<=390){
    const results=section.locator('.ppt-results');
    const initial=await results.innerText();
@@ -59,16 +59,18 @@ try{
   }
   // Wait for hydration through a meaningful state change, never accept SSR alone.
   await section.getByRole('button',{name:'Ver ruta: investigar',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='70');
-  assert.equal(await section.locator('.ppt-link.active').count(),5);
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='78');
+  assert.equal(await section.locator('.ppt-link.active').count(),10);
   await section.getByRole('button',{name:'Ver ruta: prometer',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='35');
-  assert.equal(await section.locator('.ppt-effect.observed').count(),1);
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='29');
+  assert.equal(await section.locator('.ppt-effect.observed').count(),3);
   await section.getByRole('button',{name:'Ver ruta: recuperar',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='65');
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='78');
   await section.getByRole('button',{name:'Probar mis decisiones',exact:true}).click();
-  for(const label of ['Investigar antes de comprometer','Escuchar al nuevo responsable','Acordar alcance y responsables','Verificar capacidad y acordar seguimiento','Explorar necesidades de la cuenta'])await section.getByRole('button',{name:label,exact:true}).click();
+  for(const label of ['Investigar antes de comprometer','Definir el problema con evidencia','Definir criterios de éxito con el equipo','Aplicar criterio y practicar','Resolver un caso con la evidencia disponible','Registrar evidencia y justificación','Medir resultados y evidencias','Validar competencias mediante las evidencias','Ver el avance pedagógico simulado','Continuar el desarrollo'])await section.getByRole('button',{name:label,exact:true}).click();
   assert.ok((await section.locator('.ppt-player').innerText()).includes('Recorrido terminado'));
+  assert.equal(await section.locator('.ppt-skill').count(),4);
+  assert.equal(await section.locator('.ppt-impact-signals>div').count(),2);
   await section.locator('.ppt-node').first().focus();await page.keyboard.press('Enter');
   assert.ok(await section.locator('.ppt-inspection').isVisible());
   await section.getByRole('button',{name:'Ajustar mapa',exact:true}).click();
