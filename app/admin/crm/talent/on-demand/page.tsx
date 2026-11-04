@@ -59,6 +59,12 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
    .order('created_at',{ascending:false}).limit(200)
  ]);
  if(accounts.error||requests.error)throw Error('TALENT_OD_OWNER_QUEUE_UNAVAILABLE');
+ const ids=(requests.data??[]).map(r=>r.id);
+ const prefs=ids.length?await admin.from('talent_od_interview_preferences')
+  .select('request_id,platform,meeting_url,time_zone,availability,interviewers,notes,updated_at')
+  .in('request_id',ids).limit(200):{data:[],error:null};
+ if(prefs.error)throw Error('TALENT_OD_INTERVIEWS_UNAVAILABLE');
+ const byInterview=new Map((prefs.data??[]).map(x=>[x.request_id,x]));
  const byAccount=new Map((accounts.data??[]).map(a=>[a.id,a]));
  const {result}=await searchParams;
  return <main className="wrap" style={{maxWidth:1300}}>
@@ -105,6 +111,15 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
       {s==='in_progress'?'Confirmar inicio operativo':s==='rejected'?'Rechazar solicitud':'Cancelar servicio'}
      </button>
     </form>)}
+    {byInterview.get(r.id)&&<details>
+     <summary><strong>Preferencias de entrevistas del cliente</strong></summary>
+     <p><strong>Plataforma:</strong> {byInterview.get(r.id)?.platform} · <strong>Huso horario:</strong> {byInterview.get(r.id)?.time_zone}</p>
+     <p><strong>Disponibilidad:</strong> {byInterview.get(r.id)?.availability}</p>
+     <p><strong>Entrevistadores:</strong> {byInterview.get(r.id)?.interviewers}</p>
+     <p><strong>Indicaciones:</strong> {byInterview.get(r.id)?.notes||'Ninguna'}</p>
+     {byInterview.get(r.id)?.meeting_url&&<p><a href={byInterview.get(r.id)?.meeting_url} rel="noopener noreferrer" target="_blank">Abrir enlace empresarial de entrevista</a></p>}
+     <p className="muted">Preferencias solamente. Ninguna reunión está confirmada hasta coordinar a la persona candidata.</p>
+    </details>}
     {r.status==='in_progress'&&<p>En curso. La entrega de candidatos y la facturación siguen pendientes de su integración segura.</p>}
    </section>)}</div>}
  </main>;
