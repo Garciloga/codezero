@@ -5,6 +5,28 @@ import TeamDecisionMap from '../prisma-team-decision-map/team-decision-map';
 import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-map';
 
 const GOAL:Record<string,string>={met:'Alcanzado',in_progress:'En progreso',no_evidence:'Sin evidencia'};
+function DecisionActivityHeatmap({snapshot}:{snapshot:TeamDecisionMapSnapshot}){
+ const rows=[
+  {title:'Decisiones tomadas',values:snapshot.months.map(m=>snapshot.realNodes.filter(n=>n.month===m).length)},
+  {title:'Consecuencias conectadas',values:snapshot.months.map(m=>snapshot.realNodes.filter(n=>n.month===m&&n.observedCauseSequences.length>0).length)},
+  {title:'Alternativas inmediatas',values:snapshot.months.map(m=>snapshot.silhouettes.filter(n=>n.month===m).length)}
+ ];
+ const max=Math.max(1,...rows.flatMap(r=>r.values));
+ return <div>
+  <h3>Mapa de calor de decisiones compartidas</h3>
+  <p>Actividad de cada mes narrativo: elecciones realizadas, consecuencias anteriores observadas y alternativas disponibles en aquel momento. No es una puntuación ni revela escenas futuras.</p>
+  <div className={styles.scroll}><table className={styles.heat}>
+   <caption>Actividad del recorrido PRISMA autorizado por mes</caption>
+   <thead><tr><th scope="col">Señal</th>{snapshot.months.map(m=><th scope="col" key={m}>{m}</th>)}</tr></thead>
+   <tbody>{rows.map(row=><tr key={row.title}>
+    <th scope="row">{row.title}</th>{row.values.map((count,index)=><td key={snapshot.months[index]}
+     title={row.title+' · '+snapshot.months[index]+': '+count}
+     style={{background:`color-mix(in srgb, var(--pa-validated) ${Math.round(count/max*70)}%, var(--orbit-paper))`}}>{count}</td>)}
+   </tr>)}</tbody>
+  </table></div>
+ </div>;
+}
+
 type Share={id:string;updatedAt:string};
 export default function TeamMemberProfile({
  data,organizationId,shared=[],sharedMap=null,sharingAvailable=false,role,positionKey
@@ -91,7 +113,7 @@ export default function TeamMemberProfile({
    note="El árbol visual solo muestra decisiones que esta persona permitió compartir expresamente con la organización; no revela escenas futuras, razones privadas ni otros intentos.">
    {sharingAvailable?shared.length?<>
     <p>{shared.length} recorrido(s) compartido(s) voluntariamente. Puedes examinar las decisiones conectadas y sus consecuencias observadas.</p>
-    {sharedMap&&<TeamDecisionMap snapshot={sharedMap}/>}
+    {sharedMap&&<><DecisionActivityHeatmap snapshot={sharedMap}/><TeamDecisionMap snapshot={sharedMap}/></>}
     <List>{shared.map((s,i)=><li key={s.id}>
      <Link href={href('/analytics/prisma/equipo/decisiones')+'&intento='+encodeURIComponent(s.id)}>
       Recorrido compartido {i+1} · {s.updatedAt.slice(0,10)}
