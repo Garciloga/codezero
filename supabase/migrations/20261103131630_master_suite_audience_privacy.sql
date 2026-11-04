@@ -1,7 +1,6 @@
-begin;
--- Recipients may read the message, schedule and display attributes, never the
--- author or targeting metadata. Owner management reads use the server's guarded
--- service client; all user-session writes still require owner RLS policies.
-revoke select on public.platform_announcements from authenticated;
-grant select(id,title,body,kind,priority,tone,starts_at,ends_at,state,dismissible) on public.platform_announcements to authenticated;
-commit;
+-- Intentionally empty compatibility marker.
+-- Production already uses the canonical global communications contract:
+-- platform_announcements.status/expires_at, platform_announcement_audit,
+-- and app/api/admin/announcements routes. Never grant obsolete
+-- 'tone', 'ends_at', 'state', or 'dismissible' columns on that table.
+-- Privacy and audience scoping remain with the canonical global center.
