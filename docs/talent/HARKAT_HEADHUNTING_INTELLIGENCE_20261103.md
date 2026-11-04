@@ -71,3 +71,10 @@
 - Nueva migración complementaria `20261103_talent_assessment_current_consent_gate.sql`: trigger `BEFORE INSERT` que bloquea recomendaciones si el enlace de caso no está aceptado, fue revocado, o no existe consentimiento `talent_pool` activo. Utiliza bloqueos `FOR SHARE` para impedir carreras con revocación concurrente.
 - **QA SQL transaccional PASS:** inserción con ambos permisos, bloqueo de enlace `invited`, bloqueo por retiro de consentimiento general; `QA_ASSESSMENT_INSERT_CONSENT_GUARDS_PASS` y cero residuos tras `ROLLBACK`.
 - Esta prueba de seguridad SQL no reemplaza E2E autenticada. **Las cuatro migraciones QA** (recomendaciones, integridad entre caso y vínculo, consentimiento vigente, costos) siguen **sin aplicar en producción**.
+
+
+## Control de liberación · QA sin GitHub Actions
+- `npm run test:visual:fullhd` incorpora la prueba estática/determinista de Harkat y Evaluaciones.
+- Suite autenticada existente: `playwright test --config=playwright.talent-employer.config.mjs tests/talent-employer-qa/intelligence.spec.mjs`, con estados owner/empresa/outsider y variables `TALENT_EMPLOYER_QA_APPROVED=1`, `TALENT_EMPLOYER_PREVIEW_ONLY=1`, `TALENT_EMPLOYER_QA_BASE_URL` configuradas para la rama preview. No permitir producción ni datos reales de candidatos.
+- El error de consentimiento revocado detectado **en el momento de INSERT** (código SQL 23514, trigger de consentimiento) se informa como HTTP 409, no como error genérico del servidor.
+- Pendiente: pruebas Playwright autenticadas (el entorno QA no tiene aún casos sintéticos persistentes y los jobs de GitHub Actions terminan sin steps/logs). Vercel `READY` verifica compilación y contratos del prebuild, **no certifica** el flujo E2E.
