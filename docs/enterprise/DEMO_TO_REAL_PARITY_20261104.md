@@ -19,10 +19,11 @@ Las demos de clientes y de Harkat son simulaciones. La producción debe utilizar
 - Mapa de competencias, evidencia académica y progreso.
 - Reportes agregados longitudinales con umbrales de privacidad.
 - Atlas individual de procedencia y decisiones PRISMA compartidas.
+- Árbol de decisiones reales dentro de Suite 360: selección de persona autorizada, listado de intentos voluntariamente compartidos y visualización de elecciones jugadas y efectos documentados, vía RPC de consentimiento.
 - Asignaciones, formación, mentoría, sucesión, BI y Talent, cuando el módulo y los permisos están habilitados.
 
 ## Pendiente para paridad COMPLETA con la demo
-1. Árbol causal avanzado por posición con ramas, decisiones futuras e impactos históricos estrictamente respaldados por intentos reales (no por rutas decorativas).
+1. Profundizar la experiencia de árbol por posición: el panel ya muestra intentos jugados y compartidos, pero faltan escenarios históricos más extensos, efectos diferidos y equivalencia visual con las redes amplias de la demo; nunca mostrar decisiones futuras como hechas.
 2. Historial personal de hasta 24 meses con evidencia verificable, consentimiento y nivel de acceso adecuados.
 3. Operaciones integradas dentro de Suite 360 que persistan en los módulos de origen con autorización, CSRF y auditoría; por ahora varias se abren como enlaces reales.
 4. Homologación visual exacta de pantallas de propietario empresarial, Team Leader y empleado con los recorridos privados de demo, verificada con cada rol.
