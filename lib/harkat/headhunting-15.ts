@@ -4,7 +4,7 @@
  */
 export type ActiveRequest={id:string;status:string;created_at:string;position_key?:string|null;position_title:string;competencies?:string[]|null;openings?:number|null};
 export type Activity={request_id:string;status:string;due_at:string|null;minutes_spent?:number|null;created_at?:string|null};
-export type ScheduledSession={id:string;request_id:string;link_id:string;scheduled_at:string|null;duration_minutes:number;status:string};
+export type ScheduledSession={id:string;request_id:string;link_id:string;scheduled_at:string|null;duration_minutes:number;status:string;title?:string;kind?:string};
 export type MilestoneReview={hire_id:string;checkpoint:number;revision:number;created_at:string};
 export type DemandRow={position_key:string;position_title:string;competencies:string[]|null;created_at:string;status:string};
 export const CLOSED=new Set(['completed','canceled','rejected']);
