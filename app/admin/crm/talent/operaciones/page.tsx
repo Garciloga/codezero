@@ -29,7 +29,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
  if(requests.error)throw Error('TALENT_OPERATIONS_UNAVAILABLE');
  const selected=isUuid(caseId)?requests.data?.find(r=>r.id===caseId):null;
  if(!selected)return <main className="wrap" style={{maxWidth:1350}}>
-  <header><p><Link href="/admin/crm/talent">CRM Talent</Link></p><h1>Mesa de operaciones · Headhunting 360°</h1><p>Elige un encargo para administrar candidatos, actividades, ofertas y contrataciones.</p></header>
+  <header><p><Link href="/admin/crm/talent">Harkat · Talent</Link></p><h1>Mesa de operaciones · Headhunting 360°</h1><p>Elige un encargo para administrar candidatos, actividades, ofertas y contrataciones.</p></header>
   <section className="card"><h2>Encargos</h2>{requests.data?.length?requests.data.map(r=><p key={r.id}>
    <Link href={'/admin/crm/talent/operaciones?case='+r.id}>{r.position_title} · {statusLabel[r.status]??r.status}</Link>
   </p>):<p>Aún no hay encargos empresariales.</p>}</section>
@@ -58,7 +58,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
  const candidateOptions=(links.data??[]).filter(l=>l.consent_status==='accepted'&&!!l.published_at).map(l=>({id:l.id,label:byLink.get(l.id)??'Persona privada',stage:l.pipeline_stage}));
  return <main className="wrap" style={{maxWidth:1350}}>
   <header>
-   <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/crm/talent">Solicitudes Talent</Link> · Mesa de operaciones</p>
+   <p><Link href="/admin/crm">Harkat</Link> · <Link href="/admin/crm/talent">Solicitudes Talent</Link> · Mesa de operaciones</p>
    <h1>Garciloga Talent · Headhunting 360°</h1>
    <p>Tu centro privado para búsqueda, entrevistas, filtros, decisiones empresariales, ofertas, contratación, incorporación y garantías. Ningún candidato puede postularse directamente y ninguna decisión es automática.</p>
   </header>
