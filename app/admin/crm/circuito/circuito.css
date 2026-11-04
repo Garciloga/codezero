@@ -1,0 +1,87 @@
+/* Harkat · circuito comercial privado. Colores tomados de Apariencia (todos los modos).
+   Los estados son conteos de registros y no certificaciones de pago o contratos. */
+html[data-design="vivo"] .vivo-content main.harkat-circuit{
+ max-width:1540px;
+ gap:clamp(17px,2vw,26px);
+ color:var(--vivo-text);
+}
+.harkat-circuit .harkat-hero{
+ display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;
+ padding-block:8px 5px;
+}
+.harkat-circuit .harkat-hero > div{max-width:80ch;min-width:0}
+html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-hero h1{
+ margin:6px 0 10px;
+ font-size:clamp(2.25rem,4vw,3.9rem);line-height:1.1;letter-spacing:-.045em;
+ color:var(--vivo-text)!important;
+ -webkit-text-fill-color:var(--vivo-text)!important;
+ background-image:none!important;background-clip:border-box!important;
+ opacity:1!important;text-shadow:none!important;filter:none!important;
+}
+.harkat-circuit .harkat-hero .crm-sub{font-size:clamp(1rem,1.22vw,1.1rem)}
+.harkat-circuit .harkat-back{
+ display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:11px 15px;
+ border:1px solid var(--vivo-border);border-radius:12px;color:var(--vivo-text);
+ background:var(--vivo-surface);font-weight:750;text-decoration:none;white-space:normal;
+}
+.harkat-circuit .harkat-back:hover,.harkat-circuit .harkat-back:focus-visible{
+ background:var(--vivo-soft);border-color:var(--vivo-primary);
+}
+.harkat-circuit .harkat-overview{
+ display:flex;gap:14px;align-items:center;padding:17px 20px;
+ background:color-mix(in srgb,var(--vivo-primary) 8%,var(--vivo-surface));
+ color:var(--vivo-text);border:1px solid var(--vivo-border);border-radius:16px;
+}
+.harkat-circuit .harkat-overview svg{flex:none;color:var(--vivo-primary)}
+.harkat-circuit .harkat-overview p{margin:0;line-height:1.55}
+.harkat-circuit .harkat-section{display:grid;gap:18px;padding:clamp(17px,2vw,27px)}
+.harkat-circuit .harkat-section-header{display:flex;align-items:flex-start;gap:14px}
+.harkat-circuit .harkat-section-icon{
+ display:grid;place-items:center;flex:0 0 46px;width:46px;height:46px;
+ border-radius:13px;color:var(--vivo-text);background:var(--vivo-soft)
+}
+.harkat-circuit .harkat-section-header h2{
+ color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;
+ background:none!important;margin:0 0 4px;font-size:clamp(1.1rem,1.6vw,1.35rem);
+}
+.harkat-circuit .harkat-section-header p{margin:0;color:var(--vivo-muted);line-height:1.55}
+.harkat-circuit .harkat-metrics{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+ gap:clamp(10px,1.2vw,16px);
+}
+.harkat-circuit .harkat-metric{
+ display:grid;gap:10px;align-content:space-between;
+ background:color-mix(in srgb,var(--vivo-primary) 3%,var(--vivo-surface));
+ border:1px solid var(--vivo-border);border-radius:14px;
+ padding:clamp(14px,1.45vw,20px);min-width:0;
+}
+.harkat-circuit .harkat-metric-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.harkat-circuit .harkat-metric-top strong{font-size:.9rem;line-height:1.4;color:var(--vivo-text)}
+.harkat-circuit .harkat-metric-value{font-size:clamp(1.65rem,2.15vw,2.15rem);line-height:1.1;font-weight:850;color:var(--vivo-text);font-variant-numeric:tabular-nums}
+.harkat-circuit .harkat-metric p{margin:0;color:var(--vivo-muted);font-size:.85rem;line-height:1.5}
+.harkat-circuit .harkat-metric a{display:inline-flex;align-items:center;gap:6px;width:fit-content;min-height:40px;font-size:.86rem;font-weight:740;color:var(--vivo-text);text-decoration:underline;text-decoration-color:var(--vivo-primary);text-underline-offset:4px}
+.harkat-circuit .harkat-alert{border-color:color-mix(in srgb,var(--vivo-reinforce) 50%,var(--vivo-border))}
+.harkat-circuit .harkat-alert .harkat-metric-top svg{flex:none;color:var(--vivo-reinforce)}
+.harkat-circuit .harkat-integrations dl{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:13px;
+}
+.harkat-circuit .harkat-integrations dl > div{
+ margin:0;padding:14px;border-radius:12px;background:var(--vivo-soft);border:1px solid var(--vivo-border)
+}
+.harkat-circuit .harkat-integrations dt{margin:0 0 8px;font-size:.82rem;color:var(--vivo-muted)}
+.harkat-circuit .harkat-integrations dd{margin:0;font-size:.92rem;font-weight:750;color:var(--vivo-text)}
+.harkat-circuit .harkat-note{margin:0;display:flex;align-items:flex-start;gap:8px;color:var(--vivo-muted);font-size:.86rem;line-height:1.5}
+.harkat-circuit .harkat-note svg{flex:none;margin-top:2px}
+.harkat-circuit :is(a,button):focus-visible{outline:3px solid var(--vivo-focus,var(--vivo-primary));outline-offset:3px}
+@media(max-width:720px){
+ html[data-design="vivo"] .vivo-content main.harkat-circuit{padding-inline:15px}
+ .harkat-circuit .harkat-hero{align-items:flex-start}
+ .harkat-circuit .harkat-section{gap:14px}
+ .harkat-circuit .harkat-metrics{grid-template-columns:minmax(0,1fr)}
+ .harkat-circuit .harkat-integrations dl{grid-template-columns:minmax(0,1fr)}
+ .harkat-circuit .harkat-overview{align-items:flex-start}
+}
+@media(forced-colors:active){
+ .harkat-circuit .harkat-metric,.harkat-circuit .harkat-overview,
+ .harkat-circuit .harkat-back{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+}
