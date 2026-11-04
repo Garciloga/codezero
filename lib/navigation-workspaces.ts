@@ -90,7 +90,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Panel Garciloga','/inicio?vista=admin','dashboard'),
     item('Operación interna','/admin','settings'),
     item('Clientes','/admin/clients','company'),
-    item('CRM','/admin/crm','company'),
+    item('Harkat','/admin/crm','company'),
     item('Soporte y tickets','/admin#support-tickets','support'),
     ...(c.operatorRole==='owner'?[
       item('Uso por persona','/admin/usage','analytics'),
