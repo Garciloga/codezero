@@ -111,6 +111,9 @@ export default function AdminTalentOnDemand(){
     const currentQuote=data.quotes.find(q=>q.request_id===item.id);
     const candidates=data.profiles.filter(p=>p.request_id===item.id&&!p.withdrawn_at);
     const placement=data.placements.find(p=>p.request_id===item.id);
+    const activeSharedProfiles=data.profiles.filter(p=>p.request_id===item.id&&!p.withdrawn_at).length;
+    const deadlineOverdue=item.service==='headhunting_success'&&!!item.target_at&&
+     Date.parse(item.target_at)<Date.now()&&activeSharedProfiles<3;
     const scheduled=data.interviews.filter(e=>e.request_id===item.id&&e.status==='scheduled');
     const payment=data.payments.find(p=>p.request_id===item.id);
     const evaluation=data.evaluationSummary.find(e=>e.requestId===item.id);
@@ -122,6 +125,11 @@ export default function AdminTalentOnDemand(){
      <p><strong>{company?.company_name??'Empresa'}</strong> · {item.service==='headhunting_success'?'HeadHunting por éxito':'Talent por uso'} · {item.openings} plaza(s)</p>
      <p className={styles.muted}>Contacto: {company?.contact_name} · {company?.contact_email} · {company?.contact_phone} · Confidencialidad: {item.confidentiality}</p>
      {item.target_at&&<p>Fecha objetivo contractual: <strong>{new Date(item.target_at).toLocaleDateString('es-MX')}</strong></p>}
+     {item.service==='headhunting_success'&&<p>
+      <strong>Presentación de talento autorizado:</strong> {activeSharedProfiles} perfil(es) vigente(s) ·
+      meta mínima 3 y máxima 5 desde el inicio operativo.
+      {deadlineOverdue&&<strong role="alert"> Compromiso vencido sin mínimo de perfiles activos; revisar solución con cliente y condiciones de garantía.</strong>}
+     </p>}
      <details className={styles.details}><summary>Ver briefing completo</summary>
       {Object.entries(item.brief).filter(([,v])=>Boolean(v)).map(([k,v])=><p key={k}><strong>{k}:</strong> {v}</p>)}
      </details>
