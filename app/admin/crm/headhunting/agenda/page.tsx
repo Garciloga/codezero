@@ -82,12 +82,24 @@ export default async function HarkatAgenda(){
     <ul>{overdue.slice(0,60).map(x=><li key={x.id}>
      <strong>{x.next_step||x.summary||'Compromiso de seguimiento'}</strong> · {x.due_at?format(x.due_at):''}
      {' · '}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(x.request_id)}>Gestionar</Link>
+     <form action="/api/admin/crm/talent/operations" method="post" style={{display:'inline-block',marginLeft:8}}>
+      <input type="hidden" name="action" value="activity_complete"/>
+      <input type="hidden" name="requestId" value={x.request_id}/>
+      <input type="hidden" name="activityId" value={x.id}/>
+      <button className="btn secondary" type="submit">Marcar atendido</button>
+     </form>
     </li>)}</ul>}
    <h3>Próximos ({upcoming.length} visibles)</h3>
    {!upcoming.length?<p>No hay próximos recordatorios registrados.</p>:
     <ul>{upcoming.map(x=><li key={x.id}>
      <strong>{x.next_step||x.summary||'Próxima acción'}</strong> · {x.due_at?format(x.due_at):''}
      {' · '}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(x.request_id)}>Gestionar</Link>
+     <form action="/api/admin/crm/talent/operations" method="post" style={{display:'inline-block',marginLeft:8}}>
+      <input type="hidden" name="action" value="activity_complete"/>
+      <input type="hidden" name="requestId" value={x.request_id}/>
+      <input type="hidden" name="activityId" value={x.id}/>
+      <button className="btn secondary" type="submit">Marcar atendido</button>
+     </form>
     </li>)}</ul>}
   </section>
  </main>;
