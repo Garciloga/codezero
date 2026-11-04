@@ -7,7 +7,6 @@ import {workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
 import EnterpriseSuite360,{type EnterpriseSuiteSection} from '../../../components/enterprise/enterprise-suite-360';
 import {isUuid} from '../../../../lib/workspace-sandbox';
-import {sharedSeasonList,readSharedSeasonMap} from '../../../../lib/prisma-evolution/narrative/team-sharing-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
@@ -44,6 +43,9 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
     const member=command?.people.find(p=>p.id===integrante&&typeof p.href==='string'&&p.href.includes('/person/'));
     if(!member)notFound();
     try{
+      // Lazy-load the narrative source only for a consented, authorized attempt.
+      // Keep long PRISMA text out of the general teams localization bundle.
+      const {sharedSeasonList,readSharedSeasonMap}=await import('../../../../lib/prisma-evolution/narrative/team-sharing-server');
       const attempts=await sharedSeasonList(org,member.id);
       const selected=typeof intento==='string'?intento:attempts[0]?.id??null;
       if(selected&&!attempts.some(a=>a.id===selected))notFound();
