@@ -64,6 +64,8 @@ test("only enterprise members get navigation, and owner manages cycles",()=>{
   assert.match(page,/perf_peer_candidates/);
   assert.match(page,/kind="direct_report"/);
   assert.match(source("app/desempeno/layout.tsx"),/notFound\(\)/);
+  assert.match(source("app/desempeno/layout.tsx"),/redirect\("\/login"\)/);
+  assert.match(source("app/desempeno/layout.tsx"),/has_module_access/);
   assert.match(source("lib/perf/feature.ts"),/GARCILOGA_PERFORMANCE_REVIEWS/);
 });
 test("Factory QA source stays isolated from release",()=>{
