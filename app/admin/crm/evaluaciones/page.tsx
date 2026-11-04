@@ -1,0 +1,101 @@
+import 'server-only';
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {ClipboardCheck,ShieldCheck,BookOpen,ArrowUpRight} from 'lucide-react';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {operationsStaff} from '../../../../lib/operations-server';
+import {supportSession} from '../../../../lib/support-session';
+import {candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
+import type {Candidate} from '../../../../lib/talent/network/model.ts';
+import '../crm-premium.css';
+import '../crm-owner-premium.css';
+import '../headhunting/headhunting.css';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Evaluaciones · Inteligencia de selección',robots:{index:false,follow:false},referrer:'no-referrer'};
+const clean=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es').trim();
+const decisions:Record<string,string>={pending:'Análisis preliminar',recommend:'Recomendar para consideración humana',consider:'Considerar con reservas',not_recommended:'No recomendar para este encargo'};
+const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
+export default async function AssessmentIntelligence({searchParams}:{searchParams:Promise<{case?:string;result?:string}>}){
+ const staff=await operationsStaff();
+ if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
+ const db=createAdminSupabase();
+ const {case:caseId,result}=await searchParams;
+ const [requests,orgs]=await Promise.all([
+  db.from('talent_employer_requests').select('id,organization_id,position_key,position_title,competencies,observable_criteria,status').order('created_at',{ascending:false}).limit(500),
+  db.from('organizations').select('id,name').limit(800)
+ ]);
+ if(requests.error||orgs.error)throw Error('TALENT_EVALUATION_UNAVAILABLE');
+ const cases=requests.data??[],selected=cases.find(r=>r.id===caseId);
+ const companyNames=new Map((orgs.data??[]).map(x=>[x.id,x.name]));
+ if(!selected)return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
+  <header className="hh-hero"><div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Evaluaciones · Inteligencia de selección</h1>
+   <p>Elige un encargo para contrastar competencias declaradas, casos, roleplays y evidencias revisadas. No asignamos contratabilidad automática.</p></div>
+   <nav><Link href="/admin/crm/headhunting">Centro de negocios Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent</Link></nav>
+  </header><section className="crm-card hh-eval-list"><h2>Encargos empresariales</h2>
+  {cases.length?cases.map(c=><p key={c.id}><Link href={'/admin/crm/evaluaciones?case='+encodeURIComponent(c.id)}>{c.position_title} · {companyNames.get(c.organization_id)??'Empresa'}</Link></p>):<p>Sin encargos de headhunting.</p>}</section></main>;
+ const [links,people,evidence,sessions,recommendations]=await Promise.all([
+  db.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,pipeline_stage').eq('request_id',selected.id).limit(500),
+  db.from('talent_network_candidates').select('id,display_name,skills,status,consents,source,source_id').limit(2000),
+  db.from('talent_employer_case_evidence').select('id,link_id,title,kind,summary,reviewed_at,share_approved').eq('request_id',selected.id).limit(1000),
+  db.from('talent_employer_case_sessions').select('id,link_id,kind,title,status,score,result_summary').eq('request_id',selected.id).limit(1000),
+  db.from('talent_employer_assessment_recommendations').select('id,link_id,outcome,strengths,gaps,rationale,evidence_summary,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(1000)
+ ]);
+ if([links,people,evidence,sessions].some(x=>x.error))throw Error('TALENT_EVALUATION_UNAVAILABLE');
+ const recommendationsReady=!recommendations.error;
+ const peopleMap=new Map((people.data??[]).map(x=>[x.id,x as Candidate]));
+ const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
+ return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
+  <header className="hh-hero"><div><span className="crm-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</span><h1>{selected.position_title}</h1>
+   <p>{companyNames.get(selected.organization_id)??'Cliente empresarial'} · Evaluaciones vinculadas al catálogo y criterios concretos del encargo. Todas las recomendaciones son privadas y quedan pendientes de decisión humana.</p></div>
+   <nav><Link href="/admin/crm/headhunting">Harkat</Link><Link href={'/admin/crm/talent/operaciones?case='+selected.id}>Aplicar casos y roleplays <ArrowUpRight size={15}/></Link>
+   <Link href={'/admin/crm/talent?case='+selected.id}>Expediente Talent</Link></nav>
+  </header>
+  {result==='saved'&&<p role="status" className="hh-data-note">Recomendación interna registrada como nueva versión; no se compartió al cliente.</p>}
+  <section className="crm-card hh-eval-intro"><div><BookOpen aria-hidden="true"/><h2>Qué se evalúa para este puesto</h2></div>
+   <p>Competencias contratadas: {(selected.competencies??[]).join(' · ')}</p>
+   <p>Criterios observables: {(selected.observable_criteria??[]).join(' · ')}</p>
+   <p className="hh-data-note">Una coincidencia de habilidades declaradas no demuestra desempeño. Solo la evidencia contextual revisada permite fundamentar una recomendación; está prohibido automatizar aceptación o rechazo.</p>
+  </section>
+  {!recommendationsReady&&<p role="alert" className="hh-data-note">El repositorio de recomendaciones aún no está disponible en este entorno. Se pueden consultar las evaluaciones existentes, pero el guardado de nuevas recomendaciones requiere migración y pruebas en QA.</p>}
+  {linksData.length===0?<section className="crm-card"><h2>Sin candidatos vinculados</h2><p>Incorpora tú los prospectos desde Talent Network y envía invitaciones privadas por encargo. No existe registro de postulantes abierto.</p><Link href="/admin/talent/sourcing">Ir a Sourcing privado</Link></section>:
+  <section className="hh-eval-candidates" aria-label="Expedientes internos de evaluación">{linksData.map(l=>{
+   const person=peopleMap.get(l.candidate_id);
+   const allowed=l.consent_status==='accepted'&&candidateShareEligible(person??null);
+   const skills=allowed?person?.skills??[]:[];
+   const matched=(selected.competencies??[]).filter(k=>skills.some(s=>clean(s)===clean(k)));
+   const pending=(selected.competencies??[]).filter(k=>!matched.includes(k));
+   const ev=evidenceData.filter(e=>e.link_id===l.id);
+   const finished=sessionsData.filter(s=>s.link_id===l.id&&s.status==='completed');
+   const history=(recommendations.data??[]).filter(r=>r.link_id===l.id);
+   return <article className="crm-card hh-eval-candidate" key={l.id}>
+    <header><div><span className="crm-eyebrow">EXPEDIENTE PRIVADO</span><h2 translate="no">{allowed?person?.display_name:'Persona sin consentimiento vigente para este expediente'}</h2>
+     <p>Etapa: {l.pipeline_stage} · Permiso específico: {l.consent_status}</p></div>
+     <span className={'hh-light hh-'+(allowed?'green':'amber')}>{allowed?'Autorización vigente':'No presentar ni evaluar'}</span></header>
+    {allowed?<><div className="hh-eval-compare">
+     <section><h3>Competencias declaradas coincidentes ({matched.length})</h3>{matched.length?<ul>{matched.map(s=><li key={s}>{s}</li>)}</ul>:<p>Ninguna coincidencia literal registrada.</p>}</section>
+     <section><h3>Competencias por verificar ({pending.length})</h3>{pending.length?<ul>{pending.map(s=><li key={s}>{s}</li>)}</ul>:<p>Todas aparecen declaradas; aún requieren verificación práctica.</p>}</section>
+    </div>
+    <div className="hh-eval-evidence"><h3><ClipboardCheck size={17} aria-hidden="true"/> Evidencia profesional</h3>
+     <p>{finished.length} sesiones completadas · {ev.filter(x=>!!x.reviewed_at).length} evidencias revisadas</p>
+     <ul>{ev.slice(0,8).map(e=><li key={e.id}><b>{e.title}</b> · {e.reviewed_at?'Revisada':'Pendiente de revisión'} · {e.kind}<p>{e.summary}</p></li>)}</ul>
+     {!ev.length&&<p>Registra entrevistas, casos o roleplays y revisa la evidencia desde Talent antes de concluir.</p>}
+    </div>
+    <section className="hh-eval-recommend"><h3><ShieldCheck size={17} aria-hidden="true"/> Recomendación fundamentada · exclusiva de Garciloga</h3>
+     {history[0]&&<div className="hh-recommend-history"><strong>Último dictamen: {decisions[history[0].outcome]??history[0].outcome}</strong>
+      <p>{history[0].rationale}</p><small>{date(history[0].created_at)} · {history.length} versión(es) internas</small></div>}
+     {recommendationsReady?<form action="/api/admin/crm/evaluaciones" method="post" className="hh-eval-form">
+      <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="linkId" value={l.id}/>
+      <label>Resultado de revisión humana<select name="outcome" defaultValue="pending"><option value="pending">Análisis preliminar</option>
+       <option value="recommend">Recomendar para consideración humana</option><option value="consider">Considerar con reservas</option><option value="not_recommended">No recomendar para este encargo</option></select></label>
+      <label>Fortalezas verificables (una por línea)<textarea name="strengths" maxLength={2000} rows={3}/></label>
+      <label>Brechas a desarrollar o validar (una por línea)<textarea name="gaps" maxLength={2000} rows={3}/></label>
+      <label>Evidencia y contexto examinados<textarea name="evidenceSummary" required minLength={15} maxLength={4000} rows={3} placeholder="Sesión, criterio, observación y limitaciones de la evidencia"/></label>
+      <label>Justificación profesional<textarea name="rationale" required minLength={25} maxLength={5000} rows={4} placeholder="Razones ligadas al puesto y a evidencias, con revisión humana"/></label>
+      <button type="submit">Guardar nueva versión privada</button><p className="hh-data-note">No genera decisión automática, correo ni publicación al cliente. Evita datos sensibles y criterios discriminatorios.</p>
+     </form>:<p>Guardado no disponible hasta aplicar el esquema privado en QA.</p>}
+    </section></>:<p>No es posible utilizar o presentar nuevas evaluaciones sin verificar las autorizaciones particulares de la persona.</p>}
+   </article>;
+  })}</section>}
+ </main>;
+}
