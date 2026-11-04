@@ -14,6 +14,7 @@ import './crm-premium.css';
 import './crm-owner-premium.css';
 
 export const dynamic='force-dynamic';
+export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
 type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string};
@@ -63,16 +64,16 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
    <div><span className="crm-eyebrow">{isOwner?'Privado · Propietario':'Privado · Administración autorizada'}</span>
-    <h1>CRM comercial</h1>
-    <p className="crm-sub">Prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>
+    <h1>Harkat</h1>
+    <p className="crm-sub">Gestión comercial de Garciloga: prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>
    <nav className="crm-links" aria-label="Accesos relacionados">
     <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
     {isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}
-    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · CRM</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}
+    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · Harkat</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}
    </nav>
   </header>
   {result&&<p role="status" className={'crm-flash '+(result==='saved'?'ok':'bad')}>{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
-  <nav className="crm-tabs" aria-label="Vistas del CRM">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
+  <nav className="crm-tabs" aria-label="Vistas de Harkat">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
 
   {view==='resumen'&&<>
    {isOwner&&<section className="crm-card crm-talent-banner" aria-label="Garciloga Talent · Headhunting empresarial">
