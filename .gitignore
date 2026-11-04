@@ -30,3 +30,6 @@ reports/qa-academy/
 
 # Remote QA screenshots and runtime artifacts; only sanitized evidence is committed.
 reports/qa-academy-remote/
+
+# Local PowerShell E2E master: logs, screenshots and synthetic test evidence.
+reports/local-e2e/
