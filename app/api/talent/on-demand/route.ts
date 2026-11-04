@@ -97,6 +97,7 @@ export async function POST(request:Request){
  if(body.action==='request'){
   const service=body.service;
   if(typeof service!=='string'||!MODES.includes(service as typeof MODES[number]))return response({code:'INVALID_SERVICE'},400);
+  if(service==='talent_per_use'&&paymentMode()==='none')return response({code:'PAID_SERVICE_NOT_ENABLED'},409);
   if(!validUUID(body.requestKey))return response({code:'INVALID_REQUEST_KEY'},400);
   const prior=await db.from('talent_od_requests').select('id').eq('owner_user_id',user.id).eq('request_key',body.requestKey).maybeSingle();
   if(prior.error)return dbError();if(prior.data)return response({id:prior.data.id,idempotent:true});
