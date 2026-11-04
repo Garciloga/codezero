@@ -58,12 +58,12 @@ export const DEMO_CAUSAL_EDGES: DemoCausalEdge[] = DEMO_CAUSAL_NODES.flatMap(nod
       }))
     : [];
   const delayed = node.phase < DEMO_CAUSAL_PHASES.length - 3
-    ? [2, 4].map((shift, index) => ({
+    ? [2, 4].map(shift => ({
         id: node.id + "->diferida-" + shift,
         from: node.id,
         to: "fase-" + (node.phase + 4) + "-area-" + ((node.lane + shift) % DEMO_CAUSAL_DOMAINS.length + 1),
         kind: "diferida" as const,
-        lag: 3 + index,
+        lag: 3,
       }))
     : [];
   return [...immediate, ...delayed];
