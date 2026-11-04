@@ -1,0 +1,111 @@
+import {getServerUser} from '../../../../../lib/supabase-server';
+import {createAdminSupabase,requireOwner} from '../../../../../lib/admin';
+import {clean,validUUID} from '../../../../../lib/talent/on-demand';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+const respond=(value:object,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
+const sameOrigin=(request:Request)=>request.headers.get('origin')===new URL(request.url).origin;
+async function ownerSession(){
+ const {data:{user}}=await getServerUser();
+ if(!user?.email_confirmed_at)return null;
+ try{await requireOwner(user.id);return user;}catch{return null;}
+}
+export async function GET(){
+ if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return respond({code:'NOT_ENABLED'},503);
+ const user=await ownerSession();if(!user)return respond({code:'FORBIDDEN'},403);
+ const db=createAdminSupabase();
+ const requests=await db.from('talent_od_requests')
+ .select('id,account_id,service,position_title,openings,status,confidentiality,salary_min,salary_max,brief,submitted_at,accepted_at,target_at')
+ .order('submitted_at',{ascending:false}).limit(100);
+ if(requests.error)return respond({code:'UNAVAILABLE'},503);
+ const ids=(requests.data??[]).map(r=>r.id);
+ const accounts=await db.from('talent_od_accounts').select('id,company_name,contact_name,contact_email,contact_phone,industry,legal_name').limit(100);
+ if(accounts.error)return respond({code:'UNAVAILABLE'},503);
+ if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[]});
+ const [quotes,profiles,placements]=await Promise.all([
+  db.from('talent_od_quotes').select('*').in('request_id',ids),
+  db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at').in('request_id',ids),
+  db.from('talent_od_placements').select('*').in('request_id',ids),
+ ]);
+ if(quotes.error||profiles.error||placements.error)return respond({code:'UNAVAILABLE'},503);
+ return respond({requests:requests.data,accounts:accounts.data,quotes:quotes.data,profiles:profiles.data,placements:placements.data});
+}
+export async function POST(request:Request){
+ if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return respond({code:'NOT_ENABLED'},503);
+ if(!sameOrigin(request))return respond({code:'INVALID_ORIGIN'},403);
+ const user=await ownerSession();if(!user)return respond({code:'FORBIDDEN'},403);
+ let body:Record<string,unknown>;
+ try{const raw=await request.text();if(raw.length>16000)throw Error();body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return respond({code:'INVALID_JSON'},400);}
+ if(!validUUID(body.requestId))return respond({code:'INVALID_REQUEST'},400);
+ const db=createAdminSupabase();
+ const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id').eq('id',body.requestId).maybeSingle();
+ if(existing.error)return respond({code:'UNAVAILABLE'},503);if(!existing.data)return respond({code:'NOT_FOUND'},404);
+ const item=existing.data;
+ if(body.action==='quote'){
+  if(!['submitted','reviewing','quoted'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
+  const model=item.service==='headhunting_success'?'success_percentage':'fixed_per_use';
+  const percent=Number(body.percentage),amount=Number(body.amountCents);
+  if(model==='success_percentage'&&(!Number.isFinite(percent)||percent<1||percent>40))return respond({code:'INVALID_FEE'},400);
+  if(model==='fixed_per_use'&&(!Number.isSafeInteger(amount)||amount<1||amount>100000000))return respond({code:'INVALID_FEE'},400);
+  const days=Number(body.deliveryDays),minimum=Number(body.minProfiles),maximum=Number(body.maxProfiles);
+  const guarantee=Number(body.guaranteeDays);
+  if(!Number.isInteger(days)||days<1||days>180||!Number.isInteger(minimum)||minimum<0||minimum>10||
+   !Number.isInteger(maximum)||maximum<minimum||maximum>10||!Number.isInteger(guarantee)||guarantee<0||guarantee>180)
+   return respond({code:'INVALID_TERMS'},400);
+  const terms={
+   request_id:item.id,model,percentage:model==='success_percentage'?percent:null,
+   amount_cents:model==='fixed_per_use'?amount:null,currency:'MXN',
+   delivery_days:days,target_profiles_min:minimum,target_profiles_max:maximum,
+   replacement_guarantee_days:guarantee,special_terms:clean(body.specialTerms,3500),
+   state:'offered',offered_at:new Date().toISOString(),
+  };
+  const previous=await db.from('talent_od_quotes').select('id,state').eq('request_id',item.id).maybeSingle();
+  if(previous.error)return respond({code:'UNAVAILABLE'},503);
+  if(previous.data?.state==='accepted')return respond({code:'ALREADY_ACCEPTED'},409);
+  const saved=previous.data?
+   await db.from('talent_od_quotes').update(terms).eq('id',previous.data.id).select('id').single():
+   await db.from('talent_od_quotes').insert(terms).select('id').single();
+  if(saved.error)return respond({code:'UNAVAILABLE'},503);
+  const changed=await db.from('talent_od_requests').update({status:'quoted',updated_at:new Date().toISOString()}).eq('id',item.id).in('status',['submitted','reviewing','quoted']);
+  if(changed.error)return respond({code:'UNAVAILABLE'},503);
+  await db.from('talent_od_events').insert({request_id:item.id,event_type:'quote_offered',detail:'Cotización y condiciones disponibles para revisión',actor_id:user.id});
+  return respond({quoteId:saved.data.id});
+ }
+ if(body.action==='stage'){
+  const transitions:Record<string,string[]>={submitted:['reviewing','canceled'],reviewing:['canceled','closed'],accepted:['sourcing','closed'],sourcing:['shortlist','closed'],shortlist:['interviews','closed'],interviews:['shortlist','closed'],hired:['closed']};
+  if(!transitions[item.status]?.includes(String(body.status)))return respond({code:'INVALID_TRANSITION'},409);
+  const next=String(body.status);
+  const changed=await db.from('talent_od_requests').update({status:next,updated_at:new Date().toISOString()}).eq('id',item.id).eq('status',item.status).select('id').maybeSingle();
+  if(changed.error||!changed.data)return respond({code:'STATE_CONFLICT'},409);
+  await db.from('talent_od_events').insert({request_id:item.id,event_type:'status_changed',detail:'Nuevo estado: '+next,actor_id:user.id});
+  return respond({status:next});
+ }
+ if(body.action==='present'){
+  if(!['sourcing','shortlist','interviews'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
+  const code=clean(body.displayCode,80),summary=clean(body.summary,2500),consent=clean(body.consentReference,180);
+  const score=Number(body.matchScore);
+  if(code.length<2||consent.length<8||summary.length<30||!Number.isInteger(score)||score<0||score>100||body.consentVerified!==true)
+   return respond({code:'INVALID_PROFILE_OR_CONSENT'},400);
+  const saved=await db.from('talent_od_profiles').insert({
+   request_id:item.id,display_code:code,professional_summary:summary,
+   consent_reference:consent,consent_verified_at:new Date().toISOString(),match_score:score,
+  }).select('id').single();
+  if(saved.error)return respond({code:'PROFILE_NOT_SAVED'},409);
+  await db.from('talent_od_requests').update({status:'shortlist',updated_at:new Date().toISOString()}).eq('id',item.id).in('status',['sourcing','shortlist','interviews']);
+  await db.from('talent_od_events').insert({request_id:item.id,event_type:'profile_shared',detail:'Nuevo perfil autorizado disponible para evaluación',actor_id:user.id});
+  return respond({profileId:saved.data.id},201);
+ }
+ if(body.action==='hire'){
+  if(!['shortlist','interviews'].includes(item.status)||!validUUID(body.profileId)||typeof body.startDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate))
+   return respond({code:'INVALID_HIRE'},400);
+  const profile=await db.from('talent_od_profiles').select('id').eq('request_id',item.id).eq('id',body.profileId).maybeSingle();
+  if(profile.error||!profile.data)return respond({code:'PROFILE_NOT_FOUND'},404);
+  if(body.hireVerified!==true)return respond({code:'HIRE_EVIDENCE_REQUIRED'},400);
+  const placed=await db.from('talent_od_placements').insert({request_id:item.id,profile_id:body.profileId,effective_start:body.startDate,verified_by:user.id,invoice_status:'review'}).select('id').single();
+  if(placed.error)return respond({code:'PLACEMENT_CONFLICT'},409);
+  await db.from('talent_od_requests').update({status:'hired',updated_at:new Date().toISOString()}).eq('id',item.id);
+  await db.from('talent_od_events').insert({request_id:item.id,event_type:'placement_verified',detail:'Incorporación verificada; facturación pendiente de revisión',actor_id:user.id});
+  return respond({placementId:placed.data.id,invoiceStatus:'review'},201);
+ }
+ return respond({code:'UNKNOWN_ACTION'},400);
+}
