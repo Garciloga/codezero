@@ -117,7 +117,7 @@ create table public.talent_od_placements (
 );
 -- Enforce the two-active-request cap under concurrent submissions, not only at API level.
 create function public.talent_od_limit_active_v1()
-returns trigger language plpgsql security invoker set search_path='' as $
+returns trigger language plpgsql security invoker set search_path='' as $$
 begin
  perform pg_advisory_xact_lock(hashtextextended(new.owner_user_id::text,52));
  if (select count(*) from public.talent_od_requests r
@@ -125,7 +125,7 @@ begin
        and r.status in ('submitted','reviewing','quoted','accepted','sourcing','shortlist','interviews','hired')) >= 2
  then raise exception 'TALENT_OD_TWO_ACTIVE_LIMIT'; end if;
  return new;
-end $;
+end $$;
 create trigger talent_od_limit_active before insert on public.talent_od_requests
  for each row execute function public.talent_od_limit_active_v1();
 revoke all on function public.talent_od_limit_active_v1() from public,anon,authenticated;
