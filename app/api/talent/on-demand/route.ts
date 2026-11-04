@@ -19,19 +19,20 @@ export async function GET(){
  const db=createAdminSupabase();
  const account=await db.from('talent_od_accounts').select('*').eq('owner_user_id',user.id).maybeSingle();
  if(account.error)return dbError();
- if(!account.data)return response({account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[]});
+ if(!account.data)return response({account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[]});
  const requests=await db.from('talent_od_requests').select('*').eq('owner_user_id',user.id).order('submitted_at',{ascending:false}).limit(100);
  if(requests.error)return dbError();
  const ids=(requests.data??[]).map(r=>r.id);
- if(!ids.length)return response({account:account.data,requests:[],quotes:[],profiles:[],feedback:[],events:[]});
- const [quotes,profiles,feedback,events]=await Promise.all([
+ if(!ids.length)return response({account:account.data,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[]});
+ const [quotes,profiles,feedback,events,interviews]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
   db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,competency_summary,match_score,shared_at').in('request_id',ids),
   db.from('talent_od_feedback').select('id,request_id,profile_id,decision,note,created_at').in('request_id',ids).eq('owner_user_id',user.id),
   db.from('talent_od_events').select('id,request_id,event_type,detail,created_at').in('request_id',ids).eq('visibility','client').order('created_at',{ascending:false}).limit(100),
+  db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status').in('request_id',ids).eq('owner_user_id',user.id).eq('status','scheduled').order('start_at',{ascending:true}).limit(200),
  ]);
- if(quotes.error||profiles.error||feedback.error||events.error)return dbError();
- return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles:profiles.data,feedback:feedback.data,events:events.data});
+ if(quotes.error||profiles.error||feedback.error||events.error||interviews.error)return dbError();
+ return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles:profiles.data,feedback:feedback.data,events:events.data,interviews:interviews.data});
 }
 export async function POST(request:Request){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
