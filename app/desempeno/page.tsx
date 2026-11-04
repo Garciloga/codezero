@@ -40,19 +40,10 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         .eq("active", true)
     : { data: [] };
 
-  // La vista de pares usa solamente membresías consultables y la RPC vuelve a validar
-  // el equipo y la identidad del evaluador antes de abrir cualquier evaluación.
-  const { data: ownTeams } = cycle?.includes_peers ? await supabase
-    .from("organization_team_members").select("team_id")
-    .eq("organization_id", cycle.organization_id).eq("user_id", user.id) : { data: [] };
-  const teamIds = [...new Set((ownTeams ?? []).map(t => t.team_id))];
-  const { data: sameTeam } = teamIds.length && cycle ? await supabase
-    .from("organization_team_members").select("user_id")
-    .eq("organization_id", cycle.organization_id).in("team_id", teamIds).neq("user_id", user.id) : { data: [] };
-  const peerIds = [...new Set((sameTeam ?? []).map(m => m.user_id))];
-  const { data: peers } = peerIds.length && cycle ? await supabase
-    .from("organization_memberships").select("user_id,display_name")
-    .eq("organization_id", cycle.organization_id).eq("active", true).in("user_id", peerIds) : { data: [] };
+  // Solo compañeros autorizados del mismo equipo; la RPC no expone el directorio.
+  const { data: peers } = cycle?.includes_peers
+    ? await supabase.rpc("perf_peer_candidates", { p_cycle: cycle.id })
+    : { data: [] };
   const myMembership = memberships?.find(m => m.organization_id === cycle?.organization_id);
   const upwardId = cycle?.includes_peers ? myMembership?.reports_to : null;
 

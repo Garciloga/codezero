@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const source = (path) => readFileSync(new URL("../"+path, import.meta.url), "utf8");
 const sql=source("supabase/migrations/20261104090000_perf_reviews_career_plans.sql");
 const actions=source("app/desempeno/actions.ts");
+const peerSql=source("supabase/migrations/20261104092000_perf_reviews_peer_candidates.sql");
 const page=source("app/desempeno/page.tsx");
 const nav=source("lib/navigation-workspaces.ts");
 test("persisted cycles, review subjects, scoring and OKR plans use RLS", () => {
@@ -18,6 +19,10 @@ test("RPCs enforce identity, leader scope and anonymous aggregated 360",()=>{
   assert.match(sql,/r\.reviewer_id <> auth\.uid\(\)/);
   assert.match(sql,/p_subject = auth\.uid\(\)/);
   assert.match(sql,/pc >= 2/);
+  assert.match(peerSql,/security definer/);
+  assert.match(peerSql,/own_team\.team_id/);
+  assert.match(peerSql,/other\.active/);
+  assert.match(peerSql,/revoke all on function public\.perf_peer_candidates/);
   assert.match(sql,/mgr\*0\.5/);
   assert.match(sql,/selfv\*0\.2/);
   assert.match(sql,/peer_ok\*0\.3/);
@@ -33,6 +38,7 @@ test("only enterprise members get navigation, and owner manages cycles",()=>{
   assert.match(page,/role === "owner" \|\| m\.role === "admin"/);
   assert.match(page,/CycleForm/);
   assert.match(page,/kind="peer"/);
+  assert.match(page,/perf_peer_candidates/);
   assert.match(page,/kind="direct_report"/);
   assert.match(source("app/desempeno/layout.tsx"),/notFound\(\)/);
   assert.match(source("lib/perf/feature.ts"),/GARCILOGA_PERFORMANCE_REVIEWS/);

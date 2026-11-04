@@ -6,3 +6,6 @@ Activación: GARCILOGA_PERFORMANCE_REVIEWS=1 después de aplicar y verificar mig
 QA: migración aplicada en garciloga-qa el 4 nov 2026; cinco tablas, cinco funciones y políticas RLS presentes. Prueba transaccional de owner/learner/manager/tenant externo completada con ROLLBACK. Deben quedar verificadas las pruebas reales con usuarios de distintos roles, el recorrido de navegador y la revisión visual en claro/oscuro/móvil.
 Pendientes para un despliegue seguro: evidencia E2E autenticada y de aislamiento multiempresa, idiomas secundarios, conciliación con los planes previos.
 No fusionar PR #423 ni incluir código de Nara QA.
+
+## Hallazgo de QA 360° y corrección
+El 4 nov 2026 la prueba transaccional confirmó que las políticas RLS originales impiden leer el directorio de pares desde organization_team_members. Se añadió la migración aditiva 20261104092000_perf_reviews_peer_candidates.sql con una RPC de solo lectura, limitada a personas activas que comparten equipo y organización. Debe probarse nuevamente en QA, con ROLLBACK, antes de activarla.
