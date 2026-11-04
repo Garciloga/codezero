@@ -48,6 +48,9 @@ test('human assessment checks consent and reviewed evidence; no autonomous hirin
  assert.match(route,/talent_employer_assessment_recommendations'\)\.insert/);
  assert.match(route,/NextResponse\.redirect\(target,303\)/);
  assert.match(view,/candidateShareEligible\(person\?\?null\)/);
+ assert.match(view,/official-templates\.json/);
+ assert.match(view,/officialRubrics\.find\(r=>r\.program===selected\.position_key\)/);
+ assert.match(view,/catalogCompetencies/);
  assert.match(view,/Coincidencia|coincidencia/);
  assert.match(view,/no (?:asignamos|genera).*automátic/i);
  assert.match(view,/Guardar nueva versión privada/);
