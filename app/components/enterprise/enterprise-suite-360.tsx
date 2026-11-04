@@ -9,14 +9,16 @@ import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence'
 import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
 import styles from './enterprise-suite-360.module.css';
 
-type Section='resumen'|'personas'|'competencias'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+type Section='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
 type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
+const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loading:()=> <p role="status">Conectando registros y evidencias de esta organización…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
   {id:'resumen',name:'Suite 360',Icon:Layers3},
   {id:'personas',name:'Personas y equipos',Icon:UsersRound},
   {id:'competencias',name:'Competencias',Icon:Target},
+  {id:'red',name:'Red operativa',Icon:Network},
   {id:'decisiones',name:'Decisiones',Icon:GitBranch},
   {id:'evolucion',name:'Evolución',Icon:Activity},
   {id:'estrategia',name:'Estrategia',Icon:Compass},
@@ -130,7 +132,8 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        {[
          {name:'01 · Estructura y personas',desc:'Organigrama, perfiles autorizados y progreso.',icon:UsersRound,to:'personas' as Section},
          {name:'02 · Inteligencia de habilidades',desc:'Evidencias formativas y brechas verificadas.',icon:Target,to:'competencias' as Section},
-         {name:'03 · Árboles de decisiones',desc:'Recorridos reales compartidos voluntariamente.',icon:GitBranch,to:'decisiones' as Section},
+         {name:'03 · Red operativa conectada',desc:'Organigrama, equipos y competencias documentadas en un mapa navegable y real.',icon:Network,to:'red' as Section},
+         {name:'03b · Árboles de decisiones',desc:'Recorridos reales compartidos voluntariamente.',icon:GitBranch,to:'decisiones' as Section},
          {name:'04 · Evolución histórica',desc:'Comparación de periodos con reportes auténticos.',icon:Activity,to:'evolucion' as Section},
          {name:'05 · Movilidad y estrategia',desc:'Sucesión y planificación sin decisiones automáticas.',icon:Compass,to:'estrategia' as Section},
          {name:'06 · Acciones y seguimiento',desc:'Asignaciones, 1:1, mentorías y planes.',icon:ClipboardList,to:'operacion' as Section},
@@ -185,6 +188,11 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        </div><div className={styles.panel}><h3>Mapa de necesidades</h3><p>La vista Radar protege agrupaciones pequeñas y usa competencias validadas.</p>
        <Link href={companyRoot+'/radar'} prefetch={false}>Abrir Team Radar <ArrowRight size={15}/></Link></div></div>
    </div>}
+   {sectionTitle==='red'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>RED INTERACTIVA · EXPEDIENTES REALES</span><h2>Relaciones y capacidades conectadas</h2><p>Explora vínculos de jefatura, pertenencia a equipo y habilidades con evidencia. Cada persona y competencia procede de los registros que tu rol tiene permiso de consultar.</p></div>
+     <EnterpriseLiveNetwork organizationId={data.organizationId} organizationName={data.name} people={openable} teams={data.teams} sharedEnabled={capabilities.shared}/>
+     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las relaciones de este grafo son registradas y revisables, no causalidad asumida. Para conocer las consecuencias de decisiones, abre el atlas de cada persona y sus decisiones compartidas.</p></div>
+   </div>}
    {sectionTitle==='decisiones'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>PRISMA · DECISIONES REALES</span><h2>Historial, decisiones y consecuencias</h2><p>En producción no se crean 84 situaciones ficticias por cada empleado. Se muestran los recorridos reales disponibles y autorizados.</p></div>
      <div className={styles.split}><div className={styles.panel}><h3>Mapa de decisiones del equipo</h3><p>Consulta el motor PRISMA y los recorridos que cumplan las condiciones de acceso.</p>
@@ -197,7 +205,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        {<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:p.id})}>{p.name} · Explorar atlas <Network size={14}/></Link>)}</div>}
        {!openable.length&&<p>No hay expedientes visibles para tu rol.</p>}
      </div></div>
-     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p></div>
+     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p><button type="button" onClick={()=>go('red')}>Explorar la red de evidencias reales <Network size={16}/></button></div>
    </div>}
    {sectionTitle==='evolucion'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>TRAZABILIDAD · 24 MESES</span><h2>Evolución longitudinal con evidencias reales</h2>
