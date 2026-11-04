@@ -33,7 +33,12 @@ export async function GET(){
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status').in('request_id',ids).eq('owner_user_id',user.id).eq('status','scheduled').order('start_at',{ascending:true}).limit(200),
  ]);
  if(quotes.error||profiles===null||feedback.error||events.error||interviews.error)return dbError();
- return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles,feedback:feedback.data,events:events.data,interviews:interviews.data});
+ // Consent revocation also hides interview links and history tied to a former profile.
+  const visibleIds=new Set(profiles.map(p=>p.id));
+  return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles,
+   feedback:(feedback.data??[]).filter(f=>visibleIds.has(f.profile_id)),
+   events:events.data,
+   interviews:(interviews.data??[]).filter(i=>visibleIds.has(i.profile_id))});
 }
 export async function POST(request:Request){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
