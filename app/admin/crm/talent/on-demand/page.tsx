@@ -4,7 +4,7 @@ import {revalidatePath} from 'next/cache';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
 import {createAdminSupabase} from '../../../../../lib/admin';
-import {isOdUuid} from '../../../../../lib/talent/on-demand';
+import {isOdUuid,OD_BRIEF_FIELDS} from '../../../../../lib/talent/on-demand';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Talent On Demand',robots:{index:false,follow:false},referrer:'no-referrer'};
@@ -41,15 +41,15 @@ async function manage(form:FormData){
  revalidatePath('/admin/crm/talent/on-demand');
  redirect('/admin/crm/talent/on-demand?result=saved');
 }
-type Row={id:string;account_id:string;modality:string;position_title:string;openings:number;status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;created_at:string};
+type Row={id:string;account_id:string;modality:string;position_title:string;openings:number;status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;created_at:string;confidentiality:string;salary_min:number;salary_max:number;salary_currency:string;brief:Record<string,string>};
 export default async function OwnerQueue({searchParams}:{searchParams:Promise<{result?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')notFound();
  const admin=createAdminSupabase();
  const [accounts,requests]=await Promise.all([
-  admin.from('talent_od_accounts').select('id,company_name,contact_name,contact_email').limit(500),
-  admin.from('talent_od_requests').select('id,account_id,modality,position_title,openings,status,quote_terms,quoted_fee_cents,quoted_currency,created_at')
+  admin.from('talent_od_accounts').select('id,company_name,legal_name,tax_id,industry,website,contact_name,contact_role,contact_email,contact_phone').limit(500),
+  admin.from('talent_od_requests').select('id,account_id,modality,position_title,openings,status,quote_terms,quoted_fee_cents,quoted_currency,created_at,confidentiality,salary_min,salary_max,salary_currency,brief')
    .order('created_at',{ascending:false}).limit(200)
  ]);
  if(accounts.error||requests.error)throw Error('TALENT_OD_OWNER_QUEUE_UNAVAILABLE');
@@ -67,6 +67,15 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
     <p>{r.openings} plaza(s) · <strong>{r.status}</strong></p>
     <p>Empresa: <strong>{byAccount.get(r.account_id)?.company_name??'Cuenta no disponible'}</strong></p>
     <p>Responsable: {byAccount.get(r.account_id)?.contact_name??'—'} · {byAccount.get(r.account_id)?.contact_email??'—'}</p>
+    <details><summary><strong>Expediente completo y datos del cliente</strong></summary>
+     <p>Empresa fiscal: {byAccount.get(r.account_id)?.legal_name??'—'} · Identificación fiscal: {byAccount.get(r.account_id)?.tax_id??'—'}</p>
+     <p>Sector: {byAccount.get(r.account_id)?.industry??'—'} · Contacto: {byAccount.get(r.account_id)?.contact_phone??'—'}</p>
+     <p>Confidencialidad: <strong>{r.confidentiality}</strong></p>
+     <p>Sueldo mensual bruto esperado: {r.salary_min}–{r.salary_max} {r.salary_currency}</p>
+     <dl>{OD_BRIEF_FIELDS.map(([key,label])=><div key={key}>
+      <dt><strong>{label}</strong></dt><dd style={{whiteSpace:'pre-wrap'}}>{r.brief?.[key]||'No especificado'}</dd>
+     </div>)}</dl>
+    </details>
     {['requested','quoted'].includes(r.status)&&<form action={manage} className="grid">
      <input type="hidden" name="id" value={r.id}/><input type="hidden" name="status" value="quoted"/>
      <label>Honorarios propuestos (antes de impuestos)<input type="number" step="0.01" name="fee" min="1" required

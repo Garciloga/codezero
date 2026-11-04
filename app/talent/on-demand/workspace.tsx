@@ -61,7 +61,8 @@ export default function OnDemandWorkspace(){
  }
  async function submitRequest(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(busy||!position)return;
-  const form=new FormData(event.currentTarget);
+  const formEl=event.currentTarget;
+  const form=new FormData(formEl);
   const brief:Record<string,string>={};
   for(const [field] of OD_BRIEF_FIELDS)brief[field]=String(form.get(field)??'').trim();
   const details={
@@ -76,7 +77,7 @@ export default function OnDemandWorkspace(){
   setBusy(true);setError('');setNotice('');
   try{await post({action:'request',details:{...details,requestKey:previous.id}});
    keyRef.current=null;await refresh();setNotice('Solicitud registrada. Garciloga revisará viabilidad y honorarios antes de iniciar el servicio.');
-   event.currentTarget.reset();
+   formEl.reset();
   }catch(e){
    const code=e instanceof Error?e.message:'TALENT_UNAVAILABLE';
    setError(code==='IDEMPOTENCY_CONFLICT'?'El envío cambió. Vuelve a cargar el expediente.':
@@ -84,6 +85,14 @@ export default function OnDemandWorkspace(){
     code==='TALENT_UNAVAILABLE'?'La solicitud no se confirmó. Puede que ya tengas dos búsquedas activas; revisa tu historial.':
     'No pudimos registrar la solicitud. Revisa tu historial antes de reintentar.');
   }finally{setBusy(false);}
+ }
+ async function cancelRequest(row:Case){
+  if(busy)return;
+  setBusy(true);setError('');setNotice('');
+  try{await post({action:'cancel',requestId:row.id});await refresh();
+   setNotice('Solicitud cancelada antes de formalizar el contrato.');}
+  catch{setError('No se pudo cancelar. Si ya existe una orden aceptada, solicita el cierre directamente a Garciloga.');}
+  finally{setBusy(false);}
  }
  async function acceptQuote(row:Case){
   if(!confirmed[row.id]||busy)return;
@@ -183,6 +192,8 @@ export default function OnDemandWorkspace(){
       </label>
       <p><button type="button" className="btn accent" disabled={busy||!confirmed[row.id]} onClick={()=>void acceptQuote(row)}>Aceptar propuesta</button></p>
      </div>}
+     {['requested','quoted'].includes(row.status)&&<p><button type="button" className="btn secondary" disabled={busy}
+      onClick={()=>void cancelRequest(row)}>Cancelar solicitud sin contrato</button></p>}
      {row.status==='approved'&&<p>Tu solicitud quedó autorizada. Garciloga confirmará el inicio operativo.</p>}
      {row.status==='in_progress'&&<p>Garciloga está realizando la búsqueda o evaluación. Los perfiles se compartirán solo con consentimiento específico y verificado.</p>}
     </article>)}

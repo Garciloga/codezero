@@ -85,6 +85,22 @@ export async function POST(req:Request){
   .eq('owner_user_id',ctx.user.id).maybeSingle();
  if(account.error)return reply({code:'TALENT_UNAVAILABLE'},503);
  if(!account.data?.active)return reply({code:'ACCOUNT_REQUIRED'},403);
+ if(raw.action==='cancel'){
+  if(Object.keys(raw).some(k=>!['action','requestId'].includes(k))||!isOdUuid(raw.requestId))
+   return reply({code:'INVALID_INPUT'},400);
+  const existing=await ctx.admin.from('talent_od_requests').select('id,status')
+   .eq('id',raw.requestId).eq('account_id',account.data.id).eq('requested_by',ctx.user.id).maybeSingle();
+  if(existing.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  if(!existing.data||!['requested','quoted'].includes(existing.data.status))
+   return reply({code:'CANNOT_CANCEL_ACTIVE_CONTRACT'},409);
+  const result=await ctx.admin.from('talent_od_requests').update({
+   status:'canceled',last_changed_by:ctx.user.id,updated_at:new Date().toISOString()
+  }).eq('id',existing.data.id).eq('account_id',account.data.id).eq('status',existing.data.status)
+   .select('id').maybeSingle();
+  if(result.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+  if(!result.data)return reply({code:'CONFLICT'},409);
+  return reply({id:result.data.id,status:'canceled'});
+ }
  if(raw.action==='accept_quote'){
   if(Object.keys(raw).some(k=>!['action','requestId','version','confirmed'].includes(k))||
    !isOdUuid(raw.requestId)||!Number.isInteger(raw.version)||raw.confirmed!==true)
