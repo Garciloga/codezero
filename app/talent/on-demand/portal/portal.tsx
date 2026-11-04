@@ -99,7 +99,8 @@ export default function Portal(){
         <option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>
        </select></label>
        <label>Nombre de la vacante *<input name="positionTitle" maxLength={160} minLength={3} required placeholder="Ej. Especialista de Customer Success"/></label>
-       <label>Plazas solicitadas<select name="openings" defaultValue="1"><option value="1">1 plaza</option><option value="2">2 plazas</option></select></label>
+       <label>Expediente de contratación<select name="openings" defaultValue="1"><option value="1">1 vacante</option></select></label>
+       <p className={styles.muted}>Puedes abrir hasta dos vacantes independientes en esta cuenta. Cada contratación genera su propio compromiso y honorarios.</p>
        <label>Confidencialidad<select name="confidentiality" defaultValue="confidential"><option value="public">Se puede identificar la empresa</option><option value="confidential">Confidencial</option><option value="strict">Estrictamente reservada</option></select></label>
        <label>Sueldo bruto mensual mínimo (MXN) *<input type="number" name="salaryMin" min="0" max="50000000" defaultValue="25000" required/></label>
        <label>Sueldo bruto mensual máximo (MXN) *<input type="number" name="salaryMax" min="0" max="50000000" defaultValue="45000" required/></label>
