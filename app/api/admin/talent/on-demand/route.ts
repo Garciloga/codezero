@@ -33,7 +33,7 @@ export async function GET(){
   db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at,withdrawn_at').in('request_id',ids),
   db.from('talent_od_placements').select('*').in('request_id',ids),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status,owner_note,created_at').in('request_id',ids).order('start_at',{ascending:true}).limit(500),
-  db.from('talent_od_payments').select('request_id,purpose,status,net_cents,tax_cents,total_cents,currency,paid_at').in('request_id',ids).limit(100),
+  db.from('talent_od_payments').select('request_id,purpose,stripe_mode,status,net_cents,tax_cents,total_cents,currency,paid_at').in('request_id',ids).limit(100),
   db.from('talent_od_evaluation_invites').select('id,request_id,status,consent_expires_at,revoked_at').in('request_id',ids).limit(1000),
   db.from('talent_od_evaluation_responses').select('id,request_id,invite_id').in('request_id',ids).limit(1000),
   db.from('talent_od_evaluation_reviews').select('id,request_id,response_id').in('request_id',ids).limit(1000),

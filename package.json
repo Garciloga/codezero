@@ -89,7 +89,7 @@
     "test:prisma2:e2e": "playwright test --config=playwright.private-demo.config.mjs",
     "test:performance": "node --test tests/performance-reviews-release.test.mjs",
     "test:performance:qa:contracts": "node --test tests/performance-qa-guards.test.mjs",
-    "test:talent:ondemand": "node --test tests/talent-on-demand-contract.test.mjs tests/talent-on-demand-scorecard.test.mjs tests/talent-od-test-payments.test.mjs tests/talent-od-private-evaluations.test.mjs"
+    "test:talent:ondemand": "node --test tests/talent-on-demand-contract.test.mjs tests/talent-on-demand-scorecard.test.mjs tests/talent-od-test-payments.test.mjs tests/talent-od-private-evaluations.test.mjs tests/talent-od-live-payments.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",

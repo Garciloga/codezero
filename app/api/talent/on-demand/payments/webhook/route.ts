@@ -19,6 +19,7 @@ export async function POST(req:Request){
  catch{return reply('INVALID_SIGNATURE',400);}
  if(event.livemode||event.type!=='checkout.session.completed')return Response.json({ignored:true});
  const session=event.data.object as Stripe.Checkout.Session;
+ if(session.metadata?.family!=='garciloga_talent_ondemand_test')return Response.json({ignored:true},{headers:{'Cache-Control':'no-store'}});
  try{assertTest(session);}catch{return reply('LIVE_RESOURCE_REJECTED',403);}
  if(session.mode!=='payment'||session.payment_status!=='paid'||
   session.currency!=='mxn'||session.automatic_tax?.status!=='complete'||

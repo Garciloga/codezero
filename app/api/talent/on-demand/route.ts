@@ -16,28 +16,41 @@ async function session(){
  return profile.error||profile.data?.status!=='active'?null:user;
 }
 const enabled=()=>process.env.TALENT_ON_DEMAND_ENABLED==='1';
+function paymentMode(): 'test'|'live'|'none' {
+ if(process.env.VERCEL_ENV==='production'){
+  return process.env.TALENT_OD_STRIPE_LIVE_ENABLED==='1'&&
+   process.env.TALENT_OD_LIVE_LEGAL_APPROVED==='1'&&
+   process.env.TALENT_OD_LIVE_FINANCE_APPROVED==='1'&&
+   process.env.TALENT_OD_LIVE_TAX_APPROVED==='1'&&
+   /^(sk|rk)_live_[A-Za-z0-9]+$/.test(process.env.STRIPE_SECRET_KEY??'')&&
+   /^whsec_[A-Za-z0-9]+$/.test(process.env.TALENT_OD_STRIPE_LIVE_WEBHOOK_SECRET??'')
+    ?'live':'none';
+ }
+ return process.env.TALENT_OD_STRIPE_TEST_ENABLED==='1'?'test':'none';
+}
 const sameOrigin=(request:Request)=>request.headers.get('origin')===new URL(request.url).origin;
 function dbError(){return response({code:'TALENT_OD_UNAVAILABLE'},503);}
 
 export async function GET(){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
+ const mode=paymentMode();
  const user=await session();if(!user)return response({code:'AUTH_REQUIRED'},401);
  const db=createAdminSupabase();
  const account=await db.from('talent_od_accounts').select('*').eq('owner_user_id',user.id).maybeSingle();
  if(account.error)return dbError();
- if(!account.data)return response({account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false});
+ if(!account.data)return response({account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:mode==='test',paymentMode:mode});
  const requests=await db.from('talent_od_requests').select('*').eq('owner_user_id',user.id).order('submitted_at',{ascending:false}).limit(100);
  if(requests.error)return dbError();
  const ids=(requests.data??[]).map(r=>r.id);
- if(!ids.length)return response({account:account.data,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false});
- const testPaymentEnabled=process.env.VERCEL_ENV!=='production'&&process.env.TALENT_OD_STRIPE_TEST_ENABLED==='1';
+ if(!ids.length)return response({account:account.data,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:mode==='test',paymentMode:mode});
+ const testPaymentEnabled=mode==='test';
  const [quotes,profiles,feedback,events,interviews,payments]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
   visibleOdProfiles(db,ids).catch(()=>null),
   db.from('talent_od_feedback').select('id,request_id,profile_id,decision,note,created_at').in('request_id',ids).eq('owner_user_id',user.id),
   db.from('talent_od_events').select('id,request_id,event_type,detail,created_at').in('request_id',ids).eq('visibility','client').order('created_at',{ascending:false}).limit(100),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status').in('request_id',ids).eq('owner_user_id',user.id).eq('status','scheduled').order('start_at',{ascending:true}).limit(200),
-  testPaymentEnabled?db.from('talent_od_payments').select('request_id,purpose,net_cents,tax_cents,total_cents,currency,status,paid_at').in('request_id',ids).limit(100):Promise.resolve({data:[],error:null}),
+  mode!=='none'?db.from('talent_od_payments').select('request_id,purpose,net_cents,tax_cents,total_cents,currency,status,paid_at').in('request_id',ids).limit(100):Promise.resolve({data:[],error:null}),
  ]);
  if(quotes.error||profiles===null||feedback.error||events.error||interviews.error||payments.error)return dbError();
  // Consent revocation also hides interview links and history tied to a former profile.
@@ -45,7 +58,7 @@ export async function GET(){
   return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles,
    feedback:(feedback.data??[]).filter(f=>visibleIds.has(f.profile_id)),
    events:events.data,
-   interviews:(interviews.data??[]).filter(i=>visibleIds.has(i.profile_id)),payments:payments.data??[],testPaymentEnabled});
+   interviews:(interviews.data??[]).filter(i=>visibleIds.has(i.profile_id)),payments:payments.data??[],testPaymentEnabled,paymentMode:mode});
 }
 export async function POST(request:Request){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
@@ -84,6 +97,7 @@ export async function POST(request:Request){
  if(body.action==='request'){
   const service=body.service;
   if(typeof service!=='string'||!MODES.includes(service as typeof MODES[number]))return response({code:'INVALID_SERVICE'},400);
+  if(service==='talent_per_use'&&paymentMode()==='none')return response({code:'PAID_SERVICE_NOT_ENABLED'},409);
   if(!validUUID(body.requestKey))return response({code:'INVALID_REQUEST_KEY'},400);
   const prior=await db.from('talent_od_requests').select('id').eq('owner_user_id',user.id).eq('request_key',body.requestKey).maybeSingle();
   if(prior.error)return dbError();if(prior.data)return response({id:prior.data.id,idempotent:true});
