@@ -1,0 +1,32 @@
+/* Evaluaciones: same Garciloga appearance system as Harkat. */
+.harkat-headhunter.hh-evaluation .hh-eval-list,.harkat-headhunter.hh-evaluation .hh-eval-intro{padding:clamp(16px,2vw,25px)}
+.harkat-headhunter.hh-evaluation .hh-eval-list{display:grid;gap:10px}
+.harkat-headhunter.hh-evaluation .hh-eval-list p{border-bottom:1px solid var(--vivo-border);padding-bottom:10px;margin:0}
+.harkat-headhunter.hh-evaluation .hh-eval-list a{color:var(--vivo-text);font-weight:700}
+.harkat-headhunter.hh-evaluation .hh-eval-intro>div,.harkat-headhunter.hh-evaluation .hh-eval-evidence h3,.harkat-headhunter.hh-evaluation .hh-eval-recommend h3{display:flex;align-items:center;gap:9px}
+.harkat-headhunter.hh-evaluation :is(.hh-eval-intro,.hh-eval-candidate) h2{color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;background:none!important;margin:5px 0}
+.harkat-headhunter.hh-evaluation .hh-eval-intro p,.harkat-headhunter.hh-evaluation .hh-eval-candidate p{color:var(--vivo-muted);line-height:1.6}
+.harkat-headhunter.hh-evaluation .hh-eval-candidates{display:grid;gap:18px}
+.harkat-headhunter.hh-evaluation .hh-eval-candidate{padding:clamp(17px,2vw,28px);display:grid;gap:17px;min-width:0}
+.harkat-headhunter.hh-evaluation .hh-eval-candidate>header{display:flex;justify-content:space-between;gap:12px;align-items:start;flex-wrap:wrap}
+.harkat-headhunter.hh-evaluation .hh-eval-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.harkat-headhunter.hh-evaluation .hh-eval-compare section,.harkat-headhunter.hh-evaluation .hh-eval-evidence,.harkat-headhunter.hh-evaluation .hh-eval-recommend{padding:17px;border:1px solid var(--vivo-border);border-radius:14px;background:var(--vivo-surface);min-width:0}
+.harkat-headhunter.hh-evaluation .hh-eval-compare section:first-child{background:color-mix(in srgb,var(--vivo-primary) 6%,var(--vivo-surface))}
+.harkat-headhunter.hh-evaluation h3{font-size:1rem;color:var(--vivo-text);margin:0 0 11px}
+.harkat-headhunter.hh-evaluation ul{padding-left:21px;margin:8px 0}
+.harkat-headhunter.hh-evaluation li{margin:7px 0;line-height:1.5;overflow-wrap:anywhere}
+.harkat-headhunter.hh-evaluation .hh-eval-form{display:grid;gap:12px}
+.harkat-headhunter.hh-evaluation .hh-eval-form label{display:grid;gap:6px;color:var(--vivo-text);font-weight:750;font-size:.89rem}
+.harkat-headhunter.hh-evaluation .hh-eval-form :is(select,textarea){width:100%;min-width:0;border:1px solid var(--vivo-border);border-radius:11px;background:var(--vivo-surface);color:var(--vivo-text);padding:11px;font:inherit;font-weight:400}
+.harkat-headhunter.hh-evaluation .hh-eval-form button{justify-self:start;min-height:44px;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff);border:0;border-radius:11px;padding:10px 17px;font-weight:800;cursor:pointer}
+.harkat-headhunter.hh-evaluation .hh-recommend-history{border-left:4px solid var(--vivo-primary);background:var(--vivo-soft);padding:13px;border-radius:10px;margin:10px 0}
+.harkat-headhunter.hh-evaluation .hh-recommend-history strong{color:var(--vivo-text)}
+.harkat-headhunter.hh-evaluation .hh-recommend-history small{color:var(--vivo-muted)}
+@media(max-width:680px){.harkat-headhunter.hh-evaluation .hh-eval-compare{grid-template-columns:minmax(0,1fr)}.harkat-headhunter.hh-evaluation .hh-eval-form button{width:100%}}
+
+.harkat-headhunter.hh-evaluation .hh-eval-rubric{border:1px solid var(--vivo-border);border-radius:12px;background:var(--vivo-surface);color:var(--vivo-text);padding:13px 16px}
+.harkat-headhunter.hh-evaluation .hh-eval-rubric summary,.harkat-headhunter.hh-evaluation .hh-recommend-history summary{cursor:pointer;font-weight:750;color:var(--vivo-text);line-height:1.5}
+.harkat-headhunter.hh-evaluation :is(.hh-eval-rubric,.hh-recommend-history) details{padding-top:10px}
+.harkat-headhunter.hh-evaluation :is(.hh-eval-rubric,.hh-recommend-history) li{border-bottom:1px solid var(--vivo-border);padding-bottom:9px;overflow-wrap:anywhere}
+.harkat-headhunter.hh-evaluation .hh-eval-rubric ol,.harkat-headhunter.hh-evaluation .hh-recommend-history ol{padding-left:22px;margin:10px 0}
+.harkat-headhunter.hh-evaluation :is(.hh-eval-rubric,.hh-recommend-history) summary:focus-visible{outline:3px solid var(--vivo-focus,var(--vivo-primary));outline-offset:3px;border-radius:6px}

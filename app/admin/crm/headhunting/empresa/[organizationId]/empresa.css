@@ -1,0 +1,33 @@
+/* Privado Harkat: informe ejecutivo por empresa, sin datos personales. */
+.harkat-headhunter.hh-company-report .hh-report-date{font-size:.86rem;margin-top:8px!important}
+.harkat-headhunter.hh-company-report .hh-report-warning{padding:15px;border:1px solid var(--vivo-border);border-radius:13px;background:var(--vivo-soft);color:var(--vivo-text)}
+.harkat-headhunter.hh-company-report .hh-report-numbers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.harkat-headhunter.hh-company-report .hh-report-numbers article{border:1px solid var(--vivo-border);border-radius:16px;background:var(--vivo-surface);color:var(--vivo-text);padding:18px;display:grid;gap:8px;min-width:0}
+.harkat-headhunter.hh-company-report .hh-report-numbers article svg{color:var(--vivo-primary)}
+.harkat-headhunter.hh-company-report .hh-report-numbers article strong{font-size:clamp(1.5rem,2.3vw,2.3rem);font-variant-numeric:tabular-nums}
+.harkat-headhunter.hh-company-report .hh-report-numbers article span{font-size:.86rem;color:var(--vivo-muted);line-height:1.5}
+.harkat-headhunter.hh-company-report .hh-report-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.harkat-headhunter.hh-company-report .hh-report-panels article,.harkat-headhunter.hh-company-report .hh-report-cases{padding:clamp(18px,2vw,25px);display:grid;align-content:start;gap:13px;min-width:0}
+.harkat-headhunter.hh-company-report .hh-report-panels article h2{display:flex;align-items:center;gap:8px}
+html[data-design="vivo"] .vivo-content .harkat-headhunter.hh-company-report :is(h2,h3){color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;background:none!important}
+.harkat-headhunter.hh-company-report .hh-report-panels article :is(p,ul){color:var(--vivo-muted);line-height:1.55;margin:0}
+.harkat-headhunter.hh-company-report .hh-report-panels article strong{color:var(--vivo-text)}
+.harkat-headhunter.hh-company-report .hh-report-panels article ul{padding-left:20px;display:grid;gap:10px}
+.harkat-headhunter.hh-company-report .hh-report-panels article li a{display:inline-flex;gap:5px;margin-left:8px;color:var(--vivo-primary);font-weight:700}
+.harkat-headhunter.hh-company-report .hh-report-panels article .hh-report-margin{font-size:clamp(1.6rem,3vw,2.6rem);font-weight:800;color:var(--vivo-text);font-variant-numeric:tabular-nums}
+.harkat-headhunter.hh-company-report .hh-report-scroll{width:100%;overflow:auto}
+.harkat-headhunter.hh-company-report table{width:100%;min-width:820px;border-collapse:collapse}
+.harkat-headhunter.hh-company-report th,.harkat-headhunter.hh-company-report td{color:var(--vivo-text);padding:13px 9px;border-bottom:1px solid var(--vivo-border);text-align:left;vertical-align:top;font-size:.86rem;line-height:1.5}
+.harkat-headhunter.hh-company-report th{color:var(--vivo-muted)}
+.harkat-headhunter.hh-company-report td small{display:block;color:var(--vivo-muted)}
+.harkat-headhunter.hh-company-report td a{display:inline-flex;align-items:center;gap:3px;margin:0 7px 4px 0;font-weight:700;color:var(--vivo-primary);text-decoration:underline}
+.harkat-headhunter.hh-company-report :is(a,button):focus-visible{outline:3px solid var(--vivo-focus,var(--vivo-primary));outline-offset:2px}
+@media(max-width:990px){.harkat-headhunter.hh-company-report .hh-report-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:720px){.harkat-headhunter.hh-company-report .hh-report-panels{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:500px){.harkat-headhunter.hh-company-report .hh-report-numbers{grid-template-columns:minmax(0,1fr)}}
+@media print{.harkat-headhunter.hh-company-report{max-width:100%!important;padding:0!important;color:#111!important}
+ .harkat-headhunter.hh-company-report .hh-hero nav,.harkat-headhunter.hh-company-report .hh-report-cases td a{display:none!important}
+ .harkat-headhunter.hh-company-report .hh-report-panels{grid-template-columns:repeat(2,1fr)}
+ .harkat-headhunter.hh-company-report .hh-report-scroll{overflow:visible}
+ .harkat-headhunter.hh-company-report table{min-width:0;font-size:9pt}
+ .harkat-headhunter.hh-company-report .hh-report-numbers article,.harkat-headhunter.hh-company-report .hh-report-panels article{break-inside:avoid}}
