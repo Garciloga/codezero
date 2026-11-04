@@ -34,11 +34,12 @@ async function context(token:string){
   db.from('talent_od_payments').select('status,purpose').eq('request_id',invite.data.request_id).maybeSingle()
  ]);
  if(request.error||account.error||exercise.error||payment.error)return {error:'UNAVAILABLE',status:503} as const;
- if(!request.data||!account.data||request.data.service!=='talent_per_use'||
-    !['accepted','sourcing','shortlist','interviews'].includes(request.data.status)||
-    payment.data?.status!=='paid'||payment.data.purpose!=='talent_per_use'||
-    !exercise.data||exercise.data.state!=='published')return {error:'EVALUATION_NOT_AVAILABLE',status:409} as const;
- return {db,user,invite:invite.data,request:request.data,account:account.data,exercise:exercise.data} as const;
+ if(!request.data||!account.data||request.data.service!=='talent_per_use')
+  return {error:'EVALUATION_NOT_AVAILABLE',status:409} as const;
+ const ready=['accepted','sourcing','shortlist','interviews'].includes(request.data.status)&&
+  payment.data?.status==='paid'&&payment.data.purpose==='talent_per_use'&&
+  !!exercise.data&&exercise.data.state==='published';
+ return {db,user,invite:invite.data,request:request.data,account:account.data,exercise:exercise.data,ready} as const;
 }
 export async function GET(req:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return reply({code:'NOT_ENABLED'},404);
@@ -58,10 +59,10 @@ export async function GET(req:Request){
   !!ctx.invite.consent_expires_at&&Date.parse(ctx.invite.consent_expires_at)>Date.now();
  return reply({company:ctx.account.company_name,position:ctx.request.position_title,
   candidateCode:ctx.invite.candidate_code,status:ctx.invite.status,policyVersion:policy,
-  prompt:ctx.exercise.prompt,rubric:ctx.exercise.rubric,
-  canAccept:ctx.invite.status==='invited'&&Date.parse(ctx.invite.expires_at)>Date.now(),
+  prompt:ctx.exercise?.prompt??'',rubric:ctx.exercise?.rubric??[],
+  canAccept:ctx.ready&&ctx.invite.status==='invited'&&Date.parse(ctx.invite.expires_at)>Date.now(),
   canRevoke:ctx.invite.status==='accepted'&&ctx.invite.accepted_by===ctx.user.id,
-  canSubmit:consentValid&&!submitted,submitted,consentExpiresAt:ctx.invite.consent_expires_at});
+  canSubmit:ctx.ready&&consentValid&&!submitted,submitted,consentExpiresAt:ctx.invite.consent_expires_at});
 }
 export async function POST(req:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return reply({code:'NOT_ENABLED'},404);
@@ -90,6 +91,7 @@ export async function POST(req:Request){
   return reply({status:'revoked'});
  }
  if(data.action==='submit'){
+  if(!ctx.ready)return reply({code:'EVALUATION_NOT_AVAILABLE'},409);
   if(ctx.invite.status!=='accepted'||ctx.invite.accepted_by!==ctx.user.id||
    !ctx.invite.consent_expires_at||Date.parse(ctx.invite.consent_expires_at)<=Date.now())
    return reply({code:'CONSENT_REQUIRED'},409);
@@ -105,6 +107,7 @@ export async function POST(req:Request){
    visibility:'client',actor_id:ctx.user.id});
   return reply({submitted:true,responseId:saved.data.id},201);
  }
+ if(!ctx.ready)return reply({code:'EVALUATION_NOT_AVAILABLE'},409);
  if(ctx.invite.status!=='invited'||Date.parse(ctx.invite.expires_at)<=Date.now())
   return reply({code:'INVITATION_EXPIRED'},409);
  const accepting=data.action==='accept';
