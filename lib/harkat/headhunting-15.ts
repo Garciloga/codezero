@@ -26,7 +26,7 @@ export function ownerSla(request:ActiveRequest,activities:readonly Activity[],no
  return {level:'green' as const,reason:'Sin vencimientos detectados',days:Math.max(0,Math.floor(elapsed))};
 }
 export function timeRecorded(activities:readonly Activity[]){
- return activities.reduce((sum,a)=>sum+(Number.isSafeInteger(a.minutes_spent)&&Number(a.minutes_spent)>=0?Number(a.minutes_spent):0),0);
+ return activities.reduce((sum,a)=>sum+(Number.isSafeInteger(a.minutes_spent)&&Number(a.minutes_spent)>=0&&Number(a.minutes_spent)<=1440?Number(a.minutes_spent):0),0);
 }
 export function shortlistCheck(activePublished:number){
  return {count:Math.max(0,activePublished),minimumReached:activePublished>=2,canPublish:activePublished<5,max:5};
@@ -64,8 +64,12 @@ export function demandRadar(rows:readonly DemandRow[],now=new Date()){
   const key=r.position_key||uniqueSkill(r.position_title);
   const entry=positions.get(key)??{title:r.position_title,requests:0,competencies:new Map()};
   entry.requests++;
-  for(const skill of new Set((r.competencies??[]).map(x=>x.trim()).filter(Boolean))){
-   const norm=uniqueSkill(skill),v=entry.competencies.get(norm)??{name:skill,count:0};
+  const distinct=new Map<string,string>();
+  for(const skill of (r.competencies??[]).map(x=>x.trim()).filter(Boolean)){
+   const norm=uniqueSkill(skill);if(!distinct.has(norm))distinct.set(norm,skill);
+  }
+  for(const [norm,skill] of distinct){
+   const v=entry.competencies.get(norm)??{name:skill,count:0};
    v.count++;entry.competencies.set(norm,v);
   }
   positions.set(key,entry);
