@@ -4,6 +4,7 @@ import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CheckCheck,Clock3,GitBranch,Minus,Network,Plus,RotateCcw,ShieldCheck,Sparkles,Target} from 'lucide-react';
 import type {ProvenanceAtlas,ProvenanceKind,ProvenanceNode,ProvenanceLink} from '../../../lib/enterprise-provenance-atlas';
+import EnterpriseImpactPaths from './enterprise-impact-paths';
 import styles from './enterprise-provenance-graph.module.css';
 
 type Props={
@@ -184,6 +185,8 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
         </article>)}</div>
         :<p className={styles.empty}>No hay una sugerencia verificable con los registros visibles. Nara no inventará acciones por falta de información.</p>}
     </section>}
+    <EnterpriseImpactPaths atlas={atlas} selectedId={currentId}
+      onSelectNode={id=>{setFilter('all');setSelectedId(id);}}/>
     <section className={styles.diagram} aria-label="Red de procedencia">
       <div className={styles.diagramHead}><div><h2>Red trazable</h2>
         <p>{nodes.length} elementos visibles · {edges.length} vínculos documentados. Las flechas no atribuyen causalidad fuera de PRISMA.</p></div>
