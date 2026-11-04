@@ -9,6 +9,21 @@ export const DEMO_CAUSAL_PHASES = [
   "Preparación", "Evaluación",
 ] as const;
 
+const DEMO_CAUSAL_CHAPTER_EVENTS = [
+  "Los primeros reportes revelan datos incompletos y expectativas diferentes entre equipos",
+  "Dirección debe ordenar prioridades mientras los compromisos anteriores siguen abiertos",
+  "La formación inicial descubre brechas de habilidades que requieren práctica supervisada",
+  "Una incidencia inesperada obliga a recuperar antecedentes y comunicar decisiones",
+  "El equipo ejecuta la intervención acordada, pero depende de las rutas elegidas",
+  "Las evidencias académicas y de práctica muestran avances parciales, no resultados garantizados",
+  "Nuevos hallazgos exigen corregir supuestos y renegociar el plan de trabajo",
+  "Se suman otros departamentos y cambian los tiempos, costos y responsables",
+  "Un cliente solicita compromisos que ponen a prueba negociación y capacidad",
+  "El asunto llega al comité: decisiones previas activan consecuencias diferidas",
+  "Se prepara una ruta de movilidad, mentoría o refuerzo según las brechas observadas",
+  "La revisión final compara evidencia, decisiones y resultados ficticios a lo largo del año",
+] as const;
+
 export const DEMO_CAUSAL_DOMAINS = [
   { name: "Clientes", competency: "Gestión de clientes", module: "Prisma · casos prácticos", color: "#38c2a2", action: "Comprender necesidades y antecedentes" },
   { name: "Operación", competency: "Resolución de problemas", module: "Orbit Analytics · operaciones", color: "#66c7dc", action: "Revisar carga, tiempos y riesgos" },
@@ -41,8 +56,9 @@ export const DEMO_CAUSAL_NODES: DemoCausalNode[] = DEMO_CAUSAL_PHASES.flatMap((t
     id: "fase-" + (phase + 1) + "-area-" + (lane + 1),
     phase, lane, domain: domain.name, competency: domain.competency, module: domain.module,
     title: title + " · " + domain.name,
-    context: "Mes " + (phase + 1) + ": " + domain.action.toLowerCase() +
-      ". Una elección en esta área puede cambiar los compromisos, competencias y decisiones posteriores.",
+    context: "Mes " + (phase + 1) + ": " + DEMO_CAUSAL_CHAPTER_EVENTS[phase] +
+      ". En " + domain.name.toLowerCase() + " se debe " + domain.action.toLowerCase() +
+      "; esa decisión puede cambiar prioridades, evidencias y compromisos de otros departamentos en meses posteriores.",
   }))
 );
 
