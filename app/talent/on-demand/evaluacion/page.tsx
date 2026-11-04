@@ -1,0 +1,20 @@
+import Link from 'next/link';
+import {getServerUser} from '../../../../lib/supabase-server';
+import CandidateEvaluation from './evaluation-client';
+export const dynamic='force-dynamic';
+export const metadata={title:'Evaluación privada · Garciloga Talent',robots:{index:false,follow:false},referrer:'no-referrer'};
+export default async function PrivateCandidateEvaluation({searchParams}:{searchParams:Promise<{token?:string}>}){
+ const {token}=await searchParams;
+ if(!token||!/^[A-Za-z0-9_-]{32}$/.test(token))
+  return <main className="wrap"><h1>Invitación no disponible</h1><p>Solicita una nueva invitación a la empresa.</p></main>;
+ const {data:{user}}=await getServerUser();
+ if(!user?.email_confirmed_at){
+  const next='/talent/on-demand/evaluacion?token='+token;
+  return <main className="wrap" style={{maxWidth:760,paddingBlock:32}}>
+   <h1>Accede con el correo de tu invitación</h1>
+   <p>La evaluación es privada y requiere una cuenta con correo verificado. No existe registro abierto de candidatos ni búsqueda pública de empleos.</p>
+   <Link className="btn accent" href={'/login?next='+encodeURIComponent(next)}>Iniciar sesión</Link>
+  </main>;
+ }
+ return <CandidateEvaluation token={token}/>;
+}
