@@ -49,3 +49,5 @@ test('long briefing includes responsibilities, competencies, salary and confiden
  }
  assert.ok(portal.includes('salaryMin'));assert.ok(portal.includes('confidentiality'));
 });
+
+test('pay-per-use cannot unlock access merely by quote acceptance',()=>{const sql=read('supabase/migrations/20261104024500_talent_ondemand_payment_gate.sql');assert.match(sql,/r\.service='headhunting_success'/);assert.match(sql,/status='payment_pending'/);assert.match(sql,/target_at=null/);});
