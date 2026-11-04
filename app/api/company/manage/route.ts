@@ -6,6 +6,12 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
+function contractIssue(message: string | undefined) {
+ if(message==='INVALID_CONTRACT') return 'invalid_contract';
+ if(message==='CONTRACT_EXISTS') return 'duplicate_reference';
+ if(message==='FORBIDDEN') return 'unauthorized';
+ return 'failed';
+}
 export async function POST(req:Request){
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return new Response(null,{status:403});
  const session=await workspaceUser();if(!session)return new Response(null,{status:401});
@@ -16,11 +22,15 @@ export async function POST(req:Request){
  if(action==='contract_create'||action==='contract_update'){
  if(!['owner','admin'].includes(session.profile.role))return new Response(null,{status:403});
  const seats=Number(form.get('seats')),until=String(form.get('valid_until')??''),plan=String(form.get('plan')??'');
- if(!Number.isSafeInteger(seats)||seats<1||seats>100000||!Number.isFinite(Date.parse(until))||!['starter','pro','enterprise'].includes(plan))return new Response(null,{status:400});
- const fields={p_actor:session.user.id,p_reference:String(form.get('reference')??'').trim(),p_seats:seats,p_plan:plan,p_until:new Date(until).toISOString()};
+ if(!Number.isSafeInteger(seats)||seats<1||seats>100000||!['starter','pro','enterprise'].includes(plan))return new Response(null,{status:400});
+ // Date-only contracts remain valid through the chosen day, rather than expiring at 00:00 UTC.
+ const expiresAt=/^\d{4}-\d{2}-\d{2}$/.test(until)?new Date(until+'T23:59:59.999Z'):null;
+ if(!expiresAt||!Number.isFinite(expiresAt.getTime())||expiresAt.getTime()<=Date.now())
+  return NextResponse.redirect(new URL('/admin/companies?result=invalid_contract',process.env.NEXT_PUBLIC_APP_URL??req.url),303);
+ const fields={p_actor:session.user.id,p_reference:String(form.get('reference')??'').trim(),p_seats:seats,p_plan:plan,p_until:expiresAt.toISOString()};
  if(action==='contract_create')result=await admin.rpc('provision_company_contract',{...fields,p_name:String(form.get('name')??'').trim(),p_owner_email:String(form.get('owner_email')??'').trim().toLowerCase()});
  else {if(!isUuid(org))return new Response(null,{status:400});result=await admin.rpc('set_company_contract',{...fields,p_org:org,p_active:form.get('active')==='1'});}
- return NextResponse.redirect(new URL('/admin/companies?result='+(result.error?'failed':'saved'),process.env.NEXT_PUBLIC_APP_URL??req.url),303);
+ return NextResponse.redirect(new URL('/admin/companies?result='+(result.error?contractIssue(result.error.message):'saved'),process.env.NEXT_PUBLIC_APP_URL??req.url),303);
  }
  if(!isUuid(org))return new Response(null,{status:400});
  if(!['invite','retry_invite'].includes(action)&&!await companyContext(org))return new Response(null,{status:403});
