@@ -4,6 +4,7 @@ import type {OrganizationCommand} from './organization-command';
 import {timelineMonths} from './enterprise-evidence-timeline';
 import {buildProvenanceAtlas,type ProvenancePlan,type ProvenanceEvidence} from './enterprise-provenance-atlas';
 import {addOperationalTrace,type OperationalCheckin,type OperationalMeeting,type OperationalProject,type OperationalProjectEvent} from './enterprise-operational-trace';
+import {extendEnterpriseContinuity,type MentorPair,type MentoringSession,type TrainingCampaign,type TrainingCampaignResult} from './enterprise-360-continuity';
 
 
 
@@ -106,9 +107,58 @@ export async function loadPersonProvenance(
     data:{checkins,meetings,projects,projectEvents},
     memberId,viewerId:session.user.id,asOf,
   });
+  // Read only agreements in which the viewer is this person's mentor and both
+  // sides accepted. The two tables enforce separate participant-only RLS.
+  const mentoringPairResult=await Promise.allSettled([
+    session.supabase.from('mentoring_pairs')
+      .select('id,mentor_id,mentee_id,mentor_accepted_at,mentee_accepted_at,ended_at,created_at')
+      .eq('organization_id',command.organizationId).eq('mentor_id',session.user.id)
+      .eq('mentee_id',memberId).not('mentor_accepted_at','is',null)
+      .not('mentee_accepted_at','is',null).is('ended_at',null)
+      .lte('created_at',asOf).order('created_at',{ascending:false}).limit(12),
+  ]);
+  const pairs=ready<MentorPair>(mentoringPairResult[0]);
+  let sessions:MentoringSession[]|null=pairs===null?null:[];
+  if(pairs?.length){
+    try{
+      const result=await session.supabase.from('suite_mentoring_sessions')
+        .select('id,pair_id,created_at,scheduled_at,state')
+        .eq('organization_id',command.organizationId)
+        .in('pair_id',pairs.map(pair=>pair.id))
+        .lte('created_at',asOf).order('created_at',{ascending:false}).limit(100);
+      sessions=result.error?null:(result.data??[]) as MentoringSession[];
+    }catch{sessions=null;}
+  }
+  // Authoritative recipient and creator relationship, with campaign RLS as
+  // the independent guard. Processing is NOT course completion or delivery.
+  const campaignResult=await Promise.allSettled([
+    session.supabase.from('suite_training_campaigns')
+      .select('id,created_by,recipient_ids,title,state,created_at,dispatched_at')
+      .eq('organization_id',command.organizationId)
+      .eq('created_by',session.user.id)
+      .contains('recipient_ids',[memberId])
+      .lte('created_at',asOf).order('created_at',{ascending:false}).limit(20),
+  ]);
+  const campaigns=ready<TrainingCampaign>(campaignResult[0]);
+  let campaignResults:TrainingCampaignResult[]|null=campaigns===null?null:[];
+  if(campaigns?.length){
+    try{
+      const result=await session.supabase.from('suite_training_campaign_results')
+        .select('campaign_id,recipient_id,decision,processed_at,email_queued')
+        .eq('organization_id',command.organizationId)
+        .eq('recipient_id',memberId)
+        .in('campaign_id',campaigns.map(campaign=>campaign.id))
+        .limit(80);
+      campaignResults=result.error?null:(result.data??[]) as TrainingCampaignResult[];
+    }catch{campaignResults=null;}
+  }
+  const fullAtlas=extendEnterpriseContinuity(atlas,{
+    data:{pairs,sessions,campaigns,campaignResults},
+    memberId,viewerId:session.user.id,asOf,campaignAccess:true,
+  });
   return {
     member:{id:member.id,name:member.name,position:member.position,href:member.href!},
     attempts,selectedAttempt:status==='available'&&snapshot?attemptId:null,
-    atlas,
+    atlas:fullAtlas,
   };
 }
