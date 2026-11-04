@@ -11,7 +11,7 @@ type Profile={id:string;request_id:string;display_code:string;professional_summa
 type Feedback={id:string;profile_id:string;decision:string;note:string};
 type Event={id:string;request_id:string;event_type:string;detail:string;created_at:string};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
-type TestPayment={request_id:string;purpose:string;net_cents:number;currency:string;status:string;paid_at:string|null};
+type TestPayment={request_id:string;purpose:string;net_cents:number;tax_cents:number|null;total_cents:number|null;currency:string;status:string;paid_at:string|null};
 type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[];payments:TestPayment[];testPaymentEnabled:boolean};
 const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false};
 const fieldGroups=[
@@ -158,7 +158,12 @@ export default function Portal(){
          <strong>Stripe Test · Servicio por uso / contratación</strong>
          <p className={styles.muted}>Solo transacciones de prueba. Ningún pago real ni CFDI se emite desde esta opción.</p>
          {data.payments.find(p=>p.request_id===item.id)?.status==='paid'?
-          <p>Pago de prueba verificado. La conciliación fiscal y comercial requiere revisión.</p>:
+          <p>Pago de prueba verificado. {(()=>{
+           const payment=data.payments.find(p=>p.request_id===item.id);
+           return payment?.total_cents!=null&&payment.tax_cents!=null
+            ?'Importe neto: '+currency(payment.net_cents)+' · impuestos: '+currency(payment.tax_cents)+' · total: '+currency(payment.total_cents)
+            :'Impuestos pendientes de confirmación de Stripe.';
+          })()} La factura fiscal y conciliación comercial requieren revisión.</p>:
           <button type="button" className={styles.secondary} disabled={busy}
            onClick={()=>void openTestCheckout(item.id)}>Revisar y pagar en Stripe Test</button>}
         </div>}
