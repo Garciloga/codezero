@@ -136,6 +136,7 @@ do $$ declare t text; begin
   execute format('alter table public.talent_od_%I enable row level security',t);
   execute format('revoke all on public.talent_od_%I from public,anon,authenticated',t);
   execute format('grant select on public.talent_od_%I to authenticated',t);
+  execute format('grant all on public.talent_od_%I to service_role',t);
  end loop;
 end $$;
 create policy talent_od_account_read on public.talent_od_accounts for select to authenticated using(owner_user_id=(select auth.uid()));
