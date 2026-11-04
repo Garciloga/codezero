@@ -12,6 +12,20 @@
 .intro a,.actionRow a{display:inline-flex;align-items:center;justify-content:space-between;gap:9px;border-radius:11px;padding:11px 12px;font-size:11px;font-weight:800;text-decoration:none;border:1px solid color-mix(in srgb,var(--atlas-green) 36%,transparent);background:color-mix(in srgb,var(--atlas-green) 12%,var(--atlas-bg));color:var(--text);white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px}.stats article{border:1px solid var(--atlas-border);background:var(--atlas-bg);border-radius:14px;padding:16px;display:grid;gap:9px}.stats span{font-size:11px;opacity:.78}.stats strong{font-size:29px;color:var(--text)}
 .sources{display:flex;gap:9px;flex-wrap:wrap}.sources>div{display:flex;align-items:center;gap:10px;border:1px solid var(--atlas-border);border-radius:13px;padding:10px 12px;font-size:11px;background:var(--atlas-bg);font-weight:700;flex-wrap:wrap}.ready{color:var(--atlas-green)}.muted{opacity:.65}
+
+.operationTrail{border:1px solid var(--atlas-border);border-radius:17px;background:var(--atlas-bg);padding:21px;display:grid;gap:13px}
+.operationTrail h2{font-size:19px;color:var(--text);margin:0 0 5px}
+.operationTrail p{font-size:11px;line-height:1.6;opacity:.76;margin:0}
+.operationTrailList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.operationTrailList button{background:var(--atlas-soft);border:1px solid var(--atlas-border);border-radius:12px;padding:12px;display:grid;grid-template-columns:1fr auto;gap:6px;text-align:left;color:var(--text);cursor:pointer;align-items:start;min-width:0}
+.operationTrailList button:hover,.operationTrailList button[aria-pressed=true]{border-color:var(--atlas-green);background:color-mix(in srgb,var(--atlas-green) 10%,var(--atlas-bg))}
+.operationTrailList time{font-size:10px;opacity:.68;grid-column:1}
+.operationTrailList strong{font-size:12px;line-height:1.4;grid-column:1;overflow-wrap:anywhere}
+.operationTrailList small{font-size:10px;opacity:.7;grid-column:1}
+.operationTrailList svg{grid-column:2;grid-row:1/4;color:var(--atlas-green)}
+@media(max-width:850px){.operationTrailList{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.operationTrail{padding:15px}.operationTrailList{grid-template-columns:1fr}}
+
 .attempts,.diagram,.details{border:1px solid var(--atlas-border);border-radius:17px;background:var(--atlas-bg);padding:21px}
 .attempts{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.attempts>div:first-child{max-width:620px}
 .attemptList{display:flex;gap:8px;flex-wrap:wrap;max-width:680px}.attemptList a{display:flex;flex-direction:column;gap:5px;padding:10px 12px;border:1px solid var(--atlas-border);border-radius:10px;background:var(--atlas-soft);color:var(--text);font-weight:750;font-size:11px;text-decoration:none}
