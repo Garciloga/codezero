@@ -1,7 +1,9 @@
 import Link from 'next/link';
+import {notFound} from 'next/navigation';
 import {publicMetadata} from '../../../lib/public-metadata';
 export const metadata=publicMetadata('Talent On Demand · Garciloga','Reclutamiento y evaluaciones por uso, sin obligación de suscribirse a la suite.','/talent/on-demand');
 export default function TalentOnDemand(){
+ if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')notFound();
  return <main className="wrap public-home suite-page">
   <section className="public-section">
    <p className="public-eyebrow">GARCILOGA TALENT · SERVICIOS PARA EMPRESAS</p>
@@ -21,7 +23,7 @@ export default function TalentOnDemand(){
    </div>
   </section>
   <section className="public-section"><h2>Condiciones transparentes</h2>
-   <p>El plazo de entrega empieza al aprobar una orden viable y sus honorarios; no se garantiza la contratación. No somos una bolsa de trabajo: las personas candidatas se contactan por Garciloga y sus datos se comparten únicamente con autorización.</p>
+   <p>El plazo de entrega empieza al confirmar Garciloga el inicio operativo de una orden viable, después de aceptar sus honorarios; no se garantiza la contratación. No somos una bolsa de trabajo: las personas candidatas se contactan por Garciloga y sus datos se comparten únicamente con autorización.</p>
    <p>Los clientes On Demand no pagan anticipos por HeadHunting de éxito. Cualquier pago por herramientas de Talent se cotiza y autoriza por separado.</p>
   </section>
  </main>;
