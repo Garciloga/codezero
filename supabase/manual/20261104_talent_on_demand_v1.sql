@@ -78,6 +78,26 @@ create table if not exists public.talent_od_events (
  created_at timestamptz not null default now()
 );
 create index if not exists talent_od_events_request on public.talent_od_events(request_id,created_at desc);
+-- Preferencias de entrevista, únicamente para expedientes aceptados, sin datos de candidatos.
+create table if not exists public.talent_od_interview_preferences (
+ request_id uuid primary key references public.talent_od_requests(id) on delete restrict,
+ account_id uuid not null references public.talent_od_accounts(id) on delete restrict,
+ requested_by uuid not null references auth.users(id),
+ platform text not null check(platform in ('google_meet','teams','zoom','other')),
+ meeting_url text not null default '' check(char_length(meeting_url)<=600),
+ time_zone text not null check(char_length(time_zone) between 3 and 90),
+ availability text not null check(char_length(btrim(availability)) between 10 and 1200),
+ interviewers text not null check(char_length(btrim(interviewers)) between 2 and 500),
+ notes text not null default '' check(char_length(notes)<=1500),
+ updated_at timestamptz not null default now(),
+ check (meeting_url='' or meeting_url like 'https://%')
+);
+create index if not exists talent_od_interview_preferences_account_idx
+ on public.talent_od_interview_preferences(account_id,updated_at desc);
+alter table public.talent_od_interview_preferences enable row level security;
+revoke all on public.talent_od_interview_preferences from public,anon,authenticated;
+grant select,insert,update on public.talent_od_interview_preferences to service_role;
+
 
 create or replace function public.talent_od_limit_requests() returns trigger
  language plpgsql security invoker set search_path='' as $$
