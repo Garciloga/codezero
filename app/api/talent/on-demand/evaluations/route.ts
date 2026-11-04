@@ -102,7 +102,7 @@ export async function POST(req:Request){
    return reply({code:'INVALID_INVITATION'},400);
   const email=typeof data.candidateEmail==='string'?normalizeEmail(data.candidateEmail):null;
   const code=typeof data.candidateCode==='string'?data.candidateCode.trim():'';
-  if(!email||code.length<2||code.length>80||email===ctx.user.email.toLowerCase())
+  if(!email||code.length<2||code.length>80||email===ctx.user.email?.toLowerCase())
    return reply({code:'INVALID_INVITATION'},400);
   const exercise=await ctx.db.from('talent_od_exercises').select('request_id')
    .eq('request_id',request.id).eq('state','published').maybeSingle();
