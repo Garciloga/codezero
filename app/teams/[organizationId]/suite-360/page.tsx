@@ -7,6 +7,8 @@ import {workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
 import EnterpriseSuite360,{type EnterpriseSuiteSection} from '../../../components/enterprise/enterprise-suite-360';
 import {isUuid} from '../../../../lib/workspace-sandbox';
+import {courseAssignmentsEnabled} from '../../../../lib/course-assignments';
+import {projectEnterpriseCoursePanel} from '../../../../lib/enterprise-course-operations';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
@@ -15,10 +17,10 @@ const LEADERS=['owner','admin','manager','supervisor'];
 /** Production only. All data originate from the already-scoped organization command. */
 export default async function EnterpriseSuitePage({params,searchParams}:{
   params:Promise<{organizationId:string}>;
-  searchParams:Promise<{vista?:string;integrante?:string;intento?:string}>;
+  searchParams:Promise<{vista?:string;integrante?:string;intento?:string;done?:string;error?:string;n?:string}>;
 }){
   const {organizationId:org}=await params;
-  const {vista,integrante,intento}=await searchParams;
+  const {vista,integrante,intento,done,error,n}=await searchParams;
   const authorizedViews:EnterpriseSuiteSection[]=['resumen','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
   const initialSection=authorizedViews.includes(vista as EnterpriseSuiteSection)?vista as EnterpriseSuiteSection:'resumen';
   if(!workspaceEnabled())notFound();
@@ -53,10 +55,27 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
       sharedDecision={memberId:member.id,memberName:member.name,attempts,selectedAttempt:selected,snapshot};
     }catch(error){if(error instanceof Error&&error.message==='NOT_FOUND')notFound();throw error;}
   }
+  const coursesEnabled=courseAssignmentsEnabled();
+  let courses:import('../../../../lib/enterprise-course-operations').EnterpriseCoursePanel|null=null;
+  if(coursesEnabled&&command){
+    try{
+      const {courseAssignmentContext}=await import('../../../../lib/course-assignments-server');
+      const context=await courseAssignmentContext(org);
+      if(context)courses=projectEnterpriseCoursePanel(command,context,new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'}));
+    }catch{
+      // Fail closed: do not fabricate courses or enrolled people on a source outage.
+    }
+  }
+  const operationNotice=initialSection==='operacion'&&error?{kind:'error' as const}:
+    initialSection==='operacion'&&done==='assign'&&/^\d{1,3}$/.test(n??'')&&Number(n)<=500?
+      {kind:'assigned' as const,count:Number(n)}:null;
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
     {command?<EnterpriseSuite360
       initialSection={initialSection}
       sharedDecision={sharedDecision}
+      quickCourses={courses}
+      coursesEnabled={coursesEnabled}
+      operationNotice={operationNotice}
       data={command}
       currentMonth={currentMonth}
       evidenceTimeline={evidenceTimeline!}

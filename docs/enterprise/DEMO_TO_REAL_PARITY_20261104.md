@@ -44,3 +44,10 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - El cálculo es derivado únicamente de la proyección autorizada `observed_cause`, excluye enlaces meramente cronológicos, bloquea referencias inválidas y no reclama efectos en desempeño laboral.
 - Contratos unitarios añadidos al conjunto `test:prisma-team-map` (prebuild).
 - No agrega datos sintéticos, tablas, permisos, pagos o cambios de RLS. Aún falta paridad completa con las operaciones narrativas de la demo y E2E autenticada.
+
+## Siguiente incremento · Asignaciones operativas desde Suite 360
+- El panel de acciones usa el módulo real de cursos publicados; se corrige el enlace roto `/assign` a `/courses`.
+- Formulario de asignación dentro de Suite 360: curso, competencia, intensidad, fecha y una persona/equipo, con comprobación en el RPC `assign_published_course` y retorno a la misma sección.
+- Selector y tabla de asignaciones se filtran en el servidor por la intersección de personas gestionables (RLS del módulo) y expedientes autorizados de Suite 360; estados y lectura son datos persistidos.
+- Sin nuevas migraciones, cambios de permisos, valoración de desempeño ni datos de demostración.
+- Validación unitaria, privacidad, redirección fija y prebuild. E2E autenticadas todavía pendientes; no certificadas.

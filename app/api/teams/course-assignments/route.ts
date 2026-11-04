@@ -16,7 +16,14 @@ export async function POST(req:Request){
  const org=String(form.get('organization_id')??''),action=String(form.get('action')??'');
  if(!isUuid(org))return new Response(null,{status:400});
  const admin=createAdminSupabase(),err=(e:{message?:string})=>KNOWN.find(k=>e.message?.includes(k))??'SAVE_FAILED';
- const back=(p:Record<string,string>)=>{const u=new URL('/teams/'+org+'/courses',req.url);for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);return Response.redirect(u,303);};
+ // Only a fixed, same-organization return target is permitted; never redirect to a user URL.
+ const suiteReturn=form.get('return_to')==='suite360'&&action==='assign';
+ const back=(p:Record<string,string>)=>{
+  const u=new URL('/teams/'+org+(suiteReturn?'/suite-360':'/courses'),req.url);
+  if(suiteReturn)u.searchParams.set('vista','operacion');
+  for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);
+  return Response.redirect(u,303);
+ };
  if(action==='assign'){
   const input=parseAssignmentForm({course:form.get('course_id'),team:form.get('team_id'),targets:form.getAll('target'),competency:form.get('competency'),emphasis:form.get('emphasis'),due:form.get('due_date')});
   if(!input)return back({error:'INVALID_ASSIGNMENT'});

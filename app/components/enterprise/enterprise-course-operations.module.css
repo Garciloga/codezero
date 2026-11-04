@@ -1,0 +1,20 @@
+.root{display:grid;gap:17px;min-width:0;color:var(--text)}
+.root *{box-sizing:border-box}
+.section{display:grid;gap:12px;border:1px solid var(--user-border,var(--suite-line,color-mix(in srgb,var(--text) 12%,transparent)));background:var(--user-surface,var(--surface,#fff));border-radius:16px;padding:clamp(12px,2vw,20px)}
+.heading{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.heading h3{margin:0;font-size:1.15rem}.heading p,.note{margin:0;font-size:.85rem;opacity:.85;line-height:1.5}
+.heading a,.form button,.row a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid var(--accent,#278f73);border-radius:11px;background:color-mix(in srgb,var(--accent,#278f73) 12%,var(--surface,#fff));color:var(--text);font-weight:750;text-decoration:none}
+.form{display:grid;gap:12px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.fields label{display:grid;gap:6px;font-size:.87rem;font-weight:700;min-width:0}
+.fields :is(select,input){width:100%;min-height:43px;color:var(--text);background:var(--surface,#fff);border:1px solid var(--user-border,var(--suite-line,#ccc));padding:9px;border-radius:10px}
+.form button{font:inherit;cursor:pointer;justify-self:start;background:var(--accent,#278f73);color:var(--on-accent,#fff)}
+.form button:disabled{opacity:.5;cursor:default}
+.notice{border:1px solid var(--accent,#278f73);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--accent,#278f73) 9%,var(--surface,#fff));font-size:.85rem}
+.warning{border-color:var(--user-border,var(--suite-line,#ccc))}
+.tableScroll{overflow-x:auto;max-width:100%}
+.table{width:100%;border-collapse:collapse;min-width:540px;font-size:.82rem}
+.table :is(th,td){border-bottom:1px solid var(--user-border,var(--suite-line,#ccc));padding:12px 8px;text-align:start}
+.table th{font-weight:800}.table td{font-variant-numeric:tabular-nums}
+.root :focus-visible{outline:3px solid var(--accent,#278f73);outline-offset:3px}
+@media(max-width:640px){.fields{grid-template-columns:1fr}.form button{width:100%}.section{padding:13px}}
