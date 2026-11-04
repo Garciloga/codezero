@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 test('independent On Demand schema is isolated and defaults to no write grants',()=>{
- const sql=read('supabase/migrations/20261104023000_talent_ondemand_independent.sql');
+ const sql=read('supabase/migrations/20261104082413_talent_ondemand_independent_20261104.sql');
  for(const table of ['accounts','requests','quotes','profiles','feedback','events','placements']){
   assert.match(sql,new RegExp('create table public\\.talent_od_'+table+' \\('));
   assert.match(sql,new RegExp("alter table public.talent_od_%I enable row level security"));
@@ -50,4 +50,4 @@ test('long briefing includes responsibilities, competencies, salary and confiden
  assert.ok(portal.includes('salaryMin'));assert.ok(portal.includes('confidentiality'));
 });
 
-test('pay-per-use cannot unlock access merely by quote acceptance',()=>{const sql=read('supabase/migrations/20261104024500_talent_ondemand_payment_gate.sql');assert.match(sql,/r\.service='headhunting_success'/);assert.match(sql,/status='payment_pending'/);assert.match(sql,/target_at=null/);});
+test('pay-per-use cannot unlock access merely by quote acceptance',()=>{const sql=read('supabase/migrations/20261104082827_talent_ondemand_payment_gate_20261104.sql');assert.match(sql,/r\.service='headhunting_success'/);assert.match(sql,/status='payment_pending'/);assert.match(sql,/target_at=null/);});
