@@ -114,15 +114,15 @@ export async function POST(req:Request){
      q.quoted_fee_model!==(q.modality==='headhunting'?'success':'fixed'))
      return reply({code:'QUOTE_CHANGED_OR_NOT_AVAILABLE'},409);
   const now=new Date();
-  const deadline=q.modality==='headhunting'?new Date(now.getTime()+30*86400000).toISOString():null;
+  // El compromiso de 30 días comienza solo cuando Garciloga inicia la búsqueda, no al aceptar.
   const done=await ctx.admin.from('talent_od_requests').update({
-   status:'approved',accepted_at:now.toISOString(),deadline_at:deadline,
+   status:'approved',accepted_at:now.toISOString(),
    updated_at:now.toISOString(),last_changed_by:ctx.user.id
   }).eq('id',q.id).eq('account_id',account.data.id).eq('status','quoted')
     .eq('quote_version',q.quote_version).select('id').maybeSingle();
   if(done.error)return reply({code:'TALENT_UNAVAILABLE'},503);
   if(!done.data)return reply({code:'QUOTE_CHANGED_OR_NOT_AVAILABLE'},409);
-  return reply({id:done.data.id,status:'approved',deadlineAt:deadline});
+  return reply({id:done.data.id,status:'approved',deadlineAt:null});
  }
  if(raw.action!=='request'||Object.keys(raw).some(k=>!['action','details'].includes(k)))
   return reply({code:'INVALID_INPUT'},400);
