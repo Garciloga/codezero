@@ -15,3 +15,6 @@ La función global de salida programada no equivale a verificar membership.activ
 
 ## Salidas empresariales programadas
 La migración 20261104095000_perf_reviews_departure_cutoff.sql añade control de salida efectiva también a las funciones privilegiadas de administración, gestión y descubrimiento de pares. La autorización final depende de membresía activa **y** del corte de salida de empresa.
+
+## Licencia comercial y privacidad 360°
+La migración 20261104101000_perf_reviews_entitlement_privacy.sql utiliza el contrato existente `organization_module_entitlements` + `organization_module_seats` mediante `codezero_private.org_module_access`. Requiere entitlement `performance_reviews` vigente y asiento por empleado, además del flag global. El catálogo comercial queda INACTIVO hasta definir precios/aceptación; no se genera cobro. RLS y RPC impiden accesos sin licencia; los líderes no pueden consultar comentarios individuales de pares ni evaluaciones ascendentes de terceros.
