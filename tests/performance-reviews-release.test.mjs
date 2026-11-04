@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const source = (path) => readFileSync(new URL("../"+path, import.meta.url), "utf8");
 const sql=source("supabase/migrations/20261104090000_perf_reviews_career_plans.sql");
 const actions=source("app/desempeno/actions.ts");
+const activeSql=source("supabase/migrations/20261104094000_perf_reviews_active_member_guard.sql");
 const peerSql=source("supabase/migrations/20261104092000_perf_reviews_peer_candidates.sql");
 const page=source("app/desempeno/page.tsx");
 const nav=source("lib/navigation-workspaces.ts");
@@ -20,6 +21,9 @@ test("RPCs enforce identity, leader scope and anonymous aggregated 360",()=>{
   assert.match(sql,/p_subject = auth\.uid\(\)/);
   assert.match(sql,/pc >= 2/);
   assert.match(peerSql,/security definer/);
+  assert.match(activeSql,/perf_active_org_member/);
+  assert.match(activeSql,/perf_active_member/);
+  assert.match(activeSql,/m\.active/);
   assert.match(peerSql,/own_team\.team_id/);
   assert.match(peerSql,/other\.active/);
   assert.match(peerSql,/revoke all on function public\.perf_peer_candidates/);

@@ -9,3 +9,6 @@ No fusionar PR #423 ni incluir código de Nara QA.
 
 ## Hallazgo de QA 360° y corrección
 El 4 nov 2026 la prueba transaccional confirmó que las políticas RLS originales impiden leer el directorio de pares desde organization_team_members. Se añadió la migración aditiva 20261104092000_perf_reviews_peer_candidates.sql con una RPC de solo lectura, limitada a personas activas que comparten equipo y organización. Debe probarse nuevamente en QA, con ROLLBACK, antes de activarla.
+
+## Seguridad de membresías desactivadas
+La función global de salida programada no equivale a verificar membership.active. El SQL de hardening agrega una restricción por tabla y valida actor/evaluado en funciones SECURITY DEFINER. Migración 20261104094000_perf_reviews_active_member_guard.sql. Debe comprobarse con un usuario desactivado en QA antes de release.
