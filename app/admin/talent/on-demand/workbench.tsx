@@ -8,6 +8,8 @@ type Quote={id:string;request_id:string;model:string;state:string;percentage:num
 type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
 type Placement={id:string;request_id:string;invoice_status:string;effective_start:string};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
+type NetworkCandidate={id:string;name:string;skills:string[]};
+type Invitation={id:string;request_id:string;candidate_id:string;status:string;invite_expires_at:string;consent_expires_at:string|null};
 type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[];interviews:Interview[]};
 const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[],interviews:[]};
 const stages:Record<string,{value:string;label:string}[]> ={
@@ -21,8 +23,26 @@ const stages:Record<string,{value:string;label:string}[]> ={
 };
 export default function AdminTalentOnDemand(){
  const [data,setData]=useState<Payload>(empty),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[done,setDone]=useState('');
- async function load(){const r=await fetch('/api/admin/talent/on-demand',{cache:'no-store'});const body=await r.json();if(!r.ok)throw Error(body.code||'UNAVAILABLE');setData(body);}
- useEffect(()=>{let active=true;fetch('/api/admin/talent/on-demand',{cache:'no-store'}).then(async r=>{const body=await r.json();if(!r.ok)throw Error();if(active)setData(body);}).catch(()=>{if(active)setError('No se pudo abrir la bandeja de Talent On Demand.');}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[]);
+ const [network,setNetwork]=useState<{candidates:NetworkCandidate[];invitations:Invitation[]}>({candidates:[],invitations:[]});
+ const [invitationUrl,setInvitationUrl]=useState('');
+ async function load(){
+  const [r,s]=await Promise.all([
+   fetch('/api/admin/talent/on-demand',{cache:'no-store'}),
+   fetch('/api/admin/talent/on-demand/invitations',{cache:'no-store'})
+  ]);
+  const [body,invites]=await Promise.all([r.json(),s.json()]);
+  if(!r.ok||!s.ok)throw Error(body.code||invites.code||'UNAVAILABLE');
+  setData(body);setNetwork(invites);
+ }
+ useEffect(()=>{let active=true;Promise.all([
+   fetch('/api/admin/talent/on-demand',{cache:'no-store'}),
+   fetch('/api/admin/talent/on-demand/invitations',{cache:'no-store'})
+  ]).then(async ([r,s])=>{
+   const [body,invites]=await Promise.all([r.json(),s.json()]);
+   if(!r.ok||!s.ok)throw Error();
+   if(active){setData(body);setNetwork(invites);}
+  }).catch(()=>{if(active)setError('No se pudo abrir la bandeja de Talent On Demand o verificar permisos de invitación.');})
+   .finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[]);
  async function post(payload:Record<string,unknown>,message:string){
   if(busy)return;setBusy(true);setError('');setDone('');
   try{const r=await fetch('/api/admin/talent/on-demand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const body=await r.json();if(!r.ok)throw Error(body.code||'UNAVAILABLE');await load();setDone(message);}
@@ -38,9 +58,23 @@ export default function AdminTalentOnDemand(){
   const rubric=text.split('\n').filter(Boolean).map(line=>{const parts=line.split('|').map(x=>x.trim());return {name:parts[0],weight:Number(parts[1])};});
   void post({action:'scorecard',requestId:item.id,rubric},'Rúbrica de competencias registrada. Los pesos se aplicarán a todos los perfiles de esta vacante.');
  }
+ async function invite(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget);
+  if(busy)return;setBusy(true);setError('');setInvitationUrl('');setDone('');
+  try{
+   const response=await fetch('/api/admin/talent/on-demand/invitations',{method:'POST',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify({
+     requestId:item.id,candidateId:String(f.get('candidateId')||'')
+    })});
+   const info=await response.json();if(!response.ok)throw Error(info.code||'UNAVAILABLE');
+   setInvitationUrl(info.privateUrl);await load();
+   setDone('Invitación creada. Envía el enlace solamente a la persona candidata correspondiente.');
+  }catch(e){setError('No se generó el consentimiento privado: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
+  finally{setBusy(false);}
+ }
  function present(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
-  void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),ratings:item.scorecard.map((c,i)=>({name:c.name,score:Number(f.get('grade-'+i)),evidence:String(f.get('evidence-'+i)||'')})),consentReference:String(f.get('consentReference')||''),consentVerified:f.get('consentVerified')==='on'},'Perfil presentado al cliente.');
+  void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),ratings:item.scorecard.map((c,i)=>({name:c.name,score:Number(f.get('grade-'+i)),evidence:String(f.get('evidence-'+i)||'')})),invitationId:String(f.get('invitationId')||'')},'Perfil presentado al cliente.');
  }
  function scheduleInterview(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
@@ -53,11 +87,14 @@ export default function AdminTalentOnDemand(){
  }
  function hire(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
-  void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
+  void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),hireEvidence:String(f.get('hireEvidence')||''),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
  }
  return <main className={styles.page} aria-busy={busy||loading}>
   <header className={styles.header}><p className={styles.eyebrow}>ADMINISTRACIÓN · GARCILOGA TALENT</p><h1>Operación On Demand</h1>
    <p className={styles.muted}>Bandeja privada del propietario. Cotiza servicios, gestiona procesos y comparte exclusivamente perfiles con consentimiento registrado. Contratación verificada no equivale a factura emitida.</p></header>
+  {invitationUrl&&<section className={styles.card}><h2>Enlace privado de autorización</h2>
+   <p>Compártelo directamente con la persona candidata. No lo publiques ni lo incluyas en una vacante pública. No se mostrará después de salir de esta pantalla.</p>
+   <code style={{overflowWrap:'anywhere'}}>{invitationUrl}</code></section>}
   {error&&<p role="alert" className={styles.alert}>{error}</p>}{done&&<p role="status" className={styles.ok}>{done}</p>}
   {loading?<p>Cargando solicitudes…</p>:<>
    <section className={styles.grid}>
@@ -71,6 +108,9 @@ export default function AdminTalentOnDemand(){
     const candidates=data.profiles.filter(p=>p.request_id===item.id);
     const placement=data.placements.find(p=>p.request_id===item.id);
     const scheduled=data.interviews.filter(e=>e.request_id===item.id);
+    const privateInvites=network.invitations.filter(i=>i.request_id===item.id);
+    const acceptedInvites=privateInvites.filter(i=>i.status==='accepted'&&i.consent_expires_at&&
+      Date.parse(i.consent_expires_at)>Date.now());
     return <article className={styles.card} key={item.id}>
      <div className={styles.meta}><h2>{item.position_title}</h2><span className={styles.tag}>{item.status}</span></div>
      <p><strong>{company?.company_name??'Empresa'}</strong> · {item.service==='headhunting_success'?'HeadHunting por éxito':'Talent por uso'} · {item.openings} plaza(s)</p>
@@ -85,9 +125,12 @@ export default function AdminTalentOnDemand(){
       <form className={styles.fields} onSubmit={e=>quote(e,item)}>
        {item.service==='headhunting_success'?<label>Honorarios (% de sueldo bruto anual)<input name="percentage" type="number" min="1" max="40" step=".25" defaultValue={currentQuote?.percentage??18} required/></label>:
        <label>Precio total por uso (MXN, sin IVA)<input name="amount" type="number" min="1" step=".01" defaultValue={currentQuote?.amount_cents?currentQuote.amount_cents/100:2500} required/></label>}
-       <label>Plazo de entrega (días naturales)<input name="deliveryDays" type="number" min="1" max="180" defaultValue={30} required/></label>
-       <label>Perfiles mínimos<input name="minProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?3:0} required/></label>
-       <label>Perfiles máximos<input name="maxProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?5:0} required/></label>
+       <label>Plazo de entrega (días naturales)<input name="deliveryDays" type="number" min="1" max="180" defaultValue={30}
+        readOnly={item.service==='headhunting_success'} required/></label>
+       <label>Perfiles mínimos<input name="minProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?3:0}
+        readOnly={item.service==='headhunting_success'} required/></label>
+       <label>Perfiles máximos<input name="maxProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?5:0}
+        readOnly={item.service==='headhunting_success'} required/></label>
        <label>Garantía de reposición (días)<input name="guaranteeDays" type="number" min="0" max="180" defaultValue={item.service==='headhunting_success'?60:0} required/></label>
        <label className={styles.full}>Condiciones especiales<textarea name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales"/></label>
        <div><button className={styles.primary} disabled={busy}>Enviar condiciones al cliente</button></div>
@@ -100,6 +143,18 @@ export default function AdminTalentOnDemand(){
         <textarea name="rubric" rows={5} required defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'}/>
        </label><div className={styles.actions}><button className={styles.secondary} disabled={busy}>Guardar matriz</button></div>
       </form>
+     </details>}
+     {['accepted','sourcing','shortlist','interviews'].includes(item.status)&&<details className={styles.details}>
+      <summary>Invitar talento de la red privada y verificar consentimiento</summary>
+      <p className={styles.muted}>Solo se listan personas con consentimiento vigente para contacto y pertenencia a Talent Network. Se requiere autorización individual para revelar su perfil a esta empresa.</p>
+      {network.candidates.length>0?<form className={styles.fields} onSubmit={e=>void invite(e,item)}>
+       <label className={styles.fullLabel}>Persona candidata
+        <select name="candidateId" required>
+         {network.candidates.map(person=><option key={person.id} value={person.id}>{person.name} · {person.skills.slice(0,3).join(', ')}</option>)}
+        </select>
+       </label><button className={styles.secondary} disabled={busy}>Generar invitación privada</button>
+      </form>:<p>No hay candidatos elegibles en Talent Network. Agrega o valida candidatos desde el panel privado de sourcing.</p>}
+      {privateInvites.length>0&&<p>{privateInvites.length} invitación(es) · {acceptedInvites.length} autorización(es) vigente(s) para este expediente.</p>}
      </details>}
      {['sourcing','shortlist','interviews'].includes(item.status)&&<>
       <details className={styles.details}><summary>Presentar perfil con consentimiento</summary>
@@ -114,9 +169,15 @@ export default function AdminTalentOnDemand(){
          </div>
         </div>)}
         <label className={styles.full}>Resumen profesional aprobado para compartir<textarea name="summary" minLength={30} maxLength={2500} required/></label>
-        <label>Referencia verificable del consentimiento<input name="consentReference" minLength={8} maxLength={180} required/></label>
-        <p className={styles.check}><input type="checkbox" name="consentVerified" required/> Confirmo que el consentimiento de la persona candidata fue verificado para esta empresa y este propósito.</p>
-        <div><button className={styles.primary} disabled={busy||item.scorecard.length===0}>Compartir perfil evaluado</button></div>
+        <label>Autorización individual verificada
+         <select name="invitationId" required disabled={!acceptedInvites.length}>
+          {acceptedInvites.map(i=><option value={i.id} key={i.id}>{
+           network.candidates.find(p=>p.id===i.candidate_id)?.name??'Candidato autorizado'
+          } · Consentimiento confirmado</option>)}
+         </select>
+        </label>
+        {!acceptedInvites.length&&<p className={styles.muted}>Ningún candidato ha aceptado aún la invitación de esta empresa. No se puede publicar un perfil sin autorización.</p>}
+        <div><button className={styles.primary} disabled={busy||item.scorecard.length===0||!acceptedInvites.length}>Compartir perfil evaluado</button></div>
        </form></details>
       {candidates.length>0&&<details className={styles.details}>
        <summary>Coordinar entrevista con Google Meet, Microsoft Teams o Zoom</summary>
@@ -146,7 +207,10 @@ export default function AdminTalentOnDemand(){
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
         <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
         <label>Fecha efectiva de incorporación<input name="startDate" type="date" required/></label>
-        <p className={styles.check}><input type="checkbox" name="hireVerified" required/> He verificado con evidencia la contratación y fecha de ingreso.</p>
+        <label className={styles.fullLabel}>Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)
+        <textarea name="hireEvidence" minLength={20} maxLength={1500} rows={3} required/>
+       </label>
+       <p className={styles.check}><input type="checkbox" name="hireVerified" required/> He verificado con evidencia la contratación y fecha de ingreso.</p>
         <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
        </form></details>}
      </>}
