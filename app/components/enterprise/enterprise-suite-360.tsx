@@ -12,10 +12,11 @@ import EnterpriseCourseOperations from './enterprise-course-operations';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
 import type {DevelopmentPanel} from '../../../lib/enterprise-development-operations';
 import EnterpriseDevelopmentOperations from './enterprise-development-operations';
+import EnterpriseLiveMissions from './enterprise-live-missions';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
 
-export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+export type EnterpriseSuiteSection='resumen'|'misiones'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean;performance:boolean};
 type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null;quickCourses?:EnterpriseCoursePanel|null;coursesEnabled?:boolean;operationNotice?:{kind:'assigned';count:number}|{kind:'error'}|null;development?:DevelopmentPanel|null;developmentNotice?:{op:'meeting'|'mentor'|'plan';ok:boolean}|null};
@@ -24,6 +25,7 @@ const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loa
 const SharedTeamDecisionMap=dynamic(()=>import('../prisma-team-decision-map/team-decision-map'),{loading:()=> <p role="status">Abriendo decisiones realmente compartidas…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
   {id:'resumen',name:'Suite 360',Icon:Layers3},
+  {id:'misiones',name:'Misiones reales',Icon:Compass},
   {id:'personas',name:'Personas y equipos',Icon:UsersRound},
   {id:'competencias',name:'Competencias',Icon:Target},
   {id:'red',name:'Red operativa',Icon:Network},
@@ -138,6 +140,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      <div className={styles.sectionHead}><span className={styles.eyebrow}>OPERACIÓN DE LA SUITE</span><h2>De la información a una acción real</h2><p>Los botones abren flujos que ya operan con permisos, consentimiento y persistencia propios.</p></div>
      <div className={styles.grid3}>
        {[
+         {name:'00 · Misión empresarial real',desc:'Diagnóstico, perfil, decisiones consentidas, acciones persistentes y seguimiento desde un mismo recorrido.',icon:Compass,to:'misiones' as Section},
          {name:'01 · Estructura y personas',desc:'Organigrama, perfiles autorizados y progreso.',icon:UsersRound,to:'personas' as Section},
          {name:'02 · Inteligencia de habilidades',desc:'Evidencias formativas y brechas verificadas.',icon:Target,to:'competencias' as Section},
          {name:'03 · Red operativa conectada',desc:'Organigrama, equipos y competencias documentadas en un mapa navegable y real.',icon:Network,to:'red' as Section},
@@ -155,6 +158,12 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      </div>
      <div className={styles.infoStrip}><Sparkles size={18}/><p>Los indicadores proceden de la organización seleccionada. Las acciones se guardan en cada módulo de producción, no en este panel.</p></div>
    </div>}
+   {sectionTitle==='misiones'&&<EnterpriseLiveMissions
+     data={data} people={openable} selected={selected} onSelect={setPersonId} onGo={go}
+     timeline={evidenceTimeline} currentMonth={currentMonth} group={team}
+     capabilities={capabilities} courses={quickCourses} coursesEnabled={coursesEnabled}
+     development={development} developmentNotice={developmentNotice} operationNotice={operationNotice}
+   />}
    {sectionTitle==='personas'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona autorizada para ver su expediente 360: 24 meses de evidencia formativa, planes, 1:1 y mentorías compartidas contigo.</p></div>
      <div className={styles.split}>
