@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -25,6 +25,12 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
  const admin=createAdminSupabase();
  const {data:invite,error}=await admin.from('free_organization_invitations')
   .select('organization_id,email,expires_at,accepted_at,revoked_at').eq('id',id).maybeSingle();
+ // Migrated invitations retain their UUID and are accepted through the paid-company flow.
+ if(invite&&!error){
+  const {data:converted}=await admin.from('free_organizations').select('upgraded_organization_id')
+   .eq('id',invite.organization_id).maybeSingle();
+  if(converted?.upgraded_organization_id)redirect('/teams/join?id='+id);
+ }
  const valid=Boolean(!error&&invite&&invite.accepted_at===null&&invite.revoked_at===null&&Date.parse(invite.expires_at)>Date.now());
  const matches=Boolean(valid&&session.user.email_confirmed_at&&session.user.email?.toLowerCase()===invite?.email);
  return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
