@@ -32,7 +32,7 @@ function meetingUrl(value:unknown,platform:string){
   if(platform==='teams'&&!['teams.microsoft.com','teams.live.com'].includes(host))return null;
   if(platform==='zoom'&&host!=='zoom.us'&&!host.endsWith('.zoom.us'))return null;
   if(platform==='other'&&(!/^[a-z0-9.-]+$/i.test(host)||host==='localhost'||host.endsWith('.local')||
-    /^\\d{1,3}(\\.\\d{1,3}){3}$/.test(host)))return null;
+    /^\d{1,3}(\.\d{1,3}){3}$/.test(host)))return null;
   return url.href;
  }catch{return null;}
 }
@@ -69,7 +69,7 @@ export async function POST(req:Request){
  const platform=String(raw.platform);
  const url=meetingUrl(raw.meetingUrl,platform),zone=clean(raw.timeZone,90),
   available=clean(raw.availability,1200),interviewers=clean(raw.interviewers,500),notes=clean(raw.notes??'',1500);
- if(url===null||!zone||!/^[-a-zA-Z0-9_+\\/]{3,90}$/.test(zone)||
+ if(url===null||!zone||!/^[-a-zA-Z0-9_+\/]{3,90}$/.test(zone)||
   !available||available.length<10||!interviewers||interviewers.length<2||notes===null)
   return reply({code:'INVALID_INPUT'},400);
  const record=await ctx.admin.from('talent_od_requests').select('id,status')
