@@ -1,9 +1,11 @@
 import Link from 'next/link';
+import {notFound} from 'next/navigation';
 import {getServerUser} from '../../../../lib/supabase-server';
 import CandidateConsent from './consent-client';
 export const dynamic='force-dynamic';
 export const metadata={title:'Consentimiento privado · Garciloga Talent',robots:{index:false,follow:false},referrer:'no-referrer'};
 export default async function Page({searchParams}:{searchParams:Promise<{token?:string}>}){
+ if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')notFound();
  const {token}=await searchParams;
  if(!token||!(/^[A-Za-z0-9_-]{32}$/).test(token))
   return <main className="wrap"><h1>Invitación no disponible</h1><p>Solicita una nueva invitación a Garciloga Talent.</p></main>;
