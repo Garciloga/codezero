@@ -17,12 +17,13 @@ export async function freeOrganizationsForCurrentUser(){
   .select('organization_id,role').eq('user_id',session.user.id).limit(50);
  if(error)throw Error('FREE_ORGANIZATIONS_UNAVAILABLE');
  const ids=(memberships??[]).map(m=>m.organization_id as string);
- const {data:organizations,error:organizationsError}=ids.length
-  ?await admin.from('free_organizations').select('id,owner_id,name,created_at,active').in('id',ids).eq('active',true)
+ const {data:allOrganizations,error:organizationsError}=ids.length
+  ?await admin.from('free_organizations').select('id,owner_id,name,created_at,active').in('id',ids)
   :{data:[],error:null};
+ const organizations=(allOrganizations??[]).filter(o=>o.active);
  if(organizationsError)throw Error('FREE_ORGANIZATIONS_UNAVAILABLE');
  return {session,organizations:(organizations??[]) as FreeOrganization[],
-  memberships:memberships??[],canCreate:!(organizations??[]).some(o=>o.owner_id===session.user.id)};
+  memberships:memberships??[],canCreate:!(allOrganizations??[]).some(o=>o.owner_id===session.user.id)};
 }
 
 export async function freeOrganizationForCurrentUser(organizationId:string){
