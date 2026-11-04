@@ -46,6 +46,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const { data: peers } = cycle?.includes_peers
     ? await supabase.rpc("perf_peer_candidates", { p_cycle: cycle.id })
     : { data: [] };
+  const peerList: { user_id: string; display_name: string | null }[] = Array.isArray(peers) ? peers : [];
   const myMembership = memberships?.find(m => m.organization_id === cycle?.organization_id);
   const upwardId = cycle?.includes_peers ? myMembership?.reports_to : null;
 
@@ -129,12 +130,12 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         </section>
       )}
 
-      {cycle && ((peers?.length ?? 0) > 0 || upwardId) && (
+      {cycle && (peerList.length > 0 || upwardId) && (
         <section className={s.panel}>
           <h2>Evaluaciones 360° de mi organización</h2>
           <p className={s.muted}>Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.</p>
           <ul className={s.list}>
-            {(peers ?? []).map(peer => {
+            {peerList.map(peer => {
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");
               return <li key={peer.user_id}><span className={s.name}>{peer.display_name ?? "Compañero"}</span>
                 {existing ? <Link className={s.link} href={"/desempeno/evaluacion/" + existing.id}>{existing.state === "submitted" ? "Ver evaluación enviada" : "Continuar evaluación"}</Link> :
