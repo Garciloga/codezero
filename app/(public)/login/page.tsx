@@ -98,7 +98,7 @@ function LoginForm() {
         setPassword(""); setConfirmPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
-      try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}
+      if(searchParams.get("next")!=="/talent/on-demand/portal") { try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {} }
       if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
       else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
     } catch {
