@@ -37,7 +37,7 @@ export async function GET(){
   db.from('talent_od_feedback').select('id,request_id,profile_id,decision,note,created_at').in('request_id',ids).eq('owner_user_id',user.id),
   db.from('talent_od_events').select('id,request_id,event_type,detail,created_at').in('request_id',ids).eq('visibility','client').order('created_at',{ascending:false}).limit(100),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status').in('request_id',ids).eq('owner_user_id',user.id).eq('status','scheduled').order('start_at',{ascending:true}).limit(200),
-  testPaymentEnabled?db.from('talent_od_payments').select('request_id,purpose,net_cents,currency,status,paid_at').in('request_id',ids).limit(100):Promise.resolve({data:[],error:null}),
+  testPaymentEnabled?db.from('talent_od_payments').select('request_id,purpose,net_cents,tax_cents,total_cents,currency,status,paid_at').in('request_id',ids).limit(100):Promise.resolve({data:[],error:null}),
  ]);
  if(quotes.error||profiles===null||feedback.error||events.error||interviews.error||payments.error)return dbError();
  // Consent revocation also hides interview links and history tied to a former profile.
