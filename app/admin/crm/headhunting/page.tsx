@@ -82,7 +82,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter">
   <header className="hh-hero"><div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Centro de negocios de Headhunting</h1>
    <p>Una vista empresarial del circuito Harkat → Talent → Evaluaciones. Semáforo basado en solicitudes, seguimientos y cobranza reales, no en decisiones automatizadas de contratación.</p></div>
-   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link></nav>
+   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
   </header>
   <section className="hh-kpis" aria-label="Resumen del centro">
    <article><Building2 aria-hidden="true"/><strong>{allCompanies.length}</strong><span>Empresas con actividad comercial o Talent</span></article>
@@ -95,7 +95,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
    <button type="submit">Aplicar filtro</button><Link href="/admin/crm/headhunting">Limpiar</Link>
   </form>
   {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500||costsData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}
-  {rows.length===0?<section className="crm-card"><h2>Sin clientes con solicitudes o CRM vinculados</h2><p>Las empresas aparecen al relacionar su cuenta comercial o solicitar un servicio Talent.</p></section>:
+  {rows.length===0?<section className="crm-card"><h2>Sin clientes con solicitudes o CRM vinculados</h2><p>Las empresas aparecen al relacionar su cuenta comercial o solicitar un servicio Talent.</p><p><Link className="hh-company-report-link" href="/admin/crm/headhunting/demostracion">Explorar una empresa ficticia con 15 módulos, perfiles y métricas completos <ArrowUpRight size={15} aria-hidden="true"/></Link></p></section>:
    <section className="hh-companies" aria-label="Cartera por empresa cliente">{rows.map(row=><article key={row.org.id} className="crm-card hh-company">
     <div className="hh-company-head"><div><span className="crm-eyebrow">CLIENTE EMPRESARIAL</span><h2 translate="no">{row.org.name}</h2><p>{row.cases.length} solicitudes · {row.accepted} acuerdos aceptados · {row.proposed} propuestos</p><Link className="hh-company-report-link" href={"/admin/crm/headhunting/empresa/"+encodeURIComponent(row.org.id)}>Informe ejecutivo privado <ArrowUpRight size={14} aria-hidden="true"/></Link></div>
      <span className={'hh-light hh-'+(row.maxPriority===3?'red':row.maxPriority===2?'amber':'green')}>{row.maxPriority===3?'Intervención prioritaria':row.maxPriority===2?'Requiere seguimiento':'Sin alertas'}</span></div>
