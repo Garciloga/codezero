@@ -1,0 +1,43 @@
+# Harkat / Talent / Evaluaciones — Centro de headhunting empresarial
+
+**Desarrollo:** rama \`feat/harkat-headhunting-control-center-20261103\`. No despliegue LIVE ni migración de producción por este cambio.
+
+## Alcance y flujo
+
+- **Harkat** \`/admin/crm/headhunting\`: cartera consolidada por organización vinculada al CRM o con solicitudes Talent. Lista la solicitud, honorarios propuestos, acuerdos aceptados/propuestos, candidatos presentados con consentimiento, evidencias revisadas, facturas LIVE abiertas/pagadas y próximos seguimientos. La vista usa únicamente fuentes existentes; los honorarios no se clasifican como ingresos. Los importes de distintas monedas nunca se suman. La rentabilidad se muestra como **no calculable** hasta tener costos reales atribuibles por encargo, netos y conciliación bancaria.
+- **Talent · Mesa privada**: reutiliza \`/admin/talent/sourcing\`, \`/admin/crm/talent\` y \`/admin/crm/talent/operaciones?case=<id>\`. Las personas son incorporadas exclusivamente por el propietario autorizado, con bases legales y consentimientos verificables. No se habilita inscripción pública, postulación espontánea ni bolsas de empleo.
+- **Evaluaciones** \`/admin/crm/evaluaciones?case=<id>\`: vista por encargo y candidato con comparación exacta de competencias **declaradas** frente a competencias del brief. Esto NO es una puntuación de idoneidad. Presenta casos, roleplays, sesiones completadas y evidencias revisadas del expediente existente. El propietario escribe recomendaciones justificadas y privadas, que se insertan como **nuevas versiones** append-only en \`talent_employer_assessment_recommendations\`.
+- **Integración:** cada encargo tiene vínculos entre Harkat, Talent y Evaluaciones; sólo datos necesarios para la función. Los clientes siguen usando sus rutas empresariales previas, nunca la zona de operación interna.
+
+## Semáforo determinista de atención
+
+- **Rojo:** factura LIVE de servicio con pago fallido/disputa, seguimiento activo vencido o solicitud nueva sin cotizar por más de 24 horas.
+- **Ámbar:** nueva solicitud aún sin 24 h, cotización sin aceptación, acuerdo a verificar tras aprobación, factura LIVE abierta, búsqueda sin candidatos presentados.
+- **Verde:** sin reglas activadas; no implica certificación, validación del candidato ni decisión automática.
+- La prioridad es operativa, no un diagnóstico algorítmico de la persona. El reloj es inyectable para pruebas y las reglas están en \`lib/harkat/headhunting-signal.ts\`.
+
+## Persistencia, privacidad y cautelas
+
+- \`supabase/manual/20261103_talent_employer_assessment_recommendations.sql\` crea una tabla privada, con RLS y **sin permisos directos** para \`anon\` ni \`authenticated\`. Sólo API servidora con \`service_role\` y verificación de propietario real, sin sesión de soporte.
+- La API \`POST /api/admin/crm/evaluaciones\` requiere petición de navegador confiable, límite de tasa, expediente candidato ligado al encargo, consentimiento particular y vigente para compartir, y evidencia revisada o sesión completada antes de emitir cualquier valoración distinta de preliminar. Ningún dictamen se entrega automáticamente a empresas ni desencadena oferta/contratación.
+- Los campos de fortalezas y brechas tienen que registrar criterios observables del puesto. No utilizar datos protegidos, salud, edad, género, origen o inferencias sensibles.
+- La vista de comparación presenta nombres y habilidades sólo con consentimiento vigente; sin él, oculta identificación y bloquea nuevas recomendaciones.
+- No se altera Stripe, no se envían correos, no se genera CFDI y no se hacen cobros.
+- Si falla una fuente en Harkat, la vista no simula conteos cero. Límites de lecturas impiden tratar una cartera de más de 500 encargos como total contable. Las cifras de pagos Stripe no demuestran liquidación bancaria.
+- El total de costos por cliente y margen verdadero requiere un siguiente desarrollo de asignación de horas, gastos, honorarios de terceros y comisiones Stripe, además de conciliación por moneda.
+
+## Validación
+
+1. Preparar Vercel Preview contra la rama exacta y **Supabase QA**, jamás credenciales productivas para pruebas.
+2. Aplicar la migración \`20261103_talent_employer_assessment_recommendations.sql\` en QA; comprobar existencia de tabla, RLS, grants y acceso denegado a \`anon\`/\`authenticated\`. Mantener intacta producción.
+3. Ejecutar \`npm run typecheck\` y \`node --experimental-strip-types --test tests/harkat-headhunting-intelligence.test.mjs\` (incluido en \`test:visual:fullhd\`/prebuild).
+4. Ejecutar E2E autenticado \`npx playwright test --config=playwright.talent-employer.config.mjs\` en preview y commit SHA exacto, con owner, empresa, outsider y candidato sintético. Incluye \`intelligence.spec.mjs\`, que verifica fronteras de propietario. Confirmar que el expediente de recomendaciones se guarda sólo después de consentimiento y evidencia revisada, versiona y no aparece al empleador.
+5. Probar manualmente modos claro/oscuro/personalizado y diseños 390/768/1440 px; validar caracteres largos, filtros por empresa, estados Stripe, vencimientos, accesibilidad y permisos.
+6. Antes de producción, comprobar que los esquemas Talent existentes estén desplegados y que las nuevas rutas no expongan datos. Los pagos LIVE y timbrado fiscal no se modifican mediante este PR.
+
+## Pendientes posteriores sin cifras inventadas
+
+- Atribución de horas, costos y gastos por encargo para margen real.
+- Centro de cotizaciones/contratos descargables por organización, con aprobaciones, dependencias y documentos legales revisados.
+- Reportes de evaluación descargables y presentación controlada de recomendaciones al cliente con consentimiento y revisión explícita.
+- Alertas de operaciones con asignación, SLA ajustable y notificaciones opt-in.
