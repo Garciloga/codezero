@@ -32,4 +32,4 @@ export function validSalary(min:unknown,max:unknown){
  const lo=Number(min),hi=Number(max);
  return Number.isSafeInteger(lo)&&Number.isSafeInteger(hi)&&lo>=0&&hi>=lo&&hi<=50000000;
 }
-export const ACTIVE_STATUSES=['submitted','reviewing','quoted','accepted','sourcing','shortlist','interviews','hired'];
+export const ACTIVE_STATUSES=['submitted','reviewing','quoted','payment_pending','accepted','sourcing','shortlist','interviews','hired'];
