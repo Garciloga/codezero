@@ -3,6 +3,8 @@ import type {organizationView} from './organization-server';
 import type {OrganizationCommand} from './organization-command';
 import {timelineMonths} from './enterprise-evidence-timeline';
 import {buildProvenanceAtlas,type ProvenancePlan,type ProvenanceEvidence} from './enterprise-provenance-atlas';
+import {addOperationalTrace,type OperationalCheckin,type OperationalMeeting,type OperationalProject,type OperationalProjectEvent} from './enterprise-operational-trace';
+
 
 
 /**
@@ -63,9 +65,50 @@ export async function loadPersonProvenance(
   }else if(attemptId){
     return null;
   }
+  // Operational records are read with the actor's JWT only.
+  // Check-ins must be explicitly shared; one-to-ones and projects must be
+  // created/managed by this viewer. Database RLS is an independent second gate.
+  const [checkinsResult,meetingsResult,projectsResult]=await Promise.allSettled([
+    session.supabase.from('suite_growth_checkins')
+      .select('id,owner_id,plan_id,week_number,shared_with_manager,created_at')
+      .eq('organization_id',command.organizationId)
+      .eq('owner_id',memberId).eq('shared_with_manager',true)
+      .lte('created_at',asOf).order('created_at',{ascending:false}).limit(60),
+    session.supabase.from('suite_one_on_ones')
+      .select('id,employee_id,manager_id,created_at,starts_at,status')
+      .eq('organization_id',command.organizationId).eq('employee_id',memberId)
+      .eq('manager_id',session.user.id)
+      .lte('created_at',asOf).order('created_at',{ascending:false}).limit(60),
+    session.supabase.from('suite_enterprise_projects')
+      .select('id,assigned_to,assigned_by,title,state,created_at')
+      .eq('organization_id',command.organizationId)
+      .eq('assigned_to',memberId).eq('assigned_by',session.user.id)
+      .lte('created_at',asOf).order('created_at',{ascending:false}).limit(8),
+  ]);
+  const ready=<T,>(result:PromiseSettledResult<{data:T[]|null;error:unknown}>):T[]|null=>
+    result.status==='fulfilled'&&!result.value.error?result.value.data??[]:null;
+  const checkins=ready<OperationalCheckin>(checkinsResult);
+  const meetings=ready<OperationalMeeting>(meetingsResult);
+  const projects=ready<OperationalProject>(projectsResult);
+  let projectEvents:OperationalProjectEvent[]|null=projects===null?null:[];
+  if(projects?.length){
+    try{
+      const result=await session.supabase.from('suite_enterprise_project_events')
+        .select('id,project_id,action,from_state,to_state,occurred_at')
+        .eq('organization_id',command.organizationId)
+        .in('project_id',projects.map(project=>project.id))
+        .lte('occurred_at',asOf).order('occurred_at',{ascending:false}).limit(180);
+      projectEvents=result.error?null:(result.data??[]) as OperationalProjectEvent[];
+    }catch{projectEvents=null;}
+  }
+  const provenance=buildProvenanceAtlas({plans,evidence,prisma:snapshot,prismaStatus:status,asOf});
+  const atlas=addOperationalTrace(provenance,{
+    data:{checkins,meetings,projects,projectEvents},
+    memberId,viewerId:session.user.id,asOf,
+  });
   return {
     member:{id:member.id,name:member.name,position:member.position,href:member.href!},
     attempts,selectedAttempt:status==='available'&&snapshot?attemptId:null,
-    atlas:buildProvenanceAtlas({plans,evidence,prisma:snapshot,prismaStatus:status,asOf}),
+    atlas,
   };
 }
