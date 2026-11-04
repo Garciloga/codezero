@@ -521,6 +521,23 @@ const translations: Record<string, {en:string;pt:string;fr:string}> = {
     "fr": "Niveau actuel (responsable 50 % · auto 20 % · 360° 30 %) par rapport au niveau requis pour le poste."
   }
 };
+Object.assign(translations,{
+"Colaborador":{en:"Employee",pt:"Colaborador",fr:"Collaborateur"},
+"abierto hasta":{en:"open until",pt:"aberto até",fr:"ouvert jusqu'au"},
+"cerrado el":{en:"closed on",pt:"encerrado em",fr:"clôturé le"},
+"Cerrar mis brechas en":{en:"Close my skills gaps in",pt:"Reduzir minhas lacunas em",fr:"Combler mes écarts dans"},
+"Subir":{en:"Raise",pt:"Elevar",fr:"Augmenter"},
+"de":{en:"from",pt:"de",fr:"de"},
+"crítica":{en:"critical",pt:"crítica",fr:"critique"},
+"Radar de competencias: requerido vs. actual":{en:"Competency radar: required versus current",pt:"Radar de competências: exigido versus atual",fr:"Radar de compétences : requis versus actuel"},
+"calificación de 1 a 5":{en:"rating from 1 to 5",pt:"pontuação de 1 a 5",fr:"note de 1 à 5"},
+"Comentario sobre":{en:"Comment on",pt:"Comentário sobre",fr:"Commentaire sur"},
+"Skills Gap":{en:"Skills gap",pt:"Lacunas de competências",fr:"Écarts de compétences"},
+"draft":{en:"Draft",pt:"Rascunho",fr:"Brouillon"},
+"active":{en:"Active",pt:"Ativo",fr:"Actif"},
+"completed":{en:"Completed",pt:"Concluído",fr:"Terminé"},
+"cancelled":{en:"Cancelled",pt:"Cancelado",fr:"Annulé"}
+});
 export function performanceText(locale: string, spanish: string): string {
   return locale==='es' ? spanish : translations[spanish]?.[locale as 'en'|'pt'|'fr'] ?? spanish;
 }

@@ -77,7 +77,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <h1>{t("Evaluación de desempeño")}</h1>
         {cycle ? (
           <p className={s.lead}>
-            {cycle.name} · {cycleActive ? t("abierto hasta") : t("cerrado el")} {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
+            {cycle.name} · {cycleActive ? t("abierto hasta") : t("cerrado el")} {new Date(cycle.ends_on).toLocaleDateString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "es-MX", { day: "numeric", month: "long" })}
           </p>
         ) : (
           <p className={s.lead}>{t("No hay un ciclo de evaluación abierto.")}</p>
@@ -134,7 +134,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
                 <li key={m.user_id}>
                   <div>
                     <p className={s.name}>{m.display_name}</p>
-                    <p className={s.muted}>{m.job_title ?? "Sin puesto"}</p>
+                    <p className={s.muted}>{m.job_title ?? t("Sin puesto")}</p>
                   </div>
                   <div className={s.rowActions}>
                     {r ? (
