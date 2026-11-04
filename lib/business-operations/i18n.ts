@@ -1,0 +1,38 @@
+import type {Locale} from '../localization/shared';
+// Catálogo local del Frente 1. Usa el Locale resuelto por el sistema existente (localeContext).
+// es/en completos; pt/fr caen a en hasta revisión editorial (ver PROGRESS.md).
+const es={
+ 'nav.home':'Resumen','nav.handoff':'Handoff','nav.processes':'Operations','nav.knowledge':'Knowledge','nav.pulse':'Team Pulse','nav.onboarding':'Onboarding','nav.coverage':'Coverage',
+ 'brand':'Garciloga Business Operations','local.nav':'Navegación de Business Operations',
+ 'common.save':'Guardar','common.create':'Crear','common.empty':'Todavía no hay registros.','common.status':'Estado','common.due':'Fecha límite','common.owner':'Responsable','common.actions':'Acciones','common.comments':'Comentarios','common.attach':'Adjuntar archivo (PDF/imagen, máx. 5 MB)','common.upload':'Subir','common.audit':'Historial y auditoría','common.report':'Descargar reporte CSV','common.back':'Volver','common.unassigned':'Sin asignar','common.none':'—','common.reason':'Motivo','common.search':'Buscar','common.notifications':'Notificaciones','common.markRead':'Marcar como leída','common.scan':'Revisar plazos y escalar vencidas','common.noData':'Sin datos registrados: no se muestran cifras estimadas.',
+ 'status.draft':'Borrador','status.sent':'Enviada','status.accepted':'Recibida','status.rejected':'Rechazada','status.incomplete':'Incompleta','status.closed':'Cerrada','status.cancelled':'Cancelada',
+ 'status.todo':'Pendiente','status.in_progress':'En curso','status.blocked':'Bloqueada','status.awaiting_approval':'Por aprobar','status.done':'Completada',
+ 'status.active':'Activo','status.completed':'Completado','status.in_review':'En revisión','status.published':'Publicado','status.archived':'Archivado','status.stale':'Obsoleto','status.current':'Vigente',
+ 'deadline.overdue':'Vencida','deadline.due_soon':'Vence pronto','deadline.on_track':'En plazo','deadline.none':'Sin fecha','deadline.done':'Cumplida',
+ 'priority.low':'Baja','priority.normal':'Normal','priority.high':'Alta','priority.critical':'Crítica',
+ 'action.sent':'Enviar','action.accepted':'Confirmar recepción','action.rejected':'Rechazar','action.incomplete':'Marcar incompleta','action.closed':'Cerrar','action.cancelled':'Cancelar',
+ 'action.in_progress':'Iniciar / reabrir','action.blocked':'Bloquear','action.awaiting_approval':'Solicitar aprobación','action.done':'Completar / aprobar','action.in_review':'Enviar a revisión','action.draft':'Devolver a borrador','action.published':'Aprobar y publicar','action.archived':'Archivar',
+ 'error.FORBIDDEN':'No tienes permiso para esta acción.','error.INVALID_TRANSITION':'Ese cambio de estado no está permitido.','error.LOCKED':'El registro está bloqueado en su estado actual.','error.NOT_A_MEMBER':'La persona no pertenece a la organización.','error.REASON_REQUIRED':'Indica un motivo.','error.CHECKLIST_PENDING':'Hay compromisos o checklist pendientes.','error.DEPENDENCY_PENDING':'Hay dependencias sin completar.','error.DEPENDENCY_CYCLE':'La dependencia crearía un ciclo.','error.INVALID_DEPENDENCY':'Dependencia no válida.','error.SUBTASKS_PENDING':'Hay subtareas abiertas.','error.APPROVAL_REQUIRED':'Primero solicita la aprobación.','error.APPROVER_FORBIDDEN':'Debe aprobar un líder distinto del responsable.','error.APPROVAL_NOT_REQUIRED':'Esta tarea no requiere aprobación.','error.EDITORIAL_REVIEW_REQUIRED':'Otra persona debe aprobar tu propio contenido.','error.INVALID_RELATION':'Relación no válida.','error.EVIDENCE_REQUIRED':'Adjunta la evidencia antes de completar.','error.TASKS_PENDING':'Hay tareas de incorporación pendientes.','error.NOT_FOUND':'No encontrado.','error.INVALID_INPUT':'Revisa los datos capturados.','error.INVALID_FILE':'Archivo vacío o demasiado grande.','error.UNSUPPORTED_FILE':'Formato no admitido (PDF, PNG, JPG o WEBP).','error.UPLOAD_FAILED':'No se pudo guardar el archivo.','error.DUPLICATE':'Ya existe un registro equivalente.','error.UNAVAILABLE':'Servicio no disponible. Intenta de nuevo.','error.INVALID_STEPS':'Revisa el formato de los pasos.','error.INVALID_TASKS':'Revisa el formato de las tareas.','error.INVALID_PRIORITY':'Prioridad no válida.','error.INVALID_OFFSET':'Días no válidos.',
+ 'ok':'Cambios guardados.',
+ 'pulse.disclaimer':'Indicadores operativos calculados únicamente con tareas, transferencias, incorporaciones y ausencias registradas en Garciloga. No miden bienestar, emociones ni salud, y no sustituyen la conversación con cada persona.',
+ 'coverage.disclaimer':'Coverage sugiere y alerta; nunca modifica puestos, asignaciones laborales ni membresías de forma automática.',
+};
+type Key=keyof typeof es;
+const en:Record<Key,string>={...es,
+ 'nav.home':'Overview','brand':'Garciloga Business Operations','local.nav':'Business Operations navigation',
+ 'common.save':'Save','common.create':'Create','common.empty':'No records yet.','common.status':'Status','common.due':'Due date','common.owner':'Owner','common.actions':'Actions','common.comments':'Comments','common.attach':'Attach file (PDF/image, max 5 MB)','common.upload':'Upload','common.audit':'History and audit','common.report':'Download CSV report','common.back':'Back','common.unassigned':'Unassigned','common.reason':'Reason','common.search':'Search','common.notifications':'Notifications','common.markRead':'Mark as read','common.scan':'Check deadlines and escalate overdue','common.noData':'No recorded data: no estimated figures are shown.',
+ 'status.draft':'Draft','status.sent':'Sent','status.accepted':'Received','status.rejected':'Rejected','status.incomplete':'Incomplete','status.closed':'Closed','status.cancelled':'Cancelled','status.todo':'To do','status.in_progress':'In progress','status.blocked':'Blocked','status.awaiting_approval':'Awaiting approval','status.done':'Done','status.active':'Active','status.completed':'Completed','status.in_review':'In review','status.published':'Published','status.archived':'Archived','status.stale':'Stale','status.current':'Current',
+ 'deadline.overdue':'Overdue','deadline.due_soon':'Due soon','deadline.on_track':'On track','deadline.none':'No date','deadline.done':'Met',
+ 'priority.low':'Low','priority.normal':'Normal','priority.high':'High','priority.critical':'Critical',
+ 'action.sent':'Send','action.accepted':'Confirm receipt','action.rejected':'Reject','action.incomplete':'Mark incomplete','action.closed':'Close','action.cancelled':'Cancel','action.in_progress':'Start / reopen','action.blocked':'Block','action.awaiting_approval':'Request approval','action.done':'Complete / approve','action.in_review':'Send to review','action.draft':'Back to draft','action.published':'Approve and publish','action.archived':'Archive',
+ 'error.FORBIDDEN':'You are not allowed to do this.','error.INVALID_TRANSITION':'That status change is not allowed.','error.LOCKED':'The record is locked in its current status.','error.REASON_REQUIRED':'Please give a reason.','error.UNAVAILABLE':'Service unavailable. Try again.','error.INVALID_INPUT':'Please review the data entered.',
+ 'ok':'Changes saved.',
+ 'pulse.disclaimer':'Operational indicators computed only from tasks, handoffs, onboarding and absences recorded in Garciloga. They do not measure wellbeing, emotions or health, and do not replace talking with each person.',
+ 'coverage.disclaimer':'Coverage suggests and alerts; it never changes positions, job assignments or memberships automatically.',
+};
+const DICTS:Record<Locale,Record<Key,string>>={es,en,pt:en,fr:en};
+export type T=(key:string)=>string;
+export function opsTranslator(locale:string):T{
+ const d=DICTS[(locale as Locale)]??es;
+ return key=>(d as Record<string,string>)[key]??(es as Record<string,string>)[key]??key;
+}

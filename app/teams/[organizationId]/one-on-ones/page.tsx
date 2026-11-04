@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LocalizedContent from '../../../components/localization/server';
 import {notFound,redirect} from 'next/navigation';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -26,7 +27,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  const names=new Map(unique.map(x=>[x.user_id,x.display_name]));
  const q=await searchParams;
  const field=(m:Meeting)=><><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="meeting_id" value={m.id}/><input type="hidden" name="revision" value={m.revision}/></>;
- return <main className={'wrap '+styles.page}>
+ return <LocalizedContent><main className={'wrap '+styles.page}>
  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><h1>Reuniones de desarrollo con acuerdos</h1>
  <p>Un integrante propone la conversación, la otra persona confirma. Solo quien lidera redacta acuerdos; el empleado debe validarlos para cerrar el encuentro. Acceso limitado a las dos personas y a su organización activa.</p>
  <Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
@@ -62,5 +63,5 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  </li>)}</ul>:<p className={styles.muted}>No tienes reuniones registradas todavía.</p>}
  </section>
  <p className={styles.footnote}>Las reuniones no se sincronizan con un calendario externo. Los acuerdos son información privada compartida solo por sus participantes; la aprobación no constituye una evaluación laboral.</p>
- </main>;
+ </main></LocalizedContent>;
 }
