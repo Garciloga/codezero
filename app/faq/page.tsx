@@ -8,9 +8,12 @@ import {publicMetadata} from "../../lib/public-metadata";
 export async function generateMetadata(){return translatedMetadata(publicMetadata("Preguntas frecuentes","Resuelve tus dudas sobre programas, precios, suscripciones, idiomas y privacidad.","/faq"));}
 
 const faqs = [
-  {q: "¿Qué es Garciloga y para quién es?", a: "Garciloga es una Workforce Development & Skills Intelligence Suite: formación por puesto y desarrollo de competencias para personas y equipos. El catálogo público reúne Customer Success, Onboarding, Account Manager, Customer Support, Tech Support, Key Account Manager, Product Specialist, Project Manager y Managers y Team Leads."},
+  {q: "¿Qué es Garciloga y para quién es?", a: "Garciloga es una Workforce Development & Skills Intelligence Suite: integra Academia, Prisma, competencias con evidencias, Growth Suite, analítica, soluciones empresariales y Garciloga Talent. El catálogo público reúne Customer Success, Onboarding, Account Manager, Customer Support, Tech Support, Key Account Manager, Product Specialist, Project Manager y Managers y Team Leads."},
+  {q: "¿Garciloga Talent es una bolsa de empleo?", a: "No. Las empresas solicitan búsqueda y evaluación de posiciones del catálogo; Garciloga opera el headhunting y presenta candidatos con consentimiento."},
+  {q: "¿Qué son Harkat y finanzas?", a: "Harkat gestiona la operación comercial interna. Finanzas de plataforma es un área privada, no visible para colaboradores o empresas sin autorización."},
+  {q: "¿Cómo se conectan Academia, Prisma y Analytics?", a: "Academia desarrolla habilidades por puesto, Prisma practica decisiones y consecuencias simuladas, Skills Intelligence registra evidencias y Analytics permite seguimiento autorizado."},
   {q: "¿Qué cambia entre una cuenta individual y un equipo?", a: "Individualmente eliges tu ruta y revisas tu aprendizaje. En equipos, integrantes y responsables trabajan dentro de los permisos de su organización. El acceso depende del plan y las funciones habilitadas."},
-  {q: "¿Dónde veo lo nuevo y lo que aún está en desarrollo?", a: "Novedades reúne mejoras publicadas. Próximamente explica los programas y herramientas en preparación. Un temario consultable o una muestra visual no habilitan por sí mismos compras ni certificaciones."},
+  {q: "¿Dónde veo lo nuevo y lo que aún está en desarrollo?", a: "Novedades reúne las mejoras publicadas y En evolución identifica las funciones que aún necesitan activación o validación. Un temario consultable o una muestra visual no habilitan por sí mismos compras ni certificaciones."},
   {
     q: "¿Necesito experiencia previa?",
     a: "No. Puedes comenzar con cualquiera de los programas publicados por puesto, como Customer Success, Soporte u Onboarding. Programación e integraciones son una ruta técnica opcional.",
@@ -21,11 +24,11 @@ const faqs = [
   },
   {
     q: "¿Los programas de Próximamente se pueden comprar?",
-    a: "No. Los programas y módulos futuros están identificados como propuestas o contenido en preparación. No hay listas de espera ni fechas de lanzamiento garantizadas.",
+    a: "No. Los módulos en preparación no se cobran como productos disponibles. Algunos complementos permiten registrar interés sin generar cargos; no hay fechas garantizadas.",
   },
   {
     q: "¿Los idiomas tienen el mismo nivel de revisión?",
-    a: "Español es el idioma principal. Inglés, portugués y francés tienen estado beta y algunas secciones pueden necesitar revisión o mostrar contenido en español.",
+    a: "Español es el idioma principal. Inglés, portugués y francés se ofrecen por secciones y pueden tener distinta cobertura. Revisa el contenido mostrado en tu cuenta.",
   },
   {
     q: "¿Las horas del programa son horas de video?",
@@ -53,11 +56,11 @@ const faqs = [
   },
   {
     q: "¿El Tutor IA está incluido?",
-    a: "El Tutor IA no está disponible actualmente.",
+    a: "El Tutor IA aparece solo cuando el plan y la configuración de la cuenta lo permiten. Nara de soporte no equivale a tutoría académica ilimitada.",
   },
   {
     q: "¿La aplicación Android ya está en una tienda?",
-    a: "La APK Android 1.2.0 aprobada está disponible mediante descarga directa en /descargas. Todavía no hay publicación en Google Play ni App Store. La experiencia web puede utilizarse en dispositivos móviles compatibles.",
+    a: "Consulta /descargas para elegir la versión web instalable o la APK beta Android indicada con su versión y firma. Google Play y App Store requieren una publicación independiente.",
   },
   {
     q: "¿Dónde puedo pedir soporte o ejercer derechos de privacidad?",

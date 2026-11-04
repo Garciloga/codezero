@@ -1,9 +1,9 @@
 /** Editorial snapshot. Presence in source does not imply entitlement or activation. */
-export const PRODUCT_STATUS_DATE = '2026-11-02';
+export const PRODUCT_STATUS_DATE = '2026-11-04';
 export const PRODUCT_BASELINE = 'b4fe1e75';
 export const PRODUCT_AUDIENCES = [
-  {title:'Aprende por tu cuenta',text:'Explora un puesto, toma decisiones en escenarios simulados, observa consecuencias y reúne evidencias para fortalecer tu criterio a tu ritmo.',href:'/programas'},
-  {title:'Desarrolla a tu equipo',text:'Gana visibilidad del avance individual y por equipo, identifica competencias y necesidades de refuerzo y consulta entregables con acceso autorizado.',href:'/companies'},
+  {title:'Desarrolla tu carrera',text:'Elige una ruta por puesto, practica en Prisma, reúne evidencias y convierte tu progreso en un plan profesional.',href:'/programas'},
+  {title:'Gestiona y desarrolla tu empresa',text:'Conecta academia, competencias, planes, reportes e inteligencia de equipos. Solicita headhunting con Garciloga Talent cuando necesites contratar.',href:'/companies'},
   {title:'Acompaña como Team Leader',text:'Relaciona asignaciones, competencias y evidencias. Identifica dónde apoyar a tu equipo y prepara conversaciones de desarrollo dentro de tu alcance autorizado.',href:'/guides/companies'},
 ] as const;
 export const RELEASE_TRACKS = [
