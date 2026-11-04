@@ -2,13 +2,17 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {ACTIVE_STATUSES,clean,MODES,parseBrief,validEmail,validSalary,validUUID} from '../../../../lib/talent/on-demand';
 import {visibleOdProfiles} from '../../../../lib/talent/on-demand-consent';
+import {consumeRateLimit} from '../../../../lib/rate-limit';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const response=(body:object,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 async function session(){
  const {data:{user},error}=await getServerUser();
- return error||!user?.email_confirmed_at?null:user;
+ if(error||!user?.email_confirmed_at)return null;
+ const db=createAdminSupabase();
+ const profile=await db.from('profiles').select('status').eq('id',user.id).maybeSingle();
+ return profile.error||profile.data?.status!=='active'?null:user;
 }
 const enabled=()=>process.env.TALENT_ON_DEMAND_ENABLED==='1';
 const sameOrigin=(request:Request)=>request.headers.get('origin')===new URL(request.url).origin;
@@ -44,6 +48,9 @@ export async function POST(request:Request){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
  if(!sameOrigin(request))return response({code:'INVALID_ORIGIN'},403);
  const user=await session();if(!user)return response({code:'AUTH_REQUIRED'},401);
+ const rate=await consumeRateLimit('talent-od-account:'+user.id,30,3600).catch(()=>null);
+ if(!rate)return response({code:'RATE_UNAVAILABLE'},503);
+ if(!rate.allowed)return response({code:'RATE_LIMITED'},429);
  const length=Number(request.headers.get('content-length')??'0');
  if(length>45000)return response({code:'REQUEST_TOO_LARGE'},413);
  let body:Record<string,unknown>;
@@ -82,7 +89,7 @@ export async function POST(request:Request){
   const min=body.salaryMin,max=body.salaryMax;
   const openings=Number(body.openings);
   const confidentiality=body.confidentiality;
-  if(!brief||position.length<3||!validSalary(min,max)||!Number.isInteger(openings)||openings<1||openings>2||
+  if(!brief||position.length<3||!validSalary(min,max)||!Number.isInteger(openings)||openings!==1||
    !['public','confidential','strict'].includes(String(confidentiality))||body.introAccepted!==true)
    return response({code:'INVALID_BRIEF'},400);
   const count=await db.from('talent_od_requests').select('id',{count:'exact',head:true}).eq('owner_user_id',user.id).in('status',ACTIVE_STATUSES);
