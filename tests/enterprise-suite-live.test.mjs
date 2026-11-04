@@ -23,7 +23,7 @@ test('production staff entry point exposes live suite to authorized management',
 });
 test('real enterprise operations reach existing data-backed routes without demo local mutations',()=>{
  for(const segment of [
-   "'/plans'","'/assign'","'/one-on-ones'","'/mentoring-sessions'",
+   "'/plans'","'/courses'","'/one-on-ones'","'/mentoring-sessions'",
    "'/succession'","'/training-campaigns'","'/monthly?month='",
    "'/analytics/prisma/equipo/decisiones?empresa='",
    "'/talent/empresa/'",
