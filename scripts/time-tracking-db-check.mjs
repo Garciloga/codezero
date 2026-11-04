@@ -1,0 +1,111 @@
+// Time Tracking: la migración aplica sobre la base comercial, el acceso depende del derecho `time_tracking`,
+// RLS aísla empresas y empleados, las marcas crudas y la bitácora son append-only, y un periodo cerrado
+// congela tarjetas y cubetas.
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+const db=new PGlite();const U=()=>randomUUID();
+const adminA=U(),supA=U(),empA=U(),empA2=U(),adminB=U(),noModule=U();
+const orgA=U(),orgB=U(),orgC=U();
+await db.exec(`create role anon;create role authenticated;create role service_role;grant usage on schema public to anon,authenticated,service_role;
+create schema auth;create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.uid',true),'')::uuid$$;grant usage on schema auth to authenticated;grant execute on function auth.uid() to authenticated;
+create schema codezero_private;
+create table auth.users(id uuid primary key);
+create table public.profiles(id uuid primary key,role text,status text);
+create table public.organizations(id uuid primary key,name text,active boolean not null default true);
+create table public.organization_memberships(organization_id uuid references public.organizations,user_id uuid,role text,active boolean not null default true,primary key(organization_id,user_id));
+create table public.organization_contracts(organization_id uuid primary key references public.organizations(id),reference text,seat_limit int,plan_name text,valid_until timestamptz,active boolean,recorded_by uuid,updated_at timestamptz default now());
+create table public.crm_accounts(id uuid primary key default gen_random_uuid(),organization_id uuid,stage text,closed_at timestamptz,lost_reason text,updated_at timestamptz default now());`);
+for(const id of [adminA,supA,empA,empA2,adminB,noModule]){await db.query(`insert into auth.users values($1)`,[id]);await db.query(`insert into profiles values($1,'learner','active')`,[id]);}
+await db.query(`insert into organizations(id,name) values($1,'Acme'),($2,'Beta'),($3,'SinModulo')`,[orgA,orgB,orgC]);
+await db.query(`insert into organization_memberships values($1,$2,'admin',true),($1,$3,'supervisor',true),($1,$4,'learner',true),($1,$5,'learner',true),($6,$7,'admin',true),($8,$9,'admin',true)`,[orgA,adminA,supA,empA,empA2,orgB,adminB,orgC,noModule]);
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261107090000_commercial_modules_entitlements.sql',import.meta.url),'utf8'));
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261108090000_time_tracking_module.sql',import.meta.url),'utf8'));
+await db.exec(`grant select on all tables in schema public to authenticated;`);// emula grants por defecto de lectura; RLS restringe
+
+// Activación por contrato (sin precio): A y B contratan; C no.
+for(const o of [orgA,orgB])await db.query(`insert into organization_module_subscriptions(organization_id,module_key,source,status,current_period_end) values($1,'time_tracking','contract','active',now()+interval '30 days')`,[o]);
+for(const o of [orgA,orgB,orgC])await db.query(`select commercial_recompute_entitlements($1,'test')`,[o]);
+
+async function as(uid,sql,args=[]){await db.exec('begin');try{await db.query(`select set_config('request.jwt.uid',$1,true)`,[uid??'']);await db.exec('set local role authenticated');const r=await db.query(sql,args);await db.exec('commit');return r.rows;}catch(e){await db.exec('rollback');throw e;}}
+const fails=async(p,re)=>{let err;try{await p;}catch(e){err=e;}assert.ok(err,'debía fallar');if(re)assert.match(String(err.message),re);};
+
+// --- Datos base (service_role / superusuario) ---
+const [{id:branchA}]=(await db.query(`insert into tt_branches(organization_id,code,name,timezone,currency) values($1,'CDMX','Matriz','America/Mexico_City','MXN') returning id`,[orgA])).rows;
+const [{id:eA}]=(await db.query(`insert into tt_employees(organization_id,user_id,employee_number,display_name,branch_id,hourly_rate_cents) values($1,$2,'E-1','Ana',$3,6000) returning id`,[orgA,empA,branchA])).rows;
+const [{id:eA2}]=(await db.query(`insert into tt_employees(organization_id,user_id,employee_number,display_name,branch_id) values($1,$2,'E-2','Beto',$3) returning id`,[orgA,empA2,branchA])).rows;
+const [{id:eB}]=(await db.query(`insert into tt_employees(organization_id,employee_number,display_name) values($1,'E-1','Carla') returning id`,[orgB])).rows;
+const [{id:period}]=(await db.query(`insert into tt_payroll_periods(organization_id,starts_on,ends_on) values($1,'2026-11-01','2026-11-15') returning id`,[orgA])).rows;
+const [{id:sess}]=(await db.query(`insert into tt_work_sessions(organization_id,employee_id,period_id,state,clock_in_utc,clock_out_utc) values($1,$2,$3,'COMPLETED','2026-11-04T15:00Z','2026-11-05T00:00Z') returning id`,[orgA,eA,period])).rows;
+const hash='a'.repeat(64);
+const [{id:punch}]=(await db.query(`insert into tt_time_punches_raw(organization_id,employee_id,work_session_id,client_punch_id,punch_type,recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict) values($1,$2,$3,'client-0001','CLOCK_IN','2026-11-04T15:00Z',-360,'America/Mexico_City',$4,'ACCEPTED') returning id`,[orgA,eA,sess,hash])).rows;
+const [{id:tc}]=(await db.query(`insert into tt_calculated_timecards(organization_id,employee_id,work_session_id,period_id,work_date_local,day_type,worked_minutes,regular_minutes,overtime_minutes,currency,policy_snapshot,engine_version) values($1,$2,$3,$4,'2026-11-04','DAY',540,480,60,'MXN','{}','test') returning id`,[orgA,eA,sess,period])).rows;
+await db.query(`insert into tt_timecard_pay_buckets(organization_id,timecard_id,bucket,minutes,multiplier,amount_cents) values($1,$2,'REGULAR',480,1,48000)`,[orgA,tc]);
+const [{id:exc}]=(await db.query(`insert into tt_attendance_exceptions(organization_id,employee_id,work_session_id,timecard_id,exception_type,severity,occurred_at_utc) values($1,$2,$3,$4,'UNAPPROVED_OVERTIME','MEDIUM','2026-11-05T00:00Z') returning id`,[orgA,eA,sess,tc])).rows;
+
+// --- Gating por módulo ---
+assert.equal((await as(empA,`select has_module_access($1,'time_tracking') ok`,[orgA]))[0].ok,true);
+assert.equal((await as(noModule,`select has_module_access($1,'time_tracking') ok`,[orgC]))[0].ok,false);
+assert.deepEqual((await as(noModule,`select tt_my_context($1) c`,[orgC]))[0].c,{role:null,employee_id:null});
+assert.deepEqual((await as(empA,`select tt_my_context($1) c`,[orgA]))[0].c,{role:'learner',employee_id:eA});
+assert.equal((await as(supA,`select tt_my_context($1) c`,[orgA]))[0].c.role,'supervisor');
+
+// --- RLS: aislamiento entre empresas y entre empleados ---
+assert.equal((await as(empA,`select id from tt_employees`)).length,1,'el empleado solo se ve a sí mismo');
+assert.equal((await as(supA,`select id from tt_employees`)).length,2,'el supervisor ve a su empresa');
+assert.equal((await as(adminB,`select id from tt_employees`)).map(r=>r.id).join(),eB,'B no ve a A');
+assert.equal((await as(empA2,`select id from tt_time_punches_raw`)).length,0,'otro empleado no ve marcas ajenas');
+assert.equal((await as(empA,`select id from tt_time_punches_raw`)).length,1);
+assert.equal((await as(empA,`select id from tt_timecard_pay_buckets`)).length,1);
+assert.equal((await as(empA2,`select id from tt_timecard_pay_buckets`)).length,0);
+assert.equal((await as(empA,`select id from tt_punch_audit_logs`)).length,0);
+
+// --- Escrituras de cliente ---
+await fails(as(empA,`insert into tt_time_punches_raw(organization_id,employee_id,client_punch_id,punch_type,recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict) values($1,$2,'client-9999','CLOCK_IN',now(),-360,'UTC',$3,'ACCEPTED')`,[orgA,eA,hash]));
+await fails(as(empA,`update tt_attendance_exceptions set resolution='EXCUSED',resolved_at=now() where id=$1`,[exc]));
+await fails(as(empA,`insert into tt_branches(organization_id,code,name,timezone,currency) values($1,'X','Sucursal','UTC','MXN')`,[orgA]));
+await as(adminA,`insert into tt_branches(organization_id,code,name,timezone,currency) values($1,'GDL','Guadalajara','America/Mexico_City','MXN')`,[orgA]);
+await fails(as(adminB,`insert into tt_branches(organization_id,code,name,timezone,currency) values($1,'GDL2','Intrusa','UTC','MXN')`,[orgA]));
+await fails(as(noModule,`insert into tt_branches(organization_id,code,name,timezone,currency) values($1,'C1','SinModulo','UTC','MXN')`,[orgC]),/row-level security/);
+await fails(as(adminA,`update tt_payroll_periods set status='LOCKED',locked_at=now() where id=$1`,[period]));
+await fails(as(adminA,`select tt_lock_payroll_period($1,$2,null)`,[period,adminA]),/permission denied/);
+
+// --- Append-only (incluso para service_role/superusuario) ---
+await fails(db.query(`update tt_time_punches_raw set recorded_at_utc=now() where id=$1`,[punch]),/APPEND_ONLY/);
+await fails(db.query(`delete from tt_time_punches_raw where id=$1`,[punch]),/APPEND_ONLY/);
+await db.query(`insert into tt_punch_audit_logs(organization_id,entity,entity_id,action) values($1,'PUNCH',$2,'TEST')`,[orgA,punch]);
+await fails(db.query(`delete from tt_punch_audit_logs`),/APPEND_ONLY/);
+await fails(db.query(`insert into tt_time_punches_raw(organization_id,employee_id,client_punch_id,punch_type,recorded_at_utc,timezone_offset_minutes,iana_timezone,payload_sha256,verdict) values($1,$2,'client-0001','CLOCK_IN',now(),-360,'UTC',$3,'ACCEPTED')`,[orgA,eA,hash]),/duplicate key/);
+
+// --- Una sola sesión abierta; sin traslapes de turnos ---
+await db.query(`insert into tt_work_sessions(organization_id,employee_id,state) values($1,$2,'WORKING')`,[orgA,eA2]);
+await fails(db.query(`insert into tt_work_sessions(organization_id,employee_id,state) values($1,$2,'ON_MEAL')`,[orgA,eA2]),/duplicate key/);
+await db.query(`insert into tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc) values($1,$2,'2026-11-06T15:00Z','2026-11-07T00:00Z')`,[orgA,eA]);
+await fails(db.query(`insert into tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc) values($1,$2,'2026-11-06T20:00Z','2026-11-07T02:00Z')`,[orgA,eA]),/SHIFT_OVERLAP/);
+// Composite FK: no se puede asignar un empleado de otra empresa.
+await fails(db.query(`insert into tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc) values($1,$2,'2026-11-06T15:00Z','2026-11-07T00:00Z')`,[orgA,eB]),/foreign key/);
+// Asignación de política: nivel y destino deben coincidir.
+const [{id:pol}]=(await db.query(`insert into tt_attendance_policies(organization_id,name,base_preset) values($1,'LFT','MX_LFT') returning id`,[orgA])).rows;
+await fails(db.query(`insert into tt_policy_assignments(organization_id,policy_id,level,employee_id) values($1,$2,'BRANCH',$3)`,[orgA,pol,eA]),/check constraint/);
+await db.query(`insert into tt_policy_assignments(organization_id,policy_id,level,employee_id) values($1,$2,'EMPLOYEE',$3)`,[orgA,pol,eA]);
+await db.query(`update tt_attendance_policies set name='LFT v2' where id=$1`,[pol]);
+assert.equal((await db.query(`select version from tt_attendance_policies where id=$1`,[pol])).rows[0].version,2);
+
+// --- Cierre de periodo ---
+await fails(db.query(`select tt_lock_payroll_period($1,$2,null)`,[period,adminA]),/PENDING_ITEMS:1:1/);
+await fails(db.query(`select tt_lock_payroll_period($1,$2,'corto')`,[period,adminA]),/OVERRIDE_REASON_TOO_SHORT/);
+await db.query(`update tt_attendance_exceptions set resolution='APPROVED_PAID',resolved_at=now(),resolved_by=$2 where id=$1`,[exc,supA]);
+await db.query(`insert into tt_employee_period_signoffs(period_id,employee_id,organization_id,status,supervisor_id,supervisor_approved_at) values($1,$2,$3,'SUPERVISOR_APPROVED',$4,now())`,[period,eA,orgA,supA]);
+const locked=(await db.query(`select tt_lock_payroll_period($1,$2,null) r`,[period,adminA])).rows[0].r;
+assert.deepEqual(locked,{pending_exceptions:0,unsigned_employees:0});
+await fails(db.query(`update tt_calculated_timecards set worked_minutes=1 where id=$1`,[tc]),/PERIOD_LOCKED/);
+await fails(db.query(`insert into tt_timecard_pay_buckets(organization_id,timecard_id,bucket,minutes,multiplier) values($1,$2,'OVERTIME_200',60,2)`,[orgA,tc]),/PERIOD_LOCKED/);
+await fails(db.query(`delete from tt_calculated_timecards where id=$1`,[tc]),/PERIOD_LOCKED/);
+await fails(db.query(`select tt_lock_payroll_period($1,$2,null)`,[period,adminA]),/ALREADY_LOCKED/);
+await db.query(`select tt_mark_period_exported($1,$2,$3)`,[period,adminA,'b'.repeat(64)]);
+assert.equal((await db.query(`select status from tt_payroll_periods where id=$1`,[period])).rows[0].status,'EXPORTED');
+assert.ok((await as(adminA,`select action from tt_punch_audit_logs where entity='PERIOD' order by id`)).map(r=>r.action).join()==='LOCK,EXPORT');
+
+// --- Revocación del derecho: el acceso desaparece ---
+await db.query(`update organization_module_subscriptions set status='canceled' where organization_id=$1 and module_key='time_tracking'`,[orgB]);
+await db.query(`select commercial_recompute_entitlements($1,'test')`,[orgB]);
+assert.equal((await as(adminB,`select id from tt_employees`)).length,0,'sin derecho no hay lectura');
+console.log('time-tracking-db-check: OK');
