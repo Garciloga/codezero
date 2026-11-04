@@ -12,10 +12,15 @@ export const metadata: Metadata = {
   other: { referrer: "no-referrer" },
 };
 
-export default async function SharedClientDemo({ params }: {
+export default async function SharedClientDemo({ params, searchParams }: {
   params: Promise<{ id: string; signature: string }>;
+  searchParams: Promise<{ focus?: string; modo?: string }>;
 }) {
   const { id, signature } = await params;
+  const options = await searchParams;
+  // Parameters change presentation only, never access: authorization remains the signed, revocable link.
+  const focus = ["prisma","liderazgo","suite","talent","academia","individual"].includes(options?.focus ?? "") ? options.focus : "prisma";
+  const guided = options?.modo === "guiado";
   if (!validateClientDemoLink(id, signature)) notFound();
   const { data, error } = await createAdminSupabase()
     .rpc("claim_client_demo_visit", { p_id: id })
@@ -27,6 +32,6 @@ export default async function SharedClientDemo({ params }: {
       <strong>Recorrido de demostración</strong> · {visit.link_label} · Disponible hasta {new Date(visit.link_expires_at).toLocaleString("es-MX",{dateStyle:"medium",timeStyle:"short",timeZone:"America/Mexico_City"})} (CDMX)
       <span style={{display:"block",fontSize:12,opacity:.85}}>Datos y operaciones simulados. No es una cuenta real ni genera cobros.</span>
     </section>
-    <ClientDemoExperience />
+    <ClientDemoExperience focus={focus} guided={guided}/>
   </div>;
 }

@@ -1,109 +1,68 @@
 "use client";
 
 import { useState } from "react";
+import type { Command } from "../../lib/detroid/engine";
+import { DEMO_COMPETENCIES, DEMO_DEPARTMENTS, DEMO_GROUPS, DEMO_PEOPLE, DEMO_MONTHS, DEMO_MISSIONS, demoSkillAt, demoProgressAt, demoMean, demoDecisionState, demoImpact, demoEvidence, type DemoPerson, type DemoAssignment } from "../../lib/prisma-demo-v2";
+import ClientDemoPrismaAtlas from "./client-demo-prisma-atlas";
+import ClientDemoCausalNetwork from "./client-demo-causal-network";
+import ClientDemoSuiteShowcase from "./client-demo-suite-showcase";
+import ClientDemoMissionControl, { ClientDemoSuite } from "./client-demo-mission-control";
 import {
   Activity, ArrowRight, BookOpen, Building2, CalendarDays, CheckCircle2,
   ChevronRight, ClipboardList, GitBranch, GraduationCap, Layers,
   Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
 } from "lucide-react";
 import styles from "./client-demo-enterprise.module.css";
-import ClientDemoCausalNetwork from "./client-demo-causal-network";
-import ClientDemoSuiteShowcase from "./client-demo-suite-showcase";
 
 type Perspective = "leader" | "employee" | "admin";
-type Section = "soluciones" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte";
-type DemoPerson = { id: string; name: string; team: number; department: string; position: string; isLeader: boolean; seed: number };
-type Assignment = { personId: string; skill: string; kind: string };
-
-const competencies = ["Comunicación", "Gestión de clientes", "Análisis", "Resolución", "Negociación", "Liderazgo"];
-const groups = [
-  { name: "Customer Success A", department: "Customer Success", position: "Customer Success Specialist", names: ["Alejandro Ruiz", "Mariana Vega", "Daniel Ortega", "Sofía Luna", "Paola Navarro", "Bruno Salas", "Nadia Flores", "Ernesto Díaz"] },
-  { name: "Customer Success B", department: "Customer Success", position: "Customer Success Specialist", names: ["Elena Vargas", "Julia Moreno", "Carlos Rivera", "Gina Torres", "Luis Campos", "Violeta Prado", "Samuel Ponce", "Ángela Soto"] },
-  { name: "Cuentas comerciales", department: "Comercial", position: "Account Manager", names: ["Lucía Romero", "Iván Paredes", "Sara Jiménez", "Andrés Molina", "Teresa Vega", "David Rivas", "Celia Rojas", "Mario Fuentes"] },
-  { name: "Soporte especializado", department: "Soporte", position: "Support Specialist", names: ["Pablo Ortega", "Raquel Serrano", "Diego López", "Adriana Cruz", "Noé González", "Isabel Luna", "Hugo Arias", "Diana Reyes"] },
-  { name: "Producto y datos", department: "Producto", position: "Product Analyst", names: ["Gabriela Cortés", "Álvaro Pérez", "Marina Solís", "Tomás León", "Silvia Carrillo", "Mateo Gil", "Renata Ruiz", "Jorge Castillo"] },
-  { name: "Operaciones", department: "Operaciones", position: "Operations Analyst", names: ["Valeria Hernández", "Fernanda Neri", "Ricardo Mora", "Karla Medina", "Emilio Castro", "Andrea Vidal", "Fabián Lara", "Patricia Rosales"] },
-] as const;
-
-const people: DemoPerson[] = groups.flatMap((group, team) =>
-  group.names.map((name, index) => ({
-    id: "p" + (team * 8 + index + 1),
-    name,
-    team,
-    department: group.department,
-    position: index === 0 ? "Team Leader" : group.position,
-    isLeader: index === 0,
-    seed: team * 8 + index,
-  }))
-);
-
-const scenarios = [
-  {
-    title: "Sobrecarga de casos", issue: "Customer Success concentra casos difíciles en una sola persona. El equipo requiere mayor cobertura de resolución y negociación.",
-    choices: [
-      ["train", "Capacitar y redistribuir", "Se amplía la cobertura de habilidades progresivamente. Hay esfuerzo de formación y acompañamiento.", "+8 pts de cobertura simulada", "Academia + competencias"],
-      ["hire", "Solicitar refuerzo", "Aumenta la capacidad operativa estimada, pero se incorporan costos y tiempo de adaptación.", "+2 puestos propuestos", "Talent + Harkat"],
-      ["wait", "Mantener la asignación", "No se agrega inversión, pero se mantiene la dependencia de especialistas y la carga pendiente.", "Riesgo operativo sostenido", "Inteligencia empresarial"],
-    ],
-  },
-  {
-    title: "Promoción interna", issue: "Mariana busca transicionar de Customer Success a Account Manager. Sus evidencias muestran fortalezas y brechas concretas.",
-    choices: [
-      ["train", "Crear una ruta de transición", "Se asignan casos, mentoría y capítulos para fortalecer negociación antes de una nueva evaluación.", "+3 hitos de desarrollo", "Radar + Academia"],
-      ["hire", "Abrir una búsqueda externa", "Se compara el perfil requerido con expedientes internos de búsqueda; no se crea una bolsa de trabajo.", "Evaluación comparativa", "Talent + Evaluaciones"],
-      ["wait", "Postergar la vacante", "Se conserva la estructura actual y se da seguimiento a las competencias todavía no cubiertas.", "Cobertura pendiente", "Plan 90 días"],
-    ],
-  },
-  {
-    title: "Cliente estratégico en riesgo", issue: "Un cliente requiere coordinación entre Soporte, Comercial y Customer Success para resolver un incidente crítico.",
-    choices: [
-      ["train", "Plan interdepartamental", "Se asignan responsables y prácticas conjuntas; el seguimiento registra evidencia de las decisiones.", "+3 áreas coordinadas", "Árbol de decisiones"],
-      ["hire", "Escalar a dirección", "Se crea un punto de decisión ejecutivo, conservando los antecedentes para revisar el resultado.", "Escalamiento formal", "Comité de talento"],
-      ["wait", "Resolver solo desde el equipo", "El equipo conserva el caso, pero asume mayor concentración de carga y riesgo.", "Mayor dependencia", "Mapa de calor"],
-    ],
-  },
-] as const;
+type Section = "soluciones" | "red-causal" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte" | "misiones" | "suite";
+const competencies = [...DEMO_COMPETENCIES];
+const groups = DEMO_GROUPS;
+const people = [...DEMO_PEOPLE];
 
 const tour: { section: Section; label: string }[] = [
-  { section: "soluciones", label: "Conoce las nueve áreas de la suite y sus cinco historias empresariales" },
+  { section: "soluciones", label: "Descubre la suite comercial y cinco historias empresariales" },
+  { section: "red-causal", label: "Explora 84 situaciones y 357 conexiones de la red empresarial" },
+  { section: "decisiones", label: "Conoce las 24 situaciones del motor Detroid con efectos diferidos" },
+  { section: "misiones", label: "Explora una misión empresarial de principio a fin" },
   { section: "organigrama", label: "Explora la estructura y elige un equipo" },
   { section: "equipo", label: "Abre el expediente de un colaborador" },
   { section: "competencias", label: "Compara habilidades y detecta brechas" },
-  { section: "decisiones", label: "Toma una decisión y analiza sus efectos" },
-  { section: "evolucion", label: "Viaja por doce meses de progreso" },
+
+  { section: "evolucion", label: "Viaja por 24 meses de progreso" },
   { section: "estrategia", label: "Analiza movilidad, sucesión y capacidad" },
   { section: "acciones", label: "Asigna un plan de formación simulado" },
   { section: "reporte", label: "Presenta una lectura ejecutiva" },
+  { section: "suite", label: "Descubre las soluciones de Garciloga" },
 ];
 
-function clamp(value: number) { return Math.max(12, Math.min(98, Math.round(value))); }
-function skillAt(person: DemoPerson, skill: number, month: number) {
-  return clamp(46 + (person.seed * 7 + skill * 13 + person.team * 5) % 37 + (month - 6) * 2);
-}
-function progressAt(person: DemoPerson, month: number) {
-  return clamp(37 + ((person.seed * 11 + 19) % 39) + (month - 6) * 3);
-}
-function mean(values: number[]) {
-  return values.length ? Math.round(values.reduce((sum, value) => sum + value, 0) / values.length) : 0;
-}
+const mean = demoMean;
 function initials(name: string) { return name.split(" ").slice(0, 2).map(word => word[0]).join(""); }
 
-export default function ClientDemoEnterprise() {
+export default function ClientDemoEnterprise({initialFocus="prisma",guided=false}:{initialFocus?:string;guided?:boolean}) {
   const [perspective, setPerspective] = useState<Perspective>("leader");
   const [team, setTeam] = useState(0);
-  const [section, setSection] = useState<Section>("soluciones");
+  const [section, setSection] = useState<Section>(
+    initialFocus==="liderazgo"?"organigrama":initialFocus==="talent"?"misiones":
+    initialFocus==="suite"?"soluciones":initialFocus==="academia"?"acciones":"red-causal"
+  );
   const [selectedId, setSelectedId] = useState("p2");
-  const [month, setMonth] = useState(11);
-  const [scenario, setScenario] = useState(0);
-  const [choice, setChoice] = useState<string | null>(null);
-  const [assignments, setAssignments] = useState<Assignment[]>([]);
+  const [month, setMonth] = useState(DEMO_MONTHS - 1);
+  const [commands, setCommands] = useState<Command[]>([]);
+  const [missionIndex, setMissionIndex] = useState(initialFocus==="talent"?13:0);
+  const [missionStep, setMissionStep] = useState(0);
+  const [assignments, setAssignments] = useState<DemoAssignment[]>([]);
   const [skill, setSkill] = useState("Negociación");
   const [actionKind, setActionKind] = useState("Ruta de formación");
   const [trainingHours, setTrainingHours] = useState(16);
-  const [step, setStep] = useState<number | null>(null);
+  const [step, setStep] = useState<number | null>(guided?0:null);
   const [message, setMessage] = useState("");
-  const [causalImpact, setCausalImpact] = useState({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0});
+  const [causalImpact,setCausalImpact] = useState({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0});
 
+  const skillAt = (person:DemoPerson, skill:number, at:number)=>demoSkillAt(person,skill,at,commands,assignments);
+  const progressAt = (person:DemoPerson, at:number)=>demoProgressAt(person,at,assignments);
+  const decisionState = demoDecisionState(commands);
+  const decisionImpact = demoImpact(commands,month);
   const visiblePeople = perspective === "admin" ? people :
     perspective === "employee" ? people.filter(person => person.id === "p2") :
     people.filter(person => person.team === team);
@@ -117,14 +76,18 @@ export default function ClientDemoEnterprise() {
   const missing = skills.filter(item => item.score < 75);
   const areas = new Set(visiblePeople.map(person => person.department)).size;
   const allowedSections: Section[] = perspective === "employee"
-    ? ["soluciones", "equipo", "competencias", "decisiones", "evolucion"]
-    : ["soluciones", "organigrama", "equipo", "competencias", "decisiones", "evolucion", "estrategia", "acciones", "reporte"];
+    ? ["soluciones", "red-causal", "equipo", "competencias", "decisiones", "evolucion", "suite"]
+    : ["soluciones", "red-causal", "organigrama", "equipo", "competencias", "decisiones", "evolucion", "misiones", "suite", "estrategia", "acciones", "reporte"];
   const tabs = [
-    { key: "soluciones" as const, title: "Suite completa", Icon: Layers },
+    { key: "soluciones" as const, title: "Suite Garciloga 360", Icon: Layers },
+    { key: "red-causal" as const, title: "Red corporativa · 84", Icon: Network },
+    { key: "decisiones" as const, title: "Detroid · 24", Icon: GitBranch },
+    { key: "misiones" as const, title: "Misiones", Icon: Target },
+    { key: "suite" as const, title: "Ecosistema · 10", Icon: Layers },
     { key: "organigrama" as const, title: "Organigrama", Icon: Network },
     { key: "equipo" as const, title: perspective === "employee" ? "Mi expediente" : "Mi equipo", Icon: UsersRound },
     { key: "competencias" as const, title: "Competencias", Icon: Target },
-    { key: "decisiones" as const, title: "Decisiones", Icon: GitBranch },
+
     { key: "evolucion" as const, title: "Evolución", Icon: Activity },
     { key: "estrategia" as const, title: "Estrategia", Icon: Layers },
     { key: "acciones" as const, title: "Acciones", Icon: ClipboardList },
@@ -138,11 +101,11 @@ export default function ClientDemoEnterprise() {
     setStep(null); setMessage("");
   }
   function changeTeam(value: number) {
-    setTeam(value); setSelectedId(people[value * 8 + 1].id); setMessage("");
+    setTeam(value); setSelectedId(people[value * 10 + 1].id); setMessage("");
   }
   function reset() {
-    setPerspective("leader"); setTeam(0); setSection("soluciones");
-    setSelectedId("p2"); setMonth(11); setScenario(0); setChoice(null);
+    setPerspective("leader"); setTeam(0); setSection("red-causal");
+    setSelectedId("p2"); setMonth(DEMO_MONTHS-1); setCommands([]); setMissionIndex(0); setMissionStep(0);
     setAssignments([]); setTrainingHours(16); setCausalImpact({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0}); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
   }
   function guideNext() {
@@ -153,11 +116,10 @@ export default function ClientDemoEnterprise() {
   function assign() {
     if (perspective === "employee") return;
     if (!current) return;
-    setAssignments(existing => [...existing, { personId: current.id, skill, kind: actionKind }]);
+    setAssignments(existing => [...existing, { personId: current.id, skill, kind: actionKind, month }]);
     setMessage(actionKind + " simulada para " + current.name + " · " + skill + ". No se modificaron datos ni se notificó a nadie.");
   }
-  const selectedChoice = scenarios[scenario].choices.find(item => item[0] === choice);
-  const monthlySeries = Array.from({ length: 12 }, (_, index) => ({
+  const monthlySeries = Array.from({ length: DEMO_MONTHS }, (_, index) => ({
     month: index + 1,
     progress: mean(visiblePeople.map(person => progressAt(person, index))),
     skill: mean(visiblePeople.map(person => mean(competencies.map((_, competency) => skillAt(person, competency, index))))),
@@ -166,8 +128,8 @@ export default function ClientDemoEnterprise() {
   return <section className={styles.root} aria-label="Empresa de demostración PRISMA">
     <div className={styles.masthead}>
       <div><span className={styles.kicker}><Building2 size={15}/> PRISMA TECHNOLOGIES · GEMELO EMPRESARIAL FICTICIO</span>
-        <h1>Garciloga Enterprise Experience · Suite integral</h1>
-        <p>Descubre todo el ecosistema: formación, inteligencia de habilidades, crecimiento, decisiones, Talent y operación comercial; explora después 48 personas ficticias, seis equipos y doce meses de evolución.</p>
+        <h1>Centro de inteligencia y desarrollo</h1>
+        <p>Explora 120 personas ficticias, 12 equipos, 12 posiciones, 6 departamentos y 24 meses de evolución. Las decisiones se reproducen con el motor Detroid.</p>
       </div>
       <button type="button" className={styles.outline} onClick={reset}><RotateCcw size={16}/> Reiniciar experiencia</button>
     </div>
@@ -186,7 +148,7 @@ export default function ClientDemoEnterprise() {
           {groups.map((group, index) => <option key={group.name} value={index}>{group.name}</option>)}
         </select></div>}
       <div className={styles.field}><label htmlFor="enterprise-month">Histórico simulado · mes {month + 1}</label>
-        <input id="enterprise-month" aria-label="Mes de evolución" type="range" min={0} max={11} value={month} onChange={event => setMonth(Number(event.target.value))}/></div>
+        <input id="enterprise-month" aria-label="Mes de evolución" type="range" min={0} max={DEMO_MONTHS-1} value={month} onChange={event => setMonth(Number(event.target.value))}/></div>
       <button className={styles.guideButton} type="button" onClick={guideNext}><Sparkles size={16}/>{step === null ? "Iniciar recorrido" : "Siguiente parada"}</button>
     </div>
     {step !== null && <div className={styles.tour} role="status"><strong>Paso {step + 1} / {tour.length}</strong><span>{tour[step].label}</span><button type="button" onClick={() => setStep(null)}>Salir del recorrido</button></div>}
@@ -206,26 +168,34 @@ export default function ClientDemoEnterprise() {
 
     {message && <div className={styles.feedback} role="status"><CheckCircle2 size={17}/>{message}</div>}
 
-    {section === "soluciones" && <ClientDemoSuiteShowcase perspective={perspective} onNavigate={setSection}/>}
-
+    {section === "soluciones" && <ClientDemoSuiteShowcase perspective={perspective} onNavigate={dest=>setSection(dest==="decisiones"?"red-causal":dest)}/>}
+    {section === "red-causal" && <ClientDemoCausalNetwork
+      month={Math.floor(month/2)} onMonthChange={n=>setMonth(Math.min(DEMO_MONTHS-1,n*2+1))}
+      onSignalsChange={setCausalImpact}
+    />}
+    {section === "misiones" && perspective !== "employee" && <ClientDemoMissionControl
+      missionIndex={missionIndex} setMissionIndex={setMissionIndex} missionStep={missionStep} setMissionStep={setMissionStep}
+      month={month} commands={commands} assignments={assignments} role={perspective}
+      onTeam={changeTeam} jump={(key)=>setSection(key as Section)}/>}
+    {section === "suite" && <ClientDemoSuite month={month} commands={commands} assignments={assignments} role={perspective} jump={(key)=>setSection(key as Section)}/>}
     {section === "organigrama" && perspective !== "employee" && <div className={styles.stack}>
-      <div className={styles.heading}><div><h2>Organigrama navegable</h2><p>Selecciona un Team Leader para explorar sus reportes directos y responsabilidades.</p></div><span className={styles.tag}>5 departamentos · 6 equipos</span></div>
+      <div className={styles.heading}><div><h2>Organigrama navegable</h2><p>Selecciona un Team Leader para explorar sus reportes directos y responsabilidades.</p></div><span className={styles.tag}>6 departamentos · 12 equipos</span></div>
       <div className={styles.orgRoot}><div className={styles.ceo}><span>Dirección general</span><strong>Beatriz Mendoza</strong><small>Perfil ejecutivo sintético</small></div><div className={styles.orgStem}/></div>
       <div className={styles.orgGrid}>
         {groups.map((group, index) => {
-          const lead = people[index * 8];
+          const lead = people[index * 10];
           const teamAverage = mean(people.filter(person => person.team === index).map(person => progressAt(person, month)));
           return <button key={group.name} type="button" className={styles.orgCard + (team === index ? " " + styles.orgActive : "")}
             onClick={() => { changeTeam(index); setPerspective("leader"); setSection("equipo"); }}>
             <span className={styles.groupType}>{group.department}</span><strong>{lead.name}</strong>
-            <span>{group.name} · 8 personas</span><div className={styles.progress}><i style={{width: String(teamAverage) + "%"}}/></div>
+            <span>{group.name} · 10 personas</span><div className={styles.progress}><i style={{width: String(teamAverage) + "%"}}/></div>
             <small>{teamAverage}% avance del equipo <ChevronRight size={15}/></small>
           </button>;
         })}
       </div>
       <div className={styles.card}><h3>Cómo se conectan las áreas</h3>
         <p>Dirección general → departamentos → Team Leaders → colaboradores → expedientes → competencias → decisiones y evidencias. Cada tarjeta permite profundizar hasta el historial de una persona.</p>
-        <div className={styles.pillRow}>{["Customer Success", "Comercial", "Soporte", "Producto", "Operaciones"].map(area => <span key={area} className={styles.pill}>{area}</span>)}</div>
+        <div className={styles.pillRow}>{DEMO_DEPARTMENTS.map(area => <span key={area} className={styles.pill}>{area}</span>)}</div>
       </div>
     </div>}
 
@@ -253,12 +223,17 @@ export default function ClientDemoEnterprise() {
             <div><span>{name}</span><strong>{skillAt(current, index, month)}% / 85%</strong></div>
             <div className={styles.progress}><i style={{width:String(skillAt(current,index,month))+"%"}}/></div>
           </div>)}
+          <div className={styles.card}><h4>Pasaporte y evidencias del ejemplo</h4>
+            <ul className={styles.actionList}>{demoEvidence(current,month,commands).map(item=><li key={item.label}>
+              <CheckCircle2 size={15}/><span><strong>{item.label}</strong><small>{item.value}</small></span>
+            </li>)}</ul>
+          </div>
           <div className={styles.profileActions}>
             <button type="button" className={styles.outline} onClick={() => setSection("decisiones")}><GitBranch size={15}/> Ver árbol de decisiones</button>
             <button type="button" className={styles.outline} onClick={() => setSection("evolucion")}><Activity size={15}/> Ver evolución</button>
             {perspective !== "employee" && <button type="button" className={styles.primary} onClick={() => setSection("acciones")}><BookOpen size={15}/> Plan de desarrollo</button>}
           </div>
-          <p className={styles.footnote}>Los porcentajes son ficticios, no predicen rendimiento ni implican una valoración laboral. El perfil real solo se muestra bajo sus permisos correspondientes.</p>
+          <p className={styles.footnote}>Los porcentajes y evidencias son ficticios y no predicen desempeño laboral. En la plataforma real, los expedientes dependen de permisos y consentimiento.</p>
         </article>
       </div>
     </div>}
@@ -285,18 +260,13 @@ export default function ClientDemoEnterprise() {
       </div>
     </div>}
 
-    {section === "decisiones" && <ClientDemoCausalNetwork
-      month={month}
-      onMonthChange={setMonth}
-      onScenarioChange={next=>{setScenario(next);setChoice(null);}}
-      onChoice={value=>setChoice(value==="investigar"?"train":value==="coordinar"?"hire":"wait")}
-      onSignalsChange={setCausalImpact}
-    />}
+    {section === "decisiones" && <ClientDemoPrismaAtlas
+      commands={commands} onCommands={setCommands} month={month} personName={current?.name??"Mariana Vega"}/>}
 
     {section === "evolucion" && <div className={styles.stack}>
-      <div className={styles.heading}><div><h2>Doce meses de evolución</h2><p>Mueve el control superior para observar cómo cambian métricas, expedientes y mapas de calor de forma consistente.</p></div><span className={styles.tag}>Mes {month + 1} / 12</span></div>
+      <div className={styles.heading}><div><h2>24 meses de evolución</h2><p>Mueve el control superior para observar cómo cambian métricas, expedientes y mapas de calor de forma consistente.</p></div><span className={styles.tag}>Mes {month + 1} / 24</span></div>
       <div className={styles.card}><h3>Historia de formación y habilidades</h3>
-        <div className={styles.monthChart} aria-label="Gráfico de doce meses con progreso y competencias simuladas" role="img">
+        <div className={styles.monthChart} aria-label="Gráfico de 24 meses con progreso y competencias simuladas" role="img">
           {monthlySeries.map(item => <button key={item.month} type="button" aria-label={"Ir al mes "+item.month} aria-current={month+1===item.month?"true":undefined}
             onClick={()=>setMonth(item.month-1)} className={styles.monthColumn}>
             <div className={styles.monthBars}><span style={{height:String(item.progress)+"%"}} title={"Formación "+item.progress+"%"}/><i style={{height:String(item.skill)+"%"}} title={"Competencias "+item.skill+"%"}/></div>
@@ -304,7 +274,7 @@ export default function ClientDemoEnterprise() {
         </div>
         <div className={styles.legend}><span><b className={styles.legendProgress}/> Formación</span><span><b className={styles.legendSkill}/> Competencias</span></div>
       </div>
-      <div className={styles.split}><div className={styles.card}><h3>Foto del período</h3><p>Mes {month+1}: promedio de formación {progress}% y competencias {skillMean}%. El organigrama mantiene 48 perfiles ficticios y seis líderes.</p>
+      <div className={styles.split}><div className={styles.card}><h3>Foto del período</h3><p>Mes {month+1}: promedio de formación {progress}% y competencias {skillMean}%. El organigrama mantiene 120 perfiles ficticios y 12 líderes.</p>
         <button className={styles.outline} type="button" onClick={()=>setSection("competencias")}>Abrir mapa de calor <ArrowRight size={15}/></button></div>
         <div className={styles.card}><h3>Trayectoria y evidencia</h3><p>Los datos cambian a lo largo del tiempo para demostrar seguimiento longitudinal, sin afirmar causalidad real ni resultados comerciales comprobados.</p>
           <button className={styles.outline} type="button" onClick={()=>setSection("equipo")}>Examinar expediente <ArrowRight size={15}/></button></div></div>
@@ -356,7 +326,7 @@ export default function ClientDemoEnterprise() {
           <ul className={styles.adviceList}>
             <li><Sparkles size={15}/><span>{missing.length ? "Investigar "+missing[0].name.toLowerCase()+" y revisar evidencias antes de crear una ruta." : "Conservar el seguimiento mensual de competencias."}</span></li>
             <li><Target size={15}/><span>Preparar planes de cobertura para funciones que dependan de pocos colaboradores.</span></li>
-            <li><UsersRound size={15}/><span>Revisar capacidad y acompañamiento en reuniones 1:1 con los seis líderes.</span></li>
+            <li><UsersRound size={15}/><span>Revisar capacidad y acompañamiento en reuniones 1:1 con los 12 líderes.</span></li>
           </ul>
           <p className={styles.footnote}>Sugerencias deterministas de la demo; no es una conversación con Nara ni una evaluación automatizada de personas.</p>
           <button type="button" className={styles.primary} onClick={()=>setSection("acciones")}>Convertir en plan simulado <ArrowRight size={16}/></button>
@@ -389,19 +359,15 @@ export default function ClientDemoEnterprise() {
         <h3>{perspective === "admin" ? "Organización completa" : activeTeam.name}</h3><p>Período simulado: mes {month+1} · Personas: {visiblePeople.length}</p></div><Layers size={31}/></div>
         <div className={styles.reportGrid}><div><strong>{progress}%</strong><span>Formación</span></div><div><strong>{skillMean}%</strong><span>Competencias</span></div>
           <div><strong>{missing.length}</strong><span>Brechas prioritarias</span></div><div><strong>{assignments.length}</strong><span>Acciones simuladas</span></div></div>
-        <div className={styles.summary}>
-          <strong>Consecuencias de PRISMA · escenario interactivo</strong>
-          <p>{causalImpact.decisiones} capítulos resueltos · Confianza {Math.round(causalImpact.confianza)}/100 · Capacidad {Math.round(causalImpact.capacidad)}/100 · Riesgo {Math.round(causalImpact.riesgo)}/100 · Práctica {Math.round(causalImpact.practica)}/100.</p>
-          <p className={styles.footnote}>Estos indicadores proceden exclusivamente del árbol ficticio. No afectan las evaluaciones, certificaciones ni los datos laborales de las personas.</p>
-          <button type="button" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar origen y consecuencias <ArrowRight size={15}/></button>
-        </div>
         <h4>Lectura sugerida</h4>
         <p>{missing.length>0 ? "Se recomienda revisar evidencia de "+missing.map(item=>item.name.toLowerCase()).join(", ")+" antes de decidir una ruta de desarrollo." : "El escenario muestra cobertura suficiente en todas las competencias ilustrativas; conviene mantener seguimiento de evidencia."}</p>
-        <p>{choice ? "Escenario de decisión explorado: "+scenarios[scenario].title+". Resultado ilustrativo: "+(selectedChoice?.[3]??"sin selección")+".": "Todavía no se ha explorado una rama del laboratorio de decisiones."}</p>
+        <p>{commands.length ? "Árbol Detroid explorado: "+commands.length+" elecciones, "+decisionImpact.triggered+" consecuencias diferidas activadas y "+decisionImpact.pending+" pendientes. Situación: "+decisionState.node+".": "Todavía no se ha explorado una rama del árbol de decisiones."}
+        <p>Misión seleccionada: {DEMO_MISSIONS[missionIndex].title}. Formación simulada en este navegador: {assignments.length} asignaciones.</p>
+        <p>Consecuencias de PRISMA · escenario interactivo: confianza {causalImpact.confianza}, capacidad {causalImpact.capacidad}, riesgo {causalImpact.riesgo}. Red empresarial de 84 nodos, período vinculado por bimestres a los 24 meses del expediente. Señales ficticias de decisiones, no rendimiento laboral.</p></p>
         <div className={styles.reportActions}><button type="button" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar consecuencias</button>
           <button type="button" className={styles.primary} onClick={()=>setSection("acciones")}>Preparar seguimiento <ArrowRight size={16}/></button></div>
       </div>
     </div>}
-    <p className={styles.disclaimer}>Garciloga · Empresa de demostración. Los nombres, puestos, progresos, decisiones, recomendaciones y efectos mostrados son sintéticos. Una experiencia visual no habilita permisos de una organización real.</p>
+    <p className={styles.disclaimer}>Garciloga · PRISMA 2.0. Los 120 perfiles, 24 meses de progreso, decisiones, recomendaciones y efectos mostrados son sintéticos. Una experiencia visual no habilita permisos de una organización real.</p>
   </section>;
 }

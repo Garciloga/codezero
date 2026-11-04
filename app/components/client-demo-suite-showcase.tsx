@@ -42,7 +42,7 @@ const journeys: Story[]=[
       {title:"Asignar rutas",detail:"Preparar capítulos, prácticas y evaluaciones a un grupo ficticio.",solution:"Suite de desarrollo",dest:"acciones"},
       {title:"Resolver casos",detail:"Probar decisiones que afectan al equipo y al cliente.",solution:"Garciloga Prisma",dest:"decisiones"},
       {title:"Revisar brechas",detail:"Comparar habilidades sin sustituir una evaluación humana.",solution:"Inteligencia de habilidades",dest:"competencias"},
-      {title:"Reportar avance",detail:"Observar 12 meses de evolución y plantear acciones 1:1.",solution:"Analítica organizacional",dest:"evolucion"},
+      {title:"Reportar avance",detail:"Observar 24 meses de evolución individual y plantear acciones 1:1.",solution:"Analítica organizacional",dest:"evolucion"},
     ]},
   {id:"mobility",title:"Promoción Customer Success → Account Manager",persona:"Líder y colaborador",challenge:"Mariana quiere cambiar de posición y demostrar con evidencias las competencias que debe desarrollar.",
     steps:[
@@ -115,7 +115,7 @@ export default function ClientDemoSuiteShowcase({perspective,onNavigate}:Props){
       <div><strong>9</strong><span>Áreas de solución y operación</span></div>
       <div><strong>{moduleCount}</strong><span>Capacidades descritas</span></div>
       <div><strong>5</strong><span>Historias empresariales</span></div>
-      <div><strong>48</strong><span>Personas ficticias para explorar</span></div>
+      <div><strong>120</strong><span>Personas ficticias para explorar</span></div>
     </div>
 
     <div className={styles.sectionHead}><div><span className={styles.kicker}>EXPERIENCIAS CONECTADAS</span><h3>¿Qué puede encontrar un cliente en Garciloga?</h3>

@@ -25,8 +25,8 @@ const pages = [
   { key: "analiticas", label: "Analytics", Icon: ChartNoAxesCombined },
 ] as const;
 
-export default function ClientDemoExperience() {
-  const [section, setSection] = useState<Section>("liderazgo");
+export default function ClientDemoExperience({focus="prisma",guided=false}:{focus?:string;guided?:boolean}) {
+  const [section, setSection] = useState<Section>(focus==="individual"?"inicio":"liderazgo");
   const [plan, setPlan] = useState<Plan>("Free");
   const [business, setBusiness] = useState(false);
   const [seats, setSeats] = useState(5);
@@ -96,7 +96,7 @@ export default function ClientDemoExperience() {
 
         {notice && <div className={styles.notice} role="status"><CheckCircle2 size={17}/>{notice}</div>}
 
-        {section==="liderazgo" && <ClientDemoEnterprise/>}
+        {section==="liderazgo" && <ClientDemoEnterprise initialFocus={focus} guided={guided}/>}
 
         {section==="inicio" && <>
           <div className={styles.intro}><div><span className={styles.eyebrow}>MI GARCILOGA</span>
