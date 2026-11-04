@@ -82,7 +82,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter">
   <header className="hh-hero"><div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Centro de negocios de Headhunting</h1>
    <p>Una vista empresarial del circuito Harkat → Talent → Evaluaciones. Semáforo basado en solicitudes, seguimientos y cobranza reales, no en decisiones automatizadas de contratación.</p></div>
-   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link></nav>
+   <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link></nav>
   </header>
   <section className="hh-kpis" aria-label="Resumen del centro">
    <article><Building2 aria-hidden="true"/><strong>{allCompanies.length}</strong><span>Empresas con actividad comercial o Talent</span></article>
@@ -113,6 +113,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
        <small>Propuesta: {c.quoted_fee_cents!=null&&c.quoted_currency?money(c.quoted_fee_cents,c.quoted_currency)+' antes de impuestos':'sin cotizar'}</small>
       </div><nav aria-label={'Acciones de '+c.position_title}>
        <Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(c.id)}>Gestionar Talent <ArrowUpRight size={14} aria-hidden="true"/></Link>
+       <Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(c.id)}>Briefing, scorecards y revisiones <ArrowUpRight size={14} aria-hidden="true"/></Link>
        <Link href={'/admin/crm/evaluaciones?case='+encodeURIComponent(c.id)}>Ver evaluaciones <ArrowUpRight size={14} aria-hidden="true"/></Link>
        <Link href={'/admin/crm/headhunting/costos?case='+encodeURIComponent(c.id)}>Costos y margen <ArrowUpRight size={14} aria-hidden="true"/></Link>
       </nav>
