@@ -9,6 +9,8 @@ import {FIRST_CHAPTER} from '../../lib/detroid/campaign';
 import {CHAPTER_RELEASES} from '../../lib/detroid/chapter-runtime';
 import {ShowcaseChapterTrees,ShowcaseInsights} from './showcase-chapters';
 import {ShowcasePortfolio} from './showcase-portfolio';
+import MarianaViews from './mariana-views';
+import {marianaShowcaseData} from '../../lib/detroid/mariana-showcase';
 import {replay,type Command} from '../../lib/detroid/engine';
 
 export const dynamic='force-dynamic';
@@ -86,6 +88,7 @@ export default async function QaPrismaDemo(){
      <small style={{color:'#9eb9b4'}}>{note}</small>
     </article>)}
   </section>
+  {showcaseVisible&&<MarianaViews data={marianaShowcaseData()}/>}
   {showcaseVisible&&<ShowcaseInsights/>}
   <section style={{...p,marginBottom:16}}>
    <h2 style={{fontSize:21,margin:'0 0 6px'}}>Árbol de decisiones · Cliente en riesgo</h2>
