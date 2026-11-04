@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const source = (path) => readFileSync(new URL("../"+path, import.meta.url), "utf8");
+const sql=source("supabase/migrations/20261104090000_perf_reviews_career_plans.sql");
+const actions=source("app/desempeno/actions.ts");
+const page=source("app/desempeno/page.tsx");
+const nav=source("lib/navigation-workspaces.ts");
+test("persisted cycles, review subjects, scoring and OKR plans use RLS", () => {
+  for(const t of ["perf_review_cycles","perf_reviews","perf_review_scores","perf_development_plans","perf_plan_key_results"])
+    assert.match(sql,new RegExp("alter table public\\."+t+"\\s+enable row level security"));
+  assert.match(sql,/revoke all on public\.perf_review_cycles/);
+  assert.match(sql,/grant select on public\.perf_review_cycles/);
+});
+test("RPCs enforce identity, leader scope and anonymous aggregated 360",()=>{
+  assert.match(sql,/perf_is_leader/);
+  assert.match(sql,/reviewer_id\s*<>\s*p_target|viewer_id\s*<>\s*p_target/);
+  assert.match(sql,/r\.reviewer_id <> auth\.uid\(\)/);
+  assert.match(sql,/p_subject = auth\.uid\(\)/);
+  assert.match(sql,/pc >= 2/);
+  assert.match(sql,/mgr\*0\.5/);
+  assert.match(sql,/selfv\*0\.2/);
+  assert.match(sql,/peer_ok\*0\.3/);
+});
+test("server mutations fail closed and support cycles, scores and plans",()=>{
+  for(const fn of ["createReviewCycle","startReview","saveReview","getSkillsGap","upsertPlan"])assert.match(actions,new RegExp("function "+fn+"\\("));
+  assert.ok((actions.match(/performanceReviewsEnabled\(\)/g)??[]).length >= 5);
+  assert.match(actions,/p_state: "open"/);
+});
+test("only enterprise members get navigation, and owner manages cycles",()=>{
+  assert.match(nav,/c\.performance/);
+  assert.match(nav,/\/desempeno/);
+  assert.match(page,/role === "owner" \|\| m\.role === "admin"/);
+  assert.match(page,/CycleForm/);
+  assert.match(page,/kind="peer"/);
+  assert.match(page,/kind="direct_report"/);
+  assert.match(source("app/desempeno/layout.tsx"),/notFound\(\)/);
+  assert.match(source("lib/perf/feature.ts"),/GARCILOGA_PERFORMANCE_REVIEWS/);
+});
+test("Factory QA source stays isolated from release",()=>{
+  assert.doesNotMatch(actions,/nara-qa|qa-master|factory\/run/);
+  assert.doesNotMatch(nav,/fabrica-de-willy/);
+});
