@@ -22,7 +22,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
 }){
   const {organizationId:org}=await params;
   const {vista,integrante,intento,done,error,n,op}=await searchParams;
-  const authorizedViews:EnterpriseSuiteSection[]=['resumen','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
+  const authorizedViews:EnterpriseSuiteSection[]=['resumen','misiones','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
   const initialSection=authorizedViews.includes(vista as EnterpriseSuiteSection)?vista as EnterpriseSuiteSection:'resumen';
   if(!workspaceEnabled())notFound();
   const session=await requireOrganization(org,LEADERS);

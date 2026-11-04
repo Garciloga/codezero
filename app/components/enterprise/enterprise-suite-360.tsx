@@ -12,10 +12,11 @@ import EnterpriseCourseOperations from './enterprise-course-operations';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
 import type {DevelopmentPanel} from '../../../lib/enterprise-development-operations';
 import EnterpriseDevelopmentOperations from './enterprise-development-operations';
+import EnterpriseLiveMissions from './enterprise-live-missions';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
 
-export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+export type EnterpriseSuiteSection='resumen'|'misiones'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean;performance:boolean};
 type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null;quickCourses?:EnterpriseCoursePanel|null;coursesEnabled?:boolean;operationNotice?:{kind:'assigned';count:number}|{kind:'error'}|null;development?:DevelopmentPanel|null;developmentNotice?:{op:'meeting'|'mentor'|'plan';ok:boolean}|null};
@@ -24,6 +25,7 @@ const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loa
 const SharedTeamDecisionMap=dynamic(()=>import('../prisma-team-decision-map/team-decision-map'),{loading:()=> <p role="status">Abriendo decisiones realmente compartidas…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
   {id:'resumen',name:'Suite 360',Icon:Layers3},
+  {id:'misiones',name:'Misiones reales',Icon:Compass},
   {id:'personas',name:'Personas y equipos',Icon:UsersRound},
   {id:'competencias',name:'Competencias',Icon:Target},
   {id:'red',name:'Red operativa',Icon:Network},
@@ -138,6 +140,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      <div className={styles.sectionHead}><span className={styles.eyebrow}>OPERACIÓN DE LA SUITE</span><h2>De la información a una acción real</h2><p>Los botones abren flujos que ya operan con permisos, consentimiento y persistencia propios.</p></div>
      <div className={styles.grid3}>
        {[
+         {name:'00 · Misión empresarial real',desc:'Diagnóstico, perfil, decisiones consentidas, acciones persistentes y seguimiento desde un mismo recorrido.',icon:Compass,to:'misiones' as Section},
          {name:'01 · Estructura y personas',desc:'Organigrama, perfiles autorizados y progreso.',icon:UsersRound,to:'personas' as Section},
          {name:'02 · Inteligencia de habilidades',desc:'Evidencias formativas y brechas verificadas.',icon:Target,to:'competencias' as Section},
          {name:'03 · Red operativa conectada',desc:'Organigrama, equipos y competencias documentadas en un mapa navegable y real.',icon:Network,to:'red' as Section},
@@ -155,6 +158,12 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      </div>
      <div className={styles.infoStrip}><Sparkles size={18}/><p>Los indicadores proceden de la organización seleccionada. Las acciones se guardan en cada módulo de producción, no en este panel.</p></div>
    </div>}
+   {sectionTitle==='misiones'&&<EnterpriseLiveMissions
+     data={data} people={openable} selected={selected} onSelect={setPersonId} onGo={go}
+     timeline={evidenceTimeline} currentMonth={currentMonth} group={team}
+     capabilities={capabilities} courses={quickCourses} coursesEnabled={coursesEnabled}
+     development={development} developmentNotice={developmentNotice} operationNotice={operationNotice}
+   />}
    {sectionTitle==='personas'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona autorizada para ver su expediente 360: 24 meses de evidencia formativa, planes, 1:1 y mentorías compartidas contigo.</p></div>
      <div className={styles.split}>
@@ -175,6 +184,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente integral 360 <ArrowRight size={15}/></Link>
            {capabilities.performance&&<Link prefetch={false} href={'/desempeno?'+new URLSearchParams({empresa:data.organizationId})}>Desempeño y planes de carrera <ArrowRight size={15}/></Link>}
            <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
+           {capabilities.shared&&<Link prefetch={false} href={companyRoot+'/suite-360/trayectoria?'+new URLSearchParams({integrante:selected.id})}>Trayectoria real por perfil de puesto <GitBranch size={15}/></Link>}
            {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
          <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>
        </>:<p>Selecciona una persona con acceso autorizado. No se muestran expedientes de otros equipos.</p>}</div>
@@ -211,6 +221,10 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <Link key={p.id} prefetch={false} href={companyRoot+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:p.id})}>
            {p.name} · Consultar árbol compartido <GitBranch size={14}/>
          </Link>)}</div>:<p className={styles.notAvailable}>La publicación de decisiones individuales no está habilitada en este entorno.</p>}
+       {capabilities.shared&&openable.length>0&&<div className={styles.actionRow}><Link prefetch={false}
+         href={companyRoot+'/suite-360/trayectoria?'+new URLSearchParams({integrante:openable[0].id})}>
+         Examinar trayectoria por puesto y efectos diferidos <ArrowRight size={15}/>
+       </Link></div>}
        {sharedDecision&&<div className={styles.realDecision}>
          <h4>{sharedDecision.memberName}</h4>
          {sharedDecision.attempts.length?<><div className={styles.actionRow}>
