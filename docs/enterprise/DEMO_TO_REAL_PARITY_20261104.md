@@ -85,3 +85,17 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - El histórico agregado reutiliza exclusivamente EvidenceTimeline y su mínimo de cinco expedientes; si la cohorte es pequeña o no está disponible no se muestran los datos.
 - Nuevos tests de privacidad, autenticación, navegación, datos reales, acciones y estilos responsive integrados al prebuild de Vercel.
 - Alcance pendiente de paridad completa: representación del árbol operativo por cada posición, selección y persistencia de decisiones en contexto empresarial, flujo visual equivalente para todos los roles, E2E autenticada y comparación de UI real/demo.
+
+
+## Incremento · Trayectoria real de PRISMA por contexto de puesto (04/11/2026)
+- Nueva página de gestión autorizada \`/teams/[organizationId]/suite-360/trayectoria?integrante=...\` vinculada desde Suite Empresarial 360 (perfil, decisiones) y desde la misión «Decidir».
+- La página muestra el **puesto actual real** y la **ruta de aprendizaje actual** como contexto de la persona, sin afirmar falsamente que los intentos transversales sean contenido específico de esa profesión.
+- Se reutiliza \`requireOrganization\` y la proyección de miembros con \`p.href\` autorizada; nunca se eleva el alcance por parámetros URL.
+- Se listan hasta cuatro intentos realmente compartidos y se vuelven a validar los consentimientos mediante \`prisma_season_team_share_read\` (antes y después de leer cada intento) dentro de \`readSharedSeasonMap\`.
+- Los efectos diferidos se derivan únicamente de \`realEdges.kind='observed_cause'\` del motor ya jugado. No se interpretan vínculos \`chosen/chronological\` como causalidad y nunca se unen causalmente intentos independientes.
+- Un filtro de seguridad rechaza fuentes \`synthetic_preview_v1\`, meses inconsistentes, referencias inexistentes, eventos en reversa, intentos duplicados y cargas excesivas.
+- La vista por persona incluye niveles formativos con al menos tres evidencias y brechas sólo cuando existe el nivel esperado por puesto. No infiere idoneidad, potencial, desempeño ni empleo.
+- Gráficos de decisiones y evolución con el componente original productivo de PRISMA; la vista está preparada para modos claro/oscuro y móviles.
+- Sin migraciones SQL, sin cuentas o eventos de prueba, sin publicar capítulos \`status='draft'\`.
+- Nuevos tests de privacidad, consistencia y acceso incorporados al prebuild. E2E autenticadas siguen pendientes y no bloqueantes.
+- **No es paridad total** con las 24 situaciones simuladas ni con los árboles profesionales todavía en borrador. Falta autorizar y publicar capítulos especialistas verificables y conectar sus consecuencias reales de práctica por puesto sin reinterpretar las historias transversales.
