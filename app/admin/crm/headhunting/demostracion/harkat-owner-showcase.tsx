@@ -3,7 +3,7 @@
 import {useMemo,useState} from "react";
 import Link from "next/link";
 import {ArrowLeft,ArrowRight,BarChart3,BriefcaseBusiness,Building2,CalendarDays,CheckCheck,ChevronRight,Clock3,Compass,FileText,GitBranch,GraduationCap,LayoutDashboard,LockKeyhole,Network,RotateCcw,Search,ShieldCheck,Sparkles,Target,TrendingUp,UsersRound,Wallet} from "lucide-react";
-import ClientDemoEnterprise from "../../../../components/client-demo-enterprise";
+import ClientDemoExperience from "../../../../components/client-demo-experience";
 import {HARKAT_MODULES,SHOWCASE_COMPANY,SHOWCASE_CASES,SHOWCASE_CANDIDATES,SHOWCASE_SKILLS,SHOWCASE_AGENDA,SHOWCASE_POSTHIRE,SHOWCASE_DEMAND,type HarkatCase} from "../../../../../lib/harkat/demo-showcase";
 import styles from "./showcase.module.css";
 
@@ -190,7 +190,7 @@ export default function HarkatOwnerShowcase(){
     <div className={styles.callout}><TrendingUp size={18}/> Oportunidad ficticia: ampliar sourcing, desarrollar rutas de formación y profundizar la investigación de capacidades escasas.</div></section>}
 
    {tab==="client"&&<section className={styles.demoFrame} aria-label="Experiencia original de demostración empresarial"><div className={styles.callout}><Network size={18}/><div><b>Se reutiliza el componente de la demo empresarial.</b><p>Organigrama, líderes, mapa de competencias, Detroid, red de decisiones, evolución y misiones. Igual experiencia de muestra; sin datos reales.</p></div></div>
-    <ClientDemoEnterprise initialFocus="talent" guided={false}/></section>}
+    <ClientDemoExperience focus="talent" guided={false}/></section>}
    {index>=0&&<footer className={styles.footer}><button type="button" className={styles.secondary} onClick={()=>jump(index>0?sequence[index-1]:"overview")}><ArrowLeft size={16}/> Anterior</button>
     <span>Etapa {index+1} / 15 <Meter value={(index+1)/15*100}/></span><button type="button" className={styles.primary} onClick={next}>Siguiente etapa <ArrowRight size={16}/></button></footer>}
    <p className={styles.disclaimer}><LockKeyhole size={16}/> Muestra aislada · Las acciones solo modifican el estado de esta pantalla. Ninguna operación se comunica al CRM. Para casos reales usa <Link href="/admin/crm/headhunting">Harkat</Link>.</p>
