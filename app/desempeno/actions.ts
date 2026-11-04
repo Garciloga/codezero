@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { performanceReviewsEnabled } from "../../lib/perf/feature";
 import { createServerSupabase } from "../../lib/supabase-server";
 import type { ActionResult, GapRow, KeyResultInput, ReviewKind } from "../../lib/perf/types";
 
@@ -17,12 +18,32 @@ function fail(e: unknown): { ok: false; error: string } {
   return { ok: false, error: msg.replace(/^perf:\s*/, "") };
 }
 
+// Gestión de ciclos: la RPC SECURITY DEFINER valida owner/admin y organización.
+export async function createReviewCycle(input: {
+  organizationId: string; name: string; startsOn: string; endsOn: string; includesPeers: boolean;
+}): Promise<ActionResult<{ cycleId: string }>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
+  const name = input?.name?.trim() ?? "";
+  if (!isUuid(input?.organizationId) || name.length < 2 || name.length > 120 ||
+      !DATE.test(input?.startsOn) || !DATE.test(input?.endsOn) || input.endsOn < input.startsOn ||
+      typeof input.includesPeers !== "boolean") return { ok: false, error: "Revisa los datos del período" };
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("perf_upsert_cycle", {
+    p_org: input.organizationId, p_name: name, p_starts: input.startsOn, p_ends: input.endsOn,
+    p_includes_peers: input.includesPeers, p_state: "open",
+  });
+  if (error) return fail(error);
+  revalidatePath("/desempeno");
+  return { ok: true, data: { cycleId: data as string } };
+}
+
 // a) Iniciar evaluación (carga las competencias exactas del puesto del evaluado)
 export async function startReview(
   cycleId: string,
   subjectId: string,
   kind: ReviewKind,
 ): Promise<ActionResult<{ reviewId: string }>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
   if (!isUuid(cycleId) || !isUuid(subjectId) || !KINDS.includes(kind)) return { ok: false, error: "Datos inválidos" };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("perf_start_review", { p_cycle: cycleId, p_subject: subjectId, p_kind: kind });
@@ -38,6 +59,7 @@ export async function saveReview(input: {
   overallComment?: string;
   submit: boolean;
 }): Promise<ActionResult> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
   const { reviewId, scores, overallComment, submit } = input ?? ({} as typeof input);
   const valid =
     isUuid(reviewId) &&
@@ -67,6 +89,7 @@ export async function saveReview(input: {
 
 // c) Skills Gap (nivel actual ponderado vs. requerido por el puesto)
 export async function getSkillsGap(cycleId: string, subjectId: string): Promise<ActionResult<GapRow[]>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
   if (!isUuid(cycleId) || !isUuid(subjectId)) return { ok: false, error: "Datos inválidos" };
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("perf_skills_gap", { p_cycle: cycleId, p_subject: subjectId });
@@ -86,6 +109,7 @@ export async function upsertPlan(input: {
   targetPositionKey?: string | null;
   keyResults: KeyResultInput[];
 }): Promise<ActionResult<{ planId: string }>> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
   const d = input;
   const objective = d?.objective?.trim() ?? "";
   if (!isUuid(d?.organizationId) || !isUuid(d?.subjectId)) return { ok: false, error: "Datos inválidos" };

@@ -94,3 +94,9 @@
 .danger:disabled{opacity:.35;cursor:not-allowed}
 .addBtn{background:none;border:0;color:var(--accent);font-weight:750;cursor:pointer;padding:6px 0;min-height:44px;justify-self:start}
 .compChip{margin-left:8px;font-size:.74rem;color:var(--accent);font-weight:700}
+
+.cycleForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;margin-top:12px}
+.cycleForm label{display:grid;gap:6px;font-size:.86rem;font-weight:700}
+.cycleForm .cycleToggle{display:flex;align-items:center;gap:9px}
+.cycleForm button{justify-self:start}
+@media(max-width:720px){.cycleForm{grid-template-columns:minmax(0,1fr)}.cycleForm button{width:100%}}
