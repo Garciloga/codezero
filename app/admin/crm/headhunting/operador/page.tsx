@@ -19,13 +19,13 @@ const modes={onsite:'Presencial',hybrid:'Híbrido',remote:'Remoto',unspecified:'
 const levels={junior:'Inicial',mid:'Intermedio',senior:'Senior',lead:'Liderazgo',unspecified:'Por definir'};
 const urgency={urgent:'Urgente',thirty_days:'En 30 días',sixty_days:'En 60 días',flexible:'Flexible'};
 const outcomes={on_track:'Incorporación positiva',attention:'Requiere atención',exited:'Terminó la relación',unknown:'Sin evidencia suficiente'};
-const today=new Date().toISOString().slice(0,10);
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeZone:'America/Mexico_City'}).format(new Date(iso));
 const textValue=(list:string[]|null|undefined)=>Array.isArray(list)?list.join('\n'):'';
 const peso=(value:number|null|undefined)=>value==null?undefined:value/100;
 export default async function HeadhuntingCaseOperator({searchParams}:{searchParams:Promise<{case?:string;result?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
+ const today=new Date().toISOString().slice(0,10);
  const {case:caseId,result}=await searchParams;
  if(!isUuid(caseId))notFound();
  const db=createAdminSupabase();
