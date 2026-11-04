@@ -33,14 +33,14 @@ export default function Portal(){
  }
  useEffect(()=>{let live=true;fetch('/api/talent/on-demand',{cache:'no-store'}).then(async r=>{const body=await r.json();if(!r.ok)throw Error(body.code);if(live)setData(body);}).catch(()=>{if(live)setError('No fue posible cargar Talent. Verifica la configuración del servicio.');}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[]);
  async function send(payload:Record<string,unknown>,successMessage:string){
-  if(busy)return;
+  if(busy)return false;
   setBusy(true);setError('');setSuccess('');
   try{
    const result=await fetch('/api/talent/on-demand',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify(payload)});
    const body=await result.json();
    if(!result.ok)throw Error(body.code??'UNAVAILABLE');
-   await refresh();setSuccess(successMessage);
-  }catch(e){setError('No se pudo guardar el cambio: '+(e instanceof Error?e.message:'UNAVAILABLE')+'. No se realizó ningún cobro.');}
+   await refresh();setSuccess(successMessage);return true;
+  }catch(e){setError('No se pudo guardar el cambio: '+(e instanceof Error?e.message:'UNAVAILABLE')+'. No se realizó ningún cobro.');return false;}
   finally{setBusy(false);}
  }
  async function register(event:FormEvent<HTMLFormElement>){
@@ -54,15 +54,14 @@ export default function Portal(){
   const brief:Record<string,string>={};
   for(const group of fieldGroups)for(const [key] of group.items)brief[key]=String(form.get(key)??'').trim();
   if(!keyRef.current)keyRef.current=crypto.randomUUID();
-  const before=data.requests.length;
-  await send({
+  const saved=await send({
    action:'request',requestKey:keyRef.current,service:mode,
    positionTitle:String(form.get('positionTitle')??''),openings:Number(form.get('openings')),
    confidentiality:String(form.get('confidentiality')??'confidential'),
    salaryMin:Number(form.get('salaryMin')),salaryMax:Number(form.get('salaryMax')),
    brief,introAccepted:form.get('introAccepted')==='on',
   },'Solicitud recibida. Revisaremos su viabilidad antes de ofrecer condiciones comerciales.');
-  if(before<data.requests.length)keyRef.current='';
+  if(saved)keyRef.current='';
  }
  async function feedback(event:FormEvent<HTMLFormElement>,requestId:string,profileId:string){
   event.preventDefault();const form=new FormData(event.currentTarget);
