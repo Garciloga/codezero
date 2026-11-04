@@ -1,0 +1,38 @@
+# Garciloga · Conversión de demo empresarial a producción
+
+Actualización: 2026-11-04. Entrega incremental de paridad.
+
+## Principio
+Las demos de clientes y de Harkat son simulaciones. La producción debe utilizar exclusivamente los datos autorizados por organización, permisos de equipo y consentimiento. Nunca rellenar indicadores faltantes con datos sintéticos.
+
+## Implementado en este PR
+- Suite empresarial 360 (owner, admin, manager y supervisor): red operativa navegable con organización, equipos, personas autorizadas, jefaturas y competencias con al menos 3 evidencias revisadas.
+- Inspector con procedencia, zoom, filtro de evidencia y enlaces a expediente real, atlas individual y decisiones compartidas solo cuando estén habilitadas.
+- Enlace directo a red operativa desde el hub empresarial y sección inicial validada en el servidor.
+- Mi trayectoria 360 (todos los roles): puesto, formación, tareas y evaluaciones de práctica personales, avance, meta y enlaces reales a Detroid y decisiones.
+- Sin ampliar permisos ni introducir cuentas, candidatos o datos de prueba en producción.
+- Pruebas de separación, umbral de evidencia, límite de visualización y control de accesos.
+- Sin migraciones SQL.
+
+## Disponible en los módulos reales preexistentes
+- Organigrama y expedientes autorizados.
+- Mapa de competencias, evidencia académica y progreso.
+- Reportes agregados longitudinales con umbrales de privacidad.
+- Atlas individual de procedencia y decisiones PRISMA compartidas.
+- Asignaciones, formación, mentoría, sucesión, BI y Talent, cuando el módulo y los permisos están habilitados.
+
+## Pendiente para paridad COMPLETA con la demo
+1. Árbol causal avanzado por posición con ramas, decisiones futuras e impactos históricos estrictamente respaldados por intentos reales (no por rutas decorativas).
+2. Historial personal de hasta 24 meses con evidencia verificable, consentimiento y nivel de acceso adecuados.
+3. Operaciones integradas dentro de Suite 360 que persistan en los módulos de origen con autorización, CSRF y auditoría; por ahora varias se abren como enlaces reales.
+4. Homologación visual exacta de pantallas de propietario empresarial, Team Leader y empleado con los recorridos privados de demo, verificada con cada rol.
+5. E2E autenticadas y pruebas de acceso cruzado. Son opcionales para el despliegue por la instrucción actual, pero no pueden darse por superadas.
+
+## Condiciones de aceptación
+- Cero filtraciones entre empresas o equipos.
+- Sin datos ficticios en flujos de operación real.
+- No atribuir rendimiento laboral o causalidad a puntuaciones formativas.
+- Errores y faltantes declarados, no estimados.
+- Build y TypeScript verificados.
+
+Esta entrega es un avance real y no debe describirse como paridad total.
