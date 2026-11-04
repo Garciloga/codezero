@@ -1,3 +1,5 @@
+import { localeContext } from "../../../../lib/localization/server";
+import { performanceText } from "../../../../lib/perf/i18n";
 import { notFound } from "next/navigation";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { ReviewForm } from "../../_components/ReviewForm";
@@ -5,6 +7,7 @@ import type { Review } from "../../../../lib/perf/types";
 
 export default async function EvaluacionPage({ params }: { params: Promise<{ reviewId: string }> }) {
   const { reviewId } = await params;
+  const {locale}=await localeContext();
   const supabase = await createServerSupabase();
 
   const { data: review } = await supabase
@@ -23,7 +26,7 @@ export default async function EvaluacionPage({ params }: { params: Promise<{ rev
 
   return (
     <main>
-      <ReviewForm review={review} subjectName={subject?.display_name ?? "Colaborador"} />
+      <ReviewForm review={review} subjectName={subject?.display_name ?? performanceText(locale,"Colaborador")} />
     </main>
   );
 }

@@ -1,3 +1,5 @@
+import { localeContext } from "../../../../lib/localization/server";
+import { performanceText } from "../../../../lib/perf/i18n";
 import Link from "next/link";
 import { createServerSupabase } from "../../../../lib/supabase-server";
 import { label } from "../../../../lib/perf/competencies";
@@ -5,6 +7,8 @@ import s from "../../desempeno.module.css";
 
 export default async function PlanesPage({ params }: { params: Promise<{ userId: string }> }) {
   const { userId } = await params;
+  const {locale}=await localeContext();
+  const t=(value:string)=>performanceText(locale,value);
   const supabase = await createServerSupabase();
   const { data: plans } = await supabase
     .from("perf_development_plans")
@@ -15,16 +19,16 @@ export default async function PlanesPage({ params }: { params: Promise<{ userId:
   return (
     <main className={s.page}>
       <header className={s.hero}>
-        <p className={s.eyebrow}>Desempeño y carrera</p>
-        <h1>Plan de desarrollo</h1>
-        <Link href={`/desempeno/planes/${userId}/nuevo`} className={s.btn}>Nuevo objetivo</Link>
+        <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
+        <h1>{t("Plan de desarrollo")}</h1>
+        <Link href={`/desempeno/planes/${userId}/nuevo`} className={s.btn}>{t("Nuevo objetivo")}</Link>
       </header>
-      {(plans ?? []).length === 0 && <div className={s.empty}>Todavía no hay objetivos.</div>}
+      {(plans ?? []).length === 0 && <div className={s.empty}>{t("Todavía no hay objetivos.")}</div>}
       {plans?.map((p) => (
         <article key={p.id} className={s.panel}>
           <div className={s.planHead}>
             <h2>{p.objective}</h2>
-            <span className={s.tag}>{p.state}{p.due_on ? ` · ${p.due_on}` : ""}</span>
+            <span className={s.tag}>{t(p.state)}{p.due_on ? ` · ${p.due_on}` : ""}</span>
           </div>
           <ul className={s.krs}>
             {[...p.perf_plan_key_results].sort((a, b) => a.position - b.position).map((k) => {

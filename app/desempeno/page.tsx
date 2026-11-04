@@ -1,3 +1,5 @@
+import { localeContext } from "../../lib/localization/server";
+import { performanceText } from "../../lib/perf/i18n";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
@@ -11,6 +13,8 @@ import s from "./desempeno.module.css";
 
 export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string }> }) {
   if (!performanceReviewsEnabled()) notFound();
+  const {locale}=await localeContext();
+  const t=(text:string)=>performanceText(locale,text);
   const { ciclo: selectedCycleId, empresa: requestedOrg } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
@@ -69,60 +73,60 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   return (
     <main className={s.page}>
       <header className={s.hero}>
-        <p className={s.eyebrow}>Desempeño y carrera</p>
-        <h1>Evaluación de desempeño</h1>
+        <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
+        <h1>{t("Evaluación de desempeño")}</h1>
         {cycle ? (
           <p className={s.lead}>
-            {cycle.name} · {cycleActive ? "abierto hasta" : "cerrado el"} {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
+            {cycle.name} · {cycleActive ? t("abierto hasta") : t("cerrado el")} {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
           </p>
         ) : (
-          <p className={s.lead}>No hay un ciclo de evaluación abierto.</p>
+          <p className={s.lead}>{t("No hay un ciclo de evaluación abierto.")}</p>
         )}
       </header>
 
       {adminOrgs.length > 0 && (
         <section className={s.panel}>
-          <h2>Administrar ciclos de evaluación</h2>
-          <p className={s.muted}>Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.</p>
+          <h2>{t("Administrar ciclos de evaluación")}</h2>
+          <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
           <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
           {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}
       {licensedOrgs.length > 1 && (
-        <nav className={s.rowActions} aria-label="Seleccionar empresa">
+        <nav className={s.rowActions} aria-label={t("Seleccionar empresa")}>
           {licensedOrgs.map(m => <Link key={m.organization_id} className={s.link}
             href={"/desempeno?empresa=" + encodeURIComponent(m.organization_id)}>{orgLabel(m.organization_id)}</Link>)}
         </nav>
       )}
       {(cycles?.length ?? 0) > 1 && (
-        <nav className={s.rowActions} aria-label="Elegir ciclo de evaluación">
+        <nav className={s.rowActions} aria-label={t("Elegir ciclo de evaluación")}>
           {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id)}>{c.name}</Link>)}
         </nav>
       )}
       {cycle && (
         <section className={s.grid2}>
-          <Card title="Mi autoevaluación">
+          <Card title={t("Mi autoevaluación")}>
             {selfReview?.state === "submitted" ? (
               <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${user.id}`}>
                 Ver mi Skills Gap →
               </Link>
             ) : selfReview ? (
-              <Link className={s.link} href={`/desempeno/evaluacion/${selfReview.id}`}>Continuar borrador →</Link>
+              <Link className={s.link} href={`/desempeno/evaluacion/${selfReview.id}`}>{t("Continuar borrador →")}</Link>
             ) : cycleActive ? (
               <StartReviewButton cycleId={cycle.id} subjectId={user.id} kind="self" />
             ) : (
-              <p className={s.muted}>No hay autoevaluación en este ciclo cerrado.</p>
+              <p className={s.muted}>{t("No hay autoevaluación en este ciclo cerrado.")}</p>
             )}
           </Card>
-          <Card title="Mi plan de carrera">
-            <Link className={s.link} href={`/desempeno/planes/${user.id}`}>Ver objetivos y resultados clave →</Link>
+          <Card title={t("Mi plan de carrera")}>
+            <Link className={s.link} href={`/desempeno/planes/${user.id}`}>{t("Ver objetivos y resultados clave →")}</Link>
           </Card>
         </section>
       )}
 
       {cycle && (team?.length ?? 0) > 0 && (
         <section className={s.panel}>
-          <h2>Mi equipo</h2>
+          <h2>{t("Mi equipo")}</h2>
           <ul className={s.list}>
             {team!.map((m) => {
               const r = myReviews?.find((x) => x.cycle_id === cycle.id && x.subject_id === m.user_id && x.kind === "manager");
@@ -134,11 +138,11 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
                   </div>
                   <div className={s.rowActions}>
                     {r ? (
-                      <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? "Ver evaluación" : "Continuar"}</Link>
+                      <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? t("Ver evaluación") : t("Continuar")}</Link>
                     ) : cycleActive ? (
                       <StartReviewButton cycleId={cycle.id} subjectId={m.user_id} kind="manager" />
                     ) : (
-                      <span className={s.muted}>Ciclo cerrado</span>
+                      <span className={s.muted}>{t("Ciclo cerrado")}</span>
                     )}
                     <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${m.user_id}`}>Skills Gap</Link>
                   </div>
@@ -151,36 +155,36 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
 
       {cycle && (peerList.length > 0 || upwardId) && (
         <section className={s.panel}>
-          <h2>Evaluaciones 360° de mi organización</h2>
-          <p className={s.muted}>Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.</p>
+          <h2>{t("Evaluaciones 360° de mi organización")}</h2>
+          <p className={s.muted}>{t("Los resultados de pares se muestran agregados únicamente cuando existen dos o más evaluaciones enviadas. No se comparten las evaluaciones individuales con la persona evaluada.")}</p>
           <ul className={s.list}>
             {peerList.map(peer => {
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");
-              return <li key={peer.user_id}><span className={s.name}>{peer.display_name ?? "Compañero"}</span>
-                {existing ? <Link className={s.link} href={"/desempeno/evaluacion/" + existing.id}>{existing.state === "submitted" ? "Ver evaluación enviada" : "Continuar evaluación"}</Link> :
+              return <li key={peer.user_id}><span className={s.name}>{peer.display_name ?? t("Compañero")}</span>
+                {existing ? <Link className={s.link} href={"/desempeno/evaluacion/" + existing.id}>{existing.state === "submitted" ? t("Ver evaluación enviada") : t("Continuar evaluación")}</Link> :
                   cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={peer.user_id} kind="peer" /> :
-                  <span className={s.muted}>Ciclo cerrado</span>}
+                  <span className={s.muted}>{t("Ciclo cerrado")}</span>}
               </li>;
             })}
-            {upwardId && <li><span className={s.name}>Retroalimentación ascendente a mi líder</span>
+            {upwardId && <li><span className={s.name}>{t("Retroalimentación ascendente a mi líder")}</span>
               {myReviews?.some(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report") ?
-                <Link className={s.link} href={"/desempeno/evaluacion/" + myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report")?.id}>Abrir evaluación</Link> :
+                <Link className={s.link} href={"/desempeno/evaluacion/" + myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report")?.id}>{t("Abrir evaluación")}</Link> :
                 cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={upwardId} kind="direct_report" /> :
-                <span className={s.muted}>Ciclo cerrado</span>}
+                <span className={s.muted}>{t("Ciclo cerrado")}</span>}
             </li>}
           </ul>
         </section>
       )}
       {cycleActive && myReviews && myReviews.some((r) => r.kind !== "self" && r.kind !== "manager" && r.state === "draft") && (
         <section className={s.panel}>
-          <h2>Evaluaciones 360° pendientes</h2>
+          <h2>{t("Evaluaciones 360° pendientes")}</h2>
           <ul className={s.list}>
             {myReviews
               .filter((r) => (r.kind === "peer" || r.kind === "direct_report") && r.state === "draft")
               .map((r) => (
                 <li key={r.id}>
                   <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>
-                    {KIND_LABEL[r.kind as keyof typeof KIND_LABEL]} · {names.get(r.subject_id) ?? "Compañero"} →
+                    {t(KIND_LABEL[r.kind as keyof typeof KIND_LABEL])} · {names.get(r.subject_id) ?? t("Compañero")} →
                   </Link>
                 </li>
               ))}

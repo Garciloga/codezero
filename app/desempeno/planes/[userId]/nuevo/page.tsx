@@ -1,3 +1,5 @@
+import { localeContext } from "../../../../../lib/localization/server";
+import { performanceText } from "../../../../../lib/perf/i18n";
 import { notFound } from "next/navigation";
 import { cookies } from "next/headers";
 import { createServerSupabase } from "../../../../../lib/supabase-server";
@@ -13,6 +15,8 @@ export default async function NuevoPlanPage({
   searchParams: Promise<{ ciclo?: string; empresa?: string }>;
 }) {
   const { userId } = await params;
+  const {locale}=await localeContext();
+  const t=(value:string)=>performanceText(locale,value);
   const { ciclo, empresa } = await searchParams;
   const supabase = await createServerSupabase();
 
@@ -33,8 +37,8 @@ export default async function NuevoPlanPage({
   return (
     <main className={`${s.page} ${s.narrow}`}>
       <header className={s.hero}>
-        <p className={s.eyebrow}>Plan de carrera · OKR</p>
-        <h1>Nuevo objetivo de desarrollo</h1>
+        <p className={s.eyebrow}>{t("Plan de carrera · OKR")}</p>
+        <h1>{t("Nuevo objetivo de desarrollo")}</h1>
       </header>
       <PlanEditor organizationId={orgId} subjectId={userId} cycleId={ciclo ?? null} gaps={gaps?.ok ? gaps.data : []} />
     </main>
