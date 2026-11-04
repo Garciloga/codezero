@@ -102,16 +102,16 @@ test('company executive report is tenant-scoped, private to owner and never publ
  const home=read('app/admin/crm/headhunting/page.tsx');
  for(const guard of ["staff.profile.role!=='owner'",'await supportSession()', 'isUuid(organizationId)',"eq('organization_id',organizationId)"])
   assert.ok(page.includes(guard),guard);
- assert.match(page,/\\.in\\('request_id',scoped\\)/);
+ assert.match(page,/\.in\('request_id',scoped\)/);
  assert.match(page,/mode==='live'/);
  assert.match(page,/const marginReady=complete&&paid.length>0&&actual.length>0&&currencies.length===1&&!refunds&&validAmounts/);
  assert.match(page,/No calculable/);
- assert.match(page,/published\\(c\\.id\\)/);
+ assert.match(page,/published\(c\.id\)/);
  assert.match(page,/No contiene identidades ni dictámenes de candidatos/);
  assert.doesNotMatch(page,/display_name|full_name|candidate_email|resume_url|personal_email/);
- assert.doesNotMatch(page,/\\.insert\\(|\\.update\\(|\\.upsert\\(/);
- assert.match(home,/admin\\/crm\\/headhunting\\/empresa\\//);
+ assert.doesNotMatch(page,/\.insert\(|\.update\(|\.upsert\(/);
+ assert.match(home,/admin\/crm\/headhunting\/empresa\//);
  assert.match(css,/@media print/);
- assert.match(css,/@media\\(max-width:500px\\)/);
- assert.match(page,/robots:\\{index:false,follow:false\\}/);
+ assert.match(css,/@media\(max-width:500px\)/);
+ assert.match(page,/robots:\{index:false,follow:false\}/);
 });
