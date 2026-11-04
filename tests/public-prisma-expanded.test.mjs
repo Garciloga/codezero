@@ -48,3 +48,27 @@ test('competency changes are replayable and estimated indicators use only simula
  assert.ok(impact.team>=0&&impact.team<=100&&impact.business>=0&&impact.business<=100);
  assert.notDeepEqual(impact,publicImpactSignals(simulate(presets.promise).metrics));
 });
+
+test('every possible public trajectory keeps simulated metrics within 0–100',()=>{
+ const byId=new Map(scenario.nodes.map(node=>[node.id,node]));
+ let paths=0;
+ function walk(nodeId,metrics,pending){
+  const node=byId.get(nodeId);
+  if(node.terminal){
+   paths++;
+   for(const [name,value] of Object.entries(metrics))
+    assert.ok(value>=0&&value<=100,name+': '+value);
+   return;
+  }
+  for(const choice of node.choices){
+   const updated={...metrics};
+   for(const [name,delta] of Object.entries(choice.delta))updated[name]+=delta;
+   const nextPending=[...pending,...choice.later??[]];
+   for(const effect of nextPending.filter(item=>item.at===choice.next))
+    for(const [name,delta] of Object.entries(effect.delta))updated[name]+=delta;
+   walk(choice.next,updated,nextPending.filter(item=>item.at!==choice.next));
+  }
+ }
+ walk(scenario.start,scenario.initial,[]);
+ assert.equal(paths,5642);
+});
