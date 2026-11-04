@@ -2,6 +2,7 @@ import {notFound} from 'next/navigation';
 import {requireOrganization} from '../../../../lib/organization-server';
 import {loadOrganizationCommand} from '../../../../lib/organization-command-server';
 import {enterpriseIntelligence} from '../../../../lib/enterprise-intelligence';
+import {loadEnterpriseEvidenceTimeline} from '../../../../lib/enterprise-evidence-timeline-server';
 import {workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
 import EnterpriseSuite360 from '../../../components/enterprise/enterprise-suite-360';
@@ -18,6 +19,9 @@ export default async function EnterpriseSuitePage({params}:{
   if(!workspaceEnabled())notFound();
   const session=await requireOrganization(org,LEADERS);
   const command=await loadOrganizationCommand(session,'all').catch(()=>null);
+  const asOf=new Date().toISOString();
+  const currentMonth=asOf.slice(0,7);
+  const evidenceTimeline=command?await loadEnterpriseEvidenceTimeline(session,command,currentMonth,asOf):null;
   // Optional feature gates load lazily to keep the teams' localization bundle focused
   // on authored interface copy, not the whole PRISMA narrative dependency graph.
   const [prisma,sharing,growth]=await Promise.all([
@@ -28,7 +32,8 @@ export default async function EnterpriseSuitePage({params}:{
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
     {command?<EnterpriseSuite360
       data={command}
-      currentMonth={new Date().toISOString().slice(0,7)}
+      currentMonth={currentMonth}
+      evidenceTimeline={evidenceTimeline!}
       intelligence={enterpriseIntelligence(command)}
       capabilities={{
         prisma,
