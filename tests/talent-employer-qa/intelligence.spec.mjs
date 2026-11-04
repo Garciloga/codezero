@@ -29,6 +29,10 @@ test('Harkat and assessment private center enforce owner-only access',async({bro
   expect(denied.status()).toBe(403);
   const costDenied=await company.request.post('/api/admin/crm/headhunting/costs',{form:{action:'add',requestId:'invalid',kind:'other',description:'Unauthorized edit',amount:'100',currency:'MXN',incurredOn:'2026-11-03'}});
   expect(costDenied.status()).toBe(403);
+  const strangerReport=await outsider.request.get('/admin/crm/headhunting/empresa/00000000-0000-4000-8000-000000000000');
+  expect(strangerReport.status()).toBe(404);
+  const clientReport=await company.request.get('/admin/crm/headhunting/empresa/00000000-0000-4000-8000-000000000000');
+  expect(clientReport.status()).toBe(404);
   const strangerCost=await outsider.request.get('/admin/crm/headhunting/costos?case=00000000-0000-4000-8000-000000000000');
   expect(strangerCost.status()).toBe(404);
  }finally{await Promise.all([owner.close(),company.close(),outsider.close()]);}
