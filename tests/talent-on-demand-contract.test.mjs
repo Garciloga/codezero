@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+test('independent On Demand schema is isolated and defaults to no write grants',()=>{
+ const sql=read('supabase/migrations/20261104023000_talent_ondemand_independent.sql');
+ for(const table of ['accounts','requests','quotes','profiles','feedback','events','placements']){
+  assert.match(sql,new RegExp('create table public\\.talent_od_'+table+' \\('));
+  assert.match(sql,new RegExp("alter table public.talent_od_%I enable row level security"));
+ }
+ assert.match(sql,/revoke all on public\.talent_od_%I from public,anon,authenticated/);
+ assert.match(sql,/talent_od_request_read.+owner_user_id=\(select auth\.uid\(\)\)/);
+ assert.match(sql,/unique\(owner_user_id,request_key\)/);
+ assert.match(sql,/pg_advisory_xact_lock/);
+ assert.match(sql,/revoke all on function public\.talent_od_accept_quote_v1/);
+});
+test('client actions require an authenticated verified account and fixed origin',()=>{
+ const api=read('app/api/talent/on-demand/route.ts');
+ assert.match(api,/user\?\.email_confirmed_at/);
+ assert.match(api,/sameOrigin\(request\)/);
+ assert.match(api,/existing\.data\.authorized_to_contract/);
+ assert.match(api,/action==='accept_quote'/);
+ assert.match(api,/talent_od_accept_quote_v1/);
+ assert.match(api,/TALENT_OD_TWO_ACTIVE_LIMIT/);
+});
+test('only the platform owner can issue quotes, present consented profiles and verify hires',()=>{
+ const route=read('app/api/admin/talent/on-demand/route.ts');
+ const page=read('app/admin/talent/on-demand/page.tsx');
+ assert.match(route,/requireOwner\(user\.id\)/);
+ assert.match(page,/requireOwner\(user\.id\)/);
+ assert.match(route,/consentVerified!==true/);
+ assert.match(route,/consent_reference:consent/);
+ assert.match(route,/invoice_status:'review'/);
+ assert.doesNotMatch(route,/(checkout\.sessions\.create|invoices\.create|paymentIntents\.create)/);
+});
+test('Talent has three service choices and standalone onboarding preserves destination',()=>{
+ const landing=read('app/talent/on-demand/page.tsx');
+ const login=read('app/(public)/login/page.tsx');
+ const publicTalent=read('app/(public)/garciloga-talent/page.tsx');
+ for(const name of ['HeadHunting On Demand','Talent On Demand','Talent Empresarial'])assert.ok(landing.includes(name));
+ assert.match(publicTalent,/href="\/talent\/on-demand"/);
+ assert.match(login,/searchParams\.get\("next"\)==="\/talent\/on-demand\/portal"/);
+});
+test('long briefing includes responsibilities, competencies, salary and confidentiality',()=>{
+ const portal=read('app/talent/on-demand/portal/portal.tsx');
+ const validator=read('lib/talent/on-demand.ts');
+ for(const field of ['responsibilities','requirements','competencies','confidentialInstructions','interviewProcess','success30','success60','success90']) {
+  assert.ok(portal.includes(field),field);assert.ok(validator.includes(field),field);
+ }
+ assert.ok(portal.includes('salaryMin'));assert.ok(portal.includes('confidentiality'));
+});
