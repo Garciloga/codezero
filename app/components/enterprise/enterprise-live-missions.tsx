@@ -45,7 +45,7 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
  const summary=useMemo(()=>commandSummary(people),[people]);
  const evidence=timeline.status==='ready'?timeline.buckets[group||'all']??null:null;
  const lastMonths=evidence?.slice(-6)??null;
- const latest=lastMonths?.findLast(x=>x.month===currentMonth)??null;
+ const latest=lastMonths?.find(x=>x.month===currentMonth)??null;
  const skills=getSkills(selected);
  const org=encodeURIComponent(data.organizationId);
  const home='/teams/'+org;
@@ -57,7 +57,7 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
  const change=(next:number)=>setStep(Math.min(STEPS.length-1,Math.max(0,next)));
  return <section className={styles.root} aria-label="Centro de misiones empresariales con datos reales">
    <header className={styles.head}>
-     <div><span className={styles.eyebrow}>GAR CILOGA · MISIÓN EMPRESARIAL · PRODUCCIÓN</span>
+     <div><span className={styles.eyebrow}>GARCILOGA · MISIÓN EMPRESARIAL · PRODUCCIÓN</span>
        <h2>De una necesidad real a un resultado verificable</h2>
        <p>El recorrido usa exclusivamente personas de tu alcance y registros existentes. La demo enseñaba escenarios inventados; aquí las decisiones, asignaciones y seguimientos dependen de datos y permisos reales.</p>
      </div>
