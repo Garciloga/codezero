@@ -18,7 +18,7 @@ export function CycleForm({ organizations }: { organizations: { id: string; labe
     start(async () => {
       const response = await createReviewCycle({ organizationId, name, startsOn, endsOn, includesPeers });
       if (!response.ok) { setError(response.error); return; }
-      router.push("/desempeno?ciclo=" + encodeURIComponent(response.data.cycleId));
+      router.push("/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(response.data.cycleId));
       router.refresh();
     });
   }}>

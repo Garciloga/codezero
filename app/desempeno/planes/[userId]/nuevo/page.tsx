@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { createServerSupabase } from "../../../../../lib/supabase-server";
 import { getSkillsGap } from "../../../actions";
 import { PlanEditor } from "../../../_components/PlanEditor";
@@ -9,21 +10,24 @@ export default async function NuevoPlanPage({
   searchParams,
 }: {
   params: Promise<{ userId: string }>;
-  searchParams: Promise<{ ciclo?: string }>;
+  searchParams: Promise<{ ciclo?: string; empresa?: string }>;
 }) {
   const { userId } = await params;
-  const { ciclo } = await searchParams;
+  const { ciclo, empresa } = await searchParams;
   const supabase = await createServerSupabase();
 
-  const { data: m } = await supabase
-    .from("organization_memberships")
-    .select("organization_id")
-    .eq("user_id", userId)
-    .eq("active", true)
-    .limit(1)
-    .maybeSingle();
-  if (!m) notFound();
-
+  const { data: memberships } = await supabase.from("organization_memberships")
+    .select("organization_id").eq("user_id", userId).eq("active", true);
+  const access = await Promise.all((memberships ?? []).map(m =>
+    supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "performance_reviews" })));
+  const permittedOrgs = (memberships ?? []).filter((_,i)=>access[i]?.data===true);
+  const { data: cycle } = ciclo ? await supabase.from("perf_review_cycles")
+    .select("id,organization_id").eq("id",ciclo).maybeSingle() : {data:null};
+  const savedOrg = (await cookies()).get("codezero_organization")?.value;
+  const orgId = cycle?.organization_id ?? permittedOrgs.find(m=>m.organization_id===empresa)?.organization_id
+    ?? permittedOrgs.find(m=>m.organization_id===savedOrg)?.organization_id
+    ?? permittedOrgs[0]?.organization_id;
+  if (!orgId || !permittedOrgs.some(m=>m.organization_id===orgId) || (ciclo && !cycle)) notFound();
   const gaps = ciclo ? await getSkillsGap(ciclo, userId) : null;
 
   return (
@@ -32,7 +36,7 @@ export default async function NuevoPlanPage({
         <p className={s.eyebrow}>Plan de carrera · OKR</p>
         <h1>Nuevo objetivo de desarrollo</h1>
       </header>
-      <PlanEditor organizationId={m.organization_id} subjectId={userId} cycleId={ciclo ?? null} gaps={gaps?.ok ? gaps.data : []} />
+      <PlanEditor organizationId={orgId} subjectId={userId} cycleId={ciclo ?? null} gaps={gaps?.ok ? gaps.data : []} />
     </main>
   );
 }

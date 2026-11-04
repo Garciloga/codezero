@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
 import { createServerSupabase } from "../../lib/supabase-server";
 import { KIND_LABEL } from "../../lib/perf/competencies";
 import { performanceReviewsEnabled } from "../../lib/perf/feature";
@@ -8,9 +9,9 @@ import { CycleStatusButton } from "./cycle-status-button";
 import { StartReviewButton } from "./start-review-button";
 import s from "./desempeno.module.css";
 
-export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string }> }) {
+export default async function DesempenoPage({ searchParams }: { searchParams: Promise<{ ciclo?: string; empresa?: string }> }) {
   if (!performanceReviewsEnabled()) notFound();
-  const { ciclo: selectedCycleId } = await searchParams;
+  const { ciclo: selectedCycleId, empresa: requestedOrg } = await searchParams;
   const supabase = await createServerSupabase();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -18,19 +19,31 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const { data: memberships } = await supabase
     .from("organization_memberships").select("organization_id,role,reports_to")
     .eq("user_id", user.id).eq("active", true);
-  const adminOrgs = (memberships ?? []).filter(m => m.role === "owner" || m.role === "admin");
+  const accessChecks = await Promise.all((memberships ?? []).map(m =>
+    supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "performance_reviews" })));
+  const licensedOrgs = (memberships ?? []).filter((_, index) => accessChecks[index]?.data === true);
+  if (!licensedOrgs.length) notFound();
+  const cookieOrg = (await cookies()).get("codezero_organization")?.value;
+  const organizationId = licensedOrgs.find(m=>m.organization_id===requestedOrg)?.organization_id
+    ?? licensedOrgs.find(m=>m.organization_id===cookieOrg)?.organization_id
+    ?? licensedOrgs[0].organization_id;
+  const adminOrgs = licensedOrgs.filter(m => m.role === "owner" || m.role === "admin");
+  const { data: organizations } = await supabase.from("organizations").select("id,name")
+    .in("id", licensedOrgs.map(m=>m.organization_id));
+  const orgLabel = (id:string) => organizations?.find(o=>o.id===id)?.name ?? "Empresa";
   const { data: cycles } = await supabase
     .from("perf_review_cycles")
     .select("id, organization_id, name, starts_on, ends_on, state, includes_peers")
+    .eq("organization_id", organizationId)
     .order("ends_on", { ascending: false })
     .limit(20);
   const cycle = cycles?.find(c => c.id === selectedCycleId) ?? cycles?.find(c => c.state === "open") ?? cycles?.[0];
   const cycleActive = cycle?.state === "open";
 
-  const { data: myReviews } = await supabase
+  const { data: myReviews } = cycle ? await supabase
     .from("perf_reviews")
     .select("id, cycle_id, subject_id, kind, state")
-    .eq("reviewer_id", user.id);
+    .eq("reviewer_id", user.id).eq("cycle_id", cycle.id) : {data: []};
 
   // Equipo: RLS de organization_memberships ya limita a lo que el usuario puede gestionar
   const { data: team } = cycle
@@ -71,13 +84,19 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <section className={s.panel}>
           <h2>Administrar ciclos de evaluación</h2>
           <p className={s.muted}>Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.</p>
-          <CycleForm organizations={adminOrgs.map((m, index) => ({ id: m.organization_id, label: "Empresa " + (index + 1) }))} />
+          <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
           {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}
+      {licensedOrgs.length > 1 && (
+        <nav className={s.rowActions} aria-label="Seleccionar empresa">
+          {licensedOrgs.map(m => <Link key={m.organization_id} className={s.link}
+            href={"/desempeno?empresa=" + encodeURIComponent(m.organization_id)}>{orgLabel(m.organization_id)}</Link>)}
+        </nav>
+      )}
       {(cycles?.length ?? 0) > 1 && (
         <nav className={s.rowActions} aria-label="Elegir ciclo de evaluación">
-          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?ciclo=" + encodeURIComponent(c.id)}>{c.name}</Link>)}
+          {cycles?.map(c => <Link key={c.id} className={s.link} href={"/desempeno?empresa=" + encodeURIComponent(organizationId) + "&ciclo=" + encodeURIComponent(c.id)}>{c.name}</Link>)}
         </nav>
       )}
       {cycle && (
@@ -139,13 +158,15 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");
               return <li key={peer.user_id}><span className={s.name}>{peer.display_name ?? "Compañero"}</span>
                 {existing ? <Link className={s.link} href={"/desempeno/evaluacion/" + existing.id}>{existing.state === "submitted" ? "Ver evaluación enviada" : "Continuar evaluación"}</Link> :
-                  <StartReviewButton cycleId={cycle.id} subjectId={peer.user_id} kind="peer" />}
+                  cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={peer.user_id} kind="peer" /> :
+                  <span className={s.muted}>Ciclo cerrado</span>}
               </li>;
             })}
             {upwardId && <li><span className={s.name}>Retroalimentación ascendente a mi líder</span>
               {myReviews?.some(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report") ?
                 <Link className={s.link} href={"/desempeno/evaluacion/" + myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report")?.id}>Abrir evaluación</Link> :
-                <StartReviewButton cycleId={cycle.id} subjectId={upwardId} kind="direct_report" />}
+                cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={upwardId} kind="direct_report" /> :
+                <span className={s.muted}>Ciclo cerrado</span>}
             </li>}
           </ul>
         </section>

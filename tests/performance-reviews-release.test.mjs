@@ -55,6 +55,10 @@ test("only enterprise members get navigation, and owner manages cycles",()=>{
   assert.match(page,/role === "owner" \|\| m\.role === "admin"/);
   assert.match(page,/CycleForm/);
   assert.match(page,/CycleStatusButton/);
+  assert.match(page,/has_module_access/);
+  assert.match(page,/eq\("organization_id", organizationId\)/);
+  assert.match(source("app/layout.tsx"),/performanceActive=\{performanceActive\}/);
+  assert.match(source("app/desempeno/planes/\[userId\]/nuevo/page.tsx"),/permittedOrgs/);
   assert.match(page,/cycleActive/);
   assert.match(page,/kind="peer"/);
   assert.match(page,/perf_peer_candidates/);
