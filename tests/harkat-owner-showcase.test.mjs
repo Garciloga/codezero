@@ -50,7 +50,7 @@ test("owner route enforces role and does not query or write customer data",()=>{
 test("showcase is an ephemeral client simulation, with original client-demo component",()=>{
  const s=file("app/admin/crm/headhunting/demostracion/harkat-owner-showcase.tsx");
  for(const m of HARKAT_MODULES)assert.ok(s.includes('tab==="'+m.key+'"'),"Missing module "+m.key);
- assert.match(s,/ClientDemoEnterprise initialFocus="talent"/);
+ assert.match(s,/ClientDemoExperience focus="talent"/);
  assert.match(s,/useState\("cs"\)/);
  assert.match(s,/role="note"/);
  assert.match(s,/SIMULACIÓN/);
