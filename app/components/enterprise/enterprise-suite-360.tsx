@@ -162,6 +162,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
            <div><dt>Objetivo profesional</dt><dd>{selected.targetTitle??'Sin objetivo declarado'}</dd></div><div><dt>Competencias verificadas</dt><dd>{selected.skills===null?'—':validSkills(selected).length}</dd></div></dl>
          <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p>Sin evidencia revisada suficiente.</p>}</div>
          <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente completo <ArrowRight size={15}/></Link>
+           <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
            {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
          <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>
        </>:<p>Selecciona una persona con acceso autorizado. No se muestran expedientes de otros equipos.</p>}</div>
@@ -191,10 +192,10 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <p className={styles.notAvailable}>PRISMA compartido no está habilitado en este entorno.</p>}
        {prisma&&<Link href={prisma} prefetch={false}>Analítica del equipo <ArrowRight size={15}/></Link>}
        <p className={styles.disclaimer}>Solo se consultan intentos expresamente compartidos. No se calculan supuestas consecuencias de elecciones aún no realizadas.</p>
-     </div><div className={styles.panel}><h3>Recorridos individuales consentidos</h3>
-       <p>Selecciona un colaborador para ver sus intentos autorizados. La página de PRISMA vuelve a verificar el consentimiento.</p>
-       {capabilities.shared&&<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(p.id)}>{p.name} <ArrowRight size={14}/></Link>)}</div>}
-       {!capabilities.shared&&<p>Esta función no está habilitada.</p>}
+     </div><div className={styles.panel}><h3>Atlas individual de trazabilidad</h3>
+       <p>Combina metas, evidencias revisadas y decisiones que la persona haya compartido. Muestra vínculos documentados, no consecuencias laborales supuestas.</p>
+       {<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:p.id})}>{p.name} · Explorar atlas <Network size={14}/></Link>)}</div>}
+       {!openable.length&&<p>No hay expedientes visibles para tu rol.</p>}
      </div></div>
      <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p></div>
    </div>}
