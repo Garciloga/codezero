@@ -59,3 +59,11 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - Los tres formularios reutilizan rutas productivas; sólo aceptan retorno fijo a la Suite para evitar redirecciones externas. Las listas empresariales usan lecturas RLS o se restringen a registros propios y al alcance del gerente.
 - Migración aditiva para meeting_url, sin eliminar RLS ni ampliar grants. Primero QA, luego producción, después el despliegue de UI.
 - Pendiente: pruebas E2E con sesiones reales y verificación de habilitación de módulos en cada tenant.
+
+## Incremento · expediente integral 360 por persona (04/11/2026)
+- La ficha de persona existente incorpora un dossier read-only, 24 meses de revisiones humanas válidas, estado y fechas de planes, y únicamente las reuniones 1:1 y mentorías donde el viewer realmente participa.
+- Fuente de la cronología: `learning_evidence_history`, JWT/RLS, `organization_id` y `user_id`. Solo evidencia de manager/admin, sin errores críticos, con competencia y tipo válido. No promedia desempeño laboral ni inserta valores.
+- Los meses históricos se generan como eje temporal; cero visible significa ninguna revisión registrada dentro de una consulta completa. Si la fuente falla, muestra no disponible; si se alcanza el límite de paginación, parcial.
+- Permisos de reunión: participante manager/employee, igualdad explícita con el viewer y tenant. Mentoría: acuerdo mutuo activo y ambas IDs exactas; historial limitado a esos pair_id autorizados. Enlaces de reunión validados antes de renderizar.
+- PRISMA y grafo del Atlas siguen requiriendo RPC de consentimiento y permisos al abrir; nunca se copian contenidos privados al expediente.
+- Pendientes: PR #533 en borrador, QA autenticada por rol y tenant, pruebas de calendario externo, paridad visual final con demo.

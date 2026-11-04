@@ -156,7 +156,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      <div className={styles.infoStrip}><Sparkles size={18}/><p>Los indicadores proceden de la organización seleccionada. Las acciones se guardan en cada módulo de producción, no en este panel.</p></div>
    </div>}
    {sectionTitle==='personas'&&<div className={styles.stack}>
-     <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona visible para consultar su aprendizaje y abrir el expediente protegido.</p></div>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona autorizada para ver su expediente 360: 24 meses de evidencia formativa, planes, 1:1 y mentorías compartidas contigo.</p></div>
      <div className={styles.split}>
        <div className={styles.panel}><h3>Equipo visible</h3><div className={styles.peopleList}>
          {visible.length===0&&<p>Sin personas para los filtros seleccionados.</p>}
@@ -172,7 +172,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <dl className={styles.facts}><div><dt>Formación</dt><dd>{value(selected.percent,'%')}</dd></div><div><dt>Ruta</dt><dd>{selected.learningRoute??'Sin ruta configurada'}</dd></div>
            <div><dt>Objetivo profesional</dt><dd>{selected.targetTitle??'Sin objetivo declarado'}</dd></div><div><dt>Competencias verificadas</dt><dd>{selected.skills===null?'—':validSkills(selected).length}</dd></div></dl>
          <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p>Sin evidencia revisada suficiente.</p>}</div>
-         <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente completo <ArrowRight size={15}/></Link>
+         <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente integral 360 <ArrowRight size={15}/></Link>
            <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
            {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
          <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>

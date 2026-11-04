@@ -13,6 +13,8 @@ import DraftCourseAssignment from '../../../../components/enterprise/draft-cours
 import DraftDecisionReview from '../../../../components/enterprise/draft-decision-review';
 import DraftUnitReview,{type DraftUnitForReview} from '../../../../components/enterprise/draft-unit-review';
 import {createAdminSupabase} from '../../../../../lib/admin';
+import EnterprisePersonDossier from '../../../../components/enterprise/enterprise-person-dossier';
+import {loadEnterprisePersonDossier} from '../../../../../lib/enterprise-person-dossier-server';
 import {draftCoursesActive} from '../../../../../lib/draft-course-assignment-policy';
 export default async function PersonPage({
   params,
@@ -64,13 +66,16 @@ export default async function PersonPage({
     const guide=guideRows?.data?.find(x=>x.unit_id===unitId&&x.course_key===row.course_key&&x.version===row.version)?.instructor??null;
     return [{assignment_id:assignmentId,course_key:row.course_key,unit_id:unitId,level_number:row.level_number,position:row.position,title:row.title,practices:row.practices,answers,guide}];
   });
+  const dossier=await loadEnterprisePersonDossier(d,organizationId,userId,new Date().toISOString()).catch(()=>null);
   const training=roleTrainingEnabled()?await trainingPerson(userId,organizationId):null;
   const reinforcement=training?await d.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',organizationId).eq('user_id',userId).eq('activity_type','route_unit'):null;
   return (
     <LocalizedContent>
       <main className="wrap">
-        <h1>Ficha de aprendizaje</h1>
+        <h1>Expediente empresarial 360</h1>
+        <p>Aprendizaje, competencias, desarrollo y registros privados disponibles para tu rol. Ninguna revisión académica equivale a desempeño laboral.</p>
         <PersonCard org={organizationId} person={person} />
+        <EnterprisePersonDossier data={dossier} org={organizationId} memberId={userId}/>
         {preview&&<DraftCourseAssignment org={organizationId} target={userId} teams={availableTeams?.data??[]}/>}
         {preview&&Boolean(pendingDraftDecisions?.data?.length)&&<DraftDecisionReview decisions={draftReviewRows}/>}
         {preview&&unitReviews.length>0&&<DraftUnitReview units={unitReviews}/>} 
