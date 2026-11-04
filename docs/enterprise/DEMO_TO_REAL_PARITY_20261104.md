@@ -74,3 +74,14 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - La revisión de pares/direct reports no se lee por expediente; el procedimiento de aggregate 360° conserva umbral de 2. Nunca usar las revisiones académicas para calcular resultados laborales.
 - Esta integración no trae el PR #533 a producción: requiere primero su liberación con cuatro migraciones y pruebas E2E autenticadas, según la propia política de rollout. Mientras `GARCILOGA_PERFORMANCE_REVIEWS` esté apagado en producción, no cambia el comportamiento visible.
 - QA: revisar actor owner/manager/learner, sujeto de otra empresa, salida, datos parciales y RLS efectivo. Sin E2E autenticada verificada no declarar "listo para clientes".
+
+
+## Incremento · Centro de Misiones Reales en Suite 360 (04/11/2026)
+- Nueva pestaña «Misiones reales» y enlace desde el hub de Team Leader; solo para owner/admin/manager/supervisor, usando la autorización ya existente de la organización.
+- Cinco etapas de un mismo recorrido: diagnosticar, conocer una persona del alcance, inspeccionar árbol compartido y atlas, ejecutar cursos/1:1/mentorías/planes con los formularios de producción y verificar el histórico de evidencias.
+- El inspector usa exclusivamente la proyección OrganizationCommand y expone expedientes únicamente cuando CommandPerson.href fue autorizado en el servidor. El filtro por equipo no amplía permisos.
+- Los formularios son exactamente los componentes operativos existentes, que llaman rutas persistentes y verifican servidor; los resultados vuelven a «Acciones reales» para mostrar confirmación. Sin API nueva, credenciales privilegiadas ni inventar estados de operación.
+- Las decisiones PRISMA se abren solo si la funcionalidad está habilitada y vuelven a comprobar consentimiento del intento; no se generan elecciones ni consecuencias ficticias.
+- El histórico agregado reutiliza exclusivamente EvidenceTimeline y su mínimo de cinco expedientes; si la cohorte es pequeña o no está disponible no se muestran los datos.
+- Nuevos tests de privacidad, autenticación, navegación, datos reales, acciones y estilos responsive integrados al prebuild de Vercel.
+- Alcance pendiente de paridad completa: representación del árbol operativo por cada posición, selección y persistencia de decisiones en contexto empresarial, flujo visual equivalente para todos los roles, E2E autenticada y comparación de UI real/demo.
