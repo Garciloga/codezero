@@ -9,7 +9,9 @@ import {CRM_VIEWS,CRM_VIEW_LABELS,CRM_SEGMENTS,CRM_SEGMENT_LABELS,parseCrmView,c
 import {ALERT_LABELS,type AlertKind} from '../../../lib/retention-alerts';
 import LocalizedContent from '../../components/localization/server';
 import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/operations/workspace';
+import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
 import './crm-premium.css';
+import './crm-owner-premium.css';
 
 export const dynamic='force-dynamic';
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
@@ -58,7 +60,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const subOf=(org:string)=>(subs??[]).find(s=>s.organization_id===org);
  const stagePill=(s:string)=><span className={'crm-pill crm-stage-'+s}>{CRM_STAGE_LABELS[s as keyof typeof CRM_STAGE_LABELS]??s}</span>;
 
- return <LocalizedContent><main className="wrap crm-x">
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
    <div><span className="crm-eyebrow">{isOwner?'Privado · Propietario':'Privado · Administración autorizada'}</span>
     <h1>CRM comercial</h1>
@@ -73,31 +75,44 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   <nav className="crm-tabs" aria-label="Vistas del CRM">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
 
   {view==='resumen'&&<>
-   {isOwner&&<section className="crm-card">
-    <h2>Garciloga Talent · Headhunting empresarial</h2>
-    {talentCases==null?<p>La integración de Talent aún no está disponible en este entorno.</p>:
-     talentCases.length>500?<p>Más de 500 expedientes, abre la cartera para obtener cifras completas.</p>:
-     <p><strong>{talentCases.filter(x=>['approved','in_progress','shortlist_ready'].includes(x.status)).length}</strong> servicios activos ·
-      <strong> {talentCases.filter(x=>x.status==='requested').length}</strong> por cotizar ·
-      <strong> {talentCases.filter(x=>x.status==='completed').length}</strong> concluidos.</p>}
-    <p><Link href="/admin/crm/talent/operaciones">Ver solicitudes, embudo, ofertas, garantías y facturación por hitos</Link></p>
-    <p className="crm-muted">La cotización es una previsión, no dinero recibido. Los ingresos confirmados figuran en Finanzas cuando Stripe los concilia.</p>
+   {isOwner&&<section className="crm-card crm-talent-banner" aria-label="Garciloga Talent · Headhunting empresarial">
+    <div className="crm-talent-icon" aria-hidden="true"><UsersRound size={29} strokeWidth={1.9}/></div>
+    <div className="crm-talent-copy">
+     <h2>Garciloga Talent · Headhunting empresarial</h2>
+     <p>Servicios de búsqueda, evaluación y presentación privada de talento especializado.</p>
+     {talentCases==null?<p>La integración de Talent aún no está disponible en este entorno.</p>:
+      talentCases.length>500?<p>Más de 500 expedientes, abre la cartera para obtener cifras completas.</p>:
+      <p className="crm-talent-stats"><strong>{talentCases.filter(x=>['approved','in_progress','shortlist_ready'].includes(x.status)).length}</strong> servicios activos ·
+       <strong> {talentCases.filter(x=>x.status==='requested').length}</strong> por cotizar ·
+       <strong> {talentCases.filter(x=>x.status==='completed').length}</strong> concluidos.</p>}
+    </div>
+    <nav className="crm-talent-actions" aria-label="Operaciones de Garciloga Talent">
+     <Link prefetch={false} href="/admin/crm/talent"><ClipboardList size={17} aria-hidden="true"/>Solicitudes</Link>
+     <Link prefetch={false} href="/admin/crm/talent/operaciones"><Funnel size={17} aria-hidden="true"/>Embudo</Link>
+     <Link prefetch={false} href="/admin/crm/talent/operaciones"><Tag size={17} aria-hidden="true"/>Ofertas</Link>
+     <Link prefetch={false} href="/admin/crm/talent/operaciones"><ShieldCheck size={17} aria-hidden="true"/>Garantías</Link>
+     <Link prefetch={false} href="/admin/crm/talent/operaciones"><ReceiptText size={17} aria-hidden="true"/>Facturación</Link>
+    </nav>
+    <p className="crm-talent-note">Las cotizaciones son previsiones, no cobros. Los ingresos confirmados se registran en Finanzas cuando Stripe los concilia.</p>
    </section>}
 
    <section className="crm-kpis" aria-label="Indicadores comerciales">
-    <article className="crm-kpi"><span>Pronóstico ponderado</span><b>{formatMxn(pipeline.weightedCents)}</b><small>Estimación mensual, no ingreso</small></article>
-    <article className="crm-kpi"><span>Ventas cerradas este mes</span><b>{formatMxn(pipeline.wonThisMonthCents)}</b><small>Valor esperado registrado</small></article>
-    <article className="crm-kpi"><span>Tasa de cierre</span><b>{pipeline.winRate==null?'—':Math.round(pipeline.winRate*100)+' %'}</b><small>{pipeline.byStage.won.count} ganadas · {pipeline.byStage.lost.count} perdidas</small></article>
-    <article className={'crm-kpi'+(pipeline.overdue?' warn':'')}><span>Seguimientos vencidos</span><b>{pipeline.overdue}</b><small>{tasks.length} tareas abiertas</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Target size={20} aria-hidden="true"/></span><span>Pronóstico ponderado</span></div><b>{formatMxn(pipeline.weightedCents)}</b><small>Estimación mensual, no ingreso</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><CircleDollarSign size={20} aria-hidden="true"/></span><span>Ventas cerradas este mes</span></div><b>{formatMxn(pipeline.wonThisMonthCents)}</b><small>Valor esperado registrado</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Percent size={20} aria-hidden="true"/></span><span>Tasa de cierre</span></div><b>{pipeline.winRate==null?'—':Math.round(pipeline.winRate*100)+' %'}</b><small>{pipeline.byStage.won.count} ganadas · {pipeline.byStage.lost.count} perdidas</small></article>
+    <article className={'crm-kpi'+(pipeline.overdue?' warn':'')}><div className="crm-kpi-header"><span className="crm-kpi-icon"><CalendarClock size={20} aria-hidden="true"/></span><span>Seguimientos vencidos</span></div><b>{pipeline.overdue}</b><small>{tasks.length} tareas abiertas</small></article>
    </section>
-   <section className="crm-kpis" aria-label="Cartera">
-    {CRM_SEGMENTS.map(s=><Link prefetch={false} key={s} className="crm-kpi link" href={href({view:'cuentas',segment:s})}><span>{CRM_SEGMENT_LABELS[s]}</span><b>{segCount[s]}</b><small>Ver listado</small></Link>)}
+   <section className="crm-kpis" aria-label="Cartera comercial">
+    {CRM_SEGMENTS.map(s=>{
+     const SegmentIcon=s==='prospectos'?UsersRound:s==='oportunidades'?TrendingUp:s==='clientes'?BriefcaseBusiness:CircleX;
+     return <Link prefetch={false} key={s} className="crm-kpi link" data-segment={s} href={href({view:'cuentas',segment:s})}><div className="crm-kpi-header"><span className="crm-kpi-icon"><SegmentIcon size={20} aria-hidden="true"/></span><span>{CRM_SEGMENT_LABELS[s]}</span></div><b>{segCount[s]}</b><small className="crm-kpi-arrow">Ver listado <ArrowUpRight size={15} aria-hidden="true"/></small></Link>;
+    })}
    </section>
    <div className="crm-cols">
-    <section className="crm-card"><h2>Embudo activo</h2>
+    <section className="crm-card"><div className="crm-section-title"><Funnel size={24} aria-hidden="true"/><h2>Embudo activo</h2></div>
      <ul className="crm-bars">{activeOpen.map(s=><li key={s}><span>{CRM_STAGE_LABELS[s]}</span><i style={{width:Math.round(pipeline.byStage[s].count/maxStage*100)+'%'}}/><b>{pipeline.byStage[s].count}</b><small>{formatMxn(pipeline.byStage[s].cents)}</small></li>)}</ul>
      <p><Link prefetch={false} href="/admin/crm?view=pipeline">Abrir pipeline</Link></p></section>
-    <section className="crm-card"><h2>Servicios y renovaciones</h2>
+    <section className="crm-card"><div className="crm-section-title"><CalendarDays size={24} aria-hidden="true"/><h2>Servicios y renovaciones</h2></div>
      {contracts==null?<p className="crm-muted">Contratos no disponibles en este entorno.</p>:<dl className="crm-dl">
       <div><dt>Contratos vigentes</dt><dd>{health.activeContracts}</dd></div><div><dt>Asientos contratados</dt><dd>{health.contractedSeats}</dd></div>
       <div><dt>Renuevan en 60 días</dt><dd>{health.renewals.length}</dd></div><div><dt>Vencidos sin renovar</dt><dd>{health.expired.length}</dd></div>
