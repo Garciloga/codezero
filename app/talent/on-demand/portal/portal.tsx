@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
+import EvaluationPanel from './evaluation-panel';
 import publishedPositions from '../../../../lib/position-curricula/published.json';
 
 type Account={id:string;company_name:string;contact_name:string;contact_email:string};
@@ -161,6 +162,8 @@ export default function Portal(){
           <button type="button" className={styles.secondary} disabled={busy}
            onClick={()=>void openTestCheckout(item.id)}>Revisar y pagar en Stripe Test</button>}
         </div>}
+       {item.service==='talent_per_use'&&quote?.state==='accepted'&&
+        <EvaluationPanel requestId={item.id} paid={data.payments.some(p=>p.request_id===item.id&&p.status==='paid')}/>}
        {profiles.length>0&&<div className={styles.section}><h3>Perfiles autorizados ({profiles.length})</h3>
         {profiles.map(p=><div className={styles.profile} key={p.id}>
          <div className={styles.meta}><strong>{p.display_code}</strong><span className={styles.tag}>{p.match_score===null?'Evaluación pendiente':p.match_score+'% de ajuste ponderado'}</span></div>
