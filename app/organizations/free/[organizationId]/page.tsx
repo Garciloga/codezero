@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {workspaceUser} from '../../../../lib/workspace-server';
 import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../lib/free-organization-server';
 import CopyInvitation from '../../../components/copy-invitation';
 import LocalizedContent from '../../../components/localization/server';
@@ -22,11 +23,17 @@ const messages:Record<string,string>={
  FAILED:'No se pudo guardar el cambio. Comprueba los datos e inténtalo de nuevo.'
 };
 export default async function FreeOrganizationDetail({params,searchParams}:{
- params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string}>}){
+ params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string;upgrade?:string}>}){
  const {organizationId}=await params;
  const data=await freeOrganizationForCurrentUser(organizationId);
- if(!data)notFound();
- const result=(await searchParams).result;
+ if(!data){
+  const session=await workspaceUser();
+  if(session){const r=await session.supabase.from('organization_memberships').select('user_id')
+    .eq('organization_id',organizationId).eq('user_id',session.user.id).eq('active',true).maybeSingle();
+   if(r.data)redirect('/teams/'+organizationId);}
+  notFound();
+ }
+ const query=await searchParams,result=query.result;
  const {organization,own,members,invitations,isOwner,occupied,remaining}=data;
  const hidden=(action:string)=><><input type="hidden" name="action" value={action}/>
   <input type="hidden" name="organization_id" value={organization.id}/></>;
@@ -38,6 +45,12 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
     {' '}El plan es gratuito y no habilita módulos empresariales premium.</p>
   </header>
   {result&&<p role="status" className="card">{messages[result]??messages.FAILED}</p>}
+  {query.upgrade==='processing'&&<p role="status" className="card">Stripe recibió tu solicitud. La organización seguirá gratuita hasta que se confirme el pago y la migración. Actualiza esta página para verificar su estado; no vuelvas a contratar mientras se procesa.</p>}
+  {query.upgrade==='cancelled'&&<p role="status" className="card">Regresaste sin completar el pago. La organización se mantiene gratuita; si había una sesión abierta, su reserva vence al expirar el checkout.</p>}
+  {isOwner&&<section className="card"><h2>Da el siguiente paso con tu empresa</h2>
+   <p>Conserva a tu equipo y activa el plan empresarial al confirmarse el pago. Selecciona Starter o Pro, y después contrata los módulos disponibles que necesites.</p>
+   <Link className="btn" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>
+  </section>}
   <section className="card"><h2>Cupo gratuito</h2>
    <p><strong>{occupied} de {FREE_EMPLOYEE_LIMIT} lugares</strong> para empleados utilizados o reservados por invitaciones pendientes. El responsable no cuenta dentro de esos cinco.</p>
    <p>Disponibles: <strong>{remaining}</strong>. Las invitaciones expiran en siete días y puedes revocarlas.</p>
