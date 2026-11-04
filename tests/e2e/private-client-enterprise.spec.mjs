@@ -18,7 +18,7 @@ test("84-node causal network branches, shows delayed links and navigates between
   await page.goto(signedLink);
   const tabs=page.getByRole("navigation",{name:"Áreas de la demostración empresarial"});
   await tabs.getByRole("button",{name:"Decisiones"}).click();
-  await expect(page.getByRole("heading",{name:/84 decisiones conectadas/})).toBeVisible();
+  await expect(page.getByRole("heading",{name:/84 situaciones y decisiones entrelazadas/})).toBeVisible();
   await expect(page.getByText(/357 relaciones/)).toBeVisible();
   await page.getByRole("button",{name:"Efectos diferidos"}).click();
   await page.getByRole("button",{name:"Red completa"}).click();
