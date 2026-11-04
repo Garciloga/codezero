@@ -71,6 +71,7 @@ import './presence.css';
 import './announcements.css';
 import './workspace-public-surface.css';
 import './suite-navigation-20261103.css';
+import './garciloga-step1-experience-20261103.css';
 import AnnouncementBanners from './components/announcement-banners';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';

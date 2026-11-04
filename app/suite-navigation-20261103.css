@@ -136,7 +136,7 @@ html[data-design="vivo"] .public-site .suite-mega-links a:is(:hover,:focus-visib
 /* Private shell: one subtle explorer underneath permissioned modules. */
 html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore {
   margin:10px 0 0;min-width:0;
-  border-top:1px solid color-mix(in srgb,#ffffff 17%,transparent);
+  border-top:1px solid color-mix(in srgb,var(--vivo-sidebar-text,#fff) 17%,transparent);
   padding-top:10px;
 }
 html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore > summary {
@@ -169,7 +169,7 @@ html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a {
 }
 html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a:hover,
 html[data-design="vivo"] .vivo-sidebar .vivo-suite-explore-links a:focus-visible {
-  background:var(--vivo-sidebar-card);color:white;
+  background:var(--vivo-sidebar-card);color:var(--vivo-sidebar-text,#fff);
 }
 @media (min-width:901px) {
   html[data-design="vivo"] .vivo-shell[data-menu-density="compact"] .vivo-suite-explore > summary {

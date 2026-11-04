@@ -22,9 +22,10 @@
     transition: background-color .24s ease, box-shadow .24s ease !important;
   }
   html[data-design="vivo"] .vivo-shell[data-mobile-compact="true"] > .vivo-sidebar {
-    /* Deeper tint than desktop: white Garciloga logo and icons remain readable
-       even while scrolling over bright cards and high-contrast chart panels. */
-    background: color-mix(in srgb, var(--vivo-sidebar, #073a2d) 68%, transparent) !important;
+    /* Keep 94% of the configured sidebar colour. The former 68% translucent
+       panel blended with bright cards and made text/icons hard to read;
+       the token also respects custom light or dark sidebars. */
+    background: color-mix(in srgb, var(--vivo-sidebar, #073a2d) 94%, transparent) !important;
     background-image: none !important;
     box-shadow: 0 8px 24px -19px rgba(0, 0, 0, .58);
     -webkit-backdrop-filter: blur(18px) saturate(130%);
