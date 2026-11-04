@@ -6,7 +6,7 @@ type Case={id:string;account_id:string;scorecard:Criterion[];position_title:stri
 type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
 type Quote={id:string;request_id:string;model:string;state:string;percentage:number|null;amount_cents:number|null};
 type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
-type Placement={id:string;request_id:string;invoice_status:string;effective_start:string};
+type Placement={id:string;request_id:string;invoice_status:string;effective_start:string;salary_monthly_cents:number|null;fee_net_cents:number|null;fee_percentage:number|null;fee_currency:string|null};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
 type NetworkCandidate={id:string;name:string;skills:string[]};
 type Invitation={id:string;request_id:string;candidate_id:string;status:string;invite_expires_at:string;consent_expires_at:string|null};
@@ -87,7 +87,7 @@ export default function AdminTalentOnDemand(){
  }
  function hire(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
-  void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),hireEvidence:String(f.get('hireEvidence')||''),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
+  void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),monthlyGross:String(f.get('monthlyGross')||''),hireEvidence:String(f.get('hireEvidence')||''),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
  }
  return <main className={styles.page} aria-busy={busy||loading}>
   <header className={styles.header}><p className={styles.eyebrow}>ADMINISTRACIÓN · GARCILOGA TALENT</p><h1>Operación On Demand</h1>
@@ -203,10 +203,11 @@ export default function AdminTalentOnDemand(){
         <a href={e.meeting_url} rel="noopener noreferrer" target="_blank">Abrir enlace</a>
        </p>)}
       </div>}
-      {candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
+      {item.service==='headhunting_success'&&candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
         <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
         <label>Fecha efectiva de incorporación<input name="startDate" type="date" required/></label>
+        <label>Salario mensual bruto acordado en MXN<input name="monthlyGross" type="number" min="1" step="0.01" required placeholder="40000.00"/></label>
         <label className={styles.fullLabel}>Referencia de evidencia de contratación (oferta aceptada, confirmación del cliente y fecha efectiva)
         <textarea name="hireEvidence" minLength={20} maxLength={1500} rows={3} required/>
        </label>
@@ -214,7 +215,12 @@ export default function AdminTalentOnDemand(){
         <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
        </form></details>}
      </>}
-     {placement&&<p className={styles.ok}>Contratación verificada · Facturación: {placement.invoice_status}. Pendiente de emisión y conciliación en Stripe/Harkat.</p>}
+     {placement&&<div className={styles.profile}>
+       <p className={styles.ok}>Contratación verificada · Facturación: {placement.invoice_status}. Pendiente de emisión y conciliación en Stripe/Harkat.</p>
+       {placement.fee_net_cents!=null&&<p><strong>Honorarios por contratación:</strong> {
+        new Intl.NumberFormat('es-MX',{style:'currency',currency:placement.fee_currency??'MXN'}).format(placement.fee_net_cents/100)
+       } antes de impuestos · {placement.fee_percentage}% del salario bruto anual acordado.</p>}
+      </div>}
     </article>;
    })}
   </>}
