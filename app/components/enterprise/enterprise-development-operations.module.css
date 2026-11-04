@@ -1,0 +1,19 @@
+.root{display:grid;gap:15px;min-width:0;color:var(--text)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{min-width:0;display:grid;align-content:start;gap:13px;border:1px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:17px;padding:clamp(12px,2vw,19px);background:var(--surface,#fff)}
+.card h3,.card p{margin:0}.card h3{font-size:1.12rem}.card p{font-size:.84rem;line-height:1.5;color:var(--text)}
+.card form{display:grid;gap:10px;min-width:0}
+.card label{display:grid;gap:6px;font-size:.85rem;font-weight:700}
+.card :is(input,select,textarea){width:100%;min-width:0;padding:9px 11px;border:1px solid color-mix(in srgb,var(--text) 24%,transparent);border-radius:10px;background:var(--surface,#fff);color:var(--text);font:inherit;min-height:43px}
+.card textarea{min-height:80px}
+.card button{padding:10px 12px;border:0;border-radius:10px;background:var(--accent,#278f73);color:var(--on-accent,#fff);font:inherit;font-weight:750;cursor:pointer;min-height:44px}
+.card button:disabled{opacity:.5;cursor:default}
+.card a{color:var(--text);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.card li{padding:11px;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:10px;display:grid;gap:5px;font-size:.83rem}
+.card li small{opacity:.72}
+.notice{border:1px solid var(--accent,#278f73);border-radius:11px;padding:12px;background:color-mix(in srgb,var(--accent,#278f73) 10%,var(--surface,#fff))}
+.muted{opacity:.76;font-size:.8rem!important}
+.root :focus-visible{outline:3px solid var(--accent,#278f73);outline-offset:3px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.grid{grid-template-columns:1fr}}
