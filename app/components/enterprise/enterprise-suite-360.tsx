@@ -7,6 +7,7 @@ import {Activity,ArrowRight,BookOpenCheck,BriefcaseBusiness,Building2,CalendarDa
 import {commandSummary,type OrganizationCommand,type CommandPerson} from '../../../lib/organization-command';
 import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence';
 import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
+import EnterpriseWeightedScorecard from './enterprise-weighted-scorecard';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
 
@@ -185,6 +186,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        </table>{openable.length===0&&<p>Sin expedientes autorizados que mostrar.</p>}</div>
        <p className={styles.disclaimer}>No se asigna nivel cero a personas sin evidencias. Las comparaciones son educativas y no determinan promoción, despido ni contratación.</p>
      </div>
+     <EnterpriseWeightedScorecard value={evidenceTimeline.weighted} group={team} month={month} onMonthChange={setMonth}/>
      <div className={styles.split}><div className={styles.panel}><h3>Brechas sustentadas</h3>
        {intelligence.status!=='ready'||errors?<p>Esta fuente no está disponible; no se calculan brechas.</p>:<><p>{intelligence.development.length} registros de oportunidad formativa entre los perfiles de la vista autorizada.</p>
          <Link href={companyRoot+'/insights'} prefetch={false}>Revisar recomendaciones completas <ArrowRight size={15}/></Link></>}
@@ -264,6 +266,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <p className={styles.disclaimer}>Fuente: learning_evidence_history · revisiones de manager/admin sin errores críticos. Cifras agrupadas del alcance autorizado; no representan intentos de PRISMA no compartidos.</p>
        </div>
       </>}
+     <EnterpriseWeightedScorecard value={evidenceTimeline.weighted} group={team} month={month} onMonthChange={setMonth}/>
      <div className={styles.panel}><label className={styles.monthPicker}>Periodo seleccionado <input type="month" value={month} min={months[0]?.id??'2020-01'} max={currentMonth} onChange={e=>setMonth(e.target.value)}/></label>
        <div className={styles.actionRow}><Link href={companyRoot+'/monthly?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Informe mensual de evidencias <ArrowRight size={15}/></Link>
        <Link href={companyRoot+'/insights?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Acciones basadas en el periodo <ArrowRight size={15}/></Link></div>
