@@ -172,7 +172,7 @@ export async function POST(request:Request){
   if(!visible.some(p=>p.id===body.profileId))return respond({code:'CONSENT_REQUIRED_OR_WITHDRAWN'},409);
   const proof=clean(body.hireEvidence,1500);
   const gross=typeof body.monthlyGross==='string'?body.monthlyGross:'';
-  if(body.hireVerified!==true||proof.length<20||!/^[0-9]{1,8}(?:\\.[0-9]{1,2})?$/.test(gross))
+  if(body.hireVerified!==true||proof.length<20||!/^[0-9]{1,8}(?:\.[0-9]{1,2})?$/.test(gross))
    return respond({code:'HIRE_DOCUMENTATION_REQUIRED'},400);
   const salaryMonthlyCents=Math.round(Number(gross)*100);
   if(salaryMonthlyCents<100||salaryMonthlyCents>5000000000||
