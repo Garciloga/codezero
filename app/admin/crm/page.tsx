@@ -14,6 +14,7 @@ import './crm-premium.css';
 import './crm-owner-premium.css';
 
 export const dynamic='force-dynamic';
+export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
 type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string};
