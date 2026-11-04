@@ -4,7 +4,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
-import type {Meeting} from '../../../../lib/growth-suite/one-on-one-model';
+import {meetingProviderLabel,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import styles from '../../../suite-desarrollo/suite.module.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'One-on-One · reuniones | Garciloga',robots:{index:false,follow:false}};
@@ -17,7 +17,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  if(!own.data||own.error)notFound();
  const [direct,history]=await Promise.all([
   a.from('organization_memberships').select('user_id,display_name').eq('organization_id',org).eq('reports_to',me).eq('active',true).limit(100),
-  s.supabase.from('suite_one_on_ones').select('id,organization_id,employee_id,manager_id,created_by,starts_at,status,agenda,agreements,revision,created_at,updated_at')
+  s.supabase.from('suite_one_on_ones').select('id,organization_id,employee_id,manager_id,created_by,starts_at,status,agenda,agreements,meeting_url,revision,created_at,updated_at')
    .eq('organization_id',org).order('starts_at',{ascending:false}).limit(100)
  ]);
  if(history.error||direct.error)throw Error('ONE_ON_ONES_UNAVAILABLE');
@@ -38,6 +38,8 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <label>Persona<select name="other_id" required>{unique.map(x=><option key={x.user_id} value={x.user_id}>{x.display_name}</option>)}</select></label>
   <label>Fecha y hora (UTC)<input name="starts_at" type="datetime-local" required/></label>
   <label>Objetivos de la conversación<textarea name="agenda" minLength={10} maxLength={2000} rows={3} required/></label>
+  <label>Enlace de videollamada (opcional)<input name="meeting_url" type="url" inputMode="url" maxLength={3000} placeholder="https://meet.google.com/... o enlace de Teams / Zoom"/></label>
+  <p className={styles.muted}>Compatible con Google Meet, Microsoft Teams, Zoom, Webex, Jitsi y otros enlaces HTTPS públicos. No genera ni reserva videollamadas automáticamente.</p>
   <button className={styles.primary}>Enviar invitación para confirmar</button>
  </form>}</section>
  <section className={styles.panel}><h2>Mis conversaciones</h2>
@@ -45,6 +47,12 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
   <strong>Con {names.get(m.employee_id===me?m.manager_id:m.employee_id)??'colaborador/a'} · {m.status}</strong>
   <small>{m.starts_at.slice(0,16).replace('T',' ')} UTC · Revisión {m.revision}</small>
   <p>{m.agenda}</p>{m.agreements&&<p><strong>Acuerdos:</strong> {m.agreements}</p>}
+  {m.meeting_url&&<p><a href={m.meeting_url} target="_blank" rel="noopener noreferrer nofollow">Entrar a {meetingProviderLabel(m.meeting_url)}</a></p>}
+  {['proposed','accepted'].includes(m.status)&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>
+   {field(m)}<label>Enlace de la reunión (Google Meet, Teams, Zoom u otro HTTPS)
+    <input type="url" name="meeting_url" defaultValue={m.meeting_url} maxLength={3000} placeholder="https://..." />
+   </label><button className={styles.primary} name="action" value="set_link">Guardar o actualizar enlace</button>
+  </form>}
   {m.status==='proposed'&&m.created_by!==me&&<form method="post" action="/api/teams/one-on-ones">{field(m)}<button className={styles.primary} name="action" value="accept">Confirmar reunión</button></form>}
   {m.status==='accepted'&&m.manager_id===me&&<form method="post" action="/api/teams/one-on-ones" className={styles.form}>{field(m)}
    <label>Acuerdos y responsables<textarea name="agreements" defaultValue={m.agreements} required minLength={10} maxLength={4000} rows={3}/></label>

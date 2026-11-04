@@ -10,13 +10,15 @@ import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
 import EnterpriseWeightedScorecard from './enterprise-weighted-scorecard';
 import EnterpriseCourseOperations from './enterprise-course-operations';
 import type {EnterpriseCoursePanel} from '../../../lib/enterprise-course-operations';
+import type {DevelopmentPanel} from '../../../lib/enterprise-development-operations';
+import EnterpriseDevelopmentOperations from './enterprise-development-operations';
 type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
 
 export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
-type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null;quickCourses?:EnterpriseCoursePanel|null;coursesEnabled?:boolean;operationNotice?:{kind:'assigned';count:number}|{kind:'error'}|null};
+type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null;quickCourses?:EnterpriseCoursePanel|null;coursesEnabled?:boolean;operationNotice?:{kind:'assigned';count:number}|{kind:'error'}|null;development?:DevelopmentPanel|null;developmentNotice?:{op:'meeting'|'mentor'|'plan';ok:boolean}|null};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
 const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loading:()=> <p role="status">Conectando registros y evidencias de esta organización…</p>});
 const SharedTeamDecisionMap=dynamic(()=>import('../prisma-team-decision-map/team-decision-map'),{loading:()=> <p role="status">Abriendo decisiones realmente compartidas…</p>});
@@ -57,7 +59,7 @@ function learningMatrix(people:CommandPerson[]){
  });
  return {total:eligible.length,counts:[2,1,0].map(y=>[0,1,2].map(x=>eligible.filter(p=>p.x===x&&p.y===y).length))};
 }
-export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline,initialSection='resumen',sharedDecision=null,quickCourses=null,coursesEnabled=false,operationNotice=null}:Props){
+export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline,initialSection='resumen',sharedDecision=null,quickCourses=null,coursesEnabled=false,operationNotice=null,development=null,developmentNotice=null}:Props){
  const [section,setSection]=useState<Section>(initialSection);
  const [team,setTeam]=useState('');
  const [query,setQuery]=useState('');
@@ -298,6 +300,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
    </div>}
    {sectionTitle==='operacion'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>EJECUCIÓN CON PERSISTENCIA</span><h2>Convierte el análisis en operaciones reales</h2><p>A diferencia de la demo, cada proceso abre su módulo de producción, sujeto a los permisos y guardado correspondiente.</p></div>
+     <EnterpriseDevelopmentOperations org={data.organizationId} data={development} growth={capabilities.growth} notice={developmentNotice}/>
      <EnterpriseCourseOperations org={data.organizationId} data={quickCourses} enabled={coursesEnabled} notice={operationNotice} prefillId={personId??''}/>
      <div className={styles.grid3}>{actions.map(({label,detail,href,Icon})=><article className={styles.actionCard} key={label}><div className={styles.cardIcon}><Icon size={20}/></div>
        <h3>{label}</h3><p>{detail}</p>{href?<Link href={href} prefetch={false}>Abrir operación <ArrowRight size={15}/></Link>:
@@ -320,6 +323,6 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        <article className={styles.actionCard}><Network size={20}/><h3>Analítica de PRISMA</h3><p>Análisis por organización con grupos protegidos.</p>{capabilities.business&&prisma?<Link href={'/analytics/prisma/empresa?empresa='+org} prefetch={false}>Abrir vista ejecutiva <ArrowRight size={15}/></Link>:<span className={styles.notAvailable}>No habilitado</span>}</article>
      </div>
    </div>}
-   <footer className={styles.footer}><CheckCircle2 size={16}/><span>Las asignaciones enviadas desde esta suite se guardan en el módulo de cursos, que vuelve a validar sesión, organización, destinatarios y permisos en el servidor.</span></footer>
+   <footer className={styles.footer}><CheckCircle2 size={16}/><span>Las asignaciones, reuniones, mentorías y planes utilizan los módulos reales que vuelven a validar sesión, organización, destinatarios, consentimiento y permisos en el servidor.</span></footer>
  </div>;
 }

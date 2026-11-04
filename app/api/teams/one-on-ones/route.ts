@@ -2,7 +2,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
-import {nextOneOnOneAction,oneOnOneDate,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
+import {nextOneOnOneAction,oneOnOneDate,parseMeetingUrl,type Meeting} from '../../../../lib/growth-suite/one-on-one-model';
 import {boundedForm} from '../../../../lib/bounded-form';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 export async function POST(req:Request){
@@ -12,7 +12,10 @@ export async function POST(req:Request){
  const limit=await consumeRateLimit('one-on-ones:'+s.user.id,25,600);if(!limit.allowed)return new Response(null,{status:429});
  const f=await boundedForm(req,16000).catch(()=>null);if(!f)return new Response(null,{status:400});
  const org=String(f.get('organization_id')??'');if(!isUuid(org))return new Response(null,{status:400});
- const url=new URL('/teams/'+org+'/one-on-ones',req.url);
+ const fromSuite=f.get('return_to')==='suite360';
+ const url=new URL('/teams/'+org+(fromSuite?'/suite-360':'/one-on-ones'),req.url);
+ if(fromSuite)url.searchParams.set('vista','operacion');
+ if(fromSuite)url.searchParams.set('op','meeting');
  const done=(ok:boolean)=>{url.searchParams.set(ok?'done':'error',ok?'saved':'SAVE_FAILED');return Response.redirect(url,303)};
  const admin=createAdminSupabase(),actor=s.user.id,action=String(f.get('action')??'');
  const own=await admin.from('organization_memberships').select('reports_to,active')
@@ -20,8 +23,8 @@ export async function POST(req:Request){
  if(own.error||!own.data)return new Response(null,{status:403});
  if(action==='propose'){
   const other=String(f.get('other_id')??''),when=oneOnOneDate(String(f.get('starts_at')??''));
-  const agenda=String(f.get('agenda')??'').trim();
-  if(!isUuid(other)||other===actor||!when||agenda.length<10||agenda.length>2000)return new Response(null,{status:400});
+  const agenda=String(f.get('agenda')??'').trim(),meetingUrl=parseMeetingUrl(f.get('meeting_url')??'');
+  if(!isUuid(other)||other===actor||!when||meetingUrl===null||agenda.length<10||agenda.length>2000)return new Response(null,{status:400});
   const candidate=await admin.from('organization_memberships').select('user_id,reports_to,active')
    .eq('organization_id',org).eq('user_id',other).eq('active',true).maybeSingle();
   if(candidate.error||!candidate.data)return new Response(null,{status:403});
@@ -30,13 +33,13 @@ export async function POST(req:Request){
   const manager=employee===actor?other:employee===other?actor:null;
   if(!employee||!manager)return new Response(null,{status:403});
   const {error}=await admin.from('suite_one_on_ones').insert({
-   organization_id:org,employee_id:employee,manager_id:manager,created_by:actor,starts_at:when,agenda,status:'proposed'
+   organization_id:org,employee_id:employee,manager_id:manager,created_by:actor,starts_at:when,agenda,meeting_url:meetingUrl,status:'proposed'
   });return done(!error);
  }
  const id=String(f.get('meeting_id')??''),revision=Number(f.get('revision'));
  if(!isUuid(id)||!Number.isSafeInteger(revision)||revision<1)return new Response(null,{status:400});
  const record=await admin.from('suite_one_on_ones')
-  .select('id,organization_id,employee_id,manager_id,created_by,starts_at,status,agenda,agreements,revision,created_at,updated_at')
+  .select('id,organization_id,employee_id,manager_id,created_by,starts_at,status,agenda,agreements,meeting_url,revision,created_at,updated_at')
   .eq('organization_id',org).eq('id',id).maybeSingle();
  if(record.error||!record.data)return new Response(null,{status:404});
  const m=record.data as Meeting;
@@ -47,15 +50,20 @@ export async function POST(req:Request){
  if(peerStatus.error||!peerStatus.data)return new Response(null,{status:403});
  if(actor===m.employee_id&&own.data.reports_to!==m.manager_id)return new Response(null,{status:403});
  if(actor===m.manager_id&&peerStatus.data.reports_to!==m.manager_id)return new Response(null,{status:403});
- let status=m.status,agreements=m.agreements;
+ let status=m.status,agreements=m.agreements,meetingUrl=m.meeting_url;
  if(action==='accept')status='accepted';
  if(action==='cancel')status='cancelled';
  if(action==='complete')status='completed';
+ if(action==='set_link'){
+  const proposed=parseMeetingUrl(f.get('meeting_url')??'');
+  if(proposed===null)return new Response(null,{status:400});
+  meetingUrl=proposed;
+ }
  if(action==='set_agreements'){
   agreements=String(f.get('agreements')??'').trim();
   if(agreements.length<10||agreements.length>4000)return new Response(null,{status:400});
  }
- const updated=await admin.from('suite_one_on_ones').update({status,agreements,revision:m.revision+1,updated_at:new Date().toISOString()})
+ const updated=await admin.from('suite_one_on_ones').update({status,agreements,meeting_url:meetingUrl,revision:m.revision+1,updated_at:new Date().toISOString()})
   .eq('organization_id',org).eq('id',id).eq('revision',revision).eq('status',m.status).select('id').maybeSingle();
  return done(!updated.error&&Boolean(updated.data));
 }

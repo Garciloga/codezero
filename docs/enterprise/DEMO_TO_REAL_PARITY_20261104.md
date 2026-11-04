@@ -51,3 +51,11 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - Selector y tabla de asignaciones se filtran en el servidor por la intersección de personas gestionables (RLS del módulo) y expedientes autorizados de Suite 360; estados y lectura son datos persistidos.
 - Sin nuevas migraciones, cambios de permisos, valoración de desempeño ni datos de demostración.
 - Validación unitaria, privacidad, redirección fija y prebuild. E2E autenticadas todavía pendientes; no certificadas.
+
+## Entrega · Desarrollo real integrado en Suite 360
+- Reuniones 1:1: formulario de propuesta, historial privado, enlaces opcionales de Google Meet/Teams/Zoom/Webex/Jitsi/otro HTTPS, y edición de URL por cualquiera de los dos participantes antes del cierre. Las revisiones siguen usando versión optimista y comprobación de jerarquía.
+- Mentorías: propone sesiones exclusivamente para una pareja de mentoría vigente, consentida y activa; el proceso de aceptación, resumen y validación sigue en su módulo.
+- Planes: permite guardar borradores formativos con responsable, actividad, destinatario y vencimiento; la asignación real ocurre únicamente después de activar el plan en el módulo correspondiente.
+- Los tres formularios reutilizan rutas productivas; sólo aceptan retorno fijo a la Suite para evitar redirecciones externas. Las listas empresariales usan lecturas RLS o se restringen a registros propios y al alcance del gerente.
+- Migración aditiva para meeting_url, sin eliminar RLS ni ampliar grants. Primero QA, luego producción, después el despliegue de UI.
+- Pendiente: pruebas E2E con sesiones reales y verificación de habilitación de módulos en cada tenant.
