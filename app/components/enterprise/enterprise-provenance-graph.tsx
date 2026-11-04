@@ -2,7 +2,7 @@
 
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CheckCheck,Clock3,GitBranch,Minus,Network,Plus,RotateCcw,ShieldCheck,Target} from 'lucide-react';
+import {ArrowLeft,ArrowRight,BookOpenCheck,BriefcaseBusiness,CheckCheck,Clock3,GitBranch,Minus,Network,Plus,RotateCcw,ShieldCheck,Sparkles,Target} from 'lucide-react';
 import type {ProvenanceAtlas,ProvenanceKind,ProvenanceNode,ProvenanceLink} from '../../../lib/enterprise-provenance-atlas';
 import styles from './enterprise-provenance-graph.module.css';
 
@@ -18,7 +18,8 @@ const LANES:{kind:ProvenanceKind;title:string;description:string}[]=[
   {kind:'skill',title:'Competencias',description:'Claves compartidas'},
   {kind:'review',title:'Evidencia revisada',description:'Registros formativos'},
   {kind:'prisma',title:'PRISMA consentido',description:'Decisiones ya tomadas'},
-  {kind:'operation',title:'Operación verificada',description:'Seguimiento · 1:1 · proyectos'},
+  {kind:'operation',title:'Operación verificada',description:'Mentorías · campañas · proyectos'},
+  {kind:'outcome',title:'Resultados auditados',description:'Estados de proceso, no impacto económico'},
 ];
 const SOURCE_LABELS={
   learning_development_plans:'Plan de desarrollo',
@@ -29,6 +30,10 @@ const SOURCE_LABELS={
   suite_one_on_ones:'Reunión 1:1 entre participantes',
   suite_enterprise_projects:'Proyecto empresarial asignado',
   suite_enterprise_project_events:'Auditoría del proyecto',
+  mentoring_pairs:'Acuerdo de mentoría aceptado',
+  suite_mentoring_sessions:'Sesión de mentoría consentida',
+  suite_training_campaigns:'Campaña con destinatario declarado',
+  suite_training_campaign_results:'Resultado de procesamiento de campaña',
 };
 const LINK_LABELS={
   declared_goal:'Meta referida a esta competencia',
@@ -38,8 +43,10 @@ const LINK_LABELS={
   prisma_carry:'Consecuencia observada en el motor PRISMA',
   plan_checkin:'Seguimiento vinculado explícitamente a este plan',
   project_event:'Evento con referencia exacta al proyecto',
+  mentoring_session:'Sesión vinculada a acuerdo de mentoría',
+  campaign_delivery:'Procesamiento vinculado a campaña y destinatario',
 };
-const W=1515,CARD_W=246,X=[24,320,616,912,1208],ROW=111,TOP=83;
+const W=1810,CARD_W=246,X=[24,320,616,912,1208,1504],ROW=111,TOP=83;
 function layout(nodes:readonly ProvenanceNode[]){
   const byLane=new Map<ProvenanceKind,ProvenanceNode[]>(
     LANES.map(lane=>[lane.kind,nodes.filter(n=>n.kind===lane.kind)]));
@@ -59,17 +66,17 @@ function connector(from:{x:number;y:number},to:{x:number;y:number}){
   const mid=(start+end)/2;
   return 'M'+start+' '+a.y+' C'+mid+' '+a.y+' '+mid+' '+b.y+' '+end+' '+b.y;
 }
-const SourceStatus=({value,enabled}:{value:'ready'|'unavailable'|'available'|'disabled'|'not_shared';enabled?:boolean})=>
+const SourceStatus=({value,enabled}:{value:'ready'|'unavailable'|'available'|'disabled'|'not_shared'|'restricted';enabled?:boolean})=>
   <span className={value==='ready'||value==='available'?styles.ready:styles.muted}>
     {value==='ready'?'Consultada':value==='available'?enabled?'Intento autorizado':'Compartición habilitada':
-     value==='disabled'?'Función deshabilitada':value==='not_shared'?'Sin intentos compartidos':'No disponible'}
+     value==='disabled'?'Función deshabilitada':value==='restricted'?'No autorizado':value==='not_shared'?'Sin intentos compartidos':'No disponible'}
   </span>;
 export default function EnterpriseProvenanceGraph({organizationId,member,atlas,attempts,selectedAttempt}:Props){
-  const [filter,setFilter]=useState<'all'|'learning'|'prisma'|'operation'>('all');
+  const [filter,setFilter]=useState<'all'|'learning'|'prisma'|'operation'|'outcome'>('all');
   const [scale,setScale]=useState(0.85);
   const [selectedId,setSelectedId]=useState<string|null>(null);
   const nodes=useMemo(()=>atlas.nodes.filter(n=>
-    filter==='all'||(filter==='prisma'?n.kind==='prisma':filter==='operation'?n.kind==='operation':n.kind!=='prisma'&&n.kind!=='operation')),[atlas.nodes,filter]);
+    filter==='all'||(filter==='prisma'?n.kind==='prisma':filter==='operation'?n.kind==='operation':filter==='outcome'?n.kind==='outcome':n.kind!=='prisma'&&n.kind!=='operation'&&n.kind!=='outcome')),[atlas.nodes,filter]);
   const currentId=nodes.some(n=>n.id===selectedId)?selectedId:nodes[0]?.id??null;
   const selected=nodes.find(n=>n.id===currentId)??null;
   const edges=useMemo(()=>{
@@ -87,7 +94,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
     if(id)query.set('intento',id);
     return '/teams/'+org+'/suite-360/atlas?'+query.toString();
   };
-  const recentOperations=useMemo(()=>atlas.nodes.filter(n=>n.kind==='operation')
+  const recentOperations=useMemo(()=>atlas.nodes.filter(n=>n.kind==='operation'||n.kind==='outcome')
     .sort((a,b)=>(b.date??'').localeCompare(a.date??'')).slice(0,12),[atlas.nodes]);
   const counts={
     plan:atlas.nodes.filter(n=>n.kind==='plan').length,
@@ -95,6 +102,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
     review:atlas.nodes.filter(n=>n.kind==='review').length,
     prisma:atlas.nodes.filter(n=>n.kind==='prisma').length,
     operation:atlas.nodes.filter(n=>n.kind==='operation').length,
+    outcome:atlas.nodes.filter(n=>n.kind==='outcome').length,
   };
   return <div className={styles.shell}>
     <div className={styles.back}><Link href={'/teams/'+org+'/suite-360'} prefetch={false}><ArrowLeft size={16}/> Suite empresarial 360</Link></div>
@@ -106,7 +114,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
       <span className={styles.security}><ShieldCheck size={15}/> Acceso verificado para este integrante</span>
     </header>
     <section className={styles.intro}><div><h2>Relaciones verificables, no consecuencias inventadas</h2>
-      <p>Conectamos planes, competencias, revisiones y operaciones con referencias registradas. Los seguimientos semanales enlazan por ID de plan y los eventos por ID de proyecto; las conexiones causales solo provienen del motor de PRISMA con consentimiento.</p>
+      <p>El atlas conecta planes, revisiones, mentorías aceptadas, campañas y proyectos mediante identificadores verificables. Nara propone próximos pasos explicables; únicamente PRISMA expone consecuencias internas que el colaborador decidió compartir.</p>
       </div><Link href={member.href} prefetch={false}>Expediente autorizado <ArrowRight size={15}/></Link></section>
     <div className={styles.stats}>
       <article><span>Planes con metas</span><strong>{atlas.sources.plans==='ready'?counts.plan:'—'}</strong></article>
@@ -114,6 +122,7 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
       <article><span>Evidencias revisadas</span><strong>{atlas.sources.evidence==='ready'?counts.review:'—'}</strong></article>
       <article><span>Decisiones de PRISMA compartidas</span><strong>{atlas.sources.prisma==='available'&&selectedAttempt?counts.prisma:'—'}</strong></article>
       <article><span>Eventos operativos visibles</span><strong>{atlas.operational?counts.operation:'—'}</strong></article>
+      <article><span>Resultados de proceso auditados</span><strong>{atlas.operational?.projectEvents==='ready'?atlas.verifiedOutcomes??0:'—'}</strong></article>
     </div>
     <section className={styles.sources} aria-label="Fuentes y permisos del atlas">
       <div><span>Planes</span><SourceStatus value={atlas.sources.plans}/></div>
@@ -124,6 +133,12 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
         <div><span>Reuniones 1:1</span><SourceStatus value={atlas.operational.meetings}/></div>
         <div><span>Proyectos</span><SourceStatus value={atlas.operational.projects}/></div>
         <div><span>Eventos de proyectos</span><SourceStatus value={atlas.operational.projectEvents}/></div>
+      </>}
+      {atlas.continuity&&<>
+        <div><span>Acuerdos de mentoría</span><SourceStatus value={atlas.continuity.mentoring}/></div>
+        <div><span>Sesiones consentidas</span><SourceStatus value={atlas.continuity.mentoringSessions}/></div>
+        <div><span>Campañas autorizadas</span><SourceStatus value={atlas.continuity.campaigns}/></div>
+        <div><span>Procesamiento</span><SourceStatus value={atlas.continuity.campaignResults}/></div>
       </>}
     </section>
     <section className={styles.attempts}><div><h2>Intentos de PRISMA compartidos</h2><p>Únicamente aparecen los recorridos autorizados por la persona. El permiso se comprueba nuevamente al abrir cada uno.</p></div>
@@ -151,12 +166,30 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
           </button>)}</div>
         :<p role="status" className={styles.empty}>No hay eventos operativos disponibles para esta persona y estos permisos. Las fuentes no disponibles se señalan arriba.</p>}
     </section>}
+    {atlas.naraHints&&<section className={styles.naraPanel} aria-label="Nara, recomendaciones contextuales verificables">
+      <div className={styles.naraHeader}>
+        <span className={styles.naraIcon}><Sparkles size={19}/></span>
+        <div><span className={styles.eyebrow}>NARA · CONTEXTO VERIFICABLE</span>
+          <h2>Próximos pasos para revisión humana</h2>
+          <p>Reglas transparentes basadas exclusivamente en registros autorizados. No son puntuaciones, predicciones ni decisiones automáticas de empleo.</p>
+        </div>
+      </div>
+      {atlas.naraHints.length?
+        <div className={styles.naraGrid}>{atlas.naraHints.map(hint=><article key={hint.id}>
+          <h3>{hint.title}</h3><p>{hint.detail}</p>
+          <div className={styles.naraActions}>
+            <button type="button" onClick={()=>{setFilter('all');setSelectedId(hint.nodeId);}}>Ver registro <Network size={14}/></button>
+            <Link prefetch={false} href={'/teams/'+org+'/'+hint.route}>Abrir módulo <ArrowRight size={14}/></Link>
+          </div>
+        </article>)}</div>
+        :<p className={styles.empty}>No hay una sugerencia verificable con los registros visibles. Nara no inventará acciones por falta de información.</p>}
+    </section>}
     <section className={styles.diagram} aria-label="Red de procedencia">
       <div className={styles.diagramHead}><div><h2>Red trazable</h2>
         <p>{nodes.length} elementos visibles · {edges.length} vínculos documentados. Las flechas no atribuyen causalidad fuera de PRISMA.</p></div>
         <div className={styles.controls}>
           <div className={styles.filter} role="group" aria-label="Filtrar red">
-            {([{value:'all',label:'Todo'},{value:'learning',label:'Formación'},{value:'prisma',label:'PRISMA'},{value:'operation',label:'Operación'}] as const).map(x=>
+            {([{value:'all',label:'Todo'},{value:'learning',label:'Formación'},{value:'prisma',label:'PRISMA'},{value:'operation',label:'Operación'},{value:'outcome',label:'Resultados'}] as const).map(x=>
               <button key={x.value} onClick={()=>{setFilter(x.value);setSelectedId(null);}} type="button" aria-pressed={filter===x.value}>{x.label}</button>)}
           </div>
           <button type="button" aria-label="Alejar" onClick={()=>setScale(x=>Math.max(.55,Math.round((x-.15)*100)/100))}><Minus size={16}/></button>
@@ -186,8 +219,8 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
               return <button type="button" key={n.id} className={styles.node} data-kind={n.kind}
                 aria-pressed={n.id===currentId} onClick={()=>setSelectedId(n.id)}
                 style={{left:p.x,top:p.y,width:CARD_W}}>
-                <span className={styles.nodeType}>{n.kind==='plan'?<BookOpenCheck size={13}/>:n.kind==='skill'?<Target size={13}/>:n.kind==='review'?<CheckCheck size={13}/>:n.kind==='operation'?<BriefcaseBusiness size={13}/>:<GitBranch size={13}/>}
-                  {n.kind==='plan'?'Plan':n.kind==='skill'?'Competencia':n.kind==='review'?'Evidencia':n.kind==='operation'?'Operación':'Decisión'}</span>
+                <span className={styles.nodeType}>{n.kind==='plan'?<BookOpenCheck size={13}/>:n.kind==='skill'?<Target size={13}/>:n.kind==='review'?<CheckCheck size={13}/>:n.kind==='operation'||n.kind==='outcome'?<BriefcaseBusiness size={13}/>:<GitBranch size={13}/>}
+                  {n.kind==='plan'?'Plan':n.kind==='skill'?'Competencia':n.kind==='review'?'Evidencia':n.kind==='operation'?'Operación':n.kind==='outcome'?'Resultado de proceso':'Decisión'}</span>
                 <strong>{n.title}</strong><small>{n.date?n.date.slice(0,10):n.kind==='prisma'?'Capítulo narrativo':'Fuente registrada'}</small>
               </button>;
             })}
@@ -210,13 +243,15 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
       </article>:<p>Selecciona un elemento para conocer de qué sistema procede y qué vínculos observables tiene.</p>}</div>
       <div className={styles.disclosure}><h3>Límites de interpretación</h3>
         <p>Las metas declaradas no son ascensos, y las revisiones de aprendizaje no son evaluaciones de desempeño laboral. Un seguimiento está vinculado a su plan y un evento a su proyecto por sus identificadores; eso no demuestra que una decisión de PRISMA causara esos resultados.</p>
-        <p>Los meses M01–M12 de PRISMA son capítulos de una narración, no fechas del calendario. Solo las relaciones de arrastre emitidas por ese motor se presentan como consecuencias internas a PRISMA.</p>
-        {(atlas.truncated.plans||atlas.truncated.evidence||atlas.truncated.prisma||atlas.truncated.operations)&&<p>Vista limitada por rendimiento. Consulta los módulos de origen para ver el historial íntegro que tu cuenta tenga autorizado.</p>}
+        <p>El procesamiento de una campaña no demuestra que se haya impartido formación, y el cierre auditado de un proyecto no equivale a resultados financieros. Los meses de PRISMA son capítulos narrativos, no fechas reales.</p>
+        {(atlas.truncated.plans||atlas.truncated.evidence||atlas.truncated.prisma||atlas.truncated.operations||atlas.truncated.continuity)&&<p>Vista limitada por rendimiento. Consulta los módulos de origen para ver el historial íntegro que tu cuenta tenga autorizado.</p>}
         <div className={styles.actionRow}>
           <Link href={'/teams/'+org+'/plans'} prefetch={false}>Planes de formación <ArrowRight size={15}/></Link>
           <Link href={'/teams/'+org+'/monthly'} prefetch={false}>Informe mensual <ArrowRight size={15}/></Link>
           <Link href={'/teams/'+org+'/one-on-ones'} prefetch={false}>Reuniones 1:1 <ArrowRight size={15}/></Link>
           <Link href={'/teams/'+org+'/enterprise-projects'} prefetch={false}>Proyectos empresariales <ArrowRight size={15}/></Link>
+          <Link href={'/teams/'+org+'/mentoring-sessions'} prefetch={false}>Mentorías <ArrowRight size={15}/></Link>
+          <Link href={'/teams/'+org+'/training-campaigns'} prefetch={false}>Campañas formativas <ArrowRight size={15}/></Link>
           {selectedQuery&&<Link href={'/analytics/prisma/equipo/decisiones?'+selectedQuery.toString()} prefetch={false}>Ver mapa original PRISMA <ArrowRight size={15}/></Link>}
           {!selectedQuery&&atlas.sources.prisma==='available'&&<Link href={'/analytics/prisma/equipo/decisiones?'+shareQuery.toString()} prefetch={false}>Ver recorridos compartidos <ArrowRight size={15}/></Link>}
         </div>
