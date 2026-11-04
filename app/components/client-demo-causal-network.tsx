@@ -27,7 +27,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
   const [history,setHistory]=useState<DemoCausalStep[]>([]);
   const [inspectId,setInspectId]=useState<string|null>(null);
   const [mode,setMode]=useState<EdgeMode>("todas");
-  const [scale,setScale]=useState(.52);
+  const [scale,setScale]=useState(.76);
   const viewport=useRef<HTMLDivElement>(null);
   const route=useMemo(()=>demoRouteNodes(origins[scenario],history),[scenario,history]);
   const visited=new Set(route);
@@ -48,7 +48,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
   useEffect(()=>{
     const element=viewport.current;
     if(!element)return;
-    const resize=()=>setScale(Math.max(.22,Math.min(.8,(element.clientWidth-12)/WIDTH)));
+    const resize=()=>setScale(Math.max(.72,Math.min(1,(element.clientWidth-12)/WIDTH)));
     resize();
     const observer=new ResizeObserver(resize);
     observer.observe(element);
@@ -70,12 +70,11 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
     setScenario(nextScenario);setHistory([]);setInspectId(null);setMode("todas");onScenarioChange?.(nextScenario);onMonthChange(11);
   }
   const connected =new Set([...incoming.map(edge=>edge.from),...outgoing.map(edge=>edge.to)]);
-  const selectedDomain=DEMO_CAUSAL_DOMAINS[inspection.lane];
   const causalDeferred=history.filter(step=>step.phase<=history.length-4);
   return <section className={styles.root} aria-label="Red causal interactiva de PRISMA">
     <div className={styles.head}>
       <div><span className={styles.kicker}><GitBranch size={15}/> RED CAUSAL · DEMOSTRACIÓN PRIVADA</span>
-        <h3>84 decisiones conectadas a través de 12 meses</h3>
+        <h3>84 situaciones y decisiones entrelazadas durante 12 meses</h3>
         <p>357 relaciones: decisiones inmediatas, efectos que reaparecen meses después y vínculos entre departamentos, competencias y soluciones de Garciloga.</p>
       </div>
       <div className={styles.counts}><span><strong>{DEMO_CAUSAL_NODES.length}</strong> situaciones</span><span><strong>{DEMO_CAUSAL_EDGES.length}</strong> conexiones</span><span><strong>{history.length}/12</strong> capítulos resueltos</span></div>
@@ -91,10 +90,10 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
           <button key={item.id} type="button" aria-pressed={mode===item.id} onClick={()=>setMode(item.id)}>{item.label}</button>)}
       </div>
       <div className={styles.zoom} role="group" aria-label="Escala del árbol">
-        <button type="button" onClick={()=>setScale(v=>Math.max(.2,v-.12))} aria-label="Alejar árbol"><ZoomOut size={15}/></button>
+        <button type="button" onClick={()=>setScale(v=>Math.max(.22,v-.12))} aria-label="Alejar árbol"><ZoomOut size={15}/></button>
         <output aria-label="Zoom actual">{Math.round(scale*100)}%</output>
         <button type="button" onClick={()=>setScale(v=>Math.min(1.5,v+.12))} aria-label="Acercar árbol"><ZoomIn size={15}/></button>
-        <button type="button" onClick={()=>setScale(Math.max(.22,Math.min(.8,(viewport.current?.clientWidth??900)/WIDTH)))} aria-label="Ajustar árbol a pantalla"><Maximize2 size={15}/></button>
+        <button type="button" onClick={()=>setScale(Math.max(.22,Math.min(1,(viewport.current?.clientWidth??900)/WIDTH)))} aria-label="Ajustar árbol a pantalla"><Maximize2 size={15}/></button>
       </div>
     </div>
     <div className={styles.legend}>
@@ -130,7 +129,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
             const p=position(node),isSelected=inspection.id===node.id,isVisited=visited.has(node.id);
             const isCurrent=nextNode.id===node.id&&!complete;
             return <button type="button" key={node.id}
-              className={[styles.node,isSelected?styles.nodeSelected:"",isVisited?styles.nodeVisited:"",isCurrent?styles.nodeCurrent:"",
+              className={[styles.node,isSelected?styles.nodeSelected:"",isVisited?styles.nodeVisited:"",isCurrent?styles.nodeCurrent:"",node.phase===month?styles.nodeMonth:"",
                 mode==="ruta"&&!isVisited&&!connected.has(node.id)?styles.nodeDimmed:""].join(" ")}
               style={{left:p.x,top:p.y,width:NODE_W,height:NODE_H,borderLeftColor:DEMO_CAUSAL_DOMAINS[node.lane].color}}
               onClick={()=>{setInspectId(node.id);onMonthChange(node.phase);}}
