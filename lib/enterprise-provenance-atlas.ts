@@ -26,19 +26,22 @@ export type ProvenanceEvidence={
 export type ProvenancePlan={
   id:string;created_at:string;due_at:string|null;state:string;goals:unknown;
 };
-export type ProvenanceKind='plan'|'skill'|'review'|'prisma'|'operation';
+export type ProvenanceKind='plan'|'skill'|'review'|'prisma'|'operation'|'outcome';
 export type ProvenanceNode={
   id:string;kind:ProvenanceKind;title:string;detail:string;date:string|null;
-  source:'learning_development_plans'|'learning_evidence_history'|'competency_catalog'|'prisma_consented_attempt'|'suite_growth_checkins'|'suite_one_on_ones'|'suite_enterprise_projects'|'suite_enterprise_project_events';
+  source:'learning_development_plans'|'learning_evidence_history'|'competency_catalog'|'prisma_consented_attempt'|'suite_growth_checkins'|'suite_one_on_ones'|'suite_enterprise_projects'|'suite_enterprise_project_events'|'mentoring_pairs'|'suite_mentoring_sessions'|'suite_training_campaigns'|'suite_training_campaign_results';
 };
-export type ProvenanceLinkKind='declared_goal'|'reviewed_competency'|'prisma_sequence'|'prisma_carry'|'prisma_chronology'|'plan_checkin'|'project_event';
+export type ProvenanceLinkKind='declared_goal'|'reviewed_competency'|'prisma_sequence'|'prisma_carry'|'prisma_chronology'|'plan_checkin'|'project_event'|'mentoring_session'|'campaign_delivery';
 export type ProvenanceLink={from:string;to:string;kind:ProvenanceLinkKind};
 export type ProvenanceAtlas={
   nodes:ProvenanceNode[];links:ProvenanceLink[];
   sources:{plans:'ready'|'unavailable';evidence:'ready'|'unavailable';prisma:'available'|'not_shared'|'disabled'|'unavailable'};
   asOf:string;
-  truncated:{plans:boolean;evidence:boolean;prisma:boolean;operations?:boolean};
+  truncated:{plans:boolean;evidence:boolean;prisma:boolean;operations?:boolean;continuity?:boolean};
   operational?:{checkins:'ready'|'unavailable';meetings:'ready'|'unavailable';projects:'ready'|'unavailable';projectEvents:'ready'|'unavailable'};
+  continuity?:{mentoring:'ready'|'unavailable'|'restricted';mentoringSessions:'ready'|'unavailable'|'restricted';campaigns:'ready'|'unavailable'|'restricted';campaignResults:'ready'|'unavailable'|'restricted'};
+  naraHints?:{id:string;title:string;detail:string;nodeId:string;route:'plans'|'mentoring-sessions'|'training-campaigns'|'enterprise-projects'}[];
+  verifiedOutcomes?:number;
 };
 const skill=(key:string):key is ProvenanceCompetency=>Object.hasOwn(PROVENANCE_COMPETENCIES,key);
 const kinds=new Set(['exercise','deliverable','project','capstone']);
