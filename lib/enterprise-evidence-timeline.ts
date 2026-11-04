@@ -52,7 +52,13 @@ export function buildEvidenceTimeline(
 ):EvidenceTimeline{
   const months=timelineMonths(currentMonth),allowed=new Map(authorized.filter(p=>p.href).map(p=>[p.id,p]));
   const monthSet=new Set(months);
-  const keys=['all',...[...new Set([...allowed.values()].flatMap(p=>p.teamIds))]];
+  const memberCount=new Map<string,number>();
+  for(const person of allowed.values())for(const id of new Set(person.teamIds))memberCount.set(id,(memberCount.get(id)??0)+1);
+  // Below-five cohorts can disclose an individual's activity in an aggregate.
+  const keys=[
+    ...(allowed.size>=5?['all']:[]),
+    ...[...memberCount].filter(([,count])=>count>=5).map(([id])=>id),
+  ];
   type Mutable={reviews:number; people:Set<string>;skills:Set<string>;types:EvidenceMonth['types']};
   const groups=new Map<string,Map<string,Mutable>>();
   for(const key of keys)groups.set(key,new Map(months.map(month=>[month,{
@@ -69,6 +75,7 @@ export function buildEvidenceTimeline(
     if(!KIND.includes(r.kind as typeof KIND[number]))continue;
     const time=Date.parse(r.observed_at);
     if(!Number.isFinite(time)||time>asOfMs)continue;
+    if(typeof r.observed_at!=='string')continue;
     const month=r.observed_at.slice(0,7);
     if(!monthSet.has(month))continue;
     const scores=r.competency_scores;
