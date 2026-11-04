@@ -25,7 +25,6 @@ test('mission starts from the already scoped, individually authorized client rec
  assert.match(mission,/type Props=\{/);
  assert.match(mission,/selected:CommandPerson\|null/);
  assert.match(mission,/people:CommandPerson\[\]/);
- assert.match(mission,/if?^[\s\S]*/m);
  assert.match(mission,/selected\?\.parentId\?people.find\(p=>p.id===selected.parentId&&p.href\)/);
  assert.match(mission,/href=\{selected.href!\}/);
  assert.doesNotMatch(mission,/createAdminSupabase|service_role|supabase\./);
