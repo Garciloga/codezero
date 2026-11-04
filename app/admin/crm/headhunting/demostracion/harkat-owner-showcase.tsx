@@ -64,7 +64,7 @@ export default function HarkatOwnerShowcase(){
    {name:"Entrevistas y compromisos",value:String(SHOWCASE_AGENDA.length),small:"Agenda simulada",Icon:CalendarDays},
    {name:"Costos de operación",value:money(SHOWCASE_CASES.reduce((sum,x)=>sum+x.costs.reduce((a,c)=>a+c.amount,0),0)),small:"Montos hipotéticos sin IVA",Icon:Wallet}
   ].map(k=><article className={styles.kpi} key={k.name}><k.Icon size={21}/><strong>{k.value}</strong><span>{k.name}</span><small>{k.small}</small></article>)}</section>
-  <div className={styles.shell}><aside className={styles.sidebar} aria-label="Navegación de la demostración">
+  <div className={tab==="client"?styles.fullShell:styles.shell}><aside className={styles.sidebar} aria-label="Navegación de la demostración">
    <div className={styles.company}><span>EMPRESA FICTICIA</span><strong>{SHOWCASE_COMPANY.name}</strong><small>{SHOWCASE_COMPANY.industry} · {SHOWCASE_COMPANY.size}</small></div>
    <label className={styles.selector}>Seleccionar búsqueda<select value={caseId} onChange={e=>changeCase(e.target.value)}>{SHOWCASE_CASES.map(x=><option value={x.id} key={x.id}>{x.position}</option>)}</select></label>
    <nav className={styles.nav}><button type="button" className={tab==="overview"?styles.navActive:styles.navButton} onClick={()=>jump("overview")}><LayoutDashboard size={17}/> Visión general</button>
@@ -77,7 +77,7 @@ export default function HarkatOwnerShowcase(){
    <div className={styles.contentHead}><div><span className={styles.eyebrow}>{tab==="overview"?"CENTRO DE MANDO":tab==="client"?"MISMA EXPERIENCIA QUE LA DEMO CLIENTE":"MÓDULO "+String(module?.id??"").padStart(2,"0")+" · "+module?.priority}</span>
     <h2>{tab==="overview"?"Tu operación de selección, de extremo a extremo":tab==="client"?"Experiencia empresarial original":module?.label}</h2>
     <p>{tab==="overview"?"Elige un expediente, conoce el recorrido y abre cada módulo. Las vistas comparten las mismas personas, fechas y evidencias.":tab==="client"?"Mismo componente visual que los clientes ven con el enlace privado; la experiencia se ejecuta en modo demostración.":module?.summary}</p></div>
-    <button type="button" className={styles.reset} onClick={reset}><RotateCcw size={16}/> Reiniciar</button></div>
+    <div className={styles.headerControls}>{tab==="client"&&<button type="button" className={styles.reset} onClick={()=>jump("overview")}><ArrowLeft size={16}/> Regresar a Harkat</button>}<button type="button" className={styles.reset} onClick={reset}><RotateCcw size={16}/> Reiniciar</button></div></div>
    {tab!=="client"&&<div className={styles.caseBar}><div><Building2 size={20}/><span><strong>{SHOWCASE_COMPANY.name}</strong><small>{current.position} · {current.department}</small></span></div><div><Tag>{current.status}</Tag><Tag warning>{current.priority}</Tag></div></div>}
    {guided&&index>=0&&<div className={styles.guide} role="status"><Compass size={18}/><div><strong>Recorrido guiado · {index+1} de 15</strong><small>{module?.deliverable}. Revisa cómo esta etapa afecta al expediente.</small></div><button type="button" onClick={next}>Siguiente <ArrowRight size={15}/></button></div>}
 
