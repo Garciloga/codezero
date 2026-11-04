@@ -32,15 +32,16 @@ test('private navigation, search and scrolling header use sidebar palette in eve
  assert.doesNotMatch(chrome,/var\(--vivo-sidebar, #073a2d\) 68%, transparent/);
 });
 
-test('mobile platform owner navigation reaches Harkat without exposing owner tools to other roles',()=>{
+test('mobile navigation keeps the four existing destinations and role guards',()=>{
  const segment=mobile.slice(mobile.indexOf("workspace==='platform'"),mobile.indexOf(":workspace==='company'"));
  assert.match(segment,/platformTabAllowed/);
- assert.match(segment,/href:'\/admin\/crm',label:'Harkat'/);
- assert.match(segment,/selected:is\('\/admin\/crm'\)/);
- assert.doesNotMatch(segment,/\/admin\/metrics/);
+ assert.match(segment,/href:'\/admin\/metrics',label:t\.analysis/);
+ assert.match(segment,/href:'\/admin\/clients'/);
  assert.match(mobile,/const showTeams=Boolean\(orgId&&teamTabAllowed\)/);
  assert.match(mobile,/companyTabAllowed&&orgId/);
  assert.match(mobile,/aria-current=\{item\.selected/);
+ const nav=read('lib/navigation-workspaces.ts');
+ assert.match(nav,/item\('Harkat','\/admin\/crm','company'\)/);
 });
 
 test('smaller devices keep full width cards, readable dock labels and table overflow',()=>{
