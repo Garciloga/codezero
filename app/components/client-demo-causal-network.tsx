@@ -17,12 +17,12 @@ const contexts = [
   {label:"Cliente estratégico en riesgo",detail:"Soporte, Comercial, Customer Success y dirección comparten consecuencias que se manifiestan meses después."},
 ] as const;
 
-type Props = { month: number; onMonthChange: (value:number)=>void; onChoice?: (value: string)=>void; onScenarioChange?: (value:number)=>void; };
+type Props = { month: number; onMonthChange: (value:number)=>void; onChoice?: (value: string)=>void; onScenarioChange?: (value:number)=>void; onSignalsChange?: (value:{confianza:number;capacidad:number;riesgo:number;practica:number;decisiones:number})=>void; };
 type EdgeMode = "todas" | "ruta" | "diferidas";
 
 const position = (node: DemoCausalNode)=>({x:LEFT+node.phase*X_STEP,y:TOP+node.lane*Y_STEP});
 
-export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,onScenarioChange}:Props){
+export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,onScenarioChange,onSignalsChange}:Props){
   const [scenario,setScenario]=useState(0);
   const [history,setHistory]=useState<DemoCausalStep[]>([]);
   const [inspectId,setInspectId]=useState<string|null>(null);
@@ -57,17 +57,21 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
   function choose(value:DemoCausalChoice){
     if(complete||(signals.riesgo>=65&&value==="escalar"))return;
     const next:DemoCausalStep={phase:history.length,lane,choice:value};
-    setHistory(prev=>[...prev,next]);
+    const nextHistory=[...history,next];
+    setHistory(nextHistory);
+    onSignalsChange?.({...demoCausalSignals(nextHistory),decisiones:nextHistory.length});
     onMonthChange(Math.min(11,history.length+1));
     onChoice?.(value);
     const futureLane=demoNextLane(lane,value);
     setInspectId("fase-"+Math.min(12,history.length+2)+"-area-"+(futureLane+1));
   }
   function back(){
-    setHistory(prev=>prev.slice(0,-1));setInspectId(null);
+    const previous=history.slice(0,-1);
+    setHistory(previous);setInspectId(null);
+    onSignalsChange?.({...demoCausalSignals(previous),decisiones:previous.length});
   }
   function reset(nextScenario=scenario){
-    setScenario(nextScenario);setHistory([]);setInspectId(null);setMode("todas");onScenarioChange?.(nextScenario);onMonthChange(11);
+    setScenario(nextScenario);setHistory([]);setInspectId(null);setMode("todas");onScenarioChange?.(nextScenario);onSignalsChange?.({...demoCausalSignals([]),decisiones:0});onMonthChange(11);
   }
   const connected =new Set([...incoming.map(edge=>edge.from),...outgoing.map(edge=>edge.to)]);
   const causalDeferred=history.filter(step=>step.phase<=history.length-4);
