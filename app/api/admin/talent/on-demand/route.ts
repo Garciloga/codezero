@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../../../lib/admin';
 import {clean,validUUID} from '../../../../../lib/talent/on-demand';
@@ -103,12 +104,17 @@ export async function POST(request:Request){
    replacement_guarantee_days:guarantee,special_terms:clean(body.specialTerms,3500),
    state:'offered',offered_at:new Date().toISOString(),
   };
+  const quote_hash=createHash('sha256').update(JSON.stringify([
+   item.id,terms.model,terms.percentage,terms.amount_cents,terms.currency,
+   terms.delivery_days,terms.target_profiles_min,terms.target_profiles_max,
+   terms.replacement_guarantee_days,terms.special_terms
+  ])).digest('hex');
   const previous=await db.from('talent_od_quotes').select('id,state').eq('request_id',item.id).maybeSingle();
   if(previous.error)return respond({code:'UNAVAILABLE'},503);
   if(previous.data?.state==='accepted')return respond({code:'ALREADY_ACCEPTED'},409);
   const saved=previous.data?
-   await db.from('talent_od_quotes').update(terms).eq('id',previous.data.id).select('id').single():
-   await db.from('talent_od_quotes').insert(terms).select('id').single();
+   await db.from('talent_od_quotes').update({...terms,quote_hash}).eq('id',previous.data.id).select('id').single():
+   await db.from('talent_od_quotes').insert({...terms,quote_hash}).select('id').single();
   if(saved.error)return respond({code:'UNAVAILABLE'},503);
   const changed=await db.from('talent_od_requests').update({status:'quoted',updated_at:new Date().toISOString()}).eq('id',item.id).in('status',['submitted','reviewing','quoted']);
   if(changed.error)return respond({code:'UNAVAILABLE'},503);
