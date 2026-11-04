@@ -9,6 +9,7 @@ import {latestJobProfiles} from './competency-intelligence-reader';
 import {individualAnalytics, organizationAnalytics, teamAnalytics, monthlyReportRows, toCsv,
   type CatalogItem, type MemberInput, type PlanRow, type SimulationAttempt, type NarrativeProgress, type SeasonProgress} from './prisma-analytics';
 import {prismaSeasonSession} from '../prisma-evolution/narrative/server';
+import {teamMemberProfile} from './team-member-profile';
 
 /** Default OFF. No production change until explicitly enabled. */
 export function prismaAnalyticsEnabled(env: Record<string, string | undefined> = process.env) {
@@ -139,4 +140,29 @@ export async function analyticsOrganizations() {
   const role = new Map((m.data ?? []).map(r => [r.organization_id as string, r.role as string]));
   return ((o.data ?? []) as {id: string; name: string}[]).map(x => ({...x, role: role.get(x.id) ?? 'learner',
     team: ['owner', 'admin', 'manager', 'supervisor'].includes(role.get(x.id) ?? ''), admin: ['owner', 'admin'].includes(role.get(x.id) ?? '')}));
+}
+
+/** Manager-facing individual evidence, revalidated against current hierarchy.
+ * No access to the employee's owner-only attempt store, even for admins.
+ * Real shared Prisma attempts are handled separately by consent-gated services.
+ */
+export async function readAuthorizedTeamMember(org:string,memberId:string){
+ const s=await session();
+ if(!s)return null;
+ if(!UUID.test(org)||!UUID.test(memberId)||s.user.id===memberId)return {forbidden:true as const};
+ const scope=await readScope(s,org,'team');
+ if(!scope||!['owner','admin','manager','supervisor'].includes(scope.role))return {forbidden:true as const};
+ const member=scope.members.find(m=>m.userId===memberId);
+ if(!member)return {forbidden:true as const};
+ const subset:Scope={...scope,members:[member]};
+ const [rows,catalog]=await Promise.all([readMembers(s,org,subset),readCatalog(s)]);
+ if(rows.length!==1||rows[0].userId!==memberId)throw Error('ANALYTICS_UNAVAILABLE');
+ const data=teamMemberProfile({organizationId:org,viewerId:s.user.id,member:rows[0],catalog});
+ // Prevent a management change during the read from releasing stale data.
+ const fresh=await session();
+ if(!fresh||fresh.user.id!==s.user.id)return {forbidden:true as const};
+ const latest=await readScope(fresh,org,'team');
+ if(!latest||!['owner','admin','manager','supervisor'].includes(latest.role)||
+    !latest.members.some(m=>m.userId===memberId))return {forbidden:true as const};
+ return {data,role:member.role,positionKey:member.positionKey,teamIds:member.teamIds};
 }
