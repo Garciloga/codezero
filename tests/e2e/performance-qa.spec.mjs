@@ -9,8 +9,10 @@ const org=qaUuid(required('GARCILOGA_PERF_QA_ORG'));
 const foreignOrg=qaUuid(required('GARCILOGA_PERF_QA_FOREIGN_ORG'));
 const employeeId=qaUuid(required('GARCILOGA_PERF_QA_EMPLOYEE_ID'));
 const employeeName=required('GARCILOGA_PERF_QA_EMPLOYEE_NAME');
+const orgName=required('GARCILOGA_PERF_QA_ORG_NAME');
 const bypass=required('GARCILOGA_PERF_QA_BYPASS');
-if(org===foreignOrg||employeeName.length<3||employeeName.length>120)throw Error('QA_E2E_UNSAFE_FIXTURE');
+if(org===foreignOrg||employeeName.length<3||employeeName.length>120||!/(?:QA|E2E|TEST)/i.test(employeeName)||
+ !/(?:QA|E2E|TEST)/i.test(orgName)||orgName.length>120)throw Error('QA_E2E_UNSAFE_FIXTURE');
 const roles=['OWNER','ADMIN','MANAGER','EMPLOYEE','PEER_A','PEER_B','OUTSIDER'];
 const identities=Object.fromEntries(roles.map(role=>[role.toLowerCase(),{
  email:syntheticQaEmail(required('GARCILOGA_PERF_QA_'+role+'_EMAIL')),
@@ -57,6 +59,8 @@ test('real QA: admin cycle, employee + manager + two peers, privacy, skills gap 
    const page=owner.page;
    await page.goto('/desempeno?empresa='+encodeURIComponent(org));
    await expect(page.getByRole('heading',{name:'Evaluación de desempeño'})).toBeVisible();
+   // Only an explicit disposable QA organization is eligible for writes.
+   await expect(page.getByRole('option',{name:orgName})).toHaveCount(1);
    cycleName='E2E QA Desempeño '+randomUUID().slice(0,8);
    const today=new Date().toISOString().slice(0,10),later=new Date(Date.now()+30*864e5).toISOString().slice(0,10);
    await page.getByLabel('Nombre del período').fill(cycleName);

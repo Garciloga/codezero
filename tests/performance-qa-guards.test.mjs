@@ -2,8 +2,8 @@ import test from 'node:test';import assert from 'node:assert/strict';
 import {performanceQaOrigin,syntheticQaEmail,qaUuid,qaOnlyDisposable} from '../lib/perf/qa-browser-guards.mjs';
 test('only non-production HTTPS QA origins accepted',()=>{
  assert.equal(performanceQaOrigin('https://qa.garciloga.com'),'https://qa.garciloga.com');
- assert.equal(performanceQaOrigin('https://codezero-mgg64ze4f-codezerov1.vercel.app'),'https://codezero-mgg64ze4f-codezerov1.vercel.app');
- for(const url of ['https://garciloga.com','https://www.garciloga.com','https://codezero-nine.vercel.app','https://codezero-git-main-codezerov1.vercel.app',
+ assert.equal(performanceQaOrigin('https://codezero-git-feat-performance-reviews-career-558e3b-codezerov1.vercel.app'),'https://codezero-git-feat-performance-reviews-career-558e3b-codezerov1.vercel.app');
+ for(const url of ['https://codezero-mgg64ze4f-codezerov1.vercel.app','https://codezero-69tuhdxmu-codezerov1.vercel.app','https://garciloga.com','https://www.garciloga.com','https://codezero-nine.vercel.app','https://codezero-git-main-codezerov1.vercel.app',
  'https://example.com','http://qa.garciloga.com','https://qa.garciloga.com.evil.com','https://qa.garciloga.com/path',
  'https://qa.garciloga.com/?secret=1','https://user:pass@qa.garciloga.com']){
   assert.throws(()=>performanceQaOrigin(url),/QA_E2E_UNSAFE_TARGET/,url);

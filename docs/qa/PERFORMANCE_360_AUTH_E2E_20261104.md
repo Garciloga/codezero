@@ -18,6 +18,7 @@ Las siguientes variables del entorno `garciloga-qa` son obligatorias:
 - `GARCILOGA_PERF_QA_FOREIGN_ORG`
 - `GARCILOGA_PERF_QA_EMPLOYEE_ID`
 - `GARCILOGA_PERF_QA_EMPLOYEE_NAME`
+- `GARCILOGA_PERF_QA_ORG_NAME`
 - `GARCILOGA_PERF_QA_DISPOSABLE`
 
 Los secretos son `GARCILOGA_PERF_QA_BYPASS` y, para cada rol `OWNER`, `ADMIN`, `MANAGER`, `EMPLOYEE`, `PEER_A`, `PEER_B`, `OUTSIDER`, sus dos valores `GARCILOGA_PERF_QA_<ROL>_EMAIL` y `GARCILOGA_PERF_QA_<ROL>_PASSWORD`.
@@ -35,3 +36,5 @@ El bypass SSO se inyecta únicamente para solicitudes al host Vercel QA. No se i
 5. Solo entonces activar `GARCILOGA_PERFORMANCE_REVIEWS=1` en producción con licencias de empresa permitidas; desplegar de nuevo; repetir smoke y monitorizar errores.
 
 **Ningún skip por credenciales ausentes equivale a un PASS.** La suite falla inmediatamente si falta configuración, el destino no es QA o las identidades no son sintéticas.
+
+**Destino obligatorio:** `qa.garciloga.com` o el alias de la rama `codezero-git-feat-performance-reviews-career-…vercel.app`. Se rechazan las URLs únicas de despliegues productivos. La empresa y el empleado deben incluir `QA`, `E2E` o `TEST` en el nombre antes de permitir escrituras.
