@@ -37,6 +37,29 @@ export async function createReviewCycle(input: {
   return { ok: true, data: { cycleId: data as string } };
 }
 
+// Owner/admin can close or reopen a cycle without destroying historical evidence.
+export async function setReviewCycleState(
+  cycleId: string, state: "open" | "closed",
+): Promise<ActionResult> {
+  if (!performanceReviewsEnabled()) return { ok: false, error: "Módulo no habilitado" };
+  if (!isUuid(cycleId) || (state !== "open" && state !== "closed"))
+    return { ok: false, error: "Ciclo inválido" };
+  const supabase = await createServerSupabase();
+  const { data: cycle, error: loadError } = await supabase
+    .from("perf_review_cycles")
+    .select("id,organization_id,name,starts_on,ends_on,includes_peers")
+    .eq("id", cycleId).maybeSingle();
+  if (loadError || !cycle) return { ok: false, error: "Ciclo no encontrado" };
+  const { error } = await supabase.rpc("perf_upsert_cycle", {
+    p_org: cycle.organization_id, p_name: cycle.name,
+    p_starts: cycle.starts_on, p_ends: cycle.ends_on,
+    p_includes_peers: cycle.includes_peers, p_state: state, p_id: cycle.id,
+  });
+  if (error) return fail(error);
+  revalidatePath("/desempeno");
+  return { ok: true, data: undefined };
+}
+
 // a) Iniciar evaluación (carga las competencias exactas del puesto del evaluado)
 export async function startReview(
   cycleId: string,

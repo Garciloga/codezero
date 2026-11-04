@@ -4,6 +4,7 @@ import { createServerSupabase } from "../../lib/supabase-server";
 import { KIND_LABEL } from "../../lib/perf/competencies";
 import { performanceReviewsEnabled } from "../../lib/perf/feature";
 import { CycleForm } from "./cycle-form";
+import { CycleStatusButton } from "./cycle-status-button";
 import { StartReviewButton } from "./start-review-button";
 import s from "./desempeno.module.css";
 
@@ -21,9 +22,10 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
   const { data: cycles } = await supabase
     .from("perf_review_cycles")
     .select("id, organization_id, name, starts_on, ends_on, state, includes_peers")
-    .eq("state", "open")
-    .order("ends_on");
-  const cycle = cycles?.find(c => c.id === selectedCycleId) ?? cycles?.[0];
+    .order("ends_on", { ascending: false })
+    .limit(20);
+  const cycle = cycles?.find(c => c.id === selectedCycleId) ?? cycles?.find(c => c.state === "open") ?? cycles?.[0];
+  const cycleActive = cycle?.state === "open";
 
   const { data: myReviews } = await supabase
     .from("perf_reviews")
@@ -57,7 +59,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         <h1>Evaluación de desempeño</h1>
         {cycle ? (
           <p className={s.lead}>
-            {cycle.name} · cierra el {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
+            {cycle.name} · {cycleActive ? "abierto hasta" : "cerrado el"} {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
           </p>
         ) : (
           <p className={s.lead}>No hay un ciclo de evaluación abierto.</p>
@@ -69,6 +71,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
           <h2>Administrar ciclos de evaluación</h2>
           <p className={s.muted}>Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.</p>
           <CycleForm organizations={adminOrgs.map((m, index) => ({ id: m.organization_id, label: "Empresa " + (index + 1) }))} />
+          {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}
       {(cycles?.length ?? 0) > 1 && (
@@ -85,8 +88,10 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
               </Link>
             ) : selfReview ? (
               <Link className={s.link} href={`/desempeno/evaluacion/${selfReview.id}`}>Continuar borrador →</Link>
-            ) : (
+            ) : cycleActive ? (
               <StartReviewButton cycleId={cycle.id} subjectId={user.id} kind="self" />
+            ) : (
+              <p className={s.muted}>No hay autoevaluación en este ciclo cerrado.</p>
             )}
           </Card>
           <Card title="Mi plan de carrera">
@@ -110,8 +115,10 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
                   <div className={s.rowActions}>
                     {r ? (
                       <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? "Ver evaluación" : "Continuar"}</Link>
-                    ) : (
+                    ) : cycleActive ? (
                       <StartReviewButton cycleId={cycle.id} subjectId={m.user_id} kind="manager" />
+                    ) : (
+                      <span className={s.muted}>Ciclo cerrado</span>
                     )}
                     <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${m.user_id}`}>Skills Gap</Link>
                   </div>
@@ -142,7 +149,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
           </ul>
         </section>
       )}
-      {myReviews && myReviews.some((r) => r.kind !== "self" && r.kind !== "manager" && r.state === "draft") && (
+      {cycleActive && myReviews && myReviews.some((r) => r.kind !== "self" && r.kind !== "manager" && r.state === "draft") && (
         <section className={s.panel}>
           <h2>Evaluaciones 360° pendientes</h2>
           <ul className={s.list}>
