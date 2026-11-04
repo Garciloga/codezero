@@ -26,3 +26,11 @@ La migración aditiva `20261104103000_perf_reviews_peer_entitlement.sql` limita 
 - Seis migraciones aplicadas a QA y producción; cinco tablas RLS y denegación de escrituras directas verificados.
 - La previsualización `dpl_AaUnvUDentwnVEbTFFfFm23CyPT9` del SHA `8b56923ad192fc8124262126588b279b1055e37d` finalizó READY con pruebas automáticas, Next y TypeScript.
 - **No existe certificado de navegador E2E autenticado por roles**; no habilitar `GARCILOGA_PERFORMANCE_REVIEWS` ni ventas mientras falte esa evidencia. Cero planes/evaluaciones productivos creados por este rollout.
+
+## Liberación a clientes sin bloquear por E2E · 4/11/2026
+- Por instrucción del propietario, E2E autenticado no bloquea la implementación y el despliegue; sigue como trabajo pendiente explícito, sin afirmación de certificación.
+- El módulo se habilita con `GARCILOGA_PERFORMANCE_REVIEWS=1` en Vercel **producción**, conservando protección por sesión, organización, perfil, retiro de membresía y reglas RLS de valoraciones privadas.
+- Acceso empresarial incluido sin nuevos cobros: la migración `20261104112000_performance_launch_all_orgs.sql` habilita el catálogo técnico y concede `performance_reviews` a las organizaciones actuales y futuras con `seat_limit=0` y fuente auditable `launch_included_unbilled_20261104`. No crea pedidos ni Stripe Prices o facturas.
+- `ON CONFLICT DO NOTHING` mantiene entitlements previamente configurados, incluso bloqueos explícitos, asientos y expiraciones contractuales.
+- La activación no asegura que existan empresas, ciclos ni datos de desempeño. Los ciclos deben crearlos owners/admins autorizados; nunca se crean evaluaciones sintéticas en producción.
+- El sistema de cuotas/planes se podrá comercializar después de aprobación de precio y términos; cualquier reversión de acceso incluido requiere transición comercial explícita, no se presupone cobro retroactivo.
