@@ -3,7 +3,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const root=new URL('..',import.meta.url).pathname;
 const read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const walk=d=>fs.readdirSync(path.join(root,d),{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
-const sql=read('supabase/migrations/20261104100000_business_ops_foundation.sql');
+const sql=read('supabase/migrations/20261104100001_business_ops_foundation.sql');
 
 test('toda tabla business_ops_ tiene RLS y se revoca a anon',()=>{
  const tables=[...sql.matchAll(/create table public\.(business_ops_[a-z_]+)/g)].map(m=>m[1]);
