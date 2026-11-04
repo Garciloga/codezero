@@ -80,7 +80,9 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
    <p><strong>Referencia oficial Garciloga:</strong> {catalogCompetencies.length?catalogCompetencies.join(' · '):'Sin rúbrica publicada en este catálogo; se usa el brief empresarial como referencia'}</p>
    <p><strong>Competencias solicitadas por la empresa:</strong> {(selected.competencies??[]).join(' · ')}</p>
    <p>Criterios observables del encargo: {(selected.observable_criteria??[]).join(' · ')}</p>
-   {official&&<p>Ejemplos de criterios de la rúbrica de posición: {official.criteria.slice(0,5).map(c=>c.observable).join(' · ')}</p>}
+   {official&&<details className="hh-eval-rubric"><summary>Consultar rúbrica oficial completa · {official.criteria.length} criterios observables</summary>
+    <ol>{official.criteria.map((c,i)=><li key={i}><strong>{c.observable}</strong><p>Competencias asociadas: {c.competencies.join(' · ')}</p></li>)}</ol>
+   </details>}
    <p className="hh-data-note">Una coincidencia de habilidades declaradas no demuestra desempeño. Solo la evidencia contextual revisada permite fundamentar una recomendación; está prohibido automatizar aceptación o rechazo.</p>
   </section>
   {limited&&<p role="alert" className="hh-data-note">Existen más registros que los incluidos en la vista resumida. Verifica el expediente Talent antes de emitir un dictamen.</p>}
@@ -110,7 +112,15 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
     </div>
     <section className="hh-eval-recommend"><h3><ShieldCheck size={17} aria-hidden="true"/> Recomendación fundamentada · exclusiva de Garciloga</h3>
      {history[0]&&<div className="hh-recommend-history"><strong>Último dictamen: {decisions[history[0].outcome]??history[0].outcome}</strong>
-      <p>{history[0].rationale}</p><small>{date(history[0].created_at)} · {history.length} versión(es) internas</small></div>}
+      <p>{history[0].rationale}</p><small>{date(history[0].created_at)} · {history.length} versión(es) internas</small>
+      <details><summary>Consultar historial interno completo</summary><ol>{history.map((h,index)=><li key={h.id}>
+       <strong>Versión {history.length-index} · {decisions[h.outcome]??h.outcome}</strong>
+       <small> · {date(h.created_at)}</small><p>{h.rationale}</p>
+       <p><b>Base observada:</b> {h.evidence_summary}</p>
+       {(h.strengths??[]).length>0&&<p><b>Fortalezas:</b> {h.strengths.join(' · ')}</p>}
+       {(h.gaps??[]).length>0&&<p><b>Aspectos por verificar:</b> {h.gaps.join(' · ')}</p>}
+      </li>)}</ol></details>
+     </div>}
      {recommendationsReady&&!limited?<form action="/api/admin/crm/evaluaciones" method="post" className="hh-eval-form">
       <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="linkId" value={l.id}/>
       <label>Resultado de revisión humana<select name="outcome" defaultValue="pending"><option value="pending">Análisis preliminar</option>
