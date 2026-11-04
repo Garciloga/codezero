@@ -1,5 +1,5 @@
-import { localeContext } from "../../../../lib/localization/server";
-import { performanceText } from "../../../../lib/perf/i18n";
+import { localeContext } from "../../../../../lib/localization/server";
+import { performanceText } from "../../../../../lib/perf/i18n";
 import { notFound } from "next/navigation";
 import { getSkillsGap } from "../../../actions";
 import { SkillsGapDashboard } from "../../../_components/SkillsGapDashboard";

@@ -1,3 +1,5 @@
+import { useLanguage } from "../../components/localization/provider";
+import { performanceText } from "../../../lib/perf/i18n";
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
@@ -11,6 +13,8 @@ type Row = { competency_key: string; score: number | null; comment: string };
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function ReviewForm({ review, subjectName }: { review: Review; subjectName: string }) {
+  const {locale}=useLanguage();
+  const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
   const locked = review.state === "submitted";
   const competencies = useMemo(
@@ -43,7 +47,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
         submit,
       });
       if (!res.ok) return setMsg({ type: "err", text: res.error });
-      setMsg({ type: "ok", text: submit ? "Evaluación enviada." : "Borrador guardado." });
+      setMsg({ type: "ok", text: submit ? "Evaluación enviada."  : t("Borrador guardado.") });
       if (submit) router.push("/desempeno");
       else router.refresh();
     });
@@ -51,7 +55,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
   return (
     <form onSubmit={(e) => (e.preventDefault(), persist(true))} className={cx(s.page, s.narrow, locked && s.locked)}>
       <header className={s.sticky}>
-        <p className={s.eyebrow}>{KIND_LABEL[review.kind]}</p>
+        <p className={s.eyebrow}>{t(KIND_LABEL[review.kind])}</p>
         <h1 className={s.title}>{subjectName}</h1>
         <div className={s.progress}>
           <div className={s.track} aria-hidden>
@@ -66,19 +70,19 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
         return (
           <section key={c.competency_key} className={s.panel}>
             <div className={s.compHead}>
-              <h2>{label(c.competency_key)}</h2>
+              <h2>{t(label(c.competency_key))}</h2>
               <div className={s.tags}>
-                {c.weight === "high" && <span className={s.tagCritical}>Crítica para el rol</span>}
-                <span className={s.tag}>Requerido: {Number(c.required_level)}</span>
+                {c.weight === "high" && <span className={s.tagCritical}>{t("Crítica para el rol")}</span>}
+                <span className={s.tag}>{t("Requerido:")} {Number(c.required_level)}</span>
               </div>
             </div>
 
             <fieldset className={s.scale} disabled={locked}>
-              <legend className={s.sr}>{label(c.competency_key)}: calificación de 1 a 5</legend>
+              <legend className={s.sr}>{t(label(c.competency_key))}: calificación de 1 a 5</legend>
               {SCALE.map((opt) => {
                 const active = r.score === opt.value;
                 return (
-                  <label key={opt.value} title={opt.hint} className={cx(s.option, active && s.optionActive)}>
+                  <label key={opt.value} title={t(opt.hint)} className={cx(s.option, active && s.optionActive)}>
                     <input
                       type="radio"
                       name={c.competency_key}
@@ -87,7 +91,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
                       onChange={() => set(c.competency_key, { score: opt.value })}
                     />
                     <strong>{opt.value}</strong>
-                    <small>{opt.label}</small>
+                    <small>{t(opt.label)}</small>
                   </label>
                 );
               })}
@@ -99,8 +103,8 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
               disabled={locked}
               maxLength={1000}
               rows={2}
-              placeholder="Evidencia o ejemplo concreto (opcional)"
-              aria-label={`Comentario sobre ${label(c.competency_key)}`}
+              placeholder={t("Evidencia o ejemplo concreto (opcional)")}
+              aria-label={`Comentario sobre ${t(label(c.competency_key))}`}
               className={s.textarea}
             />
           </section>
@@ -108,7 +112,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
       })}
 
       <section className={s.panel}>
-        <label className={s.label} htmlFor="overall">Comentario general</label>
+        <label className={s.label} htmlFor="overall">{t("Comentario general")}</label>
         <textarea id="overall" value={overall} onChange={(e) => setOverall(e.target.value)} disabled={locked} maxLength={4000} rows={4} className={s.input} />
       </section>
 
@@ -116,8 +120,8 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
 
       {!locked && (
         <div className={s.actions}>
-          <button type="button" onClick={() => persist(false)} disabled={pending} className={s.btnGhost}>Guardar borrador</button>
-          <button type="submit" disabled={pending || done < total} className={s.btn}>{pending ? "Guardando…" : "Enviar evaluación"}</button>
+          <button type="button" onClick={() => persist(false)} disabled={pending} className={s.btnGhost}>{t("Guardar borrador")}</button>
+          <button type="submit" disabled={pending || done < total} className={s.btn}>{pending ? "Guardando…"  : t("Enviar evaluación")}</button>
         </div>
       )}
     </form>

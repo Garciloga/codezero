@@ -1,3 +1,5 @@
+import { useLanguage } from "../components/localization/provider";
+import { performanceText } from "../../lib/perf/i18n";
 "use client";
 
 import { useState, useTransition } from "react";
@@ -7,6 +9,8 @@ import type { ReviewKind } from "../../lib/perf/types";
 import s from "./desempeno.module.css";
 
 export function StartReviewButton({ cycleId, subjectId, kind }: { cycleId: string; subjectId: string; kind: ReviewKind }) {
+  const {locale}=useLanguage();
+  const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);

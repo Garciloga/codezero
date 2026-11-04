@@ -1,3 +1,5 @@
+import { useLanguage } from "../components/localization/provider";
+import { performanceText } from "../../lib/perf/i18n";
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -5,6 +7,8 @@ import { createReviewCycle } from "./actions";
 import s from "./desempeno.module.css";
 
 export function CycleForm({ organizations }: { organizations: { id: string; label: string }[] }) {
+  const {locale}=useLanguage();
+  const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
   const [organizationId, setOrganizationId] = useState(organizations[0]?.id ?? "");
   const [name, setName] = useState("");

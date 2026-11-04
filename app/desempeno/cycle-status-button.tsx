@@ -1,3 +1,5 @@
+import { useLanguage } from "../components/localization/provider";
+import { performanceText } from "../../lib/perf/i18n";
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -5,6 +7,8 @@ import { setReviewCycleState } from "./actions";
 import s from "./desempeno.module.css";
 
 export function CycleStatusButton({ cycleId, state }: { cycleId: string; state: string }) {
+  const {locale}=useLanguage();
+  const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
