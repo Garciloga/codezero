@@ -17,6 +17,11 @@ const RULES:Rule[]=[
  {match:/^codezero_private\.detroid_(attempts|academic_submissions)$/,c:{domain:'assessment',pii:'sensitive',role:'truth',retention:R.account}},
  {match:/^codezero_private\.detroid_chapter_rubrics$/,c:{domain:'assessment',pii:'personal',role:'truth',retention:R.catalog}},
  {match:/^codezero_private\.laboratory_grants$/,c:{domain:'identity',pii:'personal',role:'truth',retention:R.company}},
+ // Suite Growth relations from dated migrations; classification does not claim remote installation.
+ {match:/^public\.suite_(one_on_ones|growth_checkins|growth_amendments|mentoring_sessions|career_targets|enterprise_projects)$/,c:{domain:'learning',pii:'sensitive',role:'truth',retention:R.company}},
+ {match:/^public\.suite_enterprise_project_events$/,c:{domain:'learning',pii:'sensitive',role:'log',retention:R.audit}},
+ {match:/^public\.suite_(mentor_preferences|training_campaigns|academy_read_progress)$/,c:{domain:'learning',pii:'personal',role:'truth',retention:R.company}},
+ {match:/^public\.suite_training_campaign_results$/,c:{domain:'learning',pii:'personal',role:'derived',retention:R.company}},
  // Centro Global de Comunicados (20261106); classification does not claim they exist in the production snapshot.
  {match:/^public\.platform_announcements$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.company}},
  {match:/^public\.platform_announcement_dismissals$/,c:{domain:'operations',pii:'personal',role:'truth',retention:R.account}},
