@@ -7,9 +7,11 @@ import {
   Network, RotateCcw, ShieldCheck, Sparkles, Target, UsersRound,
 } from "lucide-react";
 import styles from "./client-demo-enterprise.module.css";
+import ClientDemoCausalNetwork from "./client-demo-causal-network";
+import ClientDemoSuiteShowcase from "./client-demo-suite-showcase";
 
 type Perspective = "leader" | "employee" | "admin";
-type Section = "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte";
+type Section = "soluciones" | "organigrama" | "equipo" | "competencias" | "decisiones" | "evolucion" | "estrategia" | "acciones" | "reporte";
 type DemoPerson = { id: string; name: string; team: number; department: string; position: string; isLeader: boolean; seed: number };
 type Assignment = { personId: string; skill: string; kind: string };
 
@@ -63,6 +65,7 @@ const scenarios = [
 ] as const;
 
 const tour: { section: Section; label: string }[] = [
+  { section: "soluciones", label: "Conoce las nueve áreas de la suite y sus cinco historias empresariales" },
   { section: "organigrama", label: "Explora la estructura y elige un equipo" },
   { section: "equipo", label: "Abre el expediente de un colaborador" },
   { section: "competencias", label: "Compara habilidades y detecta brechas" },
@@ -88,7 +91,7 @@ function initials(name: string) { return name.split(" ").slice(0, 2).map(word =>
 export default function ClientDemoEnterprise() {
   const [perspective, setPerspective] = useState<Perspective>("leader");
   const [team, setTeam] = useState(0);
-  const [section, setSection] = useState<Section>("organigrama");
+  const [section, setSection] = useState<Section>("soluciones");
   const [selectedId, setSelectedId] = useState("p2");
   const [month, setMonth] = useState(11);
   const [scenario, setScenario] = useState(0);
@@ -99,6 +102,7 @@ export default function ClientDemoEnterprise() {
   const [trainingHours, setTrainingHours] = useState(16);
   const [step, setStep] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [causalImpact, setCausalImpact] = useState({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0});
 
   const visiblePeople = perspective === "admin" ? people :
     perspective === "employee" ? people.filter(person => person.id === "p2") :
@@ -113,9 +117,10 @@ export default function ClientDemoEnterprise() {
   const missing = skills.filter(item => item.score < 75);
   const areas = new Set(visiblePeople.map(person => person.department)).size;
   const allowedSections: Section[] = perspective === "employee"
-    ? ["equipo", "competencias", "decisiones", "evolucion"]
-    : ["organigrama", "equipo", "competencias", "decisiones", "evolucion", "estrategia", "acciones", "reporte"];
+    ? ["soluciones", "equipo", "competencias", "decisiones", "evolucion"]
+    : ["soluciones", "organigrama", "equipo", "competencias", "decisiones", "evolucion", "estrategia", "acciones", "reporte"];
   const tabs = [
+    { key: "soluciones" as const, title: "Suite completa", Icon: Layers },
     { key: "organigrama" as const, title: "Organigrama", Icon: Network },
     { key: "equipo" as const, title: perspective === "employee" ? "Mi expediente" : "Mi equipo", Icon: UsersRound },
     { key: "competencias" as const, title: "Competencias", Icon: Target },
@@ -136,9 +141,9 @@ export default function ClientDemoEnterprise() {
     setTeam(value); setSelectedId(people[value * 8 + 1].id); setMessage("");
   }
   function reset() {
-    setPerspective("leader"); setTeam(0); setSection("organigrama");
+    setPerspective("leader"); setTeam(0); setSection("soluciones");
     setSelectedId("p2"); setMonth(11); setScenario(0); setChoice(null);
-    setAssignments([]); setTrainingHours(16); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
+    setAssignments([]); setTrainingHours(16); setCausalImpact({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0}); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
   }
   function guideNext() {
     const next = step === null ? 0 : (step + 1) % tour.length;
@@ -161,8 +166,8 @@ export default function ClientDemoEnterprise() {
   return <section className={styles.root} aria-label="Empresa de demostración PRISMA">
     <div className={styles.masthead}>
       <div><span className={styles.kicker}><Building2 size={15}/> PRISMA TECHNOLOGIES · GEMELO EMPRESARIAL FICTICIO</span>
-        <h1>Centro de inteligencia y desarrollo</h1>
-        <p>Explora 48 personas ficticias, seis equipos y doce meses de evidencia simulada. Todas las vistas comparten el mismo escenario.</p>
+        <h1>Garciloga Enterprise Experience · Suite integral</h1>
+        <p>Descubre todo el ecosistema: formación, inteligencia de habilidades, crecimiento, decisiones, Talent y operación comercial; explora después 48 personas ficticias, seis equipos y doce meses de evolución.</p>
       </div>
       <button type="button" className={styles.outline} onClick={reset}><RotateCcw size={16}/> Reiniciar experiencia</button>
     </div>
@@ -200,6 +205,8 @@ export default function ClientDemoEnterprise() {
     </nav>
 
     {message && <div className={styles.feedback} role="status"><CheckCircle2 size={17}/>{message}</div>}
+
+    {section === "soluciones" && <ClientDemoSuiteShowcase perspective={perspective} onNavigate={setSection}/>}
 
     {section === "organigrama" && perspective !== "employee" && <div className={styles.stack}>
       <div className={styles.heading}><div><h2>Organigrama navegable</h2><p>Selecciona un Team Leader para explorar sus reportes directos y responsabilidades.</p></div><span className={styles.tag}>5 departamentos · 6 equipos</span></div>
@@ -278,26 +285,13 @@ export default function ClientDemoEnterprise() {
       </div>
     </div>}
 
-    {section === "decisiones" && <div className={styles.stack}>
-      <div className={styles.heading}><div><h2>Laboratorio de decisiones y consecuencias</h2><p>Las rutas ramificadas afectan el escenario hipotético; nunca se ejecutan operaciones empresariales.</p></div></div>
-      <div className={styles.split}>
-        <div className={styles.card}><label className={styles.fieldLabel} htmlFor="enterprise-scenario">Escenario de negocio</label>
-          <select id="enterprise-scenario" value={scenario} onChange={event=>{setScenario(Number(event.target.value));setChoice(null);}}>{scenarios.map((item,index)=><option key={item.title} value={index}>{item.title}</option>)}</select>
-          <h3>{scenarios[scenario].title}</h3><p>{scenarios[scenario].issue}</p>
-          <div className={styles.choiceList}>{scenarios[scenario].choices.map(item => <button key={item[0]} type="button" className={choice === item[0] ? styles.choiceActive : styles.choice}
-            onClick={()=>setChoice(item[0])}>{item[1]}<ChevronRight size={17}/></button>)}</div>
-        </div>
-        <div className={styles.card}><h3>Árbol causal del escenario</h3>
-          <div className={styles.treeRoot}>Situación inicial</div><div className={styles.treeLine}/>
-          <div className={styles.treeBranches}>{scenarios[scenario].choices.map(item=><div key={item[0]} className={styles.treeBranch + (choice===item[0]?" "+styles.branchActive:"")}>
-            <strong>{item[1]}</strong><small>{item[4]}</small></div>)}</div>
-          {selectedChoice ? <div className={styles.outcome} role="status"><span className={styles.kicker}>CONSECUENCIA HIPOTÉTICA</span><h4>{selectedChoice[3]}</h4>
-            <p>{selectedChoice[2]}</p><span className={styles.pill}>{selectedChoice[4]}</span>
-            <p className={styles.footnote}>La acción únicamente modifica esta vista. Regresa y elige otra alternativa para comparar.</p></div>
-            : <p className={styles.footnote}>Selecciona una alternativa para recorrer una rama y conocer su efecto probable dentro de esta historia ficticia.</p>}
-        </div>
-      </div>
-    </div>}
+    {section === "decisiones" && <ClientDemoCausalNetwork
+      month={month}
+      onMonthChange={setMonth}
+      onScenarioChange={next=>{setScenario(next);setChoice(null);}}
+      onChoice={value=>setChoice(value==="investigar"?"train":value==="coordinar"?"hire":"wait")}
+      onSignalsChange={setCausalImpact}
+    />}
 
     {section === "evolucion" && <div className={styles.stack}>
       <div className={styles.heading}><div><h2>Doce meses de evolución</h2><p>Mueve el control superior para observar cómo cambian métricas, expedientes y mapas de calor de forma consistente.</p></div><span className={styles.tag}>Mes {month + 1} / 12</span></div>
@@ -395,6 +389,12 @@ export default function ClientDemoEnterprise() {
         <h3>{perspective === "admin" ? "Organización completa" : activeTeam.name}</h3><p>Período simulado: mes {month+1} · Personas: {visiblePeople.length}</p></div><Layers size={31}/></div>
         <div className={styles.reportGrid}><div><strong>{progress}%</strong><span>Formación</span></div><div><strong>{skillMean}%</strong><span>Competencias</span></div>
           <div><strong>{missing.length}</strong><span>Brechas prioritarias</span></div><div><strong>{assignments.length}</strong><span>Acciones simuladas</span></div></div>
+        <div className={styles.summary}>
+          <strong>Consecuencias de PRISMA · escenario interactivo</strong>
+          <p>{causalImpact.decisiones} capítulos resueltos · Confianza {Math.round(causalImpact.confianza)}/100 · Capacidad {Math.round(causalImpact.capacidad)}/100 · Riesgo {Math.round(causalImpact.riesgo)}/100 · Práctica {Math.round(causalImpact.practica)}/100.</p>
+          <p className={styles.footnote}>Estos indicadores proceden exclusivamente del árbol ficticio. No afectan las evaluaciones, certificaciones ni los datos laborales de las personas.</p>
+          <button type="button" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar origen y consecuencias <ArrowRight size={15}/></button>
+        </div>
         <h4>Lectura sugerida</h4>
         <p>{missing.length>0 ? "Se recomienda revisar evidencia de "+missing.map(item=>item.name.toLowerCase()).join(", ")+" antes de decidir una ruta de desarrollo." : "El escenario muestra cobertura suficiente en todas las competencias ilustrativas; conviene mantener seguimiento de evidencia."}</p>
         <p>{choice ? "Escenario de decisión explorado: "+scenarios[scenario].title+". Resultado ilustrativo: "+(selectedChoice?.[3]??"sin selección")+".": "Todavía no se ha explorado una rama del laboratorio de decisiones."}</p>
