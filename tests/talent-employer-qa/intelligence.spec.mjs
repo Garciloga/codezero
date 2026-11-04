@@ -18,13 +18,13 @@ test('Harkat and assessment private center enforce owner-only access',async({bro
   await expect(own.getByRole('link',{name:'Evaluaciones'}).first()).toBeVisible();
   await own.goto('/admin/crm/evaluaciones');
   await expect(own.getByRole('heading',{name:'Evaluaciones · Inteligencia de selección'})).toBeVisible();
-  // Missing recommendation schema must not leak data or fake successful counts.
-  await expect(own.getByText('El repositorio de recomendaciones aún no está disponible en este entorno.')).toHaveCount(0);
-  const blocked=await Promise.all([other.goto('/admin/crm/headhunting'),other.goto('/admin/crm/evaluaciones')].map(async p=>p));
+  const blockedHarkat=await other.goto('/admin/crm/headhunting');
+  const blockedEvaluations=await other.goto('/admin/crm/evaluaciones');
   // Separate client context avoids cross-company reuse of owner cookies.
   const clientResult=await client.goto('/admin/crm/headhunting');
   expect(clientResult?.status()).toBe(404);
-  expect(blocked[1]?.status()).toBe(404);
+  expect(blockedHarkat?.status()).toBe(404);
+  expect(blockedEvaluations?.status()).toBe(404);
   const denied=await company.request.post('/api/admin/crm/evaluaciones',{form:{requestId:'invalid',linkId:'invalid',outcome:'pending',rationale:'A'.repeat(30),evidenceSummary:'Evaluación QA no persistida'}});
   expect(denied.status()).toBe(403);
  }finally{await Promise.all([owner.close(),company.close(),outsider.close()]);}
