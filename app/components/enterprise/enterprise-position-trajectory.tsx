@@ -4,7 +4,8 @@ import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {Activity,ArrowLeft,ArrowRight,BookOpenCheck,CalendarDays,GitBranch,LockKeyhole,Network,ShieldCheck,Target,UserRound} from 'lucide-react';
-import type {TeamDecisionMapSnapshot} from '../../../lib/detroid/team-decision-map';
+// Keep the scenario narrative catalog out of the Teams localization key traversal.
+type TeamDecisionMapSnapshot=import('../../../lib/detroid/team-decision-map').TeamDecisionMapSnapshot;
 import type {RecordedPositionPortfolio} from '../../../lib/enterprise-position-trajectory';
 import styles from './enterprise-position-trajectory.module.css';
 
