@@ -23,6 +23,8 @@ export async function POST(req:Request){
  if(session.mode!=='payment'||session.payment_status!=='paid'||
   session.currency!=='mxn'||session.automatic_tax?.status!=='complete'||
   !Number.isSafeInteger(session.amount_subtotal)||Number(session.amount_subtotal)<100||
+  !Number.isSafeInteger(session.amount_total)||!Number.isSafeInteger(session.total_details?.amount_tax)||
+  Number(session.amount_total)!==Number(session.amount_subtotal)+Number(session.total_details?.amount_tax)||
   !session.id.startsWith('cs_test_')||session.metadata?.family!=='garciloga_talent_ondemand_test'||
   !validUUID(session.metadata?.payment_id)||!validUUID(session.metadata?.request_id)||
   !['talent_per_use','headhunting_success'].includes(session.metadata.purpose||''))
@@ -37,9 +39,10 @@ export async function POST(req:Request){
   payment.data.net_cents!==session.amount_subtotal)return reply('PAYMENT_NOT_FOUND',404);
  const intent=typeof session.payment_intent==='string'?session.payment_intent:
    session.payment_intent?.id??'';
- const result=await db.rpc('talent_od_commit_test_payment_v1',{
+ const result=await db.rpc('talent_od_commit_test_payment_v2',{
   p_payment:payment.data.id,p_session:session.id,p_event:event.id,p_intent:intent,
-  p_subtotal:session.amount_subtotal
+  p_subtotal:session.amount_subtotal,p_tax:session.total_details!.amount_tax!,
+  p_total:session.amount_total!
  });
  if(result.error)return reply('PAYMENT_COMMIT_UNAVAILABLE',503);
  return Response.json({received:true},{headers:{'Cache-Control':'no-store'}});
