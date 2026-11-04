@@ -49,7 +49,7 @@ export function projectPerformanceDossier(input:{
    results:results===null?0:krs.length,
    achieved:results===null||scores.some(v=>v===null)?null:scores.filter(v=>v===100).length,
    progress:results===null||scores.length===0||scores.some(v=>v===null)?null:
-    Math.round(scores.reduce((a,v)=>a+(v??0),0)/scores.length)};
+    Math.round(scores.reduce<number>((a,v)=>a+(v??0),0)/scores.length)};
  })??null;
  const gaps=input.gaps?.filter(r=>{
   const required=numeric(r.required_level);
