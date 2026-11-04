@@ -28,7 +28,7 @@ export default async function TeamHome({params,searchParams}:{
   own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
-  {management&&<div className="wrap" style={{paddingBottom:18}}><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
+  {management&&<div className="wrap" style={{paddingBottom:18,display:"flex",gap:10,flexWrap:"wrap"}}><Link prefetch={false} className="btn" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
   {['owner','admin'].includes(d.own.role)&&<div className="wrap" style={{paddingBottom:24}}><nav aria-label="Periodo de conexión" style={{display:"flex",gap:10,flexWrap:"wrap"}}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
   </LocalizedContent>;
 }
