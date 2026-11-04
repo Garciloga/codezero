@@ -32,6 +32,7 @@ html[data-design="vivo"] .vivo-content .crm-x.crm-owner-ui{
 .crm-owner-ui .crm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:22px;flex-wrap:wrap;margin-bottom:2px}
 .crm-owner-ui .crm-head > div{max-width:780px}
 .crm-owner-ui .crm-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em;color:var(--crm-acc)}
+.crm-owner-ui .crm-eyebrow::before{content:"";display:inline-block;width:8px;height:8px;margin-right:9px;border-radius:50%;background:var(--crm-accent-coral);vertical-align:1px}
 /* Global headings can use transparent gradient text: explicitly restore ink. */
 html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-head h1,
 html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-talent-copy,.crm-card) :is(h2,h3){
@@ -82,7 +83,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs a[aria-current="p
 .crm-owner-ui .crm-talent-banner{
   display:flex;flex-wrap:wrap;gap:clamp(12px,2vw,26px);align-items:center;
   background:linear-gradient(112deg,var(--crm-glass),color-mix(in srgb,var(--crm-acc) 8%,var(--crm-glass)));
-  border-color:var(--crm-line);position:relative;overflow:hidden;padding:clamp(20px,2.1vw,30px);
+  border-color:var(--crm-line);border-inline-start:4px solid var(--crm-accent-coral);position:relative;overflow:hidden;padding:clamp(20px,2.1vw,30px);
 }
 .crm-owner-ui .crm-talent-banner::after{
   content:"";position:absolute;pointer-events:none;right:-60px;top:-115px;
