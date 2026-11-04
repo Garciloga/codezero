@@ -94,3 +94,24 @@ test('cost ledger is owner-only, immutable after entry and never treats proposed
  assert.match(page,/no incluye comisiones sin documentar/);
  assert.doesNotMatch(api,/STRIPE_SECRET_KEY|createInvoice|stripe\.invoices\.create/);
 });
+
+
+test('company executive report is tenant-scoped, private to owner and never publishes candidate identity',()=>{
+ const page=read('app/admin/crm/headhunting/empresa/[organizationId]/page.tsx');
+ const css=read('app/admin/crm/headhunting/empresa/[organizationId]/empresa.css');
+ const home=read('app/admin/crm/headhunting/page.tsx');
+ for(const guard of ["staff.profile.role!=='owner'",'await supportSession()', 'isUuid(organizationId)',"eq('organization_id',organizationId)"])
+  assert.ok(page.includes(guard),guard);
+ assert.match(page,/\\.in\\('request_id',scoped\\)/);
+ assert.match(page,/mode==='live'/);
+ assert.match(page,/const marginReady=complete&&paid.length>0&&actual.length>0&&currencies.length===1&&!refunds&&validAmounts/);
+ assert.match(page,/No calculable/);
+ assert.match(page,/published\\(c\\.id\\)/);
+ assert.match(page,/sin.*candidatos|sin.*dictámenes/i);
+ assert.doesNotMatch(page,/display_name|full_name|candidate_email|resume_url|personal_email/);
+ assert.doesNotMatch(page,/\\.insert\\(|\\.update\\(|\\.upsert\\(/);
+ assert.match(home,/admin\\/crm\\/headhunting\\/empresa\\//);
+ assert.match(css,/@media print/);
+ assert.match(css,/@media\\(max-width:500px\\)/);
+ assert.match(page,/robots:\\{index:false,follow:false\\}/);
+});
