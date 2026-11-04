@@ -27,15 +27,32 @@ export async function GET(){
  const ids=(requests.data??[]).map(r=>r.id);
  const accounts=await db.from('talent_od_accounts').select('id,company_name,contact_name,contact_email,contact_phone,industry,legal_name').limit(100);
  if(accounts.error)return respond({code:'UNAVAILABLE'},503);
- if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[],interviews:[]});
- const [quotes,profiles,placements,interviews]=await Promise.all([
+ if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[],interviews:[],payments:[],evaluationSummary:[]});
+ const [quotes,profiles,placements,interviews,payments,assessmentInvites,assessmentResponses,assessmentReviews]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
   db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at,withdrawn_at').in('request_id',ids),
   db.from('talent_od_placements').select('*').in('request_id',ids),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status,owner_note,created_at').in('request_id',ids).order('start_at',{ascending:true}).limit(500),
+  db.from('talent_od_payments').select('request_id,purpose,status,net_cents,currency,paid_at').in('request_id',ids).limit(100),
+  db.from('talent_od_evaluation_invites').select('id,request_id,status,consent_expires_at,revoked_at').in('request_id',ids).limit(1000),
+  db.from('talent_od_evaluation_responses').select('id,request_id,invite_id').in('request_id',ids).limit(1000),
+  db.from('talent_od_evaluation_reviews').select('id,request_id,response_id').in('request_id',ids).limit(1000),
  ]);
- if(quotes.error||profiles.error||placements.error||interviews.error)return respond({code:'UNAVAILABLE'},503);
- return respond({requests:requests.data,accounts:accounts.data,quotes:quotes.data,profiles:profiles.data,placements:placements.data,interviews:interviews.data});
+ if([quotes,profiles,placements,interviews,payments,assessmentInvites,assessmentResponses,assessmentReviews]
+  .some(x=>x.error))return respond({code:'UNAVAILABLE'},503);
+ const evaluationSummary=ids.map(requestId=>{
+  const invitations=(assessmentInvites.data??[]).filter(i=>i.request_id===requestId);
+  const visible=new Set(invitations.filter(i=>i.status==='accepted'&&!i.revoked_at&&
+   !!i.consent_expires_at&&Date.parse(i.consent_expires_at)>Date.now()).map(i=>i.id));
+  const answers=(assessmentResponses.data??[]).filter(r=>r.request_id===requestId&&visible.has(r.invite_id));
+  const answerIds=new Set(answers.map(r=>r.id));
+  return {requestId,invited:invitations.length,
+   authorized:visible.size,responses:answers.length,
+   reviewed:(assessmentReviews.data??[]).filter(r=>r.request_id===requestId&&answerIds.has(r.response_id)).length};
+ });
+ return respond({requests:requests.data,accounts:accounts.data,quotes:quotes.data,
+  profiles:profiles.data,placements:placements.data,interviews:interviews.data,
+  payments:payments.data,evaluationSummary});
 }
 export async function POST(request:Request){
  if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')return respond({code:'NOT_ENABLED'},503);
