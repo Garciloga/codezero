@@ -184,6 +184,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente integral 360 <ArrowRight size={15}/></Link>
            {capabilities.performance&&<Link prefetch={false} href={'/desempeno?'+new URLSearchParams({empresa:data.organizationId})}>Desempeño y planes de carrera <ArrowRight size={15}/></Link>}
            <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
+           {capabilities.shared&&<Link prefetch={false} href={companyRoot+'/suite-360/trayectoria?'+new URLSearchParams({integrante:selected.id})}>Trayectoria real por perfil de puesto <GitBranch size={15}/></Link>}
            {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
          <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>
        </>:<p>Selecciona una persona con acceso autorizado. No se muestran expedientes de otros equipos.</p>}</div>
@@ -220,6 +221,10 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <Link key={p.id} prefetch={false} href={companyRoot+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:p.id})}>
            {p.name} · Consultar árbol compartido <GitBranch size={14}/>
          </Link>)}</div>:<p className={styles.notAvailable}>La publicación de decisiones individuales no está habilitada en este entorno.</p>}
+       {capabilities.shared&&openable.length>0&&<div className={styles.actionRow}><Link prefetch={false}
+         href={companyRoot+'/suite-360/trayectoria?'+new URLSearchParams({integrante:openable[0].id})}>
+         Examinar trayectoria por puesto y efectos diferidos <ArrowRight size={15}/>
+       </Link></div>}
        {sharedDecision&&<div className={styles.realDecision}>
          <h4>{sharedDecision.memberName}</h4>
          {sharedDecision.attempts.length?<><div className={styles.actionRow}>
