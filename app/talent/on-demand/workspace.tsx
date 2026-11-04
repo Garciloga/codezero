@@ -6,6 +6,7 @@ import {OD_BRIEF_FIELDS,type OnDemandMode} from '../../../lib/talent/on-demand';
 
 type Account={id:string;company_name:string;legal_name:string;tax_id:string;industry:string;company_size:string;website:string;contact_name:string;contact_role:string;contact_email:string;contact_phone:string};
 type Case={id:string;modality:OnDemandMode;position_title:string;openings:number;status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;quoted_fee_model:string|null;quote_version:number;accepted_at:string|null;deadline_at:string|null;created_at:string};
+type InterviewPreference={request_id:string;platform:string;meeting_url:string;time_zone:string;availability:string;interviewers:string;notes:string;updated_at:string};
 const labels:Record<string,string>={requested:'Recibida · pendiente de revisión',quoted:'Cotización lista para revisar',approved:'Propuesta aceptada',in_progress:'Búsqueda en curso',shortlist_ready:'Perfiles disponibles',hired:'Contratación reportada',completed:'Concluida',rejected:'No aceptada',canceled:'Cancelada'};
 const money=(amount:number,currency:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:currency==='USD'?'USD':'MXN'}).format(amount);
 const accountFields=[
@@ -23,12 +24,37 @@ const endpoint='/api/talent/on-demand';
 export default function OnDemandWorkspace(){
  const [account,setAccount]=useState<Account|null>(null);
  const [requests,setRequests]=useState<Case[]>([]);
+ const [interviewPrefs,setInterviewPrefs]=useState<Record<string,InterviewPreference>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false);
  const [editing,setEditing]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
  const [modality,setModality]=useState<OnDemandMode>('headhunting');
  const [position,setPosition]=useState(published[0]?.key??'');
  const [confirmed,setConfirmed]=useState<Record<string,boolean>>({});
  const keyRef=useRef<{fingerprint:string;id:string}|null>(null);
+ async function refreshInterviews(){
+  const res=await fetch('/api/talent/on-demand/interviews',{cache:'no-store',credentials:'same-origin'});
+  if(!res.ok)return;
+  const json=await res.json() as {preferences?:InterviewPreference[]};
+  setInterviewPrefs(Object.fromEntries((json.preferences??[]).map(x=>[x.request_id,x])));
+ }
+ useEffect(()=>{void refreshInterviews().catch(()=>{});},[]);
+ async function saveInterview(event:FormEvent<HTMLFormElement>,requestId:string){
+  event.preventDefault();if(busy)return;
+  const form=new FormData(event.currentTarget);
+  const payload={requestId,platform:String(form.get('platform')??'google_meet'),
+   meetingUrl:String(form.get('meetingUrl')??''),timeZone:String(form.get('timeZone')??'America/Mexico_City'),
+   availability:String(form.get('availability')??''),interviewers:String(form.get('interviewers')??''),
+   notes:String(form.get('notes')??'')};
+  setBusy(true);setError('');setNotice('');
+  try{
+   const res=await fetch('/api/talent/on-demand/interviews',{method:'POST',credentials:'same-origin',
+    headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+   if(!res.ok)throw Error('INTERVIEW_UNAVAILABLE');
+   await refreshInterviews();
+   setNotice('Preferencias de entrevista registradas para coordinar contigo. Aún no es una cita confirmada.');
+  }catch{setError('No se pudieron guardar las preferencias de entrevista. Verifica el enlace seguro y los horarios.');}
+  finally{setBusy(false);}
+ }
  async function refresh(){
   const res=await fetch(endpoint,{cache:'no-store',credentials:'same-origin'});
   const body=await res.json();
@@ -196,6 +222,26 @@ export default function OnDemandWorkspace(){
       onClick={()=>void cancelRequest(row)}>Cancelar solicitud sin contrato</button></p>}
      {row.status==='approved'&&<p>Tu solicitud quedó autorizada. Garciloga confirmará el inicio operativo.</p>}
      {row.status==='in_progress'&&<p>Garciloga está realizando la búsqueda o evaluación. Los perfiles se compartirán solo con consentimiento específico y verificado.</p>}
+     {['approved','in_progress','shortlist_ready'].includes(row.status)&&
+      <form key={row.id+'-'+(interviewPrefs[row.id]?.updated_at??'new')} className="grid"
+       onSubmit={e=>void saveInterview(e,row.id)} style={{gap:9}}>
+       <h4>Coordinar entrevistas</h4>
+       <p className="muted">Comparte disponibilidad y plataforma. Garciloga confirmará cada sesión solo después de la autorización del candidato; guardar esto no reserva una cita.</p>
+       <label>Plataforma preferida<select name="platform" defaultValue={interviewPrefs[row.id]?.platform??'google_meet'}>
+        <option value="google_meet">Google Meet</option><option value="teams">Microsoft Teams</option>
+        <option value="zoom">Zoom</option><option value="other">Otra plataforma</option>
+       </select></label>
+       <label>Enlace empresarial (opcional)<input type="url" name="meetingUrl" maxLength={600}
+        defaultValue={interviewPrefs[row.id]?.meeting_url??''} placeholder="https://meet.google.com/..."/></label>
+       <label>Zona horaria<input name="timeZone" maxLength={90} required defaultValue={interviewPrefs[row.id]?.time_zone??'America/Mexico_City'}/></label>
+       <label>Horarios disponibles y fecha tentativa<textarea name="availability" minLength={10} maxLength={1200}
+        rows={2} required defaultValue={interviewPrefs[row.id]?.availability??''}/></label>
+       <label>Entrevistadores empresariales<textarea name="interviewers" minLength={2} maxLength={500}
+        rows={2} required defaultValue={interviewPrefs[row.id]?.interviewers??''}/></label>
+       <label>Indicaciones adicionales<textarea name="notes" maxLength={1500} rows={2}
+        defaultValue={interviewPrefs[row.id]?.notes??''}/></label>
+       <button className="btn secondary" type="submit" disabled={busy}>Guardar preferencias de entrevista</button>
+      </form>}
     </article>)}
    </div>}
    <p className="muted">Este portal no permite buscar candidatos de forma pública. Garciloga controla las presentaciones y la privacidad de las personas.</p>
