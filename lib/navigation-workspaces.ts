@@ -181,6 +181,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
  }
  return nonempty([
   group('INICIO',[item('Mi inicio','/inicio?vista=alumno','home'),
+   item('Organización gratuita','/organizations/free','company'),
    ...(org?[item('Mis tareas',base+'/tasks','task')]:[])
   ]),
   group('APRENDER Y PRACTICAR',[
