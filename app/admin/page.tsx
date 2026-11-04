@@ -128,7 +128,7 @@ export default async function Admin({ searchParams }: PageProps) {
         <a className="btn secondary" href="/dashboard">Mi cuenta</a>
       </div>
       <nav className="admin-links" aria-label="Secciones de administración">
-        {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · CRM y Finanzas</a>}
+        {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · Harkat y Finanzas</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
@@ -140,7 +140,7 @@ export default async function Admin({ searchParams }: PageProps) {
         {operatorRole==='owner'&&<a className="btn" href="/admin/communications">Comunicados</a>}
         <a className="btn" href="/admin/clients">Clientes y núcleo empresarial</a>
         {workspaceEnabled()&&<a className="btn" href="/admin/companies">Compañías, contratos e invitaciones</a>}
-        {operationsEnabled()&&<a className="btn" href="/admin/crm">CRM, beta cerrada y operación</a>}
+        {operationsEnabled()&&<a className="btn" href="/admin/crm">Harkat, beta cerrada y operación</a>}
         {supportOpsDraftEnabled&&<a className="btn secondary" href="/admin/support">Mesa de soporte · sandbox</a>}
         <a className="btn secondary" href="/admin/social">Comunidad y mentorías</a>
         <a className="btn secondary" href="/admin/activation">Activación por cohortes</a>
