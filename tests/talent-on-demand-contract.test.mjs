@@ -51,3 +51,15 @@ test('long briefing includes responsibilities, competencies, salary and confiden
 });
 
 test('pay-per-use cannot unlock access merely by quote acceptance',()=>{const sql=read('supabase/migrations/20261104082827_talent_ondemand_payment_gate_20261104.sql');assert.match(sql,/r\.service='headhunting_success'/);assert.match(sql,/status='payment_pending'/);assert.match(sql,/target_at=null/);});
+
+test('Talent-only registration never enrolls a recruiter into the learning position',()=>{
+ const login=read('app/(public)/login/page.tsx');
+ const api=read('app/api/talent/on-demand/route.ts');
+ const portal=read('app/talent/on-demand/portal/portal.tsx');
+ assert.match(login,/talentOnly = searchParams\.get\("next"\)==="\/talent\/on-demand\/portal"/);
+ assert.match(login,/\.\.\.\(talentOnly \? \{\} : \{learning_position_key: position\}\)/);
+ assert.match(login,/\{!talentOnly&&<div><label htmlFor="learning_position_key"/);
+ assert.match(api,/CONTACT_EMAIL_MUST_MATCH_VERIFIED_ACCOUNT/);
+ assert.match(api,/user\.email\?\.toLowerCase\(\)/);
+ assert.match(portal,/Correo de cuenta verificado/);
+});
