@@ -82,7 +82,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   item('Conoce Garciloga','/overview','help'),
   item('Cómo funciona','/como-funciona','help'),
   item('Notificaciones','/notifications','bell'),
-  item('Novedades','/news','help'),item('Soporte','/help','help'),
+  item('Novedades','/news','help'),item('Recursos','/resources','help'),item('Descargas móviles','/descargas','help'),item('Soporte','/help','help'),
   item('Mi perfil y ajustes','/profile','settings')
  ];
  if(workspace==='platform'){
@@ -157,7 +157,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Asignar aprendizaje',base+'/assign','assignment'),
     ...(c.courseAssignments?[item('Asignar cursos',base+'/courses','course')]:[]),
     ...(c.advanced&&c.courseAssignments?[item('Campañas de formación',base+'/training-campaigns','assignment')]:[]),
-    ...(c.playbooks?[item('Playbooks del equipo',base+'/playbooks','bookmarked')]:[])
+    ...(c.playbooks?[item('Playbooks del equipo',base+'/playbooks','bookmarked')]:[]),
+    ...(c.roleTraining?[item('Aprobación de proyectos','/role-training/approval-flow?organization_id='+encodeURIComponent(org),'approval')]:[])
    ]:[]),
    group('DESARROLLO Y PERSONAS',manager?[
     ...(c.advanced?[item('Planes GrowthPlan',base+'/growth-plan','route')]:[]),
@@ -185,6 +186,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    ...(c.courses?[item('Cursos publicados','/courses','library')]:[]),
    item('Practicar','/practicar','task'),
    item('Reto semanal','/weekly-cases','trophy'),
+   ...(org&&c.league?[item('Reto semanal y liga',base+'/league','trophy')]:[]),
    ...(org?[item('Academia de mi empresa',base+'/academy','academy')]:[]),
    item('Mi ruta',c.roleTraining?'/positions'+(org?'?organization_id='+encodeURIComponent(org):''):'/dashboard?view=learning#my-learning-path','route'),
    ...(c.roleTraining?[item('Formación por puesto','/role-training'+(org?'?organization_id='+encodeURIComponent(org):''),'academy')]:[]),

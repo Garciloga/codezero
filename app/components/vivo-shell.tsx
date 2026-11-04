@@ -2,6 +2,7 @@
 import {activeDestination,orbitItemIcon} from "../../lib/orbit-navigation";
 import {availableWorkspaces,navigationForWorkspace,permittedWorkspace,workspaceFromRoute,publicTalentRoute,workspaceOrganizationFromRoute,type WorkspaceId} from "../../lib/navigation-workspaces";
 import WorkspaceSwitcher from "./workspace-switcher";
+import {IntroMobileMenu} from "./intro-guides";
 import PublicHeader from "./public-header";
 import { WorkspaceSurfaceProvider } from "./workspace-surface";
 import {useLanguage} from "./localization/provider";
@@ -309,6 +310,7 @@ export default function VivoShell({
               }
             }}>
               <WorkspaceSwitcher options={workspaces} selected={currentSpace} onSelect={switchSpace} organizationName={org?.name} organizations={organizations.map(o=>({organization_id:o.organization_id,name:o.name}))}/>
+              {userId&&<IntroMobileMenu userId={userId}/>}
               {groups.map((g) => (
                 <OrbitModule key={g.title} group={g} active={currentDestination?.group===g.title} path={path} accountKey={(userId??"session")+":"+(org?.organization_id??"personal")} compact={desktopCompact} onExpand={()=>{
                   setDesktopCompact(false);

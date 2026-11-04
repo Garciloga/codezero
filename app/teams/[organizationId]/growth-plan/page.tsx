@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import LocalizedContent from '../../../components/localization/server';
 import {notFound,redirect} from 'next/navigation';
 import {trainingPlanContext} from '../../../../lib/training-plans-server';
 import {workspaceUser} from '../../../../lib/workspace-server';
@@ -47,7 +48,7 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
  }[locale];
  const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  const fmt=(n:number)=>String(n);
- return <main className="wrap team-development-page">
+ return <LocalizedContent><main className="wrap team-development-page">
   <span className="pill">GARCILOGA · GrowthPlan</span><h1>{t.title}</h1><p>{t.description}</p>
   {q.done==='proposed'&&<p role="status">{t.proposed}</p>}{q.error&&<p role="alert">{t.invalid}</p>}
   <section className="card"><h2>{t.list}</h2>
@@ -99,5 +100,5 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
     </li>)}</ul>:<p>La persona no ha compartido registros. Su seguimiento es privado por defecto.</p>}
   </section>}
   <p><Link className="btn secondary" href="/suite-desarrollo">{t.back}</Link></p>
- </main>;
+ </main></LocalizedContent>;
 }

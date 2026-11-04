@@ -4,6 +4,7 @@ import Link from 'next/link';
 import type {CSSProperties} from 'react';
 import type {StudentHomeData} from './student-home';
 import LineIcon from '../components/line-icon';
+import FocusSession from '../components/focus-session';
 import {detroidEnabled} from '../../lib/detroid/server';
 import styles from '../components/orbit-surface.module.css';
 import hub from './orbit-action-hub.module.css';
@@ -168,6 +169,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
    </section>
   </div>
 
+  <section className={hub.panel} aria-label="Tu espacio de concentración"><FocusSession routeHref={href} simulatorEnabled={prisma}/></section>
   {prisma&&<section className={hub.prismaPanel}><div><p className={hub.kicker}>GARCILOGA PRISMA</p><h2>Aprende de tus decisiones</h2><p>Explora experiencias de práctica y revisa sus consecuencias. Las simulaciones no certifican competencias por sí mismas.</p></div><Link prefetch={false} href="/detroid" data-orbit-cta="prisma" className={hub.prismaLaunch}>Abrir Prisma <LineIcon kind="navigate" size={16}/></Link></section>}
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
  </div></LocalizedContent>;

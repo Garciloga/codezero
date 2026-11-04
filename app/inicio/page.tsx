@@ -30,6 +30,7 @@ import type {HomeFilters,HomeInsights} from '../../lib/home-insights';
 import EvidencePanel from './evidence-panel';
 import {competencyProfile} from '../../lib/competency-matrix';
 import ActivationReturn from '../components/activation-return';
+import {IntroDesktopLinks} from '../components/intro-guides';
 import {learningDashboardSnapshot,dashboardCompetencySummary} from '../../lib/dashboard-learning';
 import {loadDashboardCourses} from '../../lib/dashboard-courses-server';
 import {LearningMetrics,RecentLearning,PublishedCourseSummary} from './learning-widgets';
@@ -145,10 +146,7 @@ export default async function Inicio({searchParams}: PageProps) {
     <LocalizedContent>
       <main className="wrap inicio-page">
         <ActivationReturn userId={user.id}/>
-        <nav className="public-actions inicio-onboarding-shortcuts" aria-label="Orientación de mi cuenta" style={{paddingBlock:'10px'}}>
-          <Link prefetch={false} className="btn secondary" href="/primeros-pasos">Mi recorrido inicial</Link>
-          <Link prefetch={false} className="btn secondary" href="/mi-diagnostico">Mi punto de partida</Link>
-        </nav>
+        <IntroDesktopLinks userId={user.id}/>
         <div className="inicio">
           {views.length > 1 && (
             <nav className="inicio-tabs" aria-label="Vista por rol">
