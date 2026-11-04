@@ -1,0 +1,51 @@
+import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactive";
+import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
+import { calculateDailyTimecard } from "../../../../../../lib/time-tracking/engine";
+import { localParts } from "../../../../../../lib/time-tracking/time";
+import type { SessionState } from "../../../../../../lib/time-tracking/types";
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+/**
+ * GET /api/v1/employees/{id}/shift-status?organizationId=…  ({id} = "me" para el usuario actual)
+ * Estado de la máquina de estados, cronómetro del segmento activo, minutos trabajados hasta ahora,
+ * alertas preventivas y reglas aplicables al turno de hoy.
+ */
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const org = new URL(req.url).searchParams.get("organizationId");
+  const a = await ttActor(req, org, { mutating: false, need: "member", rate: ["tt-status", 600] });
+  if ("error" in a) return a.error;
+  const employeeId = id === "me" ? a.employeeId : id;
+  if (!isUuid(employeeId)) return json({ error: "NOT_FOUND" }, 404);
+  if (employeeId !== a.employeeId && !a.isManager) return json({ error: "NOT_FOUND" }, 404);
+  const now = new Date().toISOString();
+  const ctx = await loadEmployeeContext(a.admin, a.org, employeeId, now.slice(0, 10)).catch(() => null);
+  if (!ctx) return json({ error: "NOT_FOUND" }, 404);
+  const { data: open } = await a.admin.from("tt_work_sessions").select("id,state,clock_in_utc,current_segment_start_utc,current_break_code,meal_codes_taken,scheduled_shift_id").eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
+  const shift = await findShift(a.admin, employeeId, now, ctx.policy.punchWindow.earlyClockInLimitMins);
+  const today = localParts(Date.parse(now), ctx.timezone).date;
+  const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
+  let worked = 0;
+  if (open) {
+    const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
+    // Cálculo provisional al instante (no se persiste) para el cronómetro de minutos pagables.
+    worked = calculateDailyTimecard({ employeeId, sessionId: open.id, timezone: ctx.timezone, punches: (rows ?? []).map(r => rowToPunch(r as never)), shift, policy: ctx.policy, holidays: [], weekToDate: week, overtimePreApprovedMinutes: Number.MAX_SAFE_INTEGER, overtimeDestination: "PAY", compBankBalanceMinutes: 0, previousClockOutUtc: null, hourlyRateCents: null, nowUtc: now }).workedMinutes;
+  }
+  const status = computeShiftStatus({
+    nowUtc: now, state: (open?.state ?? "OUT_OF_SHIFT") as SessionState, policy: ctx.policy, shift, clockInUtc: open?.clock_in_utc ?? null,
+    currentSegmentStartUtc: open?.current_segment_start_utc ?? null, mealTakenCodes: open?.meal_codes_taken ?? [], workedMinutesSoFar: worked, weekToDate: week, currentBreakCode: open?.current_break_code ?? null,
+  });
+  const p = ctx.policy;
+  return json({
+    employeeId, sessionId: open?.id ?? null, ...status, timezone: ctx.timezone, todayLocal: today, shift,
+    week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed },
+    rules: {
+      earlyClockInLimitMins: p.punchWindow.earlyClockInLimitMins, earlyClockInAction: p.punchWindow.earlyClockInAction, gracePeriodMins: p.gracePeriod.gracePeriodMins,
+      breaks: p.breakMeal.types.map(b => ({ code: b.code, kind: b.kind, minMinutes: b.minMinutes, maxMinutes: b.maxMinutes, window: [b.windowStartAfterMins, b.windowEndAfterMins], required: b.required, lockoutEarlyReturn: b.lockoutEarlyReturn })),
+      overtime: { regime: p.overtime.regime, requirePreApproval: p.overtime.requirePreApproval }, restPeriodHours: p.restPeriod.minHoursBetweenShifts,
+      verification: { gps: p.verification.gps, biometric: p.verification.biometric, blockMockLocations: p.verification.blockMockLocations },
+      autoClockOutAfterHours: p.exceptions.autoClockOutAfterHours,
+    },
+  });
+}

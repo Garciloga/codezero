@@ -76,6 +76,9 @@ function build(): CatalogItem[] {
     const existing = out.find(x => x.key === t.key);
     if (existing) { existing.priceSource = "lib/technical-addon-offers.ts"; existing.minSeats = t.minimumSeats; existing.sellable = false; } // TECHNICAL_CHECKOUT_ENABLED=false
   }
+  // Time Tracking (Clock-In, asistencia y pre-nómina): sin precio aprobado → no vendible en checkout;
+  // se activa por contrato (organization_module_subscriptions.source='contract'). Semilla: migración 20261108090000.
+  out.push(item({ key: "time_tracking", product: "company", kind: "module", name: "Control de asistencia y Time Tracking", billing: "contract", priceCents: null, priceSource: "Sin precio aprobado (activación por contrato)", sellable: false, entitlements: ["time_tracking"] }));
   out.push(item({ key: "opportunities", product: "opportunities", kind: "addon", name: "Oportunidades", billing: "monthly", priceCents: OPPORTUNITY_MONTHLY_CENTS, priceSource: "lib/opportunity-pricing.ts", flow: "legacy:opportunities-v1" }));
   for (const [plan, p] of Object.entries(TALENT_PLANS)) {
     out.push(item({ key: `talent_${plan}`, product: "talent", kind: "bundle", name: p.name, billing: "monthly", priceCents: subscriptionPrice(plan as keyof typeof TALENT_PLANS, "enterprise", "month"), priceSource: "lib/talent/finance/catalog.ts#PLANS.enterprise", seatBased: true, minSeats: 1, maxSeats: p.users, requiresBase: [], excludes: Object.keys(TALENT_PLANS).filter(k => k !== plan).map(k => `talent_${k}`), flow: "legacy:talent-finance", entitlements: ["talent_search", "talent_assessment", "talent_intelligence", `talent_tier_${plan}`] }));

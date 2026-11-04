@@ -8,7 +8,7 @@ export type WorkspaceConfig={
  organizationId:string|null;role:string|null;canViewTeams:boolean;operatorRole:string|null;
  talent?:boolean;locale?:string;
  courses:boolean;workshops:boolean;courseAssignments:boolean;playbooks:boolean;league:boolean;ecosystem:boolean;
- roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;
+ roleTraining:boolean;prisma:boolean;prismaExperience:boolean;prismaAcademy:boolean;advanced:boolean;performance?:boolean;timeTracking?:boolean;
 };
 const leaders=new Set(['owner','admin','manager','supervisor']);
 const owners=new Set(['owner','admin']);
@@ -164,6 +164,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ...(c.advanced?[item('Planes GrowthPlan',base+'/growth-plan','route')]:[]),
     item('Incorporación 30/60/90',base+'/onboarding','person'),
     ...(c.performance?[item('Evaluación 360°','/desempeno','review')]:[]),
+    ...(c.timeTracking?[item('Asistencia del equipo','/asistencia/equipo','clock')]:[]),
     ...(c.advanced?[
       item('Reuniones One-on-One',base+'/one-on-ones','messages'),
       item('Proyectos empresariales',base+'/enterprise-projects','approval'),
@@ -215,6 +216,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   group('MI CARRERA',[
    item('Mis competencias','/competencies','competency'),
    ...(org&&c.performance?[item('Mi desempeño y carrera','/desempeno','competency')]:[]),
+   ...(org&&c.timeTracking?[item('Mi asistencia','/asistencia','clock')]:[]),
    ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org):''),'map')]:[]),
    ...(org&&c.roleTraining?[item('Movilidad profesional','/growth/mobility','map')]:[]),
    item('Mi pasaporte','/pasaporte','passport'),
