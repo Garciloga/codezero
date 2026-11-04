@@ -75,7 +75,7 @@ function TreeDiagram({chapter,view}:{chapter:MarianaChapter;view:MarianaPerspect
       fill="none" stroke={chosen?'#69ecaf':'#6d9697'}
       strokeWidth={chosen?3:1.5}
       strokeDasharray={chosen?undefined:'5 6'}
-      opacity={chosen?1:active?.43:.22}
+      opacity={chosen ? 1 : active ? 0.43 : 0.22}
       markerEnd="url(#mariana-arrow)"/>;
     }))}
     {chapter.nodes.flatMap(node=>node.choices.flatMap(choice=>
@@ -86,7 +86,7 @@ function TreeDiagram({chapter,view}:{chapter:MarianaChapter;view:MarianaPerspect
       return <path key={node.id+'-'+choice.id+'-later-'+target}
        d={`M ${a.x+104} ${a.y+70} Q ${(a.x+b.x)/2+100} ${graph.height-10} ${b.x+104} ${b.y+70}`}
        stroke="#eec37b" strokeWidth={chosen?2:1} strokeDasharray="3 7"
-       opacity={chosen?.8:.2} fill="none"/>;
+       opacity={chosen ? 0.8 : 0.2} fill="none"/>;
      })))}
     {chapter.nodes.map((node,i)=>{
      const at=graph.positions.get(node.id)!;
@@ -256,7 +256,7 @@ export default function MarianaViews({data}:{data:MarianaShowcase}) {
    </details>
   </div>
   <p style={{...muted,padding:'0 3px',margin:0}}>
-   **Alcance de seguridad:** esta vista es una maqueta privada del propietario. Un Team Leader real no obtiene acceso automático a razones, alternativas futuras ni intentos personales. La funcionalidad corporativa debe consumir únicamente lecturas expresamente compartidas y autorizadas.
+   Alcance de seguridad: esta vista es una maqueta privada del propietario. Un Team Leader real no obtiene acceso automático a razones, alternativas futuras ni intentos personales. La funcionalidad corporativa debe consumir únicamente lecturas expresamente compartidas y autorizadas.
   </p>
  </section>;
 }
