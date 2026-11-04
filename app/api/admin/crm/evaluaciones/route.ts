@@ -1,12 +1,12 @@
 import {NextResponse} from 'next/server';
-import {operationsStaff} from '../../../../../../lib/operations-server';
-import {supportSession} from '../../../../../../lib/support-session';
-import {isTrustedBrowserRequest} from '../../../../../../lib/security';
-import {consumeRateLimit} from '../../../../../../lib/rate-limit';
-import {isUuid} from '../../../../../../lib/workspace-sandbox';
-import {createAdminSupabase} from '../../../../../../lib/admin';
-import {candidateShareEligible} from '../../../../../../lib/talent/employer-shortlists';
-import type {Candidate} from '../../../../../../lib/talent/network/model.ts';
+import {operationsStaff} from '../../../../../lib/operations-server';
+import {supportSession} from '../../../../../lib/support-session';
+import {isTrustedBrowserRequest} from '../../../../../lib/security';
+import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {isUuid} from '../../../../../lib/workspace-sandbox';
+import {createAdminSupabase} from '../../../../../lib/admin';
+import {candidateShareEligible} from '../../../../../lib/talent/employer-shortlists';
+import type {Candidate} from '../../../../../lib/talent/network/model.ts';
 
 export const runtime='nodejs';
 const fail=(code:string,status:number)=>Response.json({code},{status,headers:{'Cache-Control':'no-store'}});
