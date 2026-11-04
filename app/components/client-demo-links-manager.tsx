@@ -90,7 +90,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
     </div>
     <section className="card">
       <div className={styles.heading}><Plus size={21} aria-hidden="true"/><h2>Crear enlace de demostración</h2></div>
-      <p className="muted">El enlace permite probar el recorrido de Valeria: planes, empresa, licencias, empleados, Prisma y Analytics. Todo se simula en el navegador.</p>
+      <p className="muted">El enlace abre primero PRISMA Enterprise Experience: 48 personas ficticias, Team Leaders, organigramas, competencias, mapas de calor, decisiones, evolución, acciones y reportes. También conserva el recorrido individual de Valeria, planes y licencias. Todo se simula en el navegador.</p>
       <form onSubmit={create} className={styles.form}>
         <label>Nombre interno del enlace
           <input required maxLength={90} minLength={2} value={label} onChange={event=>setLabel(event.target.value)} placeholder="Ej. Presentación empresa Acme"/>
