@@ -91,7 +91,7 @@ function TreeDiagram({chapter,view}:{chapter:MarianaChapter;view:MarianaPerspect
     {chapter.nodes.map((node,i)=>{
      const at=graph.positions.get(node.id)!;
      const selected=chapter.visited.includes(node.id);
-     const hidden=isLeader&&!selected&&chapter.status!=='completed';
+     const hidden=isLeader&&!selected;
      return <g key={node.id}>
       <rect x={at.x} y={at.y} width="208" height="70" rx="12"
        fill={selected?'#175c49':'#20383d'}
@@ -145,6 +145,33 @@ function RiskHeatmap({data,selectChapter}:{data:MarianaShowcase;selectChapter:(v
     <small>{c.status==='pending'?'Sin recorrido':risk===null?'Sin métrica':(risk>0?'+':'')+risk+' riesgo'}</small>
    </button>;
   })}
+ </div>;
+}
+function JourneyOverview({data,selected,onSelect}:{
+ data:MarianaShowcase;selected:number;onSelect:(value:number)=>void;
+}) {
+ return <div style={panel}>
+  <h3 style={{fontSize:20,margin:'0 0 6px'}}>Panorama personal · 24 capítulos en 8 etapas</h3>
+  <p style={muted}>La conexión horizontal refleja la secuencia formativa; no afirma causalidad entre capítulos. Las relaciones causales reales aparecen dentro del árbol de cada capítulo. Selecciona cualquiera para inspeccionarlo.</p>
+  <div style={{overflowX:'auto'}}>
+   <div style={{display:'grid',gridTemplateColumns:'repeat(8,minmax(175px,1fr))',gap:9,minWidth:1540,padding:'8px 0'}}>
+    {data.heatRows.map((stage,i)=><div key={stage.id}>
+     <div style={{fontWeight:750,fontSize:12,color:'#92e9c2',minHeight:39}}>
+      {String(i+1).padStart(2,'0')} · {stage.title} {i<7?'→':''}
+     </div>
+     {data.chapters.filter(c=>c.stage===stage.id).map(c=><button
+      key={c.number} type="button" onClick={()=>onSelect(c.number)}
+      aria-pressed={selected===c.number}
+      style={{display:'block',width:'100%',minHeight:74,marginBottom:8,textAlign:'left',
+       cursor:'pointer',padding:10,borderRadius:10,color:'#e7fff5',
+       background:c.status==='completed'?'#175846':c.status==='in_progress'?'#725832':'#243d40',
+       border:selected===c.number?'2px solid #9af2c9':'1px solid #4a766a'}}>
+      <strong style={{fontSize:12}}>C{String(c.number).padStart(2,'0')} · {statusLabel(c)}</strong>
+      <span style={{display:'block',fontSize:11,lineHeight:1.4,marginTop:3}}>{c.title}</span>
+     </button>)}
+    </div>)}
+   </div>
+  </div>
  </div>;
 }
 export default function MarianaViews({data}:{data:MarianaShowcase}) {
@@ -201,6 +228,7 @@ export default function MarianaViews({data}:{data:MarianaShowcase}) {
     </div>)}
    </div>
   </div>
+  <JourneyOverview data={data} selected={selected} onSelect={setSelected}/>
   <div style={panel}>
    <h3 style={{fontSize:20,margin:'0 0 6px'}}>{copy.title}</h3>
    <p style={muted}>{copy.intro}</p>
