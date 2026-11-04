@@ -15,6 +15,8 @@ import DraftUnitReview,{type DraftUnitForReview} from '../../../../components/en
 import {createAdminSupabase} from '../../../../../lib/admin';
 import EnterprisePersonDossier from '../../../../components/enterprise/enterprise-person-dossier';
 import {loadEnterprisePersonDossier} from '../../../../../lib/enterprise-person-dossier-server';
+import EnterprisePerformanceDossier from '../../../../components/enterprise/enterprise-performance-dossier';
+import {loadEnterprisePerformanceDossier} from '../../../../../lib/enterprise-performance-dossier-server';
 import {draftCoursesActive} from '../../../../../lib/draft-course-assignment-policy';
 export default async function PersonPage({
   params,
@@ -66,7 +68,10 @@ export default async function PersonPage({
     const guide=guideRows?.data?.find(x=>x.unit_id===unitId&&x.course_key===row.course_key&&x.version===row.version)?.instructor??null;
     return [{assignment_id:assignmentId,course_key:row.course_key,unit_id:unitId,level_number:row.level_number,position:row.position,title:row.title,practices:row.practices,answers,guide}];
   });
-  const dossier=await loadEnterprisePersonDossier(d,organizationId,userId,new Date().toISOString()).catch(()=>null);
+  const [dossier,performance]=await Promise.all([
+    loadEnterprisePersonDossier(d,organizationId,userId,new Date().toISOString()).catch(()=>null),
+    loadEnterprisePerformanceDossier(d,organizationId,userId).catch(()=>null),
+  ]);
   const training=roleTrainingEnabled()?await trainingPerson(userId,organizationId):null;
   const reinforcement=training?await d.supabase.from('learning_assignments').select('activity_key,title,due_at,reinforcement_before,reinforcement_after').eq('organization_id',organizationId).eq('user_id',userId).eq('activity_type','route_unit'):null;
   return (
@@ -76,6 +81,7 @@ export default async function PersonPage({
         <p>Aprendizaje, competencias, desarrollo y registros privados disponibles para tu rol. Ninguna revisión académica equivale a desempeño laboral.</p>
         <PersonCard org={organizationId} person={person} />
         <EnterprisePersonDossier data={dossier} org={organizationId} memberId={userId}/>
+        <EnterprisePerformanceDossier data={performance} org={organizationId} memberId={userId}/>
         {preview&&<DraftCourseAssignment org={organizationId} target={userId} teams={availableTeams?.data??[]}/>}
         {preview&&Boolean(pendingDraftDecisions?.data?.length)&&<DraftDecisionReview decisions={draftReviewRows}/>}
         {preview&&unitReviews.length>0&&<DraftUnitReview units={unitReviews}/>} 

@@ -67,3 +67,10 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - Permisos de reunión: participante manager/employee, igualdad explícita con el viewer y tenant. Mentoría: acuerdo mutuo activo y ambas IDs exactas; historial limitado a esos pair_id autorizados. Enlaces de reunión validados antes de renderizar.
 - PRISMA y grafo del Atlas siguen requiriendo RPC de consentimiento y permisos al abrir; nunca se copian contenidos privados al expediente.
 - Pendientes: PR #533 en borrador, QA autenticada por rol y tenant, pruebas de calendario externo, paridad visual final con demo.
+
+## Integración de desempeño 360° y carrera · feature gated
+- El expediente empresarial y Suite 360 enlazan la operación de desempeño solo si `GARCILOGA_PERFORMANCE_REVIEWS=1` y hay registros autorizados. Al apagarlo, no se consulta ninguna tabla `perf_*` ni se exponen enlaces.
+- Lectura RLS de `perf_review_cycles`, `perf_reviews` solo `self/manager` enviadas (sin comentarios, scores ni IDs de revisores), `perf_development_plans`, `perf_plan_key_results` e invocación explícitamente agregada `perf_skills_gap`.
+- La revisión de pares/direct reports no se lee por expediente; el procedimiento de aggregate 360° conserva umbral de 2. Nunca usar las revisiones académicas para calcular resultados laborales.
+- Esta integración no trae el PR #533 a producción: requiere primero su liberación con cuatro migraciones y pruebas E2E autenticadas, según la propia política de rollout. Mientras `GARCILOGA_PERFORMANCE_REVIEWS` esté apagado en producción, no cambia el comportamiento visible.
+- QA: revisar actor owner/manager/learner, sujeto de otra empresa, salida, datos parciales y RLS efectivo. Sin E2E autenticada verificada no declarar "listo para clientes".
