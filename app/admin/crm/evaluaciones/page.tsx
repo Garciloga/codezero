@@ -10,6 +10,7 @@ import type {Candidate} from '../../../../lib/talent/network/model.ts';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../headhunting/headhunting.css';
+import './evaluaciones.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Evaluaciones · Inteligencia de selección',robots:{index:false,follow:false},referrer:'no-referrer'};
