@@ -29,7 +29,7 @@ const COPY={
 
 export default async function PublicPrismaTree(){
  const t=await serverTranslator();
- const scenario={...PUBLIC_EXPANDED_SCENARIO,nodes:PUBLIC_TREE_SCENARIO.nodes.map(n=>({...n,title:t(n.title),choices:n.choices.map(c=>({...c,label:t(c.label)}))}))};
+ const scenario={...PUBLIC_EXPANDED_SCENARIO,nodes:PUBLIC_EXPANDED_SCENARIO.nodes.map(n=>({...n,title:t(n.title),choices:n.choices.map(c=>({...c,label:t(c.label)}))}))};
  const layout=Object.fromEntries(Object.entries(PUBLIC_EXPANDED_LAYOUT).map(([id,n])=>[id,{...n,title:t(n.title),description:t(n.description)}]));
  const copy=Object.fromEntries(Object.entries(COPY).map(([k,v])=>[k,t(v)])) as {[K in keyof typeof COPY]:string};
  return <PublicDecisionExplorer scenario={scenario} layout={layout} copy={copy}/>;
