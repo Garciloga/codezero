@@ -22,7 +22,7 @@
     "test:portal:browser": "node scripts/portal-browser-qa.mjs",
     "test:portal:matrix": "node scripts/portal-matrix-qa.mjs",
     "test:portal:matrix:setup": "npm ci --prefix sandbox-runtime --ignore-scripts && node sandbox-runtime/node_modules/playwright/cli.js install chromium firefox webkit",
-    "test:prisma-team-map": "node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs tests/prisma-team-individual-season.test.mjs",
+    "test:prisma-team-map": "node --test tests/prisma-team-decision-map.test.mjs tests/prisma-team-decision-layout.test.mjs tests/prisma-team-corporate-map.test.mjs tests/prisma-team-individual-season.test.mjs tests/mariana-prisma-private-showcase.test.mjs",
     "test:prisma-f3": "node --test tests/prisma-analytics.test.mjs",
     "test:prisma-f3:db": "node scripts/prisma-analytics-db-check.mjs",
     "test:prisma-f3:visual": "node scripts/prisma-analytics-visual-check.mjs",
