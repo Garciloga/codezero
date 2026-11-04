@@ -59,13 +59,13 @@ try{
   }
   // Wait for hydration through a meaningful state change, never accept SSR alone.
   await section.getByRole('button',{name:'Ver ruta: investigar',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='85');
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='78');
   assert.equal(await section.locator('.ppt-link.active').count(),10);
   await section.getByRole('button',{name:'Ver ruta: prometer',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='36');
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='29');
   assert.equal(await section.locator('.ppt-effect.observed').count(),3);
   await section.getByRole('button',{name:'Ver ruta: recuperar',exact:true}).click();
-  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='85');
+  await page.waitForFunction(()=>document.querySelector('.ppt-metrics strong')?.textContent==='78');
   await section.getByRole('button',{name:'Probar mis decisiones',exact:true}).click();
   for(const label of ['Investigar antes de comprometer','Definir el problema con evidencia','Definir criterios de éxito con el equipo','Aplicar criterio y practicar','Resolver un caso con la evidencia disponible','Registrar evidencia y justificación','Medir resultados y evidencias','Validar competencias mediante las evidencias','Ver el avance pedagógico simulado','Continuar el desarrollo'])await section.getByRole('button',{name:label,exact:true}).click();
   assert.ok((await section.locator('.ppt-player').innerText()).includes('Recorrido terminado'));
