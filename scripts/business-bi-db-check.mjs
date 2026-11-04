@@ -20,7 +20,7 @@ create table public.organization_memberships(organization_id uuid,user_id uuid,d
 await query("insert into public.organizations values($1,'Org A',true),($2,'Org B',true)",[org,foreign]);
 await query("insert into public.organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,'Manager','manager',true),($1,$3,'Learner','learner',true),($4,$5,'Outsider','owner',true)",[org,lead,member,foreign,outsider]);
 const migration=(name)=>fs.readFileSync(new URL('../supabase/migrations/'+name,import.meta.url),'utf8');
-await db.exec(migration('20261104100000_business_ops_foundation.sql'));
+await db.exec(migration('20261104100001_business_ops_foundation.sql'));
 await db.exec(migration('20261104100200_business_ops_rpc_privileges.sql'));
 await db.exec(migration('20261104100300_business_bi_six_modules.sql'));
 const count=await one("select count(*)::int as n from pg_tables where schemaname='public' and tablename like 'business_bi_%'");
