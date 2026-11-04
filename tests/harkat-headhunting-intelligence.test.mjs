@@ -148,6 +148,9 @@ test('comparisons include all employer requirements and the published rubric wit
  assert.match(dbGuard,/item->>'withdrawn_at' is null/);
  assert.match(dbGuard,/\(item->>'expires_at'\)::timestamptz>now\(\)/);
  assert.match(dbGuard,/before insert on public.talent_employer_assessment_recommendations/);
+ const api=read('app/api/admin/crm/evaluaciones/route.ts');
+ assert.match(api,/added.error.code==='23514'/);
+ assert.match(api,/TALENT_CONSENT_WITHDRAWN',409/);
 });
 
 
