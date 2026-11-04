@@ -17,7 +17,7 @@ import styles from './enterprise-suite-360.module.css';
 
 export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Section=EnterpriseSuiteSection;
-type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
+type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean;performance:boolean};
 type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection;sharedDecision?:EnterpriseSharedDecision|null;quickCourses?:EnterpriseCoursePanel|null;coursesEnabled?:boolean;operationNotice?:{kind:'assigned';count:number}|{kind:'error'}|null;development?:DevelopmentPanel|null;developmentNotice?:{op:'meeting'|'mentor'|'plan';ok:boolean}|null};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
 const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loading:()=> <p role="status">Conectando registros y evidencias de esta organización…</p>});
@@ -173,6 +173,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
            <div><dt>Objetivo profesional</dt><dd>{selected.targetTitle??'Sin objetivo declarado'}</dd></div><div><dt>Competencias verificadas</dt><dd>{selected.skills===null?'—':validSkills(selected).length}</dd></div></dl>
          <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p>Sin evidencia revisada suficiente.</p>}</div>
          <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente integral 360 <ArrowRight size={15}/></Link>
+           {capabilities.performance&&<Link prefetch={false} href={'/desempeno?'+new URLSearchParams({empresa:data.organizationId})}>Desempeño y planes de carrera <ArrowRight size={15}/></Link>}
            <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
            {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
          <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>
