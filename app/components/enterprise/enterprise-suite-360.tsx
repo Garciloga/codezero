@@ -1,0 +1,249 @@
+'use client';
+
+import {useMemo,useState} from 'react';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import {Activity,ArrowRight,BookOpenCheck,BriefcaseBusiness,Building2,CalendarDays,ChartNoAxesCombined,CheckCircle2,ClipboardList,Compass,GitBranch,GraduationCap,Layers3,Network,Search,ShieldCheck,Sparkles,Target,UsersRound} from 'lucide-react';
+import {commandSummary,type OrganizationCommand,type CommandPerson} from '../../../lib/organization-command';
+import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence';
+import styles from './enterprise-suite-360.module.css';
+
+type Section='resumen'|'personas'|'competencias'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
+type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string};
+const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
+const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
+  {id:'resumen',name:'Suite 360',Icon:Layers3},
+  {id:'personas',name:'Personas y equipos',Icon:UsersRound},
+  {id:'competencias',name:'Competencias',Icon:Target},
+  {id:'decisiones',name:'Decisiones',Icon:GitBranch},
+  {id:'evolucion',name:'Evolución',Icon:Activity},
+  {id:'estrategia',name:'Estrategia',Icon:Compass},
+  {id:'operacion',name:'Acciones reales',Icon:ClipboardList},
+  {id:'informe',name:'Informes',Icon:ChartNoAxesCombined},
+];
+const normalized=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const value=(n:number|null|undefined,suffix='')=>n===null||n===undefined?'—':n+suffix;
+const percent=(n:number)=>Math.min(100,Math.max(0,Math.round(n)));
+const ACTIVE_SKILL_MIN=3;
+function monthsUntil(current:string){
+ const [year,month]=current.split('-').map(Number);
+ if(!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)return [];
+ return Array.from({length:12},(_,i)=>{
+   const date=new Date(Date.UTC(year,month-1-(11-i),1));
+   const id=date.toISOString().slice(0,7);
+   return {id,label:new Intl.DateTimeFormat('es-MX',{month:'short',timeZone:'UTC'}).format(date).replace('.',''),year:date.getUTCFullYear()};
+ });
+}
+function validSkills(person:CommandPerson){
+ return (person.skills??[]).filter(skill=>skill.count>=ACTIVE_SKILL_MIN&&Number.isInteger(skill.level)&&skill.level>=1&&skill.level<=4);
+}
+function learningMatrix(people:CommandPerson[]){
+ const eligible=people.flatMap(person=>{
+   if(person.percent===null)return [];
+   const skills=validSkills(person);
+   if(!skills.length)return [];
+   const avg=skills.reduce((n,s)=>n+s.level,0)/skills.length;
+   return [{x:person.percent<50?0:person.percent<80?1:2,y:avg<2?0:avg<3?1:2}];
+ });
+ return {total:eligible.length,counts:[2,1,0].map(y=>[0,1,2].map(x=>eligible.filter(p=>p.x===x&&p.y===y).length))};
+}
+export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth}:Props){
+ const [section,setSection]=useState<Section>('resumen');
+ const [team,setTeam]=useState('');
+ const [query,setQuery]=useState('');
+ const [personId,setPersonId]=useState<string|null>(null);
+ const [showInteractiveMap,setShowInteractiveMap]=useState(false);
+ const [month,setMonth]=useState(currentMonth);
+ const [unitCost,setUnitCost]=useState('0');
+ const [hours,setHours]=useState(16);
+ const org=encodeURIComponent(data.organizationId);
+ // The authorization boundary is server-side. A null href means no personal drill-down.
+ const visible=useMemo(()=>data.people.filter(p=>(!team||p.teamIds.includes(team))&&normalized(p.name+' '+(p.position??'')+' '+(p.targetTitle??'')).includes(normalized(query))),[data.people,team,query]);
+ const openable=visible.filter(p=>Boolean(p.href));
+ const selected=openable.find(p=>p.id===personId)??openable[0]??null;
+ const summary=commandSummary(visible);
+ const matrix=learningMatrix(openable);
+ const marked=visible.filter(p=>Boolean(p.targetTitle)).length;
+ const measured=visible.filter(p=>validSkills(p).length>0).length;
+ const errors=data.errors.length>0;
+ const months=monthsUntil(currentMonth);
+ const cost=(Number(unitCost)||0)*hours;
+ const companyRoot='/teams/'+org;
+ const prisma=capabilities.prisma?'/analytics/prisma/equipo?empresa='+org:null;
+ const shared=capabilities.shared?'/analytics/prisma/equipo/decisiones?empresa='+org:null;
+ const actions=[
+   {label:'Asignar formación',detail:'Actividades y asignaciones persistentes',href:companyRoot+'/assign',Icon:GraduationCap},
+   {label:'Planes de desarrollo',detail:'Responsables, actividades y seguimiento',href:companyRoot+'/plans',Icon:ClipboardList},
+   {label:'Reuniones 1:1',detail:'Agendas y acuerdos con validación',href:capabilities.growth?companyRoot+'/one-on-ones':null,Icon:UsersRound},
+   {label:'Mentoría',detail:'Sesiones y acompañamiento reales',href:capabilities.growth?companyRoot+'/mentoring-sessions':null,Icon:BookOpenCheck},
+   {label:'Sucesión de puestos',detail:'Nominaciones y consentimiento humano',href:capabilities.succession?companyRoot+'/succession':null,Icon:Compass},
+   {label:'Campañas de formación',detail:'Planificación y asignaciones de equipos',href:capabilities.growth?companyRoot+'/training-campaigns':null,Icon:CalendarDays},
+   {label:'Garciloga Talent',detail:'Solicitudes de headhunting empresarial',href:capabilities.talent?'/talent/empresa/'+org:null,Icon:BriefcaseBusiness},
+   {label:'Análisis de PRISMA',detail:'Decisiones reales con controles de acceso',href:prisma,Icon:GitBranch},
+   {label:'Business Intelligence',detail:'Panel empresarial autorizado',href:capabilities.business?'/bi/'+org:null,Icon:ChartNoAxesCombined},
+ ];
+ const go=(next:Section)=>{setSection(next);};
+ const heroLabel='GARCILOGA · SUITE EMPRESARIAL EN PRODUCCIÓN';
+ const sectionTitle=section;
+ return <div className={styles.shell} aria-label="Suite empresarial 360 real">
+   <header className={styles.hero}>
+     <div className={styles.identity}><span className={styles.brand}><Building2 size={20}/></span><div>
+       <span className={styles.eyebrow}>{heroLabel}</span><h1>Suite empresarial 360</h1>
+       <p translate="no">{data.name}</p></div></div>
+     <div className={styles.heroMeta}><span><ShieldCheck size={15}/> Alcance autorizado</span><span>Datos de aprendizaje y operación reales</span></div>
+   </header>
+   <div className={styles.intro}>
+     <div><span className={styles.eyebrow}>PERSONAS · DECISIONES · EVIDENCIA · DESARROLLO</span>
+       <h2>Una suite conectada, con información verificable.</h2>
+       <p>Explora tu equipo y continúa en los módulos reales para analizar, planear, asignar y dar seguimiento. Los indicadores sin evidencia permanecen sin calcular.</p>
+     </div><div className={styles.miniNetwork}><span>Organización</span><span>Competencias</span><span>PRISMA</span><span>Desarrollo</span><span>Informes</span></div>
+   </div>
+   <nav className={styles.nav} aria-label="Secciones de la suite empresarial 360">
+     {NAV.map(({id,name,Icon})=><button key={id} type="button" onClick={()=>go(id)} aria-current={section===id?'page':undefined} className={section===id?styles.navSelected:''}><Icon size={16}/>{name}</button>)}
+   </nav>
+   {errors&&<div role="status" className={styles.notice}>Algunas fuentes de la organización no están disponibles. No se muestran valores inventados para sustituirlas.</div>}
+   <div className={styles.filters}><label>Equipo
+     <select value={team} onChange={e=>{setTeam(e.target.value);setPersonId(null);}}>
+       <option value="">Todos los equipos autorizados</option>
+       {data.teams.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
+     </select></label>
+     <label>Buscar persona o posición
+       <span className={styles.search}><Search size={16}/><input value={query} onChange={e=>{setQuery(e.target.value);setPersonId(null);}} placeholder="Nombre, puesto, meta…"/></span>
+     </label>
+     <span className={styles.scope}>Tu vista: {visible.length} personas del alcance permitido</span>
+   </div>
+   <div className={styles.metrics}>
+     <article><span>Personas visibles</span><strong>{visible.length}</strong><small>Sin ampliar permisos</small></article>
+     <article><span>Avance académico</span><strong>{value(summary.percent,'%')}</strong><small>Solo datos disponibles</small></article>
+     <article><span>Con evidencia revisada</span><strong>{errors?'—':measured}</strong><small>Mínimo {ACTIVE_SKILL_MIN} evidencias por competencia</small></article>
+     <article><span>Con objetivo profesional</span><strong>{marked}</strong><small>Metas declaradas; no idoneidad</small></article>
+   </div>
+   {sectionTitle==='resumen'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>OPERACIÓN DE LA SUITE</span><h2>De la información a una acción real</h2><p>Los botones abren flujos que ya operan con permisos, consentimiento y persistencia propios.</p></div>
+     <div className={styles.grid3}>
+       {[
+         {name:'01 · Estructura y personas',desc:'Organigrama, perfiles autorizados y progreso.',icon:UsersRound,to:'personas' as Section},
+         {name:'02 · Inteligencia de habilidades',desc:'Evidencias formativas y brechas verificadas.',icon:Target,to:'competencias' as Section},
+         {name:'03 · Árboles de decisiones',desc:'Recorridos reales compartidos voluntariamente.',icon:GitBranch,to:'decisiones' as Section},
+         {name:'04 · Evolución histórica',desc:'Comparación de periodos con reportes auténticos.',icon:Activity,to:'evolucion' as Section},
+         {name:'05 · Movilidad y estrategia',desc:'Sucesión y planificación sin decisiones automáticas.',icon:Compass,to:'estrategia' as Section},
+         {name:'06 · Acciones y seguimiento',desc:'Asignaciones, 1:1, mentorías y planes.',icon:ClipboardList,to:'operacion' as Section},
+         {name:'07 · Analítica ejecutiva',desc:'Informes y exportaciones del alcance autorizado.',icon:ChartNoAxesCombined,to:'informe' as Section},
+         {name:'08 · Academia empresarial',desc:'Formación por posición y cursos para equipos.',icon:GraduationCap,href:companyRoot+'/academy'},
+         {name:'09 · Talent y servicios',desc:'Solicitud empresarial, ejecución privada de Garciloga.',icon:BriefcaseBusiness,href:capabilities.talent?'/talent/empresa/'+org:null}
+       ].map(item=><article className={styles.actionCard} key={item.name}><div className={styles.cardIcon}><item.icon size={20}/></div>
+          <h3>{item.name}</h3><p>{item.desc}</p>{'to' in item&&item.to?<button onClick={()=>go(item.to)} type="button">Explorar <ArrowRight size={15}/></button>:
+          'href' in item&&item.href?<Link prefetch={false} href={item.href}>Abrir módulo <ArrowRight size={15}/></Link>:<span className={styles.notAvailable}>No disponible para esta cuenta</span>}
+       </article>)}
+     </div>
+     <div className={styles.infoStrip}><Sparkles size={18}/><p>Los indicadores proceden de la organización seleccionada. Las acciones se guardan en cada módulo de producción, no en este panel.</p></div>
+   </div>}
+   {sectionTitle==='personas'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona visible para consultar su aprendizaje y abrir el expediente protegido.</p></div>
+     <div className={styles.split}>
+       <div className={styles.panel}><h3>Equipo visible</h3><div className={styles.peopleList}>
+         {visible.length===0&&<p>Sin personas para los filtros seleccionados.</p>}
+         {visible.slice(0,120).map(p=><button type="button" key={p.id} className={selected?.id===p.id?styles.activePerson:''} disabled={!p.href} onClick={()=>setPersonId(p.id)}>
+           <span className={styles.avatar}>{p.name.split(' ').slice(0,2).map(t=>t.charAt(0)).join('')}</span>
+           <span><strong>{p.name}</strong><small>{p.position||'Posición sin definir'} · {p.role}</small></span>
+           <span className={styles.personProgress}>{p.href?value(p.percent,'%'):'Acceso restringido'}</span>
+         </button>)}
+         {visible.length>120&&<p>Se muestran 120 registros. Refina la búsqueda para localizar otras personas.</p>}
+       </div></div>
+       <div className={styles.panel}>{selected?<><div className={styles.profileHead}><span className={styles.avatarLarge}>{selected.name.split(' ').slice(0,2).map(t=>t.charAt(0)).join('')}</span>
+         <div><h3>{selected.name}</h3><p>{selected.position||'Puesto sin definir'}</p></div></div>
+         <dl className={styles.facts}><div><dt>Formación</dt><dd>{value(selected.percent,'%')}</dd></div><div><dt>Ruta</dt><dd>{selected.learningRoute??'Sin ruta configurada'}</dd></div>
+           <div><dt>Objetivo profesional</dt><dd>{selected.targetTitle??'Sin objetivo declarado'}</dd></div><div><dt>Competencias verificadas</dt><dd>{selected.skills===null?'—':validSkills(selected).length}</dd></div></dl>
+         <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p>Sin evidencia revisada suficiente.</p>}</div>
+         <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente completo <ArrowRight size={15}/></Link>
+           {capabilities.shared&&<Link prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(selected.id)}>Decisiones que haya compartido <ArrowRight size={15}/></Link>}</div>
+         <p className={styles.disclaimer}>El expediente, los accesos y las decisiones compartidas se vuelven a verificar en su página de origen.</p>
+       </>:<p>Selecciona una persona con acceso autorizado. No se muestran expedientes de otros equipos.</p>}</div>
+     </div>
+     <button className={styles.footerLink} type="button" onClick={()=>setShowInteractiveMap(p=>!p)} aria-expanded={showInteractiveMap}>{showInteractiveMap?'Cerrar mapa interactivo':'Explorar organigrama real 2D/3D'} <Network size={16}/></button>
+     {showInteractiveMap&&<ExistingOrganizationExplorer data={data}/>}
+   </div>}
+   {sectionTitle==='competencias'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>INTELIGENCIA CON EVIDENCIA</span><h2>Mapa de competencias y cobertura</h2><p>Una competencia solo se representa cuando tiene al menos tres evidencias revisadas; se muestra su nivel formativo, no desempeño laboral.</p></div>
+     <div className={styles.panel}><h3>Mapa de calor · alcance autorizado</h3><div className={styles.tableScroller}><table className={styles.heatTable}><thead><tr><th>Persona</th>
+       {[...new Set(openable.flatMap(p=>validSkills(p).map(s=>s.name)))].sort((a,b)=>a.localeCompare(b,'es')).slice(0,12).map(name=><th key={name}>{name}</th>)}</tr></thead>
+       <tbody>{openable.slice(0,80).map(p=><tr key={p.id}><th><Link prefetch={false} href={p.href!}>{p.name}</Link></th>
+         {[...new Set(openable.flatMap(x=>validSkills(x).map(s=>s.name)))].sort((a,b)=>a.localeCompare(b,'es')).slice(0,12).map(name=>{const skill=validSkills(p).find(x=>x.name===name);return <td key={name}><span className={skill?styles['level'+skill.level]:styles.noSkill} title={skill?'Evidencias: '+skill.count:'Sin evidencia suficiente'}>{skill?skill.level+'/4':'—'}</span></td>})}</tr>)}</tbody>
+       </table>{openable.length===0&&<p>Sin expedientes autorizados que mostrar.</p>}</div>
+       <p className={styles.disclaimer}>No se asigna nivel cero a personas sin evidencias. Las comparaciones son educativas y no determinan promoción, despido ni contratación.</p>
+     </div>
+     <div className={styles.split}><div className={styles.panel}><h3>Brechas sustentadas</h3>
+       {intelligence.status!=='ready'||errors?<p>Esta fuente no está disponible; no se calculan brechas.</p>:<><p>{intelligence.development.length} registros de oportunidad formativa entre los perfiles de la vista autorizada.</p>
+         <Link href={companyRoot+'/insights'} prefetch={false}>Revisar recomendaciones completas <ArrowRight size={15}/></Link></>}
+       </div><div className={styles.panel}><h3>Mapa de necesidades</h3><p>La vista Radar protege agrupaciones pequeñas y usa competencias validadas.</p>
+       <Link href={companyRoot+'/radar'} prefetch={false}>Abrir Team Radar <ArrowRight size={15}/></Link></div></div>
+   </div>}
+   {sectionTitle==='decisiones'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>PRISMA · DECISIONES REALES</span><h2>Historial, decisiones y consecuencias</h2><p>En producción no se crean 84 situaciones ficticias por cada empleado. Se muestran los recorridos reales disponibles y autorizados.</p></div>
+     <div className={styles.split}><div className={styles.panel}><h3>Mapa de decisiones del equipo</h3><p>Consulta el motor PRISMA y los recorridos que cumplan las condiciones de acceso.</p>
+       {shared?<Link href={shared} prefetch={false}>Abrir mapa de decisiones compartidas <GitBranch size={16}/></Link>:
+         <p className={styles.notAvailable}>PRISMA compartido no está habilitado en este entorno.</p>}
+       {prisma&&<Link href={prisma} prefetch={false}>Analítica del equipo <ArrowRight size={15}/></Link>}
+       <p className={styles.disclaimer}>Solo se consultan intentos expresamente compartidos. No se calculan supuestas consecuencias de elecciones aún no realizadas.</p>
+     </div><div className={styles.panel}><h3>Recorridos individuales consentidos</h3>
+       <p>Selecciona un colaborador para ver sus intentos autorizados. La página de PRISMA vuelve a verificar el consentimiento.</p>
+       {capabilities.shared&&<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={'/analytics/prisma/equipo/decisiones?empresa='+org+'&integrante='+encodeURIComponent(p.id)}>{p.name} <ArrowRight size={14}/></Link>)}</div>}
+       {!capabilities.shared&&<p>Esta función no está habilitada.</p>}
+     </div></div>
+     <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p></div>
+   </div>}
+   {sectionTitle==='evolucion'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>HISTORIA VERIFICABLE</span><h2>Evolución mensual del equipo</h2><p>Elige un mes y consulta los datos históricos realmente registrados. No se interpolan porcentajes para completar un año.</p></div>
+     <div className={styles.months}>{months.map(item=><button key={item.id} type="button" className={month===item.id?styles.activeMonth:''} onClick={()=>setMonth(item.id)} aria-pressed={month===item.id}>
+       <small>{item.year}</small><strong>{item.label}</strong></button>)}</div>
+     <div className={styles.panel}><label className={styles.monthPicker}>Periodo seleccionado <input type="month" value={month} min="2020-01" max={currentMonth} onChange={e=>setMonth(e.target.value)}/></label>
+       <div className={styles.actionRow}><Link href={companyRoot+'/monthly?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Informe mensual de evidencias <ArrowRight size={15}/></Link>
+       <Link href={companyRoot+'/insights?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Acciones basadas en el periodo <ArrowRight size={15}/></Link></div>
+       <p className={styles.disclaimer}>Los periodos sin registros conservan el estado «sin evidencia»; no se proyectan resultados de aprendizaje ni desempeño.</p>
+     </div>
+   </div>}
+   {sectionTitle==='estrategia'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>MOVILIDAD · ESTRATEGIA</span><h2>Planificación de capacidades con intervención humana</h2><p>Esta matriz resume solamente aprendizaje académico y competencias evaluadas; no clasifica potencial ni desempeño en el empleo.</p></div>
+     <div className={styles.split}><div className={styles.panel}><h3>Matriz 3 × 3 de aprendizaje</h3>
+       {matrix.total<5||errors?<p>No hay suficientes datos verificados de un grupo de al menos cinco personas para mostrar la matriz.</p>:
+         <div className={styles.matrix} role="img" aria-label="Matriz de agrupación académica y evidencias verificadas">{matrix.counts.flatMap((row,r)=>row.map((n,c)=>
+           <div className={styles.matrixCell} key={r+'-'+c}><strong>{n>=3?n:'—'}</strong><small>{n>=3?'Participantes':'Grupo pequeño'}</small></div>))}</div>}
+       <p className={styles.disclaimer}>No se muestran celdas con menos de tres personas. La matriz no se utiliza para decisiones laborales automáticas.</p>
+     </div><div className={styles.panel}><h3>Movilidad y sucesión</h3>
+       <p>Revisa puestos críticos, nominaciones, consentimiento y planes de preparación existentes.</p>
+       {capabilities.succession?<Link href={companyRoot+'/succession'} prefetch={false}>Abrir sucesión de puestos <ArrowRight size={15}/></Link>:
+        <p className={styles.notAvailable}>La gestión de sucesión corresponde al propietario o administrador de la organización.</p>}
+       <Link href={companyRoot+'/plans'} prefetch={false}>Abrir planes de formación <ArrowRight size={15}/></Link></div></div>
+     <div className={styles.split}><div className={styles.panel}><h3>Presupuesto de horas</h3><p>Calcula un supuesto manual, sin inventar tarifas de Garciloga ni estimar retorno económico.</p>
+       <label>Precio por hora (MXN, definido por ti)<input min="0" max="1000000" step="1" type="number" inputMode="decimal" value={unitCost} onChange={e=>setUnitCost(e.target.value)}/></label>
+       <label>Horas de formación: {hours}<input min="1" max="240" type="range" value={hours} onChange={e=>setHours(Number(e.target.value))}/></label>
+       <strong className={styles.cost}>{Number.isFinite(cost)?cost.toLocaleString('es-MX',{style:'currency',currency:'MXN'}):'—'}</strong>
+       <p className={styles.disclaimer}>Cálculo local no guardado. No implica compra, cotización, ROI ni efecto esperado.</p>
+     </div><div className={styles.panel}><h3>Asistencia al desarrollo</h3><p>Las recomendaciones reales se derivan de evidencias que tu rol puede consultar.</p>
+       <Link href={companyRoot+'/insights'} prefetch={false}>Abrir sugerencias verificables <ArrowRight size={15}/></Link></div></div>
+   </div>}
+   {sectionTitle==='operacion'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>EJECUCIÓN CON PERSISTENCIA</span><h2>Convierte el análisis en operaciones reales</h2><p>A diferencia de la demo, cada proceso abre su módulo de producción, sujeto a los permisos y guardado correspondiente.</p></div>
+     <div className={styles.grid3}>{actions.map(({label,detail,href,Icon})=><article className={styles.actionCard} key={label}><div className={styles.cardIcon}><Icon size={20}/></div>
+       <h3>{label}</h3><p>{detail}</p>{href?<Link href={href} prefetch={false}>Abrir operación <ArrowRight size={15}/></Link>:
+       <span className={styles.notAvailable}>No habilitado para este rol o entorno</span>}</article>)}</div>
+   </div>}
+   {sectionTitle==='informe'&&<div className={styles.stack}>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>INFORMACIÓN EJECUTIVA</span><h2>Informe del alcance autorizado</h2><p>Resumen en tiempo de consulta y acceso a reportes reales exportables.</p></div>
+     <div className={styles.panel}><div className={styles.reportGrid}>
+       <div><span>Personas visibles</span><strong>{summary.people}</strong></div>
+       <div><span>Avance formativo</span><strong>{value(summary.percent,'%')}</strong></div>
+       <div><span>Actividades completadas</span><strong>{value(summary.completed)}</strong></div>
+       <div><span>Competencias con evidencias</span><strong>{value(summary.measuredSkills)}</strong></div>
+       </div><p className={styles.disclaimer}>Datos del alcance autorizado. Las brechas requieren niveles esperados válidos y evidencia académica revisada.</p>
+     </div>
+     <div className={styles.grid3}>
+       <article className={styles.actionCard}><ChartNoAxesCombined size={20}/><h3>Reporte mensual</h3><p>Indicadores reales y comparación con el mes anterior.</p><Link href={companyRoot+'/monthly?month='+month} prefetch={false}>Abrir informe <ArrowRight size={15}/></Link></article>
+       <article className={styles.actionCard}><Target size={20}/><h3>Inteligencia de equipo</h3><p>Acciones recomendadas derivadas de evidencia.</p><Link href={companyRoot+'/insights?month='+month} prefetch={false}>Ver sugerencias <ArrowRight size={15}/></Link></article>
+       <article className={styles.actionCard}><Network size={20}/><h3>Analítica de PRISMA</h3><p>Análisis por organización con grupos protegidos.</p>{capabilities.business&&prisma?<Link href={'/analytics/prisma/empresa?empresa='+org} prefetch={false}>Abrir vista ejecutiva <ArrowRight size={15}/></Link>:<span className={styles.notAvailable}>No habilitado</span>}</article>
+     </div>
+   </div>}
+   <footer className={styles.footer}><CheckCircle2 size={16}/><span>Esta experiencia no escribe datos por sí misma. Cada módulo valida tu sesión, organización y permisos en el servidor.</span></footer>
+ </div>;
+}
