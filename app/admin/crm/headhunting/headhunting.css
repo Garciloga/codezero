@@ -1,0 +1,57 @@
+/* Harkat / Headhunting control center uses appearance tokens set in Ajustes. */
+html[data-design="vivo"] .vivo-content main.harkat-headhunter{max-width:1540px;gap:20px;color:var(--vivo-text)}
+.harkat-headhunter .hh-hero{display:flex;justify-content:space-between;gap:20px;align-items:end;flex-wrap:wrap;padding:12px 0}
+.harkat-headhunter .hh-hero>div{max-width:80ch;min-width:0}
+html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-hero h1{
+ margin:4px 0 12px;font-size:clamp(2rem,3.8vw,3.6rem);letter-spacing:-.04em;line-height:1.12;
+ color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;background:none!important;
+}
+.harkat-headhunter .hh-hero p,.harkat-headhunter .hh-company-head p{color:var(--vivo-muted);line-height:1.55;margin:0}
+.harkat-headhunter .hh-hero nav,.harkat-headhunter .hh-case nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.harkat-headhunter .hh-hero nav a,.harkat-headhunter .hh-case nav a{
+ display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:9px 13px;
+ border:1px solid var(--vivo-border);border-radius:11px;background:var(--vivo-surface);
+ color:var(--vivo-text);text-decoration:none;font-weight:700;font-size:.87rem;
+}
+.harkat-headhunter .hh-hero nav a:hover,.harkat-headhunter .hh-case nav a:hover{border-color:var(--vivo-primary);background:var(--vivo-soft)}
+.harkat-headhunter .hh-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.harkat-headhunter .hh-kpis article{display:grid;gap:8px;border:1px solid var(--vivo-border);background:var(--vivo-surface);padding:19px;border-radius:17px;min-width:0}
+.harkat-headhunter .hh-kpis article svg{color:var(--vivo-primary)}
+.harkat-headhunter .hh-kpis strong{color:var(--vivo-text);font-size:clamp(1.8rem,2.6vw,2.6rem);font-variant-numeric:tabular-nums}
+.harkat-headhunter .hh-kpis span{color:var(--vivo-muted);font-size:.86rem;line-height:1.4}
+.harkat-headhunter .hh-filter{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--vivo-text);padding:15px;border:1px solid var(--vivo-border);background:var(--vivo-surface);border-radius:15px}
+.harkat-headhunter .hh-filter label{font-weight:750}
+.harkat-headhunter .hh-filter select{flex:1 1 250px;min-height:44px;min-width:0;border-radius:11px;border:1px solid var(--vivo-border);background:var(--vivo-surface);color:var(--vivo-text);padding:8px}
+.harkat-headhunter .hh-filter button{border:0;border-radius:11px;padding:10px 17px;min-height:44px;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff);font-weight:750;cursor:pointer}
+.harkat-headhunter .hh-filter a{color:var(--vivo-text);font-weight:700}
+.harkat-headhunter .hh-companies{display:grid;gap:18px}
+.harkat-headhunter .hh-company{display:grid;gap:16px;padding:clamp(18px,2vw,25px);min-width:0}
+.harkat-headhunter .hh-company-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start}
+html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-company-head h2{margin:6px 0 5px;color:var(--vivo-text)!important;-webkit-text-fill-color:var(--vivo-text)!important;background:none!important}
+.harkat-headhunter .hh-light{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--vivo-border);padding:6px 11px;border-radius:50px;max-width:max-content;font-size:.77rem;font-weight:800;white-space:normal}
+.harkat-headhunter .hh-light::before{content:"";display:inline-block;flex:none;width:10px;height:10px;border-radius:50%;background:currentColor}
+.harkat-headhunter .hh-red{color:#ad352e;background:color-mix(in srgb,#e56c60 13%,var(--vivo-surface))}
+.harkat-headhunter .hh-amber{color:#956100;background:color-mix(in srgb,#e6ae40 15%,var(--vivo-surface))}
+.harkat-headhunter .hh-green{color:#177646;background:color-mix(in srgb,#36ad71 13%,var(--vivo-surface))}
+.harkat-headhunter .hh-company-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.harkat-headhunter .hh-company-metrics span{border:1px solid var(--vivo-border);border-radius:12px;padding:14px;background:var(--vivo-soft);color:var(--vivo-text);font-size:.86rem;line-height:1.5}
+.harkat-headhunter .hh-company-metrics svg{display:inline;vertical-align:middle;color:var(--vivo-primary);margin-right:4px}
+.harkat-headhunter .hh-company-metrics b{font-size:1.2rem;font-variant-numeric:tabular-nums}
+.harkat-headhunter .hh-profit,.harkat-headhunter .hh-next{margin:0;padding:12px 14px;border-radius:12px;background:var(--vivo-soft);color:var(--vivo-text);line-height:1.5}
+.harkat-headhunter .hh-next svg{display:inline;vertical-align:middle;margin-right:5px;color:var(--vivo-primary)}
+.harkat-headhunter .hh-cases{display:grid;gap:10px}
+.harkat-headhunter .hh-case{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:15px;border:1px solid var(--vivo-border);border-radius:13px;background:var(--vivo-surface);min-width:0}
+.harkat-headhunter .hh-case>div{display:grid;justify-items:start;gap:6px;min-width:0;overflow-wrap:anywhere}
+.harkat-headhunter .hh-case strong{color:var(--vivo-text)}
+.harkat-headhunter .hh-case p,.harkat-headhunter .hh-case small{margin:0;color:var(--vivo-muted);line-height:1.45}
+.harkat-headhunter .hh-data-note{color:var(--vivo-muted);font-size:.85rem;line-height:1.6}
+.harkat-headhunter :is(a,button,select):focus-visible{outline:3px solid var(--vivo-focus,var(--vivo-primary));outline-offset:3px}
+@media(max-width:920px){.harkat-headhunter .hh-kpis,.harkat-headhunter .hh-company-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ html[data-design="vivo"] .vivo-content main.harkat-headhunter{padding-inline:14px}
+ .harkat-headhunter .hh-kpis,.harkat-headhunter .hh-company-metrics{grid-template-columns:minmax(0,1fr)}
+ .harkat-headhunter .hh-case nav{width:100%}
+ .harkat-headhunter .hh-case nav a{flex:1 1 150px}
+ .harkat-headhunter .hh-filter button{flex:1 1 90px}
+}
+@media(forced-colors:active){.harkat-headhunter .hh-light,.harkat-headhunter .hh-kpis article{border-color:CanvasText;background:Canvas;color:CanvasText}}
