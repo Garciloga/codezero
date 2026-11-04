@@ -77,7 +77,7 @@ export default function TeamMemberProfile({
    <Panel title="Recomendaciones de formación">
     {data.recommendations.length?<List>{data.recommendations.map(r=><li key={r.competency}>
      <strong>{r.activity?.title??'Solicitar revisión de evidencia'}</strong>
-     <small>{r.name} · {r.reason}</small></li>)}</List>:<Notice>Sin recomendaciones derivadas de evidencia por ahora.</Notice>}
+     <small>{r.name} · {r.rationale}</small></li>)}</List>:<Notice>Sin recomendaciones derivadas de evidencia por ahora.</Notice>}
     <details><summary>Argumentación en casos revisados</summary>
      {data.argumentation.items.length?<List>{data.argumentation.items.map(a=><li key={a.id}>
       <strong>{a.activity} · {a.reviewedAt.slice(0,10)}</strong>
