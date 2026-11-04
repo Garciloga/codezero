@@ -10,8 +10,10 @@ type Placement={id:string;request_id:string;invoice_status:string;effective_star
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
 type NetworkCandidate={id:string;name:string;skills:string[]};
 type Invitation={id:string;request_id:string;candidate_id:string;status:string;invite_expires_at:string;consent_expires_at:string|null};
-type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[];interviews:Interview[]};
-const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[],interviews:[]};
+type Payment={request_id:string;purpose:string;status:string;net_cents:number;currency:string;paid_at:string|null};
+type EvaluationSummary={requestId:string;invited:number;authorized:number;responses:number;reviewed:number};
+type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[];interviews:Interview[];payments:Payment[];evaluationSummary:EvaluationSummary[]};
+const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[],interviews:[],payments:[],evaluationSummary:[]};
 const stages:Record<string,{value:string;label:string}[]> ={
  submitted:[{value:'reviewing',label:'Iniciar revisión'},{value:'canceled',label:'Cancelar'}],
  reviewing:[{value:'closed',label:'Cerrar sin contratación'},{value:'canceled',label:'Cancelar'}],
@@ -100,6 +102,8 @@ export default function AdminTalentOnDemand(){
    <section className={styles.grid}>
     <div className={styles.card}><h2>{data.requests.length}</h2><p>Solicitudes registradas</p></div>
     <div className={styles.card}><h2>{data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length}</h2><p>Expedientes activos</p></div>
+    <div className={styles.card}><h2>{data.requests.filter(r=>r.status==='payment_pending').length}</h2><p>Talent por uso · pendientes de pago</p></div>
+    <div className={styles.card}><h2>{data.payments.filter(p=>p.status==='paid').length}</h2><p>Pagos de prueba conciliados por webhook</p></div>
    </section>
    {!data.requests.length&&<p>Todavía no hay solicitudes On Demand.</p>}
    {data.requests.map(item=>{
@@ -108,6 +112,8 @@ export default function AdminTalentOnDemand(){
     const candidates=data.profiles.filter(p=>p.request_id===item.id&&!p.withdrawn_at);
     const placement=data.placements.find(p=>p.request_id===item.id);
     const scheduled=data.interviews.filter(e=>e.request_id===item.id&&e.status==='scheduled');
+    const payment=data.payments.find(p=>p.request_id===item.id);
+    const evaluation=data.evaluationSummary.find(e=>e.requestId===item.id);
     const privateInvites=network.invitations.filter(i=>i.request_id===item.id);
     const acceptedInvites=privateInvites.filter(i=>i.status==='accepted'&&i.consent_expires_at&&
       Date.parse(i.consent_expires_at)>Date.now());
@@ -215,6 +221,19 @@ export default function AdminTalentOnDemand(){
         <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
        </form></details>}
      </>}
+     {payment&&<div className={styles.profile}>
+      <h3>Estado financiero de este expediente · Stripe Test</h3>
+      <p><strong>{payment.status}</strong> · Honorarios netos: {
+       new Intl.NumberFormat('es-MX',{style:'currency',currency:payment.currency||'MXN'}).format(payment.net_cents/100)
+      } · {payment.purpose==='headhunting_success'?'Contratación verificada':'Evaluación por uso'}</p>
+      <p className={styles.muted}>Este registro solo corresponde a Stripe Test; no constituye una factura fiscal ni un cobro de producción.</p>
+     </div>}
+     {item.service==='talent_per_use'&&evaluation&&<div className={styles.profile}>
+      <h3>Seguimiento de evaluaciones privadas</h3>
+      <p>{evaluation.invited} invitaciones · {evaluation.authorized} autorizaciones vigentes ·
+       {evaluation.responses} respuestas · {evaluation.reviewed} revisiones humanas completas.</p>
+      <p className={styles.muted}>La empresa realiza sus evaluaciones en su portal, sin directorio público de candidatos. Las respuestas revocadas no se muestran.</p>
+     </div>}
      {placement&&<div className={styles.profile}>
        <p className={styles.ok}>Contratación verificada · Facturación: {placement.invoice_status}. Pendiente de emisión y conciliación en Stripe/Harkat.</p>
        {placement.fee_net_cents!=null&&<p><strong>Honorarios por contratación:</strong> {
