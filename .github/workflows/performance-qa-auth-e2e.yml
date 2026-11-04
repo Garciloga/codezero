@@ -1,0 +1,75 @@
+name: QA · Performance 360 authenticated browser
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: performance-qa-auth-e2e
+  cancel-in-progress: false
+jobs:
+  performance-360:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: garciloga-qa
+    timeout-minutes: 35
+    env:
+      GARCILOGA_PERF_QA_URL: ${{ vars.GARCILOGA_PERF_QA_URL }}
+      GARCILOGA_PERF_QA_ORG: ${{ vars.GARCILOGA_PERF_QA_ORG }}
+      GARCILOGA_PERF_QA_FOREIGN_ORG: ${{ vars.GARCILOGA_PERF_QA_FOREIGN_ORG }}
+      GARCILOGA_PERF_QA_EMPLOYEE_ID: ${{ vars.GARCILOGA_PERF_QA_EMPLOYEE_ID }}
+      GARCILOGA_PERF_QA_EMPLOYEE_NAME: ${{ vars.GARCILOGA_PERF_QA_EMPLOYEE_NAME }}
+      GARCILOGA_PERF_QA_DISPOSABLE: ${{ vars.GARCILOGA_PERF_QA_DISPOSABLE }}
+      GARCILOGA_PERF_QA_BYPASS: ${{ secrets.GARCILOGA_PERF_QA_BYPASS }}
+      GARCILOGA_PERF_QA_OWNER_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_OWNER_EMAIL }}
+      GARCILOGA_PERF_QA_OWNER_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_OWNER_PASSWORD }}
+      GARCILOGA_PERF_QA_ADMIN_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_ADMIN_EMAIL }}
+      GARCILOGA_PERF_QA_ADMIN_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_ADMIN_PASSWORD }}
+      GARCILOGA_PERF_QA_MANAGER_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_MANAGER_EMAIL }}
+      GARCILOGA_PERF_QA_MANAGER_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_MANAGER_PASSWORD }}
+      GARCILOGA_PERF_QA_EMPLOYEE_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_EMPLOYEE_EMAIL }}
+      GARCILOGA_PERF_QA_EMPLOYEE_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_EMPLOYEE_PASSWORD }}
+      GARCILOGA_PERF_QA_PEER_A_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_PEER_A_EMAIL }}
+      GARCILOGA_PERF_QA_PEER_A_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_PEER_A_PASSWORD }}
+      GARCILOGA_PERF_QA_PEER_B_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_PEER_B_EMAIL }}
+      GARCILOGA_PERF_QA_PEER_B_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_PEER_B_PASSWORD }}
+      GARCILOGA_PERF_QA_OUTSIDER_EMAIL: ${{ secrets.GARCILOGA_PERF_QA_OUTSIDER_EMAIL }}
+      GARCILOGA_PERF_QA_OUTSIDER_PASSWORD: ${{ secrets.GARCILOGA_PERF_QA_OUTSIDER_PASSWORD }}
+    steps:
+      - name: Checkout protected main
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install isolated Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Fail closed on missing synthetic QA configuration
+        shell: bash
+        run: |
+          for key in GARCILOGA_PERF_QA_URL GARCILOGA_PERF_QA_ORG GARCILOGA_PERF_QA_FOREIGN_ORG GARCILOGA_PERF_QA_EMPLOYEE_ID GARCILOGA_PERF_QA_EMPLOYEE_NAME GARCILOGA_PERF_QA_DISPOSABLE GARCILOGA_PERF_QA_BYPASS GARCILOGA_PERF_QA_OWNER_EMAIL GARCILOGA_PERF_QA_OWNER_PASSWORD GARCILOGA_PERF_QA_ADMIN_EMAIL GARCILOGA_PERF_QA_ADMIN_PASSWORD GARCILOGA_PERF_QA_MANAGER_EMAIL GARCILOGA_PERF_QA_MANAGER_PASSWORD GARCILOGA_PERF_QA_EMPLOYEE_EMAIL GARCILOGA_PERF_QA_EMPLOYEE_PASSWORD GARCILOGA_PERF_QA_PEER_A_EMAIL GARCILOGA_PERF_QA_PEER_A_PASSWORD GARCILOGA_PERF_QA_PEER_B_EMAIL GARCILOGA_PERF_QA_PEER_B_PASSWORD GARCILOGA_PERF_QA_OUTSIDER_EMAIL GARCILOGA_PERF_QA_OUTSIDER_PASSWORD; do
+            if [ -z "$(printenv "$key")" ]; then
+              echo "::error title=Performance QA configuration missing::Required: $key"
+              exit 1
+            fi
+          done
+          if [ "$GARCILOGA_PERF_QA_DISPOSABLE" != "YES" ]; then
+            echo "::error title=Performance QA fixture not authorized::Only a disposable QA organization is supported"
+            exit 1
+          fi
+      - name: Validate target and synthetic account guards
+        run: node --test tests/performance-qa-guards.test.mjs
+      - name: Authenticated QA 360 browser E2E (desktop and Android)
+        run: npx playwright test --config=playwright.performance.qa.config.mjs
+      - name: Preserve test result only (never cookies, HAR, trace or video)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: performance-360-qa-e2e
+          path: reports/performance/qa-e2e.json
+          if-no-files-found: ignore
+          retention-days: 3
