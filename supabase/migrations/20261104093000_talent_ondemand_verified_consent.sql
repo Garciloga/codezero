@@ -53,7 +53,7 @@ drop policy if exists talent_od_profile_read on public.talent_od_profiles;
 revoke select on public.talent_od_interviews from authenticated;
 drop policy if exists talent_od_interviews_owner_read on public.talent_od_interviews;
 
-do $ begin
+do $$ begin
  if not exists(select 1 from pg_constraint where conname='talent_od_service_clock_integrity') then
   alter table public.talent_od_requests add constraint talent_od_service_clock_integrity check(
    (started_at is null and target_at is null) or
@@ -62,7 +62,7 @@ do $ begin
      (service='talent_per_use' and target_at is null)))
   ) not valid;
  end if;
-end $;
+end $$;
 
 create or replace function public.talent_od_profile_verified_consent() returns trigger
 language plpgsql security invoker set search_path='' as $$
