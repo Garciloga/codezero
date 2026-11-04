@@ -9,7 +9,7 @@ create table public.organizations(id uuid primary key,name text,active boolean d
 create table public.organization_memberships(organization_id uuid,user_id uuid,display_name text,role text,active boolean default true,learning_position_key text,primary key(organization_id,user_id));`);
 await db.query(`insert into organizations values($1,'Acme',true),($2,'Other',true)`,[org,other]);
 await db.query(`insert into organization_memberships(organization_id,user_id,display_name,role,active) values($1,$2,'Olga','owner',true),($1,$3,'Lía','manager',true),($1,$4,'Ana','learner',true),($1,$5,'Beto','learner',true),($6,$7,'Otto','owner',true)`,[org,owner,lead,ana,beto,other,outsider]);
-await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261104100000_business_ops_foundation.sql',import.meta.url),'utf8'));
+await db.exec(fs.readFileSync(new URL('../supabase/migrations/20261104100001_business_ops_foundation.sql',import.meta.url),'utf8'));
 await db.exec('set role authenticated');
 const as=async u=>db.query(`select set_config('request.jwt.uid',$1,false)`,[u]);
 const one=async(sql,a=[])=>(await db.query(sql,a)).rows[0];
