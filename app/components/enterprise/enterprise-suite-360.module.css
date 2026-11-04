@@ -29,3 +29,13 @@
 @media(max-width:780px){.hero,.intro{padding:19px;flex-direction:column;align-items:stretch}.heroMeta{text-align:left}.heroMeta span:first-child{justify-content:flex-start}.miniNetwork{max-width:none;justify-content:flex-start}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.scope{margin-left:0}.filters label{flex:1 1 180px}.reportGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.shell{gap:14px}.hero,.intro{border-radius:15px}.grid3{grid-template-columns:1fr}.nav{gap:6px}.nav button{padding:9px;font-size:11px}.metrics article,.panel,.actionCard{padding:14px}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.identity h1{font-size:24px}.metrics strong{font-size:25px}.actionRow{flex-direction:column}.facts{grid-template-columns:1fr}}
 @media(max-width:360px){.metrics{grid-template-columns:1fr}.months{grid-template-columns:repeat(3,1fr)}}
+
+
+/* Verified, consented Detroid histories embedded inside the real client suite. */
+.realDecision{display:grid;gap:16px;margin-top:6px;padding:clamp(13px,2vw,22px);border:1px solid var(--suite-line);border-radius:16px;background:var(--suite-soft);min-width:0}
+.realDecision h4{color:var(--text);margin:0;font-size:clamp(1.05rem,1.7vw,1.4rem)}
+.realDecision .actionRow{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.realDecision .actionRow a[aria-current="page"]{border:2px solid var(--suite-green);background:color-mix(in srgb,var(--suite-green) 12%,var(--suite-bg));color:var(--text)}
+.decisionFrame{display:grid;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.decisionFrame>*{min-width:0;max-width:100%}
+@media(max-width:620px){.realDecision{padding:12px}.realDecision .actionRow a{flex:1 1 100%}.decisionFrame{overflow:auto}}
