@@ -73,7 +73,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <h2>{selected.position_title}</h2>
    <p><strong>Estado:</strong> {statusLabel[selected.status]??selected.status} · <strong>Plazas:</strong> {selected.openings} · <strong>Contratados:</strong> {hiresCount}</p>
    <p><strong>Honorarios acordados:</strong> {selected.quoted_fee_cents&&selected.quoted_currency?money(Number(selected.quoted_fee_cents),selected.quoted_currency):'Pendientes'}</p>
-   <p><Link href={'/admin/crm/talent?case='+encodeURIComponent(selected.id)}>Ver solicitud y expediente de evidencias</Link> · <Link href="/admin/talent/sourcing">Buscar talento en red privada</Link></p>
+   <p><Link href={'/admin/crm/talent?case='+encodeURIComponent(selected.id)}>Ver solicitud y expediente de evidencias</Link> · <Link href="/admin/talent/sourcing">Buscar talento en red privada</Link> · <Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(selected.id)}>Briefing, scorecards y postcontratación 30/60/90</Link> · <Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link></p>
   </section>
   <CaseOutcomes startedAt={selected.created_at} openings={selected.openings} currency={selected.quoted_currency??'MXN'} links={links.data??[]} hires={hires.data??[]} invoices={invoices.data??[]}/>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,490px),1fr))',gap:18}}>
@@ -92,6 +92,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
       <label>Notas privadas<textarea name="privateDetails" rows={2} maxLength={3000} placeholder="Solo para ti; nunca se comparten a la empresa"/></label>
       <label>Siguiente acción<input name="nextStep" maxLength={350}/></label>
       <label>Fecha de compromiso<input type="date" name="dueAt"/></label>
+      <label>Tiempo real invertido (minutos; 0 si no se registró)<input type="number" name="minutesSpent" min={0} max={1440} defaultValue={0}/></label>
       <button className="btn">Registrar actividad</button>
     </form>}
     {(activities.data??[]).length===0?<p>Aún no hay actividad registrada.</p>:
