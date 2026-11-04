@@ -6,7 +6,7 @@ type ValueItem = {title: string; detail: string; value: string; href: string};
 export const PLATFORM_VALUE = {
  es: {
   title: 'Del aprendizaje a un desarrollo que puedes acompañar',
-  intro: 'Garciloga conecta formación por puesto, práctica de decisiones, evidencias y herramientas de desarrollo para personas y organizaciones.',
+  intro: 'Garciloga es una suite modular que conecta Academia, Prisma, habilidades con evidencias, desarrollo de equipos, inteligencia organizacional y Talent para empresas.',
   note: 'El acceso a cada herramienta se muestra en tu cuenta según tu plan, organización y permisos.',
   action: 'Conocer cómo funciona',
   items: [
@@ -20,7 +20,7 @@ export const PLATFORM_VALUE = {
  },
  en: {
   title:'From learning to development you can support',
-  intro:'Garciloga connects role-based learning, decision practice, evidence and development tools for individuals and organizations.',
+  intro:'Garciloga is a modular suite connecting Academy, Prisma, evidence-based skills, team development, organizational intelligence and enterprise Talent services.',
   note:'Your account shows access to each tool according to your plan, organization and permissions.',action:'See how it works',
   items:[
    {title:'Learning aligned with your role',detail:'Nine programs connect processes, lessons, assessments and projects across customer experience, support, accounts, product, projects and leadership.',value:'Focus your learning on the responsibilities you need to practice.',href:'/programas'},
@@ -33,7 +33,7 @@ export const PLATFORM_VALUE = {
  },
  pt: {
   title:'Da aprendizagem ao desenvolvimento que você pode acompanhar',
-  intro:'A Garciloga conecta formação por função, prática de decisões, evidências e ferramentas de desenvolvimento para pessoas e organizações.',
+  intro:'Garciloga é uma suíte modular com Academia, Prisma, competências comprovadas, desenvolvimento de equipes, inteligência organizacional e Talent empresarial.',
   note:'Sua conta mostra o acesso a cada ferramenta conforme o plano, a organização e as permissões.',action:'Conhecer o funcionamento',
   items:[
    {title:'Formação alinhada à sua função',detail:'Nove programas conectam processos, lições, avaliações e projetos de clientes, suporte, contas, produto, projetos e liderança.',value:'Concentre sua aprendizagem nas responsabilidades que precisa praticar.',href:'/programas'},
@@ -46,7 +46,7 @@ export const PLATFORM_VALUE = {
  },
  fr: {
   title:'De l’apprentissage à un développement que vous pouvez accompagner',
-  intro:'Garciloga relie formation par métier, pratique des décisions, preuves et outils de développement pour les personnes et les organisations.',
+  intro:'Garciloga est une suite modulaire reliant Académie, Prisma, compétences prouvées, développement des équipes, intelligence organisationnelle et Talent pour les entreprises.',
   note:'Votre compte présente les outils accessibles selon votre abonnement, votre organisation et vos autorisations.',action:'Découvrir le fonctionnement',
   items:[
    {title:'Une formation adaptée à votre métier',detail:'Neuf programmes relient processus, leçons, évaluations et projets : relation client, support, comptes, produit, projets et management.',value:'Concentrez votre apprentissage sur les responsabilités à pratiquer.',href:'/programas'},
@@ -64,22 +64,22 @@ const DASHBOARD_VALUE = {
   personal:[['Aprende para tu puesto','Explora las rutas y retoma tus lecciones, evaluaciones y proyectos.'],['Decide tu siguiente paso','Consulta competencias y organiza prácticas, planes y herramientas de desarrollo.'],['Da contexto a tu avance','Relaciona actividades, evidencias y progreso en tu analítica personal.']],
   manager:[['Prioriza el acompañamiento','Consulta las competencias y necesidades de refuerzo de tu equipo.'],['Convierte objetivos en práctica','Organiza asignaciones para las personas dentro de tu alcance.'],['Entiende la estructura del equipo','Consulta puestos y relaciones de responsabilidad en el mapa de talento.']],
   company:[['Conoce el talento de tu organización','Relaciona puestos, equipos y fortalezas observadas en el mapa de talento.'],['Enfoca la formación','Consulta competencias y necesidades de refuerzo para orientar el desarrollo.'],['Revisa la evolución','Consulta reportes mensuales y evidencias para preparar decisiones de capacitación.']],
-  platform:[['Acompaña a tus clientes','Consulta organizaciones y sus espacios de administración.'],['Revisa la operación','Consulta los indicadores de uso disponibles para tu rol.'],['Conoce la propuesta de Garciloga','Revisa puestos, metodología y beneficios en la página pública.']]},
+  platform:[['Administra tus clientes','Consulta organizaciones, contratos y sus espacios de operación.'],['Opera Harkat','Gestiona el circuito comercial y Talent desde el CRM autorizado.'],['Consulta la suite','Revisa productos, soluciones y recorridos empresariales.']]},
  en:{summary:'What you can do in this view',action:'Explore',note:'Each module retains its permissions and the options enabled for your account.',
   personal:[['Learn for your role','Explore paths and resume lessons, assessments and projects.'],['Choose your next step','Review skills and organize practice, plans and development tools.'],['Put progress in context','Connect activities, evidence and progress in your personal analytics.']],
   manager:[['Prioritize support','Review skills and learning needs within your team.'],['Turn goals into practice','Organize assignments for people within your scope.'],['Understand your team structure','Review roles and reporting relationships in the talent map.']],
   company:[['Understand your organization’s talent','Connect roles, teams and observed strengths in the talent map.'],['Focus learning','Review skills and learning needs to guide development.'],['Review development over time','Review monthly reports and evidence to prepare training decisions.']],
-  platform:[['Support your customers','Review organizations and their administration spaces.'],['Review operations','Consult usage indicators available to your role.'],['Understand Garciloga’s offering','Review roles, methods and benefits on the public site.']]},
+  platform:[['Manage customers','Review organizations and their authorized workspaces.'],['Operate Harkat','Manage commercial requests and Talent in the authorized CRM.'],['Explore the suite','Review solutions, roles and enterprise journeys.']]},
  pt:{summary:'O que você pode fazer nesta visão',action:'Explorar',note:'Cada módulo mantém suas permissões e as opções habilitadas para sua conta.',
   personal:[['Aprenda para sua função','Explore trilhas e retome lições, avaliações e projetos.'],['Escolha seu próximo passo','Consulte competências e organize práticas, planos e ferramentas.'],['Dê contexto ao progresso','Conecte atividades, evidências e progresso na sua análise pessoal.']],
   manager:[['Priorize o acompanhamento','Consulte competências e necessidades de reforço da equipe.'],['Transforme objetivos em prática','Organize atribuições para pessoas no seu escopo.'],['Entenda a estrutura da equipe','Consulte funções e relações de responsabilidade no mapa de talentos.']],
   company:[['Conheça os talentos da organização','Conecte funções, equipes e pontos fortes observados no mapa de talentos.'],['Direcione a formação','Consulte competências e necessidades para orientar o desenvolvimento.'],['Revise a evolução','Consulte relatórios mensais e evidências para preparar decisões de formação.']],
-  platform:[['Acompanhe seus clientes','Consulte organizações e seus espaços de administração.'],['Revise a operação','Consulte os indicadores de uso disponíveis para sua função.'],['Conheça a proposta da Garciloga','Revise funções, metodologia e benefícios na página pública.']]},
+  platform:[['Gerencie clientes','Consulte organizações e espaços autorizados.'],['Opere o Harkat','Gerencie solicitações comerciais e Talent no CRM autorizado.'],['Explore a suíte','Consulte soluções, funções e a jornada empresarial.']]},
  fr:{summary:'Ce que vous pouvez faire dans cette vue',action:'Explorer',note:'Chaque module conserve ses autorisations et les options activées pour votre compte.',
   personal:[['Apprenez pour votre métier','Explorez les parcours et reprenez leçons, évaluations et projets.'],['Choisissez votre prochaine étape','Consultez les compétences et organisez pratiques, plans et outils.'],['Donnez du contexte aux progrès','Reliez activités, preuves et progression dans vos analyses personnelles.']],
   manager:[['Priorisez l’accompagnement','Consultez les compétences et besoins de votre équipe.'],['Transformez les objectifs en pratique','Organisez des activités pour les personnes de votre périmètre.'],['Comprenez la structure de l’équipe','Consultez métiers et responsabilités dans la carte des talents.']],
   company:[['Comprenez les talents de votre organisation','Reliez métiers, équipes et points forts observés dans la carte des talents.'],['Orientez la formation','Consultez compétences et besoins pour guider le développement.'],['Suivez l’évolution','Consultez rapports mensuels et preuves pour préparer les décisions de formation.']],
-  platform:[['Accompagnez vos clients','Consultez les organisations et leurs espaces de gestion.'],['Consultez les opérations','Consultez les indicateurs d’utilisation accessibles à votre rôle.'],['Découvrez la proposition de Garciloga','Consultez métiers, méthode et bénéfices sur le site public.']]},
+  platform:[['Gérez les clients','Consultez les organisations et espaces autorisés.'],['Utilisez Harkat','Gérez les demandes commerciales et Talent dans le CRM autorisé.'],['Explorez la suite','Consultez les solutions et parcours entreprise.']]},
 } as const;
 
 /** Navigation is explanatory only. Destination routes retain their own authorization. */
@@ -87,6 +87,6 @@ export function dashboardValue(view:ValueView,locale:ValueLocale='es',base='') {
  const copy=DASHBOARD_VALUE[locale];
  const team=/^\/teams\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(base)?base:null;
  if((view==='manager'||view==='company')&&!team)return null;
- const hrefs={personal:['/programas','/suite-desarrollo','/analytics'],manager:[team+'/skills',team+'/assign',team+'/organization'],company:[team+'/organization',team+'/skills',team+'/monthly'],platform:['/admin/clients','/admin/metrics','/']}[view];
+ const hrefs={personal:['/programas','/suite-desarrollo','/analytics'],manager:[team+'/skills',team+'/assign',team+'/organization'],company:[team+'/organization',team+'/skills',team+'/monthly'],platform:['/admin/clients','/admin/crm','/overview']}[view];
  return {summary:copy.summary,action:copy.action,note:copy.note,items:copy[view].map(([title,detail],i)=>({title,detail,href:hrefs[i]}))};
 }

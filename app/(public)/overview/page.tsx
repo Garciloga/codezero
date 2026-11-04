@@ -19,7 +19,7 @@ export default function Overview() {
       <div className="public-actions"><Link prefetch={false} className="btn accent" href="/soluciones">Ver soluciones</Link><Link prefetch={false} className="btn secondary" href="/productos">Ver productos</Link></div>
     </section>
     <section className="public-section" aria-labelledby="overview-map">
-      <h2 id="overview-map">Siete soluciones, una plataforma</h2>
+      <h2 id="overview-map">Ocho soluciones, una plataforma</h2>
       <div className="suite-card-grid">{SUITE_SOLUTIONS.map(s => <article className="card" key={s.id}><p className="public-eyebrow">{s.audience}</p><h3>{s.title}</h3><p>{s.benefit}</p><Link prefetch={false} href={'/soluciones#' + s.id}>Ver módulos →</Link></article>)}</div>
     </section>
     <SuiteVisuals/>
@@ -33,6 +33,7 @@ export default function Overview() {
       <div className="suite-card-grid">{SUITE_USE_CASES.map(c => <article className="card" key={c.title}><p className="public-eyebrow">{c.who}</p><h3>{c.title}</h3><ol>{c.steps.map(s => <li key={s}>{s}</li>)}</ol></article>)}</div>
       <p className="muted">Ejemplos ilustrativos. La disponibilidad de cada módulo depende del plan, la configuración y los permisos.</p>
     </section>
+    <section className="public-section card" aria-labelledby="overview-cycle"><p className="public-eyebrow">Del puesto al desarrollo</p><h2 id="overview-cycle">Cómo se conectan los módulos</h2><ol className="suite-list"><li>Define un puesto, competencias y objetivos.</li><li>Aprende en Academia y practica decisiones simuladas en Prisma.</li><li>Skills Intelligence reúne evidencias y muestra oportunidades de refuerzo.</li><li>Growth Suite y Analytics conectan planes, seguimiento y visibilidad autorizada.</li><li>Para contratar, Garciloga Talent ofrece búsqueda y evaluación especializada operada por Garciloga.</li></ol><p className="muted">Harkat y finanzas son herramientas internas de operación, no módulos de acceso general para clientes. El acceso depende del contrato, la configuración y el rol.</p><div className="public-actions"><Link className="btn secondary" href="/como-funciona">Cómo funciona</Link><Link className="btn secondary" href="/garciloga-talent">Conocer Talent</Link></div></section>
     <SuiteCta/>
   </main></LocalizedContent>;
 }

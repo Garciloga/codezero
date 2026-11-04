@@ -79,6 +79,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   item(talentCopy[1],'/talent/planes','billing'),
  ]:[]);
  const help=[
+  item('Conoce Garciloga','/overview','help'),
+  item('Cómo funciona','/como-funciona','help'),
   item('Notificaciones','/notifications','bell'),
   item('Novedades','/news','help'),item('Soporte','/help','help'),
   item('Mi perfil y ajustes','/profile','settings')
