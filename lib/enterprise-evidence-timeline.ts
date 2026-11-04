@@ -1,3 +1,5 @@
+import type {WeightedLearning} from './enterprise-weighted-learning.ts';
+
 /**
  * 24-month educational evidence timeline for authorized enterprise managers.
  * Input rows MUST be fetched through the viewer's RLS-protected session and
@@ -14,6 +16,8 @@ export type ReviewedLearningEvidence = {
   critical_errors:unknown;
   competency_scores:unknown;
   kind:string;
+  independent_key?:string|null;
+  assistance?:string|null;
 };
 export type TimelineMember = {id:string; teamIds:string[]; href:string|null};
 export type EvidenceMonth = {
@@ -29,6 +33,7 @@ export type EvidenceTimeline = {
   asOf:string;
   months:string[];
   buckets:Record<string,EvidenceMonth[]>;
+  weighted?:WeightedLearning;
 };
 const KIND = ['exercise','deliverable','project','capstone'] as const;
 const SKILLS=new Set([
