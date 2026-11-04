@@ -1,7 +1,8 @@
 'use client';
 import {useEffect,useState,type FormEvent} from 'react';
 import styles from '../../../talent/on-demand/portal/portal.module.css';
-type Case={id:string;account_id:string;position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
+type Criterion={name:string;weight:number};
+type Case={id:string;account_id:string;scorecard:Criterion[];position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
 type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
 type Quote={id:string;request_id:string;model:string;state:string;percentage:number|null;amount_cents:number|null};
 type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
@@ -31,9 +32,14 @@ export default function AdminTalentOnDemand(){
   event.preventDefault();const f=new FormData(event.currentTarget);
   void post({action:'quote',requestId:item.id,percentage:Number(f.get('percentage')),amountCents:Math.round(Number(f.get('amount'))*100),deliveryDays:Number(f.get('deliveryDays')),minProfiles:Number(f.get('minProfiles')),maxProfiles:Number(f.get('maxProfiles')),guaranteeDays:Number(f.get('guaranteeDays')),specialTerms:String(f.get('specialTerms')||'')},'Se guardó la propuesta para revisión del cliente.');
  }
+ function saveScorecard(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget),text=String(f.get('rubric')||'');
+  const rubric=text.split('\n').filter(Boolean).map(line=>{const parts=line.split('|').map(x=>x.trim());return {name:parts[0],weight:Number(parts[1])};});
+  void post({action:'scorecard',requestId:item.id,rubric},'Rúbrica de competencias registrada. Los pesos se aplicarán a todos los perfiles de esta vacante.');
+ }
  function present(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
-  void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),matchScore:Number(f.get('matchScore')),consentReference:String(f.get('consentReference')||''),consentVerified:f.get('consentVerified')==='on'},'Perfil presentado al cliente.');
+  void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),ratings:item.scorecard.map((c,i)=>({name:c.name,score:Number(f.get('grade-'+i)),evidence:String(f.get('evidence-'+i)||'')})),consentReference:String(f.get('consentReference')||''),consentVerified:f.get('consentVerified')==='on'},'Perfil presentado al cliente.');
  }
  function hire(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
@@ -75,15 +81,31 @@ export default function AdminTalentOnDemand(){
        <label className={styles.full}>Condiciones especiales<textarea name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales"/></label>
        <div><button className={styles.primary} disabled={busy}>Enviar condiciones al cliente</button></div>
       </form></details>}
+     {['accepted','sourcing'].includes(item.status)&&candidates.length===0&&<details className={styles.details} open={item.scorecard.length===0}>
+      <summary>Configurar matriz de evaluación ponderada</summary>
+      <p className={styles.muted}>Define de 2 a 10 competencias objetivas, con pesos enteros que sumen exactamente 100. No utilices atributos personales protegidos. La misma matriz se aplica a todos los candidatos.</p>
+      <form onSubmit={e=>saveScorecard(e,item)}>
+       <label className={styles.fullLabel}>Una competencia por línea, separada del peso con |.
+        <textarea name="rubric" rows={5} required defaultValue={item.scorecard.length?item.scorecard.map(c=>c.name+' | '+c.weight).join('\n'):'Experiencia relevante | 40\nCompetencias técnicas | 35\nResolución de casos | 25'}/>
+       </label><div className={styles.actions}><button className={styles.secondary} disabled={busy}>Guardar matriz</button></div>
+      </form>
+     </details>}
      {['sourcing','shortlist','interviews'].includes(item.status)&&<>
       <details className={styles.details}><summary>Presentar perfil con consentimiento</summary>
        <form className={styles.fields} onSubmit={e=>present(e,item)}>
         <label>Identificador del perfil<input name="displayCode" minLength={2} maxLength={80} required placeholder="Perfil CS-01"/></label>
-        <label>Ajuste estimado (%)<input name="matchScore" type="number" min="0" max="100" required/></label>
+        <p className={styles.full}>Las puntuaciones se calculan automáticamente con la matriz aprobada, una calificación objetiva y evidencia por competencia.</p>
+        {item.scorecard.map((c,i)=><div className={styles.full} key={c.name}>
+         <strong>{c.name} · Peso {c.weight}%</strong>
+         <div className={styles.fields}>
+          <label>Calificación verificable (0–100)<input name={'grade-'+i} type="number" min="0" max="100" required/></label>
+          <label>Evidencia de evaluación<textarea name={'evidence-'+i} minLength={20} maxLength={1500} required placeholder="Entrevista, ejercicio o resultados observados; evita datos protegidos"/></label>
+         </div>
+        </div>)}
         <label className={styles.full}>Resumen profesional aprobado para compartir<textarea name="summary" minLength={30} maxLength={2500} required/></label>
         <label>Referencia verificable del consentimiento<input name="consentReference" minLength={8} maxLength={180} required/></label>
         <p className={styles.check}><input type="checkbox" name="consentVerified" required/> Confirmo que el consentimiento de la persona candidata fue verificado para esta empresa y este propósito.</p>
-        <div><button className={styles.primary} disabled={busy}>Compartir perfil</button></div>
+        <div><button className={styles.primary} disabled={busy||item.scorecard.length===0}>Compartir perfil evaluado</button></div>
        </form></details>
       {candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
