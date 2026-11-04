@@ -53,7 +53,7 @@ test('server only uses RLS session; old per-person authorization boundary is pre
  assert.doesNotMatch(server,/createAdminSupabase|service_role|workspace_directory|Math.random/);
  assert.match(personPage,/if\(!permitted\)redirect\('\/dashboard'\)/);
  assert.ok(personPage.indexOf('if(!permitted)redirect')<personPage.indexOf('loadEnterprisePersonDossier('));
- assert.match(client,/Expediente 360/);
+ assert.match(client,/EXPEDIENTE 360/);
  assert.match(client,/aria-pressed/);
  assert.match(client,/No se pudo consultar el historial/);
  assert.match(client,/solo aparecen en el Atlas tras validar/);
