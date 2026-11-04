@@ -75,7 +75,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
 
  const {result}=await searchParams;
  return <main className="wrap"><header>
-  <p><Link href="/admin/crm">CRM</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link> · <Link href="/admin/crm/talent/operaciones">Mesa de headhunting 360°</Link></p>
+  <p><Link href="/admin/crm">Harkat</Link> · <Link href="/admin/talent/sourcing">Sourcing privado</Link> · <Link href="/admin/crm/talent/operaciones">Mesa de headhunting 360°</Link></p>
   <h1>Solicitudes de Garciloga Talent</h1>
   <p>Área exclusiva del propietario. Las empresas solicitan un servicio; tú decides el alcance, los honorarios y el comienzo del headhunting. Una propuesta cotizada debe ser aceptada expresamente por la empresa antes de autorizar el servicio. Ninguna solicitud crea un cargo, candidato o vacante pública.</p></header>
   {result&&<p role="status">{result==='saved'?'Solicitud actualizada.':result==='audit_failed'?'Estado actualizado; falta registrar auditoría, revisar antes de avanzar.':result==='invited'?'Invitación privada creada. Envía el enlace personalmente.':result==='published'?'Candidato compartido con consentimiento vigente.':result==='unpublished'?'Publicación retirada.':result==='evidence_recorded'?'Evidencia registrada.':result==='evidence_shared'?'Resumen compartido.':result==='evidence_unshared'?'Resumen retirado.':result==='billing_draft'?'Borrador Stripe de prueba preparado.':result==='billing_open'?'Factura de prueba finalizada.':'No se pudo guardar la transición.'}</p>}
