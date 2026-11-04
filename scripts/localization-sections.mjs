@@ -7,7 +7,7 @@ const groups={prisma:['app/detroid','app/p0'],analytics:['app/components/orbit-h
 // FocusHome is rendered and translated on the server; its interactive child is scanned under app/components.
 // Prisma conversations carry inline per-locale copy and chapter rubrics are long assessment text
 // served from the server catalogs; neither belongs in the client prisma section (230 KB budget).
-const serverRenderedOnly=new Set(['app/inicio/focus-home.tsx','lib/draft-expanded-curriculum.ts','lib/draft-branch-scenarios.ts','lib/prisma-conversation/catalog.ts','lib/detroid/chapter-rubrics.ts'].map(p=>path.resolve(p)));
+const serverRenderedOnly=new Set(['app/inicio/focus-home.tsx','lib/draft-expanded-curriculum.ts','lib/draft-branch-scenarios.ts','lib/prisma-conversation/catalog.ts','lib/detroid/chapter-rubrics.ts','app/teams/[organizationId]/impact/page.tsx','app/teams/[organizationId]/one-on-ones/page.tsx','app/teams/[organizationId]/enterprise-projects/page.tsx','app/teams/[organizationId]/growth-plan/page.tsx'].map(p=>path.resolve(p)));
 // Practice-only study aids (Bloque 2) ship with /practice in the focus catalog, not every learning page.
 // learning follows imports from its own routes (see messageSection) instead of all app/components,
 // which kept every catalog string in it and pushed fr past SECTION_CATALOG_BUDGET.
