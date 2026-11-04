@@ -1,0 +1,126 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { explain } from "./api";
+import s from "./asistencia.module.css";
+
+type Alert = { code: string; severity: "INFO" | "WARNING" | "CRITICAL"; message: string };
+type Status = { state: string; timerSeconds: number; workedMinutesSoFar: number; alerts: Alert[]; shift: { startUtc: string; endUtc: string } | null; rules: { breaks: { code: string; kind: string }[] } };
+type Punch = Record<string, unknown> & { clientPunchId: string; type: string };
+
+const STATE_LABEL: Record<string, string> = { OUT_OF_SHIFT: "Fuera de turno", WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida", COMPLETED: "Jornada terminada", AUTO_CLOSED_ANOMALY: "Cerrada automáticamente" };
+const pad = (n: number) => String(n).padStart(2, "0");
+const hms = (sec: number) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 3600) / 60))}:${pad(sec % 60)}`;
+// Identificador del arranque de esta pestaña + reloj monotónico (performance.now) para detectar relojes alterados.
+const BOOT = typeof crypto !== "undefined" && "randomUUID" in crypto ? `web-${crypto.randomUUID()}` : `web-${Date.now()}`;
+const read = (k: string): Punch[] => { try { const v = JSON.parse(localStorage.getItem(k) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const write = (k: string, v: Punch[]) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* almacenamiento no disponible */ } };
+
+async function position(): Promise<{ lat: number; lng: number; accuracyMeters: number } | null> {
+  if (typeof navigator === "undefined" || !navigator.geolocation) return null;
+  return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
+}
+
+export function Checada({ organizationId }: { organizationId: string }) {
+  const queueKey = `tt-queue:${organizationId}`;
+  const [status, setStatus] = useState<Status | null>(null);
+  const [seconds, setSeconds] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [queued, setQueued] = useState(0);
+  const [attest, setAttest] = useState(false);
+  const [ans, setAns] = useState({ tookAllBreaks: true, injuryOrIncident: false, workedOffClock: false, comment: "" });
+  const flushing = useRef(false);
+
+  const load = useCallback(async () => {
+    try {
+      const r = await fetch(`/api/v1/employees/me/shift-status?organizationId=${organizationId}`, { credentials: "same-origin", cache: "no-store" });
+      if (!r.ok) return setMsg({ ok: false, text: explain((await r.json().catch(() => ({}))).error) });
+      const d = await r.json() as Status; setStatus(d); setSeconds(d.timerSeconds);
+    } catch { setMsg({ ok: false, text: "Sin conexión: mostramos tu último estado conocido." }); }
+  }, [organizationId]);
+
+  const send = useCallback(async (punches: Punch[], offline: boolean) => {
+    const r = await fetch("/api/v1/punches", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organizationId, isOfflineSync: offline, deviceBootId: BOOT, deviceUptimeAtSendMs: Math.round(performance.now()), punches }) });
+    const d = await r.json().catch(() => ({}));
+    return { ok: r.ok, d };
+  }, [organizationId]);
+
+  const flush = useCallback(async () => {
+    if (flushing.current) return; const q = read(queueKey); setQueued(q.length); if (!q.length || !navigator.onLine) return;
+    flushing.current = true;
+    try {
+      const { ok, d } = await send(q, true);
+      if (ok) {
+        write(queueKey, []); setQueued(0);
+        const rejected = (d.results ?? []).filter((x: { status: string }) => x.status === "REJECTED");
+        setMsg(rejected.length ? { ok: false, text: `Se sincronizaron tus marcas; ${rejected.length} fueron rechazadas (${rejected.map((x: { code: string }) => x.code).join(", ")}).` } : { ok: true, text: "Marcas sin conexión sincronizadas." });
+        await load();
+      } else if (d.error !== "RATE_LIMITED") { write(queueKey, []); setQueued(0); setMsg({ ok: false, text: explain(d.error) }); }
+    } catch { /* sigue sin red: se reintenta al volver */ } finally { flushing.current = false; }
+  }, [queueKey, send, load]);
+
+  useEffect(() => { load(); flush(); const on = () => flush(); window.addEventListener("online", on); return () => window.removeEventListener("online", on); }, [load, flush]);
+  useEffect(() => { if (status?.state !== "WORKING" && status?.state !== "ON_BREAK" && status?.state !== "ON_MEAL") return; const t = setInterval(() => setSeconds(x => x + 1), 1000); return () => clearInterval(t); }, [status?.state]);
+  useEffect(() => { const t = setInterval(load, 60_000); return () => clearInterval(t); }, [load]);
+
+  async function punch(type: string, extra: Record<string, unknown> = {}) {
+    setBusy(true); setMsg(null);
+    const geo = await position();
+    const p: Punch = { clientPunchId: crypto.randomUUID(), type, recordedAtUtc: new Date().toISOString(), timezoneOffsetMinutes: -new Date().getTimezoneOffset(), ianaTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone, geo, monotonicUptimeMs: Math.round(performance.now()), deviceBootId: BOOT, ...extra };
+    try {
+      if (!navigator.onLine) throw new Error("offline");
+      const { ok, d } = await send([p], false);
+      const res = d.results?.[0];
+      if (!ok) setMsg({ ok: false, text: explain(d.error) });
+      else if (res?.status === "REJECTED") setMsg({ ok: false, text: REJECT[res.code] ?? `Marca rechazada (${res.code}).` });
+      else setMsg({ ok: true, text: res?.flags?.length ? "Marca registrada; quedó marcada para revisión." : "Marca registrada." });
+      await load();
+    } catch {
+      const q = [...read(queueKey), p]; write(queueKey, q); setQueued(q.length);
+      setMsg({ ok: true, text: "Sin conexión: guardamos tu marca en este dispositivo y la enviaremos al reconectar." });
+      setStatus(st => st ? { ...st, state: NEXT[type]?.(extra) ?? st.state } : st);
+    } finally { setBusy(false); setAttest(false); }
+  }
+
+  const st = status?.state ?? "OUT_OF_SHIFT";
+  const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
+  const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
+  return (
+    <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy}>
+      <h2 id="checada" style={{ margin: 0 }}>Checada</h2>
+      <p><span className={s.state}>{STATE_LABEL[st] ?? st}</span></p>
+      <p className={s.timer} aria-live="off">{open ? hms(seconds) : "--:--:--"}</p>
+      {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
+      {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
+      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+      {!open && <button className={s.btnBig} disabled={busy} onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
+      {st === "WORKING" && !attest && (
+        <div className={s.row} style={{ justifyContent: "center" }}>
+          {meal && <button className={s.btn} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Iniciar comida</button>}
+          {rest && <button className={s.btnGhost} disabled={busy} onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso pagado</button>}
+          <button className={s.btnGhost} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
+        </div>)}
+      {(st === "ON_BREAK" || st === "ON_MEAL") && <button className={s.btnBig} disabled={busy} onClick={() => punch("BREAK_END")}>Regresar a trabajar</button>}
+      {attest && (
+        <fieldset className={s.form} style={{ textAlign: "left", border: "1px solid var(--line)", borderRadius: 14, padding: 14 }}>
+          <legend className={s.name}>Antes de salir</legend>
+          <label><input type="checkbox" checked={ans.tookAllBreaks} onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })} /> Pude tomar todos mis descansos</label>
+          <label><input type="checkbox" checked={ans.injuryOrIncident} onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })} /> Tuve un accidente o incidente</label>
+          <label><input type="checkbox" checked={ans.workedOffClock} onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })} /> Trabajé tiempo sin registrar</label>
+          <textarea className={s.input} maxLength={2000} placeholder="Comentario (opcional)" value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })} />
+          <div className={s.row}><button className={s.btn} disabled={busy} onClick={() => punch("CLOCK_OUT", { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button><button className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button></div>
+          {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá un aviso prioritario para revisar tu jornada.</p>}
+        </fieldset>)}
+      {queued > 0 && <p className={s.muted}>{queued} marca(s) pendientes de sincronizar.</p>}
+      {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+    </section>
+  );
+}
+
+const NEXT: Record<string, (x: Record<string, unknown>) => string> = { CLOCK_IN: () => "WORKING", BREAK_START: x => (x.breakKind === "UNPAID_MEAL" ? "ON_MEAL" : "ON_BREAK"), BREAK_END: () => "WORKING", CLOCK_OUT: () => "COMPLETED" };
+const REJECT: Record<string, string> = {
+  CLOCK_IN_TOO_EARLY: "Aún es muy temprano para registrar tu entrada.", REST_PERIOD_NOT_MET: "No ha pasado el descanso mínimo desde tu última salida.",
+  BREAK_LOCKOUT_ACTIVE: "Todavía no se cumple el tiempo mínimo de tu descanso.", OUTSIDE_GEOFENCE: "Estás fuera de la zona autorizada.", GPS_REQUIRED: "Activa tu ubicación para registrar.",
+  GPS_ACCURACY_TOO_LOW: "La precisión del GPS es muy baja; intenta al aire libre.", MOCK_LOCATION_BLOCKED: "Se detectó una ubicación simulada.", BIOMETRIC_MISMATCH: "La verificación biométrica no coincide.",
+  INVALID_TRANSITION: "Esa acción no corresponde a tu estado actual.", DEVICE_CLOCK_AHEAD: "La hora de tu dispositivo está adelantada.", WIFI_NOT_AUTHORIZED: "Conéctate a la red Wi-Fi autorizada.", IP_NOT_AUTHORIZED: "Tu red no está autorizada para registrar.",
+};

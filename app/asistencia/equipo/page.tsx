@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { asistenciaContext, EXCEPTION_LABEL } from "../../../lib/time-tracking/page-context";
+import { SignPeriod } from "../sign-period";
+import { CorrectionReview, ExceptionsBoard, PeriodForm, PeriodLock } from "./board";
+import s from "../asistencia.module.css";
+
+export const dynamic = "force-dynamic";
+const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+const fmtTime = (iso: string) => new Date(iso).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" });
+const STATE: Record<string, string> = { WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida" };
+
+export default async function EquipoAsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; periodo?: string }> }) {
+  const { empresa, periodo } = await searchParams;
+  const ctx = await asistenciaContext(empresa);
+  if (!ctx || !ctx.isManager) notFound();
+  const { supabase, organizationId: org } = ctx;
+  const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
+    supabase.from("tt_employees").select("id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
+    supabase.from("tt_work_sessions").select("id,employee_id,state,clock_in_utc").eq("organization_id", org).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]),
+    supabase.from("tt_attendance_exceptions").select("id,employee_id,exception_type,severity,occurred_at_utc,detail,blocks_auto_approval").eq("organization_id", org).eq("resolution", "PENDING").order("occurred_at_utc", { ascending: false }).limit(150),
+    supabase.from("tt_correction_requests").select("id,employee_id,requested_type,requested_at_utc,reason_code,comment").eq("organization_id", org).eq("status", "PENDING").order("created_at").limit(50),
+    supabase.from("tt_payroll_periods").select("id,starts_on,ends_on,status,export_sha256").eq("organization_id", org).order("starts_on", { ascending: false }).limit(6),
+    supabase.from("tt_open_shifts").select("id,start_utc,end_utc,role,reason,tt_open_shift_bids(id)").eq("organization_id", org).eq("status", "OPEN").order("start_utc").limit(20),
+    ctx.isAdmin ? supabase.from("tt_hr_tickets").select("id,employee_id,priority,category,reasons,created_at").eq("organization_id", org).neq("status", "RESOLVED").order("created_at", { ascending: false }).limit(20) : Promise.resolve({ data: [] as { id: string; employee_id: string; priority: string; category: string; reasons: string[]; created_at: string }[] }),
+  ]);
+  const name = new Map((employees ?? []).map(e => [e.id, `${e.display_name} (${e.employee_number})`]));
+  const who = (id: string) => name.get(id) ?? "Empleado";
+  const period = (periods ?? []).find(p => p.id === periodo) ?? (periods ?? []).find(p => p.status === "OPEN" || p.status === "IN_REVIEW") ?? (periods ?? [])[0];
+  const [{ data: signoffs }, { data: periodCards }] = period ? await Promise.all([
+    supabase.from("tt_employee_period_signoffs").select("employee_id,status").eq("period_id", period.id),
+    supabase.from("tt_calculated_timecards").select("employee_id,worked_minutes,overtime_minutes").eq("period_id", period.id),
+  ]) : [{ data: [] }, { data: [] }];
+  const totals = new Map<string, { worked: number; ot: number }>();
+  for (const c of periodCards ?? []) { const t = totals.get(c.employee_id) ?? { worked: 0, ot: 0 }; t.worked += c.worked_minutes; t.ot += c.overtime_minutes; totals.set(c.employee_id, t); }
+  const sign = new Map((signoffs ?? []).map(x => [x.employee_id, x.status]));
+  return (
+    <main className={s.page}>
+      <section className={s.hero}>
+        <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
+        <h1>Asistencia del equipo</h1>
+        <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
+        <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link></p>
+      </section>
+
+      <div className={s.grid2}>
+        <section className={s.panel} aria-labelledby="enturno">
+          <h2 id="enturno">En turno ahora ({open?.length ?? 0})</h2>
+          {!open?.length ? <p className={s.empty}>Nadie está en turno en este momento.</p> :
+            <ul className={s.list}>{open.map(o => <li key={o.id}><span className={s.name}>{who(o.employee_id)}</span><span className={s.badge}>{STATE[o.state] ?? o.state} · desde {o.clock_in_utc ? new Date(o.clock_in_utc).toLocaleTimeString("es-MX", { timeStyle: "short" }) : "—"}</span></li>)}</ul>}
+        </section>
+        <section className={s.panel} aria-labelledby="cobertura">
+          <h2 id="cobertura">Turnos por cubrir ({openShifts?.length ?? 0})</h2>
+          {!openShifts?.length ? <p className={s.empty}>No hay turnos abiertos.</p> :
+            <ul className={s.list}>{openShifts.map(o => <li key={o.id}><span>{fmtTime(o.start_utc)} – {new Date(o.end_utc).toLocaleTimeString("es-MX", { timeStyle: "short" })}{o.role ? ` · ${o.role}` : ""}</span><span className={s.badge}>{o.reason === "NO_SHOW" ? "Ausencia" : o.reason} · {(o.tt_open_shift_bids ?? []).length} ofertas</span></li>)}</ul>}
+        </section>
+      </div>
+
+      {ctx.isAdmin && !!tickets?.length && (
+        <section className={s.panel} aria-labelledby="rrhh">
+          <h2 id="rrhh">Tickets prioritarios de RR. HH.</h2>
+          <ul className={s.list}>{tickets.map(t => <li key={t.id}><span><span className={s.name}>{who(t.employee_id)}</span> <span className={s.muted}>{t.category === "ATTESTATION" ? "Atestación" : t.category === "FRAUD_SIGNAL" ? "Señal de fraude" : t.category} · {t.reasons.join(", ")}</span></span><span className={`${s.badge} ${t.priority === "URGENT" ? s.sevCRITICAL : s.sevHIGH}`}>{t.priority === "URGENT" ? "Urgente" : "Alta"}</span></li>)}</ul>
+        </section>)}
+
+      <section className={s.panel} aria-labelledby="anomalias">
+        <h2 id="anomalias">Anomalías pendientes ({exceptions?.length ?? 0})</h2>
+        <ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: fmtTime(e.occurred_at_utc), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />
+      </section>
+
+      <section className={s.panel} aria-labelledby="correcciones">
+        <h2 id="correcciones">Correcciones solicitadas ({corrections?.length ?? 0})</h2>
+        {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
+          <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {c.requested_type}</p><p className={s.muted}>{fmtTime(c.requested_at_utc)} · {c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
+            {c.employee_id === ctx.employeeId ? <span className={s.muted}>Tu propia solicitud: la revisa otro supervisor.</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
+      </section>
+
+      <section className={s.panel} aria-labelledby="nomina">
+        <h2 id="nomina">Periodo de nómina</h2>
+        {!period ? <p className={s.empty}>Aún no hay periodos.</p> : <>
+          <p className={s.row}><span className={s.name}>{fmtDate(period.starts_on)} – {fmtDate(period.ends_on)}</span><span className={s.badge}>{({ OPEN: "Abierto", IN_REVIEW: "En revisión", LOCKED: "Cerrado", EXPORTED: "Exportado" } as Record<string, string>)[period.status]}</span>
+            {(periods ?? []).length > 1 && (periods ?? []).filter(p => p.id !== period.id).map(p => <Link key={p.id} className={s.muted} href={`/asistencia/equipo?empresa=${org}&periodo=${p.id}`}>{fmtDate(p.starts_on)}</Link>)}</p>
+          <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Horas</th><th>Extra</th><th>Firma</th></tr></thead><tbody>
+            {[...totals.entries()].map(([id, t]) => <tr key={id}><td>{who(id)}</td><td>{(t.worked / 60).toFixed(1)}</td><td>{(t.ot / 60).toFixed(1)}</td>
+              <td>{period.status === "OPEN" || period.status === "IN_REVIEW" ? (id === ctx.employeeId ? <span className={s.muted}>{sign.get(id) ?? "PENDING"}</span> : <SignPeriod organizationId={org} periodId={period.id} status={sign.get(id) ?? "PENDING"} employeeId={id} />) : <span className={s.badge}>{sign.get(id) === "SUPERVISOR_APPROVED" ? "Aprobado" : sign.get(id) ?? "Sin firma"}</span>}</td></tr>)}
+            {!totals.size && <tr><td colSpan={4} className={s.muted}>Sin jornadas calculadas en el periodo.</td></tr>}
+          </tbody></table></div>
+          {ctx.isAdmin && (period.status === "OPEN" || period.status === "IN_REVIEW" || period.status === "LOCKED") && <PeriodLock organizationId={org} periodId={period.id} resume={period.status === "LOCKED"} />}
+          {period.export_sha256 && <p className={s.muted}>Exportado · SHA-256 {period.export_sha256.slice(0, 16)}…</p>}
+        </>}
+        {ctx.isAdmin && <PeriodForm organizationId={org} />}
+      </section>
+    </main>
+  );
+}
+
+function summarize(d: Record<string, unknown>) {
+  if (typeof d.lateMinutes === "number") return `${d.lateMinutes} min tarde`;
+  if (typeof d.unapprovedMinutes === "number") return `${d.unapprovedMinutes} min sin preaprobación`;
+  if (typeof d.restMinutes === "number") return `${Math.round((d.restMinutes as number) / 60 * 10) / 10} h de descanso`;
+  if (typeof d.minutes === "number") return `${d.minutes} min`;
+  if (Array.isArray(d.reasons)) return (d.reasons as string[]).join(", ");
+  return "";
+}

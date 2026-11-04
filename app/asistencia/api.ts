@@ -1,0 +1,20 @@
+"use client";
+/** Llamadas a /api/v1 de Time Tracking desde el navegador (mismo origen: la sesión viaja en cookies). */
+const MESSAGES: Record<string, string> = {
+  RATE_LIMITED: "Demasiados intentos. Espera unos minutos.", MODULE_NOT_AVAILABLE: "Tu empresa no tiene activo el control de asistencia.",
+  NOT_AN_EMPLOYEE: "No tienes ficha de empleado.", FORBIDDEN: "No tienes permiso para esta acción.", COMMENT_REQUIRED: "Agrega un comentario de al menos 5 caracteres.",
+  MONTHLY_CORRECTION_LIMIT: "Llegaste al límite mensual de correcciones.", SESSION_REQUIRED: "Elige la jornada que quieres corregir.",
+  INVALID_REQUESTED_AT: "La fecha debe ser de los últimos 31 días y no futura.", CORRECTION_BREAKS_SEQUENCE: "La corrección no encaja con las marcas existentes.",
+  PENDING_ITEMS: "Hay anomalías pendientes o empleados sin aprobación.", BLOCKED_SESSIONS: "Hay jornadas abiertas o bloqueadas por RR. HH.",
+  OVERRIDE_REASON_TOO_SHORT: "El motivo debe tener al menos 10 caracteres.", SIGNATURE_STALE: "Las horas cambiaron después de la firma del empleado.",
+  EMPLOYEE_DISPUTED: "El empleado disputó el periodo.", NOTHING_TO_SIGN: "No hay jornadas calculadas en el periodo.", PERIOD_LOCKED: "El periodo ya está cerrado.",
+  CONCURRENT_OPEN_SESSION: "Ya hay una jornada abierta.", POLICY_INVALID: "La política de asistencia tiene un error; avisa a tu administrador.",
+};
+export const explain = (code: string | undefined) => (code && MESSAGES[code]) || "No se pudo completar. Intenta de nuevo.";
+export async function postJson<T = Record<string, unknown>>(url: string, body: unknown): Promise<{ ok: true; data: T } | { ok: false; code: string; data?: Record<string, unknown> }> {
+  try {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" });
+    const data = await r.json().catch(() => ({}));
+    return r.ok ? { ok: true, data: data as T } : { ok: false, code: (data as { error?: string }).error ?? `HTTP_${r.status}`, data };
+  } catch { return { ok: false, code: "NETWORK" }; }
+}

@@ -1,7 +1,6 @@
 # Módulo Time Tracking (Clock-In, asistencia y pre-nómina) — 2026-11-08
 
-Módulo comercial `time_tracking` de Garciloga Company. Base completa de backend: esquema, motor de cálculo,
-API v1 y worker. **No incluye todavía interfaz** (web/móvil) ni despliegue.
+Módulo comercial `time_tracking` de Garciloga Company. Esquema, motor de cálculo, API v1, worker e interfaz web/móvil (`/asistencia` y `/asistencia/equipo`). Sin desplegar.
 
 ## Activación
 
@@ -9,6 +8,12 @@ API v1 y worker. **No incluye todavía interfaz** (web/móvil) ni despliegue.
 - Semilla: `public.commercial_modules('time_tracking')` en la migración `20261108090000_time_tracking_module.sql`.
 - Activar para una empresa: fila en `organization_module_subscriptions` con `source='contract'`, `status='active'` y luego `commercial_recompute_entitlements(org, actor)`. El derecho aplica a toda la empresa (no por asiento).
 - Sin el derecho activo, `tt_my_context()` devuelve rol nulo: la API responde `403 MODULE_NOT_AVAILABLE` y RLS no devuelve filas.
+
+## Interfaz
+
+- **`/asistencia`** (empleado): checada con cronómetro, estado y alertas preventivas; entrada, comida, descanso pagado y salida con atestación (descansos, incidente, tiempo sin registrar). Envía GPS si el navegador lo permite. Sin conexión guarda las marcas en el dispositivo y las sincroniza como lote offline al reconectar. Además: últimos 14 días con cubetas, avisos, solicitud de corrección y firma/disputa del periodo.
+- **`/asistencia/equipo`** (supervisor+): quién está en turno, turnos por cubrir, anomalías con resolución individual o en lote (no puede resolver las propias), correcciones pendientes, tabla del periodo con aprobación por empleado y, para administradores, tickets de RR. HH., alta de periodos y cierre con descarga de CSV.
+- Menú: "Mi asistencia" (personal) y "Asistencia del equipo" (equipo) solo aparecen con el derecho `time_tracking` en la empresa seleccionada. Textos solo en español por ahora.
 
 ## Archivos
 
@@ -80,7 +85,7 @@ Cubetas: `REGULAR, OVERTIME_150/200/300, NIGHT_DIFFERENTIAL, SUNDAY_PREMIUM, HOL
 
 ## Limitaciones conocidas
 
-- Sin interfaz todavía; GraphQL no incluido (solo REST).
+- GraphQL no incluido (solo REST). La interfaz no tiene traducciones (en/fr/pt-BR) ni pantallas de configuración de políticas, sucursales, geocercas y turnos: por ahora se cargan por SQL/Supabase.
 - `deviceSignatureHash` se compara contra el SHA-256 del payload canónico: es **integridad**, no autenticidad. Para autenticidad hace falta una llave por dispositivo (p. ej. Play Integrity / App Attest).
 - La biometría (vida y coincidencia facial) la debe resolver un proveedor en el dispositivo o un servicio externo; el backend solo aplica el umbral y guarda la referencia.
 - El worker necesita un programador cada ~5 min (el cron de Vercel del proyecto es diario); no se agregó a `vercel.json`.
@@ -91,5 +96,6 @@ Cubetas: `REGULAR, OVERTIME_150/200/300, NIGHT_DIFFERENTIAL, SUNDAY_PREMIUM, HOL
 
 - `npm run test:time-tracking` — 17 pruebas del motor, captura, proactivos y exportación.
 - `npm run test:time-tracking:db` — migración real sobre PGlite: activación por contrato, RLS por empresa y empleado, append-only, unicidad de sesión abierta, traslape de turnos, FK compuestas, versionado de políticas, cierre/exportación y revocación del derecho.
-- `npm run typecheck`.
-- **No ejecutado**: rutas contra Supabase real, E2E y aplicación de la migración en producción.
+- `npm run typecheck` y `next build` (compila `/asistencia`, `/asistencia/equipo` y las rutas `/api/v1`).
+- Pruebas de navegación (`tests/time-tracking-navigation.test.mjs`) y las suites de menú existentes.
+- **No ejecutado**: rutas y páginas contra Supabase real, revisión visual en navegador/Android, E2E y aplicación de la migración en producción.
