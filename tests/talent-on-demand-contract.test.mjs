@@ -63,3 +63,28 @@ test('Talent-only registration never enrolls a recruiter into the learning posit
  assert.match(api,/user\.email\?\.toLowerCase\(\)/);
  assert.match(portal,/Correo de cuenta verificado/);
 });
+
+test('entrevistas virtuales requieren consentimiento, propietario y aislamiento empresarial',()=>{
+ const migration=read('supabase/migrations/20261104085424_talent_ondemand_interviews_20261104.sql');
+ const helper=read('lib/talent/on-demand-interviews.ts');
+ const owner=read('app/api/admin/talent/on-demand/route.ts');
+ const client=read('app/api/talent/on-demand/route.ts');
+ const ownerUI=read('app/admin/talent/on-demand/workbench.tsx');
+ const clientUI=read('app/talent/on-demand/portal/portal.tsx');
+ assert.match(migration,/foreign key\(request_id,owner_user_id\)/);
+ assert.match(migration,/foreign key\(request_id,profile_id\)/);
+ assert.match(migration,/enable row level security/);
+ assert.match(migration,/revoke all on public\.talent_od_interviews from public,anon,authenticated/);
+ assert.match(migration,/owner_user_id=\(select auth\.uid\(\)\)/);
+ assert.match(helper,/meet\.google\.com/);
+ assert.match(helper,/teams\.microsoft\.com/);
+ assert.match(helper,/zoom\.us/);
+ assert.match(helper,/url\.protocol!=='https:'/);
+ assert.match(owner,/requireOwner\(user\.id\)/);
+ assert.match(owner,/action==='schedule_interview'/);
+ assert.match(owner,/consent_verified_at/);
+ assert.match(client,/\.eq\('owner_user_id',user\.id\)\.eq\('status','scheduled'\)/);
+ assert.match(ownerUI,/scheduleInterview/);
+ assert.match(clientUI,/Unirme a la reunión/);
+ assert.match(clientUI,/rel="noopener noreferrer"/);
+});
