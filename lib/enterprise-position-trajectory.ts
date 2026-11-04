@@ -71,7 +71,7 @@ export function projectRecordedPositionPortfolio(
    }
    // The map is generated in played order and its months are narrative offsets,
    // not actual Gregorian dates; never label them as calendar months.
-   const effects:RecordedPositionTrace['effects']=[];
+   const effects:Array<RecordedPositionTrace['effects'][number]>=[];
    const seen=new Set<string>();
    for(const edge of snapshot.realEdges){
      if(edge.kind!=='observed_cause')continue;
