@@ -1,7 +1,7 @@
 import 'server-only';
-import type {createAdminSupabase} from '../../admin';
-import {candidateShareEligible} from '../employer-shortlists';
-import type {Candidate} from '../network/model.ts';
+import type {createAdminSupabase} from '../admin';
+import {candidateShareEligible} from './employer-shortlists';
+import type {Candidate} from './network/model.ts';
 
 type Db=ReturnType<typeof createAdminSupabase>;
 export async function consentedOdInvitations(db:Db,requestIds:string[]){
