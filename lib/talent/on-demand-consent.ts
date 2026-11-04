@@ -27,7 +27,7 @@ export async function visibleOdProfiles(db:Db,requestIds:string[]){
  if(!allowed.length)return [];
  const res=await db.from('talent_od_profiles')
   .select('id,request_id,invitation_id,display_code,professional_summary,competency_summary,match_score,shared_at')
-  .in('request_id',requestIds).in('invitation_id',allowed).limit(500);
+  .in('request_id',requestIds).in('invitation_id',allowed).is('withdrawn_at',null).limit(500);
  if(res.error)throw Error('TALENT_OD_PROFILES_UNAVAILABLE');
  return (res.data??[]).filter(p=>consent.has(p.invitation_id));
 }
