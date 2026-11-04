@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createServerSupabase } from "../../lib/supabase-server";
 import { KIND_LABEL } from "../../lib/perf/competencies";
 import { StartReviewButton } from "./start-review-button";
+import s from "./desempeno.module.css";
 
 export default async function DesempenoPage() {
   const supabase = await createServerSupabase();
@@ -35,56 +36,57 @@ export default async function DesempenoPage() {
   const selfReview = myReviews?.find((r) => r.cycle_id === cycle?.id && r.kind === "self");
 
   return (
-    <main className="mx-auto max-w-5xl space-y-8 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold text-slate-900">Evaluación de desempeño</h1>
+    <main className={s.page}>
+      <header className={s.hero}>
+        <p className={s.eyebrow}>Desempeño y carrera</p>
+        <h1>Evaluación de desempeño</h1>
         {cycle ? (
-          <p className="text-sm text-slate-500">
+          <p className={s.lead}>
             {cycle.name} · cierra el {new Date(cycle.ends_on).toLocaleDateString("es-MX", { day: "numeric", month: "long" })}
           </p>
         ) : (
-          <p className="text-sm text-slate-500">No hay un ciclo de evaluación abierto.</p>
+          <p className={s.lead}>No hay un ciclo de evaluación abierto.</p>
         )}
       </header>
 
       {cycle && (
-        <section className="grid gap-4 sm:grid-cols-2">
+        <section className={s.grid2}>
           <Card title="Mi autoevaluación">
             {selfReview?.state === "submitted" ? (
-              <Link className="text-sm font-medium text-indigo-600" href={`/desempeno/brechas/${cycle.id}/${user.id}`}>
+              <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${user.id}`}>
                 Ver mi Skills Gap →
               </Link>
             ) : selfReview ? (
-              <Link className="text-sm font-medium text-indigo-600" href={`/desempeno/evaluacion/${selfReview.id}`}>Continuar borrador →</Link>
+              <Link className={s.link} href={`/desempeno/evaluacion/${selfReview.id}`}>Continuar borrador →</Link>
             ) : (
               <StartReviewButton cycleId={cycle.id} subjectId={user.id} kind="self" />
             )}
           </Card>
           <Card title="Mi plan de carrera">
-            <Link className="text-sm font-medium text-indigo-600" href={`/desempeno/planes/${user.id}`}>Ver objetivos y resultados clave →</Link>
+            <Link className={s.link} href={`/desempeno/planes/${user.id}`}>Ver objetivos y resultados clave →</Link>
           </Card>
         </section>
       )}
 
       {cycle && (team?.length ?? 0) > 0 && (
-        <section>
-          <h2 className="mb-3 font-medium text-slate-900">Mi equipo</h2>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+        <section className={s.panel}>
+          <h2>Mi equipo</h2>
+          <ul className={s.list}>
             {team!.map((m) => {
               const r = myReviews?.find((x) => x.cycle_id === cycle.id && x.subject_id === m.user_id && x.kind === "manager");
               return (
-                <li key={m.user_id} className="flex items-center justify-between gap-4 p-4">
+                <li key={m.user_id}>
                   <div>
-                    <p className="font-medium text-slate-800">{m.display_name}</p>
-                    <p className="text-xs text-slate-500">{m.job_title ?? "Sin puesto"}</p>
+                    <p className={s.name}>{m.display_name}</p>
+                    <p className={s.muted}>{m.job_title ?? "Sin puesto"}</p>
                   </div>
-                  <div className="flex items-center gap-4 text-sm">
+                  <div className={s.rowActions}>
                     {r ? (
-                      <Link className="text-indigo-600" href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? "Ver evaluación" : "Continuar"}</Link>
+                      <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? "Ver evaluación" : "Continuar"}</Link>
                     ) : (
                       <StartReviewButton cycleId={cycle.id} subjectId={m.user_id} kind="manager" />
                     )}
-                    <Link className="text-slate-600 hover:text-slate-900" href={`/desempeno/brechas/${cycle.id}/${m.user_id}`}>Skills Gap</Link>
+                    <Link className={s.link} href={`/desempeno/brechas/${cycle.id}/${m.user_id}`}>Skills Gap</Link>
                   </div>
                 </li>
               );
@@ -94,14 +96,14 @@ export default async function DesempenoPage() {
       )}
 
       {myReviews && myReviews.some((r) => r.kind !== "self" && r.kind !== "manager" && r.state === "draft") && (
-        <section>
-          <h2 className="mb-3 font-medium text-slate-900">Evaluaciones 360° pendientes</h2>
-          <ul className="space-y-2">
+        <section className={s.panel}>
+          <h2>Evaluaciones 360° pendientes</h2>
+          <ul className={s.list}>
             {myReviews
               .filter((r) => (r.kind === "peer" || r.kind === "direct_report") && r.state === "draft")
               .map((r) => (
                 <li key={r.id}>
-                  <Link className="text-sm text-indigo-600" href={`/desempeno/evaluacion/${r.id}`}>
+                  <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>
                     {KIND_LABEL[r.kind as keyof typeof KIND_LABEL]} · {names.get(r.subject_id) ?? "Compañero"} →
                   </Link>
                 </li>
@@ -115,8 +117,8 @@ export default async function DesempenoPage() {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <h2 className="mb-2 font-medium text-slate-900">{title}</h2>
+    <div className={s.panel}>
+      <h2>{title}</h2>
       {children}
     </div>
   );

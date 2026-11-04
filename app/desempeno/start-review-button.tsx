@@ -4,13 +4,14 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { startReview } from "./actions";
 import type { ReviewKind } from "../../lib/perf/types";
+import s from "./desempeno.module.css";
 
 export function StartReviewButton({ cycleId, subjectId, kind }: { cycleId: string; subjectId: string; kind: ReviewKind }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
-    <span className="inline-flex flex-col">
+    <span style={{ display: "inline-flex", flexDirection: "column", gap: 4 }}>
       <button
         disabled={pending}
         onClick={() =>
@@ -20,11 +21,11 @@ export function StartReviewButton({ cycleId, subjectId, kind }: { cycleId: strin
             router.push(`/desempeno/evaluacion/${r.data.reviewId}`);
           })
         }
-        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+        className={s.btn}
       >
         {pending ? "Preparando…" : "Iniciar evaluación"}
       </button>
-      {error && <span className="mt-1 text-xs text-rose-600">{error}</span>}
+      {error && <span role="alert" className={s.bad} style={{ fontSize: ".78rem" }}>{error}</span>}
     </span>
   );
 }

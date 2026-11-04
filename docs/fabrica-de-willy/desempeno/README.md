@@ -39,6 +39,7 @@ app/desempeno/planes/[userId]/nuevo/page.tsx                       ← editor OK
 app/desempeno/_components/ReviewForm.tsx
 app/desempeno/_components/SkillsGapDashboard.tsx                   ← radar SVG sin dependencias + barras
 app/desempeno/_components/PlanEditor.tsx
+app/desempeno/desempeno.module.css                                 ← estilos (Orbit X)
 ```
 
 ## 4. Modelo de datos
@@ -74,7 +75,7 @@ app/desempeno/_components/PlanEditor.tsx
 
 ## 6. Bloqueos y pendientes (no marcar avance sin evidencia)
 
-- [ ] **BLOQUEO DE ESTILOS:** los componentes usan clases de **Tailwind**, pero el repo **no tiene Tailwind** (usa CSS globales y CSS Modules). Decisión del propietario: (a) añadir Tailwind v4 sin preflight solo para este módulo, o (b) portar a un CSS Module con el sistema Orbit X. Hasta entonces las pantallas se verán sin estilo.
+- [x] ~~Bloqueo de estilos~~ — **Resuelto (4 nov 2026, opción B del propietario):** se quitó Tailwind y todo el módulo usa `app/desempeno/desempeno.module.css` con los tokens Orbit X/Vivo (`--user-*`, `--vivo-*`, `--ox-*`), el mismo patrón de `suite-desarrollo`. Pendiente: revisión visual en navegador (claro/oscuro, móvil).
 - [ ] Migración **no aplicada** en ningún entorno. El primer intento en `garciloga-qa` se canceló sin ejecutar. Requiere autorización explícita (regla: sin SQL remoto en QA compartida sin firma).
 - [ ] Generar tipos (`supabase gen types`) después de aplicar, y quitar los casts `as`.
 - [ ] Integrar en la navegación y en el control de módulos/add-ons (`has_module_access`) si será módulo de pago.

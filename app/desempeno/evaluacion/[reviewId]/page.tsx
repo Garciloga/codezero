@@ -22,7 +22,7 @@ export default async function EvaluacionPage({ params }: { params: Promise<{ rev
     .maybeSingle();
 
   return (
-    <main className="p-4 sm:p-6">
+    <main>
       <ReviewForm review={review} subjectName={subject?.display_name ?? "Colaborador"} />
     </main>
   );

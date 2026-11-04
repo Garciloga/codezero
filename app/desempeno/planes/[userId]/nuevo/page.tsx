@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { createServerSupabase } from "../../../../../lib/supabase-server";
 import { getSkillsGap } from "../../../actions";
 import { PlanEditor } from "../../../_components/PlanEditor";
+import s from "../../../desempeno.module.css";
 
 export default async function NuevoPlanPage({
   params,
@@ -26,8 +27,11 @@ export default async function NuevoPlanPage({
   const gaps = ciclo ? await getSkillsGap(ciclo, userId) : null;
 
   return (
-    <main className="p-6">
-      <h1 className="mx-auto mb-6 max-w-3xl text-2xl font-semibold text-slate-900">Nuevo objetivo de desarrollo</h1>
+    <main className={`${s.page} ${s.narrow}`}>
+      <header className={s.hero}>
+        <p className={s.eyebrow}>Plan de carrera · OKR</p>
+        <h1>Nuevo objetivo de desarrollo</h1>
+      </header>
       <PlanEditor organizationId={m.organization_id} subjectId={userId} cycleId={ciclo ?? null} gaps={gaps?.ok ? gaps.data : []} />
     </main>
   );

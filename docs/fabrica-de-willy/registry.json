@@ -60,9 +60,9 @@
       ],
       "currentLimitations": [
         "Migration not applied in any environment (first QA attempt cancelled before execution)",
-        "Components use Tailwind classes but the repository has no Tailwind; styling decision pending",
         "Supabase types not regenerated; Spanish only; not wired to navigation or module entitlements",
-        "No RLS or E2E evidence yet"
+        "No RLS or E2E evidence yet",
+        "Styling ported to CSS Module with Orbit X tokens; visual review in browser pending"
       ],
       "releaseCriteria": [
         "Migration applied and verified in QA with owner authorization",

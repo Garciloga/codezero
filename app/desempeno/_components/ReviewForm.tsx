@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { saveReview } from "../actions";
 import { KIND_LABEL, SCALE, label } from "../../../lib/perf/competencies";
 import type { Review } from "../../../lib/perf/types";
+import s from "../desempeno.module.css";
 
 type Row = { competency_key: string; score: number | null; comment: string };
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 export function ReviewForm({ review, subjectName }: { review: Review; subjectName: string }) {
   const router = useRouter();
@@ -29,7 +31,6 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
 
   const done = Object.values(rows).filter((r) => r.score != null).length;
   const total = competencies.length;
-
   const set = (k: string, patch: Partial<Row>) => setRows((p) => ({ ...p, [k]: { ...p[k], ...patch } }));
 
   const persist = (submit: boolean) =>
@@ -48,97 +49,75 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
     });
 
   return (
-    <form onSubmit={(e) => (e.preventDefault(), persist(true))} className="mx-auto max-w-3xl space-y-6">
-      <header className="sticky top-0 z-10 -mx-4 border-b border-slate-200 bg-white/90 px-4 py-4 backdrop-blur">
-        <p className="text-xs font-medium uppercase tracking-wide text-indigo-600">{KIND_LABEL[review.kind]}</p>
-        <h1 className="text-xl font-semibold text-slate-900">{subjectName}</h1>
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full bg-indigo-600 transition-all" style={{ width: `${(done / Math.max(total, 1)) * 100}%` }} />
+    <form onSubmit={(e) => (e.preventDefault(), persist(true))} className={cx(s.page, s.narrow, locked && s.locked)}>
+      <header className={s.sticky}>
+        <p className={s.eyebrow}>{KIND_LABEL[review.kind]}</p>
+        <h1 className={s.title}>{subjectName}</h1>
+        <div className={s.progress}>
+          <div className={s.track} aria-hidden>
+            <div className={s.fill} style={{ width: `${(done / Math.max(total, 1)) * 100}%` }} />
           </div>
-          <span className="text-sm tabular-nums text-slate-600">
-            {done}/{total}
-          </span>
+          <span className={s.num}>{done}/{total}</span>
         </div>
       </header>
 
       {competencies.map((c) => {
         const r = rows[c.competency_key];
         return (
-          <fieldset key={c.competency_key} disabled={locked} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <legend className="sr-only">{label(c.competency_key)}</legend>
-            <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-              <h2 className="font-medium text-slate-900">{label(c.competency_key)}</h2>
-              <div className="flex gap-2 text-xs">
-                {c.weight === "high" && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-700">Crítica para el rol</span>}
-                <span className="rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">Requerido: {Number(c.required_level)}</span>
+          <section key={c.competency_key} className={s.panel}>
+            <div className={s.compHead}>
+              <h2>{label(c.competency_key)}</h2>
+              <div className={s.tags}>
+                {c.weight === "high" && <span className={s.tagCritical}>Crítica para el rol</span>}
+                <span className={s.tag}>Requerido: {Number(c.required_level)}</span>
               </div>
             </div>
 
-            <div role="radiogroup" className="grid grid-cols-5 gap-2">
-              {SCALE.map((s) => {
-                const active = r.score === s.value;
+            <fieldset className={s.scale} disabled={locked}>
+              <legend className={s.sr}>{label(c.competency_key)}: calificación de 1 a 5</legend>
+              {SCALE.map((opt) => {
+                const active = r.score === opt.value;
                 return (
-                  <label
-                    key={s.value}
-                    title={s.hint}
-                    className={`flex cursor-pointer flex-col items-center rounded-lg border px-1 py-3 text-center transition
-                      ${active ? "border-indigo-600 bg-indigo-50 ring-2 ring-indigo-600/20" : "border-slate-200 hover:border-slate-300"}
-                      ${locked ? "cursor-not-allowed opacity-70" : ""}`}
-                  >
+                  <label key={opt.value} title={opt.hint} className={cx(s.option, active && s.optionActive)}>
                     <input
                       type="radio"
-                      className="sr-only"
                       name={c.competency_key}
-                      value={s.value}
+                      value={opt.value}
                       checked={active}
-                      onChange={() => set(c.competency_key, { score: s.value })}
+                      onChange={() => set(c.competency_key, { score: opt.value })}
                     />
-                    <span className={`text-lg font-semibold ${active ? "text-indigo-700" : "text-slate-800"}`}>{s.value}</span>
-                    <span className="mt-0.5 text-[11px] leading-tight text-slate-500">{s.label}</span>
+                    <strong>{opt.value}</strong>
+                    <small>{opt.label}</small>
                   </label>
                 );
               })}
-            </div>
+            </fieldset>
 
             <textarea
               value={r.comment}
               onChange={(e) => set(c.competency_key, { comment: e.target.value })}
+              disabled={locked}
               maxLength={1000}
               rows={2}
               placeholder="Evidencia o ejemplo concreto (opcional)"
-              className="mt-3 w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              aria-label={`Comentario sobre ${label(c.competency_key)}`}
+              className={s.textarea}
             />
-          </fieldset>
+          </section>
         );
       })}
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <label className="mb-2 block font-medium text-slate-900">Comentario general</label>
-        <textarea
-          value={overall}
-          onChange={(e) => setOverall(e.target.value)}
-          disabled={locked}
-          maxLength={4000}
-          rows={4}
-          className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-        />
-      </div>
+      <section className={s.panel}>
+        <label className={s.label} htmlFor="overall">Comentario general</label>
+        <textarea id="overall" value={overall} onChange={(e) => setOverall(e.target.value)} disabled={locked} maxLength={4000} rows={4} className={s.input} />
+      </section>
 
-      {msg && (
-        <p role="status" className={`rounded-lg px-4 py-2 text-sm ${msg.type === "ok" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
-          {msg.text}
-        </p>
-      )}
+      {msg && <p role="status" className={cx(s.status, msg.type === "ok" ? s.ok : s.err)}>{msg.text}</p>}
 
       {!locked && (
-        <div className="flex justify-end gap-3 pb-10">
-          <button type="button" onClick={() => persist(false)} disabled={pending} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50">
-            Guardar borrador
-          </button>
-          <button type="submit" disabled={pending || done < total} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50">
-            {pending ? "Guardando…" : "Enviar evaluación"}
-          </button>
+        <div className={s.actions}>
+          <button type="button" onClick={() => persist(false)} disabled={pending} className={s.btnGhost}>Guardar borrador</button>
+          <button type="submit" disabled={pending || done < total} className={s.btn}>{pending ? "Guardando…" : "Enviar evaluación"}</button>
         </div>
       )}
     </form>
