@@ -7,6 +7,7 @@ import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {candidateShareEligible} from '../../../../lib/talent/employer-shortlists';
 import type {Candidate} from '../../../../lib/talent/network/model.ts';
+import officialRubrics from '../../../../lib/talent/assessment/official-templates.json';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../headhunting/headhunting.css';
@@ -44,6 +45,9 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  ]);
  if([links,people,evidence,sessions].some(x=>x.error))throw Error('TALENT_EVALUATION_UNAVAILABLE');
  const recommendationsReady=!recommendations.error;
+ const official=officialRubrics.find(r=>r.program===selected.position_key);
+ const catalogCompetencies=official?[...new Set(official.criteria.flatMap(r=>r.competencies))]:[];
+ const comparisonCompetencies=catalogCompetencies.length?catalogCompetencies:(selected.competencies??[]);
  const peopleMap=new Map((people.data??[]).map(x=>[x.id,x as Candidate]));
  const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
@@ -54,8 +58,10 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
   </header>
   {result==='saved'&&<p role="status" className="hh-data-note">Recomendación interna registrada como nueva versión; no se compartió al cliente.</p>}
   <section className="crm-card hh-eval-intro"><div><BookOpen aria-hidden="true"/><h2>Qué se evalúa para este puesto</h2></div>
-   <p>Competencias contratadas: {(selected.competencies??[]).join(' · ')}</p>
-   <p>Criterios observables: {(selected.observable_criteria??[]).join(' · ')}</p>
+   <p><strong>Referencia oficial Garciloga:</strong> {catalogCompetencies.length?catalogCompetencies.join(' · '):'Sin rúbrica publicada en este catálogo; se usa el brief empresarial como referencia'}</p>
+   <p><strong>Competencias solicitadas por la empresa:</strong> {(selected.competencies??[]).join(' · ')}</p>
+   <p>Criterios observables del encargo: {(selected.observable_criteria??[]).join(' · ')}</p>
+   {official&&<p>Ejemplos de criterios de la rúbrica de posición: {official.criteria.slice(0,5).map(c=>c.observable).join(' · ')}</p>}
    <p className="hh-data-note">Una coincidencia de habilidades declaradas no demuestra desempeño. Solo la evidencia contextual revisada permite fundamentar una recomendación; está prohibido automatizar aceptación o rechazo.</p>
   </section>
   {!recommendationsReady&&<p role="alert" className="hh-data-note">El repositorio de recomendaciones aún no está disponible en este entorno. Se pueden consultar las evaluaciones existentes, pero el guardado de nuevas recomendaciones requiere migración y pruebas en QA.</p>}
@@ -64,8 +70,8 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
    const person=peopleMap.get(l.candidate_id);
    const allowed=l.consent_status==='accepted'&&candidateShareEligible(person??null);
    const skills=allowed?person?.skills??[]:[];
-   const matched=(selected.competencies??[]).filter(k=>skills.some(s=>clean(s)===clean(k)));
-   const pending=(selected.competencies??[]).filter(k=>!matched.includes(k));
+   const matched=comparisonCompetencies.filter(k=>skills.some(s=>clean(s)===clean(k)));
+   const pending=comparisonCompetencies.filter(k=>!matched.includes(k));
    const ev=evidenceData.filter(e=>e.link_id===l.id);
    const finished=sessionsData.filter(s=>s.link_id===l.id&&s.status==='completed');
    const history=(recommendations.data??[]).filter(r=>r.link_id===l.id);
@@ -74,7 +80,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
      <p>Etapa: {l.pipeline_stage} · Permiso específico: {l.consent_status}</p></div>
      <span className={'hh-light hh-'+(allowed?'green':'amber')}>{allowed?'Autorización vigente':'No presentar ni evaluar'}</span></header>
     {allowed?<><div className="hh-eval-compare">
-     <section><h3>Competencias declaradas coincidentes ({matched.length})</h3>{matched.length?<ul>{matched.map(s=><li key={s}>{s}</li>)}</ul>:<p>Ninguna coincidencia literal registrada.</p>}</section>
+     <section><h3>Coincidencias declaradas vs. {catalogCompetencies.length?'catálogo Garciloga':'brief'} ({matched.length})</h3>{matched.length?<ul>{matched.map(s=><li key={s}>{s}</li>)}</ul>:<p>Ninguna coincidencia literal registrada.</p>}</section>
      <section><h3>Competencias por verificar ({pending.length})</h3>{pending.length?<ul>{pending.map(s=><li key={s}>{s}</li>)}</ul>:<p>Todas aparecen declaradas; aún requieren verificación práctica.</p>}</section>
     </div>
     <div className="hh-eval-evidence"><h3><ClipboardCheck size={17} aria-hidden="true"/> Evidencia profesional</h3>
