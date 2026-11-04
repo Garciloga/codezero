@@ -42,3 +42,16 @@
 - Centro de cotizaciones/contratos descargables por organización, con aprobaciones, dependencias y documentos legales revisados.
 - Reportes de evaluación descargables y presentación controlada de recomendaciones al cliente con consentimiento y revisión explícita.
 - Alertas de operaciones con asignación, SLA ajustable y notificaciones opt-in.
+
+
+## Informe ejecutivo privado por empresa
+- Nueva ruta exclusiva del propietario: `/admin/crm/headhunting/empresa/[organizationId]`, enlazada en cada tarjeta de cliente Harkat.
+- Agrupa encargos, prioridades, acuerdos, presentaciones autorizadas al momento de registrar, evidencias revisadas, cobros LIVE, costos y seguimientos próximos.
+- **Sin nombres, correos, CV ni dictámenes individuales**, sin links compartibles con empleadores, sin cambios automáticos a Stripe ni a Talent.
+- Controla RLS en las fuentes, sesión owner, organización de la URL y referencias de casos de esa organización. Los límites de lectura obligan a marcar los totales como parciales y no aptos para cierre contable.
+- Vista responsive e impresión exclusiva para uso interno; pruebas de contrato y E2E de acceso denegado añadidas, todavía sin E2E autenticado PASS.
+
+## Prueba de integridad en Supabase QA
+- Ejecutada en transacción reversible sobre `garciloga-qa`: alta de empresa y solicitud **ficticias**, registro de costo, intento rechazado de modificar importe (violación de restricción), anulación auditable e intento rechazado de sobrescribir anulación.
+- Resultado de SQL: `QA_TRANSIENT_COST_LEDGER_INSERT_IMMUTABILITY_VOID_PASS`. Tras `ROLLBACK`, **0 empresas y 0 costos de prueba persistidos**.
+- Esto verifica integridad de esquema, **no sustituye** una E2E autenticada de interfaz, permisos ni Stripe TEST. La base QA aún no contiene solicitudes, candidatos, evidencias ni facturas sintéticas para recorrido funcional completo.
