@@ -22,17 +22,18 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const db=createAdminSupabase();
- const [companies,requests,crm,links,agreements,invoices,activities,evidence]=await Promise.all([
+ const [companies,requests,crm,links,agreements,invoices,activities,evidence,costs]=await Promise.all([
   db.from('organizations').select('id,name').order('name').limit(800),
   db.from('talent_employer_requests').select('id,organization_id,position_title,status,openings,quoted_fee_cents,quoted_currency,created_at').order('created_at',{ascending:false}).limit(500),
   db.from('crm_accounts').select('id,organization_id,next_step,next_step_at,stage').not('organization_id','is',null).limit(800),
   db.from('talent_employer_candidate_links').select('request_id,consent_status,published_at').limit(1500),
   db.from('talent_employer_service_agreements').select('request_id,status').limit(1000),
-  db.from('talent_employer_service_invoices').select('request_id,mode,state,currency,total_cents,refunded_cents').limit(1500),
+  db.from('talent_employer_service_invoices').select('request_id,mode,state,currency,amount_cents,total_cents,refunded_cents').limit(1500),
   db.from('talent_employer_case_activities').select('request_id,status,due_at,next_step,summary').order('due_at',{ascending:true}).limit(1500),
-  db.from('talent_employer_case_evidence').select('request_id,reviewed_at,share_approved').limit(1500)
+  db.from('talent_employer_case_evidence').select('request_id,reviewed_at,share_approved').limit(1500),
+  db.from('talent_employer_case_costs').select('request_id,amount_cents,currency,voided_at').limit(1500)
  ]);
- if([companies,requests,crm,links,agreements,invoices,activities,evidence].some(r=>r.error))
+ if([companies,requests,crm,links,agreements,invoices,activities,evidence,costs].some(r=>r.error))
   return <main className="wrap harkat-headhunter"><h1>Centro de negocios · Headhunting</h1><p role="alert">No se pueden consultar todas las fuentes en este entorno. No mostramos cifras parciales que puedan confundirse con el estado real de un cliente.</p><Link href="/admin/crm">Volver a Harkat</Link></main>;
  const cases=(requests.data??[]) as Case[];
  const orgs=companies.data??[];
@@ -42,6 +43,8 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  const invoicesData=invoices.data??[];
  const acts=activities.data??[];
  const evidenceData=evidence.data??[];
+ const costsData=costs.data??[];
+ const completePortfolio=cases.length<500&&invoicesData.length<1500&&costsData.length<1500;
  const {company}=await searchParams;
  const validOrg=orgs.some(o=>o.id===company)?company:undefined;
  const orgSet=new Set([...cases.map(c=>c.organization_id),...accounts.map(a=>a.organization_id).filter((id):id is string=>!!id)]);
@@ -55,10 +58,19 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
   const upcoming=acts.filter(a=>ownIds.has(a.request_id)&&a.status!=='completed'&&!!a.due_at).sort((a,b)=>Date.parse(a.due_at??'')-Date.parse(b.due_at??''))[0];
   const crmDue=accounts.filter(a=>a.organization_id===o.id&&a.next_step_at).sort((a,b)=>Date.parse(a.next_step_at??'')-Date.parse(b.next_step_at??''))[0];
   const invoicesFor=invoicesData.filter(i=>ownIds.has(i.request_id)&&i.mode==='live');
+  const paid=invoicesFor.filter(i=>i.state==='paid');
+  const incurred=costsData.filter(x=>ownIds.has(x.request_id)&&!x.voided_at);
+  const currencies=[...new Set([...paid.map(i=>i.currency),...incurred.map(x=>x.currency)])];
+  const hasRefunds=invoicesFor.some(i=>Number(i.refunded_cents??0)>0);
+  const knownAmount=paid.every(i=>Number.isSafeInteger(Number(i.amount_cents))&&Number(i.amount_cents)>=0);
+  const canMargin=completePortfolio&&paid.length>0&&incurred.length>0&&currencies.length===1&&!hasRefunds&&knownAmount;
+  const marginCurrency=canMargin?currencies[0]:null;
+  const margin=canMargin?paid.reduce((sum,i)=>sum+Number(i.amount_cents),0)-incurred.reduce((sum,x)=>sum+Number(x.amount_cents),0):null;
   return {org:o,cases:signs,presented:own.reduce((sum,c)=>sum+presented(c.id),0),
    reviewed:evidenceData.filter(e=>ownIds.has(e.request_id)&&!!e.reviewed_at).length,
    openInvoices:invoicesFor.filter(i=>['open','payment_failed','disputed'].includes(i.state)).length,
    paidInvoices:invoicesFor.filter(i=>i.state==='paid').length,
+   margin,marginCurrency,
    proposed:agreementsData.filter(a=>ownIds.has(a.request_id)&&a.status==='proposed').length,
    accepted:agreementsData.filter(a=>ownIds.has(a.request_id)&&a.status==='accepted').length,
    upcoming:upcoming?{text:upcoming.next_step||upcoming.summary||'Seguimiento de candidato',at:upcoming.due_at}:crmDue?{text:crmDue.next_step||'Seguimiento comercial',at:crmDue.next_step_at}:null,
@@ -82,7 +94,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
    <select name="company" id="hh-company" defaultValue={validOrg??''}><option value="">Todas las empresas</option>{allCompanies.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select>
    <button type="submit">Aplicar filtro</button><Link href="/admin/crm/headhunting">Limpiar</Link>
   </form>
-  {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}
+  {cases.length===500||linksData.length===1500||acts.length===1500||invoicesData.length===1500||costsData.length===1500?<p role="alert" className="hh-data-note">La cartera supera el límite de esta vista resumida. Abre los expedientes para consultar los registros restantes; los totales no deben utilizarse como cierre contable.</p>:null}
   {rows.length===0?<section className="crm-card"><h2>Sin clientes con solicitudes o CRM vinculados</h2><p>Las empresas aparecen al relacionar su cuenta comercial o solicitar un servicio Talent.</p></section>:
    <section className="hh-companies" aria-label="Cartera por empresa cliente">{rows.map(row=><article key={row.org.id} className="crm-card hh-company">
     <div className="hh-company-head"><div><span className="crm-eyebrow">CLIENTE EMPRESARIAL</span><h2 translate="no">{row.org.name}</h2><p>{row.cases.length} solicitudes · {row.accepted} acuerdos aceptados · {row.proposed} propuestos</p></div>
@@ -93,7 +105,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
      <span><Wallet size={17} aria-hidden="true"/> <b>{row.openInvoices}</b> facturas LIVE por cobrar</span>
      <span><Wallet size={17} aria-hidden="true"/> <b>{row.paidInvoices}</b> facturas LIVE pagadas (no necesariamente liquidadas en banco)</span>
     </div>
-    <p className="hh-profit"><strong>Rentabilidad:</strong> Se calcula por encargo desde costos documentados y facturas LIVE pagadas, sin tratar cotizaciones como ingresos ni mezclar monedas.</p>
+    <p className="hh-profit"><strong>Margen provisional de la empresa:</strong> {row.margin!=null&&row.marginCurrency?money(row.margin,row.marginCurrency):'No calculable'} · Solo facturas LIVE pagadas y costos registrados, sin IVA; no equivale a utilidad ni a saldo bancario. Para el detalle, abre costos por encargo.</p>
     {row.upcoming&&<p className="hh-next"><CalendarClock size={17} aria-hidden="true"/><strong>Próximo seguimiento:</strong> {row.upcoming.text} {row.upcoming.at?'· '+fmt(row.upcoming.at):''}</p>}
     {row.cases.length?<div className="hh-cases">{row.cases.map(({case:c,signal})=><div key={c.id} className="hh-case">
       <div><span className={'hh-light hh-'+signal.tone}>{signal.tone==='red'?'Rojo':signal.tone==='amber'?'Ámbar':'Verde'}</span>
