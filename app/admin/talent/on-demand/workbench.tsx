@@ -5,7 +5,7 @@ type Criterion={name:string;weight:number};
 type Case={id:string;account_id:string;scorecard:Criterion[];position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
 type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
 type Quote={id:string;request_id:string;model:string;state:string;percentage:number|null;amount_cents:number|null};
-type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
+type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string;withdrawn_at:string|null};
 type Placement={id:string;request_id:string;invoice_status:string;effective_start:string;salary_monthly_cents:number|null;fee_net_cents:number|null;fee_percentage:number|null;fee_currency:string|null};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
 type NetworkCandidate={id:string;name:string;skills:string[]};
@@ -105,7 +105,7 @@ export default function AdminTalentOnDemand(){
    {data.requests.map(item=>{
     const company=data.accounts.find(a=>a.id===item.account_id);
     const currentQuote=data.quotes.find(q=>q.request_id===item.id);
-    const candidates=data.profiles.filter(p=>p.request_id===item.id);
+    const candidates=data.profiles.filter(p=>p.request_id===item.id&&!p.withdrawn_at);
     const placement=data.placements.find(p=>p.request_id===item.id);
     const scheduled=data.interviews.filter(e=>e.request_id===item.id);
     const privateInvites=network.invitations.filter(i=>i.request_id===item.id);
