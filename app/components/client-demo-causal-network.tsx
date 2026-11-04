@@ -17,12 +17,12 @@ const contexts = [
   {label:"Cliente estratégico en riesgo",detail:"Soporte, Comercial, Customer Success y dirección comparten consecuencias que se manifiestan meses después."},
 ] as const;
 
-type Props = { month: number; onMonthChange: (value:number)=>void; onChoice?: (value: string)=>void; };
+type Props = { month: number; onMonthChange: (value:number)=>void; onChoice?: (value: string)=>void; onScenarioChange?: (value:number)=>void; };
 type EdgeMode = "todas" | "ruta" | "diferidas";
 
 const position = (node: DemoCausalNode)=>({x:LEFT+node.phase*X_STEP,y:TOP+node.lane*Y_STEP});
 
-export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice}:Props){
+export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,onScenarioChange}:Props){
   const [scenario,setScenario]=useState(0);
   const [history,setHistory]=useState<DemoCausalStep[]>([]);
   const [inspectId,setInspectId]=useState<string|null>(null);
@@ -67,7 +67,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice}:P
     setHistory(prev=>prev.slice(0,-1));setInspectId(null);
   }
   function reset(nextScenario=scenario){
-    setScenario(nextScenario);setHistory([]);setInspectId(null);setMode("todas");onMonthChange(11);
+    setScenario(nextScenario);setHistory([]);setInspectId(null);setMode("todas");onScenarioChange?.(nextScenario);onMonthChange(11);
   }
   const connected =new Set([...incoming.map(edge=>edge.from),...outgoing.map(edge=>edge.to)]);
   const selectedDomain=DEMO_CAUSAL_DOMAINS[inspection.lane];
