@@ -1,0 +1,44 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {isUuid} from '../../../../lib/workspace-sandbox';
+import {workspaceUser} from '../../../../lib/workspace-server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import LocalizedContent from '../../../components/localization/server';
+
+export const metadata={title:'Aceptar invitación gratuita · Garciloga',robots:{index:false,follow:false}};
+export const dynamic='force-dynamic';
+const messages:Record<string,string>={
+ EMAIL_MISMATCH:'Debes entrar con el correo exacto que recibió la invitación y verificarlo.',
+ ALREADY_MEMBER:'Ya formas parte de esta organización.',
+ FREE_SEAT_LIMIT:'La organización alcanzó el límite de empleados del plan gratuito.',
+ INVITATION_UNAVAILABLE:'La invitación venció, fue revocada o ya se utilizó.'
+};
+export default async function FreeInvitationJoin({searchParams}:{searchParams:Promise<{id?:string;result?:string}>}){
+ const {id,result}=await searchParams;
+ if(!isUuid(id))notFound();
+ const session=await workspaceUser();
+ if(!session)return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
+  <h1>Invitación a una organización de Garciloga</h1>
+  <p>Inicia sesión con el correo al que se dirigió la invitación. Si no tienes cuenta, regístrate y verifica tu correo. Luego regresa a este enlace.</p>
+  <Link className="btn" href={'/login?next='+encodeURIComponent('/organizations/free/join?id='+id)}>Entrar o crear cuenta</Link>
+ </main></LocalizedContent>;
+ const admin=createAdminSupabase();
+ const {data:invite,error}=await admin.from('free_organization_invitations')
+  .select('organization_id,email,expires_at,accepted_at,revoked_at').eq('id',id).maybeSingle();
+ const valid=Boolean(!error&&invite&&invite.accepted_at===null&&invite.revoked_at===null&&Date.parse(invite.expires_at)>Date.now());
+ const matches=Boolean(valid&&session.user.email_confirmed_at&&session.user.email?.toLowerCase()===invite?.email);
+ return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
+  <h1>Unirte a una organización gratuita</h1>
+  {result&&<p role="status">{messages[result]??messages.INVITATION_UNAVAILABLE}</p>}
+  {!valid?<p>Esta invitación no está disponible. Solicita una nueva al responsable.</p>:
+   !matches?<p>Debes entrar con el correo verificado que recibió esta invitación. Puedes cerrar sesión y entrar con el correcto.</p>:
+   <section className="card">
+    <p>La invitación es para tu cuenta verificada. Podrás consultar el directorio básico de esta organización, sin acceso a módulos empresariales de pago.</p>
+    <form action="/api/organizations/free/accept" method="post">
+      <input type="hidden" name="invitation_id" value={id}/>
+      <button className="btn" type="submit">Aceptar invitación</button>
+    </form>
+   </section>}
+  <p><Link href="/organizations/free">Mis organizaciones gratuitas</Link></p>
+ </main></LocalizedContent>;
+}
