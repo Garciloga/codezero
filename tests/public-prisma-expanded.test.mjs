@@ -63,7 +63,7 @@ test('every possible public trajectory keeps simulated metrics within 0–100',(
   for(const choice of node.choices){
    const updated={...metrics};
    for(const [name,delta] of Object.entries(choice.delta))updated[name]+=delta;
-   const nextPending=[...pending,...choice.later??[]];
+   const nextPending=[...pending,...(choice.later??[])];
    for(const effect of nextPending.filter(item=>item.at===choice.next))
     for(const [name,delta] of Object.entries(effect.delta))updated[name]+=delta;
    walk(choice.next,updated,nextPending.filter(item=>item.at!==choice.next));
