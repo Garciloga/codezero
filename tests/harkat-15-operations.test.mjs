@@ -67,6 +67,9 @@ test('Server implementation requires owner, consent, structured outcomes and rob
  assert.match(reminders,/after insert or update of scheduled_at,status/);
  assert.match(shortlistApi,/Only a curated 2–5-person release/);
  assert.match(candidateApi,/TALENT_SHORTLIST_MAX_FIVE/);
+ const buyerCases=file('app/api/talent/empresa/[organizationId]/cases/route.ts');
+ assert.match(buyerCases,/const released=\['shortlist_ready','completed'\]/);
+ assert.match(buyerCases,/TALENT_SHORTLIST_NOT_RELEASED/);
 });
 test('Client has a negotiation reason and the owner can acknowledge reminders',()=>{
  const client=file('app/talent/empresa/[organizationId]/case-details.tsx');
