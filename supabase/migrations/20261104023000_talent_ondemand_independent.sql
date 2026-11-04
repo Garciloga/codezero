@@ -26,6 +26,7 @@ create table public.talent_od_requests (
  id uuid primary key default gen_random_uuid(),
  account_id uuid not null,
  owner_user_id uuid not null,
+ request_key uuid not null,
  service text not null check (service in ('headhunting_success','talent_per_use')),
  position_title text not null check (char_length(position_title) between 3 and 160),
  openings integer not null default 1 check (openings between 1 and 2),
@@ -43,7 +44,8 @@ create table public.talent_od_requests (
  updated_at timestamptz not null default now(),
  constraint talent_od_salary_range check(salary_max is null or salary_min is null or salary_max>=salary_min),
  foreign key(account_id,owner_user_id) references public.talent_od_accounts(id,owner_user_id),
- unique(id,owner_user_id)
+ unique(id,owner_user_id),
+ unique(owner_user_id,request_key)
 );
 create index talent_od_requests_owner_idx on public.talent_od_requests(owner_user_id,submitted_at desc);
 create table public.talent_od_quotes (
@@ -113,6 +115,20 @@ create table public.talent_od_placements (
  stripe_invoice_id text unique,
  foreign key(request_id,profile_id) references public.talent_od_profiles(request_id,id)
 );
+-- Enforce the two-active-request cap under concurrent submissions, not only at API level.
+create function public.talent_od_limit_active_v1()
+returns trigger language plpgsql security invoker set search_path='' as $
+begin
+ perform pg_advisory_xact_lock(hashtextextended(new.owner_user_id::text,52));
+ if (select count(*) from public.talent_od_requests r
+     where r.owner_user_id=new.owner_user_id
+       and r.status in ('submitted','reviewing','quoted','accepted','sourcing','shortlist','interviews','hired')) >= 2
+ then raise exception 'TALENT_OD_TWO_ACTIVE_LIMIT'; end if;
+ return new;
+end $;
+create trigger talent_od_limit_active before insert on public.talent_od_requests
+ for each row execute function public.talent_od_limit_active_v1();
+revoke all on function public.talent_od_limit_active_v1() from public,anon,authenticated;
 -- Service role runs server writes after independently verifying session, ownership and authorization.
 -- Authenticated clients receive SELECT only; anon receives nothing, even for metadata.
 do $$ declare t text; begin
