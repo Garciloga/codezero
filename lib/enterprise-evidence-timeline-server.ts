@@ -2,6 +2,7 @@ import 'server-only';
 import type {organizationView} from './organization-server';
 import type {OrganizationCommand} from './organization-command';
 import {readWorkspacePages} from './workspace-pages';
+import {buildWeightedLearning,emptyWeightedLearning,type WeightedMembership,type WeightedProfile,type WeightedEvidence} from './enterprise-weighted-learning';
 import {
   timelineMonths,buildEvidenceTimeline,unavailableEvidenceTimeline,
   type EvidenceTimeline,type ReviewedLearningEvidence,
@@ -34,7 +35,7 @@ export async function loadEnterpriseEvidenceTimeline(
       const ids=allowed.slice(i,i+100).map(p=>p.id);
       const result=await readWorkspacePages<ReviewedLearningEvidence>((a,b)=>
         session.supabase.from('learning_evidence_history')
-          .select('id,user_id,observed_at,review_source,critical_errors,competency_scores,kind')
+          .select('id,user_id,observed_at,review_source,critical_errors,competency_scores,kind,independent_key,assistance')
           .eq('organization_id',command.organizationId)
           .in('user_id',ids)
           .gte('observed_at',start)
@@ -47,7 +48,29 @@ export async function loadEnterpriseEvidenceTimeline(
       results.push(...result.data);
       if(results.length>50000)return unavailableEvidenceTimeline(currentMonth,asOf);
     }
-    return buildEvidenceTimeline(results,allowed,currentMonth,asOf);
+    const timeline=buildEvidenceTimeline(results,allowed,currentMonth,asOf);
+    // The role's weighting comes from the ACTUAL configured profile/version,
+    // never a guessed job title. All reads use the same viewer JWT and RLS.
+    const [memberships,profiles]=await Promise.allSettled([
+      readWorkspacePages<WeightedMembership>((a,b)=>
+        session.supabase.from('organization_memberships')
+          .select('user_id,learning_position_key')
+          .eq('organization_id',command.organizationId).eq('active',true)
+          .order('user_id').range(a,b)),
+      readWorkspacePages<WeightedProfile>((a,b)=>
+        session.supabase.from('learning_job_profiles')
+          .select('position_key,version,weights,expected')
+          .order('position_key').order('version').range(a,b)),
+    ]);
+    if(memberships.status!=='fulfilled'||profiles.status!=='fulfilled'||
+       memberships.value.error||profiles.value.error||!memberships.value.data||!profiles.value.data){
+      return {...timeline,weighted:emptyWeightedLearning(asOf,timeline.months)};
+    }
+    return {...timeline,weighted:buildWeightedLearning({
+      rows:results as WeightedEvidence[],people:allowed,
+      memberships:memberships.value.data,profiles:profiles.value.data,
+      months:timeline.months,asOf,
+    })};
   }catch{
     return unavailableEvidenceTimeline(currentMonth,asOf);
   }
