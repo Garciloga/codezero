@@ -41,7 +41,7 @@ export async function loadEnterprisePersonDossier(session:Session,org:string,mem
  if(!growthAdvancedEnabled())return result;
  const [meetings,pairs]=await Promise.allSettled([
   session.supabase.from('suite_one_on_ones')
-   .select('id,employee_id,manager_id,starts_at,status,meeting_url')
+   .select('id,organization_id,employee_id,manager_id,starts_at,status,meeting_url')
    .eq('organization_id',org).or('employee_id.eq.'+memberId+',manager_id.eq.'+memberId)
    .order('starts_at',{ascending:false}).limit(60),
   session.supabase.from('mentoring_pairs')

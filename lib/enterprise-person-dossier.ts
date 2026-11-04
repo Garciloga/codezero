@@ -44,10 +44,9 @@ export function personEvidenceTimeline(rows:readonly PersonEvidenceRow[],org:str
   return {month,reviews:bucket.reviews,skills:bucket.skills.size,types:{...bucket.types}};
  });
 }
-export function scopedMeeting(rows:readonly {id:string;employee_id:string;manager_id:string;starts_at:string;status:string;meeting_url:string}[],
+export function scopedMeeting(rows:readonly {id:string;organization_id:string;employee_id:string;manager_id:string;starts_at:string;status:string;meeting_url:string}[],
  org:string,member:string,viewer:string){
- void org; // tenancy is enforced by the query's exact organization_id and RLS
- return rows.filter(m=>m&&(
+ return rows.filter(m=>m&&m.organization_id===org&&(
   member===viewer?(m.employee_id===viewer||m.manager_id===viewer):
   (m.employee_id===member&&m.manager_id===viewer)||(m.manager_id===member&&m.employee_id===viewer)
  )).slice(0,12);

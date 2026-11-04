@@ -27,10 +27,10 @@ test('review source is never interpreted as workplace performance',()=>{
  assert.equal(monthly([{...row,competency_scores:{performance:99}}]).reduce((a,m)=>a+m.reviews,0),0);
 });
 test('1:1 history is shown only to direct participants, not an owner with global team visibility',()=>{
- const a={id:'meet1',employee_id:person,manager_id:viewer,starts_at:time,status:'proposed',meeting_url:''};
+ const a={id:'meet1',organization_id:org,employee_id:person,manager_id:viewer,starts_at:time,status:'proposed',meeting_url:''};
  const b={...a,id:'meet2',manager_id:outsider};
  const c={...a,id:'meet3',employee_id:viewer,manager_id:person};
- assert.deepEqual(scopedMeeting([a,b,c],org,person,viewer).map(m=>m.id),['meet1','meet3']);
+ assert.deepEqual(scopedMeeting([a,b,c,{...a,id:'meet4',organization_id:outsider}],org,person,viewer).map(m=>m.id),['meet1','meet3']);
  assert.deepEqual(scopedMeeting([a,b],org,person,outsider).map(m=>m.id),['meet2']);
  assert.deepEqual(scopedMeeting([a,b],org,outsider,viewer).map(m=>m.id),[]);
 });
