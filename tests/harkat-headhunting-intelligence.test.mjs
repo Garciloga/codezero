@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {headhuntingSignal} from '../lib/harkat/headhunting-signal.ts';
+import {compareCompetencies} from '../lib/harkat/talent-competency-comparison.ts';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const clock=Date.parse('2026-11-04T02:44:00Z');
 const item={id:'req-1',status:'in_progress',created_at:'2026-11-01T00:00:00Z'};
@@ -123,4 +124,28 @@ test('database enforces assessment recommendation pairing within the same employ
  assert.ok(guard.includes('references public.talent_employer_candidate_links(request_id,id)'));
  assert.ok(guard.includes('talent_assessment_recommendations_link_request_fkey'));
  assert.doesNotMatch(guard,/grant (?:insert|select|update) on public\.talent_employer_assessment_recommendations to authenticated/);
+});
+
+
+test('comparisons include all employer requirements and the published rubric without ranking people',()=>{
+ const sample=compareCompetencies(
+  ['Resolución de conflictos','Comunicación'],
+  ['Resolucion de conflictos','Pensamiento crítico'],
+  ['COMUNICACIÓN','pensamiento critico']
+ );
+ assert.equal(sample.length,3);
+ assert.deepEqual(sample.map(s=>s.source),['both','catalog','company']);
+ assert.deepEqual(sample.map(s=>s.declared),[false,true,true]);
+ assert.equal(compareCompetencies([],[],['irrelevant']).length,0);
+ const view=read('app/admin/crm/evaluaciones/page.tsx');
+ assert.match(view,/compareCompetencies\(catalogCompetencies,companyCompetencies,skills\)/);
+ assert.match(view,/\.in\('id',candidateIds.length\?candidateIds:/);
+ assert.doesNotMatch(view,/talent_network_candidates'\)\.select\([^)]*\)\.limit\(2000\)/);
+ const dbGuard=read('supabase/manual/20261103_talent_assessment_current_consent_gate.sql');
+ assert.match(dbGuard,/for share/i);
+ assert.match(dbGuard,/consent_status is distinct from 'accepted'/);
+ assert.match(dbGuard,/item->>'purpose'='talent_pool'/);
+ assert.match(dbGuard,/item->>'withdrawn_at' is null/);
+ assert.match(dbGuard,/\(item->>'expires_at'\)::timestamptz>now\(\)/);
+ assert.match(dbGuard,/before insert on public.talent_employer_assessment_recommendations/);
 });
