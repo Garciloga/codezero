@@ -6,11 +6,12 @@ import dynamic from 'next/dynamic';
 import {Activity,ArrowRight,BookOpenCheck,BriefcaseBusiness,Building2,CalendarDays,ChartNoAxesCombined,CheckCircle2,ClipboardList,Compass,GitBranch,GraduationCap,Layers3,Network,Search,ShieldCheck,Sparkles,Target,UsersRound} from 'lucide-react';
 import {commandSummary,type OrganizationCommand,type CommandPerson} from '../../../lib/organization-command';
 import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence';
+import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
 import styles from './enterprise-suite-360.module.css';
 
 type Section='resumen'|'personas'|'competencias'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
-type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string};
+type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
   {id:'resumen',name:'Suite 360',Icon:Layers3},
@@ -29,8 +30,8 @@ const ACTIVE_SKILL_MIN=3;
 function monthsUntil(current:string){
  const [year,month]=current.split('-').map(Number);
  if(!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)return [];
- return Array.from({length:12},(_,i)=>{
-   const date=new Date(Date.UTC(year,month-1-(11-i),1));
+ return Array.from({length:24},(_,i)=>{
+   const date=new Date(Date.UTC(year,month-1-(23-i),1));
    const id=date.toISOString().slice(0,7);
    return {id,label:new Intl.DateTimeFormat('es-MX',{month:'short',timeZone:'UTC'}).format(date).replace('.',''),year:date.getUTCFullYear()};
  });
@@ -48,7 +49,7 @@ function learningMatrix(people:CommandPerson[]){
  });
  return {total:eligible.length,counts:[2,1,0].map(y=>[0,1,2].map(x=>eligible.filter(p=>p.x===x&&p.y===y).length))};
 }
-export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth}:Props){
+export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline}:Props){
  const [section,setSection]=useState<Section>('resumen');
  const [team,setTeam]=useState('');
  const [query,setQuery]=useState('');
@@ -68,6 +69,10 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
  const measured=visible.filter(p=>validSkills(p).length>0).length;
  const errors=data.errors.length>0;
  const months=monthsUntil(currentMonth);
+ const evidenceSeries=evidenceTimeline.status==='ready'?evidenceTimeline.buckets[team||'all']??null:null;
+ const selectedEvidence=evidenceSeries?.find(item=>item.month===month)??null;
+ const totalEvidence=evidenceSeries?.reduce((sum,item)=>sum+item.reviews,0)??null;
+ const maxEvidence=Math.max(1,...(evidenceSeries??[]).map(item=>item.reviews));
  const cost=(Number(unitCost)||0)*hours;
  const companyRoot='/teams/'+org;
  const prisma=capabilities.prisma?'/analytics/prisma/equipo?empresa='+org:null;
@@ -194,15 +199,40 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p></div>
    </div>}
    {sectionTitle==='evolucion'&&<div className={styles.stack}>
-     <div className={styles.sectionHead}><span className={styles.eyebrow}>HISTORIA VERIFICABLE</span><h2>Evolución mensual del equipo</h2><p>Elige un mes y consulta los datos históricos realmente registrados. No se interpolan porcentajes para completar un año.</p></div>
-     <div className={styles.months}>{months.map(item=><button key={item.id} type="button" className={month===item.id?styles.activeMonth:''} onClick={()=>setMonth(item.id)} aria-pressed={month===item.id}>
-       <small>{item.year}</small><strong>{item.label}</strong></button>)}</div>
-     <div className={styles.panel}><label className={styles.monthPicker}>Periodo seleccionado <input type="month" value={month} min="2020-01" max={currentMonth} onChange={e=>setMonth(e.target.value)}/></label>
+     <div className={styles.sectionHead}><span className={styles.eyebrow}>TRAZABILIDAD · 24 MESES</span><h2>Evolución longitudinal con evidencias reales</h2>
+       <p>La línea de tiempo cuenta revisiones humanas registradas en la organización. No se interpolan porcentajes ni se extrapola desempeño, causalidad o decisiones privadas de PRISMA.</p></div>
+     {evidenceTimeline.status==='unavailable'?<div className={styles.notice} role="status">La fuente de evidencias no está disponible. No se muestran cantidades inventadas.</div>
+      :!evidenceSeries?<div className={styles.notice} role="status">El grupo seleccionado tiene menos de cinco personas con acceso autorizado, por lo que no se publica una serie agregada.</div>:
+      <>
+       <div className={styles.timeline} role="group" aria-label="Histórico de revisiones humanas por mes">
+         {evidenceSeries.map(item=><button type="button" key={item.month} aria-pressed={item.month===month} aria-label={item.month+': '+item.reviews+' evidencias revisadas, '+item.participants+' participantes'}
+           className={item.month===month?styles.timelineSelected:''} onClick={()=>setMonth(item.month)}>
+           <span className={styles.timelineBar}><i style={{height:(item.reviews?Math.max(6,Math.round(item.reviews/maxEvidence*100)):2)+'%'}}/></span>
+           <small>{item.month.slice(5,7)}</small><span className={styles.timelineYear}>{item.month.slice(2,4)}</span>
+         </button>)}
+       </div>
+       <div className={styles.timelineStats}>
+         <article><span>Revisiones en 24 meses</span><strong>{totalEvidence}</strong></article>
+         <article><span>Revisiones del mes</span><strong>{selectedEvidence?.reviews??'—'}</strong></article>
+         <article><span>Personas con revisión en el mes</span><strong>{selectedEvidence?.participants??'—'}</strong></article>
+         <article><span>Competencias con evidencia en el mes</span><strong>{selectedEvidence?.competencies??'—'}</strong></article>
+       </div>
+       <div className={styles.panel}><h3>Origen de las evidencias · {month}</h3>
+         <div className={styles.typeBreakdown}>
+           {([{name:'Ejercicios',count:selectedEvidence?.types.exercise??0},{name:'Entregables',count:selectedEvidence?.types.deliverable??0},
+             {name:'Proyectos',count:selectedEvidence?.types.project??0},{name:'Evaluaciones integradoras',count:selectedEvidence?.types.capstone??0}] as const).map(item=>
+             <div key={item.name}><span>{item.name}</span><strong>{item.count}</strong></div>)}
+         </div>
+         <p className={styles.disclaimer}>Fuente: learning_evidence_history · revisiones de manager/admin sin errores críticos. Cifras agrupadas del alcance autorizado; no representan intentos de PRISMA no compartidos.</p>
+       </div>
+      </>}
+     <div className={styles.panel}><label className={styles.monthPicker}>Periodo seleccionado <input type="month" value={month} min={months[0]?.id??'2020-01'} max={currentMonth} onChange={e=>setMonth(e.target.value)}/></label>
        <div className={styles.actionRow}><Link href={companyRoot+'/monthly?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Informe mensual de evidencias <ArrowRight size={15}/></Link>
        <Link href={companyRoot+'/insights?'+new URLSearchParams({month,...(team?{team}:{})})} prefetch={false}>Acciones basadas en el periodo <ArrowRight size={15}/></Link></div>
-       <p className={styles.disclaimer}>Los periodos sin registros conservan el estado «sin evidencia»; no se proyectan resultados de aprendizaje ni desempeño.</p>
+       <p className={styles.disclaimer}>Cada resultado puede contrastarse con su informe mensual autorizado. Una revisión humana es evidencia formativa, no una certificación ni una medición de desempeño.</p>
      </div>
    </div>}
+
    {sectionTitle==='estrategia'&&<div className={styles.stack}>
      <div className={styles.sectionHead}><span className={styles.eyebrow}>MOVILIDAD · ESTRATEGIA</span><h2>Planificación de capacidades con intervención humana</h2><p>Esta matriz resume solamente aprendizaje académico y competencias evaluadas; no clasifica potencial ni desempeño en el empleo.</p></div>
      <div className={styles.split}><div className={styles.panel}><h3>Matriz 3 × 3 de aprendizaje</h3>
@@ -237,6 +267,8 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        <div><span>Actividades completadas</span><strong>{value(summary.completed)}</strong></div>
        <div><span>Competencias con evidencias</span><strong>{value(summary.measuredSkills)}</strong></div>
        </div><p className={styles.disclaimer}>Datos del alcance autorizado. Las brechas requieren niveles esperados válidos y evidencia académica revisada.</p>
+       <p><strong>Revisiones humanas del histórico visible:</strong> {totalEvidence===null?'No disponibles para esta cohorte':totalEvidence+' en 24 meses'}.</p>
+       <button type="button" className={styles.timelineJump} onClick={()=>setSection('evolucion')}>Examinar origen temporal de la evidencia <ArrowRight size={15}/></button>
      </div>
      <div className={styles.grid3}>
        <article className={styles.actionCard}><ChartNoAxesCombined size={20}/><h3>Reporte mensual</h3><p>Indicadores reales y comparación con el mes anterior.</p><Link href={companyRoot+'/monthly?month='+month} prefetch={false}>Abrir informe <ArrowRight size={15}/></Link></article>
