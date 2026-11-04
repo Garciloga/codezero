@@ -1,6 +1,7 @@
 import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {ACTIVE_STATUSES,clean,MODES,parseBrief,validEmail,validSalary,validUUID} from '../../../../lib/talent/on-demand';
+import {visibleOdProfiles} from '../../../../lib/talent/on-demand-consent';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -26,13 +27,13 @@ export async function GET(){
  if(!ids.length)return response({account:account.data,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[]});
  const [quotes,profiles,feedback,events,interviews]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
-  db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,competency_summary,match_score,shared_at').in('request_id',ids),
+  visibleOdProfiles(db,ids).catch(()=>null),
   db.from('talent_od_feedback').select('id,request_id,profile_id,decision,note,created_at').in('request_id',ids).eq('owner_user_id',user.id),
   db.from('talent_od_events').select('id,request_id,event_type,detail,created_at').in('request_id',ids).eq('visibility','client').order('created_at',{ascending:false}).limit(100),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status').in('request_id',ids).eq('owner_user_id',user.id).eq('status','scheduled').order('start_at',{ascending:true}).limit(200),
  ]);
- if(quotes.error||profiles.error||feedback.error||events.error||interviews.error)return dbError();
- return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles:profiles.data,feedback:feedback.data,events:events.data,interviews:interviews.data});
+ if(quotes.error||profiles===null||feedback.error||events.error||interviews.error)return dbError();
+ return response({account:account.data,requests:requests.data,quotes:quotes.data,profiles,feedback:feedback.data,events:events.data,interviews:interviews.data});
 }
 export async function POST(request:Request){
  if(!enabled())return response({code:'TALENT_OD_NOT_ENABLED'},503);
@@ -103,8 +104,9 @@ export async function POST(request:Request){
   const own=await db.from('talent_od_requests').select('id,status').eq('id',body.requestId).eq('owner_user_id',user.id).maybeSingle();
   if(own.error)return dbError();
   if(!own.data||!['shortlist','interviews','sourcing','hired'].includes(own.data.status))return response({code:'REQUEST_UNAVAILABLE'},403);
-  const profile=await db.from('talent_od_profiles').select('id').eq('id',body.profileId).eq('request_id',body.requestId).maybeSingle();
-  if(profile.error)return dbError();if(!profile.data)return response({code:'PROFILE_UNAVAILABLE'},404);
+  const eligible=await visibleOdProfiles(db,[body.requestId]).catch(()=>null);
+  if(eligible===null)return dbError();
+  if(!eligible.some(p=>p.id===body.profileId))return response({code:'PROFILE_CONSENT_WITHDRAWN'},409);
   const added=await db.from('talent_od_feedback').insert({owner_user_id:user.id,request_id:body.requestId,profile_id:body.profileId,decision:body.decision,note}).select('id').single();
   if(added.error)return dbError();
   await db.from('talent_od_events').insert({request_id:body.requestId,event_type:'candidate_feedback',detail:'El cliente respondió sobre un perfil presentado',visibility:'internal',actor_id:user.id});
