@@ -1,0 +1,334 @@
+/* Garciloga · última milla visual de lanzamiento · 2026-11-04
+   Capa de presentación: sin rutas, funciones, permisos, datos ni estados nuevos.
+   Solo utiliza los tokens de Apariencia; respeta la marca y los modos claro/oscuro.
+   Deliberadamente NO cambia el posicionamiento del árbol, controles de Stripe,
+   colores semánticos de evaluación ni la navegación autorizada. */
+
+html[data-design="vivo"] :is(.vivo-content,.public-site){
+  --gl-ink:var(--vivo-text,var(--user-text,#15231e));
+  --gl-muted:var(--vivo-muted,var(--user-muted,#52665d));
+  --gl-paper:var(--vivo-surface,var(--user-surface,#fff));
+  --gl-accent:var(--vivo-primary,var(--user-accent,#09634d));
+  --gl-outline:color-mix(in srgb,var(--gl-ink) 16%,var(--gl-paper));
+  --gl-elevation:0 1px 3px color-mix(in srgb,var(--gl-ink) 5%,transparent),
+    0 15px 32px -24px color-mix(in srgb,var(--gl-ink) 22%,transparent);
+  --gl-radius:18px;
+  min-width:0;
+}
+
+/* Portada y páginas comerciales: anchura cómoda, secciones y jerarquía.
+   No intervenir el contraste del hero oscuro ni mover sus gráficos. */
+html[data-design="vivo"] .public-site .wrap.public-home{
+  width:100%;max-width:1560px;min-width:0;margin-inline:auto;
+}
+html[data-design="vivo"] .public-site .public-home .public-section{
+  min-width:0;scroll-margin-top:96px;
+}
+html[data-design="vivo"] .public-site .public-home .public-section > :is(h2,h3){
+  letter-spacing:-.025em;line-height:1.18;text-wrap:balance;
+}
+html[data-design="vivo"] .public-site .public-home
+  :is(.suite-card-grid,.public-audience,.public-route-grid,.editorial-feature-grid) > *{
+  min-width:0;
+}
+html[data-design="vivo"] .public-site .public-home .card{
+  border-color:var(--gl-outline);
+  box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .public-site .public-home .public-actions{
+  display:flex;align-items:stretch;flex-wrap:wrap;gap:12px;
+}
+html[data-design="vivo"] .public-site .public-home .public-actions > :is(a,button){
+  min-height:44px;max-width:100%;align-content:center;
+}
+html[data-design="vivo"] .public-site .public-close :is(h2,p,li){
+  color:var(--vivo-sidebar-text,#fff);
+}
+html[data-design="vivo"] .public-site .public-close :is(.btn,button.btn).secondary{
+  color:inherit;
+  border-color:color-mix(in srgb,currentColor 65%,transparent);
+}
+
+/* Acceso: marca visible, formularios legibles y campos de tamaño táctil. */
+html[data-design="vivo"] .public-site .public-login{
+  width:min(100%,520px);max-width:520px;
+  padding:clamp(20px,3vw,36px);
+  border:1px solid var(--gl-outline);
+  border-radius:22px;box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .public-site .public-login :is(h1,h2){
+  line-height:1.15;letter-spacing:-.025em;
+}
+html[data-design="vivo"] .public-site .public-login :is(label,.public-field-help,.public-form-message){
+  line-height:1.5;overflow-wrap:break-word;
+}
+html[data-design="vivo"] .public-site .public-login
+  :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea){
+  min-height:46px;min-width:0;max-width:100%;
+  background:var(--gl-paper);color:var(--gl-ink);
+  border-color:var(--gl-outline);border-radius:12px;
+}
+html[data-design="vivo"] .public-site .public-login .public-login-tabs{
+  min-width:0;gap:8px;
+}
+html[data-design="vivo"] .public-site .public-login .public-login-tabs > *{
+  min-width:0;min-height:44px;
+}
+
+/* Plataforma privada: aprovechar el lienzo y jerarquizar sin alterar la shell. */
+html[data-design="vivo"] .vivo-content{
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content main.wrap{
+  width:100%;max-width:none;min-width:0;
+  padding-inline:clamp(16px,2.3vw,38px);
+}
+html[data-design="vivo"] .vivo-content main.wrap > .nav{
+  min-width:0;gap:16px;align-items:flex-start;
+}
+html[data-design="vivo"] .vivo-content main.wrap > .nav h1{
+  font-size:clamp(1.65rem,1.2rem + 1.45vw,2.5rem);
+  line-height:1.18;letter-spacing:-.025em;
+}
+html[data-design="vivo"] .vivo-content :is(.grid,.grid2,.grid3,.grid4,.vivo-kpis,.gx-home-layout){
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-kpi,.inicio-card,.inicio-kpi,.gx-dashboard-widget){
+  min-width:0;max-width:100%;
+  border-color:var(--gl-outline);
+  box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-kpi) > :is(h2,h3){
+  line-height:1.25;letter-spacing:-.015em;overflow-wrap:break-word;
+}
+html[data-design="vivo"] .vivo-content .stat{
+  font-variant-numeric:tabular-nums;
+  line-height:1.15;letter-spacing:-.025em;color:var(--gl-ink);
+}
+html[data-design="vivo"] .vivo-content :is(.grid4,.vivo-kpis) > *{
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content :is(.grid4,.vivo-kpis) > * :is(.stat,strong){
+  overflow-wrap:break-word;
+}
+
+/* Navegación: foco, ubicación y menú legibles incluso con paletas propias. */
+html[data-design="vivo"] .vivo-sidebar nav a{
+  min-width:0;min-height:44px;overflow-wrap:break-word;
+}
+html[data-design="vivo"] .vivo-sidebar nav a[aria-current="page"]{
+  box-shadow:inset 3px 0 0 var(--vivo-sidebar-text,#fff);
+}
+html[data-design="vivo"] .vivo-sidebar
+  :is(.vivo-suite-explore > summary,.vivo-suite-explore-links a){
+  min-width:0;overflow-wrap:break-word;
+}
+html[data-design="vivo"] .vivo-content .vivo-toolbar{
+  min-width:0;gap:10px;
+}
+html[data-design="vivo"] :is(.vivo-content,.public-site)
+  :is(a,button,summary,input,select,textarea):focus-visible{
+  outline:3px solid var(--vivo-focus,var(--gl-accent));
+  outline-offset:3px;
+}
+
+/* Administración propietaria y dirección: KPIs, tablas, filtros y acciones. */
+html[data-design="vivo"] .vivo-content .admin-workspace{
+  width:100%;max-width:none;min-width:0;
+}
+html[data-design="vivo"] .vivo-content .admin-workspace :is(.grid2,.grid4){
+  gap:clamp(12px,1.6vw,22px);
+}
+html[data-design="vivo"] .vivo-content .admin-workspace
+  :is(.card,.admin-create,.admin-user){
+  min-width:0;
+}
+html[data-design="vivo"] .vivo-content .admin-workspace .card{
+  border-color:var(--gl-outline);
+  box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .vivo-content
+  :is(.admin-shortcuts,.owner-user-actions,.admin-links){
+  min-width:0;gap:10px;
+}
+html[data-design="vivo"] .vivo-content
+  :is(.admin-user-edit,.usage-filters) > *{
+  min-width:0;
+}
+
+/* Harkat: respetar su jerarquía comercial, mejorar la lectura sin recolorear estados. */
+html[data-design="vivo"] .vivo-content .crm-x.crm-owner-ui{
+  width:100%;max-width:none;min-width:0;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui
+  :is(.crm-card,.crm-kpi,.crm-col,.crm-deal){
+  min-width:0;
+  border-color:var(--gl-outline);
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-card,.crm-kpi){
+  box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui
+  :is(.crm-head,.crm-kpis,.crm-cols,.crm-board,.crm-talent-banner,.crm-detail){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-sub{
+  line-height:1.6;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs{
+  max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs a{
+  min-height:44px;white-space:nowrap;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table-wrap{
+  width:100%;max-width:100%;overflow-x:auto;
+  overscroll-behavior-inline:contain;scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table :is(th,td){
+  vertical-align:top;line-height:1.45;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-form,.crm-filters) :is(label,input,select,textarea){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-kpi,.crm-talent-stats) strong{
+  font-variant-numeric:tabular-nums;
+}
+
+/* Finanzas, Stripe y proveedores: montos distinguibles y scroll dentro de la tabla. */
+html[data-design="vivo"] .vivo-content .finops-page{
+  min-width:0;width:100%;max-width:none;
+}
+html[data-design="vivo"] .vivo-content .finops-page :is(.card,.grid,.grid2,.grid3,.grid4){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content .finops-page .card{
+  border-color:var(--gl-outline);box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .vivo-content .finops-page :is(.stat,.num,td){
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content .finops-page .finance-nav{
+  max-width:100%;scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content .finops-page
+  :is(.finance-nav a,.finance-nav button){
+  min-height:44px;
+}
+html[data-design="vivo"] .vivo-content .finops-page
+  :is(.finance-ledger,table.wide){
+  max-width:100%;
+}
+html[data-design="vivo"] .vivo-content .finops-page
+  :is(label,fieldset,details,form){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content .finops-page table :is(th,td){
+  line-height:1.45;
+}
+
+/* Talent, organigramas y competencias: superficies compartidas;
+   no simular puntuaciones ni alterar umbrales de color o evidencia. */
+html[data-design="vivo"] .vivo-content
+  :is(.harkat-headhunter,.g26-teams-page,.competency-map,.owner-demo-page){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .vivo-content
+  :is(.harkat-headhunter,.g26-teams-page) .card{
+  border-color:var(--gl-outline);box-shadow:var(--gl-elevation);
+}
+html[data-design="vivo"] .vivo-content
+  :is(.competency-matrix-scroll,.inicio-table,.vivo-table-scroll,.usage-table){
+  max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content :is(.inicio-heatmap,.competency-matrix-scroll table){
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content .inicio-heat-button:focus-visible{
+  outline:3px solid var(--gl-accent);outline-offset:2px;
+}
+
+/* PRISMA público: legibilidad del explorador sin modificar el grafo causal. */
+html[data-design="vivo"] .public-site .public-prisma-tree{
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .public-site .public-prisma-tree :is(.ppt-viewport,.ppt-results,.ppt-inspection){
+  min-width:0;max-width:100%;
+}
+html[data-design="vivo"] .public-site .public-prisma-tree :is(.ppt-results,.ppt-metrics > div){
+  border-color:var(--gl-outline);
+}
+html[data-design="vivo"] .public-site .public-prisma-tree :is(.ppt-toolbar,.ppt-presets,.ppt-zoom,.ppt-legend){
+  min-width:0;flex-wrap:wrap;
+}
+html[data-design="vivo"] .public-site .public-prisma-tree
+  :is(.ppt-toolbar,.ppt-presets,.ppt-zoom) button{
+  min-height:44px;max-width:100%;
+}
+html[data-design="vivo"] .public-site .public-prisma-tree :is(.ppt-results,.ppt-skill,.ppt-metrics){
+  font-variant-numeric:tabular-nums;
+}
+
+/* Responsive sin esconder datos ni forzar zoom/reducción de tipografía. */
+@media screen and (max-width:900px){
+  html[data-design="vivo"] .vivo-content main.wrap{
+    padding-inline:clamp(14px,3vw,22px);
+  }
+  html[data-design="vivo"] .vivo-content
+    :is(.card,.gx-panel,.crm-card,.crm-kpi,.admin-workspace,.finops-page){
+    min-width:0;max-width:100%;
+  }
+  html[data-design="vivo"] .vivo-content :is(.admin-user-edit,.usage-filters) > *{
+    min-width:0;
+  }
+  html[data-design="vivo"] .public-site .public-prisma-tree{
+    max-width:100%;
+  }
+}
+@media screen and (max-width:640px){
+  html[data-design="vivo"] .vivo-content main.wrap{
+    padding-inline:16px;padding-block-start:16px;
+  }
+  html[data-design="vivo"] .vivo-content .grid3{
+    grid-template-columns:minmax(0,1fr);
+  }
+  html[data-design="vivo"] .vivo-content .admin-workspace
+    :is(.grid2,.grid4){
+    gap:12px;
+  }
+  html[data-design="vivo"] .vivo-content
+    :is(.crm-owner-ui,.finops-page) :is(.card,.crm-card,.crm-kpi){
+    max-width:100%;
+  }
+  html[data-design="vivo"] .public-site .public-login{
+    margin-block:18px 34px;padding:20px 18px;
+  }
+  html[data-design="vivo"] .public-site .public-home .public-actions > :is(a,button){
+    flex:1 1 170px;
+  }
+  html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{
+    min-height:48px;min-width:0;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site .public-prisma-tree
+    :is(.ppt-toolbar,.ppt-zoom) button{
+    transition:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :is(.card,.crm-card,.crm-kpi,.gx-panel,.public-login){
+    border:1px solid CanvasText;box-shadow:none;
+  }
+  html[data-design="vivo"] :is(.vivo-content,.public-site)
+    :is(a,button,summary,input,select,textarea):focus-visible{
+    outline-color:Highlight;
+  }
+}
+@media print{
+  html[data-design="vivo"] .vivo-content
+    :is(.card,.gx-panel,.crm-card,.crm-kpi){box-shadow:none}
+}
