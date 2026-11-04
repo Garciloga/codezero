@@ -46,8 +46,8 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  if([links,people,evidence,sessions].some(x=>x.error))throw Error('TALENT_EVALUATION_UNAVAILABLE');
  const recommendationsReady=!recommendations.error;
  const official=officialRubrics.find(r=>r.program===selected.position_key);
- const catalogCompetencies=official?[...new Set(official.criteria.flatMap(r=>r.competencies))]:[];
- const comparisonCompetencies=catalogCompetencies.length?catalogCompetencies:(selected.competencies??[]);
+ const catalogCompetencies:string[]=official?[...new Set(official.criteria.flatMap(r=>r.competencies))]:[];
+ const comparisonCompetencies:string[]=catalogCompetencies.length?catalogCompetencies:(selected.competencies??[]);
  const peopleMap=new Map((people.data??[]).map(x=>[x.id,x as Candidate]));
  const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
@@ -69,7 +69,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
   <section className="hh-eval-candidates" aria-label="Expedientes internos de evaluación">{linksData.map(l=>{
    const person=peopleMap.get(l.candidate_id);
    const allowed=l.consent_status==='accepted'&&candidateShareEligible(person??null);
-   const skills=allowed?person?.skills??[]:[];
+   const skills:string[]=allowed?person?.skills??[]:[];
    const matched=comparisonCompetencies.filter(k=>skills.some(s=>clean(s)===clean(k)));
    const pending=comparisonCompetencies.filter(k=>!matched.includes(k));
    const ev=evidenceData.filter(e=>e.link_id===l.id);
