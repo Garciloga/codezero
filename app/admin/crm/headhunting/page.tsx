@@ -5,6 +5,7 @@ import {AlertTriangle,ArrowUpRight,Building2,CalendarClock,ClipboardCheck,Wallet
 import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
+import {headhuntingSignal} from '../../../../lib/harkat/headhunting-signal';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import './headhunting.css';
@@ -12,27 +13,11 @@ import './headhunting.css';
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Centro de negocios de Headhunting',robots:{index:false,follow:false},referrer:'no-referrer'};
 type Case={id:string;organization_id:string;position_title:string;status:string;openings:number;quoted_fee_cents:number|null;quoted_currency:string|null;created_at:string};
-type Signal={tone:'red'|'amber'|'green';reason:string;priority:number};
 const active=new Set(['requested','quoted','approved','in_progress','shortlist_ready']);
 const statusName:Record<string,string>={requested:'Por cotizar',quoted:'Propuesta enviada',approved:'Servicio aprobado',in_progress:'En búsqueda',shortlist_ready:'Shortlist disponible',completed:'Concluido',canceled:'Cancelado',rejected:'Rechazado'};
 const fmt=(iso:string)=>new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso));
 const money=(value:number,currency:string)=>new Intl.NumberFormat('es-MX',{style:'currency',currency}).format(value/100);
 
-/** Indicador operativo de tareas, nunca evaluación automática de candidatos. */
-function signalFor(c:Case,agreements:{request_id:string;status:string}[],invoices:{request_id:string;state:string;mode:string}[],activities:{request_id:string;status:string;due_at:string|null}[],presented:number):Signal {
- const inv=invoices.filter(i=>i.request_id===c.id&&i.mode==='live');
- if(inv.some(i=>['payment_failed','disputed'].includes(i.state)))return {tone:'red',reason:'Cobranza fallida o en disputa',priority:3};
- if(activities.some(a=>a.request_id===c.id&&a.due_at&&Date.parse(a.due_at)<Date.now()&&a.status!=='completed'))
-   return {tone:'red',reason:'Seguimiento vencido',priority:3};
- if(c.status==='requested'&&Date.now()-Date.parse(c.created_at)>86400000)return {tone:'red',reason:'Solicitud sin cotizar por más de 24 horas',priority:3};
- if(c.status==='requested')return {tone:'amber',reason:'Nueva solicitud por cotizar',priority:2};
- if(c.status==='quoted')return {tone:'amber',reason:'Esperando aceptación de propuesta',priority:2};
- if(c.status==='approved'&&!agreements.some(a=>a.request_id===c.id&&a.status==='accepted'))
-   return {tone:'amber',reason:'Verificar acuerdo de servicio',priority:2};
- if(inv.some(i=>i.state==='open'))return {tone:'amber',reason:'Factura LIVE pendiente de cobro',priority:2};
- if(c.status==='in_progress'&&presented===0)return {tone:'amber',reason:'Búsqueda sin candidatos presentados',priority:2};
- return {tone:'green',reason:active.has(c.status)?'Sin alertas detectadas':'Servicio sin seguimiento operativo abierto',priority:1};
-}
 export default async function HeadhuntingBusinessCenter({searchParams}:{searchParams:Promise<{company?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
@@ -65,7 +50,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
   const own=cases.filter(c=>c.organization_id===o.id);
   const ownIds=new Set(own.map(c=>c.id));
   const presented=(id:string)=>linksData.filter(l=>l.request_id===id&&l.consent_status==='accepted'&&!!l.published_at).length;
-  const signs=own.map(c=>({case:c,signal:signalFor(c,agreementsData,invoicesData,acts,presented(c.id))})).sort((a,b)=>b.signal.priority-a.signal.priority);
+  const signs=own.map(c=>({case:c,signal:headhuntingSignal(c,agreementsData,invoicesData,acts,presented(c.id))})).sort((a,b)=>b.signal.priority-a.signal.priority);
   const maxPriority=Math.max(1,...signs.map(x=>x.signal.priority));
   const upcoming=acts.filter(a=>ownIds.has(a.request_id)&&a.status!=='completed'&&!!a.due_at).sort((a,b)=>Date.parse(a.due_at??'')-Date.parse(b.due_at??''))[0];
   const crmDue=accounts.filter(a=>a.organization_id===o.id&&a.next_step_at).sort((a,b)=>Date.parse(a.next_step_at??'')-Date.parse(b.next_step_at??''))[0];
