@@ -69,7 +69,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
    <nav className="crm-links" aria-label="Accesos relacionados">
     <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
     {isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/circuito">Circuito comercial</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/headhunting">Centro de Headhunting</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/evaluaciones">Evaluaciones</Link>}
-    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · Harkat</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}
+    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · Harkat</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}{isOwner&&process.env.TALENT_ON_DEMAND_ENABLED==='1'&&<Link prefetch={false} href="/admin/talent/on-demand">Talent On Demand</Link>}
    </nav>
   </header>
   {result&&<p role="status" className={'crm-flash '+(result==='saved'?'ok':'bad')}>{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
