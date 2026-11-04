@@ -22,7 +22,7 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
    <label>Nombre de la sesión<input name="title" required minLength={3} maxLength={180} placeholder="Entrevista por competencias"/></label>
    <label>Guion y situaciones a presentar<textarea name="instructions" required minLength={15} maxLength={6000} rows={4} placeholder="Preguntas, contexto y decisiones del ejercicio"/></label>
    <label>Criterios observables de evaluación<textarea name="criteria" required minLength={8} maxLength={3000} rows={3} placeholder="Competencias, indicadores y ponderación"/></label>
-   <label>Día programado<input type="date" name="scheduledDay"/></label>
+   <label>Fecha y hora previstas (hora CDMX)<input type="datetime-local" name="scheduledAt"/></label>
    <label>Duración estimada (minutos)<input type="number" name="durationMinutes" min={10} max={240} defaultValue={45} required/></label>
    <button className="btn">Preparar sesión en el expediente</button>
   </form>}
@@ -30,9 +30,10 @@ export default function CaseSessions({requestId,canWork,candidates,sessions}:{
    <div style={style}>{sessions.map(a=><article key={a.id} style={itemStyle}>
     <h3>{a.title} · {names.get(a.link_id)??'Candidato privado'}</h3>
     <p><strong>{a.kind}</strong> · {a.status} · {a.duration_minutes} minutos</p>
-    {a.scheduled_at&&<p>Día previsto: {new Date(a.scheduled_at).toLocaleDateString('es-MX',{timeZone:'UTC'})}</p>}
+    {a.scheduled_at&&<p>Fecha y hora prevista: {new Date(a.scheduled_at).toLocaleString('es-MX',{timeZone:'America/Mexico_City'})} CDMX</p>}
     <p style={{whiteSpace:'pre-wrap'}}><strong>Guion:</strong> {a.instructions}</p>
     <p style={{whiteSpace:'pre-wrap'}}><strong>Criterios:</strong> {a.criteria}</p>
+    {['in_progress','completed'].includes(a.status)&&<p><Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(requestId)}>Crear scorecard estructurado y consultar el briefing</Link></p>}
     {a.status==='planned'&&<form action="/api/admin/crm/talent/operations" method="post">
      <input type="hidden" name="action" value="session_start"/><input type="hidden" name="requestId" value={requestId}/>
      <input type="hidden" name="sessionId" value={a.id}/>
