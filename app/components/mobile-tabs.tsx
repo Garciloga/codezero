@@ -47,7 +47,7 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const links=[...(workspace==='platform'&&platformTabAllowed?[
     {href:'/inicio?vista=admin',label:t.home,icon:'dashboard',selected:pathname==='/inicio'},
     {href:'/admin/clients',label:t.customers,icon:'company',selected:is('/admin/clients')},
-    {href:'/admin/crm',label:'Harkat',icon:'company',selected:is('/admin/crm')},
+    {href:'/admin/metrics',label:t.analysis,icon:'analytics',selected:is('/admin/metrics')},
     {href:'/inicio?vista=alumno',label:t.personal,icon:'home',selected:false}
   ]:workspace==='company'&&companyTabAllowed&&orgId?[
     {href:'/inicio?vista=empresa',label:t.company,icon:'company',selected:pathname==='/inicio'},
