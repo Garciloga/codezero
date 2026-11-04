@@ -10,7 +10,7 @@ type Placement={id:string;request_id:string;invoice_status:string;effective_star
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
 type NetworkCandidate={id:string;name:string;skills:string[]};
 type Invitation={id:string;request_id:string;candidate_id:string;status:string;invite_expires_at:string;consent_expires_at:string|null};
-type Payment={request_id:string;purpose:string;status:string;net_cents:number;tax_cents:number|null;total_cents:number|null;currency:string;paid_at:string|null};
+type Payment={request_id:string;purpose:string;stripe_mode:'test'|'live';status:string;net_cents:number;tax_cents:number|null;total_cents:number|null;currency:string;paid_at:string|null};
 type EvaluationSummary={requestId:string;invited:number;authorized:number;responses:number;reviewed:number};
 type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[];interviews:Interview[];payments:Payment[];evaluationSummary:EvaluationSummary[]};
 const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[],interviews:[],payments:[],evaluationSummary:[]};
@@ -230,17 +230,17 @@ export default function AdminTalentOnDemand(){
        </form></details>}
      </>}
      {payment&&<div className={styles.profile}>
-      <h3>Estado financiero de este expediente · Stripe Test</h3>
+      <h3>Estado financiero de este expediente · {payment.stripe_mode==='live'?'Stripe Live':'Stripe Test'}</h3>
       <p><strong>{payment.status}</strong> · Honorarios netos: {
        new Intl.NumberFormat('es-MX',{style:'currency',currency:payment.currency||'MXN'}).format(payment.net_cents/100)
       } · {payment.purpose==='headhunting_success'?'Contratación verificada':'Evaluación por uso'}</p>
       {payment.status==='paid'&&payment.tax_cents!==null&&payment.total_cents!==null&&
-       <p>Impuestos calculados por Stripe Test: {
+       <p>Impuestos calculados por Stripe: {
         new Intl.NumberFormat('es-MX',{style:'currency',currency:payment.currency||'MXN'}).format(payment.tax_cents/100)
        } · Total: {
         new Intl.NumberFormat('es-MX',{style:'currency',currency:payment.currency||'MXN'}).format(payment.total_cents/100)
        }</p>}
-      <p className={styles.muted}>Este registro solo corresponde a Stripe Test; no constituye una factura fiscal ni un cobro de producción.</p>
+      <p className={styles.muted}>{payment.stripe_mode==='live'?'Cobro real registrado; el comprobante fiscal CFDI y la conciliación se gestionan por separado.':'Transacción de prueba; no constituye factura fiscal ni cobro de producción.'}</p>
      </div>}
      {item.service==='talent_per_use'&&evaluation&&<div className={styles.profile}>
       <h3>Seguimiento de evaluaciones privadas</h3>
