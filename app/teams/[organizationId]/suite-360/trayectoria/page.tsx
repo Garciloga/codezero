@@ -4,7 +4,8 @@ import Link from 'next/link';
 import {requireOrganization} from '../../../../../lib/organization-server';
 import {loadOrganizationCommand} from '../../../../../lib/organization-command-server';
 import {workspaceEnabled,isUuid} from '../../../../../lib/workspace-sandbox';
-import {individualTeamMapEnabled,sharedSeasonList,readSharedSeasonMap} from '../../../../../lib/prisma-evolution/narrative/team-sharing-server';
+// Load the share manager only after validating URL and workspace gates; the heavy
+// PRISMA narrative must not enter the Teams localization dictionary.
 import {projectRecordedPositionPortfolio,POSITION_TRACE_MAX_ATTEMPTS} from '../../../../../lib/enterprise-position-trajectory';
 import LocalizedContent from '../../../../components/localization/server';
 import EnterprisePositionTrajectory from '../../../../components/enterprise/enterprise-position-trajectory';
@@ -29,8 +30,9 @@ export default async function PositionTrajectoryPage({
  searchParams:Promise<{integrante?:string}>;
 }){
  const {organizationId:org}=await params,{integrante:memberId}=await searchParams;
- if(!workspaceEnabled()||!isUuid(org)||typeof memberId!=='string'||!isUuid(memberId)||
-    !individualTeamMapEnabled())notFound();
+ if(!workspaceEnabled()||!isUuid(org)||typeof memberId!=='string'||!isUuid(memberId))notFound();
+ const {individualTeamMapEnabled,sharedSeasonList,readSharedSeasonMap}=await import('../../../../../lib/prisma-evolution/narrative/team-sharing-server');
+ if(!individualTeamMapEnabled())notFound();
  const session=await requireOrganization(org,LEADERS);
  const command=await loadOrganizationCommand(session,'all').catch(()=>null);
  const member=command?.people.find(p=>p.id===memberId&&
