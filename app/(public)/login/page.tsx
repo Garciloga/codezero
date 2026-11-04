@@ -18,6 +18,7 @@ function LoginForm() {
   const supabase = createBrowserSupabase();
   const router = useRouter();
   const requestedMode = searchParams.get("modo");
+  const talentOnly = searchParams.get("next")==="/talent/on-demand/portal";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -87,7 +88,7 @@ function LoginForm() {
         options: { data: {
           ...registrationDetails(fullName, age),
           locale,
-          learning_position_key: position,
+          ...(talentOnly ? {} : {learning_position_key: position}),
           signup_terms_version: "2026-10-06",
           signup_terms_accepted_at: new Date().toISOString(),
           age_or_guardian_authorization_confirmed: true,
@@ -138,9 +139,9 @@ function LoginForm() {
             }}>{tab === "login" ? "Entrar" : "Crear cuenta"}</button>)}
         </div>
         <div id="account-panel" role="tabpanel" aria-labelledby={mode + "-tab"}>
-          <p className="auth-orbit-eyebrow">{mode === "login" ? "BIENVENIDO DE NUEVO" : "EMPIEZA TU DESARROLLO"}</p>
+          <p className="auth-orbit-eyebrow">{talentOnly ? "GARCILOGA TALENT · EMPRESAS" : mode === "login" ? "BIENVENIDO DE NUEVO" : "EMPIEZA TU DESARROLLO"}</p>
           <h1>{mode === "login" ? "Iniciar sesión" : "Crea tu cuenta"}</h1>
-          <p className="muted">{mode === "login" ? "Continúa tu ruta de aprendizaje en Garciloga." : "Únete y desarrolla tus habilidades con aprendizaje y práctica profesional."}</p>
+          <p className="muted">{talentOnly ? "Tu cuenta empresarial es gratuita y se usa para solicitar Talent o HeadHunting sin adquirir una suscripción de Garciloga." : mode === "login" ? "Continúa tu ruta de aprendizaje en Garciloga." : "Únete y desarrolla tus habilidades con aprendizaje y práctica profesional."}</p>
 
           <form onSubmit={submit} className="grid" noValidate aria-busy={busy}>
             {mode === "signup" && <>
@@ -148,10 +149,10 @@ function LoginForm() {
                 <input id="full_name" name="full_name" autoComplete="name" value={fullName} onChange={e => { setFullName(e.target.value); clearError("full_name"); }} required minLength={2} maxLength={100} disabled={busy} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} />
                 {fieldError("full_name")}
               </div>
-              <div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
+              {!talentOnly&&<div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
                 <select id="learning_position_key" name="learning_position_key" value={position} onChange={e => setPosition(e.target.value)} disabled={busy} aria-describedby="position-help">{publishedPositions.map(p => <option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select>
                 <p id="position-help" className="public-field-help">Empiezas con su diagnóstico inicial. Puedes cambiar de puesto cuando quieras; ninguna ruta se bloquea.</p>
-              </div>
+              </div>}
               <div><label htmlFor="age"><b>Edad en años (opcional)</b></label>
                 <input id="age" name="age" type="text" inputMode="numeric" value={age} onChange={e => { setAge(e.target.value); clearError("age"); }} disabled={busy} aria-invalid={!!errors.age} aria-describedby={errors.age ? "age-help age-error" : "age-help"} />
                 <p id="age-help" className="public-field-help">Es un dato de registro. La autorización se confirma abajo.</p>{fieldError("age")}
