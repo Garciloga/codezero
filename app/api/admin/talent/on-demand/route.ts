@@ -1,6 +1,7 @@
 import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase,requireOwner} from '../../../../../lib/admin';
 import {clean,validUUID} from '../../../../../lib/talent/on-demand';
+import {parseTalentRubric,scoreTalentCandidate} from '../../../../../lib/talent/on-demand-scoring';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const respond=(value:object,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}});
@@ -15,7 +16,7 @@ export async function GET(){
  const user=await ownerSession();if(!user)return respond({code:'FORBIDDEN'},403);
  const db=createAdminSupabase();
  const requests=await db.from('talent_od_requests')
- .select('id,account_id,service,position_title,openings,status,confidentiality,salary_min,salary_max,brief,submitted_at,accepted_at,target_at')
+ .select('id,account_id,service,position_title,openings,status,confidentiality,salary_min,salary_max,brief,scorecard,submitted_at,accepted_at,target_at')
  .order('submitted_at',{ascending:false}).limit(100);
  if(requests.error)return respond({code:'UNAVAILABLE'},503);
  const ids=(requests.data??[]).map(r=>r.id);
@@ -38,9 +39,21 @@ export async function POST(request:Request){
  try{const raw=await request.text();if(raw.length>16000)throw Error();body=JSON.parse(raw);if(!body||typeof body!=='object'||Array.isArray(body))throw Error();}catch{return respond({code:'INVALID_JSON'},400);}
  if(!validUUID(body.requestId))return respond({code:'INVALID_REQUEST'},400);
  const db=createAdminSupabase();
- const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id').eq('id',body.requestId).maybeSingle();
+ const existing=await db.from('talent_od_requests').select('id,status,service,owner_user_id,scorecard').eq('id',body.requestId).maybeSingle();
  if(existing.error)return respond({code:'UNAVAILABLE'},503);if(!existing.data)return respond({code:'NOT_FOUND'},404);
  const item=existing.data;
+ if(body.action==='scorecard'){
+  if(!['accepted','sourcing'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
+  const rubric=parseTalentRubric(body.rubric);
+  if(!rubric)return respond({code:'INVALID_RUBRIC'},400);
+  const profiles=await db.from('talent_od_profiles').select('id',{head:true,count:'exact'}).eq('request_id',item.id);
+  if(profiles.error)return respond({code:'UNAVAILABLE'},503);
+  if((profiles.count??0)>0)return respond({code:'RUBRIC_LOCKED_AFTER_PRESENTATION'},409);
+  const saved=await db.from('talent_od_requests').update({scorecard:rubric,updated_at:new Date().toISOString()}).eq('id',item.id).in('status',['accepted','sourcing']).select('id').maybeSingle();
+  if(saved.error||!saved.data)return respond({code:'STATE_CONFLICT'},409);
+  await db.from('talent_od_events').insert({request_id:item.id,event_type:'scorecard_set',detail:'Rúbrica de evaluación ponderada definida',visibility:'internal',actor_id:user.id});
+  return respond({scorecard:rubric});
+ }
  if(body.action==='quote'){
   if(!['submitted','reviewing','quoted'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
   const model=item.service==='headhunting_success'?'success_percentage':'fixed_per_use';
@@ -83,17 +96,19 @@ export async function POST(request:Request){
  if(body.action==='present'){
   if(!['sourcing','shortlist','interviews'].includes(item.status))return respond({code:'INVALID_STAGE'},409);
   const code=clean(body.displayCode,80),summary=clean(body.summary,2500),consent=clean(body.consentReference,180);
-  const score=Number(body.matchScore);
-  if(code.length<2||consent.length<8||summary.length<30||!Number.isInteger(score)||score<0||score>100||body.consentVerified!==true)
-   return respond({code:'INVALID_PROFILE_OR_CONSENT'},400);
+  const rubric=parseTalentRubric(item.scorecard);
+  const scored=rubric?scoreTalentCandidate(rubric,body.ratings):null;
+  if(code.length<2||consent.length<8||summary.length<30||!scored||body.consentVerified!==true)
+   return respond({code:'INVALID_PROFILE_CONSENT_OR_SCORECARD'},400);
   const saved=await db.from('talent_od_profiles').insert({
    request_id:item.id,display_code:code,professional_summary:summary,
-   consent_reference:consent,consent_verified_at:new Date().toISOString(),match_score:score,
+   competency_summary:{items:scored.evidence,method:'weighted-evidence-v1'},
+   consent_reference:consent,consent_verified_at:new Date().toISOString(),match_score:scored.weighted,
   }).select('id').single();
   if(saved.error)return respond({code:'PROFILE_NOT_SAVED'},409);
   await db.from('talent_od_requests').update({status:'shortlist',updated_at:new Date().toISOString()}).eq('id',item.id).in('status',['sourcing','shortlist','interviews']);
   await db.from('talent_od_events').insert({request_id:item.id,event_type:'profile_shared',detail:'Nuevo perfil autorizado disponible para evaluación',actor_id:user.id});
-  return respond({profileId:saved.data.id},201);
+  return respond({profileId:saved.data.id,weightedScore:scored.weighted},201);
  }
  if(body.action==='hire'){
   if(!['shortlist','interviews'].includes(item.status)||!validUUID(body.profileId)||typeof body.startDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate))
