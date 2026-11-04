@@ -80,14 +80,26 @@ export async function POST(req:Request){
  }
  if(action==='session_create'){
   const kind=val('kind'),title=val('title'),instructions=val('instructions'),
-   criteria=val('criteria'),date=val('scheduledDay'),duration=Number(val('durationMinutes')||45);
+   criteria=val('criteria'),date=val('scheduledDay'),clock=val('scheduledAt'),duration=Number(val('durationMinutes')||45);
   if(!isUuid(linkId)||!['interview','assessment','roleplay'].includes(kind)||
      title.length<3||title.length>180||instructions.length<15||instructions.length>6000||
      criteria.length<8||criteria.length>3000||!Number.isInteger(duration)||duration<10||duration>240||
-     (date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(date)))return err('TALENT_INVALID_INPUT');
+     (date!==''&&!/^\d{4}-\d{2}-\d{2}$/.test(date))||
+     (clock!==''&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(clock)))return err('TALENT_INVALID_INPUT');
   if(!(await ensureVisible(linkId)))return err('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
-  const scheduled=date?new Date(date+'T12:00:00Z'):null;
+  const scheduled=clock?new Date(clock+':00-06:00'):date?new Date(date+'T12:00:00Z'):null;
   if(scheduled&&Number.isNaN(scheduled.getTime()))return err('TALENT_INVALID_INPUT');
+  if(clock&&scheduled&&scheduled.getTime()<Date.now()-300000)return err('TALENT_SESSION_IN_PAST',409);
+  if(scheduled){
+   // The owner runs these interviews personally; do not double-book across client cases.
+   const overlap=await admin.from('talent_employer_case_sessions')
+    .select('id,scheduled_at,duration_minutes,status').in('status',['planned','in_progress'])
+    .gte('scheduled_at',new Date(scheduled.getTime()-240*60000).toISOString())
+    .lt('scheduled_at',new Date(scheduled.getTime()+duration*60000).toISOString()).limit(250);
+   if(overlap.error)return err('TALENT_SESSION_UNAVAILABLE',503);
+   if((overlap.data??[]).some(x=>x.scheduled_at&&scheduled.getTime()<Date.parse(x.scheduled_at)+x.duration_minutes*60000))
+    return err('TALENT_SESSION_CONFLICT',409);
+  }
   const row=await admin.from('talent_employer_case_sessions').insert({
    request_id:requestId,link_id:linkId,kind,title,instructions,criteria,
    scheduled_at:scheduled?.toISOString()??null,duration_minutes:duration,created_by:actor
@@ -126,13 +138,14 @@ export async function POST(req:Request){
  }
  if(action==='activity'){
   const kind=val('kind'),summary=val('summary'),details=val('privateDetails'),
-   next=val('nextStep'),status=val('status'),date=val('dueAt');
+   next=val('nextStep'),status=val('status'),date=val('dueAt'),minutes=Number(val('minutesSpent')||0);
   if(!activityKinds.has(kind)||!['planned','in_progress','completed'].includes(status)||
     summary.length<8||summary.length>2000||details.length>3000||next.length>350||
-    (date&&!/^\d{4}-\d{2}-\d{2}$/.test(date)))return err('TALENT_INVALID_INPUT');
+    (date&&!/^\d{4}-\d{2}-\d{2}$/.test(date))||!Number.isInteger(minutes)||minutes<0||minutes>1440)
+   return err('TALENT_INVALID_INPUT');
   if(linkId&&!(await caseLink(linkId)))return err('TALENT_NOT_FOUND',404);
   const row=await admin.from('talent_employer_case_activities').insert({
-   request_id:requestId,link_id:linkId||null,kind,status,summary,
+   request_id:requestId,link_id:linkId||null,kind,status,summary,minutes_spent:minutes,
    private_details:details||null,next_step:next||null,
    due_at:date?new Date(date+'T12:00:00.000Z').toISOString():null,
    completed_at:status==='completed'?new Date().toISOString():null,created_by:actor
