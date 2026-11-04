@@ -8,8 +8,9 @@ type Quote={id:string;request_id:string;model:string;percentage:number|null;amou
 type Profile={id:string;request_id:string;display_code:string;professional_summary:string;match_score:number|null;competency_summary:Record<string,unknown>};
 type Feedback={id:string;profile_id:string;decision:string;note:string};
 type Event={id:string;request_id:string;event_type:string;detail:string;created_at:string};
-type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[]};
-const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[]};
+type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
+type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[]};
+const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[]};
 const fieldGroups=[
  {title:'Perfil y condiciones',items:[['department','Departamento'],['seniority','Nivel jerárquico'],['reason','Motivo de la vacante'],['employmentType','Tipo de contrato'],['workMode','Presencial, híbrido o remoto'],['location','Ubicación'],['schedule','Horario'],['benefits','Prestaciones'],['bonuses','Bonos y comisiones']]},
  {title:'Responsabilidades y evaluación',items:[['responsibilities','Responsabilidades y actividades *'],['requirements','Requisitos indispensables *'],['competencies','Competencias esperadas *'],['tools','Herramientas y tecnologías'],['yearsExperience','Experiencia requerida'],['industryExperience','Industrias relevantes'],['languages','Idiomas'],['certifications','Estudios y certificaciones']]},
@@ -141,6 +142,12 @@ export default function Portal(){
            <strong>{r.name}:</strong> {r.score}/100 · Peso {r.weight}% — {r.evidence}
           </li>)}</ul>
          </details>}
+         {data.interviews.filter(e=>e.profile_id===p.id&&e.request_id===item.id&&e.status==='scheduled').map(e=>
+          <section key={e.id} className={styles.profile} aria-label="Entrevista agendada">
+           <p><strong>Entrevista confirmada</strong> · {e.provider==='google_meet'?'Google Meet':e.provider==='microsoft_teams'?'Microsoft Teams':'Zoom'}</p>
+           <p>{new Date(e.start_at).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})} a {new Date(e.end_at).toLocaleTimeString('es-MX',{timeStyle:'short'})}</p>
+           <a href={e.meeting_url} target="_blank" rel="noopener noreferrer">Unirme a la reunión</a>
+          </section>)}
          <form className={styles.fields} onSubmit={event=>{void feedback(event,item.id,p.id);}}>
           <label>Acción solicitada<select name="decision"><option value="interview">Solicitar entrevista</option><option value="advance">Continuar evaluación</option><option value="decline">Descartar con motivo</option></select></label>
           <label>Observaciones<textarea name="note" maxLength={2000} rows={2}/></label>
