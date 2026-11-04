@@ -1,4 +1,5 @@
-import type {TeamDecisionMapSnapshot} from './detroid/team-decision-map.ts';
+// Type-only reference: avoid traversing the heavy PRISMA narrative catalogs in the Teams locale scanner.
+type TeamDecisionMapSnapshot=import('./detroid/team-decision-map.ts').TeamDecisionMapSnapshot;
 
 /**
  * Read-only cross-attempt summary of ACTUALLY PLAYED, expressly shared PRISMA decisions.
