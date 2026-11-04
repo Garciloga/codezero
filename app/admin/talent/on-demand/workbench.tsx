@@ -7,8 +7,9 @@ type Account={id:string;company_name:string;legal_name:string;contact_name:strin
 type Quote={id:string;request_id:string;model:string;state:string;percentage:number|null;amount_cents:number|null};
 type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
 type Placement={id:string;request_id:string;invoice_status:string;effective_start:string};
-type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[]};
-const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[]};
+type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
+type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[];interviews:Interview[]};
+const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[],interviews:[]};
 const stages:Record<string,{value:string;label:string}[]> ={
  submitted:[{value:'reviewing',label:'Iniciar revisión'},{value:'canceled',label:'Cancelar'}],
  reviewing:[{value:'closed',label:'Cerrar sin contratación'},{value:'canceled',label:'Cancelar'}],
@@ -41,6 +42,15 @@ export default function AdminTalentOnDemand(){
   event.preventDefault();const f=new FormData(event.currentTarget);
   void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),ratings:item.scorecard.map((c,i)=>({name:c.name,score:Number(f.get('grade-'+i)),evidence:String(f.get('evidence-'+i)||'')})),consentReference:String(f.get('consentReference')||''),consentVerified:f.get('consentVerified')==='on'},'Perfil presentado al cliente.');
  }
+ function scheduleInterview(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget);
+  const start=new Date(String(f.get('startAt'))),end=new Date(String(f.get('endAt')));
+  if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())){setError('Especifica una fecha y hora válida.');return;}
+  void post({action:'schedule_interview',requestId:item.id,profileId:String(f.get('profileId')||''),
+   provider:String(f.get('provider')||''),meetingUrl:String(f.get('meetingUrl')||''),
+   startAt:start.toISOString(),endAt:end.toISOString(),note:String(f.get('note')||'')},
+   'Entrevista agendada en el portal privado. El cliente podrá consultar el enlace.');
+ }
  function hire(event:FormEvent<HTMLFormElement>,item:Case){
   event.preventDefault();const f=new FormData(event.currentTarget);
   void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
@@ -60,6 +70,7 @@ export default function AdminTalentOnDemand(){
     const currentQuote=data.quotes.find(q=>q.request_id===item.id);
     const candidates=data.profiles.filter(p=>p.request_id===item.id);
     const placement=data.placements.find(p=>p.request_id===item.id);
+    const scheduled=data.interviews.filter(e=>e.request_id===item.id);
     return <article className={styles.card} key={item.id}>
      <div className={styles.meta}><h2>{item.position_title}</h2><span className={styles.tag}>{item.status}</span></div>
      <p><strong>{company?.company_name??'Empresa'}</strong> · {item.service==='headhunting_success'?'HeadHunting por éxito':'Talent por uso'} · {item.openings} plaza(s)</p>
@@ -107,6 +118,30 @@ export default function AdminTalentOnDemand(){
         <p className={styles.check}><input type="checkbox" name="consentVerified" required/> Confirmo que el consentimiento de la persona candidata fue verificado para esta empresa y este propósito.</p>
         <div><button className={styles.primary} disabled={busy||item.scorecard.length===0}>Compartir perfil evaluado</button></div>
        </form></details>
+      {candidates.length>0&&<details className={styles.details}>
+       <summary>Coordinar entrevista con Google Meet, Microsoft Teams o Zoom</summary>
+       <form className={styles.fields} onSubmit={e=>scheduleInterview(e,item)}>
+        <label>Perfil evaluado<select name="profileId" required>{candidates.map(c=><option key={c.id} value={c.id}>{c.display_code}</option>)}</select></label>
+        <label>Plataforma<select name="provider" required>
+         <option value="google_meet">Google Meet</option>
+         <option value="microsoft_teams">Microsoft Teams</option>
+         <option value="zoom">Zoom</option>
+        </select></label>
+        <label>Inicio (hora local del navegador)<input type="datetime-local" name="startAt" required/></label>
+        <label>Fin (hora local del navegador)<input type="datetime-local" name="endAt" required/></label>
+        <label className={styles.fullLabel}>Enlace seguro de la reunión<input type="url" name="meetingUrl" placeholder="https://meet.google.com/..." maxLength={800} required/></label>
+        <label className={styles.fullLabel}>Nota interna / instrucciones para la entrevista<textarea name="note" maxLength={800}/></label>
+        <div className={styles.actions}><button className={styles.secondary} disabled={busy}>Programar entrevista</button></div>
+       </form>
+       <p className={styles.muted}>Solo se permiten dominios oficiales de Meet, Teams y Zoom. No se enviarán correos automáticos desde este formulario.</p>
+      </details>}
+      {scheduled.length>0&&<div className={styles.profile}>
+       <h3>Entrevistas programadas</h3>
+       {scheduled.map(e=><p key={e.id}>
+        {candidates.find(c=>c.id===e.profile_id)?.display_code??'Perfil'} · {new Date(e.start_at).toLocaleString('es-MX')} · {e.provider} ·
+        <a href={e.meeting_url} rel="noopener noreferrer" target="_blank">Abrir enlace</a>
+       </p>)}
+      </div>}
       {candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
        <form className={styles.fields} onSubmit={e=>hire(e,item)}>
         <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
