@@ -41,6 +41,37 @@
       "notes": "Single active PR #423. Old PR #385 closed without merge. Not certified and not authorized for production.",
       "legacyClosedPR": 385,
       "sourceBranchHistorical": "feat/nara-qa-master-modular-certification-20261031"
+    },
+    {
+      "id": "PERF_REVIEWS_CAREER_PLANS",
+      "name": "Evaluación de Desempeño y Planes de Carrera (360°, Skills Gap, OKR)",
+      "category": "talent-development",
+      "status": "IN_DEVELOPMENT",
+      "ownerPR": 423,
+      "ownerPRTitle": "Fábrica de Willy",
+      "sourceBranch": "incubator/fabrica-de-willy-20261102",
+      "registeredAt": "2026-11-04",
+      "implementationInFactory": true,
+      "docs": "docs/fabrica-de-willy/desempeno/README.md",
+      "scope": [
+        "supabase/migrations/20261104090000_perf_reviews_career_plans.sql",
+        "lib/perf/",
+        "app/desempeno/"
+      ],
+      "currentLimitations": [
+        "Migration not applied in any environment (first QA attempt cancelled before execution)",
+        "Components use Tailwind classes but the repository has no Tailwind; styling decision pending",
+        "Supabase types not regenerated; Spanish only; not wired to navigation or module entitlements",
+        "No RLS or E2E evidence yet"
+      ],
+      "releaseCriteria": [
+        "Migration applied and verified in QA with owner authorization",
+        "RLS tests per role: employee, leader, peer, third party, other tenant",
+        "Real browser E2E: cycle, self/manager/360 reviews, skills gap, plan",
+        "Styling resolved and types generated",
+        "Separate extraction PR reviewed and approved"
+      ],
+      "notes": "Not certified and not authorized for production."
     }
   ]
 }
