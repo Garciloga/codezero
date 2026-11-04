@@ -50,7 +50,12 @@ export async function POST(req:Request){
   request_id:requestId,link_id:linkId,reviewer_id:staff.user.id,
   outcome,strengths,gaps,rationale,evidence_summary:evidenceSummary
  }).select('id').single();
- if(added.error)return fail('TALENT_RECOMMENDATION_UNAVAILABLE',503);
+ if(added.error){
+  // A consent withdrawal between the initial read and INSERT is rejected by Postgres.
+  if(added.error.code==='23514'&&/^TALENT_ASSESSMENT_(CURRENT_CONSENT_REQUIRED|POOL_CONSENT_REQUIRED)/.test(added.error.message))
+   return fail('TALENT_CONSENT_WITHDRAWN',409);
+  return fail('TALENT_RECOMMENDATION_UNAVAILABLE',503);
+ }
  const target=new URL('/admin/crm/evaluaciones',req.url);
  target.searchParams.set('case',requestId);target.searchParams.set('result','saved');
  return NextResponse.redirect(target,303);
