@@ -16,7 +16,7 @@ const candidates: Candidate[] = ["Ana López", "Diego Ríos", "Lucía Vega"];
 const plans: Plan[] = ["Free", "Starter", "Pro"];
 
 const pages = [
-  { key: "liderazgo", label: "Enterprise Experience", Icon: Building2 },
+  { key: "liderazgo", label: "Suite Garciloga 360", Icon: Building2 },
   { key: "inicio", label: "Inicio", Icon: LayoutDashboard },
   { key: "planes", label: "Suscripción", Icon: CreditCard },
   { key: "empresa", label: "Mi empresa", Icon: Building2 },
