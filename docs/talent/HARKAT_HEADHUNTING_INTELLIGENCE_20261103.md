@@ -62,3 +62,12 @@
 - Prueba de transacción reversible **PASS**: dos encargos ficticios de la misma organización, candidato sintético, dos versiones internas válidas, intento de combinar la recomendación del caso B con el vínculo del caso A **rechazado por FK**.
 - Resultado: `QA_TRANSIENT_ASSESSMENT_VERSIONING_CROSS_CASE_FK_PASS`; tras `ROLLBACK`, **0** organizaciones y recomendaciones de prueba persistidas.
 - Este resultado valida integridad de Postgres; **no es** una certificación E2E autenticada de web, aceptación real de consentimiento ni un resultado de Stripe.
+
+
+## Evaluaciones: criterios empresariales, consentimientos vigentes e historial
+- Comparación ahora incluye **unión de competencias del catálogo oficial y del brief empresarial**, sin duplicados por mayúsculas o acentos; identifica el origen y distingue habilidad declarada de competencia probada.
+- La consulta de candidatos se restringe a los `candidate_id` asociados al encargo, no consulta masivamente toda la red. Un enlace profundo al encargo sigue siendo válido aunque exceda las primeras 500 solicitudes.
+- La vista permite desplegar **todos** los criterios observables de la rúbrica y el historial completo de dictámenes humanos, con fundamento, evidencias, fortalezas y brechas; solo los visualiza el propietario mientras exista permiso vigente.
+- Nueva migración complementaria `20261103_talent_assessment_current_consent_gate.sql`: trigger `BEFORE INSERT` que bloquea recomendaciones si el enlace de caso no está aceptado, fue revocado, o no existe consentimiento `talent_pool` activo. Utiliza bloqueos `FOR SHARE` para impedir carreras con revocación concurrente.
+- **QA SQL transaccional PASS:** inserción con ambos permisos, bloqueo de enlace `invited`, bloqueo por retiro de consentimiento general; `QA_ASSESSMENT_INSERT_CONSENT_GUARDS_PASS` y cero residuos tras `ROLLBACK`.
+- Esta prueba de seguridad SQL no reemplaza E2E autenticada. **Las cuatro migraciones QA** (recomendaciones, integridad entre caso y vínculo, consentimiento vigente, costos) siguen **sin aplicar en producción**.
