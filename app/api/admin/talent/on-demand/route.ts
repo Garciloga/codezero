@@ -30,7 +30,7 @@ export async function GET(){
  if(!ids.length)return respond({requests:[],accounts:accounts.data,quotes:[],profiles:[],placements:[],interviews:[]});
  const [quotes,profiles,placements,interviews]=await Promise.all([
   db.from('talent_od_quotes').select('*').in('request_id',ids),
-  db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at').in('request_id',ids),
+  db.from('talent_od_profiles').select('id,request_id,display_code,professional_summary,match_score,shared_at,withdrawn_at').in('request_id',ids),
   db.from('talent_od_placements').select('*').in('request_id',ids),
   db.from('talent_od_interviews').select('id,request_id,profile_id,provider,meeting_url,start_at,end_at,status,owner_note,created_at').in('request_id',ids).order('start_at',{ascending:true}).limit(500),
  ]);
