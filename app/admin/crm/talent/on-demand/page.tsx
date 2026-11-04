@@ -34,6 +34,12 @@ async function manage(form:FormData){
   details.quote_version=prior.quote_version+1;
   details.quoted_at=new Date().toISOString();
  }
+ if(status==='in_progress'){
+  const startedAt=new Date();
+  details.started_at=startedAt.toISOString();
+  details.deadline_at=prior.modality==='headhunting'?
+   new Date(startedAt.getTime()+30*86400000).toISOString():null;
+ }
  const changed=await admin.from('talent_od_requests').update(details)
   .eq('id',id).eq('status',prior.status).eq('quote_version',prior.quote_version)
   .select('id').maybeSingle();
@@ -84,7 +90,7 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
      <label>Condiciones comerciales (no modificar después de aceptación)
       <textarea name="terms" minLength={20} maxLength={4000} required rows={5}
        defaultValue={r.quote_terms??(r.modality==='headhunting'?
-        'Honorarios únicamente por contratación verificada. Meta: presentar 3 a 5 perfiles con consentimiento en 30 días naturales desde la aceptación. Sujeto a viabilidad, garantía y política de cancelación acordadas.':
+        'Honorarios únicamente por contratación verificada. Meta: presentar 3 a 5 perfiles con consentimiento dentro de 30 días naturales desde el inicio operativo confirmado. Sujeto a viabilidad, garantía y política de cancelación acordadas.':
         'Servicio de evaluaciones bajo autorización expresa y precio por proyecto, sin suscripción recurrente. No incluye búsqueda ni contratación de candidatos.')}/></label>
      <button type="submit" className="btn accent">Emitir {r.status==='quoted'?'nueva versión de ':''}cotización</button>
     </form>}
