@@ -178,7 +178,7 @@ export default function MarianaViews({data}:{data:MarianaShowcase}) {
  const [view,setView]=useState<MarianaPerspective>('individual');
  const [selected,setSelected]=useState(1);
  const chapter=data.chapters.find(c=>c.number===selected)??data.chapters[0];
- const takeaways:Record<MarianaPerspective,{title:string;intro:string;items:string[]}>={
+ const takeaways:Record<MarianaPerspective,{title:string;intro:string;items:string[]}> = {
   individual:{
    title:'Mi trayectoria · Mariana Vega',
    intro:'Una persona explora cómo cambian sus resultados por las decisiones tomadas y lo que todavía necesita practicar.',
