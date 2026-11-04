@@ -8,6 +8,7 @@ const licenceSql=source("supabase/migrations/20261104101000_perf_reviews_entitle
 const departureSql=source("supabase/migrations/20261104095000_perf_reviews_departure_cutoff.sql");
 const activeSql=source("supabase/migrations/20261104094000_perf_reviews_active_member_guard.sql");
 const peerSql=source("supabase/migrations/20261104092000_perf_reviews_peer_candidates.sql");
+const seatPeerSql=source("supabase/migrations/20261104103000_perf_reviews_peer_entitlement.sql");
 const page=source("app/desempeno/page.tsx");
 const nav=source("lib/navigation-workspaces.ts");
 test("persisted cycles, review subjects, scoring and OKR plans use RLS", () => {
@@ -40,6 +41,8 @@ test("RPCs enforce identity, leader scope and anonymous aggregated 360",()=>{
   assert.match(peerSql,/own_team\.team_id/);
   assert.match(peerSql,/other\.active/);
   assert.match(peerSql,/revoke all on function public\.perf_peer_candidates/);
+  assert.match(seatPeerSql,/perf_active_member\(c.organization_id\)/);
+  assert.match(seatPeerSql,/org_module_access\(c.organization_id,other.user_id/);
   assert.match(sql,/mgr\*0\.5/);
   assert.match(sql,/selfv\*0\.2/);
   assert.match(sql,/peer_ok\*0\.3/);

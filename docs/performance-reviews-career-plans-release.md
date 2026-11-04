@@ -18,3 +18,6 @@ La migración 20261104095000_perf_reviews_departure_cutoff.sql añade control de
 
 ## Licencia comercial y privacidad 360°
 La migración 20261104101000_perf_reviews_entitlement_privacy.sql utiliza el contrato existente `organization_module_entitlements` + `organization_module_seats` mediante `codezero_private.org_module_access`. Requiere entitlement `performance_reviews` vigente y asiento por empleado, además del flag global. El catálogo comercial queda INACTIVO hasta definir precios/aceptación; no se genera cobro. RLS y RPC impiden accesos sin licencia; los líderes no pueden consultar comentarios individuales de pares ni evaluaciones ascendentes de terceros.
+
+## Hardening adicional del directorio de pares
+La migración aditiva `20261104103000_perf_reviews_peer_entitlement.sql` limita además la lista de candidatos a quienes tienen un seat `performance_reviews`, con verificación del actor en `perf_active_member`. No modifica expedientes ni crea cargos. Pendiente QA de navegador autenticada.
