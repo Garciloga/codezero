@@ -107,7 +107,7 @@ test('company executive report is tenant-scoped, private to owner and never publ
  assert.match(page,/const marginReady=complete&&paid.length>0&&actual.length>0&&currencies.length===1&&!refunds&&validAmounts/);
  assert.match(page,/No calculable/);
  assert.match(page,/published\\(c\\.id\\)/);
- assert.match(page,/sin.*candidatos|sin.*dictámenes/i);
+ assert.match(page,/No contiene identidades ni dictámenes de candidatos/);
  assert.doesNotMatch(page,/display_name|full_name|candidate_email|resume_url|personal_email/);
  assert.doesNotMatch(page,/\\.insert\\(|\\.update\\(|\\.upsert\\(/);
  assert.match(home,/admin\\/crm\\/headhunting\\/empresa\\//);
