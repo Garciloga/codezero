@@ -37,12 +37,13 @@ export default async function Plans() {
     <section className="public-section card" aria-labelledby="plans-talent">
       <p className="public-eyebrow">Garciloga Talent</p>
       <h2 id="plans-talent">Suscripciones de Talent</h2>
-      <p>Suscripción independiente de tu plan educativo o como complemento de Enterprise. Precios mensuales antes de impuestos.</p>
+      <p>Suscripción independiente de tu plan educativo o como complemento de Enterprise. Precios mensuales antes de impuestos. Selecciona tu plan para elegir empresa, periodo y revisar el importe final en Stripe antes de pagar.</p>
       <div className="suite-card-grid">{Object.entries(TALENT_PLANS).map(([key, p]) => <article className="card" key={key}><h3 translate="no">{p.name}</h3>
         <p><span translate="no">{planPrice(p.standalone)}</span>{' '}<span>al mes · independiente</span></p>
         <p><span translate="no">{planPrice(p.enterprise)}</span>{' '}<span>al mes · complemento Enterprise</span></p>
-        <p className="muted"><span translate="no">{p.users + ' · ' + p.vacancies + ' · ' + p.profiles}</span>{' '}<span>usuarios · vacantes · perfiles</span></p></article>)}</div>
-      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/talent/planes">Contratar Garciloga Talent</Link><Link prefetch={false} className="btn secondary" href="/garciloga-talent">Conocer Garciloga Talent</Link></div>
+        <p className="muted"><span translate="no">{p.users + ' · ' + p.vacancies + ' · ' + p.profiles}</span>{' '}<span>usuarios · encargos · perfiles</span></p>
+        <Link prefetch={false} className="btn accent" href={`/talent/planes?plan=${key}#checkout-${key}`} aria-label={`Elegir ${p.name} y continuar al pago seguro con Stripe`}>Elegir {p.name} · Pagar con Stripe</Link></article>)}</div>
+      <div className="public-actions"><Link prefetch={false} className="btn accent" href="/talent/planes">Comparar todos los planes de Talent</Link><Link prefetch={false} className="btn secondary" href="/garciloga-talent">Conocer Garciloga Talent</Link></div>
     </section>
     <SuiteCta title="¿Necesitas ayuda para elegir?"/>
   </main></LocalizedContent>;
