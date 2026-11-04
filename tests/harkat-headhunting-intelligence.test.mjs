@@ -32,7 +32,9 @@ test('Harkat dashboard is owner only, sourced from private business records',()=
   assert.ok(p.includes("db.from('"+name+"')"),'Missing '+name);
  assert.match(p,/headhuntingSignal\(/);
  assert.match(p,/case='\+encodeURIComponent\(c\.id\)/);
- assert.match(p,/Rentabilidad:.*por encargo/);
+ assert.match(p,/Margen provisional de la empresa/);
+ assert.match(p,/db.from\('talent_employer_case_costs'\)/);
+ assert.match(p,/const canMargin=completePortfolio/);
  assert.match(p,/href=\{'\/admin\/crm\/headhunting\/costos\?case='/);
  assert.match(p,/mode==='live'/);
  assert.doesNotMatch(p,/\.insert\(|\.update\(|\.upsert\(|\.rpc\(/);
