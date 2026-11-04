@@ -50,7 +50,11 @@ export async function freeOrganizationForCurrentUser(organizationId:string){
   if(result.error)throw Error('FREE_INVITATIONS_UNAVAILABLE');
   invitations=(result.data??[]) as FreeInvitation[];
  }
- const occupied=(members??[]).filter(m=>m.role==='employee').length+invitations.length;
+ // Employees can see capacity without learning pending invitee email addresses.
+ const pendingCount=isOwner?invitations.length:(await admin.from('free_organization_invitations')
+  .select('id',{count:'exact',head:true}).eq('organization_id',organizationId)
+  .is('revoked_at',null).is('accepted_at',null).gt('expires_at',new Date().toISOString())).count??0;
+ const occupied=(members??[]).filter(m=>m.role==='employee').length+pendingCount;
  return {session,organization:organization as FreeOrganization,own:own as FreeMembership,
   members:(members??[]) as FreeMembership[],invitations,isOwner,
   occupied,remaining:Math.max(0,FREE_EMPLOYEE_LIMIT-occupied)};
