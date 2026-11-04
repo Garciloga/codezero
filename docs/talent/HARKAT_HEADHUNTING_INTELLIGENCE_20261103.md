@@ -55,3 +55,10 @@
 - Ejecutada en transacción reversible sobre `garciloga-qa`: alta de empresa y solicitud **ficticias**, registro de costo, intento rechazado de modificar importe (violación de restricción), anulación auditable e intento rechazado de sobrescribir anulación.
 - Resultado de SQL: `QA_TRANSIENT_COST_LEDGER_INSERT_IMMUTABILITY_VOID_PASS`. Tras `ROLLBACK`, **0 empresas y 0 costos de prueba persistidos**.
 - Esto verifica integridad de esquema, **no sustituye** una E2E autenticada de interfaz, permisos ni Stripe TEST. La base QA aún no contiene solicitudes, candidatos, evidencias ni facturas sintéticas para recorrido funcional completo.
+
+
+## Protección de integridad entre encargo y evaluación
+- Migración complementaria QA: `20261103_talent_assessment_request_link_integrity.sql`; índice único `(request_id,id)` sobre enlaces de Talent y FK compuesta de dictámenes `(request_id,link_id)` a la misma pareja.
+- Prueba de transacción reversible **PASS**: dos encargos ficticios de la misma organización, candidato sintético, dos versiones internas válidas, intento de combinar la recomendación del caso B con el vínculo del caso A **rechazado por FK**.
+- Resultado: `QA_TRANSIENT_ASSESSMENT_VERSIONING_CROSS_CASE_FK_PASS`; tras `ROLLBACK`, **0** organizaciones y recomendaciones de prueba persistidas.
+- Este resultado valida integridad de Postgres; **no es** una certificación E2E autenticada de web, aceptación real de consentimiento ni un resultado de Stripe.
