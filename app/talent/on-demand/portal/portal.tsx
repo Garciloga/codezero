@@ -9,8 +9,9 @@ type Profile={id:string;request_id:string;display_code:string;professional_summa
 type Feedback={id:string;profile_id:string;decision:string;note:string};
 type Event={id:string;request_id:string;event_type:string;detail:string;created_at:string};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
-type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[]};
-const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[]};
+type TestPayment={request_id:string;purpose:string;net_cents:number;currency:string;status:string;paid_at:string|null};
+type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[];payments:TestPayment[];testPaymentEnabled:boolean};
+const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false};
 const fieldGroups=[
  {title:'Perfil y condiciones',items:[['department','Departamento'],['seniority','Nivel jerárquico'],['reason','Motivo de la vacante'],['employmentType','Tipo de contrato'],['workMode','Presencial, híbrido o remoto'],['location','Ubicación'],['schedule','Horario'],['benefits','Prestaciones'],['bonuses','Bonos y comisiones']]},
  {title:'Responsabilidades y evaluación',items:[['responsibilities','Responsabilidades y actividades *'],['requirements','Requisitos indispensables *'],['competencies','Competencias esperadas *'],['tools','Herramientas y tecnologías'],['yearsExperience','Experiencia requerida'],['industryExperience','Industrias relevantes'],['languages','Idiomas'],['certifications','Estudios y certificaciones']]},
@@ -42,6 +43,21 @@ export default function Portal(){
    if(!result.ok)throw Error(body.code??'UNAVAILABLE');
    await refresh();setSuccess(successMessage);return true;
   }catch(e){setError('No se pudo guardar el cambio: '+(e instanceof Error?e.message:'UNAVAILABLE')+'. No se realizó ningún cobro.');return false;}
+  finally{setBusy(false);}
+ }
+ async function openTestCheckout(requestId:string){
+  if(busy)return;setBusy(true);setError('');setSuccess('');
+  try{
+   const result=await fetch('/api/talent/on-demand/payments/checkout',{method:'POST',
+    credentials:'same-origin',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({requestId})});
+   const json=await result.json();
+   if(!result.ok)throw Error(json.code??'TEST_CHECKOUT_UNAVAILABLE');
+   const target=new URL(String(json.url));
+   if(json.mode!=='test'||target.protocol!=='https:'||target.hostname!=='checkout.stripe.com')
+    throw Error('UNTRUSTED_PAYMENT_URL');
+   window.location.assign(target.href);
+  }catch(e){setError('No se pudo abrir Stripe Test: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
   finally{setBusy(false);}
  }
  async function register(event:FormEvent<HTMLFormElement>){
@@ -133,6 +149,15 @@ export default function Portal(){
          <button className={styles.primary} disabled={busy}>Aceptar cotización y activar servicio</button>
         </form>}
        </div>}
+       {data.testPaymentEnabled&&(['payment_pending','hired'].includes(item.status))&&
+        <div className={styles.profile}>
+         <strong>Stripe Test · Servicio por uso / contratación</strong>
+         <p className={styles.muted}>Solo transacciones de prueba. Ningún pago real ni CFDI se emite desde esta opción.</p>
+         {data.payments.find(p=>p.request_id===item.id)?.status==='paid'?
+          <p>Pago de prueba verificado. La conciliación fiscal y comercial requiere revisión.</p>:
+          <button type="button" className={styles.secondary} disabled={busy}
+           onClick={()=>void openTestCheckout(item.id)}>Revisar y pagar en Stripe Test</button>}
+        </div>}
        {profiles.length>0&&<div className={styles.section}><h3>Perfiles autorizados ({profiles.length})</h3>
         {profiles.map(p=><div className={styles.profile} key={p.id}>
          <div className={styles.meta}><strong>{p.display_code}</strong><span className={styles.tag}>{p.match_score===null?'Evaluación pendiente':p.match_score+'% de ajuste ponderado'}</span></div>
