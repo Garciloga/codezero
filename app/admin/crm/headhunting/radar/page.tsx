@@ -30,7 +30,8 @@ export default async function HarkatDemandRadar(){
  const consented=pool.filter(p=>candidateShareEligible(p as Candidate));
  const skills=new Map<string,number>();
  for(const p of consented){
-  for(const skill of new Set((p.skills??[]).map(uniqueSkill).filter(Boolean))){
+  const declaredSkills:string[]=Array.isArray(p.skills)?p.skills.filter((v:unknown):v is string=>typeof v==='string'):[];
+  for(const skill of new Set(declaredSkills.map(uniqueSkill).filter(Boolean))){
    skills.set(skill,(skills.get(skill)??0)+1);
   }
  }
