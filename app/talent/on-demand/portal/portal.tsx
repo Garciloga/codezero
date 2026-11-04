@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import styles from './portal.module.css';
+import publishedPositions from '../../../../lib/position-curricula/published.json';
 
 type Account={id:string;company_name:string;contact_name:string;contact_email:string};
 type TalentRequest={id:string;position_title:string;service:'headhunting_success'|'talent_per_use';status:string;confidentiality:string;openings:number;submitted_at:string;target_at:string|null;brief:Record<string,string>};
@@ -114,7 +115,9 @@ export default function Portal(){
         <option value="headhunting_success">HeadHunting On Demand · honorarios al contratar</option>
         <option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>
        </select></label>
-       <label>Nombre de la vacante *<input name="positionTitle" maxLength={160} minLength={3} required placeholder="Ej. Especialista de Customer Success"/></label>
+       <label>Posición del catálogo Garciloga *<select name="positionTitle" required>
+        {publishedPositions.map(p=><option key={p.key} value={p.title}>{p.title}</option>)}
+       </select></label>
        <label>Expediente de contratación<select name="openings" defaultValue="1"><option value="1">1 vacante</option></select></label>
        <p className={styles.muted}>Puedes abrir hasta dos vacantes independientes en esta cuenta. Cada contratación genera su propio compromiso y honorarios.</p>
        <label>Confidencialidad<select name="confidentiality" defaultValue="confidential"><option value="public">Se puede identificar la empresa</option><option value="confidential">Confidencial</option><option value="strict">Estrictamente reservada</option></select></label>
