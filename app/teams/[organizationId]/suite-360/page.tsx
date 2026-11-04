@@ -93,6 +93,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
         succession:['owner','admin'].includes(session.own.role),
         talent:['owner','admin'].includes(session.own.role)&&process.env.TALENT_ENABLED==='1',
         business:['owner','admin'].includes(session.own.role),
+        performance:process.env.GARCILOGA_PERFORMANCE_REVIEWS==='1',
       }}
     />:<section className="card" role="status">
       <h1>Suite empresarial 360</h1>
