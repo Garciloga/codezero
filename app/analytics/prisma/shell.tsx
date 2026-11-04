@@ -15,7 +15,7 @@ export default function PrismaAnalyticsShell({title, subtitle, orgs, org, level,
       {current?.team && <Link prefetch={false} className={styles.button} href={'/analytics/prisma/equipo' + q} aria-current={level === 'team' ? 'page' : undefined}>Mi equipo</Link>}
       {current?.admin && <Link prefetch={false} className={styles.button} href={'/analytics/prisma/empresa' + q} aria-current={level === 'organization' ? 'page' : undefined}>Empresa</Link>}
     </nav>
-    <form className={styles.filters} method="get" aria-label="Elegir organización">
+    <form className={styles.filters} action={level === 'team' ? '/analytics/prisma/equipo' : level === 'organization' ? '/analytics/prisma/empresa' : '/analytics/prisma'} method="get" aria-label="Elegir organización">
       <label>Contexto<select name="empresa" defaultValue={org ?? ''}>{level === 'individual' && <option value="">Personal</option>}{orgs.filter(o => level === 'individual' || (level === 'team' ? o.team : o.admin)).map(o => <option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
       <button className={styles.button} type="submit">Cambiar</button>
     </form>
