@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   ArrowRight, BadgeCheck, BookOpen, BriefcaseBusiness, Building2, ChartNoAxesCombined,
-  CheckCircle2, ClipboardList, Compass, GraduationCap, Layers3, Search,
+  CheckCircle2, ClipboardList, Compass, Layers3, Search,
   ShieldCheck, Sparkles, Target, UsersRound, Workflow,
 } from "lucide-react";
 import { SUITE_SOLUTIONS, TALENT_SERVICES } from "../../lib/public-suite";
