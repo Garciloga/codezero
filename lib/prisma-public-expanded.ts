@@ -5,9 +5,9 @@ export const PUBLIC_EXPANDED_SCENARIO:Scenario = {
   "version": 1,
   "start": "start",
   "initial": {
-    "trust": 50,
+    "trust": 43,
     "capacity": 65,
-    "risk": 20
+    "risk": 27
   },
   "nodes": [
     {
