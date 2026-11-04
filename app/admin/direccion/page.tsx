@@ -59,14 +59,14 @@ export default async function Direccion(){
       <div>
         <span className="pill">Solo propietario · Garciloga</span>
         <h1>Dirección general</h1>
-        <p className="muted">CRM y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
+        <p className="muted">Harkat y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
       </div>
       <Link className="btn secondary" href="/admin">Administración</Link>
     </div>
     {(!commercialReady||!financialReady||commercialPartial||financialPartial)&&<section className="card" role="status">
       <b>Calidad de información</b>
       <p className="muted">
-        {!commercialReady?'CRM no disponible o desactivado. ':''}
+        {!commercialReady?'Harkat no disponible o desactivado. ':''}
         {!financialReady?'Finanzas no disponible o desactivado. ':''}
         {commercialPartial?'Se alcanzó el límite de 1,000 oportunidades: indicadores comerciales parciales. ':''}
         {financialPartial?'Se alcanzó el límite de 1,000 movimientos: indicadores financieros parciales. ':''}
@@ -103,7 +103,7 @@ export default async function Direccion(){
           </div>)}
         </div>:<p role="status">Sin datos comerciales completos.</p>}
         <p className="muted">Cierres: {show(commercialReady,commercialPartial,String(commercial.won))} · Tasa de cierre: {commercialReady&&!commercialPartial&&commercial.winRate!==null?Math.round(commercial.winRate*100)+'%':'—'}</p>
-        {commercialOn&&<Link className="btn secondary" href="/admin/crm">Abrir CRM</Link>}
+        {commercialOn&&<Link className="btn secondary" href="/admin/crm">Abrir Harkat</Link>}
       </article>
       <article className="card">
         <h2>Control financiero</h2>
@@ -131,7 +131,7 @@ export default async function Direccion(){
           <td><Link href={'/admin/direccion/clientes/'+d.id}>{d.name}</Link></td><td>{d.next_step||'Definir siguiente paso'}</td>
           <td>{d.next_step_at?.slice(0,10)}</td>
         </tr>)}</tbody></table></div>}
-      {commercialReady&&!commercialPartial&&commercial.overdue.length>10&&<p className="muted">Mostrando los diez más antiguos. Abre el CRM para revisar todos.</p>}
+      {commercialReady&&!commercialPartial&&commercial.overdue.length>10&&<p className="muted">Mostrando los diez más antiguos. Abre Harkat para revisar todos.</p>}
     </section>
     <section className="card">
       <h2>Siguientes integraciones</h2>
