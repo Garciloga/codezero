@@ -50,6 +50,23 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
  const elapsed=timeRecorded(activities.data??[]);
  const official=rubric.find(x=>x.program===r.position_key);
  const rubricItems=official?.criteria.slice(0,8)??[];
+ const pendingBrief=[
+  latest?.budget_min_cents==null||latest?.budget_max_cents==null?'Definir rango de remuneración y moneda':null,
+  !latest?.decision_maker_role?'Confirmar responsable de decisión':null,
+  !latest?.interview_windows?'Acordar ventanas de entrevista':null,
+  !(latest?.must_have?.length)?'Distinguir requisitos imprescindibles':null,
+  !latest?.location_text?'Definir ubicación o modalidad':null
+ ].filter((x):x is string=>!!x);
+ const guidedQuestions=[
+  '¿Qué problema empresarial debe resolver la posición '+r.position_title+' en sus primeros 30, 60 y 90 días?',
+  '¿Cuáles son las capacidades indispensables y cuáles pueden desarrollarse durante onboarding?',
+  '¿Cuál es el rango salarial aprobado, modalidad de trabajo, zona y fecha límite de incorporación?',
+  '¿Quién tomará la decisión, con qué criterios y en cuántas rondas de entrevista?',
+  '¿Qué señales demostrarían un buen desempeño en un caso o roleplay, sin recurrir a datos sensibles?',
+  ...rubricItems.slice(0,3).map(c=>'¿Cómo verificará la empresa este criterio observable? '+c.observable),
+  '¿Qué disponibilidad tienen las personas entrevistadoras y cómo se resolverán conflictos de agenda?',
+  '¿Qué condiciones comerciales y de garantía deben quedar explícitas antes de iniciar la búsqueda?'
+ ];
  const reviewHistory=reviews.data??[];
  const scoreHistory=scorecards.data??[];
  const tooLarge=(sessions.data??[]).length===200||scoreHistory.length===400||reviewHistory.length===400||(activities.data??[]).length===1200;
@@ -75,6 +92,11 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
    <article><strong>{reviewCount}</strong><span>Controles 30/60/90 realizados</span></article>
   </div>
   <section className="crm-card hh15-panel"><h2>01 · Briefing empresarial inteligente</h2>
+   <details className="hh15-history"><summary>Guion consultivo basado en la posición · {guidedQuestions.length} preguntas</summary>
+    <p>Preguntas sugeridas, adaptadas al puesto y a los criterios observables del catálogo. Las respuestas las levanta y valida Garciloga; no hay generación automática de requisitos ni decisiones.</p>
+    <ol>{guidedQuestions.map((question,i)=><li key={i}>{question}</li>)}</ol>
+   </details>
+   {pendingBrief.length>0&&<p className="hh15-note"><strong>Aspectos por completar:</strong> {pendingBrief.join(' · ')}</p>}
    <p>Completa el levantamiento de la vacante con la empresa y guarda una nueva versión auditada. Las competencias del catálogo y el brief original siguen vigentes; ningún cambio crea candidatos ni acuerdos automáticamente.</p>
    {latest&&<details className="hh15-history"><summary>Ver último briefing · versión {latest.revision} · {fmt(latest.created_at)}</summary>
     <p>Presupuesto: {latest.budget_min_cents==null?'Sin mínimo':peso(Number(latest.budget_min_cents))} a {latest.budget_max_cents==null?'sin máximo':peso(Number(latest.budget_max_cents))} {latest.currency}</p>
@@ -88,9 +110,9 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
    {!closed&&<form className="hh15-form" action="/api/admin/crm/headhunting/operador" method="post">
     <input type="hidden" name="action" value="brief"/><input type="hidden" name="requestId" value={caseId}/>
     <div className="hh15-grid">
-     <label>Presupuesto mínimo (sin impuestos)<input name="budgetMin" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_min_cents)}/></label>
-     <label>Presupuesto máximo (sin impuestos)<input name="budgetMax" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_max_cents)}/></label>
-     <label>Moneda<select name="currency" defaultValue={latest?.currency??r.quoted_currency??'MXN'}>{currencies.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+     <label>Remuneración mínima presupuestada para el puesto<input name="budgetMin" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_min_cents)}/></label>
+     <label>Remuneración máxima presupuestada para el puesto<input name="budgetMax" type="number" min="0" step=".01" max="999999999" defaultValue={peso(latest?.budget_max_cents)}/></label>
+     <label>Moneda<select name="currency" defaultValue={latest?.currency??'MXN'}>{currencies.map(c=><option key={c} value={c}>{c}</option>)}</select></label>
      <label>Modalidad<select name="workMode" defaultValue={latest?.work_mode??'unspecified'}>{Object.entries(modes).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
      <label>Nivel<select name="seniority" defaultValue={latest?.seniority??'unspecified'}>{Object.entries(levels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
      <label>Urgencia<select name="urgency" defaultValue={latest?.urgency??'thirty_days'}>{Object.entries(urgency).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
@@ -102,7 +124,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
     <label>Ventanas de entrevista y disponibilidad (hora y zona)<textarea name="interviewWindows" rows={2} maxLength={1200} defaultValue={latest?.interview_windows??''} placeholder="Martes 10–13 h CDMX, jueves 16–18 h CDMX"/></label>
     <label>Levantamiento consultivo y preguntas aclaradas<textarea name="questionsAndNotes" minLength={20} maxLength={5000} rows={5} required defaultValue={latest?.questions_and_notes??''}
      placeholder="Objetivos del puesto, resultados de 90 días, condiciones, criterios no negociables, metodología de entrevistas y riesgos"/></label>
-    <p className="hh15-note">Guardado por versión; no sobrescribe el briefing previo. Datos de compensación solo para el propietario.</p>
+    <p className="hh15-note">El rango anterior corresponde al presupuesto de remuneración del puesto, no a los honorarios comerciales de Garciloga. Guardado por versión; no sobrescribe el briefing previo. Datos de compensación solo para el propietario.</p>
     <button type="submit">Guardar nueva versión del briefing</button>
    </form>}
   </section>
