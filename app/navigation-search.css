@@ -67,11 +67,11 @@ html[data-design="vivo"] .gx-search-trigger:focus-visible{outline:3px solid var(
 /* Unified with F6 single-row header (PR #191): one search instance for all viewports. */
 html[data-design="vivo"] .vivo-search-slot{min-width:0;width:100%;margin-block:4px 8px}
 html[data-design="vivo"] .vivo-search-slot .gx-search-trigger{
-  width:100%;justify-content:flex-start;background:color-mix(in srgb,#fff 7%,transparent);
-  border-color:color-mix(in srgb,#fff 16%,transparent);
+  width:100%;justify-content:flex-start;background:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 7%,transparent);
+  border-color:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 16%,transparent);
   color:var(--vivo-sidebar-text,#fff);border-radius:12px;
 }
-html[data-design="vivo"] .vivo-search-slot .gx-search-trigger kbd{margin-left:auto;background:color-mix(in srgb,#fff 11%,transparent);color:var(--vivo-sidebar-muted,#fff)}
+html[data-design="vivo"] .vivo-search-slot .gx-search-trigger kbd{margin-left:auto;background:color-mix(in srgb,var(--vivo-sidebar-text,#fff) 11%,transparent);color:var(--vivo-sidebar-muted,#fff)}
 @media(max-width:900px){
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar{grid-template-columns:minmax(0,1fr) 44px 44px auto;column-gap:5px;}
   html[data-design="vivo"] .vivo-shell > .vivo-sidebar > .vivo-logo{grid-column:1;max-width:min(34vw,145px)}
