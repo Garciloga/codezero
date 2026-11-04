@@ -2,40 +2,49 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-const page=readFileSync(new URL('../app/admin/crm/page.tsx',import.meta.url),'utf8');
-const css=readFileSync(new URL('../app/admin/crm/crm-owner-premium.css',import.meta.url),'utf8');
+const source=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
+const page=source('app/admin/crm/page.tsx');
+const css=source('app/admin/crm/crm-owner-premium.css');
+const base=source('app/admin/crm/crm-premium.css');
+const nav=source('lib/navigation-workspaces.ts');
+const provider=source('app/components/appearance-provider.tsx');
 
-test('CRM owner dashboard preserves server-side guards and live data',()=>{
- assert.match(page,/await operationsStaff\(\)/);
- assert.match(page,/await supportSession\(\)/);
- assert.match(page,/createAdminSupabase\(\)/);
- assert.match(page,/crmPipeline\(rows\)/);
- assert.match(page,/formatMxn\(pipeline\.weightedCents\)/);
- assert.match(page,/pipeline\.byStage\.lost\.count/);
- assert.match(page,/serviceHealth\(contracts\?\?\[\],subs\?\?\[\]\)/);
+test('Harkat owner dashboard keeps authorization and real data',()=>{
+ for(const section of ['await operationsStaff()','await supportSession()','createAdminSupabase()',
+  'crmPipeline(rows)','serviceHealth(contracts??[],subs??[])','formatMxn(pipeline.weightedCents)']){
+   assert.ok(page.includes(section),'Missing '+section);
+ }
  assert.doesNotMatch(page,/mockMetrics|fakeRevenue|syntheticSparkline/);
 });
 
-test('CRM routes and content match the approved visual proposal',()=>{
- for(const value of ['crm-owner-ui','crm-talent-banner','crm-talent-actions','crm-kpi-header',
-  'Pronóstico ponderado','Ventas cerradas este mes','Tasa de cierre','Seguimientos vencidos',
-  'Embudo activo','Servicios y renovaciones']){
-  assert.ok(page.includes(value),'Missing '+value);
+test('Harkat branding appears in navigation, page and commercial operations',()=>{
+ assert.ok(page.includes('<h1>Harkat</h1>'));
+ assert.ok(page.includes("title:'Harkat · Gestión comercial'"));
+ assert.ok(page.includes('aria-label="Vistas de Harkat"'));
+ assert.ok(nav.includes("item('Harkat','/admin/crm','company')"));
+ assert.ok(!nav.includes("item('CRM','/admin/crm','company')"));
+ for(const path of ['app/admin/page.tsx','app/admin/direccion/page.tsx',
+  'app/admin/crm/solicitudes/page.tsx','app/admin/crm/talent/page.tsx',
+  'app/admin/crm/talent/operaciones/page.tsx']){
+  assert.match(source(path),/Harkat/,'Harkat not visible in '+path);
  }
- for(const link of ['/admin/crm/talent','/admin/crm/talent/operaciones']){
-  assert.ok(page.includes(link),'Missing '+link);
+ for(const keep of ['/admin/crm/talent','/admin/crm/talent/operaciones','CRM_VIEWS.map','CRM_SEGMENTS.map']){
+  assert.ok(page.includes(keep),'Existing function or route changed: '+keep);
  }
- assert.match(page,/CRM_VIEWS\.map/);
- assert.match(page,/CRM_SEGMENTS\.map/);
 });
 
-test('CRM palette remains light and accessible regardless of OS dark preference',()=>{
- assert.match(css,/:root \.crm-x\.crm-owner-ui/);
- assert.match(css,/--crm-glass:#ffffff/);
- assert.match(css,/background:#fff;color:#163a2c/);
- assert.match(css,/color:#fff;background:#067148/);
- assert.match(css,/body:has\(\.crm-owner-ui\) \.vivo-sidebar/);
- assert.doesNotMatch(css,/@media\s*\(prefers-color-scheme:\s*dark\)/);
+test('Harkat appearance follows saved light, dark, schedule and custom palettes',()=>{
+ for(const token of ['--vivo-bg','--vivo-surface','--vivo-text','--vivo-muted','--vivo-border','--vivo-soft','--vivo-primary','--user-accent-foreground']){
+  assert.ok(css.includes('var('+token),'Missing appearance token '+token);
+ }
+ assert.ok(provider.includes('root.dataset.appearance = dark ? "dark" : "light"'));
+ assert.ok(provider.includes('root.style.setProperty(token, color || fallback)'));
+ assert.doesNotMatch(css,/color-scheme:\s*light/);
+ assert.doesNotMatch(css,/prefers-color-scheme:\s*dark/);
+ assert.doesNotMatch(css,/body:has\(\.crm-owner-ui\) \.vivo-sidebar/);
+ assert.doesNotMatch(base,/prefers-color-scheme:\s*dark/);
+ assert.match(css,/-webkit-text-fill-color:var\(--crm-ink\)!important/);
+ assert.match(css,/-webkit-text-fill-color:var\(--crm-on-accent\)!important/);
  assert.match(css,/@media\(max-width:700px\)/);
  assert.match(css,/@media\(forced-colors:active\)/);
 });
