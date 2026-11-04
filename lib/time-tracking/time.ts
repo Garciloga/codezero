@@ -57,3 +57,10 @@ export function roundInstant(ms: number, rule: RoundingRule, role: "start" | "en
 export const toMs = (iso: string) => { const v = Date.parse(iso); if (!Number.isFinite(v)) throw new Error(`INVALID_TIMESTAMP:${iso}`); return v; };
 export const toIso = (ms: number) => new Date(ms).toISOString();
 export const minutesBetween = (a: number, b: number) => Math.max(0, Math.round((b - a) / MINUTE));
+
+/** Fecha y hora local (YYYY-MM-DD, HH:MM) en una zona IANA → instante UTC ISO. Resuelve el desfase real de esa fecha. */
+export function localToUtc(date: string, hhmm: string, tz: string): string {
+  const guess = Date.parse(`${date}T${hhmm}:00Z`);
+  const off = (ms: number) => localParts(ms, tz).offsetMinutes * MINUTE;
+  return toIso(guess - off(guess - off(guess)));
+}

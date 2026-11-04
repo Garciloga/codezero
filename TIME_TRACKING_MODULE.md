@@ -13,6 +13,7 @@ Módulo comercial `time_tracking` de Garciloga Company. Esquema, motor de cálcu
 
 - **`/asistencia`** (empleado): checada con cronómetro, estado y alertas preventivas; entrada, comida, descanso pagado y salida con atestación (descansos, incidente, tiempo sin registrar). Envía GPS si el navegador lo permite. Sin conexión guarda las marcas en el dispositivo y las sincroniza como lote offline al reconectar. Además: últimos 14 días con cubetas, avisos, solicitud de corrección y firma/disputa del periodo.
 - **`/asistencia/equipo`** (supervisor+): quién está en turno, turnos por cubrir, anomalías con resolución individual o en lote (no puede resolver las propias), correcciones pendientes, tabla del periodo con aprobación por empleado y, para administradores, tickets de RR. HH., alta de periodos y cierre con descarga de CSV.
+- **`/asistencia/configuracion`** (administrador; supervisores solo turnos): ajustes de empresa (zona horaria, moneda, inicio de semana, frecuencia de nómina, umbral de cobertura), sucursales, proyectos, alta de empleados vinculando su cuenta (o solo kiosco), geocercas circulares con Wi-Fi/IP, calendarios de festivos con carga automática de los obligatorios LFT art. 74, editor de políticas (preset legal + formulario de las reglas más usadas + JSON avanzado, validado completo antes de guardar y versionado), asignación por empresa/sucursal/empleado y programación de turnos con repetición, días de la semana, turnos nocturnos y puestos críticos.
 - Menú: "Mi asistencia" (personal) y "Asistencia del equipo" (equipo) solo aparecen con el derecho `time_tracking` en la empresa seleccionada. Textos solo en español por ahora.
 
 ## Archivos
@@ -85,7 +86,7 @@ Cubetas: `REGULAR, OVERTIME_150/200/300, NIGHT_DIFFERENTIAL, SUNDAY_PREMIUM, HOL
 
 ## Limitaciones conocidas
 
-- GraphQL no incluido (solo REST). La interfaz no tiene traducciones (en/fr/pt-BR) ni pantallas de configuración de políticas, sucursales, geocercas y turnos: por ahora se cargan por SQL/Supabase.
+- GraphQL no incluido (solo REST). La interfaz no tiene traducciones (en/fr/pt-BR) ni pantallas para departamentos, sindicatos, centros de costo, tareas o geocercas poligonales (se cargan por SQL); la asignación de políticas por departamento/sindicato tampoco está en la pantalla.
 - `deviceSignatureHash` se compara contra el SHA-256 del payload canónico: es **integridad**, no autenticidad. Para autenticidad hace falta una llave por dispositivo (p. ej. Play Integrity / App Attest).
 - La biometría (vida y coincidencia facial) la debe resolver un proveedor en el dispositivo o un servicio externo; el backend solo aplica el umbral y guarda la referencia.
 - El worker necesita un programador cada ~5 min (el cron de Vercel del proyecto es diario); no se agregó a `vercel.json`.
@@ -97,5 +98,5 @@ Cubetas: `REGULAR, OVERTIME_150/200/300, NIGHT_DIFFERENTIAL, SUNDAY_PREMIUM, HOL
 - `npm run test:time-tracking` — 17 pruebas del motor, captura, proactivos y exportación.
 - `npm run test:time-tracking:db` — migración real sobre PGlite: activación por contrato, RLS por empresa y empleado, append-only, unicidad de sesión abierta, traslape de turnos, FK compuestas, versionado de políticas, cierre/exportación y revocación del derecho.
 - `npm run typecheck` y `next build` (compila `/asistencia`, `/asistencia/equipo` y las rutas `/api/v1`).
-- Pruebas de navegación (`tests/time-tracking-navigation.test.mjs`) y las suites de menú existentes.
+- Pruebas del editor de políticas, festivos LFT y conversión de hora local (`tests/time-tracking-config.test.mjs`) y de navegación (`tests/time-tracking-navigation.test.mjs`) y las suites de menú existentes.
 - **No ejecutado**: rutas y páginas contra Supabase real, revisión visual en navegador/Android, E2E y aplicación de la migración en producción.
