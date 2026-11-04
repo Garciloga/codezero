@@ -71,7 +71,8 @@ test('el plazo de 30 días empieza tras aceptación y al inicio operativo, no an
  assert.match(owner,/details\.started_at=startedAt\.toISOString\(\)/);
  assert.match(owner,/details\.deadline_at=prior\.modality==='headhunting'/);
  assert.match(sql,/deadline_at=started_at\+interval '30 days'/);
- assert.match(sql,/modality='talent_on_demand' or deadline_at=started_at/);
+ assert.match(sql,/modality='headhunting' and deadline_at is not null/);
+ assert.match(sql,/modality='talent_on_demand' and deadline_at is null/);
 });
 
 test('solamente el propietario cotiza y nadie cobra antes de la contratación',async()=>{
