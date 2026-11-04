@@ -73,7 +73,8 @@ function LoginForm() {
         const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
         if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
-        if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
+        if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
+        else if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
         else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
         else if(/^\/talento\/invitacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
@@ -98,7 +99,8 @@ function LoginForm() {
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
       try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}
-      router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
+      if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
+      else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
     } catch {
       setMsg("No pudimos conectar. Intenta de nuevo en unos momentos.");
     } finally { setBusy(false); }
