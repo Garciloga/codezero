@@ -22,11 +22,11 @@ begin
   from public.talent_network_candidates where id=permit.candidate_id for share;
  if not found or profile.status='suppressed' or
     not exists (
-      select 1 from jsonb_array_elements(coalesce(profile.consents,'[]'::jsonb)) as consent
-      where consent->>'purpose'='talent_pool'
-        and consent->>'withdrawn_at' is null
-        and (consent->>'granted_at')::timestamptz<=now()
-        and (consent->>'expires_at')::timestamptz>now()
+      select 1 from jsonb_array_elements(coalesce(profile.consents,'[]'::jsonb)) as c(item)
+      where item->>'purpose'='talent_pool'
+        and item->>'withdrawn_at' is null
+        and (item->>'granted_at')::timestamptz<=now()
+        and (item->>'expires_at')::timestamptz>now()
     ) then
   raise exception 'TALENT_ASSESSMENT_POOL_CONSENT_REQUIRED' using errcode='23514';
  end if;
