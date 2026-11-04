@@ -115,3 +115,12 @@ test('company executive report is tenant-scoped, private to owner and never publ
  assert.match(css,/@media\(max-width:500px\)/);
  assert.match(page,/robots:\{index:false,follow:false\}/);
 });
+
+test('database enforces assessment recommendation pairing within the same employer case',()=>{
+ const guard=read('supabase/manual/20261103_talent_assessment_request_link_integrity.sql');
+ assert.ok(guard.includes('create unique index if not exists talent_employer_candidate_links_request_id_id_idx'));
+ assert.ok(guard.includes('foreign key (request_id,link_id)'));
+ assert.ok(guard.includes('references public.talent_employer_candidate_links(request_id,id)'));
+ assert.ok(guard.includes('talent_assessment_recommendations_link_request_fkey'));
+ assert.doesNotMatch(guard,/grant (?:insert|select|update) on public\.talent_employer_assessment_recommendations to authenticated/);
+});
