@@ -6,6 +6,7 @@ import {loadEnterpriseEvidenceTimeline} from '../../../../lib/enterprise-evidenc
 import {workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
 import EnterpriseSuite360,{type EnterpriseSuiteSection} from '../../../components/enterprise/enterprise-suite-360';
+import {isUuid} from '../../../../lib/workspace-sandbox';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
@@ -14,10 +15,10 @@ const LEADERS=['owner','admin','manager','supervisor'];
 /** Production only. All data originate from the already-scoped organization command. */
 export default async function EnterpriseSuitePage({params,searchParams}:{
   params:Promise<{organizationId:string}>;
-  searchParams:Promise<{vista?:string}>;
+  searchParams:Promise<{vista?:string;integrante?:string;intento?:string}>;
 }){
   const {organizationId:org}=await params;
-  const {vista}=await searchParams;
+  const {vista,integrante,intento}=await searchParams;
   const authorizedViews:EnterpriseSuiteSection[]=['resumen','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
   const initialSection=authorizedViews.includes(vista as EnterpriseSuiteSection)?vista as EnterpriseSuiteSection:'resumen';
   if(!workspaceEnabled())notFound();
@@ -33,9 +34,29 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
     import('../../../../lib/prisma-evolution/narrative/team-sharing-server').then(mod=>mod.individualTeamMapEnabled()),
     import('../../../../lib/growth-suite/advanced-feature').then(mod=>mod.growthAdvancedEnabled()),
   ]);
+  const consented=prisma&&sharing;
+  let sharedDecision:import('../../../../lib/enterprise-shared-decision').EnterpriseSharedDecision|null=null;
+  if((integrante!==undefined||intento!==undefined)&&initialSection==='decisiones'){
+    const ATTEMPT=/^[A-Za-z0-9_-]{1,100}$/;
+    if(!consented||!isUuid(integrante)||
+      (intento!==undefined&&(typeof intento!=='string'||!ATTEMPT.test(intento)||['constructor','prototype','__proto__'].includes(intento))))notFound();
+    const member=command?.people.find(p=>p.id===integrante&&typeof p.href==='string'&&p.href.includes('/person/'));
+    if(!member)notFound();
+    try{
+      // Lazy-load the narrative source only for a consented, authorized attempt.
+      // Keep long PRISMA text out of the general teams localization bundle.
+      const {sharedSeasonList,readSharedSeasonMap}=await import('../../../../lib/prisma-evolution/narrative/team-sharing-server');
+      const attempts=await sharedSeasonList(org,member.id);
+      const selected=typeof intento==='string'?intento:attempts[0]?.id??null;
+      if(selected&&!attempts.some(a=>a.id===selected))notFound();
+      const snapshot=selected?await readSharedSeasonMap(org,member.id,selected):null;
+      sharedDecision={memberId:member.id,memberName:member.name,attempts,selectedAttempt:selected,snapshot};
+    }catch(error){if(error instanceof Error&&error.message==='NOT_FOUND')notFound();throw error;}
+  }
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
     {command?<EnterpriseSuite360
       initialSection={initialSection}
+      sharedDecision={sharedDecision}
       data={command}
       currentMonth={currentMonth}
       evidenceTimeline={evidenceTimeline!}
