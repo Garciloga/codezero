@@ -133,8 +133,14 @@ export default function Portal(){
        </div>}
        {profiles.length>0&&<div className={styles.section}><h3>Perfiles autorizados ({profiles.length})</h3>
         {profiles.map(p=><div className={styles.profile} key={p.id}>
-         <div className={styles.meta}><strong>{p.display_code}</strong><span className={styles.tag}>{p.match_score===null?'Evaluación pendiente':p.match_score+'% de ajuste estimado'}</span></div>
+         <div className={styles.meta}><strong>{p.display_code}</strong><span className={styles.tag}>{p.match_score===null?'Evaluación pendiente':p.match_score+'% de ajuste ponderado'}</span></div>
          <p>{p.professional_summary}</p>
+         {Array.isArray(p.competency_summary?.items)&&<details className={styles.details}>
+          <summary>Ver mapa de competencias y evidencias</summary>
+          <ul>{p.competency_summary.items.map((r:{name:string;weight:number;score:number;evidence:string},i:number)=><li key={i}>
+           <strong>{r.name}:</strong> {r.score}/100 · Peso {r.weight}% — {r.evidence}
+          </li>)}</ul>
+         </details>}
          <form className={styles.fields} onSubmit={event=>{void feedback(event,item.id,p.id);}}>
           <label>Acción solicitada<select name="decision"><option value="interview">Solicitar entrevista</option><option value="advance">Continuar evaluación</option><option value="decline">Descartar con motivo</option></select></label>
           <label>Observaciones<textarea name="note" maxLength={2000} rows={2}/></label>
