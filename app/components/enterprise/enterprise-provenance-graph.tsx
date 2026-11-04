@@ -87,6 +87,8 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
     if(id)query.set('intento',id);
     return '/teams/'+org+'/suite-360/atlas?'+query.toString();
   };
+  const recentOperations=useMemo(()=>atlas.nodes.filter(n=>n.kind==='operation')
+    .sort((a,b)=>(b.date??'').localeCompare(a.date??'')).slice(0,12),[atlas.nodes]);
   const counts={
     plan:atlas.nodes.filter(n=>n.kind==='plan').length,
     skill:atlas.nodes.filter(n=>n.kind==='skill').length,
@@ -134,6 +136,21 @@ export default function EnterpriseProvenanceGraph({organizationId,member,atlas,a
         </div>
         :<p role="status" className={styles.empty}>No hay intentos disponibles en esta vista. El árbol académico sigue siendo consultable por separado.</p>}
     </section>
+    {atlas.operational&&<section className={styles.operationTrail} aria-label="Hitos operativos verificados">
+      <div><h2>Hitos operativos visibles</h2>
+        <p>Ordenados por fecha del registro. Selecciona uno para inspeccionar su procedencia en la red.</p>
+      </div>
+      {recentOperations.length?
+        <div className={styles.operationTrailList}>{recentOperations.map(node=>
+          <button type="button" key={node.id} onClick={()=>{setFilter('all');setSelectedId(node.id);}}
+            aria-pressed={currentId===node.id}>
+            <time>{node.date?.slice(0,10)??'Sin fecha'}</time>
+            <strong>{node.title}</strong>
+            <small>{SOURCE_LABELS[node.source]}</small>
+            <ArrowRight size={14}/>
+          </button>)}</div>
+        :<p role="status" className={styles.empty}>No hay eventos operativos disponibles para esta persona y estos permisos. Las fuentes no disponibles se señalan arriba.</p>}
+    </section>}
     <section className={styles.diagram} aria-label="Red de procedencia">
       <div className={styles.diagramHead}><div><h2>Red trazable</h2>
         <p>{nodes.length} elementos visibles · {edges.length} vínculos documentados. Las flechas no atribuyen causalidad fuera de PRISMA.</p></div>
