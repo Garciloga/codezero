@@ -89,3 +89,27 @@ test('solamente el propietario cotiza y nadie cobra antes de la contratación',a
  assert.match(landing,/Talent Empresarial/);
  assert.doesNotMatch(owner,/stripe\.invoices|stripe\.checkout|paymentIntents/i);
 });
+
+test('entrevistas privadas: acceso por empresa, plataformas seguras y sin agendar citas falsas',async()=>{
+ const [api,sql,client,owner]=await Promise.all([
+  read('app/api/talent/on-demand/interviews/route.ts'),
+  read('supabase/manual/20261104_talent_on_demand_v1.sql'),
+  read('app/talent/on-demand/workspace.tsx'),
+  read('app/admin/crm/talent/on-demand/page.tsx')
+ ]);
+ assert.match(api,/email_confirmed_at/);
+ assert.match(api,/isTrustedBrowserRequest\(req\)/);
+ assert.match(api,/consumeRateLimit/);
+ assert.match(api,/\.eq\('account_id',ctx\.account\.id\)/);
+ assert.match(api,/\.eq\('requested_by',ctx\.user\.id\)/);
+ assert.match(api,/\.in\('status',\['approved','in_progress','shortlist_ready'\]\)/);
+ assert.match(api,/meet\.google\.com/);
+ assert.match(api,/teams\.microsoft\.com/);
+ assert.match(api,/zoom\.us/);
+ assert.match(sql,/talent_od_interview_preferences/);
+ assert.match(sql,/alter table public\.talent_od_interview_preferences enable row level security/);
+ assert.match(sql,/revoke all on public\.talent_od_interview_preferences from public,anon,authenticated/);
+ assert.match(client,/Guardar preferencias de entrevista/);
+ assert.match(owner,/byInterview\.get\(r\.id\)/);
+ assert.doesNotMatch(api,/stripe\.invoices|candidate_email|openCandidateDirectory/i);
+});
