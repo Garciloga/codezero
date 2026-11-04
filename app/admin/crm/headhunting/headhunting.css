@@ -55,3 +55,6 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-company-head h2{ma
  .harkat-headhunter .hh-filter button{flex:1 1 90px}
 }
 @media(forced-colors:active){.harkat-headhunter .hh-light,.harkat-headhunter .hh-kpis article{border-color:CanvasText;background:Canvas;color:CanvasText}}
+
+.harkat-headhunter .hh-company-report-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--vivo-border);border-radius:10px;background:var(--vivo-surface);color:var(--vivo-text);text-decoration:none;font-size:.87rem;font-weight:800;margin-top:8px}
+.harkat-headhunter .hh-company-report-link:hover{border-color:var(--vivo-primary);background:var(--vivo-soft)}
