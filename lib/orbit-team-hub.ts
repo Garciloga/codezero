@@ -1,9 +1,9 @@
 /** Presentation of existing organization permissions. Destination loaders reauthorize. */
 export function teamHubLinks(org:string,role:string){
  const base='/teams/'+encodeURIComponent(org);
- const links=[{title:'Mi aprendizaje',items:[['Mi progreso personal','/inicio?vista=alumno'],['Mis tareas',base+'/tasks']]}];
+ const links=[{title:'Mi aprendizaje',items:[['Mi trayectoria 360',base+'/mi-trayectoria'],['Mi progreso personal','/inicio?vista=alumno'],['Mis tareas',base+'/tasks']]}];
  if(['owner','admin','manager','supervisor'].includes(role))links.push({title:'Gestión de mi alcance',items:[
-  ['Personas autorizadas',base+'/people'],['Progreso del equipo',base+'/progress'],['Organigrama',base+'/organization'],
+  ['Suite empresarial 360 · datos reales',base+'/suite-360'],['Red de equipos y competencias',base+'/suite-360'],['Personas autorizadas',base+'/people'],['Progreso del equipo',base+'/progress'],['Organigrama',base+'/organization'],
   ['Competencias del equipo',base+'/skills'],['Asignar aprendizaje',base+'/assign'],['Reporte mensual',base+'/monthly'],
  ]});
  if(['owner','admin'].includes(role))links.push({title:'Administración empresarial',items:[
