@@ -107,7 +107,7 @@ export default function AdminTalentOnDemand(){
     const currentQuote=data.quotes.find(q=>q.request_id===item.id);
     const candidates=data.profiles.filter(p=>p.request_id===item.id&&!p.withdrawn_at);
     const placement=data.placements.find(p=>p.request_id===item.id);
-    const scheduled=data.interviews.filter(e=>e.request_id===item.id);
+    const scheduled=data.interviews.filter(e=>e.request_id===item.id&&e.status==='scheduled');
     const privateInvites=network.invitations.filter(i=>i.request_id===item.id);
     const acceptedInvites=privateInvites.filter(i=>i.status==='accepted'&&i.consent_expires_at&&
       Date.parse(i.consent_expires_at)>Date.now());
