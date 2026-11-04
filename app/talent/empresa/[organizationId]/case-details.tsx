@@ -91,8 +91,13 @@ export default function TalentCaseDetails({organizationId,requestId,shortlist}:{
       {x.status==='presented'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
        <button className="btn" type="button" disabled={busy} onClick={()=>void post({action:'authorize_offer',offerId:x.id,confirmed:true})}>
         Autorizar expresamente la oferta</button>
-       <button className="btn secondary" type="button" disabled={busy} onClick={()=>void post({action:'decline_offer',offerId:x.id,confirmed:true})}>
-        Rechazar propuesta</button>
+       <form style={{display:'grid',gap:8,minWidth:'min(100%,240px)'}} onSubmit={(event:FormEvent<HTMLFormElement>)=>{
+        event.preventDefault();const form=new FormData(event.currentTarget);
+        void post({action:'decline_offer',offerId:x.id,confirmed:true,reason:String(form.get('reason')??'').trim()});
+       }}>
+        <label>Motivo de rechazo o punto a renegociar<textarea name="reason" required minLength={8} maxLength={2000} rows={2}/></label>
+        <button className="btn secondary" disabled={busy} type="submit">Rechazar con motivo</button>
+       </form>
       </div>}
       {x.status==='authorized'&&<p>Autorización recibida. Garciloga confirmará personalmente la contratación cuando se cierre el acuerdo.</p>}
      </article>)}

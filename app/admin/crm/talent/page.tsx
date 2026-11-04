@@ -36,10 +36,10 @@ async function changeStatus(form:FormData){
  if(status==='shortlist_ready'){
   const published=await admin.from('talent_employer_candidate_links').select('id,candidate_id')
    .eq('request_id',id).eq('consent_status','accepted').not('published_at','is',null).limit(100);
-  if(published.error||!published.data?.length)redirect('/admin/crm/talent?result=invalid');
+  if(published.error||!published.data||published.data.length<2||published.data.length>5)redirect('/admin/crm/talent?result=invalid');
   const ids=published.data.map(x=>x.candidate_id);
   const candidates=await admin.from('talent_network_candidates').select('id,status,consents').in('id',ids);
-  if(candidates.error||!candidates.data?.some(x=>candidateShareEligible(x as Candidate)))redirect('/admin/crm/talent?result=invalid');
+  if(candidates.error||candidates.data?.filter(x=>candidateShareEligible(x as Candidate)).length!==published.data.length)redirect('/admin/crm/talent?result=invalid');
  }
  const changed=await admin.from('talent_employer_requests').update({
   status,quote_terms:status==='quoted'?quote:prior.data.quote_terms,
@@ -110,6 +110,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
 
       {['in_progress','shortlist_ready'].includes(r.status)&&<section style={{display:'grid',gap:12,marginTop:12}}>
         <h3>Mi búsqueda privada y shortlist</h3>
+        <p><strong>{caseLinks.filter(l=>l.consent_status==='accepted'&&!!l.published_at&&candidateShareEligible(byCandidate.get(l.candidate_id))).length} de 5</strong> perfiles publicados. Debes presentar de 2 a 5 perfiles consentidos para marcar la shortlist como lista. Puedes publicarlos individualmente mientras preparas el grupo.</p>
         <p>Primero selecciona una persona de tu Talent Network autorizada para contacto. Garciloga envía personalmente su invitación. Solo después de su autorización explícita podrás compartir su perfil.</p>
         <form action="/api/admin/crm/talent/candidates" method="post" style={{display:'grid',gap:8,maxWidth:600}}>
          <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="action" value="invite"/>
@@ -129,7 +130,7 @@ export default async function TalentRequestsInCrm({searchParams}:{searchParams:P
           {link.consent_status==='accepted'&&<form method="post" action="/api/admin/crm/talent/candidates" style={{marginTop:8}}>
            <input type="hidden" name="requestId" value={r.id}/><input type="hidden" name="linkId" value={link.id}/>
            <input type="hidden" name="action" value={link.published_at?'unpublish':'publish'}/>
-           <button className="btn secondary" disabled={!link.published_at&&!eligible}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</button>
+           <button className="btn secondary" disabled={!link.published_at&&(!eligible||caseLinks.filter(l=>l.consent_status==='accepted'&&!!l.published_at).length>=5)}>{link.published_at?'Retirar de shortlist':'Presentar a esta empresa'}</button>
           </form>}
          {link.consent_status==='accepted'&&<section style={{display:'grid',gap:10,marginTop:14}}>
            <h4>Expediente de entrevistas, evaluación y roleplay</h4>

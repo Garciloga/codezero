@@ -53,6 +53,13 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
   db.from('talent_employer_assessment_recommendations').select('id,link_id,outcome,strengths,gaps,rationale,evidence_summary,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(1000)
  ]);
  if([links,evidence,sessions].some(x=>x.error))throw Error('TALENT_EVALUATION_UNAVAILABLE');
+ // Join only the sessions associated with this employer case; never search other clients' scorecards.
+ const currentSessionIds=[...new Set((sessions.data??[]).map(x=>x.id))];
+ const scorecards=await db.from('talent_employer_session_scorecards')
+  .select('id,session_id,version,criteria,synthesis,limitations,created_at')
+  .in('session_id',currentSessionIds.length?currentSessionIds:['00000000-0000-4000-8000-000000000000'])
+  .order('created_at',{ascending:false}).limit(1000);
+ if(scorecards.error)throw Error('TALENT_EVALUATION_UNAVAILABLE');
  // Fetch only people attached to this case, never the whole Talent Network.
  const candidateIds=[...new Set((links.data??[]).map(link=>link.candidate_id))];
  const people=await db.from('talent_network_candidates')
@@ -68,7 +75,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  const peopleMap=new Map((people.data??[]).map(x=>[x.id,x as Candidate]));
  const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
  const limited=linksData.length===500||evidenceData.length===1000||sessionsData.length===1000||
-  (recommendations.data??[]).length===1000;
+  (recommendations.data??[]).length===1000||(scorecards.data??[]).length===1000;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
   <header className="hh-hero"><div><span className="crm-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</span><h1>{selected.position_title}</h1>
    <p>{companyNames.get(selected.organization_id)??'Cliente empresarial'} · Evaluaciones vinculadas al catálogo y criterios concretos del encargo. Todas las recomendaciones son privadas y quedan pendientes de decisión humana.</p></div>
@@ -95,7 +102,12 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
    const compared=compareCompetencies(catalogCompetencies,companyCompetencies,skills);
    const matched=compared.filter(x=>x.declared),pending=compared.filter(x=>!x.declared);
    const ev=evidenceData.filter(e=>e.link_id===l.id);
-   const finished=sessionsData.filter(s=>s.link_id===l.id&&s.status==='completed');
+   const relatedSessions=sessionsData.filter(s=>s.link_id===l.id);
+   const finished=relatedSessions.filter(s=>s.status==='completed');
+   const graded=relatedSessions.flatMap(session=>{
+    const record=(scorecards.data??[]).find(x=>x.session_id===session.id);
+    return record?[{session,record}]:[];
+   });
    const history=(recommendations.data??[]).filter(r=>r.link_id===l.id);
    return <article className="crm-card hh-eval-candidate" key={l.id}>
     <header><div><span className="crm-eyebrow">EXPEDIENTE PRIVADO</span><h2 translate="no">{allowed?person?.display_name:'Persona sin consentimiento vigente para este expediente'}</h2>
@@ -106,6 +118,18 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
      <section><h3>Competencias por verificar ({pending.length})</h3>{pending.length?<ul>{pending.map(s=><li key={s.name}>{s.name} · {sourceName[s.source]}</li>)}</ul>:<p>Todas aparecen declaradas; aún requieren verificación práctica.</p>}</section>
     </div>
     <div className="hh-eval-evidence"><h3><ClipboardCheck size={17} aria-hidden="true"/> Evidencia profesional</h3>
+     {graded.length>0&&<div className="hh-eval-scorecards"><h4>Observaciones estructuradas por criterio · revisión humana</h4>
+      <p>Cada valoración es evidencia contextual, no una clasificación ni un resultado de contratación automático.</p>
+      {graded.map(({session,record})=><details key={record.id}>
+       <summary>{session.title} · scorecard v{record.version}</summary>
+       <p>{record.synthesis}</p>
+       <ul>{(Array.isArray(record.criteria)?record.criteria:[]).map((c:{name:string;rating:number;evidence:string},i:number)=><li key={i}>
+        <strong>{c.name}: {c.rating}/5</strong> · {c.evidence}
+       </li>)}</ul>
+       <p>Limitaciones: {record.limitations}</p>
+      </details>)}
+     </div>}
+     <p><Link href={'/admin/crm/headhunting/operador?case='+selected.id}>Abrir briefing y scorecards del encargo</Link></p>
      <p>{finished.length} sesiones completadas · {ev.filter(x=>!!x.reviewed_at).length} evidencias revisadas</p>
      <ul>{ev.slice(0,8).map(e=><li key={e.id}><b>{e.title}</b> · {e.reviewed_at?'Revisada':'Pendiente de revisión'} · {e.kind}<p>{e.summary}</p></li>)}</ul>
      {!ev.length&&<p>Registra entrevistas, casos o roleplays y revisa la evidencia desde Talent antes de concluir.</p>}

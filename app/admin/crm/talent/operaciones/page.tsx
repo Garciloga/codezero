@@ -40,7 +40,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   admin.from('talent_employer_case_activities').select('id,link_id,kind,status,summary,private_details,next_step,due_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_case_sessions').select('id,link_id,kind,title,instructions,criteria,scheduled_at,duration_minutes,status,score,result_summary,private_notes,evidence_id,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_client_feedback').select('id,link_id,decision,note,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
-  admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,candidate_decision,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
+  admin.from('talent_employer_offers').select('id,link_id,job_title,salary_cents,currency,salary_period,proposed_start_date,guarantee_days,terms,status,candidate_decision,decline_reason,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hires').select('id,link_id,offer_id,start_date,guarantee_end_at,status,hired_at').eq('request_id',selected.id).order('hired_at',{ascending:false}).limit(100),
   admin.from('talent_employer_hire_events').select('id,hire_id,kind,summary,next_action_at,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(200),
   admin.from('talent_employer_fee_milestones').select('id,kind,due_when,description,amount_cents,currency,status,created_at').eq('request_id',selected.id).order('created_at',{ascending:false}).limit(100),
@@ -73,7 +73,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
    <h2>{selected.position_title}</h2>
    <p><strong>Estado:</strong> {statusLabel[selected.status]??selected.status} · <strong>Plazas:</strong> {selected.openings} · <strong>Contratados:</strong> {hiresCount}</p>
    <p><strong>Honorarios acordados:</strong> {selected.quoted_fee_cents&&selected.quoted_currency?money(Number(selected.quoted_fee_cents),selected.quoted_currency):'Pendientes'}</p>
-   <p><Link href={'/admin/crm/talent?case='+encodeURIComponent(selected.id)}>Ver solicitud y expediente de evidencias</Link> · <Link href="/admin/talent/sourcing">Buscar talento en red privada</Link></p>
+   <p><Link href={'/admin/crm/talent?case='+encodeURIComponent(selected.id)}>Ver solicitud y expediente de evidencias</Link> · <Link href="/admin/talent/sourcing">Buscar talento en red privada</Link> · <Link href={'/admin/crm/headhunting/operador?case='+encodeURIComponent(selected.id)}>Briefing, scorecards y postcontratación 30/60/90</Link> · <Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link></p>
   </section>
   <CaseOutcomes startedAt={selected.created_at} openings={selected.openings} currency={selected.quoted_currency??'MXN'} links={links.data??[]} hires={hires.data??[]} invoices={invoices.data??[]}/>
   <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,490px),1fr))',gap:18}}>
@@ -92,6 +92,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
       <label>Notas privadas<textarea name="privateDetails" rows={2} maxLength={3000} placeholder="Solo para ti; nunca se comparten a la empresa"/></label>
       <label>Siguiente acción<input name="nextStep" maxLength={350}/></label>
       <label>Fecha de compromiso<input type="date" name="dueAt"/></label>
+      <label>Tiempo real invertido (minutos; 0 si no se registró)<input type="number" name="minutesSpent" min={0} max={1440} defaultValue={0}/></label>
       <button className="btn">Registrar actividad</button>
     </form>}
     {(activities.data??[]).length===0?<p>Aún no hay actividad registrada.</p>:
@@ -140,7 +141,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
     {(offers.data??[]).length===0?<p>No hay ofertas todavía.</p>:(offers.data??[]).map(o=><article key={o.id} style={smallCard}>
       <h3>{o.job_title} · {byLink.get(o.link_id)}</h3>
       <p>{money(Number(o.salary_cents),o.currency)} / {o.salary_period==='month'?'mes':'año'} · {o.status}</p>
-      <p>{o.terms}</p><small>Garantía: {o.guarantee_days} días · Respuesta del candidato: <strong>{o.candidate_decision==='accepted'?'Aceptó':o.candidate_decision==='declined'?'Rechazó':'Pendiente'}</strong></small>
+      <p>{o.terms}</p>{o.status==='declined'&&o.decline_reason&&<p><strong>Motivo del cliente:</strong> {o.decline_reason}</p>}<small>Garantía: {o.guarantee_days} días · Respuesta del candidato: <strong>{o.candidate_decision==='accepted'?'Aceptó':o.candidate_decision==='declined'?'Rechazó':'Pendiente'}</strong></small>
       {['draft','presented','authorized'].includes(o.status)&&<form action="/api/admin/crm/talent/operations" method="post">
        <input type="hidden" name="requestId" value={selected.id}/><input type="hidden" name="offerId" value={o.id}/>
        <input type="hidden" name="action" value={o.status==='draft'?'publish_offer':'withdraw_offer'}/>

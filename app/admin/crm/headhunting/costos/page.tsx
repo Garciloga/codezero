@@ -5,6 +5,7 @@ import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
 import {isUuid} from '../../../../../lib/workspace-sandbox';
+import {timeRecorded} from '../../../../../lib/harkat/headhunting-15';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../headhunting.css';
@@ -21,11 +22,12 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
  const db=createAdminSupabase();
  const {case:caseId,result}=await searchParams;
  if(!caseId||!isUuid(caseId))notFound();
- const [request,orgs,costs,invoices]=await Promise.all([
+ const [request,orgs,costs,invoices,activities]=await Promise.all([
   db.from('talent_employer_requests').select('id,organization_id,position_title,status,quoted_currency,quoted_fee_cents').eq('id',caseId).maybeSingle(),
   db.from('organizations').select('id,name').limit(800),
   db.from('talent_employer_case_costs').select('id,kind,description,amount_cents,currency,incurred_on,created_at,voided_at').eq('request_id',caseId).order('created_at',{ascending:false}).limit(800),
-  db.from('talent_employer_service_invoices').select('id,mode,state,currency,amount_cents,tax_cents,total_cents,refunded_cents,created_at').eq('request_id',caseId).order('created_at',{ascending:false}).limit(800)
+  db.from('talent_employer_service_invoices').select('id,mode,state,currency,amount_cents,tax_cents,total_cents,refunded_cents,created_at').eq('request_id',caseId).order('created_at',{ascending:false}).limit(800),
+  db.from('talent_employer_case_activities').select('request_id,minutes_spent,status').eq('request_id',caseId).limit(1200)
  ]);
  if(request.error||orgs.error||!request.data)notFound();
  const engagement=request.data;
@@ -42,11 +44,12 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
  const costTotal=posted.filter(x=>x.currency===currency).reduce((a,x)=>a+Number(x.amount_cents),0);
  const netCollected=paid.filter(x=>x.currency===currency).reduce((a,x)=>a+Number(x.amount_cents),0);
  const provisionalMargin=netCollected-costTotal;
+ const minutes=activities.error||activities.data?.length===1200?null:timeRecorded(activities.data??[]);
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-costs">
   <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · FINANZAS POR ENCARGO · PROPIETARIO</span><h1>Costos y margen provisional</h1>
    <p><strong translate="no">{company}</strong> · {engagement.position_title}</p>
    <p>Solo costos directamente atribuibles a esta búsqueda. El margen es operativo y provisional, nunca utilidad fiscal ni saldo bancario.</p></div>
-   <nav><Link href="/admin/crm/headhunting">Cartera de empresas</Link><Link href={'/admin/crm/talent/operaciones?case='+caseId}>Operación Talent</Link><Link href="/admin/direccion/finanzas">Finanzas</Link></nav></header>
+   <nav><Link href="/admin/crm/headhunting">Cartera de empresas</Link><Link href={'/admin/crm/talent/operaciones?case='+caseId}>Operación Talent</Link><Link href="/admin/direccion/finanzas">Finanzas</Link><Link href={'/admin/crm/headhunting/operador?case='+caseId}>Briefing y tiempos</Link></nav></header>
   {result&&<p role="status" className="hh-cost-note">{result==='saved'?'Costo documentado y guardado.':result==='voided'?'Registro anulado sin eliminar su historial.':'Revisa el registro.'}</p>}
   {!complete?<section className="crm-card"><h2>Fuente de costos o facturación no disponible</h2><p>No se muestran márgenes cuando faltan datos. Comprueba la migración y los permisos del entorno.</p></section>:
   <>
@@ -54,6 +57,7 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
     <article><span>Costos documentados, sin IVA</span><strong>{money(costTotal,currency)}</strong><small>{posted.length} registros vigentes · no incluye costos aún no capturados</small></article>
     <article><span>Base neta de facturas LIVE pagadas</span><strong>{money(netCollected,currency)}</strong><small>Sin IVA; estado Stripe pagado, liquidación bancaria no comprobada</small></article>
     <article><span>Margen operativo provisional</span><strong>{canEstimate?money(provisionalMargin,currency):'No calculable'}</strong><small>{canEstimate?'Ingresos netos pagados menos costos capturados; no incluye comisiones sin documentar':'Requiere costos reales, facturas pagadas, misma moneda y cero reembolsos pendientes de conciliar'}</small></article>
+    <article><span>Tiempo operativo realmente registrado</span><strong>{minutes==null?'No verificable':Math.floor(minutes/60)+' h '+minutes%60+' min'}</strong><small>No se convierte automáticamente en costo. Registra los costos reales por separado.</small></article>
    </section>
    {(!fullData||refunds||!sameCurrency)&&<p role="alert" className="hh-cost-note">No se calcula margen si existe una fuente truncada, reembolso a conciliar o mezcla de monedas. Verifica Finanzas antes de emitir reportes.</p>}
    <section className="crm-card hh-cost-entry"><h2>Registrar costo real</h2>

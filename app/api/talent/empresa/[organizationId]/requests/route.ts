@@ -34,7 +34,7 @@ export async function GET(_req:Request,{params}:Context){
   .select('id,position_title,position_key,service_kind,openings,status,created_at,updated_at,quote_terms,quoted_fee_cents,quoted_currency,quoted_fee_model')
   .eq('organization_id',organizationId).order('created_at',{ascending:false}).limit(100);
  if(error)return reply({code:'TALENT_UNAVAILABLE'},503);
- const requests=data??[],active=requests.filter(x=>['in_progress','shortlist_ready','completed'].includes(x.status));
+ const requests=data??[],active=requests.filter(x=>['shortlist_ready','completed'].includes(x.status));
  const shortlists:Record<string,{linkId:string;name:string;skills:string[];evidence:{kind:string;title:string;summary:string;source:string}[]}[]>={};
  if(active.length){
   const ids=active.map(x=>x.id);
@@ -68,6 +68,10 @@ export async function GET(_req:Request,{params}:Context){
      linkId:link.id,name:person.display_name,skills:(person.skills??[]).slice(0,20),
      evidence:evidenceByLink.get(link.id)??[]
     });
+   }
+   // Only a curated 2–5-person release is shown to buyers; never expose a partial draft.
+   for(const [requestId,items] of Object.entries(shortlists)){
+    if(items.length<2||items.length>5)delete shortlists[requestId];
    }
   }
  }

@@ -51,8 +51,9 @@ export async function GET(req:Request,{params}:Context){
     .eq('request_id',requestId).order('version',{ascending:false}).limit(20)
   ]);
   if(feedback.error||offers.error||hires.error||events.error||fees.error||invoices.error||agreements.error)return fail('TALENT_UNAVAILABLE',503);
-  const shownOffers=(offers.data??[]).filter(x=>allowed.has(x.link_id));
-  const shownFeedback=(feedback.data??[]).filter(x=>allowed.has(x.link_id));
+  const released=['shortlist_ready','completed'].includes(reqRow.data.status)&&allowed.size>=2&&allowed.size<=5;
+  const shownOffers=released?(offers.data??[]).filter(x=>allowed.has(x.link_id)):[];
+  const shownFeedback=released?(feedback.data??[]).filter(x=>allowed.has(x.link_id)):[];
   // The buyer can follow contractual hire/guarantee states after consent expires,
   // but must not see private sourcing notes or a revoked person's identity.
   return Response.json({
@@ -119,11 +120,12 @@ export async function POST(req:Request,{params}:Context){
  if(!active.includes(request.data.status))return fail('TALENT_INVALID_TRANSITION',409);
  try{
   if(action==='feedback'){
+   if(!['shortlist_ready','completed'].includes(request.data.status))return fail('TALENT_SHORTLIST_NOT_RELEASED',409);
    if(Object.keys(r).some(x=>!['action','requestId','linkId','decision','note'].includes(x))||
     !isUuid(r.linkId)||!['interview','advance','decline','select','request_details'].includes(String(r.decision))||
     typeof r.note!=='string'||r.note.trim().length<8||r.note.length>1500)return fail('TALENT_INVALID_INPUT');
    const allowed=await activeLinks(ctx.admin,requestId);
-   if(!allowed.has(r.linkId))return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
+   if(!allowed.has(r.linkId)||allowed.size<2||allowed.size>5)return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
    const inserted=await ctx.admin.from('talent_employer_client_feedback').insert({
     request_id:requestId,link_id:r.linkId,decision:r.decision,note:r.note.trim(),submitted_by:ctx.user.id
    }).select('id').single();
@@ -131,8 +133,10 @@ export async function POST(req:Request,{params}:Context){
    return Response.json({id:inserted.data.id,recorded:true,message:'Garciloga recibió tu decisión. No implica contratación automática.'});
   }
   if(action==='authorize_offer'||action==='decline_offer'){
-   if(Object.keys(r).some(x=>!['action','requestId','offerId','confirmed'].includes(x))||
+   if(Object.keys(r).some(x=>!['action','requestId','offerId','confirmed','reason'].includes(x))||
      !isUuid(r.offerId)||r.confirmed!==true)return fail('TALENT_INVALID_INPUT');
+   const reason=action==='decline_offer'&&typeof r.reason==='string'?r.reason.trim():'';
+   if(action==='decline_offer'&&(reason.length<8||reason.length>2000))return fail('TALENT_INVALID_INPUT');
    const offer=await ctx.admin.from('talent_employer_offers').select('id,link_id,status')
     .eq('id',r.offerId).eq('request_id',requestId).eq('status','presented').maybeSingle();
    if(offer.error)return fail('TALENT_UNAVAILABLE',503);
@@ -141,7 +145,8 @@ export async function POST(req:Request,{params}:Context){
    if(!allowed.has(offer.data.link_id))return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
    const status=action==='authorize_offer'?'authorized':'declined';
    const saved=await ctx.admin.from('talent_employer_offers').update({
-    status,authorized_by:ctx.user.id,authorized_at:new Date().toISOString(),updated_by:ctx.user.id,updated_at:new Date().toISOString()
+    status,decline_reason:status==='declined'?reason:null,
+    authorized_by:ctx.user.id,authorized_at:new Date().toISOString(),updated_by:ctx.user.id,updated_at:new Date().toISOString()
    }).eq('id',r.offerId).eq('request_id',requestId).eq('status','presented').select('id').maybeSingle();
    if(saved.error||!saved.data)return fail('TALENT_INVALID_TRANSITION',409);
    return Response.json({status,message:'Respuesta comercial registrada. Garciloga coordinará los siguientes pasos.'});
