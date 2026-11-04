@@ -12,8 +12,8 @@ type Feedback={id:string;profile_id:string;decision:string;note:string};
 type Event={id:string;request_id:string;event_type:string;detail:string;created_at:string};
 type Interview={id:string;request_id:string;profile_id:string;provider:string;meeting_url:string;start_at:string;end_at:string;status:string};
 type TestPayment={request_id:string;purpose:string;net_cents:number;tax_cents:number|null;total_cents:number|null;currency:string;status:string;paid_at:string|null};
-type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[];payments:TestPayment[];testPaymentEnabled:boolean};
-const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false};
+type PortalData={account:Account|null;requests:TalentRequest[];quotes:Quote[];profiles:Profile[];feedback:Feedback[];events:Event[];interviews:Interview[];payments:TestPayment[];testPaymentEnabled:boolean;paymentMode:'none'|'test'|'live'};
+const empty:PortalData={account:null,requests:[],quotes:[],profiles:[],feedback:[],events:[],interviews:[],payments:[],testPaymentEnabled:false,paymentMode:'none'};
 const fieldGroups=[
  {title:'Perfil y condiciones',items:[['department','Departamento'],['seniority','Nivel jerárquico'],['reason','Motivo de la vacante'],['employmentType','Tipo de contrato'],['workMode','Presencial, híbrido o remoto'],['location','Ubicación'],['schedule','Horario'],['benefits','Prestaciones'],['bonuses','Bonos y comisiones']]},
  {title:'Responsabilidades y evaluación',items:[['responsibilities','Responsabilidades y actividades *'],['requirements','Requisitos indispensables *'],['competencies','Competencias esperadas *'],['tools','Herramientas y tecnologías'],['yearsExperience','Experiencia requerida'],['industryExperience','Industrias relevantes'],['languages','Idiomas'],['certifications','Estudios y certificaciones']]},
@@ -47,19 +47,19 @@ export default function Portal(){
   }catch(e){setError('No se pudo guardar el cambio: '+(e instanceof Error?e.message:'UNAVAILABLE')+'. No se realizó ningún cobro.');return false;}
   finally{setBusy(false);}
  }
- async function openTestCheckout(requestId:string){
+ async function openCheckout(requestId:string,mode:'test'|'live'){
   if(busy)return;setBusy(true);setError('');setSuccess('');
   try{
-   const result=await fetch('/api/talent/on-demand/payments/checkout',{method:'POST',
+   const result=await fetch(mode==='live'?'/api/talent/on-demand/payments/live/checkout':'/api/talent/on-demand/payments/checkout',{method:'POST',
     credentials:'same-origin',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({requestId})});
    const json=await result.json();
-   if(!result.ok)throw Error(json.code??'TEST_CHECKOUT_UNAVAILABLE');
+   if(!result.ok)throw Error(json.code??'CHECKOUT_UNAVAILABLE');
    const target=new URL(String(json.url));
-   if(json.mode!=='test'||target.protocol!=='https:'||target.hostname!=='checkout.stripe.com')
+   if(json.mode!==mode||target.protocol!=='https:'||target.hostname!=='checkout.stripe.com')
     throw Error('UNTRUSTED_PAYMENT_URL');
    window.location.assign(target.href);
-  }catch(e){setError('No se pudo abrir Stripe Test: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
+  }catch(e){setError('No se pudo abrir el Checkout de Stripe: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
   finally{setBusy(false);}
  }
  async function register(event:FormEvent<HTMLFormElement>){
@@ -129,7 +129,7 @@ export default function Portal(){
        <summary>{group.title}</summary><div className={styles.fields}>{group.items.map(([key,label])=>
         <label key={key}>{label}<textarea name={key} maxLength={2000} minLength={['responsibilities','requirements'].includes(key)?10:undefined} required={['responsibilities','requirements','competencies'].includes(key)} placeholder="Describe criterios observables y condiciones específicas…" rows={2}/></label>)}</div>
       </details>)}
-      <p className={styles.check}><input type="checkbox" name="introAccepted" required/> Autorizo el análisis de viabilidad de esta solicitud. Entiendo que la búsqueda inicia tras aceptar la cotización, alcance y condiciones de servicio; no existe compromiso de contratación garantizada.</p>
+      <p className={styles.check}><input type="checkbox" name="introAccepted" required/> Autorizo el análisis de viabilidad de esta solicitud. Entiendo que la búsqueda inicia después de que Garciloga confirma el inicio operativo, una vez aceptadas la cotización, alcance y condiciones de servicio; no existe compromiso de contratación garantizada.</p>
       <div className={styles.actions}><button className={styles.primary} disabled={busy||data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length>=2}>Enviar solicitud para evaluación</button></div>
       {mode==='headhunting_success'?<p className={styles.muted}>Sin anticipo. El objetivo de 3–5 perfiles en 30 días se confirma por vacante viable en la orden aceptada; los honorarios se devengan según el contrato cuando ocurre la contratación verificada.</p>:<p className={styles.muted}>El precio de Talent por uso se presenta antes de activar evaluaciones o herramientas. Esta solicitud no habilita funcionalidades de pago ni genera cargos.</p>}
      </form>
@@ -153,19 +153,19 @@ export default function Portal(){
          <button className={styles.primary} disabled={busy}>Aceptar cotización y activar servicio</button>
         </form>}
        </div>}
-       {data.testPaymentEnabled&&(['payment_pending','hired'].includes(item.status))&&
+       {data.paymentMode!=='none'&&(['payment_pending','hired'].includes(item.status))&&
         <div className={styles.profile}>
-         <strong>Stripe Test · Servicio por uso / contratación</strong>
-         <p className={styles.muted}>Solo transacciones de prueba. Ningún pago real ni CFDI se emite desde esta opción.</p>
+         <strong>{data.paymentMode==='live'?'Pago seguro con Stripe · Servicio por uso / contratación':'Stripe Test · Servicio por uso / contratación'}</strong>
+         <p className={styles.muted}>{data.paymentMode==='live'?'Se realizará un cargo real únicamente si confirmas el pago en Stripe. Impuestos calculados por Stripe. El CFDI se tramita por separado.':'Solo transacciones de prueba. Ningún pago real ni CFDI se emite desde esta opción.'}</p>
          {data.payments.find(p=>p.request_id===item.id)?.status==='paid'?
-          <p>Pago de prueba verificado. {(()=>{
+          <p>{data.paymentMode==='live'?'Pago verificado':'Pago de prueba verificado'}. {(()=>{
            const payment=data.payments.find(p=>p.request_id===item.id);
            return payment?.total_cents!=null&&payment.tax_cents!=null
             ?'Importe neto: '+currency(payment.net_cents)+' · impuestos: '+currency(payment.tax_cents)+' · total: '+currency(payment.total_cents)
             :'Impuestos pendientes de confirmación de Stripe.';
           })()} La factura fiscal y conciliación comercial requieren revisión.</p>:
           <button type="button" className={styles.secondary} disabled={busy}
-           onClick={()=>void openTestCheckout(item.id)}>Revisar y pagar en Stripe Test</button>}
+           onClick={()=>void openCheckout(item.id,data.paymentMode==='live'?'live':'test')}>{data.paymentMode==='live'?'Revisar condiciones y pagar con Stripe':'Revisar y pagar en Stripe Test'}</button>}
         </div>}
        {item.service==='talent_per_use'&&quote?.state==='accepted'&&
         <EvaluationPanel requestId={item.id} paid={data.payments.some(p=>p.request_id===item.id&&p.status==='paid')}/>}
