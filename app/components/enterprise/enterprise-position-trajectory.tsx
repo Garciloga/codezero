@@ -26,7 +26,7 @@ export default function EnterprisePositionTrajectory({organizationId,member,port
  const [nodeId,setNodeId]=useState<string|null>(null);
  const attempt=portfolio.attempts.find(a=>a.attemptId===attemptId)??portfolio.attempts[0]??null;
  const snapshot=snapshots.find(s=>s.attemptId===attempt?.attemptId)?.snapshot??null;
- const node=attempt?.nodes.find(x=>x.id===nodeId)??attempt?.nodes[attempt.nodes.length-1]??null;
+ const node=attempt?.nodes.find(x=>x.id===nodeId)??attempt?.nodes.at(-1)??null;
  const effects=useMemo(()=>attempt&&node?attempt.effects.filter(x=>x.from===node.id||x.to===node.id):[],[attempt,node]);
  const nodeMap=new Map(attempt?.nodes.map(x=>[x.id,x])??[]);
  const gaps=member.skills.filter(s=>expected(s.expected)&&s.level<s.expected!);
@@ -45,11 +45,11 @@ export default function EnterprisePositionTrajectory({organizationId,member,port
     <div className={styles.progress}><small>Avance académico</small><b>{member.percent===null?'No disponible':member.percent+'%'}</b></div></section>
   <section className={styles.metrics} aria-label="Recuento de decisiones reales y consentidas">
     {[
-      ['Intentos consultados',portfolio.attempts.length,'Máximo cuatro recientes',GitBranch],
-      ['Decisiones jugadas',portfolio.totalDecisions,'Sin opciones futuras',Activity],
-      ['Efectos registrados',portfolio.totalRecordedEffects,'Según el motor PRISMA',Network],
-      ['Efectos diferidos',portfolio.totalDeferredEffects,'Entre meses narrativos',CalendarDays],
-    ].map(([label,n,detail,Icon])=><article key={String(label)}><Icon size={19}/><span>{label as string}</span><strong>{n as number}</strong><small>{detail as string}</small></article>)}
+      {label:'Intentos consultados',n:portfolio.attempts.length,detail:'Máximo cuatro recientes',Icon:GitBranch},
+      {label:'Decisiones jugadas',n:portfolio.totalDecisions,detail:'Sin opciones futuras',Icon:Activity},
+      {label:'Efectos registrados',n:portfolio.totalRecordedEffects,detail:'Según el motor PRISMA',Icon:Network},
+      {label:'Efectos diferidos',n:portfolio.totalDeferredEffects,detail:'Entre meses narrativos',Icon:CalendarDays},
+    ].map(item=><article key={item.label}><item.Icon size={19}/><span>{item.label}</span><strong>{item.n}</strong><small>{item.detail}</small></article>)}
   </section>
   <div className={styles.columns}><section className={styles.panel}><header className={styles.panelHead}><Target size={21}/><div><h3>Competencias verificadas</h3><p>Solo niveles de aprendizaje con tres o más evidencias.</p></div></header>
     {!member.skillAvailable?<p className={styles.empty}>Fuente de evidencias no disponible; no se estiman niveles.</p>:!member.skills.length?
