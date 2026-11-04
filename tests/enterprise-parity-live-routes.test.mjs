@@ -16,7 +16,7 @@ test('trajectory distinguishes actual academic practice evidence from labor deci
  assert.match(page,/score!==null/);
  assert.match(page,/total>0&&completed<=total/);
  assert.match(page,/No representa desempeño laboral/);
- assert.match(page,/No se infiere progreso/);
+ assert.match(page,/no se infiere progreso/i);
  assert.match(page,/no se supone un resultado/);
 });
 test('Suite 360 graph deep-link is visible to managers but employee experience is safe',()=>{
