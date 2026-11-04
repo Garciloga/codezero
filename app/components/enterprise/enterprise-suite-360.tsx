@@ -7,7 +7,7 @@ import {Activity,ArrowRight,BookOpenCheck,BriefcaseBusiness,Building2,CalendarDa
 import {commandSummary,type OrganizationCommand,type CommandPerson} from '../../../lib/organization-command';
 import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence';
 import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
-import type {EnterpriseSharedDecision} from '../../../lib/enterprise-shared-decision';
+type EnterpriseSharedDecision=import('../../../lib/enterprise-shared-decision').EnterpriseSharedDecision;
 import styles from './enterprise-suite-360.module.css';
 
 export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
