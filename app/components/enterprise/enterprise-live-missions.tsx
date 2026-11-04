@@ -53,6 +53,7 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
  const parent=selected?.parentId?people.find(p=>p.id===selected.parentId&&p.href):null;
  const teams=selected?.teamIds.map(id=>data.teams.find(t=>t.id===id)?.name).filter((x):x is string=>Boolean(x))??[];
  const atlas=selected?home+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id}):null;
+ const positionTrace=selected?home+'/suite-360/trayectoria?'+new URLSearchParams({integrante:selected.id}):null;
  const shared=selected?home+'/suite-360?'+new URLSearchParams({vista:'decisiones',integrante:selected.id}):null;
  const change=(next:number)=>setStep(Math.min(STEPS.length-1,Math.max(0,next)));
  return <section className={styles.root} aria-label="Centro de misiones empresariales con datos reales">
@@ -141,6 +142,7 @@ export default function EnterpriseLiveMissions({data,people,selected,onSelect,on
              <strong>Atlas de evidencias y resultados</strong>
              <small>Solo muestra relaciones que se pueden demostrar y expedientes que tu rol puede abrir.</small>
              <Link href={atlas!} prefetch={false}>Inspeccionar trazabilidad real <Network size={15}/></Link>
+             {capabilities.prisma&&capabilities.shared&&positionTrace&&<Link href={positionTrace} prefetch={false}>Trayectoria por puesto y efectos diferidos <GitBranch size={15}/></Link>}
            </div>
          </div>}
        <p className={styles.footnote}>Las decisiones de PRISMA no equivalen a métricas de desempeño laboral ni pueden sustituir una decisión humana de empleo.</p>
