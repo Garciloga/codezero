@@ -93,7 +93,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
      <span><Wallet size={17} aria-hidden="true"/> <b>{row.openInvoices}</b> facturas LIVE por cobrar</span>
      <span><Wallet size={17} aria-hidden="true"/> <b>{row.paidInvoices}</b> facturas LIVE pagadas (no necesariamente liquidadas en banco)</span>
     </div>
-    <p className="hh-profit"><strong>Rentabilidad:</strong> No calculable sin costos atribuibles y conciliación. Las cotizaciones no son ingresos.</p>
+    <p className="hh-profit"><strong>Rentabilidad:</strong> Se calcula por encargo desde costos documentados y facturas LIVE pagadas, sin tratar cotizaciones como ingresos ni mezclar monedas.</p>
     {row.upcoming&&<p className="hh-next"><CalendarClock size={17} aria-hidden="true"/><strong>Próximo seguimiento:</strong> {row.upcoming.text} {row.upcoming.at?'· '+fmt(row.upcoming.at):''}</p>}
     {row.cases.length?<div className="hh-cases">{row.cases.map(({case:c,signal})=><div key={c.id} className="hh-case">
       <div><span className={'hh-light hh-'+signal.tone}>{signal.tone==='red'?'Rojo':signal.tone==='amber'?'Ámbar':'Verde'}</span>
@@ -102,6 +102,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
       </div><nav aria-label={'Acciones de '+c.position_title}>
        <Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(c.id)}>Gestionar Talent <ArrowUpRight size={14} aria-hidden="true"/></Link>
        <Link href={'/admin/crm/evaluaciones?case='+encodeURIComponent(c.id)}>Ver evaluaciones <ArrowUpRight size={14} aria-hidden="true"/></Link>
+       <Link href={'/admin/crm/headhunting/costos?case='+encodeURIComponent(c.id)}>Costos y margen <ArrowUpRight size={14} aria-hidden="true"/></Link>
       </nav>
      </div>)}</div>:<p>Cliente registrado en Harkat, todavía sin encargos de headhunting.</p>}
    </article>)}</section>}
