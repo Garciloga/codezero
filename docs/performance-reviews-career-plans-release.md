@@ -21,3 +21,8 @@ La migración 20261104101000_perf_reviews_entitlement_privacy.sql utiliza el con
 
 ## Hardening adicional del directorio de pares
 La migración aditiva `20261104103000_perf_reviews_peer_entitlement.sql` limita además la lista de candidatos a quienes tienen un seat `performance_reviews`, con verificación del actor en `perf_active_member`. No modifica expedientes ni crea cargos. Pendiente QA de navegador autenticada.
+
+## Validación de preparación productiva · 04/11/2026
+- Seis migraciones aplicadas a QA y producción; cinco tablas RLS y denegación de escrituras directas verificados.
+- La previsualización `dpl_AaUnvUDentwnVEbTFFfFm23CyPT9` del SHA `8b56923ad192fc8124262126588b279b1055e37d` finalizó READY con pruebas automáticas, Next y TypeScript.
+- **No existe certificado de navegador E2E autenticado por roles**; no habilitar `GARCILOGA_PERFORMANCE_REVIEWS` ni ventas mientras falte esa evidencia. Cero planes/evaluaciones productivos creados por este rollout.
