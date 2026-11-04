@@ -9,9 +9,10 @@ import type {EnterpriseIntelligence} from '../../../lib/enterprise-intelligence'
 import type {EvidenceTimeline} from '../../../lib/enterprise-evidence-timeline';
 import styles from './enterprise-suite-360.module.css';
 
-type Section='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+export type EnterpriseSuiteSection='resumen'|'personas'|'competencias'|'red'|'decisiones'|'evolucion'|'estrategia'|'operacion'|'informe';
+type Section=EnterpriseSuiteSection;
 type Capabilities={prisma:boolean;shared:boolean;growth:boolean;succession:boolean;talent:boolean;business:boolean};
-type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline};
+type Props={data:OrganizationCommand;intelligence:EnterpriseIntelligence;capabilities:Capabilities;currentMonth:string;evidenceTimeline:EvidenceTimeline;initialSection?:EnterpriseSuiteSection};
 const ExistingOrganizationExplorer=dynamic(()=>import('./organization-command-explorer'),{loading:()=> <p role="status">Cargando organigrama autorizado…</p>});
 const EnterpriseLiveNetwork=dynamic(()=>import('./enterprise-live-network'),{loading:()=> <p role="status">Conectando registros y evidencias de esta organización…</p>});
 const NAV: {id:Section;name:string;Icon:typeof Building2}[]=[
@@ -51,8 +52,8 @@ function learningMatrix(people:CommandPerson[]){
  });
  return {total:eligible.length,counts:[2,1,0].map(y=>[0,1,2].map(x=>eligible.filter(p=>p.x===x&&p.y===y).length))};
 }
-export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline}:Props){
- const [section,setSection]=useState<Section>('resumen');
+export default function EnterpriseSuite360({data,intelligence,capabilities,currentMonth,evidenceTimeline,initialSection='resumen'}:Props){
+ const [section,setSection]=useState<Section>(initialSection);
  const [team,setTeam]=useState('');
  const [query,setQuery]=useState('');
  const [personId,setPersonId]=useState<string|null>(null);
