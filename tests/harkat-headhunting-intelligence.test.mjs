@@ -149,3 +149,19 @@ test('comparisons include all employer requirements and the published rubric wit
  assert.match(dbGuard,/\(item->>'expires_at'\)::timestamptz>now\(\)/);
  assert.match(dbGuard,/before insert on public.talent_employer_assessment_recommendations/);
 });
+
+
+test('private evaluation exposes complete human rubric and auditable decision history to the owner',()=>{
+ const page=read('app/admin/crm/evaluaciones/page.tsx');
+ const css=read('app/admin/crm/evaluaciones/evaluaciones.css');
+ assert.match(page,/Consultar rúbrica oficial completa/);
+ assert.match(page,/official.criteria.map/);
+ assert.match(page,/Consultar historial interno completo/);
+ assert.match(page,/history.map/);
+ assert.match(page,/h.evidence_summary/);
+ assert.match(page,/h.strengths.join/);
+ assert.match(page,/h.gaps.join/);
+ assert.match(page,/recommendationsReady&&!limited/);
+ assert.match(css,/summary:focus-visible/);
+ assert.doesNotMatch(page,/contratabilidad\s*:/i);
+});
