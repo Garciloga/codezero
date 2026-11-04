@@ -68,7 +68,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  const peopleMap=new Map((people.data??[]).map(x=>[x.id,x as Candidate]));
  const linksData=links.data??[],evidenceData=evidence.data??[],sessionsData=sessions.data??[];
  const limited=linksData.length===500||evidenceData.length===1000||sessionsData.length===1000||
-  (recommendations.data??[]).length===1000||cases.length===500;
+  (recommendations.data??[]).length===1000;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
   <header className="hh-hero"><div><span className="crm-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</span><h1>{selected.position_title}</h1>
    <p>{companyNames.get(selected.organization_id)??'Cliente empresarial'} · Evaluaciones vinculadas al catálogo y criterios concretos del encargo. Todas las recomendaciones son privadas y quedan pendientes de decisión humana.</p></div>
