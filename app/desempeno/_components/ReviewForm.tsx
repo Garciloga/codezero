@@ -1,6 +1,7 @@
+"use client";
 import { useLanguage } from "../../components/localization/provider";
 import { performanceText } from "../../../lib/perf/i18n";
-"use client";
+
 
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
