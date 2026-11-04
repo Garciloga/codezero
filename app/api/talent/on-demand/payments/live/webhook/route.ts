@@ -25,6 +25,7 @@ export async function POST(req:Request){
  if(!event.livemode)return reply('TEST_RESOURCE_REJECTED',403);
  if(event.type!=='checkout.session.completed')return Response.json({ignored:true});
  const session=event.data.object as Stripe.Checkout.Session;
+ if(session.metadata?.family!=='garciloga_talent_ondemand_live')return Response.json({ignored:true},{headers:{'Cache-Control':'no-store'}});
  if(session.livemode!==true)return reply('TEST_RESOURCE_REJECTED',403);
  if(session.mode!=='payment'||session.payment_status!=='paid'||
   session.currency!=='mxn'||session.automatic_tax?.status!=='complete'||
