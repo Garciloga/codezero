@@ -51,8 +51,9 @@ export async function GET(req:Request,{params}:Context){
     .eq('request_id',requestId).order('version',{ascending:false}).limit(20)
   ]);
   if(feedback.error||offers.error||hires.error||events.error||fees.error||invoices.error||agreements.error)return fail('TALENT_UNAVAILABLE',503);
-  const shownOffers=(offers.data??[]).filter(x=>allowed.has(x.link_id));
-  const shownFeedback=(feedback.data??[]).filter(x=>allowed.has(x.link_id));
+  const released=['shortlist_ready','completed'].includes(reqRow.data.status)&&allowed.size>=2&&allowed.size<=5;
+  const shownOffers=released?(offers.data??[]).filter(x=>allowed.has(x.link_id)):[];
+  const shownFeedback=released?(feedback.data??[]).filter(x=>allowed.has(x.link_id)):[];
   // The buyer can follow contractual hire/guarantee states after consent expires,
   // but must not see private sourcing notes or a revoked person's identity.
   return Response.json({
