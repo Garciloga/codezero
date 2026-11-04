@@ -20,7 +20,7 @@ test('client actions require an authenticated verified account and fixed origin'
  assert.match(api,/sameOrigin\(request\)/);
  assert.match(api,/existing\.data\.authorized_to_contract/);
  assert.match(api,/action==='accept_quote'/);
- assert.match(api,/talent_od_accept_quote_v1/);
+ assert.match(api,/talent_od_accept_quote_secure_v1/);
  assert.match(api,/TALENT_OD_TWO_ACTIVE_LIMIT/);
 });
 test('only the platform owner can issue quotes, present consented profiles and verify hires',()=>{
@@ -28,8 +28,8 @@ test('only the platform owner can issue quotes, present consented profiles and v
  const page=read('app/admin/talent/on-demand/page.tsx');
  assert.match(route,/requireOwner\(user\.id\)/);
  assert.match(page,/requireOwner\(user\.id\)/);
- assert.match(route,/consentVerified!==true/);
- assert.match(route,/consent_reference:consent/);
+ assert.match(route,/consentedOdInvitations/);
+ assert.match(route,/consent_reference:'verified-invitation:'/);
  assert.match(route,/invoice_status:'review'/);
  assert.doesNotMatch(route,/(checkout\.sessions\.create|invoices\.create|paymentIntents\.create)/);
 });
@@ -57,8 +57,8 @@ test('Talent-only registration never enrolls a recruiter into the learning posit
  const api=read('app/api/talent/on-demand/route.ts');
  const portal=read('app/talent/on-demand/portal/portal.tsx');
  assert.match(login,/talentOnly = searchParams\.get\("next"\)==="\/talent\/on-demand\/portal"/);
- assert.match(login,/\.\.\.\(talentOnly \? \{\} : \{learning_position_key: position\}\)/);
- assert.match(login,/\{!talentOnly&&<div><label htmlFor="learning_position_key"/);
+ assert.match(login,/talentOnly\|\|candidateConsent/);
+ assert.match(login,/!talentOnly&&!candidateConsent&&<div><label htmlFor="learning_position_key"/);
  assert.match(api,/CONTACT_EMAIL_MUST_MATCH_VERIFIED_ACCOUNT/);
  assert.match(api,/user\.email\?\.toLowerCase\(\)/);
  assert.match(portal,/Correo de cuenta verificado/);
@@ -87,4 +87,33 @@ test('entrevistas virtuales requieren consentimiento, propietario y aislamiento 
  assert.match(ownerUI,/scheduleInterview/);
  assert.match(clientUI,/Unirme a la reunión/);
  assert.match(clientUI,/rel="noopener noreferrer"/);
+});
+
+test('current OD consent gates hide revoked data, and legal quote hash is mandatory',()=>{
+ const route=read('app/api/talent/on-demand/route.ts');
+ const owner=read('app/api/admin/talent/on-demand/route.ts');
+ const sql=read('supabase/migrations/20261104093000_talent_ondemand_verified_consent.sql');
+ const quote=read('supabase/migrations/20261104100000_talent_ondemand_quote_integrity.sql');
+ const revoke=read('supabase/migrations/20261104110000_talent_ondemand_revocation_cascade.sql');
+ assert.match(route,/visibleOdProfiles/);
+ assert.match(route,/quoteHash/);
+ assert.match(owner,/consentedOdInvitations/);
+ assert.match(owner,/visibleOdProfiles/);
+ assert.match(owner,/hireEvidence/);
+ assert.match(owner,/salary_monthly_cents/);
+ assert.match(sql,/revoke select on public\.talent_od_profiles from authenticated/);
+ assert.match(sql,/revoke select on public\.talent_od_interviews from authenticated/);
+ assert.match(quote,/p_expected_hash/);
+ assert.match(quote,/status='payment_pending'/);
+ assert.match(revoke,/withdrawn_at/);
+ assert.match(revoke,/status='cancelled'/);
+});
+test('one vacancy per independent request and no early success invoice',()=>{
+ const schema=read('supabase/migrations/20261104111500_talent_ondemand_one_vacancy_per_case.sql');
+ const ledger=read('supabase/migrations/20261104103000_talent_ondemand_success_fee_snapshot.sql');
+ const owner=read('app/api/admin/talent/on-demand/route.ts');
+ assert.match(schema,/check\(openings=1\)/);
+ assert.match(ledger,/TALENT_OD_SUCCESS_FEE_AMOUNT_MISMATCH/);
+ assert.match(owner,/invoice_status:'review'/);
+ assert.doesNotMatch(owner,/(stripe\.checkout|stripe\.invoices\.create|paymentIntents\.create)/i);
 });
