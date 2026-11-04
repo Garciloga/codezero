@@ -1,9 +1,9 @@
-import {getServerUser} from '../../../../../../lib/supabase-server';
-import {createAdminSupabase} from '../../../../../../lib/admin';
-import {consumeRateLimit} from '../../../../../../lib/rate-limit';
+import {getServerUser} from '../../../../../../../lib/supabase-server';
+import {createAdminSupabase} from '../../../../../../../lib/admin';
+import {consumeRateLimit} from '../../../../../../../lib/rate-limit';
 import Stripe from 'stripe';
-import {liveTaxReady} from '../../../../../../lib/talent/finance/live';
-import {validUUID} from '../../../../../../lib/talent/on-demand';
+import {liveTaxReady} from '../../../../../../../lib/talent/finance/live';
+import {validUUID} from '../../../../../../../lib/talent/on-demand';
 
 export const runtime='nodejs';export const dynamic='force-dynamic';
 // Explicit independent OD Live gates. Legacy Talent subscriptions are not modified.
