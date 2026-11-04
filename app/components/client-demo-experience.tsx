@@ -7,14 +7,16 @@ import {
   RotateCcw, ShieldCheck, Sun, UsersRound, Workflow, UserRoundPlus,
 } from "lucide-react";
 import styles from "./client-demo-experience.module.css";
+import ClientDemoEnterprise from "./client-demo-enterprise";
 
 type Plan = "Free" | "Starter" | "Pro";
-type Section = "inicio" | "planes" | "empresa" | "empleados" | "prisma" | "analiticas";
+type Section = "liderazgo" | "inicio" | "planes" | "empresa" | "empleados" | "prisma" | "analiticas";
 type Candidate = "Ana López" | "Diego Ríos" | "Lucía Vega";
 const candidates: Candidate[] = ["Ana López", "Diego Ríos", "Lucía Vega"];
 const plans: Plan[] = ["Free", "Starter", "Pro"];
 
 const pages = [
+  { key: "liderazgo", label: "Suite Garciloga 360", Icon: Building2 },
   { key: "inicio", label: "Inicio", Icon: LayoutDashboard },
   { key: "planes", label: "Suscripción", Icon: CreditCard },
   { key: "empresa", label: "Mi empresa", Icon: Building2 },
@@ -24,7 +26,7 @@ const pages = [
 ] as const;
 
 export default function ClientDemoExperience() {
-  const [section, setSection] = useState<Section>("inicio");
+  const [section, setSection] = useState<Section>("liderazgo");
   const [plan, setPlan] = useState<Plan>("Free");
   const [business, setBusiness] = useState(false);
   const [seats, setSeats] = useState(5);
@@ -35,7 +37,7 @@ export default function ClientDemoExperience() {
   const [notice, setNotice] = useState("");
 
   function reset() {
-    setSection("inicio"); setPlan("Free"); setBusiness(false); setSeats(5);
+    setSection("liderazgo"); setPlan("Free"); setBusiness(false); setSeats(5);
     setEmployees([]); setCandidate("Ana López"); setDecision(null); setNotice("");
   }
   function choosePlan(next:Plan) {
@@ -93,6 +95,8 @@ export default function ClientDemoExperience() {
         </div>
 
         {notice && <div className={styles.notice} role="status"><CheckCircle2 size={17}/>{notice}</div>}
+
+        {section==="liderazgo" && <ClientDemoEnterprise/>}
 
         {section==="inicio" && <>
           <div className={styles.intro}><div><span className={styles.eyebrow}>MI GARCILOGA</span>

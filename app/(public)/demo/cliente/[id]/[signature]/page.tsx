@@ -6,8 +6,8 @@ import ClientDemoExperience from "../../../../../components/client-demo-experien
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Recorrido interactivo · Garciloga",
-  description: "Demostración ficticia del recorrido individual y empresarial de Garciloga.",
+  title: "PRISMA Enterprise Experience · Garciloga",
+  description: "Demostración empresarial privada con organigrama, líderes, competencias, decisiones y evolución ficticia de Garciloga.",
   robots: { index: false, follow: false },
   other: { referrer: "no-referrer" },
 };
