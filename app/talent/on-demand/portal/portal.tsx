@@ -114,7 +114,7 @@ export default function Portal(){
       <div className={styles.fields}>
        <label className={styles.full}>¿Qué servicio necesitas?<select value={mode} onChange={e=>setMode(e.target.value as typeof mode)}>
         <option value="headhunting_success">HeadHunting On Demand · honorarios al contratar</option>
-        <option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>
+        {data.paymentMode!=='none'&&<option value="talent_per_use">Talent On Demand · evaluación y herramientas por uso</option>}
        </select></label>
        <label>Posición del catálogo Garciloga *<select name="positionTitle" required>
         {publishedPositions.map(p=><option key={p.key} value={p.title}>{p.title}</option>)}
