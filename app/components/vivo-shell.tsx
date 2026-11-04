@@ -83,6 +83,7 @@ export default function VivoShell({
   prismaAcademyActive=false,
   growthAdvancedActive=false,
   talentActive=false,
+  performanceActive=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -102,6 +103,7 @@ export default function VivoShell({
   prismaAcademyActive?:boolean;
   growthAdvancedActive?:boolean;
   talentActive?:boolean;
+  performanceActive?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -220,7 +222,7 @@ export default function VivoShell({
     league:Boolean(academyLinks.league),ecosystem:Boolean(academyLinks.ecosystem),
     roleTraining:roleTrainingActive,prisma:prismaActive,
     prismaExperience:prismaExperienceActive,prismaAcademy:prismaAcademyActive,
-    advanced:growthAdvancedActive,talent:talentActive,locale
+    advanced:growthAdvancedActive,talent:talentActive,performance:performanceActive,locale
   };
   const workspaces=availableWorkspaces(config);
   const currentSpace=permittedWorkspace(preferredSpace,workspaces);
