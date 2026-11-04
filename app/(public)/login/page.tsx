@@ -19,6 +19,7 @@ function LoginForm() {
   const router = useRouter();
   const requestedMode = searchParams.get("modo");
   const talentOnly = searchParams.get("next")==="/talent/on-demand/portal";
+  const candidateConsent = /^\/talent\/on-demand\/consentimiento\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??"");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -74,7 +75,9 @@ function LoginForm() {
         const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
         if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
-        if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
+        if(candidateConsent)router.push(searchParams.get("next")!);
+        if(candidateConsent)router.push(searchParams.get("next")!);
+      if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
         else if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
         else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
         else if(/^\/talent\/(?:candidate|candidato)\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??""))router.push(searchParams.get("next")!);
@@ -88,7 +91,7 @@ function LoginForm() {
         options: { data: {
           ...registrationDetails(fullName, age),
           locale,
-          ...(talentOnly ? {} : {learning_position_key: position}),
+          ...(talentOnly||candidateConsent ? {} : {learning_position_key: position}),
           signup_terms_version: "2026-10-06",
           signup_terms_accepted_at: new Date().toISOString(),
           age_or_guardian_authorization_confirmed: true,
@@ -99,7 +102,7 @@ function LoginForm() {
         setPassword(""); setConfirmPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
-      if(searchParams.get("next")!=="/talent/on-demand/portal") { try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {} }
+      if(!talentOnly&&!candidateConsent) { try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {} }
       if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
       else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
     } catch {
@@ -149,7 +152,7 @@ function LoginForm() {
                 <input id="full_name" name="full_name" autoComplete="name" value={fullName} onChange={e => { setFullName(e.target.value); clearError("full_name"); }} required minLength={2} maxLength={100} disabled={busy} aria-invalid={!!errors.full_name} aria-describedby={errors.full_name ? "full_name-error" : undefined} />
                 {fieldError("full_name")}
               </div>
-              {!talentOnly&&<div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
+              {!talentOnly&&!candidateConsent&&<div><label htmlFor="learning_position_key"><b>Puesto con el que quieres empezar</b></label>
                 <select id="learning_position_key" name="learning_position_key" value={position} onChange={e => setPosition(e.target.value)} disabled={busy} aria-describedby="position-help">{publishedPositions.map(p => <option key={p.key} value={p.key} translate="no">{p.title}</option>)}</select>
                 <p id="position-help" className="public-field-help">Empiezas con su diagnóstico inicial. Puedes cambiar de puesto cuando quieras; ninguna ruta se bloquea.</p>
               </div>}
