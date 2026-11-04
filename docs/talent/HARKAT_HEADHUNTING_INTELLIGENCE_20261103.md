@@ -35,9 +35,10 @@
 5. Probar manualmente modos claro/oscuro/personalizado y diseños 390/768/1440 px; validar caracteres largos, filtros por empresa, estados Stripe, vencimientos, accesibilidad y permisos.
 6. Antes de producción, comprobar que los esquemas Talent existentes estén desplegados y que las nuevas rutas no expongan datos. Los pagos LIVE y timbrado fiscal no se modifican mediante este PR.
 
-## Pendientes posteriores sin cifras inventadas
+## Pendientes de conciliación y ampliaciones sin cifras inventadas
 
-- Atribución de horas, costos y gastos por encargo para margen real.
+- Registrador de costos reales por encargo: `supabase/manual/20261103_talent_employer_case_costs.sql`, `/admin/crm/headhunting/costos?case=<id>` y API `POST /api/admin/crm/headhunting/costs` implementados en QA; RLS, permisos y trigger de inmutabilidad auditada verificados. Requiere E2E antes de producción.
+- Falta conciliación definitiva de horas, comisiones Stripe, reembolsos, gastos indirectos y liquidación bancaria antes de llamar rentabilidad final.
 - Centro de cotizaciones/contratos descargables por organización, con aprobaciones, dependencias y documentos legales revisados.
 - Reportes de evaluación descargables y presentación controlada de recomendaciones al cliente con consentimiento y revisión explícita.
 - Alertas de operaciones con asignación, SLA ajustable y notificaciones opt-in.
