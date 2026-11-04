@@ -57,3 +57,18 @@ test('portal and Harkat show human-scored work, not simulated candidates',()=>{
  has(read('app/(public)/login/page.tsx'),'privateTalentInvitation');
  assert.ok(!panel.includes('Math.random()')&&!panel.includes('fakeScore'));
 });
+
+test('public and candidate entry points stay hidden unless independent Talent is enabled',()=>{
+ for(const p of [
+  'app/talent/on-demand/page.tsx',
+  'app/talent/on-demand/portal/page.tsx',
+  'app/talent/on-demand/evaluacion/page.tsx',
+  'app/talent/on-demand/consentimiento/page.tsx'
+ ]){
+  const source=read(p);
+  has(source,"process.env.TALENT_ON_DEMAND_ENABLED!=='1'");
+  has(source,'notFound()');
+ }
+ const publicPage=read('app/(public)/garciloga-talent/page.tsx');
+ has(publicPage,"process.env.TALENT_ON_DEMAND_ENABLED==='1'");
+});
