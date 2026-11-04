@@ -47,7 +47,7 @@ async function manage(form:FormData){
  revalidatePath('/admin/crm/talent/on-demand');
  redirect('/admin/crm/talent/on-demand?result=saved');
 }
-type Row={id:string;account_id:string;modality:string;position_title:string;openings:number;status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;created_at:string;confidentiality:string;salary_min:number;salary_max:number;salary_currency:string;brief:Record<string,string>};
+type Row={id:string;account_id:string;modality:string;position_title:string;openings:number;status:string;quote_terms:string|null;quoted_fee_cents:number|null;quoted_currency:string|null;created_at:string;confidentiality:string;salary_min:number;salary_max:number;salary_currency:string;brief:Record<string,string>;started_at:string|null;deadline_at:string|null};
 export default async function OwnerQueue({searchParams}:{searchParams:Promise<{result?:string}>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
@@ -55,7 +55,7 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
  const admin=createAdminSupabase();
  const [accounts,requests]=await Promise.all([
   admin.from('talent_od_accounts').select('id,company_name,legal_name,tax_id,industry,website,contact_name,contact_role,contact_email,contact_phone').limit(500),
-  admin.from('talent_od_requests').select('id,account_id,modality,position_title,openings,status,quote_terms,quoted_fee_cents,quoted_currency,created_at,confidentiality,salary_min,salary_max,salary_currency,brief')
+  admin.from('talent_od_requests').select('id,account_id,modality,position_title,openings,status,quote_terms,quoted_fee_cents,quoted_currency,created_at,confidentiality,salary_min,salary_max,salary_currency,brief,started_at,deadline_at')
    .order('created_at',{ascending:false}).limit(200)
  ]);
  if(accounts.error||requests.error)throw Error('TALENT_OD_OWNER_QUEUE_UNAVAILABLE');
@@ -71,6 +71,11 @@ export default async function OwnerQueue({searchParams}:{searchParams:Promise<{r
     <p className="muted">{new Date(r.created_at).toLocaleDateString('es-MX')} · {r.modality==='headhunting'?'HeadHunting por éxito':'Talent por uso'}</p>
     <h2>{r.position_title}</h2>
     <p>{r.openings} plaza(s) · <strong>{r.status}</strong></p>
+    {r.modality==='headhunting'&&r.status==='approved'&&<p><strong>Compromiso aún no iniciado.</strong> Se contabilizan 30 días naturales desde que confirmes el inicio operativo.</p>}
+    {r.modality==='headhunting'&&r.deadline_at&&<p><strong>Entrega objetivo:</strong> {new Date(r.deadline_at).toLocaleDateString('es-MX')} · {
+       Math.max(0,Math.ceil((new Date(r.deadline_at).getTime()-Date.now())/86400000))
+      } día(s) restantes para presentar 3–5 candidatos calificados y autorizados.
+      {new Date(r.deadline_at).getTime()<Date.now()&&<strong> Plazo objetivo vencido: revisar compromisos y contactar al cliente.</strong>}</p>}
     <p>Empresa: <strong>{byAccount.get(r.account_id)?.company_name??'Cuenta no disponible'}</strong></p>
     <p>Responsable: {byAccount.get(r.account_id)?.contact_name??'—'} · {byAccount.get(r.account_id)?.contact_email??'—'}</p>
     <details><summary><strong>Expediente completo y datos del cliente</strong></summary>
