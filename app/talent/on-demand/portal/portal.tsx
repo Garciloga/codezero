@@ -17,7 +17,7 @@ const fieldGroups=[
  {title:'Entrevistas, confidencialidad y búsqueda',items:[['interviewProcess','Etapas y entrevistadores'],['decisionMaker','Responsable de la decisión'],['idealStart','Fecha ideal de ingreso'],['urgency','Urgencia y costo de vacante'],['pastSearch','Intentos anteriores de reclutamiento'],['targetCompanies','Industrias o empresas objetivo'],['restrictedCompanies','Restricciones de acercamiento'],['confidentialInstructions','Instrucciones de confidencialidad'],['other','Otras observaciones']]},
 ] as const;
 const accountFields=[['companyName','Nombre comercial *'],['legalName','Razón social *'],['taxId','RFC / identificador fiscal'],['industry','Industria'],['companySize','Tamaño de la empresa'],['website','Sitio web'],['country','País'],['city','Ciudad'],['contactName','Responsable *'],['contactTitle','Puesto del responsable'],['contactEmail','Correo de contacto *'],['contactPhone','Teléfono']] as const;
-const statuses:Record<string,string>={submitted:'Solicitud recibida',reviewing:'En revisión',quoted:'Propuesta disponible',accepted:'Servicio autorizado',sourcing:'En búsqueda',shortlist:'Perfiles presentados',interviews:'Entrevistas',hired:'Contratación registrada',closed:'Concluido',canceled:'Cancelado'};
+const statuses:Record<string,string>={submitted:'Solicitud recibida',reviewing:'En revisión',quoted:'Propuesta disponible',payment_pending:'Esperando pago verificado',accepted:'Servicio autorizado',sourcing:'En búsqueda',shortlist:'Perfiles presentados',interviews:'Entrevistas',hired:'Contratación registrada',closed:'Concluido',canceled:'Cancelado'};
 const formatDate=(value:string)=>new Date(value).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
 const currency=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
 
@@ -126,7 +126,7 @@ export default function Portal(){
         <p>{quote.model==='success_percentage'?quote.percentage+'% sobre sueldo bruto anual, sujeto a contrato':currency(quote.amount_cents??0)+' por servicio contratado, antes de impuestos'}</p>
         <p>{quote.target_profiles_min}–{quote.target_profiles_max} perfiles · {quote.delivery_days} días de entrega · {quote.replacement_guarantee_days} días de garantía de reposición, según alcance</p>
         {quote.special_terms&&<p>{quote.special_terms}</p>}
-        {quote.state==='offered'&&<form onSubmit={e=>{e.preventDefault();void send({action:'accept_quote',requestId:item.id,quoteId:quote.id,agreed:true},'Se aceptó la orden y comenzó el plazo del servicio.');}}>
+        {quote.state==='offered'&&<form onSubmit={e=>{e.preventDefault();void send({action:'accept_quote',requestId:item.id,quoteId:quote.id,agreed:true},item.service==='headhunting_success'?'Se aceptó la orden y comenzó el plazo de entrega.':'Se aceptó la cotización. El servicio se activará después de validar el pago.');}}>
          <p className={styles.check}><input type="checkbox" required/> Cuento con autorización para aceptar estos honorarios y las condiciones especiales, además de los <a target="_blank" rel="noreferrer" href="/terms">Términos del servicio</a>.</p>
          <button className={styles.primary} disabled={busy}>Aceptar cotización y activar servicio</button>
         </form>}
