@@ -62,7 +62,8 @@ export async function POST(req:Request){
   changed_by:staff.user.id,updated_at:new Date().toISOString()
  }).eq('id',linkId).eq('request_id',requestId).eq('consent_status','accepted')
  .select('id').maybeSingle();
- if(changed.error)return error('TALENT_UNAVAILABLE',503);
+ if(changed.error)return error(changed.error.code==='23514'&&/TALENT_SHORTLIST_MAX_FIVE/.test(changed.error.message)?'TALENT_SHORTLIST_MAX_FIVE':'TALENT_UNAVAILABLE',
+  changed.error.code==='23514'&&/TALENT_SHORTLIST_MAX_FIVE/.test(changed.error.message)?409:503);
  if(!changed.data)return error('TALENT_INVALID_TRANSITION',409);
  return back(action==='publish'?'published':'unpublished');
 }
