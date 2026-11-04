@@ -25,7 +25,7 @@ const surfaces = {
     "El progreso real se muestra al iniciar sesión.",
   ],
   "app/about/page.tsx": [
-    "Experiencia para las personas. Visibilidad para desarrollar talento.",
+    "Una suite para aprender, decidir, desarrollar y seleccionar talento.",
     "Empresas que necesitan visibilidad del talento",
   ],
 };

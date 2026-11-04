@@ -32,10 +32,10 @@ const goals=[
 export default async function About(){
  const {data:{user}}=await getServerUser();
  return <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap about">
- <section className="about-intro"><p className="public-eyebrow">Sobre Garciloga</p><h1>Experiencia para las personas. Visibilidad para desarrollar talento.</h1>
- <p className="about-lead">Garciloga es una Workforce Development &amp; Skills Intelligence Suite: conecta formación por puesto, práctica de decisiones, consecuencias simuladas y evidencias de aprendizaje. Las personas desarrollan criterio y experiencia práctica; las empresas obtienen una visión autorizada del crecimiento de sus equipos.</p></section>
+ <section className="about-intro"><p className="public-eyebrow">Sobre Garciloga</p><h1>Una suite para aprender, decidir, desarrollar y seleccionar talento.</h1>
+ <p className="about-lead">Garciloga es una Workforce Development &amp; Skills Intelligence Suite modular: conecta Academia, Prisma, Skills Intelligence, Growth Suite, analítica organizacional y Garciloga Talent. Harkat y finanzas apoyan la operación interna, sin ofrecerse como módulos abiertos a clientes.</p></section>
  <section className="public-section" aria-labelledby="about-audience">
-  <span className="pill">¿A quién va dirigido?</span><h2 id="about-audience">Dos formas de avanzar con Garciloga</h2>
+  <span className="pill">¿A quién va dirigido?</span><h2 id="about-audience">Personas, líderes y empresas en un mismo ecosistema</h2>
   <div className="grid grid2">
     <article className="card"><h3>Personas que buscan experiencia y crecimiento</h3><p>Si estás empezando, cambiando de profesión o reforzando tu carrera, explora casos por puesto, toma decisiones, observa las consecuencias simuladas de tus elecciones y aprende a justificar y mejorar tu criterio.</p><Link href="/como-funciona">Conoce la experiencia individual</Link></article>
     <article className="card"><h3>Empresas que necesitan visibilidad del talento</h3><p>Si diriges personas, lideras un equipo o gestionas aprendizaje, consulta competencias, entregables y avances dentro de los permisos autorizados. Identifica necesidades de capacitación sin confundir la práctica con resultados laborales.</p><Link href="/companies">Conoce Garciloga para empresas</Link></article>

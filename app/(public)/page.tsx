@@ -34,7 +34,7 @@ export default async function Home() {
       </div>
       <ProductWalkthrough/>
     </section>
-    <section className="public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Siete soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><Link prefetch={false} href={'/soluciones#'+x.id}>Ver módulos →</Link></article>)}</div><div className="public-actions"><Link prefetch={false} className="btn secondary" href="/soluciones">Ver todas las soluciones</Link><Link prefetch={false} className="btn secondary" href="/productos">Ver productos</Link><Link prefetch={false} className="btn secondary" href="/planes">Ver planes</Link></div></section>
+    <section className="public-section" aria-labelledby="home-suite-title"><span className="pill">Suite modular</span><h2 id="home-suite-title">Ocho soluciones conectadas</h2><div className="suite-card-grid">{SUITE_SOLUTIONS.map(x=><article className="card" key={x.id}><p className="public-eyebrow">{x.audience}</p><h3>{x.title}</h3><p>{x.benefit}</p><Link prefetch={false} href={'/soluciones#'+x.id}>Ver módulos →</Link></article>)}</div><div className="public-actions"><Link prefetch={false} className="btn secondary" href="/soluciones">Ver todas las soluciones</Link><Link prefetch={false} className="btn secondary" href="/productos">Ver productos</Link><Link prefetch={false} className="btn secondary" href="/planes">Ver planes</Link></div></section>
     <SuiteVisuals/>
     <PublicPrismaTree/>
     <section className="public-section card" aria-labelledby="experiencia-completa"><span className="pill">Experiencia interactiva · Datos ilustrativos</span><h2 id="experiencia-completa">Descubre tu primer paso y cómo se ve el desarrollo de un equipo</h2><p>Explora una orientación inicial, un ejemplo empresarial y decisiones conectadas en Prisma sin compartir datos personales. Las muestras se identifican como ficticias.</p><Link className="btn accent" href="/experiencia">Abrir experiencia Garciloga</Link></section>
@@ -58,7 +58,7 @@ export default async function Home() {
     <section className="public-section card visual-demo-entry" aria-labelledby="visual-demo-heading">
       <span className="pill">Demostración · Datos ficticios</span>
       <h2 id="visual-demo-heading">Explora Garciloga por dentro</h2>
-      <p className="muted">Recorre la interfaz de los módulos en desarrollo sin registrarte. Todas las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos.</p>
+      <p className="muted">Explora un recorrido visual ilustrativo de Garciloga sin registrarte. En esta muestra las acciones son simuladas, no se guardan datos y no se procesan pagos ni se envían correos. Los módulos operativos se utilizan desde la cuenta y con sus permisos.</p>
       <div className="public-actions"><Link prefetch={false} className="btn accent" href="/recorrido/index.html">Recorrer seis módulos</Link><Link prefetch={false} className="btn secondary" href="/experience-center/index.html">Abrir Experience Center</Link></div>
       <p className="muted">Muestra visual, no disponibilidad comercial de las funciones.</p>
     </section>

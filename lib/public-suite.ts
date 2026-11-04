@@ -4,7 +4,7 @@
  * catalogue never grants access, activates a feature flag or implies that a plan includes it:
  * availability depends on plan, organization configuration and permissions.
  */
-export const PUBLIC_SUITE_DATE = '2026-11-03';
+export const PUBLIC_SUITE_DATE = '2026-11-04';
 
 export type SuiteModule = {name: string; detail: string; route: string};
 export type SuiteSolution = {id: string; audience: string; title: string; benefit: string; modules: SuiteModule[]};
@@ -38,10 +38,15 @@ export const SUITE_SOLUTIONS: SuiteSolution[] = [
     {name: 'Inteligencia de negocio', detail: 'Comparativos, tendencias y reportes mensuales exportables.', route: '/bi'},
     {name: 'Mapa de talento y sucesión', detail: 'Centro de mando organizacional, mapa de talento y radar de futuro.', route: '/teams'},
   ]},
-  {id: 'carrera', audience: 'Personas', title: 'Carrera y empleabilidad', benefit: 'Convierte tu aprendizaje en una búsqueda de empleo mejor preparada.', modules: [
+  {id: 'carrera', audience: 'Personas', title: 'Carrera y empleabilidad', benefit: 'Explora trayectorias, fortalece tu perfil y prepara tu siguiente movimiento profesional.', modules: [
     {name: 'Mi carrera y diagnóstico', detail: 'Orientación profesional y diagnóstico inicial con privacidad.', route: '/mi-diagnostico'},
-    {name: 'Mis oportunidades', detail: 'Vacantes y oportunidades según acceso; no garantiza empleo ni postula por ti.', route: '/oportunidades'},
+    {name: 'Rutas de carrera', detail: 'Explora trayectorias profesionales y pasos de aprendizaje asociados a tu objetivo.', route: '/ruta'},
     {name: 'Kit de empleabilidad', detail: 'Recursos incluidos en Pro y Enterprise para preparar tu candidatura.', route: '/employment-kit'},
+  ]},
+  {id: 'talent', audience: 'Empresas contratantes', title: 'Garciloga Talent', benefit: 'Solicita headhunting especializado, evaluación y presentación de candidatos con criterios y consentimiento.', modules: [
+    {name: 'Solicitud de búsqueda', detail: 'Define posición del catálogo, competencias, presupuesto y condiciones de búsqueda.', route: '/garciloga-talent'},
+    {name: 'Búsqueda y evaluación', detail: 'Garciloga gestiona sourcing, entrevistas, roleplays, casos y scorecards con revisión humana.', route: '/garciloga-talent'},
+    {name: 'Presentación y continuidad', detail: 'Shortlist autorizada y conexión con planes de incorporación y desarrollo.', route: '/garciloga-talent'},
   ]},
   {id: 'soporte', audience: 'Todos', title: 'Acompañamiento y movilidad', benefit: 'Aprende donde estés y resuelve dudas con ayuda verificada.', modules: [
     {name: 'Nara, asistente de soporte', detail: 'Respuestas sobre temas verificados y preparación de tickets.', route: '/nara'},
@@ -62,13 +67,14 @@ export const SUITE_PRODUCTS = [
   {name: 'Skills Intelligence', tag: 'Habilidades', detail: 'Competencias, evidencias, Radar profesional, pasaporte y SkillProof.', href: '/overview#habilidades'},
   {name: 'Growth Suite', tag: 'Desarrollo', detail: 'Plan de 90 días, 1:1, mentoría, campañas, proyectos y reportes de impacto.', href: '/soluciones#desarrollo'},
   {name: 'Orbit Analytics', tag: 'Analítica', detail: 'Dashboards, mapas de calor, BI, comparativos y reportes mensuales.', href: '/overview#dashboards'},
-  {name: 'Garciloga Talent', tag: 'Contratación', detail: 'Búsqueda especializada, assessment, scorecards e inteligencia de talento.', href: '/garciloga-talent'},
+  {name: 'Garciloga Talent', tag: 'Contratación empresarial', detail: 'Headhunting operado por Garciloga, entrevistas, evaluación y shortlists con consentimiento; no es una bolsa de empleo.', href: '/garciloga-talent'},
 ] as const;
 
 export const SUITE_USE_CASES = [
   {title: 'Onboarding de un equipo de soporte', who: 'Empresa de servicios', steps: ['Asigna la ruta Customer Support', 'Practica casos en Prisma', 'Revisa brechas en la matriz', 'Da seguimiento con check-ins de 90 días']},
   {title: 'Promoción interna a Team Lead', who: 'Líder de área', steps: ['Compara competencias con el perfil objetivo', 'Planifica mentoría y conversaciones 1:1', 'Reúne evidencias en el pasaporte', 'Evalúa con scorecards revisados por personas']},
   {title: 'Cambio de carrera a Customer Success', who: 'Persona en transición', steps: ['Haz el diagnóstico inicial', 'Cursa el programa por puesto', 'Practica decisiones con consecuencias simuladas', 'Prepara tu candidatura con el kit de empleabilidad']},
+  {title: 'Contratación especializada por posición', who: 'Empresa contratante', steps: ['Define el puesto y competencias', 'Garciloga realiza búsqueda y entrevistas', 'Recibe candidatos con consentimiento', 'Conecta incorporación y desarrollo']},
 ] as const;
 
 export const TALENT_SERVICES = [

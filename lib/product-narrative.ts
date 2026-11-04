@@ -1,23 +1,22 @@
-/** Shared editorial copy. This catalogue never grants access or changes feature flags. */
-export const PRODUCT_NARRATIVE_DATE = '2026-11-02';
+/** Shared editorial content only. It does not grant permissions or activate features. */
+export const PRODUCT_NARRATIVE_DATE = '2026-11-04';
 export const PRODUCT_TAGLINE = 'Tu puesto. Tus habilidades. Tu siguiente nivel.';
-export const PRODUCT_DESCRIPTION = 'Garciloga conecta formación por puesto, práctica de decisiones, evidencias de competencias y herramientas de desarrollo para personas, líderes y empresas.';
-
+export const PRODUCT_DESCRIPTION = 'Garciloga es una suite modular de desarrollo de talento e inteligencia de habilidades: Academia, Prisma, competencias basadas en evidencias, desarrollo de personas, analítica y selección empresarial.';
 export const PRODUCT_CAPABILITIES = [
-  {id:'learning',title:'Formación conectada con tu puesto',detail:'Programas, lecciones, casos, evaluaciones y proyectos para trabajar las responsabilidades de cada función.',value:'Da contexto a lo que aprendes y a lo que necesitas practicar.',href:'/programas',action:'Explorar los programas'},
-  {id:'prisma',title:'Prisma: decisiones que dejan una historia',detail:'Practica situaciones profesionales, compara alternativas y observa consecuencias simuladas. El árbol conecta decisiones y efectos del recorrido disponible.',value:'Comprende tu razonamiento y vuelve sobre tus decisiones para aprender.',href:'/experiencia',action:'Explorar un ejemplo ilustrativo'},
-  {id:'evidence',title:'Competencias y evidencias',detail:'Relaciona actividades, entregables, revisión y certificados de tu ruta. El portafolio permite elegir qué compartir.',value:'Explica tu progreso con trabajos y evidencias, además de actividades completadas.',href:'/como-funciona',action:'Conocer el recorrido'},
-  {id:'career',title:'Radar y planificación profesional',detail:'Compara competencias con perfiles formativos, identifica qué reforzar y organiza tus siguientes prácticas con un plan de 90 días.',value:'Convierte tus objetivos en próximos pasos de aprendizaje.',href:'/inicio',action:'Consultar mi espacio'},
-  {id:'team',title:'Desarrollo e inteligencia de equipos',detail:'Organiza personas, formación, competencias, evidencias y reportes. Los líderes pueden priorizar refuerzos y preparar conversaciones de desarrollo.',value:'Enfoca el acompañamiento donde hay una necesidad respaldada por datos.',href:'/companies',action:'Conocer la vista empresarial'},
-  {id:'suite',title:'Herramientas para acompañar el crecimiento',detail:'La suite reúne academia corporativa, conversaciones, mentoría, onboarding, reuniones 1:1, proyectos, campañas de formación, movilidad y estudios de impacto.',value:'Conecta la práctica con el seguimiento cotidiano de personas y equipos.',href:'/suite-desarrollo',action:'Consultar mis herramientas'},
+{id:'learning',title:'Academia por puesto',detail:'Rutas, lecciones, casos, evaluaciones y proyectos ligados al trabajo.',value:'Aprende en el contexto de tu puesto.',href:'/programas',action:'Explorar programas'},
+{id:'prisma',title:'Prisma: decisiones y consecuencias',detail:'Árboles con alternativas, efectos simulados y evolución del recorrido.',value:'Entrena el criterio sin exponer a clientes reales.',href:'/experiencia',action:'Explorar Prisma'},
+{id:'evidence',title:'Skills Intelligence',detail:'Matrices de competencias, evidencias, Radar, portafolio y SkillProof según acceso.',value:'Distingue progreso demostrado de actividades completadas.',href:'/soluciones#skills',action:'Conocer competencias'},
+{id:'career',title:'Radar y desarrollo profesional',detail:'Diagnóstico, comparación de competencias y plan de 90 días.',value:'Convierte objetivos en próximos pasos.',href:'/soluciones#carrera',action:'Explorar carreras'},
+{id:'team',title:'Academia y equipos',detail:'Cursos corporativos, asignaciones, incorporación y conversaciones 1:1.',value:'Acompaña con contexto y continuidad.',href:'/companies',action:'Conocer empresas'},
+{id:'analytics',title:'Inteligencia organizacional',detail:'Dashboards, mapas de calor, BI y reportes bajo permisos.',value:'Prioriza aprendizaje con datos, no supuestos.',href:'/soluciones#analitica',action:'Ver analítica'},
+{id:'growth',title:'Growth Suite',detail:'Mentorías, planes, proyectos, campañas y seguimiento de impacto.',value:'Une aprendizaje y operación de personas.',href:'/suite-desarrollo',action:'Explorar desarrollo'},
+{id:'talent',title:'Garciloga Talent',detail:'Headhunting y evaluación por posiciones del catálogo, realizados por Garciloga con consentimiento.',value:'Conecta selección y desarrollo sin bolsa de empleo.',href:'/garciloga-talent',action:'Conocer Talent'},
 ] as const;
-
 export const DASHBOARD_PURPOSE = {
-  personal:{title:'Tu desarrollo profesional en Garciloga',description:'Conecta tu puesto, tu práctica y tus evidencias para elegir qué aprender después.',items:[
-    {title:'Practica tu puesto',detail:'Continúa la ruta y los casos disponibles en tu cuenta.',href:'/courses'},
-    {title:'Reconoce qué reforzar',detail:'Compara tus evidencias con perfiles formativos en el Radar profesional.',href:'/radar-profesional'},
-    {title:'Planifica tu siguiente paso',detail:'Consulta las herramientas de desarrollo habilitadas para ti.',href:'/suite-desarrollo'},
-  ]},
-  manager:{title:'Acompaña el desarrollo de tu equipo',description:'Relaciona asignaciones, competencias y evidencias para decidir dónde apoyar a las personas bajo tu responsabilidad.'},
-  company:{title:'Desarrollo del talento con contexto de negocio',description:'Relaciona puestos, participación, competencias y evidencias para priorizar la formación y dar seguimiento a tu inversión.'},
+ personal:{title:'Garciloga para tu desarrollo',description:'Tu espacio conecta rutas, Prisma, competencias, evidencias y planes según tu acceso.',items:[
+  {title:'Aprende y practica',detail:'Continúa tu ruta, lecciones y decisiones.',href:'/courses'},
+  {title:'Reconoce competencias',detail:'Consulta evidencias en Radar profesional.',href:'/radar-profesional'},
+  {title:'Planifica el siguiente paso',detail:'Explora Growth Suite según tus permisos.',href:'/suite-desarrollo'}]},
+ manager:{title:'Garciloga para Team Leaders',description:'Consulta organigrama, progreso por persona, competencias, mapas y asignaciones dentro de tu alcance.'},
+ company:{title:'Garciloga para empresas',description:'Conecta academia, analítica, desarrollo y talento, con aislamiento y permisos por organización.'},
 } as const;

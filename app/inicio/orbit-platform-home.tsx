@@ -28,6 +28,10 @@ export default function OrbitPlatformHome({data,locale='es'}:{data:PlatformHomeD
    <span className={hub.actionFooter}>Continuar formación →</span>
   </Link>
  </section>
+ <section className={hub.actionHub} aria-label="Operación comercial de la suite">
+  <Link prefetch={false} className={hub.actionCard} href="/admin/crm"><span className={hub.actionEyebrow}>HARKAT · CRM</span><strong>Operación comercial</strong><span className={hub.actionDescription}>Prospectos, solicitudes, contratos y seguimiento de clientes y headhunting.</span><span className={hub.actionFooter}>Abrir Harkat →</span></Link>
+  {data.isOwner && <Link prefetch={false} className={hub.actionCard} href="/admin/direccion/finanzas"><span className={hub.actionEyebrow}>FINANZAS</span><strong>Ingresos, gastos y conciliación</strong><span className={hub.actionDescription}>Control financiero desde el área privada del dueño.</span><span className={hub.actionFooter}>Abrir finanzas →</span></Link>}
+ </section>
  <section className={styles.metrics} aria-label="Indicadores operativos de plataforma">{[['Usuarios registrados',data.users],['Nuevos usuarios',data.newUsers],['Organizaciones',data.organizations],['Visitas registradas',data.visits]].map(([label,value])=><article className={styles.metric} key={label}><span>{label}</span><strong>{value===null?'—':value}</strong><small>Lectura operativa autorizada</small></article>)}</section>
  <DashboardValue view="platform" locale={locale}/>
  <nav className={styles.actions} aria-label="Accesos operativos"><Link prefetch={false} className={styles.button} href="/admin/clients">Clientes →</Link><Link prefetch={false} className={styles.button} href="/admin/metrics">Indicadores →</Link><Link prefetch={false} className={styles.button} href="/inicio?vista=alumno">Mi desarrollo →</Link></nav>

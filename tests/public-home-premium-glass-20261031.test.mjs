@@ -36,7 +36,7 @@ test('the public mobile menu stays accessible and no longer fills the viewport',
  assert.match(css,/backdrop-filter:blur\(18px\)/);
  for(const name of ['Inicio','Overview','Soluciones','Productos','Garciloga Talent','Posiciones','Planes','Contacto'])assert.ok(header.includes(name),name);
  const footer=readFileSync(new URL('../app/components/public-footer.tsx',import.meta.url),'utf8');
- for(const name of ['Sobre Garciloga','Cómo funciona','Programas','La ruta','Para empresas','Buscar trabajo','Precios','Descargas','Próximamente']){
+ for(const name of ['Sobre Garciloga','Cómo funciona','Programas','La ruta','Para empresas','Rutas profesionales','Precios','Descargas','En evolución']){
   assert.ok(footer.includes(name),name);
  }
 });
