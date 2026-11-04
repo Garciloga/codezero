@@ -84,3 +84,18 @@
 .miniMonths{display:flex;overflow-x:auto;scrollbar-width:thin;justify-content:flex-start;max-width:100%}
 .miniMonths button{min-width:44px;flex:0 0 44px}
 @media(max-width:600px){.pageHeader{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch}.pageHeader button{font-size:.76rem;padding:8px}.pageHeader output{font-size:.72rem;text-align:center;align-self:center}}
+
+/* Recorded PRISMA effects: allow exploration without rendering hypothetical data. */
+.edgeModes{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+.edgeModes button{border:1px solid var(--user-border,var(--vivo-soft));border-radius:10px;background:var(--user-surface,var(--vivo-surface));color:inherit;padding:9px 11px;min-height:42px;font:inherit;font-size:.78rem;cursor:pointer}
+.edgeModes button[aria-pressed="true"]{border-color:var(--vivo-positive,#20a980);background:color-mix(in srgb,var(--vivo-positive,#20a980) 14%,var(--user-surface,var(--vivo-surface)));font-weight:750}
+.dimNode{opacity:.25}
+.influence{display:grid;gap:10px;border-top:1px solid var(--user-border,var(--vivo-soft));padding-top:15px}
+.influence>p{font-size:.84rem;color:var(--vivo-muted)}
+.traceLinks{display:grid;gap:7px;max-height:340px;overflow-y:auto}
+.traceLinks button{display:grid;gap:3px;text-align:left;padding:10px 12px;min-height:44px;border:1px solid var(--user-border,var(--vivo-soft));border-radius:10px;background:var(--user-surface,var(--vivo-surface));color:inherit;font:inherit;cursor:pointer}
+.traceLinks button:hover{border-color:var(--vivo-positive,#20a980)}
+.traceLinks span{font-size:.75rem;color:var(--vivo-muted)}
+.traceLinks strong{font-size:.85rem}
+.influence .traceCaveat{font-size:.77rem;line-height:1.5}
+@media(max-width:560px){.edgeModes{width:100%}.edgeModes button{flex:1 1 130px}.traceLinks{max-height:260px}}
