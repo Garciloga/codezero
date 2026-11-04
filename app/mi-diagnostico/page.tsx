@@ -5,6 +5,7 @@ import {roleTrainingEnabled,trainingPerson} from '../../lib/role-training-server
 import {personalInsights,nextPersonalFocus} from '../../lib/skills-intelligence/personal';
 import {suggestedUnits} from '../../lib/role-training-content';
 import LocalizedContent from '../components/localization/server';
+import {IntroGuideFinish} from '../components/intro-guides';
 export const metadata={title:'Mi punto de partida · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 export default async function MyBaseline(){
@@ -50,5 +51,6 @@ export default async function MyBaseline(){
    <div className="public-actions"><Link className="btn secondary" href="/role-training">Mi formación por puesto</Link>
     <Link className="btn secondary" href="/pasaporte/evidencias">Mis evidencias privadas</Link></div>
   </section>
+  <IntroGuideFinish userId={account.user.id} guide="diagnostico"/>
  </main></LocalizedContent>;
 }
