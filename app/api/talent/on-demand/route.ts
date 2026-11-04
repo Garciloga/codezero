@@ -130,6 +130,14 @@ export async function POST(req:Request){
  if(!body)return reply({code:'INVALID_BRIEF'},400);
  const payload={...body,account_id:account.data.id,requested_by:ctx.user.id};
  const fingerprint=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+ // Antes del guard de dos búsquedas activas: un reintento idéntico no debe fallar por cuota.
+ const replay=await ctx.admin.from('talent_od_requests').select('id,fingerprint')
+  .eq('account_id',account.data.id).eq('requested_by',ctx.user.id)
+  .eq('request_key',body.request_key).maybeSingle();
+ if(replay.error)return reply({code:'TALENT_UNAVAILABLE'},503);
+ if(replay.data)return replay.data.fingerprint===fingerprint
+  ?reply({id:replay.data.id,status:'requested'})
+  :reply({code:'IDEMPOTENCY_CONFLICT'},409);
  const created=await ctx.admin.from('talent_od_requests')
   .insert({...payload,fingerprint,last_changed_by:ctx.user.id}).select('id').single();
  if(!created.error)return reply({id:created.data.id,status:'requested'},201);
