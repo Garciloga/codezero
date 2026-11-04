@@ -2,59 +2,50 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PGlite} from '@electric-sql/pglite';
-const owner='00000000-0000-4000-8000-000000000001',alice='00000000-0000-4000-8000-000000000002',bob='00000000-0000-4000-8000-000000000003',admin='00000000-0000-4000-8000-000000000004';
-const org='00000000-0000-4000-8000-000000000011',team='00000000-0000-4000-8000-000000000021';
-const migration=readFileSync(new URL('../supabase/migrations/20261103125656_master_suite_communications.sql',import.meta.url),'utf8');
-async function setup(){const db=new PGlite();await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema codezero_private;
-create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
-grant usage on schema auth,public,codezero_private to authenticated,service_role;
-create table auth.users(id uuid primary key);create table public.profiles(id uuid primary key,role text,status text);
-create table public.organizations(id uuid primary key,active boolean default true);create table public.organization_teams(organization_id uuid,id uuid,primary key(organization_id,id));
-create table public.organization_memberships(organization_id uuid,user_id uuid,active boolean,role text);
-create table public.organization_team_members(organization_id uuid,team_id uuid,user_id uuid);
-create table public.crm_accounts(id uuid primary key,name text);create table public.user_inbox_notifications(user_id uuid,dedupe_key text,category text,title text,href text,unique(user_id,dedupe_key));
-grant select on public.organizations,public.profiles,public.organization_memberships,public.organization_team_members to authenticated;
-insert into auth.users values('${owner}'),('${alice}'),('${bob}'),('${admin}');
-insert into public.profiles values('${owner}','owner','active'),('${alice}','student','active'),('${bob}','student','active'),('${admin}','admin','active');
-insert into public.organizations(id) values('${org}');insert into public.organization_teams values('${org}','${team}');
-insert into public.organization_memberships values('${org}','${alice}',true,'learner');insert into public.organization_team_members values('${org}','${team}','${alice}');`);await db.exec(migration);await db.exec(readFileSync(new URL('../supabase/migrations/20261103131630_master_suite_audience_privacy.sql',import.meta.url),'utf8'));return db;}
-async function asUser(db,id,fn){await db.exec(`begin;set local role authenticated;set local "test.uid"='${id}';`);try{const r=await fn();await db.exec('commit');return r;}catch(e){await db.exec('rollback');throw e;}}
-const create=(db,extra={})=>{const row={author_id:owner,title:'Aviso de prueba',body:'Mensaje operativo de prueba',kind:'operational',scope:'global',state:'published',...extra};const keys=Object.keys(row);return db.query(`insert into platform_announcements(${keys.join(',')}) values(${keys.map((_,i)=>'$'+(i+1)).join(',')}) returning id`,Object.values(row));};
-test('announcements: owner-only publishing, tenant/team/role/user isolation, scheduling, dismissal and revocation',async()=>{const db=await setup();try{
-const global=(await asUser(db,owner,()=>create(db))).rows[0].id;
-for(const user of [alice,bob,admin])await assert.rejects(()=>asUser(db,user,()=>create(db,{author_id:user})));
-await asUser(db,owner,()=>create(db,{scope:'organization',organization_id:org}));
-await asUser(db,owner,()=>create(db,{scope:'team',organization_id:org,team_id:team}));
-await asUser(db,owner,()=>create(db,{scope:'role',organization_id:org,target_role:'learner'}));
-await asUser(db,owner,()=>create(db,{scope:'users',target_users:[alice]}));
-await asUser(db,owner,()=>create(db,{starts_at:'2099-01-01'}));
-await asUser(db,owner,()=>create(db,{starts_at:'2000-01-01',ends_at:'2001-01-01'}));
-await asUser(db,owner,()=>create(db,{state:'draft'}));
-assert.equal((await asUser(db,alice,()=>db.query('select id from platform_announcements'))).rows.length,5);
-assert.equal((await asUser(db,bob,()=>db.query('select id from platform_announcements'))).rows.length,1);
-await assert.rejects(()=>asUser(db,alice,()=>db.query('select target_users from platform_announcements')));
-assert.equal((await asUser(db,alice,()=>db.query('select id,title,body from platform_announcements'))).rows.length,5);
-await asUser(db,alice,()=>db.query('insert into announcement_receipts(announcement_id,user_id,dismissed) values($1,$2,true)',[global,alice]));
-assert.equal((await asUser(db,bob,()=>db.query('select * from announcement_receipts'))).rows.length,0);
-await assert.rejects(()=>asUser(db,bob,()=>db.query('insert into announcement_receipts(announcement_id,user_id) values($1,$2)',[global,alice])));
-assert.equal((await asUser(db,owner,()=>db.query('select * from announcement_history'))).rows.length,8);
-assert.equal((await asUser(db,alice,()=>db.query('select * from announcement_history'))).rows.length,0);
-await assert.rejects(()=>asUser(db,owner,()=>db.query('delete from announcement_history')));
-const critical=(await asUser(db,owner,()=>create(db,{priority:3,dismissible:false}))).rows[0].id;
-await assert.rejects(()=>asUser(db,alice,()=>db.query('insert into announcement_receipts(announcement_id,user_id,dismissed) values($1,$2,true)',[critical,alice])));
-await asUser(db,owner,()=>db.query("update platform_announcements set state='canceled' where id=$1",[global]));
-assert.equal((await asUser(db,bob,()=>db.query('select id from platform_announcements'))).rows.length,1);
-await assert.rejects(()=>asUser(db,alice,()=>db.query('select target_users from platform_announcements')));
-assert.equal((await asUser(db,alice,()=>db.query('select id,title,body from platform_announcements'))).rows.length,5);
-await db.query('update organization_memberships set active=false where user_id=$1',[alice]);
-assert.equal((await asUser(db,alice,()=>db.query('select id from platform_announcements'))).rows.length,2);
-}finally{await db.close();}});
-test('welcome preference persists per account without changing learning or appearance; CRM owner notification is atomic and deduplicated',async()=>{const db=await setup();try{
-await asUser(db,alice,()=>db.query('insert into welcome_preferences(user_id,hidden,completed) values($1,true,false)',[alice]));
-assert.equal((await asUser(db,alice,()=>db.query('select hidden from welcome_preferences'))).rows[0].hidden,true);
-assert.equal((await asUser(db,bob,()=>db.query('select * from welcome_preferences'))).rows.length,0);
-await assert.rejects(()=>asUser(db,bob,()=>db.query('insert into welcome_preferences(user_id,hidden) values($1,true)',[alice])));
-await db.query('insert into crm_accounts(id,name) values($1,$2)',[org,'Empresa Faro']);
-const notices=await db.query('select * from user_inbox_notifications');assert.equal(notices.rows.length,1);assert.equal(notices.rows[0].user_id,owner);assert.equal(notices.rows[0].href,'/admin/direccion/clientes/'+org);
-await assert.rejects(()=>db.query('insert into crm_accounts(id,name) values($1,$2)',[org,'Empresa Faro']));assert.equal((await db.query('select * from user_inbox_notifications')).rows.length,1);
-}finally{await db.close();}});
+
+const alice='00000000-0000-4000-8000-000000000002';
+const bob='00000000-0000-4000-8000-000000000003';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+
+async function setup(){
+ const db=new PGlite();
+ await db.exec(`create role authenticated;create role anon;create role service_role bypassrls;
+ create schema auth;
+ create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+ grant usage on schema auth,public to authenticated;
+ create table auth.users(id uuid primary key);
+ insert into auth.users values('${alice}'),('${bob}');`);
+ await db.exec(read('supabase/migrations/20261103125656_master_suite_communications.sql'));
+ return db;
+}
+async function asUser(db,id,fn){
+ await db.exec(`begin;set local role authenticated;set local "test.uid"='${id}';`);
+ try{const result=await fn();await db.exec('commit');return result;}
+ catch(error){await db.exec('rollback');throw error;}
+}
+
+test('welcome preferences persist under per-user RLS without platform announcement schema changes',async()=>{
+ const db=await setup();
+ try{
+  await asUser(db,alice,()=>db.query('insert into public.welcome_preferences(user_id,hidden,completed) values($1,true,false)',[alice]));
+  assert.equal((await asUser(db,alice,()=>db.query('select hidden from public.welcome_preferences'))).rows[0].hidden,true);
+  assert.equal((await asUser(db,bob,()=>db.query('select * from public.welcome_preferences'))).rows.length,0);
+  await assert.rejects(()=>asUser(db,bob,()=>db.query('insert into public.welcome_preferences(user_id,hidden) values($1,true)',[alice])));
+  await assert.rejects(()=>asUser(db,bob,()=>db.query('update public.welcome_preferences set completed=true where user_id=$1 returning user_id',[alice])).then(r=>{if(!r.rows.length)throw Error('denied by RLS');}));
+  await asUser(db,alice,()=>db.query('update public.welcome_preferences set completed=true where user_id=$1',[alice]));
+  assert.equal((await asUser(db,alice,()=>db.query('select completed from public.welcome_preferences'))).rows[0].completed,true);
+ }finally{await db.close();}
+});
+
+test('release migration defers announcements to existing canonical global center',()=>{
+ const migration=read('supabase/migrations/20261103125656_master_suite_communications.sql');
+ const legacyPrivacy=read('supabase/migrations/20261103131630_master_suite_audience_privacy.sql');
+ const globalCenter=read('supabase/migrations/20261106090000_global_announcements.sql');
+ const redirect=read('app/admin/announcements/page.tsx');
+ const legacyApi=read('app/api/announcements/route.ts');
+ assert.ok(!/create table.*platform_announcements/i.test(migration));
+ assert.ok(!/grant select.*platform_announcements/i.test(legacyPrivacy));
+ assert.match(globalCenter,/platform_announcements/);
+ assert.match(redirect,/redirect\('\/admin\/communications'\)/);
+ assert.match(legacyApi,/status:410/);
+});
