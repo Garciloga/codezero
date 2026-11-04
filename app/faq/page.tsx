@@ -23,7 +23,7 @@ const faqs = [
     a: "El plan Free permite acceder al Nivel 1 y a sus actividades dentro de los límites publicados en la plataforma. Los niveles posteriores requieren un plan compatible.",
   },
   {
-    q: "¿Los programas de Próximamente se pueden comprar?",
+    q: "¿Los módulos en preparación se pueden contratar?",
     a: "No. Los módulos en preparación no se cobran como productos disponibles. Algunos complementos permiten registrar interés sin generar cargos; no hay fechas garantizadas.",
   },
   {
