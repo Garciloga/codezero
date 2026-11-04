@@ -5,10 +5,8 @@
  --hs-ink-on:var(--vivo-on-primary,#ffffff);
  color:var(--hs-text);width:100%;max-width:1640px!important;min-width:0;display:grid;gap:20px;
 }
-.root :is(h1,h2,h3,h4,strong,b){color:inherit}
-.root :is(h1,h2,h3){-webkit-text-fill-color:currentColor!important;background:none!important}
-.root p{color:var(--hs-muted);line-height:1.65}
-.root a{color:inherit}
+/* Do not impose heading, paragraph, or link colors on the embedded original enterprise demo. */
+.contentHead p,.sectionHeading p,.panel>p{color:var(--hs-muted);line-height:1.65}
 .notice{display:flex;gap:13px;align-items:center;border:1px solid var(--hs-line);padding:13px 16px;border-radius:14px;background:var(--hs-soft)}
 .notice>svg{color:var(--hs-accent);flex:none}
 .notice div{display:grid;gap:4px;flex:1;min-width:0}
@@ -41,6 +39,9 @@
 .kpi strong{font-size:clamp(1.45rem,2.1vw,2rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .kpi span{font-size:.86rem;font-weight:850}.kpi small{color:var(--hs-muted);font-size:.77rem}
 .shell{display:grid;grid-template-columns:minmax(238px,274px) minmax(0,1fr);gap:20px;align-items:start}
+.fullShell{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;min-width:0}
+.fullShell .sidebar{display:none}
+.headerControls{display:flex;flex-wrap:wrap;gap:8px}
 .sidebar{display:grid;gap:16px;min-width:0;border:1px solid var(--hs-line);background:var(--hs-bg);border-radius:18px;padding:16px;position:sticky;top:80px;max-height:calc(100dvh - 94px);overflow:auto;scrollbar-width:thin}
 .company{display:grid;gap:6px;padding:15px;border-radius:13px;background:var(--hs-soft);border:1px solid var(--hs-line)}
 .company>span{font-size:.69rem;color:var(--hs-accent);font-weight:900;letter-spacing:.08em}
