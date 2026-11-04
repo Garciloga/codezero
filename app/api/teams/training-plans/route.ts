@@ -17,11 +17,13 @@ export async function POST(req:Request){
  if(!isUuid(org)||(plan&&!isUuid(plan)))return new Response(null,{status:400});
  const admin=createAdminSupabase();
  const back=(path:string,p:Record<string,string>)=>{const u=new URL(path,req.url);for(const [k,v] of Object.entries(p))u.searchParams.set(k,v);return Response.redirect(u,303);};
+ const fromSuite=form.get('return_to')==='suite360'&&action==='save';
  const list='/teams/'+org+'/plans',err=(e:{message?:string})=>KNOWN.find(k=>e.message?.includes(k))??'SAVE_FAILED';
  if(action==='save'){
   const input=parsePlanForm({name:form.get('name'),objective:form.get('objective'),owner:form.get('owner_id'),due:form.get('due_date'),activities:form.getAll('activity'),targets:form.getAll('target')});
   if(!input)return back(plan?list+'/'+plan:list,{error:'INVALID_PLAN'});
   const {data,error}=await admin.rpc('save_training_plan',{p_org:org,p_actor:session.user.id,p_plan:plan||null,p_name:input.name,p_objective:input.objective,p_owner:input.owner,p_due:input.due,p_activities:input.activities,p_targets:input.targets});
+  if(fromSuite)return error?back('/teams/'+org+'/suite-360',{vista:'operacion',op:'plan',error:err(error)}):back('/teams/'+org+'/suite-360',{vista:'operacion',op:'plan',done:'save'});
   return error?back(plan?list+'/'+plan:list,{error:err(error)}):back(list+'/'+data,{done:'save'});
  }
  if(!plan)return new Response(null,{status:400});

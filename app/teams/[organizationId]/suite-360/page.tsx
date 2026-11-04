@@ -9,6 +9,7 @@ import EnterpriseSuite360,{type EnterpriseSuiteSection} from '../../../component
 import {isUuid} from '../../../../lib/workspace-sandbox';
 import {courseAssignmentsEnabled} from '../../../../lib/course-assignments';
 import {projectEnterpriseCoursePanel} from '../../../../lib/enterprise-course-operations';
+import {enterpriseDevelopmentPanel} from '../../../../lib/enterprise-development-operations-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
@@ -17,10 +18,10 @@ const LEADERS=['owner','admin','manager','supervisor'];
 /** Production only. All data originate from the already-scoped organization command. */
 export default async function EnterpriseSuitePage({params,searchParams}:{
   params:Promise<{organizationId:string}>;
-  searchParams:Promise<{vista?:string;integrante?:string;intento?:string;done?:string;error?:string;n?:string}>;
+  searchParams:Promise<{vista?:string;integrante?:string;intento?:string;done?:string;error?:string;n?:string;op?:string}>;
 }){
   const {organizationId:org}=await params;
-  const {vista,integrante,intento,done,error,n}=await searchParams;
+  const {vista,integrante,intento,done,error,n,op}=await searchParams;
   const authorizedViews:EnterpriseSuiteSection[]=['resumen','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
   const initialSection=authorizedViews.includes(vista as EnterpriseSuiteSection)?vista as EnterpriseSuiteSection:'resumen';
   if(!workspaceEnabled())notFound();
@@ -66,7 +67,10 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
       // Fail closed: do not fabricate courses or enrolled people on a source outage.
     }
   }
-  const operationNotice=initialSection==='operacion'&&error?{kind:'error' as const}:
+  const development=command?await enterpriseDevelopmentPanel(org,session,command,growth).catch(()=>null):null;
+  const developmentNotice=initialSection==='operacion'&&['meeting','mentor','plan'].includes(op??'')&&(done||error)?
+    {op:op as 'meeting'|'mentor'|'plan',ok:Boolean(done)&&!error}:null;
+  const operationNotice=initialSection==='operacion'&&error&&(!op||op==='course')?{kind:'error' as const}:
     initialSection==='operacion'&&done==='assign'&&/^\d{1,3}$/.test(n??'')&&Number(n)<=500?
       {kind:'assigned' as const,count:Number(n)}:null;
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
@@ -74,6 +78,8 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
       initialSection={initialSection}
       sharedDecision={sharedDecision}
       quickCourses={courses}
+      development={development}
+      developmentNotice={developmentNotice}
       coursesEnabled={coursesEnabled}
       operationNotice={operationNotice}
       data={command}
@@ -87,6 +93,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
         succession:['owner','admin'].includes(session.own.role),
         talent:['owner','admin'].includes(session.own.role)&&process.env.TALENT_ENABLED==='1',
         business:['owner','admin'].includes(session.own.role),
+        performance:process.env.GARCILOGA_PERFORMANCE_REVIEWS==='1',
       }}
     />:<section className="card" role="status">
       <h1>Suite empresarial 360</h1>

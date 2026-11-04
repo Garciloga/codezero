@@ -16,7 +16,9 @@ export async function POST(req:Request){
  const org=String(form.get('organization_id')??''),pairId=String(form.get('pair_id')??'');
  const action=String(form.get('action')??'');
  if(!isUuid(org)||!isUuid(pairId))return new Response(null,{status:400});
- const url=new URL('/teams/'+org+'/mentoring-sessions',req.url);
+ const fromSuite=form.get('return_to')==='suite360'&&action==='propose';
+ const url=new URL('/teams/'+org+(fromSuite?'/suite-360':'/mentoring-sessions'),req.url);
+ if(fromSuite){url.searchParams.set('vista','operacion');url.searchParams.set('op','mentor');}
  const done=(ok:boolean)=>{url.searchParams.set(ok?'done':'error',ok?'saved':'SAVE_FAILED');return Response.redirect(url,303);};
  const admin=createAdminSupabase(),actor=s.user.id;
  const pairResult=await admin.from('mentoring_pairs')

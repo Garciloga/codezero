@@ -51,3 +51,26 @@ Esta entrega es un avance real y no debe describirse como paridad total.
 - Selector y tabla de asignaciones se filtran en el servidor por la intersección de personas gestionables (RLS del módulo) y expedientes autorizados de Suite 360; estados y lectura son datos persistidos.
 - Sin nuevas migraciones, cambios de permisos, valoración de desempeño ni datos de demostración.
 - Validación unitaria, privacidad, redirección fija y prebuild. E2E autenticadas todavía pendientes; no certificadas.
+
+## Entrega · Desarrollo real integrado en Suite 360
+- Reuniones 1:1: formulario de propuesta, historial privado, enlaces opcionales de Google Meet/Teams/Zoom/Webex/Jitsi/otro HTTPS, y edición de URL por cualquiera de los dos participantes antes del cierre. Las revisiones siguen usando versión optimista y comprobación de jerarquía.
+- Mentorías: propone sesiones exclusivamente para una pareja de mentoría vigente, consentida y activa; el proceso de aceptación, resumen y validación sigue en su módulo.
+- Planes: permite guardar borradores formativos con responsable, actividad, destinatario y vencimiento; la asignación real ocurre únicamente después de activar el plan en el módulo correspondiente.
+- Los tres formularios reutilizan rutas productivas; sólo aceptan retorno fijo a la Suite para evitar redirecciones externas. Las listas empresariales usan lecturas RLS o se restringen a registros propios y al alcance del gerente.
+- Migración aditiva para meeting_url, sin eliminar RLS ni ampliar grants. Primero QA, luego producción, después el despliegue de UI.
+- Pendiente: pruebas E2E con sesiones reales y verificación de habilitación de módulos en cada tenant.
+
+## Incremento · expediente integral 360 por persona (04/11/2026)
+- La ficha de persona existente incorpora un dossier read-only, 24 meses de revisiones humanas válidas, estado y fechas de planes, y únicamente las reuniones 1:1 y mentorías donde el viewer realmente participa.
+- Fuente de la cronología: `learning_evidence_history`, JWT/RLS, `organization_id` y `user_id`. Solo evidencia de manager/admin, sin errores críticos, con competencia y tipo válido. No promedia desempeño laboral ni inserta valores.
+- Los meses históricos se generan como eje temporal; cero visible significa ninguna revisión registrada dentro de una consulta completa. Si la fuente falla, muestra no disponible; si se alcanza el límite de paginación, parcial.
+- Permisos de reunión: participante manager/employee, igualdad explícita con el viewer y tenant. Mentoría: acuerdo mutuo activo y ambas IDs exactas; historial limitado a esos pair_id autorizados. Enlaces de reunión validados antes de renderizar.
+- PRISMA y grafo del Atlas siguen requiriendo RPC de consentimiento y permisos al abrir; nunca se copian contenidos privados al expediente.
+- Pendientes: PR #533 en borrador, QA autenticada por rol y tenant, pruebas de calendario externo, paridad visual final con demo.
+
+## Integración de desempeño 360° y carrera · feature gated
+- El expediente empresarial y Suite 360 enlazan la operación de desempeño solo si `GARCILOGA_PERFORMANCE_REVIEWS=1` y hay registros autorizados. Al apagarlo, no se consulta ninguna tabla `perf_*` ni se exponen enlaces.
+- Lectura RLS de `perf_review_cycles`, `perf_reviews` solo `self/manager` enviadas (sin comentarios, scores ni IDs de revisores), `perf_development_plans`, `perf_plan_key_results` e invocación explícitamente agregada `perf_skills_gap`.
+- La revisión de pares/direct reports no se lee por expediente; el procedimiento de aggregate 360° conserva umbral de 2. Nunca usar las revisiones académicas para calcular resultados laborales.
+- Esta integración no trae el PR #533 a producción: requiere primero su liberación con cuatro migraciones y pruebas E2E autenticadas, según la propia política de rollout. Mientras `GARCILOGA_PERFORMANCE_REVIEWS` esté apagado en producción, no cambia el comportamiento visible.
+- QA: revisar actor owner/manager/learner, sujeto de otra empresa, salida, datos parciales y RLS efectivo. Sin E2E autenticada verificada no declarar "listo para clientes".
