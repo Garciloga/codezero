@@ -90,7 +90,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
     </div>
     <section className="card">
       <div className={styles.heading}><Plus size={21} aria-hidden="true"/><h2>Crear enlace de demostración</h2></div>
-      <p className="muted">El enlace abre primero PRISMA Enterprise Experience: 48 personas ficticias, Team Leaders, organigramas, competencias, mapas de calor, decisiones, evolución, acciones y reportes. También conserva el recorrido individual de Valeria, planes y licencias. Todo se simula en el navegador.</p>
+      <p className="muted">El enlace presenta la suite completa (Academia, PRISMA, Skills, Growth, analítica, Nara, Talent y operación Harkat), cinco historias empresariales, un árbol causal con 84 situaciones y 357 vínculos, además de los 48 perfiles ficticios, Team Leaders, organigramas, mapas de calor y reportes. Conserva los recorridos anteriores. Todo se simula en el navegador.</p>
       <form onSubmit={create} className={styles.form}>
         <label>Nombre interno del enlace
           <input required maxLength={90} minLength={2} value={label} onChange={event=>setLabel(event.target.value)} placeholder="Ej. Presentación empresa Acme"/>
