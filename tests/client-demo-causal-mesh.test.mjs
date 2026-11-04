@@ -77,8 +77,8 @@ test("suite presentation reuses published commercial catalogue and no headhuntin
   assert.match(enterprise,/ClientDemoCausalNetwork/);
   assert.match(enterprise,/onSignalsChange=\{setCausalImpact\}/);
   assert.match(enterprise,/Consecuencias de PRISMA · escenario interactivo/);
-  assert.match(enterprise,/useState<Section>\("soluciones"\)/);
-  assert.match(journey,/<ClientDemoEnterprise\/>/);
+  assert.match(enterprise,/initialFocus==="suite"\?"soluciones"/);
+  assert.match(journey,/<ClientDemoEnterprise initialFocus=\{focus\} guided=\{guided\}\/>/);
   assert.match(privatePage,/validateClientDemoLink\(id, signature\)/);
   assert.match(privatePage,/claim_client_demo_visit/);
 });
