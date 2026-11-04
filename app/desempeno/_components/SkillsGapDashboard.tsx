@@ -50,7 +50,7 @@ export async function SkillsGapDashboard({ rows, planHref }: { rows: GapRow[]; p
                 </div>
                 <div className={s.track}>
                   <div className={cx(s.barFill, barTone(r.gap))} style={{ width: `${((r.current_level ?? 0) / 5) * 100}%` }} />
-                  <div className={s.marker} style={{ left: `calc(${(r.required_level / 5) * 100}% - 1px)` }} title={`Requerido: ${r.required_level}`} />
+                  <div className={s.marker} style={{ left: `calc(${(r.required_level / 5) * 100}% - 1px)` }} title={`${t("Requerido:")} ${r.required_level}`} />
                 </div>
                 <p className={s.detail}>
                   Actual {fmt(r.current_level)} · Requerido {r.required_level} · Auto {fmt(r.self_score)} · Líder {fmt(r.manager_score)} · 360°{" "}
@@ -64,7 +64,7 @@ export async function SkillsGapDashboard({ rows, planHref }: { rows: GapRow[]; p
 
       {critical.length > 0 && planHref && (
         <div className={s.callout}>
-          <p>{t("Prioriza:")} <strong>{critical.slice(0, 3).map((r) => label(r.competency_key)).join(", ")}</strong></p>
+          <p>{t("Prioriza:")} <strong>{critical.slice(0, 3).map((r) => t(label(r.competency_key))).join(", ")}</strong></p>
           <Link href={planHref} className={s.btn}>{t("Crear plan de desarrollo")}</Link>
         </div>
       )}

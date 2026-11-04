@@ -48,7 +48,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
         submit,
       });
       if (!res.ok) return setMsg({ type: "err", text: res.error });
-      setMsg({ type: "ok", text: submit ? "Evaluación enviada."  : t("Borrador guardado.") });
+      setMsg({ type: "ok", text: submit ? t("Evaluación enviada.") : t("Borrador guardado.") });
       if (submit) router.push("/desempeno");
       else router.refresh();
     });
@@ -79,7 +79,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
             </div>
 
             <fieldset className={s.scale} disabled={locked}>
-              <legend className={s.sr}>{t(label(c.competency_key))}: calificación de 1 a 5</legend>
+              <legend className={s.sr}>{t(label(c.competency_key))}: {t("calificación de 1 a 5")}</legend>
               {SCALE.map((opt) => {
                 const active = r.score === opt.value;
                 return (
@@ -105,7 +105,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
               maxLength={1000}
               rows={2}
               placeholder={t("Evidencia o ejemplo concreto (opcional)")}
-              aria-label={`Comentario sobre ${t(label(c.competency_key))}`}
+              aria-label={`${t("Comentario sobre")} ${t(label(c.competency_key))}`}
               className={s.textarea}
             />
           </section>
@@ -122,7 +122,7 @@ export function ReviewForm({ review, subjectName }: { review: Review; subjectNam
       {!locked && (
         <div className={s.actions}>
           <button type="button" onClick={() => persist(false)} disabled={pending} className={s.btnGhost}>{t("Guardar borrador")}</button>
-          <button type="submit" disabled={pending || done < total} className={s.btn}>{pending ? "Guardando…"  : t("Enviar evaluación")}</button>
+          <button type="submit" disabled={pending || done < total} className={s.btn}>{pending ? t("Guardando…") : t("Enviar evaluación")}</button>
         </div>
       )}
     </form>
