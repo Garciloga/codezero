@@ -56,6 +56,8 @@ export async function POST(request:Request){
    authorized_to_contract:true,
   };
   if(account.company_name.length<2||account.legal_name.length<2||account.contact_name.length<2||!validEmail(account.contact_email))return response({code:'INVALID_ACCOUNT'},400);
+  // On Demand no asigna identidades por correo ingresado en formularios: solo el correo confirmado en Auth.
+  if(account.contact_email!==user.email?.toLowerCase())return response({code:'CONTACT_EMAIL_MUST_MATCH_VERIFIED_ACCOUNT'},400);
   const saved=await db.from('talent_od_accounts').insert(account).select('id').single();
   if(saved.error)return response({code:saved.error.code==='23505'?'ACCOUNT_EXISTS':'TALENT_OD_UNAVAILABLE'},saved.error.code==='23505'?409:503);
   return response({id:saved.data.id},201);
