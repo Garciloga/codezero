@@ -4,7 +4,7 @@ import styles from './portal.module.css';
 
 type Account={id:string;company_name:string;contact_name:string;contact_email:string};
 type TalentRequest={id:string;position_title:string;service:'headhunting_success'|'talent_per_use';status:string;confidentiality:string;openings:number;submitted_at:string;target_at:string|null;brief:Record<string,string>};
-type Quote={id:string;request_id:string;model:string;percentage:number|null;amount_cents:number|null;currency:string;delivery_days:number;target_profiles_min:number;target_profiles_max:number;replacement_guarantee_days:number;special_terms:string;state:string};
+type Quote={id:string;request_id:string;model:string;percentage:number|null;amount_cents:number|null;currency:string;delivery_days:number;target_profiles_min:number;target_profiles_max:number;replacement_guarantee_days:number;special_terms:string;state:string;quote_hash:string};
 type Profile={id:string;request_id:string;display_code:string;professional_summary:string;match_score:number|null;competency_summary:Record<string,unknown>};
 type Feedback={id:string;profile_id:string;decision:string;note:string};
 type Event={id:string;request_id:string;event_type:string;detail:string;created_at:string};
@@ -127,7 +127,7 @@ export default function Portal(){
         <p>{quote.model==='success_percentage'?quote.percentage+'% sobre sueldo bruto anual, sujeto a contrato':currency(quote.amount_cents??0)+' por servicio contratado, antes de impuestos'}</p>
         <p>{quote.target_profiles_min}–{quote.target_profiles_max} perfiles · {quote.delivery_days} días de entrega · {quote.replacement_guarantee_days} días de garantía de reposición, según alcance</p>
         {quote.special_terms&&<p>{quote.special_terms}</p>}
-        {quote.state==='offered'&&<form onSubmit={e=>{e.preventDefault();void send({action:'accept_quote',requestId:item.id,quoteId:quote.id,agreed:true},item.service==='headhunting_success'?'Se aceptó la orden y comenzó el plazo de entrega.':'Se aceptó la cotización. El servicio se activará después de validar el pago.');}}>
+        {quote.state==='offered'&&<form onSubmit={e=>{e.preventDefault();void send({action:'accept_quote',requestId:item.id,quoteId:quote.id,quoteHash:quote.quote_hash,agreed:true},item.service==='headhunting_success'?'Orden aceptada; Garciloga confirmará el inicio operativo del compromiso de 30 días.':'Se aceptó la cotización. El servicio se activará después de validar el pago.');}}>
          <p className={styles.check}><input type="checkbox" required/> Cuento con autorización para aceptar estos honorarios y las condiciones especiales, además de los <a target="_blank" rel="noreferrer" href="/terms">Términos del servicio</a>.</p>
          <button className={styles.primary} disabled={busy}>Aceptar cotización y activar servicio</button>
         </form>}
