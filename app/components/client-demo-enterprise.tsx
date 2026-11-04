@@ -102,6 +102,7 @@ export default function ClientDemoEnterprise() {
   const [trainingHours, setTrainingHours] = useState(16);
   const [step, setStep] = useState<number | null>(null);
   const [message, setMessage] = useState("");
+  const [causalImpact, setCausalImpact] = useState({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0});
 
   const visiblePeople = perspective === "admin" ? people :
     perspective === "employee" ? people.filter(person => person.id === "p2") :
@@ -142,7 +143,7 @@ export default function ClientDemoEnterprise() {
   function reset() {
     setPerspective("leader"); setTeam(0); setSection("soluciones");
     setSelectedId("p2"); setMonth(11); setScenario(0); setChoice(null);
-    setAssignments([]); setTrainingHours(16); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
+    setAssignments([]); setTrainingHours(16); setCausalImpact({confianza:54,capacidad:52,riesgo:38,practica:30,decisiones:0}); setStep(null); setMessage("Escenario restablecido. Los datos ficticios originales no cambian.");
   }
   function guideNext() {
     const next = step === null ? 0 : (step + 1) % tour.length;
@@ -289,6 +290,7 @@ export default function ClientDemoEnterprise() {
       onMonthChange={setMonth}
       onScenarioChange={next=>{setScenario(next);setChoice(null);}}
       onChoice={value=>setChoice(value==="investigar"?"train":value==="coordinar"?"hire":"wait")}
+      onSignalsChange={setCausalImpact}
     />}
 
     {section === "evolucion" && <div className={styles.stack}>
@@ -387,6 +389,12 @@ export default function ClientDemoEnterprise() {
         <h3>{perspective === "admin" ? "Organización completa" : activeTeam.name}</h3><p>Período simulado: mes {month+1} · Personas: {visiblePeople.length}</p></div><Layers size={31}/></div>
         <div className={styles.reportGrid}><div><strong>{progress}%</strong><span>Formación</span></div><div><strong>{skillMean}%</strong><span>Competencias</span></div>
           <div><strong>{missing.length}</strong><span>Brechas prioritarias</span></div><div><strong>{assignments.length}</strong><span>Acciones simuladas</span></div></div>
+        <div className={styles.summary}>
+          <strong>Consecuencias de PRISMA · escenario interactivo</strong>
+          <p>{causalImpact.decisiones} capítulos resueltos · Confianza {Math.round(causalImpact.confianza)}/100 · Capacidad {Math.round(causalImpact.capacidad)}/100 · Riesgo {Math.round(causalImpact.riesgo)}/100 · Práctica {Math.round(causalImpact.practica)}/100.</p>
+          <p className={styles.footnote}>Estos indicadores proceden exclusivamente del árbol ficticio. No afectan las evaluaciones, certificaciones ni los datos laborales de las personas.</p>
+          <button type="button" className={styles.outline} onClick={()=>setSection("decisiones")}>Explorar origen y consecuencias <ArrowRight size={15}/></button>
+        </div>
         <h4>Lectura sugerida</h4>
         <p>{missing.length>0 ? "Se recomienda revisar evidencia de "+missing.map(item=>item.name.toLowerCase()).join(", ")+" antes de decidir una ruta de desarrollo." : "El escenario muestra cobertura suficiente en todas las competencias ilustrativas; conviene mantener seguimiento de evidencia."}</p>
         <p>{choice ? "Escenario de decisión explorado: "+scenarios[scenario].title+". Resultado ilustrativo: "+(selectedChoice?.[3]??"sin selección")+".": "Todavía no se ha explorado una rama del laboratorio de decisiones."}</p>
