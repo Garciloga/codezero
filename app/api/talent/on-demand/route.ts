@@ -1,4 +1,5 @@
 import {getServerUser} from '../../../../lib/supabase-server';
+import publishedPositions from '../../../../lib/position-curricula/published.json' with {type:'json'};
 import {createAdminSupabase} from '../../../../lib/admin';
 import {ACTIVE_STATUSES,clean,MODES,parseBrief,validEmail,validSalary,validUUID} from '../../../../lib/talent/on-demand';
 import {visibleOdProfiles} from '../../../../lib/talent/on-demand-consent';
@@ -88,10 +89,11 @@ export async function POST(request:Request){
   if(prior.error)return dbError();if(prior.data)return response({id:prior.data.id,idempotent:true});
   const brief=parseBrief(body.brief);
   const position=clean(body.positionTitle,160);
+  const officialPosition=publishedPositions.find(p=>p.title===position);
   const min=body.salaryMin,max=body.salaryMax;
   const openings=Number(body.openings);
   const confidentiality=body.confidentiality;
-  if(!brief||position.length<3||!validSalary(min,max)||!Number.isInteger(openings)||openings!==1||
+  if(!brief||!officialPosition||!validSalary(min,max)||!Number.isInteger(openings)||openings!==1||
    !['public','confidential','strict'].includes(String(confidentiality))||body.introAccepted!==true)
    return response({code:'INVALID_BRIEF'},400);
   const count=await db.from('talent_od_requests').select('id',{count:'exact',head:true}).eq('owner_user_id',user.id).in('status',ACTIVE_STATUSES);
@@ -99,7 +101,7 @@ export async function POST(request:Request){
   if((count.count??0)>=2)return response({code:'TALENT_OD_TWO_ACTIVE_LIMIT'},409);
   const saved=await db.from('talent_od_requests').insert({
    account_id:existing.data.id,owner_user_id:user.id,request_key:body.requestKey,
-   service,position_title:position,openings,confidentiality,
+   service,position_title:officialPosition.title,openings,confidentiality,
    salary_min:Number(min),salary_max:Number(max),salary_currency:'MXN',brief
   }).select('id').single();
   if(saved.error)return response({code:saved.error.code==='23505'?'DUPLICATE_REQUEST':'TALENT_OD_UNAVAILABLE'},saved.error.code==='23505'?409:503);
