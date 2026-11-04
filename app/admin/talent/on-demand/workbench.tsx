@@ -1,0 +1,101 @@
+'use client';
+import {useEffect,useState,type FormEvent} from 'react';
+import styles from '../../../talent/on-demand/portal/portal.module.css';
+type Case={id:string;account_id:string;position_title:string;service:string;openings:number;status:string;confidentiality:string;submitted_at:string;target_at:string|null;brief:Record<string,string>};
+type Account={id:string;company_name:string;legal_name:string;contact_name:string;contact_email:string;contact_phone:string};
+type Quote={id:string;request_id:string;model:string;state:string;percentage:number|null;amount_cents:number|null};
+type Candidate={id:string;request_id:string;display_code:string;match_score:number|null;professional_summary:string};
+type Placement={id:string;request_id:string;invoice_status:string;effective_start:string};
+type Payload={requests:Case[];accounts:Account[];quotes:Quote[];profiles:Candidate[];placements:Placement[]};
+const empty:Payload={requests:[],accounts:[],quotes:[],profiles:[],placements:[]};
+const stages:Record<string,{value:string;label:string}[]> ={
+ submitted:[{value:'reviewing',label:'Iniciar revisión'},{value:'canceled',label:'Cancelar'}],
+ reviewing:[{value:'closed',label:'Cerrar sin contratación'},{value:'canceled',label:'Cancelar'}],
+ accepted:[{value:'sourcing',label:'Comenzar búsqueda / evaluación'},{value:'closed',label:'Cerrar proceso'}],
+ sourcing:[{value:'shortlist',label:'Marcar perfiles presentados'},{value:'closed',label:'Cerrar proceso'}],
+ shortlist:[{value:'interviews',label:'Entrevistas en curso'},{value:'closed',label:'Cerrar proceso'}],
+ interviews:[{value:'shortlist',label:'Regresar a revisión'},{value:'closed',label:'Cerrar proceso'}],
+ hired:[{value:'closed',label:'Cerrar contratación'}],
+};
+export default function AdminTalentOnDemand(){
+ const [data,setData]=useState<Payload>(empty),[busy,setBusy]=useState(false),[loading,setLoading]=useState(true),[error,setError]=useState(''),[done,setDone]=useState('');
+ async function load(){const r=await fetch('/api/admin/talent/on-demand',{cache:'no-store'});const body=await r.json();if(!r.ok)throw Error(body.code||'UNAVAILABLE');setData(body);}
+ useEffect(()=>{let active=true;fetch('/api/admin/talent/on-demand',{cache:'no-store'}).then(async r=>{const body=await r.json();if(!r.ok)throw Error();if(active)setData(body);}).catch(()=>{if(active)setError('No se pudo abrir la bandeja de Talent On Demand.');}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[]);
+ async function post(payload:Record<string,unknown>,message:string){
+  if(busy)return;setBusy(true);setError('');setDone('');
+  try{const r=await fetch('/api/admin/talent/on-demand',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});const body=await r.json();if(!r.ok)throw Error(body.code||'UNAVAILABLE');await load();setDone(message);}
+  catch(e){setError('No fue posible completar la operación: '+(e instanceof Error?e.message:'UNAVAILABLE'));}
+  finally{setBusy(false);}
+ }
+ function quote(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget);
+  void post({action:'quote',requestId:item.id,percentage:Number(f.get('percentage')),amountCents:Math.round(Number(f.get('amount'))*100),deliveryDays:Number(f.get('deliveryDays')),minProfiles:Number(f.get('minProfiles')),maxProfiles:Number(f.get('maxProfiles')),guaranteeDays:Number(f.get('guaranteeDays')),specialTerms:String(f.get('specialTerms')||'')},'Se guardó la propuesta para revisión del cliente.');
+ }
+ function present(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget);
+  void post({action:'present',requestId:item.id,displayCode:String(f.get('displayCode')||''),summary:String(f.get('summary')||''),matchScore:Number(f.get('matchScore')),consentReference:String(f.get('consentReference')||''),consentVerified:f.get('consentVerified')==='on'},'Perfil presentado al cliente.');
+ }
+ function hire(event:FormEvent<HTMLFormElement>,item:Case){
+  event.preventDefault();const f=new FormData(event.currentTarget);
+  void post({action:'hire',requestId:item.id,profileId:String(f.get('profileId')),startDate:String(f.get('startDate')),hireVerified:f.get('hireVerified')==='on'},'Contratación registrada para revisión de facturación. Aún no se generó ningún cargo.');
+ }
+ return <main className={styles.page} aria-busy={busy||loading}>
+  <header className={styles.header}><p className={styles.eyebrow}>ADMINISTRACIÓN · GARCILOGA TALENT</p><h1>Operación On Demand</h1>
+   <p className={styles.muted}>Bandeja privada del propietario. Cotiza servicios, gestiona procesos y comparte exclusivamente perfiles con consentimiento registrado. Contratación verificada no equivale a factura emitida.</p></header>
+  {error&&<p role="alert" className={styles.alert}>{error}</p>}{done&&<p role="status" className={styles.ok}>{done}</p>}
+  {loading?<p>Cargando solicitudes…</p>:<>
+   <section className={styles.grid}>
+    <div className={styles.card}><h2>{data.requests.length}</h2><p>Solicitudes registradas</p></div>
+    <div className={styles.card}><h2>{data.requests.filter(r=>!['closed','canceled'].includes(r.status)).length}</h2><p>Expedientes activos</p></div>
+   </section>
+   {!data.requests.length&&<p>Todavía no hay solicitudes On Demand.</p>}
+   {data.requests.map(item=>{
+    const company=data.accounts.find(a=>a.id===item.account_id);
+    const currentQuote=data.quotes.find(q=>q.request_id===item.id);
+    const candidates=data.profiles.filter(p=>p.request_id===item.id);
+    const placement=data.placements.find(p=>p.request_id===item.id);
+    return <article className={styles.card} key={item.id}>
+     <div className={styles.meta}><h2>{item.position_title}</h2><span className={styles.tag}>{item.status}</span></div>
+     <p><strong>{company?.company_name??'Empresa'}</strong> · {item.service==='headhunting_success'?'HeadHunting por éxito':'Talent por uso'} · {item.openings} plaza(s)</p>
+     <p className={styles.muted}>Contacto: {company?.contact_name} · {company?.contact_email} · {company?.contact_phone} · Confidencialidad: {item.confidentiality}</p>
+     {item.target_at&&<p>Fecha objetivo contractual: <strong>{new Date(item.target_at).toLocaleDateString('es-MX')}</strong></p>}
+     <details className={styles.details}><summary>Ver briefing completo</summary>
+      {Object.entries(item.brief).filter(([,v])=>Boolean(v)).map(([k,v])=><p key={k}><strong>{k}:</strong> {v}</p>)}
+     </details>
+     {stages[item.status]&&<div className={styles.actions}>{stages[item.status].map(t=><button className={styles.secondary} disabled={busy} key={t.value} onClick={()=>{void post({action:'stage',requestId:item.id,status:t.value},'Estado actualizado.');}}>{t.label}</button>)}</div>}
+     {['submitted','reviewing','quoted'].includes(item.status)&&<details className={styles.details} open={item.status==='reviewing'}>
+      <summary>{currentQuote?'Revisar cotización emitida':'Emitir propuesta comercial'}</summary>
+      <form className={styles.fields} onSubmit={e=>quote(e,item)}>
+       {item.service==='headhunting_success'?<label>Honorarios (% de sueldo bruto anual)<input name="percentage" type="number" min="1" max="40" step=".25" defaultValue={currentQuote?.percentage??18} required/></label>:
+       <label>Precio total por uso (MXN, sin IVA)<input name="amount" type="number" min="1" step=".01" defaultValue={currentQuote?.amount_cents?currentQuote.amount_cents/100:2500} required/></label>}
+       <label>Plazo de entrega (días naturales)<input name="deliveryDays" type="number" min="1" max="180" defaultValue={30} required/></label>
+       <label>Perfiles mínimos<input name="minProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?3:0} required/></label>
+       <label>Perfiles máximos<input name="maxProfiles" type="number" min="0" max="10" defaultValue={item.service==='headhunting_success'?5:0} required/></label>
+       <label>Garantía de reposición (días)<input name="guaranteeDays" type="number" min="0" max="180" defaultValue={item.service==='headhunting_success'?60:0} required/></label>
+       <label className={styles.full}>Condiciones especiales<textarea name="specialTerms" maxLength={3500} placeholder="Requisitos de entrega, exclusividad, cancelaciones, supuestos de honorarios, confidencialidad y condiciones comerciales"/></label>
+       <div><button className={styles.primary} disabled={busy}>Enviar condiciones al cliente</button></div>
+      </form></details>}
+     {['sourcing','shortlist','interviews'].includes(item.status)&&<>
+      <details className={styles.details}><summary>Presentar perfil con consentimiento</summary>
+       <form className={styles.fields} onSubmit={e=>present(e,item)}>
+        <label>Identificador del perfil<input name="displayCode" minLength={2} maxLength={80} required placeholder="Perfil CS-01"/></label>
+        <label>Ajuste estimado (%)<input name="matchScore" type="number" min="0" max="100" required/></label>
+        <label className={styles.full}>Resumen profesional aprobado para compartir<textarea name="summary" minLength={30} maxLength={2500} required/></label>
+        <label>Referencia verificable del consentimiento<input name="consentReference" minLength={8} maxLength={180} required/></label>
+        <p className={styles.check}><input type="checkbox" name="consentVerified" required/> Confirmo que el consentimiento de la persona candidata fue verificado para esta empresa y este propósito.</p>
+        <div><button className={styles.primary} disabled={busy}>Compartir perfil</button></div>
+       </form></details>
+      {candidates.length>0&&<details className={styles.details}><summary>Registrar incorporación y preparar facturación</summary>
+       <form className={styles.fields} onSubmit={e=>hire(e,item)}>
+        <label>Perfil contratado<select name="profileId" required>{candidates.map(p=><option key={p.id} value={p.id}>{p.display_code}</option>)}</select></label>
+        <label>Fecha efectiva de incorporación<input name="startDate" type="date" required/></label>
+        <p className={styles.check}><input type="checkbox" name="hireVerified" required/> He verificado con evidencia la contratación y fecha de ingreso.</p>
+        <div><button className={styles.primary} disabled={busy}>Registrar contratación verificada</button></div>
+       </form></details>}
+     </>}
+     {placement&&<p className={styles.ok}>Contratación verificada · Facturación: {placement.invoice_status}. Pendiente de emisión y conciliación en Stripe/Harkat.</p>}
+    </article>;
+   })}
+  </>}
+ </main>;
+}
