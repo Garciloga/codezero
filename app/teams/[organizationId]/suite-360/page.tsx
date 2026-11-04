@@ -67,7 +67,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
     }
   }
   const operationNotice=initialSection==='operacion'&&error?{kind:'error' as const}:
-    initialSection==='operacion'&&done==='assign'&&/^\\d{1,3}$/.test(n??'')&&Number(n)<=500?
+    initialSection==='operacion'&&done==='assign'&&/^\d{1,3}$/.test(n??'')&&Number(n)<=500?
       {kind:'assigned' as const,count:Number(n)}:null;
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
     {command?<EnterpriseSuite360
