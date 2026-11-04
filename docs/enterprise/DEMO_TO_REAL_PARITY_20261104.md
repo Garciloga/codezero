@@ -37,3 +37,10 @@ Las demos de clientes y de Harkat son simulaciones. La producción debe utilizar
 - Build y TypeScript verificados.
 
 Esta entrega es un avance real y no debe describirse como paridad total.
+
+## Entrega siguiente: rastreo de efectos registrados de PRISMA
+- Visor de decisiones compartidas: filtros de todas las conexiones, cadena del paso y efectos entre meses.
+- Cada decisión presenta enlaces previos y posteriores registrados; se puede navegar entre meses y volver al detalle sin exponer rutas no jugadas.
+- El cálculo es derivado únicamente de la proyección autorizada `observed_cause`, excluye enlaces meramente cronológicos, bloquea referencias inválidas y no reclama efectos en desempeño laboral.
+- Contratos unitarios añadidos al conjunto `test:prisma-team-map` (prebuild).
+- No agrega datos sintéticos, tablas, permisos, pagos o cambios de RLS. Aún falta paridad completa con las operaciones narrativas de la demo y E2E autenticada.
