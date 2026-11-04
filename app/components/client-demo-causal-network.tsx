@@ -55,7 +55,7 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
     return ()=>observer.disconnect();
   },[]);
   function choose(value:DemoCausalChoice){
-    if(complete)return;
+    if(complete||(signals.riesgo>=65&&value==="escalar"))return;
     const next:DemoCausalStep={phase:history.length,lane,choice:value};
     setHistory(prev=>[...prev,next]);
     onMonthChange(Math.min(11,history.length+1));
@@ -167,8 +167,9 @@ export default function ClientDemoCausalNetwork({month,onMonthChange,onChoice,on
         <span className={styles.kicker}><Target size={15}/> MI HISTORIA DECISIONAL</span>
         <h4>{complete?"Recorrido finalizado":"Decisión "+(history.length+1)+" de 12"}</h4>
         <p>{complete?"Puedes volver para contrastar otra ruta.":nextNode.context}</p>
-        {!complete&&<div className={styles.choiceStack}>{DEMO_CAUSAL_CHOICES.map(item=><button type="button" key={item.id} onClick={()=>choose(item.id)}>
-          <strong>{item.label}</strong><span>{item.explanation}</span><ArrowRight size={15}/></button>)}</div>}
+        {history.length>=3&&<p className={styles.inheritance}>La elección realizada tres capítulos antes ya está influyendo en los indicadores y prioridades de esta etapa.</p>}
+        {!complete&&<div className={styles.choiceStack}>{DEMO_CAUSAL_CHOICES.map(item=><button type="button" key={item.id} onClick={()=>choose(item.id)} disabled={signals.riesgo>=65&&item.id==="escalar"}>
+          <strong>{item.label}</strong><span>{signals.riesgo>=65&&item.id==="escalar"?"No disponible en este recorrido: primero debes disminuir el riesgo acumulado.":item.explanation}</span><ArrowRight size={15}/></button>)}</div>}
         <div className={styles.meters}>
           {([{label:"Confianza del caso",value:signals.confianza},{label:"Capacidad del equipo",value:signals.capacidad},{label:"Riesgo del escenario",value:signals.riesgo},{label:"Práctica acumulada",value:signals.practica}] as const).map(metric=><div key={metric.label}>
             <div><span>{metric.label}</span><strong>{Math.round(metric.value)} / 100</strong></div>
