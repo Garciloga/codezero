@@ -1,0 +1,23 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {getServerUser} from '../../../../lib/supabase-server';
+import CandidateConsent from './consent-client';
+export const dynamic='force-dynamic';
+export const metadata={title:'Consentimiento privado · Garciloga Talent',robots:{index:false,follow:false},referrer:'no-referrer'};
+export default async function Page({searchParams}:{searchParams:Promise<{token?:string}>}){
+ if(process.env.TALENT_ON_DEMAND_ENABLED!=='1')notFound();
+ const {token}=await searchParams;
+ if(!token||!(/^[A-Za-z0-9_-]{32}$/).test(token))
+  return <main className="wrap"><h1>Invitación no disponible</h1><p>Solicita una nueva invitación a Garciloga Talent.</p></main>;
+ const {data:{user}}=await getServerUser();
+ if(!user?.email_confirmed_at){
+  const destination='/talent/on-demand/consentimiento?token='+token;
+  return <main className="wrap" style={{maxWidth:760}}>
+   <p>Garciloga Talent · Invitación confidencial</p>
+   <h1>Verifica tu identidad para revisar la invitación</h1>
+   <p>Para proteger tu información, debes acceder con el correo al que Garciloga dirigió esta invitación. No es una bolsa de trabajo ni una postulación abierta.</p>
+   <Link className="btn accent" href={'/login?next='+encodeURIComponent(destination)}>Iniciar sesión</Link>
+  </main>;
+ }
+ return <CandidateConsent token={token}/>;
+}
