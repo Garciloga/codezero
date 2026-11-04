@@ -33,7 +33,7 @@ export function teamMemberProfile(input:{
   months,heatmap,
   stateCounts:summary.stateCounts,monthly:summary.monthly,map:summary.map,
   strengths:summary.strengths,opportunities:summary.opportunities,
-  recommendations:summary.recommendations,plan:summary.plan,
+  recommendations:summary.recommendations.map(({reason,...item})=>({...item,rationale:reason})),plan:summary.plan,
   argumentation:summary.argumentation,
   guarantees:summary.guarantees
  };
