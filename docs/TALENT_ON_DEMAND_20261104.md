@@ -11,6 +11,7 @@
 - Briefing exhaustivo de vacantes (área, salario, confidencialidad, competencias, actividades, objetivos, entrevistas, cultura, disponibilidad, etc.).
 - Hasta dos solicitudes activas por cuenta, idempotencia de solicitudes, base de datos con RLS denegada a acceso SQL directo, datos filtrados por dueño autenticado.
 - Bandeja Harkat exclusiva del propietario, cotización expresa por modalidad, aceptación auditable, inicio de búsqueda controlado, fecha objetivo.
+- Preferencias privadas de entrevista por expediente aprobado: disponibilidad, entrevistadores, zona horaria y enlace empresarial validado (Google Meet, Microsoft Teams, Zoom u otro HTTPS). Vista de propietario en Harkat; no genera citas ni invitaciones automáticas.
 - Flags seguras: `TALENT_ENABLED=1` y `TALENT_ON_DEMAND_ENABLED=1`.
 - Sin publicación de candidatos, sin cobros automáticos, sin plan Enterprise adjudicado por esta modalidad.
 
