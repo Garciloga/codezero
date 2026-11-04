@@ -5,17 +5,21 @@ import {enterpriseIntelligence} from '../../../../lib/enterprise-intelligence';
 import {loadEnterpriseEvidenceTimeline} from '../../../../lib/enterprise-evidence-timeline-server';
 import {workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import LocalizedContent from '../../../components/localization/server';
-import EnterpriseSuite360 from '../../../components/enterprise/enterprise-suite-360';
+import EnterpriseSuite360,{type EnterpriseSuiteSection} from '../../../components/enterprise/enterprise-suite-360';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Suite empresarial 360 · Garciloga',robots:{index:false,follow:false}};
 const LEADERS=['owner','admin','manager','supervisor'];
 
 /** Production only. All data originate from the already-scoped organization command. */
-export default async function EnterpriseSuitePage({params}:{
-  params:Promise<{organizationId:string}>
+export default async function EnterpriseSuitePage({params,searchParams}:{
+  params:Promise<{organizationId:string}>;
+  searchParams:Promise<{vista?:string}>;
 }){
   const {organizationId:org}=await params;
+  const {vista}=await searchParams;
+  const authorizedViews:EnterpriseSuiteSection[]=['resumen','personas','competencias','red','decisiones','evolucion','estrategia','operacion','informe'];
+  const initialSection=authorizedViews.includes(vista as EnterpriseSuiteSection)?vista as EnterpriseSuiteSection:'resumen';
   if(!workspaceEnabled())notFound();
   const session=await requireOrganization(org,LEADERS);
   const command=await loadOrganizationCommand(session,'all').catch(()=>null);
@@ -31,6 +35,7 @@ export default async function EnterpriseSuitePage({params}:{
   ]);
   return <LocalizedContent><main className="wrap" style={{maxWidth:1600,paddingBlock:24}}>
     {command?<EnterpriseSuite360
+      initialSection={initialSection}
       data={command}
       currentMonth={currentMonth}
       evidenceTimeline={evidenceTimeline!}
