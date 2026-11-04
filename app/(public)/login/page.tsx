@@ -88,7 +88,7 @@ function LoginForm() {
         options: { data: {
           ...registrationDetails(fullName, age),
           locale,
-          learning_position_key: position,
+          ...(talentOnDemand ? {} : {learning_position_key: position}),
           signup_terms_version: "2026-10-06",
           signup_terms_accepted_at: new Date().toISOString(),
           age_or_guardian_authorization_confirmed: true,
@@ -99,7 +99,7 @@ function LoginForm() {
         setPassword(""); setConfirmPassword(""); setShowPassword(false); setConfirmationEmail(email); return;
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
-      try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}
+      if(!talentOnDemand){try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {}}
       if(talentOnDemand)router.push("/talent/on-demand");
       else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position));
       router.refresh();
