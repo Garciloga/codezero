@@ -120,11 +120,12 @@ export async function POST(req:Request,{params}:Context){
  if(!active.includes(request.data.status))return fail('TALENT_INVALID_TRANSITION',409);
  try{
   if(action==='feedback'){
+   if(!['shortlist_ready','completed'].includes(request.data.status))return fail('TALENT_SHORTLIST_NOT_RELEASED',409);
    if(Object.keys(r).some(x=>!['action','requestId','linkId','decision','note'].includes(x))||
     !isUuid(r.linkId)||!['interview','advance','decline','select','request_details'].includes(String(r.decision))||
     typeof r.note!=='string'||r.note.trim().length<8||r.note.length>1500)return fail('TALENT_INVALID_INPUT');
    const allowed=await activeLinks(ctx.admin,requestId);
-   if(!allowed.has(r.linkId))return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
+   if(!allowed.has(r.linkId)||allowed.size<2||allowed.size>5)return fail('TALENT_CANDIDATE_CONSENT_REQUIRED',409);
    const inserted=await ctx.admin.from('talent_employer_client_feedback').insert({
     request_id:requestId,link_id:r.linkId,decision:r.decision,note:r.note.trim(),submitted_by:ctx.user.id
    }).select('id').single();
