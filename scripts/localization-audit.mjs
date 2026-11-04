@@ -9,9 +9,31 @@ const attrs=new Set(['aria-label','aria-description','aria-valuetext','title','a
 export const normalizedAuditPath=file=>file.replaceAll('\\','/');
 export const isLocalizationSource=file=>normalizedAuditPath(file).split('/').includes('localization');
 export const normalized=s=>s.replace(/\s+/g,' ').trim();
+// Only helpers declared exactly as (es,en,pt,fr)=>({es,en,pt,fr}) qualify; anything else stays on the ordinary scan.
+function positionalLocaleHelpers(tree){
+ const names=new Set(),order=['es','en','pt','fr'];
+ const visit=node=>{
+  if(ts.isVariableDeclaration(node)&&ts.isIdentifier(node.name)&&node.initializer&&ts.isArrowFunction(node.initializer)){
+   const fn=node.initializer,params=fn.parameters.map(p=>ts.isIdentifier(p.name)?p.name.text:null);
+   let body=fn.body;while(body&&ts.isParenthesizedExpression(body))body=body.expression;
+   const props=body&&ts.isObjectLiteralExpression(body)?body.properties.map(p=>ts.isShorthandPropertyAssignment(p)?p.name.text:null):[];
+   if(JSON.stringify(params)===JSON.stringify(order)&&JSON.stringify(props)===JSON.stringify(order))names.add(node.name.text);
+  }
+  ts.forEachChild(node,visit);
+ };
+ visit(tree);return names;
+}
 export function authoredStringAnalysis(file,source){
  const found=new Set(),inlineProblems=[],tree=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.TS);
+ const positional=positionalLocaleHelpers(tree);
  function visit(node){
+  // T('es','en','pt','fr') through a local (es,en,pt,fr)=>({es,en,pt,fr}) helper is an inline bundle.
+  if(ts.isCallExpression(node)&&ts.isIdentifier(node.expression)&&positional.has(node.expression.text)){
+   const args=node.arguments;
+   const literal=args.length===4&&args.every(x=>ts.isStringLiteral(x)||ts.isNoSubstitutionTemplateLiteral(x));
+   if(literal&&args.every(x=>normalized(x.text)))return;
+   if(literal)inlineProblems.push('EMPTY_LOCALE_ARGUMENT:'+node.expression.text);
+  }
   const bundle=inlineBundle(node);
   if(bundle){
    if(!bundle.issues.length)return;
@@ -31,7 +53,7 @@ export function authoredStringAnalysis(file,source){
 }
 export const authoredStrings=(file,source)=>authoredStringAnalysis(file,source).strings;
 export function audit(root='.'){
- const locales=['en','pt','fr'];const catalogs=Object.fromEntries(locales.map(lang=>[lang,Object.assign({},...['ui','home','server','curriculum','extension','social','mixed','suggestions','technical','client-extension','complete'].map(kind=>JSON.parse(fs.readFileSync(path.join(root,`lib/localization/${lang}-${kind}.json`)))))]));
+ const locales=['en','pt','fr'];const catalogs=Object.fromEntries(locales.map(lang=>[lang,Object.assign({},...['ui','home','server','curriculum','extension','social','mixed','suggestions','technical','client-extension','complete','public-development'].map(kind=>JSON.parse(fs.readFileSync(path.join(root,`lib/localization/${lang}-${kind}.json`)))))]));
  const ignored=JSON.parse(fs.readFileSync(path.join(root,'scripts/localization-audit-exceptions.json')));
  const problems=[],files=[];let checked=0;
  function collect(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(isLocalizationSource(file))continue;if(entry.isDirectory())collect(file);else if(/\.(tsx|ts)$/.test(file))files.push(file);}}
