@@ -1,0 +1,32 @@
+# Template for the Garciloga multi-tenant Slack app.
+# Do not enable distribution or real installations before staging OAuth/security E2E.
+display_information:
+  name: Garciloga
+  description: Capacitación, competencias y soporte para equipos.
+  background_color: "#123D32"
+features:
+  slash_commands:
+    - command: /nara
+      url: https://garciloga.com/api/integrations/slack/nara
+      description: Orientación de Nara sobre Garciloga
+      usage_hint: ayuda | cursos | tickets
+      should_escape: true
+  bot_user:
+    display_name: Garciloga
+    always_online: false
+oauth_config:
+  redirect_urls:
+    - https://garciloga.com/api/integrations/slack/callback
+  scopes:
+    bot:
+      - chat:write
+      - channels:read
+      - commands
+settings:
+  event_subscriptions:
+    request_url: https://garciloga.com/api/integrations/slack/events
+    bot_events:
+      - app_uninstalled
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
