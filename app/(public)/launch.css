@@ -26,6 +26,22 @@ html[data-design="vivo"] .public-site .public-home{
  --public-glass-shadow:0 17px 36px -28px color-mix(in srgb,var(--public-glass-text) 39%,transparent),inset 0 1px 0 color-mix(in srgb,var(--public-glass-paper) 80%,transparent);
  color:var(--public-glass-text);
 }
+/* Reconciled from #405 against current Premium Glass: retain the current
+   one-column workspace selector while fixing inherited hero foregrounds. */
+html[data-design="vivo"] .public-site .public-home .public-hero{color:var(--public-glass-text)}
+html[data-design="vivo"] .public-site .public-home .public-hero :is(h1,h2,p,summary){
+ color:var(--public-glass-text);-webkit-text-fill-color:currentColor;
+}
+html[data-design="vivo"] .public-site .public-home .public-hero :is(p.muted,.public-eyebrow){
+ color:var(--vivo-muted,#52665d);-webkit-text-fill-color:currentColor;
+}
+html[data-design="vivo"] .public-site .public-home .public-hero .public-actions .btn.secondary{
+ color:var(--public-glass-text);-webkit-text-fill-color:currentColor;
+ background:var(--public-glass-soft);
+}
+html[data-design="vivo"] .public-site .public-home .public-hero .public-actions .btn.secondary:hover{
+ color:var(--public-glass-text);background:var(--public-glass-paper);
+}
 @media screen and (min-width:768px){
  html[data-design="vivo"] .public-site .public-home .public-hero{
   position:relative;isolation:isolate;overflow:hidden;
