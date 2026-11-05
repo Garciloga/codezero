@@ -11,6 +11,8 @@
 - `supabase/migrations/20261108110000_free_org_upgrade_paid_activation.sql`: columnas de origen Free en órdenes de licencias, congelamiento temporal de altas durante Checkout, conversión atómica dentro de `sync_company_seat_subscription` pagado/verificado, migración de miembros/invitaciones.
 - `/api/organizations/free/upgrade`: validación de propietario y correo, cupos, precio de Stripe, consentimiento explícito, orden idempotente, checkout; Stripe webhook anterior sigue siendo la autoridad.
 - `/organizations/free/[organizationId]/upgrade`: cotización y pago; `/organizations/free/[organizationId]`: acceso y estados de pago; invitaciones vigentes redirigen al flujo empresarial.
+- Cancelación sin cargo: `/api/organizations/free/upgrade/cancel` expira de forma verificada un checkout abierto antes de liberar el cupo temporal.
+- `/teams/[organizationId]/ampliar`: portal empresarial de ampliación para licencias y módulos aprobados; nuevos módulos con Checkout, módulos en suscripción existente con vista previa de prorrateo y confirmación. `/api/commercial/checkout` vuelve a ruta de módulo válida.
 - No se modifican las claves Stripe ni se crean cobros de prueba en Live.
 
 ## Controles
@@ -26,6 +28,7 @@
 - El entorno QA tiene un guard adicional `codezero_private.qa_organization_seat_limits`: en el test se empleó un trigger temporal transaccional para configurar la capacidad de la empresa simulada, y todo se revirtió.
 - Test de contrato de código: `node --test tests/free-org-upgrade-contract.test.mjs`.
 - E2E navegador autenticadas y pago Stripe Test real: **no ejecutadas**; no declarar PASS.
+- Los pagos por módulos adicionales dependen del feature flag comercial y del catálogo de precios aprobados. Sin flag, la UI permanece informativa sin checkout.
 
 ## Secuencia de despliegue
 1. Fusionar PR #556 (Free) antes de este PR; desplegar su migración primero.
