@@ -88,3 +88,38 @@ Controles SQL adicionales: `anon` y `authenticated` no pueden ejecutar la aproba
 - La separación de aprobación y cancelación ya está en rutas API y en interfaz. Falta comprobar autenticación de extremo a extremo en un build desplegado.
 - Siguen pendientes solicitudes basadas en devengos no adquiridos, permisos por intervalos horarios, nómina/IMSS/FMLA/UE, compilación y QA de interfaz.
 - E2E no es bloqueo automático, pero esto no acredita compilación ni aptitud para producción.
+
+## QA adicional — Ausencias parciales y cobertura horaria
+
+**Entorno:** garciloga-qa, sin cambios a producción. Migraciones 918–920 aprobadas; total del módulo: 21 migraciones aplicadas.
+
+### PostgreSQL QA (pruebas dentro de BEGIN/ROLLBACK)
+
+| Escenario | Resultado |
+|---|---|
+| Medio día 09:00–13:00: reserva 0.5, aprobación y turno conservado como SCHEDULED | PASS |
+| Clock-in 10:00 dentro del medio día: bloqueo en tt_work_sessions | PASS |
+| Clock-in 14:00 fuera de la ausencia: permitido por control de licencia | PASS |
+| Punch CLOCK_IN aceptado 11:00 dentro de licencia: bloqueo en tt_time_punches_raw | PASS |
+| Dos horas de un turno de ocho (desde el inicio): descuento 0.25 días | PASS |
+| Reintento de solicitud parcial por misma clave: no duplica movimientos | PASS |
+| Cancelar una licencia parcial futura: reembolso de saldo en ledger | PASS |
+| Intervalo horario en el interior de turno: rechazo hasta conciliación de sesiones partidas | PASS |
+| Turno con descanso de ubicación desconocida: rechazo de aprobación parcial | PASS |
+| Permiso horario equivalente a toda la jornada: exige FULL_DAY | PASS |
+| Editar estado de turno con ausencia parcial aprobada: bloqueado | PASS |
+
+**Regresión reproducible:** `supabase/tests/leave_partial_intervals.sql` (ROLLBACK obligatorio).
+**Pruebas de motor preparadas, sin ejecución acreditada:** `tests/leave-intervals.test.mjs` (incluye DST), pruebas adicionales en `tests/time-tracking-engine.test.mjs` para no penalizar entradas AM/PM aprobadas.
+
+### Integración de asistencia y límites
+- El status `ON_LEAVE` sigue reservado para turnos completos. Una fracción aprobada se guarda como intervalo inmutable y mantiene el turno programado.
+- Se añadieron controles en el endpoint CLOCK_IN, trigger de sesión y trigger de fichajes aceptados; usan marca de tiempo UTC real, inclusive al inicio y exclusiva al final.
+- El motor de cálculo y el endpoint shift-status consumen los intervalos aprobados para no crear automáticamente tardanzas o salidas anticipadas falsas en tramos anclados a inicio/fin.
+- Restricción deliberada: una sola fecha y turno, sin comidas de posición desconocida; permisos por horas únicamente al inicio o al final, no intervalos internos ni turnos completos disfrazados de fracción.
+- Todavía falta compilación Next.js y validación de recorridos reales; no se declara paridad certificada de nómina ni ausencia multi-sesión.
+
+### Seguridad y limpieza
+- `authenticated` no tiene SELECT sobre leave_request_intervals ni EXECUTE sobre el procedimiento privilegiado.
+- `service_role` no tiene INSERT directo sobre leave_request_intervals; sí puede ejecutar RPC validada.
+- Verificación final de limpieza: cero solicitudes, saldos, intervalos y empleados temporales tras ROLLBACK.
