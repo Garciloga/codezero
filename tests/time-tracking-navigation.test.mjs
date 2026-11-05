@@ -6,11 +6,24 @@ import { navigationForWorkspace } from "../lib/navigation-workspaces.ts";
 const base = { organizationId: "11111111-1111-4111-8111-111111111111", canViewTeams: true, operatorRole: null, courses: false, workshops: false, courseAssignments: false, playbooks: false, league: false, ecosystem: false, roleTraining: false, prisma: false, prismaExperience: false, prismaAcademy: false, advanced: false };
 const hrefs = (c, w) => navigationForWorkspace(c, w).flatMap(g => g.items.map(i => i[1]));
 
-test("asistencia solo aparece en el menú con el módulo time_tracking", () => {
-  assert.ok(!hrefs({ ...base, role: "learner" }, "personal").includes("/asistencia"));
-  assert.ok(hrefs({ ...base, role: "learner", timeTracking: true }, "personal").includes("/asistencia"));
-  assert.ok(hrefs({ ...base, role: "supervisor", timeTracking: true }, "team").includes("/asistencia/equipo"));
-  assert.ok(!hrefs({ ...base, role: "supervisor" }, "team").includes("/asistencia/equipo"));
+test("asistencia solo aparece con permiso y conserva la organización correcta", () => {
+  const personalWithout = hrefs({ ...base, role: "learner" }, "personal");
+  const personalWith = hrefs({ ...base, role: "learner", timeTracking: true }, "personal");
+  const teamWithout = hrefs({ ...base, role: "supervisor" }, "team");
+  const teamWith = hrefs({ ...base, role: "supervisor", timeTracking: true }, "team");
+  const companyWith = hrefs({ ...base, role: "owner", timeTracking: true }, "company");
+  const companyWithout = hrefs({ ...base, role: "owner" }, "company");
+  const employeeLink = "/asistencia?empresa=" + base.organizationId;
+  const teamLink = "/asistencia/equipo?empresa=" + base.organizationId;
+  const setupLink = "/asistencia/configuracion?empresa=" + base.organizationId;
+  assert.ok(!personalWithout.some(path => path.startsWith("/asistencia")));
+  assert.ok(personalWith.includes(employeeLink));
+  assert.ok(teamWith.includes(teamLink));
+  assert.ok(!teamWithout.some(path => path.startsWith("/asistencia")));
+  assert.ok(companyWith.includes(employeeLink));
+  assert.ok(companyWith.includes(teamLink));
+  assert.ok(companyWith.includes(setupLink));
+  assert.ok(!companyWithout.some(path => path.startsWith("/asistencia")));
 });
 
 test("las páginas de asistencia dependen del derecho y no confían en la URL", () => {
