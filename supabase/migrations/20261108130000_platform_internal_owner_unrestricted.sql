@@ -183,7 +183,7 @@ end $function$;
 
 do $convert$
 declare o public.free_organizations%rowtype;
-        owner_verified boolean; owner_name text; existing_owner boolean;
+        owner_verified boolean; owner_name text; v_policy uuid;
 begin
  select * into o from public.free_organizations
   where id='028b4041-8f7b-4065-bce1-8522df021fba'::uuid for update;
@@ -272,6 +272,25 @@ begin
  -- is the authority for limits; it is a VIEW, not an updatable table.
  update public.profiles set plan_name='enterprise'
  where id=o.owner_id and role='owner' and status='active';
+
+ -- Enable the actual enterprise time-tracking profile without inventing pay,
+ -- salary, biometric evidence, schedules or past attendance.
+ insert into public.tt_organization_settings(organization_id,default_timezone,currency)
+ values(o.id,'America/Mexico_City','MXN') on conflict(organization_id) do nothing;
+ insert into public.tt_employees(organization_id,user_id,employee_number,
+   display_name,timezone,active)
+ values(o.id,o.owner_id,'GARCILOGA-OWNER',owner_name,'America/Mexico_City',true)
+ on conflict (organization_id,user_id) do nothing;
+ if not exists(select 1 from public.tt_policy_assignments
+       where organization_id=o.id and level='ORGANIZATION') then
+   insert into public.tt_attendance_policies(
+     organization_id,name,base_preset,created_by)
+   values(o.id,'Política de referencia · Garciloga','MX_LFT',o.owner_id)
+   returning id into v_policy;
+   insert into public.tt_policy_assignments(
+     organization_id,policy_id,level,effective_from)
+   values(o.id,v_policy,'ORGANIZATION',current_date);
+ end if;
 end $convert$;
 
 
