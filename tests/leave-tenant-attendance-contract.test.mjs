@@ -15,7 +15,7 @@ test("attendance employee authorization is tenant-scoped, active and report-awar
   assert.match(scope,/if \(!actor\.isManager\) return false/);
   assert.match(scope,/\.eq\("organization_id", actor\.org\)/);
   assert.match(scope,/\.eq\("id", targetEmployeeId\)/);
-  assert.match(scope,/\.eq\("active", true\)/);
+  assert.match(scope,/if \(!employee\.active \|\| !employee\.user_id\) return false/);
   assert.match(scope,/if \(actor\.isAdmin\) return true/);
   assert.match(scope,/\.eq\("reports_to", actor\.userId\)/);
   assert.match(scope,/return !membershipError && !!membership/);
