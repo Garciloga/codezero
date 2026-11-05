@@ -1,0 +1,115 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {assessLegacyBillingCollision} from '../lib/enterprise-modular-legacy-collision.ts';
+import {verifyAnnualTestInvoice,requireFiscalLaunchApproval} from '../lib/enterprise-modular-tax-policy.ts';
+import {classifyEnterpriseTestLifecycle} from '../lib/enterprise-modular-test-lifecycle.ts';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const now=Date.parse('2026-11-05T12:00:00Z');
+const empty={contract:null,subscriptions:[],seatOrders:[],entitlements:[]};
+const contract={active:true,validUntil:'2027-11-05T12:00:00Z',seatLimit:8,planName:'enterprise'};
+const invoice={
+ currency:'mxn',expectedPretaxCents:480000,providerSubtotalCents:480000,
+ providerTotalCents:480000,providerAmountPaidCents:480000,
+ providerRemainingCents:0,providerTaxCents:0,automaticTaxStatus:'not_enabled',
+ hasDiscounts:false,status:'paid'
+};
+const life=(eventType,overrides={})=>({
+ eventType,subscriptionStatus:'active',cancelAtPeriodEnd:false,
+ currentPeriodEndEpochSec:1800000000,invoiceBillingReason:null,
+ invoicePaid:false,eventCreatedEpochSec:1793880000,...overrides
+});
+
+test('a clean organization may proceed to TEST price verification without granting access',()=>{
+ const decision=assessLegacyBillingCollision(empty,now);
+ assert.equal(decision.permitted,true);
+ assert.equal(decision.grantsEntitlements,false);
+ assert.equal(decision.changesExistingContract,false);
+});
+test('an active legacy company contract blocks a new annual checkout',()=>{
+ const r=assessLegacyBillingCollision({...empty,contract},now);
+ assert.equal(r.permitted,false);
+ assert.ok(r.reasons.includes('ACTIVE_LEGACY_CONTRACT'));
+});
+test('past due, incomplete and canceled subscriptions still paid through period are protected',()=>{
+ for(const status of ['active','past_due','trialing','incomplete','unpaid','unknown']){
+  const r=assessLegacyBillingCollision({...empty,subscriptions:[{
+   source:'stripe',status,livemode:true,currentPeriodEnd:'2027-01-01T00:00:00Z'
+  }]},now);
+  assert.equal(r.permitted,false,status);
+ }
+ assert.equal(assessLegacyBillingCollision({...empty,subscriptions:[{
+  source:'stripe',status:'canceled',livemode:true,currentPeriodEnd:'2026-10-01T00:00:00Z'
+ }]},now).permitted,true);
+});
+test('pending seat orders, duplicate Stripe subscriptions and paid entitlements block re-selling',()=>{
+ assert.equal(assessLegacyBillingCollision({...empty,seatOrders:[{status:'pending',stripeSubscriptionId:null}]},now).permitted,false);
+ assert.equal(assessLegacyBillingCollision({...empty,seatOrders:[{status:'canceled',stripeSubscriptionId:'sub_old'}]},now).permitted,false);
+ assert.equal(assessLegacyBillingCollision({...empty,entitlements:[{
+  entitlementKey:'plan_pro',active:true,validUntil:'2027-01-01T00:00:00Z',sources:['contract']
+ }]},now).permitted,false);
+});
+test('invalid legacy evidence fails closed',()=>{
+ assert.throws(()=>assessLegacyBillingCollision({...empty,contract:{...contract,validUntil:'invalid'}},now),/LEGACY_DATE_INVALID/);
+});
+test('a TEST invoice requires the exact pre-tax sum and full paid total',()=>{
+ const r=verifyAnnualTestInvoice(invoice);
+ assert.equal(r.totalCents,480000);
+ assert.equal(r.grantsEntitlements,false);
+ assert.deepEqual(verifyAnnualTestInvoice({...invoice,providerTaxCents:76800,
+  providerTotalCents:556800,providerAmountPaidCents:556800,automaticTaxStatus:'complete'}),
+ {pretaxCents:480000,taxCents:76800,totalCents:556800,currency:'mxn',
+  paidTestEvidence:true,grantsEntitlements:false});
+});
+test('a tax mismatch, discounts, unpaid total, missing provider tax confirmation fail closed',()=>{
+ assert.throws(()=>verifyAnnualTestInvoice({...invoice,providerSubtotalCents:470000}),/ANNUAL_INVOICE_SUBTOTAL_MISMATCH/);
+ assert.throws(()=>verifyAnnualTestInvoice({...invoice,hasDiscounts:true}),/UNAPPROVED_TAX_DISCOUNT/);
+ assert.throws(()=>verifyAnnualTestInvoice({...invoice,providerTaxCents:100,
+  providerTotalCents:480100,providerAmountPaidCents:480100}),/ANNUAL_INVOICE_TAX_NOT_VERIFIED/);
+ assert.throws(()=>verifyAnnualTestInvoice({...invoice,providerAmountPaidCents:100}),/ANNUAL_INVOICE_NOT_FULLY_PAID/);
+ assert.throws(()=>verifyAnnualTestInvoice({...invoice,providerTotalCents:480001}),/ANNUAL_INVOICE_TAX_TOTAL_MISMATCH/);
+});
+test('tax approval for Live is separate from successful Test invoice',()=>{
+ assert.throws(()=>requireFiscalLaunchApproval({
+  ownerApprovedPricing:true,verifiedTaxRegistration:false,verifiedInvoicePolicy:true,
+  reviewedMexicanFiscalObligations:true
+ }),/FISCAL_LAUNCH_NOT_APPROVED/);
+ assert.doesNotThrow(()=>requireFiscalLaunchApproval({
+  ownerApprovedPricing:true,verifiedTaxRegistration:true,verifiedInvoicePolicy:true,
+  reviewedMexicanFiscalObligations:true
+ }));
+});
+test('annual renewal is evidence only; failed payment, cancellation and reversal never grant rights',()=>{
+ const initial=classifyEnterpriseTestLifecycle(life('invoice.paid',{
+  invoicePaid:true,invoiceBillingReason:'subscription_create'
+ }));
+ const renewal=classifyEnterpriseTestLifecycle(life('invoice.paid',{
+  invoicePaid:true,invoiceBillingReason:'subscription_cycle'
+ }));
+ const failed=classifyEnterpriseTestLifecycle(life('invoice.payment_failed'));
+ const scheduled=classifyEnterpriseTestLifecycle(life('customer.subscription.updated',{cancelAtPeriodEnd:true}));
+ const reversed=classifyEnterpriseTestLifecycle(life('customer.subscription.updated'));
+ const canceled=classifyEnterpriseTestLifecycle(life('customer.subscription.deleted',{subscriptionStatus:'canceled'}));
+ assert.deepEqual([initial.kind,renewal.kind,failed.kind,scheduled.kind,reversed.kind,canceled.kind],
+ ['initial_paid_test','annual_renewal_paid_test','payment_failed_test',
+  'cancellation_scheduled_test','cancellation_reversed_test','canceled_test']);
+ for(const x of [initial,renewal,failed,scheduled,reversed,canceled]){
+  assert.equal(x.grantsEntitlements,false);
+  assert.equal(x.revokesEntitlements,false);
+ }
+});
+test('out-of-catalog billing and invalid signed state demand review or denial',()=>{
+ assert.equal(classifyEnterpriseTestLifecycle(life('invoice.paid',{
+  invoicePaid:true,invoiceBillingReason:'subscription_update'
+ })).kind,null);
+ assert.throws(()=>classifyEnterpriseTestLifecycle(life('customer.subscription.deleted')),/LIFECYCLE_DELETE_STATUS_MISMATCH/);
+ assert.throws(()=>classifyEnterpriseTestLifecycle(life('invoice.paid')),/LIFECYCLE_UNPAID_INVOICE/);
+});
+test('commercial route uses read-only double-charge audit and no direct legacy contract writes',()=>{
+ const checkout=read('lib/enterprise-stripe-test-checkout-server.ts');
+ const audit=read('lib/enterprise-modular-legacy-audit-server.ts');
+ assert.match(checkout,/requireEnterpriseNoLegacyDoubleCharge\(args\.organizationId\)/);
+ assert.match(audit,/\.eq\('organization_id',organizationId\)/);
+ assert.match(audit,/LEGACY_BILLING_AUDIT_UNAVAILABLE/);
+ assert.doesNotMatch(audit,/\.update\(|\.upsert\(|\.insert\(|subscriptions\.create/);
+});
