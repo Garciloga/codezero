@@ -44,6 +44,7 @@ function isMobile(){
 export default function MobileToolkit({accountId,supportRequestId,recommendations=[]}:{accountId:string;supportRequestId:string;recommendations?:readonly PocketCoachSuggestion[]}) {
   // One mobile intention at a time. Existing device tools are preserved below.
   const [activePocket,setActivePocket]=useState<"learn"|"capture"|"scan"|"voice">("learn");
+  const [updatesOpen,setUpdatesOpen]=useState(false);
   const [supported,setSupported]=useState(false);
   const [nativeAndroid,setNativeAndroid]=useState(false);
   const [nativeIOS,setNativeIOS]=useState(false);
@@ -325,13 +326,13 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         <small>Sin transcripción ni envío; el navegador puede denegar el micrófono.</small>
       </section>}
     </div>
-    <details className="mobile-pocket-more">
+    <details className="mobile-pocket-more" onToggle={event=>setUpdatesOpen(event.currentTarget.open)}>
       <summary>Mis avisos, notas y soporte <span>Consultar</span></summary>
-      <div className="mobile-pocket-detail-content">
+      {updatesOpen&&<div className="mobile-pocket-detail-content">
         <MobileNotices/>
         <PrivateMobileNotes accountId={accountId}/>
         <MobileSupportEvidence requestId={supportRequestId}/>
-      </div>
+      </div>}
     </details>
     <details className="mobile-pocket-more">
       <summary>Más herramientas del dispositivo <span>Opcional</span></summary>
