@@ -45,3 +45,8 @@ El proceso también debe suministrar un `p_actor` de un propietario activo y un 
 - **Sin datos reales sincronizados todavía.** La automatización de ChatGPT no ha sido cambiada para escribir en el puente. Antes de utilizarlo en producción hay que verificar que el proceso programado puede llamar al conector Supabase apropiado con permisos específicos y sin introducir secretos en el prompt. No afirmar lo contrario.
 
 **Estado:** infraestructura de sincronización desarrollada, activación pendiente. PR #591 sigue en borrador, sin cambios en producción.
+
+## Comprobación de interoperabilidad con datos reales
+El 5/11/2026 a las 21:06 UTC, una consulta autorizada a `Metricool.getScheduledPosts` de la marca `7325810` devolvió seis publicaciones: **cinco `PENDING` y una `PUBLISHED`**, en Facebook, Instagram y TikTok. En esta conversación se transformaron esas seis respuestas al contrato de `nara_record_connector_observations` y se ejecutó la ingesta en **garciloga-qa** dentro de `BEGIN/ROLLBACK`. La lectura `nara_connector_owner_latest` devolvió los seis estados con origen `chatgpt_connector_attested`. La transacción se revirtió: **no dejó ninguna fila persistida** y no publicó ni cambió nada en las redes.
+
+Esto comprueba la compatibilidad concreta del puente entre las herramientas conectadas y la base de datos de QA. **No comprueba que la automatización programada pueda llamar Supabase por sí sola** ni que el backend pueda consultar Metricool directamente. Esas integraciones siguen pendientes antes de activar el flujo real.
