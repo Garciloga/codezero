@@ -9,6 +9,7 @@ import {roleTrainingEnabled} from './role-training-policy.ts';
 import {workshopsEnabled} from './workshops.ts';
 import {prismaAcademyEnabled} from './detroid/learning-server.ts';
 import {performanceReviewsEnabled} from './perf/feature.ts';
+import {opportunitiesEnabled} from './opportunities-server.ts';
 import {enterpriseMessagingContractPreflight} from './enterprise-contract-preflight-server.ts';
 import {detroidEnabled,prismaExperienceEnabled,personalDetroidSession} from './detroid/server.ts';
 import {conversationEnabled} from './prisma-conversation/model.ts';
@@ -36,11 +37,11 @@ export async function companyLegacyPreflightContext(
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
-  personalPrismaAccess:null,employeeAudience:null,enterpriseContract:null,
+  personalPrismaAccess:null,employeeAudience:null,enterpriseContract:null,emailConfirmed:null,
   verifiedModules:{performance_reviews:null},
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,workspace:null,
    prisma:null,prismaExperience:null,prismaConversation:null,prismaAcademy:null,
-   roleTraining:null,workshops:null,performanceReviews:null}
+   roleTraining:null,workshops:null,performanceReviews:null,opportunities:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -70,6 +71,7 @@ export async function companyLegacyPreflightContext(
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
   personalPrismaAccess,employeeAudience,enterpriseContract,
+  emailConfirmed:typeof ctx.user.email_confirmed_at==='string'&&ctx.user.email_confirmed_at.length>0,
   verifiedModules:{performance_reviews:performanceRight},
   flags:{
    courseAssignments:courseAssignmentsEnabled(),
@@ -81,6 +83,7 @@ export async function companyLegacyPreflightContext(
    workshops:workshopsEnabled(),
    prismaAcademy:prismaAcademyEnabled(),
    performanceReviews:performanceReviewsEnabled(),
+   opportunities:opportunitiesEnabled(),
    prisma,
    prismaExperience:prismaExperienceEnabled(),
    prismaConversation:conversationEnabled()
