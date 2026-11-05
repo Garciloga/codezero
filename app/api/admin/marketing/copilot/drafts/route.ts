@@ -7,6 +7,7 @@ import {boundedJson} from '../../../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {requireMetaConfig} from '../../../../../../lib/nara-copilot/meta-oauth-server';
 import {normalizeMetaDraft,assessMetaDraftConnection,safeMetaDraft} from '../../../../../../lib/nara-copilot/meta-drafts.mjs';
+import {safeEditorialEvent} from '../../../../../../lib/nara-copilot/meta-editorial.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -44,7 +45,19 @@ export async function GET(req:Request){
    .select(fields).eq('actor_user_id',verified.user.id)
    .order('created_at',{ascending:false}).limit(30);
  if(error)return reply('DRAFT_STORAGE_UNAVAILABLE',503);
- return Response.json({drafts:(data||[]).map(safeMetaDraft),canPublish:false},{headers});
+ const ids=(data||[]).map(row=>row.id);
+ let events:unknown[]=[];
+ if(ids.length){
+  const {data:history,error:historyError}=await createAdminSupabase()
+   .from('nara_social_post_draft_events')
+   .select('id,draft_id,action,from_status,to_status,review_note,occurred_at')
+   .eq('actor_user_id',verified.user.id).in('draft_id',ids)
+   .order('occurred_at',{ascending:false}).limit(120);
+  if(historyError)return reply('EDITORIAL_HISTORY_UNAVAILABLE',503);
+  events=(history||[]).map(safeEditorialEvent);
+ }
+ return Response.json({drafts:(data||[]).map(safeMetaDraft),events,
+  canPublish:false,dispatchEnabled:false},{headers});
 }
 
 /** Only stores owner-reviewed intent; no queue runner, Meta mutations or scheduling worker. */
