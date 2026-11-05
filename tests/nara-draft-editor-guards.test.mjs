@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const route=readFileSync(new URL("../app/api/admin/nara-publications/route.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../app/components/nara-publication-editor.tsx",import.meta.url),"utf8");
 const schema=readFileSync(new URL("../supabase/migrations/20261105103000_nara_owner_draft_authoring.sql",import.meta.url),"utf8");
-const approval=readFileSync(new URL("../supabase/migrations/20261105100000_nara_owner_queue_rpc.sql",import.meta.url),"utf8");
+const approval=readFileSync(new URL("../supabase/migrations/20261105114500_nara_exact_owner_approval.sql",import.meta.url),"utf8");
 
 test("draft endpoint is owner authenticated, rate-limited and opt-in",()=>{
  assert.match(route,/GARCILOGA_NARA_QUEUE_ENABLED === "1"/);
@@ -27,7 +27,7 @@ test("editor sends version preconditions and never publishes",()=>{
 test("save draft is atomic, owner-only, and edits invalidate approval",()=>{
  assert.match(schema,/p\.role = 'owner' and p\.status = 'active'/);
  assert.match(schema,/p_workspace_id is distinct from 'garciloga-marketing'/);
- assert.match(schema,/where j\.id = p_job for update/);
+ assert.match(schema,/where j\.id = p_job and j\.workspace_id = p_workspace_id for update/);
  assert.match(schema,/v_job\.revision is distinct from p_expected_revision/);
  assert.match(schema,/revision = j\.revision \+ 1/);
  assert.match(schema,/approved_revision = null, approved_by = null, approved_at = null/);
@@ -35,6 +35,6 @@ test("save draft is atomic, owner-only, and edits invalidate approval",()=>{
  assert.match(schema,/revoke all on function public\.nara_queue_owner_save_draft/);
 });
 test("owner cannot approve unseen media or missing preview",()=>{
- assert.match(approval,/jsonb_typeof\(v_job\.payload->'text'\) = 'string'/);
- assert.match(approval,/v_job\.payload->'media' = '\[\]'::jsonb/);
+ assert.match(approval,/jsonb_typeof\(v_job\.payload->'text'\) is distinct from 'string'/);
+ assert.match(approval,/v_job\.payload->'media' is distinct from '\[\]'::jsonb/);
 });
