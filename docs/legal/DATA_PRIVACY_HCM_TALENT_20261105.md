@@ -1,6 +1,18 @@
 # Garciloga · Protección de datos laborales y expedientes Talent
 **Fecha:** 2026-11-05 · **Rama:** feat/legal-trust-p0-20261105 · **Estado:** desarrollo propuesto; no desplegado.
 
+## Ampliación: minimización de ausencias (2026-11-05)
+- **Business Operations · Coverage:** se retiró el campo de nota libre del formulario, la lectura SQL y el renderizado. El servidor ignora la clave `note` que envíe un cliente antiguo. Se conservan las fechas, el tipo operativo y los permisos de las acciones.
+- **Garciloga Free · Time Off:** las solicitudes básicas guardan `p_note:''` y ya no ofrecen un campo de motivo ni muestran a propietarios comentarios históricos. La consulta de solicitudes elimina la columna `note` de la proyección. Los comentarios de jornada de `Clock In` son independientes y se mantienen sin cambios.
+- **Cobertura:** `lib/business-operations/queries.ts` y el CSV de continuidad ya utilizan únicamente fechas de ausencia, no narrativas.
+- **Regresión obligatoria:** `tests/hcm-leave-minimization-20261105.test.mjs` verifica que no se consulten, almacenen ni expongan notas libres en los dos formularios; el script `test:legal-trust` se ejecuta antes de `next build`.
+
+### Riesgo residual y corrección pendiente en BD
+- Los registros antiguos de `business_ops_absences.note` y `free_time_off_requests.note` permanecen en la BD, sin eliminación automática. No declaramos cerrada su conservación ni borrado.
+- En Supabase producción, la política de lectura `absence_read` permite a líderes autorizados leer las filas de ausencias de su organización. Las políticas RLS son por **fila**, no por columna. El hecho de ocultar las notas desde la interfaz **no revoca** una posible capacidad de leerlas mediante API directa.
+- Se requiere diseñar en QA una restricción por columna o una migración segregando notas heredadas, con inventario de los consumidores de la tabla, revisión legal de conservación y verificación de que calendarios/reportes sigan funcionando. **No aplicar REVOKE/DROP o borrados directamente a producción sin esa conciliación.**
+- No se cargan justificantes médicos ni diagnósticos en Coverage/Free Time Off. El canal privado de RR. HH. requiere controles independientes aún pendientes.
+
 ## Principios de diseño
 1. **Aislamiento de organizaciones**: jamás resolver el acceso a un CV por un UUID aislado. La clave de autorización efectiva incluye organización, identidad autenticada, candidato y recurso.
 2. **Mínima exposición**: una pantalla pública no puede contener expedientes, detalles de incapacidad, diagnósticos, teléfonos o CV. No enviar información personal en logs o telemetría.
