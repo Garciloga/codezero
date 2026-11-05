@@ -1,7 +1,7 @@
 import {ttActor,readJson,json,isUuid} from "../../../../../lib/time-tracking/server";
 export const dynamic="force-dynamic";
 export const runtime="nodejs";
-const isDate=(s:unknown):s is string=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&new Date(s+"T00:00:00Z").toISOString().slice(0,10)===s;
+const isDate=(s:unknown):s is string=>{if(typeof s!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false; const ms=Date.parse(s+"T00:00:00Z");return Number.isFinite(ms)&&new Date(ms).toISOString().slice(0,10)===s;};
 export async function GET(req:Request){
  const u=new URL(req.url);
  const a=await ttActor(req,u.searchParams.get("organizationId"),{mutating:false,need:"member",rate:["leave-assignments",100]});
