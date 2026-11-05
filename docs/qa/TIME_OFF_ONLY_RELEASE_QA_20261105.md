@@ -38,3 +38,13 @@ El proyecto `garciloga-qa` tiene **52 migraciones de la rama antigua**, incluida
 Los workflow jobs CI, Security y Release terminan con `failure` y **0 steps** en la candidata, de modo que no hay resultado válido de build, TypeScript o pruebas ejecutadas por GitHub Actions.
 
 **Pendiente antes de fusionar o publicar**: ensayo de migración limpia, build Next.js, `npm run typecheck`, `npm test`, revisión multiempresa con sesiones autenticadas y validación visual. E2E no es bloqueo automático, pero seguridad multiempresa y ausencia de dependencias salariales sí requieren certificación.
+
+
+## Refuerzo de acceso multiempresa y conciliación (5 nov, continuación)
+- Se centralizó la autorización de empleado en `lib/time-tracking/employee-attendance-access.ts`: empleado propio, supervisión directa activa o administración dentro de la misma organización. RR. HH. conserva consulta de evidencia histórica de exempleados de su propia empresa.
+- Estado de turno, kiosco de fichajes y consulta de conciliación usan el mismo control, evitando que un gerente vea o fiche por cualquier otro trabajador de la organización.
+- Se añadieron filtros explícitos `organization_id` y `employee_id` a consultas de sesiones/fichajes y a la actualización de la proyección de sesión en el endpoint de captura.
+- Las dos bandejas de turnos/conciliación ahora comprueban que coincidan `employee_id` del intervalo, la solicitud aprobada y el turno real. No hay modificaciones automáticas a turnos ni al ledger.
+- Prueba de contrato nueva: `tests/leave-tenant-attendance-contract.test.mjs` (controles de alcance y de pertenencia).
+- Se releyeron 7 archivos de la rama desde GitHub y se verificaron **13 condiciones estáticas: 13/13 presentes**. Esta comprobación **no sustituye** `node --test`, `npm run typecheck`, `npm test`, `npm run build`, sesiones reales ni una instalación limpia de migraciones.
+- **Sin fusión ni despliegue**; no se activó nómina. E2E sigue sin ser gate automático, pero los chequeos de compilación y aislamiento multiempresa siguen pendientes.
