@@ -10,15 +10,15 @@ import {
 const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,
- prisma:true,prismaExperience:true,prismaConversation:true,enterpriseMessaging:true};
+ prisma:true,prismaExperience:true,prismaConversation:true,enterpriseMessaging:true,roleTraining:true};
 const base={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,flags};
+ personalPrismaAccess:true,emailConfirmed:true,organizationMemberKind:'employee',flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 
-test('eighteen existing route preflights across Academy, Prisma, Skills and People',()=>{
+test('twenty-nine route preflights across six suites',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
- assert.equal(ids.length,18);
- assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','people','prisma','skills']);
+ assert.equal(ids.length,29);
+ assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','growth','intelligence','people','prisma','skills']);
  for(const id of ids){
   const feature=featureById(id);
   const rule=LEGACY_CAPABILITY_RULES[id];
@@ -31,17 +31,20 @@ test('eighteen existing route preflights across Academy, Prisma, Skills and Peop
  assert.equal(decision('talent.operations.track'),null);
  assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','enterprise RPC must explicitly verify plan');
  assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','destination still enforces human review and team scope');
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,10);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,12);
 });
 
 test('learner has company academy, personal skills and Prisma but not management views',()=>{
  const learner={...base,organizationRole:'learner'};
  for(const id of ['academy.corporate.open','academy.resources.open','skills.profile.view',
    'prisma.scenarios.open','people.oneonone.meet','skills.projectproof.personal',
-   'skills.passport.view','skills.certificates.view','people.onboarding.manage','people.messages.open'])
+   'skills.passport.view','skills.certificates.view','people.onboarding.manage','people.messages.open',
+   'growth.plan90.view','growth.mobility.view','growth.mentoring.personal','growth.mentoring.team',
+   'intelligence.analytics.open','intelligence.readiness.view','intelligence.succession.view'])
   assert.equal(decision(id,learner).state,'legacy_prerequisites_verified',id);
  for(const id of ['academy.assignments.manage','skills.team.review',
-   'people.organization.view','people.team.progress','skills.projectproof.team'])
+   'people.organization.view','people.team.progress','skills.projectproof.team',
+   'growth.plan90.team','intelligence.learning_roi.view','intelligence.talent_radar.view','intelligence.monthly.view'])
   assert.equal(decision(id,learner).state,'role_required',id);
 });
 
@@ -55,6 +58,15 @@ test('flags and personal identity must be confirmed, never guessed',()=>{
  assert.equal(decision('prisma.decisions.explore',{...base,flags:{...flags,prismaExperience:false}}).state,'feature_disabled');
  assert.equal(decision('prisma.conversations.practice',{...base,flags:{...flags,prismaConversation:false}}).state,'feature_disabled');
  assert.equal(decision('people.onboarding.manage',{...base,flags:{...flags,toolLabs:false}}).state,'feature_disabled');
+ assert.equal(decision('growth.mobility.view',{...base,flags:{...flags,roleTraining:false}}).state,'feature_disabled');
+ assert.equal(decision('growth.mentoring.team',{...base,flags:{...flags,growthAdvanced:false}}).state,'feature_disabled');
+ assert.equal(decision('intelligence.readiness.view',{...base,flags:{...flags,toolLabs:false}}).state,'feature_disabled');
+ assert.equal(decision('growth.mentoring.personal',{...base,emailConfirmed:false}).state,'email_confirmation_required');
+ assert.equal(decision('growth.mentoring.personal',{...base,emailConfirmed:null}).state,'verification_unavailable');
+ assert.equal(decision('intelligence.succession.view',{...base,organizationMemberKind:'partner'}).state,'company_employee_required');
+ assert.equal(decision('intelligence.succession.view',{...base,organizationMemberKind:null}).state,'verification_unavailable');
+ assert.equal(decision('intelligence.learning_roi.view',{...base,organizationRole:'manager'}).state,'role_required');
+ assert.equal(decision('intelligence.learning_roi.view',{...base,organizationRole:'admin',organizationMemberKind:'partner'}).state,'company_employee_required');
  assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:false}}).state,'entitlement_required');
  assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:null}}).state,'verification_unavailable');
  assert.equal(decision('academy.corporate.open',{...base,authenticatedActive:false}).state,'verification_unavailable');
@@ -71,6 +83,7 @@ test('dependent experience requires the prerequisites of the Prisma chapter',()=
  assert.notEqual(d.state,'legacy_prerequisites_verified');
  assert.equal(decision('academy.assignments.manage').dependenciesVerified,true);
  assert.equal(decision('skills.projectproof.team').dependenciesVerified,true);
+ assert.equal(decision('growth.plan90.team').dependenciesVerified,true);
 });
 
 test('links are fixed and cannot be used for open redirects or another tenant',()=>{
@@ -84,6 +97,17 @@ test('links are fixed and cannot be used for open redirects or another tenant',(
  assert.equal(legacyCapabilityHref('skills.certificates.view',org),'/certificates');
  assert.equal(legacyCapabilityHref('people.onboarding.manage',org),'/teams/'+org+'/onboarding');
  assert.equal(legacyCapabilityHref('people.messages.open',org),'/teams/'+org+'/messages');
+ assert.equal(legacyCapabilityHref('growth.plan90.view',org),'/plan-90');
+ assert.equal(legacyCapabilityHref('growth.plan90.team',org),'/teams/'+org+'/growth-plan');
+ assert.equal(legacyCapabilityHref('growth.mobility.view',org),'/growth/mobility');
+ assert.equal(legacyCapabilityHref('growth.mentoring.personal',org),'/mentoring');
+ assert.equal(legacyCapabilityHref('growth.mentoring.team',org),'/teams/'+org+'/mentor-match');
+ assert.equal(legacyCapabilityHref('intelligence.analytics.open',org),'/analytics');
+ assert.equal(legacyCapabilityHref('intelligence.learning_roi.view',org),'/teams/'+org+'/impact');
+ assert.equal(legacyCapabilityHref('intelligence.talent_radar.view',org),'/teams/'+org+'/radar');
+ assert.equal(legacyCapabilityHref('intelligence.readiness.view',org),'/teams/'+org+'/readiness');
+ assert.equal(legacyCapabilityHref('intelligence.succession.view',org),'/teams/'+org+'/succession');
+ assert.equal(legacyCapabilityHref('intelligence.monthly.view',org),'/teams/'+org+'/monthly');
  assert.equal(legacyCapabilityHref('academy.assignments.manage','invalid/../e'),null);
  assert.equal(legacyCapabilityHref('academy.assignments.manage',''),null);
  assert.equal(legacyCapabilityHref('admin.crm',org),null);
@@ -99,6 +123,11 @@ test('server preflight obtains verified session and flags, not client roles or b
  assert.match(server,/session\.revalidate\(\)/);
  assert.match(server,/rpc\('company_learning_plan'/);
  assert.match(server,/p_actor:ctx\.user\.id,p_org:organizationId/);
+ assert.match(server,/\.select\('member_kind'\)/);
+ assert.match(server,/\.eq\('user_id',ctx\.user\.id\)/);
+ assert.match(server,/\.eq\('active',true\)/);
+ assert.match(server,/ctx\.user\.email_confirmed_at/);
+ assert.match(server,/roleTrainingEnabled\(\)/);
  assert.doesNotMatch(server,/body\.role|user_metadata|update\(|insert\(|delete\(/);
  const merged=file('lib/capability-decision-server.ts');
  assert.match(merged,/LEGACY_CAPABILITY_RULES\[featureId\]/);
@@ -147,4 +176,45 @@ test('Phase 6 route guards remain authoritative for personal evidence, team scop
  const messageAction=file('app/api/company/messages/route.ts');
  assert.match(messageAction,/rpc\('send_company_message'/);
  assert.match(messageAction,/rpc\('remove_company_message'/);
+});
+
+test('Phase 7 original route guards still protect Growth and Business Intelligence',()=>{
+ const plan=file('app/plan-90/page.tsx');
+ assert.match(plan,/accountNavigation\(\)/);
+ assert.match(plan,/a\.profile\?\.status!=='active'/);
+ const plans=file('app/teams/[organizationId]/growth-plan/page.tsx');
+ assert.match(plans,/trainingPlanContext\(org\)/);
+ const training=file('lib/training-plans-server.ts');
+ assert.match(training,/organizationView\(org,MANAGERS\)/);
+ assert.match(training,/MANAGERS\.includes\(d\.own\.role\)/);
+ const mobility=file('app/growth/mobility/page.tsx');
+ assert.match(mobility,/roleTrainingEnabled\(\)/);
+ assert.match(mobility,/trainingPerson\(account\.user\.id,org\)/);
+ const mentoring=file('app/mentoring/page.tsx');
+ assert.match(mentoring,/socialSession\(\)/);
+ const social=file('lib/social-server.ts');
+ assert.match(social,/email_confirmed_at/);
+ const mentorMatch=file('app/teams/[organizationId]/mentor-match/page.tsx');
+ assert.match(mentorMatch,/growthAdvancedEnabled\(\)/);
+ assert.match(mentorMatch,/\.eq\('user_id',session\.user\.id\)\.eq\('active',true\)/);
+ const analytics=file('app/analytics/analytics-screen.tsx');
+ assert.match(analytics,/accountNavigation\(\)/);
+ assert.match(analytics,/\['owner','admin'\]\.includes\(org\.role\)/);
+ const impact=file('app/teams/[organizationId]/impact/page.tsx');
+ assert.match(impact,/\['owner','admin'\]\.includes\(own\.data\.role\)/);
+ assert.match(impact,/own\.data\.member_kind!=='employee'/);
+ const radar=file('app/teams/[organizationId]/radar/page.tsx');
+ assert.match(radar,/organizationView\(org,MANAGERS\)/);
+ const readiness=file('app/teams/[organizationId]/readiness/page.tsx');
+ assert.match(readiness,/toolLabsEnabled\(\)/);
+ assert.match(readiness,/rpc\('organization_activity_progress'/);
+ const succession=file('app/teams/[organizationId]/succession/page.tsx');
+ assert.match(succession,/own\.data\.member_kind!=='employee'/);
+ assert.match(succession,/\['owner','admin'\]\.includes\(own\.data\.role\)/);
+ const monthly=file('lib/monthly-report-server.ts');
+ assert.match(monthly,/organizationView\(org,\['owner','admin','manager','supervisor'\]\)/);
+ assert.match(monthly,/d\.own\.role/);
+ const business=file('app/oportunidades/page.tsx');
+ assert.match(business,/hasOpportunitiesAccess\(session\)/);
+ assert.equal(decision('growth.opportunities.view'),null,'separate paid addon remains unclassified');
 });

@@ -8,9 +8,9 @@ import type {CapabilityCheck, CapabilityDecision} from './capability-decision.ts
  * gates, scope, record consent and contract checks still run at destination.
  */
 export type LegacyFlag = 'courseAssignments'|'playbooks'|'growthAdvanced'|
- 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs'|'enterpriseMessaging';
+ 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs'|'enterpriseMessaging'|'roleTraining';
 export type LegacyRule={
- source:'membership'|'leaders'|'personal'|'personalPrisma';
+ source:'membership'|'leaders'|'personal'|'personalPrisma'|'verifiedEmail'|'employee'|'ownerEmployee';
  flag:LegacyFlag|null;
  href:string;
 };
@@ -37,7 +37,22 @@ export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  // Onboarding RPC decides which milestones the actor may confirm for each person.
  'people.onboarding.manage':{source:'membership',flag:'toolLabs',href:'/teams/:organizationId/onboarding'},
  // Existing company_learning_plan RPC must return enterprise for company channels.
- 'people.messages.open':{source:'membership',flag:'enterpriseMessaging',href:'/teams/:organizationId/messages'}
+ 'people.messages.open':{source:'membership',flag:'enterpriseMessaging',href:'/teams/:organizationId/messages'},
+ // Phase 7: personal growth, team development and intelligence are separate scopes.
+ 'growth.plan90.view':{source:'personal',flag:null,href:'/plan-90'},
+ 'growth.plan90.team':{source:'leaders',flag:null,href:'/teams/:organizationId/growth-plan'},
+ 'growth.mobility.view':{source:'personal',flag:'roleTraining',href:'/growth/mobility'},
+ // Public mentoring is a personal social workflow; verified email required by socialSession.
+ 'growth.mentoring.personal':{source:'verifiedEmail',flag:null,href:'/mentoring'},
+ 'growth.mentoring.team':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/mentor-match'},
+ 'intelligence.analytics.open':{source:'personal',flag:null,href:'/analytics'},
+ // Impact studies: active employee owner/admin; no privilege inferred from company membership.
+ 'intelligence.learning_roi.view':{source:'ownerEmployee',flag:null,href:'/teams/:organizationId/impact'},
+ 'intelligence.talent_radar.view':{source:'leaders',flag:null,href:'/teams/:organizationId/radar'},
+ 'intelligence.readiness.view':{source:'membership',flag:'toolLabs',href:'/teams/:organizationId/readiness'},
+ // Every active employee sees only their own nominations; administrative mutations require owner/admin.
+ 'intelligence.succession.view':{source:'employee',flag:null,href:'/teams/:organizationId/succession'},
+ 'intelligence.monthly.view':{source:'leaders',flag:null,href:'/teams/:organizationId/monthly'}
 };
 export type LegacyPreflightContext={
  /** Trusted via companyContext + active verified profile, not browser JSON. */
@@ -46,6 +61,10 @@ export type LegacyPreflightContext={
  organizationRole:string|null;
  /** Existing personalDetroidSession + revalidate; not org entitlements. */
  personalPrismaAccess:boolean|null;
+ /** Verified auth user from companyContext; missing email confirmation cannot pass mentoring. */
+ emailConfirmed:boolean|null;
+ /** Loaded from active organization_memberships via signed-in RLS, not a user-provided role. */
+ organizationMemberKind:string|null;
  flags:Readonly<Record<LegacyFlag,boolean|null>>;
 };
 const LEADERS=['owner','admin','manager','supervisor'] as const;
@@ -61,13 +80,21 @@ export function evaluateLegacyPrerequisites(
   state:'verification_unavailable' as CapabilityCheck,
   entitlementKey:feature.entitlementKey,
   source:'existing_route_preflight' as const,
-  roleRequirement:rule.source==='leaders'?LEADERS:[] as readonly string[],
+  roleRequirement:rule.source==='leaders'?LEADERS:rule.source==='ownerEmployee'?['owner','admin']:[] as readonly string[],
   dependenciesVerified:false
  };
  if(!ctx.authenticatedActive||!ctx.organizationMember||!ctx.organizationRole)
   return {...base,state:'verification_unavailable'};
  if(rule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))
   return {...base,state:'role_required'};
+ if(rule.source==='ownerEmployee'&&!['owner','admin'].includes(ctx.organizationRole))
+  return {...base,state:'role_required'};
+ if(rule.source==='employee'||rule.source==='ownerEmployee'){
+  if(ctx.organizationMemberKind===null)return {...base,state:'verification_unavailable'};
+  if(ctx.organizationMemberKind!=='employee')return {...base,state:'company_employee_required'};
+ }
+ if(rule.source==='verifiedEmail'&&ctx.emailConfirmed!==true)
+  return {...base,state:ctx.emailConfirmed===false?'email_confirmation_required':'verification_unavailable'};
  if(rule.flag!==null&&ctx.flags[rule.flag]!==true){
   if(ctx.flags[rule.flag]!==false)return {...base,state:'verification_unavailable'};
   // Unlike a disabled runtime flag, this is a validated plan/contract prerequisite.
@@ -84,6 +111,9 @@ export function evaluateLegacyPrerequisites(
   if(depRule.flag&&ctx.flags[depRule.flag]!==true)return false;
   if(depRule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)return false;
   if(depRule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))return false;
+  if(depRule.source==='ownerEmployee'&&!['owner','admin'].includes(ctx.organizationRole))return false;
+  if((depRule.source==='employee'||depRule.source==='ownerEmployee')&&ctx.organizationMemberKind!=='employee')return false;
+  if(depRule.source==='verifiedEmail'&&ctx.emailConfirmed!==true)return false;
   return true;
  });
  return {...base,dependenciesVerified:depsOK,state:depsOK?'legacy_prerequisites_verified':'verification_unavailable'};

@@ -5,6 +5,7 @@ import {courseAssignmentsEnabled} from './course-assignments.ts';
 import {playbooksEnabled} from './company-playbooks.ts';
 import {growthAdvancedEnabled} from './growth-suite/advanced-feature.ts';
 import {toolLabsEnabled} from './tool-labs.ts';
+import {roleTrainingEnabled} from './role-training-server.ts';
 import {detroidEnabled,prismaExperienceEnabled,personalDetroidSession} from './detroid/server.ts';
 import {conversationEnabled} from './prisma-conversation/model.ts';
 import {
@@ -25,13 +26,14 @@ export async function companyLegacyPreflightContext(
  ctx:CompanyContext,
  organizationId:string,
  includePersonalPrisma:boolean=true,
- includeEnterpriseMessaging:boolean=true
+ includeEnterpriseMessaging:boolean=true,
+ includeEmployeeKind:boolean=true
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
-  personalPrismaAccess:null,
+  personalPrismaAccess:null,emailConfirmed:null,organizationMemberKind:null,
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,
-   prisma:null,prismaExperience:null,prismaConversation:null,enterpriseMessaging:null}
+   prisma:null,prismaExperience:null,prismaConversation:null,enterpriseMessaging:null,roleTraining:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -58,10 +60,25 @@ export async function companyLegacyPreflightContext(
    enterpriseMessaging=!error&&typeof data==='string'?data==='enterprise':null;
   } catch {enterpriseMessaging=null;}
  }
+ // Keep employment type separate from organization role: partners may have a
+ // membership but can never receive an employee-only succession/impact preflight.
+ let organizationMemberKind:string|null=null;
+ if(includeEmployeeKind){
+  try {
+   const {data,error}=await ctx.supabase.from('organization_memberships')
+    .select('member_kind').eq('organization_id',organizationId)
+    .eq('user_id',ctx.user.id).eq('active',true).maybeSingle();
+   organizationMemberKind=!error&&typeof data?.member_kind==='string'
+    ?data.member_kind:null;
+  } catch {organizationMemberKind=null;}
+ }
  return {
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
   personalPrismaAccess,
+  emailConfirmed:typeof ctx.user.email_confirmed_at==='string'
+   &&ctx.user.email_confirmed_at.length>0,
+  organizationMemberKind,
   flags:{
    courseAssignments:courseAssignmentsEnabled(),
    playbooks:playbooksEnabled(),
@@ -70,7 +87,8 @@ export async function companyLegacyPreflightContext(
    prisma,
    prismaExperience:prismaExperienceEnabled(),
    prismaConversation:conversationEnabled(),
-   enterpriseMessaging
+   enterpriseMessaging,
+   roleTraining:roleTrainingEnabled()
   }
  };
 }
@@ -81,6 +99,8 @@ export async function companyLegacyCapabilityDecision(
 ):Promise<CapabilityDecision|null>{
  const feature=featureById(featureId);
  if(!feature||!LEGACY_CAPABILITY_RULES[featureId])return null;
- const preflight=await companyLegacyPreflightContext(ctx,organizationId,feature.suite==='prisma',featureId==='people.messages.open');
+ const preflight=await companyLegacyPreflightContext(ctx,organizationId,
+  feature.suite==='prisma',featureId==='people.messages.open',
+  featureId==='intelligence.learning_roi.view'||featureId==='intelligence.succession.view');
  return evaluateLegacyPrerequisites(feature,preflight);
 }
