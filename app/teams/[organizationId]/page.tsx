@@ -1,5 +1,6 @@
 import {Suspense} from 'react';
 import {requireOrganization} from '../../../lib/organization-server';
+import {isPlatformInternalOrganization} from '../../../lib/platform-internal-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {controllablePeerTeams} from '../../../lib/team-peer-visibility-server';
 import LocalizedContent from '../../components/localization/server';
@@ -16,6 +17,7 @@ export default async function TeamHome({params,searchParams}:{
 }){
  const {organizationId}=await params;
  const d=await requireOrganization(organizationId,['owner','admin','manager','supervisor','learner']);
+ const internal=await isPlatformInternalOrganization(organizationId);
  const {data:priorFree}=await createAdminSupabase().from('free_organizations')
   .select('id').eq('id',organizationId).eq('upgraded_organization_id',organizationId).maybeSingle();
  const query=await searchParams;
@@ -31,7 +33,14 @@ export default async function TeamHome({params,searchParams}:{
   own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
-  {management&&<div className="wrap" style={{paddingBottom:18,display:"flex",gap:10,flexWrap:"wrap"}}><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>Ampliar plan y módulos</Link><Link prefetch={false} className="btn" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
+  {internal&&<div className="wrap" style={{paddingBottom:14}}>
+  <div className="card"><h2>Garciloga · Organización interna Enterprise</h2>
+   <p>Acceso sin cargo de Stripe y sin límites comerciales de personal. Las capacidades de cada integrante respetan sus roles y permisos.</p>
+   <Link className="btn" href={`/teams/${organizationId}/ampliar`}>Abrir mi suite Enterprise interna</Link>
+   {' '}<Link className="btn secondary" href={`/asistencia?empresa=${organizationId}`}>Asistencia empresarial</Link>
+  </div>
+ </div>}
+  {management&&<div className="wrap" style={{paddingBottom:18,display:"flex",gap:10,flexWrap:"wrap"}}><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
   {priorFree&&<div className="wrap" style={{paddingBottom:18}}>
    <Link className="btn secondary" href={`/organizations/free/${organizationId}/work`}>Consultar historial Clock In y Time Off del periodo gratuito</Link>
   </div>}
