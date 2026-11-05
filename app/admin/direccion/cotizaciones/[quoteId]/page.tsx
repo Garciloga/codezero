@@ -42,7 +42,7 @@ export default async function OwnerQuoteDetail({params}:{
   failed=true;
  }
  if(enabled&&!failed&&!detail)notFound();
- let reconciliation:ModularContractReconciliation|null=null;
+ let reconciliation:(ModularContractReconciliation&{legacyBillingReasons:readonly string[];requiresLegacyReview:boolean})|null=null;
  let reconciliationFailed=false;
  if(enabled&&detail?.amountVerified){
   try{reconciliation=await readEnterpriseOwnerContractReconciliation(quoteId);}
@@ -135,6 +135,11 @@ export default async function OwnerQuoteDetail({params}:{
      <>
       <p>Derechos vigentes a conservar: <strong>{reconciliation.preservedEntitlements.length}</strong>.
        Módulos pendientes de certificación: <strong>{reconciliation.candidates.filter(x=>!x.certified).length}</strong>.</p>
+      {reconciliation.requiresLegacyReview&&<p role="status" className={styles.muted}>
+       Se detectó un contrato, pedido o suscripción anterior que requiere conciliación antes
+       de ofrecer un nuevo Checkout: {reconciliation.legacyBillingReasons.join(', ')}.
+       No se cobrará dos veces ni se perderán derechos vigentes.
+      </p>}
       <ul>{reconciliation.candidates.map(candidate=><li key={candidate.sourceModule}>
        <strong>{candidate.sourceModule}</strong>
        <span> · {candidate.existingCatalogKey??'Sin clave contractual vigente'}</span>
