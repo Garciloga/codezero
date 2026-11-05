@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import {LeavePayrollPackets} from "./payroll-packets";
 
 type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
@@ -242,6 +243,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
     }
    </div>
   </div>
-  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>
+  <LeavePayrollPackets organizationId={organizationId}/>
+  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
  </section>;
 }
