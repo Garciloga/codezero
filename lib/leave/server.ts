@@ -111,8 +111,14 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     if (empError || !emp?.hired_on) failure("LEAVE_HIRE_DATE_REQUIRED");
     const accrual=policy.policy_config.accrual_and_tenure;
     if (!accrual) failure("LEAVE_ACCRUAL_POLICY_MISSING");
+    const expiration=policy.policy_config.carryover_and_expiration;
+    const neverExpire = expiration?.never_expire_accrued_balance === true ||
+      (policy.jurisdiction_code === "US_CA" && policy.is_paid &&
+        ["VACATION_STATUTORY", "PERSONAL_PTO"].includes(policy.category));
+    const expirationMonths = Number(expiration?.expire_statutory_after_months ?? 0);
     projected=projectAccruals({from:onDate,through:startDate,hiredOn:emp.hired_on,rule:accrual,
-      jurisdiction:policy.jurisdiction_code,knownBucketEffectiveDates:buckets.map(b=>b.effectiveFrom)});
+      jurisdiction:policy.jurisdiction_code,knownBucketEffectiveDates:buckets.map(b=>b.effectiveFrom),
+      neverExpire, expirationMonths: Number.isInteger(expirationMonths) ? expirationMonths : null});
   }
   const balance=projectAvailableAt({asOf:onDate,requestedStart:startDate,
     requiredUnits:noBalanceRequired?0:net.netUnits,buckets,ledger,projected});
