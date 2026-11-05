@@ -18,7 +18,15 @@ type Receipt = {
   provider_confirmed_at: string; retrieved_at: string;
 };
 type ExecutionView = {active_executor:"chatgpt"|"backend"; backend_ready:boolean};
-type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean; autonomy?: AutonomyPolicyView; autonomousSchedulingAvailable?: boolean; execution?: ExecutionView };
+type HandoverView = {
+  active_executor:"chatgpt"|"backend";
+  backend_ready:boolean;
+  handover_attested:boolean;
+  evidence_valid_until:string|null;
+  external_weekly_posts:number|null;
+  evidence_week:string|null;
+};
+type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean; autonomy?: AutonomyPolicyView; autonomousSchedulingAvailable?: boolean; execution?: ExecutionView; handover?: HandoverView };
 function verifiedNetworkLink(raw: string | null): string | null {
   if (!raw) return null;
   try {
@@ -54,6 +62,10 @@ export default function NaraPublicationsDesk() {
   const [autonomy,setAutonomy]=useState<AutonomyPolicyView>({enabled:false,max_posts_per_day:2,allowed_channels:["linkedin","facebook","instagram","tiktok"],policy_revision:null,paid_spend_allowed:false});
   const [autonomyAvailable,setAutonomyAvailable]=useState(false);
   const [execution,setExecution]=useState<ExecutionView>({active_executor:"chatgpt",backend_ready:false});
+  const [handover,setHandover]=useState<HandoverView>({
+    active_executor:"chatgpt",backend_ready:false,handover_attested:false,
+    evidence_valid_until:null,external_weekly_posts:null,evidence_week:null
+  });
   const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState<string|null>(null);
@@ -70,6 +82,7 @@ export default function NaraPublicationsDesk() {
       if(body.autonomy) setAutonomy(body.autonomy);
       setAutonomyAvailable(body.autonomousSchedulingAvailable===true);
       if(body.execution) setExecution(body.execution);
+      if(body.handover) setHandover(body.handover);
       setError("");
     }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
     finally{setLoading(false);}
@@ -114,6 +127,17 @@ export default function NaraPublicationsDesk() {
         {execution.active_executor==="chatgpt"?"Autopiloto de ChatGPT":"Backend de Garciloga"}
       </strong>. El segundo publicador permanece bloqueado hasta una transferencia verificada.
       {execution.active_executor==="backend"&&!execution.backend_ready?" El backend aún no está habilitado para enviar.":""}</p>
+      <p className="muted">Transferencia de publicador:
+        <strong> {handover.handover_attested?"Constancia vigente":"Sin constancia vigente"}</strong>.
+        {handover.evidence_valid_until
+          ? " Válida hasta "+new Date(handover.evidence_valid_until).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})+" (CDMX)."
+          : " Nara no activará el nuevo backend de publicación sin conciliar las redes y detener el ejecutor anterior."}
+      </p>
+      {handover.evidence_week&&<p className="muted">
+        Semana revisada: {handover.evidence_week} · Publicaciones externas declaradas en la constancia:
+        {" "}{handover.external_weekly_posts??"sin dato"}.
+        Los datos son una constancia operativa; no certifican automáticamente el estado de Buffer o Metricool.
+      </p>}
       <button type="button" className="btn secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</button>
     </div>
     {loading&&<p role="status">Cargando publicaciones…</p>}
