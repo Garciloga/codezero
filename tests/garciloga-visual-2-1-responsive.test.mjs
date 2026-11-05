@@ -68,6 +68,6 @@ test('Visual pass does not alter app behavior or hide overflow of the whole page
  }
  assert.match(responsive,/@media \(prefers-reduced-motion:\s*reduce\)/);
  assert.match(responsive,/@media \(forced-colors:\s*active\)/);
- assert.match(attendance,/\.page \.panel \.form :is\(input\.input,select\.input,textarea\.input\):focus-visible/);
+ assert.match(attendance,/\.page \.panel \.form :is\(input\.input,\s*select\.input,\s*textarea\.input\):focus-visible/);
  assert.doesNotMatch(responsive,/\.public-site|\.brand-logo|\.brand-mark|\.public-login/);
 });
