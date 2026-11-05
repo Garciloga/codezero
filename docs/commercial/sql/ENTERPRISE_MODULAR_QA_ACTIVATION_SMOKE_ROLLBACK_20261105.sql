@@ -105,6 +105,24 @@ BEGIN
  FROM public.commercial_modules m WHERE m.key='plan_enterprise';
  IF NOT FOUND THEN RAISE EXCEPTION 'BASE_CATALOG_MISSING';END IF;
  INSERT INTO qa_modular_activation_checks VALUES('explicit mapping matches canonical company base entitlements',true);
+ BEGIN
+  UPDATE public.enterprise_modular_qa_certifications
+   SET certification_note='Changed after signoff'
+  WHERE proposal_key='base:enterprise' AND certified;
+  RAISE EXCEPTION 'SIGNED_MAPPING_UPDATED';
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM<>'QA_CERTIFICATION_ALREADY_FINAL' THEN RAISE;END IF;
+ END;
+ INSERT INTO qa_modular_activation_checks VALUES('certified module mapping cannot be rewritten',true);
+ BEGIN
+  DELETE FROM public.enterprise_modular_qa_certifications
+  WHERE proposal_key='base:enterprise' AND certified;
+  RAISE EXCEPTION 'SIGNED_MAPPING_DELETED';
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLERRM<>'QA_CERTIFICATION_DELETE_FORBIDDEN' THEN RAISE;END IF;
+ END;
+ INSERT INTO qa_modular_activation_checks VALUES('certified module mapping cannot be deleted',true);
+
 
  BEGIN
   PERFORM public.enterprise_modular_qa_apply_paid_contract(v_org,v_quote,3,v_invoice,v_request,v_manager);
