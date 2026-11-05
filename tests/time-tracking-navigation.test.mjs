@@ -15,7 +15,7 @@ test("asistencia solo aparece con permiso y conserva la organización correcta",
   const companyWithout = hrefs({ ...base, role: "owner" }, "company");
   const employeeLink = "/asistencia?empresa=" + base.organizationId;
   const teamLink = "/asistencia/equipo?empresa=" + base.organizationId;
-  const setupLink = "/asistencia/configuracion?empresa=" + base.organizationId;
+  const setupLink = "/ajustes?empresa=" + base.organizationId + "#asistencia";
   assert.ok(!personalWithout.some(path => path.startsWith("/asistencia")));
   assert.ok(personalWith.includes(employeeLink));
   assert.ok(teamWith.includes(teamLink));
@@ -23,6 +23,7 @@ test("asistencia solo aparece con permiso y conserva la organización correcta",
   assert.ok(companyWith.includes(employeeLink));
   assert.ok(companyWith.includes(teamLink));
   assert.ok(companyWith.includes(setupLink));
+  assert.ok(!companyWithout.includes(setupLink)); // The Time Tracking settings category still requires a license.
   assert.ok(!companyWithout.some(path => path.startsWith("/asistencia")));
 });
 
