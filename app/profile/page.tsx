@@ -9,11 +9,13 @@ import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
 import {platformInternalOrganizationForOwner} from "../../lib/platform-internal-server";
+import {readCompanyMobileExperience} from "../../lib/company-mobile-experience";
+import CompanyMobileModeSetting from "../components/enterprise/company-mobile-mode-setting";
 
-type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string }> };
+type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string; mobile?: string; mobile_org?: string }> };
 
 export default async function ProfilePage({ searchParams }: PageProps) {
-  const { updated, avisos, correo, presencia } = await searchParams;
+  const { updated, avisos, correo, presencia, mobile, mobile_org } = await searchParams;
   const presenceDays=[7,30,90].includes(Number(presencia))?Number(presencia):30;
   const supabase = await createServerSupabase();
   const { data: { user } } = await getServerUser();
@@ -35,7 +37,12 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     .maybeSingle();
 
   const cloudAppearance = workspaceEnabled();
-  const hasOrganization = Boolean((await accountNavigation())?.organization);
+  const account = await accountNavigation();
+  const hasOrganization = Boolean(account?.organization);
+  const companyAdminChoices=(account?.organizations??[]).filter(org=>["owner","admin"].includes(org.role));
+  const mobileProfiles=await Promise.all(companyAdminChoices.map(async org=>({
+    id:org.organization_id,name:org.name,mode:await readCompanyMobileExperience(supabase,org.organization_id)
+  })));
   return (
     <LocalizedContent><main className="wrap profile-page">
       <div className="nav">
@@ -134,6 +141,11 @@ export default async function ProfilePage({ searchParams }: PageProps) {
       </div>
 
       {workspaceEnabled()&&<><nav aria-label="Periodo de tiempo de uso" style={{display:'flex',gap:10,marginTop:18}}>{[7,30,90].map(d=><Link key={d} prefetch={false} href={'/profile?presencia='+d} className="btn secondary" aria-current={d===presenceDays?'page':undefined}>{d} días</Link>)}</nav><PresenceReport actorId={user.id} days={presenceDays}/></>}
+      {mobileProfiles.length>0&&<div id="preferencias-moviles" style={{marginTop:18}}>
+        <h2>Experiencia móvil para mis empresas</h2>
+        <p>Como propietario o administrador puedes elegir qué experiencia móvil ven los empleados de cada organización. Las otras empresas y las cuentas personales conservan sus preferencias.</p>
+        {mobileProfiles.map(org=><CompanyMobileModeSetting key={org.id} organizationId={org.id} companyName={org.name} current={org.mode} returnTo="profile" status={mobile_org===org.id?mobile:undefined}/>)}
+      </div>}
       <section className="card" id="preferencias" style={{marginTop:18}}>
         <h2>Preferencias y configuraciones</h2>
         <p>Tu apariencia, colores, notificaciones, correos y las configuraciones empresariales ahora están reunidas en <strong>Ajustes</strong>.</p>
