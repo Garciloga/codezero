@@ -120,6 +120,9 @@ test('owner-only read model scopes all queries to validated quote tenant',()=>{
  const server=read('lib/enterprise-modular-owner-contract-review-server.ts');
  const page=read('app/admin/direccion/cotizaciones/[quoteId]/page.tsx');
  assert.match(server,/reviewOwnerDetail\(quoteId\)/);
+ assert.match(server,/auditEnterpriseLegacyBilling\(organizationId\)/);
+ assert.match(server,/requiresLegacyReview:legacy.requiresOwnerReview/);
+ assert.match(page,/reconciliation.requiresLegacyReview/);
  assert.match(server,/detail\.amountVerified/);
  assert.match(server,/\.eq\('organization_id',organizationId\)/);
  assert.match(server,/\.limit\(101\)/);
