@@ -19,6 +19,7 @@ test('internal founder tenant stays isolated from customer organizations',()=>{
  assert.match(sql,/p\.role='owner'/);
  assert.match(sql,/platform_internal_org\(p_org\)/);
  assert.match(sql,/raise exception 'PLATFORM_OWNER_PRIVATE'/);
+ assert.match(sql,/if codezero_private\.platform_internal_org\(p_org\) then raise exception 'INTERNAL_ORG_NO_CHARGE'/);
  assert.match(owner,/eq\('platform_owner_id',userId\)/);
  assert.match(owner,/member\?\.role!=='owner'/);
 });
