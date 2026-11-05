@@ -1,0 +1,113 @@
+import 'server-only';
+import Stripe from 'stripe';
+import {createAdminSupabase} from './admin';
+import {isUuid} from './workspace-sandbox';
+import {enterpriseStripeTestCheckoutEnabled} from './enterprise-stripe-test-checkout-server';
+import {requireCustomerQuoteManager} from './enterprise-quote-customer-server';
+import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
+import {previewEnterpriseSeatAmendment} from './enterprise-modular-contract-amendments.ts';
+
+export function enterpriseTestSeatPreviewEnabled(
+ env:Record<string,string|undefined>=process.env
+):boolean{
+ return enterpriseStripeTestCheckoutEnabled(env)&&
+  env.GARCILOGA_ENTERPRISE_TEST_SEAT_PREVIEW==='1';
+}
+const id=(value:string|{id:string}|null):string|null=>
+ typeof value==='string'?value:value?.id??null;
+
+/**
+ * Read-only Stripe TEST proration. No subscription.update / schedule / charge.
+ * Requires a signed, persisted TEST paid-invoice receipt from this quote.
+ */
+export async function previewEnterpriseTestSeatChange(args:{
+ organizationId:string;quoteId:string;requestKey:string;
+ actorId:string;requestedSeats:number;
+}):Promise<{
+ kind:'increase'|'decrease'|'unchanged';effectiveAt:string;
+ currentSeats:number;requestedSeats:number;termEndEpochMs:number;
+ providerProrationCents:number|null;currency:'mxn';
+ requiresCustomerConsent:boolean;requiresOwnerApproval:boolean;
+ executesBilling:false;grantsEntitlements:false;
+}>{
+ if(!enterpriseTestSeatPreviewEnabled())throw Error('TEST_SEAT_PREVIEW_DISABLED');
+ if(![args.organizationId,args.quoteId,args.requestKey,args.actorId].every(isUuid)||
+    !Number.isSafeInteger(args.requestedSeats)||args.requestedSeats<5||
+    args.requestedSeats>100000)
+  throw Error('TEST_SEAT_PREVIEW_INVALID_REQUEST');
+ const ctx=await requireCustomerQuoteManager(args.organizationId);
+ if(ctx.user.id!==args.actorId)throw Error('TEST_SEAT_PREVIEW_FORBIDDEN');
+ const intent=await readEnterpriseTestIntent(args.requestKey);
+ if(!intent||intent.organizationId!==args.organizationId||
+    intent.quoteId!==args.quoteId||!intent.checkoutSessionId)
+  throw Error('TEST_SEAT_PREVIEW_INTENT_MISMATCH');
+ const key=process.env.STRIPE_TEST_SECRET_KEY;
+ if(!key?.startsWith('sk_test_'))throw Error('TEST_KEY_REQUIRED');
+ const stripe=new Stripe(key);
+ const session=await stripe.checkout.sessions.retrieve(intent.checkoutSessionId);
+ if(session.livemode||session.status!=='complete'||session.mode!=='subscription'||
+    session.metadata?.test_request_key!==args.requestKey||
+    session.metadata?.organization_id!==args.organizationId||
+    session.metadata?.quote_id!==args.quoteId)
+  throw Error('TEST_SEAT_PREVIEW_SESSION_MISMATCH');
+ const subId=id(session.subscription);
+ if(!subId||!/^sub_[A-Za-z0-9]+$/.test(subId))
+  throw Error('TEST_SEAT_PREVIEW_SUBSCRIPTION_MISSING');
+ const {data:receipt,error}=await createAdminSupabase()
+  .from('enterprise_modular_test_payment_receipts')
+  .select('stripe_event_id,stripe_subscription_id')
+  .eq('organization_id',args.organizationId)
+  .eq('quote_id',args.quoteId)
+  .eq('checkout_session_id',intent.checkoutSessionId)
+  .eq('stripe_subscription_id',subId)
+  .in('evidence_kind',['paid_test','renewal_paid_test'])
+  .limit(1).maybeSingle();
+ if(error||!receipt)throw Error('TEST_SEAT_PREVIEW_PAID_RECEIPT_REQUIRED');
+ const sub=await stripe.subscriptions.retrieve(subId);
+ const item=sub.items.data[0];
+ if(sub.livemode||sub.id!==subId||sub.status!=='active'||
+    sub.metadata?.type!=='enterprise_modular_test'||
+    sub.metadata?.test_request_key!==args.requestKey||
+    sub.metadata?.organization_id!==args.organizationId||
+    sub.metadata?.quote_id!==args.quoteId||
+    sub.metadata?.quote_revision!==String(intent.quoteRevision)||
+    sub.cancel_at_period_end||sub.items.data.length!==1||
+    !item||item.price.id!==intent.priceId||
+    item.price.currency!=='mxn'||item.price.recurring?.interval!=='year'||
+    item.quantity!==intent.seatCount)
+  throw Error('TEST_SEAT_PREVIEW_SUBSCRIPTION_MISMATCH');
+ const now=Date.now();
+ const plan=previewEnterpriseSeatAmendment({
+  term:{
+   organizationId:args.organizationId,stripeSubscriptionId:subId,
+   seatCount:intent.seatCount,paidThroughEpochMs:item.current_period_end*1000,
+   renewalAtEpochMs:item.current_period_end*1000,
+   currency:'mxn',billedInterval:'year'
+  },
+  targetSeatCount:args.requestedSeats,nowEpochMs:now
+ });
+ let providerProrationCents:number|null=null;
+ if(plan.requireStripeProrationPreview){
+  const preview=await stripe.invoices.createPreview({
+   customer:id(sub.customer)??undefined,
+   subscription:subId,
+   subscription_details:{
+    proration_behavior:'always_invoice',
+    items:[{id:item.id,quantity:args.requestedSeats}]
+   }
+  });
+  if(preview.livemode||preview.currency!=='mxn'||
+     !Number.isSafeInteger(preview.amount_due)||preview.amount_due<0)
+   throw Error('TEST_SEAT_PREVIEW_PROVIDER_INVALID');
+  providerProrationCents=preview.amount_due;
+ }
+ return {
+  kind:plan.kind,effectiveAt:plan.effectiveAt,
+  currentSeats:intent.seatCount,requestedSeats:args.requestedSeats,
+  termEndEpochMs:item.current_period_end*1000,
+  providerProrationCents,currency:'mxn',
+  requiresCustomerConsent:plan.requireCustomerConsent,
+  requiresOwnerApproval:plan.requireOwnerApproval,
+  executesBilling:false,grantsEntitlements:false
+ };
+}
