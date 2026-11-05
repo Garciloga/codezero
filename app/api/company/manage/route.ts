@@ -1,4 +1,5 @@
 import {companyContext} from '../../../../lib/company-server';
+import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {deliverCompanyInvitation} from "../../../../lib/company-invitation-delivery";
 import {NextResponse} from 'next/server';
 import {workspaceUser} from '../../../../lib/workspace-server';
@@ -20,6 +21,8 @@ export async function POST(req:Request){
  const action=String(form.get('action')),org=String(form.get('organization_id')??'');
  const admin=createAdminSupabase();let result;
  if(action==='contract_create'||action==='contract_update'){
+ if(action==='contract_update'&&isUuid(org)&&await isPlatformInternalOrganization(org))
+  return Response.json({error:'INTERNAL_ORG_NO_CHARGE'},{status:403});
  if(!['owner','admin'].includes(session.profile.role))return new Response(null,{status:403});
  const seats=Number(form.get('seats')),until=String(form.get('valid_until')??''),plan=String(form.get('plan')??'');
  if(!Number.isSafeInteger(seats)||seats<1||seats>100000||!['starter','pro','enterprise'].includes(plan))return new Response(null,{status:400});

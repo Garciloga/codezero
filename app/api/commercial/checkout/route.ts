@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     return Response.json({ url: session.url });
   } catch (e) {
     const code = e instanceof Error ? e.message.split(":")[0] : "CHECKOUT_FAILED";
-    const known = ["LIVE_NOT_APPROVED", "STRIPE_NOT_CONFIGURED", "INVALID_COMBINATION", "NOT_SELLABLE", "PRICE_NOT_CONFIGURED", "PRICE_MISMATCH", "USE_CHANGE_FLOW", "EMPTY_SELECTION"];
+    const known = ["LIVE_NOT_APPROVED", "STRIPE_NOT_CONFIGURED", "INVALID_COMBINATION", "NOT_SELLABLE", "PRICE_NOT_CONFIGURED", "PRICE_MISMATCH", "USE_CHANGE_FLOW", "EMPTY_SELECTION", "INTERNAL_ORG_NO_CHARGE"];
     return Response.json({ error: known.includes(code) ? code : "CHECKOUT_FAILED" }, { status: known.includes(code) ? 409 : 502 });
   }
 }
