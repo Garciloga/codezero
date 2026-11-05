@@ -37,7 +37,7 @@ const TEAM_DESTINATIONS: Readonly<Record<string, SuiteId>> = {
   impact: 'intelligence', radar: 'intelligence', readiness: 'intelligence',
   succession: 'intelligence', monthly: 'intelligence',
   invite: 'account', permissions: 'account', billing: 'account',
-  modules: 'account', licenses: 'account', history: 'account',
+  modules: 'account', capabilities: 'account', licenses: 'account', history: 'account',
   continuity: 'account', settings: 'account',
 };
 
