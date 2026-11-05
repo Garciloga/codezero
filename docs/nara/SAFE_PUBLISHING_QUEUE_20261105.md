@@ -1,5 +1,5 @@
 # Nara Copilot — cola de publicación segura (fases 1 a 6)
-**Estado (5 nov 2026):** seis migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
+**Estado (5 nov 2026):** siete migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
 
 ## Regla inviolable
 Nara solo crea y modifica borradores. Un **propietario humano autenticado** revisa y aprueba cada revisión final con destino y horario visibles. Cualquier edición de texto, idioma, proveedor, cuenta o fecha incrementa la revisión y revoca la autorización anterior. Ninguna aprobación equivale a publicación.
@@ -14,6 +14,8 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 - `supabase/migrations/20261105094500_nara_dispatch_receipts.sql`: confirmación atómica con comprobante, estado incierto y conciliación manual.
 - `supabase/migrations/20261105100000_nara_owner_queue_rpc.sql`: consulta/acciones aprobatorias con rol propietario.
 - `supabase/migrations/20261105103000_nara_owner_draft_authoring.sql`: creación y edición transaccional con incremento de versión y retiro de aprobaciones.
+- `supabase/migrations/20261105110000_nara_receipt_fk_index.sql`: índice de comprobantes tras revisión de rendimiento.
+- `supabase/migrations/20261105113000_nara_owner_receipts.sql`: lectura exclusiva de comprobantes confirmados para el propietario.
 
 ## Configuración requerida en el SERVIDOR
 - `GARCILOGA_NARA_QUEUE_ENABLED=1` habilita el panel y sus endpoints internos **solo después de validación en QA**. La ausencia o valor distinto de `1` lo mantiene cerrado.
@@ -48,3 +50,9 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 
 ## Estado del frente de QA (5 de noviembre)
 Se verificaron las operaciones SQL en una transacción revertida, incluyendo revocación de aprobaciones por revisión y rechazo de duplicados entre proveedores. El historial detallado está en `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`. Esto **no** significa que GitHub CI haya aprobado ni que la interfaz real se haya probado.
+
+## Conciliación de proveedores y comprobantes
+- La consulta de solo lectura de Buffer y Metricool identificó siete publicaciones externas programadas: ver `docs/nara/EXTERNAL-PUBLISHING-INVENTORY-20261105.md`.
+- `lib/nara/external-reconciliation.ts` exige cobertura reciente y completa por cuenta/red/proveedor y nunca permite despacho automático por ausencia de coincidencias.
+- La API del panel devuelve `jobs` y `receipts` por separado. Solo los trabajos internos con estado `published` y `proof_id` válido aparecen en comprobantes.
+- El estado de un post externo `scheduled` o `PENDING` NO es prueba de publicación.
