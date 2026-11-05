@@ -38,7 +38,14 @@ export async function POST(req:Request){
    const r=await db.rpc('free_time_clock',{
     p_actor:session.user.id,p_org:org,p_action:action,p_request:request,p_note:note
    });
-   return back(req,org,r.error?errCode(r.error.message):'CLOCK_SAVED');
+   const result=r.error?errCode(r.error.message):'CLOCK_SAVED';
+   // Home widget requests JSON. The classic form keeps the existing redirect.
+   // In both cases the SAME service-only RPC verifies active membership, time
+   // transitions and idempotency. Never return other members' sessions.
+   if(req.headers.get('accept')?.includes('application/json'))
+    return NextResponse.json({ok:!r.error,code:result,session:r.error?null:r.data},
+     {status:r.error?409:200,headers:{'Cache-Control':'private, no-store'}});
+   return back(req,org,result);
   }
   if(action==='request_leave'){
    const start=String(data.get('starts_on')??'');

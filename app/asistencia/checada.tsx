@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
 
@@ -20,7 +21,9 @@ async function position(): Promise<{ lat: number; lng: number; accuracyMeters: n
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
 
-export function Checada({ organizationId }: { organizationId: string }) {
+export function Checada({ organizationId, compact = false, showTeam = false }: {
+  organizationId: string; compact?: boolean; showTeam?: boolean
+}) {
   const queueKey = `tt-queue:${organizationId}`;
   const [status, setStatus] = useState<Status | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -85,6 +88,62 @@ export function Checada({ organizationId }: { organizationId: string }) {
   const st = status?.state ?? "OUT_OF_SHIFT";
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
+  if (compact) return (
+    <section className={s.homeClock} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
+      <header className={s.homeClockHead}>
+        <div><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
+          <h2>Clock In / Clock Out</h2>
+          <p className={s.muted}>Registra tu entrada, pausas y salida desde el inicio.</p>
+        </div>
+        <span className={s.state} role="status">{status ? STATE_LABEL[st] ?? st : "Consultando…"}</span>
+      </header>
+      <div className={s.homeClockMain}>
+        <div><span className={s.muted}>Tiempo de jornada</span>
+          <p className={s.homeClockTimer}>{open ? hms(seconds) : "00:00:00"}</p>
+          {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
+        </div>
+        <div className={s.homeClockActions}>
+          {!open && <button type="button" className={s.btn} disabled={busy || !status}
+            onClick={() => punch("CLOCK_IN")}>Clock In · Entrada</button>}
+          {st === "WORKING" && <>
+            {meal && <button type="button" className={s.btnGhost} disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
+            {rest && <button type="button" className={s.btnGhost} disabled={busy}
+              onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
+            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Clock Out · Salida</button>
+            {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
+          </>}
+          {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
+            disabled={busy} onClick={() => punch("BREAK_END")}>Finalizar pausa · Reanudar</button>}
+        </div>
+      </div>
+      {attest && st === "WORKING" && <fieldset className={s.homeClockAttest} disabled={busy}>
+        <legend>Confirmar Clock Out</legend>
+        <label><input type="checkbox" checked={ans.tookAllBreaks}
+          onChange={e => setAns({ ...ans, tookAllBreaks: e.target.checked })}/> Tomé mis descansos</label>
+        <label><input type="checkbox" checked={ans.injuryOrIncident}
+          onChange={e => setAns({ ...ans, injuryOrIncident: e.target.checked })}/> Tuve un incidente</label>
+        <label><input type="checkbox" checked={ans.workedOffClock}
+          onChange={e => setAns({ ...ans, workedOffClock: e.target.checked })}/> Trabajé tiempo sin registrar</label>
+        <textarea className={s.input} maxLength={2000} placeholder="Nota opcional"
+          value={ans.comment} onChange={e => setAns({ ...ans, comment: e.target.value })}/>
+        <div className={s.homeClockActions}>
+          <button type="button" className={s.btn} onClick={() => punch("CLOCK_OUT",
+            { attestation: { ...ans, comment: ans.comment || undefined } })}>Confirmar salida</button>
+          <button type="button" className={s.btnGhost} onClick={() => setAttest(false)}>Cancelar</button>
+        </div>
+        {(ans.injuryOrIncident || !ans.tookAllBreaks || ans.workedOffClock) && <p className={s.muted}>RR. HH. recibirá una alerta para revisar la jornada.</p>}
+      </fieldset>}
+      {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li
+        key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
+      {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
+      {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
+      <footer className={s.homeClockFooter}>
+        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>Ver mi asistencia completa</Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}>Mi equipo</Link>}
+      </footer>
+    </section>
+  );
   return (
     <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy}>
       <h2 id="checada" style={{ margin: 0 }}>Checada</h2>
