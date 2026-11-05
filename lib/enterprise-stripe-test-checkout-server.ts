@@ -1,0 +1,75 @@
+import 'server-only';
+import Stripe from 'stripe';
+import {createHash} from 'node:crypto';
+import {enterpriseQuoteCustomerActionsEnabled,readCustomerQuote,requireCustomerQuoteManager} from './enterprise-quote-customer-server';
+import {assertStripeTestOnly,validateEnterpriseStripeTestPrice} from './enterprise-stripe-test-proposal.ts';
+import {ENTERPRISE_PROPOSAL_VERSION} from './enterprise-modular-pricing-proposal.ts';
+import {isUuid} from './workspace-sandbox';
+
+/**
+ * Future Stripe TEST Checkout only; opt-in remains OFF by default. No
+ * entitlement, webhook processing, Stripe Live or legacy contract updates.
+ */
+export function enterpriseStripeTestCheckoutEnabled(env:Record<string,string|undefined>=process.env):boolean{
+ return enterpriseQuoteCustomerActionsEnabled(env) &&
+  env.GARCILOGA_ENTERPRISE_STRIPE_TEST_SESSIONS==='1' &&
+  env.GARCILOGA_ENTERPRISE_STRIPE_TEST_PRICES_VERIFIED==='1' &&
+  typeof env.STRIPE_TEST_SECRET_KEY==='string' &&
+  env.STRIPE_TEST_SECRET_KEY.startsWith('sk_test_');
+}
+
+export async function createEnterpriseStripeTestCheckout(args:{
+ organizationId:string;quoteId:string;expectedRevision:number;
+ requestKey:string;actorId:string;email:string;origin:string;
+}):Promise<{url:string;sessionId:string;liveCharge:false;grantsEntitlements:false}>{
+ if(!enterpriseStripeTestCheckoutEnabled())throw Error('TEST_CHECKOUT_DISABLED');
+ if(!isUuid(args.organizationId)||!isUuid(args.quoteId)||!isUuid(args.actorId)||
+    !isUuid(args.requestKey)||!Number.isSafeInteger(args.expectedRevision)||args.expectedRevision<1)
+   throw Error('TEST_CHECKOUT_INVALID_IDENTIFIERS');
+ const ctx=await requireCustomerQuoteManager(args.organizationId);
+ if(ctx.user.id!==args.actorId)throw Error('TEST_CHECKOUT_FORBIDDEN');
+ const quote=await readCustomerQuote(args.organizationId,args.quoteId);
+ if(!quote||quote.state!=='owner_approved'||quote.revision!==args.expectedRevision||
+    Date.parse(quote.expiresAt)<=Date.now()||!Number.isFinite(Date.parse(quote.expiresAt)))
+   throw Error('TEST_CHECKOUT_QUOTE_NOT_APPROVED');
+ if(!args.email||args.email.length>254||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(args.email))
+   throw Error('TEST_CHECKOUT_EMAIL_REQUIRED');
+ const url=new URL(args.origin);
+ if(url.protocol!=='https:'&&!['localhost','127.0.0.1'].includes(url.hostname))
+   throw Error('TEST_CHECKOUT_UNSAFE_ORIGIN');
+ if(url.pathname!=='/'||url.search||url.hash||url.username||url.password)
+   throw Error('TEST_CHECKOUT_UNSAFE_ORIGIN');
+ const key=process.env.STRIPE_TEST_SECRET_KEY;
+ assertStripeTestOnly(key);
+ const stripe=new Stripe(key!);
+ const plan=await validateEnterpriseStripeTestPrice({
+  stripe,testSecretKey:key,organizationId:args.organizationId,request:quote.request
+ });
+ if(plan.expectedAnnualTotalCents!==quote.annualPrepayCents||
+    plan.quantity!==quote.request.seats||plan.grantsEntitlements!==false)
+   throw Error('TEST_CHECKOUT_AMOUNT_MISMATCH');
+ const redirectBase=url.origin+'/teams/'+args.organizationId+'/cotizador-modular';
+ const idempotencyKey='garciloga-enterprise-test-'+createHash('sha256').update(
+   [args.organizationId,args.quoteId,args.expectedRevision,args.actorId,args.requestKey].join(':')
+ ).digest('hex');
+ const metadata={
+  type:'enterprise_modular_test',organization_id:args.organizationId,
+  quote_id:args.quoteId,quote_revision:String(args.expectedRevision),
+  annual_total_cents:String(plan.expectedAnnualTotalCents),
+  proposal_version:ENTERPRISE_PROPOSAL_VERSION
+ };
+ const session=await stripe.checkout.sessions.create({
+  mode:'subscription',
+  payment_method_types:['card'],
+  customer_email:args.email,
+  line_items:[{price:plan.priceId,quantity:plan.quantity}],
+  success_url:redirectBase+'?test_checkout=return',
+  cancel_url:redirectBase+'?test_checkout=cancelled',
+  metadata,
+  subscription_data:{metadata},
+ },{idempotencyKey});
+ if(session.livemode||session.mode!=='subscription'||!session.url||
+    !session.url.startsWith('https://checkout.stripe.com/'))
+   throw Error('TEST_CHECKOUT_SESSION_INVALID');
+ return {url:session.url,sessionId:session.id,liveCharge:false,grantsEntitlements:false};
+}
