@@ -59,6 +59,15 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   if (!ctx) failure("LEAVE_EMPLOYEE_NOT_FOUND");
   const onDate = dateInZone(new Date().toISOString(),ctx.timezone);
   if (startDate<onDate) failure("LEAVE_IN_PAST");
+  const { data: assignments, error: assignmentError } = await a.admin
+    .from("employee_time_off_policy_assignments")
+    .select("id")
+    .eq("tenant_id", a.org).eq("employee_id", employeeId).eq("policy_id", policyId)
+    .lte("effective_from", startDate)
+    .or("effective_to.is.null,effective_to.gte." + endDate)
+    .limit(1);
+  if (assignmentError) failure("LEAVE_ASSIGNMENT_LOOKUP_FAILED");
+  if (!assignments?.length) failure("LEAVE_POLICY_NOT_ASSIGNED");
   const startPortion = portion(body.startDayPortion), endPortion = portion(body.endDayPortion);
   const requestedHours = body.requestedHoursPerDay === undefined || body.requestedHoursPerDay === null ? null : Number(body.requestedHoursPerDay);
   if (requestedHours !== null && (!Number.isFinite(requestedHours)||requestedHours<=0||requestedHours>24)) failure("INVALID_HOURS");
