@@ -32,7 +32,7 @@ test("Pending holds decrease available balance without writing bucket counters",
 test("Project future anniversary accrual without booking it today", () => {
   const projected=projectAccruals({from:"2026-11-05",through:"2027-04-15",hiredOn:"2026-02-01",jurisdiction:"MX_LFT",
     rule:{frequency:"ANNUAL_ANNIVERSARY",tenure_tiers:[{min_years:1,max_years:1,annual_entitlement:12}]}});
-  assert.deepEqual(projected,[{effectiveDate:"2027-02-01",units:12,cycleLabel:"Projected 2027-02-01"}]);
+  assert.deepEqual(projected,[{effectiveDate:"2027-02-01",units:12,cycleLabel:"Projected 2027-02-01",expiresAt:null}]);
   const balance=projectAvailableAt({asOf:"2026-11-05",requestedStart:"2027-04-05",requiredUnits:7,buckets:[],ledger:[],projected});
   assert.equal(balance.availableUnits,12); assert.equal(balance.sufficient,true); assert.equal(balance.shortfall,0);
 });
@@ -44,4 +44,18 @@ test("Mexican statutory tiers and Californian vested PTO safety", () => {
 test("Rejects invalid date windows and hours larger than shift",()=>{
  assert.throws(()=>calculateNetLeave({startDate:"2026-02-30",endDate:"2026-03-01",timezone:"UTC",shifts:[],holidays:[],settings}),/INVALID_DATE/);
  assert.throws(()=>calculateNetLeave({startDate:"2026-11-06",endDate:"2026-11-06",timezone:"UTC",shifts:[shift("2026-11-06")],holidays:[],settings,startDayPortion:"HOURLY",requestedHoursPerDay:9}),/INVALID_REQUESTED_HOURS/);
+});
+
+test("Projected accruals expire before request date unless non-expiring",()=>{
+ const common={from:"2026-11-05",through:"2028-04-01",hiredOn:"2026-01-15",jurisdiction:"US_FLSA",
+   rule:{frequency:"ANNUAL_ANNIVERSARY",tenure_tiers:[
+     {min_years:1,max_years:1,annual_entitlement:4},
+     {min_years:2,max_years:2,annual_entitlement:4}]},
+   expirationMonths:3};
+ const grants=projectAccruals(common);
+ assert.deepEqual(grants.map(x=>[x.effectiveDate,x.expiresAt]),[["2027-01-15","2027-04-15"],["2028-01-15","2028-04-15"]]);
+ const p=projectAvailableAt({asOf:"2026-11-05",requestedStart:"2027-07-01",requiredUnits:1,buckets:[],ledger:[],projected:grants});
+ assert.equal(p.availableUnits,0); assert.equal(p.sufficient,false);
+ const ca=projectAccruals({...common,jurisdiction:"US_CA",neverExpire:true});
+ assert.equal(ca[0].expiresAt,null);
 });
