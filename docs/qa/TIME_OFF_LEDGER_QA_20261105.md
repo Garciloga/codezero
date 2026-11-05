@@ -1,0 +1,49 @@
+# Garciloga · Time Off Enterprise — evidencia QA 2026-11-05
+
+**Entorno:** proyecto Supabase `garciloga-qa` (PostgreSQL 17.11). **Producción:** no modificada.
+**Rama:** feat/time-off-immutable-ledger-20261105; **PR:** #584 (draft).
+
+## Migraciones aplicadas correctamente en QA (8)
+1. `20261109090000_leave_pto_requested_schema.sql` — DDL base exacto solicitado.
+2. `20261109090100_leave_pto_ledger_security_attendance.sql` — RLS, FKs, journals dobles, inmutabilidad, turnos.
+3. `20261109090200_leave_pto_transactions.sql` — solicitudes, holds, aprobaciones, reversos.
+4. `20261109090300_leave_pto_accrual_expiration.sql` — devengos y vencimientos.
+5. `20261109090400_leave_pto_expiration_qa_fix.sql` — corrige colisión alias/variable PL/pgSQL detectada por QA.
+6. `20261109090500_leave_pto_qa_indexes.sql` — índices para todas las claves foráneas advertidas.
+7. `20261109090600_leave_pto_excluded_days_attendance.sql` — los días festivos/descansos excluidos no bloquean fichajes ni turnos.
+8. `20261109090700_leave_pto_partial_approval_guard.sql` — protección contra aprobar medios días como turnos completos.
+
+## Pruebas SQL sobre PostgreSQL real
+Se realizaron dentro de `BEGIN; DO $qa$...; ROLLBACK;`; después se verificó que no quedaran empleados, políticas ni apuntes de prueba.
+
+| Caso | Resultado |
+|---|---|
+| Grant 10 → hold 3 → saldo 7 | PASS |
+| Submit repetido con la misma idempotency key | PASS |
+| Aprobar solicitud → turno ON_LEAVE → mantener saldo 7 | PASS |
+| Cancelar una ausencia aprobada → devolver saldo 10 y turno SCHEDULED | PASS |
+| UPDATE a leave_ledger_entries rechazado por trigger | PASS |
+| Insertar bucket entre dos tenants rechazado por FK compuesta | PASS |
+| Trigger diferido comprueba asientos contables al forzar SET CONSTRAINTS IMMEDIATE | PASS |
+| Incapacidad IMSS aprobada bloquea CLOCK_IN en DB | PASS |
+| Un turno nuevo creado dentro de incapacidad queda ON_LEAVE y se restaura al cancelar | PASS |
+| Repetir grant idéntico no duplica saldo; intento de reescribirlo falla | PASS |
+| Forfeit de bucket expirado → saldo 0, is_closed y segunda ejecución sin duplicados | PASS tras hotfix 904 |
+| Festivo excluido entre fechas de licencia → turno disponible y CLOCK_IN permitido | PASS tras hotfix 906 |
+| Hora/día parcial no aprobado como jornada completa | PASS tras guard 907 |
+
+## Advisors
+- Security: tablas de Leave reportadas como `rls_enabled_no_policy` a nivel INFO; es intencional porque no hay acceso SQL de usuario final. Las escrituras se autorizan por backend y se contabilizan con RPC service-role.
+- Performance: se consultó `unindexed_foreign_keys`; luego de la migración 905, quedan **0** hallazgos de índices faltantes en objetos de Leave.
+- Existen otras advertencias de asesoría en el resto del proyecto; no se atribuyen a este PR.
+
+## Limitaciones y gates que siguen abiertos
+- GitHub Actions CI/Security/Release falla al principio, sin pasos de ejecución; no hay prueba de build o typecheck PASS. Se necesita recuperar el ejecutor CI o validación local equivalente.
+- UI / APIs todavía no se han probado mediante un despliegue preview conectado específicamente a Supabase QA. No usar un preview apuntando a otra base.
+- Solicitudes por horas y medio día tienen cálculo de previsualización, pero no se pueden aprobar ni reservar hasta resolver intervalos parciales de asistencia; guard de BD evita inconsistencias.
+- Devengos futuros solo son proyección; las solicitudes que requieran saldo todavía no madurado no se reservan.
+- Pendiente la cadena real de aprobadores por equipo y RR. HH., cobertura de roles, blackout, archivos, trabajadores sin programación anticipada.
+- Pendientes elegibilidad/subsidios IMSS, FMLA, UE por país, exportación nómina y conciliación retroactiva.
+- E2E no bloquea automáticamente el deploy por la política del repositorio; aislamiento, migraciones y compilación sí deben verificarse.
+
+**Decisión QA:** migraciones estructurales y flujo transaccional básicos verificados; PR permanece draft. No hacer merge ni publicar Time Off a clientes todavía.
