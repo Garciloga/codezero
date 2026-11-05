@@ -115,6 +115,12 @@ begin
  if not found then raise exception 'LEAVE_REQUEST_NOT_FOUND';end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant::text||v_req.employee_id::text,0));
  v_old_status:=v_req.status;
+ if p_decision='APPROVED' and exists(
+    select 1 from public.tt_work_sessions sess
+    where sess.organization_id=p_tenant and sess.employee_id=v_req.employee_id
+    and sess.state in ('WORKING','ON_BREAK','ON_MEAL')
+    and sess.work_date_local between v_req.start_date and v_req.end_date
+ ) then raise exception 'LEAVE_CONFLICTS_WITH_OPEN_WORK_SESSION';end if;
  if v_old_status='PENDING_APPROVAL' and p_decision in ('APPROVED','REJECTED','CANCELLED') then
    for v_line in
      select e.bucket_id, -sum(e.units_delta) as held_units
