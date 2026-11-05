@@ -65,6 +65,46 @@ revoke all on table public.free_work_sessions,public.free_time_command_results,
 grant select,insert,update,delete on table public.free_work_sessions,
  public.free_time_command_results,public.free_time_off_requests to service_role;
 
+-- Preserve accurate history when a member is removed or the Free tenant upgrades.
+-- Never leave a permanently open shift after it loses write access.
+create or replace function public.free_time_close_departed_member()
+returns trigger language plpgsql set search_path to '' as $
+declare stamp timestamptz:=clock_timestamp();
+begin
+ update public.free_work_sessions s
+  set clock_out_at=stamp,
+      break_seconds=s.break_seconds+case when s.break_started_at is null then 0
+        else greatest(0,floor(extract(epoch from(stamp-s.break_started_at)))::integer) end,
+      break_started_at=null
+ where s.organization_id=old.organization_id and s.user_id=old.user_id and s.clock_out_at is null;
+ return old;
+end $;
+drop trigger if exists free_time_member_removal_close on public.free_organization_memberships;
+create trigger free_time_member_removal_close
+ before delete on public.free_organization_memberships
+ for each row execute function public.free_time_close_departed_member();
+
+create or replace function public.free_time_close_archived_org()
+returns trigger language plpgsql set search_path to '' as $
+declare stamp timestamptz:=clock_timestamp();
+begin
+ if old.active and not new.active then
+  update public.free_work_sessions s
+   set clock_out_at=stamp,
+       break_seconds=s.break_seconds+case when s.break_started_at is null then 0
+         else greatest(0,floor(extract(epoch from(stamp-s.break_started_at)))::integer) end,
+       break_started_at=null
+   where s.organization_id=new.id and s.clock_out_at is null;
+ end if;
+ return new;
+end $;
+drop trigger if exists free_time_org_archive_close on public.free_organizations;
+create trigger free_time_org_archive_close
+ before update of active on public.free_organizations
+ for each row execute function public.free_time_close_archived_org();
+revoke all on function public.free_time_close_departed_member(),public.free_time_close_archived_org()
+ from public,anon,authenticated;
+
 create or replace function public.free_time_clock(
  p_actor uuid,p_org uuid,p_action text,p_request uuid,p_note text default null
 ) returns jsonb language plpgsql set search_path to '' as $$
