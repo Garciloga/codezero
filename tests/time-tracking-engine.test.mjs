@@ -261,3 +261,25 @@ test("Time Off partial AM/PM removes false tardiness and early departure without
   assert.ok(!has(excusedPM,"EARLY_DEPARTURE"),"approved afternoon PTO is not an early departure");
   assert.equal(excusedPM.workedMinutes,240);
 });
+
+
+test("Interior PTO in a split shift reconciles 09–11 and 13–17 without false tardiness or false departure",()=>{
+ const p=clone(MX_LFT_POLICY);p.breakMeal.types=[];
+ p.rounding.clockIn.interval="NONE";p.rounding.clockOut.interval="NONE";
+ const at=time=>new Date("2026-11-04T"+time+"-06:00").toISOString();
+ const shift={id:"split-2026",startUtc:at("09:00:00"),endUtc:at("17:00:00"),expectedBreakMinutes:0};
+ const approvedLeaveIntervals=[{startUtc:at("11:00:00"),endUtc:at("13:00:00")}];
+ const first=calculateDailyTimecard(base(p,[punch("CLOCK_IN","2026-11-04T09:00:00"),
+  punch("CLOCK_OUT","2026-11-04T11:00:00")],{shift,approvedLeaveIntervals}));
+ const second=calculateDailyTimecard(base(p,[punch("CLOCK_IN","2026-11-04T13:00:00"),
+  punch("CLOCK_OUT","2026-11-04T17:00:00")],{shift,approvedLeaveIntervals}));
+ assert.ok(!has(first,"EARLY_DEPARTURE"));
+ assert.ok(!has(second,"LATE_ARRIVAL"));
+ assert.equal(first.workedMinutes,120);
+ assert.equal(second.workedMinutes,240);
+ assert.ok(first.exceptions.find(e=>e.type==="LEAVE_SPLIT_SHIFT_REVIEW")?.blocksAutoApproval);
+ assert.ok(second.exceptions.find(e=>e.type==="LEAVE_SPLIT_SHIFT_REVIEW")?.blocksAutoApproval);
+ const overlapping=calculateDailyTimecard(base(p,[punch("CLOCK_IN","2026-11-04T09:00:00"),
+  punch("CLOCK_OUT","2026-11-04T14:00:00")],{shift,approvedLeaveIntervals}));
+ assert.ok(overlapping.exceptions.find(e=>e.type==="LEAVE_WORK_OVERLAP")?.blocksAutoApproval);
+});
