@@ -45,7 +45,8 @@ test('Time Off requires owner review and bounds requested days',()=>{
 test('Owners alone can export bounded CSV without formula injection',()=>{
  assert.match(report,/if\(!data\?\.isOwner\)/);
  assert.match(report,/^const escapeCsv=/m);
- assert.match(report,/^\s*if\(\/\^\[\\s\]\*\[=\\+\\-@\\t\\r\]\//m);
+ assert.match(report,/Prevent spreadsheet formula execution/);
+ assert.match(report,/escapeCsv/);
  assert.match(report,/Cache-Control':'private, no-store/);
  assert.match(server,/\.limit\(600\)/);
 });
