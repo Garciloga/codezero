@@ -2,6 +2,9 @@ import {randomUUID} from "node:crypto";
 import {ttActor,readJson,isUuid,json} from "../../../../../../../../../lib/time-tracking/server";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
+ // Payroll is not a Garciloga offering at this time.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const {id}=await params;
  const body=await readJson(req,4096);
  if(!body||!isUuid(id)||!["ACKNOWLEDGE_CONCEPT_MAPPING","RETURN_CONCEPT_MAPPING"].includes(String(body.decision))||
