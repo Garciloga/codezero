@@ -48,7 +48,7 @@ test('free launch rights are preserved while paid or overlapping grants are bloc
 });
 test('certification requires canonical catalog exact keys and owner certification, not client selection',()=>{
  assert.match(sql,/enterprise_modular_qa_certifications/);
- assert.match(sql,/v_cert\.certified_by=p_actor_id/);
+ assert.match(sql,/c\.certified_by=p_actor_id/);
  assert.match(sql,/v_catalog\.catalog_version<>v_cert\.catalog_version/);
  assert.match(sql,/v_catalog\.entitlement_keys<>v_cert\.entitlement_keys/);
  assert.match(sql,/QA_ACTIVATION_BASE_NOT_CERTIFIED/);
