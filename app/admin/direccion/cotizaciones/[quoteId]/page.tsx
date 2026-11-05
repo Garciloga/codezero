@@ -14,6 +14,8 @@ import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type 
 import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
 import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/enterprise-modular-owner-contract-review-server';
 import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
+import {enterpriseQaPaidActivationEnabled} from '../../../../../lib/enterprise-qa-paid-contract-activation-server';
+import EnterpriseQaActivationControls from '../enterprise-qa-activation-controls';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -37,6 +39,7 @@ export default async function OwnerQuoteDetail({params}:{
  const ownerActionsEnabled=enterpriseQuoteOwnerActionsEnabled();
  const evidenceEnabled=enterpriseOwnerTestEvidenceEnabled();
  const paidTermsEnabled=enterpriseOwnerPaidTermsReadEnabled();
+ const qaPaidActivationEnabled=enterpriseQaPaidActivationEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -148,6 +151,15 @@ export default async function OwnerQuoteDetail({params}:{
      </li>)}</ol>}
     {paidTerms?.truncated&&<p className={styles.muted}>Solo se muestran los últimos 15 períodos.</p>}
    </section>}
+   {qaPaidActivationEnabled&&detail.amountVerified&&
+    detail.quote.state==='owner_approved'&&paidTermsEnabled&&!paidTermsFailed&&
+    <EnterpriseQaActivationControls
+     organizationId={detail.quote.organizationId}
+     quoteId={detail.quote.quoteId}
+     revision={detail.quote.revision}
+     paidInvoices={(paidTerms?.items??[]).map(x=>({
+      invoiceId:x.invoiceId,totalCents:x.totalCents,seats:x.seats
+     }))}/>}
    {detail.amountVerified&&<section className={styles.card}>
     <h2>Conciliación de derechos existentes</h2>
     <p className={styles.muted}>Revisión sin escrituras ni cambios a contratos. Los accesos
@@ -168,8 +180,9 @@ export default async function OwnerQuoteDetail({params}:{
        <span> · {candidate.existingCatalogKey??'Sin clave contractual vigente'}</span>
        <span> · Certificación de venta y acceso pendiente</span>
       </li>)}</ul>
-      <p className={styles.muted}>Ningún módulo nuevo se activa desde este expediente.
-       El catálogo y los contratos existentes continúan siendo la fuente autorizada.</p>
+      <p className={styles.muted}>Este diagnóstico nunca concede permisos por sí solo.
+       La activación explícita de QA exige una factura verificada y cada mapeo certificado.
+       Los contratos y permisos existentes siguen siendo fuentes protegidas.</p>
      </>}
    </section>}
    {detail.amountVerified&&<section className={styles.card}>
