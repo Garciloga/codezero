@@ -59,3 +59,15 @@ test("Projected accruals expire before request date unless non-expiring",()=>{
  const ca=projectAccruals({...common,jurisdiction:"US_CA",neverExpire:true});
  assert.equal(ca[0].expiresAt,null);
 });
+
+test("Multiple working days requested by hours apply identical hourly quantity to every shift",()=>{
+ const r=calculateNetLeave({startDate:"2026-11-06",endDate:"2026-11-07",timezone:"UTC",
+   shifts:[shift("2026-11-06",6),shift("2026-11-07",8)],holidays:[],
+   settings,startDayPortion:"HOURLY",requestedHoursPerDay:2});
+ assert.deepEqual(r.workDates.map(x=>x.units),[0.3333,0.25]);
+ assert.equal(r.netUnits,0.5833);
+ const h=calculateNetLeave({startDate:"2026-11-06",endDate:"2026-11-07",timezone:"UTC",
+   shifts:[shift("2026-11-06",6),shift("2026-11-07",8)],holidays:[],
+   settings:{...settings,tracking_unit:"HOURS"},startDayPortion:"HOURLY",requestedHoursPerDay:2});
+ assert.equal(h.netUnits,4);
+});
