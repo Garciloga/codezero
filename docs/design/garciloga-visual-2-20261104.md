@@ -45,3 +45,16 @@ Archivo: `app/premium-foundation-desktop-20261104.css`.
 3. Confirmar que Inicio, Ajustes, Time Tracking, Harkat y Finanzas mantienen interacciones.
 4. Confirmar que la navegación Android no se recorta, que no hay scroll horizontal de página y que las tablas conservan su propio scroll.
 5. Revisar con el propietario antes de fusionar/desplegar el cambio visual a producción.
+
+## Entrega consolidada — alcance de los cinco frentes
+
+- [x] **1. Fundación visual:** `premium-foundation-desktop-20261104.css`; botones, tipografía, superficies, formularios, tablas y tokens de Apariencia.
+- [x] **2. Shell y navegación:** `premium-workspace-shell-20261104.css`; sidebar, jerarquía de secciones, estado activo y cabecera en escritorio.
+- [x] **3. Inicio y Ajustes:** `premium-home-settings-20261104.css`; héroes, widgets, tarjetas y preferencias sin cambiar sus formularios o estado.
+- [x] **4. Operación empresarial:** `premium-enterprise-20261104.css`; Harkat, Talent, Finanzas, equipos y analíticas sin recolorear celdas de evaluación o riesgo.
+- [x] **5. Asistencia y pulido de interfaz:** `asistencia.module.css`; checadas, cronómetros, pausas, reportes y estados con fondo/contraste del tema existente.
+
+Los archivos se importan desde `app/layout.tsx` después de las capas de lanzamiento. El conjunto tiene pruebas de contrato en `tests/premium-visual-foundation-20261104.test.mjs` y `tests/premium-visual-all-fronts-20261104.test.mjs`, ejecutadas tanto en prebuild como en la suite visual. Solo cambia CSS y la configuración de pruebas. No hay migración SQL.
+
+### Límites de certificación
+La compilación de Vercel y las pruebas de contrato detectan errores de sintaxis, imports y regresiones estáticas, **no certifican por sí solas el aspecto real de todas las páginas y resoluciones**. La revisión de screenshots con sesión autenticada en PC/Android, temas personalizados y todas las rutas empresariales se reporta por separado; no se inventan capturas ni un PASS E2E.
