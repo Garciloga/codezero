@@ -31,6 +31,8 @@ test('personal notes and support remain discoverable but no longer dominate firs
  const source=file('app/mobile/mobile-toolkit.tsx');
  assert.match(source,/<details className="mobile-pocket-more">/);
  assert.match(source,/Mis avisos, notas y soporte/);
+ assert.match(source,/onToggle=\{event=>setUpdatesOpen\(event\.currentTarget\.open\)\}/);
+ assert.match(source,/\{updatesOpen&&<div className="mobile-pocket-detail-content">/);
  assert.match(source,/<MobileNotices\/>/);
  assert.match(source,/<PrivateMobileNotes accountId=\{accountId\}\/>/);
  assert.match(source,/<MobileSupportEvidence requestId=\{supportRequestId\}\/>/);
