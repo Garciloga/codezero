@@ -233,6 +233,49 @@ export async function submitLeave(a:TtActor,body:Json) {
   if (error) failure("LEAVE_REQUEST_TRANSACTION_FAILED:"+error.message.slice(0,100));
   return {requestId:data,status:"PENDING_APPROVAL",net:p.net,projection:p.balance};
 }
+/**
+ * MX statutory vacation on the next annual anniversary can be queued as a
+ * NON-SPENDABLE intent. No earned balance, hold, leave approval or payroll line
+ * is created until the employee converts it after a real grant exists.
+ */
+export async function queueFutureLeave(a:TtActor,body:Json){
+ const p=await prepareLeave(a,body);
+ if(p.employeeId!==a.employeeId)failure("EMPLOYEE_SELF_SERVICE_ONLY");
+ if(p.policyWarnings.length)failure(p.policyWarnings[0]);
+ if(p.partialRequested)failure("FUTURE_INTENT_FULL_DAY_ONLY");
+ if(p.policy.jurisdiction_code!=="MX_LFT"||
+    p.policy.category!=="VACATION_STATUTORY"||
+    p.policy.policy_config?.accrual_and_tenure?.frequency!=="ANNUAL_ANNIVERSARY"||
+    p.policy.policy_config?.unit_settings?.tracking_unit!=="DAYS")
+   failure("FUTURE_INTENT_MX_ANNIVERSARY_ONLY");
+ if(!p.needsFutureAccrual||!p.balance.sufficient)
+   failure("FUTURE_INTENT_REQUIRES_VALID_PROJECTED_ACCRUAL");
+ const {data:rows,error}=await a.admin.from("employee_accrual_buckets")
+   .select("id,effective_from,expires_at,is_closed,cycle_label")
+   .eq("tenant_id",a.org).eq("employee_id",p.employeeId).eq("policy_id",p.policy.id)
+   .lte("effective_from",p.onDate);
+ if(error)failure("LEAVE_FUTURE_BALANCE_UNAVAILABLE");
+ const earnedBuckets:LeaveBucket[]=(rows??[]).map(b=>({
+  id:b.id,effectiveFrom:b.effective_from,expiresAt:b.expires_at,
+  isClosed:b.is_closed,cycleLabel:b.cycle_label
+ })).filter(b=>!b.expiresAt||b.expiresAt>=p.startDate);
+ const ledger=await fetchLedger(a,p.employeeId,p.policy.id);
+ const earned=balanceByBucket(earnedBuckets,ledger,p.onDate);
+ const projectedUnits=allocateFifo(p.net.netUnits,earnedBuckets,earned,p.startDate).shortfall;
+ if(projectedUnits<=0)failure("FUTURE_INTENT_NOT_REQUIRED");
+ const reason=typeof body.reason==="string"?body.reason.trim().slice(0,4000):null;
+ const idempotencyKey=typeof body.idempotencyKey==="string"&&isUuid(body.idempotencyKey)
+   ?body.idempotencyKey:randomUUID();
+ const {data,error:queueError}=await a.admin.rpc("leave_queue_mx_future_reservation",{
+  p_tenant:a.org,p_employee:p.employeeId,p_policy:p.policy.id,p_actor:a.userId,
+  p_start:p.startDate,p_end:p.endDate,p_requested_units:p.net.netUnits,
+  p_projected_units:projectedUnits,p_reason:reason,p_idempotency:idempotencyKey
+ });
+ if(queueError)failure("LEAVE_FUTURE_QUEUE_FAILED:"+queueError.message.slice(0,130));
+ return {reservationId:data,status:"WAITING_ACCRUAL",requestedUnits:p.net.netUnits,
+  projectedUnits,projectionOnly:true,approved:false};
+}
+
 /** Mandatory clock-in gate: used by the existing punches API before opening a session. */
 export async function isClockInBlocked(a:TtActor,employeeId:string,punchAtUtc:string,timezone:string) {
   const date=dateInZone(punchAtUtc,timezone);
