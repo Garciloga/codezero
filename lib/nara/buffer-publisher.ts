@@ -10,6 +10,7 @@
  * may invoke it after checking handover and external coverage.
  */
 import { validateBufferReadConfig } from "./buffer-readonly.ts";
+import { comparableText } from "./external-reconciliation.ts";
 
 export type BufferScheduleInput = Readonly<{
   organizationId:string;
@@ -145,4 +146,60 @@ export async function getBufferDelivery(
       /^https:\/\/(www\.)?linkedin\.com\//.test(post.externalLink)
         ? post.externalLink:null,
     channelId:input.channelId,text:post.text};
+}
+
+
+/**
+ * Bounded preflight scan of all Buffer lifecycle states, including drafts
+ * and jobs currently sending. This still does NOT cover Metricool.
+ * Returns only a Boolean; the caller freezes the claimed job on uncertainty.
+ */
+export async function preflightBufferDuplicate(
+  input:BufferScheduleInput,
+  fetcher:typeof fetch=fetch
+):Promise<{complete:boolean;possibleDuplicate:boolean;scanned:number}>{
+  validateBufferReadConfig(input);
+  if(typeof input.text!=="string"||!input.text.trim())throw Error("BUFFER_PREFLIGHT_INVALID");
+  const needle=comparableText(input.text);
+  let cursor:string|null=null, scanned=0, found=false;
+  const seen=new Set<string>(),seenCursors=new Set<string>();
+  for(let page=0;page<4;page++){
+    const query=\`query NaraBeforeCreate {
+      posts(first:50,after:\${cursor===null?"null":gqlString(cursor)},
+        input:{organizationId:\${gqlString(input.organizationId)},
+          filter:{channelIds:[\${gqlString(input.channelId)}],
+            status:[draft,needs_approval,scheduled,sending,sent,error]}}) {
+        edges { node {id text channelId status} }
+        pageInfo {hasNextPage endCursor}
+      }
+    }\`;
+    const response=await fetcher("https://api.buffer.com",{
+      method:"POST",headers:headers(input.apiKey),
+      body:JSON.stringify({query}),cache:"no-store",
+      signal:AbortSignal.timeout(8000)
+    });
+    const raw=record(await jsonResponse(response));
+    if(!raw||Array.isArray(raw.errors)&&raw.errors.length>0)throw Error("BUFFER_PREFLIGHT_FAILED");
+    const collection=record(record(raw.data)?.posts);
+    const info=record(collection?.pageInfo);
+    if(!collection||!Array.isArray(collection.edges)||
+       collection.edges.length>50||!info||
+       typeof info.hasNextPage!=="boolean")throw Error("BUFFER_PREFLIGHT_INVALID");
+    for(const edge of collection.edges){
+      const node=record(record(edge)?.node);
+      if(!node||typeof node.id!=="string"||!node.id||
+         seen.has(node.id)||node.channelId!==input.channelId||
+         typeof node.text!=="string"||
+         !["draft","needs_approval","scheduled","sending","sent","error"].includes(String(node.status)))
+        throw Error("BUFFER_PREFLIGHT_UNTRUSTED");
+      seen.add(node.id);scanned++;
+      if(comparableText(node.text)===needle)found=true;
+    }
+    if(!info.hasNextPage)return {complete:true,possibleDuplicate:found,scanned};
+    if(typeof info.endCursor!=="string"||
+       !/^[a-zA-Z0-9+/_=-]{1,1024}$/.test(info.endCursor)||
+       seenCursors.has(info.endCursor))throw Error("BUFFER_PREFLIGHT_UNSAFE_CURSOR");
+    seenCursors.add(info.endCursor);cursor=info.endCursor;
+  }
+  return {complete:false,possibleDuplicate:found,scanned};
 }
