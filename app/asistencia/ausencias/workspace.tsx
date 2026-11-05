@@ -23,6 +23,19 @@ const CATEGORIES:Record<string,string>={
 };
 const STATUS:Record<string,string>={PENDING_APPROVAL:"Pendiente",APPROVED:"Aprobada",REJECTED:"Rechazada",
  CANCELLED:"Cancelada",INTERRUPTED_BY_SICK_LEAVE:"Interrumpida por incapacidad"};
+const PARTIAL_BLOCKER_LABELS:Record<string,string>={
+ PARTIAL_ONE_DATE_ONLY:"selecciona un solo día",
+ PARTIAL_ONE_SCHEDULED_SHIFT_REQUIRED:"se requiere exactamente un turno asignado",
+ PARTIAL_SHIFT_BREAK_POSITION_REQUIRED:"se necesita localizar el descanso dentro del turno",
+ HOURLY_INTERVAL_OUTSIDE_SHIFT:"el horario indicado está fuera del turno",
+ PARTIAL_NET_UNIT_MISMATCH:"el descuento no coincide con el intervalo",
+};
+const POLICY_WARNING_LABELS:Record<string,string>={
+ LEAVE_BLACKOUT_PERIOD:"Las fechas incluyen un periodo restringido por la política.",
+ LEAVE_ADVANCE_NOTICE_REQUIRED:"La política exige solicitar con mayor anticipación.",
+ LEAVE_REQUEST_LENGTH_OUT_OF_POLICY:"La duración no está permitida por la política.",
+ LEAVE_WAITING_PERIOD_NOT_MET:"Aún no se cumple la antigüedad mínima para solicitar.",
+};
 async function api<T>(url:string, options?:RequestInit):Promise<T>{
  const r=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
  const v=await r.json().catch(()=>({}));
@@ -208,13 +221,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      <p className={s.muted}>{preview.excludedDates.length} fechas excluidas por festivos o descansos.</p>
      {preview.projectionOnly&&<p className={s.warning}>Saldo proyectado con devengos futuros. La reserva todavía no puede confirmarse hasta que maduren esos devengos.</p>}
      {preview.partialLeavePreviewOnly&&<p className={s.warning}>
-       La ausencia parcial no puede enviarse con este horario: {({
-        PARTIAL_ONE_DATE_ONLY:"selecciona un solo día",
-        PARTIAL_ONE_SCHEDULED_SHIFT_REQUIRED:"se requiere exactamente un turno asignado",
-        PARTIAL_SHIFT_BREAK_POSITION_REQUIRED:"se necesita localizar el descanso dentro del turno",
-        HOURLY_INTERVAL_OUTSIDE_SHIFT:"el horario indicado está fuera del turno",
-        PARTIAL_NET_UNIT_MISMATCH:"el descuento no coincide con el intervalo",
-       } as Record<string,string>)[preview.partialBlocker??""]??"consulta la programación del turno"}.
+       La ausencia parcial no puede enviarse con este horario: {PARTIAL_BLOCKER_LABELS[preview.partialBlocker??""]??"consulta la programación del turno"}.
      </p>}
      {preview.partialInterval&&<p className={s.muted}>Intervalo programado: {new Intl.DateTimeFormat("es-MX",{
        timeZone:preview.employeeTimezone??"UTC",hour:"2-digit",minute:"2-digit",hour12:false
@@ -223,12 +230,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      }).format(new Date(preview.partialInterval.endUtc))} ({preview.employeeTimezone??"UTC"}).
      El resto del turno conserva su disponibilidad para fichar.</p>}
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
-     {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{({
-       LEAVE_BLACKOUT_PERIOD:"Las fechas incluyen un periodo restringido por la política.",
-       LEAVE_ADVANCE_NOTICE_REQUIRED:"La política exige solicitar con mayor anticipación.",
-       LEAVE_REQUEST_LENGTH_OUT_OF_POLICY:"La duración no está permitida por la política.",
-       LEAVE_WAITING_PERIOD_NOT_MET:"Aún no se cumple la antigüedad mínima para solicitar."
-     } as Record<string,string>)[code]??code}</p>)}
+     {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{POLICY_WARNING_LABELS[code]??code}</p>)}
      <div className={s.actions}>
       <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
       {preview.canQueueFuture&&<button type="button" disabled={busy} onClick={queueFuture}>
