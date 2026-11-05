@@ -20,7 +20,8 @@ test('Paid widget reuses existing authorized status, anti-fraud punch and offlin
  assert.match(entry,/rpc\('has_module_access'/);
  assert.match(entry,/rpc\('tt_my_context'/);
  assert.match(entry,/\?\.employee_id/);
- assert.match(entry,/<Checada organizationId=\{organizationId\} compact\/>/);
+ assert.match(entry,/<Checada organizationId=\{organizationId\} compact/);
+ assert.match(entry,/showTeam=\{\['owner','admin','manager','supervisor'\]/);
  assert.match(paid,/\/api\/v1\/employees\/me\/shift-status\?organizationId=/);
  assert.match(paid,/\/api\/v1\/punches/);
  assert.match(paid,/const send = useCallback/);
