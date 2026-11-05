@@ -5,7 +5,8 @@ import s from "./leave.module.css";
 type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_paid:boolean;
  policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
 type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
- employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string};
+ employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string;
+ approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN"};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
  projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
@@ -87,9 +88,22 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
   if(decision==="REJECTED"&&!reason?.trim())return;
   setBusy(true);setNotice("");
   try{
-   await post("/api/v1/leave/requests/"+id+"/decision",
+   const result=await post("/api/v1/leave/requests/"+id+"/decision",
     {organizationId,decision,reason,idempotencyKey:crypto.randomUUID()});
-   setNotice(decision==="APPROVED"?"Solicitud aprobada.":"Solicitud rechazada.");await refresh();
+   setNotice(decision==="REJECTED"?"Solicitud rechazada y reserva liberada.":
+     result.nextStageRequired?"Primera aprobación registrada. Pendiente de Recursos Humanos.":"Solicitud aprobada.");
+   await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function cancel(id:string){
+  const reason=window.prompt("Motivo de cancelación (queda registrado en auditoría):");
+  if(!reason?.trim())return;
+  setBusy(true);setNotice("");
+  try{
+   await post("/api/v1/leave/requests/"+id+"/cancel",
+     {organizationId,reason:reason.trim(),idempotencyKey:crypto.randomUUID()});
+   setNotice("Solicitud cancelada; los saldos y turnos elegibles se reconciliaron.");
+   await refresh();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  return <div className={s.workspace}>
@@ -157,7 +171,11 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
    {!requests.length?<p className={s.muted}>Todavía no has solicitado ausencias.</p>:(
     <div className={s.requestList}>{requests.map(r=><article key={r.id} className={s.request}>
      <div><strong>{r.start_date} — {r.end_date}</strong><p>{policies.find(p=>p.id===r.policy_id)?.name??"Ausencia"} · {r.net_deductible_units} unidades</p></div>
-     <span className={s.tag}>{STATUS[r.status]??r.status}</span>
+     <div className={s.actions}>
+       <span className={s.tag}>{STATUS[r.status]??r.status}</span>
+       {["PENDING_APPROVAL","APPROVED"].includes(r.status)&&
+         <button type="button" disabled={busy} onClick={()=>void cancel(r.id)}>Cancelar</button>}
+      </div>
     </article>)}</div>
    )}
   </section>
@@ -166,7 +184,8 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
     {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
      <div className={s.requestList}>{team.map(r=><article key={r.id} className={s.request}>
       <div><strong>{r.employeeName??"Empleado"}</strong><p>{r.start_date} — {r.end_date} · {r.net_deductible_units} unidades</p>
-       {r.employee_reason&&<p className={s.muted}>{r.employee_reason}</p>}</div>
+       <p className={s.muted}>{r.approvalRole==="HR_ADMIN"?"Aprobación de RR. HH.":"Aprobación del responsable directo"}
+        {" · Etapa "+String(r.approvalStage??1)}</p></div>
       <div className={s.actions}>
        <button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>
        <button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>
