@@ -59,3 +59,30 @@
 .chartDialog{width:min(1000px,calc(100% - 32px));max-height:95dvh;overflow:auto;padding:20px;background:var(--vivo-surface);color:var(--vivo-text);border:1px solid var(--ds-line-color);border-radius:var(--ds-radius-lg)}
 .chartDialog::backdrop{background:#001d17a8}.chartDialog header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:600px){.chartDialog{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+
+
+/* Visual 2.2 — business intelligence: premium data surfaces, same chart semantics. */
+.root{width:100%;max-width:none;min-width:0}
+.filters,.tile,.panel{
+  border-color:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 15%,var(--user-surface,var(--vivo-surface,#fff)));
+  border-radius:18px;
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 14%,transparent),
+    0 17px 38px -30px color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 27%,transparent)
+}
+.tiles{gap:clamp(14px,1.3vw,23px)}
+.tile{padding:clamp(17px,1.5vw,26px)}
+.panel{padding:clamp(17px,1.55vw,28px)}
+.root :is(input,select){border-radius:12px;min-height:46px;max-width:100%}
+.root :is(input,select):focus-visible,.action:focus-visible{
+ outline:3px solid var(--user-accent,var(--vivo-primary,#09634d));outline-offset:2px
+}
+.action{border-radius:11px;min-height:44px;line-height:1.45}
+.scroller{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media(max-width:700px){
+ .root{padding-block:16px 76px}
+ .filters,.panel{padding:16px;border-radius:16px}
+ .tiles{grid-template-columns:minmax(0,1fr)}
+ .root :is(input,select){font-size:16px;min-height:48px}
+ .scroller{-webkit-overflow-scrolling:touch}
+}
+@media(forced-colors:active){.filters,.tile,.panel{box-shadow:none;border-color:CanvasText}}
