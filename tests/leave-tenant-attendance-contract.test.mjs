@@ -32,7 +32,7 @@ test("status, kiosk and leave attendance evidence use the same fail-closed actor
 
 test("leave shift candidates join request, interval and scheduled shift by employee",()=>{
   assert.match(eligible,/approvedOwners\.get\(x\.request_id\)===x\.employee_id/);
-  assert.match(eligible,/shift\.employee_id!==i\.employee_id/);
+  assert.match(eligible,/shift\.employee_id\s*!==\s*i\.employee_id/);
   assert.match(candidates,/approvedOwners\.get\(i\.request_id\)===i\.employee_id/);
   assert.match(candidates,/ownersByShift\.get\(s\.id\)\?\.has\(s\.employee_id\)/);
 });
