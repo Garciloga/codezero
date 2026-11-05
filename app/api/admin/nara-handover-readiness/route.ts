@@ -3,7 +3,7 @@ import {createAdminSupabase,requireOwner} from "../../../../lib/admin";
 import {createServerSupabase} from "../../../../lib/supabase-server";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 import {configuredTargets} from "../../../../lib/nara/publication-authoring";
-import {readBufferPosts} from "../../../../lib/nara/buffer-readonly";
+import {readBufferFullInventory} from "../../../../lib/nara/buffer-full-inventory";
 import {assessHandoverReadiness} from "../../../../lib/nara/handover-readiness";
 import type {BufferEvidence,HandoverStatus} from "../../../../lib/nara/handover-readiness";
 
@@ -51,16 +51,17 @@ export async function GET() {
   let evidence:BufferEvidence|null=null;
   if(configured&&allowed){
     try{
-      const snapshot=await readBufferPosts({organizationId,channelId,apiKey});
+      const snapshot=await readBufferFullInventory({organizationId,channelId,apiKey});
       evidence={
         observedAt:snapshot.observedAt,
         accountIdentity:allowed.accountIdentity,
         channelId,
         totalPosts:snapshot.posts.length,
-        scheduledPosts:snapshot.posts.filter(p=>p.status==="scheduled").length,
+        scheduledPosts:snapshot.posts.filter(p=>p.status==="scheduled"||p.status==="sending").length,
         sentPosts:snapshot.posts.filter(p=>p.status==="sent").length,
         errorPosts:snapshot.posts.filter(p=>p.status==="error").length,
-        truncated:snapshot.truncated
+        truncated:!snapshot.complete || snapshot.posts.some(p=>
+          (p.status==="scheduled"||p.status==="sending")&&!p.dueAt)
       };
     }catch{
       // No fallback to fabricated inventory or cached "no duplicates".
