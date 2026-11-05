@@ -102,7 +102,12 @@ export default async function OwnerQuoteDetail({params}:{
      !evidence||evidence.items.length===0?<p role="status">No hay comprobantes Stripe Test asociados a esta cotización.</p>:
      <ol className={styles.timeline}>{evidence.items.map(item=><li key={item.eventId}>
        <strong>{item.evidence==='paid_test'?'Factura pagada · TEST':
-         item.evidence==='payment_failed_test'?'Pago fallido · TEST':'Checkout observado · TEST'}</strong>
+         item.evidence==='renewal_paid_test'?'Renovación anual pagada · TEST':
+         item.evidence==='payment_failed_test'?'Pago fallido · TEST':
+         item.evidence==='cancellation_scheduled_test'?'Cancelación programada · TEST':
+         item.evidence==='cancellation_reversed_test'?'Cancelación revertida · TEST':
+         item.evidence==='canceled_test'?'Suscripción cancelada · TEST':
+         'Checkout observado · TEST'}</strong>
        <span>{date(item.recordedAt)} · {item.eventType}</span>
        <span>Evento <code>{item.eventId}</code></span>
        <span>Suscripción <code>{item.subscriptionId}</code></span>
