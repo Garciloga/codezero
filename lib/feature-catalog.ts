@@ -83,7 +83,7 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  feature('intelligence.succession.view','intelligence','succession','Sucesión y movilidad','Consultar análisis de continuidad autorizados.','/teams/:organizationId/succession','organization','company_contract'),
  feature('intelligence.monthly.view','intelligence','reports','Reporte mensual','Consultar reportes del equipo con permisos vigentes.','/teams/:organizationId/monthly','team','company_contract'),
  // Talent (external billing service, no generic SaaS entitlement inferred)
- feature('talent.services.browse','talent','talent_services','Servicios Talent','Explorar servicios y sus planes autónomos.','/talent','service','talent_legacy'),
+ feature('talent.services.browse','talent','talent_services','Servicios Talent','Explorar servicios y sus planes autónomos.','/talent/planes','service','talent_legacy'),
  feature('talent.on_demand.request','talent','on_demand','Headhunting On-Demand','Solicitar búsquedas empresariales independientes.','/talent/on-demand','service','talent_legacy'),
  feature('talent.operations.track','talent','talent_operations','Operaciones de búsqueda','Seguir órdenes y procesos autorizados.','/talent/operaciones','organization','talent_legacy'),
  feature('talent.intelligence.view','talent','talent_intelligence','Inteligencia Talent','Consultar información del proceso con consentimiento.','/talent/inteligencia','organization','talent_legacy'),
