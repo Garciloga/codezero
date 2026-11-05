@@ -14,12 +14,13 @@ The following migration SQL was applied in sequence:
 5. `20261105103000_nara_owner_draft_authoring.sql` (draft create/edit with revision invalidation).
 6. `20261105110000_nara_receipt_fk_index.sql` (receipt FK index, after performance advisor).
 7. `20261105113000_nara_owner_receipts.sql` (owner-only confirmed receipt listing).
+8. `20261105114500_nara_exact_owner_approval.sql` (guarded approval checking the exact hash, time and destination; legacy grant revoked).
 
-All seven migration applications returned `success:true`.
+All eight migration applications returned `success:true`.
 
 ## Database read-back
 - 3 private tables, all 3 with RLS enabled.
-- 7 expected functions.
+- 8 expected functions (including the guarded owner transition; the legacy transition remains installed but is not executable by service_role).
 - `anon` and `authenticated` have no direct SELECT on `nara.publication_jobs`.
 - `authenticated` has neither `USAGE` on `nara` nor direct EXECUTE on owner write RPCs.
 - After the transaction test and `ROLLBACK`: `publication_jobs=0`, `publication_receipts=0`, `publication_audit_events=0`.
@@ -54,3 +55,9 @@ Server allowlist entries now require `accountIdentity`, a verified canonical soc
 
 ## External-provider inventory
 A read-only check found one LinkedIn post in Buffer and six posts in Metricool (four Facebook, one Instagram, one TikTok). See `docs/nara/EXTERNAL-PUBLISHING-INVENTORY-20261105.md`. These seven posts were NOT imported or changed.
+
+## Additional guarded-approval QA
+A separate `BEGIN/ROLLBACK` transaction successfully proved that mismatching content hash, target account or time blocks approval, while the exact reviewed fields permit approval and internal scheduling. Read-back confirmed `service_role` can execute only the new guarded transition, `authenticated` cannot, and the old endpoint is revoked for `service_role`. After rollback, the queue and audit counts remained 0.
+
+## Read-only provider snapshot contracts
+`lib/nara/provider-snapshot-parsers.ts` converts paginated Buffer post-list rows and Metricool scheduled posts to normalized observations. Both parsers intentionally return `complete:false`: these endpoints do not establish full provider history or a real publication receipt. They cannot initiate provider writes. Duplicate/ambiguous target mappings are rejected by `configuredTargets` before any draft can be created.
