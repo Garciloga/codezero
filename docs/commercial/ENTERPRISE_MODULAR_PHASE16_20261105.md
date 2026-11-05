@@ -43,3 +43,9 @@
 - QA necesita finalizar una contratación de prueba con dos sesiones web y un webhook Stripe TEST entregado realmente; los secretos QA específicos aún no estaban disponibles en la rama al último diagnóstico. Por eso todos los controles de escritura/Stripe TEST siguen cerrados por defecto.
 
 **Conclusión:** los frentes de prevención de duplicados, ciclo anual TEST y verificación de impuestos están desarrollados como código y política de QA. **No equivale a contratación LIVE completa ni a 100 % de desarrollo comercial.**
+
+## Verificación adicional en Vercel (5 nov 2026)
+
+- Preview `dpl_WLD4SdNtUhdXLjimptvBXZkVTLpt`, commit `e82233c015ad1e0dcb911b76325442aa7c21aa8d`: prebuild del sistema Enterprise Modular **95 tests PASS / 0 FAIL**, incluidos los nuevos controles de contratos antiguos, anualidades, impuestos, cancelación TEST y no activación automática. Falta confirmar el estado final de esa compilación antes de declararla READY.
+- El ajuste posterior `lib/enterprise-stripe-test-checkout-server.ts` permite simular **Stripe Tax solo si** `GARCILOGA_ENTERPRISE_STRIPE_TEST_AUTOMATIC_TAX=1` **y** `GARCILOGA_ENTERPRISE_TAX_REGISTRATION_VERIFIED=1`, solicitando dirección de facturación. Si faltan, Checkout TEST no activa cálculo automático. No se fijó por código ninguna tasa de IVA. La nueva comprobación está en `tests/enterprise-modular-commercial-lifecycle.test.mjs`. Preview final solicitada: `dpl_6djyyV54YP1EpTtiD6TRnzXd3ZA1`, commit `c5341a4dac327c125740d888178aeed02102ae99`.
+- Las rutas siguen apagadas con banderas por defecto. No existen evidencias de tarjetas TEST cobradas ni de acceso funcional a módulos contratado.
