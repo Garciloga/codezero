@@ -85,7 +85,9 @@ begin
        jsonb_build_object('account','FORFEITED','delta',remaining,
          'effective',b.expires_at,'type','EXPIRATION_FORFEIT','description','Expiry liability')
      );
-     op_key:=public.uuid_generate_v5(public.uuid_ns_url(),'leave-expire:'||b.id::text);
+     op_key:=(substr(md5('leave-expire:'||b.id::text),1,8)||'-'||substr(md5('leave-expire:'||b.id::text),9,4)||'-'
+       ||substr(md5('leave-expire:'||b.id::text),13,4)||'-'||substr(md5('leave-expire:'||b.id::text),17,4)||'-'
+       ||substr(md5('leave-expire:'||b.id::text),21,12))::uuid;
      perform public.leave_commit_journal(b.tenant_id,b.employee_id,b.policy_id,p_actor,op_key,p);
    end if;
    update public.employee_accrual_buckets set is_closed=true where id=b.id;
