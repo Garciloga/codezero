@@ -77,6 +77,7 @@ import './premium-foundation-desktop-20261104.css';
 import './premium-workspace-shell-20261104.css';
 import './premium-home-settings-20261104.css';
 import './premium-enterprise-20261104.css';
+import './visual-2-1-fluid-quality-20261104.css';
 import AnnouncementBanners from './components/announcement-banners';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
