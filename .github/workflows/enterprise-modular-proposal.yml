@@ -47,7 +47,8 @@ jobs:
             tests/enterprise-modular-commercial-lifecycle.test.mjs \
             tests/enterprise-modular-contract-reconciliation.test.mjs \
             tests/enterprise-modular-test-seat-preview.test.mjs \
-            tests/enterprise-modular-test-paid-terms.test.mjs
+            tests/enterprise-modular-test-paid-terms.test.mjs \
+            tests/enterprise-modular-qa-paid-activation.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
