@@ -58,16 +58,16 @@ BEGIN
 
  -- A request cannot be approved over work already recorded for the same interval.
  insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
- values(org,emp,'2026-12-15T09:00:00Z','2026-12-15T17:00:00Z',0)
+ values(org,emp,'2026-12-28T09:00:00Z','2026-12-28T17:00:00Z',0)
  returning id into collision_shift;
  insert into public.tt_work_sessions(organization_id,employee_id,scheduled_shift_id,
   state,clock_in_utc,clock_out_utc,work_date_local)
- values(org,emp,collision_shift,'COMPLETED','2026-12-15T12:00:00Z',
-  '2026-12-15T15:00:00Z','2026-12-15');
- collision_request:=public.leave_submit_partial_request(org,emp,pol,hr,'2026-12-15',
+ values(org,emp,collision_shift,'COMPLETED','2026-12-28T12:00:00Z',
+  '2026-12-28T15:00:00Z','2026-12-28');
+ collision_request:=public.leave_submit_partial_request(org,emp,pol,hr,'2026-12-28',
    'HOURLY',2,0.25,'Should require HR reconciliation',null,null,null,
    jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),
-   gen_random_uuid(),collision_shift,'2026-12-15T13:00:00Z','2026-12-15T15:00:00Z');
+   gen_random_uuid(),collision_shift,'2026-12-28T13:00:00Z','2026-12-28T15:00:00Z');
  begin
   perform public.leave_advance_approval(org,collision_request,hr,'APPROVE',null,gen_random_uuid());
   raise exception 'PREEXISTING_WORK_APPROVED_OVER_PTO';
