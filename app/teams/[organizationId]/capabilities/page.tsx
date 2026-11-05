@@ -78,7 +78,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
       const state=companyFeatureState(feature,snapshot);
       const decision=evaluateLegacyPrerequisites(feature,legacy)??evaluateCapability(feature,operational);
       const href=decision.state==='permission_verified'?verifiedCapabilityHref(feature.id,org):
-       decision.state==='legacy_prerequisites_verified'?legacyCapabilityHref(feature.id,org):null;
+       ['legacy_prerequisites_verified','purchase_path_available'].includes(decision.state)?legacyCapabilityHref(feature.id,org):null;
       const status=feature.stage==='planned'?COMPANY_FEATURE_LABELS.planned:
        internal?'Empresa interna · sujeto a permiso operativo':COMPANY_FEATURE_LABELS[state];
       return <article className="card" key={feature.id}>
@@ -87,7 +87,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
        <p>{feature.description}</p>
        <p><strong>{status}</strong></p>
        <p className="muted">Verificación operativa: {CAPABILITY_CHECK_LABELS[decision.state]}</p>
-       {href&&<p><Link className="btn secondary" href={href}>Abrir herramienta</Link></p>}
+       {href&&<p><Link className="btn secondary" href={href}>{decision.state==='purchase_path_available'?'Consultar acceso o contratación':'Abrir herramienta'}</Link></p>}
        {feature.entitlementKey&&<p className="muted">Derecho comercial: {feature.entitlementKey}</p>}
        <small className="muted">Referencia funcional: {feature.id}</small>
       </article>;
