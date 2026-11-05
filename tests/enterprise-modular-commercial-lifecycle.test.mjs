@@ -112,6 +112,7 @@ test('commercial route uses read-only double-charge audit and no direct legacy c
  assert.match(checkout,/requireEnterpriseNoLegacyDoubleCharge\(args\.organizationId\)/);
  assert.match(audit,/\.eq\('organization_id',organizationId\)/);
  assert.match(audit,/LEGACY_BILLING_AUDIT_UNAVAILABLE/);
+ assert.match(audit,/free_organization_id\.eq\./);
  assert.doesNotMatch(audit,/\.update\(|\.upsert\(|\.insert\(|subscriptions\.create/);
 });
 
