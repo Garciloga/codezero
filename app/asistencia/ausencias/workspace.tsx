@@ -8,7 +8,7 @@ type RequestRow={id:string;start_date:string;end_date:string;status:string;net_d
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
- projectionOnly:boolean;partialLeavePreviewOnly?:boolean;canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
+ projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
 const CATEGORIES:Record<string,string>={
  VACATION_STATUTORY:"Vacaciones",PERSONAL_PTO:"Tiempo personal",SICK_LEAVE_COMPANY:"Incapacidad / Empresa",
  SICK_LEAVE_SOCIAL_SECURITY:"Incapacidad / Seguridad social",MATERNITY_PATERNITY:"Maternidad y paternidad",
@@ -141,6 +141,12 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      {preview.projectionOnly&&<p className={s.warning}>Saldo proyectado con devengos futuros. La reserva todavía no puede confirmarse hasta que maduren esos devengos.</p>}
      {preview.partialLeavePreviewOnly&&<p className={s.warning}>Las solicitudes por horas y medios días están en vista previa: falta habilitar el bloqueo parcial de turnos antes de aceptar solicitudes.</p>}
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
+     {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{({
+       LEAVE_BLACKOUT_PERIOD:"Las fechas incluyen un periodo restringido por la política.",
+       LEAVE_ADVANCE_NOTICE_REQUIRED:"La política exige solicitar con mayor anticipación.",
+       LEAVE_REQUEST_LENGTH_OUT_OF_POLICY:"La duración no está permitida por la política.",
+       LEAVE_WAITING_PERIOD_NOT_MET:"Aún no se cumple la antigüedad mínima para solicitar."
+     } as Record<string,string>)[code]??code}</p>)}
      <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
     </div>}
    </section>
