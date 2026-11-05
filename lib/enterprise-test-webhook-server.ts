@@ -7,6 +7,7 @@ import {readEnterpriseTestIntent,type EnterpriseTestIntent} from './enterprise-t
 import {quoteEnterpriseProposal,type EnterpriseQuoteRequest} from './enterprise-modular-pricing-proposal.ts';
 import {verifyAnnualTestInvoice} from './enterprise-modular-tax-policy.ts';
 import {classifyEnterpriseTestLifecycle} from './enterprise-modular-test-lifecycle.ts';
+import {enterpriseTestPaidTermsEnabled,saveEnterpriseTestPaidTerm} from './enterprise-test-paid-term-server';
 
 export function enterpriseTestWebhookEnabled(env:Record<string,string|undefined>=process.env):boolean{
  return enterpriseStripeTestCheckoutEnabled(env) &&
@@ -176,6 +177,7 @@ export async function handleVerifiedEnterpriseTestEvent(
   throw Error('TEST_EVENT_PRICE_OR_SEATS_MISMATCH');
  await requireApprovedSnapshot(intent);
  let evidence:TestReceipt['evidence_kind']='checkout_observed';
+ let verifiedInvoice:ReturnType<typeof verifyAnnualTestInvoice>|null=null;
  const lifecycle=classifyEnterpriseTestLifecycle({
   eventType:event.type,subscriptionStatus:subscription.status,
   cancelAtPeriodEnd:subscription.cancel_at_period_end,
@@ -192,7 +194,7 @@ export async function handleVerifiedEnterpriseTestEvent(
    automatic_tax?:{status?:string|null};
   };
   const taxStatus=raw.automatic_tax?.status??'not_enabled';
-  verifyAnnualTestInvoice({
+  verifiedInvoice=verifyAnnualTestInvoice({
    currency:invoice.currency,expectedPretaxCents:intent.expectedAnnualCents,
    providerSubtotalCents:invoice.subtotal,providerTotalCents:invoice.total,
    providerAmountPaidCents:invoice.amount_paid,
@@ -232,5 +234,24 @@ export async function handleVerifiedEnterpriseTestEvent(
   stripe_invoice_id:invoice?invoice.id:null,
   currency:'mxn',stripe_livemode:false,stripe_event_created:date(event.created)
  };
- return saveSignedReceipt(receipt);
+ const saved=await saveSignedReceipt(receipt);
+ if(verifiedInvoice&&invoice&&
+    (evidence==='paid_test'||evidence==='renewal_paid_test')&&
+    enterpriseTestPaidTermsEnabled()){
+  const paidThrough=subscription.items.data[0]?.current_period_end;
+  if(!Number.isSafeInteger(paidThrough)||!paidThrough||paidThrough<=0)
+   throw Error('TEST_PAID_TERM_PERIOD_NOT_VERIFIED');
+  await saveEnterpriseTestPaidTerm({
+   stripeEventId:event.id,organizationId:intent.organizationId,
+   quoteId:intent.quoteId,quoteRevision:intent.quoteRevision,
+   checkoutSessionId:intent.checkoutSessionId,
+   stripeSubscriptionId:subscriptionId,stripeInvoiceId:invoice.id,
+   evidenceKind:evidence,stripePriceId:intent.priceId,seatCount:intent.seatCount,
+   annualPretaxCents:verifiedInvoice.pretaxCents,
+   verifiedTaxCents:verifiedInvoice.taxCents,
+   verifiedTotalCents:verifiedInvoice.totalCents,
+   paidThroughEpochSeconds:paidThrough
+  });
+ }
+ return saved;
 }
