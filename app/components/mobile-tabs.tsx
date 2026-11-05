@@ -19,7 +19,7 @@ const LABELS={
   fr:["Accueil","Cours","Mon parcours","Communauté"],
 } as const;
 
-export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,workspace='personal'}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;workspace?:WorkspaceId}) {
+export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,mobileCenterEnabled=false,workspace='personal'}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;mobileCenterEnabled?:boolean;workspace?:WorkspaceId}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
   const labels=LABELS[locale as keyof typeof LABELS]??LABELS.es;
@@ -31,14 +31,23 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const showTeams=Boolean(orgId&&teamTabAllowed);
   const base=orgId?'/teams/'+encodeURIComponent(orgId):'';
   const names={
-    es:{home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi área'},
-    en:{home:'Home',people:'People',training:'Training',progress:'Progress',company:'Company',team:'Team',analysis:'Insights',academy:'Academy',customers:'Clients',support:'Support',personal:'My space'},
-    pt:{home:'Início',people:'Pessoas',training:'Formação',progress:'Progresso',company:'Empresa',team:'Equipe',analysis:'Análise',academy:'Academia',customers:'Clientes',support:'Suporte',personal:'Meu espaço'},
-    fr:{home:'Accueil',people:'Personnes',training:'Formation',progress:'Progrès',company:'Entreprise',team:'Équipe',analysis:'Analyses',academy:'Académie',customers:'Clients',support:'Support',personal:'Mon espace'}
+    es:{day:'Mi día',home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi área'},
+    en:{day:'My day',home:'Home',people:'People',training:'Training',progress:'Progress',company:'Company',team:'Team',analysis:'Insights',academy:'Academy',customers:'Clients',support:'Support',personal:'My space'},
+    pt:{day:'Meu dia',home:'Início',people:'Pessoas',training:'Formação',progress:'Progresso',company:'Empresa',team:'Equipe',analysis:'Análise',academy:'Academia',customers:'Clientes',support:'Suporte',personal:'Meu espaço'},
+    fr:{day:'Ma journée',home:'Accueil',people:'Personnes',training:'Formation',progress:'Progrès',company:'Entreprise',team:'Équipe',analysis:'Analyses',academy:'Académie',customers:'Clients',support:'Support',personal:'Mon espace'}
   };
   const t=names[locale as keyof typeof names]??names.es;
   const is=(href:string)=>pathname===href.split('?')[0]||pathname.startsWith(href.split('?')[0]+'/');
-  const personal=[
+  // Four primary personal tabs (plus the existing Nara/support slot).
+  // Desktop/team/company/platform navigation remains unchanged.
+  const personal=mobileCenterEnabled?[
+    {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
+    {href:"/mobile",label:t.day,icon:"clock",selected:pathname==="/mobile"},
+    prismaActive
+      ? {href:"/mobile/decisiones",label:({es:"Decisiones",en:"Decisions",pt:"Decisões",fr:"Décisions"}[locale]??"Decisiones"),icon:"decision",selected:is("/mobile/decisiones")}
+      : {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)},
+    {href:"/mobile/progreso",label:t.progress,icon:"analytics",selected:is("/mobile/progreso")},
+  ]:[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},
     {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},

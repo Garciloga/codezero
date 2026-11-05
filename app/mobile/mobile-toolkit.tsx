@@ -42,6 +42,9 @@ function isMobile(){
   return typeof window!=="undefined" && window.matchMedia("(max-width: 900px)").matches;
 }
 export default function MobileToolkit({accountId,supportRequestId,recommendations=[]}:{accountId:string;supportRequestId:string;recommendations?:readonly PocketCoachSuggestion[]}) {
+  // One mobile intention at a time. Existing device tools are preserved below.
+  const [activePocket,setActivePocket]=useState<"learn"|"capture"|"scan"|"voice">("learn");
+  const [updatesOpen,setUpdatesOpen]=useState(false);
   const [supported,setSupported]=useState(false);
   const [nativeAndroid,setNativeAndroid]=useState(false);
   const [nativeIOS,setNativeIOS]=useState(false);
@@ -244,6 +247,17 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
       setNotice("Sin permiso o soporte para micrófono. No se grabó audio; puedes seleccionar un archivo local.");
     }
   }
+  function choosePocket(next:"learn"|"capture"|"scan"|"voice"){
+    if(next===activePocket)return;
+    // Closing a panel must release camera/microphone resources.
+    if(activePocket==="scan"&&qrScanning)stopQR();
+    if(activePocket==="voice"&&recording){
+      recorderRef.current?.stop();
+      setRecording(false);
+    }
+    setActivePocket(next);
+    feedback();
+  }
   // These self-practice suggestions do not certify professional competence.
   const hasRecommendations=recommendations.length>0;
   const activeRecommendation=hasRecommendations?recommendations[lesson%recommendations.length]:null;
@@ -252,15 +266,25 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
        practice:activeRecommendation.example,question:activeRecommendation.reflection}
     : POCKET[lesson%POCKET.length];
   return <div className="mobile-lab">
-    <header className="mobile-lab-hero"><p className="mobile-lab-overline">GARCILOGA · ADAPTIVE WORKSPACE</p><h1>Tu centro móvil</h1>
-      <p>Herramientas de bolsillo para aprender y preparar evidencias. El progreso y la autorización siguen en los módulos oficiales.</p>
+    <header className="mobile-lab-hero"><p className="mobile-lab-overline">GARCILOGA POCKET · PULSO</p><h1>¿Qué quieres hacer ahora?</h1>
+      <p>Una acción a la vez: practica, captura o escanea. Tus permisos y evidencias siguen en los módulos oficiales.</p>
       <Link href="/inicio">← Volver a Inicio</Link>
     </header>
     {!supported && <p className="mobile-lab-note">Esta experiencia está optimizada para pantallas móviles. Cambia a un teléfono para utilizar los controles táctiles.</p>}
-    <MobileNotices/>
-    <PrivateMobileNotes accountId={accountId}/>
-    <MobileSupportEvidence requestId={supportRequestId}/>
-    <div className="mobile-lab-grid">
+    <nav className="mobile-pocket-actions" aria-label="Elige tu acción de bolsillo">
+      {([
+        ["learn","Practicar","3 min"],
+        ["capture","Foto","Cámara"],
+        ["scan","Escanear","QR"],
+        ["voice","Mi voz","Audio"]
+      ] as const).map(([id,label,description])=>
+        <button key={id} type="button" onClick={()=>choosePocket(id)}
+          aria-pressed={activePocket===id} aria-controls="mobile-pocket-panel">
+          <strong>{label}</strong><small>{description}</small>
+        </button>)}
+    </nav>
+    <div className="mobile-lab-grid mobile-pocket-primary" id="mobile-pocket-panel">
+      {activePocket==="learn"&&
       <section className="mobile-lab-card" aria-labelledby="pocket-title">
         <div className="mobile-lab-head"><h2 id="pocket-title">Pocket Coach</h2><span>3 min</span></div>
         {hasRecommendations && <p className="mobile-lab-note">Sugerencias según tu práctica privada guardada. No representan una evaluación ni una calificación.</p>}
@@ -276,31 +300,43 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         {activeRecommendation && <><p>{activeRecommendation.reason}</p><Link href={"/practice#sample-"+encodeURIComponent(activeRecommendation.sampleId)}>Practicar esta muestra →</Link></>}
         <button type="button" onClick={exportLesson}>Guardar para leer sin conexión</button>
         <small>Guía sin acreditación; no reemplaza una lección asignada.</small>
-      </section>
-      <section className="mobile-lab-card" aria-labelledby="camera-title">
+      </section>}
+      {activePocket==="capture"&&<section className="mobile-lab-card" aria-labelledby="camera-title">
         <div className="mobile-lab-head"><h2 id="camera-title">Evidence Capture</h2><span>Local</span></div>
         <p>Prepara una fotografía como evidencia; revísala antes de entregarla en tu actividad oficial.</p>
         <label className="mobile-lab-field">Seleccionar fotografía (cámara si el sistema lo admite)<input type="file" accept="image/*" capture="environment" onChange={event=>fileChange(event,setPhoto,"photo")}/></label>
         {photo&&<><img src={photo.url} alt="Vista previa de evidencia seleccionada" className="mobile-lab-preview"/><small>Archivo: {photo.name}</small></>}
         <Link href="/practicar">Ir a actividades autorizadas →</Link>
         <small>La foto permanece local. La WebView Android actual puede ofrecer solo elegir archivos. No se sube ni califica desde esta vista.</small>
-      </section>
-      <section className="mobile-lab-card" aria-labelledby="qr-title">
+      </section>}
+      {activePocket==="scan"&&<section className="mobile-lab-card" aria-labelledby="qr-title">
         <div className="mobile-lab-head"><h2 id="qr-title">Escanear QR</h2><span>Imagen</span></div>
         <button type="button" onClick={scanQRLive} aria-pressed={qrScanning}>{qrScanning?"Detener escáner":"Escanear con la cámara"}</button>
         <video ref={qrVideoRef} playsInline muted autoPlay hidden={!qrScanning} className="mobile-lab-preview" aria-label="Vista de la cámara para escanear QR"/>
         <label className="mobile-lab-field">O elegir imagen con QR<input type="file" accept="image/*" capture="environment" onChange={readQR}/></label>
         {qrResult&&<output className="mobile-lab-output">{qrResult}</output>}
         <small>La cámara se detiene al salir de la pantalla. No abrimos enlaces automáticamente ni otorgamos acceso por QR.</small>
-      </section>
-      <section className="mobile-lab-card" aria-labelledby="voice-title">
+      </section>}
+      {activePocket==="voice"&&<section className="mobile-lab-card" aria-labelledby="voice-title">
         <div className="mobile-lab-head"><h2 id="voice-title">Notas de voz</h2><span>Privado</span></div>
         <p>Graba una reflexión personal cuando el dispositivo permita usar el micrófono.</p>
         <button type="button" onClick={recordVoice} aria-pressed={recording}>{recording?"Detener grabación":"Grabar reflexión"}</button>
         <label className="mobile-lab-field">O seleccionar archivo de audio<input type="file" accept="audio/*" onChange={event=>fileChange(event,setVoice,"audio")}/></label>
         {voice&&<><audio controls src={voice.url} aria-label="Reproducir audio local"/><a download="reflexion-garciloga" href={voice.url}>Guardar audio</a></>}
         <small>Sin transcripción ni envío; el navegador puede denegar el micrófono.</small>
-      </section>
+      </section>}
+    </div>
+    <details className="mobile-pocket-more" onToggle={event=>setUpdatesOpen(event.currentTarget.open)}>
+      <summary>Mis avisos, notas y soporte <span>Consultar</span></summary>
+      {updatesOpen&&<div className="mobile-pocket-detail-content">
+        <MobileNotices/>
+        <PrivateMobileNotes accountId={accountId}/>
+        <MobileSupportEvidence requestId={supportRequestId}/>
+      </div>}
+    </details>
+    <details className="mobile-pocket-more">
+      <summary>Más herramientas del dispositivo <span>Opcional</span></summary>
+      <div className="mobile-lab-grid">
       <section className="mobile-lab-card" aria-labelledby="calendar-title">
         <div className="mobile-lab-head"><h2 id="calendar-title">Recordatorio de estudio</h2><span>Calendario</span></div>
         <label className="mobile-lab-field">Cuándo estudiar<input type="datetime-local" value={calendarAt} onChange={event=>setCalendarAt(event.target.value)}/></label>
@@ -338,12 +374,16 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
         {haptics && (nativeAndroid || nativeIOS) && <a href="garciloga://haptic/tap">Probar respuesta táctil nativa</a>}
         <p>La vibración puede no estar disponible en algunos teléfonos o navegadores.</p>
       </section>
-    </div>
-    <section className="mobile-lab-status" aria-labelledby="status-title">
+      </div>
+    </details>
+    <details className="mobile-pocket-more mobile-pocket-status">
+      <summary>Estado técnico de las funciones móviles <span>Detalles</span></summary>
+      <section className="mobile-lab-status" aria-labelledby="status-title">
       <h2 id="status-title">Funciones móviles y estado de desarrollo</h2>
       <p>El diseño completo incorpora doce capacidades. Las integraciones nativas y del servidor permanecen bloqueadas hasta superar sus controles.</p>
       <ul>{MOBILE_CAPABILITIES.map(c=><li key={c.id}><div><strong>{c.title}</strong><p>{c.detail}</p>{c.gate&&<small>Pendiente: {c.gate}</small>}</div><span className="mobile-lab-state">{c.state==="blocked"?"Por integrar":c.state==="existing"?"Parcial":"Herramienta local"}</span></li>)}</ul>
-    </section>
+      </section>
+    </details>
     <p role="status" aria-live="polite" className="mobile-lab-toast">{notice}</p>
   </div>;
 }

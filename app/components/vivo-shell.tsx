@@ -86,6 +86,7 @@ export default function VivoShell({
   talentActive=false,
   performanceActive=false,
   timeTrackingActive=false,
+  mobileCenterEnabled=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -107,6 +108,7 @@ export default function VivoShell({
   talentActive?:boolean;
   performanceActive?:boolean;
   timeTrackingActive?:boolean;
+  mobileCenterEnabled?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -387,7 +389,7 @@ export default function VivoShell({
         <div className="vivo-announcement-region">{announcements}</div>
         <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
       </div>
-      <MobileTabs workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
+      <MobileTabs mobileCenterEnabled={mobileCenterEnabled} workspace={currentSpace} companyTabAllowed={Boolean(company)} platformTabAllowed={workspaces.some(w=>w.id==='platform')} orgId={org?.organization_id??null} roleTrainingActive={roleTrainingActive} coursesEnabled={academyLinks.courses} prismaActive={prismaActive} teamTabAllowed={Boolean(team)} />
     </div>
   );
 }
