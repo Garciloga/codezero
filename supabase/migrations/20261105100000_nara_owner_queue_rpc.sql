@@ -5,7 +5,7 @@ create or replace function public.nara_queue_owner_list(p_actor uuid, p_limit in
 returns table (
   id uuid, workspace_id text, channel text, account_id text, provider text,
   revision integer, status text, due_at timestamptz, approved_at timestamptz,
-  attempts integer, created_at timestamptz
+  attempts integer, created_at timestamptz, preview_text text, content_hash text, locale text
 )
 language plpgsql security invoker set search_path = '' as $$
 begin
@@ -16,7 +16,7 @@ begin
   if p_limit < 1 or p_limit > 100 then raise exception 'invalid_limit'; end if;
   return query
     select j.id,j.workspace_id,j.channel,j.account_id,j.provider,
-      j.revision,j.status,j.due_at,j.approved_at,j.attempts,j.created_at
+      j.revision,j.status,j.due_at,j.approved_at,j.attempts,j.created_at,\n      j.payload->>'text',j.content_hash,j.payload->>'locale'
     from nara.publication_jobs j
     order by j.created_at desc, j.id desc limit p_limit;
 end $$;
