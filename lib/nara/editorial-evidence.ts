@@ -1,4 +1,4 @@
-import {inferEditorialTopic} from "./editorial-intelligence";
+import {inferEditorialTopic} from "./editorial-intelligence.ts";
 import type {EditorialHistory,EditorialSignal} from "./editorial-intelligence";
 
 const channels=new Set(["linkedin","facebook","instagram","tiktok"]);
