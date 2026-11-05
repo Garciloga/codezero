@@ -3,6 +3,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** Read-only owner document attestation. Never transmits to any provider. */
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
+ // Payroll is not a Garciloga offering at this time.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const {id}=await params;
  const u=new URL(req.url);
  if(!isUuid(id))return json({error:"INVALID_PACKET_ID"},400);
