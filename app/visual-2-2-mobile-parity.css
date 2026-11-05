@@ -177,3 +177,22 @@
 @media (forced-colors:active){
   html[data-design="vivo"] .vivo-content main.wrap>.nav{border-block-end-color:CanvasText}
 }
+/* Garciloga Vision 3.0 · platform-wide / Android and mobile web.
+   Keep Classic/Pocket navigation, touch safe areas and financial forms intact. */
+@media screen and (max-width:900px){
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card,.training-competency-panel){
+  max-width:100%;min-width:0;overflow-wrap:break-word;
+ }
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.admin-workspace,.finops-page)
+   :is(button[type="submit"],a.btn,button.btn){min-height:48px;max-width:100%;white-space:normal}
+ html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.usage-table,.crm-table-wrap,.finance-ledger,.competency-matrix-scroll){
+  max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;
+ }
+}
+@media screen and (max-width:600px){
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card){
+  border-radius:17px;padding:clamp(15px,4vw,21px);
+ }
+}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){transition:none}}
+@media(forced-colors:active){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){border:1px solid CanvasText;box-shadow:none}}
