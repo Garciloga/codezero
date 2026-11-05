@@ -34,6 +34,7 @@ const tests=[
  'enterprise-test-owner-evidence-guards.test.mjs',
  'enterprise-modular-commercial-lifecycle.test.mjs',
  'enterprise-modular-contract-reconciliation.test.mjs',
+ 'enterprise-modular-test-seat-preview.test.mjs',
 ];
 const files=tests.map(name=>path.join('tests',name));
 for(const file of files){
