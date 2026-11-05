@@ -4,6 +4,9 @@ const TYPES=new Set(["VACATION_STATUTORY","PERSONAL_PTO","SICK_LEAVE_COMPANY",
  "SICK_LEAVE_SOCIAL_SECURITY","MATERNITY_PATERNITY","BEREAVEMENT",
  "UNPAID_LEAVE","COMP_TIME_USED","JURY_DUTY_CIVIC"]);
 export async function GET(req:Request){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const u=new URL(req.url);
  const a=await ttActor(req,u.searchParams.get("organizationId"),{
   mutating:false,need:"admin",rate:["leave-concept-read",100]
@@ -18,6 +21,9 @@ export async function GET(req:Request){
   json({mapping:data,payrollAuthorized:false,exportAuthorized:false});
 }
 export async function POST(req:Request){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const body=await readJson(req,4096);
  if(!body||typeof body.code!=="string"||typeof body.label!=="string"||
   typeof body.category!=="string"||!TYPES.has(body.category)||
