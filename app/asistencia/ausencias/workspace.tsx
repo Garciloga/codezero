@@ -1,0 +1,171 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import s from "./leave.module.css";
+
+type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_paid:boolean;
+ policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
+type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
+ employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string};
+type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
+type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
+ projectionOnly:boolean;canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
+const CATEGORIES:Record<string,string>={
+ VACATION_STATUTORY:"Vacaciones",PERSONAL_PTO:"Tiempo personal",SICK_LEAVE_COMPANY:"Incapacidad / Empresa",
+ SICK_LEAVE_SOCIAL_SECURITY:"Incapacidad / Seguridad social",MATERNITY_PATERNITY:"Maternidad y paternidad",
+ BEREAVEMENT:"Duelo",UNPAID_LEAVE:"Permiso sin goce",COMP_TIME_USED:"Tiempo compensatorio",
+ JURY_DUTY_CIVIC:"Deber cívico"
+};
+const STATUS:Record<string,string>={PENDING_APPROVAL:"Pendiente",APPROVED:"Aprobada",REJECTED:"Rechazada",
+ CANCELLED:"Cancelada",INTERRUPTED_BY_SICK_LEAVE:"Interrumpida por incapacidad"};
+async function api<T>(url:string, options?:RequestInit):Promise<T>{
+ const r=await fetch(url,{credentials:"same-origin",cache:"no-store",...options});
+ const v=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error((v.error as string)||"No se pudo completar la operación.");
+ return v as T;
+}
+const post=(url:string,body:unknown)=>api<Record<string,unknown>>(url,{
+ method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
+});
+const pretty=(v:number,unit:string)=>new Intl.NumberFormat("es-MX",{maximumFractionDigits:4}).format(v)+" "+(unit==="HOURS"?"horas":"días");
+export function LeaveWorkspace({organizationId,isManager}:{organizationId:string;isManager:boolean}){
+ const [policies,setPolicies]=useState<Policy[]>([]);
+ const [policyId,setPolicyId]=useState("");
+ const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
+ const [requests,setRequests]=useState<RequestRow[]>([]);
+ const [team,setTeam]=useState<RequestRow[]>([]);
+ const [start,setStart]=useState("");
+ const [end,setEnd]=useState("");
+ const [portion,setPortion]=useState("FULL_DAY");
+ const [hours,setHours]=useState("2");
+ const [reason,setReason]=useState("");
+ const [folio,setFolio]=useState("");
+ const [preview,setPreview]=useState<Preview|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [notice,setNotice]=useState("");
+ const selected=policies.find(x=>x.id===policyId);
+ const unit=selected?.policy_config?.unit_settings?.tracking_unit??"DAYS";
+ const allowedHours=selected?.policy_config?.unit_settings?.allow_hourly_requests===true;
+ const refresh=useCallback(async()=>{
+  try{
+   const [p,b,r,t]=await Promise.all([
+    api<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId),
+    api<{policies:Record<string,BalanceRow>}>("/api/v1/leave/balance?organizationId="+organizationId),
+    api<{requests:RequestRow[]}>("/api/v1/leave/requests?organizationId="+organizationId),
+    isManager?api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId):Promise.resolve({requests:[]})
+   ]);
+   setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setTeam(t.requests);
+   setPolicyId(current=>current||p.policies[0]?.id||"");
+  } catch(e){setNotice((e as Error).message);}
+ },[organizationId,isManager]);
+ useEffect(()=>{void refresh();},[refresh]);
+ const body=()=>{
+  const p:Record<string,unknown>={organizationId,policyId,startDate:start,endDate:end,
+   startDayPortion:portion,endDayPortion:start===end?portion:"FULL_DAY"};
+  if(portion==="HOURLY")p.requestedHoursPerDay=Number(hours);
+  return p;
+ };
+ async function doPreview(){
+  setBusy(true);setNotice("");setPreview(null);
+  try{
+   if(!policyId||!start||!end)throw new Error("Selecciona tipo de ausencia y fechas.");
+   const p=await post("/api/v1/leave/preview",body());
+   setPreview(p as unknown as Preview);
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function submit(){
+  setBusy(true);setNotice("");
+  try{
+   const result=await post("/api/v1/leave/requests",{
+    ...body(),reason,socialSecurityCertificateFolio:folio||undefined,idempotencyKey:crypto.randomUUID()
+   });
+   setNotice("Solicitud enviada con folio "+String(result.requestId).slice(0,8)+".");
+   setPreview(null);setReason("");await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function decide(id:string,decision:"APPROVED"|"REJECTED"){
+  const reason=decision==="REJECTED"?window.prompt("Motivo del rechazo:"):null;
+  if(decision==="REJECTED"&&!reason?.trim())return;
+  setBusy(true);setNotice("");
+  try{
+   await post("/api/v1/leave/requests/"+id+"/decision",
+    {organizationId,decision,reason,idempotencyKey:crypto.randomUUID()});
+   setNotice(decision==="APPROVED"?"Solicitud aprobada.":"Solicitud rechazada.");await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ return <div className={s.workspace}>
+  <div className={s.layout}>
+   <section className={s.panel} aria-labelledby="leave-balance-title">
+    <p className={s.eyebrow}>01 · TU DISPONIBILIDAD</p><h2 id="leave-balance-title">Mis saldos</h2>
+    {!policies.length?<p className={s.muted}>Tu empresa todavía no tiene políticas de ausencia disponibles.</p>:(
+     <div className={s.balanceGrid}>{policies.map(p=>{
+      const b=balances[p.id],count=b?.availableUnits??0,unit=p.policy_config?.unit_settings?.tracking_unit??"DAYS";
+      return <div key={p.id} className={s.balance}>
+       <span>{CATEGORIES[p.category]??p.name}</span>
+       <strong>{pretty(count,unit)}</strong>
+       <small>{p.name} · {p.jurisdiction_code}</small>
+      </div>;
+     })}</div>
+    )}
+   </section>
+   <section className={s.panel} aria-labelledby="leave-new-title">
+    <p className={s.eyebrow}>02 · PLANEA TU TIEMPO</p><h2 id="leave-new-title">Nueva solicitud</h2>
+    <div className={s.form}>
+     <label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>
+      {policies.map(p=><option key={p.id} value={p.id}>{CATEGORIES[p.category]??p.name} · {p.name}</option>)}
+     </select></label>
+     <div className={s.two}>
+      <label>Desde<input type="date" value={start} onChange={e=>{setStart(e.target.value);setPreview(null);}} /></label>
+      <label>Hasta<input type="date" min={start||undefined} value={end} onChange={e=>{setEnd(e.target.value);setPreview(null);}} /></label>
+     </div>
+     <div className={s.two}>
+      <label>Porción<select value={portion} onChange={e=>{setPortion(e.target.value);setPreview(null);}}>
+       <option value="FULL_DAY">Día completo</option>
+       <option value="HALF_DAY_AM">Medio día · mañana</option>
+       <option value="HALF_DAY_PM">Medio día · tarde</option>
+       {allowedHours&&<option value="HOURLY">Por horas</option>}
+      </select></label>
+      {portion==="HOURLY"&&<label>Horas<input type="number" step="0.25" min="0.25" max="24" value={hours} onChange={e=>setHours(e.target.value)} /></label>}
+     </div>
+     <label>Motivo (privado)<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3} maxLength={4000} /></label>
+     {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<label>Folio de incapacidad<input value={folio} maxLength={64} onChange={e=>setFolio(e.target.value)} placeholder="Folio IMSS / Seguridad social" /></label>}
+     <button type="button" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>
+    </div>
+    {preview&&<div className={s.preview}>
+     <p className={s.eyebrow}>Proyección</p>
+     <div className={s.previewStats}>
+      <div><small>Días calendario</small><strong>{preview.calendarDays}</strong></div>
+      <div><small>Descuento neto</small><strong>{pretty(preview.netDeductibleUnits,unit)}</strong></div>
+      <div><small>Saldo proyectado</small><strong>{pretty(preview.projectedAvailableUnits,unit)}</strong></div>
+     </div>
+     <p className={s.muted}>{preview.excludedDates.length} fechas excluidas por festivos o descansos.</p>
+     {preview.projectionOnly&&<p className={s.warning}>Saldo proyectado con devengos futuros. La reserva todavía no puede confirmarse hasta que maduren esos devengos.</p>}
+     {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
+     <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
+    </div>}
+   </section>
+  </div>
+  {notice&&<p role="status" className={s.notice}>{notice}</p>}
+  <section className={s.panel}>
+   <p className={s.eyebrow}>03 · HISTORIAL</p><h2>Mis solicitudes</h2>
+   {!requests.length?<p className={s.muted}>Todavía no has solicitado ausencias.</p>:(
+    <div className={s.requestList}>{requests.map(r=><article key={r.id} className={s.request}>
+     <div><strong>{r.start_date} — {r.end_date}</strong><p>{policies.find(p=>p.id===r.policy_id)?.name??"Ausencia"} · {r.net_deductible_units} unidades</p></div>
+     <span className={s.tag}>{STATUS[r.status]??r.status}</span>
+    </article>)}</div>
+   )}
+  </section>
+  {isManager&&<section className={s.panel}>
+    <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
+    {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
+     <div className={s.requestList}>{team.map(r=><article key={r.id} className={s.request}>
+      <div><strong>{r.employeeName??"Empleado"}</strong><p>{r.start_date} — {r.end_date} · {r.net_deductible_units} unidades</p>
+       {r.employee_reason&&<p className={s.muted}>{r.employee_reason}</p>}</div>
+      <div className={s.actions}>
+       <button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>
+       <button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>
+      </div>
+     </article>)}</div>
+    )}
+   </section>}
+ </div>;
+}
