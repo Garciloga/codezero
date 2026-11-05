@@ -8,7 +8,7 @@ test('Pocket offers four one-at-a-time tasks without removing existing device ca
  const source=file('app/mobile/mobile-toolkit.tsx');
  assert.match(source,/useState<"learn"\|"capture"\|"scan"\|"voice">\("learn"\)/);
  for(const id of ['learn','capture','scan','voice'])
-  assert.match(source,new RegExp('activePocket==="'+id+'"&&<section className="mobile-lab-card"'));
+  assert.match(source,new RegExp('activePocket==="'+id+'"&&\\s*<section className="mobile-lab-card"'));
  assert.match(source,/aria-pressed=\{activePocket===id\}/);
  assert.match(source,/aria-controls="mobile-pocket-panel"/);
  assert.match(source,/id="mobile-pocket-panel"/);
