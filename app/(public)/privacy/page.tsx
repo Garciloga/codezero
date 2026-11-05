@@ -122,6 +122,8 @@ export default function PrivacyPage() {
           {" "}<a href="mailto:codescerooficial@gmail.com">codescerooficial@gmail.com</a>.
         </p>
 
+        <p>Si ya tienes una cuenta, también puedes <Link href="/privacy-requests">registrar tu solicitud de privacidad</Link> y consultar el seguimiento en tus tickets. Ese registro no elimina datos automáticamente ni sustituye la validación de identidad y conservación aplicable.</p>
+        <p>Para controlar la medición opcional de visitas públicas, consulta <Link href="/cookies">Cookies y almacenamiento</Link>.</p>
         <h2>Solicitudes ARCO y revocación del consentimiento</h2>
         <p>Escribe al correo de privacidad con tu nombre, un medio de respuesta, el derecho que deseas ejercer y una descripción de los datos o cuenta. Verificaremos tu identidad o representación por un medio adecuado; no envíes contraseñas ni datos de tarjeta. Para rectificación indica el cambio solicitado y su respaldo.</p>
         <p>Comunicaremos la determinación dentro de veinte días hábiles desde la recepción de la solicitud y, cuando proceda, la haremos efectiva dentro de los quince días hábiles siguientes, conforme a la ley y sus excepciones o ampliaciones aplicables. La solicitud de acceso es gratuita, salvo costos legalmente permitidos de reproducción o envío.</p>
