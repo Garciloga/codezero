@@ -25,12 +25,16 @@ export async function GET() {
   if (!enabled()) return reply("NOT_FOUND", 404);
   const actor = await ownerId();
   if (!actor) return reply("FORBIDDEN", 403);
-  const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_list", {
-    p_actor: actor, p_limit: 50
-  });
-  if (error) return reply("QUEUE_UNAVAILABLE", 503);
-  return NextResponse.json({ jobs: data ?? [], targets: targets(), publishingEnabled: false },
-    { headers: { "Cache-Control": "private, no-store" } });
+  const admin = createAdminSupabase();
+  const [jobsResult, receiptsResult] = await Promise.all([
+    admin.rpc("nara_queue_owner_list", { p_actor: actor, p_limit: 50 }),
+    admin.rpc("nara_queue_owner_receipts", { p_actor: actor, p_limit: 50 })
+  ]);
+  if (jobsResult.error || receiptsResult.error) return reply("QUEUE_UNAVAILABLE", 503);
+  return NextResponse.json({
+    jobs: jobsResult.data ?? [], receipts: receiptsResult.data ?? [],
+    targets: targets(), publishingEnabled: false
+  }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 /** Owner-only editorial state changes. No provider API or autonomous publishing. */
