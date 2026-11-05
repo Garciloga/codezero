@@ -6,7 +6,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 
 const ERRORS=['INVALID_NAME','EMAIL_UNVERIFIED','ONE_FREE_ORGANIZATION','INVALID_EMAIL',
- 'ALREADY_MEMBER','FREE_SEAT_LIMIT','FORBIDDEN','INVITATION_UNAVAILABLE','UNKNOWN_EMPLOYEE'] as const;
+ 'ALREADY_MEMBER','FREE_SEAT_LIMIT','UPGRADE_PENDING','FORBIDDEN','INVITATION_UNAVAILABLE','UNKNOWN_EMPLOYEE'] as const;
 function resultCode(error:string|undefined) {
  return ERRORS.find(code=>error?.includes(code))??'FAILED';
 }
