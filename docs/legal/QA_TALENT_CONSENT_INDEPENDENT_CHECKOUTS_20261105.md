@@ -22,7 +22,10 @@ Estas modificaciones son de aplicación en rama; **no se efectuaron cargos ni ac
 - `tests/legal-checkouts-and-talent-consent-20261105.test.mjs` incorpora cinco contratos de regresión: ejercicio privado postconsentimiento, coincidencia de cuenta empresarial en invitaciones, aceptación de Oportunidades, aceptación de seats y no-regresión del flujo Talent existente.
 - Se actualizó `tests/talent-sensitive-privacy-boundary-20261105.test.mjs` para exigir que no se revele el ejercicio mientras el candidato siga en estado invitado.
 - Ambas pruebas están incluidas en `npm run test:legal-trust`, que corre automáticamente antes de `next build`.
-- Pendiente: diagnóstico final del último despliegue Preview, TypeScript, compilación completa y pruebas autenticadas HTTP. Nunca sustituir estas pruebas por el estado READY.
+- **Preview validada en Vercel:** `dpl_6NST4ef4sgT1RK4qvY5MSQWraDox`, SHA de aplicación `186c8b05b3c7dc7d4b1ea6954f72a1d81aee049e` — **READY**. `npm run test:legal-trust` pasó **22/22** pruebas y se completó `next build` con verificación de TypeScript.
+- Se detectaron y corrigieron dos regresiones en fixtures de `tests/opportunity-billing.test.mjs` por la nueva aceptación y se añadió el caso de rechazo de términos. `tests/usd-seat-checkout.test.mjs` incorpora la autorización legal en fixtures y un caso para bloquear su ausencia.
+- **Smoke HTTP sin sesión en Preview:** `/cookies` y `/terms` respondieron 200; las rutas Talent OD de evaluación y consentimiento respondieron 404 `NOT_ENABLED` con flags apagadas. No prueba descargas con sesión.
+- Queda pendiente QA HTTP autenticada, permisos de Storage y pruebas Stripe Test. El estado READY no las sustituye.
 
 ## 4. Pendientes de cierre
 1. Verificar Stripe Test para Mis oportunidades, seats, módulos comerciales y Talent sin cargos reales ni uso de Stripe Live.
