@@ -1,6 +1,7 @@
 import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactive";
 import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
 import { calculateDailyTimecard } from "../../../../../../lib/time-tracking/engine";
+import {loadApprovedPartialLeaveIntervals,attendanceWindowForPartialLeave} from "../../../../../../lib/time-tracking/leave-coverage-server";
 import { localParts } from "../../../../../../lib/time-tracking/time";
 import type { SessionState } from "../../../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
@@ -26,19 +27,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const shift = await findShift(a.admin, employeeId, now, ctx.policy.punchWindow.earlyClockInLimitMins);
   const today = localParts(Date.parse(now), ctx.timezone).date;
   const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
+  const approvedLeaveIntervals=await loadApprovedPartialLeaveIntervals(a.admin,a.org,employeeId,shift?.id??null);
+  const attendanceShift=attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
   let worked = 0;
   if (open) {
     const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
     // Cálculo provisional al instante (no se persiste) para el cronómetro de minutos pagables.
-    worked = calculateDailyTimecard({ employeeId, sessionId: open.id, timezone: ctx.timezone, punches: (rows ?? []).map(r => rowToPunch(r as never)), shift, policy: ctx.policy, holidays: [], weekToDate: week, overtimePreApprovedMinutes: Number.MAX_SAFE_INTEGER, overtimeDestination: "PAY", compBankBalanceMinutes: 0, previousClockOutUtc: null, hourlyRateCents: null, nowUtc: now }).workedMinutes;
+    worked = calculateDailyTimecard({ employeeId, sessionId: open.id, timezone: ctx.timezone, punches: (rows ?? []).map(r => rowToPunch(r as never)), shift, policy: ctx.policy, approvedLeaveIntervals, holidays: [], weekToDate: week, overtimePreApprovedMinutes: Number.MAX_SAFE_INTEGER, overtimeDestination: "PAY", compBankBalanceMinutes: 0, previousClockOutUtc: null, hourlyRateCents: null, nowUtc: now }).workedMinutes;
   }
   const status = computeShiftStatus({
-    nowUtc: now, state: (open?.state ?? "OUT_OF_SHIFT") as SessionState, policy: ctx.policy, shift, clockInUtc: open?.clock_in_utc ?? null,
+    nowUtc: now, state: (open?.state ?? "OUT_OF_SHIFT") as SessionState, policy: ctx.policy, shift:attendanceShift, clockInUtc: open?.clock_in_utc ?? null,
     currentSegmentStartUtc: open?.current_segment_start_utc ?? null, mealTakenCodes: open?.meal_codes_taken ?? [], workedMinutesSoFar: worked, weekToDate: week, currentBreakCode: open?.current_break_code ?? null,
   });
   const p = ctx.policy;
   return json({
     employeeId, sessionId: open?.id ?? null, ...status, timezone: ctx.timezone, todayLocal: today, shift,
+    approvedLeaveIntervals,attendanceShift,
     week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed },
     rules: {
       earlyClockInLimitMins: p.punchWindow.earlyClockInLimitMins, earlyClockInAction: p.punchWindow.earlyClockInAction, gracePeriodMins: p.gracePeriod.gracePeriodMins,
