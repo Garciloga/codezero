@@ -6,7 +6,17 @@ export async function GET(req:Request) {
  if ("error" in a) return a.error;
  const {data,error}=await a.admin.from("time_off_policies").select("id,name,category,jurisdiction_code,is_paid,is_active,policy_config")
   .eq("tenant_id",a.org).eq("is_active",true).order("name").limit(100);
- return error?json({error:"LEAVE_POLICY_READ_FAILED"},503):json({policies:data??[]});
+ if (error) return json({error:"LEAVE_POLICY_READ_FAILED"},503);
+ // Self-service must show only policies actually assigned to the employee.
+ // HR admins without an employee record can still read the policy catalog.
+ if (!a.employeeId) return json({policies:a.isAdmin?(data??[]):[]});
+ const {data:grants,error:grantError}=await a.admin.from("employee_time_off_policy_assignments")
+  .select("policy_id,effective_from,effective_to")
+  .eq("tenant_id",a.org).eq("employee_id",a.employeeId)
+  .or("effective_to.is.null,effective_to.gte." + new Date().toISOString().slice(0,10));
+ if (grantError) return json({error:"LEAVE_ASSIGNMENT_LOOKUP_FAILED"},503);
+ const visible=new Set((grants??[]).map(g=>g.policy_id));
+ return json({policies:(data??[]).filter(p=>visible.has(p.id))});
 }
 export async function POST(req:Request) {
  const b=await readJson(req,32_768);
