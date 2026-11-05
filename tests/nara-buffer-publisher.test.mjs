@@ -143,6 +143,7 @@ test("cron worker cannot mutate without feature flags, shared secret and DB cuto
  assert.match(worker,/preflightBufferDuplicate/);
  assert.match(worker,/scheduleBufferOnce/);
  assert.match(worker,/nara_buffer_record_scheduling/);
+ assert.match(worker,/nara_buffer_verify_attempt/);
  assert.match(confirm,/nara_buffer_list_delivery_checks/);
  assert.match(confirm,/getBufferDelivery/);
  assert.match(confirm,/nara_buffer_confirm_delivery/);
@@ -153,4 +154,16 @@ test("cron worker cannot mutate without feature flags, shared secret and DB cuto
  assert.match(sql,/status='published'/);
  assert.match(sql,/revoke execute on function nara\.claim_approved_publication/);
  assert.match(sql,/service_role/);
+});
+
+test("pre-send policy recheck cancels mutation if delegation changed",()=>{
+ const sql=readFileSync(new URL("../supabase/migrations/20261105141500_nara_buffer_pre_send_policy_recheck.sql",import.meta.url),"utf8");
+ assert.match(sql,/create or replace function public\.nara_buffer_verify_attempt/);
+ assert.match(sql,/v_exec\.active_executor<>'backend'/);
+ assert.match(sql,/v_exec\.cutover_verified_until<=now\(\)/);
+ assert.match(sql,/v_policy\.enabled is not true/);
+ assert.match(sql,/v_job\.autonomy_policy_revision is distinct from v_policy\.revision/);
+ assert.match(sql,/v_attempt\.status='started'/);
+ assert.match(sql,/revoke all on function public\.nara_buffer_verify_attempt/);
+ assert.match(sql,/to service_role/);
 });
