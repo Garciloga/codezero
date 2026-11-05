@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useState,type FormEvent} from 'react';
 import LocalizedContent from '../../components/localization/client';
+import Link from 'next/link';
+import {PUBLIC_TERMS_VERSION} from '../../../lib/legal-document-version';
 import {usdCentsFromMxn,type BillingCurrency} from '../../../lib/billing-currency';
 export default function SeatPurchase({requestId,prices,existingSubscription,initial,initialCurrency='mxn',usdAvailable=false}:{requestId:string;prices:{name:'starter'|'pro';cents:number}[];existingSubscription:boolean;initialCurrency?:BillingCurrency;usdAvailable?:boolean;initial?:{company_name:string;plan_name:string;requested_seats:number;status:string}}){
  const [plan,setPlan]=useState(initial?.plan_name??'starter'),[seats,setSeats]=useState(initial?.requested_seats??5),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
@@ -51,5 +53,5 @@ export default function SeatPurchase({requestId,prices,existingSubscription,init
    :'Estimación de primera mensualidad. El servidor y Stripe confirman el descuento antes del pago.'}</p>
  </div>}</div>
  {existingSubscription&&<p>El cambio se aplica a tu suscripción actual y puede generar un cargo proporcional inmediato. Stripe mostrará la factura si el pago requiere tu intervención. El nuevo cupo solo se concede cuando el pago queda confirmado.</p>}
- <label className="consent"><input name="payment_authorization" value="1" type="checkbox" required/>Autorizo el cobro mensual de los usuarios indicados y el cargo proporcional del cambio, cuando corresponda.</label><label className="consent"><input name="permissions_acknowledged" value="1" type="checkbox" required/>Entiendo que debo asignar roles y configurar permisos de visibilidad en mi organización.</label><button className="btn" disabled={busy||!price||seats<5}>{busy?'Procesando…':existingSubscription?'Migrar o actualizar seats':'Continuar al pago'}</button></form><p role="status">{message}</p></section></LocalizedContent>;
+ <label className="consent"><input name="payment_authorization" value="1" type="checkbox" required/>Autorizo el cobro mensual de los usuarios indicados y el cargo proporcional del cambio, cuando corresponda.</label><label className="consent"><input name="terms_accepted" value="1" type="checkbox" required/>Acepto los <Link href="/terms">Términos</Link> (versión {PUBLIC_TERMS_VERSION}) y las <Link href="/refunds">condiciones de cancelación y reembolsos</Link>; comprendo que los seats se facturan cada mes hasta cancelar la suscripción y que un cambio puede generar un cargo proporcional.</label><label className="consent"><input name="permissions_acknowledged" value="1" type="checkbox" required/>Entiendo que debo asignar roles y configurar permisos de visibilidad en mi organización.</label><button className="btn" disabled={busy||!price||seats<5}>{busy?'Procesando…':existingSubscription?'Migrar o actualizar seats':'Continuar al pago'}</button></form><p role="status">{message}</p></section></LocalizedContent>;
 }
