@@ -95,3 +95,31 @@ export function reviewEnterpriseRefund(args:{
   canAutomaticallyRefund:false,touchesLiveBilling:false
  };
 }
+
+/**
+ * QA cancellation may be scheduled only when an immutable TEST paid term
+ * covers the current provider period. A receipt for an earlier annual term
+ * does not prove that the most recent renewal was paid.
+ *
+ * Pure policy: it never changes Stripe or customer entitlements.
+ */
+export function requireVerifiedTestCancellationTerm(args:{
+ subscriptionStatus:string;
+ cancelAtPeriodEnd:boolean;
+ currentPeriodEndEpochMs:number;
+ verifiedPaidThroughEpochMs:number|null;
+ nowEpochMs:number;
+}):'already_scheduled'|'can_schedule'{
+ if(!Number.isSafeInteger(args.nowEpochMs)||args.nowEpochMs<=0)
+  throw Error('TEST_CANCELLATION_INVALID_TIME');
+ if(args.subscriptionStatus!=='active')
+  throw Error('TEST_CANCELLATION_SUBSCRIPTION_NOT_ACTIVE');
+ if(!Number.isSafeInteger(args.currentPeriodEndEpochMs)||
+    args.currentPeriodEndEpochMs<=args.nowEpochMs)
+  throw Error('TEST_CANCELLATION_PAID_PERIOD_EXPIRED');
+ if(args.verifiedPaidThroughEpochMs===null||
+    !Number.isSafeInteger(args.verifiedPaidThroughEpochMs)||
+    args.verifiedPaidThroughEpochMs<args.currentPeriodEndEpochMs)
+  throw Error('TEST_CANCELLATION_PAID_TERM_REQUIRED');
+ return args.cancelAtPeriodEnd?'already_scheduled':'can_schedule';
+}
