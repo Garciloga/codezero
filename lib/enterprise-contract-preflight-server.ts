@@ -18,10 +18,16 @@ export async function enterpriseMessagingContractPreflight(
 ):Promise<boolean|null>{
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return null;
  try {
-  const result=await createAdminSupabase().rpc('company_learning_plan',{
-   p_actor:ctx.user.id,p_org:organizationId
-  });
-  if(result.error||!(typeof result.data==='string'||result.data===null))return null;
+  const [result,storage]=await Promise.all([
+   createAdminSupabase().rpc('company_learning_plan',{
+    p_actor:ctx.user.id,p_org:organizationId
+   }),
+   // Same authenticated RLS client used by the actual messages page.
+   // The QA environment can lack organization_messages; never show a ready link.
+   ctx.supabase.from('organization_messages').select('id',{head:true})
+    .eq('organization_id',organizationId).limit(1)
+  ]);
+  if(storage.error||result.error||!(typeof result.data==='string'||result.data===null))return null;
   return result.data==='enterprise';
  }catch{
   return null; // fail closed on unavailable backend
