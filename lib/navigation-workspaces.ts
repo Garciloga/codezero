@@ -1,4 +1,4 @@
-import {organizeSuiteNavigation} from './suite-navigation';
+import {organizeSuiteNavigation} from './suite-navigation.ts';
 /** Presentation-only workspace navigation. Source authorization remains in each server loader.
  * Do not infer permissions from a selected workspace or from a URL.
  */
