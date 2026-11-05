@@ -1,26 +1,47 @@
-# Nara Copilot — cola de publicación segura (fase 1)
-**Estado:** núcleo lógico aislado, NO conectado a endpoints, cron, Buffer, Metricool ni producción.
+# Nara Copilot — cola de publicación segura (fases 1 a 6)
+**Estado:** desarrollo dentro del PR #591, sin migrar ni activar en QA o producción; NO existe worker de envío ni conexión de publicación a Buffer o Metricool. El PR debe continuar en borrador.
 
-## Regla de autorización
-El propietario debe aprobar explícitamente cada revisión final, red social, cuenta destino y horario. Revisar el contenido invalida la aprobación anterior. Ningún worker puede ejecutar trabajos `draft`, `pending_approval` o `reconcile`.
+## Regla inviolable
+Nara solo crea y modifica borradores. Un **propietario humano autenticado** revisa y aprueba cada revisión final con destino y horario visibles. Cualquier edición de texto, idioma, proveedor, cuenta o fecha incrementa la revisión y revoca la autorización anterior. Ninguna aprobación equivale a publicación.
 
-## Estados
-`draft → pending_approval → approved → scheduled → dispatching → published`.
-En errores inequívocamente anteriores al envío, o después de comprobar remotamente que no se publicó: `dispatching/reconcile → retry_wait → scheduled`; límite de 3 intentos. Respuesta incierta: `dispatching → reconcile`, sin reenvío automático.
+## Componentes creados
+- `lib/nara/publishing-queue.ts`: lógica de estados, duplicados, reintentos condicionados y conciliación.
+- `lib/nara/publication-authoring.ts`: normalización NFC y de saltos de línea, SHA-256 del payload y destino, cuentas autorizadas, idiomas `es/en`, límites y fechas.
+- `app/api/admin/nara-publications/route.ts`: `GET` de cola y destinos; `POST` de creación, edición, envío a revisión, aprobación, rechazo y programación; solo propietario con sesión real, validación de origen, rate limit y límite de tamaño.
+- `app/admin/nara-publications/page.tsx` y `app/components/nara-publication*.tsx`: panel privado de texto, vista previa, edición y consentimiento explícito.
+- `supabase/migrations/20261105090000_nara_publication_queue.sql`: esquema `nara` privado, RLS, índice único parcial y recibos/auditoría inmutables.
+- `supabase/migrations/20261105093000_nara_atomic_dispatch_claim.sql`: reserva bloqueada y token de fencing; no llama proveedores.
+- `supabase/migrations/20261105094500_nara_dispatch_receipts.sql`: confirmación atómica con comprobante, estado incierto y conciliación manual.
+- `supabase/migrations/20261105100000_nara_owner_queue_rpc.sql`: consulta/acciones aprobatorias con rol propietario.
+- `supabase/migrations/20261105103000_nara_owner_draft_authoring.sql`: creación y edición transaccional con incremento de versión y retiro de aprobaciones.
 
-## Integración requerida antes de habilitar
-1. Crear tablas con RLS para queue_jobs, audit_events y provider_receipts; separar workspace/owner; inmutabilidad del comprobante y eventos. Añadir índice único parcial sobre (workspace, channel, account, content_hash) para trabajos activos. La función pura hasDuplicate es solo señal UX, no sustituye la restricción transaccional.
-2. Implementar SHA-256 sobre texto normalizado, versión de medios, idioma, red y destino; persistir la revisión exacta aprobada. No compartir tokens con el navegador ni registrarlos en logs.
-3. Crear endpoints de servidor para borrador, actualización, solicitud de aprobación, aprobación/denegación del propietario, programación, revocación, inspección y auditoría. Verificar sesión, rol y workspace en servidor.
-4. Implementar worker con locking transaccional (SKIP LOCKED o compare-and-swap), lease durable y fencing token. No inferir que un lease vencido implica envío fallido.
-5. Adaptadores de Buffer y Metricool: descubrir si permiten claves idempotentes reales; si no, reconciliar por ID remoto/consulta de posts antes de cualquier reintento. Al reservar en un proveedor, comprobar si la reserva ya existe. Elegir un solo proveedor por publicación y nunca transmitir el mismo job a ambos.
-6. Guardar recibos: ID de publicación, ID de proveedor, red, fecha confirmada, URL pública cuando exista, timestamps de consulta y log de respuesta saneado. No marcar `published` solo por respuesta de programación; usar confirmación de publicación real.
-7. Conciliar posts existentes en Buffer y Metricool antes de migrar planificación; NO duplicar el post de LinkedIn ya programado.
-8. Implementar alertas y dashboard: pendientes, aprobados, programados, en conciliación, publicados, fallidos, recibos; distinguir `programado` de `publicado`.
+## Configuración requerida en el SERVIDOR
+- `GARCILOGA_NARA_QUEUE_ENABLED=1` habilita el panel y sus endpoints internos **solo después de validación en QA**. La ausencia o valor distinto de `1` lo mantiene cerrado.
+- `GARCILOGA_NARA_ALLOWED_TARGETS`: JSON con una lista de **hasta 20 cuentas verificadas**; ejemplo de forma (rellenar únicamente con IDs que haya confirmado el proveedor):
+```json
+[{"provider":"buffer","channel":"linkedin","accountId":"ID_VERIFICADO_DE_CUENTA","label":"Garciloga LinkedIn"}]
+```
+  No incluir API tokens ni secretos, únicamente identificadores y etiquetas. Si falta o es inválida, no pueden crearse borradores. No se confía en IDs inventados por el cliente.
 
-## Pruebas
-`node --experimental-strip-types --test tests/nara-safe-publishing-queue.test.mjs`
+## Reglas de operación
+1. Cada idioma `es` y `en` es un borrador independiente; **no existe traducción automática ni envío de videos o imágenes** en esta entrega.
+2. La huella SHA-256 se calcula en servidor sobre workspace, proveedor, red, cuenta, idioma, texto normalizado y medios (vacíos por ahora). La restricción SQL de duplicados es la garantía transaccional.
+3. Edición bajo `SELECT ... FOR UPDATE`, con revisión y estado esperados para bloquear cambios simultáneos. Borradores editados quedan en `draft` o `pending_approval`, nunca quedan aprobados automáticamente.
+4. El propietario puede aprobar únicamente texto no vacío, idioma permitido y medios vacíos; la programación exige aprobación vigente de esa versión y horario futuro.
+5. `scheduled` significa **listo en la cola**, no que Buffer o Metricool haya aceptado la programación. `published` requiere comprobación remota y recibo real.
+6. Ante timeout o resultado desconocido se usa `reconcile`; nunca repetir automáticamente una operación externa de resultado incierto.
+7. Mantener publicaciones ya programadas en Buffer/Metricool. Antes de habilitar workers, contrastar contra su estado remoto y no duplicar publicaciones.
 
-QA adicional antes de producción: carreras concurrentes, redelivery, aprobación revocada, cambios de horario, DST America/Mexico_City, proveedor caído, timeout ambiguo, cruce de tenants, permisos, pruebas de integración y comprobantes reales. E2E no es bloqueo automático, pero autorización y aislamiento sí lo son.
+## Validación disponible
+- `npm run test:nara:publishing` ejecuta las pruebas de lógica, editor, controles de API y reglas SQL.
+- `npm run prebuild` también las incluye. Aun así, las pruebas estáticas de SQL **no sustituyen** una migración de prueba y concurrencia real.
 
-**Seguridad operacional:** este PR NO activa publicación automática ni cambia tareas vigentes de Buffer/Metricool. Requiere una fase posterior para integraciones, migración, activación y verificación.
+## Bloqueos para producción
+- Ejecutar y certificar migraciones en el proyecto QA; revisar advisors de Supabase y aislar esquema de Nara.
+- Recuperar diagnóstico de los workflows GitHub Actions; el registro actual marca fallos, pero el endpoint de logs devuelve BlobNotFound. No afirmar compilación exitosa.
+- Probar typecheck, pruebas unitarias y operaciones con sesión real de propietario. Autenticación y aislamiento son obligatorios; E2E completas no son un bloqueo automático.
+- Registrar conectores, credenciales secretas del lado servidor, contratos de Buffer/Metricool, idempotencia y conciliación. No hay worker ni cron.
+- Desarrollar adjuntos con vista previa completa, comprobantes reales y opciones de cancelación antes de lanzar el sistema de envío.
+- Si se necesita más de un usuario/empresa, sustituir el workspace fijo `garciloga-marketing` por una autorización multiempresa probada; por ahora este módulo es **exclusivamente del propietario de la plataforma**, no de los clientes.
+
+**Ninguna publicación autónoma está habilitada. No aplicar migraciones ni habilitar el flag en producción antes de verificar estos puntos.**
