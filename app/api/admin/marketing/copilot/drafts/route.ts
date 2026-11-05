@@ -68,6 +68,7 @@ export async function POST(req:Request){
   .select('status,selected_networks,selected_page_id,selected_ig_id,permissions_verified_at,token_expires_at')
   .eq('actor_user_id',verified.user.id).eq('provider','meta').maybeSingle();
  if(connError)return reply('META_CONNECTION_UNAVAILABLE',503);
+ if(!connection)return reply('META_SELECTION_REQUIRED',409);
  const rejection=assessMetaDraftConnection(connection,input.network);
  if(rejection)return reply(rejection,409);
  // Stable retry fingerprint. A repeated idempotency key cannot silently change content.
