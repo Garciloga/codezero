@@ -1,0 +1,75 @@
+"use client";
+import {useCallback,useEffect,useState} from "react";
+
+type Readiness={
+  activePublisher:"chatgpt"|"backend";
+  backendReady:boolean;
+  evidenceCurrentlyValid:boolean;
+  providerReadStatus:"available"|"incomplete"|"disabled"|"unavailable";
+  buffer:null|{
+    observedAt:string;totalPosts:number;scheduledPosts:number;
+    sentPosts:number;errorPosts:number;truncated:boolean
+  };
+  metricoolDirectRead:"unavailable_from_backend";
+  chatgptAutomationDisabled:"not_verified_from_backend";
+  canAutomaticallyRenewHandover:false;
+  publishingAllowedByThisDiagnostic:false;
+  missingChecks:string[];
+};
+export default function NaraHandoverDiagnostics(){
+  const [data,setData]=useState<Readiness|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const refresh=useCallback(async()=>{
+    setLoading(true);setError("");
+    try{
+      const res=await fetch("/api/admin/nara-handover-readiness",{
+        credentials:"same-origin",cache:"no-store"
+      });
+      if(!res.ok)throw Error(res.status===429
+        ?"Demasiadas consultas. Intenta nuevamente después."
+        :"No se pudo verificar el estado del traspaso.");
+      setData(await res.json() as Readiness);
+    }catch(err){setError(err instanceof Error?err.message:"Diagnóstico no disponible");}
+    finally{setLoading(false);}
+  },[]);
+  useEffect(()=>{void refresh();},[refresh]);
+  return <section className="card" aria-label="Diagnóstico del traspaso de Nara" style={{marginBottom:16}}>
+    <h2>Diagnóstico de transferencia · Nara</h2>
+    <p className="muted">
+      Estado de preparación para un futuro ejecutor dentro de Garciloga.
+      Esta revisión es de solo lectura y nunca activa publicaciones ni gastos.
+    </p>
+    <button className="btn secondary" type="button"
+      onClick={()=>void refresh()} disabled={loading}>
+      {loading?"Verificando…":"Revisar preparación"}
+    </button>
+    {error&&<p role="alert">{error}</p>}
+    {!loading&&!error&&data&&<>
+      <p className="muted">Publicador actual: <strong>
+        {data.activePublisher==="chatgpt"?"Autopiloto de ChatGPT":"Backend de Garciloga"}
+      </strong>. Constancia de transferencia:
+        <strong> {data.evidenceCurrentlyValid?"vigente":"no vigente"}</strong>.
+      </p>
+      <p className="muted">Lectura de Buffer:
+        <strong> {data.providerReadStatus==="available"?"completa en el alcance consultado":
+          data.providerReadStatus==="incomplete"?"parcial":
+          data.providerReadStatus==="disabled"?"deshabilitada":"no disponible"}</strong>.
+      </p>
+      {data.buffer&&<p className="muted">
+        Buffer: {data.buffer.scheduledPosts} programadas,
+        {" "}{data.buffer.sentPosts} enviadas,
+        {" "}{data.buffer.errorPosts} con error.
+        {" "}Lectura: {new Date(data.buffer.observedAt).toLocaleString("es-MX",{
+          timeZone:"America/Mexico_City"})}.
+        Estas cifras no representan toda la agenda de Metricool.
+      </p>}
+      <p className="muted"><strong>La renovación autónoma del traspaso no está disponible todavía.</strong>
+        {" "}No existe verificación directa de Metricool ni del estado de la tarea de ChatGPT desde el backend.
+      </p>
+      <ul style={{paddingLeft:20}}>
+        {data.missingChecks.map((msg,i)=><li key={i} style={{marginBottom:6}}>{msg}</li>)}
+      </ul>
+    </>}
+  </section>;
+}
