@@ -92,11 +92,12 @@ begin
  handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
  if handoffs->0->>'handoffStatus'<>'PAYROLL_PERIOD_LOCKED'
  then raise exception 'QA_LOCKED_PAYROLL_PERIOD_HANDOFF_ALLOWED:%',handoffs;end if;
+ -- Removing the session's period_id must NOT bypass the locked payroll date.
  update public.tt_work_sessions set period_id=null
  where organization_id=tenant and scheduled_shift_id=shift_id;
  handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
- if handoffs->0->>'handoffStatus'<>'READY_FOR_MANUAL_MAPPING'
- then raise exception 'QA_UNLOCKED_HANDOFF_READINESS_INCORRECT:%',handoffs;end if;
+ if handoffs->0->>'handoffStatus'<>'PAYROLL_PERIOD_LOCKED'
+ then raise exception 'QA_CLOSED_PAYROLL_DATE_BYPASSED:%',handoffs;end if;
  begin
   perform public.leave_list_payroll_handoff_candidates(tenant,outsider,100);
   raise exception 'QA_OUTSIDER_ACCESS_TO_HANDOFF';
