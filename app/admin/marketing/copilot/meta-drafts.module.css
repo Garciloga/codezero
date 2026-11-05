@@ -25,3 +25,19 @@
 .error,.message{padding:13px 16px;border-radius:12px;margin:18px 0 0;line-height:1.5}
 .error{background:#75322c;color:#fff;border:1px solid #e9a69b}.message{background:#225f44;color:#eaffed;border:1px solid #88d2a4}
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){.shell{padding:16px;border-radius:16px}.header{gap:12px}.form,.queue{padding:16px;border-radius:13px}.draft{padding:14px}.pill{width:100%;text-align:center}}
+
+.approved{font-size:.72rem;font-weight:800;border-radius:999px;padding:5px 9px;background:#daeed0;color:#163e2e}
+.editorialActions{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin-top:16px}
+.editorialActions .hint{width:100%;font-weight:650!important}
+.approveButton,.rejectConfirm{border:1px solid #bdf5ba;background:linear-gradient(110deg,#a4f3bd,#d4f9ac);color:#082c20;font:inherit;font-size:.84rem;font-weight:800;border-radius:10px;padding:10px 14px;min-height:42px;cursor:pointer}
+.approveButton:hover,.rejectConfirm:hover{filter:brightness(1.07)}
+.approveButton:disabled,.rejectConfirm:disabled{opacity:.5;cursor:not-allowed}
+.rejectPanel{display:grid;gap:11px;background:#183a31;border:1px solid #80aa98;padding:15px;border-radius:12px;margin-top:15px}
+.rejectPanel label{display:grid;gap:8px;color:#fff;font-weight:700;font-size:.88rem}
+.rejectPanel textarea{font:inherit;width:100%;min-height:85px;box-sizing:border-box;resize:vertical;border:1px solid #98bea4;border-radius:10px;padding:10px 12px;background:#f2fff7!important;color:#163a28!important}
+.rejectConfirm{justify-self:start}
+.audit{border-top:1px solid #82ad9166;margin-top:17px;padding-top:12px}
+.audit strong{color:#c6ffd4;font-size:.82rem;letter-spacing:.02em}
+.audit p{color:#daefe3;line-height:1.35;font-size:.78rem;margin:8px 0;overflow-wrap:anywhere}
+.audit time{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.editorialActions{display:grid;grid-template-columns:1fr}.editorialActions button{width:100%}}
