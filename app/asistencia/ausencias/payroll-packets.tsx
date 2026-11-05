@@ -160,7 +160,8 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
      {inspected?.id===p.id&&p.documentReview==="ACKNOWLEDGE_FOR_PAYROLL_REVIEW"&&
       <LeavePayrollConcepts organizationId={organizationId} packetId={p.id}
        actorId={actorId} preparedBy={p.preparedByActorId}
-       documentReview={p.documentReview} handoffState={p.handoffState}/>}
+       documentReview={p.documentReview} handoffState={p.handoffState}
+       onUpdated={()=>{void reload().catch(e=>setNotice((e as Error).message));}}/>}
      {inspected?.id===p.id&&p.conceptReview==="ACKNOWLEDGE_CONCEPT_MAPPING"&&
       <LeavePayrollTransfer organizationId={organizationId} packetId={p.id}
        canAttest={ownerCanAttest}/>}
