@@ -4,6 +4,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** Owner attests integrity of classified evidence ONLY; no wages, exports or payments. */
 export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
+ // Payroll is not a Garciloga offering at this time.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const {id}=await params;
  const body=await readJson(req,4096);
  if(!body||!isUuid(id)||typeof body.reason!=="string"||
