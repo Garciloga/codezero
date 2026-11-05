@@ -50,11 +50,17 @@ begin
  exception when insufficient_privilege then
   if sqlerrm not like '%LEAVE_REVIEW_HR_ADMIN_REQUIRED%' then raise;end if;
  end;
+ update public.organization_memberships set role='admin'
+ where organization_id=tenant and user_id=worker;
  begin
   perform public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,worker,
    'VALIDATE_EVIDENCE','Self approval attempt',gen_random_uuid());
   raise exception 'QA_SELF_APPROVAL_ALLOWED';
- exception when insufficient_privilege then null;end;
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_REVIEW_SELF_APPROVAL_FORBIDDEN%' then raise;end if;
+ end;
+ update public.organization_memberships set role='learner'
+ where organization_id=tenant and user_id=worker;
  decision:=public.leave_review_reconciliation(tenant,(receipt->>'id')::uuid,hr,
    'VALIDATE_EVIDENCE','Confirmed full shift presence and approved leave',idem);
  if decision->>'decision'<>'VALIDATE_EVIDENCE' or decision->>'handoffDraftId' is null
@@ -91,8 +97,21 @@ begin
  exception when check_violation then
   if sqlerrm not like '%LEAVE_REVIEW_REQUIRES_CORRECTION%' then raise;end if;
  end;
+ -- Changing a source session after capture invalidates the old snapshot.
+ insert into public.tt_work_sessions(
+ organization_id,employee_id,scheduled_shift_id,clock_in_utc,clock_out_utc,state,work_date_local)
+ values(tenant,employee,other_shift,
+ '2026-10-21T09:00:00Z','2026-10-21T10:00:00Z','COMPLETED','2026-10-21');
+ begin
+  perform public.leave_review_reconciliation(tenant,(other_receipt->>'id')::uuid,hr,
+   'RETURN_FOR_CORRECTION','Evidence was changed after capture',gen_random_uuid());
+  raise exception 'QA_STALE_SOURCE_APPROVED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_REVIEW_SOURCE_CHANGED%' then raise;end if;
+ end;
+ other_receipt:=public.leave_capture_shift_reconciliation(tenant,other_shift,hr);
  decision:=public.leave_review_reconciliation(tenant,(other_receipt->>'id')::uuid,hr,
-   'RETURN_FOR_CORRECTION','Shift has no recorded attendance; investigate',gen_random_uuid());
+   'RETURN_FOR_CORRECTION','Shift has incomplete attendance; investigate',gen_random_uuid());
  if decision->>'handoffDraftId' is not null then raise exception 'QA_BAD_SHIFT_GENERATED_DRAFT';end if;
 
  set constraints all immediate;
