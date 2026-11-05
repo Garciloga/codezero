@@ -30,8 +30,8 @@ Post-verificación: 0 cotizaciones/revisiones persistentes. No se consultaron ni
 - `POST /api/enterprise-modular/test-checkout`: requiere manager autenticado, correo verificado, protección CSRF, rate limit, UUIDs, revisión corriente, cotización `owner_approved` y no caducada y confirmación explícita separada `I_AUTHORIZE_TEST_CARD_ONLY`.
 - `test-checkout-button.tsx`: CTA visible solo en QA habilitada y tras una cotización comercialmente aprobada. Usa token idempotente estable en reintentos. Nunca presume un pago por la redirección de éxito.
 - Gating `enterpriseStripeTestCheckoutEnabled`: además de todos los interruptores de sandbox/cliente/persistencia, exige `GARCILOGA_ENTERPRISE_STRIPE_TEST_SESSIONS=1`, `GARCILOGA_ENTERPRISE_STRIPE_TEST_PRICES_VERIFIED=1` y `STRIPE_TEST_SECRET_KEY` con prefijo `sk_test_`. **Todo apagado de forma predeterminada.**
-- Stripe TEST consultado solo en lectura: existen 2 Prices activos, pero ninguno tiene lookup `gc_enterprise_modular_v1_`; por tanto no puede crear checkout válido hasta que el catálogo Test tenga el precio anual exacto aprobado.
-- No se crean Price/Product ni sesiones en esta fase. Sin webhook de reconciliación, sin contratos, sin suscripciones Live, sin asignación de entitlements, sin correos ni facturación real.
+- Al inicio Stripe TEST tenía 2 Prices activos, ninguno del catálogo modular. Después se creó **únicamente en TEST** un Price para paquete Complete: `price_1UYP5q2M1CexOW4y7WYeZwP3` y producto `prod_VZYCaqyhUrKtzb`, `96,000` centavos MXN/empleado/año, intervalo `year`, `livemode=false`, lookup canónico de Complete. Se verificó por lectura que existe una sola coincidencia y que monto, moneda e intervalo son correctos. Está marcado `qa_only` / `unapproved_proposal`; no es tarifa Live ni autoriza oferta pública.
+- No se han creado sesiones Checkout ni suscripciones ni cargos (solo Producto/Price en Stripe TEST). Sin webhook de reconciliación todavía, sin contratos, sin suscripciones Live, sin asignación de entitlements, sin correos ni facturación real.
 
 ## QA antes de fusión o Live
 
@@ -43,3 +43,9 @@ Post-verificación: 0 cotizaciones/revisiones persistentes. No se consultaron ni
 6. GitHub Actions puede continuar indisponible; ejecutar pruebas de unidad, TypeScript, build vía Vercel preview. E2E general no es bloqueo automático, pero seguridad de contratos/pagos sí requiere pruebas específicas.
 
 **Estado:** la capa de datos QA ya existe, la simulación con membresía QA pasó 7/7; el checkout es código preparado sin sesión realizada y requiere configuración/precios TEST y aprobaciones.
+
+## Índices y verificación ampliada
+
+Supabase QA performance advisors señaló 5 FK sin índice en los expedientes nuevos. Se aplicó únicamente a QA la migración `qa_enterprise_modular_staging_indexes_20261105`, código en `docs/commercial/sql/ENTERPRISE_MODULAR_QA_INDEXES_ONLY_20261105.sql`. El segundo diagnóstico ya no muestra avisos de FK sin índice para las nuevas tablas. Los índices `unused_index` siguen informativos porque todavía no hay expedientes de negocio persistentes. La DDL de revisión también incluye estos índices para futuros entornos.
+
+El nuevo Test Checkout incluye 5 pruebas estáticas de seguridad. Una compilación previa detectó la propiedad `payment_method_types` obsoleta en la versión del SDK Stripe; se retiró y la compilación posterior superó las 71 pruebas de Enterprise Modular y la comprobación inicial de tipos. Su despliegue de preview aún debe comprobarse antes de certificar READY.
