@@ -73,8 +73,13 @@ export async function POST(req: Request) {
       const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
       const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
       const s = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
-      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate }).select("id").single();
-      if (error || !created) return json({ error: error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED", results: verdicts }, 409);
+      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate, clock_in_utc: p.recordedAtUtc }).select("id").single();
+      if (error || !created) return json({ error:
+        error?.message?.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") ||
+        error?.message?.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")
+          ? "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE"
+          : error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED",
+        results: verdicts }, 409);
       sessionId = created.id;
     }
     const sigHash = sha256(canonicalPunchPayload(p));
