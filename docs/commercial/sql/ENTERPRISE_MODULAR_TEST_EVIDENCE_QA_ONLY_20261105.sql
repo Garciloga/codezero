@@ -52,8 +52,8 @@ CREATE TRIGGER enterprise_test_intent_update_guard
 -- tenant to an actual persisted Checkout intent, not provider metadata alone.
 CREATE TABLE IF NOT EXISTS public.enterprise_modular_test_payment_receipts (
  stripe_event_id text PRIMARY KEY CHECK(stripe_event_id~'^evt_[A-Za-z0-9]+$'),
- stripe_event_type text NOT NULL CHECK(stripe_event_type IN ('checkout.session.completed','checkout.session.async_payment_succeeded','invoice.paid','invoice.payment_failed')),
- evidence_kind text NOT NULL CHECK(evidence_kind IN ('checkout_observed','paid_test','payment_failed_test')),
+ stripe_event_type text NOT NULL CHECK(stripe_event_type IN ('checkout.session.completed','checkout.session.async_payment_succeeded','invoice.paid','invoice.payment_failed','customer.subscription.updated','customer.subscription.deleted')),
+ evidence_kind text NOT NULL CHECK(evidence_kind IN ('checkout_observed','paid_test','renewal_paid_test','payment_failed_test','cancellation_scheduled_test','cancellation_reversed_test','canceled_test')),
  organization_id uuid NOT NULL,
  quote_id uuid NOT NULL,
  quote_revision integer NOT NULL CHECK(quote_revision>=1),
@@ -68,14 +68,16 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_test_payment_receipts (
  stripe_event_created timestamptz NOT NULL,
  recorded_at timestamptz NOT NULL DEFAULT now(),
  CHECK((stripe_event_type IN ('checkout.session.completed','checkout.session.async_payment_succeeded') AND evidence_kind='checkout_observed' AND stripe_invoice_id IS NULL)
-    OR (stripe_event_type='invoice.paid' AND evidence_kind='paid_test' AND stripe_invoice_id IS NOT NULL)
-    OR (stripe_event_type='invoice.payment_failed' AND evidence_kind='payment_failed_test' AND stripe_invoice_id IS NOT NULL)),
+    OR (stripe_event_type='invoice.paid' AND evidence_kind IN ('paid_test','renewal_paid_test') AND stripe_invoice_id IS NOT NULL)
+    OR (stripe_event_type='invoice.payment_failed' AND evidence_kind='payment_failed_test' AND stripe_invoice_id IS NOT NULL)
+    OR (stripe_event_type='customer.subscription.updated' AND evidence_kind IN ('cancellation_scheduled_test','cancellation_reversed_test') AND stripe_invoice_id IS NULL)
+    OR (stripe_event_type='customer.subscription.deleted' AND evidence_kind='canceled_test' AND stripe_invoice_id IS NULL)),
  FOREIGN KEY(checkout_session_id,organization_id,quote_id,quote_revision,stripe_price_id,seat_count,expected_total_cents)
   REFERENCES public.enterprise_modular_test_checkout_intents(checkout_session_id,organization_id,quote_id,quote_revision,stripe_price_id,seat_count,expected_total_cents) ON DELETE RESTRICT
 );
 CREATE UNIQUE INDEX IF NOT EXISTS enterprise_test_payment_receipts_invoice_unique
- ON public.enterprise_modular_test_payment_receipts(stripe_event_type,stripe_invoice_id)
- WHERE stripe_invoice_id IS NOT NULL;
+ ON public.enterprise_modular_test_payment_receipts(stripe_invoice_id)
+ WHERE stripe_invoice_id IS NOT NULL AND evidence_kind IN ('paid_test','renewal_paid_test');
 CREATE INDEX IF NOT EXISTS enterprise_test_payment_receipts_tenant_idx
  ON public.enterprise_modular_test_payment_receipts(organization_id,quote_id,recorded_at DESC);
 CREATE INDEX IF NOT EXISTS enterprise_test_payment_receipts_subscription_idx
