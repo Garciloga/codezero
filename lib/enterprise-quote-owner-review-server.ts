@@ -32,6 +32,7 @@ export type ReviewQueue={
 export type ReviewEvent={
  revision:number;state:ReviewState;eventKind:string;actorKind:string;
  insertedAt:string;customerConsentAt:string|null;ownerApprovedAt:string|null;
+ decisionReason:string|null;
 };
 export type ReviewDetail={
  quote:ReviewQueueItem;
@@ -107,7 +108,7 @@ export async function reviewOwnerDetail(quoteId:string):Promise<ReviewDetail|nul
    .eq('quote_id',quoteId).eq('organization_id',head.organization_id)
    .eq('revision',head.current_revision).maybeSingle(),
   admin.from('enterprise_modular_quote_revisions')
-   .select('revision,state,event_kind,actor_kind,inserted_at,customer_consent_at,owner_approved_at')
+   .select('revision,state,event_kind,actor_kind,inserted_at,customer_consent_at,owner_approved_at,decision_reason')
    .eq('quote_id',quoteId).eq('organization_id',head.organization_id)
    .order('revision',{ascending:false}).limit(26)
  ]);
@@ -139,7 +140,7 @@ export async function reviewOwnerDetail(quoteId:string):Promise<ReviewDetail|nul
   if(!state)return [];
   return [{revision:x.revision,state,eventKind:x.event_kind,actorKind:x.actor_kind,
    insertedAt:x.inserted_at,customerConsentAt:x.customer_consent_at,
-   ownerApprovedAt:x.owner_approved_at}];
+   ownerApprovedAt:x.owner_approved_at,decisionReason:x.decision_reason}];
  });
  return {
   quote:{quoteId:head.id,organizationId:head.organization_id,
