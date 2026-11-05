@@ -19,6 +19,7 @@ export async function companyOperationalCapabilityContext(
  organizationId:string
 ):Promise<VerifiedModuleContext>{
  if(ctx.company.id!==organizationId)return UNKNOWN_CAPABILITY_CONTEXT;
+ try {
  const [access,tt]=await Promise.all([
   ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'time_tracking'}),
   ctx.supabase.rpc('tt_my_context',{p_org:organizationId})
@@ -35,6 +36,10 @@ export async function companyOperationalCapabilityContext(
   // there is no additional feature flag in its existing page-context.
   runtimeReady:null
  };
+ } catch {
+  // Unavailable network/backend must never be interpreted as a valid grant.
+  return UNKNOWN_CAPABILITY_CONTEXT;
+ }
 }
 
 export async function companyCapabilityDecision(
