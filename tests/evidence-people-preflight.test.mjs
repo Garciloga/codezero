@@ -23,7 +23,7 @@ const NEXT_IDS=[
 test('8 incremental prerequisite rules remain informational; no invented product entitlement',()=>{
  assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,39);
  assert.equal(FEATURE_CATALOG.length,48);
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,14);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,16);
  for(const id of NEXT_IDS){
   const f=featureById(id);
   assert.ok(f,id);
