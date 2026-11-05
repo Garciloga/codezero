@@ -1,5 +1,5 @@
 # Nara Copilot — cola de publicación segura (fases 1 a 6)
-**Estado (5 nov 2026):** ocho migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
+**Estado (5 nov 2026):** nueve migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
 
 ## Regla inviolable
 Nara solo crea y modifica borradores. Un **propietario humano autenticado** revisa y aprueba cada revisión final con destino y horario visibles. Cualquier edición de texto, idioma, proveedor, cuenta o fecha incrementa la revisión y revoca la autorización anterior. Ninguna aprobación equivale a publicación.
@@ -17,6 +17,7 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 - `supabase/migrations/20261105110000_nara_receipt_fk_index.sql`: índice de comprobantes tras revisión de rendimiento.
 - `supabase/migrations/20261105113000_nara_owner_receipts.sql`: lectura exclusiva de comprobantes confirmados para el propietario.
 - `supabase/migrations/20261105114500_nara_exact_owner_approval.sql`: la autorización compara huella, versión, estado, proveedor, red, cuenta y fecha contra lo visto por el propietario; revoca ejecución de la RPC anterior.
+- `supabase/migrations/20261105120000_nara_owner_safe_cancel.sql`: permite cancelar exclusivamente trabajos internos jamás reclamados por un ejecutor, con lock y auditoría.
 
 ## Configuración requerida en el SERVIDOR
 - `GARCILOGA_NARA_QUEUE_ENABLED=1` habilita el panel y sus endpoints internos **solo después de validación en QA**. La ausencia o valor distinto de `1` lo mantiene cerrado.
@@ -63,3 +64,6 @@ Se verificaron las operaciones SQL en una transacción revertida, incluyendo rev
 
 ## Protección de revisión exacta
 La API administrativa ya solo invoca `nara_queue_owner_transition_guarded`. Tanto el navegador como el servidor incluyen/verifican los campos que el propietario revisó: huella SHA-256, revisión, estado, proveedor, canal, cuenta y fecha. `nara_queue_owner_transition` permanece sin permiso de ejecución para `service_role`. En QA se rechazaron las aprobaciones con hash, cuenta u horario diferentes; la prueba fue revertida.
+
+## Cancelación estricta de la cola
+Solo el propietario puede cancelar un borrador o trabajo interno aprobado/programado que nunca haya sido reclamado. Si hay un intento, identificador de reserva, lease, comprobante o estado incierto, SQL rechaza la operación. No cambia entradas ya programadas directamente en Buffer/Metricool; eso requeriría un flujo separado y confirmado. Las pruebas SQL con rollback pasaron en QA.
