@@ -13,6 +13,10 @@ test("unconfigured and malformed destinations fail closed",()=>{
  assert.deepEqual(configuredTargets("not json"),[]);
  assert.deepEqual(configuredTargets(JSON.stringify([{...target,accountId:"../unsafe"}])),[]);
  assert.equal(targets.length,1);
+ assert.deepEqual(configuredTargets(JSON.stringify([target,target])),[]);
+ assert.deepEqual(configuredTargets(JSON.stringify([target,{...target,accountId:"other_account"}])),[]);
+ assert.deepEqual(configuredTargets(JSON.stringify([{...target,accountIdentity:"facebook:garciloga"}])),[]);
+
  assert.deepEqual(configuredTargets(JSON.stringify([{...target,accountIdentity:"INVALID SLUG"}])),[]);
  assert.throws(()=>buildDraft({...fields,accountId:"unlisted"},targets,now),/TARGET_NOT_CONFIGURED/);
 });
