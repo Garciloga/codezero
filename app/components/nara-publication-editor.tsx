@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import type { Target } from "../../lib/nara/publication-authoring";
 
 export type EditablePublication = {
@@ -39,7 +39,7 @@ export default function NaraPublicationEditor({
   const scheduledISO=Number.isFinite(date.getTime()) ? date.toISOString() : "";
   const valid=!!target && text.trim().length>0 && text.length<=5000 &&
     !!scheduledISO && Date.parse(scheduledISO)>Date.now()+60_000;
-  const send=async(e:React.FormEvent<HTMLFormElement>)=>{
+  const send=async(e:FormEvent<HTMLFormElement>)=>{
     e.preventDefault();
     if(busy||!target||!valid)return;
     setBusy(true);setError("");setSuccess("");
