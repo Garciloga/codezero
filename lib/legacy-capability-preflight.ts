@@ -8,7 +8,7 @@ import type {CapabilityCheck, CapabilityDecision} from './capability-decision.ts
  * gates, scope, record consent and contract checks still run at destination.
  */
 export type LegacyFlag = 'courseAssignments'|'playbooks'|'growthAdvanced'|
- 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs';
+ 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs'|'enterpriseMessaging';
 export type LegacyRule={
  source:'membership'|'leaders'|'personal'|'personalPrisma';
  flag:LegacyFlag|null;
@@ -28,7 +28,16 @@ export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'skills.team.review':{source:'leaders',flag:'toolLabs',href:'/teams/:organizationId/skills'},
  'people.organization.view':{source:'leaders',flag:null,href:'/teams/:organizationId/organization'},
  'people.team.progress':{source:'leaders',flag:null,href:'/teams/:organizationId/progress'},
- 'people.oneonone.meet':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/one-on-ones'}
+ 'people.oneonone.meet':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/one-on-ones'},
+ // Phase 6 — evidence and documentation remain owner-only in their destination.
+ 'skills.projectproof.personal':{source:'personal',flag:null,href:'/project-proof'},
+ 'skills.projectproof.team':{source:'leaders',flag:null,href:'/teams/:organizationId/project-proof'},
+ 'skills.passport.view':{source:'personal',flag:null,href:'/pasaporte'},
+ 'skills.certificates.view':{source:'personal',flag:null,href:'/certificates'},
+ // Onboarding RPC decides which milestones the actor may confirm for each person.
+ 'people.onboarding.manage':{source:'membership',flag:'toolLabs',href:'/teams/:organizationId/onboarding'},
+ // Existing company_learning_plan RPC must return enterprise for company channels.
+ 'people.messages.open':{source:'membership',flag:'enterpriseMessaging',href:'/teams/:organizationId/messages'}
 };
 export type LegacyPreflightContext={
  /** Trusted via companyContext + active verified profile, not browser JSON. */
