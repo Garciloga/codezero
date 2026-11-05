@@ -106,7 +106,8 @@ export async function scheduleBufferOnce(
     const sentAt=validIso(post.sentAt)?post.sentAt as string:null;
     if(post.status==="sent"&&!sentAt)
       return {outcome:"uncertain",reason:"missing_sent_confirmation"};
-    return {outcome:"accepted",id:post.id,status:post.status,
+    return {outcome:"accepted",id:post.id,
+      status:post.status==="sent"?"sent":"scheduled",
       dueAt:post.dueAt as string,sentAt};
   }catch{
     return {outcome:"uncertain",reason:"network_or_response_uncertain"};
