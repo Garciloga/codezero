@@ -1,0 +1,51 @@
+# Nara publishing queue — QA validation log (2026-11-05)
+
+## Scope
+Environment: Supabase project `garciloga-qa` (`lfbviwinvgcydgcpfezp`), **not production**.
+PR: #591; branch `feat/nara-safe-publishing-queue-20261105`.
+No provider API calls, no cron/worker, no enabled `GARCILOGA_NARA_QUEUE_ENABLED` flag and no posts added to Buffer/Metricool.
+
+## Applied only in QA
+The following migration SQL was applied in sequence:
+1. `20261105090000_nara_publication_queue.sql` (private schema/queue/receipts/audit).
+2. `20261105093000_nara_atomic_dispatch_claim.sql` (atomic claim/fencing).
+3. `20261105094500_nara_dispatch_receipts.sql` (uncertain response and confirmed receipts).
+4. `20261105100000_nara_owner_queue_rpc.sql` (owner list/transitions).
+5. `20261105103000_nara_owner_draft_authoring.sql` (draft create/edit with revision invalidation).
+6. `20261105110000_nara_receipt_fk_index.sql` (receipt FK index, after performance advisor).
+
+All six migration applications returned `success:true`.
+
+## Database read-back
+- 3 private tables, all 3 with RLS enabled.
+- 6 expected functions.
+- `anon` and `authenticated` have no direct SELECT on `nara.publication_jobs`.
+- `authenticated` has neither `USAGE` on `nara` nor direct EXECUTE on owner write RPCs.
+- After the transaction test and `ROLLBACK`: `publication_jobs=0`, `publication_receipts=0`, `publication_audit_events=0`.
+
+## Database integration test (transaction rolled back)
+With the existing active QA owner, executed:
+1. Create text-only draft.
+2. Request approval.
+3. Owner approves.
+4. Owner moves approved item to scheduled.
+5. Edit that scheduled item: revision advances to 2, status changes to pending approval, and approved_by/approved_revision are cleared.
+6. Attempt to create identical content, destination and canonical social-account identity via the other provider: PostgreSQL raises `unique_violation` as expected.
+7. Roll back the entire test. No lingering draft, no publishing.
+
+This validates database behavior, **not** end-to-end UI, API session handling or external provider delivery.
+
+## Security/performance advisor follow-up
+- 3 new INFO notices (`rls_enabled_no_policy`) are intentional for the private, service-only schema; client roles have no grants.
+- Performance adviser initially reported the proof_id foreign key as unindexed; added index and verified the Nara finding disappeared.
+- Other advisor findings in QA belong to existing platform objects; do not claim global security clearance.
+
+## Outstanding release gates
+- GitHub CI, typecheck and test suite not yet confirmed green (logs previously unavailable).
+- API and UI authenticated manual test for owner/nonowner, CSRF, status conflicts.
+- Provider connectors/reconciliation and evidence that programmed != sent != published.
+- Media preview and validation; existing media approvals remain blocked.
+- No production SQL migration or feature-flag activation until the gates are reviewed.
+
+## Provider-neutral dedupe
+Server allowlist entries now require `accountIdentity`, a verified canonical social identity reused across Buffer and Metricool for the same social account. The server hash excludes the provider ID, and the DB unique index uses the canonical identity. **Do not invent a value**; identify the same social account on both providers before mapping.
