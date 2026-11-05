@@ -70,7 +70,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
     <h2>Suscripción empresarial</h2>
     <p>Plan: <strong>{base.toUpperCase()}</strong> · Licencias: <strong>{contract?.seat_limit??0}</strong> · Estado: {usable?'Contrato vigente':'Sin contrato empresarial activo'}.</p>
     <p><Link className="btn secondary" href="/teams/seats">Administrar plan y número de usuarios</Link>{' '}
-      <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos y licencias de mi equipo</Link></p>
+      <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos y licencias de mi equipo</Link>{' '}<Link className="btn secondary" href={'/teams/'+organizationId+'/mi-plan'}>Comparar planes y módulos</Link></p>
    </section>
    {offers.length>0?<CompanyModulesCheckout organizationId={organizationId} offers={offers} current={current}/>:
     <section className="card"><h2>Módulos adicionales</h2>

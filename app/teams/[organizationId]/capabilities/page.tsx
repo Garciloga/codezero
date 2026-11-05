@@ -55,7 +55,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
    {internal?<p role="status">Organización interna Garciloga: las excepciones comerciales no sustituyen los permisos de cada herramienta.</p>:
     !snapshot.verified?<p role="status">No se pudo verificar el catálogo nuevo de derechos. Se conservan todos los contratos y accesos existentes; consulta tus licencias y facturación para confirmar las condiciones.</p>:
     <p role="status">Derechos comprobados con tu sesión y las políticas de acceso de tu empresa. Los productos heredados se mantienen en sus sistemas de licencias actuales.</p>}
-   {ctx.manager&&<p><Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar mi plan y posibles ampliaciones</Link></p>}
+   {ctx.manager&&<p><Link className="btn secondary" href={'/teams/'+org+'/mi-plan'}>Mi plan y mis módulos</Link></p>}
   </section>
   {suites.map(suite=>{
    const items=customerFeatures(suite.id as FeatureSpec['suite']);
