@@ -76,7 +76,9 @@ export default function NaraPublicationsDesk() {
       const response=await fetch("/api/admin/nara-publications",{
         method:"POST", credentials:"same-origin",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({jobId:job.id,action,expectedRevision:job.revision,expectedStatus:job.status})
+        body:JSON.stringify({jobId:job.id,action,expectedRevision:job.revision,expectedStatus:job.status,
+          expectedContentHash:job.content_hash,expectedDueAt:job.due_at,
+          expectedProvider:job.provider,expectedChannel:job.channel,expectedAccountId:job.account_id})
       });
       if(!response.ok)throw Error(response.status===409?"La publicación cambió o la acción fue rechazada. Actualiza la lista.":"No se pudo guardar la acción");
       setNotice("Acción guardada. La programación no implica publicación confirmada.");
