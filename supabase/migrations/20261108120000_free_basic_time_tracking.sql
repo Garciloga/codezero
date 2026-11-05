@@ -124,7 +124,7 @@ end $$;
 
 create or replace function public.free_time_off_create(
  p_actor uuid,p_org uuid,p_category text,p_start date,p_end date,p_note text default null
-) returns uuid language plpgsql set search_path to '' as $
+) returns uuid language plpgsql set search_path to '' as $$
 declare v_request_id uuid;
 begin
  perform 1 from public.free_organizations where id=p_org and active for update;
@@ -142,7 +142,7 @@ begin
  insert into public.free_organization_audit(organization_id,actor_id,action)
   values(p_org,p_actor,'free_time_off_requested');
  return v_request_id;
-end $;
+end $$;
 
 create or replace function public.free_time_off_decide(
  p_actor uuid,p_org uuid,p_request uuid,p_decision text
