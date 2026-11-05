@@ -34,7 +34,7 @@ test('thirty-nine existing route guards registered across Academy, Prisma, Skill
  assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','Enterprise messaging only after contract verified');
  assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','review route still enforces scope');
  assert.equal(decision('academy.campaigns.manage').state,'legacy_prerequisites_verified','campaign prerequisites are mapped');
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,14);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,16);
 });
 
 test('learner has company academy, personal skills and Prisma but not management views',()=>{
