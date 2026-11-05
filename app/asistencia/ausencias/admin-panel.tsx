@@ -149,7 +149,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
   </div>
   <div className={s.preview} style={{marginTop:22}}>
    <h2>Devengo de aniversario · México</h2>
-   <p className={s.muted}>Ejecución manual, exclusivamente para vacaciones LFT de trabajadores con política asignada que cumplen aniversario hoy. No activa cobros, nómina ni tareas automáticas.</p>
+   <p className={s.muted}>Ejecución manual para vacaciones LFT de trabajadores con política asignada. Permite recuperar aniversarios de los últimos 30 días sin duplicar derechos; periodos históricos anteriores requieren revisión. No activa cobros, nómina ni tareas automáticas.</p>
    <div className={s.actions}>
     <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Revisar y devengar</button>
     {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
