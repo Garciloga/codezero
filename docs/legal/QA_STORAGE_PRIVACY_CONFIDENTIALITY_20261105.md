@@ -27,6 +27,15 @@
 - `tests/privacy-confidential-support-20261105.test.mjs`: contratos estáticos de los filtros y rutas.
 - Estas pruebas están integradas en `npm run test:legal-trust`, que corre durante `prebuild`. Las comprobaciones de roles se ejecutan sin usuarios ni datos reales. **No constituyen una prueba E2E autenticada con sesiones de producción**.
 
+## Verificación de aplicación (Preview Vercel)
+- **Deployment:** `dpl_3qLNz7ZDRdVE9xSVvmXqWG7BjhQ6`, URL `https://codezero-njhbao2bn-codezerov1.vercel.app`.
+- **Commit de aplicación sometido a build:** `112a60162cffdcc13e975c2e57f661855faefeb3`.
+- **Estado:** `READY`, compilación de Next.js finalizada y sin errores de build.
+- **`test:legal-trust`: 54 pruebas aprobadas, 0 fallidas**, incluyendo verificaciones de autorización administrativas y de soporte con módulos/roles simulados.
+- **Smoke HTTP de Preview:** `/cookies`, `/terms` y `/privacy` respondieron 200; la visita anónima a `/privacy-requests` terminó en la página de acceso; el endpoint Talent On Demand deshabilitado respondió 404 `NOT_ENABLED`.
+- QA: las tablas sintéticas y el inventario Storage del bucket de candidatos permanecieron en cero registros tras el `ROLLBACK`.
+- **Limitación:** los tests mock de roles no sustituyen sesiones HTTP reales. No se enviaron formularios ARCO con identidades reales ni se probaron descargas/borrados reales de blobs.
+
 ## Advertencias y pendientes
 - Los casos ARCO siguen residiendo en `support_tickets`, no en una tabla segregada con ACL específica. Aunque la UI y las rutas administrativas restringen el acceso, se debe auditar cualquier otro consumidor de datos de soporte que utilice service role antes de afirmar segregación completa.
 - El propietario debe gestionar la verificación de identidad y aplicar la decisión de privacidad por un canal adecuado. **No hay borrado automático, revocación global de datos ni envío de identificaciones por tickets.**
