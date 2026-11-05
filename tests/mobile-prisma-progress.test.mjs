@@ -28,7 +28,7 @@ test('personal dashboards reuse reviewed competency analytics and display zero o
  assert.match(page,/data\.stateCounts\.pending_review/);
  assert.match(page,/data\.stateCounts\.no_evidence/);
  assert.match(page,/data\.riskRecovery\.decisions/);
- assert.match(page,/data\.monthly\.slice\(-6\)/);
+ assert.match(page,/data\?\.monthly\.slice\(-6\)/);
  assert.match(page,/m\.verified/);
  assert.match(page,/No mostraremos cifras aproximadas/);
  assert.match(page,/session\.campaign\(\)/);
