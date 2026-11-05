@@ -21,6 +21,12 @@
 - Los reportes generales de soporte excluyen los casos ARCO, que deben ser tramitados con acceso restringido.
 - `tests/privacy-confidential-support-20261105.test.mjs` añade contratos de regresión que corren con `npm run test:legal-trust`.
 
+## Validaciones de comportamiento incorporadas
+- `tests/privacy-admin-mutation-runtime-20261105.test.mjs`: pruebas de ejecución de las APIs de actualización normales y de la mesa avanzada usando clientes aislados simulados y roles de prueba. Comprueba: admin no propietario bloqueado para casos ARCO, propietario autorizado, admin conservando su operación sobre tickets técnicos, ticket inexistente sin mutación privilegiada.
+- `tests/support-evidence-runtime.test.mjs`: regresiones reales de las rutas de soporte ejecutadas con mocks. Se agregó comprobación de rechazo de imágenes en ARCO antes de journal/Storage y prohibición de leer evidencia antigua de un caso de privacidad para administradores no propietarios.
+- `tests/privacy-confidential-support-20261105.test.mjs`: contratos estáticos de los filtros y rutas.
+- Estas pruebas están integradas en `npm run test:legal-trust`, que corre durante `prebuild`. Las comprobaciones de roles se ejecutan sin usuarios ni datos reales. **No constituyen una prueba E2E autenticada con sesiones de producción**.
+
 ## Advertencias y pendientes
 - Los casos ARCO siguen residiendo en `support_tickets`, no en una tabla segregada con ACL específica. Aunque la UI y las rutas administrativas restringen el acceso, se debe auditar cualquier otro consumidor de datos de soporte que utilice service role antes de afirmar segregación completa.
 - El propietario debe gestionar la verificación de identidad y aplicar la decisión de privacidad por un canal adecuado. **No hay borrado automático, revocación global de datos ni envío de identificaciones por tickets.**
