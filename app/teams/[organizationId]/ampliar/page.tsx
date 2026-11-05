@@ -10,8 +10,9 @@ import CompanyModulesCheckout from './modules-checkout';
 export const dynamic='force-dynamic';
 export const metadata={title:'Ampliar mi plan empresarial · Garciloga',robots:{index:false,follow:false}};
 
-export default async function CompanyUpgrade({params}:{params:Promise<{organizationId:string}>}){
+export default async function CompanyUpgrade({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{checkout?:string}>}){
  const {organizationId}=await params;
+ const {checkout}=await searchParams;
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
  const db=createAdminSupabase();
@@ -36,6 +37,8 @@ export default async function CompanyUpgrade({params}:{params:Promise<{organizat
     <h1 translate="no">{ctx.company.name}</h1>
     <p>Tu organización ya es empresarial. Puedes gestionar tus usuarios y contratar módulos que estén publicados, con precio aprobado y disponibles para tu plan.</p>
    </header>
+   {checkout==='processing'&&<p role="status" className="card">Regresaste de Stripe. Las licencias se activarán únicamente cuando su webhook confirme el pago y los permisos. Consulta tu facturación antes de realizar otro checkout.</p>}
+   {checkout==='cancel'&&<p role="status" className="card">No completaste el pago de módulos. No se activó ningún módulo adicional.</p>}
    <section className="card">
     <h2>Suscripción empresarial</h2>
     <p>Plan: <strong>{base.toUpperCase()}</strong> · Licencias: <strong>{contract?.seat_limit??0}</strong> · Estado: {usable?'Contrato vigente':'Sin contrato empresarial activo'}.</p>
