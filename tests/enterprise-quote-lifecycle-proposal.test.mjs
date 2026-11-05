@@ -74,7 +74,7 @@ test('equal amount with manipulated module set must not be approved',()=>{
 test('rejection requires auditable reason without control characters',()=>{
  const submitted=step(create(),{kind:'submit',customerConsent:true});
  assert.throws(()=>step(submitted,{kind:'reject',reason:'corto'},owner,start+200),/REJECTION_REASON_REQUIRED/);
- assert.throws(()=>step(submitted,{kind:'reject',reason:'Motivo\\nincorrecto'},owner,start+200),/REJECTION_REASON_REQUIRED/);
+ assert.throws(()=>step(submitted,{kind:'reject',reason:'Motivo'+String.fromCharCode(10)+'incorrecto'},owner,start+200),/REJECTION_REASON_REQUIRED/);
  const rejected=step(submitted,{kind:'reject',reason:'Presupuesto pendiente de autorización'},owner,start+200);
  assert.equal(rejected.decisionReason,'Presupuesto pendiente de autorización');
  assert.equal(rejected.quote.grantsEntitlements,false);
