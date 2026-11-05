@@ -13,6 +13,15 @@
 - Se requiere diseñar en QA una restricción por columna o una migración segregando notas heredadas, con inventario de los consumidores de la tabla, revisión legal de conservación y verificación de que calendarios/reportes sigan funcionando. **No aplicar REVOKE/DROP o borrados directamente a producción sin esa conciliación.**
 - No se cargan justificantes médicos ni diagnósticos en Coverage/Free Time Off. El canal privado de RR. HH. requiere controles independientes aún pendientes.
 
+### Endurecimiento adicional en QA — 2026-11-05
+- Se aplicó a `garciloga-qa` la migración versionada `20261105091139_business_ops_absences_note_least_privilege_20261105`.
+- La tabla conserva RLS por organización/usuario. Para `authenticated` se retiraron los permisos de columna `note` en `SELECT`, `INSERT` y `UPDATE`, manteniendo permisos explícitos para las columnas operativas, así como el derecho de eliminación ya existente bajo RLS.
+- Resultado QA comprobado por `has_column_privilege`: `read_notes=false`, `insert_notes=false`, `update_notes=false`; `read_user=true`, `insert_dates=true`, `delete_allowed=true`.
+- El contexto administrativo conserva la capacidad de gestionar legalmente notas heredadas. No se ha borrado ningún historial.
+- Se actualizó `scripts/business-ops-db-check.mjs` para que el ensayo de cobertura use solo las columnas permitidas.
+- **No se ha aplicado esta migración a producción.** La aplicación publicada todavía puede solicitar `note`. La secuencia correcta es fusionar y desplegar la nueva versión de la aplicación tras sus revisiones, comprobar Coverage/Time Off y después restringir `business_ops_absences.note` en producción. Ejecutar la migración antes de corregir consumidores podría romper el módulo.
+- Quedan pendientes pruebas de usuarios reales/fixtures en QA y revisión de conservación y acceso histórico de RR. HH.
+
 ## Principios de diseño
 1. **Aislamiento de organizaciones**: jamás resolver el acceso a un CV por un UUID aislado. La clave de autorización efectiva incluye organización, identidad autenticada, candidato y recurso.
 2. **Mínima exposición**: una pantalla pública no puede contener expedientes, detalles de incapacidad, diagnósticos, teléfonos o CV. No enviar información personal en logs o telemetría.
