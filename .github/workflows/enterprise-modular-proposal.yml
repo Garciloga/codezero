@@ -1,0 +1,41 @@
+name: Enterprise modular proposal validation
+on:
+  pull_request:
+    paths:
+      - 'lib/enterprise-*.ts'
+      - 'app/teams/**/cotizador-modular/**'
+      - 'app/teams/**/mi-plan/page.tsx'
+      - 'tests/enterprise-*.test.mjs'
+      - '.github/workflows/enterprise-modular-proposal.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proposal-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate proposal modules, prices, tenant policies and portal
+        run: |
+          node --experimental-strip-types --test \
+            tests/enterprise-modular-pricing-proposal.test.mjs \
+            tests/enterprise-feature-mapping-proposal.test.mjs \
+            tests/enterprise-seat-policy-proposal.test.mjs \
+            tests/enterprise-stripe-test-proposal.test.mjs \
+            tests/enterprise-modular-portal-static.test.mjs
+  proposal-types:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Check TypeScript
+        run: npm run typecheck
