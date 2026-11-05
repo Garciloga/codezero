@@ -6,7 +6,7 @@ export async function GET(req:Request) {
  const a=await ttActor(req,org,{mutating:false,need:"manager",rate:["leave-team",100]});
  if ("error" in a) return a.error;
  const {data,error}=await a.admin.from("leave_requests")
-  .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,employee_reason,created_at")
+  .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,created_at")
   .eq("tenant_id",a.org).eq("status","PENDING_APPROVAL")
   .order("created_at",{ascending:true}).limit(200);
  if (error) return json({error:"LEAVE_READ_FAILED"},503);
