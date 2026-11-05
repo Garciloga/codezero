@@ -3,6 +3,7 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {boundedForm} from '../../../../lib/bounded-form';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
+import {enterpriseModularPreviewEnabled} from '../../../../lib/enterprise-modular-preview-server';
 import {
   ENTERPRISE_MODULES,ENTERPRISE_BUNDLES,ENTERPRISE_BASE_PLANS,
   quoteEnterpriseProposal,
@@ -21,6 +22,7 @@ const fail=(code:string,status:number)=>Response.json({error:code},{status,heade
  * No Stripe keys, service-role reads, inserts, RPC writes or user entitlements.
  */
 export async function POST(req:Request){
+ if(!enterpriseModularPreviewEnabled())return fail('PREVIEW_NOT_AVAILABLE',404);
  if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))return fail('UNTRUSTED_ORIGIN',403);
  let form:FormData;
  try{form=await boundedForm(req,4096);}catch{return fail('INVALID_REQUEST',400);}
