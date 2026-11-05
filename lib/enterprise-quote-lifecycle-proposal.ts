@@ -100,7 +100,7 @@ export function transitionQuote(args:{
    return next;
   case 'approve':
    requireActor(actor,current.organizationId,'platform_owner');
-   if(current.state!=='submitted'||!current.customerConsentAtEpochMs||!current.customerConsentBy)
+   if(current.state!=='submitted'||current.customerConsentAtEpochMs===null||!current.customerConsentBy)
      throw Error('UNSUBMITTED_OR_UNCONSENTED_QUOTE');
    next.state='owner_approved';next.ownerApprovedAtEpochMs=now;next.ownerApprovedBy=actor.userId;
    return next;
