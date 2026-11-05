@@ -15,6 +15,9 @@ type Idea = {
   reason:string;
   textOnlyEligible:boolean;
   requiresExternalReconciliation:true;
+  staticImage:{statement:string;question:string;path:string};
+  imageReady:boolean;
+  videoReady:false;
 };
 type Plan = {
   generatedAt:string;
@@ -101,8 +104,22 @@ export default function NaraEditorialIdeas() {
           <h3>{titles[idea.topic]}</h3>
           <p className="muted">{idea.channel.toUpperCase()} · {idea.locale.toUpperCase()} · {idea.provider}</p>
           <p className="muted">{idea.textOnlyEligible
-            ?"Idea de texto orgánico."
-            :"Idea de guion: requiere imagen o video real antes de publicar."}</p>
+            ?"Idea de texto orgánico con imagen opcional de la marca."
+            :"Guion editorial con imagen estática de la marca; no es un video ni una publicación enviada."}</p>
+          {idea.imageReady&&<div style={{marginBottom:12}}>
+            <a href={idea.staticImage.statement} target="_blank" rel="noopener noreferrer"
+              title="Abrir imagen original de Garciloga">
+              <img src={idea.staticImage.statement} alt={`Imagen de Garciloga: ${titles[idea.topic]} (${idea.locale})`}
+                loading="lazy" style={{width:"100%",height:"auto",borderRadius:16,display:"block"}}
+              />
+            </a>
+            <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:10}}>
+              <a href={idea.staticImage.statement} target="_blank" rel="noopener noreferrer">Imagen principal</a>
+              <a href={idea.staticImage.question} target="_blank" rel="noopener noreferrer">Variante pregunta</a>
+              <a href={idea.staticImage.path} target="_blank" rel="noopener noreferrer">Variante caminos</a>
+            </div>
+            <p className="muted">Imagen generada gratuitamente por Garciloga. Para publicarla, el proveedor debe aceptar un archivo o URL multimedia válida.</p>
+          </div>}
           <div style={{whiteSpace:"pre-wrap",padding:12,borderRadius:12,
             background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
             {idea.text}
