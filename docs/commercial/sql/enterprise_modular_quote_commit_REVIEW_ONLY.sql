@@ -98,7 +98,7 @@ begin
      select r.snapshot,r.actor_id,r.event_kind
        into v_existing,v_existing_actor,v_existing_action
        from public.enterprise_modular_quote_revisions r
-       where r.quote_id=p_quote and r.request_key=p_request_key;
+       where r.quote_id=p_quote and r.organization_id=p_org and r.request_key=p_request_key;
      if found and v_existing_actor=p_actor and v_existing_action='create'
          and v_existing->'request'=p_snapshot->'request'
      then return v_existing;end if;
@@ -113,7 +113,7 @@ begin
    select r.snapshot,r.actor_id,r.event_kind
      into v_existing,v_existing_actor,v_existing_action
      from public.enterprise_modular_quote_revisions r
-     where r.quote_id=p_quote and r.request_key=p_request_key;
+     where r.quote_id=p_quote and r.organization_id=p_org and r.request_key=p_request_key;
    if found then
      if v_existing_actor=p_actor and v_existing_action=p_action
        and (p_action<>'revise' or v_existing->'request'=p_snapshot->'request')
