@@ -16,7 +16,7 @@ import { replay } from "./state-machine.ts";
 import { isValidTimeZone, localParts } from "./time.ts";
 import type { AttendancePolicy, CalcResult, Geofence, PolicyPatch, RawPunch, ScheduledShift, SessionState, WeekToDate } from "./types.ts";
 
-export const ENGINE_VERSION = "tt-engine-2026-11-08";
+export const ENGINE_VERSION = "tt-engine-2026-11-05-leave-reconcile";
 type Admin = ReturnType<typeof createAdminSupabase>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
