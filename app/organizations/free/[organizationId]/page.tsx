@@ -46,7 +46,13 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
   </header>
   {result&&<p role="status" className="card">{messages[result]??messages.FAILED}</p>}
   {query.upgrade==='processing'&&<p role="status" className="card">Stripe recibió tu solicitud. La organización seguirá gratuita hasta que se confirme el pago y la migración. Actualiza esta página para verificar su estado; no vuelvas a contratar mientras se procesa.</p>}
-  {query.upgrade==='cancelled'&&<p role="status" className="card">Regresaste sin completar el pago. La organización se mantiene gratuita; si había una sesión abierta, su reserva vence al expirar el checkout.</p>}
+  {query.upgrade==='cancelled'&&<section className="card">
+   <p role="status">Regresaste sin completar el pago. La organización se mantiene gratuita.</p>
+   {isOwner&&<form action="/api/organizations/free/upgrade/cancel" method="post">
+    <input type="hidden" name="organization_id" value={organization.id}/>
+    <button className="btn secondary" type="submit">Cancelar checkout y liberar la reserva</button>
+   </form>}
+  </section>}
   {isOwner&&<section className="card"><h2>Da el siguiente paso con tu empresa</h2>
    <p>Conserva a tu equipo y activa el plan empresarial al confirmarse el pago. Selecciona Starter o Pro, y después contrata los módulos disponibles que necesites.</p>
    <Link className="btn" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>
