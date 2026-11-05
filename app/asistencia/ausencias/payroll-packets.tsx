@@ -5,6 +5,10 @@ import s from "./leave.module.css";
 type Period={id:string;starts_on:string;ends_on:string;status:string;branch_id:string|null};
 type Draft={id:string;shiftId:string;evidenceHash:string;approvedLeaveMinutes:number;
  presenceMinutes:number;handoffStatus:string};
+type ManifestItem={draftId:string;employeeId:string;shiftId:string;reconciliationId:string;
+ sourceHash:string;scheduledMinutes:number;presenceMinutes:number;approvedLeaveMinutes:number};
+type PacketDetail={id:string;period_id:string;manifest_sha256:string;packet_sequence:number;
+ manifest:{items:ManifestItem[];schemaVersion:string;disclaimer:string}};
 type Packet={id:string;periodId:string;packetSequence:number;manifestSha256:string;
  preparedByActorId:string;itemCount:number;createdAt:string;
  documentReview:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGE_FOR_PAYROLL_REVIEW"|"RETURN_FOR_REWORK";
@@ -23,6 +27,7 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
  const [drafts,setDrafts]=useState<Draft[]>([]);
  const [packets,setPackets]=useState<Packet[]>([]);
  const [actorId,setActorId]=useState("");
+ const [inspected,setInspected]=useState<PacketDetail|null>(null);
  const [periodId,setPeriodId]=useState("");
  const [chosen,setChosen]=useState<string[]>([]);
  const [busy,setBusy]=useState(false);
@@ -39,6 +44,15 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
   setPeriodId(old=>periodResult.periods.some(p=>p.id===old)?old:periodResult.periods[0]?.id??"");
  },[organizationId]);
  useEffect(()=>{void reload().catch(err=>setNotice((err as Error).message));},[reload]);
+ const inspect=async(id:string)=>{
+  if(inspected?.id===id){setInspected(null);return;}
+  setBusy(true);setNotice("");
+  try{
+   const qs="?organizationId="+encodeURIComponent(organizationId);
+   const r=await call<{packet:PacketDetail}>("/api/v1/leave/payroll/packets/"+id+qs);
+   setInspected(r.packet);
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ };
  const prepared=async()=>{
   if(!periodId||!chosen.length)return;
   setBusy(true);setNotice("");
@@ -49,7 +63,7 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
     });
    setNotice("Paquete "+r.packet.packetId.slice(0,8)+
     " creado con SHA-256. Debe revisarlo otra persona administradora. No autoriza pagos.");
-   setChosen([]);await reload();
+   setChosen([]);setInspected(null);await reload();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  };
  const review=async(id:string,decision:"ACKNOWLEDGE_FOR_PAYROLL_REVIEW"|"RETURN_FOR_REWORK")=>{
@@ -66,7 +80,7 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
    setNotice(decision==="RETURN_FOR_REWORK"
      ?"Paquete devuelto. Se conserva su historial y es posible preparar otra versión."
      :"Segunda revisión documental registrada. No se autorizaron ni enviaron pagos.");
-   await reload();
+   setInspected(null);await reload();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  };
  const ready=drafts.filter(x=>x.handoffStatus==="READY_FOR_MANUAL_MAPPING");
@@ -111,7 +125,11 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
      </div>
      <div className={s.actions}>
       <span className={s.tag}>{p.handoffState}</span>
+      <button type="button" disabled={busy} onClick={()=>void inspect(p.id)}>
+       {inspected?.id===p.id?"Ocultar detalle":"Ver comprobantes"}
+      </button>
       {p.documentReview==="PENDING_INDEPENDENT_REVIEW"&&p.preparedByActorId!==actorId&&
+       inspected?.id===p.id&&
        <>
         {p.handoffState!=="STALE"&&<button type="button" disabled={busy}
          onClick={()=>void review(p.id,"ACKNOWLEDGE_FOR_PAYROLL_REVIEW")}>
@@ -120,6 +138,18 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
          onClick={()=>void review(p.id,"RETURN_FOR_REWORK")}>Devolver</button>
        </>}
      </div>
+     {inspected?.id===p.id&&<div className={s.requestList}>
+      <p className={s.muted}>Manifiesto {inspected.manifest.schemaVersion}.
+       Esta información describe evidencia documental, no horas pagables.</p>
+      {inspected.manifest.items.map(item=><div key={item.draftId} className={s.request}>
+       <div>
+        <strong>Empleado {item.employeeId.slice(0,8)} · Turno {item.shiftId.slice(0,8)}</strong>
+        <p>Turno programado: {item.scheduledMinutes} min · Presencia: {item.presenceMinutes} min ·
+         Ausencia aprobada: {item.approvedLeaveMinutes} min</p>
+        <p>Comprobante: {item.reconciliationId.slice(0,8)} · Origen: {item.sourceHash}</p>
+       </div>
+      </div>)}
+     </div>}
     </article>)
    }
   </div>
