@@ -102,8 +102,10 @@ begin
        into v_existing,v_existing_actor,v_existing_action
        from public.enterprise_modular_quote_revisions r
        where r.quote_id=p_quote and r.organization_id=p_org and r.request_key=p_request_key;
-     if found and v_existing_actor=p_actor and v_existing_action='create'
+     if found and p_expected_revision=0 and v_existing_actor=p_actor
+         and v_existing_action='create'
          and v_existing->'request'=p_snapshot->'request'
+         and v_existing->'quote'=p_snapshot->'quote'
      then return v_existing;end if;
      raise exception 'QUOTE_ALREADY_EXISTS';
    end if;
@@ -119,7 +121,11 @@ begin
      where r.quote_id=p_quote and r.organization_id=p_org and r.request_key=p_request_key;
    if found then
      if v_existing_actor=p_actor and v_existing_action=p_action
-       and (p_action<>'revise' or v_existing->'request'=p_snapshot->'request')
+       and p_expected_revision=(v_existing->>'revision')::integer-1
+       and v_existing->'request'=p_snapshot->'request'
+       and v_existing->'quote'=p_snapshot->'quote'
+       and (p_action<>'reject' or
+            v_existing->>'decisionReason' is not distinct from p_snapshot->>'decisionReason')
      then return v_existing;end if;
      raise exception 'QUOTE_IDEMPOTENCY_CONFLICT';
    end if;
