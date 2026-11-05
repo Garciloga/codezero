@@ -118,7 +118,7 @@ begin
  insert into public.free_time_command_results(organization_id,user_id,request_id,action,result)
   values(p_org,p_actor,p_request,p_action,result);
  insert into public.free_organization_audit(organization_id,actor_id,action)
-  values(p_org,p_actor,'free_'+p_action);
+  values(p_org,p_actor,'free_'||p_action);
  return result;
 end $$;
 
@@ -155,7 +155,7 @@ begin
   where id=p_request and organization_id=p_org and status='pending';
  if not found then raise exception 'REQUEST_UNAVAILABLE';end if;
  insert into public.free_organization_audit(organization_id,actor_id,action)
-  values(p_org,p_actor,'free_time_off_'+p_decision);
+  values(p_org,p_actor,'free_time_off_'||p_decision);
 end $$;
 
 revoke all on function public.free_time_clock(uuid,uuid,text,uuid,text),
