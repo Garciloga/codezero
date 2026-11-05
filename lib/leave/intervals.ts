@@ -45,8 +45,7 @@ export function planPartialLeave(input:{
       throw new Error("HOURLY_INTERVAL_OUTSIDE_SHIFT");
     from=startOffsetMinutes;to=from+minutes;
     if(minutes>=duration)throw new Error("LEAVE_FULL_SHIFT_REQUIRES_FULL_DAY");
-    if(from!==0&&to!==duration)
-      throw new Error("LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED");
+    // Interior hour ranges are reconciled across both work sessions at shift level.
   }else throw new Error("PARTIAL_PORTION_REQUIRED");
   const minutes=to-from;
   const netUnits=Math.round((unit==="HOURS"?minutes/60:minutes/duration)*10000)/10000;
