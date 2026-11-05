@@ -37,7 +37,7 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  feature('academy.practice.start','academy','practice','Prácticas','Realizar actividades y ejercicios disponibles.','/practicar','personal','existing_plan'),
  feature('academy.workshops.join','academy','workshops','Talleres guiados','Acceder a los talleres habilitados.','/workshops','personal','existing_plan'),
  feature('academy.corporate.open','academy','corporate_academy','Academia empresarial','Explorar la academia autorizada de la empresa.','/teams/:organizationId/academy','organization','company_contract'),
- feature('academy.assignments.manage','academy','assignments','Asignaciones de aprendizaje','Asignar aprendizaje al equipo dentro del alcance autorizado.','/teams/:organizationId/assign','team','company_contract',['academy.corporate.open']),
+ feature('academy.assignments.manage','academy','assignments','Asignaciones de aprendizaje','Asignar aprendizaje al equipo dentro del alcance autorizado.','/teams/:organizationId/courses','team','company_contract',['academy.corporate.open']),
  feature('academy.campaigns.manage','academy','training_campaigns','Campañas de formación','Agrupar y programar acciones formativas habilitadas.','/teams/:organizationId/training-campaigns','team','company_contract',['academy.assignments.manage']),
  feature('academy.resources.open','academy','playbooks','Recursos y playbooks','Consultar los recursos empresariales habilitados.','/teams/:organizationId/playbooks','organization','company_contract'),
  // Prisma
