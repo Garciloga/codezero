@@ -19,7 +19,8 @@ export async function POST(req:Request) {
   const supabase=await createServerSupabase();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) return NextResponse.redirect(new URL('/login',req.url),303);
-  try {await requireAdmin(user.id);} catch {
+  let operatorRole:string;
+  try {operatorRole=(await requireAdmin(user.id)).role;} catch {
     return NextResponse.json({error:'FORBIDDEN'},{status:403});
   }
   const rate=await consumeRateLimit('support-operator:'+user.id,60,3600);
@@ -33,6 +34,12 @@ export async function POST(req:Request) {
   if(!Number.isSafeInteger(id)||id<=0||!actions.has(action)) {
     return NextResponse.json({error:'INVALID_ACTION'},{status:400});
   }
+
+  const {data:target,error:scopeError}=await createAdminSupabase().from("support_tickets")
+    .select("id,category").eq("id",id).maybeSingle();
+  if(scopeError)return NextResponse.json({error:'UNAVAILABLE'},{status:503});
+  if(!target||(target.category==="privacidad"&&operatorRole!=="owner"))
+    return NextResponse.json({error:'TICKET_NOT_FOUND'},{status:404});
 
   // Each action receives only whitelisted fields; no client-controlled actor or tenant.
   const payload:Record<string,string|null>={};
