@@ -122,6 +122,10 @@ export async function reviewOwnerDetail(quoteId:string):Promise<ReviewDetail|nul
   const proposed=quoteEnterpriseProposal(revision.request_snapshot as EnterpriseQuoteRequest);
   const stored=revision.quote_snapshot as typeof proposed;
   amountVerified=stored.proposalVersion===proposed.proposalVersion &&
+    stored.status===proposed.status &&
+    stored.currency===proposed.currency &&
+    stored.billingInterval===proposed.billingInterval &&
+    stored.excludesTax===true &&
     stored.annualPrepayCents===proposed.annualPrepayCents &&
     stored.monthlyEquivalentCents===proposed.monthlyEquivalentCents &&
     stored.monthlyPerSeatCents===proposed.monthlyPerSeatCents &&
