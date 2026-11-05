@@ -64,6 +64,8 @@ test('owner UI requires explicit check and never exposes live purchase actions',
  assert.match(service,/reviewOwnerDecisionReplay/);
  assert.match(service,/\.eq\('request_key',args\.requestKey\)/);
  assert.match(service,/data\.actor_id!==ownerId/);
+ assert.match(service,/data\.decision_reason!==args\.reason\?\.trim\(\)/);
+ assert.match(api,/reason:decision==='reject'/);
  assert.match(client,/credentials:'same-origin'/);
  assert.match(client,/router\.refresh\(\)/);
  assert.match(client,/Confirmo que revisé la cotización/);
