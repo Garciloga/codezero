@@ -3,7 +3,7 @@ import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypt
 import {inspectMetaEnvironment,metaAuthorizationUrl} from './meta-connection.mjs';
 
 type MetaConfig={
-  appId:string;apiVersion:string;redirectUri:string;appSecret:string;
+  appId:string;apiVersion:string;redirectUri:string;configId:string;appSecret:string;
   key:Buffer;
 };
 export const META_OAUTH_TTL_MS=10*60*1000;
@@ -14,7 +14,7 @@ export function requireMetaConfig(requestUrl:string):MetaConfig|null{
   // Never mix a preview host's auth code with a production redirect.
   if(new URL(requestUrl).origin!==new URL(checked.redirectUri).origin)return null;
   return {
-    appId:checked.appId,apiVersion:checked.apiVersion,redirectUri:checked.redirectUri,
+    appId:checked.appId,apiVersion:checked.apiVersion,redirectUri:checked.redirectUri,configId:checked.configId,
     appSecret:process.env.NARA_META_APP_SECRET!,
     key:Buffer.from(process.env.NARA_META_TOKEN_KEY!,'base64'),
   };
@@ -30,7 +30,7 @@ export function metaStateHash(value:string){
 export function prepareMetaUrl(config:MetaConfig,state:string){
   return metaAuthorizationUrl({
     appId:config.appId,apiVersion:config.apiVersion,
-    redirectUri:config.redirectUri,state,
+    redirectUri:config.redirectUri,state,configId:config.configId,
   });
 }
 export function sealMetaToken(token:string,actorId:string,config:MetaConfig){
