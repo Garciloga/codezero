@@ -1,10 +1,12 @@
+// Payroll is intentionally outside Garciloga's current product offering.
+function leavePayrollDisabled(){ return true; }
 import {ttActor,isUuid,json} from "../../../../../../../../lib/time-tracking/server";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** Read-only owner document attestation. Never transmits to any provider. */
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
  // Payroll is not a Garciloga offering at this time.
- return json({error:"MODULE_NOT_OFFERED"},404);
+ if(leavePayrollDisabled()) return json({error:"MODULE_NOT_OFFERED"},404);
 
  const {id}=await params;
  const u=new URL(req.url);
