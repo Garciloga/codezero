@@ -12,6 +12,8 @@ DECLARE
  v_session text:='cs_test_QAAnnual'||replace(gen_random_uuid()::text,'-','');
  v_subscription text:='sub_QAAnnual'||replace(gen_random_uuid()::text,'-','');
  v_invoice text:='in_QAAnnual'||replace(gen_random_uuid()::text,'-','');
+ v_event_tax text:='evt_QAAnnualTax'||replace(gen_random_uuid()::text,'-','');
+ v_invoice_tax text:='in_QAAnnualTax'||replace(gen_random_uuid()::text,'-','');
 BEGIN
  SELECT m.organization_id,m.user_id INTO v_org,v_manager
  FROM public.organization_memberships m
@@ -137,14 +139,21 @@ BEGIN
   THEN RAISE;END IF;
  END;
  INSERT INTO qa_owner_approval_assertions VALUES('unsigned or unrelated invoice cannot create paid term',true);
+ INSERT INTO public.enterprise_modular_test_payment_receipts(
+  stripe_event_id,stripe_event_type,evidence_kind,organization_id,quote_id,quote_revision,
+  checkout_session_id,stripe_price_id,seat_count,expected_total_cents,
+  stripe_subscription_id,stripe_invoice_id,currency,stripe_livemode,stripe_event_created
+ ) VALUES(v_event_tax,'invoice.paid','renewal_paid_test',v_org,v_quote,3,
+  v_session,'price_1UYP5q2M1CexOW4y7WYeZwP3',5,480000,
+  v_subscription,v_invoice_tax,'mxn',false,now());
  BEGIN
   INSERT INTO public.enterprise_modular_test_paid_terms(
    stripe_event_id,organization_id,quote_id,quote_revision,
    checkout_session_id,stripe_subscription_id,stripe_invoice_id,evidence_kind,
    stripe_price_id,seat_count,annual_pretax_cents,
    verified_tax_cents,verified_total_cents,paid_through,stripe_livemode
-  ) VALUES('evt_QAForged2'||replace(gen_random_uuid()::text,'-',''),v_org,v_quote,3,
-   v_session,v_subscription,'in_QAForged2'||replace(gen_random_uuid()::text,'-',''),'paid_test',
+  ) VALUES(v_event_tax,v_org,v_quote,3,
+   v_session,v_subscription,v_invoice_tax,'renewal_paid_test',
    'price_1UYP5q2M1CexOW4y7WYeZwP3',5,480000,
    2500,480000,now()+interval '1 year',false);
   RAISE EXCEPTION 'TAMPERED_TAX_TOTAL_ACCEPTED';
