@@ -16,9 +16,10 @@
 - No se modifican las claves Stripe ni se crean cobros de prueba en Live.
 
 ## Controles
+- Los Checkout concurrentes utilizan una reserva de orden y una clave idempotente, evitando cobros duplicados al repetir el formulario.
 - La función RPC crea el registro pagado solo tras el ciclo de pago verificado de Stripe y revalida capacidad bajo bloqueo SQL.
 - Datos Gratis no se fusionan con datos de otra empresa; la identidad del propietario se verifica en el servidor.
-- Invitaciones nuevas y aceptaciones en Free se bloquean temporalmente hasta 31 minutos durante Checkout para evitar sobreocupación. En cancelaciones, el bloqueo vence con la sesión más 60 segundos.
+- Invitaciones nuevas y aceptaciones en Free se bloquean temporalmente hasta 41 minutos durante Checkout para evitar sobreocupación. En cancelaciones, el bloqueo vence con la sesión más 60 segundos.
 - Las notificaciones repetidas no duplican el tenant.
 - Una cancelación de un plan pagado no borra datos; su contrato expira y los permisos premium dejan de concederse. La reducción automática a cinco empleados y la elección de qué empleados mantener requieren un flujo posterior.
 
