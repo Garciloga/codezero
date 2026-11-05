@@ -9,9 +9,9 @@ const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,
  prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true,
- workspace:true,roleTraining:true,workshops:true,performanceReviews:true};
+ workspace:true,roleTraining:true,workshops:true,performanceReviews:true,opportunities:true};
 const actor={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,mentoringStorageReady:true,
  verifiedModules:{performance_reviews:true},flags};
 const result=(id,context=actor)=>evaluateLegacyPrerequisites(featureById(id),context);
 const NEXT_IDS=[
@@ -21,9 +21,9 @@ const NEXT_IDS=[
 ];
 
 test('8 incremental prerequisite rules remain informational; no invented product entitlement',()=>{
- assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,32);
+ assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,39);
  assert.equal(FEATURE_CATALOG.length,48);
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,12);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,14);
  for(const id of NEXT_IDS){
   const f=featureById(id);
   assert.ok(f,id);

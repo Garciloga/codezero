@@ -9,7 +9,7 @@ import type {CapabilityCheck, CapabilityDecision} from './capability-decision.ts
  */
 export type LegacyFlag = 'courseAssignments'|'playbooks'|'growthAdvanced'|
  'prisma'|'prismaExperience'|'prismaConversation'|'prismaAcademy'|
- 'toolLabs'|'workspace'|'roleTraining'|'workshops'|'performanceReviews';
+ 'toolLabs'|'workspace'|'roleTraining'|'workshops'|'performanceReviews'|'opportunities';
 export type LegacyRule={
  source:'membership'|'leaders'|'admins'|'personal'|'personalPrisma';
  flag:LegacyFlag|null;
@@ -17,6 +17,11 @@ export type LegacyRule={
  audience?:'employee';
  contract?:'enterprise';
  moduleEntitlement?:'performance_reviews';
+ requiresConfirmedEmail?:boolean;
+ requiresMentoringStorage?:boolean;
+ requiredFlags?:readonly LegacyFlag[];
+ /** This route may show a separate purchase screen. This is not a license. */
+ commercialEntry?:'personal_opportunities';
 };
 export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'academy.courses.browse':{source:'personal',flag:null,href:'/courses'},
@@ -34,12 +39,19 @@ export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'skills.profile.view':{source:'personal',flag:null,href:'/competencies'},
  'skills.projectproof.personal':{source:'personal',flag:null,href:'/project-proof'},
  'skills.projectproof.team':{source:'leaders',flag:null,href:'/teams/:organizationId/project-proof'},
+ 'skills.passport.view':{source:'personal',flag:null,href:'/pasaporte'},
  'skills.certificates.view':{source:'personal',flag:'workspace',href:'/certificates'},
  'skills.credentials.internal':{source:'membership',flag:'workspace',href:'/teams/:organizationId/credentials'},
  'skills.evidence.team':{source:'leaders',flag:null,href:'/teams/:organizationId/evidence'},
  // Skills team view additionally authorizes organization_activity_progress
  // in the destination RPC; we verify only its documented prerequisites here.
  'skills.team.review':{source:'leaders',flag:'toolLabs',href:'/teams/:organizationId/skills'},
+ 'growth.plan90.view':{source:'personal',flag:'roleTraining',href:'/plan-90'},
+ 'growth.plan90.team':{source:'leaders',flag:'roleTraining',href:'/teams/:organizationId/growth-plan'},
+ 'growth.mobility.view':{source:'personal',flag:'roleTraining',href:'/growth/mobility'},
+ 'growth.mentoring.personal':{source:'personal',flag:'workspace',href:'/mentoring',requiresConfirmedEmail:true,requiresMentoringStorage:true},
+ 'growth.mentoring.team':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/mentor-match'},
+ 'growth.opportunities.view':{source:'personal',flag:'opportunities',requiredFlags:['workspace'],href:'/oportunidades',commercialEntry:'personal_opportunities'},
  'people.organization.view':{source:'leaders',flag:null,href:'/teams/:organizationId/organization'},
  'people.team.progress':{source:'leaders',flag:null,href:'/teams/:organizationId/progress'},
  'people.onboarding.personal':{source:'membership',flag:'toolLabs',href:'/teams/:organizationId/my-onboarding',audience:'employee'},
@@ -65,6 +77,10 @@ export type LegacyPreflightContext={
  employeeAudience:boolean|null;
  /** Exact active Enterprise contract evaluated with existing server-only RPC. */
  enterpriseContract:boolean|null;
+ /** Only from the session user, never user_metadata. */
+ emailConfirmed:boolean|null;
+ /** The existing personal mentoring reader requires these three tables. */
+ mentoringStorageReady:boolean|null;
  /** Existing auth-bound has_module_access for performance_reviews only. */
  verifiedModules:Readonly<Record<'performance_reviews',boolean|null>>;
  flags:Readonly<Record<LegacyFlag,boolean|null>>;
@@ -97,8 +113,15 @@ export function evaluateLegacyPrerequisites(
   return {...base,state:ctx.employeeAudience===false?'audience_required':'verification_unavailable'};
  if(rule.contract==='enterprise'&&ctx.enterpriseContract!==true)
   return {...base,state:ctx.enterpriseContract===false?'contract_required':'verification_unavailable'};
- if(rule.flag!==null&&ctx.flags[rule.flag]!==true)
-  return {...base,state:ctx.flags[rule.flag]===false?'feature_disabled':'verification_unavailable'};
+ if(rule.requiresConfirmedEmail&&ctx.emailConfirmed!==true)
+  return {...base,state:ctx.emailConfirmed===false?'email_confirmation_required':'verification_unavailable'};
+ if(rule.requiresMentoringStorage&&ctx.mentoringStorageReady!==true)
+  return {...base,state:'verification_unavailable'};
+ const requiredFlags=[...(rule.flag===null?[]:[rule.flag]),...(rule.requiredFlags??[])];
+ for(const key of requiredFlags){
+  if(ctx.flags[key]!==true)
+   return {...base,state:ctx.flags[key]===false?'feature_disabled':'verification_unavailable'};
+ }
  if(rule.moduleEntitlement&&ctx.verifiedModules[rule.moduleEntitlement]!==true)
   return {...base,state:ctx.verifiedModules[rule.moduleEntitlement]===false?'entitlement_required':'verification_unavailable'};
  if(rule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)
@@ -110,6 +133,9 @@ export function evaluateLegacyPrerequisites(
   const depRule=LEGACY_CAPABILITY_RULES[id];
   if(!dep||!depRule||dep.stage==='planned')return false;
   if(depRule.flag&&ctx.flags[depRule.flag]!==true)return false;
+  if(depRule.requiredFlags?.some(key=>ctx.flags[key]!==true))return false;
+  if(depRule.requiresConfirmedEmail&&ctx.emailConfirmed!==true)return false;
+  if(depRule.requiresMentoringStorage&&ctx.mentoringStorageReady!==true)return false;
   if(depRule.audience==='employee'&&ctx.employeeAudience!==true)return false;
   if(depRule.contract==='enterprise'&&ctx.enterpriseContract!==true)return false;
   if(depRule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)return false;
@@ -118,7 +144,9 @@ export function evaluateLegacyPrerequisites(
   if(depRule.moduleEntitlement&&ctx.verifiedModules[depRule.moduleEntitlement]!==true)return false;
   return true;
  });
- return {...base,dependenciesVerified:depsOK,state:depsOK?'legacy_prerequisites_verified':'verification_unavailable'};
+ return {...base,dependenciesVerified:depsOK,
+  state:!depsOK?'verification_unavailable':
+   rule.commercialEntry==='personal_opportunities'?'purchase_path_available':'legacy_prerequisites_verified'};
 }
 
 /** URLs are hardcoded. Only trusted UUIDs can be interpolated; no open redirects. */

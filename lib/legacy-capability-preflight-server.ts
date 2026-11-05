@@ -9,6 +9,8 @@ import {roleTrainingEnabled} from './role-training-policy.ts';
 import {workshopsEnabled} from './workshops.ts';
 import {prismaAcademyEnabled} from './detroid/learning-server.ts';
 import {performanceReviewsEnabled} from './perf/feature.ts';
+import {opportunitiesEnabled} from './opportunities-server.ts';
+import {personalMentoringStoragePreflight} from './mentoring-storage-preflight-server.ts';
 import {enterpriseMessagingContractPreflight} from './enterprise-contract-preflight-server.ts';
 import {detroidEnabled,prismaExperienceEnabled,personalDetroidSession} from './detroid/server.ts';
 import {conversationEnabled} from './prisma-conversation/model.ts';
@@ -32,15 +34,17 @@ export async function companyLegacyPreflightContext(
  includePersonalPrisma:boolean=true,
  includeMessaging:boolean=true,
  includeEmployeeAudience:boolean=true,
- includePerformance:boolean=true
+ includePerformance:boolean=true,
+ includeMentoring:boolean=true
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
-  personalPrismaAccess:null,employeeAudience:null,enterpriseContract:null,
+  personalPrismaAccess:null,employeeAudience:null,enterpriseContract:null,emailConfirmed:null,
+  mentoringStorageReady:null,
   verifiedModules:{performance_reviews:null},
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,workspace:null,
    prisma:null,prismaExperience:null,prismaConversation:null,prismaAcademy:null,
-   roleTraining:null,workshops:null,performanceReviews:null}
+   roleTraining:null,workshops:null,performanceReviews:null,opportunities:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -56,7 +60,7 @@ export async function companyLegacyPreflightContext(
    }
   }
  }
- const [employeeAudience,enterpriseContract,performanceRight]=await Promise.all([
+ const [employeeAudience,enterpriseContract,performanceRight,mentoringStorageReady]=await Promise.all([
   includeEmployeeAudience?ctx.supabase.from('organization_memberships').select('member_kind')
    .eq('organization_id',organizationId).eq('user_id',ctx.user.id).eq('active',true).maybeSingle()
    .then(result=>result.error||!result.data?null:result.data.member_kind==='employee')
@@ -64,12 +68,15 @@ export async function companyLegacyPreflightContext(
   includeMessaging?enterpriseMessagingContractPreflight(ctx,organizationId):Promise.resolve(null),
   includePerformance?ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'})
    .then(result=>result.error||typeof result.data!=='boolean'?null:result.data)
-   .catch(()=>null):Promise.resolve(null)
+   .catch(()=>null):Promise.resolve(null),
+  includeMentoring?personalMentoringStoragePreflight(ctx,organizationId):Promise.resolve(null)
  ]);
  return {
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
   personalPrismaAccess,employeeAudience,enterpriseContract,
+  emailConfirmed:typeof ctx.user.email_confirmed_at==='string'&&ctx.user.email_confirmed_at.length>0,
+  mentoringStorageReady,
   verifiedModules:{performance_reviews:performanceRight},
   flags:{
    courseAssignments:courseAssignmentsEnabled(),
@@ -81,6 +88,7 @@ export async function companyLegacyPreflightContext(
    workshops:workshopsEnabled(),
    prismaAcademy:prismaAcademyEnabled(),
    performanceReviews:performanceReviewsEnabled(),
+   opportunities:opportunitiesEnabled(),
    prisma,
    prismaExperience:prismaExperienceEnabled(),
    prismaConversation:conversationEnabled()
@@ -98,7 +106,8 @@ export async function companyLegacyCapabilityDecision(
   ctx,organizationId,feature.suite==='prisma',
   featureId==='people.messages.open',
   LEGACY_CAPABILITY_RULES[featureId].audience==='employee',
-  featureId==='people.performance.review'
+  featureId==='people.performance.review',
+  featureId==='growth.mentoring.personal'
  );
  return evaluateLegacyPrerequisites(feature,preflight);
 }
