@@ -101,9 +101,7 @@ export default async function FreeTimePage({params,searchParams}:{
     </label>
     <label>Desde<input type="date" name="starts_on" required/></label>
     <label>Hasta<input type="date" name="ends_on" required/></label>
-    <label>Comentario (opcional, no incluyas información médica)
-      <textarea name="note" rows={2} maxLength={300}/>
-    </label>
+    <p className="muted">Para cuidar tu privacidad, esta solicitud registra únicamente el tipo y las fechas. No envíes diagnósticos ni justificantes médicos aquí; solicita un canal privado a Recursos Humanos si fuera necesario.</p>
     <button className="btn secondary" type="submit">Solicitar ausencia</button>
    </form>}
    {ownLeave.length?<ul>{ownLeave.map(r=><li key={r.id}>
@@ -126,7 +124,6 @@ export default async function FreeTimePage({params,searchParams}:{
      <strong translate="no">{names.get(r.user_id)??'Integrante histórico'}</strong>
      {' · '}{categories[r.category]} · {day(r.starts_on)} a {day(r.ends_on)}
      {' · '}{statuses[r.status]}
-     {r.note&&<p className="muted" translate="no">{r.note}</p>}
      {canWrite&&r.status==='pending'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
       {(['approved','rejected'] as const).map(decision=><form key={decision} action="/api/organizations/free/time" method="post">
        <Hidden org={organizationId} action="decide_leave"/>

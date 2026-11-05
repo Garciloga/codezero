@@ -51,12 +51,11 @@ export async function POST(req:Request){
    const start=String(data.get('starts_on')??'');
    const end=String(data.get('ends_on')??'');
    const category=String(data.get('category')??'');
-   const note=String(data.get('note')??'').trim();
    if(!/^\d{4}-\d{2}-\d{2}$/.test(start)||!/^\d{4}-\d{2}-\d{2}$/.test(end)
-     ||!['vacation','personal','other'].includes(category)||note.length>300)
+     ||!['vacation','personal','other'].includes(category))
     return back(req,org,'INVALID_TIME_OFF');
    const r=await db.rpc('free_time_off_create',{
-    p_actor:session.user.id,p_org:org,p_category:category,p_start:start,p_end:end,p_note:note
+    p_actor:session.user.id,p_org:org,p_category:category,p_start:start,p_end:end,p_note:''
    });
    return back(req,org,r.error?errCode(r.error.message):'LEAVE_CREATED');
   }

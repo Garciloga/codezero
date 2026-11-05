@@ -2,6 +2,7 @@ import "server-only";
 import Stripe from "stripe";
 import { createAdminSupabase } from "./admin";
 import {isPlatformInternalOrganization} from "./platform-internal-server";
+import {PUBLIC_TERMS_VERSION} from "./legal-document-version";
 import { assertCommercialStripeMode, catalogItem, planChange, sellableNow, stripeLookupKey, validateCombination, type BaseKey, type CurrentItem, type ReadinessFlags, type Selection } from "./commercial-catalog.ts";
 
 export const COMMERCIAL_BILLING_VERSION = "commercial-v1";
@@ -42,7 +43,8 @@ export async function organizationBase(admin: Admin, org: string): Promise<BaseK
 }
 
 /** Nueva contratación: Checkout en modo subscription. Solo cobra lo que el cliente selecciona y confirma. */
-export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin; org: string; userId: string; email: string | null; selection: Selection[]; appUrl: string }) {
+export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin; org: string; userId: string; email: string | null; selection: Selection[]; appUrl: string; termsAccepted: boolean }) {
+  if (o.termsAccepted !== true) throw Error("TERMS_ACCEPTANCE_REQUIRED");
   if(await isPlatformInternalOrganization(o.org))throw Error("INTERNAL_ORG_NO_CHARGE");
   const base = await organizationBase(o.admin, o.org);
   const existing = await o.admin.from("organization_module_subscriptions").select("module_key").eq("organization_id", o.org).eq("source", "stripe").in("status", ["active", "trialing", "past_due", "incomplete"]);
@@ -51,7 +53,13 @@ export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin
   const line_items = [];
   for (const op of ops) if (op.op === "add") line_items.push({ price: (await resolveCatalogPrice(o.stripe, op.key)).id, quantity: op.quantity });
   if (!line_items.length) throw Error("EMPTY_SELECTION");
-  const metadata = { garciloga_billing: COMMERCIAL_BILLING_VERSION, organization_id: o.org, requested_by: o.userId };
+  const metadata = {
+    garciloga_billing: COMMERCIAL_BILLING_VERSION,
+    organization_id: o.org, requested_by: o.userId,
+    terms_version: PUBLIC_TERMS_VERSION,
+    terms_acceptance_confirmed: "true",
+    terms_acceptance_confirmed_at: new Date().toISOString(),
+  };
   return o.stripe.checkout.sessions.create({
     mode: "subscription", line_items, client_reference_id: o.org, customer_email: o.email ?? undefined,
     subscription_data: { metadata }, metadata,
@@ -60,7 +68,8 @@ export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin
 }
 
 /** Vista previa o aplicación de un cambio sobre una suscripción commercial-v1 existente. */
-export async function changeCommercialSubscription(o: { stripe: Stripe; admin: Admin; org: string; target: Selection[]; apply: boolean }) {
+export async function changeCommercialSubscription(o: { stripe: Stripe; admin: Admin; org: string; target: Selection[]; apply: boolean; termsAccepted: boolean }) {
+  if (o.apply && o.termsAccepted !== true) throw Error("TERMS_ACCEPTANCE_REQUIRED");
   if(await isPlatformInternalOrganization(o.org))throw Error("INTERNAL_ORG_NO_CHARGE");
   const rows = await o.admin.from("organization_module_subscriptions").select("module_key,stripe_item_id,stripe_price_id,quantity,stripe_subscription_id").eq("organization_id", o.org).eq("source", "stripe").in("status", ["active", "trialing", "past_due"]);
   if (rows.error) throw rows.error;

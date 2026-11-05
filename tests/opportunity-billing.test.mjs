@@ -69,7 +69,7 @@ function checkoutRoute({plan='pro',trusted=true,session=true,existing=false}={})
   '../../../../lib/opportunities-server':{opportunitiesEnabled:()=>true},
  });return {POST,calls};
 }
-const request=(consent=true)=>new Request('https://garciloga.test/api/opportunities/checkout',{method:'POST',body:JSON.stringify({paymentAuthorization:consent,amount:1,plan:'pro',user_id:'forged'})});
+const request=(consent=true,termsAccepted=true)=>new Request('https://garciloga.test/api/opportunities/checkout',{method:'POST',body:JSON.stringify({paymentAuthorization:consent,termsAccepted,amount:1,plan:'pro',user_id:'forged'})});
 test('checkout prices come from the verified plan, never submitted amounts or identities',async()=>{
  for(const [plan,amount] of [['pro',4800],['free',6000],['starter',6000]]){
   const r=checkoutRoute({plan});assert.equal((await r.POST(request())).status,200);
@@ -79,5 +79,6 @@ test('checkout prices come from the verified plan, never submitted amounts or id
 test('checkout requires trusted origin, authenticated account, consent and no existing subscription',async()=>{
  for(const [options,status] of [[{trusted:false},403],[{session:false},401],[{existing:true},409]]){const r=checkoutRoute(options);assert.equal((await r.POST(request())).status,status);assert.equal(r.calls.length,0);}
  const r=checkoutRoute();assert.equal((await r.POST(request(false))).status,400);assert.equal(r.calls.length,0);
+ const noTerms=checkoutRoute();assert.equal((await noTerms.POST(request(true,false))).status,400);assert.equal(noTerms.calls.length,0);
  const included=checkoutRoute({plan:'enterprise'});assert.equal((await (await included.POST(request())).json()).included,true);assert.equal(included.calls.length,0);
 });

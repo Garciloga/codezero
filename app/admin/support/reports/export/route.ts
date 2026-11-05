@@ -24,6 +24,7 @@ export async function GET() {
   // Support-only reporting: never select customer IDs, names, addresses or ticket text.
   const {data,error,count} = await createAdminSupabase().from('support_tickets')
     .select('id,status,priority,category,affected_module,created_at,first_response_at,resolved_at',{count:'exact'})
+    .neq('category','privacidad')
     .order('created_at',{ascending:false}).limit(500);
   if (error) return new Response(null,{status:503,headers:privateHeaders});
   let csv: string;

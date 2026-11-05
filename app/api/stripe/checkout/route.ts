@@ -1,4 +1,5 @@
 import {supportSession} from '../../../../lib/support-session';
+import {PUBLIC_TERMS_VERSION} from '../../../../lib/legal-document-version';
 import {boundedJson} from '../../../../lib/bounded-json';
 import Stripe from "stripe";
 import { randomInt } from "node:crypto";
@@ -60,7 +61,7 @@ export async function POST(req: Request) {
     );
   }
 
-  let payload: { plan?: string; paymentAuthorization?: boolean; interval?: unknown; currency?: unknown; checkoutRequestId?: unknown };
+  let payload: { plan?: string; paymentAuthorization?: boolean; termsAccepted?: boolean; interval?: unknown; currency?: unknown; checkoutRequestId?: unknown };
 
   try {
     const parsed=await boundedJson(req,8192);
@@ -74,6 +75,9 @@ export async function POST(req: Request) {
 
   if (paymentAuthorization !== true) {
     return NextResponse.json({ error: "PAYMENT_AUTHORIZATION_REQUIRED" }, { status: 400 });
+  }
+  if (payload.termsAccepted !== true) {
+    return NextResponse.json({ error: "TERMS_ACCEPTANCE_REQUIRED" }, { status: 400 });
   }
 
   if (plan === "enterprise") return NextResponse.json({error:"CONTACT_REQUIRED"},{status:409});
@@ -169,9 +173,11 @@ export async function POST(req: Request) {
       plan_name: plan,
       billing_interval: interval,
       billing_currency: currency,
-      terms_version: "2026-10-06",
+      terms_version: PUBLIC_TERMS_VERSION,
       payment_authorization_confirmed: "true",
       payment_authorization_confirmed_at: new Date().toISOString(),
+      terms_acceptance_confirmed: "true",
+      terms_acceptance_confirmed_at: new Date().toISOString(),
       ...discountMetadata,
     },
     ...(discount ? { discounts: [{ coupon: discount.couponId }], expires_at: Math.floor(Date.now() / 1000) + 30 * 60 } : {}),
@@ -181,8 +187,9 @@ export async function POST(req: Request) {
         plan_name: plan,
         billing_interval: interval,
         billing_currency: currency,
-        terms_version: "2026-10-06",
+        terms_version: PUBLIC_TERMS_VERSION,
         payment_authorization_confirmed: "true",
+        terms_acceptance_confirmed: "true",
       },
     },
     success_url: `${appUrl}/dashboard?checkout=success`,

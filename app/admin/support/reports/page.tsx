@@ -39,6 +39,7 @@ export default async function SupportOperationsReport() {
   // Platform staff only. Not a delegated multi-tenant report; no customer PII is selected.
   const {data, error, count} = await createAdminSupabase().from('support_tickets')
     .select('id,status,priority,affected_module,assigned_to,created_at,first_response_at,first_response_due_at,resolved_at,resolution_due_at', {count:'exact'})
+    .neq('category','privacidad')
     .order('created_at',{ascending:false}).limit(500);
   if (error) return <main className="wrap"><div role="alert" className="card notice-error">
     No se pudo consultar el reporte. Comprueba que el contrato de soporte avanzado está instalado en un entorno aislado.

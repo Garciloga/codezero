@@ -16,7 +16,8 @@ export default async function OperatorTickets({searchParams}:Props){
   const supabase=await createServerSupabase();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect('/login');
-  try{await requireAdmin(user.id);}catch{notFound();}
+  let operatorRole:string;
+  try{operatorRole=(await requireAdmin(user.id)).role;}catch{notFound();}
   const {locale}=await localeContext();
   const t=supportOpsCopy(locale);
   const filters=await searchParams;
@@ -28,6 +29,7 @@ export default async function OperatorTickets({searchParams}:Props){
     .order('updated_at',{ascending:false}).limit(50);
   if(status)query=query.eq('status',status);
   if(priority)query=query.eq('priority',priority);
+  if(operatorRole!=="owner")query=query.neq("category","privacidad");
   const {data:tickets,count,error}=await query;
   if(error) return <LocalizedContent><main className="wrap" role="alert">{t.error}</main></LocalizedContent>;
   // Owner-only attribution from trusted profile records; never trust a ticket-supplied plan.

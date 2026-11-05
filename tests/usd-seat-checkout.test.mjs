@@ -26,7 +26,7 @@ function fixture({existing=false,subscriptionCurrency='usd',priceCurrency='usd',
 }
 function request(currency='usd'){
  const form=new FormData();
- for(const [key,value]of Object.entries({request_id:'00000000-0000-4000-8000-000000000001',seats:'5',plan:'starter',company_name:'Synthetic Company',payment_authorization:'1',permissions_acknowledged:'1',currency}))form.set(key,value);
+ for(const [key,value]of Object.entries({request_id:'00000000-0000-4000-8000-000000000001',seats:'5',plan:'starter',company_name:'Synthetic Company',payment_authorization:'1',permissions_acknowledged:'1',terms_accepted:'1',currency}))form.set(key,value);
  return new Request('https://garciloga.example/api/stripe/seats',{method:'POST',headers:{Origin:'https://garciloga.example'},body:form});
 }
 test('USD seats send a fixed approved price and rounded unit quantity to Checkout',async()=>{
@@ -42,4 +42,14 @@ test('seat checkout cannot use an MXN price or incorrect USD amount',async()=>{
 test('changing existing subscription currency is rejected before any mutation',async()=>{
  const f=fixture({existing:true,subscriptionCurrency:'mxn'}),response=await f.POST(request());
  assert.equal(response.status,409);assert.equal((await response.json()).error,'CURRENCY_CHANGE_REQUIRES_NEW_SUBSCRIPTION');assert.equal(f.sessions.length,0);
+});
+
+test('seat checkout rejects requests missing the separate legal confirmation',async()=>{
+ const f=fixture();
+ const req=request();const data=await req.formData();data.delete('terms_accepted');
+ const incomplete=new Request('https://garciloga.example/api/stripe/seats',{method:'POST',headers:{Origin:'https://garciloga.example'},body:data});
+ const response=await f.POST(incomplete);
+ assert.equal(response.status,400);
+ assert.equal((await response.json()).error,'TERMS_ACCEPTANCE_REQUIRED');
+ assert.equal(f.sessions.length,0);
 });

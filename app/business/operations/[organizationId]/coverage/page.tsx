@@ -11,7 +11,7 @@ export default async function CoveragePage({params,searchParams}:Props){
  const {organizationId}=await params;const c=await requireOps(organizationId);const t=opsTranslator(c.ctx.locale);const org=c.ctx.organizationId;
  const sp=await searchParams;const editId=typeof sp.edit==='string'?sp.edit:null;
  const [members,rr,ab,arts]=await Promise.all([directory(c),c.supabase.from('business_ops_critical_roles').select('*').eq('organization_id',org).order('name'),
-  c.supabase.from('business_ops_absences').select('id,user_id,starts_on,ends_on,kind,note,created_by').eq('organization_id',org).gte('ends_on',new Date(Date.now()-30*86400000).toISOString().slice(0,10)).order('starts_on'),
+  c.supabase.from('business_ops_absences').select('id,user_id,starts_on,ends_on,kind,created_by').eq('organization_id',org).gte('ends_on',new Date(Date.now()-30*86400000).toISOString().slice(0,10)).order('starts_on'),
   c.supabase.from('business_ops_articles').select('id,title').eq('organization_id',org).eq('status','published').limit(300)]);
  const roles=rr.data??[];const absences=ab.data??[];const back=base(org)+'/coverage';
  const evaluated=roles.map(r=>{const risks=coverageRisks(r,{absences});const score=riskScore(r,risks);return {r,risks,score,level:riskLevel(score)};}).sort((a,b)=>b.score-a.score);
@@ -49,14 +49,13 @@ export default async function CoveragePage({params,searchParams}:Props){
      <p style={{marginTop:12}}><a href={`/api/business/operations/${org}/reports?module=coverage`}>{t('common.report')}</a></p>
     </Card>
     <Card title="Ausencias registradas" id="abs">
-     <p className={s.muted}>Sólo fechas y tipo operativo. No registres motivos médicos ni información sensible.</p>
-     {absences.length?<ul className={s.list}>{absences.map(a=><li key={a.id} className={s.row}><div><strong>{nameOf(members,a.user_id)}</strong><div className={s.muted}>{fmtDate(a.starts_on,c.ctx.locale)} – {fmtDate(a.ends_on,c.ctx.locale)} · {a.kind}{a.note?' · '+a.note:''}</div></div>
+     <p className={s.muted}>Este módulo de continuidad registra únicamente fechas y tipo operativo. No captura ni muestra diagnósticos, incapacidades o notas médicas; las solicitudes de salud deben gestionarse por un canal privado de RR. HH.</p>
+     {absences.length?<ul className={s.list}>{absences.map(a=><li key={a.id} className={s.row}><div><strong>{nameOf(members,a.user_id)}</strong><div className={s.muted}>{fmtDate(a.starts_on,c.ctx.locale)} – {fmtDate(a.ends_on,c.ctx.locale)} · {a.kind}</div></div>
       {(c.lead||a.created_by===c.ctx.actorId)&&<form action={deleteAbsence}><Hidden org={org} back={back} extra={{id:a.id}}/><button className={`${s.btn} ${s.ghost}`}>Eliminar</button></form>}</li>)}</ul>:<Empty t={t}/>}
      <form className={s.form} action={recordAbsence} style={{marginTop:12}}><Hidden org={org} back={back}/>
       {c.lead?<MemberSelect name="user_id" members={members} label="Persona" value={c.ctx.actorId} optional={false} t={t}/>:<input type="hidden" name="user_id" value={c.ctx.actorId}/>}
       <div className={s.inline}><label>Desde<input type="date" name="starts_on" required/></label><label>Hasta<input type="date" name="ends_on" required/></label></div>
       <label>Tipo<select name="kind" defaultValue="planned"><option value="planned">Planeada</option><option value="unplanned">No planeada</option><option value="training">Capacitación</option><option value="other">Otra</option></select></label>
-      <label>Nota operativa (opcional, máx. 200)<input name="note" maxLength={200}/></label>
       <button className={s.btn}>Registrar ausencia</button></form>
     </Card>
    </div>

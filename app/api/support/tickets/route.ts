@@ -47,6 +47,11 @@ async function handlePOST(req: Request) {
   }
   const file = form.get("evidence");
   const hasEvidence = file instanceof File && file.size > 0;
+  // Privacy/ARCO cases must never ingest screenshots or identifying documents in
+  // the general support-evidence bucket. Identity verification uses a separate channel.
+  if (category === "privacidad" && hasEvidence) {
+    return NextResponse.redirect(new URL("/privacy-requests?error=attachments", req.url), 303);
+  }
   if (hasEvidence && (file.size > MAX_SUPPORT_EVIDENCE_BYTES || !["image/jpeg","image/png","image/webp"].includes(file.type))) {
     return NextResponse.redirect(new URL("/help/tickets?created=image",req.url),303);
   }

@@ -18,9 +18,13 @@ async function handleGET(_request: Request, {params}: Context) {
   let {data: ticket} = await supabase.from("support_tickets").select("id,evidence_path")
     .eq("id", ticketId).eq("user_id",user.id).maybeSingle();
   if (!ticket) {
-    try { await requireAdmin(user.id); }
+    let operatorRole:string;
+    try { operatorRole=(await requireAdmin(user.id)).role; }
     catch { return new Response(null, {status:404, headers:noStore}); }
-    const res = await admin.from("support_tickets").select("id,evidence_path").eq("id",ticketId).maybeSingle();
+    const res = await admin.from("support_tickets")
+      .select("id,evidence_path,category").eq("id",ticketId).maybeSingle();
+    if(res.error||!res.data||(res.data.category==="privacidad"&&operatorRole!=="owner"))
+      return new Response(null,{status:404,headers:noStore});
     ticket = res.data;
   }
   if (!ticket?.evidence_path) return new Response(null, {status:404, headers:noStore});

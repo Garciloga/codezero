@@ -176,8 +176,8 @@ await as(ana);
 await rejects(db.query(`update business_ops_critical_roles set holder_id=$2 where id=$1`,[role,beto]).then(r=>{if(!r.affectedRows)throw Error('row-level security');}),/row-level security/);
 await db.query(`insert into business_ops_absences(organization_id,user_id,starts_on,ends_on) values($1,$2,current_date,current_date+3)`,[org,ana]);
 await rejects(db.query(`insert into business_ops_absences(organization_id,user_id,starts_on,ends_on) values($1,$2,current_date,current_date+3)`,[org,beto]),/row-level security/);
-await as(beto);assert.equal((await all(`select * from business_ops_absences`)).length,0);
-await as(lead);assert.equal((await all(`select * from business_ops_absences`)).length,1);
+await as(beto);assert.equal((await all(`select id,organization_id,user_id,starts_on,ends_on,kind,created_by,created_at,updated_at from business_ops_absences`)).length,0);
+await as(lead);assert.equal((await all(`select id,organization_id,user_id,starts_on,ends_on,kind,created_by,created_at,updated_at from business_ops_absences`)).length,1);
 pass('coverage: suplentes miembros, riesgos sin duplicar y con razones acotadas; ausencias visibles sólo a líderes y a la persona');
 
 // ── Team Pulse
