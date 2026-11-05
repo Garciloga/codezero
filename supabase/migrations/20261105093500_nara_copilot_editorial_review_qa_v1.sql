@@ -26,7 +26,7 @@ alter table public.nara_social_post_draft_events enable row level security;
 revoke all on table public.nara_social_post_draft_events from public,anon,authenticated;
 grant select,insert on table public.nara_social_post_draft_events to service_role;
 
--- Account-deletion cascades are intentional; regular updates/deletions of audit entries fail.
+-- Service-role has SELECT/INSERT only; regular UPDATE is blocked and account-deletion cascades remain possible.
 create or replace function public.nara_guard_editorial_audit_qa()
 returns trigger language plpgsql security definer
 set search_path = pg_catalog, public as $$
@@ -37,7 +37,7 @@ $$;
 revoke all on function public.nara_guard_editorial_audit_qa() from public,anon,authenticated;
 drop trigger if exists nara_editorial_audit_immutable on public.nara_social_post_draft_events;
 create trigger nara_editorial_audit_immutable
- before update or delete on public.nara_social_post_draft_events
+ before update on public.nara_social_post_draft_events
  for each row execute function public.nara_guard_editorial_audit_qa();
 
 -- Creation of any new draft is audited in the same database transaction.
