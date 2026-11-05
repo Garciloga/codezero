@@ -1,0 +1,135 @@
+/* Garciloga Visual 2.0 · Frente 4: consoles enterprise.
+   Pure visual clarity for dense operations. This never recolors risk/status cells
+   or modifies billing, HR evaluations, calculations or chart interactions. */
+html[data-design="vivo"] .vivo-content {
+  --gv2-enterprise-line:color-mix(in srgb,var(--user-text,var(--vivo-text,#15231e)) 15%,transparent);
+  --gv2-enterprise-ink:var(--user-text,var(--vivo-text,#15231e));
+  --gv2-enterprise-muted:var(--user-muted,var(--vivo-muted,#52665d));
+  --gv2-enterprise-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --gv2-enterprise-surface:var(--user-surface,var(--vivo-surface,#fff));
+}
+/* Operations & Finance: more refined totals and section labels, same data. */
+html[data-design="vivo"] .vivo-content :is(.finops-page,.admin-workspace) > :is(h1,h2) {
+  letter-spacing:-.03em;
+  line-height:1.16;
+  text-wrap:balance;
+}
+html[data-design="vivo"] .vivo-content :is(.finops-page,.admin-workspace) :is(.stat,.num) {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.024em;
+}
+html[data-design="vivo"] .vivo-content .finops-page :is(.finance-nav,.usage-pagination) {
+  gap:10px;
+  scrollbar-width:thin;
+}
+html[data-design="vivo"] .vivo-content .finops-page .finance-nav a {
+  min-height:44px;
+  line-height:1.35;
+  text-underline-offset:3px;
+}
+html[data-design="vivo"] .vivo-content .finops-page :is(.card,.finance-ledger) {
+  border-color:var(--gv2-enterprise-line);
+}
+html[data-design="vivo"] .vivo-content :is(.finops-page,.admin-workspace) :is(
+  .vivo-table-scroll,.usage-table,.finance-ledger
+) {
+  max-inline-size:100%;
+}
+html[data-design="vivo"] .vivo-content :is(.finops-page,.admin-workspace) :is(
+  .vivo-table-scroll,.usage-table
+) :is(td,th) {
+  line-height:1.5;
+  font-variant-numeric:tabular-nums;
+}
+/* Harkat private CRM and headhunting: calm surfaces and consistent controls. */
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(
+  .crm-kpi,.crm-card,.crm-col,.crm-deal
+) {
+  border-color:var(--gv2-enterprise-line);
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-kpi,.crm-card) {
+  box-shadow:0 2px 4px -2px color-mix(in srgb,var(--gv2-enterprise-ink) 9%,transparent),
+    0 16px 32px -25px color-mix(in srgb,var(--gv2-enterprise-ink) 28%,transparent);
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-sub,.crm-detail p) {
+  line-height:1.55;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(.crm-tabs,.crm-table-wrap) {
+  max-inline-size:100%;
+  overscroll-behavior-inline:contain;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table-wrap {
+  border-radius:14px;
+  border:1px solid var(--gv2-enterprise-line);
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table :is(th,td) {
+  padding-block:12px;
+  line-height:1.52;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-table th {
+  font-size:.82rem;
+  letter-spacing:.02em;
+  font-weight:750;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui :is(
+  .crm-form,.crm-filters
+) :is(input,select,textarea) {
+  min-width:0;
+  max-width:100%;
+}
+/* Team organization & skills: surface polish without semantic heatmap changes. */
+html[data-design="vivo"] .vivo-content :is(
+  .g26-teams-page,.harkat-headhunter,.owner-demo-page
+) > :is(h1,h2) {
+  letter-spacing:-.026em;
+  line-height:1.17;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .g26-teams-page,.harkat-headhunter,.owner-demo-page
+) :is(.card,.gx-panel) {
+  border-color:var(--gv2-enterprise-line);
+}
+html[data-design="vivo"] .vivo-content :is(
+  .competency-matrix-scroll,.vivo-table-scroll,.crm-table-wrap
+) {
+  scrollbar-width:thin;
+  overscroll-behavior-inline:contain;
+}
+html[data-design="vivo"] .vivo-content :is(
+  .competency-matrix-scroll,.owner-demo-page,.g26-teams-page
+) :is(table,td,th) {
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content .competency-matrix-scroll th {
+  font-weight:730;
+}
+/* Circuito comercial: preserve explicitly authored Harkat colors, refine depth. */
+html[data-design="vivo"] .vivo-content .harkat-circuit :is(.harkat-metric,.harkat-overview) {
+  box-shadow:0 2px 3px -2px color-mix(in srgb,var(--gv2-enterprise-ink) 11%,transparent),
+    0 16px 28px -25px color-mix(in srgb,var(--gv2-enterprise-ink) 24%,transparent);
+}
+html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-metric-value {
+  letter-spacing:-.033em;
+  font-variant-numeric:tabular-nums;
+}
+html[data-design="vivo"] .vivo-content .harkat-circuit .harkat-section-header h2 {
+  letter-spacing:-.015em;
+}
+/* No desktop animation on sensitive data cells; hover only ordinary links. */
+@media screen and (min-width:1050px) and (hover:hover) {
+  html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-tabs a:hover {
+    text-underline-offset:5px;
+  }
+  html[data-design="vivo"] .vivo-content .finops-page .finance-nav a:hover {
+    text-underline-offset:5px;
+  }
+}
+@media (forced-colors:active) {
+  html[data-design="vivo"] .vivo-content :is(
+    .crm-owner-ui .crm-kpi,.crm-owner-ui .crm-card,
+    .harkat-circuit .harkat-metric,.finops-page .card
+  ) {
+    border:1px solid CanvasText;
+    box-shadow:none;
+  }
+}
