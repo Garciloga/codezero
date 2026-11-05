@@ -9,7 +9,22 @@ type Job = {
   attempts: number; created_at: string; preview_text: string | null;
   content_hash: string; locale: string | null; media_count: number;
 };
-type QueueResponse = { jobs?: Job[]; targets?: Target[]; error?: string; publishingEnabled?: boolean };
+type Receipt = {
+  job_id: string; channel: string; account_identity: string; provider: string;
+  provider_post_id: string; network_url: string | null;
+  provider_confirmed_at: string; retrieved_at: string;
+};
+type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean };
+function verifiedNetworkLink(raw: string | null): string | null {
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    if (url.protocol !== "https:") return null;
+    const hosts = ["linkedin.com", "facebook.com", "instagram.com", "tiktok.com"];
+    if (!hosts.some(host => url.hostname === host || url.hostname.endsWith("."+host))) return null;
+    return url.toString();
+  } catch { return null; }
+}
 const labels: Record<string,string> = {
   draft:"Borrador",pending_approval:"Pendiente de aprobación",approved:"Aprobada",
   scheduled:"Programada",dispatching:"En proceso",reconcile:"Conciliación",
@@ -26,6 +41,7 @@ function availableActions(job: Job): Array<{action:string;label:string}> {
 }
 export default function NaraPublicationsDesk() {
   const [jobs,setJobs]=useState<Job[]>([]);
+  const [receipts,setReceipts]=useState<Receipt[]>([]);
   const [targets,setTargets]=useState<Target[]>([]);
   const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
@@ -38,6 +54,7 @@ export default function NaraPublicationsDesk() {
       if(!response.ok)throw Error(response.status===404?"Cola desactivada": "No fue posible consultar la cola");
       const body:QueueResponse=await response.json();
       setJobs(body.jobs??[]);
+      setReceipts(body.receipts??[]);
       setTargets(body.targets??[]);
       setError("");
     }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
@@ -101,5 +118,19 @@ export default function NaraPublicationsDesk() {
         </div>
       </article>)}
     </div>
+    {!loading && !error && <section className="card" aria-label="Comprobantes de publicación" style={{marginTop:16}}>
+      <h2>Comprobantes confirmados</h2>
+      <p className="muted">Solo publicaciones con confirmación real del proveedor y comprobante inmutable. Las programadas no aparecen aquí.</p>
+      {receipts.length===0 ? <p className="muted">Todavía no existen comprobantes confirmados en la cola interna de Nara.</p> :
+        <ul>{receipts.map(receipt=>{
+          const link=verifiedNetworkLink(receipt.network_url);
+          return <li key={receipt.job_id} style={{marginBottom:12,overflowWrap:"anywhere"}}>
+            <strong>{receipt.channel.toUpperCase()} · {receipt.provider}</strong>
+            <div className="muted">Cuenta: {receipt.account_identity} · ID externo: {receipt.provider_post_id}</div>
+            <div className="muted">Confirmada: {new Date(receipt.provider_confirmed_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})}</div>
+            {link && <a href={link} target="_blank" rel="noopener noreferrer">Abrir publicación confirmada</a>}
+          </li>;
+        })}</ul>}
+    </section>}
   </section>;
 }
