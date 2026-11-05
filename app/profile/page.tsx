@@ -144,10 +144,12 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         <h2>Privacidad y soporte</h2>
         <p className="muted">
           Puedes descargar una copia de tus datos de cuenta y aprendizaje. Para correcciones,
-          eliminación u otras solicitudes relacionadas con tus datos, escribe a
+          eliminación u otras solicitudes relacionadas con tus datos, utiliza
+          el formulario de privacidad o escribe a
           {" "}<a href="mailto:codescerooficial@gmail.com">codescerooficial@gmail.com</a>.
         </p>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          <Link prefetch={false} className="btn" href="/privacy-requests">Solicitar acceso o eliminación de datos</Link>
           <Link prefetch={false} className="btn secondary" href="/help">Centro de ayuda</Link>
           <Link prefetch={false} className="btn secondary" href="/help/tickets">Mis tickets</Link>
           <Link prefetch={false} className="btn secondary" href="/portfolio">Mi portafolio público</Link>
