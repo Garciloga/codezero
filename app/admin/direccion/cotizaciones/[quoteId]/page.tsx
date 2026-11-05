@@ -16,6 +16,8 @@ import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/ente
 import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
 import {enterpriseQaPaidActivationEnabled} from '../../../../../lib/enterprise-qa-paid-contract-activation-server';
 import EnterpriseQaActivationControls from '../enterprise-qa-activation-controls';
+import EnterpriseQaBaseCertificationControls from '../enterprise-qa-base-certification-controls';
+import {enterpriseQaBaseCertificationEnabled,readEnterpriseQaBaseCertification,type QaBaseCertificationStatus} from '../../../../../lib/enterprise-qa-base-certification-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -40,6 +42,7 @@ export default async function OwnerQuoteDetail({params}:{
  const evidenceEnabled=enterpriseOwnerTestEvidenceEnabled();
  const paidTermsEnabled=enterpriseOwnerPaidTermsReadEnabled();
  const qaPaidActivationEnabled=enterpriseQaPaidActivationEnabled();
+ const qaBaseCertificationEnabled=enterpriseQaBaseCertificationEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -57,6 +60,14 @@ export default async function OwnerQuoteDetail({params}:{
  if(paidTermsEnabled&&detail){
   try{paidTerms=await readEnterpriseOwnerTestPaidTerms(quoteId,detail.quote.organizationId);}
   catch{paidTermsFailed=true;}
+ }
+ let qaBaseCertification:QaBaseCertificationStatus|null=null;
+ let qaBaseCertificationFailed=false;
+ if(qaBaseCertificationEnabled&&detail?.amountVerified&&
+    detail.quote.state==='owner_approved'&&detail.base==='enterprise'&&
+    detail.bundle===null&&detail.modules.length===0){
+  try{qaBaseCertification=await readEnterpriseQaBaseCertification(quoteId);}
+  catch{qaBaseCertificationFailed=true;}
  }
  let evidence:{items:OwnerTestEvidence[];truncated:boolean}|null=null;
  let evidenceFailed=false;
@@ -151,6 +162,12 @@ export default async function OwnerQuoteDetail({params}:{
      </li>)}</ol>}
     {paidTerms?.truncated&&<p className={styles.muted}>Solo se muestran los últimos 15 períodos.</p>}
    </section>}
+   {qaBaseCertificationFailed&&<section className={styles.card}>
+    <h2>Certificación del catálogo · QA</h2>
+    <p role="alert">No fue posible validar el catálogo; la certificación permanece bloqueada.</p>
+   </section>}
+   {qaBaseCertification&&<EnterpriseQaBaseCertificationControls
+     quoteId={detail.quote.quoteId} initialState={qaBaseCertification.state}/>}
    {qaPaidActivationEnabled&&detail.amountVerified&&
     detail.quote.state==='owner_approved'&&paidTermsEnabled&&!paidTermsFailed&&
     <EnterpriseQaActivationControls
