@@ -32,6 +32,13 @@ Sin costo adicional por el motor editorial determinista. La lectura remota requi
 - `GARCILOGA_NARA_BUFFER_ORGANIZATION_ID`, `GARCILOGA_NARA_BUFFER_CHANNEL_ID`, `GARCILOGA_NARA_ALLOWED_TARGETS`: mismos identificadores de cuenta verificados.
 - Los valores anteriores **no están habilitados en producción** y no se han incorporado secretos al repositorio.
 
+## Preparación de sincronización automática de métricas
+- `supabase/migrations/20261105134500_nara_buffer_metrics_ingest.sql` agrega una RPC de servidor para registrar muestras verificadas de Buffer de forma idempotente. Si cambia una métrica al día siguiente, conserva una nueva observación histórica; la consulta editorial utiliza solo el dato más reciente por publicación, no suma sus snapshots anteriores.
+- `app/api/cron/nara-buffer-metrics/route.ts` es una ruta exclusiva del servidor, protegida con un secreto `CRON_SECRET`, comparación segura y tres banderas de configuración. La ruta **solo consulta Buffer y guarda métricas**; no puede enviar, cancelar o programar publicaciones.
+- Un futuro cron de Vercel puede llamar la ruta, pero **no se ha activado programación automática de ese cron ni se han configurado claves de proveedor en producción**. Evitar cualquier consumo adicional no evaluado.
+- Las muestras se atribuyen a un tema únicamente cuando el texto publicado coincide con una plantilla conocida de Nara; contenido no reconocido no se presenta como aprendido por ella.
+- Configuración complementaria: `GARCILOGA_NARA_BUFFER_METRICS_INGEST_ENABLED=1`, `CRON_SECRET` de 32 caracteres o más (secreto de servidor). Ambas condiciones fallan cerradas por defecto.
+
 ## QA
 - Migración aplicada solamente en `garciloga-qa` tras preflight `BEGIN/ROLLBACK`; una transacción posterior verificó inserción, lectura del propietario y bloqueo de modificaciones. Tras `ROLLBACK`, el entorno vuelve a cero muestras.
 - Readback: `metric_samples=0`, `publication_jobs=0`, `publication_receipts=0`, `audit_events=0`, `saved_autonomy_policies=0`, `active_publisher='chatgpt'`.
@@ -41,7 +48,7 @@ Sin costo adicional por el motor editorial determinista. La lectura remota requi
 ## Limitaciones pendientes
 1. Las métricas reales de Buffer solo pueden consultarse desde Garciloga cuando se configure una clave válida en el secret store. El conector de Buffer de ChatGPT **no** otorga esa credencial a Vercel.
 2. Metricool requiere la conexión ya autorizada de ChatGPT o un plan de API compatible; no se ha implementado acceso gratuito inexistente.
-3. La tabla histórica acepta futuras muestras verificadas mediante un escritor de servidor, pero todavía no hay una ingesta automática en producción; **no afirmamos que ya esté aprendiendo de datos persistidos**.
+3. La ingesta protegida ya está desarrollada en código, pero su cron no está programado ni se han configurado credenciales en producción. **No afirmamos que ya esté aprendiendo de datos persistidos**.
 4. No hay cron de publicación externo, arte multimedia final ni envío real desde Garciloga. Faltan pruebas de sesiones autenticadas de propietario/no propietario.
 5. La rama del PR #591 permanece separada de producción. Ninguna función se ha fusionado ni desplegado a clientes.
 
