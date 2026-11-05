@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import {LeaveManagerReassignment} from "./manager-reassignment";
+import {LeaveHolidayCalendars} from "./holiday-calendars";
 
 type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
@@ -207,6 +208,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
        </article>)}
    </div>
   </div>
+  <LeaveHolidayCalendars organizationId={organizationId}/>
   <LeaveManagerReassignment organizationId={organizationId}/>
   {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
  </section>;
