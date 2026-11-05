@@ -2,7 +2,7 @@ import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactiv
 import { canAccessEmployeeAttendance } from "../../../../../../lib/time-tracking/employee-attendance-access";
 import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
 import { calculateDailyTimecard } from "../../../../../../lib/time-tracking/engine";
-import {loadApprovedPartialLeaveIntervals,attendanceWindowForPartialLeave} from "../../../../../../lib/time-tracking/leave-coverage-server";
+import {loadApprovedPartialLeaveIntervals,loadApprovedFullDayLeaveOnDate,attendanceWindowForPartialLeave} from "../../../../../../lib/time-tracking/leave-coverage-server";
 import {reconcileScheduledShift} from "../../../../../../lib/time-tracking/leave-reconciliation";
 import { localParts } from "../../../../../../lib/time-tracking/time";
 import type { SessionState } from "../../../../../../lib/time-tracking/types";
@@ -30,10 +30,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const today = localParts(Date.parse(now), ctx.timezone).date;
   const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
   let approvedLeaveIntervals: Awaited<ReturnType<typeof loadApprovedPartialLeaveIntervals>>;
+  let approvedFullDayLeave = false;
   let attendanceShift: typeof shift;
   try {
     approvedLeaveIntervals = await loadApprovedPartialLeaveIntervals(a.admin,a.org,employeeId,shift?.id??null);
-    attendanceShift = attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
+    if (shift) {
+      // Overnight shifts are anchored to their local start date.
+      const shiftLocalDate = localParts(Date.parse(shift.startUtc),ctx.timezone).date;
+      approvedFullDayLeave = await loadApprovedFullDayLeaveOnDate(a.admin,a.org,employeeId,shiftLocalDate);
+    }
+    attendanceShift = approvedFullDayLeave ? null : attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
   } catch {
     // Do not emit unjustified late/no-show alerts while coverage evidence is unavailable.
     return json({ error: "LEAVE_COVERAGE_UNAVAILABLE" }, 503);
@@ -69,7 +75,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const p = ctx.policy;
   return json({
     employeeId, sessionId: open?.id ?? null, ...status, timezone: ctx.timezone, todayLocal: today, shift,
-    approvedLeaveIntervals,attendanceShift,leaveReconciliation,
+    approvedLeaveIntervals,approvedFullDayLeave,attendanceShift,leaveReconciliation,
     week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed },
     rules: {
       earlyClockInLimitMins: p.punchWindow.earlyClockInLimitMins, earlyClockInAction: p.punchWindow.earlyClockInAction, gracePeriodMins: p.gracePeriod.gracePeriodMins,
