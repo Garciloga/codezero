@@ -4,10 +4,11 @@ import {boundedForm} from '../../../../lib/bounded-form';
 import {trustedWorkspaceMutation,isUuid} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 
-function returnToSettings(req:Request,org:string,result:'saved'|'error'){
- const url=new URL('/teams/'+encodeURIComponent(org)+'/settings',process.env.NEXT_PUBLIC_APP_URL??req.url);
+function afterUpdate(req:Request,org:string,result:'saved'|'error',returnTo:'profile'|'settings'){
+ const url=new URL(returnTo==='profile'?'/profile':'/teams/'+encodeURIComponent(org)+'/settings',process.env.NEXT_PUBLIC_APP_URL??req.url);
  url.searchParams.set('mobile',result);
- url.hash='experiencia-movil';
+ url.searchParams.set('mobile_org',org);
+ url.hash=returnTo==='profile'?'preferencias-moviles':'experiencia-movil';
  return NextResponse.redirect(url,303);
 }
 export async function POST(req:Request){
@@ -18,6 +19,7 @@ export async function POST(req:Request){
  catch{return Response.json({error:'INVALID_FORM'},{status:400});}
  const org=String(form.get('organization_id')??'');
  const mode=String(form.get('experience')??'');
+ const returnTo=form.get('return_to')==='profile'?'profile':'settings';
  if(!isUuid(org)||!['classic','pocket'].includes(mode))
   return Response.json({error:'INVALID_SELECTION'},{status:400});
  const ctx=await companyContext(org);
@@ -33,6 +35,6 @@ export async function POST(req:Request){
  const {error}=await ctx.supabase.from('organization_mobile_experience').upsert({
   organization_id:org,experience:mode,updated_by:ctx.user.id
  },{onConflict:'organization_id'});
- if(error)return returnToSettings(req,org,'error');
- return returnToSettings(req,org,'saved');
+ if(error)return afterUpdate(req,org,'error',returnTo);
+ return afterUpdate(req,org,'saved',returnTo);
 }
