@@ -19,9 +19,14 @@ export default async function CompanyUpgrade({params}:{params:Promise<{organizat
  const {data:contract}=await db.from('organization_contracts').select('seat_limit,plan_name,valid_until,active')
   .eq('organization_id',organizationId).maybeSingle();
  const usable=Boolean(contract?.active&&Date.parse(contract.valid_until)>Date.now());
+ const {data:moduleSubscriptions,error:modulesError}=await db.from('organization_module_subscriptions')
+   .select('module_key,quantity').eq('organization_id',organizationId).eq('source','stripe')
+   .in('status',['active','trialing','past_due']);
+ const current=(moduleSubscriptions??[]).map(s=>({key:s.module_key,quantity:s.quantity}));
+ const activeKeys=new Set(current.map(s=>s.key));
  const ready=serverReadiness();
- const offers=usable&&commercialEnabled()?COMMERCIAL_CATALOG.filter(o=>sellableNow(o,ready)&&
-  (!o.requiresBase.length||o.requiresBase.includes(base))&&!o.includedIn.includes(base))
+ const offers=!modulesError&&usable&&commercialEnabled()?COMMERCIAL_CATALOG.filter(o=>sellableNow(o,ready)&&
+  (!o.requiresBase.length||o.requiresBase.includes(base))&&!o.includedIn.includes(base)&&!activeKeys.has(o.key))
    .map(o=>({key:o.key,name:o.name,priceCents:o.priceCents!,currency:o.currency,minSeats:o.minSeats,maxSeats:o.maxSeats,seatBased:o.seatBased})):
   [];
  return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
@@ -37,7 +42,7 @@ export default async function CompanyUpgrade({params}:{params:Promise<{organizat
     <p><Link className="btn secondary" href="/teams/seats">Administrar plan y número de usuarios</Link>{' '}
       <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos y licencias de mi equipo</Link></p>
    </section>
-   {offers.length>0?<CompanyModulesCheckout organizationId={organizationId} offers={offers}/>:
+   {offers.length>0?<CompanyModulesCheckout organizationId={organizationId} offers={offers} current={current}/>:
     <section className="card"><h2>Módulos adicionales</h2>
      <p>{!usable?'Necesitas un plan empresarial activo antes de comprar módulos adicionales.':
       !commercialEnabled()?'La contratación automática de módulos no está habilitada en este entorno. Tu contrato actual sigue sin cambios.':
