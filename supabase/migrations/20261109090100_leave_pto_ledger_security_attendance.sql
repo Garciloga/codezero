@@ -176,7 +176,8 @@ begin
   perform 1 from public.employee_accrual_buckets b where b.id=v_bucket and b.tenant_id=p_tenant
    and b.employee_id=p_employee and b.policy_id=p_policy
    and (v_account<>'AVAILABLE' or (not b.is_closed and b.effective_from<=v_effective
-     and (b.expires_at is null or b.expires_at>=v_effective))) for update;
+     and (b.expires_at is null or b.expires_at>=v_effective
+       or (v_delta>0 and v_type in ('HOLD_RELEASED','SICK_LEAVE_INTERRUPTION_REFUND','MANUAL_ADJUSTMENT'))))) for update;
   if not found then raise exception 'INVALID_OR_EXPIRED_BUCKET'; end if;
   select coalesce(sum(units_delta),0) into v_balance from public.leave_ledger_entries where bucket_id=v_bucket;
   v_balance:=v_balance+v_delta;
