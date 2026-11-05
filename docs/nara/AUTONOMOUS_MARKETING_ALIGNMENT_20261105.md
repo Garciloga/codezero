@@ -20,7 +20,7 @@ La tarea **Autopiloto marketing Garciloga** (ID `6aebd8374f4c8191a1a8a5a1ec79bc7
 - `public.nara_queue_autonomous_schedule`: programa automáticamente **en la cola interna** si la política está habilitada y el trabajo cumple las reglas. Registra `authorization_source='standing_policy'`; `approved_by` referencia al titular que delegó la política, **no** implica revisión humana de ese post.
 - `nara.claim_approved_publication` actualizado: si el propietario pausa o cambia versión de la política, esos trabajos ya no se reclaman para envío.
 - `/admin/nara-publications`: panel de autonomía, pausa y supervisión; **sin aprobación por pieza en modo autónomo**.
-- La función de publicación real, el motor que genera contenido de forma proactiva y los adaptadores HTTP del backend **todavía NO existen**. Los conectores de ChatGPT no equivalen automáticamente a conectores del backend.
+- **Actualización de desarrollo:** ahora existen en la rama el motor editorial bilingüe, creatividades estáticas, exportación local de video, planificación semanal, lectura de Buffer y adaptador HTTP de programación con comprobante remoto. **Siguen apagados en el backend** hasta un traspaso comprobado y credenciales válidas. La conexión de ChatGPT no transfiere credenciales a Vercel y la API directa de Metricool requiere un plan de pago.
 - `GARCILOGA_NARA_QUEUE_ENABLED` y `GARCILOGA_NARA_AUTONOMOUS_SCHEDULING_ENABLED` permanecen apagados por defecto; nunca se activaron en producción.
 
 ## QA
@@ -28,3 +28,7 @@ Migraciones `20261105121500`, `20261105123000` y `20261105124500` aplicadas solo
 
 ## Próximo trabajo correcto
 Priorizar visibilidad, conciliación, calidad, medición y coordinación con el **único autopiloto existente**; luego considerar mover su ejecución al backend, solo si aporta valor tangible sin duplicar publicaciones o aumentar costo.
+
+
+## Actualización técnica posterior — contenidos automáticos
+El PR #591 incorpora `nara.editorial_weekly_ideas`, un registro de hasta tres ideas originales por semana CDMX, y `/api/cron/nara-editorial-plan` para generarlas usando la política delegada y métricas verificadas cuando existan. No hay aprobación individual en ese proceso, ni publicación automática del nuevo backend. La ruta cron usa un secreto de servidor, está OFF por defecto y no está programada en `vercel.json` todavía. Las pruebas operativas de credenciales, transferencias y medios siguen pendientes.
