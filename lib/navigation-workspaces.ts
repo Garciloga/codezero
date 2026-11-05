@@ -83,7 +83,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   item('Cómo funciona','/como-funciona','help'),
   item('Notificaciones','/notifications','bell'),
   item('Novedades','/news','help'),item('Recursos','/resources','help'),item('Descargas móviles','/descargas','help'),item('Soporte','/help','help'),
-  item('Mi perfil y ajustes','/profile','settings')
+  item('Mi perfil','/profile','person'),
+  item('Ajustes','/ajustes','settings')
  ];
  if(workspace==='platform'){
   if(!platform)return [];
@@ -91,6 +92,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    group('PLATAFORMA',[
     item('Panel Garciloga','/inicio?vista=admin','dashboard'),
     item('Operación interna','/admin','settings'),
+    item('Ajustes de plataforma','/ajustes#plataforma','settings'),
     item('Clientes','/admin/clients','company'),
     item('Harkat','/admin/crm','company'),
     item('Soporte y tickets','/admin#support-tickets','support'),
@@ -131,11 +133,11 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    group('ASISTENCIA Y TIEMPO',org&&c.timeTracking?[
     item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org),'clock'),
     item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org),'clock'),
-    item('Asistencia · Configuración','/asistencia/configuracion?empresa='+encodeURIComponent(org),'settings')
+    item('Configurar asistencia','/ajustes?empresa='+encodeURIComponent(org)+'#asistencia','settings')
    ]:[]),
    group('OPERACIÓN',[
     item('Comunicación',base+'/messages','messages'),
-    item('Configuración',base+'/settings','settings'),
+    item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org),'settings'),
     item('Módulos',base+'/modules','modules'),
     item('Historial de cambios',base+'/history','history'),
     item('Datos y continuidad',base+'/continuity','database')
