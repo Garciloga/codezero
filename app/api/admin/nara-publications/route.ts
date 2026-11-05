@@ -84,12 +84,12 @@ export async function POST(request: Request) {
       { headers: { "Cache-Control": "private, no-store" } });
   }
 
-  if (!["submit", "approve", "reject", "schedule"].includes(String(action)))
+  if (!["submit", "approve", "reject", "schedule", "cancel"].includes(String(action)))
     return reply("INVALID_ACTION", 400);
   if (typeof body.jobId !== "string" || !isUuid(body.jobId) ||
       !Number.isInteger(body.expectedRevision) || Number(body.expectedRevision) < 1 ||
       typeof body.expectedStatus !== "string" ||
-      !["draft", "pending_approval", "approved"].includes(body.expectedStatus) ||
+      !["draft", "pending_approval", "approved", "scheduled"].includes(body.expectedStatus) ||
       typeof body.expectedContentHash !== "string" ||
       !/^[a-f0-9]{64}$/.test(body.expectedContentHash) ||
       typeof body.expectedDueAt !== "string" ||
@@ -100,16 +100,15 @@ export async function POST(request: Request) {
     return reply("INVALID_REQUEST", 400);
 
   // Destination may have been disconnected after draft creation. Fail closed.
-  if (action !== "reject" && !targets().some(t =>
+  if (action !== "reject" && action !== "cancel" && !targets().some(t =>
     t.provider === body.expectedProvider &&
     t.channel === body.expectedChannel &&
     t.accountId === body.expectedAccountId
   )) return reply("TARGET_NOT_CONFIGURED", 409);
 
-  const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_transition_guarded", {
+  const reviewedFields = {
     p_actor: actor,
     p_job: body.jobId,
-    p_action: action,
     p_expected_revision: body.expectedRevision,
     p_expected_status: body.expectedStatus,
     p_expected_content_hash: body.expectedContentHash,
@@ -117,7 +116,12 @@ export async function POST(request: Request) {
     p_expected_provider: body.expectedProvider,
     p_expected_channel: body.expectedChannel,
     p_expected_account_id: body.expectedAccountId
-  });
-  if (error) return reply("QUEUE_TRANSITION_REJECTED", 409);
+  };
+  const { data, error } = action === "cancel"
+    ? await createAdminSupabase().rpc("nara_queue_owner_cancel_pending", reviewedFields)
+    : await createAdminSupabase().rpc("nara_queue_owner_transition_guarded", {
+        ...reviewedFields, p_action: action
+      });
+  if (error) return reply(action === "cancel" ? "CANCELLATION_REJECTED" : "QUEUE_TRANSITION_REJECTED", 409);
   return NextResponse.json({ status: data }, { headers: { "Cache-Control": "private, no-store" } });
 }
