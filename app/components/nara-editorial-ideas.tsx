@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import NaraVideoExport from "./nara-video-export";
 
 type Idea = {
   id:string;
@@ -16,6 +17,7 @@ type Idea = {
   textOnlyEligible:boolean;
   requiresExternalReconciliation:true;
   staticImage:{statement:string;question:string;path:string};
+  verticalVideoScenes:{statement:string;question:string;path:string};
   imageReady:boolean;
   videoReady:false;
 };
@@ -124,6 +126,9 @@ export default function NaraEditorialIdeas() {
             background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
             {idea.text}
           </div>
+          {(idea.channel==="instagram"||idea.channel==="tiktok")&&
+            <NaraVideoExport scenes={idea.verticalVideoScenes}
+              topic={idea.topic} locale={idea.locale}/>}
           <p className="muted">{idea.reason}</p>
         </article>)}
       </div>
