@@ -82,6 +82,13 @@ export function calculateNetLeave(input: NetInput): NetResult {
     shiftMinutes.set(day, (shiftMinutes.get(day) ?? 0) + duration);
   }
   const holidays = new Set(input.holidays.map(h => h.date));
+  // requestedHoursPerDay applies to each scheduled date in an hourly range,
+  // never only to the first date of a multi-day request.
+  const perDayHourly = input.requestedHoursPerDay != null &&
+    (input.startDayPortion === "HOURLY" || input.endDayPortion === "HOURLY");
+  if (perDayHourly && [input.startDayPortion,input.endDayPortion].some(x=>x === "HALF_DAY_AM" || x === "HALF_DAY_PM")) {
+    throw new Error("MIXED_HOURLY_AND_HALF_DAY_RANGE");
+  }
   const excluded: NetResult["excluded"] = [], workDates: NetResult["workDates"] = [];
   let sum = 0;
   for (let d = start; d <= end; d++) {
@@ -93,8 +100,10 @@ export function calculateNetLeave(input: NetInput): NetResult {
       excluded.push({ date, reason: "WEEKLY_REST_DAY" }); continue;
     }
     const baseMinutes = min || Math.round(rules.standard_hours_per_day * 60);
-    let portion: Portion = "FULL_DAY";
-    if (start === end) {
+    let portion: Portion = perDayHourly ? "HOURLY" : "FULL_DAY";
+    if (perDayHourly) {
+      // Every working date gets the same requested hourly quantity.
+    } else if (start === end) {
       const a = input.startDayPortion ?? "FULL_DAY", b = input.endDayPortion ?? "FULL_DAY";
       if (a !== "FULL_DAY" && b !== "FULL_DAY" && a !== b) throw new Error("AMBIGUOUS_SINGLE_DAY_PORTION");
       portion = a !== "FULL_DAY" ? a : b;
