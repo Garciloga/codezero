@@ -229,3 +229,35 @@ Pruebas de contrato preparadas, no ejecutadas por Node: tests/leave-hr-review-co
 - SQL de esta etapa sólo en garciloga-qa; producción no alterada.
 
 Documento de contrato: **docs/workforce/LEAVE_PAYROLL_HANDOFF_V1.md**.
+
+## QA · Paquetes documentales de Time Off para nómina (migraciones 932–934)
+
+**Supabase QA: 35 migraciones aplicadas**. El PR permanece en borrador y producción no ha sido modificada.
+
+| Verificación SQL con transacciones revertidas | Resultado |
+|---|---|
+| Paquete con manifiesto SHA-256 de un borrador validado, periodo OPEN y sucursal compatible | PASS |
+| Reintento con misma clave idempotente: no duplica paquete | PASS |
+| Segundo paquete con comprobante ya incluido en uno pendiente: denegado | PASS |
+| Revisión por persona que preparó el paquete: denegada | PASS |
+| Revisión por supervisor sin permisos administrativos: denegada | PASS |
+| Revisión por otra persona administradora: permitida sin autorizar pagos | PASS |
+| Devolución para corregir, historial inmutable y nueva emisión posterior | PASS |
+| Comprobante de un paquete reconocido no puede empaquetarse otra vez | PASS |
+| Dos paquetes creados en la misma transacción, orden monotónico por packet_sequence | PASS |
+| Revisión independiente intenta reconocer un paquete con fichajes modificados: denegada | PASS |
+| Tras un cambio posterior de fichajes, el paquete reconocido aparece STALE | PASS |
+| Periodo de nómina con fechas incompatibles: denegado | PASS |
+| Lectura desde otra empresa sin membresía: denegada | PASS |
+| Intentos de modificar paquete o revisión inmutable: denegados | PASS |
+| Creación de exportaciones pagables o tarjetas de nómina por el proceso | 0 (PASS) |
+
+**Archivo reproducible:** supabase/tests/leave_payroll_evidence_packets.sql (BEGIN/ROLLBACK).
+
+**Controles de seguridad examinados:** anon y authenticated no pueden ejecutar RPC privilegiadas, leer datos de paquete ni revisar directamente; service_role puede usar RPC validadas, pero no insertar paquetes por tablas. RLS habilitado sin policies directas; los avisos INFO rls_enabled_no_policy son intencionales. Se verificó limpieza de fixtures: 0 paquetes, 0 revisiones, 0 handoffs, 0 exportaciones y 0 tarjetas.
+
+**Interfaz y API en rama:** POST/GET /api/v1/leave/payroll/packets, POST /api/v1/leave/payroll/packets/:id/review y GET /api/v1/leave/payroll/periods; panel de RR. HH. Paquetes con doble revisión. No hay evidencia de build/typecheck ni pruebas autenticadas en navegador.
+
+**Documento del contrato:** docs/workforce/LEAVE_PAYROLL_EVIDENCE_PACKETS_V1.md.
+
+**Alcance:** el paquete documental no calcula importes ni horas pagables, no sustituye la firma de nómina, no interactúa con Stripe ni con el proveedor de salarios, no modifica fichajes, no crea tt_payroll_exports ni activa pagos.
