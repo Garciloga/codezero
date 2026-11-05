@@ -6,7 +6,7 @@ export async function POST(req:Request,{params}:{params:Promise<{id:string}>}) {
   const {id}=await params;
   const body=await readJson(req,4096);
   if (!body||!isUuid(id)) return json({error:"INVALID_REQUEST"},400);
-  const a=await ttActor(req,body.organizationId,{mutating:true,need:"manager",rate:["leave-decision",60]});
+  const a=await ttActor(req,body.organizationId,{mutating:true,need:"admin",rate:["leave-decision",60]});
   if ("error" in a) return a.error;
   if (!["APPROVED","REJECTED","CANCELLED","INTERRUPTED_BY_SICK_LEAVE"].includes(String(body.decision))) return json({error:"INVALID_DECISION"},400);
   const {data:leave,error:requestError}=await a.admin.from("leave_requests")
