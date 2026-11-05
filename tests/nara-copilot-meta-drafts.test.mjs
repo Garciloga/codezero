@@ -116,7 +116,7 @@ test('Cancellation is owner-scoped and cannot promote content to published',()=>
   "process.env.VERCEL_ENV!=='preview'",
   'consumeRateLimit(','boundedJson(req,512)',
   "p_action:'cancelled'",".eq('actor_user_id',user.id)",
-  ".select('id,status')",'.rpc(\'nara_editorial_transition_qa\')',
+  ".select('id,status')",'.rpc(\'nara_editorial_transition_qa\'',
   "p_action:'cancelled'",'canPublish:false','published:false',
  ])assert.ok(src.includes(item),item);
  assert.doesNotMatch(src,/graph\.facebook\.com|instagram\.com\/media_publish/);
