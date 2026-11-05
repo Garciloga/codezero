@@ -156,7 +156,7 @@ export async function handleVerifiedEnterpriseTestEvent(
  await requireApprovedSnapshot(intent);
  let evidence:'checkout_observed'|'paid_test'|'payment_failed_test'='checkout_observed';
  if(event.type==='invoice.paid'){
-  if(!invoice||invoice.status!=='paid'||invoice.paid!==true||
+  if(!invoice||invoice.status!=='paid'||
      invoice.amount_paid!==intent.expectedAnnualCents||invoice.currency!=='mxn'||
      invoice.amount_remaining!==0||
      ref(invoice.customer)!==ref(subscription.customer))
