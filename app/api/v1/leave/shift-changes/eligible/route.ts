@@ -29,7 +29,7 @@ export async function GET(req:Request){
  return json({eligible:filtered.flatMap(i=>{
   const shift=shiftsById.get(i.shift_id);
   // Never expose or propose a change to a different employee's shift.
-  if (!shift || shift.employee_id !== i.employee_id) return [];
+  if(!shift||shift.employee_id!==i.employee_id)return [];
   return [{requestId:i.request_id,shiftId:i.shift_id,
    employeeId:i.employee_id,startUtc:shift.start_utc,endUtc:shift.end_utc,
    breakMinutes:shift.expected_break_minutes}];
