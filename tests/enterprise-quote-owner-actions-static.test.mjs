@@ -21,7 +21,7 @@ test('owner decision feature switch requires separate QA flags and verified sand
 test('owner-decision endpoint is a bounded, CSRF-checked, authenticated and rate-limited write',()=>{
  assert.match(api,/enterpriseQuoteOwnerActionsEnabled\(\)/);
  assert.match(api,/DECISIONS_NOT_AVAILABLE/);
- assert.match(api,/trustedWorkspaceMutation\(/);
+ assert.match(api,/trustedWorkspaceMutation\(req\)/);
  assert.match(api,/getServerUser\(\)/);
  assert.match(api,/consumeRateLimit\(/);
  assert.match(api,/RATE_LIMIT_UNAVAILABLE/);
