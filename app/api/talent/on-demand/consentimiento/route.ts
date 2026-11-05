@@ -17,14 +17,14 @@ async function context(token:string){
  if(!user?.email||!user.email_confirmed_at)return {error:'SIGN_IN_REQUIRED',status:401} as const;
  const db=createAdminSupabase();
  const invite=await db.from('talent_od_candidate_invites')
-  .select('id,request_id,candidate_id,status,consent_policy,invite_expires_at,consent_expires_at,accepted_at,accepted_by,revoked_at')
+  .select('id,request_id,candidate_id,created_by,status,consent_policy,invite_expires_at,consent_expires_at,accepted_at,accepted_by,revoked_at')
   .eq('invite_hash',hash(token)).maybeSingle();
  if(invite.error)return {error:'UNAVAILABLE',status:503} as const;
  if(!invite.data)return {error:'INVITATION_NOT_FOUND',status:404} as const;
  const [candidate,req,profile]=await Promise.all([
   db.from('talent_network_candidates').select('id,email_hash,status,consents,display_name,skills,source,source_id')
    .eq('id',invite.data.candidate_id).maybeSingle(),
-  db.from('talent_od_requests').select('id,account_id,position_title,status,confidentiality')
+  db.from('talent_od_requests').select('id,account_id,owner_user_id,position_title,status,confidentiality')
    .eq('id',invite.data.request_id).maybeSingle(),
   db.from('profiles').select('status').eq('id',user.id).maybeSingle(),
  ]);
@@ -32,9 +32,11 @@ async function context(token:string){
  if(!candidate.data||!req.data||profile.data?.status!=='active')return {error:'INVITATION_NOT_FOUND',status:404} as const;
  if(candidate.data.email_hash!==contactHash(normalizeEmail(user.email)))
   return {error:'INVITATION_NOT_FOUND',status:404} as const;
+ // Bind each invitation to the verified employer account behind the exact request.
  const account=await db.from('talent_od_accounts').select('company_name')
-  .eq('id',req.data.account_id).maybeSingle();
- if(account.error||!account.data)return {error:'UNAVAILABLE',status:503} as const;
+  .eq('id',req.data.account_id).eq('owner_user_id',req.data.owner_user_id).maybeSingle();
+ if(account.error)return {error:'UNAVAILABLE',status:503} as const;
+ if(!account.data)return {error:'INVITATION_NOT_FOUND',status:404} as const;
  return {db,user,invite:invite.data,candidate:candidate.data as Candidate,
   request:req.data,companyName:account.data.company_name} as const;
 }
