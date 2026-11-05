@@ -25,6 +25,10 @@ create trigger leave_payroll_packets_immutable before update or delete on public
 create trigger leave_payroll_packets_no_truncate before truncate on public.leave_payroll_packets
  for each statement execute function codezero_private.leave_immutable();
 
+-- Composite uniqueness ensures foreign keys cannot reference another tenant's draft.
+alter table public.leave_payroll_handoff_drafts
+ add constraint leave_payroll_handoff_drafts_tenant_id_id_uq unique(tenant_id,id);
+
 create table public.leave_payroll_packet_items(
  id uuid primary key default gen_random_uuid(),
  tenant_id uuid not null,
