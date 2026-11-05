@@ -37,3 +37,22 @@ test("invalid coverage intervals fail closed instead of creating unjustified att
   assert.throws(() => window([{ startUtc: "nope", endUtc: "2026-11-12T12:00:00Z" }]), /LEAVE_COVERAGE_INTERVAL_INVALID/);
   assert.throws(() => window([leave("15:00", "14:00")]), /LEAVE_COVERAGE_INTERVAL_INVALID/);
 });
+
+test("permuting all approved intervals never changes the remaining shift window", () => {
+  const pieces = [leave("09:00", "10:00"), leave("10:00", "11:00"), leave("12:00", "13:00"), leave("15:00", "16:00"), leave("16:00", "17:00")];
+  let checked = 0;
+  function verify(rest, ordered = []) {
+    if (!rest.length) {
+      const actual = window(ordered);
+      assert.equal(actual.startUtc, "2026-11-12T11:00:00.000Z");
+      assert.equal(actual.endUtc, "2026-11-12T15:00:00.000Z");
+      checked++;
+      return;
+    }
+    for (let i = 0; i < rest.length; i++) {
+      verify([...rest.slice(0, i), ...rest.slice(i + 1)], [...ordered, rest[i]]);
+    }
+  }
+  verify(pieces);
+  assert.equal(checked, 120);
+});
