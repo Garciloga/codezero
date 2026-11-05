@@ -105,7 +105,7 @@ export function Checada({ organizationId, compact = false }: { organizationId: s
             onClick={() => punch("CLOCK_IN")}>Clock In · Entrada</button>}
           {st === "WORKING" && <>
             {meal && <button type="button" className={s.btnGhost} disabled={busy}
-              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa · Comida</button>}
+              onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
             {rest && <button type="button" className={s.btnGhost} disabled={busy}
               onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
             <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Clock Out · Salida</button>
