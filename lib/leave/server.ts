@@ -92,10 +92,17 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
       }
     }
   }
+  // IMSS-certified incapacity spans calendar days, including weekly rest and
+  // public holidays; it does not consume the employee's vacation balance.
+  const effectiveUnitSettings = policy.category === "SICK_LEAVE_SOCIAL_SECURITY" &&
+    policy.jurisdiction_code === "MX_LFT"
+    ? {...unitSettings,count_calendar_days_instead_of_workdays:true,
+        exclude_public_holidays:false,exclude_weekly_rest_days:false}
+    : unitSettings;
   const net = calculateNetLeave({
     startDate,endDate,timezone:ctx.timezone,
     shifts:(shifts??[]).map(s=>({id:s.id,startUtc:s.start_utc,endUtc:s.end_utc,expectedBreakMinutes:s.expected_break_minutes})),
-    holidays,settings:unitSettings,startDayPortion:startPortion,endDayPortion:endPortion,requestedHoursPerDay:requestedHours
+    holidays,settings:effectiveUnitSettings,startDayPortion:startPortion,endDayPortion:endPortion,requestedHoursPerDay:requestedHours
   });
   if (!net.netUnits && !unmetered.has(policy.category)) failure("LEAVE_ZERO_WORKING_UNITS");
   const {data:dbBuckets,error:bucketsError} = await a.admin.from("employee_accrual_buckets")
@@ -163,13 +170,15 @@ export async function submitLeave(a:TtActor,body:Json) {
 /** Mandatory clock-in gate: used by the existing punches API before opening a session. */
 export async function isClockInBlocked(a:TtActor,employeeId:string,punchAtUtc:string,timezone:string) {
   const date=dateInZone(punchAtUtc,timezone);
-  const {data,error}=await a.admin.from("leave_requests").select("id,policy_id")
+  const {data,error}=await a.admin.from("leave_requests").select("id,policy_id,excluded_dates_breakdown")
     .eq("tenant_id",a.org).eq("employee_id",employeeId).eq("status","APPROVED")
     .lte("start_date",date).gte("end_date",date);
   if (error) failure("LEAVE_CLOCK_IN_GUARD_UNAVAILABLE");
-  if (!data?.length) return false;
+  const actualLeave = (data??[]).filter(r=>!Array.isArray(r.excluded_dates_breakdown) ||
+    !r.excluded_dates_breakdown.some((excluded:{date?:unknown})=>excluded?.date===date));
+  if (!actualLeave.length) return false;
   const {data:policies,error:policyError}=await a.admin.from("time_off_policies").select("id,policy_config")
-    .eq("tenant_id",a.org).in("id",[...new Set(data.map(d=>d.policy_id))]);
+    .eq("tenant_id",a.org).in("id",[...new Set(actualLeave.map(d=>d.policy_id))]);
   if (policyError) failure("LEAVE_CLOCK_IN_GUARD_UNAVAILABLE");
   return (policies??[]).some(p=>p.policy_config?.payroll_and_compliance?.block_clock_in_during_leave===true);
 }
