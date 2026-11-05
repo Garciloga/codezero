@@ -54,3 +54,14 @@ Los checks del repo no sustituirán posteriormente las pruebas de PostgreSQL, la
 ## Alcance de esta sesión
 
 Se realizaron únicamente consultas de metadatos y de advisors Supabase, y cambios en la rama de GitHub. **No se instaló esquema, no hubo accesos a datos personales, no se ejecutó SQL de escritura, no se fusionó ni desplegó.**
+
+## Actualización: verificación aislada y endurecimiento (5 nov 2026)
+
+- Corregido el controlador QA de aprobar/rechazar para conservar el mismo `request_key` después de errores de red al reintentar exactamente la misma solicitud.
+- El endpoint de decisiones ahora consulta el evento persistido con esa clave, organización, revisión, tipo de decisión e identidad del propietario. Si existe, devuelve un reconocimiento de **reintento verificado** sin escribir otra revisión. Para rechazos, comprueba también el motivo registrado.
+- El SQL de revisión ahora rechaza comandos y snapshots JSON con campos obligatorios nulos/ausentes mediante `IS DISTINCT FROM` y controles explícitos de claves. Esto evita el comportamiento permisivo de los `CHECK` SQL cuando la condición resulta `UNKNOWN`.
+- Pruebas estáticas del PR ampliadas para cubrir estos invariantes.
+- Verificación **local parcial**: se recrearon los dos módulos TypeScript puros de precios y ciclo de vida a partir de su contenido de GitHub en un entorno aislado de Node.js 22; se ejecutaron **cinco smoke tests, todos superados**, y `tsc --noEmit` sobre esos dos módulos terminó sin errores. Este resultado **no certifica** la rama completa, JSX/Next, RLS, SQL, pagos ni compilación.
+- Se ejecutaron ocho comprobaciones estructurales en las fuentes actuales del PR mediante el conector de GitHub y todas cumplieron.
+- Los trabajos de GitHub Actions siguen reportando fallo, con descarga de logs 404 `BlobNotFound`; la causa precisa no pudo determinarse.
+- **No se tocó Supabase, Stripe, Vercel o `main` en esta actualización.**
