@@ -61,7 +61,7 @@ export default async function NaraCopilotMarketingPage({searchParams}:Props){
        Autorizar Meta directamente
      </button>
    </form>
-   <p className="muted">El botón solo se habilita cuando el entorno está configurado. La autorización inicial no activa publicaciones automáticas ni lee mensajes privados.</p>
+   <p className="muted">Al pulsar, se prepara una pantalla segura con un enlace «Continuar con Facebook» para abrir Meta manualmente. Cada enlace es de un solo uso, vence en 10 minutos y no publica contenido.</p>
   </section>
   <MetaAssetsPanel configured={meta.configured} status={metaConnectionStatus}/>
   <DirectPublishingPreflight/>
