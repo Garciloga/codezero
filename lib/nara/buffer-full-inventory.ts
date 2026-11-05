@@ -39,15 +39,15 @@ export async function readBufferFullInventory(
   const posts:BufferInventoryPost[]=[];
   let cursor:string|null=null,pageCount=0,complete=false;
   for(let i=0;i<5;i++){
-    const query=\`query NaraFullBufferRead {
-      posts(first:50,after:\${cursor===null?"null":JSON.stringify(cursor)},
-        input:{organizationId:\${JSON.stringify(config.organizationId)},
-          filter:{channelIds:[\${JSON.stringify(config.channelId)}],
+    const query=`query NaraFullBufferRead {
+      posts(first:50,after:${cursor===null?"null":JSON.stringify(cursor)},
+        input:{organizationId:${JSON.stringify(config.organizationId)},
+          filter:{channelIds:[${JSON.stringify(config.channelId)}],
             status:[draft,needs_approval,scheduled,sending,sent,error]}}){
         edges{node{id text channelId status dueAt sentAt}}
         pageInfo{hasNextPage endCursor}
       }
-    }\`;
+    }`;
     const r=await fetcher("https://api.buffer.com",{
       method:"POST",headers:{
         "Authorization":"Bearer "+config.apiKey,
