@@ -20,6 +20,8 @@ La organización interna Garciloga del propietario **no es un cliente Free de ci
 - Módulos empresariales accesibles directamente desde las rutas autorizadas.
 - Facturación/checkout de complementos y actualización de contrato se bloquean en servidor para esta empresa. Las empresas de clientes conservan Stripe.
 - No se modifica el plan o las cuotas de ninguna cuenta de cliente; el propietario de la plataforma no obtiene acceso a otros tenants.
+- `create_company_invitation` tiene una excepción específica para la empresa interna, por lo que tampoco aplica el límite de asientos comerciales al emitir nuevas invitaciones. Su contrato sigue declarando 100000 por compatibilidad estructural, no como límite operativo de invitaciones.
+- La edición de contrato se bloquea tanto en API como en `set_company_contract`, y el checkout comercial se bloquea en la capa de servidor.
 - La existencia de una concesión interna **no significa** que funciones incompletas o servicios externos desconectados estén automáticamente implementados. Se seguirán requiriendo validaciones reales por módulo.
 
 ## Validación
