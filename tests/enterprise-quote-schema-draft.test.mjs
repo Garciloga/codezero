@@ -30,3 +30,14 @@ test('revision events append only, and owner approval never confers entitlements
  assert.match(lifecycle,/owner_approved/);
  assert.doesNotMatch(lifecycle,/stripe\.checkout|subscriptions\.create|createAdminSupabase/);
 });
+
+test('draft transaction cannot accept NULL/missing JSON fields as valid quotes',()=>{
+ const rpc=read('docs/commercial/sql/enterprise_modular_quote_commit_REVIEW_ONLY.sql');
+ assert.match(rpc,/jsonb_typeof\(p_snapshot->'quote'\) is distinct from 'object'/);
+ assert.match(rpc,/jsonb_typeof\(p_snapshot->'request'\) is distinct from 'object'/);
+ assert.match(rpc,/v_revision is null or v_seats is null/);
+ assert.match(rpc,/is distinct from \(v_monthly\*v_seats\*12\)/);
+ assert.match(draft,/snapshot \? 'quoteId'/);
+ assert.match(draft,/snapshot \? 'request'/);
+ assert.match(draft,/snapshot \? 'quote'/);
+});
