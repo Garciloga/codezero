@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test:pocket": "node --test tests/mobile-pocket-priorities.test.mjs tests/mobile-workforce-core.test.mjs",
+    "test:pocket": "node --test tests/mobile-pocket-priorities.test.mjs tests/mobile-workforce-core.test.mjs tests/mobile-prisma-progress.test.mjs",
     "test:capabilities": "node --experimental-strip-types --test tests/suite-taxonomy-navigation.test.mjs tests/feature-catalog-navigation.test.mjs tests/plan-capability-matrix.test.mjs tests/capability-decision.test.mjs tests/legacy-capability-preflight.test.mjs tests/evidence-people-preflight.test.mjs tests/advanced-learning-intelligence-preflight.test.mjs tests/growth-passport-capability-preflight.test.mjs tests/talent-capability-preflight.test.mjs",
     "lint": "npm run typecheck",
     "smoke": "node scripts/smoke.mjs",
