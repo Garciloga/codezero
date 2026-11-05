@@ -48,3 +48,14 @@ Los workflow jobs CI, Security y Release terminan con `failure` y **0 steps** en
 - Prueba de contrato nueva: `tests/leave-tenant-attendance-contract.test.mjs` (controles de alcance y de pertenencia).
 - Se releyeron 7 archivos de la rama desde GitHub y se verificaron **13 condiciones estáticas: 13/13 presentes**. Esta comprobación **no sustituye** `node --test`, `npm run typecheck`, `npm test`, `npm run build`, sesiones reales ni una instalación limpia de migraciones.
 - **Sin fusión ni despliegue**; no se activó nómina. E2E sigue sin ser gate automático, pero los chequeos de compilación y aislamiento multiempresa siguen pendientes.
+
+
+## Conciliación de ausencias contiguas y cierre de alertas (5 nov, continuación autónoma)
+- Se detectó que `attendanceWindowForPartialLeave` dependía del orden de entrega de los intervalos. Dos ausencias adyacentes al comienzo/final del turno podían dar lugar a falsos retrasos.
+- Se movió el cálculo puro a `lib/time-tracking/leave-attendance-window.ts`, donde se recortan y normalizan intervalos aprobados (unión, solapamientos y adyacencia) antes de reducir las ventanas de asistencia. Las ausencias interiores siguen conciliándose separadamente.
+- Un turno completamente cubierto devuelve `null` como ventana de asistencia para no generar falsos `LATE_FOR_SHIFT`. El turno original, las fichadas y el ledger permanecen inmutados.
+- El endpoint de estado de turno responde `LEAVE_COVERAGE_UNAVAILABLE` (HTTP 503) si la consulta o los intervalos de cobertura son inválidos, en vez de emitir alertas injustificadas.
+- Cuando una bandeja de conciliación queda vacía tras verificar pertenencia, se evita consultar empleados con una lista de identificadores vacía.
+- Nuevas pruebas reales **en una copia aislada del módulo puro**: `node --experimental-strip-types --test tests/leave-attendance-window.test.mjs`, **8/8 PASS**, incluida la invariancia ante **120 permutaciones** de cinco intervalos. Se ejecutó además `tsc --noEmit --strict` para el módulo aislado usando un stub del tipo `ScheduledShift` con la misma forma que la definición actual en el repositorio: PASS.
+- **Límite de la evidencia:** no se ha descargado ni ejecutado el repositorio íntegro. No equivalen a `npm test`, `npm run typecheck` ni `npm run build` en la rama; tampoco prueban las 41 migraciones desde una DB limpia.
+- **Sin merge, sin despliegue, sin nómina.** GitHub Actions sigue sin proporcionar un build certificado.
