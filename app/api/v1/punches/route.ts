@@ -42,7 +42,7 @@ export async function POST(req: Request) {
   // Enforce approved statutory/medical leave BEFORE any new working session is created.
   // The database additionally gates tt_work_sessions for concurrent approval races.
   try {
-    for (const p of punches) if (p.type === "CLOCK_IN" && await isClockInBlocked(a, employeeId, p.recordedAtUtc, ctx.timezone)) {
+    for (const p of punches) if (p.type === "CLOCK_IN" && await isClockInBlocked(a, employeeId, isOffline ? p.recordedAtUtc : now, ctx.timezone)) {
       return json({ error: "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE", clientPunchId: p.clientPunchId }, 409);
     }
   } catch {
