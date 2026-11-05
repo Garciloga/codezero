@@ -344,3 +344,44 @@
   .page > .grid2 > .panel {border-color: CanvasText; box-shadow: none}
   .page .panel .form :is(input.input,select.input,textarea.input) {border-color: CanvasText}
 }
+
+
+/* Editorial polish for the exact long configuration screen shown in the
+   owner's reference: clear section identity and compact wide-screen fields. */
+.page > .panel,
+.page > .grid2 > .panel {
+  background: linear-gradient(165deg,
+    color-mix(in srgb, var(--accent) 4%, var(--paper)) 0%,
+    var(--paper) 52%);
+}
+.page > .panel > h2::before,
+.page > .grid2 > .panel > h2::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: .94em;
+  margin-inline-end: 11px;
+  vertical-align: -.09em;
+  border-radius: 999px;
+  background: var(--accent);
+}
+@media screen and (min-width: 1440px) {
+  /* Three measured columns in large employee, policy and shift forms;
+     compact geofence/holiday cards stay at two internal columns. */
+  .page :global(#empleados) > .form > .grid2,
+  .page :global(#politicas) > .form > .grid2,
+  .page :global(#turnos) > .form > .grid2 {
+    grid-template-columns: repeat(3, minmax(0,1fr));
+    column-gap: clamp(16px,1.4vw,26px);
+  }
+}
+@media (forced-colors: active) {
+  .page > .panel,
+  .page > .grid2 > .panel {
+    background: Canvas;
+  }
+  .page > .panel > h2::before,
+  .page > .grid2 > .panel > h2::before {
+    background: Highlight;
+  }
+}
