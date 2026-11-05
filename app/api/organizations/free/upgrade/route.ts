@@ -33,6 +33,8 @@ export async function POST(req:Request){
  const priceId=monthlyPriceId(plan as 'starter'|'pro',currency);
  if(!key||!base||!priceId)return NextResponse.json({error:'STRIPE_NOT_CONFIGURED'},{status:503});
  const db=createAdminSupabase();
+ const profileRead=await db.from('profiles').select('stripe_customer_id').eq('id',session.user.id).maybeSingle();
+ if(profileRead.error)return NextResponse.json({error:'BILLING_UNAVAILABLE'},{status:503});
  const owner=await db.from('free_organizations').select('id,name,owner_id,active,upgraded_at,upgrade_checkout_expires_at')
   .eq('id',org).eq('owner_id',session.user.id).maybeSingle();
  if(owner.error||!owner.data||!owner.data.active||owner.data.upgraded_at)
@@ -84,7 +86,7 @@ export async function POST(req:Request){
   }
   const checkout=await stripe.checkout.sessions.create({
     mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],
-    ...(session.user.email?{customer_email:session.user.email}:{}),
+    ...(profileRead.data?.stripe_customer_id?{customer:profileRead.data.stripe_customer_id}:session.user.email?{customer_email:session.user.email}:{}),
     client_reference_id:session.user.id,
     metadata:{user_id:session.user.id,garciloga_seat_order:orderId,
       free_organization_upgrade:org,plan_name:plan,billing_currency:currency},
