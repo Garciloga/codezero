@@ -15,8 +15,9 @@ export async function POST(req:Request) {
       excludedDates:p.net.excluded,workDates:p.net.workDates,
       projectedAvailableUnits:p.balance.availableUnits,projectedSufficient:p.unmetered||p.balance.sufficient,
       projectionOnly:p.needsFutureAccrual,policyWarnings:p.policyWarnings,
-      partialLeavePreviewOnly:p.startPortion!=="FULL_DAY"||p.endPortion!=="FULL_DAY"||p.requestedHours!==null,
-      canSubmitNow:p.policyWarnings.length===0 && (p.startPortion==="FULL_DAY"&&p.endPortion==="FULL_DAY"&&p.requestedHours===null)
+      partialInterval:p.partialInterval,partialBlocker:p.partialBlocker,employeeTimezone:p.employeeTimezone,
+      partialLeavePreviewOnly:p.partialRequested&&!p.partialInterval,
+      canSubmitNow:p.policyWarnings.length===0 && (!p.partialRequested||!!p.partialInterval)
         &&(p.unmetered||(!p.needsFutureAccrual&&p.balance.sufficient))});
   } catch(e) {
     return json({error:(e as Error).message.split(":")[0]},409);
