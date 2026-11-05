@@ -37,6 +37,18 @@ export default async function Admin({ searchParams }: PageProps) {
 
   const supportOpsDraftEnabled = process.env.CODEZERO_ENVIRONMENT === "sandbox" && process.env.GARCILOGA_SUPPORT_OPERATOR_DESK === "1";
   const admin = createAdminSupabase();
+  // Confidential ARCO cases are visible only to the platform owner.
+  // The query is scoped before the service-role client fetches any ticket text.
+  let openTicketCountQuery=admin.from("support_tickets")
+    .select("*",{count:"exact",head:true})
+    .in("status",["open","in_progress","waiting_user"]);
+  let visibleTicketQuery=admin.from("support_tickets")
+    .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
+    .in("status",["open","in_progress","waiting_user"]);
+  if(operatorRole!=="owner"){
+    openTicketCountQuery=openTicketCountQuery.neq("category","privacidad");
+    visibleTicketQuery=visibleTicketQuery.neq("category","privacidad");
+  }
 
   const [
     { data: users },
@@ -85,16 +97,8 @@ export default async function Admin({ searchParams }: PageProps) {
       .select("id,actor_user_id,action,target_type,target_id,metadata,created_at")
       .order("created_at", { ascending: false })
       .limit(20),
-    admin
-      .from("support_tickets")
-      .select("*", { count: "exact", head: true })
-      .in("status", ["open", "in_progress", "waiting_user"]),
-    admin
-      .from("support_tickets")
-      .select("id,user_id,subject,category,affected_module,evidence_path,priority,status,description,created_at,updated_at")
-      .in("status", ["open", "in_progress", "waiting_user"])
-      .order("created_at", { ascending: true })
-      .limit(30),
+    openTicketCountQuery,
+    visibleTicketQuery.order("created_at",{ascending:true}).limit(30),
     admin
       .from("support_suggestions")
       .select("id,user_id,title,category,status,detail,created_at")
