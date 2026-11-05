@@ -5,7 +5,7 @@ type Job = {
   id: string; workspace_id: string; channel: string; account_id: string; provider: string;
   revision: number; status: string; due_at: string; approved_at: string | null;
   attempts: number; created_at: string; preview_text: string | null;
-  content_hash: string; locale: string | null;
+  content_hash: string; locale: string | null; media_count: number;
 };
 type QueueResponse = { jobs?: Job[]; error?: string; publishingEnabled?: boolean };
 const labels: Record<string,string> = {
@@ -41,8 +41,8 @@ export default function NaraPublicationsDesk() {
   useEffect(()=>{void load();},[load]);
   const act=async(job:Job,action:string)=>{
     if(working)return;
-    if(action==="approve" && (!job.preview_text || !job.content_hash)){
-      setError("No es posible aprobar: falta vista previa o huella del contenido.");return;
+    if(action==="approve" && (!job.preview_text || !job.content_hash || job.media_count > 0)){
+      setError("No es posible aprobar: falta vista previa, huella del contenido o hay archivos multimedia aún sin vista previa completa.");return;
     }
     if(action==="approve" && !window.confirm(
       "Autorizar exclusivamente esta versión ("+job.revision+") en "+job.channel+
@@ -78,7 +78,7 @@ export default function NaraPublicationsDesk() {
         <h3>{job.channel.toUpperCase()} · {job.locale??"Sin idioma"}</h3>
         <p className="muted">Cuenta: {job.account_id} · Proveedor: {job.provider}</p>
         <p className="muted">Programación: {new Date(job.due_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})} (México)</p>
-        <p className="muted">Revisión {job.revision} · Intentos {job.attempts}</p>
+        <p className="muted">Revisión {job.revision} · Intentos {job.attempts} · Medios {job.media_count}</p>
         <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",padding:12,borderRadius:12,background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
           {job.preview_text || "Sin vista previa: no se debe aprobar"}
         </div>
@@ -86,7 +86,7 @@ export default function NaraPublicationsDesk() {
         <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
           {availableActions(job).map(({action,label})=>
             <button type="button" key={action} className={action==="reject"?"btn secondary":"btn"}
-              disabled={!!working || (action==="approve"&&!job.preview_text)}
+              disabled={!!working || (action==="approve"&&(!job.preview_text || job.media_count > 0))}
               onClick={()=>void act(job,action)}>{working===job.id?"Guardando…":label}</button>)}
         </div>
       </article>)}
