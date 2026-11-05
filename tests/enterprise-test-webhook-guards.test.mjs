@@ -40,7 +40,7 @@ test('provider paid event is verified from Stripe API and bound to a real QA che
  assert.match(policy,/requireMetadata\(subscription\.metadata,intent\)/);
  assert.match(policy,/session\.amount_subtotal!==intent\.expectedAnnualCents/);
  assert.match(policy,/subscription\.items\.data\.length!==1/);
- assert.match(policy,/price\.id!==intent\.priceId/);
+ assert.match(policy,/price\?\.id!==intent\.priceId/);
  assert.match(policy,/invoice\.status!=='paid'/);
  assert.match(policy,/invoice\.amount_paid!==intent\.expectedAnnualCents/);
  assert.match(policy,/requireApprovedSnapshot\(intent\)/);
