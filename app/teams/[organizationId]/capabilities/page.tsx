@@ -12,6 +12,8 @@ import {companyLegacyPreflightContext} from '../../../../lib/legacy-capability-p
 import {evaluateLegacyPrerequisites,legacyCapabilityHref} from '../../../../lib/legacy-capability-preflight.ts';
 import {LEGACY_CAPABILITY_RULES} from '../../../../lib/legacy-capability-preflight.ts';
 import {VERIFIED_CAPABILITY_RULES} from '../../../../lib/capability-decision.ts';
+import {TALENT_CAPABILITY_RULES,evaluateTalentPrerequisites,talentCapabilityHref} from '../../../../lib/talent-capability-preflight.ts';
+import {companyTalentPreflightContext} from '../../../../lib/talent-capability-preflight-server.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
@@ -37,9 +39,10 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   ctx.supabase.from('organization_module_seats')
    .select('entitlement_key,user_id').eq('organization_id',org).eq('user_id',ctx.user.id).limit(500)
  ]);
- const [operational,legacy]=await Promise.all([
+ const [operational,legacy,talent]=await Promise.all([
   companyOperationalCapabilityContext(ctx,org),
-  companyLegacyPreflightContext(ctx,org)
+  companyLegacyPreflightContext(ctx,org),
+  companyTalentPreflightContext(ctx,org)
  ]);
  const snapshot:CompanyAccessSnapshot={
   verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats)
@@ -61,7 +64,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   <section className="card" aria-labelledby="cap-summary">
    <h2 id="cap-summary">Inventario organizado</h2>
    <p><strong>{suites.length}</strong> suites · <strong>{total}</strong> capacidades registradas · <strong>{mapped}</strong> con ruta identificada en el código.</p>
-   <p><strong>{Object.keys(VERIFIED_CAPABILITY_RULES).length}</strong> verificaciones de licencia empresarial y <strong>{Object.keys(LEGACY_CAPABILITY_RULES).length}</strong> preverificaciones de rutas existentes. Las demás capacidades conservan sus permisos anteriores mientras se concilian.</p>
+   <p><strong>{Object.keys(VERIFIED_CAPABILITY_RULES).length}</strong> verificaciones de licencia empresarial y <strong>{Object.keys(LEGACY_CAPABILITY_RULES).length}</strong> preverificaciones de rutas existentes y <strong>{Object.keys(TALENT_CAPABILITY_RULES).length}</strong> rutas Talent con reglas independientes. Las demás capacidades conservan sus permisos anteriores mientras se concilian.</p>
    <p>Una ruta identificada no significa que el módulo esté operativo, incluido o disponible para comprar. Los permisos verificados solo permiten ir a la herramienta, que vuelve a validar cada operación.</p>
    {internal?<p role="status">Organización interna Garciloga: las excepciones comerciales no sustituyen los permisos de cada herramienta.</p>:
     !snapshot.verified?<p role="status">No se pudo verificar el catálogo nuevo de derechos. Se conservan todos los contratos y accesos existentes; consulta tus licencias y facturación para confirmar las condiciones.</p>:
@@ -76,8 +79,10 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
     <div className="grid grid2">
      {items.map(feature=>{
       const state=companyFeatureState(feature,snapshot);
-      const decision=evaluateLegacyPrerequisites(feature,legacy)??evaluateCapability(feature,operational);
+      const decision=evaluateTalentPrerequisites(feature,talent)??evaluateLegacyPrerequisites(feature,legacy)??evaluateCapability(feature,operational);
       const href=decision.state==='permission_verified'?verifiedCapabilityHref(feature.id,org):
+       TALENT_CAPABILITY_RULES[feature.id as keyof typeof TALENT_CAPABILITY_RULES]?
+        ['legacy_prerequisites_verified','talent_service_entry'].includes(decision.state)?talentCapabilityHref(feature.id,org):null:
        ['legacy_prerequisites_verified','purchase_path_available'].includes(decision.state)?legacyCapabilityHref(feature.id,org):null;
       const status=feature.stage==='planned'?COMPANY_FEATURE_LABELS.planned:
        internal?'Empresa interna · sujeto a permiso operativo':COMPANY_FEATURE_LABELS[state];
@@ -87,7 +92,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
        <p>{feature.description}</p>
        <p><strong>{status}</strong></p>
        <p className="muted">Verificación operativa: {CAPABILITY_CHECK_LABELS[decision.state]}</p>
-       {href&&<p><Link className="btn secondary" href={href}>{decision.state==='purchase_path_available'?'Consultar acceso o contratación':'Abrir herramienta'}</Link></p>}
+       {href&&<p><Link className="btn secondary" href={href}>{decision.state==='purchase_path_available'?'Consultar acceso o contratación':decision.state==='talent_service_entry'?'Consultar servicio Talent':'Abrir herramienta'}</Link></p>}
        {feature.entitlementKey&&<p className="muted">Derecho comercial: {feature.entitlementKey}</p>}
        <small className="muted">Referencia funcional: {feature.id}</small>
       </article>;
