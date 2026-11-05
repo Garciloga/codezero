@@ -130,6 +130,7 @@ export default async function Admin({ searchParams }: PageProps) {
       <nav className="admin-links" aria-label="Secciones de administración">
         {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · Harkat y Finanzas</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/marketing/autopilot">Harkat Marketing Autopilot</a>}
+        {operatorRole==='owner'&&<a className="btn secondary" href="/admin/marketing/copilot">Nara Copilot · Publicador directo</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/usage">Uso por persona</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/curriculum">{ownerCopy(locale).adminLink}</a>}
