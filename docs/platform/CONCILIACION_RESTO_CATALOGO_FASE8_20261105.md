@@ -31,3 +31,9 @@ Se añaden 11 diagnósticos **de navegación** a las 29 rutas ya conciliadas. La
 - Esta clasificación **no equivale a 43 funciones completamente probadas, comercializadas o desplegadas**. Tampoco significa que los planes de 40 funciones estén conciliados; se mantienen contratos anteriores.
 - Ampliar y ejecutar `node --experimental-strip-types --test tests/legacy-capability-preflight.test.mjs tests/capability-decision.test.mjs`, `npm run typecheck`, `npm run build`, verificar preview y accesos autenticados por rol/organización. E2E no bloquea automáticamente.
 - Entrega en PR de borrador dependiente; no fusionar ni desplegar sin comprobar la compilación y los enlaces de navegación básicos.
+
+## Validación real en Vercel (2026-11-05)
+- Primer preview: error Next.js `/talent` vs `/talent/[[...path]]`; corregido integrando la portada en el catch-all existente y eliminando el archivo duplicado.
+- Segundo preview: nuevas pruebas `npm run test:capabilities` detectaron **seis registros con dependencias ubicadas en el parámetro `entitlementKey`** de `lib/feature-catalog.ts`: Academy assignments/campaigns, Prisma decisions/evidence, ProjectProof team y GrowthPlan team. Corregidos mediante `entitlementKey=null` y `dependencies=[...]`.
+- Se añadió prueba de contrato del catálogo que valida para las 45 capacidades los tipos de `entitlementKey`, dependencias y referencias de IDs. `test:capabilities` ahora se ejecuta en `prebuild`.
+- La compilación posterior al arreglo debe completarse antes de afirmar que la fase está lista; los checks E2E son informativos.
