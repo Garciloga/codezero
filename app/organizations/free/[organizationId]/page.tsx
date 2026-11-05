@@ -58,6 +58,10 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
    <p>Conserva a tu equipo y activa el plan empresarial al confirmarse el pago. Selecciona Starter o Pro, y después contrata los módulos disponibles que necesites.</p>
    <Link className="btn" href={'/organizations/free/'+organization.id+'/upgrade'}>Mejorar mi organización</Link>
   </section>}
+  <section className="card"><h2>Operación básica · incluida sin costo</h2>
+   <p>Tú y tus cinco empleados pueden registrar entradas, descansos y salidas, consultar horas trabajadas, solicitar permisos y revisar su estado. El responsable puede aprobar ausencias y descargar un CSV de los últimos 30 días.</p>
+   <Link className="btn" href={'/organizations/free/'+organization.id+'/work'}>Abrir Clock In · Time Tracking · Time Off</Link>
+  </section>
   <section className="card"><h2>Cupo gratuito</h2>
    <p><strong>{occupied} de {FREE_EMPLOYEE_LIMIT} lugares</strong> para empleados utilizados o reservados por invitaciones pendientes. El responsable no cuenta dentro de esos cinco.</p>
    <p>Disponibles: <strong>{remaining}</strong>. Las invitaciones expiran en siete días y puedes revocarlas.</p>
