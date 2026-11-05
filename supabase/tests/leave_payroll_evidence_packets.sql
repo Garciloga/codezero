@@ -78,6 +78,19 @@ begin
  packet2:=public.leave_build_payroll_packet(tenant,period_id,maker,array[draft_id],gen_random_uuid());
  if packet2->>'replayed'<>'false' then raise exception 'QA_REISSUE_AFTER_RETURN_FAILED';end if;
  packet_id:=(packet2->>'packetId')::uuid;
+ -- An unexpected punch before independent review invalidates the packet.
+ -- The subtransaction rolls back only this malicious/late punch.
+ begin
+  insert into public.tt_work_sessions(
+  organization_id,employee_id,scheduled_shift_id,clock_in_utc,clock_out_utc,state,work_date_local)
+  values(tenant,emp,shift_id,'2026-10-20T10:00:00Z','2026-10-20T10:30:00Z','COMPLETED','2026-10-20');
+  perform public.leave_review_payroll_packet(tenant,packet_id,checker,
+   'ACKNOWLEDGE_FOR_PAYROLL_REVIEW','Must reject changed original evidence',gen_random_uuid());
+  raise exception 'QA_STALE_PACKET_INDEPENDENT_REVIEW_ALLOWED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_PACKET_STALE_DRAFT:STALE_SOURCE%'
+  then raise;end if;
+ end;
  review_response:=public.leave_review_payroll_packet(tenant,packet_id,checker,
   'ACKNOWLEDGE_FOR_PAYROLL_REVIEW','Second reviewer has examined each source',gen_random_uuid());
  if review_response->>'payrollAuthorized'<>'false' or
@@ -108,6 +121,23 @@ begin
  values(tenant,emp,shift_id,'2026-10-20T09:30:00Z','2026-10-20T10:00:00Z','COMPLETED','2026-10-20');
  response:=public.leave_list_payroll_packets(tenant,maker,100);
  if response->0->>'handoffState'<>'STALE' then raise exception 'QA_STALE_PACKET_NOT_FLAGGED:%',response;end if;
+ -- The package cannot be prepared for the wrong payroll calendar range.
+ insert into public.tt_payroll_periods(organization_id,starts_on,ends_on,status)
+ values(tenant,'2026-09-01','2026-09-30','OPEN') returning id into period_id;
+ begin
+  perform public.leave_build_payroll_packet(tenant,period_id,maker,array[draft_id],gen_random_uuid());
+  raise exception 'QA_PAYROLL_WRONG_DATE_PACKET_CREATED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_PACKET_DRAFT_INELIGIBLE:PAYROLL_DATE_MISMATCH%'
+  then raise;end if;
+ end;
+ -- An unauthorized tenant cannot read this organization's packages.
+ begin
+  perform public.leave_list_payroll_packets(gen_random_uuid(),maker,50);
+  raise exception 'QA_CROSS_TENANT_PACKETS_VISIBLE';
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_PACKET_LIST_ADMIN_REQUIRED%' then raise;end if;
+ end;
  -- No payable payroll export or timecard is ever produced by packet lifecycle.
  if (select count(*) from public.tt_payroll_exports where organization_id=tenant)<>0
  or (select count(*) from public.tt_calculated_timecards where organization_id=tenant)<>0
