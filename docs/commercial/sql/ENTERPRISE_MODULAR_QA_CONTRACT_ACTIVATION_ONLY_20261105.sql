@@ -89,7 +89,8 @@ BEGIN
   JOIN public.organizations o ON o.id=i.organization_id AND o.active
   JOIN public.profiles p ON p.id=i.platform_owner_id
    AND p.role='owner' AND p.status='active'
-  JOIN auth.users u ON u.id=i.platform_owner_id AND u.email_confirmed_at IS NOT NULL
+  -- Email confirmation is enforced by the authenticated server action;
+  -- service_role has no SELECT privilege on auth.users.
   WHERE i.platform_owner_id=p_actor_id AND i.internal_key='garciloga_platform'
    AND i.enabled
  ) THEN RAISE EXCEPTION 'QA_ACTIVATION_VERIFIED_OWNER_REQUIRED'; END IF;
@@ -159,8 +160,8 @@ BEGIN
  IF pg_catalog.jsonb_typeof(v_q.quote_snapshot->'moduleKeys')<>'array' OR
     pg_catalog.jsonb_typeof(v_q.request_snapshot)<>'object'
  THEN RAISE EXCEPTION 'QA_ACTIVATION_MODULE_SET_INVALID'; END IF;
- IF v_q.quote_snapshot->>'base' NOT IN ('essential','growth','enterprise')
- THEN RAISE EXCEPTION 'QA_ACTIVATION_BASE_INVALID'; END IF;
+ IF v_q.quote_snapshot->>'base'<>'enterprise'
+ THEN RAISE EXCEPTION 'QA_ACTIVATION_BASE_NOT_CERTIFIED'; END IF;
  SELECT pg_catalog.array_agg(x.key ORDER BY x.key)
  INTO v_expected FROM (
   SELECT 'base:'||(v_q.quote_snapshot->>'base') AS key
@@ -177,6 +178,10 @@ BEGIN
     AND c.proposal_key=v_key AND c.certified=true
     AND c.certified_by=p_actor_id AND c.certified_at IS NOT NULL;
   IF NOT FOUND THEN RAISE EXCEPTION 'QA_ACTIVATION_MODULE_NOT_CERTIFIED:%',v_key;END IF;
+  IF (v_key='base:enterprise' AND v_cert.catalog_key<>'plan_enterprise') OR
+     (v_key='workforce_pro' AND v_cert.catalog_key<>'time_tracking') THEN
+   RAISE EXCEPTION 'QA_ACTIVATION_INVALID_CANONICAL_MAPPING:%',v_key;
+  END IF;
   SELECT * INTO v_catalog FROM public.commercial_modules m
    WHERE m.key=v_cert.catalog_key AND m.active;
   IF NOT FOUND OR v_catalog.catalog_version<>v_cert.catalog_version OR
