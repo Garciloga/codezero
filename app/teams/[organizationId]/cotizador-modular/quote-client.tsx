@@ -6,9 +6,10 @@ import {
 } from '../../../../lib/enterprise-modular-pricing-proposal.ts';
 import {proposalModuleDetails} from '../../../../lib/enterprise-feature-mapping-proposal.ts';
 import styles from './quote.module.css';
+import CustomerQuoteControls from './customer-quote-controls';
 
 const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
-export default function ModularQuoteClient({organizationId}:{organizationId:string}){
+export default function ModularQuoteClient({organizationId,customerActionsEnabled}:{organizationId:string;customerActionsEnabled:boolean}){
  const [base,setBase]=useState<EnterpriseBaseKey>('enterprise');
  const [seats,setSeats]=useState(5);
  const [bundle,setBundle]=useState<EnterpriseBundleKey|null>(null);
@@ -112,6 +113,13 @@ export default function ModularQuoteClient({organizationId}:{organizationId:stri
      <p className={styles.notice} role="status">Propuesta no aprobada para venta. No crea órdenes, no cobra y no otorga permisos.</p>
      <button type="button" className={styles.verifyButton} onClick={checkServerQuote} disabled={checking}>{checking?'Verificando…':'Verificar simulación'}</button>
      {serverResult&&<p role="status" className={styles.notice}>{serverResult}</p>}
+     {customerActionsEnabled&&<CustomerQuoteControls organizationId={organizationId}
+       selection={{base,seats,bundle,modules}} annualPrepayCents={quote.annualPrepayCents}
+       onLoad={request=>{
+         setBase(request.base);setSeats(request.seats);
+         setBundle(request.bundle??null);setModules([...(request.modules??[])]);
+         setServerResult(null);
+       }}/>}
      <a href="#base-title" className={styles.back}>Editar mi selección</a>
    </aside>
  </div>;
