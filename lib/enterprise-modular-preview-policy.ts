@@ -1,4 +1,4 @@
-import {workspaceSandboxEnabled} from './workspace-sandbox';
+import {workspaceSandboxEnabled} from './workspace-sandbox.ts';
 
 /** Pure policy, independently testable without a Next.js server context. */
 export function enterpriseModularPreviewAllowed(
