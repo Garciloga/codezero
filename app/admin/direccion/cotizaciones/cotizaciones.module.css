@@ -32,3 +32,15 @@
 @media(max-width:620px){.page{padding:16px}.hero,.card{border-radius:16px}.filters a{flex:1 1 auto;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.page *{scroll-behavior:auto!important;animation:none!important}}
 @media(forced-colors:active){.hero,.card,.details>div,.scroll,.filters a{border:1px solid CanvasText}.filters a[aria-current=page]{outline:2px solid Highlight}}
+
+.decision{display:grid;gap:14px;margin-block:14px;border:1px solid var(--user-border,var(--vivo-border));background:var(--vivo-soft);border-radius:16px;padding:clamp(14px,2vw,20px)}
+.confirm{display:flex;align-items:flex-start;gap:12px;line-height:1.55;cursor:pointer}
+.confirm input{height:18px;width:18px;flex:none;margin-top:3px;accent-color:var(--vivo-primary)}
+.reason{display:grid;gap:8px;font-weight:650}
+.reason textarea{width:100%;min-height:84px;resize:vertical;border:1px solid var(--user-border,var(--vivo-border));border-radius:12px;background:var(--vivo-card,var(--vivo-soft));color:var(--vivo-text);padding:12px;font:inherit;line-height:1.4}
+.decisionButtons{display:flex;flex-wrap:wrap;gap:10px}
+.decisionButtons button{border:1px solid var(--vivo-primary);border-radius:12px;min-height:46px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff)}
+.decisionButtons button:last-child{background:var(--vivo-card,var(--vivo-soft));color:var(--vivo-text);border-color:var(--user-border,var(--vivo-border))}
+.decisionButtons button:disabled{opacity:.55;cursor:not-allowed}
+.decisionButtons button:focus-visible,.reason textarea:focus-visible,.confirm:focus-within{outline:3px solid var(--vivo-primary);outline-offset:3px}
+@media(max-width:620px){.decisionButtons{display:grid;grid-template-columns:minmax(0,1fr)}.decisionButtons button{width:100%}}
