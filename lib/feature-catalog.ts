@@ -64,7 +64,7 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  feature('people.team.progress','people','teams','Progreso del equipo','Consultar progreso dentro del ámbito autorizado.','/teams/:organizationId/progress','team','company_contract'),
  feature('people.onboarding.manage','people','onboarding','Incorporación empresarial','Gestionar hitos de incorporación habilitados.','/teams/:organizationId/onboarding','team','company_contract'),
  feature('people.oneonone.meet','people','one_on_one','Reuniones One-on-One','Gestionar conversaciones y acuerdos autorizados.','/teams/:organizationId/one-on-ones','team','company_contract'),
- feature('people.performance.review','people','performance','Desempeño y carrera','Acceder a evaluaciones con sus reglas de privacidad.','/desempeno','team','company_contract'),
+ feature('people.performance.review','people','performance','Desempeño y carrera','Acceder a evaluaciones con sus reglas de privacidad.','/desempeno','team','company_contract','performance_reviews'),
  feature('people.messages.open','people','communications','Comunicación del equipo','Consultar mensajes de la empresa.','/teams/:organizationId/messages','organization','company_contract'),
  // Workforce
  feature('workforce.clockin.record','workforce','time_tracking','Clock In','Registrar entradas, descansos y salidas.','/asistencia','personal','company_contract','time_tracking'),
