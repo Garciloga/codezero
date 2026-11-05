@@ -194,3 +194,38 @@ Controles SQL adicionales: `anon` y `authenticated` no pueden ejecutar la aproba
 - No hay cron de conciliación/devengo activo; las capturas y recuperaciones requieren una acción autorizada de RR. HH.
 - Conciliación usa ventanas de presencia, no sustituye validación de pausas, periodos de nómina, primas, salarios ni horas extras para un ajuste automático.
 - El futuro sólo cubre LFT/primer aniversario próximo; otras jurisdicciones y reservas automáticas definitivas siguen fuera del alcance verificado.
+
+## QA de autorización RR. HH. y preparación segura de nómina (2026-11-05)
+
+**Migraciones 928–931** aplicadas en Supabase QA. Total del módulo: **32 migraciones**.
+
+### Resultados de PostgreSQL QA — todas las pruebas con ROLLBACK
+
+| Caso | Resultado |
+|---|---|
+| Comprobante de ausencia parcial cubierta: RR. HH. valida la evidencia | PASS |
+| Validación genera un borrador no monetario para nómina, sin modificar tt_calculated_timecards | PASS |
+| Reintento con igual clave no duplica autorización ni borrador | PASS |
+| Decisión y borrador append-only: UPDATE bloqueado | PASS |
+| Supervisor no autorizado intenta revisar | DENEGADO (PASS) |
+| Administrador intenta revisar su propia asistencia | DENEGADO (PASS) |
+| Turno con horas faltantes no puede pasar como validado | DENEGADO (PASS) |
+| RR. HH. devuelve ese turno para corrección, sin generar borrador | PASS |
+| Fichaje agregado luego de captura: la revisión falla por evidencia obsoleta | DENEGADO (PASS) |
+| Dos capturas en la misma transacción: última versión identificada por capture_sequence | PASS |
+| Borrador anteriormente preparado deja de estar READY cuando cambia fuente | PASS |
+| Nuevo comprobante sustituye al anterior sin reescribir decisiones | PASS |
+| Periodo LOCKED/EXPORTED bloquea preparación incluso sin period_id vinculado en sesiones | PASS |
+| Comprobantes, decisiones, borradores, timecards y empleado de prueba tras ROLLBACK | 0 filas (PASS) |
+
+Script reproducible: **supabase/tests/leave_hr_review_payroll_handoff.sql**.
+Pruebas de contrato preparadas, no ejecutadas por Node: tests/leave-hr-review-contract.test.mjs.
+
+### Separación de responsabilidades
+- Sólo HR admin puede validar presencia o devolver el caso; el propio empleado no puede autorizarse.
+- La preparación para nómina sólo conserva identificadores, huellas y ventanas de minutos. No calcula sueldo, descuentos ni minutos pagables.
+- El endpoint GET /api/v1/leave/payroll/handoff vuelve a consultar frescura del comprobante, estado de tarjetas APPROVED y periodos LOCKED/EXPORTED.
+- La interfaz admin incluye decisión, devolución, historial y bandeja de borradores; **no hay build ni prueba autenticada confirmada**.
+- SQL de esta etapa sólo en garciloga-qa; producción no alterada.
+
+Documento de contrato: **docs/workforce/LEAVE_PAYROLL_HANDOFF_V1.md**.
