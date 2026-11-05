@@ -42,6 +42,12 @@ export function workspaceFromRoute(path:string,query:string=''):WorkspaceId|null
  if(path.startsWith('/admin'))return 'platform';
  if(/^\/talent\/(?:operaciones|finance|inteligencia)(?:\/|$)/.test(path))return 'company';
  if(/^\/talent\/[0-9a-f-]{36}\/(?:assessment|hiring)(?:\/|$)/i.test(path))return 'team';
+ if(path==='/ajustes'){
+  const params=new URLSearchParams(query.startsWith('?')?query.slice(1):query);
+  if(params.get('vista')==='admin')return 'platform';
+  if(params.has('empresa'))return 'company';
+  return null;
+ }
  if(path==='/inicio'){
   const view=new URLSearchParams(query.startsWith('?')?query.slice(1):query).get('vista');
   if(view==='admin')return 'platform';
@@ -92,7 +98,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    group('PLATAFORMA',[
     item('Panel Garciloga','/inicio?vista=admin','dashboard'),
     item('Operación interna','/admin','settings'),
-    item('Ajustes de plataforma','/ajustes#plataforma','settings'),
+    item('Ajustes de plataforma','/ajustes?vista=admin#plataforma','settings'),
     item('Clientes','/admin/clients','company'),
     item('Harkat','/admin/crm','company'),
     item('Soporte y tickets','/admin#support-tickets','support'),
