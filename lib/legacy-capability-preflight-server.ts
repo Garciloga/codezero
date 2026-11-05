@@ -59,7 +59,7 @@ export async function companyLegacyPreflightContext(
  const [employeeAudience,enterpriseContract,performanceRight]=await Promise.all([
   includeEmployeeAudience?ctx.supabase.from('organization_memberships').select('member_kind')
    .eq('organization_id',organizationId).eq('user_id',ctx.user.id).eq('active',true).maybeSingle()
-   .then(result=>result.error||!result.data?null:result.data.member_kind!=='partner')
+   .then(result=>result.error||!result.data?null:result.data.member_kind==='employee')
    .catch(()=>null):Promise.resolve(null),
   includeMessaging?enterpriseMessagingContractPreflight(ctx,organizationId):Promise.resolve(null),
   includePerformance?ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'})
