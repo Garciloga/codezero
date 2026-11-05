@@ -11,7 +11,8 @@ import {featureCommercialLink} from './plan-capability-matrix.ts';
  */
 export type CapabilityCheck =
  'planned'|'reconciliation_required'|'verification_unavailable'|
- 'entitlement_required'|'role_required'|'employee_required'|'permission_verified';
+ 'entitlement_required'|'role_required'|'employee_required'|'permission_verified'|
+ 'legacy_prerequisites_verified'|'feature_disabled'|'personal_access_required';
 
 export type VerifiedModuleContext={
  /** Resultado de public.has_module_access del usuario autenticado. */
@@ -29,7 +30,7 @@ export type CapabilityDecision={
  featureId:string;
  state:CapabilityCheck;
  entitlementKey:string|null;
- source:'unmapped'|'has_module_access';
+ source:'unmapped'|'has_module_access'|'existing_route_preflight';
  roleRequirement:readonly string[];
  dependenciesVerified:boolean;
 };
@@ -40,7 +41,10 @@ export const CAPABILITY_CHECK_LABELS:Readonly<Record<CapabilityCheck,string>>={
  entitlement_required:'Licencia o asiento por confirmar',
  role_required:'Tu rol no habilita esta operación',
  employee_required:'Necesitas una ficha activa de empleado',
- permission_verified:'Permiso verificado · el módulo conserva sus controles'
+ permission_verified:'Permiso verificado · el módulo conserva sus controles',
+ legacy_prerequisites_verified:'Preverificación de ruta superada · falta conciliar licencia comercial',
+ feature_disabled:'Módulo no habilitado en este entorno',
+ personal_access_required:'Acceso personal al módulo no verificado'
 };
 const ALL_ROLES=['owner','admin','manager','supervisor','learner'] as const;
 const LEADERS=['owner','admin','manager','supervisor'] as const;

@@ -8,6 +8,10 @@ import {customerFeatures,type FeatureSpec} from '../../../../lib/feature-catalog
 import {companyFeatureState,COMPANY_FEATURE_LABELS,type CompanyAccessSnapshot} from '../../../../lib/feature-access-view.ts';
 import {companyOperationalCapabilityContext} from '../../../../lib/capability-decision-server.ts';
 import {evaluateCapability,verifiedCapabilityHref,CAPABILITY_CHECK_LABELS} from '../../../../lib/capability-decision.ts';
+import {companyLegacyPreflightContext} from '../../../../lib/legacy-capability-preflight-server.ts';
+import {evaluateLegacyPrerequisites,legacyCapabilityHref} from '../../../../lib/legacy-capability-preflight.ts';
+import {LEGACY_CAPABILITY_RULES} from '../../../../lib/legacy-capability-preflight.ts';
+import {VERIFIED_CAPABILITY_RULES} from '../../../../lib/capability-decision.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
@@ -33,7 +37,10 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   ctx.supabase.from('organization_module_seats')
    .select('entitlement_key,user_id').eq('organization_id',org).eq('user_id',ctx.user.id).limit(500)
  ]);
- const operational=await companyOperationalCapabilityContext(ctx,org);
+ const [operational,legacy]=await Promise.all([
+  companyOperationalCapabilityContext(ctx,org),
+  companyLegacyPreflightContext(ctx,org)
+ ]);
  const snapshot:CompanyAccessSnapshot={
   verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats)
    &&(entitlements?.data?.length??500)<500&&(seats?.data?.length??500)<500,
@@ -54,6 +61,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   <section className="card" aria-labelledby="cap-summary">
    <h2 id="cap-summary">Inventario organizado</h2>
    <p><strong>{suites.length}</strong> suites · <strong>{total}</strong> capacidades registradas · <strong>{mapped}</strong> con ruta identificada en el código.</p>
+   <p><strong>{Object.keys(VERIFIED_CAPABILITY_RULES).length}</strong> verificaciones de licencia empresarial y <strong>{Object.keys(LEGACY_CAPABILITY_RULES).length}</strong> preverificaciones de rutas existentes. Las demás capacidades conservan sus permisos anteriores mientras se concilian.</p>
    <p>Una ruta identificada no significa que el módulo esté operativo, incluido o disponible para comprar. Los permisos verificados solo permiten ir a la herramienta, que vuelve a validar cada operación.</p>
    {internal?<p role="status">Organización interna Garciloga: las excepciones comerciales no sustituyen los permisos de cada herramienta.</p>:
     !snapshot.verified?<p role="status">No se pudo verificar el catálogo nuevo de derechos. Se conservan todos los contratos y accesos existentes; consulta tus licencias y facturación para confirmar las condiciones.</p>:
@@ -68,8 +76,9 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
     <div className="grid grid2">
      {items.map(feature=>{
       const state=companyFeatureState(feature,snapshot);
-      const decision=evaluateCapability(feature,operational);
-      const href=decision.state==='permission_verified'?verifiedCapabilityHref(feature.id,org):null;
+      const decision=evaluateLegacyPrerequisites(feature,legacy)??evaluateCapability(feature,operational);
+      const href=decision.state==='permission_verified'?verifiedCapabilityHref(feature.id,org):
+       decision.state==='legacy_prerequisites_verified'?legacyCapabilityHref(feature.id,org):null;
       const status=feature.stage==='planned'?COMPANY_FEATURE_LABELS.planned:
        internal?'Empresa interna · sujeto a permiso operativo':COMPANY_FEATURE_LABELS[state];
       return <article className="card" key={feature.id}>

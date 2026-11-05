@@ -2,6 +2,8 @@ import 'server-only';
 import type {companyContext} from './company-server.ts';
 import {evaluateCapability,type CapabilityDecision,type VerifiedModuleContext} from './capability-decision.ts';
 import {featureById} from './feature-catalog.ts';
+import {LEGACY_CAPABILITY_RULES} from './legacy-capability-preflight.ts';
+import {companyLegacyCapabilityDecision} from './legacy-capability-preflight-server.ts';
 
 type CompanyContext=NonNullable<Awaited<ReturnType<typeof companyContext>>>;
 
@@ -47,6 +49,8 @@ export async function companyCapabilityDecision(
 ):Promise<CapabilityDecision|null>{
  const feature=featureById(featureId);
  if(!feature)return null;
+ if(LEGACY_CAPABILITY_RULES[featureId])
+  return companyLegacyCapabilityDecision(ctx,organizationId,featureId);
  const context=await companyOperationalCapabilityContext(ctx,organizationId);
  return evaluateCapability(feature,context);
 }
