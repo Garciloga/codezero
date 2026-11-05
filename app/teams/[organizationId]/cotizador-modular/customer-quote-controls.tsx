@@ -5,6 +5,7 @@ import {
  type EnterpriseQuoteRequest
 } from '../../../../lib/enterprise-modular-pricing-proposal.ts';
 import styles from './quote.module.css';
+import EnterpriseStripeTestCheckoutButton from './test-checkout-button';
 
 type Selection={base:EnterpriseBaseKey;seats:number;bundle:EnterpriseBundleKey|null;modules:EnterpriseModuleKey[]};
 type Draft={quoteId:string;revision:number;state:string;selectionKey:string};
@@ -24,8 +25,8 @@ const date=(value:string)=>{
  * Customer quote writes are hidden unless the server proves sandbox + schema
  * + explicit quote feature flags. A form submission is NOT a checkout.
  */
-export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad}:{
- organizationId:string;selection:Selection;annualPrepayCents:number;
+export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad,testCheckoutEnabled}:{
+ organizationId:string;selection:Selection;annualPrepayCents:number;testCheckoutEnabled:boolean;
  onLoad:(request:EnterpriseQuoteRequest)=>void;
 }){
  const [draft,setDraft]=useState<Draft|null>(null);
@@ -166,6 +167,8 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
    <button type="button" onClick={submitDraft} disabled={!canSubmit||!consent}>Enviar a revisión</button>
    {draft.selectionKey!==currentKey&&<p className={styles.muted}>Guarda los cambios antes de enviar la cotización.</p>}
   </div>}
+  {testCheckoutEnabled&&draft?.state==='owner_approved'&&<EnterpriseStripeTestCheckoutButton
+    organizationId={organizationId} quoteId={draft.quoteId} revision={draft.revision}/>}
   {message&&<p role="status" className={styles.notice}>{message}</p>}
   <div className={styles.requestHistory}>
    <h4>Mis cotizaciones recientes</h4>
