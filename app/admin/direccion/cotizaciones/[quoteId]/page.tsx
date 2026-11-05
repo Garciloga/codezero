@@ -10,6 +10,7 @@ import {
 import styles from '../cotizaciones.module.css';
 import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
+import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence} from '../../../../../lib/enterprise-test-owner-evidence-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -31,12 +32,19 @@ export default async function OwnerQuoteDetail({params}:{
  if(!isUuid(quoteId))notFound();
  const enabled=enterpriseQuoteReviewEnabled();
  const ownerActionsEnabled=enterpriseQuoteOwnerActionsEnabled();
+ const evidenceEnabled=enterpriseOwnerTestEvidenceEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
   failed=true;
  }
  if(enabled&&!failed&&!detail)notFound();
+ let evidence:{items:OwnerTestEvidence[];truncated:boolean}|null=null;
+ let evidenceFailed=false;
+ if(evidenceEnabled&&detail){
+  try{evidence=await readEnterpriseOwnerTestEvidence(quoteId,detail.quote.organizationId);}
+  catch{evidenceFailed=true;}
+ }
  return <LocalizedContent><main className={styles.page}>
   <nav className={styles.breadcrumbs} aria-label="Ubicación">
    <Link href="/admin/direccion/cotizaciones">Cotizaciones modulares</Link>
@@ -86,6 +94,23 @@ export default async function OwnerQuoteDetail({params}:{
     </li>)}</ol>}
     {detail.historyTruncated&&<p className={styles.muted} role="status">Se muestran las últimas 25 revisiones; puede existir historial anterior.</p>}
    </section>
+   {evidenceEnabled&&<section className={styles.card}>
+    <h2>Comprobantes Stripe Test · Solo lectura</h2>
+    <p className={styles.muted}>Estos eventos pertenecen exclusivamente al entorno de pruebas.
+     Una factura marcada como pagada aquí no cobra dinero real ni activa licencias.</p>
+    {evidenceFailed?<p role="alert">No fue posible verificar los comprobantes de prueba.</p>:
+     !evidence||evidence.items.length===0?<p role="status">No hay comprobantes Stripe Test asociados a esta cotización.</p>:
+     <ol className={styles.timeline}>{evidence.items.map(item=><li key={item.eventId}>
+       <strong>{item.evidence==='paid_test'?'Factura pagada · TEST':
+         item.evidence==='payment_failed_test'?'Pago fallido · TEST':'Checkout observado · TEST'}</strong>
+       <span>{date(item.recordedAt)} · {item.eventType}</span>
+       <span>Evento <code>{item.eventId}</code></span>
+       <span>Suscripción <code>{item.subscriptionId}</code></span>
+       {item.invoiceId&&<span>Factura <code>{item.invoiceId}</code></span>}
+       <span>Referencia anual previa a impuestos: {amount(item.expectedAnnualCents)}</span>
+      </li>)}</ol>}
+     {evidence?.truncated&&<p className={styles.muted}>Se muestran únicamente los últimos 25 comprobantes.</p>}
+   </section>}
    <section className={styles.card}>
     <h2>Acciones comerciales</h2>
     {ownerActionsEnabled&&detail.amountVerified&&detail.quote.state==='submitted'&&
