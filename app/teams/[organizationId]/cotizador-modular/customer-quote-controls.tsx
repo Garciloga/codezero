@@ -6,6 +6,7 @@ import {
 } from '../../../../lib/enterprise-modular-pricing-proposal.ts';
 import styles from './quote.module.css';
 import EnterpriseStripeTestCheckoutButton from './test-checkout-button';
+import TestSeatPreviewControls from './test-seat-preview-controls';
 
 type Selection={base:EnterpriseBaseKey;seats:number;bundle:EnterpriseBundleKey|null;modules:EnterpriseModuleKey[]};
 type Draft={quoteId:string;revision:number;state:string;selectionKey:string};
@@ -25,8 +26,8 @@ const date=(value:string)=>{
  * Customer quote writes are hidden unless the server proves sandbox + schema
  * + explicit quote feature flags. A form submission is NOT a checkout.
  */
-export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad,testCheckoutEnabled}:{
- organizationId:string;selection:Selection;annualPrepayCents:number;testCheckoutEnabled:boolean;
+export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad,testCheckoutEnabled,testSeatPreviewEnabled}:{
+ organizationId:string;selection:Selection;annualPrepayCents:number;testCheckoutEnabled:boolean;testSeatPreviewEnabled:boolean;
  onLoad:(request:EnterpriseQuoteRequest)=>void;
 }){
  const [draft,setDraft]=useState<Draft|null>(null);
@@ -169,6 +170,9 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
   </div>}
   {testCheckoutEnabled&&draft?.state==='owner_approved'&&<EnterpriseStripeTestCheckoutButton
     organizationId={organizationId} quoteId={draft.quoteId} revision={draft.revision}/>}
+  {testSeatPreviewEnabled&&draft?.state==='owner_approved'&&
+   <TestSeatPreviewControls organizationId={organizationId}
+     quoteId={draft.quoteId} originalSeats={selection.seats}/>}
   {message&&<p role="status" className={styles.notice}>{message}</p>}
   <div className={styles.requestHistory}>
    <h4>Mis cotizaciones recientes</h4>
