@@ -5,6 +5,10 @@ import {playbooksEnabled} from './company-playbooks.ts';
 import {growthAdvancedEnabled} from './growth-suite/advanced-feature.ts';
 import {toolLabsEnabled} from './tool-labs.ts';
 import {workspaceEnabled} from './workspace-sandbox.ts';
+import {roleTrainingEnabled} from './role-training-policy.ts';
+import {workshopsEnabled} from './workshops.ts';
+import {prismaAcademyEnabled} from './detroid/learning-server.ts';
+import {performanceReviewsEnabled} from './perf/feature.ts';
 import {enterpriseMessagingContractPreflight} from './enterprise-contract-preflight-server.ts';
 import {detroidEnabled,prismaExperienceEnabled,personalDetroidSession} from './detroid/server.ts';
 import {conversationEnabled} from './prisma-conversation/model.ts';
@@ -27,13 +31,16 @@ export async function companyLegacyPreflightContext(
  organizationId:string,
  includePersonalPrisma:boolean=true,
  includeMessaging:boolean=true,
- includeEmployeeAudience:boolean=true
+ includeEmployeeAudience:boolean=true,
+ includePerformance:boolean=true
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
   personalPrismaAccess:null,employeeAudience:null,enterpriseContract:null,
+  verifiedModules:{performance_reviews:null},
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,workspace:null,
-   prisma:null,prismaExperience:null,prismaConversation:null}
+   prisma:null,prismaExperience:null,prismaConversation:null,prismaAcademy:null,
+   roleTraining:null,workshops:null,performanceReviews:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -49,23 +56,31 @@ export async function companyLegacyPreflightContext(
    }
   }
  }
- const [employeeAudience,enterpriseContract]=await Promise.all([
+ const [employeeAudience,enterpriseContract,performanceRight]=await Promise.all([
   includeEmployeeAudience?ctx.supabase.from('organization_memberships').select('member_kind')
    .eq('organization_id',organizationId).eq('user_id',ctx.user.id).eq('active',true).maybeSingle()
-   .then(result=>result.error||!result.data?null:result.data.member_kind!=='partner')
+   .then(result=>result.error||!result.data?null:result.data.member_kind==='employee')
    .catch(()=>null):Promise.resolve(null),
-  includeMessaging?enterpriseMessagingContractPreflight(ctx,organizationId):Promise.resolve(null)
+  includeMessaging?enterpriseMessagingContractPreflight(ctx,organizationId):Promise.resolve(null),
+  includePerformance?ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'})
+   .then(result=>result.error||typeof result.data!=='boolean'?null:result.data)
+   .catch(()=>null):Promise.resolve(null)
  ]);
  return {
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
   personalPrismaAccess,employeeAudience,enterpriseContract,
+  verifiedModules:{performance_reviews:performanceRight},
   flags:{
    courseAssignments:courseAssignmentsEnabled(),
    playbooks:playbooksEnabled(),
    growthAdvanced:growthAdvancedEnabled(),
    toolLabs:toolLabsEnabled(),
    workspace:workspaceEnabled(),
+   roleTraining:roleTrainingEnabled(),
+   workshops:workshopsEnabled(),
+   prismaAcademy:prismaAcademyEnabled(),
+   performanceReviews:performanceReviewsEnabled(),
    prisma,
    prismaExperience:prismaExperienceEnabled(),
    prismaConversation:conversationEnabled()
@@ -81,7 +96,9 @@ export async function companyLegacyCapabilityDecision(
  if(!feature||!LEGACY_CAPABILITY_RULES[featureId])return null;
  const preflight=await companyLegacyPreflightContext(
   ctx,organizationId,feature.suite==='prisma',
-  featureId==='people.messages.open',featureId==='people.onboarding.personal'
+  featureId==='people.messages.open',
+  LEGACY_CAPABILITY_RULES[featureId].audience==='employee',
+  featureId==='people.performance.review'
  );
  return evaluateLegacyPrerequisites(feature,preflight);
 }
