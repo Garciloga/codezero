@@ -5,6 +5,7 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {enterpriseModularPreviewEnabled} from '../../../../lib/enterprise-modular-preview-server';
 import {enterpriseQuoteCustomerActionsEnabled} from '../../../../lib/enterprise-quote-customer-server';
 import {enterpriseStripeTestCheckoutEnabled} from '../../../../lib/enterprise-stripe-test-checkout-server';
+import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-seat-amendment-preview-server';
 import ModularQuoteClient from './quote-client';
 import styles from './quote.module.css';
 
@@ -33,7 +34,8 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
      <ModularQuoteClient organizationId={organizationId} customerActionsEnabled={enterpriseQuoteCustomerActionsEnabled()}
-       testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}/>}
+       testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
+       testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}/>}
    <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
  </main>;
 }
