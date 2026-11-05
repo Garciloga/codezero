@@ -2,6 +2,7 @@ import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactiv
 import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
 import { calculateDailyTimecard } from "../../../../../../lib/time-tracking/engine";
 import {loadApprovedPartialLeaveIntervals,attendanceWindowForPartialLeave} from "../../../../../../lib/time-tracking/leave-coverage-server";
+import {reconcileScheduledShift} from "../../../../../../lib/time-tracking/leave-reconciliation";
 import { localParts } from "../../../../../../lib/time-tracking/time";
 import type { SessionState } from "../../../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,24 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
   const approvedLeaveIntervals=await loadApprovedPartialLeaveIntervals(a.admin,a.org,employeeId,shift?.id??null);
   const attendanceShift=attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
+  let leaveReconciliation=null;
+  if(shift&&approvedLeaveIntervals.length){
+   const {data:sessions,error:sessionErr}=await a.admin.from("tt_work_sessions")
+    .select("id,clock_in_utc,clock_out_utc,state").eq("organization_id",a.org)
+    .eq("employee_id",employeeId).eq("scheduled_shift_id",shift.id)
+    .order("created_at",{ascending:true}).limit(100);
+   if(sessionErr||(sessions??[]).length===100)return json({error:"LEAVE_RECONCILIATION_UNAVAILABLE"},503);
+   try{
+    leaveReconciliation=reconcileScheduledShift({
+      shift:{startUtc:shift.startUtc,endUtc:shift.endUtc,
+        expectedBreakMinutes:shift.expectedBreakMinutes},
+      approvedLeaves:approvedLeaveIntervals,
+      sessions:(sessions??[]).map(s=>({id:s.id,clockInUtc:s.clock_in_utc,
+        clockOutUtc:s.clock_out_utc,state:s.state})),
+      nowUtc:now
+    });
+   }catch{return json({error:"LEAVE_RECONCILIATION_UNAVAILABLE"},503);}
+  }
   let worked = 0;
   if (open) {
     const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
@@ -42,7 +61,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const p = ctx.policy;
   return json({
     employeeId, sessionId: open?.id ?? null, ...status, timezone: ctx.timezone, todayLocal: today, shift,
-    approvedLeaveIntervals,attendanceShift,
+    approvedLeaveIntervals,attendanceShift,leaveReconciliation,
     week: { workedMinutes: week.workedMinutes, overtimeMinutes: week.overtimeMinutes, doubleOvertimeMinutesUsed: week.doubleMinutesUsed },
     rules: {
       earlyClockInLimitMins: p.punchWindow.earlyClockInLimitMins, earlyClockInAction: p.punchWindow.earlyClockInAction, gracePeriodMins: p.gracePeriod.gracePeriodMins,
