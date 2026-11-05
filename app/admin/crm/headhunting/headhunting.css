@@ -58,3 +58,31 @@ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-company-head h2{ma
 
 .harkat-headhunter .hh-company-report-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 12px;border:1px solid var(--vivo-border);border-radius:10px;background:var(--vivo-surface);color:var(--vivo-text);text-decoration:none;font-size:.87rem;font-weight:800;margin-top:8px}
 .harkat-headhunter .hh-company-report-link:hover{border-color:var(--vivo-primary);background:var(--vivo-soft)}
+
+
+/* Visual 2.2 — Harkat headhunting data panels: wider and more considered. */
+html[data-design="vivo"] .vivo-content main.harkat-headhunter{
+ width:100%;max-width:none;margin-inline:0;gap:clamp(18px,1.7vw,28px)
+}
+html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis{
+ gap:clamp(14px,1.2vw,22px)
+}
+html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article{
+ border-color:color-mix(in srgb,var(--vivo-text) 15%,var(--vivo-surface));
+ border-radius:18px;
+ box-shadow:0 2px 4px -3px color-mix(in srgb,var(--vivo-text) 13%,transparent),
+   0 17px 35px -29px color-mix(in srgb,var(--vivo-text) 27%,transparent)
+}
+html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article strong{
+ font-variant-numeric:tabular-nums;letter-spacing:-.035em
+}
+@media(max-width:600px){
+ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article{
+  border-radius:16px;padding:16px
+ }
+}
+@media(forced-colors:active){
+ html[data-design="vivo"] .vivo-content .harkat-headhunter .hh-kpis article{
+  border-color:CanvasText;box-shadow:none
+ }
+}
