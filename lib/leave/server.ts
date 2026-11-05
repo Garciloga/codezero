@@ -8,19 +8,15 @@ import {
 } from "./engine.ts";
 import {checkPlannedLeaveRules,type LeavePreviewConstraints} from "./policy-preflight";
 import {planPartialLeave,type PartialLeaveInterval} from "./intervals";
+import {isValidLeaveDate,parseLeavePortion} from "./input-validation";
 
 type Json = Record<string, unknown>;
 type LeavePolicyRow = {
   id: string; tenant_id: string; category: string; jurisdiction_code: string; is_paid: boolean; is_active: boolean;
   policy_config: { unit_settings?: LeaveUnitRules; accrual_and_tenure?: AccrualRule & {waiting_period_days_from_hire?:number}; carryover_and_expiration?: Json; request_constraints?: Json; payroll_and_compliance?: Json };
 };
-const portions = ["FULL_DAY", "HALF_DAY_AM", "HALF_DAY_PM", "HOURLY"] as const;
 const unmetered = new Set(["UNPAID_LEAVE","SICK_LEAVE_SOCIAL_SECURITY","MATERNITY_PATERNITY","JURY_DUTY_CIVIC"]);
-function validDate(v: unknown) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v+"T00:00:00Z")); }
 const failure = (error: string): never => { throw new Error(error); };
-function portion(v: unknown): Portion {
-  return typeof v === "string" && portions.includes(v as Portion) ? v as Portion : "FULL_DAY";
-}
 function dateShift(date: string, delta: number) {
   return new Date(Date.parse(date+"T00:00:00Z")+delta*86400000).toISOString().slice(0,10);
 }
@@ -50,7 +46,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   const employeeId = body.employeeId === undefined || body.employeeId === "me" ? a.employeeId : body.employeeId;
   const policyId = body.policyId;
   if (!isUuid(employeeId) || (employeeId !== a.employeeId && !a.isAdmin)) failure("LEAVE_EMPLOYEE_FORBIDDEN");
-  if (!isUuid(policyId) || !validDate(body.startDate) || !validDate(body.endDate)) failure("LEAVE_REQUEST_INVALID");
+  if (!isUuid(policyId) || !isValidLeaveDate(body.startDate) || !isValidLeaveDate(body.endDate)) failure("LEAVE_REQUEST_INVALID");
   const startDate = body.startDate as string, endDate = body.endDate as string;
   const { data: p, error: policyError } = await a.admin.from("time_off_policies")
     .select("id,tenant_id,category,jurisdiction_code,is_paid,is_active,policy_config")
@@ -74,7 +70,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     .limit(1);
   if (assignmentError) failure("LEAVE_ASSIGNMENT_LOOKUP_FAILED");
   if (!assignments?.length) failure("LEAVE_POLICY_NOT_ASSIGNED");
-  const startPortion = portion(body.startDayPortion), endPortion = portion(body.endDayPortion);
+  const startPortion = parseLeavePortion(body.startDayPortion), endPortion = parseLeavePortion(body.endDayPortion);
   const requestedHours = body.requestedHoursPerDay === undefined || body.requestedHoursPerDay === null ? null : Number(body.requestedHoursPerDay);
   if (requestedHours !== null && (!Number.isFinite(requestedHours)||requestedHours<=0||requestedHours>24)) failure("INVALID_HOURS");
   const {data:shifts,error:shiftError} = await a.admin.from("tt_shifts_scheduled")
