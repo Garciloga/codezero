@@ -26,7 +26,7 @@ export async function POST(req:Request){
   if(!isUuid(body.requestId)||!isUuid(body.shiftId)||
    typeof body.startUtc!=="string"||typeof body.endUtc!=="string"||
    !Number.isFinite(Date.parse(body.startUtc))||!Number.isFinite(Date.parse(body.endUtc))||
-   !Number.isInteger(body.breakMinutes)||typeof body.reason!=="string"||
+   typeof body.breakMinutes!=="number"||!Number.isInteger(body.breakMinutes)||typeof body.reason!=="string"||
    body.reason.trim().length<10||body.reason.trim().length>1000)
    return json({error:"LEAVE_SHIFT_PROPOSAL_INVALID"},400);
   const {data,error}=await a.admin.rpc("leave_propose_locked_shift_change",{
