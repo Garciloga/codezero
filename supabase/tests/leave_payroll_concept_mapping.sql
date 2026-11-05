@@ -154,13 +154,19 @@ begin
  if (select count(*) from public.leave_payroll_concept_reviews where tenant_id=tenant)<>1
  then raise exception 'QA_MAPPING_REVIEW_MISSING';end if;
  begin
+  perform public.leave_map_payroll_concept(tenant,packet_id,draft_id,concept_ok,maker,gen_random_uuid());
+  raise exception 'QA_MAP_AMENDED_AFTER_REVIEW';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_MAP_ALREADY_REVIEWED%' then raise;end if;
+ end;
+ begin
   update public.leave_payroll_concept_assignments as x set concept_id=concept_wrong
    where x.tenant_id=tenant and x.packet_id=(packet2->>'packetId')::uuid;
   raise exception 'QA_CONCEPT_MAPPING_MUTABLE';
  exception when sqlstate '55000' then null;end;
 
  response:=public.leave_list_payroll_packets(tenant,maker,100);
- if jsonb_array_length(response)<>2 or response->0->>'handoffState'<>'ACKNOWLEDGED_EVIDENCE'
+ if jsonb_array_length(response)<>2 or response->0->>'handoffState'<>'CLASSIFIED_AND_REVIEWED'
  then raise exception 'QA_LIST_PACKET_BAD:%',response;end if;
  if response->0->>'payrollAuthorized'<>'false' or response->0->>'paid'<>'false'
  then raise exception 'QA_LIST_MISTAKEN_PAYMENT';end if;
