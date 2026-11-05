@@ -6,6 +6,13 @@ import {playbooksEnabled} from './company-playbooks.ts';
 import {growthAdvancedEnabled} from './growth-suite/advanced-feature.ts';
 import {toolLabsEnabled} from './tool-labs.ts';
 import {roleTrainingEnabled} from './role-training-server.ts';
+import {workshopsEnabled} from './workshops.ts';
+import {prismaAcademyEnabled} from './detroid/learning-server.ts';
+import {performanceReviewsEnabled} from './perf/feature.ts';
+import {opportunitiesEnabled} from './opportunities-server.ts';
+import {operationsEnabled} from './talent/operations/workspace.ts';
+import {requireTalent} from './talent/server/authz.ts';
+import {TalentError} from './talent/core/errors.ts';
 import {detroidEnabled,prismaExperienceEnabled,personalDetroidSession} from './detroid/server.ts';
 import {conversationEnabled} from './prisma-conversation/model.ts';
 import {
@@ -27,13 +34,19 @@ export async function companyLegacyPreflightContext(
  organizationId:string,
  includePersonalPrisma:boolean=true,
  includeEnterpriseMessaging:boolean=true,
- includeEmployeeKind:boolean=true
+ includeEmployeeKind:boolean=true,
+ includePerformanceLicense:boolean=true,
+ includeTalentPipeline:boolean=true,
+ includeTalentIntelligence:boolean=true
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
   personalPrismaAccess:null,emailConfirmed:null,organizationMemberKind:null,
+  performanceLicensed:null,talentPipelineAuthorized:null,talentIntelligenceAuthorized:null,
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,
-   prisma:null,prismaExperience:null,prismaConversation:null,enterpriseMessaging:null,roleTraining:null}
+   prisma:null,prismaExperience:null,prismaConversation:null,enterpriseMessaging:null,roleTraining:null,
+   workshops:null,prismaAcademy:null,performanceReviews:null,opportunities:null,
+   talentOnDemand:null,talentOperations:null,talentIntelligence:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -72,6 +85,38 @@ export async function companyLegacyPreflightContext(
     ?data.member_kind:null;
   } catch {organizationMemberKind=null;}
  }
+ // Reuse the SAME performance right as /desempeno, scoped to this actor and org.
+ let performanceLicensed:boolean|null=null;
+ if(includePerformanceLicense){
+  try {
+   const {data,error}=await ctx.supabase.rpc('has_module_access',{
+    p_org:organizationId,p_entitlement:'performance_reviews'
+   });
+   performanceLicensed=!error&&typeof data==='boolean'?data:null;
+  } catch {performanceLicensed=null;}
+ }
+ // Talent is its own paid product. Its existing role, per-tenant feature flag,
+ // and effective billing checks remain authoritative (no membership shortcut).
+ const talentDenied=(error:unknown)=>error instanceof TalentError
+  &&(error.code==='TALENT_FORBIDDEN'||error.code==='TALENT_DISABLED');
+ let talentPipelineAuthorized:boolean|null=null;
+ if(includeTalentPipeline){
+  if(!operationsEnabled())talentPipelineAuthorized=false;
+  else try{
+   const talent=await requireTalent(organizationId,'vacancies.read','talent.pipeline');
+   talentPipelineAuthorized=talent.userId===ctx.user.id&&talent.organizationId===organizationId;
+  } catch(error){talentPipelineAuthorized=talentDenied(error)?false:null;}
+ }
+ let talentIntelligenceAuthorized:boolean|null=null;
+ if(includeTalentIntelligence){
+  if(process.env.TALENT_INTELLIGENCE_ENABLED!=='1')talentIntelligenceAuthorized=false;
+  else try {
+   const talent=await requireTalent(organizationId,'billing.read','talent.intelligence');
+   talentIntelligenceAuthorized=talent.userId===ctx.user.id&&talent.organizationId===organizationId
+    &&talent.role==='owner'
+    &&talent.flags.some(f=>f.flag==='talent.intelligence'&&f.enabled);
+  } catch(error){talentIntelligenceAuthorized=talentDenied(error)?false:null;}
+ }
  return {
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
@@ -79,6 +124,7 @@ export async function companyLegacyPreflightContext(
   emailConfirmed:typeof ctx.user.email_confirmed_at==='string'
    &&ctx.user.email_confirmed_at.length>0,
   organizationMemberKind,
+  performanceLicensed,talentPipelineAuthorized,talentIntelligenceAuthorized,
   flags:{
    courseAssignments:courseAssignmentsEnabled(),
    playbooks:playbooksEnabled(),
@@ -88,7 +134,14 @@ export async function companyLegacyPreflightContext(
    prismaExperience:prismaExperienceEnabled(),
    prismaConversation:conversationEnabled(),
    enterpriseMessaging,
-   roleTraining:roleTrainingEnabled()
+   roleTraining:roleTrainingEnabled(),
+   workshops:workshopsEnabled(),
+   prismaAcademy:prismaAcademyEnabled(),
+   performanceReviews:performanceReviewsEnabled(),
+   opportunities:opportunitiesEnabled(),
+   talentOnDemand:process.env.TALENT_ON_DEMAND_ENABLED==='1',
+   talentOperations:operationsEnabled(),
+   talentIntelligence:process.env.TALENT_INTELLIGENCE_ENABLED==='1'
   }
  };
 }
@@ -101,6 +154,9 @@ export async function companyLegacyCapabilityDecision(
  if(!feature||!LEGACY_CAPABILITY_RULES[featureId])return null;
  const preflight=await companyLegacyPreflightContext(ctx,organizationId,
   feature.suite==='prisma',featureId==='people.messages.open',
-  featureId==='intelligence.learning_roi.view'||featureId==='intelligence.succession.view');
+  featureId==='intelligence.learning_roi.view'||featureId==='intelligence.succession.view',
+  featureId==='people.performance.review',
+  featureId==='talent.operations.track',
+  featureId==='talent.intelligence.view');
  return evaluateLegacyPrerequisites(feature,preflight);
 }
