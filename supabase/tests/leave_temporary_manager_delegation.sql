@@ -65,6 +65,23 @@ begin
  exception when insufficient_privilege then null;end;
  if (public.leave_advance_approval(tenant,second_id,manager_a,'APPROVE',null,gen_random_uuid())->>'status')<>'APPROVED'
  then raise exception 'QA_PRIMARY_MANAGER_BLOCKED';end if;
+ -- A future delegation is stored but must not authorize current approvals.
+ second_id:=public.leave_submit_request(tenant,employee_id,policy_id,employee_user,
+ '2026-12-14','2026-12-14','FULL_DAY','FULL_DAY',null,1,1,'[]'::jsonb,
+ 'QA future delegation not yet active',null,null,null,'[]'::jsonb,gen_random_uuid());
+ delegation:=public.leave_create_manager_delegation(tenant,manager_a,manager_b,manager_a,
+ clock_timestamp()+interval '1 day',clock_timestamp()+interval '2 days',
+ 'Future absence coverage not yet active',gen_random_uuid());
+ inbox:=public.leave_list_actionable_approval_steps(tenant,manager_b,50);
+ if jsonb_array_length(inbox)<>0 then raise exception 'QA_FUTURE_DELEGATION_GRANTED_EARLY';end if;
+ begin
+  perform public.leave_create_manager_delegation(tenant,manager_a,manager_b,manager_a,
+  clock_timestamp()+interval '3 days',clock_timestamp()+interval '50 days',
+  'Overlong delegation should be denied',gen_random_uuid());
+  raise exception 'QA_OVERLONG_DELEGATION_ACCEPTED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_DELEGATION_INVALID%' then raise;end if;
+ end;
  begin
   update public.leave_manager_delegations set delegate_id=hr where tenant_id=tenant;
   raise exception 'QA_DELEGATION_MUTABLE';
