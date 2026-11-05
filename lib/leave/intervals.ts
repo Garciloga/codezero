@@ -1,4 +1,4 @@
-import {dateInZone,type Portion,type LeaveUnit} from "./engine";
+import {dateInZone,type Portion,type LeaveUnit} from "./engine.ts";
 
 export type PartialShift = {
   id:string;startUtc:string;endUtc:string;expectedBreakMinutes:number;
