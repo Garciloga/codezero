@@ -41,8 +41,11 @@ export type RenewalReviewResult={
 };
 const validId=(value:string,prefix:string)=>new RegExp('^'+prefix+'[A-Za-z0-9]+$').test(value);
 const eventTime=(value:string)=>{
- const epoch=Date.parse(value);
- if(!Number.isSafeInteger(epoch)||epoch<=0||new Date(epoch).toISOString()!==value)
+ // PostgreSQL TIMESTAMPTZ may include +00:00 and microseconds, whereas
+ // Stripe receipt writes commonly use Z. Accept both but never local dates.
+ const iso=/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,6})?(?:Z|[+-]\\d{2}:\\d{2})$/;
+ const epoch=typeof value==='string'&&iso.test(value)?Date.parse(value):NaN;
+ if(!Number.isSafeInteger(epoch)||epoch<=0)
   throw Error('RENEWAL_EVIDENCE_INVALID_DATE');
  return epoch;
 };
