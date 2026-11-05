@@ -93,7 +93,7 @@
     "test:talent:ondemand": "node --test tests/talent-on-demand-contract.test.mjs tests/talent-on-demand-scorecard.test.mjs tests/talent-od-test-payments.test.mjs tests/talent-od-private-evaluations.test.mjs tests/talent-od-live-payments.test.mjs",
     "test:time-tracking": "node --experimental-strip-types --test tests/time-tracking-engine.test.mjs tests/time-tracking-navigation.test.mjs tests/time-tracking-config.test.mjs",
     "test:time-tracking:db": "node scripts/time-tracking-db-check.mjs",
-    "test:nara:publishing": "node --experimental-strip-types --test tests/nara-safe-publishing-queue.test.mjs tests/nara-publication-*.test.mjs tests/nara-atomic-dispatch-guards.test.mjs tests/nara-dispatch-receipts-guards.test.mjs tests/nara-owner-api-guards.test.mjs tests/nara-publications-desk-guards.test.mjs tests/nara-draft-editor-guards.test.mjs tests/nara-sql-integrity.test.mjs tests/nara-external-reconciliation.test.mjs"
+    "test:nara:publishing": "node --experimental-strip-types --test tests/nara-safe-publishing-queue.test.mjs tests/nara-publication-*.test.mjs tests/nara-atomic-dispatch-guards.test.mjs tests/nara-dispatch-receipts-guards.test.mjs tests/nara-owner-api-guards.test.mjs tests/nara-publications-desk-guards.test.mjs tests/nara-draft-editor-guards.test.mjs tests/nara-sql-integrity.test.mjs tests/nara-external-reconciliation.test.mjs tests/nara-owner-receipts-guards.test.mjs"
   },
   "dependencies": {
     "@fontsource/bricolage-grotesque": "5.3.0",
