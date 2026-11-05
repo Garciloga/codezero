@@ -31,6 +31,7 @@ export async function GET(req:Request){
   ownersByShift.set(interval.shift_id,owners);
  }
  const validShifts=(shifts??[]).filter(s=>ownersByShift.get(s.id)?.has(s.employee_id));
+ if(!validShifts.length)return json({shifts:[]});
  const employeeIds=[...new Set(validShifts.map(s=>s.employee_id))];
  const {data:employees,error:employeeError}=await a.admin.from("tt_employees")
   .select("id,display_name").eq("organization_id",a.org).in("id",employeeIds);
