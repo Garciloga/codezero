@@ -123,3 +123,35 @@ Controles SQL adicionales: `anon` y `authenticated` no pueden ejecutar la aproba
 - `authenticated` no tiene SELECT sobre leave_request_intervals ni EXECUTE sobre el procedimiento privilegiado.
 - `service_role` no tiene INSERT directo sobre leave_request_intervals; sí puede ejecutar RPC validada.
 - Verificación final de limpieza: cero solicitudes, saldos, intervalos y empleados temporales tras ROLLBACK.
+
+## QA · Conciliación de sesiones partidas e intervalos interiores (2026-11-05)
+
+**Migraciones 921–922:** ambas aplicadas a Supabase QA. Acumulado del módulo: **23 migraciones**, no desplegadas en producción.
+
+| Prueba PostgreSQL real, con BEGIN/ROLLBACK | Resultado |
+|---|---|
+| Solicitar y aprobar PTO horario interior 11:00–13:00 sobre turno 09:00–17:00 | PASS |
+| Conservar turno como SCHEDULED tras aprobación de ausencia interior | PASS |
+| Rechazar CLOCK_IN 12:00 dentro del intervalo aprobado | PASS |
+| Permitir dos sesiones cerradas separadas (09:00–11:00 y 13:00–17:00) | PASS |
+| Rechazar aprobación de PTO que se superpone a sesión de trabajo previamente registrada | PASS |
+| Mantener solicitud en estado pendiente si falla aprobación por conflicto con trabajo | PASS |
+| Repetir regresión de permisos parciales/horarios, devolución de saldos y guardias de descansos | PASS |
+| Confirmar 0 solicitudes, lotes, intervalos, journal, eventos y fixtures persistidos tras rollback | PASS |
+| Acceso browser a intervalos y procedimiento privilegiado | DENEGADO, esperado |
+
+**Script reproducible:** `supabase/tests/leave_interior_split_shift.sql`; regresión actualizada `supabase/tests/leave_partial_intervals.sql`.
+
+### Motor y API — implementación en código, sin certificación de build
+- `lib/time-tracking/leave-reconciliation.ts`: unión de sesiones, resta exacta de ausencias autorizadas, ventanas de trabajo faltantes, solapamientos y duplicados, medidas en minutos reales UTC y cambios de horario DST.
+- `GET /api/v1/leave/reconciliation?organizationId=...&shiftId=...`: solo empleado, HR admin o responsable directo vigente; lectura sin cambios a fichajes, nómina o saldos.
+- Endpoint de estado de turno reutiliza la conciliación cuando hay permisos parciales.
+- Cálculo de Time Tracking evita marcar falsa llegada tarde/salida anticipada en sesiones antes/después de un permiso interior; conserva horas trabajadas reales.
+- `LEAVE_WORK_OVERLAP` y `LEAVE_SPLIT_SHIFT_REVIEW`: nuevas excepciones del motor que exigen revisión de RR. HH. e impiden aprobación automática de tarjetas de sesiones partidas. No se descuenta salario ni se inventan minutos laborados.
+- Pruebas unitarias añadidas: `tests/leave-shift-reconciliation.test.mjs`; ampliación de `tests/time-tracking-engine.test.mjs`; no se declara PASS de Node o build.
+
+### Limitaciones de este corte
+- La conciliación cruzada es de solo lectura y las tarjetas de sesiones partidas siguen marcadas para revisión. No se fusionan automáticamente tarjetas ni se reajusta nómina cerrada.
+- El endpoint exige turnos programados y no presume posiciones de descanso desconocidas.
+- Faltan E2E autenticadas, build/typecheck y pruebas de integración frontend contra QA; GitHub Actions sigue sin ejecutar pasos útiles.
+- Próximo frente: conciliación automática idempotente por turno con verificación de reglas de pago, y reservas respaldadas por devengos futuros aún no adquiridos.
