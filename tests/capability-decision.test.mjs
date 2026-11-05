@@ -35,7 +35,8 @@ test('denies unverifiable licensing, role context and unassigned commercial righ
  assert.equal(decide(id,{...licensed,entitlementGranted:false}).state,'entitlement_required');
  assert.equal(decide(id,{...licensed,role:'learner'}).state,'role_required');
  assert.equal(decide(id,{...licensed,role:null}).state,'role_required');
- assert.equal(decide('workforce.schedule.configure',{...licensed,role:'manager'}).state,'role_required');
+ assert.equal(decide('workforce.schedule.configure',{...licensed,role:'manager'}).state,'permission_verified');
+ assert.equal(decide('workforce.schedule.configure',{...licensed,role:'learner'}).state,'role_required');
  assert.equal(decide('workforce.schedule.configure',{...licensed,role:'admin'}).state,'permission_verified');
 });
 
@@ -43,7 +44,7 @@ test('team leaders can view timesheets without their own personal employee punch
  const manager={...licensed,role:'manager',employeeRegistered:false};
  assert.equal(decide('workforce.timecards.review',manager).state,'permission_verified');
  assert.equal(decide('workforce.clockin.record',manager).state,'employee_required');
- assert.equal(decide('workforce.schedule.configure',manager).state,'role_required');
+ assert.equal(decide('workforce.schedule.configure',manager).state,'permission_verified');
  assert.equal(decide('workforce.clockin.record',{...manager,employeeRegistered:true}).state,'permission_verified');
  assert.equal(decide('workforce.timecards.review',{...manager,entitlementGranted:false}).state,'entitlement_required');
 });
