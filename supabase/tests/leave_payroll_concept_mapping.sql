@@ -107,6 +107,12 @@ begin
  concept_wrong:=public.leave_create_payroll_concept(
   tenant,maker,'VACATION_LABEL','Vacation classification','VACATION_STATUTORY','MX_LFT');
  begin
+  perform public.leave_list_payroll_concepts(gen_random_uuid(),maker,packet_id);
+  raise exception 'QA_CONCEPT_LIST_CROSS_TENANT_ALLOWED';
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_CONCEPT_LIST_FORBIDDEN%' then raise;end if;
+ end;
+ begin
   perform public.leave_map_payroll_concept(tenant,packet_id,draft_id,
     concept_wrong,maker,gen_random_uuid());
   raise exception 'QA_INCORRECT_SOURCE_CATEGORY_ALLOWED';
