@@ -21,7 +21,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   <header className="editorial-hero">
    <span className="pill">Garciloga · Organizaciones gratis</span>
    <h1>Tu empresa puede empezar sin pagar</h1>
-   <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Sin tarjeta, contrato ni cobros automáticos.</p>
+   <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>
   </header>
   {params.result&&<p role="status" className="card">{messages[params.result]??messages.FAILED}</p>}
   {!data?<section className="card"><h2>Configuración pendiente</h2>
