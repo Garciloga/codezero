@@ -23,7 +23,7 @@ export function availableWorkspaces(c:Pick<WorkspaceConfig,'organizationId'|'rol
  const org=c.organizationId;
  const role=c.role;
  const options:WorkspaceOption[]=[{id:'personal',href:'/inicio?vista=alumno'}];
- if(org&&(leaders.has(role??'')||c.canViewTeams))options.push({id:'team',href:'/teams/'+encodeURIComponent(org)});
+ if(org&&(leaders.has(role??'')||c.canViewTeams))options.push({id:'team',href:'/teams/'+encodeURIComponent(org??'')});
  if(org&&owners.has(role??''))options.push({id:'company',href:'/inicio?vista=empresa'});
  if(owners.has(c.operatorRole??''))options.push({id:'platform',href:'/inicio?vista=admin'});
  return options;
@@ -68,7 +68,7 @@ export function permittedWorkspace(requested:WorkspaceId|null,options:WorkspaceO
  return (requested&&options.some(o=>o.id===requested)?requested:'personal');
 }
 export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):NavGroup[]{
- const org=c.organizationId,base=org?'/teams/'+encodeURIComponent(org):'';
+ const org=c.organizationId,base=org?'/teams/'+encodeURIComponent(org??''):'';
  const manager=Boolean(org&&leaders.has(c.role??''));
  const company=Boolean(org&&owners.has(c.role??''));
  const platform=owners.has(c.operatorRole??'');
@@ -137,13 +137,13 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Reporte mensual',base+'/monthly','analytics')
    ]),
    group('ASISTENCIA Y TIEMPO',org&&c.timeTracking?[
-    item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org),'clock'),
-    item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org),'clock'),
-    item('Configurar asistencia','/ajustes?empresa='+encodeURIComponent(org)+'#asistencia','settings')
+    item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),
+    item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org??''),'clock'),
+    item('Configurar asistencia','/ajustes?empresa='+encodeURIComponent(org??'')+'#asistencia','settings')
    ]:[]),
    group('OPERACIÓN',[
     item('Comunicación',base+'/messages','messages'),
-    item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org),'settings'),
+    item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org??''),'settings'),
     item('Módulos',base+'/modules','modules'),
     item('Historial de cambios',base+'/history','history'),
     item('Datos y continuidad',base+'/continuity','database')
@@ -171,13 +171,13 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ...(c.courseAssignments?[item('Asignar cursos',base+'/courses','course')]:[]),
     ...(c.advanced&&c.courseAssignments?[item('Campañas de formación',base+'/training-campaigns','assignment')]:[]),
     ...(c.playbooks?[item('Playbooks del equipo',base+'/playbooks','bookmarked')]:[]),
-    ...(c.roleTraining?[item('Aprobación de proyectos','/role-training/approval-flow?organization_id='+encodeURIComponent(org),'approval')]:[])
+    ...(c.roleTraining?[item('Aprobación de proyectos','/role-training/approval-flow?organization_id='+encodeURIComponent(org??''),'approval')]:[])
    ]:[]),
    group('DESARROLLO Y PERSONAS',manager?[
     ...(c.advanced?[item('Planes GrowthPlan',base+'/growth-plan','route')]:[]),
     item('Incorporación 30/60/90',base+'/onboarding','person'),
     ...(c.performance?[item('Evaluación 360°','/desempeno','review')]:[]),
-    ...(c.timeTracking?[item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org),'clock'),item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org),'clock')]:[]),
+    ...(c.timeTracking?[item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org??''),'clock'),item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org??''),'clock')]:[]),
     ...(c.advanced?[
       item('Reuniones One-on-One',base+'/one-on-ones','messages'),
       item('Proyectos empresariales',base+'/enterprise-projects','approval'),
@@ -203,8 +203,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    item('Reto semanal','/weekly-cases','trophy'),
    ...(org&&c.league?[item('Reto semanal y liga',base+'/league','trophy')]:[]),
    ...(org?[item('Academia de mi empresa',base+'/academy','academy')]:[]),
-   item('Mi ruta',c.roleTraining?'/positions'+(org?'?organization_id='+encodeURIComponent(org):''):'/dashboard?view=learning#my-learning-path','route'),
-   ...(c.roleTraining?[item('Formación por puesto','/role-training'+(org?'?organization_id='+encodeURIComponent(org):''),'academy')]:[]),
+   item('Mi ruta',c.roleTraining?'/positions'+(org?'?organization_id='+encodeURIComponent(org??''):''):'/dashboard?view=learning#my-learning-path','route'),
+   ...(c.roleTraining?[item('Formación por puesto','/role-training'+(org?'?organization_id='+encodeURIComponent(org??''):''),'academy')]:[]),
    ...(c.workshops?[item('Talleres guiados','/workshops','presentation')]:[]),
    ...(org&&c.ecosystem?[item('Academia 360°',base+'/eco','academy')]:[]),
    ...(org&&c.playbooks?[item('Recursos de mi empresa',base+'/playbooks','bookmarked')]:[])
@@ -230,8 +230,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   group('MI CARRERA',[
    item('Mis competencias','/competencies','competency'),
    ...(org&&c.performance?[item('Mi desempeño y carrera','/desempeno','competency')]:[]),
-   ...(org&&c.timeTracking?[item('Mi asistencia · Clock In','/asistencia?empresa='+encodeURIComponent(org),'clock')]:[]),
-   ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org):''),'map')]:[]),
+   ...(org&&c.timeTracking?[item('Mi asistencia · Clock In','/asistencia?empresa='+encodeURIComponent(org??''),'clock')]:[]),
+   ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org??''):''),'map')]:[]),
    ...(org&&c.roleTraining?[item('Movilidad profesional','/growth/mobility','map')]:[]),
    item('Mi pasaporte','/pasaporte','passport'),
    item('Mis certificados','/certificates','certificate')
