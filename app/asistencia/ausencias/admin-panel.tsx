@@ -1,0 +1,127 @@
+"use client";
+import {useCallback,useEffect,useState} from "react";
+import s from "./leave.module.css";
+
+type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
+type Policy={id:string;name:string;category:string;jurisdiction_code:string};
+type Assignment={id:string;employee_id:string;policy_id:string;effective_from:string;effective_to:string|null};
+type AccrualResult={scanned:number;granted:number;nextCursor:string|null};
+
+async function request<T>(url:string,body?:object):Promise<T>{
+ const r=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
+  headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"No fue posible completar la operación");
+ return d as T;
+}
+
+export function LeaveAdminPanel({organizationId}:{organizationId:string}){
+ const [employees,setEmployees]=useState<Employee[]>([]);
+ const [policies,setPolicies]=useState<Policy[]>([]);
+ const [assignments,setAssignments]=useState<Assignment[]>([]);
+ const [employee,setEmployee]=useState("");
+ const [policy,setPolicy]=useState("");
+ const [effectiveFrom,setEffectiveFrom]=useState(new Date().toISOString().slice(0,10));
+ const [effectiveTo,setEffectiveTo]=useState("");
+ const [isRunning,setIsRunning]=useState(false);
+ const [feedback,setFeedback]=useState("");
+ const [cursor,setCursor]=useState<string|null>(null);
+ const [accumulated,setAccumulated]=useState(0);
+ const loadAll=useCallback(async()=>{
+  try {
+   const [e,p]=await Promise.all([
+    request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
+    request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all")
+   ]);
+   setEmployees(e.employees);setPolicies(p.policies);
+   setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
+   setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
+  } catch(e){setFeedback((e as Error).message);}
+ },[organizationId]);
+ const loadAssignments=useCallback(async(id:string)=>{
+  if(!id){setAssignments([]);return;}
+  try {
+   const a=await request<{assignments:Assignment[]}>("/api/v1/leave/assignments?organizationId="+organizationId+
+    "&employeeId="+encodeURIComponent(id));
+   setAssignments(a.assignments);
+  }catch(e){setFeedback((e as Error).message);}
+ },[organizationId]);
+ useEffect(()=>{void loadAll();},[loadAll]);
+ useEffect(()=>{void loadAssignments(employee);},[employee,loadAssignments]);
+ const save=async()=>{
+  setIsRunning(true);setFeedback("");
+  try {
+   await request("/api/v1/leave/assignments",{
+    organizationId,employeeId:employee,policyId:policy,effectiveFrom,
+    effectiveTo:effectiveTo||null
+   });
+   setFeedback("Política asignada y registrada en auditoría.");
+   await loadAssignments(employee);
+  }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
+ };
+ const end=async(id:string)=>{
+  const date=window.prompt("Fecha final del derecho (AAAA-MM-DD):",new Date().toISOString().slice(0,10));
+  if(!date)return;
+  setIsRunning(true);setFeedback("");
+  try {
+   await request("/api/v1/leave/assignments/"+id+"/end",{organizationId,effectiveTo:date});
+   setFeedback("Asignación finalizada; historial conservado.");
+   await loadAssignments(employee);
+  }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
+ };
+ const run=async(resume:boolean)=>{
+  setIsRunning(true);setFeedback("");
+  try {
+   const r=await request<{result:AccrualResult}>("/api/v1/leave/accrual/run",{
+    organizationId,limit:100,afterAssignment:resume?cursor:null
+   });
+   const total=(resume?accumulated:0)+r.result.granted;
+   setAccumulated(total);setCursor(r.result.nextCursor);
+   setFeedback("Devengos LFT: "+r.result.granted+" concedidos en este lote; "+
+    total+" en la ejecución actual. "+(r.result.nextCursor?"Quedan empleados por revisar.":"Revisión de este grupo terminada."));
+  }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
+ };
+ return <section className={s.panel} aria-label="Administración de Time Off">
+  <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
+  <h2>Políticas y devengos</h2>
+  <p className={s.muted}>Controla individualmente a quién corresponde cada política. Los saldos solo se generan a través del libro mayor.</p>
+  <div className={s.form}>
+   <div className={s.two}>
+    <label>Empleado<select value={employee} onChange={e=>setEmployee(e.target.value)}>
+     {employees.length===0&&<option value="">Sin empleados</option>}
+     {employees.map(e=><option key={e.id} value={e.id}>{e.display_name} ({e.employee_number})</option>)}
+    </select></label>
+    <label>Política<select value={policy} onChange={e=>setPolicy(e.target.value)}>
+     {policies.length===0&&<option value="">Sin políticas</option>}
+     {policies.map(p=><option key={p.id} value={p.id}>{p.name} · {p.jurisdiction_code}</option>)}
+    </select></label>
+   </div>
+   <div className={s.two}>
+    <label>Inicio de asignación<input type="date" value={effectiveFrom} onChange={e=>setEffectiveFrom(e.target.value)} /></label>
+    <label>Fin de asignación (opcional)<input type="date" min={effectiveFrom} value={effectiveTo} onChange={e=>setEffectiveTo(e.target.value)} /></label>
+   </div>
+   <button className={s.primary} type="button" disabled={isRunning||!employee||!policy||!effectiveFrom} onClick={()=>void save()}>
+    Asignar política
+   </button>
+  </div>
+  <div className={s.requestList} style={{marginTop:20}}>
+   {assignments.length===0?<p className={s.muted}>Sin asignaciones registradas para este empleado.</p>:(
+    assignments.map(a=><article className={s.request} key={a.id}>
+     <div><strong>{policies.find(p=>p.id===a.policy_id)?.name??"Política"}</strong>
+      <p>{a.effective_from} — {a.effective_to??"Vigente sin fecha final"}</p></div>
+     <button type="button" disabled={isRunning||!!a.effective_to}
+      className={s.secondaryButton} onClick={()=>void end(a.id)}>Finalizar</button>
+    </article>)
+   )}
+  </div>
+  <div className={s.preview} style={{marginTop:22}}>
+   <h2>Devengo de aniversario · México</h2>
+   <p className={s.muted}>Ejecución manual, exclusivamente para vacaciones LFT de trabajadores con política asignada que cumplen aniversario hoy. No activa cobros, nómina ni tareas automáticas.</p>
+   <div className={s.actions}>
+    <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Revisar y devengar</button>
+    {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
+   </div>
+  </div>
+  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
+ </section>;
+}
