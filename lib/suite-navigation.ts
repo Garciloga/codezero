@@ -9,18 +9,18 @@
  * navigation home, while dashboards may link to it from several workflows.
  */
 export const SUITE_CATALOG = [
-  { id: 'home', title: 'INICIO', icon: 'home', commercial: false },
-  { id: 'academy', title: 'ACADEMY', icon: 'academy', commercial: true },
-  { id: 'prisma', title: 'PRISMA', icon: 'prisma', commercial: true },
-  { id: 'skills', title: 'SKILLS INTELLIGENCE', icon: 'competency', commercial: true },
-  { id: 'growth', title: 'GROWTH & CAREER', icon: 'route', commercial: true },
-  { id: 'people', title: 'PEOPLE & TEAMS', icon: 'team', commercial: true },
-  { id: 'workforce', title: 'WORKFORCE', icon: 'clock', commercial: true },
-  { id: 'intelligence', title: 'BUSINESS INTELLIGENCE', icon: 'analytics', commercial: true },
-  { id: 'talent', title: 'TALENT', icon: 'person', commercial: true },
-  { id: 'account', title: 'CUENTA Y AYUDA', icon: 'settings', commercial: false },
-  { id: 'operator', title: 'OPERACIÓN GARCILOGA', icon: 'administration', commercial: false },
-  { id: 'other', title: 'OTRAS HERRAMIENTAS', icon: 'compass', commercial: false }
+  { id: 'home', title: 'INICIO', icon: 'home', customerFacing: false },
+  { id: 'academy', title: 'ACADEMY', icon: 'academy', customerFacing: true },
+  { id: 'prisma', title: 'PRISMA', icon: 'prisma', customerFacing: true },
+  { id: 'skills', title: 'SKILLS INTELLIGENCE', icon: 'competency', customerFacing: true },
+  { id: 'growth', title: 'GROWTH & CAREER', icon: 'route', customerFacing: true },
+  { id: 'people', title: 'PEOPLE & TEAMS', icon: 'team', customerFacing: true },
+  { id: 'workforce', title: 'WORKFORCE', icon: 'clock', customerFacing: true },
+  { id: 'intelligence', title: 'BUSINESS INTELLIGENCE', icon: 'analytics', customerFacing: true },
+  { id: 'talent', title: 'TALENT', icon: 'person', customerFacing: true },
+  { id: 'account', title: 'CUENTA Y AYUDA', icon: 'settings', customerFacing: false },
+  { id: 'operator', title: 'OPERACIÓN GARCILOGA', icon: 'administration', customerFacing: false },
+  { id: 'other', title: 'OTRAS HERRAMIENTAS', icon: 'compass', customerFacing: false }
 ] as const;
 
 export type SuiteId = (typeof SUITE_CATALOG)[number]['id'];
