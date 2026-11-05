@@ -37,3 +37,18 @@ Los avisos informativos `rls_enabled_no_policy` son intencionales para tablas ba
 - **No activar venta Live ni entitlements:** faltan verificación fiscal e IVA, reconciliación de contratos antiguos, atención de fallos/renovaciones de factura y aprobación comercial expresa del propietario. E2E generales no bloquean el desarrollo, pero sí se requiere evidencia específica para autorización y cobros.
 
 La función de recepción de eventos es un registro de evidencia solamente. La transición comercial pagada sigue fuera de alcance y desactivada.
+
+## Validación complementaria y visualización de Dirección
+
+- Se creó `lib/enterprise-test-owner-evidence-server.ts`, lectura backend **solo propietario verificado** y únicamente cuando `GARCILOGA_ENTERPRISE_TEST_EVIDENCE_READ=1` está habilitado dentro de QA. La pantalla `/admin/direccion/cotizaciones/[quoteId]` presenta un historial acotado de eventos `checkout_observed`, `paid_test` y `payment_failed_test` de Stripe Test; jamás interpreta estos eventos como licencias o cobros Live.
+- Dos pruebas estáticas adicionales comprueban la autorización del propietario, alcance por empresa/folio y ausencia de escrituras o secretos en la interfaz.
+- Vercel ejecutó la batería que incluye pruebas criptográficas sintéticas de `Stripe.webhooks.constructEvent`; se comprobaron firma válida, cuerpo alterado y secreto equivocado. Posteriormente el typecheck detectó que el SDK Stripe actual no expone `Invoice.paid`; se sustituyó por validación de `invoice.status === 'paid'`, `amount_paid` y `amount_remaining`. Está solicitada la compilación corregida.
+- **Concurrencia real SQL:** se creó un esquema QA sintético y desechable con el DDL/RPC exactos de cotizaciones, dos actores ficticios y una cotización enviada. Se iniciaron **dos llamadas independientes simultáneas** que intentaron aprobar la revisión 2. Una terminó con aprobación y la otra fue rechazada con `QUOTE_REVISION_CONFLICT`. Lectura posterior: `current_revision=3`, `current_state=owner_approved` y **3 revisiones en total**. Se eliminó el esquema y se verificó que `to_regnamespace('qa_enterprise_modular_race_20261105')` es nulo. QA pública conserva 0 cotizaciones, 0 revisiones, 0 intenciones y 0 comprobantes.
+- Comprobación separada de producción: no existen las tablas de intención ni de comprobantes nuevos. No se ha migrado producción ni creado Checkout real.
+
+## Bloqueadores que permanecen
+
+1. Vincular un propietario auténtico de **QA** con una organización interna mediante verificación expresa, sin atribuir privilegios por un nombre o copiar identidades productivas.
+2. Configurar un webhook **exclusivamente TEST** en Stripe, con destino y secreto `whsec_` propios, y activación controlada de la ruta en un despliegue de QA correctamente aislado.
+3. Ejecutar un flujo con gerente y propietario autenticados, consentimiento de pago explícito, tarjeta de prueba, webhook real firmado y revisión de factura. Este recorrido no se puede certificar solo con eventos sintéticos y pruebas de base de datos.
+4. Completar impuestos/IVA, renovaciones, fallos, reembolsos, reconciliación de contratos heredados, licencias y aprobación comercial antes de cualquier Stripe Live.
