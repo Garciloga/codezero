@@ -49,3 +49,11 @@ test('review-only database sources must remain outside executable migrations',()
  assert.match(schema,/DO NOT APPLY AS A PRODUCTION MIGRATION/);
  assert.match(rpc,/Do NOT apply to production/);
 });
+
+test('idempotency never replays a different decision payload or previous revision',()=>{
+ assert.match(rpc,/p_expected_revision=\(v_existing->>'revision'\)::integer-1/);
+ assert.match(rpc,/v_existing->'request'=p_snapshot->'request'/);
+ assert.match(rpc,/v_existing->'quote'=p_snapshot->'quote'/);
+ assert.match(rpc,/v_existing->>'decisionReason' is not distinct from p_snapshot->>'decisionReason'/);
+ assert.match(rpc,/p_expected_revision=0 and v_existing_actor=p_actor/);
+});
