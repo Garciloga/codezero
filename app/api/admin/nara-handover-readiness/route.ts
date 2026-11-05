@@ -1,0 +1,74 @@
+import {NextResponse} from "next/server";
+import {createAdminSupabase,requireOwner} from "../../../../lib/admin";
+import {createServerSupabase} from "../../../../lib/supabase-server";
+import {consumeRateLimit} from "../../../../lib/rate-limit";
+import {configuredTargets} from "../../../../lib/nara/publication-authoring";
+import {readBufferPosts} from "../../../../lib/nara/buffer-readonly";
+import {assessHandoverReadiness} from "../../../../lib/nara/handover-readiness";
+import type {BufferEvidence,HandoverStatus} from "../../../../lib/nara/handover-readiness";
+
+export const runtime="nodejs";
+export const dynamic="force-dynamic";
+const respond=(body:unknown,status=200)=>NextResponse.json(body,{
+  status,headers:{"Cache-Control":"private, no-store"}
+});
+const hex=/^[a-f0-9]{24}$/;
+
+/**
+ * A READ-ONLY readiness diagnostic. It intentionally cannot attest or renew
+ * a handover, switch publishers, create a job or contact Metricool directly.
+ */
+export async function GET() {
+  if(process.env.GARCILOGA_NARA_QUEUE_ENABLED!=="1")
+    return respond({error:"NOT_FOUND"},404);
+  const supabase=await createServerSupabase();
+  const {data:{user},error}=await supabase.auth.getUser();
+  if(error||!user)return respond({error:"FORBIDDEN"},403);
+  try{await requireOwner(user.id);}
+  catch{return respond({error:"FORBIDDEN"},403);}
+  const limited=await consumeRateLimit("nara-handover-readiness:"+user.id,8,300);
+  if(!limited.allowed)return respond({error:"RATE_LIMITED"},429);
+
+  const admin=createAdminSupabase();
+  const {data,error:dbError}=await admin.rpc("nara_queue_owner_handover_status",{
+    p_actor:user.id
+  });
+  const rows=Array.isArray(data)?data:[];
+  if(dbError||rows.length!==1)return respond({error:"HANDOVER_STATE_UNAVAILABLE"},503);
+  const status=rows[0] as HandoverStatus;
+  if(!["chatgpt","backend"].includes(status.active_executor))
+    return respond({error:"UNVERIFIED_EXECUTOR"},503);
+
+  const organizationId=process.env.GARCILOGA_NARA_BUFFER_ORGANIZATION_ID||"";
+  const channelId=process.env.GARCILOGA_NARA_BUFFER_CHANNEL_ID||"";
+  const apiKey=process.env.GARCILOGA_NARA_BUFFER_API_KEY||"";
+  const allowed=configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS)
+    .find(t=>t.channel==="linkedin"&&t.provider==="buffer"&&
+      t.accountId===channelId&&t.accountIdentity.startsWith("linkedin:"));
+  const configured=process.env.GARCILOGA_NARA_BUFFER_READ_ENABLED==="1" &&
+    hex.test(organizationId)&&hex.test(channelId)&&Boolean(apiKey)&&
+    Boolean(allowed);
+  let evidence:BufferEvidence|null=null;
+  if(configured&&allowed){
+    try{
+      const snapshot=await readBufferPosts({organizationId,channelId,apiKey});
+      evidence={
+        observedAt:snapshot.observedAt,
+        accountIdentity:allowed.accountIdentity,
+        channelId,
+        totalPosts:snapshot.posts.length,
+        scheduledPosts:snapshot.posts.filter(p=>p.status==="scheduled").length,
+        sentPosts:snapshot.posts.filter(p=>p.status==="sent").length,
+        errorPosts:snapshot.posts.filter(p=>p.status==="error").length,
+        truncated:snapshot.truncated
+      };
+    }catch{
+      // No fallback to fabricated inventory or cached "no duplicates".
+      evidence=null;
+    }
+  }
+  const diagnostic=assessHandoverReadiness(
+    status,evidence,new Date().toISOString(),configured
+  );
+  return respond(diagnostic);
+}
