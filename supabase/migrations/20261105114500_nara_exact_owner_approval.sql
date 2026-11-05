@@ -47,7 +47,7 @@ begin
   elsif p_action = 'approve' and v_job.status = 'pending_approval' then
     if jsonb_typeof(v_job.payload->'text') is distinct from 'string'
       or length(trim(v_job.payload->>'text')) = 0
-      or v_job.payload->>'locale' not in ('es','en')
+      or v_job.payload->>'locale' is null or v_job.payload->>'locale' not in ('es','en')
       or v_job.payload->'media' is distinct from '[]'::jsonb
       or v_job.due_at <= now()
     then raise exception 'unsafe_approval'; end if;
