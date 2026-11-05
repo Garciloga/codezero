@@ -10,14 +10,14 @@ import {
 const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,
- prisma:true,prismaExperience:true,prismaConversation:true};
+ prisma:true,prismaExperience:true,prismaConversation:true,enterpriseMessaging:true};
 const base={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
  personalPrismaAccess:true,flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 
-test('twelve existing route guards registered across Academy, Prisma, Skills and People',()=>{
+test('eighteen existing route preflights across Academy, Prisma, Skills and People',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
- assert.equal(ids.length,12);
+ assert.equal(ids.length,18);
  assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','people','prisma','skills']);
  for(const id of ids){
   const feature=featureById(id);
@@ -29,18 +29,19 @@ test('twelve existing route guards registered across Academy, Prisma, Skills and
   assert.ok(legacyCapabilityHref(id,org)?.startsWith('/'),id);
  }
  assert.equal(decision('talent.operations.track'),null);
- assert.equal(decision('people.messages.open'),null,'Enterprise messaging contract is not inferred from membership');
- assert.equal(decision('skills.projectproof.team'),null,'complex review flow remains unclassified');
+ assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','enterprise RPC must explicitly verify plan');
+ assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','destination still enforces human review and team scope');
  assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,10);
 });
 
 test('learner has company academy, personal skills and Prisma but not management views',()=>{
  const learner={...base,organizationRole:'learner'};
  for(const id of ['academy.corporate.open','academy.resources.open','skills.profile.view',
-   'prisma.scenarios.open','people.oneonone.meet'])
+   'prisma.scenarios.open','people.oneonone.meet','skills.projectproof.personal',
+   'skills.passport.view','skills.certificates.view','people.onboarding.manage','people.messages.open'])
   assert.equal(decision(id,learner).state,'legacy_prerequisites_verified',id);
  for(const id of ['academy.assignments.manage','skills.team.review',
-   'people.organization.view','people.team.progress'])
+   'people.organization.view','people.team.progress','skills.projectproof.team'])
   assert.equal(decision(id,learner).state,'role_required',id);
 });
 
@@ -53,6 +54,9 @@ test('flags and personal identity must be confirmed, never guessed',()=>{
  assert.equal(decision('prisma.scenarios.open',{...base,flags:{...flags,prisma:false}}).state,'feature_disabled');
  assert.equal(decision('prisma.decisions.explore',{...base,flags:{...flags,prismaExperience:false}}).state,'feature_disabled');
  assert.equal(decision('prisma.conversations.practice',{...base,flags:{...flags,prismaConversation:false}}).state,'feature_disabled');
+ assert.equal(decision('people.onboarding.manage',{...base,flags:{...flags,toolLabs:false}}).state,'feature_disabled');
+ assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:false}}).state,'entitlement_required');
+ assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:null}}).state,'verification_unavailable');
  assert.equal(decision('academy.corporate.open',{...base,authenticatedActive:false}).state,'verification_unavailable');
  assert.equal(decision('academy.corporate.open',{...base,organizationMember:false}).state,'verification_unavailable');
  assert.equal(decision('people.organization.view',{...base,organizationRole:null}).state,'verification_unavailable');
@@ -66,6 +70,7 @@ test('dependent experience requires the prerequisites of the Prisma chapter',()=
  const d=decision('prisma.decisions.explore',{...base,flags:{...flags,prisma:false}});
  assert.notEqual(d.state,'legacy_prerequisites_verified');
  assert.equal(decision('academy.assignments.manage').dependenciesVerified,true);
+ assert.equal(decision('skills.projectproof.team').dependenciesVerified,true);
 });
 
 test('links are fixed and cannot be used for open redirects or another tenant',()=>{
@@ -73,6 +78,12 @@ test('links are fixed and cannot be used for open redirects or another tenant',(
  assert.equal(legacyCapabilityHref('prisma.scenarios.open',org),'/detroid/capitulos');
  assert.equal(legacyCapabilityHref('people.organization.view',org),'/teams/'+org+'/organization');
  assert.equal(legacyCapabilityHref('skills.profile.view',org),'/competencies');
+ assert.equal(legacyCapabilityHref('skills.projectproof.personal',org),'/project-proof');
+ assert.equal(legacyCapabilityHref('skills.projectproof.team',org),'/teams/'+org+'/project-proof');
+ assert.equal(legacyCapabilityHref('skills.passport.view',org),'/pasaporte');
+ assert.equal(legacyCapabilityHref('skills.certificates.view',org),'/certificates');
+ assert.equal(legacyCapabilityHref('people.onboarding.manage',org),'/teams/'+org+'/onboarding');
+ assert.equal(legacyCapabilityHref('people.messages.open',org),'/teams/'+org+'/messages');
  assert.equal(legacyCapabilityHref('academy.assignments.manage','invalid/../e'),null);
  assert.equal(legacyCapabilityHref('academy.assignments.manage',''),null);
  assert.equal(legacyCapabilityHref('admin.crm',org),null);
@@ -86,7 +97,9 @@ test('server preflight obtains verified session and flags, not client roles or b
  assert.match(server,/personalDetroidSession\(\)/);
  assert.match(server,/session\.actor\.id===ctx\.user\.id/);
  assert.match(server,/session\.revalidate\(\)/);
- assert.doesNotMatch(server,/createAdminSupabase|service_role|body\.role|user_metadata/);
+ assert.match(server,/rpc\('company_learning_plan'/);
+ assert.match(server,/p_actor:ctx\.user\.id,p_org:organizationId/);
+ assert.doesNotMatch(server,/body\.role|user_metadata|update\(|insert\(|delete\(/);
  const merged=file('lib/capability-decision-server.ts');
  assert.match(merged,/LEGACY_CAPABILITY_RULES\[featureId\]/);
  assert.match(merged,/companyLegacyCapabilityDecision\(ctx,organizationId,featureId\)/);
@@ -105,4 +118,33 @@ test('course assignment feature points to existing manager course route',()=>{
  const actual=file('app/teams/[organizationId]/courses/page.tsx');
  assert.match(actual,/courseAssignmentsEnabled\(\)/);
  assert.match(actual,/courseAssignmentContext\(org\)/);
+});
+
+test('Phase 6 route guards remain authoritative for personal evidence, team scoping and actions',()=>{
+ const personal=file('app/project-proof/page.tsx');
+ assert.match(personal,/accountNavigation\(\)/);
+ assert.match(personal,/personalPortfolioData\(user\.user\.id\)/);
+ const team=file('app/teams/[organizationId]/project-proof/page.tsx');
+ assert.match(team,/organizationView\(org,\['owner','admin','manager','supervisor'\]\)/);
+ assert.match(team,/\.eq\('organization_id',org\)\.in\('learner_id',ids\)/);
+ const passport=file('app/pasaporte/page.tsx');
+ assert.match(passport,/accountNavigation\(\)/);
+ assert.match(passport,/\.eq\('subject_id',account\.user\.id\)/);
+ const certificates=file('app/certificates/page.tsx');
+ assert.match(certificates,/workspaceUser\(\)/);
+ assert.match(certificates,/\.eq\('user_id',session\.user\.id\)/);
+ const onboarding=file('app/teams/[organizationId]/onboarding/page.tsx');
+ assert.match(onboarding,/toolLabsEnabled\(\)/);
+ assert.match(onboarding,/rpc\('onboarding_state_v2'/);
+ assert.match(onboarding,/p_actor:session\.user\.id/);
+ const milestones=file('app/api/onboarding/milestone/route.ts');
+ assert.match(milestones,/rpc\('set_onboarding_milestone_v2'/);
+ const message=file('app/teams/[organizationId]/messages/page.tsx');
+ assert.match(message,/companyContext\(org\)/);
+ assert.match(message,/rpc\('company_learning_plan'/);
+ assert.match(message,/plan!=='enterprise'/);
+ assert.match(message,/organization_team_grants/);
+ const messageAction=file('app/api/company/messages/route.ts');
+ assert.match(messageAction,/rpc\('send_company_message'/);
+ assert.match(messageAction,/rpc\('remove_company_message'/);
 });
