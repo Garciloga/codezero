@@ -4,6 +4,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** Documentary packages only: NOT payroll export or payment authorization. */
 export async function GET(req:Request){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const u=new URL(req.url);
  const a=await ttActor(req,u.searchParams.get("organizationId"),{
   mutating:false,need:"admin",rate:["leave-payroll-packets-read",100]
@@ -21,6 +24,9 @@ export async function GET(req:Request){
   payrollAuthorized:false,exportAuthorized:false});
 }
 export async function POST(req:Request){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const body=await readJson(req,8_192);
  if(!body||!isUuid(body.periodId)||!Array.isArray(body.draftIds)||
    body.draftIds.length<1||body.draftIds.length>50||
