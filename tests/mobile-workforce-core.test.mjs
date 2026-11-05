@@ -39,7 +39,9 @@ test('mobile navigation includes Mi día with server-side pause option and retai
  const nav=read('app/components/mobile-tabs.tsx');
  const shell=read('app/components/vivo-shell.tsx');
  const root=read('app/layout.tsx');
- assert.match(root,/mobileCenterEnabled=\{!mobileToolboxPaused\(\)\}/);
+ assert.match(root,/mobileCenterEnabled=\{pocketEnabled\}/);
+ assert.match(root,/readCompanyMobileExperience\(supabase,selectedPerfOrg\)/);
+ assert.match(root,/!mobileToolboxPaused\(\)&&mobileExperience==='pocket'/);
  assert.match(shell,/mobileCenterEnabled=\{mobileCenterEnabled\}/);
  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
  assert.match(nav,/\{href:"\/mobile",label:t\.day,icon:"clock"/);
