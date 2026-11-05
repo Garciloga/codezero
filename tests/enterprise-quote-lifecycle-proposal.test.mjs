@@ -62,3 +62,11 @@ test('actor must be verified and quote data cannot be tampered',()=>{
  assert.throws(()=>step(draft,{kind:'submit',customerConsent:true},{...manager,verifiedByServer:false}),/ACTOR_NOT_AUTHORIZED/);
  assert.throws(()=>step({...draft,quote:{...draft.quote,annualPrepayCents:1}},{kind:'submit',customerConsent:true}),/STALE_OR_TAMPERED_QUOTE/);
 });
+
+test('equal amount with manipulated module set must not be approved',()=>{
+ const original=create();
+ const changed={...original,quote:{...original.quote,moduleKeys:['nara_copilot']}};
+ assert.throws(()=>step(changed,{kind:'submit',customerConsent:true}),/STALE_OR_TAMPERED_QUOTE/);
+ const wrongBundle={...original,quote:{...original.quote,bundle:'workforce'}};
+ assert.throws(()=>step(wrongBundle,{kind:'submit',customerConsent:true}),/STALE_OR_TAMPERED_QUOTE/);
+});
