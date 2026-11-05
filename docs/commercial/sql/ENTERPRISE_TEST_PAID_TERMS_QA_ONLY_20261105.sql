@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_test_paid_terms (
   checkout_session_id,organization_id,quote_id,quote_revision,
   stripe_price_id,seat_count,expected_total_cents) ON DELETE RESTRICT
 );
+CREATE INDEX IF NOT EXISTS enterprise_test_paid_terms_intent_fk_idx
+ ON public.enterprise_modular_test_paid_terms(
+  checkout_session_id,organization_id,quote_id,quote_revision,
+  stripe_price_id,seat_count,annual_pretax_cents);
 CREATE INDEX IF NOT EXISTS enterprise_test_paid_terms_tenant_idx
  ON public.enterprise_modular_test_paid_terms(organization_id,quote_id,recorded_at DESC);
 CREATE INDEX IF NOT EXISTS enterprise_test_paid_terms_subscription_idx
