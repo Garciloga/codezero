@@ -29,12 +29,17 @@ export async function GET() {
 
   const trustedTargets = configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS);
   const db = createAdminSupabase();
-  const [jobs,metrics] = await Promise.all([
+  const [jobs,metrics,execution] = await Promise.all([
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:50}),
-    db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100})
+    db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100}),
+    db.rpc("nara_queue_owner_execution_state",{p_actor:user.id})
   ]);
-  if (jobs.error || metrics.error)
+  if (jobs.error || metrics.error || execution.error)
     return response({error:"EDITORIAL_DATA_UNAVAILABLE"},503);
+  const executorRows = Array.isArray(execution.data) ? execution.data : [];
+  const executor = executorRows[0]?.active_executor;
+  if (executor !== "chatgpt" && executor !== "backend")
+    return response({error:"EXECUTOR_UNVERIFIED"},503);
 
   const history: EditorialHistory[] = [];
   for(const raw of Array.isArray(jobs.data) ? jobs.data : []) {
@@ -105,7 +110,7 @@ export async function GET() {
   // ChatGPT marketing autopilot is the ONLY authorized live sender.
   return response({...plan,
     configuredTargets:trustedTargets.length,
-    activePublisher:"chatgpt",
+    activePublisher:executor,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
