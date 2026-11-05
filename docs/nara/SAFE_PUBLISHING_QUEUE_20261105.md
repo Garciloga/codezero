@@ -1,5 +1,5 @@
 # Nara Copilot — cola de publicación segura (fases 1 a 6)
-**Estado:** desarrollo dentro del PR #591, sin migrar ni activar en QA o producción; NO existe worker de envío ni conexión de publicación a Buffer o Metricool. El PR debe continuar en borrador.
+**Estado (5 nov 2026):** seis migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
 
 ## Regla inviolable
 Nara solo crea y modifica borradores. Un **propietario humano autenticado** revisa y aprueba cada revisión final con destino y horario visibles. Cualquier edición de texto, idioma, proveedor, cuenta o fecha incrementa la revisión y revoca la autorización anterior. Ninguna aprobación equivale a publicación.
@@ -19,13 +19,13 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 - `GARCILOGA_NARA_QUEUE_ENABLED=1` habilita el panel y sus endpoints internos **solo después de validación en QA**. La ausencia o valor distinto de `1` lo mantiene cerrado.
 - `GARCILOGA_NARA_ALLOWED_TARGETS`: JSON con una lista de **hasta 20 cuentas verificadas**; ejemplo de forma (rellenar únicamente con IDs que haya confirmado el proveedor):
 ```json
-[{"provider":"buffer","channel":"linkedin","accountId":"ID_VERIFICADO_DE_CUENTA","label":"Garciloga LinkedIn"}]
+[{"provider":"buffer","channel":"linkedin","accountId":"ID_VERIFICADO_DE_CUENTA","accountIdentity":"linkedin:garciloga","label":"Garciloga LinkedIn"}]
 ```
   No incluir API tokens ni secretos, únicamente identificadores y etiquetas. Si falta o es inválida, no pueden crearse borradores. No se confía en IDs inventados por el cliente.
 
 ## Reglas de operación
 1. Cada idioma `es` y `en` es un borrador independiente; **no existe traducción automática ni envío de videos o imágenes** en esta entrega.
-2. La huella SHA-256 se calcula en servidor sobre workspace, proveedor, red, cuenta, idioma, texto normalizado y medios (vacíos por ahora). La restricción SQL de duplicados es la garantía transaccional.
+2. La huella SHA-256 se calcula en servidor sobre workspace, red, `accountIdentity` (independiente del proveedor), idioma, texto normalizado y medios (vacíos por ahora). La restricción SQL de duplicados es la garantía transaccional.
 3. Edición bajo `SELECT ... FOR UPDATE`, con revisión y estado esperados para bloquear cambios simultáneos. Borradores editados quedan en `draft` o `pending_approval`, nunca quedan aprobados automáticamente.
 4. El propietario puede aprobar únicamente texto no vacío, idioma permitido y medios vacíos; la programación exige aprobación vigente de esa versión y horario futuro.
 5. `scheduled` significa **listo en la cola**, no que Buffer o Metricool haya aceptado la programación. `published` requiere comprobación remota y recibo real.
@@ -37,7 +37,7 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 - `npm run prebuild` también las incluye. Aun así, las pruebas estáticas de SQL **no sustituyen** una migración de prueba y concurrencia real.
 
 ## Bloqueos para producción
-- Ejecutar y certificar migraciones en el proyecto QA; revisar advisors de Supabase y aislar esquema de Nara.
+- Migraciones aplicadas en QA: completar revisión de permisos con una sesión real de propietario/no propietario y verificar una copia limpia antes de producción. Advisor: sin índice FK pendiente para Nara tras la corrección.
 - Recuperar diagnóstico de los workflows GitHub Actions; el registro actual marca fallos, pero el endpoint de logs devuelve BlobNotFound. No afirmar compilación exitosa.
 - Probar typecheck, pruebas unitarias y operaciones con sesión real de propietario. Autenticación y aislamiento son obligatorios; E2E completas no son un bloqueo automático.
 - Registrar conectores, credenciales secretas del lado servidor, contratos de Buffer/Metricool, idempotencia y conciliación. No hay worker ni cron.
@@ -45,3 +45,6 @@ Nara solo crea y modifica borradores. Un **propietario humano autenticado** revi
 - Si se necesita más de un usuario/empresa, sustituir el workspace fijo `garciloga-marketing` por una autorización multiempresa probada; por ahora este módulo es **exclusivamente del propietario de la plataforma**, no de los clientes.
 
 **Ninguna publicación autónoma está habilitada. No aplicar migraciones ni habilitar el flag en producción antes de verificar estos puntos.**
+
+## Estado del frente de QA (5 de noviembre)
+Se verificaron las operaciones SQL en una transacción revertida, incluyendo revocación de aprobaciones por revisión y rechazo de duplicados entre proveedores. El historial detallado está en `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`. Esto **no** significa que GitHub CI haya aprobado ni que la interfaz real se haya probado.
