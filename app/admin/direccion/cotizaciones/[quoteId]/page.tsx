@@ -11,6 +11,7 @@ import styles from '../cotizaciones.module.css';
 import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
 import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence} from '../../../../../lib/enterprise-test-owner-evidence-server';
+import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -115,6 +116,27 @@ export default async function OwnerQuoteDetail({params}:{
        <span>Referencia anual previa a impuestos: {amount(item.expectedAnnualCents)}</span>
       </li>)}</ol>}
      {evidence?.truncated&&<p className={styles.muted}>Se muestran únicamente los últimos 25 comprobantes.</p>}
+   </section>}
+   {detail.amountVerified&&<section className={styles.card}>
+    <h2>Preparación de licencias y módulos</h2>
+    <p className={styles.muted}>Diagnóstico comercial de solo lectura. Esta cotización
+     no modifica el contrato vigente ni concede acceso a funcionalidades.</p>
+    {(()=>{
+     const preflight=inspectEnterpriseActivationPreflight({
+      moduleKeys:detail.modules,hasVerifiedLivePayment:false,
+      fiscalPolicyApproved:false,legacyMigrationReviewed:false,
+      productionCatalogCertified:false
+     });
+     return <>
+      <p className={styles.muted}>Bloqueos abiertos: {preflight.blockers.length}.
+       La activación sigue deshabilitada hasta que Dirección valide cada módulo,
+       impuestos, contratos anteriores y pago real.</p>
+      <ul>{preflight.moduleGaps.map(item=><li key={item.module}>
+       <strong>{item.module}</strong> · {item.mappingStatus}
+       {item.gaps.length>0&&<span> · {item.gaps.length} verificaciones funcionales pendientes</span>}
+      </li>)}</ul>
+     </>;
+    })()}
    </section>}
    <section className={styles.card}>
     <h2>Acciones comerciales</h2>
