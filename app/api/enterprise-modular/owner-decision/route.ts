@@ -62,7 +62,7 @@ export async function POST(req:Request){
   // Never infer a successful decision solely from the current quote state.
   const replay=await reviewOwnerDecisionReplay({
     quoteId,organizationId:detail.quote.organizationId,requestKey,
-    expectedRevision,decision
+    expectedRevision,decision,reason:decision==='reject'?(reason as string).trim():undefined
   });
   if(replay)return Response.json({
    kind:'commercial_quote_decision',status:replay.state,
