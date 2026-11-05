@@ -3,6 +3,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** HR-only immutable original manifest; requires explicit viewing before UI review. */
 export async function GET(req:Request,{params}:{params:Promise<{id:string}>}){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const {id}=await params;
  const organizationId=new URL(req.url).searchParams.get("organizationId");
  if(!isUuid(id))return json({error:"INVALID_PACKET_ID"},400);
