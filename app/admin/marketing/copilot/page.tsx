@@ -6,6 +6,7 @@ import {inspectMetaEnvironment} from '../../../../lib/nara-copilot/meta-connecti
 import {supportSession} from '../../../../lib/support-session';
 import {DIRECT_NETWORKS} from '../../../../lib/nara-copilot/direct-publishing.mjs';
 import DirectPublishingPreflight from './preflight';
+import MetaAssetsPanel from './meta-accounts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Nara Copilot · Publicación directa · Garciloga',robots:{index:false,follow:false}};
@@ -53,7 +54,7 @@ export default async function NaraCopilotMarketingPage({searchParams}:Props){
    <h2 id="nara-meta-heading">Conexión directa · Facebook e Instagram</h2>
    <p>Conectar las dos redes mediante una aplicación propia de Meta requiere una cuenta de desarrollador, permisos aprobados y almacenamiento cifrado. La autorización de Metricool no sustituye este permiso.</p>
    <p><strong>Configuración:</strong> {meta.configured?'Variables de servidor presentes; verificar permisos y base de datos.':'Aún no activada: faltan la aplicación propia, secretos de servidor y validación QA.'}</p>
-   {metaConnectionStatus&&<p><strong>Estado interno:</strong> {metaConnectionStatus==='pending_page_selection'?'Autorización inicial recibida. Falta elegir y comprobar páginas y permisos.':metaConnectionStatus==='STORAGE_UNAVAILABLE'?'Almacenamiento seguro pendiente de instalación.':metaConnectionStatus==='NOT_CONNECTED'?'No hay cuenta Meta autorizada directamente.':'Requiere revisión operativa antes de publicar.'}</p>}
+   {metaConnectionStatus&&<p><strong>Estado interno:</strong> {metaConnectionStatus==='pending_page_selection'?'Autorización inicial recibida. Falta elegir y comprobar páginas y permisos.':metaConnectionStatus==='pending_publish_review'?'Página elegida y verificada en una revisión anterior. Publicación directa todavía desactivada.':metaConnectionStatus==='STORAGE_UNAVAILABLE'?'Almacenamiento seguro pendiente de instalación.':metaConnectionStatus==='NOT_CONNECTED'?'No hay cuenta Meta autorizada directamente.':'Requiere revisión operativa antes de publicar.'}</p>}
    {status&&metaMessages[status]&&<p role="status">{metaMessages[status]}</p>}
    <form action="/api/admin/marketing/copilot/meta/start" method="post">
      <button className="btn" type="submit" disabled={!meta.configured||metaConnectionStatus==='STORAGE_UNAVAILABLE'}>
@@ -62,12 +63,13 @@ export default async function NaraCopilotMarketingPage({searchParams}:Props){
    </form>
    <p className="muted">El botón solo se habilita cuando el entorno está configurado. La autorización inicial no activa publicaciones automáticas ni lee mensajes privados.</p>
   </section>
+  <MetaAssetsPanel configured={meta.configured} status={metaConnectionStatus}/>
   <DirectPublishingPreflight/>
   <section className="card">
    <h2>Hacia la publicación autónoma</h2>
    <ol>
     <li>Registrar la aplicación de Meta, validar su callback y aplicar el esquema de credenciales protegido en QA.</li>
-    <li>Verificar páginas, Instagram profesional, scopes concedidos, expiración/renovación y revocación de tokens. Incorporar después LinkedIn y TikTok.</li>
+    <li>Completar selección de página y revocación local, renovación de tokens y auditoría de permisos por red; incorporar después LinkedIn y TikTok.</li>
     <li>Incorporar cola durable con idempotencia, estados, auditoría, reintentos limitados y consentimiento por canal.</li>
     <li>Certificar publicaciones en sandbox o cuentas de prueba, antes de activar envíos reales.</li>
    </ol>
