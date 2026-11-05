@@ -24,6 +24,7 @@ create table if not exists nara.publication_jobs (
   attempts integer not null default 0 check (attempts >= 0),
   next_attempt_at timestamptz,
   dispatch_key text,
+  claim_token uuid,
   lease_until timestamptz,
   proof_id uuid,
   created_at timestamptz not null default now(),
