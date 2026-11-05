@@ -8,7 +8,7 @@ type RequestRow={id:string;start_date:string;end_date:string;status:string;net_d
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
- projectionOnly:boolean;canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
+ projectionOnly:boolean;partialLeavePreviewOnly?:boolean;canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
 const CATEGORIES:Record<string,string>={
  VACATION_STATUTORY:"Vacaciones",PERSONAL_PTO:"Tiempo personal",SICK_LEAVE_COMPANY:"Incapacidad / Empresa",
  SICK_LEAVE_SOCIAL_SECURITY:"Incapacidad / Seguridad social",MATERNITY_PATERNITY:"Maternidad y paternidad",
