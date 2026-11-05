@@ -21,7 +21,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   <header className="editorial-hero">
    <span className="pill">Garciloga · Organizaciones gratis</span>
    <h1>Tu empresa puede empezar sin pagar</h1>
-   <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Sin tarjeta, contrato ni cobros automáticos.</p>
+   <p>Organiza tu directorio e invita hasta {FREE_EMPLOYEE_LIMIT} empleados además de la cuenta responsable. Incluye Clock In, horas de trabajo, descansos y solicitudes de ausencia. Sin tarjeta, contrato ni cobros automáticos.</p>
   </header>
   {params.result&&<p role="status" className="card">{messages[params.result]??messages.FAILED}</p>}
   {!data?<section className="card"><h2>Configuración pendiente</h2>
@@ -43,7 +43,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   </section>}
   </>}
   <section className="card"><h2>¿Qué incluye el plan gratuito?</h2>
-   <p>Alta de empresa, directorio básico, invitaciones y acceso personal al plan gratis de Garciloga. Las evaluaciones corporativas, módulos avanzados, Talent, Harkat, automatizaciones y reportes empresariales requieren contratación independiente.</p>
+   <p>Alta de empresa, directorio, invitaciones, Clock In/Out, Time Tracking de 30 días, Time Off con aprobación y exportación CSV básica. Las evaluaciones corporativas, nómina, políticas avanzadas, módulos Talent, Harkat, automatizaciones y reportes empresariales requieren contratación independiente.</p>
    <p>Los datos de este espacio gratuito están separados de los espacios empresariales de pago.</p>
    <Link className="btn secondary" href="/companies">Explorar planes empresariales</Link>
   </section>
