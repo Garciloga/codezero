@@ -1,6 +1,7 @@
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
+import { isClockInBlocked } from "../../../../lib/leave/server";
 import type { SessionState } from "../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -37,6 +38,16 @@ export async function POST(req: Request) {
   const ctx = await loadEmployeeContext(admin, a.org, employeeId, now.slice(0, 10)).catch((e: Error) => { if (e.message.startsWith("POLICY_INVALID")) return "POLICY_INVALID" as const; throw e; });
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
+
+  // Enforce approved statutory/medical leave BEFORE any new working session is created.
+  // The database additionally gates tt_work_sessions for concurrent approval races.
+  try {
+    for (const p of punches) if (p.type === "CLOCK_IN" && await isClockInBlocked(a, employeeId, p.recordedAtUtc, ctx.timezone)) {
+      return json({ error: "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE", clientPunchId: p.clientPunchId }, 409);
+    }
+  } catch {
+    return json({ error: "LEAVE_CLOCK_IN_GUARD_UNAVAILABLE" }, 503);
+  }
 
   // Estado actual: sesión abierta (si existe) y última salida.
   const { data: open } = await admin.from("tt_work_sessions").select("id,scheduled_shift_id,period_id,state,current_segment_start_utc,current_break_code").eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
