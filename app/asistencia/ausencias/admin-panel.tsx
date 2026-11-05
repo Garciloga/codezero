@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
-import {LeavePayrollPackets} from "./payroll-packets";
+import {LeaveManagerReassignment} from "./manager-reassignment";
 
 type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
@@ -13,16 +13,6 @@ type ReconciliationReceipt={id:string;state:string;replayed:boolean;scheduledMin
 type ReconciliationHistory={id:string;state:string;created_at:string;capture_sequence:number;
  approved_leave_minutes:number;presence_minutes:number;uncovered_minutes:number;has_overlap:boolean;
  hrReview?:{id:string;decision:"VALIDATE_EVIDENCE"|"RETURN_FOR_CORRECTION";reason:string;created_at:string}|null};
-type PayrollHandoff={id:string;employeeId:string;shiftId:string;createdAt:string;
- evidenceHash:string;approvedLeaveMinutes:number;presenceMinutes:number;
- handoffStatus:"READY_FOR_MANUAL_MAPPING"|"SUPERSEDED"|"STALE_SOURCE"|"PAYROLL_PERIOD_LOCKED"};
-const HANDOFF_STATUS:Record<string,string>={
- READY_FOR_MANUAL_MAPPING:"Preparado para validación manual de nómina",
- SUPERSEDED:"Reemplazado por otra conciliación",
- STALE_SOURCE:"Fichajes modificados: requiere nuevo comprobante",
- PAYROLL_PERIOD_LOCKED:"Periodo de nómina cerrado"
-};
-
 async function request<T>(url:string,body?:object):Promise<T>{
  const r=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
   headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined});
@@ -46,17 +36,14 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
  const [reconcileShifts,setReconcileShifts]=useState<ReconciliationShift[]>([]);
  const [selectedShift,setSelectedShift]=useState("");
  const [reconcileHistory,setReconcileHistory]=useState<ReconciliationHistory[]>([]);
- const [payrollHandoffs,setPayrollHandoffs]=useState<PayrollHandoff[]>([]);
  const loadAll=useCallback(async()=>{
   try {
-   const [e,p,shifts,handoffs]=await Promise.all([
+   const [e,p,shifts]=await Promise.all([
     request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
     request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all"),
-    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId),
-    request<{candidates:PayrollHandoff[]}>("/api/v1/leave/payroll/handoff?organizationId="+organizationId)
+    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
    ]);
    setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
-   setPayrollHandoffs(handoffs.candidates);
    setSelectedShift(current=>shifts.shifts.some(x=>x.id===current)?current:shifts.shifts[0]?.id??"");
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
@@ -81,13 +68,6 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
  useEffect(()=>{void loadHistory(selectedShift);},[selectedShift,loadHistory]);
- const loadHandoffs=useCallback(async()=>{
-  try{
-   const result=await request<{candidates:PayrollHandoff[]}>(
-    "/api/v1/leave/payroll/handoff?organizationId="+organizationId);
-   setPayrollHandoffs(result.candidates);
-  }catch(e){setFeedback((e as Error).message);}
- },[organizationId]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
@@ -134,7 +114,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    setFeedback(result.result.handoffDraftId
     ?"Evidencia validada y preparada para mapeo manual en nómina. No se generaron pagos."
     :"Conciliación devuelta para corrección; no se generó ningún borrador de nómina.");
-   await Promise.all([loadHistory(selectedShift),loadHandoffs()]);
+   await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  const capture=async()=>{
@@ -147,8 +127,8 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    setFeedback(x.receipt.replayed
     ?"El comprobante ya existía y no se duplicó."
     :"Se guardó una conciliación inmutable: "+x.receipt.state+
-      ". No se aplicaron cambios de nómina.");
-   await Promise.all([loadHistory(selectedShift),loadHandoffs()]);
+      ". No se alteraron los fichajes.");
+   await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  return <section className={s.panel} aria-label="Administración de Time Off">
@@ -227,23 +207,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
        </article>)}
    </div>
   </div>
-  <div className={s.preview} style={{marginTop:22}}>
-   <h2>Preparación de nómina · Solo borradores</h2>
-   <p className={s.muted}>Se muestran únicamente minutos de presencia y ausencia de comprobantes validados. No son horas pagables, no contienen sueldos y no pueden causar ajustes automáticos.</p>
-   <div className={s.requestList}>
-    {payrollHandoffs.length===0?<p className={s.muted}>Sin registros preparados para revisión.</p>:
-     payrollHandoffs.slice(0,20).map(x=><article className={s.request} key={x.id}>
-      <div>
-       <strong>{HANDOFF_STATUS[x.handoffStatus]??x.handoffStatus}</strong>
-       <p>{new Date(x.createdAt).toLocaleString("es-MX")} · Ausencia autorizada: {x.approvedLeaveMinutes} min · Presencia registrada: {x.presenceMinutes} min</p>
-       <p>Huella del comprobante: {x.evidenceHash.slice(0,12)}… · Nómina pendiente de revisión independiente</p>
-      </div>
-      <span className={s.tag}>{x.handoffStatus==="READY_FOR_MANUAL_MAPPING"?"Borrador":"Bloqueado"}</span>
-     </article>)
-    }
-   </div>
-  </div>
-  <LeavePayrollPackets organizationId={organizationId}/>
+  <LeaveManagerReassignment organizationId={organizationId}/>
   {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
  </section>;
 }
