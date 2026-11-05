@@ -7,6 +7,8 @@ on:
       - 'app/teams/**/mi-plan/page.tsx'
       - 'tests/enterprise-*.test.mjs'
       - 'app/api/enterprise-modular/**'
+      - 'app/admin/direccion/cotizaciones/**'
+      - 'app/admin/direccion/page.tsx'
       - '.github/workflows/enterprise-modular-proposal.yml'
   workflow_dispatch:
 permissions:
@@ -31,7 +33,8 @@ jobs:
             tests/enterprise-quote-lifecycle-proposal.test.mjs \
             tests/enterprise-quote-schema-draft.test.mjs \
             tests/enterprise-quote-preview-api-static.test.mjs \
-            tests/enterprise-quote-persistence-guards.test.mjs
+            tests/enterprise-quote-persistence-guards.test.mjs \
+            tests/enterprise-owner-quote-review-static.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
