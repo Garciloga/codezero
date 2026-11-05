@@ -141,3 +141,206 @@
  .hero,.panel,.homeClock,.tableWrap{border:1px solid CanvasText;box-shadow:none}
  .btn,.btnGhost,.btnBig{box-shadow:none}
 }
+
+
+/* Garciloga Visual 2.1 · Ancho útil y formularios de Asistencia.
+   Visual-only: all Time Tracking policies, actions and punches remain unchanged.
+   2.0 was capped at 1120px on PC, creating the empty margins reported by owner. */
+.page {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  padding: clamp(16px, 2vw, 32px) clamp(12px, 2vw, 34px) 64px;
+  gap: clamp(16px, 1.6vw, 26px);
+  --tt21-outline: color-mix(in srgb, var(--ink) 19%, var(--paper));
+  --tt21-edge: color-mix(in srgb, var(--ink) 11%, var(--paper));
+  --tt21-elevated: 0 2px 4px -3px color-mix(in srgb, var(--ink) 24%, transparent),
+    0 18px 48px -34px color-mix(in srgb, var(--ink) 32%, transparent);
+}
+.page > .hero {
+  border: 1px solid color-mix(in srgb, var(--accent) 33%, var(--tt21-edge));
+  border-radius: 22px;
+  box-shadow: var(--tt21-elevated);
+  padding: clamp(22px, 2.3vw, 38px);
+}
+.page > .panel,
+.page > .grid2 > .panel {
+  border-radius: 22px;
+  border: 1px solid var(--tt21-edge);
+  box-shadow: var(--tt21-elevated);
+  padding: clamp(18px, 1.75vw, 30px);
+}
+.page > .grid2 {
+  gap: clamp(14px, 1.5vw, 24px);
+  align-items: start;
+}
+.page > .panel > h2,
+.page > .grid2 > .panel > h2 {
+  font-size: clamp(1.14rem, 1rem + .52vw, 1.48rem);
+  font-weight: 780;
+  line-height: 1.24;
+  letter-spacing: -.025em;
+  margin: 0 0 20px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--tt21-edge);
+}
+.page .grid2,
+.page .form,
+.page .panel,
+.page .panel > *,
+.page .form > * {
+  min-width: 0;
+}
+.page .grid2 {gap: clamp(14px, 1.15vw, 22px)}
+.page .form {
+  gap: clamp(14px, 1.1vw, 20px);
+  margin-block-start: 18px;
+}
+.page .form :is(label, legend) {
+  line-height: 1.48;
+  font-weight: 620;
+}
+.page .panel .form :is(input.input, select.input, textarea.input) {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 14px;
+  border: 1px solid var(--tt21-outline);
+  border-radius: 13px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--ink) 4%, transparent);
+  font: inherit;
+  font-size: 1rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.page .panel .form :is(input.input, select.input, textarea.input):focus-visible {
+  border-color: var(--accent);
+  outline: 3px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.page .panel .form :is(input.input, select.input, textarea.input):disabled {
+  cursor: not-allowed;
+  opacity: .65;
+}
+.page .panel .form > .row:last-child {
+  grid-column: 1 / -1;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-block-start: 8px;
+  padding-block-start: 14px;
+  border-top: 1px solid var(--tt21-edge);
+}
+.page .panel .form > .row:last-child .btn {
+  min-height: 48px;
+  padding: 11px 22px;
+  min-width: 152px;
+  border-radius: 12px;
+  font-weight: 750;
+  box-shadow: 0 7px 19px -13px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.page .panel .form > .row:last-child :is([role="status"],[role="alert"]) {
+  flex-basis: 100%;
+  text-align: end;
+}
+.page .panel .form input[type="checkbox"] {
+  inline-size: 19px;
+  block-size: 19px;
+  flex: 0 0 19px;
+  accent-color: var(--accent);
+  vertical-align: middle;
+}
+.page .panel .form > label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding-block: 9px;
+}
+.page .tableWrap {
+  border-color: var(--tt21-edge);
+  border-radius: 14px;
+  margin-block: 12px 20px;
+}
+.page .table :is(th,td) {
+  padding: 13px 16px;
+  line-height: 1.48;
+}
+.page .table th {
+  background: color-mix(in srgb, var(--ink) 4%, var(--paper));
+  color: var(--ink);
+  font-weight: 750;
+}
+.page .empty,
+.page .list {
+  border-color: var(--tt21-edge);
+  border-radius: 14px;
+}
+.page .list > li {padding: 13px 15px}
+.page .row {
+  min-width: 0;
+  row-gap: 10px;
+}
+.page [id] {scroll-margin-top: 110px}
+
+/* Tablet and Android: usable controls, no page-level horizontal overflow.
+   Tables retain their own deliberate horizontal scroll. */
+@media (max-width: 900px) {
+  .page {
+    padding: 18px clamp(12px, 2.6vw, 20px) 84px;
+    gap: 16px;
+  }
+  .page > .grid2,
+  .page .grid2 {grid-template-columns: minmax(0, 1fr)}
+  .page > .panel,
+  .page > .grid2 > .panel {padding: clamp(16px, 2.8vw, 22px)}
+  .page .tableWrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+@media (max-width: 520px) {
+  .page {
+    padding: 14px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+    gap: 14px;
+  }
+  .page > .hero {padding: 18px}
+  .page > .panel,
+  .page > .grid2 > .panel {padding: 17px 15px;border-radius: 18px}
+  .page > .panel > h2,
+  .page > .grid2 > .panel > h2 {margin-bottom: 16px}
+  .page .panel .form > .row:last-child {
+    justify-content: stretch;
+  }
+  .page .panel .form > .row:last-child .btn {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+  }
+  .page .panel .form > .row:last-child :is([role="status"],[role="alert"]) {
+    text-align: start;
+  }
+  .page .panel .form :is(input.input,select.input,textarea.input) {
+    font-size: 16px;
+    min-height: 48px;
+  }
+  .page .row > :is(a.btn,a.btnGhost,button.btn,button.btnGhost) {
+    min-height: 44px;
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page .panel .form :is(input.input,select.input,textarea.input) {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .page > .hero,
+  .page > .panel,
+  .page > .grid2 > .panel {border-color: CanvasText; box-shadow: none}
+  .page .panel .form :is(input.input,select.input,textarea.input) {border-color: CanvasText}
+}
