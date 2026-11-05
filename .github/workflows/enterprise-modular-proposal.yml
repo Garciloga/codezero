@@ -26,7 +26,9 @@ jobs:
             tests/enterprise-feature-mapping-proposal.test.mjs \
             tests/enterprise-seat-policy-proposal.test.mjs \
             tests/enterprise-stripe-test-proposal.test.mjs \
-            tests/enterprise-modular-portal-static.test.mjs
+            tests/enterprise-modular-portal-static.test.mjs \
+            tests/enterprise-quote-lifecycle-proposal.test.mjs \
+            tests/enterprise-quote-schema-draft.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
