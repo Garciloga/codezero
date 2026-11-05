@@ -19,7 +19,8 @@ export default async function InicioTimeClock({organizationId,userId}:{
   if(!accessError&&access===true){
    const {data:tt,error:ttError}=await supabase.rpc('tt_my_context',{p_org:organizationId});
    if(!ttError&&(tt as {employee_id?:string|null}|null)?.employee_id)
-    return <Checada organizationId={organizationId} compact/>;
+    return <Checada organizationId={organizationId} compact
+      showTeam={['owner','admin','manager','supervisor'].includes((tt as {role?:string}|null)?.role??'')}/>;
    if(!ttError&&['owner','admin'].includes((tt as {role?:string}|null)?.role??''))
     return <section className="inicio-card" aria-label="Activar Time Tracking">
      <h2>Clock In · Time Tracking</h2>
