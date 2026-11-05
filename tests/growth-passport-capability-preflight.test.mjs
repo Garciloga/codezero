@@ -11,7 +11,7 @@ const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:
  workspace:true,roleTraining:true,workshops:true,performanceReviews:true,
  opportunities:true,prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true};
 const verified={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,mentoringStorageReady:true,
  verifiedModules:{performance_reviews:true},flags};
 const check=(id,ctx=verified)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 const growth=[
@@ -78,6 +78,7 @@ test('mentoring individual requires confirmed email, team mentoring relies on mu
  assert.equal(legacyCapabilityHref('growth.mentoring.team',org),'/teams/'+org+'/mentor-match');
  assert.equal(check('growth.mentoring.personal',{...verified,emailConfirmed:false}).state,'email_confirmation_required');
  assert.equal(check('growth.mentoring.personal',{...verified,emailConfirmed:null}).state,'verification_unavailable');
+ assert.equal(check('growth.mentoring.personal',{...verified,mentoringStorageReady:null}).state,'verification_unavailable');
  assert.equal(check('growth.mentoring.personal',{...verified,flags:{...flags,workspace:false}}).state,'feature_disabled');
  assert.equal(check('growth.mentoring.team',{...verified,flags:{...flags,growthAdvanced:false}}).state,'feature_disabled');
  assert.equal(check('growth.mentoring.team',{...verified,organizationRole:'learner'}).state,'legacy_prerequisites_verified');
@@ -126,6 +127,13 @@ test('server flags come from authenticated session; no data writes or open redir
  assert.match(src,/ctx\.company\.id!==organizationId/);
  assert.match(src,/ctx\.user\.email_confirmed_at/);
  assert.match(src,/opportunities:opportunitiesEnabled\(\)/);
+ assert.match(src,/personalMentoringStoragePreflight\(ctx,organizationId\)/);
+ const schema=file('lib/mentoring-storage-preflight-server.ts');
+ assert.match(schema,/mentoring_profiles/);
+ assert.match(schema,/mentoring_slots/);
+ assert.match(schema,/mentoring_requests/);
+ assert.match(schema,/\.select\('id',\{head:true\}\)/);
+ assert.doesNotMatch(schema,/\.insert\(|\.update\(|\.upsert\(/);
  assert.match(src,/roleTraining:roleTrainingEnabled\(\)/);
  assert.doesNotMatch(src,/user_metadata|createAdminSupabase|\.insert\(|\.update\(|\.upsert\(/);
  const pure=file('lib/legacy-capability-preflight.ts');
