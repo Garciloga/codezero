@@ -88,6 +88,9 @@ test('Enterprise plan check runs only behind the verified company context on tru
  assert.match(helper,/createAdminSupabase\(\)\.rpc\('company_learning_plan'/);
  assert.match(helper,/p_actor:ctx\.user\.id,p_org:organizationId/);
  assert.match(helper,/result\.data==='enterprise'/);
+ assert.match(helper,/ctx\.supabase\.from\('organization_messages'\)/);
+ assert.match(helper,/if\(storage\.error\|\|result\.error/);
+ assert.match(helper,/\.eq\('organization_id',organizationId\)\.limit\(1\)/);
  assert.doesNotMatch(helper,/user_metadata|\.insert\(|\.upsert\(|\.update\(|\.delete\(|stripe\./);
  const context=file('lib/legacy-capability-preflight-server.ts');
  assert.match(context,/includeMessaging\?enterpriseMessagingContractPreflight\(ctx,organizationId\)/);
