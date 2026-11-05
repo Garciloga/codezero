@@ -6,7 +6,7 @@ type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_p
  policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
 type RequestRow={id:string;start_date:string;end_date:string;status:string;net_deductible_units:number;
  employeeName?:string;employee_reason?:string;employee_id?:string;policy_id:string;
- approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN"};
+ approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
  projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
@@ -185,7 +185,8 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      <div className={s.requestList}>{team.map(r=><article key={r.id} className={s.request}>
       <div><strong>{r.employeeName??"Empleado"}</strong><p>{r.start_date} — {r.end_date} · {r.net_deductible_units} unidades</p>
        <p className={s.muted}>{r.approvalRole==="HR_ADMIN"?"Aprobación de RR. HH.":"Aprobación del responsable directo"}
-        {" · Etapa "+String(r.approvalStage??1)}</p></div>
+        {" · Etapa "+String(r.approvalStage??1)}</p>
+        {r.team_concurrency_warning_triggered&&<p className={s.warning}>Advertencia de cobertura: RR. HH. debe revisar disponibilidad del equipo.</p>}</div>
       <div className={s.actions}>
        <button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>
        <button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>
