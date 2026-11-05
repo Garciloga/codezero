@@ -15,7 +15,7 @@ Conciliar las rutas EXISTENTES de ProjectProof, Pasaporte, Certificados, Onboard
 
 ## Límites intencionales
 - `legacy_prerequisites_verified` significa **puede intentar acceder a la ruta existente**, NO permiso comercial, certificación de evidencias, lectura de todos los empleados ni garantía de disponibilidad.
-- El plan Enterprise para mensajes solo se comprueba con `company_learning_plan` usando actor y organización reales de la sesión; fallo/error/resultado inesperado = `verification_unavailable`. Una respuesta válida diferente de `enterprise` = `feature_disabled`.
+- El plan Enterprise para mensajes solo se comprueba con `company_learning_plan` usando actor y organización reales de la sesión; fallo/error/resultado inesperado = `verification_unavailable`. Una respuesta válida diferente de `enterprise` = `entitlement_required` (no confundir falta de plan con módulo apagado).
 - ProjectProof de equipo usa la lista conservadora de roles de supervisión como indicador; un grant de visibilidad más específico puede existir en `organizationView`. El catálogo no revoca, bloquea ni sustituye los grants.
 - Onboarding se marca como disponible para navegación de un miembro con `toolLabsEnabled`, pero eso NO concede permiso para confirmar hitos; `can_manage` y `set_onboarding_milestone_v2` aplican por persona.
 - Certificados y pasaporte son registros personales; no se publican automáticamente ni equivalen a títulos oficiales.
