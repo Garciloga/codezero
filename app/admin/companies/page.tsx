@@ -13,7 +13,7 @@ const issueText:Record<string,string>={
 export default async function CompanyAdmin({searchParams}:{searchParams:Promise<{result?:string}>}){
  const {data:{user}}=await getServerUser();if(!user)redirect('/login');try{await requireAdmin(user.id);}catch{redirect('/dashboard');}
  const {data:companies,error}=await createAdminSupabase().from('organizations').select('id,name,organization_contracts(reference,seat_limit,plan_name,valid_until,active)').order('name');
- const {data:freeOrganizations}=await createAdminSupabase().from('free_organizations').select('id,name,owner_id,created_at').order('created_at',{ascending:false}).limit(100);
+ const {data:freeOrganizations}=await createAdminSupabase().from('free_organizations').select('id,name,owner_id,created_at').eq('active',true).order('created_at',{ascending:false}).limit(100);
  const {data:founderOrgs}=await createAdminSupabase().from('platform_internal_organizations').select('organization_id').eq('enabled',true);
  const internalIds=new Set((founderOrgs??[]).map(x=>x.organization_id));
  if(error)throw Error('COMPANY_DATA_UNAVAILABLE');
