@@ -7,6 +7,7 @@ import {
   assertJurisdictionSettings, type LeaveBucket, type LedgerLine, type LeaveUnitRules, type AccrualRule, type Portion, type Holiday
 } from "./engine.ts";
 import {checkPlannedLeaveRules,type LeavePreviewConstraints} from "./policy-preflight";
+import {planPartialLeave,type PartialLeaveInterval} from "./intervals";
 
 type Json = Record<string, unknown>;
 type LeavePolicyRow = {
@@ -43,6 +44,7 @@ export type PreparedLeave = {
   net: ReturnType<typeof calculateNetLeave>; balance: ReturnType<typeof projectAvailableAt>;
   actualAllocations: Array<{bucketId:string;units:number}>; needsFutureAccrual: boolean;
   unmetered: boolean; policyWarnings:string[];
+  partialRequested:boolean; partialInterval:PartialLeaveInterval|null;partialBlocker:string|null;
 };
 export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeave> {
   const employeeId = body.employeeId === undefined || body.employeeId === "me" ? a.employeeId : body.employeeId;
@@ -118,6 +120,33 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     holidays,settings:effectiveUnitSettings,startDayPortion:startPortion,endDayPortion:endPortion,requestedHoursPerDay:requestedHours
   });
   if (!net.netUnits && !unmetered.has(policy.category)) failure("LEAVE_ZERO_WORKING_UNITS");
+  const partialRequested=startPortion!=="FULL_DAY"||endPortion!=="FULL_DAY"||requestedHours!==null;
+  let partialInterval:PartialLeaveInterval|null=null;
+  let partialBlocker:string|null=null;
+  if(partialRequested){
+    try{
+      if(startDate!==endDate)failure("PARTIAL_ONE_DATE_ONLY");
+      const activePortion=startPortion==="FULL_DAY"?endPortion:startPortion;
+      if(startPortion!=="FULL_DAY"&&endPortion!=="FULL_DAY"&&startPortion!==endPortion)
+        failure("PARTIAL_PORTION_CONFLICT");
+      const candidates=(shifts??[]).filter(shift=>dateInZone(shift.start_utc,ctx.timezone)===startDate);
+      if(candidates.length!==1)failure("PARTIAL_ONE_SCHEDULED_SHIFT_REQUIRED");
+      const sh=candidates[0];
+      const offset=body.startOffsetMinutes===undefined||body.startOffsetMinutes===null
+        ?null:Number(body.startOffsetMinutes);
+      partialInterval=planPartialLeave({
+        shift:{id:sh.id,startUtc:sh.start_utc,endUtc:sh.end_utc,
+          expectedBreakMinutes:sh.expected_break_minutes},
+        date:startDate,timezone:ctx.timezone,portion:activePortion,
+        unit:effectiveUnitSettings.tracking_unit,requestedHours,startOffsetMinutes:offset
+      });
+      if(Math.abs(partialInterval.netUnits-net.netUnits)>0.00001)
+        failure("PARTIAL_NET_UNIT_MISMATCH");
+    }catch(error){
+      partialBlocker=(error as Error).message;
+      partialInterval=null;
+    }
+  }
   const policyWarnings=checkPlannedLeaveRules({
     category:policy.category,startDate,endDate,today:onDate,netUnits:net.netUnits,
     trackingUnit:effectiveUnitSettings.tracking_unit,
@@ -160,14 +189,15 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     balance.allocations.some(x=>x.bucketId.startsWith("forecast:")));
   return {employeeId,policy,onDate,startDate,endDate,startPortion,endPortion,requestedHours,net,balance,
     actualAllocations:actual.allocations.map(a=>({bucketId:a.bucketId,units:a.units})),
-    needsFutureAccrual,unmetered:noBalanceRequired,policyWarnings};
+    needsFutureAccrual,unmetered:noBalanceRequired,policyWarnings,
+    partialRequested,partialInterval,partialBlocker};
 }
 export async function submitLeave(a:TtActor,body:Json) {
   const p=await prepareLeave(a,body);
   if (p.employeeId !== a.employeeId) failure("EMPLOYEE_SELF_SERVICE_ONLY");
   if (p.policyWarnings.length) failure(p.policyWarnings[0]);
-  if (p.startPortion!=="FULL_DAY" || p.endPortion!=="FULL_DAY" || p.requestedHours!==null)
-    failure("PARTIAL_LEAVE_PREVIEW_ONLY_UNTIL_ATTENDANCE_INTERVAL_SUPPORT");
+  if (p.partialRequested && (!p.partialInterval || p.partialBlocker))
+    failure(p.partialBlocker??"PARTIAL_INTERVAL_REQUIRED");
   if (!p.unmetered && !p.balance.sufficient) failure("LEAVE_INSUFFICIENT_PROJECTED_BALANCE");
   // Future promises are projected, never inserted as earned grants or secretly overdrawn.
   if (p.needsFutureAccrual) failure("LEAVE_FUTURE_ACCRUAL_REQUIRES_MATURITY");
@@ -180,13 +210,26 @@ export async function submitLeave(a:TtActor,body:Json) {
   const attachmentUrl=typeof body.attachmentUrl==="string" ? body.attachmentUrl.slice(0,2000) : null;
   const certificate=typeof body.socialSecurityCertificateFolio==="string"?body.socialSecurityCertificateFolio.slice(0,64):null;
   const delegate=typeof body.delegateEmployeeId==="string"&&isUuid(body.delegateEmployeeId)?body.delegateEmployeeId:null;
-  const {data,error}=await a.admin.rpc("leave_submit_request",{
+  const idempotency=typeof body.idempotencyKey==="string"&&isUuid(body.idempotencyKey)
+    ?body.idempotencyKey:randomUUID();
+  const common={
     p_tenant:a.org,p_employee:p.employeeId,p_policy:p.policy.id,p_actor:a.userId,
-    p_start:p.startDate,p_end:p.endDate,p_start_portion:p.startPortion,p_end_portion:p.endPortion,
-    p_hours:p.requestedHours,p_calendar_days:p.net.calendarDays,p_net_units:p.net.netUnits,
-    p_excluded:p.net.excluded,p_reason:reason,p_attachment:attachmentUrl,p_certificate:certificate,
-    p_delegate:delegate,p_allocations:p.unmetered?[]:p.actualAllocations,p_idempotency: typeof body.idempotencyKey==="string"&&isUuid(body.idempotencyKey)?body.idempotencyKey:randomUUID()
-  });
+    p_reason:reason,p_attachment:attachmentUrl,p_certificate:certificate,
+    p_delegate:delegate,p_allocations:p.unmetered?[]:p.actualAllocations,p_idempotency:idempotency
+  };
+  const {data,error}=p.partialRequested&&p.partialInterval
+    ?await a.admin.rpc("leave_submit_partial_request",{
+      ...common,p_date:p.startDate,
+      p_portion:p.startPortion==="FULL_DAY"?p.endPortion:p.startPortion,
+      p_hours:p.requestedHours,p_units:p.net.netUnits,p_shift:p.partialInterval.shiftId,
+      p_interval_start:p.partialInterval.startUtc,p_interval_end:p.partialInterval.endUtc
+    })
+    :await a.admin.rpc("leave_submit_request",{
+      ...common,p_start:p.startDate,p_end:p.endDate,p_start_portion:p.startPortion,
+      p_end_portion:p.endPortion,p_hours:p.requestedHours,
+      p_calendar_days:p.net.calendarDays,p_net_units:p.net.netUnits,
+      p_excluded:p.net.excluded
+    });
   if (error) failure("LEAVE_REQUEST_TRANSACTION_FAILED:"+error.message.slice(0,100));
   return {requestId:data,status:"PENDING_APPROVAL",net:p.net,projection:p.balance};
 }
@@ -203,5 +246,21 @@ export async function isClockInBlocked(a:TtActor,employeeId:string,punchAtUtc:st
   const {data:policies,error:policyError}=await a.admin.from("time_off_policies").select("id,policy_config")
     .eq("tenant_id",a.org).in("id",[...new Set(actualLeave.map(d=>d.policy_id))]);
   if (policyError) failure("LEAVE_CLOCK_IN_GUARD_UNAVAILABLE");
-  return (policies??[]).some(p=>p.policy_config?.payroll_and_compliance?.block_clock_in_during_leave===true);
+  const blocking=new Set((policies??[]).filter(p=>
+    p.policy_config?.payroll_and_compliance?.block_clock_in_during_leave===true).map(p=>p.id));
+  const protectedLeaves=actualLeave.filter(r=>blocking.has(r.policy_id));
+  if(!protectedLeaves.length)return false;
+  const {data:rows,error:requestError}=await a.admin.from("leave_requests")
+    .select("id,start_day_portion,end_day_portion,requested_hours_per_day")
+    .eq("tenant_id",a.org).in("id",protectedLeaves.map(r=>r.id));
+  if(requestError)failure("LEAVE_CLOCK_IN_GUARD_UNAVAILABLE");
+  if((rows??[]).some(r=>r.start_day_portion==="FULL_DAY"&&r.end_day_portion==="FULL_DAY"&&
+    r.requested_hours_per_day===null))return true;
+  const partialIds=(rows??[]).map(r=>r.id);
+  if(!partialIds.length)return false;
+  const {data:covered,error:intervalError}=await a.admin.from("leave_request_intervals")
+    .select("id").eq("tenant_id",a.org).eq("employee_id",employeeId)
+    .in("request_id",partialIds).lte("start_utc",punchAtUtc).gt("end_utc",punchAtUtc).limit(1);
+  if(intervalError)failure("LEAVE_CLOCK_IN_GUARD_UNAVAILABLE");
+  return !!covered?.length;
 }
