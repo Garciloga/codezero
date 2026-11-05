@@ -42,3 +42,10 @@ El autopiloto de ChatGPT puede seguir publicando orgánicamente con su autonomí
 - `GARCILOGA_NARA_QUEUE_ENABLED` y `GARCILOGA_NARA_BUFFER_READ_ENABLED` se mantienen apagadas por defecto en el nuevo código.
 - No se configuraron claves API, credenciales privadas, cron de envío, cambio de ejecutor, gastos ni migraciones de producción.
 - El PR #591 sigue en borrador. Cualquier `READY` de Vercel acredita la compilación del commit de vista previa, **no** pruebas autenticadas completas ni publicaciones reales.
+
+### Fotografía externa leída por conectores de ChatGPT (5 nov 2026)
+- Buffer LinkedIn corporativo `6aebe4a5e29c69a17167edfc`: **1 publicación `scheduled`** para el 6 de noviembre a las 14:35 CDMX, ID `6aebe98fbc551efdea39dd3e`; la consulta paginada indicó `hasNextPage=false` para el filtro de futuras programadas. Esto no certifica el inventario de otros estados o redes.
+- Metricool marca `7325810`: **5 publicaciones con etiqueta `PENDING`**, distribuidas entre Facebook (7, 10 y 12 de noviembre), Instagram (5 de noviembre) y TikTok (6 de noviembre). Además, la consulta devolvió una pieza de Facebook del 5 de noviembre marcada `PUBLISHED` por Metricool; una etiqueta remota no sustituye un comprobante verificable de entrega.
+- Semana CDMX del 2 al 8 de noviembre: hay **al menos 4 entradas futuras** entre Buffer y Metricool (LinkedIn 6/11, Facebook 7/11, Instagram 5/11 y TikTok 6/11), además de la entrada Facebook 5/11 marcada `PUBLISHED`. Por tanto, no se deben añadir nuevas piezas esta semana bajo la política actual de máximo 3.
+- **La tarea `Autopiloto marketing Garciloga` continúa habilitada**; no se transfirió a backend y no se emitió certificado real.
+- Esta fotografía proviene de conectores autorizados dentro de ChatGPT, no de una credencial instalada en Vercel. No es entrada automática para `marketing_handover_evidence` y no permite emitir una atestación de traspaso.
