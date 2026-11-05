@@ -1,6 +1,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { createAdminSupabase } from "./admin";
+import {isPlatformInternalOrganization} from "./platform-internal-server";
 import { assertCommercialStripeMode, catalogItem, planChange, sellableNow, stripeLookupKey, validateCombination, type BaseKey, type CurrentItem, type ReadinessFlags, type Selection } from "./commercial-catalog.ts";
 
 export const COMMERCIAL_BILLING_VERSION = "commercial-v1";
@@ -42,6 +43,7 @@ export async function organizationBase(admin: Admin, org: string): Promise<BaseK
 
 /** Nueva contratación: Checkout en modo subscription. Solo cobra lo que el cliente selecciona y confirma. */
 export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin; org: string; userId: string; email: string | null; selection: Selection[]; appUrl: string }) {
+  if(await isPlatformInternalOrganization(o.org))throw Error("INTERNAL_ORG_NO_CHARGE");
   const base = await organizationBase(o.admin, o.org);
   const existing = await o.admin.from("organization_module_subscriptions").select("module_key").eq("organization_id", o.org).eq("source", "stripe").in("status", ["active", "trialing", "past_due", "incomplete"]);
   if ((existing.data ?? []).length) throw Error("USE_CHANGE_FLOW");
@@ -59,6 +61,7 @@ export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin
 
 /** Vista previa o aplicación de un cambio sobre una suscripción commercial-v1 existente. */
 export async function changeCommercialSubscription(o: { stripe: Stripe; admin: Admin; org: string; target: Selection[]; apply: boolean }) {
+  if(await isPlatformInternalOrganization(o.org))throw Error("INTERNAL_ORG_NO_CHARGE");
   const rows = await o.admin.from("organization_module_subscriptions").select("module_key,stripe_item_id,stripe_price_id,quantity,stripe_subscription_id").eq("organization_id", o.org).eq("source", "stripe").in("status", ["active", "trialing", "past_due"]);
   if (rows.error) throw rows.error;
   const subs = new Set((rows.data ?? []).map(r => r.stripe_subscription_id)); if (subs.size !== 1) throw Error("NO_SINGLE_SUBSCRIPTION");
