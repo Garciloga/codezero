@@ -362,3 +362,46 @@ Verificación de cierre comercial por código: 10 de 10 endpoints de nómina con
 **Pendientes:** build Next.js, TS typecheck, QA autenticado multiempresa, conciliación de cambios posteriores de turnos, gestión de festivos regionales, notificaciones y delegados. Las E2E no son bloqueo automático. PR #584 permanece DRAFT, sin merge ni deploy.
 
 Alcance: docs/workforce/TIME_OFF_SCOPE_NO_PAYROLL_20261105.md.
+
+## QA de los cuatro frentes operativos de Time Off — 2026-11-05
+
+**Solo QA**: migraciones 943–951 aplicadas en garciloga-qa; total del PR: **52 migraciones**. Producción intacta.
+
+| Prueba con transacción revertida | Resultado |
+|---|---|
+| Calendario regional: crear/publicar/editar con revisión 1→2, conservar historial | PASS |
+| Calendario: fecha inexistente, duplicado, actor no admin, empresa ajena | RECHAZADO (PASS) |
+| Notificaciones: nuevo permiso llega al supervisor adecuado | PASS |
+| Cambio de responsable: empleado y nuevo supervisor reciben aviso interno, sin motivo privado | PASS |
+| Aprobación: empleado recibe aviso, no duplicado | PASS |
+| Delegación: supervisor activo deja temporalmente su etapa a otro responsable | PASS |
+| Delegación revocada: antiguo delegado ya no ve ni aprueba solicitudes | PASS |
+| Delegación futura: no concede acceso antes de vigencia; máximo 45 días | PASS |
+| Cambio directo de turno congelado por permiso parcial aprobado | RECHAZADO (PASS) |
+| Propuesta de modificación: auditoría, revisión y saldo original intacto | PASS |
+| Cambio permitido en turno de permiso completo: alerta y revisión conservando libro mayor | PASS |
+| Reasignación sucesiva de supervisor y regresiones de parcial/FIFO/devengo | PASS |
+
+**Regresiones reejecutadas en conjunto 9/9 PASS**:
+- supabase/tests/leave_regional_holiday_calendars.sql
+- supabase/tests/leave_inapp_approval_notifications.sql
+- supabase/tests/leave_temporary_manager_delegation.sql
+- supabase/tests/leave_shift_change_audit.sql
+- supabase/tests/leave_shift_change_applied_review.sql
+- supabase/tests/leave_manager_reassignment_multiple_changes.sql
+- supabase/tests/leave_partial_intervals.sql
+- supabase/tests/leave_future_maturity_conversion.sql
+- supabase/tests/leave_mx_anniversary_catchup.sql
+
+**Errores encontrados y corregidos en QA**:
+1. PostgreSQL no admite min(uuid) en el procedimiento de festivos; migración 944 usa agregación de UUID ordenados.
+2. Un aviso inicial de permiso se disparaba antes de generar el paso de aprobación; migración 946 ordena el trigger después de la planificación.
+3. El bloqueo de turnos parciales LEAVE_PARTIAL_SHIFT_LOCKED impedía la edición directa posterior, de forma correcta. Migración 949 ofrece propuesta auditable sin modificar el turno.
+4. Fechas de turnos nocturnos se comprueban según zona del empleado, no UTC, desde migración 950.
+5. Asesor de rendimiento reportó una FK de calendario sin índice; migración 951 añadió cobertura. Solo quedan warnings de índices no utilizados con QA sin registros.
+
+**Permisos**: autenticados no ejecutan directamente RPC de publicación festiva, delegación ni propuesta de cambio de turno. Tablas nuevas con RLS, sin políticas directas por diseño; se accede a través de RPC validadas desde backend.
+
+**Verificación de limpieza posterior**: leave_holiday_calendar_revisions 0, leave_manager_delegations 0, leave_manager_delegation_revocations 0, leave_shift_change_alerts 0, leave_shift_change_reviews 0, leave_requests 0, business_ops_notifications con tipo leave.* 0 y tt_payroll_exports 0.
+
+**Queda pendiente fuera de QA SQL**: compilación Next.js, TypeScript, ejecución de tests Node, sesiones autenticadas por rol/tenant, notificaciones por email/push, conciliación efectiva de cambio de turno congelado y extracción del código de nómina histórico antes de release. E2E no bloquea automáticamente un lanzamiento.
