@@ -22,19 +22,20 @@ function allowQa(req:Request){
   process.env.VERCEL_ENV==='preview'&&process.env.NEXT_PUBLIC_SUPABASE_URL===QA_DB&&
   !!requireMetaConfig(req.url);
 }
-async function owner(req:Request){
- if(!allowQa(req))return {error:'QA_ONLY',status:503} as const;
+type OwnerResult={ok:true;user:{id:string}}|{ok:false;error:string;status:number};
+async function owner(req:Request):Promise<OwnerResult>{
+ if(!allowQa(req))return {ok:false,error:'QA_ONLY',status:503};
  const {data:{user},error}=await getServerUser();
- if(error||!user||await supportSession())return {error:'UNAUTHORIZED',status:401} as const;
+ if(error||!user||await supportSession())return {ok:false,error:'UNAUTHORIZED',status:401};
  try{await requireOwner(user.id);}
- catch{return {error:'FORBIDDEN',status:403} as const;}
- return {user} as const;
+ catch{return {ok:false,error:'FORBIDDEN',status:403};}
+ return {ok:true,user:{id:user.id}};
 }
 
 /** Lists private QA review drafts. Absolutely no secret columns or public posting. */
 export async function GET(req:Request){
  const verified=await owner(req);
- if('error' in verified)return reply(verified.error,verified.status);
+ if(!verified.ok)return reply(verified.error,verified.status);
  try{
   const rate=await consumeRateLimit('nara-meta-drafts-read:'+verified.user.id,60,600);
   if(!rate.allowed)return reply('RATE_LIMIT',429);
@@ -50,7 +51,7 @@ export async function GET(req:Request){
 export async function POST(req:Request){
  if(!isTrustedBrowserRequest(req))return reply('UNTRUSTED_ORIGIN',403);
  const verified=await owner(req);
- if('error' in verified)return reply(verified.error,verified.status);
+ if(!verified.ok)return reply(verified.error,verified.status);
  try{
   const rate=await consumeRateLimit('nara-meta-drafts-write:'+verified.user.id,20,3600);
   if(!rate.allowed)return reply('RATE_LIMIT',429);
