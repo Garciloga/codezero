@@ -18,14 +18,14 @@ export async function canAccessEmployeeAttendance(
 
   const { data: employee, error: employeeError } = await actor.admin
     .from("tt_employees")
-    .select("id,user_id")
+    .select("id,user_id,active")
     .eq("organization_id", actor.org)
     .eq("id", targetEmployeeId)
-    .eq("active", true)
     .maybeSingle();
   if (employeeError || !employee) return false;
+  // HR may consult former employees\' historical records, but never across tenants.
   if (actor.isAdmin) return true;
-  if (!employee.user_id) return false;
+  if (!employee.active || !employee.user_id) return false;
 
   const { data: membership, error: membershipError } = await actor.admin
     .from("organization_memberships")
