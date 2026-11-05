@@ -5,7 +5,7 @@ declare
  tenant uuid; hr uuid; worker uuid; outsider uuid;
  employee uuid; policy uuid; bucket uuid; shift_id uuid;
  leave_id uuid; receipt jsonb; decision jsonb; idem uuid:=gen_random_uuid();
- decision_id uuid; handoff_id uuid; period_id uuid; error_code text;
+ decision_id uuid; handoff_id uuid; v_payroll_period uuid; error_code text;
  other_shift uuid; other_receipt jsonb; handoffs jsonb; refreshed_receipt jsonb;
 begin
  select id into hr from auth.users order by id limit 1;
@@ -86,8 +86,8 @@ begin
  insert into public.tt_payroll_periods(
   organization_id,starts_on,ends_on,status,locked_at,locked_by)
  values(tenant,'2026-10-01','2026-10-31','LOCKED',clock_timestamp(),hr)
- returning id into period_id;
- update public.tt_work_sessions set period_id=period_id
+ returning id into v_payroll_period;
+ update public.tt_work_sessions set period_id=v_payroll_period
  where organization_id=tenant and scheduled_shift_id=shift_id;
  handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
  if handoffs->0->>'handoffStatus'<>'PAYROLL_PERIOD_LOCKED'
