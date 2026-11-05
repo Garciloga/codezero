@@ -14,8 +14,8 @@ async function call<T>(url:string,body?:object):Promise<T>{
  return result as T;
 }
 export function LeavePayrollConcepts(props:{organizationId:string;packetId:string;actorId:string;
- preparedBy:string;documentReview:string;handoffState:string}){
- const {organizationId,packetId,actorId,preparedBy,documentReview,handoffState}=props;
+ preparedBy:string;documentReview:string;handoffState:string;onUpdated?:()=>void}){
+ const {organizationId,packetId,actorId,preparedBy,documentReview,handoffState,onUpdated}=props;
  const [info,setInfo]=useState<Info|null>(null);
  const [selected,setSelected]=useState<Record<string,string>>({});
  const [code,setCode]=useState("");
@@ -33,7 +33,7 @@ export function LeavePayrollConcepts(props:{organizationId:string;packetId:strin
  useEffect(()=>{void reload().catch(e=>setNotice((e as Error).message));},[organizationId,packetId]);
  async function act(url:string,body:object,success:string){
   setBusy(true);setNotice("");
-  try{await call(url,body);await reload();setNotice(success);}
+  try{await call(url,body);await reload();onUpdated?.();setNotice(success);}
   catch(e){setNotice((e as Error).message);}
   finally{setBusy(false);}
  }
