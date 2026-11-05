@@ -53,6 +53,11 @@ function assertRevision(r:QuoteRevision){
  const expected=quoteEnterpriseProposal(r.request);
  const sameModules=r.quote.moduleKeys.length===expected.moduleKeys.length &&
    expected.moduleKeys.every(k=>r.quote.moduleKeys.includes(k));
+ if((r.state==='rejected'&&
+     (typeof r.decisionReason!=='string'||r.decisionReason.trim().length<10||
+      r.decisionReason.length>500))||
+    (r.state!=='rejected'&&r.decisionReason!==null))
+   throw Error('STALE_OR_TAMPERED_QUOTE');
  if(r.quote.proposalVersion!==ENTERPRISE_PROPOSAL_VERSION ||
     r.quote.status!==expected.status ||r.quote.currency!==expected.currency ||
     r.quote.billingInterval!==expected.billingInterval ||r.quote.seats!==expected.seats ||
@@ -118,7 +123,7 @@ export function transitionQuote(args:{
   case 'reject':
    requireActor(actor,current.organizationId,'platform_owner');
    if(current.state!=='submitted')throw Error('QUOTE_NOT_SUBMITTED');
-   const reason=action.reason.trim();
+   const reason=typeof action.reason==='string'?action.reason.trim():'';
    if(reason.length<10||reason.length>500||/[\\u0000-\\u001f]/.test(reason))
      throw Error('REJECTION_REASON_REQUIRED');
    next.state='rejected';next.decisionReason=reason;return next;
