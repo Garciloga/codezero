@@ -305,3 +305,32 @@ Scripts reproducibles: `supabase/tests/leave_payroll_concept_mapping.sql` y `sup
 - El mapeo clasifica evidencia, **NO calcula conceptos salariales, percepciones, deducciones, horas pagables, impuestos, aportaciones ni moneda**.
 - Todavía no hay compilación Next.js ni tests Node ejecutados satisfactoriamente ni sesiones autenticadas de navegador; `tests/leave-payroll-concept-mapping-contract.test.mjs` está escrito, pendiente de ejecución.
 - RLS de las tablas nuevas, sin policies para browser, es intencional: sólo se accede mediante RPC validadas en backend. Un índice nuevo cubre la FK de draft reportada por asesor.
+
+## QA · Constancia del propietario para traspaso documental (2026-11-05)
+
+**Migración 939** verificada en `BEGIN/ROLLBACK`, aplicada únicamente a `garciloga-qa`. Acumulado Leave: **40 migraciones**.
+
+| Comprobación | Resultado |
+|---|---|
+| Propietario activo distinto de preparador y mapper certifica snapshot de clasificación | PASS SQL QA |
+| Administrador sin rol owner intenta certificar | RECHAZADO (PASS) |
+| Propietario que fue preparador/mapper intenta certificar su propia evidencia | RECHAZADO (PASS) |
+| SHA-256 del snapshot y readback de código legal/jurisdicción | PASS SQL QA |
+| Mismo idempotency key no crea segunda constancia | PASS SQL QA |
+| Modificar snapshot almacenado | RECHAZADO por inmutabilidad (PASS) |
+| Lectura del documento por admin no propietario | RECHAZADA (PASS) |
+| Fuente modificada tras constancia: estado STALE_OR_UNVERIFIED, sin documento | PASS SQL QA |
+| Escrituras a exportaciones, tarjetas pagables o datos de prueba persistidos | 0 (PASS) |
+
+Prueba reproducible: `supabase/tests/leave_payroll_transfer_owner_attestation.sql`. Se repitieron con PASS: `leave_payroll_concept_mapping.sql`, `leave_payroll_concept_rework.sql`, `leave_hr_review_payroll_handoff.sql`, `leave_payroll_evidence_packets.sql`.
+
+Permisos verificados: usuarios `authenticated` no pueden invocar RPC ni leer la tabla; `service_role` no puede insertar directamente en la tabla; revisión independiente comprobada en la función. Asesor rendimiento: sin nuevos warnings sobre FK sin índice. Aviso de seguridad `rls_enabled_no_policy` intencionado: tabla cerrada al acceso directo.
+
+Interfaz y endpoints añadidos: `payroll-transfer.tsx`, `GET /api/v1/leave/payroll/packets/[id]/transfer`, `POST /api/v1/leave/payroll/packets/[id]/transfer/attest`. La UI requiere revisión de clasificación completa y propietario activo para presentar el flujo. **No hay compilación Next.js ni typecheck verificados.**
+
+### Investigación de Vercel sin contacto con producción
+- Se desplegó una **preview** en proyecto separado `codezero-practice-engine`, desde la rama del PR #584. Vercel reportó READY.
+- Los eventos de build muestran explícitamente `npm run build` → `node build-site.mjs`, un motor estático sin credenciales Supabase. **Este resultado NO prueba el build de Next.js de Garciloga.**
+- No se creó una preview de la aplicación principal porque no hay una configuración comprobada que asegure una conexión exclusiva a Supabase QA para esta rama. Producción permanece intacta.
+
+Documento: `docs/workforce/LEAVE_PAYROLL_TRANSFER_OWNER_ATTESTATION_V1.md`. Sigue pendiente proveedor real, autorización económica separada, contrato de conceptos y credenciales de ambiente de prueba.
