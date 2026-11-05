@@ -63,7 +63,8 @@ export async function GET(req:Request){
   !!ctx.invite.consent_expires_at&&Date.parse(ctx.invite.consent_expires_at)>Date.now();
  const canAccept=ctx.ready&&ctx.invite.status==='invited'&&Date.parse(ctx.invite.expires_at)>Date.now();
  // Never return the private exercise after a decline, expiry or revocation.
- const canReadExercise=canAccept||(ctx.ready&&consentValid);
+ // A pending invitation is not consent: release the private exercise only after acceptance.
+ const canReadExercise=ctx.ready&&consentValid;
  return reply({company:ctx.account.company_name,position:ctx.request.position_title,
   candidateCode:ctx.invite.candidate_code,status:ctx.invite.status,policyVersion:policy,
   prompt:canReadExercise?(ctx.exercise?.prompt??''):'',
