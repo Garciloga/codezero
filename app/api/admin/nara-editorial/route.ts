@@ -4,6 +4,7 @@ import { createAdminSupabase, requireOwner } from "../../../../lib/admin";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { configuredTargets } from "../../../../lib/nara/publication-authoring";
 import { planOrganicEditorial, inferEditorialTopic } from "../../../../lib/nara/editorial-intelligence";
+import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import type { EditorialHistory, EditorialSignal } from "../../../../lib/nara/editorial-intelligence";
 import type { Target } from "../../../../lib/nara/publication-authoring";
 
@@ -69,14 +70,44 @@ export async function GET() {
       impressions,interactions,observedAt:item.observed_at
     });
   }
+  let bufferPerformanceStatus:
+    "disabled" | "not_configured" | "available" | "partial" | "unavailable" = "disabled";
+  let liveBufferSignals: EditorialSignal[] = [];
+  let liveBufferPostCount = 0;
+  if (process.env.GARCILOGA_NARA_BUFFER_PERFORMANCE_ENABLED === "1") {
+    const organizationId = process.env.GARCILOGA_NARA_BUFFER_ORGANIZATION_ID ?? "";
+    const channelId = process.env.GARCILOGA_NARA_BUFFER_CHANNEL_ID ?? "";
+    const apiKey = process.env.GARCILOGA_NARA_BUFFER_API_KEY ?? "";
+    const selected = trustedTargets.find(t=>t.provider==="buffer" &&
+      t.channel==="linkedin" && t.accountId===channelId);
+    if (!selected || !apiKey || !/^[a-f0-9]{24}$/.test(organizationId)) {
+      bufferPerformanceStatus = "not_configured";
+    } else {
+      try {
+        const snapshot = await readBufferPerformance({organizationId,channelId,apiKey});
+        liveBufferSignals = signalsFromBufferPerformance(snapshot,selected);
+        liveBufferPostCount = snapshot.posts.length;
+        bufferPerformanceStatus = snapshot.truncated ? "partial" : "available";
+      } catch {
+        // Never echo provider errors or secrets to a client.
+        bufferPerformanceStatus = "unavailable";
+      }
+    }
+  }
+  const verifiedSignals = liveBufferSignals.length
+    ? [...signals.filter(s=>s.source!=="buffer"),...liveBufferSignals]
+    : signals;
   const plan = planOrganicEditorial({
-    targets:trustedTargets,history,signals,at:new Date().toISOString(),maxIdeas:3
+    targets:trustedTargets,history,signals:verifiedSignals,
+    at:new Date().toISOString(),maxIdeas:3
   });
   // UI proposals do not prove a channel is free to publish. The existing
   // ChatGPT marketing autopilot is the ONLY authorized live sender.
   return response({...plan,
     configuredTargets:trustedTargets.length,
     activePublisher:"chatgpt",
+    bufferPerformanceStatus, liveBufferPostCount,
+    liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
     published:false
   });
