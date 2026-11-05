@@ -4,11 +4,12 @@ import {isUuid} from './workspace-sandbox';
 import {enterpriseQuoteReviewEnabled,reviewOwnerDetail} from './enterprise-quote-owner-review-server';
 import {reconcileEnterpriseModularRights,type ModularContractReconciliation} from './enterprise-modular-contract-reconciliation.ts';
 import {type EnterpriseQuoteRequest} from './enterprise-modular-pricing-proposal.ts';
+import {auditEnterpriseLegacyBilling} from './enterprise-modular-legacy-audit-server';
 
 /** Verified platform owner and quote amount are checked before any scoped read. */
 export async function readEnterpriseOwnerContractReconciliation(
  quoteId:string
-):Promise<ModularContractReconciliation|null>{
+):Promise<(ModularContractReconciliation&{legacyBillingReasons:readonly string[];requiresLegacyReview:boolean})|null>{
  if(!enterpriseQuoteReviewEnabled())return null;
  if(!isUuid(quoteId))throw Error('RECONCILIATION_INVALID_QUOTE');
  const detail=await reviewOwnerDetail(quoteId);
@@ -33,8 +34,13 @@ export async function readEnterpriseOwnerContractReconciliation(
   seats:row.seat_limit,
   sources:row.sources
  }));
- return reconcileEnterpriseModularRights({
+ const legacy=await auditEnterpriseLegacyBilling(organizationId);
+ const draft=reconcileEnterpriseModularRights({
   organizationId,request:revision.data.request_snapshot as EnterpriseQuoteRequest,
   existingRights:rights,nowEpochMs:Date.now()
  });
+ return {
+  ...draft,legacyBillingReasons:legacy.reasons,
+  requiresLegacyReview:legacy.requiresOwnerReview
+ };
 }
