@@ -2,7 +2,7 @@
 BEGIN;
 DO $qa$
 DECLARE
- org uuid; hr uuid; employee uuid; policy uuid; bucket uuid; shift_am uuid; shift_hourly uuid; shift_interior uuid;
+ org uuid; hr uuid; employee uuid; policy uuid; bucket uuid; shift_am uuid; shift_hourly uuid; shift_interior uuid; shift_break uuid; shift_full uuid;
  req_am uuid; req_hourly uuid; n numeric; sid uuid; idem uuid:=gen_random_uuid();
 BEGIN
  SELECT id INTO hr FROM auth.users ORDER BY id LIMIT 1;
@@ -35,6 +35,13 @@ BEGIN
  PERFORM public.leave_advance_approval(org,req_am,hr,'APPROVE',null,gen_random_uuid());
  IF (SELECT status FROM public.tt_shifts_scheduled WHERE id=shift_am)<>'SCHEDULED'
  THEN RAISE EXCEPTION 'PARTIAL_ERRONEOUSLY_SET_FULL_ON_LEAVE';END IF;
+ -- Approved partial leave freezes its associated shift identity and status.
+ BEGIN
+  UPDATE public.tt_shifts_scheduled SET status='CANCELLED' WHERE id=shift_am;
+  RAISE EXCEPTION 'PARTIAL_SHIFT_STATUS_WAS_MUTABLE';
+ EXCEPTION WHEN check_violation THEN
+  IF sqlerrm NOT LIKE '%LEAVE_PARTIAL_SHIFT_LOCKED%' THEN RAISE;END IF;
+ END;
  BEGIN
    INSERT INTO public.tt_work_sessions(organization_id,employee_id,scheduled_shift_id,
      state,clock_in_utc,work_date_local)
@@ -82,6 +89,31 @@ BEGIN
  PERFORM public.leave_cancel_request(org,req_hourly,hr,'QA cancel future partial',gen_random_uuid());
  SELECT coalesce(sum(units_delta),0) INTO n FROM public.leave_ledger_entries WHERE bucket_id=bucket;
  IF n<>5.5 THEN RAISE EXCEPTION 'PARTIAL_CANCELLATION_REFUND_BAD %',n;END IF;
+
+ -- Unlocated meal break cannot be silently counted as payable leave.
+ INSERT INTO public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
+ VALUES(org,employee,'2026-12-13T09:00:00Z','2026-12-13T17:00:00Z',30) RETURNING id INTO shift_break;
+ BEGIN
+  PERFORM public.leave_submit_partial_request(org,employee,policy,hr,
+   '2026-12-13','HALF_DAY_AM',null,0.5,'QA shift break denied',null,null,null,
+   jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.5)),gen_random_uuid(),
+   shift_break,'2026-12-13T09:00:00Z','2026-12-13T13:00:00Z');
+  RAISE EXCEPTION 'UNLOCATED_BREAK_ALLOWED';
+ EXCEPTION WHEN check_violation THEN
+  IF sqlerrm NOT LIKE '%LEAVE_PARTIAL_SHIFT_NOT_ELIGIBLE%' THEN RAISE;END IF;
+ END;
+ -- Entire 8-hour day must be requested as a FULL_DAY, not as partial time.
+ INSERT INTO public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
+ VALUES(org,employee,'2026-12-14T09:00:00Z','2026-12-14T17:00:00Z',0) RETURNING id INTO shift_full;
+ BEGIN
+  PERFORM public.leave_submit_partial_request(org,employee,policy,hr,
+   '2026-12-14','HOURLY',8,1,'QA full shift as partial denied',null,null,null,
+   jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',1)),gen_random_uuid(),
+   shift_full,'2026-12-14T09:00:00Z','2026-12-14T17:00:00Z');
+  RAISE EXCEPTION 'FULL_SHIFT_HOURLY_ALLOWED';
+ EXCEPTION WHEN check_violation THEN
+  IF sqlerrm NOT LIKE '%LEAVE_PARTIAL_MINUTES_INVALID%' THEN RAISE;END IF;
+ END;
  SET CONSTRAINTS ALL IMMEDIATE;
 END $qa$;
 ROLLBACK;
