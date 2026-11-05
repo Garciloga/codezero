@@ -19,7 +19,7 @@ const fail=(code:string,status:number)=>
  */
 export async function POST(req:Request){
  if(!enterpriseQuoteOwnerActionsEnabled())return fail('DECISIONS_NOT_AVAILABLE',404);
- if(!trustedWorkspaceMutation(req,process.env.NEXT_PUBLIC_APP_URL))
+ if(!trustedWorkspaceMutation(req))
    return fail('UNTRUSTED_ORIGIN',403);
  const {data:{user}}=await getServerUser();
  if(!user||!isUuid(user.id))return fail('UNAUTHENTICATED',401);
