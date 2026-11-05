@@ -42,3 +42,18 @@ test('database smoke is synthetic only, tests tamper/duplicates and rolls back',
  assert.match(smoke,/unsigned or unrelated invoice cannot create paid term/);
  assert.match(smoke,/tampered invoice tax total rejected/);
 });
+
+test('verified owner sees only scoped QA annual term and tax evidence',()=>{
+ const service=read('lib/enterprise-test-owner-evidence-server.ts');
+ const page=read('app/admin/direccion/cotizaciones/[quoteId]/page.tsx');
+ assert.match(service,/GARCILOGA_ENTERPRISE_TEST_PAID_TERMS_READ==='1'/);
+ assert.match(service,/enterpriseOwnerTestEvidenceEnabled\(env\)/);
+ assert.match(service,/reviewOwnerDetail\(quoteId\)/);
+ assert.match(service,/detail\.quote\.organizationId!==organizationId/);
+ assert.match(service,/enterprise_modular_test_paid_terms/);
+ assert.match(service,/\.eq\('organization_id',organizationId\)\.eq\('quote_id',quoteId\)/);
+ assert.match(page,/readEnterpriseOwnerTestPaidTerms\(quoteId,detail\.quote\.organizationId\)/);
+ assert.match(page,/Períodos anuales y facturas pagadas · TEST/);
+ assert.match(page,/amount\(term\.taxCents\)/);
+ assert.doesNotMatch(service,/\.upsert\(|\.insert\(|\.update\(/);
+});
