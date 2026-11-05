@@ -1,0 +1,45 @@
+{
+  "snapshot_date": "2026-11-05",
+  "snapshot_origin": "Supabase QA isolated; do not deploy to production",
+  "source_project_id": "lfbviwinvgcydgcpfezp",
+  "core_dependency_pr": 584,
+  "production_deploy": false,
+  "migrations_ready": false,
+  "sql_function_count": 35,
+  "edge_functions": [
+    {
+      "slug": "garciloga-qa-module-api",
+      "version": 15,
+      "verify_jwt": true
+    },
+    {
+      "slug": "garciloga-qa-timeoff-employee",
+      "version": 6,
+      "verify_jwt": false
+    },
+    {
+      "slug": "garciloga-qa-timeoff-approvals",
+      "version": 7,
+      "verify_jwt": false
+    },
+    {
+      "slug": "garciloga-qa-timeoff-reconciliation",
+      "version": 2,
+      "verify_jwt": false
+    },
+    {
+      "slug": "garciloga-qa-leave-evidence",
+      "version": 2,
+      "verify_jwt": false
+    }
+  ],
+  "validations": {
+    "sql_temp_reservation_cancel": "PASS",
+    "sql_temp_approved_cancel": "PASS",
+    "authenticated_multi_tenant_e2e": "NOT_RUN",
+    "next_build": "NOT_RUN",
+    "typescript_typecheck": "NOT_RUN",
+    "payroll": "NOT_OFFERED",
+    "clamav_activated": "NO"
+  }
+}
