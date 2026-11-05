@@ -3,7 +3,7 @@ export const dynamic="force-dynamic";
 export const runtime="nodejs";
 export async function GET(req:Request) {
  const org=new URL(req.url).searchParams.get("organizationId");
- const a=await ttActor(req,org,{mutating:false,need:"manager",rate:["leave-team",100]});
+ const a=await ttActor(req,org,{mutating:false,need:"admin",rate:["leave-team",100]});
  if ("error" in a) return a.error;
  const {data,error}=await a.admin.from("leave_requests")
   .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,created_at")
