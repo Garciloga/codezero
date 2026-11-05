@@ -16,7 +16,8 @@ type Receipt = {
   provider_post_id: string; network_url: string | null;
   provider_confirmed_at: string; retrieved_at: string;
 };
-type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean; autonomy?: AutonomyPolicyView; autonomousSchedulingAvailable?: boolean };
+type ExecutionView = {active_executor:"chatgpt"|"backend"; backend_ready:boolean};
+type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean; autonomy?: AutonomyPolicyView; autonomousSchedulingAvailable?: boolean; execution?: ExecutionView };
 function verifiedNetworkLink(raw: string | null): string | null {
   if (!raw) return null;
   try {
@@ -50,6 +51,7 @@ export default function NaraPublicationsDesk() {
   const [targets,setTargets]=useState<Target[]>([]);
   const [autonomy,setAutonomy]=useState<AutonomyPolicyView>({enabled:false,max_posts_per_day:2,allowed_channels:["linkedin","facebook","instagram","tiktok"],policy_revision:null,paid_spend_allowed:false});
   const [autonomyAvailable,setAutonomyAvailable]=useState(false);
+  const [execution,setExecution]=useState<ExecutionView>({active_executor:"chatgpt",backend_ready:false});
   const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState<string|null>(null);
@@ -65,6 +67,7 @@ export default function NaraPublicationsDesk() {
       setTargets(body.targets??[]);
       if(body.autonomy) setAutonomy(body.autonomy);
       setAutonomyAvailable(body.autonomousSchedulingAvailable===true);
+      if(body.execution) setExecution(body.execution);
       setError("");
     }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
     finally{setLoading(false);}
@@ -105,6 +108,10 @@ export default function NaraPublicationsDesk() {
     <div className="card" style={{marginBottom:16}}>
       <h2>Cola editorial · Nara Copilot</h2>
       <p className="muted">Nara puede organizar y programar contenido mediante una política permanente. El envío externo sigue inactivo hasta habilitar y verificar los conectores.</p>
+      <p className="muted">Ejecutor autorizado de marketing: <strong>
+        {execution.active_executor==="chatgpt"?"Autopiloto de ChatGPT":"Backend de Garciloga"}
+      </strong>. El segundo publicador permanece bloqueado hasta una transferencia verificada.
+      {execution.active_executor==="backend"&&!execution.backend_ready?" El backend aún no está habilitado para enviar.":""}</p>
       <button type="button" className="btn secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</button>
     </div>
     {loading&&<p role="status">Cargando publicaciones…</p>}
