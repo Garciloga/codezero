@@ -1,6 +1,6 @@
 'use client';
 
-import {useState} from 'react';
+import {useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
 import styles from './cotizaciones.module.css';
 
@@ -16,6 +16,7 @@ export default function QuoteOwnerDecisionControls({quoteId,revision}:{
  const [reason,setReason]=useState('');
  const [busy,setBusy]=useState(false);
  const [message,setMessage]=useState<string|null>(null);
+ const attempt=useRef<{fingerprint:string;requestKey:string}|null>(null);
 
  async function decide(decision:'approve'|'reject'){
   if(busy||!confirmed||(decision==='reject'&&reason.trim().length<10))return;
@@ -23,7 +24,13 @@ export default function QuoteOwnerDecisionControls({quoteId,revision}:{
   const form=new FormData();
   form.set('quote_id',quoteId);
   form.set('expected_revision',String(revision));
-  form.set('request_key',crypto.randomUUID());
+  // Reuse the same request key after an ambiguous network error. This
+  // permits the database's idempotent replay instead of inventing a new
+  // commercial decision for every retry.
+  const fingerprint=JSON.stringify([quoteId,revision,decision,decision==='reject'?reason.trim():'']);
+  if(attempt.current?.fingerprint!==fingerprint)
+   attempt.current={fingerprint,requestKey:crypto.randomUUID()};
+  form.set('request_key',attempt.current!.requestKey);
   form.set('decision',decision);
   form.set('confirmation','I_CONFIRM_NO_PAYMENT');
   if(decision==='reject')form.set('reason',reason.trim());
@@ -41,6 +48,7 @@ export default function QuoteOwnerDecisionControls({quoteId,revision}:{
     'Aprobación comercial registrada en QA. No se realizaron cobros.':
     'Rechazo comercial registrado en QA. No se realizaron cobros.');
    setConfirmed(false);
+   attempt.current=null;
    router.refresh();
   }catch{
    setMessage('No fue posible confirmar la operación. Comprueba el expediente antes de reintentarlo.');
