@@ -89,3 +89,29 @@ Para la fase siguiente:
 4. Certificar pantallas de empleado, Team Leader y administrador en Android y escritorio, con casos sin permiso, sin empleado y multiempresa.
 
 **No afirmar que Time Off o Documentos son funcionales por ver sus tarjetas en la nueva pantalla.**
+
+
+## M0 ampliado: decisiones progresivas y dashboards de evolución (5 de noviembre)
+
+Dos rutas móviles de **primera clase**, autorizadas por la sesión real, se suman a la app:
+
+### /mobile/decisiones — decisiones poco a poco
+- Usa exclusivamente `personalDetroidSession`, `session.campaign()` y `session.service.attempts(session.actor,null)`; revalida la identidad y el entitlement **después de consultar** el progreso.
+- Muestra el siguiente capítulo **desbloqueado** y hasta tres intentos personales guardados, con enlace para reanudar exactamente el intento original (`/detroid?attempt=<id>`).
+- La progresión y los desbloqueos son los del motor Prisma existente. No se crea otro simulador, puntaje, guardado local, cuota diaria ni ruta a capítulos restringidos.
+- Cuenta sin Prisma: ruta informativa a prácticas, sin abrir un permiso que no existe. Datos no verificables: estado de error, nunca "cero decisiones" inventadas.
+
+### /mobile/progreso — dashboards personales
+- `prismaAnalyticsEnabled()` y `readIndividualAnalytics(null)` son la única fuente de métricas avanzadas, siempre con ID de la propia sesión. Ningún parámetro permite leer el progreso de otro usuario u organización.
+- Indicadores: capítulos completados/permitidos, decisiones simuladas incluidas en la analítica, competencias validadas con revisión humana, competencias observadas, pendientes y sin evidencia.
+- Evolución mensual de competencias verificadas con gráfico semántico nativo `<progress>` y cifras reales. En estado sin evidencia se muestra estado vacío o “—”; nunca un porcentaje de éxito inferido del tiempo en pantalla.
+- Si la analítica avanzada está desactivada, el usuario aún puede ver su contador de capítulos **solamente cuando el motor Prisma lo verifique**; el resto permanece sin métricas. Enlace a Pasaporte y al dashboard completo si está habilitado.
+- Una simulación no se convierte automáticamente en evidencia laboral, calificación o certificación.
+
+### Navegación actualizada
+Para el área personal y con experiencia móvil activada: **Inicio · Mi día · Decisiones · Progreso** más el slot actual de Nara/soporte. Si Prisma está deshabilitado, la tercera pestaña abre las prácticas existentes; no se envía al usuario a una ruta bloqueada. Academy, Pasaporte, Notificaciones, Clock In, Time Off y Documentos siguen a un toque desde Mi día, con controles reales y estados honestos. Los espacios de team/company/platform no se alteran.
+
+### Pruebas
+`tests/mobile-prisma-progress.test.mjs` valida lecturas personales, intentos permitidos, privacidad, revalidación, ausencia de métricas artificiales, navegación y contraste. Se ejecuta junto a las dos suites previas dentro de `npm run test:pocket` → `prebuild`.
+
+Pendientes de QA física: interacción táctil entre decisiones guardadas, back/forward Android, doble inicio de simulación, scroll del dashboard 320–412 px, permiso Prisma revocado entre lecturas, cuenta sin analítica, cuenta sin capítulos y el widget Nara/soporte. Esta fase no incluye una nueva API ni migraciones.
