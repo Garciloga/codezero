@@ -26,14 +26,21 @@ export async function GET() {
   const actor = await ownerId();
   if (!actor) return reply("FORBIDDEN", 403);
   const admin = createAdminSupabase();
-  const [jobsResult, receiptsResult] = await Promise.all([
+  const [jobsResult, receiptsResult, autonomyResult] = await Promise.all([
     admin.rpc("nara_queue_owner_list", { p_actor: actor, p_limit: 50 }),
-    admin.rpc("nara_queue_owner_receipts", { p_actor: actor, p_limit: 50 })
+    admin.rpc("nara_queue_owner_receipts", { p_actor: actor, p_limit: 50 }),
+    admin.rpc("nara_queue_owner_get_autonomy", { p_actor: actor })
   ]);
-  if (jobsResult.error || receiptsResult.error) return reply("QUEUE_UNAVAILABLE", 503);
+  if (jobsResult.error || receiptsResult.error || autonomyResult.error)
+    return reply("QUEUE_UNAVAILABLE", 503);
+  const policy = Array.isArray(autonomyResult.data) ? autonomyResult.data[0] : null;
   return NextResponse.json({
     jobs: jobsResult.data ?? [], receipts: receiptsResult.data ?? [],
-    targets: targets(), publishingEnabled: false
+    targets: targets(), publishingEnabled: false,
+    autonomousSchedulingAvailable: process.env.GARCILOGA_NARA_AUTONOMOUS_SCHEDULING_ENABLED === "1",
+    autonomy: policy ?? { enabled: false, max_posts_per_day: 2,
+      allowed_channels: ["linkedin","facebook","instagram","tiktok"],
+      policy_revision: null, paid_spend_allowed: false }
   }, { headers: { "Cache-Control": "private, no-store" } });
 }
 
@@ -53,6 +60,34 @@ export async function POST(request: Request) {
   } catch { return reply("INVALID_REQUEST", 400); }
 
   const action = body.action;
+  if (action === "autonomy_settings") {
+    if (typeof body.enabled !== "boolean" ||
+      !Number.isInteger(body.maxPostsPerDay) || Number(body.maxPostsPerDay) < 1 ||
+      Number(body.maxPostsPerDay) > 6 ||
+      !Array.isArray(body.channels) ||
+      body.channels.length < 1 || body.channels.length > 4 ||
+      body.channels.some(c => typeof c !== "string" ||
+        !["linkedin","facebook","instagram","tiktok"].includes(c)) ||
+      new Set(body.channels).size !== body.channels.length ||
+      (body.expectedPolicyRevision !== null &&
+        (!Number.isSafeInteger(body.expectedPolicyRevision) ||
+        Number(body.expectedPolicyRevision) < 1))
+    ) return reply("INVALID_AUTONOMY_POLICY", 400);
+    if (body.enabled && body.channels.some(c => !targets().some(t => t.channel === c)))
+      return reply("TARGET_NOT_CONFIGURED", 409);
+    const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_set_autonomy", {
+      p_actor: actor,
+      p_enabled: body.enabled,
+      p_max_daily: body.maxPostsPerDay,
+      p_channels: body.channels,
+      p_expected_revision: body.expectedPolicyRevision
+    });
+    if (error) return reply("AUTONOMY_POLICY_REJECTED", 409);
+    return NextResponse.json({ saved: true, policyRevision: data,
+      autonomousSchedulingAvailable:
+        process.env.GARCILOGA_NARA_AUTONOMOUS_SCHEDULING_ENABLED === "1"
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  }
   if (action === "draft_create" || action === "draft_update") {
     let draft: ReturnType<typeof buildDraft>;
     try { draft = buildDraft(body, targets()); }
@@ -80,8 +115,22 @@ export async function POST(request: Request) {
     if (error) return reply(error.code === "PGRST202" ? "QUEUE_MIGRATION_REQUIRED" :
       error.code === "23505" ? "DUPLICATE_CONTENT" : "DRAFT_SAVE_REJECTED",
       error.code === "PGRST202" ? 503 : 409);
-    return NextResponse.json({ jobId: data, saved: true, approved: false },
-      { headers: { "Cache-Control": "private, no-store" } });
+    // Standing delegation replaces per-post approval. This schedules internally
+    // only; there is no provider write adapter in this route.
+    let scheduledAutonomously = false;
+    if (process.env.GARCILOGA_NARA_AUTONOMOUS_SCHEDULING_ENABLED === "1") {
+      const { data: policyRows, error: policyError } = await createAdminSupabase()
+        .rpc("nara_queue_owner_get_autonomy", { p_actor: actor });
+      if (!policyError && Array.isArray(policyRows) && policyRows[0]?.enabled) {
+        const attempt = await createAdminSupabase()
+          .rpc("nara_queue_autonomous_schedule", { p_job: data });
+        if (attempt.error) return reply("DRAFT_SAVED_BUT_AUTONOMY_FAILED", 503);
+        scheduledAutonomously = attempt.data === true;
+      }
+    }
+    return NextResponse.json({
+      jobId: data, saved: true, scheduledAutonomously, published: false
+    }, { headers: { "Cache-Control": "private, no-store" } });
   }
 
   if (!["submit", "approve", "reject", "schedule", "cancel"].includes(String(action)))
