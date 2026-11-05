@@ -5,6 +5,7 @@ import {getServerUser} from '../../../lib/supabase-server';
 import {supportSession} from '../../../lib/support-session';
 import {financeEnabled} from '../../../lib/finance-access';
 import {operationsEnabled} from '../../../lib/operations-feature';
+import {workspaceSandboxEnabled} from '../../../lib/workspace-sandbox';
 import {
   OWNER_STAGES,OWNER_STAGE_LABELS,formatOwnerMxn,
   summarizeOwnerCrm,summarizeOwnerLedger,
@@ -61,6 +62,7 @@ export default async function Direccion(){
         <h1>Dirección general</h1>
         <p className="muted">Harkat y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
       </div>
+      {workspaceSandboxEnabled()&&<Link className="btn secondary" href="/admin/direccion/cotizaciones">Cotizaciones modulares · QA</Link>}
       <Link className="btn secondary" href="/admin">Administración</Link>
     </div>
     {(!commercialReady||!financialReady||commercialPartial||financialPartial)&&<section className="card" role="status">
