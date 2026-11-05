@@ -11,7 +11,7 @@ export function enterpriseOwnerTestEvidenceEnabled(
   env.GARCILOGA_ENTERPRISE_TEST_EVIDENCE_READ==='1';
 }
 export type OwnerTestEvidence={
- eventId:string;eventType:string;evidence:'checkout_observed'|'paid_test'|'payment_failed_test';
+ eventId:string;eventType:string;evidence:'checkout_observed'|'paid_test'|'renewal_paid_test'|'payment_failed_test'|'cancellation_scheduled_test'|'cancellation_reversed_test'|'canceled_test';
  invoiceId:string|null;subscriptionId:string;expectedAnnualCents:number;recordedAt:string;
 };
 export async function readEnterpriseOwnerTestEvidence(quoteId:string,organizationId:string):
@@ -27,7 +27,7 @@ export async function readEnterpriseOwnerTestEvidence(quoteId:string,organizatio
   .order('recorded_at',{ascending:false}).limit(26);
  if(error)throw Error('TEST_EVIDENCE_READ_UNAVAILABLE');
  const rows=(data??[]).slice(0,25).map(x=>{
-  if(!['checkout_observed','paid_test','payment_failed_test'].includes(x.evidence_kind))
+  if(!['checkout_observed','paid_test','renewal_paid_test','payment_failed_test','cancellation_scheduled_test','cancellation_reversed_test','canceled_test'].includes(x.evidence_kind))
    throw Error('TEST_EVIDENCE_INVALID_STATE');
   return {
    eventId:x.stripe_event_id,eventType:x.stripe_event_type,
