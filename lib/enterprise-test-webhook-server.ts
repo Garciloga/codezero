@@ -44,7 +44,12 @@ async function requireApprovedSnapshot(intent:EnterpriseTestIntent){
  catch{throw Error('TEST_EVENT_QUOTE_INVALID');}
  const stored=data.quote_snapshot as typeof expected;
  if(stored.proposalVersion!==expected.proposalVersion||
+    stored.status!==expected.status||
     stored.currency!=='MXN'||stored.billingInterval!=='year'||
+    stored.excludesTax!==true||
+    stored.base!==expected.base||stored.bundle!==expected.bundle||
+    stored.monthlyPerSeatCents!==expected.monthlyPerSeatCents||
+    stored.monthlyEquivalentCents!==expected.monthlyEquivalentCents||
     stored.annualPrepayCents!==expected.annualPrepayCents||
     stored.seats!==expected.seats||
     !Array.isArray(stored.moduleKeys)||
