@@ -41,7 +41,8 @@ test('Talent On Demand requires invitation, verified user and matching employer 
  assert.match(route,/\.eq\('id',request\.data\.account_id\)\.eq\('owner_user_id',invite\.data\.owner_user_id\)/);
  assert.match(route,/prompt:canReadExercise\?/);
  assert.match(route,/rubric:canReadExercise\?/);
- assert.match(route,/const canReadExercise=canAccept\|\|\(ctx\.ready&&consentValid\)/);
+ assert.match(route,/const canReadExercise=ctx\.ready&&consentValid/);
+ assert.doesNotMatch(route,/const canReadExercise=canAccept/);
  assert.match(route,/status:'revoked'/);
 });
 
