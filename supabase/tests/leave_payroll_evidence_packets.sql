@@ -99,7 +99,7 @@ begin
   raise exception 'QA_PACKET_MANIFEST_MUTABLE';
  exception when sqlstate '55000' then null;end;
  begin
-  update public.leave_payroll_packet_reviews set reason='tampered' where packet_id=packet_id;
+  update public.leave_payroll_packet_reviews set reason='tampered' where packet_id=(packet2->>'packetId')::uuid;
   raise exception 'QA_PACKET_REVIEW_MUTABLE';
  exception when sqlstate '55000' then null;end;
  -- Source changed after acknowledgement: documented packet must no longer be current.
