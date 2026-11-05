@@ -43,7 +43,7 @@ export default async function OwnerQuoteDetail({params}:{
    <span aria-hidden="true">/</span><strong>Expediente</strong>
   </nav>
   <header className={styles.hero}>
-   <span className={styles.eyebrow}>Dirección · Lectura solamente</span>
+   <span className={styles.eyebrow}>{ownerActionsEnabled?'Dirección · Acciones controladas QA':'Dirección · Lectura solamente'}</span>
    <h1>Expediente comercial</h1>
    <p>Revisión de propuesta, consentimiento e historial sin generar cambios contractuales.</p>
   </header>
@@ -82,6 +82,7 @@ export default async function OwnerQuoteDetail({params}:{
      <span>Evento: {e.eventKind}</span>
      {e.customerConsentAt&&<span>Consentimiento registrado: {date(e.customerConsentAt)}</span>}
      {e.ownerApprovedAt&&<span>Aprobación comercial registrada: {date(e.ownerApprovedAt)}</span>}
+     {e.decisionReason&&<span>Motivo de rechazo: {e.decisionReason}</span>}
     </li>)}</ol>}
     {detail.historyTruncated&&<p className={styles.muted} role="status">Se muestran las últimas 25 revisiones; puede existir historial anterior.</p>}
    </section>
