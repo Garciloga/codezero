@@ -46,7 +46,7 @@ export type PreparedLeave = {
 export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeave> {
   const employeeId = body.employeeId === undefined || body.employeeId === "me" ? a.employeeId : body.employeeId;
   const policyId = body.policyId;
-  if (!isUuid(employeeId) || (employeeId !== a.employeeId && !a.isManager)) failure("LEAVE_EMPLOYEE_FORBIDDEN");
+  if (!isUuid(employeeId) || (employeeId !== a.employeeId && !a.isAdmin)) failure("LEAVE_EMPLOYEE_FORBIDDEN");
   if (!isUuid(policyId) || !validDate(body.startDate) || !validDate(body.endDate)) failure("LEAVE_REQUEST_INVALID");
   const startDate = body.startDate as string, endDate = body.endDate as string;
   const { data: p, error: policyError } = await a.admin.from("time_off_policies")
