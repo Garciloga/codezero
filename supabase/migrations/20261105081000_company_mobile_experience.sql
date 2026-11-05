@@ -108,14 +108,14 @@ begin
     raise exception 'COMPANY_SCOPE_IMMUTABLE' using errcode='42501';
   end if;
   new.updated_at=now();
-  if tg_op='INSERT' or new.experience is distinct from old.experience then
+  if tg_op='INSERT' then
     insert into public.organization_mobile_experience_audit(
       organization_id,previous_experience,next_experience,changed_by
-    ) values (
-      new.organization_id,
-      case when tg_op='INSERT' then null else old.experience end,
-      new.experience,new.updated_by
-    );
+    ) values (new.organization_id,null,new.experience,new.updated_by);
+  elsif new.experience is distinct from old.experience then
+    insert into public.organization_mobile_experience_audit(
+      organization_id,previous_experience,next_experience,changed_by
+    ) values (new.organization_id,old.experience,new.experience,new.updated_by);
   end if;
   return new;
 end;
