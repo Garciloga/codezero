@@ -1,5 +1,6 @@
 import {Suspense} from 'react';
 import {requireOrganization} from '../../../lib/organization-server';
+import {createAdminSupabase} from '../../../lib/admin';
 import {controllablePeerTeams} from '../../../lib/team-peer-visibility-server';
 import LocalizedContent from '../../components/localization/server';
 import OrbitTeamHub from '../../components/experience/orbit-team-hub';
@@ -15,6 +16,8 @@ export default async function TeamHome({params,searchParams}:{
 }){
  const {organizationId}=await params;
  const d=await requireOrganization(organizationId,['owner','admin','manager','supervisor','learner']);
+ const {data:priorFree}=await createAdminSupabase().from('free_organizations')
+  .select('id').eq('id',organizationId).eq('upgraded_organization_id',organizationId).maybeSingle();
  const query=await searchParams;
  const presenceDays=[7,30,90].includes(Number(query.presencia))?Number(query.presencia):30;
  const own=d.people.find(person=>person.user_id===d.user.id);
@@ -29,6 +32,9 @@ export default async function TeamHome({params,searchParams}:{
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
   {management&&<div className="wrap" style={{paddingBottom:18,display:"flex",gap:10,flexWrap:"wrap"}}><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>Ampliar plan y módulos</Link><Link prefetch={false} className="btn" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
+  {priorFree&&<div className="wrap" style={{paddingBottom:18}}>
+   <Link className="btn secondary" href={`/organizations/free/${organizationId}/work`}>Consultar historial Clock In y Time Off del periodo gratuito</Link>
+  </div>}
   {['owner','admin'].includes(d.own.role)&&<div className="wrap" style={{paddingBottom:24}}><nav aria-label="Periodo de conexión" style={{display:"flex",gap:10,flexWrap:"wrap"}}>{[7,30,90].map(days=><Link className="btn secondary" prefetch={false} key={days} href={"/teams/"+organizationId+"?presencia="+days} aria-current={days===presenceDays?"page":undefined}>{days} días</Link>)}</nav><PresenceReport actorId={d.user.id} organizationId={organizationId} days={presenceDays}/></div>}
   </LocalizedContent>;
 }
