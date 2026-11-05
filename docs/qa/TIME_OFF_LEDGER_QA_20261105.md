@@ -58,3 +58,33 @@ Se realizaron dentro de `BEGIN; DO $qa$...; ROLLBACK;`; después se verificó qu
 - Seguridad: roles `anon` y `authenticated` no pueden ejecutar directamente funciones de concesión/adscripción; tampoco existe INSERT directo del libro mayor por `service_role`.
 - El asesor de rendimiento devolvió un error de permisos durante esta ampliación; el resultado anterior sobre índices corresponde a la migración 905. No se afirma una nueva auditoría de rendimiento.
 - CI, compilación Next.js, typecheck y UI autenticada **siguen sin evidencia de éxito**; mantener PR draft sin merge/despliegue.
+
+## Ampliación QA — Etapa de aprobación, cancelación y cobertura
+
+Entorno: garciloga-qa; migraciones adicionales 913–917 aplicadas correctamente. Total del módulo: **18 migraciones**.
+
+| Escenario (PostgreSQL, transacciones con ROLLBACK) | Resultado |
+|---|---|
+| Cadena real `reports_to`: supervisor directo → RR. HH. para vacaciones largas | PASS |
+| Un supervisor ajeno no puede aprobar | PASS |
+| RR. HH. no puede saltarse la etapa del responsable directo | PASS |
+| Aprobación de manager no consume el saldo ni marca la ausencia como definitiva; activa RR. HH. | PASS |
+| Aprobar dos veces con misma clave no duplica el evento | PASS |
+| Segunda aprobación finaliza y mantiene el balance contable correcto | PASS |
+| Rechazo de responsable devuelve reserva y registra auditoría inmutable | PASS |
+| Sin supervisor válido se encamina a RR. HH.; otro supervisor queda bloqueado | PASS |
+| Autocancelación futura devuelve saldo; repetición es idempotente | PASS |
+| Cancelar solicitud aprobada con licencia iniciada se rechaza y exige conciliación | PASS |
+| Cambio de responsable revoca autorización del antiguo supervisor | PASS |
+| Nuevo supervisor no puede usurpar la etapa asignada sin nueva solicitud | PASS |
+| Advertencia de cobertura departamental eleva solicitud corta a RR. HH. | PASS |
+| Autorización final de RR. HH. tras warning de cobertura | PASS |
+
+Controles SQL adicionales: `anon` y `authenticated` no pueden ejecutar la aprobación ni cancelación directamente; `service_role` puede invocar las nuevas funciones, pero ya no puede ejecutar `leave_decide_request` directamente. Se verificó nuevamente que Leave Requests, Ledger, Journals, Steps, Events, Policies y fixtures QA permanecen en **0 registros** después de revertir las pruebas.
+
+### Alcance y pendientes
+- La alerta de cobertura es **departamental y requiere revisión de RR. HH.**, no es un rechazo automático ni sustituye la evaluación de puestos/turnos críticos.
+- Si cambia el supervisor después de enviar la solicitud, actualmente se exige cancelar y reenviar para reconstruir la cadena; reasignación auditada aún pendiente.
+- La separación de aprobación y cancelación ya está en rutas API y en interfaz. Falta comprobar autenticación de extremo a extremo en un build desplegado.
+- Siguen pendientes solicitudes basadas en devengos no adquiridos, permisos por intervalos horarios, nómina/IMSS/FMLA/UE, compilación y QA de interfaz.
+- E2E no es bloqueo automático, pero esto no acredita compilación ni aptitud para producción.
