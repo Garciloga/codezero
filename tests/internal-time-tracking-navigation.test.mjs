@@ -13,9 +13,9 @@ test('company navigation exposes a distinct time-tracking workspace with explici
  assert.match(nav,/Clock In · Mi asistencia/);
  assert.match(nav,/Time Tracking · Equipo/);
  assert.match(nav,/Asistencia · Configuración/);
- assert.match(nav,/\/asistencia\\?empresa=/);
- assert.match(nav,/\/asistencia\/equipo\\?empresa=/);
- assert.match(nav,/\/asistencia\/configuracion\\?empresa=/);
+ assert.match(nav,/\/asistencia\?empresa=/);
+ assert.match(nav,/\/asistencia\/equipo\?empresa=/);
+ assert.match(nav,/\/asistencia\/configuracion\?empresa=/);
  assert.match(nav,/c\.timeTracking\?\[item\('Mi asistencia · Clock In'/);
 });
 
