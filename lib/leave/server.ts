@@ -6,11 +6,12 @@ import {
   calculateNetLeave, balanceByBucket, allocateFifo, dateInZone, projectAccruals, projectAvailableAt,
   assertJurisdictionSettings, type LeaveBucket, type LedgerLine, type LeaveUnitRules, type AccrualRule, type Portion, type Holiday
 } from "./engine.ts";
+import {checkPlannedLeaveRules,type LeavePreviewConstraints} from "./policy-preflight";
 
 type Json = Record<string, unknown>;
 type LeavePolicyRow = {
   id: string; tenant_id: string; category: string; jurisdiction_code: string; is_paid: boolean; is_active: boolean;
-  policy_config: { unit_settings?: LeaveUnitRules; accrual_and_tenure?: AccrualRule; carryover_and_expiration?: Json; request_constraints?: Json; payroll_and_compliance?: Json };
+  policy_config: { unit_settings?: LeaveUnitRules; accrual_and_tenure?: AccrualRule & {waiting_period_days_from_hire?:number}; carryover_and_expiration?: Json; request_constraints?: Json; payroll_and_compliance?: Json };
 };
 const portions = ["FULL_DAY", "HALF_DAY_AM", "HALF_DAY_PM", "HOURLY"] as const;
 const unmetered = new Set(["UNPAID_LEAVE","SICK_LEAVE_SOCIAL_SECURITY","MATERNITY_PATERNITY","JURY_DUTY_CIVIC"]);
@@ -41,7 +42,7 @@ export type PreparedLeave = {
   startPortion: Portion; endPortion: Portion; requestedHours: number | null;
   net: ReturnType<typeof calculateNetLeave>; balance: ReturnType<typeof projectAvailableAt>;
   actualAllocations: Array<{bucketId:string;units:number}>; needsFutureAccrual: boolean;
-  unmetered: boolean;
+  unmetered: boolean; policyWarnings:string[];
 };
 export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeave> {
   const employeeId = body.employeeId === undefined || body.employeeId === "me" ? a.employeeId : body.employeeId;
@@ -58,6 +59,9 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   const ctx = await loadEmployeeContext(a.admin,a.org,employeeId,startDate);
   if (!ctx) failure("LEAVE_EMPLOYEE_NOT_FOUND");
   const onDate = dateInZone(new Date().toISOString(),ctx.timezone);
+  const {data:employment,error:employmentError}=await a.admin.from("tt_employees")
+    .select("hired_on").eq("organization_id",a.org).eq("id",employeeId).maybeSingle();
+  if(employmentError||!employment)failure("LEAVE_EMPLOYMENT_UNAVAILABLE");
   if (startDate<onDate) failure("LEAVE_IN_PAST");
   const { data: assignments, error: assignmentError } = await a.admin
     .from("employee_time_off_policy_assignments")
@@ -114,6 +118,14 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     holidays,settings:effectiveUnitSettings,startDayPortion:startPortion,endDayPortion:endPortion,requestedHoursPerDay:requestedHours
   });
   if (!net.netUnits && !unmetered.has(policy.category)) failure("LEAVE_ZERO_WORKING_UNITS");
+  const policyWarnings=checkPlannedLeaveRules({
+    category:policy.category,startDate,endDate,today:onDate,netUnits:net.netUnits,
+    trackingUnit:effectiveUnitSettings.tracking_unit,
+    standardHoursPerDay:effectiveUnitSettings.standard_hours_per_day,
+    hiredOn:employment.hired_on,
+    waitingPeriodDays:policy.policy_config.accrual_and_tenure?.waiting_period_days_from_hire??0,
+    constraints:policy.policy_config.request_constraints as LeavePreviewConstraints|undefined
+  });
   const {data:dbBuckets,error:bucketsError} = await a.admin.from("employee_accrual_buckets")
     .select("id,effective_from,expires_at,is_closed,cycle_label")
     .eq("tenant_id",a.org).eq("employee_id",employeeId).eq("policy_id",policyId);
@@ -123,8 +135,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   const noBalanceRequired=unmetered.has(policy.category)||policy.policy_config?.accrual_and_tenure?.frequency==="NONE_UNLIMITED";
   let projected:ReturnType<typeof projectAccruals>=[];
   if (!noBalanceRequired && startDate>onDate) {
-    const {data:emp,error:empError}=await a.admin.from("tt_employees").select("hired_on").eq("organization_id",a.org).eq("id",employeeId).single();
-    if (empError || !emp?.hired_on) failure("LEAVE_HIRE_DATE_REQUIRED");
+    if (!employment.hired_on) failure("LEAVE_HIRE_DATE_REQUIRED");
     const accrual=policy.policy_config.accrual_and_tenure;
     if (!accrual) failure("LEAVE_ACCRUAL_POLICY_MISSING");
     const expiration=policy.policy_config.carryover_and_expiration;
@@ -132,7 +143,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
       (policy.jurisdiction_code === "US_CA" && policy.is_paid &&
         ["VACATION_STATUTORY", "PERSONAL_PTO"].includes(policy.category));
     const expirationMonths = Number(expiration?.expire_statutory_after_months ?? 0);
-    projected=projectAccruals({from:onDate,through:startDate,hiredOn:emp.hired_on,rule:accrual,
+    projected=projectAccruals({from:onDate,through:startDate,hiredOn:employment.hired_on,rule:accrual,
       jurisdiction:policy.jurisdiction_code,knownBucketEffectiveDates:buckets.map(b=>b.effectiveFrom),
       neverExpire, expirationMonths: Number.isInteger(expirationMonths) ? expirationMonths : null});
   }
@@ -149,11 +160,12 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     balance.allocations.some(x=>x.bucketId.startsWith("forecast:")));
   return {employeeId,policy,onDate,startDate,endDate,startPortion,endPortion,requestedHours,net,balance,
     actualAllocations:actual.allocations.map(a=>({bucketId:a.bucketId,units:a.units})),
-    needsFutureAccrual,unmetered:noBalanceRequired};
+    needsFutureAccrual,unmetered:noBalanceRequired,policyWarnings};
 }
 export async function submitLeave(a:TtActor,body:Json) {
   const p=await prepareLeave(a,body);
   if (p.employeeId !== a.employeeId) failure("EMPLOYEE_SELF_SERVICE_ONLY");
+  if (p.policyWarnings.length) failure(p.policyWarnings[0]);
   if (p.startPortion!=="FULL_DAY" || p.endPortion!=="FULL_DAY" || p.requestedHours!==null)
     failure("PARTIAL_LEAVE_PREVIEW_ONLY_UNTIL_ATTENDANCE_INTERVAL_SUPPORT");
   if (!p.unmetered && !p.balance.sufficient) failure("LEAVE_INSUFFICIENT_PROJECTED_BALANCE");
