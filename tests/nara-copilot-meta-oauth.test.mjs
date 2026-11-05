@@ -10,6 +10,7 @@ const env={
  NARA_META_OAUTH_ENABLED:'1',NARA_META_APP_ID:'1234567890123456',
  NARA_META_APP_SECRET:'a'.repeat(32),NARA_META_GRAPH_VERSION:'v25.0',
  NARA_META_REDIRECT_URI:callback,NARA_META_TOKEN_KEY:key,
+ NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co',
 };
 const state='A'.repeat(43);
 test('Meta is disabled unless every server-only setting is valid',()=>{
@@ -29,9 +30,15 @@ test('Meta is disabled unless every server-only setting is valid',()=>{
   NARA_META_REDIRECT_URI:'https://evil.example/api/admin/marketing/copilot/meta/callback',
   NARA_META_TOKEN_KEY:'short',
   NARA_META_CONFIG_ID:'not-a-config',
+  NEXT_PUBLIC_SUPABASE_URL:'https://wrong.supabase.co',
  })){
   assert.equal(inspectMetaEnvironment({...env,[key]:value}).configured,false,key);
  }
+});
+test('Nara QA refuses OAuth if Supabase QA project is missing or incorrect',()=>{
+ assert.equal(inspectMetaEnvironment({...env,NEXT_PUBLIC_SUPABASE_URL:undefined}).reason,'QA_SUPABASE_NOT_CONFIGURED');
+ assert.equal(inspectMetaEnvironment({...env,NEXT_PUBLIC_SUPABASE_URL:'https://wrong.supabase.co'}).reason,'QA_SUPABASE_MISMATCH');
+ assert.equal(inspectMetaEnvironment({...env,NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co'}).configured,true);
 });
 test('Meta redirect URI has an explicit domain, no query, port, credentials or fragment',()=>{
  for(const url of [
