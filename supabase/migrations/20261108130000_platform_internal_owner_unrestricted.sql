@@ -268,17 +268,43 @@ begin
  set operations_enabled=true,intelligence_enabled=true,approved_at=now(),
  approved_by=o.owner_id,note=excluded.note,updated_at=now();
 
- -- The founder's personal account was labeled Enterprise but still had Free
- -- quotas (20 exercises, 1 exam, 0 AI calls, 1 project). -1 means unlimited
- -- in public.consume_quota; keep usage history unchanged.
- update public.account_entitlements
- set plan_name='enterprise',exercise_limit=-1,exam_limit=-1,ai_query_limit=-1,project_limit=-1
- where user_id=o.owner_id;
- if not found then
-  insert into public.account_entitlements(
-    user_id,plan_name,exercise_limit,exam_limit,ai_query_limit,project_limit)
-  values(o.owner_id,'enterprise',-1,-1,-1,-1);
- end if;
+ -- The profile remains Enterprise. The account_entitlements projection below
+ -- is the authority for limits; it is a VIEW, not an updatable table.
  update public.profiles set plan_name='enterprise'
  where id=o.owner_id and role='owner' and status='active';
 end $convert$;
+
+
+-- account_entitlements is an aggregate VIEW of plan data, not a storage table.
+-- Preserve its column interface but expose unlimited (-1) quotas only to the
+-- authenticated, active platform founder of the sole internal organization.
+create or replace view public.account_entitlements as
+select p.id as user_id,
+ case when founder.internal then 'enterprise'::text
+  else codezero_private.effective_learning_plan(p.id) end as plan_name,
+ case when founder.internal then (-1)::integer
+  else coalesce(pl.exercise_limit,20) end as exercise_limit,
+ case when founder.internal then (-1)::integer
+  else coalesce(pl.exam_limit,1) end as exam_limit,
+ case when founder.internal then (-1)::integer
+  when p.plan_name='pro' or exists(select 1 from public.account_addons aa
+    where aa.user_id=p.id and aa.addon_key='ai_tutor' and aa.status='active')
+   then 100 else 0 end as ai_query_limit,
+ case when founder.internal then (-1)::integer
+  else coalesce(pl.project_limit,1) end as project_limit,
+ jsonb_build_object('exercises',coalesce(u.exercises,0),
+  'exams',coalesce(u.exams,0),
+  'ai_queries',coalesce(u.ai_queries,0),
+  'projects',coalesce(u.projects,0)) as usage
+from public.profiles p
+cross join lateral (
+ select exists(
+  select 1 from public.organization_memberships m
+  where m.user_id=p.id and m.active and m.role='owner'
+  and p.role='owner' and p.status='active'
+  and codezero_private.platform_internal_org(m.organization_id)
+ ) as internal
+) founder
+left join public.plans pl on pl.name=codezero_private.effective_learning_plan(p.id)
+left join public.usage_monthly u on u.user_id=p.id
+ and u.period_start=date_trunc('month',now())::date;
