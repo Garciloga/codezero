@@ -12,6 +12,7 @@ import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
 import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence,enterpriseOwnerPaidTermsReadEnabled,readEnterpriseOwnerTestPaidTerms,type OwnerTestPaidTerm} from '../../../../../lib/enterprise-test-owner-evidence-server';
 import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
+import {reviewEnterpriseQaRenewal} from '../../../../../lib/enterprise-modular-renewal-review.ts';
 import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/enterprise-modular-owner-contract-review-server';
 import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
 import {enterpriseQaPaidActivationEnabled} from '../../../../../lib/enterprise-qa-paid-contract-activation-server';
@@ -161,6 +162,57 @@ export default async function OwnerQuoteDetail({params}:{
       <span>Registrado: {date(term.recordedAt)}</span>
      </li>)}</ol>}
     {paidTerms?.truncated&&<p className={styles.muted}>Solo se muestran los últimos 15 períodos.</p>}
+   </section>}
+   {paidTermsEnabled&&evidenceEnabled&&<section className={styles.card}>
+    <h2>Renovaciones e impagos · Diagnóstico QA</h2>
+    <p className={styles.muted}>Lectura de comprobantes firmados del entorno de pruebas.
+     No confirma el estado en tiempo real del proveedor ni cambia permisos,
+     contratos, fechas de renovación o períodos de gracia.</p>
+    {paidTermsFailed||evidenceFailed||!paidTerms||!evidence?
+     <p role="alert">No se dispone de evidencia suficiente para revisar la renovación.
+      No se debe inferir que la anualidad está al corriente.</p>:
+     (()=>{
+      try{
+       const review=reviewEnterpriseQaRenewal({
+        nowEpochMs:Date.now(),paidTerms:paidTerms.items,events:evidence.items,
+        timelineTruncated:paidTerms.truncated||evidence.truncated
+       });
+       const label=review.state==='paid_period_current'?
+        'Existe una anualidad de prueba pagada que aún no vence':
+        review.state==='paid_period_expired'?
+        'El último período pagado de prueba ya venció':
+        review.state==='conflicting_evidence'?
+        'Hay comprobantes que requieren conciliación manual':
+        'No existe una anualidad pagada de prueba verificada';
+       const reasonLabels:Record<string,string>={
+        TIMELINE_TRUNCATED:'El historial mostrado está incompleto',
+        MULTIPLE_SUBSCRIPTIONS_REQUIRE_RECONCILIATION:'Se observaron varias suscripciones',
+        PAID_TERM_RECEIPT_NOT_IN_REVIEW_WINDOW:'No se pudo conciliar la anualidad con su evento pagado',
+        COMPETING_PAID_TERMS:'Hay anualidades simultáneas incompatibles',
+        FAILED_PAYMENT_REQUIRES_OWNER_REVIEW:'Hay pagos fallidos posteriores a la última evidencia pagada',
+        CANCELLATION_OBSERVED_VERIFY_PROVIDER:'Se observó una cancelación; confirmar con el proveedor',
+        NO_VERIFIED_PAID_ANNUAL_TERM:'No consta una anualidad pagada',
+        PAID_PERIOD_EXPIRED_REVIEW:'El período pagado registrado venció'
+       };
+       return <>
+        <p role="status"><strong>{label}</strong></p>
+        {review.paidThrough&&<p>Último período observado: hasta {date(review.paidThrough)}.</p>}
+        {review.unresolvedFailedInvoices.length>0&&<p>
+         Facturas con impago que necesitan revisión: {review.unresolvedFailedInvoices.length}.
+        </p>}
+        {review.reasons.length>0&&<ul>{review.reasons.map(reason=><li key={reason}>
+         {reasonLabels[reason]??'Comprobante pendiente de revisión'}
+        </li>)}</ul>}
+        <p className={styles.muted}>{review.requiresOwnerReview?
+         'Se requiere revisión del propietario antes de decidir sobre el contrato.':
+         'Sin conflictos en la evidencia seleccionada; la certificación comercial sigue pendiente.'}
+         {' '}La ventana de gracia no está aprobada; ninguna observación suspende ni concede licencias.</p>
+       </>;
+      }catch{
+       return <p role="alert">Los comprobantes de prueba no pudieron conciliarse.
+        Se requiere revisión manual, sin cambios de acceso.</p>;
+      }
+     })()}
    </section>}
    {qaBaseCertificationFailed&&<section className={styles.card}>
     <h2>Certificación del catálogo · QA</h2>
