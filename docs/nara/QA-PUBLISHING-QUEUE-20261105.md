@@ -165,3 +165,10 @@ PR #591 is still a draft. Current branch has advanced beyond the previous verifi
 - API owner-only `/api/admin/nara-connector-observations` no tiene POST y siempre responde `providerVerified:false`, `publishedReceipts:false`, `automaticHandoverAuthorized:false`. Test `tests/nara-connector-observation-bridge.test.mjs` en `prebuild`.
 - Sin ingesta real activada desde la tarea de ChatGPT. La integración requiere comprobar el acceso del conector Supabase en la automatización antes de afirmar sincronización autónoma.
 - La compilación nueva del HEAD `e1ed358bf2e36b34815ef5b382642a910b182788` se lanzó a la vista previa `dpl_13aNyBjXfo9ou9kiJbT8PSfYxs9y`; verificar estado final antes de usar READY.
+
+## Fase 17 · Materialización autónoma de borradores de la próxima semana
+- Migraciones nuevas `20261105151500_nara_weekly_ideas_to_drafts.sql`, `20261105152500_nara_weekly_draft_duplicate_guard.sql` y `20261105153500_nara_draft_partial_unique_conflict.sql` aplicadas **solo a garciloga-qa**. Protegen unicidad, permisos de propietario, idempotencia, fecha de la semana y estado exclusivamente `draft`.
+- Una primera QA encontró que `ON CONFLICT(editorial_idea_id)` no coincidía con el índice único parcial; el SQL se corrigió a `ON CONFLICT(editorial_idea_id) WHERE editorial_idea_id IS NOT NULL`, y se aplicó la corrección. El segundo ensayo `BEGIN/ROLLBACK` terminó sin errores.
+- Prueba revertida: guardó una idea para la próxima semana, la materializó como borrador **1 vez**, el segundo intento devolvió **0**, no se otorgó aprobación ni se reservó ningún intento HTTP, y la repetición del mismo slot dentro del lote fue rechazada. `authenticated` no tiene privilegio de ejecutarla; ninguna fila de prueba persistió.
+- Cron editorial incorpora flag independiente `GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED` apagado por defecto, no está en `vercel.json`.
+- Test `tests/nara-idea-draft-materialization.test.mjs` incorporado al prebuild. Vista previa nueva solicitada `dpl_FrGzWu1uVGF5ph7qNk78pdcoVNGD`, estado final por verificar.
