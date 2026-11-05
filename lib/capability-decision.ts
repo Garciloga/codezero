@@ -44,14 +44,13 @@ export const CAPABILITY_CHECK_LABELS:Readonly<Record<CapabilityCheck,string>>={
 };
 const ALL_ROLES=['owner','admin','manager','supervisor','learner'] as const;
 const LEADERS=['owner','admin','manager','supervisor'] as const;
-const ADMINS=['owner','admin'] as const;
 type Rule={roles:readonly string[];requiresEmployee:boolean;entitlementKey:string;runtimeFlag:string|null};
 
 /** Solo declarar reglas cuya validación existe ya en el backend de Garciloga. */
 export const VERIFIED_CAPABILITY_RULES:Readonly<Record<string,Rule>>={
  'workforce.clockin.record':{roles:ALL_ROLES,requiresEmployee:true,entitlementKey:'time_tracking',runtimeFlag:null},
  'workforce.timecards.review':{roles:LEADERS,requiresEmployee:false,entitlementKey:'time_tracking',runtimeFlag:null},
- 'workforce.schedule.configure':{roles:ADMINS,requiresEmployee:false,entitlementKey:'time_tracking',runtimeFlag:null}
+ 'workforce.schedule.configure':{roles:LEADERS,requiresEmployee:false,entitlementKey:'time_tracking',runtimeFlag:null}
 };
 
 export function evaluateCapability(feature:FeatureSpec,context:VerifiedModuleContext):CapabilityDecision{
