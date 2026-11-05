@@ -2,7 +2,7 @@
 BEGIN;
 DO $qa$
 DECLARE
- org uuid; hr uuid; employee uuid; policy uuid; bucket uuid; shift_am uuid; shift_hourly uuid;
+ org uuid; hr uuid; employee uuid; policy uuid; bucket uuid; shift_am uuid; shift_hourly uuid; shift_interior uuid;
  req_am uuid; req_hourly uuid; n numeric; sid uuid; idem uuid:=gen_random_uuid();
 BEGIN
  SELECT id INTO hr FROM auth.users ORDER BY id LIMIT 1;
@@ -63,16 +63,16 @@ BEGIN
  jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
  shift_hourly,'2026-12-11T12:00:00Z','2026-12-11T14:00:00Z');
  -- Interior 13:00–15:00 is explicitly not eligible until multi-session reconciliation.
+ INSERT INTO public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
+ VALUES(org,employee,'2026-12-12T12:00:00Z','2026-12-12T20:00:00Z',0) RETURNING id INTO shift_interior;
  BEGIN
   PERFORM public.leave_submit_partial_request(org,employee,policy,hr,
-   '2026-12-11','HOURLY',2,0.25,'QA unsupported interior leave',null,null,null,
+   '2026-12-12','HOURLY',2,0.25,'QA unsupported interior leave',null,null,null,
    jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
-   shift_hourly,'2026-12-11T13:00:00Z','2026-12-11T15:00:00Z');
+   shift_interior,'2026-12-12T13:00:00Z','2026-12-12T15:00:00Z');
   RAISE EXCEPTION 'INTERIOR_HOURLY_ALLOWED';
  EXCEPTION WHEN check_violation THEN
-  -- An overlapping pending request is also forbidden by the transaction.
-  IF sqlerrm NOT LIKE '%LEAVE_OVERLAP%' AND
-     sqlerrm NOT LIKE '%LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED%' THEN RAISE;END IF;
+  IF sqlerrm NOT LIKE '%LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED%' THEN RAISE;END IF;
  END;
  PERFORM public.leave_advance_approval(org,req_hourly,hr,'APPROVE',null,gen_random_uuid());
  IF (SELECT covered_units FROM public.leave_request_intervals WHERE request_id=req_hourly)<>0.25
