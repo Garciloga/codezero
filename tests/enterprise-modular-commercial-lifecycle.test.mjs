@@ -113,3 +113,34 @@ test('commercial route uses read-only double-charge audit and no direct legacy c
  assert.match(audit,/LEGACY_BILLING_AUDIT_UNAVAILABLE/);
  assert.doesNotMatch(audit,/\.update\(|\.upsert\(|\.insert\(|subscriptions\.create/);
 });
+
+test('only a verified customer manager may schedule TEST cancellation at period end',()=>{
+ const service=read('lib/enterprise-test-cancellation-server.ts');
+ const route=read('app/api/enterprise-modular/test-cancellation/route.ts');
+ assert.match(service,/enterpriseStripeTestCheckoutEnabled\(env\)/);
+ assert.match(service,/GARCILOGA_ENTERPRISE_TEST_CANCELLATIONS==='1'/);
+ assert.match(service,/requireCustomerQuoteManager\(args\.organizationId\)/);
+ assert.match(service,/readEnterpriseTestIntent\(args\.requestKey\)/);
+ assert.match(service,/sub\.metadata\?\.organization_id!==args\.organizationId/);
+ assert.match(service,/sub\.status!=='active'/);
+ assert.match(service,/cancel_at_period_end:true/);
+ assert.match(service,/idempotencyKey/);
+ assert.match(route,/trustedWorkspaceMutation\(req\)/);
+ assert.match(route,/I_CONFIRM_TEST_CANCELLATION_AT_PERIOD_END/);
+ assert.match(route,/consumeRateLimit\(/);
+ assert.match(route,/email_confirmed_at/);
+ assert.doesNotMatch(service,/STRIPE_SECRET_KEY\b|sk_live_|subscriptions\.cancel\(|refunds\.create|organization_module_entitlements|commercial_apply_stripe_item/);
+});
+test('QA ledger accepts repeated failed payments, renewal and cancellation observations without access writes',()=>{
+ const sql=read('docs/commercial/sql/ENTERPRISE_TEST_LIFECYCLE_QA_ONLY_20261105.sql');
+ const webhook=read('lib/enterprise-test-webhook-server.ts');
+ assert.match(sql,/cancellation_scheduled_test/);
+ assert.match(sql,/renewal_paid_test/);
+ assert.match(sql,/invoice\.payment_failed/);
+ assert.match(sql,/evidence_kind IN \('paid_test','renewal_paid_test'\)/);
+ assert.match(webhook,/classifyEnterpriseTestLifecycle\(/);
+ assert.match(webhook,/verifyAnnualTestInvoice\(/);
+ assert.match(webhook,/TEST_EVENT_SUBSCRIPTION_EVENT_STALE|TEST_SUBSCRIPTION_EVENT_STALE/);
+ assert.match(webhook,/grantsEntitlements:false/);
+ assert.doesNotMatch(webhook,/commercial_apply_stripe_item|organization_module_entitlements|set_company_contract/);
+});
