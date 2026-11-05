@@ -1,6 +1,7 @@
 import {ttActor,isUuid,json} from "../../../../../lib/time-tracking/server";
 import {loadApprovedPartialLeaveIntervals} from "../../../../../lib/time-tracking/leave-coverage-server";
 import {reconcileScheduledShift} from "../../../../../lib/time-tracking/leave-reconciliation";
+import {canAccessEmployeeAttendance} from "../../../../../lib/time-tracking/employee-attendance-access";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /**
@@ -20,16 +21,7 @@ export async function GET(req:Request){
   .eq("organization_id",a.org).eq("id",shiftId).maybeSingle();
  if(shiftErr)return json({error:"LEAVE_SHIFT_UNAVAILABLE"},503);
  if(!shift)return json({error:"NOT_FOUND"},404);
- if(shift.employee_id!==a.employeeId&&!a.isAdmin){
-  if(!a.isManager)return json({error:"NOT_FOUND"},404);
-  const {data:target,error:empErr}=await a.admin.from("tt_employees")
-   .select("user_id").eq("organization_id",a.org).eq("id",shift.employee_id).maybeSingle();
-  if(empErr||!target?.user_id)return json({error:"NOT_FOUND"},404);
-  const {data:membership,error:memberErr}=await a.admin.from("organization_memberships")
-   .select("user_id").eq("organization_id",a.org).eq("user_id",target.user_id)
-   .eq("reports_to",a.userId).eq("active",true).maybeSingle();
-  if(memberErr||!membership)return json({error:"NOT_FOUND"},404);
- }
+ if(!(await canAccessEmployeeAttendance(a,shift.employee_id)))return json({error:"NOT_FOUND"},404);
  const {data:sessions,error:sessionsErr}=await a.admin.from("tt_work_sessions")
   .select("id,clock_in_utc,clock_out_utc,state").eq("organization_id",a.org)
   .eq("employee_id",shift.employee_id).eq("scheduled_shift_id",shift.id)
