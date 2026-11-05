@@ -108,3 +108,15 @@ test('owner UI never grants automatically, reuses operation id, and requires che
  assert.match(page,/EnterpriseQaActivationControls/);
  assert.doesNotMatch(ui,/useEffect\(/);
 });
+
+test('a signed QA module certification is append-only and never silently remapped',()=>{
+ const guard=read('docs/commercial/sql/ENTERPRISE_MODULAR_QA_CERTIFICATION_GUARD_20261105.sql');
+ assert.match(guard,/QA_CERTIFICATION_DELETE_FORBIDDEN/);
+ assert.match(guard,/QA_CERTIFICATION_ALREADY_FINAL/);
+ assert.match(guard,/QA_CERTIFICATION_ONLY_APPROVAL_ALLOWED/);
+ assert.match(guard,/NEW\.catalog_key IS DISTINCT FROM OLD\.catalog_key/);
+ assert.match(guard,/NEW\.entitlement_keys IS DISTINCT FROM OLD\.entitlement_keys/);
+ assert.match(guard,/BEFORE UPDATE OR DELETE/);
+ assert.match(smoke,/certified module mapping cannot be deleted/);
+ assert.match(smoke,/certified module mapping cannot be rewritten/);
+});
