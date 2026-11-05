@@ -1,6 +1,7 @@
 import "server-only";
 import type {createAdminSupabase} from "../admin";
 import type { ApprovedPartialLeaveInterval } from "./leave-attendance-window";
+import { isApprovedFullDayLeaveOnDate } from "./leave-day-coverage";
 export { attendanceWindowForPartialLeave } from "./leave-attendance-window";
 export type { ApprovedPartialLeaveInterval } from "./leave-attendance-window";
 
@@ -26,4 +27,19 @@ export async function loadApprovedPartialLeaveIntervals(
  return intervals.filter(i=>approved.has(i.request_id)).map(i=>({
    startUtc:i.start_utc,endUtc:i.end_utc
  }));
+}
+
+/**
+ * Read only. Approved full-day leave has no partial interval row, so it must
+ * be checked separately to avoid a false late/no-show alert.
+ */
+export async function loadApprovedFullDayLeaveOnDate(
+  admin:Admin, org:string, employeeId:string, localDate:string
+):Promise<boolean>{
+  const {data,error}=await admin.from("leave_requests")
+    .select("start_day_portion,end_day_portion,requested_hours_per_day,excluded_dates_breakdown")
+    .eq("tenant_id",org).eq("employee_id",employeeId).eq("status","APPROVED")
+    .lte("start_date",localDate).gte("end_date",localDate).limit(201);
+  if(error || (data??[]).length>200)throw new Error("LEAVE_FULL_DAY_COVERAGE_UNAVAILABLE");
+  return isApprovedFullDayLeaveOnDate(data??[],localDate);
 }
