@@ -1,8 +1,10 @@
-# Nara Copilot — cola de publicación segura (fases 1 a 6)
-**Estado (5 nov 2026):** nueve migraciones aplicadas y verificadas únicamente en QA; sin migración ni activación en producción. No existe worker de envío ni integración de publicación con Buffer o Metricool. El PR #591 continúa en borrador. Véase `docs/nara/QA-PUBLISHING-QUEUE-20261105.md`.
+# Nara Copilot — cola de publicación segura (histórico y estado actualizado)
+**Actualización 5 nov 2026:** el desarrollo avanzó hasta **20 migraciones aplicadas únicamente en QA**; ninguna en producción. El PR #591 continúa en borrador. Ya hay adaptador Buffer de envío controlado, confirmación de estado `sent`, imágenes bilingües de Garciloga, exportación de video local y planificación semanal de propuestas (el último frente está compilándose). **Los publicadores del backend están deshabilitados.** Véanse `docs/nara/BUFFER_SINGLE_ATTEMPT_PUBLISHING_20261105.md` y `docs/nara/ORGANIC_CREATIVE_WEEKLY_PLANNING_20261105.md`.
 
-## Regla inviolable
-Nara solo crea y modifica borradores. Un **propietario humano autenticado** revisa y aprueba cada revisión final con destino y horario visibles. Cualquier edición de texto, idioma, proveedor, cuenta o fecha incrementa la revisión y revoca la autorización anterior. Ninguna aprobación equivale a publicación.
+## Regla vigente: autonomía delegada, no aprobación por pieza
+El propietario puede activar **una política permanente y revocable** para que Nara genere contenido y programe trabajos internos **sin solicitar aprobación individual**. La revisión humana por pieza sigue disponible como alternativa opcional, no como requisito para el modo autónomo. La creación interna jamás equivale a publicación externa. El publicador nuevo solo podrá funcionar con un traspaso verificado que garantice que ChatGPT ya no está publicando, con inventarios externos conciliados y sin gastos.
+
+**Nota histórica:** los apartados siguientes describen también las primeras fases de implementación, cuando la aprobación por pieza era obligatoria. Para el funcionamiento vigente prevalecen la política autónoma, el control de ejecutor único y la evidencia de traspaso del PR #591.
 
 ## Componentes creados
 - `lib/nara/publishing-queue.ts`: lógica de estados, duplicados, reintentos condicionados y conciliación.
