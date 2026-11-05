@@ -63,3 +63,29 @@ npm run build
 QA: interacción cámara y QR con paneles alternados; permiso denegado y retorno; audio grabándose y cierre de panel; notas, soporte y avisos en detalles; light/dark; 320/360/390/412 px; pantalla de teclado, contraste, VoiceOver/TalkBack, Android WebView vs web. Verificar que el feature switch móvil oculta enlace y redirige si está pausado. No reclamar pruebas físicas completadas por el solo hecho de obtener build READY.
 
 **Salida esperada M0:** UI de inicio móvil más deliberada y caja Pocket menos saturada, sin cambios de permisos/datos/cobros. La plataforma de PC permanece intacta; producción requerirá fusión y despliegue explícitos.
+
+
+## Corrección de dirección: app operativa, no solo una caja de microherramientas
+
+Tras la revisión del 5 de noviembre, se modifica el principio de M0. **Garciloga Móvil debe incluir funciones operativas esenciales en primera línea**; «Pulso» es solamente un menú complementario de acciones de cámara/voz/QR.
+
+### Primera implementación técnica en PR #583 (revisada)
+- `/mobile` muestra «Mi espacio de trabajo» antes de Pocket: **Clock In y Time Tracking**, **Time Off** y **Documentos laborales** como áreas principales.
+- Clock In reutiliza el componente **`InicioTimeClock`** que ya existe en `/inicio`, incluidos sus flujos de jornada autorizados por RPC `has_module_access('time_tracking')` y `tt_my_context`, así como el reloj Free cuando existe su membresía. No se diseñó otro controlador de marcas ni endpoint de pagos.
+- «Mi historial» abre `/asistencia?empresa=...` **solo** si `has_module_access('time_tracking')` devuelve `true` para la organización seleccionada.
+- **Time Off y Documentos laborales son módulos funcionales pendientes** en el inventario de capacidades: aparecen claramente como principales pero con estado «En desarrollo» y sin formularios falsos ni enlaces a rutas inexistentes. Para hacerlos operativos se necesitan modelo de datos, RLS, contratos/entitlements y QA específicos.
+- Academia/prácticas, Pasaporte y Notificaciones continúan con accesos principales a rutas existentes.
+- La barra inferior de la vista personal añade **«Mi día»** cuando `GARCILOGA_MOBILE_PAUSED` no está activado; se mantienen Inicio, Formación y una cuarta opción (Prisma o comunidad), mientras que Mi ruta queda accesible desde Pasaporte y navegación secundaria. Team/company/platform conservan navegación de roles y controles originales.
+- «Pulso · Acciones rápidas» se muestra más abajo como sección desplegable, no compite con jornada y expedientes.
+- La app nativa Android WebView solo consume cambios web **después** de fusionar y desplegar. No se afirma un APK actualizado.
+
+### Contrato de producto
+El móvil no se limita a cuatro herramientas. Mantendrá, según rol, **Clock In, Time Tracking, Time Off, Documentos, Academia, Prisma, competencias, notificaciones, solicitudes y acciones rápidas**. Para operaciones complejas (configurar políticas, informes masivos, administración financiera, árboles corporativos, planes y permisos) escritorio ofrece la experiencia principal. **Nunca bloqueamos un derecho contratado basándonos solo en ancho de pantalla o tipo de dispositivo.**
+
+Para la fase siguiente:
+1. Desarrollar Time Off completo: políticas de ausencia y saldo por empresa/jurisdicción, solicitudes, aprobación por autoridad, calendario, auditoría e idempotencia.
+2. Desarrollar Documentos laborales: expediente privado multiempresa, asignación por empleado, tipos y vencimientos, acceso RLS, subida segura y acuses sin fingir firma legal.
+3. Enlazar ambas rutas reales en Móvil y PC únicamente cuando estén autorizadas y operativas, y cuando el catálogo comercial tenga contrato reconocido.
+4. Certificar pantallas de empleado, Team Leader y administrador en Android y escritorio, con casos sin permiso, sin empleado y multiempresa.
+
+**No afirmar que Time Off o Documentos son funcionales por ver sus tarjetas en la nueva pantalla.**
