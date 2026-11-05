@@ -39,3 +39,24 @@
 .decisionFrame{display:grid;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
 .decisionFrame>*{min-width:0;max-width:100%}
 @media(max-width:620px){.realDecision{padding:12px}.realDecision .actionRow a{flex:1 1 100%}.decisionFrame{overflow:auto}}
+
+
+/* Visual 2.2 — Suite 360° wide desktop and mobile rhythm; no decision chart changes. */
+.shell{width:100%;max-width:none;margin-inline:0;min-width:0}
+.hero,.intro,.panel{
+  border-color:color-mix(in srgb,var(--text) 15%,var(--suite-bg));
+  box-shadow:0 2px 3px -2px color-mix(in srgb,var(--text) 11%,transparent),
+    0 16px 36px -28px color-mix(in srgb,var(--text) 26%,transparent)
+}
+.panel{border-radius:20px}
+.panel :is(h2,h3){letter-spacing:-.021em;line-height:1.25}
+.tableScroller{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media(max-width:720px){
+ .shell{gap:15px}
+ .hero,.intro{padding:clamp(16px,4vw,24px);border-radius:18px}
+ .panel{border-radius:17px}
+ .shell :is(a,button){min-height:44px}
+ .tableScroller{-webkit-overflow-scrolling:touch}
+}
+@media(prefers-reduced-motion:reduce){.shell :is(a,button){transition:none}}
+@media(forced-colors:active){.hero,.intro,.panel{box-shadow:none;border-color:CanvasText}}
