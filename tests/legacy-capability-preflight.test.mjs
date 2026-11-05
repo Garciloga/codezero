@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {featureById} from '../lib/feature-catalog.ts';
+import {FEATURE_CATALOG,featureById} from '../lib/feature-catalog.ts';
 import {CAPABILITY_CHECK_LABELS} from '../lib/capability-decision.ts';
 import {
  LEGACY_CAPABILITY_RULES,evaluateLegacyPrerequisites,legacyCapabilityHref
@@ -17,6 +17,26 @@ const base={authenticatedActive:true,organizationMember:true,organizationRole:'o
  personalPrismaAccess:true,emailConfirmed:true,organizationMemberKind:'employee',
  performanceLicensed:true,talentPipelineAuthorized:true,talentIntelligenceAuthorized:true,flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
+
+test('catalog schema never confuses dependencies with paid entitlements',()=>{
+ assert.equal(FEATURE_CATALOG.length,45);
+ const ids=new Set(FEATURE_CATALOG.map(f=>f.id));
+ assert.equal(ids.size,FEATURE_CATALOG.length);
+ for(const feature of FEATURE_CATALOG){
+  assert.ok(feature.entitlementKey===null||typeof feature.entitlementKey==='string',
+   'entitlementKey must be string or null: '+feature.id);
+  assert.ok(Array.isArray(feature.dependencies),'dependencies must be a list: '+feature.id);
+  assert.ok(feature.dependencies.every(id=>typeof id==='string'&&ids.has(id)&&id!==feature.id),
+   'dependencies must reference other existing capabilities: '+feature.id);
+ }
+ for(const id of ['academy.assignments.manage','academy.campaigns.manage',
+  'prisma.decisions.explore','prisma.evidence.review',
+  'skills.projectproof.team','growth.plan90.team']){
+  const feature=featureById(id);
+  assert.equal(feature.entitlementKey,null,'never bill dependencies as a module: '+id);
+  assert.equal(feature.dependencies.length,1,'one proper prerequisite: '+id);
+ }
+});
 
 test('forty implemented route preflights across seven suites',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
