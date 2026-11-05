@@ -3,7 +3,7 @@
 -- CSRF origin, rate limits and the feature flag before calling.
 create or replace function public.nara_queue_owner_list(p_actor uuid, p_limit integer default 50)
 returns table (
-  id uuid, workspace_id text, channel text, account_id text, provider text,
+  id uuid, workspace_id text, channel text, account_id text, account_identity text, provider text,
   revision integer, status text, due_at timestamptz, approved_at timestamptz,
   attempts integer, created_at timestamptz, preview_text text, content_hash text, locale text, media_count integer
 )
@@ -15,7 +15,7 @@ begin
   ) then raise exception 'owner_required'; end if;
   if p_limit < 1 or p_limit > 100 then raise exception 'invalid_limit'; end if;
   return query
-    select j.id,j.workspace_id,j.channel,j.account_id,j.provider,
+    select j.id,j.workspace_id,j.channel,j.account_id,j.account_identity,j.provider,
       j.revision,j.status,j.due_at,j.approved_at,j.attempts,j.created_at,
       j.payload->>'text',j.content_hash,j.payload->>'locale',
       case when jsonb_typeof(j.payload->'media') = 'array' then jsonb_array_length(j.payload->'media') else 0 end
