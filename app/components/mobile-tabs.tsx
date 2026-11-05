@@ -38,11 +38,19 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   };
   const t=names[locale as keyof typeof names]??names.es;
   const is=(href:string)=>pathname===href.split('?')[0]||pathname.startsWith(href.split('?')[0]+'/');
-  const personal=[
+  // Four primary personal tabs (plus the existing Nara/support slot).
+  // Desktop/team/company/platform navigation remains unchanged.
+  const personal=mobileCenterEnabled?[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
-    ...(mobileCenterEnabled?[{href:"/mobile",label:t.day,icon:"clock",selected:is("/mobile")}]:[]),
+    {href:"/mobile",label:t.day,icon:"clock",selected:pathname==="/mobile"},
+    prismaActive
+      ? {href:"/mobile/decisiones",label:({es:"Decisiones",en:"Decisions",pt:"Decisões",fr:"Décisions"}[locale]??"Decisiones"),icon:"decision",selected:is("/mobile/decisiones")}
+      : {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)},
+    {href:"/mobile/progreso",label:t.progress,icon:"analytics",selected:is("/mobile/progreso")},
+  ]:[
+    {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},
-    ...(!mobileCenterEnabled?[{href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)}]:[]),
+    {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
     prismaActive?{href:"/detroid",label:"Prisma",icon:"prisma",selected:is("/detroid")}:{href:"/community",label:labels[3],icon:"people",selected:is("/community")},
   ];
   const links=[...(workspace==='platform'&&platformTabAllowed?[
