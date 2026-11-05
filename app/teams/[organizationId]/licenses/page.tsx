@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsCompany} from '../../../../lib/operations-server';
 import {companyCapacity} from '../../../../lib/company-server';
+import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {ORGANIZATION_ROLES,type OrganizationRole} from '../../../../lib/organization-metrics';
 import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/seat-lifecycle';
 import LocalizedContent from '../../../components/localization/server';
@@ -11,6 +12,7 @@ const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',
 export default async function LicensesPage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string}>}){
  const {organizationId:org}=await params,session=await operationsCompany(org);if(!session)notFound();
  const {result}=await searchParams,admin=createAdminSupabase();
+ const internal=await isPlatformInternalOrganization(org);
  const [members,invites,events,teams,capacity]=await Promise.all([
   admin.from('organization_memberships').select('user_id,display_name,role,job_title').eq('organization_id',org).eq('active',true).order('display_name'),
   admin.from('organization_invitations').select('id,email,role,invited_name,expires_at').eq('organization_id',org).is('accepted_at',null).is('revoked_at',null).gt('expires_at',new Date().toISOString()).order('expires_at'),
@@ -26,12 +28,12 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   <p><Link href={`/teams/${org}`}>Volver a mi compañía</Link> · <Link href={`/teams/${org}/import`}>Alta masiva por Excel</Link> · <Link href={`/teams/${org}/evaluation`}>Informes de evaluación</Link></p>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
   <section className="grid grid4">
-   <div className="card"><span className="muted">Asientos contratados</span><div className="stat">{capacity.contract?.seat_limit??0}</div></div>
+   <div className="card"><span className="muted">{internal?'Licencias internas':'Asientos contratados'}</span><div className="stat">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
    <div className="card"><span className="muted">En uso (miembros + invitaciones)</span><div className="stat">{capacity.used}</div><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div></div>
-   <div className="card"><span className="muted">Disponibles</span><div className="stat">{s.available}</div></div>
-   <div className="card"><span className="muted">Vigencia</span><div className="stat">{s.daysLeft==null?'—':s.valid?s.daysLeft+' días':'Vencido'}</div></div>
+   <div className="card"><span className="muted">Disponibles</span><div className="stat">{internal?'Sin límite':s.available}</div></div>
+   <div className="card"><span className="muted">Vigencia</span><div className="stat">{internal?'Interna, sin cobro':s.daysLeft==null?'—':s.valid?s.daysLeft+' días':'Vencido'}</div></div>
   </section>
-  {s.overLimit&&<p role="alert">Hay más asientos ocupados que contratados. Da de baja o libera invitaciones, o amplía el contrato.</p>}
+  {!internal&&s.overLimit&&<p role="alert">Hay más asientos ocupados que contratados. Da de baja o libera invitaciones, o amplía el contrato.</p>}
   <section className="card"><h2>Qué pasa al dar de baja</h2><ul>{OFFBOARDING_STEPS.map(x=><li key={x}>{x}</li>)}</ul></section>
   <section className="card"><h2>Invitaciones que reservan asiento</h2>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Liberar asiento</button></form></li>)}</ul>:<p className="muted">No hay invitaciones pendientes.</p>}</section>
   {members.data?.filter(m=>m.role!=='owner'&&m.user_id!==session.user.id).map(m=><section className="card" key={m.user_id}>
