@@ -31,6 +31,7 @@ const tests=[
  'enterprise-stripe-test-checkout-guards.test.mjs',
  'enterprise-test-webhook-guards.test.mjs',
  'enterprise-test-webhook-signatures.test.mjs',
+ 'enterprise-test-owner-evidence-guards.test.mjs',
 ];
 const files=tests.map(name=>path.join('tests',name));
 for(const file of files){
