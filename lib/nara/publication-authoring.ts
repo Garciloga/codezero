@@ -29,7 +29,9 @@ function isTarget(raw: unknown): raw is Target {
   return (t.provider === "buffer" || t.provider === "metricool") &&
     ["linkedin", "facebook", "instagram", "tiktok"].includes(String(t.channel)) &&
     typeof t.accountId === "string" && /^[a-zA-Z0-9:_-]{3,120}$/.test(t.accountId) &&
-    typeof t.accountIdentity === "string" && /^[a-z0-9:_-]{3,120}$/.test(t.accountIdentity) &&
+    typeof t.accountIdentity === "string" &&
+    /^[a-z0-9:_-]{3,120}$/.test(t.accountIdentity) &&
+    t.accountIdentity.startsWith(String(t.channel) + ":") &&
     typeof t.label === "string" && t.label.trim().length > 0 && t.label.length <= 100;
 }
 export function configuredTargets(raw: string | undefined): Target[] {
@@ -37,13 +39,17 @@ export function configuredTargets(raw: string | undefined): Target[] {
   try {
     const values: unknown = JSON.parse(raw);
     if (!Array.isArray(values) || values.length > 20 || !values.every(isTarget)) return [];
-    const known = new Set<string>();
-    return values.filter((target) => {
-      const key = JSON.stringify([target.provider, target.channel, target.accountId]);
-      if (known.has(key)) return false;
-      known.add(key);
-      return true;
-    });
+    const providerIds = new Set<string>();
+    const canonicalIds = new Set<string>();
+    for (const target of values) {
+      const providerKey = JSON.stringify([target.provider, target.channel, target.accountId]);
+      const canonicalKey = JSON.stringify([target.provider, target.channel, target.accountIdentity]);
+      // Conflicting or duplicated mappings make the ENTIRE configuration invalid.
+      if (providerIds.has(providerKey) || canonicalIds.has(canonicalKey)) return [];
+      providerIds.add(providerKey);
+      canonicalIds.add(canonicalKey);
+    }
+    return values;
   } catch { return []; }
 }
 export function buildDraft(
