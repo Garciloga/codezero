@@ -161,7 +161,7 @@ export async function reviewOwnerDetail(quoteId:string):Promise<ReviewDetail|nul
  */
 export async function reviewOwnerDecisionReplay(args:{
  quoteId:string;organizationId:string;requestKey:string;
- expectedRevision:number;decision:'approve'|'reject';
+ expectedRevision:number;decision:'approve'|'reject';reason?:string;
 }):Promise<{state:'owner_approved'|'rejected';revision:number}|null>{
  const ownerId=await requireVerifiedPlatformOwner();
  if(!enterpriseQuoteReviewEnabled())return null;
@@ -171,13 +171,14 @@ export async function reviewOwnerDecisionReplay(args:{
  const expectedState=args.decision==='approve'?'owner_approved':'rejected';
  const admin=createAdminSupabase();
  const {data,error}=await admin.from('enterprise_modular_quote_revisions')
-  .select('revision,state,event_kind,actor_id')
+  .select('revision,state,event_kind,actor_id,decision_reason')
   .eq('quote_id',args.quoteId).eq('organization_id',args.organizationId)
   .eq('request_key',args.requestKey).eq('revision',args.expectedRevision+1).maybeSingle();
  if(error)throw Error('DECISION_REPLAY_UNAVAILABLE');
  if(!data)return null;
  if(data.actor_id!==ownerId||data.event_kind!==args.decision||
-    data.state!==expectedState||data.revision!==args.expectedRevision+1)
+    data.state!==expectedState||data.revision!==args.expectedRevision+1||
+    (args.decision==='reject'&&data.decision_reason!==args.reason?.trim()))
    throw Error('DECISION_REPLAY_CONFLICT');
  return {state:expectedState,revision:data.revision};
 }
