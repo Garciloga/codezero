@@ -40,7 +40,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
         <h1>Asistencia del equipo</h1>
         <p className={s.lead}>Quién está en turno, anomalías por resolver, correcciones pendientes y cierre de nómina.</p>
-        <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link></p>
+        <p style={{ marginTop: 12 }}><Link className={s.btnGhost} href={`/asistencia?empresa=${org}`}>Mi asistencia</Link> <Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}`}>{ctx.isAdmin ? "Configuración" : "Turnos"}</Link> <Link className={s.btnGhost} href={"/asistencia/ausencias?empresa=" + org}>Vacaciones y ausencias</Link></p>
       </section>
 
       <div className={s.grid2}>
