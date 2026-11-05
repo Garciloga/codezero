@@ -61,3 +61,7 @@ El archivo tests/leave-payroll-packets-contract.test.mjs contiene pruebas estát
 - Mapeo de empleados y conceptos según proveedor real de nómina y jurisdicción.
 - Firma/autoridad legal del pago, protección contra exportaciones duplicadas por proveedor, reversos contables y cierre fiscal de periodo.
 - No se enviarán ni calcularán pagos desde este módulo sin una integración separada y validada. E2E no es un bloqueo automático, pero la integridad, compilación y permisos sí deben verificarse antes de desplegar.
+
+## Inspección obligatoria en la interfaz administrativa
+
+El revisor abre el detalle del paquete mediante GET /api/v1/leave/payroll/packets/:id?organizationId=uuid, con autenticación de administrador de la empresa y comprobación del tenant. Recibe el manifiesto original inmutable y su SHA-256. La interfaz muestra por comprobante el empleado, turno, reconciliación, huella de origen y minutos de turno, presencia y ausencia; sólo después de mostrar los detalles habilita los controles de segunda revisión. El backend vuelve a verificar autorización, huella y vigencia al registrar la decisión. Esta inspección **no equivale a una firma electrónica ni a una autorización de pago**.
