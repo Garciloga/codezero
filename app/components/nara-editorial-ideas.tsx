@@ -23,7 +23,7 @@ type Plan = {
   metricsAvailable:boolean;
   autonomousDispatchAllowed:false;
   configuredTargets:number;
-  activePublisher:"chatgpt";
+  activePublisher:"chatgpt"|"backend";
   bufferPerformanceStatus:"disabled"|"not_configured"|"available"|"partial"|"unavailable";
   liveBufferPostCount:number;
   liveBufferSignals:number;
@@ -71,6 +71,11 @@ export default function NaraEditorialIdeas() {
           ?"Hay muestras verificadas utilizadas en la selección de temas."
           :"Todavía no hay métricas verificadas suficientes; se utiliza rotación de temas."}
         {" "}Ideas: {plan.ideas.length}. Ninguna propuesta se ha enviado o programado desde este panel.
+      </p>
+      <p className="muted">
+        Ejecutor autorizado de publicaciones: {plan.activePublisher==="chatgpt"
+          ?"autopiloto de ChatGPT":"backend de Garciloga"}.
+        La creación de ideas no envía contenido automáticamente.
       </p>
       <p className="muted">
         Métricas de Buffer: {plan.bufferPerformanceStatus==="disabled"
