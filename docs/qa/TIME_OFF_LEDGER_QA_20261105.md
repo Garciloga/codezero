@@ -265,3 +265,43 @@ Documento de contrato: **docs/workforce/LEAVE_PAYROLL_HANDOFF_V1.md**.
 ### Inspección documental, API e interfaz
 
 Se añadió GET /api/v1/leave/payroll/packets/[id] con filtro de tenant y autorización admin, y la vista de comprobantes de cada paquete en app/asistencia/ausencias/payroll-packets.tsx. La interfaz exige que se abra el manifiesto antes de mostrar las acciones de segunda revisión. El procedimiento SQL continúa siendo la autoridad final sobre permisos y datos fuente. Se añadió prueba de contrato estática en tests/leave-payroll-packets-contract.test.mjs, **sin ejecución Node o navegador confirmada**. No cambia la cifra de 35 migraciones SQL aprobadas en QA.
+
+## QA de mapeo de conceptos legales hacia nómina (2026-11-05)
+
+**Migraciones 935–938:** aplicadas a Supabase `garciloga-qa`. **Total del módulo: 39**. Sin cambios SQL a producción.
+
+### Verificaciones SQL reales (BEGIN/ROLLBACK)
+
+| Caso | Resultado |
+|---|---|
+| Registrar concepto documental UNPAID_LEAVE / EU_STD y reutilizarlo sin duplicación | PASS |
+| Rechazar intento de clasificar licencia sin sueldo como VACATION_STATUTORY / MX_LFT | PASS |
+| No aceptar revisión de mapeo mientras existan comprobantes sin clasificar | PASS |
+| Asignación idempotente: mismo identificador no duplica concepto ni movimiento | PASS |
+| Intentar asignación adicional al mismo comprobante: denegado | PASS |
+| Persona que preparó el paquete intenta aprobar su propio mapeo: denegado | PASS |
+| Supervisor ajeno intenta revisar clasificación: denegado | PASS |
+| Consulta de catálogo utilizando otro tenant sin membresía: denegada | PASS |
+| Otra persona administradora puede reconocer el mapeo sin autorizar nómina | PASS |
+| Clasificación y revisión son inmutables; actualizar concepto después de cerrar no es posible | PASS |
+| Devolución de un mapeo, nueva emisión del paquete y nueva revisión: historial conservado | PASS |
+| Ningún asiento de pago ni exportación tt_payroll_exports generado | PASS |
+
+Scripts reproducibles: `supabase/tests/leave_payroll_concept_mapping.sql` y `supabase/tests/leave_payroll_concept_rework.sql`.
+
+### Regresiones de toda la cadena, repetidas después de integrar el mapeo
+- `leave_payroll_evidence_packets.sql`: **PASS**.
+- `leave_payroll_concept_mapping.sql`: **PASS**.
+- `leave_payroll_concept_rework.sql`: **PASS**.
+- `leave_hr_review_payroll_handoff.sql`: **PASS**.
+- `leave_interior_split_shift.sql`: **PASS**.
+
+### Alcance y limitaciones
+- Catálogo append-only por empresa: `code`, `label`, `category` (`leave_category`) y `jurisdiction`.
+- Asignaciones trazables por comprobante y paquete. La base de datos comprueba el origen aprobado por turno, la jurisdicción, el periodo y la vigencia de la fuente.
+- Revisión independiente con motivo registrado; autoaprobación bloqueada y nuevos mapeos no permitidos después de revisar.
+- Cuando el mapeo se devuelve, el paquete original sigue inmutable y puede prepararse un nuevo paquete con los mismos comprobantes.
+- API y frontend añadidos para registrar conceptos, seleccionar únicamente compatibles y pedir segunda revisión.
+- El mapeo clasifica evidencia, **NO calcula conceptos salariales, percepciones, deducciones, horas pagables, impuestos, aportaciones ni moneda**.
+- Todavía no hay compilación Next.js ni tests Node ejecutados satisfactoriamente ni sesiones autenticadas de navegador; `tests/leave-payroll-concept-mapping-contract.test.mjs` está escrito, pendiente de ejecución.
+- RLS de las tablas nuevas, sin policies para browser, es intencional: sólo se accede mediante RPC validadas en backend. Un índice nuevo cubre la FK de draft reportada por asesor.
