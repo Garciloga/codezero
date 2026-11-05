@@ -41,7 +41,7 @@ export default async function ProfilePage({ searchParams }: PageProps) {
   const hasOrganization = Boolean(account?.organization);
   const companyAdminChoices=(account?.organizations??[]).filter(org=>["owner","admin"].includes(org.role));
   const mobileProfiles=await Promise.all(companyAdminChoices.map(async org=>({
-    id:org.organization_id,name:org.name,mode:await readCompanyMobileExperience(supabase,org.organization_id)
+    id:org.organization_id,name:org.name??'Empresa',mode:await readCompanyMobileExperience(supabase,org.organization_id)
   })));
   return (
     <LocalizedContent><main className="wrap profile-page">
