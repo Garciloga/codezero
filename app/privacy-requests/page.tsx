@@ -6,7 +6,8 @@ import {createServerSupabase} from "../../lib/supabase-server";
 
 // Privacy requests use the existing authenticated, rate-limited ticket pipeline.
 // No deletion or data export is performed by submitting this form.
-export default async function PrivacyRequestsPage() {
+export default async function PrivacyRequestsPage({searchParams}: {searchParams: Promise<{error?: string}>}) {
+  const {error} = await searchParams;
   const supabase = await createServerSupabase();
   const {data:{user}} = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -16,6 +17,10 @@ export default async function PrivacyRequestsPage() {
       <p className="muted">Solicita acceso, rectificación, cancelación u oposición al tratamiento de tus datos personales.</p></div>
       <Link className="btn secondary" href="/profile">Volver a mi cuenta</Link>
     </div>
+    {error === "attachments" && <p role="alert" className="card notice-error">
+      Por tu seguridad no admitimos archivos ni fotografías en las solicitudes de privacidad.
+      Envía únicamente una descripción breve y sin datos sensibles.
+    </p>}
     <section className="card" style={{maxWidth:760}}>
       <h2>Crear una solicitud</h2>
       <p>La solicitud se registrará como un caso privado de soporte asociado a tu cuenta.
