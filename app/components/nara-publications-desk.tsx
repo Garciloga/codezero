@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import NaraPublicationEditor from "./nara-publication-editor";
+import NaraAutonomySettings, { type AutonomyPolicyView } from "./nara-autonomy-settings";
 import type { Target } from "../../lib/nara/publication-authoring";
 
 type Job = {
@@ -14,7 +15,7 @@ type Receipt = {
   provider_post_id: string; network_url: string | null;
   provider_confirmed_at: string; retrieved_at: string;
 };
-type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean };
+type QueueResponse = { jobs?: Job[]; receipts?: Receipt[]; targets?: Target[]; error?: string; publishingEnabled?: boolean; autonomy?: AutonomyPolicyView; autonomousSchedulingAvailable?: boolean };
 function verifiedNetworkLink(raw: string | null): string | null {
   if (!raw) return null;
   try {
@@ -30,14 +31,14 @@ const labels: Record<string,string> = {
   scheduled:"En cola interna (sin enviar)",dispatching:"En proceso",reconcile:"Conciliación",
   published:"Publicada",retry_wait:"Reintento pendiente",failed:"Fallida",cancelled:"Cancelada"
 };
-function availableActions(job: Job): Array<{action:string;label:string}> {
+function availableActions(job: Job, autonomous: boolean): Array<{action:string;label:string}> {
   const actions: Array<{action:string;label:string}> = [];
-  if (job.status === "draft") actions.push({action:"submit",label:"Enviar a revisión"});
-  if (job.status === "pending_approval") actions.push(
+  if (!autonomous && job.status === "draft") actions.push({action:"submit",label:"Enviar a revisión"});
+  if (!autonomous && job.status === "pending_approval") actions.push(
     {action:"approve",label:"Aprobar esta versión"},
     {action:"reject",label:"Rechazar"}
   );
-  if (job.status === "approved") actions.push({action:"schedule",label:"Colocar en cola interna"});
+  if (!autonomous && job.status === "approved") actions.push({action:"schedule",label:"Colocar en cola interna"});
   if (job.attempts === 0 && ["draft","pending_approval","approved","scheduled"].includes(job.status))
     actions.push({action:"cancel",label:"Cancelar en Nara"});
   return actions;
@@ -46,6 +47,8 @@ export default function NaraPublicationsDesk() {
   const [jobs,setJobs]=useState<Job[]>([]);
   const [receipts,setReceipts]=useState<Receipt[]>([]);
   const [targets,setTargets]=useState<Target[]>([]);
+  const [autonomy,setAutonomy]=useState<AutonomyPolicyView>({enabled:false,max_posts_per_day:2,allowed_channels:["linkedin","facebook","instagram","tiktok"],policy_revision:null,paid_spend_allowed:false});
+  const [autonomyAvailable,setAutonomyAvailable]=useState(false);
   const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState<string|null>(null);
@@ -59,6 +62,8 @@ export default function NaraPublicationsDesk() {
       setJobs(body.jobs??[]);
       setReceipts(body.receipts??[]);
       setTargets(body.targets??[]);
+      if(body.autonomy) setAutonomy(body.autonomy);
+      setAutonomyAvailable(body.autonomousSchedulingAvailable===true);
       setError("");
     }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
     finally{setLoading(false);}
@@ -97,14 +102,16 @@ export default function NaraPublicationsDesk() {
   };
   return <section aria-label="Cola de Nara Copilot">
     <div className="card" style={{marginBottom:16}}>
-      <h2>Cola editorial · aprobación del propietario</h2>
-      <p className="muted">Borradores, aprobaciones y programación. El envío autónomo está desactivado. Ninguna acción de este panel publica directamente.</p>
+      <h2>Cola editorial · Nara Copilot</h2>
+      <p className="muted">Nara puede organizar y programar contenido mediante una política permanente. El envío externo sigue inactivo hasta habilitar y verificar los conectores.</p>
       <button type="button" className="btn secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</button>
     </div>
     {loading&&<p role="status">Cargando publicaciones…</p>}
     {error&&<div className="card" role="alert">{error}</div>}
     {notice&&<div className="card" role="status">{notice}</div>}
     {!loading&&!error&&jobs.length===0&&<div className="card">No hay publicaciones en la cola interna. Las publicaciones ya programadas en Buffer y Metricool permanecen allí y no se importan automáticamente.</div>}
+    {!loading&&!error&&<NaraAutonomySettings policy={autonomy} targets={targets}
+      available={autonomyAvailable} onSaved={load}/>}
     {!loading&&!error&&<NaraPublicationEditor key={editing ? editing.id+":"+editing.revision : "create"}
       targets={targets} initial={editing} onSaved={load} onCancel={()=>setEditing(null)}/>}
     <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:16}}>
@@ -122,7 +129,7 @@ export default function NaraPublicationsDesk() {
           {["draft","pending_approval","approved","scheduled"].includes(job.status) &&
             <button type="button" className="btn secondary" disabled={!!working}
               onClick={()=>setEditing(job)}>Editar borrador</button>}
-          {availableActions(job).map(({action,label})=>
+          {availableActions(job,autonomy.enabled&&autonomyAvailable).map(({action,label})=>
             <button type="button" key={action} className={action==="reject"||action==="cancel"?"btn secondary":"btn"}
               disabled={!!working || (action==="approve"&&(!job.preview_text || job.media_count > 0))}
               onClick={()=>void act(job,action)}>{working===job.id?"Guardando…":label}</button>)}
