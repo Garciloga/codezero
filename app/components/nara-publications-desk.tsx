@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from "react";
 import NaraPublicationEditor from "./nara-publication-editor";
 import NaraBufferMonitor from "./nara-buffer-monitor";
+import NaraEditorialIdeas from "./nara-editorial-ideas";
 import NaraAutonomySettings, { type AutonomyPolicyView } from "./nara-autonomy-settings";
 import type { Target } from "../../lib/nara/publication-authoring";
 
@@ -144,6 +145,7 @@ export default function NaraPublicationsDesk() {
         </div>
       </article>)}
     </div>
+    {!loading&&!error&&<NaraEditorialIdeas/>}
     {!loading&&!error&&<NaraBufferMonitor/>}
     {!loading && !error && <section className="card" aria-label="Comprobantes de publicación" style={{marginTop:16}}>
       <h2>Comprobantes confirmados</h2>
