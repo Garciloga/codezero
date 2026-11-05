@@ -34,7 +34,7 @@ export async function POST(req:Request){
  const destination=prepareMetaUrl(config,value);
  const parsed=new URL(destination);
  if(parsed.protocol!=='https:'||parsed.hostname!=='www.facebook.com'||
-    !/^\\/v[0-9]{1,2}\\.[0-9]\\/dialog\\/oauth$/.test(parsed.pathname))
+    parsed.pathname!=='/'+config.apiVersion+'/dialog/oauth')
    return Response.json({error:'META_AUTH_URL_INVALID'},{status:503,headers});
  const safeUrl=destination.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
  const page=`<!doctype html>
