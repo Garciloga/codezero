@@ -1,5 +1,5 @@
 import {randomUUID} from "node:crypto";
-import {ttActor,readJson,isUuid,json} from "../../../../../../lib/time-tracking/server";
+import {ttActor,readJson,isUuid,json} from "../../../../../lib/time-tracking/server";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 export async function GET(req:Request){
  const a=await ttActor(req,new URL(req.url).searchParams.get("organizationId"),{
