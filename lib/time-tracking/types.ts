@@ -22,7 +22,7 @@ export const EXCEPTION_TYPES = [
   "UNAPPROVED_OVERTIME", "SHORT_MEAL_BREAK", "LONG_BREAK", "MISSING_MEAL_BREAK", "BREAK_OUTSIDE_WINDOW",
   "REST_PERIOD_VIOLATION_BETWEEN_SHIFTS", "BIOMETRIC_MISMATCH", "ATTESTATION_ALERT", "MOCK_LOCATION",
   "CLOCK_TAMPERING", "MAX_DAILY_HOURS_EXCEEDED", "WEEKLY_CAP_EXCEEDED", "AUTO_CLOSED_SHIFT", "INVALID_SEQUENCE",
-  "TARDINESS_ACCUMULATION_ABSENCE",
+  "TARDINESS_ACCUMULATION_ABSENCE", "LEAVE_WORK_OVERLAP", "LEAVE_SPLIT_SHIFT_REVIEW",
 ] as const;
 export type ExceptionType = (typeof EXCEPTION_TYPES)[number];
 export type Severity = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
@@ -185,6 +185,8 @@ export type CalcInput = {
   timezone: string;
   punches: RawPunch[];
   shift: ScheduledShift | null;
+  /** Approved, minute-precise Time Off coverage (read only; never changes pay hours). */
+  approvedLeaveIntervals?: Array<{startUtc:string;endUtc:string}>;
   policy: AttendancePolicy;
   /** Fechas locales YYYY-MM-DD del calendario de festivos aplicable. */
   holidays: string[];

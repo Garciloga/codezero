@@ -10,12 +10,13 @@ import { createServerSupabase } from "../supabase-server";
 import { isTrustedBrowserRequest } from "../security";
 import { consumeRateLimit } from "../rate-limit";
 import { calculateDailyTimecard } from "./engine.ts";
+import {loadApprovedPartialLeaveIntervals} from "./leave-coverage-server";
 import { resolvePolicy, validatePolicy, type PolicyAssignment, type PolicyLevel } from "./policy.ts";
 import { replay } from "./state-machine.ts";
 import { isValidTimeZone, localParts } from "./time.ts";
 import type { AttendancePolicy, CalcResult, Geofence, PolicyPatch, RawPunch, ScheduledShift, SessionState, WeekToDate } from "./types.ts";
 
-export const ENGINE_VERSION = "tt-engine-2026-11-08";
+export const ENGINE_VERSION = "tt-engine-2026-11-05-leave-reconcile";
 type Admin = ReturnType<typeof createAdminSupabase>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
@@ -198,8 +199,11 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
     admin.from("tt_work_sessions").select("clock_out_utc").eq("employee_id", session.employee_id).lt("clock_out_utc", anchor).not("clock_out_utc", "is", null).order("clock_out_utc", { ascending: false }).limit(1),
     admin.from("tt_comp_time_ledger").select("delta_minutes").eq("employee_id", session.employee_id),
   ]);
+  const approvedLeaveIntervals=await loadApprovedPartialLeaveIntervals(
+    admin,org,session.employee_id,session.scheduled_shift_id
+  );
   const result = calculateDailyTimecard({
-    employeeId: session.employee_id, sessionId, timezone: ctx.timezone, punches, shift, policy,
+    employeeId: session.employee_id, sessionId, timezone: ctx.timezone, punches, shift, policy, approvedLeaveIntervals,
     holidays: (holidays ?? []).map(h => h.holiday_date), weekToDate: week,
     overtimePreApprovedMinutes: preApproved, overtimeDestination: ctx.employee.overtime_destination,
     compBankBalanceMinutes: (bank ?? []).reduce((s, r) => s + r.delta_minutes, 0),
