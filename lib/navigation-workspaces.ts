@@ -128,6 +128,11 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Sucesión y movilidad',base+'/succession','hierarchy'),
     item('Reporte mensual',base+'/monthly','analytics')
    ]),
+   group('ASISTENCIA Y TIEMPO',org&&c.timeTracking?[
+    item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org),'clock'),
+    item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org),'clock'),
+    item('Asistencia · Configuración','/asistencia/configuracion?empresa='+encodeURIComponent(org),'settings')
+   ]:[]),
    group('OPERACIÓN',[
     item('Comunicación',base+'/messages','messages'),
     item('Configuración',base+'/settings','settings'),
@@ -164,7 +169,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ...(c.advanced?[item('Planes GrowthPlan',base+'/growth-plan','route')]:[]),
     item('Incorporación 30/60/90',base+'/onboarding','person'),
     ...(c.performance?[item('Evaluación 360°','/desempeno','review')]:[]),
-    ...(c.timeTracking?[item('Asistencia del equipo','/asistencia/equipo','clock')]:[]),
+    ...(c.timeTracking?[item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org),'clock'),item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org),'clock')]:[]),
     ...(c.advanced?[
       item('Reuniones One-on-One',base+'/one-on-ones','messages'),
       item('Proyectos empresariales',base+'/enterprise-projects','approval'),
@@ -217,7 +222,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   group('MI CARRERA',[
    item('Mis competencias','/competencies','competency'),
    ...(org&&c.performance?[item('Mi desempeño y carrera','/desempeno','competency')]:[]),
-   ...(org&&c.timeTracking?[item('Mi asistencia','/asistencia','clock')]:[]),
+   ...(org&&c.timeTracking?[item('Mi asistencia · Clock In','/asistencia?empresa='+encodeURIComponent(org),'clock')]:[]),
    ...(c.roleTraining?[item('Mapa de carrera','/role-training/career-map'+(org?'?organization_id='+encodeURIComponent(org):''),'map')]:[]),
    ...(org&&c.roleTraining?[item('Movilidad profesional','/growth/mobility','map')]:[]),
    item('Mi pasaporte','/pasaporte','passport'),
