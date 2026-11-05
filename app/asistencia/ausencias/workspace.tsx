@@ -9,7 +9,8 @@ type RequestRow={id:string;start_date:string;end_date:string;status:string;net_d
  approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
- projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;excludedDates:Array<{date:string;reason:string}>};
+ projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;
+ partialBlocker?:string|null;employeeTimezone?:string;partialInterval?:{startUtc:string;endUtc:string;minutes:number;netUnits:number}|null;excludedDates:Array<{date:string;reason:string}>};
 const CATEGORIES:Record<string,string>={
  VACATION_STATUTORY:"Vacaciones",PERSONAL_PTO:"Tiempo personal",SICK_LEAVE_COMPANY:"Incapacidad / Empresa",
  SICK_LEAVE_SOCIAL_SECURITY:"Incapacidad / Seguridad social",MATERNITY_PATERNITY:"Maternidad y paternidad",
@@ -47,6 +48,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
  const [end,setEnd]=useState("");
  const [portion,setPortion]=useState("FULL_DAY");
  const [hours,setHours]=useState("2");
+ const [offsetHours,setOffsetHours]=useState("0");
  const [reason,setReason]=useState("");
  const [folio,setFolio]=useState("");
  const [preview,setPreview]=useState<Preview|null>(null);
@@ -71,7 +73,10 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
  const body=()=>{
   const p:Record<string,unknown>={organizationId,policyId,startDate:start,endDate:end,
    startDayPortion:portion,endDayPortion:start===end?portion:"FULL_DAY"};
-  if(portion==="HOURLY")p.requestedHoursPerDay=Number(hours);
+  if(portion==="HOURLY"){
+   p.requestedHoursPerDay=Number(hours);
+   p.startOffsetMinutes=Number(offsetHours)*60;
+  }
   return p;
  };
  async function doPreview(){
@@ -147,8 +152,12 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
        <option value="HALF_DAY_PM">Medio día · tarde</option>
        {allowedHours&&<option value="HOURLY">Por horas</option>}
       </select></label>
-      {portion==="HOURLY"&&<label>Horas<input type="number" step="0.25" min="0.25" max="24" value={hours} onChange={e=>setHours(e.target.value)} /></label>}
+      {portion==="HOURLY"&&<label>Horas de ausencia<input type="number" step="0.25" min="0.25" max="24" value={hours} onChange={e=>{setHours(e.target.value);setPreview(null);}} /></label>}
      </div>
+     {portion==="HOURLY"&&<label>Comienzo del permiso: horas desde el inicio de tu turno programado
+       <input type="number" step="0.25" min="0" max="23.75" value={offsetHours} onChange={e=>{setOffsetHours(e.target.value);setPreview(null);}}/>
+       <span className={s.muted}>Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado.</span>
+     </label>}
      <label>Motivo (privado)<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3} maxLength={4000} /></label>
      {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<label>Folio de incapacidad<input value={folio} maxLength={64} onChange={e=>setFolio(e.target.value)} placeholder="Folio IMSS / Seguridad social" /></label>}
      <button type="button" className={s.primary} disabled={busy||!start||!end||!policyId} onClick={doPreview}>Simular días y saldo</button>
@@ -162,7 +171,21 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      </div>
      <p className={s.muted}>{preview.excludedDates.length} fechas excluidas por festivos o descansos.</p>
      {preview.projectionOnly&&<p className={s.warning}>Saldo proyectado con devengos futuros. La reserva todavía no puede confirmarse hasta que maduren esos devengos.</p>}
-     {preview.partialLeavePreviewOnly&&<p className={s.warning}>Las solicitudes por horas y medios días están en vista previa: falta habilitar el bloqueo parcial de turnos antes de aceptar solicitudes.</p>}
+     {preview.partialLeavePreviewOnly&&<p className={s.warning}>
+       La ausencia parcial no puede enviarse con este horario: {({
+        PARTIAL_ONE_DATE_ONLY:"selecciona un solo día",
+        PARTIAL_ONE_SCHEDULED_SHIFT_REQUIRED:"se requiere exactamente un turno asignado",
+        PARTIAL_SHIFT_BREAK_POSITION_REQUIRED:"se necesita localizar el descanso dentro del turno",
+        HOURLY_INTERVAL_OUTSIDE_SHIFT:"el horario indicado está fuera del turno",
+        PARTIAL_NET_UNIT_MISMATCH:"el descuento no coincide con el intervalo",
+       } as Record<string,string>)[preview.partialBlocker??""]??"consulta la programación del turno"}.
+     </p>}
+     {preview.partialInterval&&<p className={s.muted}>Intervalo programado: {new Intl.DateTimeFormat("es-MX",{
+       timeZone:preview.employeeTimezone??"UTC",hour:"2-digit",minute:"2-digit",hour12:false
+     }).format(new Date(preview.partialInterval.startUtc))} a {new Intl.DateTimeFormat("es-MX",{
+       timeZone:preview.employeeTimezone??"UTC",hour:"2-digit",minute:"2-digit",hour12:false
+     }).format(new Date(preview.partialInterval.endUtc))} ({preview.employeeTimezone??"UTC"}).
+     El resto del turno conserva su disponibilidad para fichar.</p>
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
      {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{({
        LEAVE_BLACKOUT_PERIOD:"Las fechas incluyen un periodo restringido por la política.",
