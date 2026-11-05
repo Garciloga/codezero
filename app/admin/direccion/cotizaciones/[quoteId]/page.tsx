@@ -1,0 +1,92 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {getServerUser} from '../../../../../lib/supabase-server';
+import {isUuid} from '../../../../../lib/workspace-sandbox';
+import LocalizedContent from '../../../../components/localization/server';
+import {
+ enterpriseQuoteReviewEnabled,reviewOwnerDetail,
+ type ReviewDetail,type ReviewState
+} from '../../../../../lib/enterprise-quote-owner-review-server';
+import styles from '../cotizaciones.module.css';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
+const stateLabel:Record<ReviewState,string>={
+ draft:'Borrador',submitted:'Pendiente de aprobación',
+ owner_approved:'Aprobada comercialmente',rejected:'Rechazada',
+ expired:'Vencida',superseded:'Sustituida'
+};
+const amount=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
+const date=(v:string|null)=>{if(!v)return '—';const d=new Date(v);return Number.isFinite(d.getTime())?
+ d.toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'—';};
+
+export default async function OwnerQuoteDetail({params}:{
+ params:Promise<{quoteId:string}>
+}){
+ const {data:{user}}=await getServerUser();
+ if(!user)redirect('/login');
+ const {quoteId}=await params;
+ if(!isUuid(quoteId))notFound();
+ const enabled=enterpriseQuoteReviewEnabled();
+ let failed=false,detail:ReviewDetail|null=null;
+ try{detail=await reviewOwnerDetail(quoteId);}catch(e){
+  if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
+  failed=true;
+ }
+ if(enabled&&!failed&&!detail)notFound();
+ return <LocalizedContent><main className={styles.page}>
+  <nav className={styles.breadcrumbs} aria-label="Ubicación">
+   <Link href="/admin/direccion/cotizaciones">Cotizaciones modulares</Link>
+   <span aria-hidden="true">/</span><strong>Expediente</strong>
+  </nav>
+  <header className={styles.hero}>
+   <span className={styles.eyebrow}>Dirección · Lectura solamente</span>
+   <h1>Expediente comercial</h1>
+   <p>Revisión de propuesta, consentimiento e historial sin generar cambios contractuales.</p>
+  </header>
+  {!enabled||failed?<section className={styles.card}>
+    <h2>Expediente no disponible</h2>
+    <p role="status">{failed?'La consulta segura no pudo completarse.':'La consulta de expedientes no está habilitada para este entorno.'}</p>
+   </section>:detail&&<>
+   <section className={styles.card}>
+     <h2>{detail.quote.organizationName}</h2>
+     <dl className={styles.details}>
+      <div><dt>Estado</dt><dd>{stateLabel[detail.quote.state]}</dd></div>
+      <div><dt>Folio</dt><dd className={styles.identifier}>{detail.quote.quoteId}</dd></div>
+      <div><dt>Revisión vigente</dt><dd>{detail.quote.revision}</dd></div>
+      <div><dt>Último movimiento</dt><dd>{date(detail.quote.updatedAt)}</dd></div>
+      <div><dt>Fecha de caducidad</dt><dd>{date(detail.quote.expiresAt)}</dd></div>
+     </dl>
+   </section>
+   <section className={styles.card}>
+    <h2>Propuesta económica</h2>
+    {!detail.amountVerified?<p role="alert">El contenido de esta revisión no coincide con el catálogo propuesto. Se ocultan los importes hasta reconciliar el expediente.</p>:
+    <dl className={styles.details}>
+     <div><dt>Plan</dt><dd>{detail.base}</dd></div>
+     <div><dt>Bundle</dt><dd>{detail.bundle??'Sin bundle'}</dd></div>
+     <div><dt>Licencias</dt><dd>{detail.seats}</dd></div>
+     <div><dt>Módulos</dt><dd>{detail.modules.length?detail.modules.join(', '):'Sin módulos adicionales'}</dd></div>
+     <div><dt>Pago anual propuesto</dt><dd><strong>{amount(detail.annualPrepayCents!)}</strong></dd></div>
+    </dl>}
+    <p className={styles.muted}>MXN, sin IVA. No incluye servicios externos ni consumos extraordinarios. El importe no acredita una factura pagada.</p>
+   </section>
+   <section className={styles.card}>
+    <h2>Historial de autorizaciones</h2>
+    {detail.history.length===0?<p>No hay historial disponible para este expediente.</p>:
+    <ol className={styles.timeline}>{detail.history.map(e=><li key={e.revision}>
+     <strong>Revisión {e.revision} · {stateLabel[e.state]}</strong>
+     <span>{date(e.insertedAt)} · {e.actorKind==='platform_owner'?'Propietario de Garciloga':'Administración empresarial'}</span>
+     <span>Evento: {e.eventKind}</span>
+     {e.customerConsentAt&&<span>Consentimiento registrado: {date(e.customerConsentAt)}</span>}
+     {e.ownerApprovedAt&&<span>Aprobación comercial registrada: {date(e.ownerApprovedAt)}</span>}
+    </li>)}</ol>}
+    {detail.historyTruncated&&<p className={styles.muted} role="status">Se muestran las últimas 25 revisiones; puede existir historial anterior.</p>}
+   </section>
+   <section className={styles.card}>
+    <h2>Acciones comerciales</h2>
+    <p role="status">Aprobar y rechazar permanecen deshabilitados hasta que el esquema, los permisos, las transacciones y las pruebas de QA estén verificados.</p>
+    <p className={styles.muted}>Una cotización aprobada no crea cobros, no renueva contratos y no habilita módulos automáticamente.</p>
+   </section>
+  </>}
+ </main></LocalizedContent>;
+}
