@@ -1,0 +1,95 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+
+type Job = {
+  id: string; workspace_id: string; channel: string; account_id: string; provider: string;
+  revision: number; status: string; due_at: string; approved_at: string | null;
+  attempts: number; created_at: string; preview_text: string | null;
+  content_hash: string; locale: string | null;
+};
+type QueueResponse = { jobs?: Job[]; error?: string; publishingEnabled?: boolean };
+const labels: Record<string,string> = {
+  draft:"Borrador",pending_approval:"Pendiente de aprobación",approved:"Aprobada",
+  scheduled:"Programada",dispatching:"En proceso",reconcile:"Conciliación",
+  published:"Publicada",retry_wait:"Reintento pendiente",failed:"Fallida",cancelled:"Cancelada"
+};
+function availableActions(job: Job): Array<{action:string;label:string}> {
+  if (job.status === "draft") return [{action:"submit",label:"Enviar a revisión"}];
+  if (job.status === "pending_approval") return [
+    {action:"approve",label:"Aprobar esta versión"},
+    {action:"reject",label:"Rechazar"}
+  ];
+  if (job.status === "approved") return [{action:"schedule",label:"Confirmar programación"}];
+  return [];
+}
+export default function NaraPublicationsDesk() {
+  const [jobs,setJobs]=useState<Job[]>([]);
+  const [loading,setLoading]=useState(true);
+  const [working,setWorking]=useState<string|null>(null);
+  const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
+  const load=useCallback(async()=>{
+    try{
+      const response=await fetch("/api/admin/nara-publications",{cache:"no-store",credentials:"same-origin"});
+      if(!response.ok)throw Error(response.status===404?"Cola desactivada": "No fue posible consultar la cola");
+      const body:QueueResponse=await response.json();
+      setJobs(body.jobs??[]);
+      setError("");
+    }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
+    finally{setLoading(false);}
+  },[]);
+  useEffect(()=>{void load();},[load]);
+  const act=async(job:Job,action:string)=>{
+    if(working)return;
+    if(action==="approve" && (!job.preview_text || !job.content_hash)){
+      setError("No es posible aprobar: falta vista previa o huella del contenido.");return;
+    }
+    if(action==="approve" && !window.confirm(
+      "Autorizar exclusivamente esta versión ("+job.revision+") en "+job.channel+
+      " / "+job.account_id+" mediante "+job.provider+" para "+job.due_at+
+      "? Esta aprobación NO realiza un envío inmediato."
+    ))return;
+    setWorking(job.id);setError("");setNotice("");
+    try {
+      const response=await fetch("/api/admin/nara-publications",{
+        method:"POST", credentials:"same-origin",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({jobId:job.id,action,expectedRevision:job.revision,expectedStatus:job.status})
+      });
+      if(!response.ok)throw Error(response.status===409?"La publicación cambió o la acción fue rechazada. Actualiza la lista.":"No se pudo guardar la acción");
+      setNotice("Acción guardada. La programación no implica publicación confirmada.");
+      await load();
+    }catch(err){setError(err instanceof Error?err.message:"Error al actualizar");}
+    finally{setWorking(null);}
+  };
+  return <section aria-label="Cola de Nara Copilot">
+    <div className="card" style={{marginBottom:16}}>
+      <h2>Cola editorial · aprobación del propietario</h2>
+      <p className="muted">Borradores, aprobaciones y programación. El envío autónomo está desactivado. Ninguna acción de este panel publica directamente.</p>
+      <button type="button" className="btn secondary" disabled={loading||!!working} onClick={()=>void load()}>Actualizar</button>
+    </div>
+    {loading&&<p role="status">Cargando publicaciones…</p>}
+    {error&&<div className="card" role="alert">{error}</div>}
+    {notice&&<div className="card" role="status">{notice}</div>}
+    {!loading&&!error&&jobs.length===0&&<div className="card">No hay publicaciones en la cola interna. Las publicaciones ya programadas en Buffer y Metricool permanecen allí y no se importan automáticamente.</div>}
+    <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:16}}>
+      {jobs.map(job=><article key={job.id} className="card" style={{minWidth:0,overflowWrap:"anywhere"}}>
+        <div className="pill">{labels[job.status]??job.status}</div>
+        <h3>{job.channel.toUpperCase()} · {job.locale??"Sin idioma"}</h3>
+        <p className="muted">Cuenta: {job.account_id} · Proveedor: {job.provider}</p>
+        <p className="muted">Programación: {new Date(job.due_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})} (México)</p>
+        <p className="muted">Revisión {job.revision} · Intentos {job.attempts}</p>
+        <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",padding:12,borderRadius:12,background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
+          {job.preview_text || "Sin vista previa: no se debe aprobar"}
+        </div>
+        <p className="muted" style={{fontSize:12}}>SHA-256: {job.content_hash}</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
+          {availableActions(job).map(({action,label})=>
+            <button type="button" key={action} className={action==="reject"?"btn secondary":"btn"}
+              disabled={!!working || (action==="approve"&&!job.preview_text)}
+              onClick={()=>void act(job,action)}>{working===job.id?"Guardando…":label}</button>)}
+        </div>
+      </article>)}
+    </div>
+  </section>;
+}
