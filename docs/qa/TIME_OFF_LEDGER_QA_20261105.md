@@ -334,3 +334,31 @@ Interfaz y endpoints añadidos: `payroll-transfer.tsx`, `GET /api/v1/leave/payro
 - No se creó una preview de la aplicación principal porque no hay una configuración comprobada que asegure una conexión exclusiva a Supabase QA para esta rama. Producción permanece intacta.
 
 Documento: `docs/workforce/LEAVE_PAYROLL_TRANSFER_OWNER_ATTESTATION_V1.md`. Sigue pendiente proveedor real, autorización económica separada, contrato de conceptos y credenciales de ambiente de prueba.
+
+## Producto Time Off sin nómina: reasignación de responsables (2026-11-05)
+
+**Decisión comercial:** no se ofrecerá nómina por ahora. Se retiraron las pantallas y consultas de nómina del panel de Ausencias y se deshabilitaron las diez rutas /api/v1/leave/payroll/** (404 MODULE_NOT_OFFERED). El código previo permanece dormante sólo para referencia; producción no se modificó.
+
+**Migraciones 940–942 en Supabase QA**, total acumulado **43**. Ninguna aplicada a producción.
+
+- Evento de reasignación append-only leave_manager_reassignment_events con secuencia monotónica, razón, administrador HR, supervisor anterior y actual, y clave idempotente.
+- No cambia la asignación original de la etapa, ni acciones históricas, ni saldos o permisos.
+- El destino siempre se obtiene del organigrama vigente: membresía activa de la empresa, reports_to y rol autorizado.
+- El supervisor anterior pierde visibilidad/acción tras el cambio de organigrama, antes incluso de reasignar. El nuevo requiere una reasignación auditada de RR. HH.
+- Bandeja de aprobaciones ahora usa consulta protegida leave_list_actionable_approval_steps; RR. HH. tiene lista de desajustes y botón para corregirlos.
+- Un supervisor inactivo, una empresa ajena, un actor no administrador, un empleado sin responsable válido o una solicitud ya aprobada no pueden ser reasignados.
+
+Pruebas SQL reales con BEGIN/ROLLBACK, **5/5 PASS**:
+1. supabase/tests/leave_manager_reassignment_audit.sql: cambio A → B, actor antiguo y nuevo denegados antes de autorización HR, HR realiza reenvío, actor nuevo aprueba, inmutabilidad, idempotencia, y negativas por inactividad, tenant y estado final.
+2. supabase/tests/leave_manager_reassignment_multiple_changes.sql: secuencia A → B → A, dos eventos inmutables, sólo último supervisor puede aprobar.
+3. supabase/tests/leave_partial_intervals.sql.
+4. supabase/tests/leave_interior_split_shift.sql.
+5. supabase/tests/leave_mx_anniversary_catchup.sql.
+
+Verificación: cero registros residuales en leave_requests, leave_approval_actions, leave_approval_steps, leave_manager_reassignment_events y empleados QA. Browser no puede ejecutar la RPC de reasignación ni insertar/consultar directamente los eventos; service_role sólo puede usar RPC controladas. Índice de FK nueva agregado en migración 942: sin alertas de FK faltante.
+
+Verificación de cierre comercial por código: 10 de 10 endpoints de nómina con return 404 explícito por handler. Tests de contrato escritos pero Node sin ejecución confirmada: tests/leave-manager-reassignment-contract.test.mjs y tests/leave-no-payroll-offering-contract.test.mjs.
+
+**Pendientes:** build Next.js, TS typecheck, QA autenticado multiempresa, conciliación de cambios posteriores de turnos, gestión de festivos regionales, notificaciones y delegados. Las E2E no son bloqueo automático. PR #584 permanece DRAFT, sin merge ni deploy.
+
+Alcance: docs/workforce/TIME_OFF_SCOPE_NO_PAYROLL_20261105.md.
