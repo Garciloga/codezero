@@ -47,3 +47,10 @@
 - Owner registered the QA callback URL on the Meta developer UI: `https://qa.garciloga.com/api/admin/marketing/copilot/meta/callback`.
 - Owner must enter `NARA_META_APP_SECRET`, `NARA_META_TOKEN_KEY` into Vercel's protected QA environment directly, never in chat, commit history, or browser console. Ensure `NARA_META_APP_ID` agrees with the public app ID above. The Graph API version must be currently supported before enabling; keep `NARA_META_OAUTH_ENABLED=0` until QA authenticates and tests complete.
 - This branch change only prepares code; it **does not** prove login, token exchange, renewal, connection or publishability. Preview host is intentionally refused by `requireMetaConfig` when the configured callback uses the QA domain; deploy reviewed code to QA before any real login.
+
+## QA host isolation · 2026-11-05
+- `nara-qa.garciloga.com` was added and verified in Vercel for Git branch `feat/nara-copilot-meta-page-selection-20261104` only.
+- Do NOT redirect OAuth to the general `qa.garciloga.com`, currently bound to the separate mail-branding branch.
+- Configure a new Valid OAuth Redirect URI in Meta: `https://nara-qa.garciloga.com/api/admin/marketing/copilot/meta/callback`.
+- Set branch-scoped Vercel `NARA_META_REDIRECT_URI` to the new URI. Old earlier QA callback may remain registered until clean-up; the runtime now rejects it.
+- Do NOT enable `NARA_META_OAUTH_ENABLED` until owner-verified auth and flow QA. Public domain verification does not prove a working OAuth flow.
