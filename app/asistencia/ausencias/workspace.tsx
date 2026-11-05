@@ -221,7 +221,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      }).format(new Date(preview.partialInterval.startUtc))} a {new Intl.DateTimeFormat("es-MX",{
        timeZone:preview.employeeTimezone??"UTC",hour:"2-digit",minute:"2-digit",hour12:false
      }).format(new Date(preview.partialInterval.endUtc))} ({preview.employeeTimezone??"UTC"}).
-     El resto del turno conserva su disponibilidad para fichar.</p>
+     El resto del turno conserva su disponibilidad para fichar.</p>}
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
      {(preview.policyWarnings??[]).map(code=><p className={s.warning} key={code}>{({
        LEAVE_BLACKOUT_PERIOD:"Las fechas incluyen un periodo restringido por la política.",
