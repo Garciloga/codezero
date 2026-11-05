@@ -31,7 +31,8 @@ function verifiedNetworkLink(raw: string | null): string | null {
 }
 const labels: Record<string,string> = {
   draft:"Borrador",pending_approval:"Pendiente de aprobación",approved:"Aprobada",
-  scheduled:"En cola interna (sin enviar)",dispatching:"En proceso",reconcile:"Conciliación",
+  scheduled:"En cola interna (sin enviar)",dispatching:"En proceso",
+  external_scheduled:"Programada en Buffer (pendiente de envío)",reconcile:"Conciliación",
   published:"Publicada",retry_wait:"Reintento pendiente",failed:"Fallida",cancelled:"Cancelada"
 };
 function availableActions(job: Job, autonomous: boolean): Array<{action:string;label:string}> {
