@@ -98,7 +98,7 @@ test('Enterprise plan check runs only behind the verified company context on tru
  assert.match(context,/includeMessaging\?enterpriseMessagingContractPreflight\(ctx,organizationId\)/);
  assert.match(context,/\.eq\('organization_id',organizationId\)\.eq\('user_id',ctx\.user\.id\)/);
  assert.match(context,/featureId==='people\.messages\.open'/);
- assert.match(context,/featureId==='people\.onboarding\.personal'/);
+ assert.match(context,/LEGACY_CAPABILITY_RULES\[featureId\]\.audience==='employee'/);
  assert.match(context,/workspace:workspaceEnabled\(\)/);
 });
 
@@ -110,7 +110,8 @@ test('the new preflight never changes endpoint authorization or promise of verif
  const server=file('lib/capability-decision-server.ts');
  assert.match(server,/companyLegacyCapabilityDecision/);
  const page=file('app/teams/[organizationId]/capabilities/page.tsx');
- assert.match(page,/decision\.state==='legacy_prerequisites_verified'/);
+ assert.match(page,/\['legacy_prerequisites_verified','purchase_path_available'\]/);
+ assert.match(page,/legacyCapabilityHref\(feature\.id,org\)/);
  assert.match(page,/legacyCapabilityHref/);
  assert.doesNotMatch(page,/createAdminSupabase|checkout\(|\.insert\(|\.update\(/);
 });
