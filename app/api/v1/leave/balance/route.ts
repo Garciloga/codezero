@@ -6,7 +6,7 @@ export async function GET(req:Request) {
   const a=await ttActor(req,q.get("organizationId"),{mutating:false,need:"member",rate:["leave-balance",120]});
   if ("error" in a) return a.error;
   const employeeId=q.get("employeeId")&&q.get("employeeId")!=="me"?q.get("employeeId"):a.employeeId;
-  if (!isUuid(employeeId)||(!a.isManager&&employeeId!==a.employeeId)) return json({error:"NOT_FOUND"},404);
+  if (!isUuid(employeeId)||(!a.isAdmin&&employeeId!==a.employeeId)) return json({error:"NOT_FOUND"},404);
   const ctx=await loadEmployeeContext(a.admin,a.org,employeeId,new Date().toISOString().slice(0,10));
   if (!ctx) return json({error:"NOT_FOUND"},404);
   const today=dateInZone(new Date().toISOString(),ctx.timezone);
