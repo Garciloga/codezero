@@ -54,3 +54,8 @@
 - Configure a new Valid OAuth Redirect URI in Meta: `https://nara-qa.garciloga.com/api/admin/marketing/copilot/meta/callback`.
 - Set branch-scoped Vercel `NARA_META_REDIRECT_URI` to the new URI. Old earlier QA callback may remain registered until clean-up; the runtime now rejects it.
 - Do NOT enable `NARA_META_OAUTH_ENABLED` until owner-verified auth and flow QA. Public domain verification does not prove a working OAuth flow.
+
+## QA database guard · 2026-11-05
+- Before any Meta OAuth token exchange on `nara-qa.garciloga.com`, the server validates `NEXT_PUBLIC_SUPABASE_URL` points to the dedicated QA project `lfbviwinvgcydgcpfezp.supabase.co`.
+- Misconfigured, absent or production Supabase URL blocks OAuth and disables the authorization button; the page shows a safe diagnostic without exposing secrets. User must verify the preview environment's public Supabase URL and matching publishable/server keys before logging in.
+- The branch-scoped `NARA_META_OAUTH_ENABLED=1` only enables the *potential* OAuth flow, not publishing, and cannot bypass this guard.
