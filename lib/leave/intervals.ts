@@ -44,6 +44,7 @@ export function planPartialLeave(input:{
       startOffsetMinutes===null||startOffsetMinutes<0||minutes<1||startOffsetMinutes+minutes>duration)
       throw new Error("HOURLY_INTERVAL_OUTSIDE_SHIFT");
     from=startOffsetMinutes;to=from+minutes;
+    if(minutes>=duration)throw new Error("LEAVE_FULL_SHIFT_REQUIRES_FULL_DAY");
     if(from!==0&&to!==duration)
       throw new Error("LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED");
   }else throw new Error("PARTIAL_PORTION_REQUIRED");
