@@ -33,6 +33,7 @@ const tests=[
  'enterprise-test-webhook-signatures.test.mjs',
  'enterprise-test-owner-evidence-guards.test.mjs',
  'enterprise-modular-commercial-lifecycle.test.mjs',
+ 'enterprise-modular-renewal-review.test.mjs',
  'enterprise-modular-contract-reconciliation.test.mjs',
  'enterprise-modular-test-seat-preview.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
