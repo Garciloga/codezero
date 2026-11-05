@@ -15,6 +15,7 @@ const messages:Record<string,string>={
  INVALID_NAME:'Escribe un nombre de 2 a 120 caracteres.',
  INVALID_EMAIL:'Ingresa un correo electrónico válido.',
  ALREADY_MEMBER:'Este usuario ya pertenece a la organización.',
+ UPGRADE_PENDING:'La empresa tiene un pago de upgrade abierto. No puedes agregar personas hasta completarlo o cancelar el checkout.',
  FREE_SEAT_LIMIT:'Alcanzaste los 5 empleados gratuitos. Revoca invitaciones o retira a un empleado para liberar un lugar.',
  FORBIDDEN:'No tienes permisos para esta operación.',
  INVITATION_UNAVAILABLE:'La invitación ya no está disponible.',
@@ -34,7 +35,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
   notFound();
  }
  const query=await searchParams,result=query.result;
- const {organization,own,members,invitations,isOwner,occupied,remaining}=data;
+ const {organization,own,members,invitations,isOwner,occupied,remaining,isUpgradePending}=data;
  const hidden=(action:string)=><><input type="hidden" name="action" value={action}/>
   <input type="hidden" name="organization_id" value={organization.id}/></>;
  return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
@@ -76,10 +77,11 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
     <form action="/api/organizations/free" method="post">
      {hidden('invite')}<label htmlFor="free-invite-email">Correo de empleado</label>
      <input id="free-invite-email" type="email" name="email" placeholder="empleado@empresa.com"
-       maxLength={200} autoComplete="off" required disabled={remaining===0}/>
+       maxLength={200} autoComplete="off" required disabled={remaining===0||isUpgradePending}/>
      <button className="btn" type="submit" disabled={remaining===0}>Crear invitación gratuita</button>
     </form>
     {remaining===0&&<p>Ya no hay lugares disponibles. Puedes revocar una invitación pendiente o retirar a un empleado.</p>}
+    {isUpgradePending&&<p role="status">Hay un checkout en curso: las altas están pausadas hasta confirmar el cobro, cancelar o expirar la sesión.</p>}
    </section>
    <section className="card"><h2>Invitaciones pendientes</h2>
     {invitations.length?<ul>{invitations.map(invite=><li key={invite.id}>
