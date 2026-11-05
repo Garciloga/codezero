@@ -3,7 +3,7 @@ BEGIN;
 DO $qa$
 DECLARE
  org uuid; hr uuid; employee uuid; policy uuid; bucket uuid; shift_am uuid; shift_hourly uuid; shift_interior uuid; shift_break uuid; shift_full uuid;
- req_am uuid; req_hourly uuid; n numeric; sid uuid; idem uuid:=gen_random_uuid();
+ req_am uuid; req_hourly uuid; req_interior uuid; n numeric; sid uuid; idem uuid:=gen_random_uuid();
 BEGIN
  SELECT id INTO hr FROM auth.users ORDER BY id LIMIT 1;
  INSERT INTO public.organizations(name) VALUES('QA Leave Partial 918 Rollback') RETURNING id INTO org;
@@ -69,26 +69,24 @@ BEGIN
  '2026-12-11','HOURLY',2,0.25,'QA two hours',null,null,null,
  jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
  shift_hourly,'2026-12-11T12:00:00Z','2026-12-11T14:00:00Z');
- -- Interior 13:00–15:00 is explicitly not eligible until multi-session reconciliation.
+ -- Interior hours are now approved with shift-level reconciliation and payroll review.
  INSERT INTO public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
  VALUES(org,employee,'2026-12-12T12:00:00Z','2026-12-12T20:00:00Z',0) RETURNING id INTO shift_interior;
- BEGIN
-  PERFORM public.leave_submit_partial_request(org,employee,policy,hr,
-   '2026-12-12','HOURLY',2,0.25,'QA unsupported interior leave',null,null,null,
+ req_interior:=public.leave_submit_partial_request(org,employee,policy,hr,
+   '2026-12-12','HOURLY',2,0.25,'QA interior leave',null,null,null,
    jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
    shift_interior,'2026-12-12T13:00:00Z','2026-12-12T15:00:00Z');
-  RAISE EXCEPTION 'INTERIOR_HOURLY_ALLOWED';
- EXCEPTION WHEN check_violation THEN
-  IF sqlerrm NOT LIKE '%LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED%' THEN RAISE;END IF;
- END;
+ PERFORM public.leave_advance_approval(org,req_interior,hr,'APPROVE',null,gen_random_uuid());
+ IF (SELECT status FROM public.tt_shifts_scheduled WHERE id=shift_interior)<>'SCHEDULED'
+ THEN RAISE EXCEPTION 'INTERIOR_LEAVE_CHANGED_WHOLE_SHIFT';END IF;
  PERFORM public.leave_advance_approval(org,req_hourly,hr,'APPROVE',null,gen_random_uuid());
  IF (SELECT covered_units FROM public.leave_request_intervals WHERE request_id=req_hourly)<>0.25
  THEN RAISE EXCEPTION 'HOURLY_UNIT_WRONG';END IF;
  SELECT coalesce(sum(units_delta),0) INTO n FROM public.leave_ledger_entries WHERE bucket_id=bucket;
- IF n<>5.25 THEN RAISE EXCEPTION 'PARTIAL_LEDGER_INCORRECT %',n;END IF;
+ IF n<>5 THEN RAISE EXCEPTION 'PARTIAL_LEDGER_INCORRECT %',n;END IF;
  PERFORM public.leave_cancel_request(org,req_hourly,hr,'QA cancel future partial',gen_random_uuid());
  SELECT coalesce(sum(units_delta),0) INTO n FROM public.leave_ledger_entries WHERE bucket_id=bucket;
- IF n<>5.5 THEN RAISE EXCEPTION 'PARTIAL_CANCELLATION_REFUND_BAD %',n;END IF;
+ IF n<>5.25 THEN RAISE EXCEPTION 'PARTIAL_CANCELLATION_REFUND_BAD %',n;END IF;
 
  -- Unlocated meal break cannot be silently counted as payable leave.
  INSERT INTO public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
