@@ -8,16 +8,35 @@ import {proposalModuleDetails} from '../../../../lib/enterprise-feature-mapping-
 import styles from './quote.module.css';
 
 const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
-export default function ModularQuoteClient(){
+export default function ModularQuoteClient({organizationId}:{organizationId:string}){
  const [base,setBase]=useState<EnterpriseBaseKey>('enterprise');
  const [seats,setSeats]=useState(5);
  const [bundle,setBundle]=useState<EnterpriseBundleKey|null>(null);
  const [modules,setModules]=useState<EnterpriseModuleKey[]>([]);
+ const [serverResult,setServerResult]=useState<string|null>(null);
+ const [checking,setChecking]=useState(false);
  const quote=useMemo(()=>quoteEnterpriseProposal({base,seats,bundle,modules}),[base,seats,bundle,modules]);
  const bundled=ENTERPRISE_BUNDLES.find(b=>b.key===bundle)?.modules??[];
  const toggle=(key:EnterpriseModuleKey)=>{
    if(bundled.some(k=>k===key))return;
    setModules(old=>old.includes(key)?old.filter(x=>x!==key):[...old,key]);
+ };
+ const checkServerQuote=async()=>{
+  setChecking(true);setServerResult(null);
+  try{
+   const form=new FormData();
+   form.set('organization_id',organizationId);
+   form.set('base',base);form.set('seats',String(seats));
+   form.set('bundle',bundle??'');form.set('modules',JSON.stringify(modules));
+   const response=await fetch('/api/enterprise-modular/quote-preview',{method:'POST',body:form,credentials:'same-origin',cache:'no-store'});
+   if(!response.ok){setServerResult('No fue posible verificar la simulación en el servidor.');return;}
+   const data:unknown=await response.json();
+   const verified=data as {status?:string;quote?:{annualPrepayCents?:number};canPurchase?:boolean};
+   if(verified.status==='simulation_only'&&verified.canPurchase===false&&verified.quote?.annualPrepayCents===quote.annualPrepayCents)
+     setServerResult('Simulación validada por Garciloga. No se generó ninguna compra.');
+   else setServerResult('La cotización del servidor no coincide con la selección actual.');
+  }catch{setServerResult('No se pudo conectar con la verificación de cotizaciones.');}
+  finally{setChecking(false);}
  };
  const selectBase=(key:EnterpriseBaseKey)=>{
   setBase(key);
@@ -91,6 +110,8 @@ export default function ModularQuoteClient(){
      <div className={styles.total}><span>Total anual anticipado</span><strong>{money(quote.annualPrepayCents)}</strong></div>
      <p className={styles.muted}>MXN antes de IVA. El tope de $80 aplica solo a software elegible; consumo extraordinario de IA, terceros y Headhunting se cotizan por separado.</p>
      <p className={styles.notice} role="status">Propuesta no aprobada para venta. No crea órdenes, no cobra y no otorga permisos.</p>
+     <button type="button" className={styles.verifyButton} onClick={checkServerQuote} disabled={checking}>{checking?'Verificando…':'Verificar simulación'}</button>
+     {serverResult&&<p role="status" className={styles.notice}>{serverResult}</p>}
      <a href="#base-title" className={styles.back}>Editar mi selección</a>
    </aside>
  </div>;
