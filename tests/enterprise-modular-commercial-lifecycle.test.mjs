@@ -170,3 +170,12 @@ test('owner quote dossier shows module readiness blockers, no grant controls',()
  assert.match(page,/Activación sigue deshabilitada|activación sigue deshabilitada/);
  assert.doesNotMatch(page,/\.rpc\('commercial_apply_stripe_item'\)|\.insert\('organization_module_entitlements'/);
 });
+
+test('Stripe Tax preview is explicitly QA-only and requires a verified registration',()=>{
+ const checkout=read('lib/enterprise-stripe-test-checkout-server.ts');
+ assert.match(checkout,/GARCILOGA_ENTERPRISE_STRIPE_TEST_AUTOMATIC_TAX==='1'/);
+ assert.match(checkout,/GARCILOGA_ENTERPRISE_TAX_REGISTRATION_VERIFIED==='1'/);
+ assert.match(checkout,/automatic_tax:\{enabled:true\}/);
+ assert.match(checkout,/billing_address_collection:'required'/);
+ assert.match(checkout,/enterpriseStripeTestCheckoutEnabled\(\)/);
+});
