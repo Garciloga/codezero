@@ -18,6 +18,7 @@ export type PublicationJob = {
   workspaceId: string;
   channel: Channel;
   accountId: string;
+  accountIdentity?: string; // provider-neutral social account key; required for persisted jobs.
   provider: Provider;
   contentHash: string; // SHA-256 of canonical text, media IDs, target and locale, computed server-side.
   revision: number;
@@ -32,8 +33,8 @@ export type PublicationJob = {
   leaseUntil?: string;
   proof?: PublicationProof;
 };
-export function duplicateKey(j: Pick<PublicationJob, "workspaceId" | "channel" | "accountId" | "contentHash">): string {
-  return JSON.stringify([j.workspaceId, j.channel, j.accountId, j.contentHash]);
+export function duplicateKey(j: Pick<PublicationJob, "workspaceId" | "channel" | "accountId" | "contentHash" | "accountIdentity">): string {
+  return JSON.stringify([j.workspaceId, j.channel, j.accountIdentity ?? j.accountId, j.contentHash]);
 }
 export function hasDuplicate(candidate: PublicationJob, active: PublicationJob[]): boolean {
   return active.some(j => j.id !== candidate.id &&
