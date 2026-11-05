@@ -1,5 +1,5 @@
 import 'server-only';
-import {createCipheriv,createHash,randomBytes} from 'node:crypto';
+import {createCipheriv,createDecipheriv,createHash,randomBytes} from 'node:crypto';
 import {inspectMetaEnvironment,metaAuthorizationUrl} from './meta-connection.mjs';
 
 type MetaConfig={
@@ -45,6 +45,21 @@ export function sealMetaToken(token:string,actorId:string,config:MetaConfig){
     token_tag:cipher.getAuthTag().toString('base64'),
   };
 }
+/** Decrypt only in server code. Never return raw tokens in JSON to a browser. */
+export function openMetaToken(record:{token_ciphertext:string|null;token_iv:string|null;token_tag:string|null},actorId:string,config:MetaConfig){
+ if(!record.token_ciphertext||!record.token_iv||!record.token_tag)throw Error('TOKEN_UNAVAILABLE');
+ const iv=Buffer.from(record.token_iv,'base64');
+ const tag=Buffer.from(record.token_tag,'base64');
+ const ciphertext=Buffer.from(record.token_ciphertext,'base64');
+ if(iv.length!==12||tag.length!==16||ciphertext.length>8192)throw Error('TOKEN_INVALID_ENVELOPE');
+ const decipher=createDecipheriv('aes-256-gcm',config.key,iv);
+ decipher.setAAD(Buffer.from('nara-meta:'+actorId,'utf8'));
+ decipher.setAuthTag(tag);
+ const token=Buffer.concat([decipher.update(ciphertext),decipher.final()]).toString('utf8');
+ if(token.length<12||token.length>8192)throw Error('TOKEN_INVALID');
+ return token;
+}
+
 export async function fetchMetaUserToken(code:string,config:MetaConfig):Promise<{access_token:string;expires_at:string|null}>{
   const url=new URL('https://graph.facebook.com/'+config.apiVersion+'/oauth/access_token');
   url.searchParams.set('client_id',config.appId);
