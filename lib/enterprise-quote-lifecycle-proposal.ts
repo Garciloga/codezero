@@ -40,7 +40,7 @@ export type QuoteAction=
 const DAY=24*60*60*1000;
 export const ENTERPRISE_QUOTE_TTL_MS=14*DAY;
 
-function validId(value:string){return /^[0-9a-f]{8}-[0-9a-f-]{27,}$/i.test(value);}
+function validId(value:string){return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);}
 function requireActor(actor:QuoteActor,org:string,role:QuoteActorRole){
  if(actor.verifiedByServer!==true||!validId(actor.userId)||actor.role!==role)throw Error('ACTOR_NOT_AUTHORIZED');
  if(role==='company_manager'&&actor.organizationId!==org)throw Error('ACTOR_TENANT_MISMATCH');
@@ -49,8 +49,18 @@ function checkTime(now:number){if(!Number.isSafeInteger(now)||now<0)throw Error(
 function assertRevision(r:QuoteRevision){
  if(!validId(r.quoteId)||!validId(r.organizationId)||!Number.isSafeInteger(r.revision)||r.revision<1)
    throw Error('INVALID_QUOTE');
+ const expected=quoteEnterpriseProposal(r.request);
+ const sameModules=r.quote.moduleKeys.length===expected.moduleKeys.length &&
+   expected.moduleKeys.every(k=>r.quote.moduleKeys.includes(k));
  if(r.quote.proposalVersion!==ENTERPRISE_PROPOSAL_VERSION ||
-    r.quote.annualPrepayCents!==quoteEnterpriseProposal(r.request).annualPrepayCents)
+    r.quote.status!==expected.status ||r.quote.currency!==expected.currency ||
+    r.quote.billingInterval!==expected.billingInterval ||r.quote.seats!==expected.seats ||
+    r.quote.base!==expected.base||r.quote.bundle!==expected.bundle||!sameModules||
+    r.quote.monthlyPerSeatCents!==expected.monthlyPerSeatCents||
+    r.quote.monthlyEquivalentCents!==expected.monthlyEquivalentCents||
+    r.quote.annualPrepayCents!==expected.annualPrepayCents||
+    r.quote.excludesTax!==true||r.quote.requiresOwnerApproval!==true||
+    r.quote.grantsEntitlements!==false)
    throw Error('STALE_OR_TAMPERED_QUOTE');
 }
 
