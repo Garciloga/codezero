@@ -9,8 +9,18 @@ type AccrualResult={scanned:number;granted:number;nextCursor:string|null};
 type ReconciliationShift={id:string;employee_name:string;start_utc:string;end_utc:string};
 type ReconciliationReceipt={id:string;state:string;replayed:boolean;scheduledMinutes?:number;
  approvedLeaveMinutes?:number;presenceMinutes?:number;uncoveredMinutes?:number};
-type ReconciliationHistory={id:string;state:string;created_at:string;
- approved_leave_minutes:number;presence_minutes:number;uncovered_minutes:number;has_overlap:boolean};
+type ReconciliationHistory={id:string;state:string;created_at:string;capture_sequence:number;
+ approved_leave_minutes:number;presence_minutes:number;uncovered_minutes:number;has_overlap:boolean;
+ hrReview?:{id:string;decision:"VALIDATE_EVIDENCE"|"RETURN_FOR_CORRECTION";reason:string;created_at:string}|null};
+type PayrollHandoff={id:string;employeeId:string;shiftId:string;createdAt:string;
+ evidenceHash:string;approvedLeaveMinutes:number;presenceMinutes:number;
+ handoffStatus:"READY_FOR_MANUAL_MAPPING"|"SUPERSEDED"|"STALE_SOURCE"|"PAYROLL_PERIOD_LOCKED"};
+const HANDOFF_STATUS:Record<string,string>={
+ READY_FOR_MANUAL_MAPPING:"Preparado para validación manual de nómina",
+ SUPERSEDED:"Reemplazado por otra conciliación",
+ STALE_SOURCE:"Fichajes modificados: requiere nuevo comprobante",
+ PAYROLL_PERIOD_LOCKED:"Periodo de nómina cerrado"
+};
 
 async function request<T>(url:string,body?:object):Promise<T>{
  const r=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
@@ -35,14 +45,17 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
  const [reconcileShifts,setReconcileShifts]=useState<ReconciliationShift[]>([]);
  const [selectedShift,setSelectedShift]=useState("");
  const [reconcileHistory,setReconcileHistory]=useState<ReconciliationHistory[]>([]);
+ const [payrollHandoffs,setPayrollHandoffs]=useState<PayrollHandoff[]>([]);
  const loadAll=useCallback(async()=>{
   try {
-   const [e,p,shifts]=await Promise.all([
+   const [e,p,shifts,handoffs]=await Promise.all([
     request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
     request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all"),
-    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId),
+    request<{candidates:PayrollHandoff[]}>("/api/v1/leave/payroll/handoff?organizationId="+organizationId)
    ]);
    setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
+   setPayrollHandoffs(handoffs.candidates);
    setSelectedShift(current=>shifts.shifts.some(x=>x.id===current)?current:shifts.shifts[0]?.id??"");
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
@@ -67,6 +80,13 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
  useEffect(()=>{void loadHistory(selectedShift);},[selectedShift,loadHistory]);
+ const loadHandoffs=useCallback(async()=>{
+  try{
+   const result=await request<{candidates:PayrollHandoff[]}>(
+    "/api/v1/leave/payroll/handoff?organizationId="+organizationId);
+   setPayrollHandoffs(result.candidates);
+  }catch(e){setFeedback((e as Error).message);}
+ },[organizationId]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
@@ -100,6 +120,22 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
     total+" en la ejecución actual. "+(r.result.nextCursor?"Quedan empleados por revisar.":"Revisión de este grupo terminada."));
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
+ const review=async(id:string,decision:"VALIDATE_EVIDENCE"|"RETURN_FOR_CORRECTION")=>{
+  const reason=window.prompt(decision==="VALIDATE_EVIDENCE"
+   ?"Describe la revisión de los fichajes y permisos (mínimo 6 caracteres):"
+   :"Motivo de devolución y lo que se debe corregir (mínimo 6 caracteres):");
+  if(!reason||reason.trim().length<6)return;
+  setIsRunning(true);setFeedback("");
+  try{
+   const result=await request<{result:{decision:string;handoffDraftId?:string|null}}>("/api/v1/leave/reconciliation/review",{
+    organizationId,reconciliationId:id,decision,reason:reason.trim(),idempotencyKey:crypto.randomUUID()
+   });
+   setFeedback(result.result.handoffDraftId
+    ?"Evidencia validada y preparada para mapeo manual en nómina. No se generaron pagos."
+    :"Conciliación devuelta para corrección; no se generó ningún borrador de nómina.");
+   await Promise.all([loadHistory(selectedShift),loadHandoffs()]);
+  }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
+ };
  const capture=async()=>{
   if(!selectedShift)return;
   setIsRunning(true);setFeedback("");
@@ -111,7 +147,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
     ?"El comprobante ya existía y no se duplicó."
     :"Se guardó una conciliación inmutable: "+x.receipt.state+
       ". No se aplicaron cambios de nómina.");
-   await loadHistory(selectedShift);
+   await Promise.all([loadHistory(selectedShift),loadHandoffs()]);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  return <section className={s.panel} aria-label="Administración de Time Off">
@@ -173,16 +209,39 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    </div>
    <div className={s.requestList} style={{marginTop:16}}>
     {reconcileHistory.length===0?<p className={s.muted}>Aún no hay comprobantes para este turno.</p>
-      :reconcileHistory.slice(0,8).map(x=><article className={s.request} key={x.id}>
+      :reconcileHistory.slice(0,8).map((x,i)=><article className={s.request} key={x.id}>
         <div><strong>{x.state==="COVERED"?"Cobertura documentada":"Revisión requerida"}</strong>
          <p>{new Date(x.created_at).toLocaleString("es-MX")} · Ausencia: {x.approved_leave_minutes} min · Presencia: {x.presence_minutes} min</p>
          {x.uncovered_minutes>0&&<p>Sin cobertura: {x.uncovered_minutes} min</p>}
          {x.has_overlap&&<p>Hay sesiones superpuestas que requieren revisión.</p>}
+         {x.hrReview&&<p>Decisión registrada: {x.hrReview.decision==="VALIDATE_EVIDENCE"?"Evidencia validada":"Devuelta para corregir"} · {x.hrReview.reason}</p>}
         </div>
-        <span className={s.tag}>{x.state}</span>
+        <div className={s.actions}>
+         <span className={s.tag}>{x.state}</span>
+         {i===0&&!x.hrReview&&<button type="button" disabled={isRunning}
+          onClick={()=>void review(x.id,x.state==="COVERED"?"VALIDATE_EVIDENCE":"RETURN_FOR_CORRECTION")}>
+          {x.state==="COVERED"?"Validar evidencia":"Devolver para corrección"}
+         </button>}
+        </div>
        </article>)}
    </div>
   </div>
-  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
+  <div className={s.preview} style={{marginTop:22}}>
+   <h2>Preparación de nómina · Solo borradores</h2>
+   <p className={s.muted}>Se muestran únicamente minutos de presencia y ausencia de comprobantes validados. No son horas pagables, no contienen sueldos y no pueden causar ajustes automáticos.</p>
+   <div className={s.requestList}>
+    {payrollHandoffs.length===0?<p className={s.muted}>Sin registros preparados para revisión.</p>:
+     payrollHandoffs.slice(0,20).map(x=><article className={s.request} key={x.id}>
+      <div>
+       <strong>{HANDOFF_STATUS[x.handoffStatus]??x.handoffStatus}</strong>
+       <p>{new Date(x.createdAt).toLocaleString("es-MX")} · Ausencia autorizada: {x.approvedLeaveMinutes} min · Presencia registrada: {x.presenceMinutes} min</p>
+       <p>Huella del comprobante: {x.evidenceHash.slice(0,12)}… · Nómina pendiente de revisión independiente</p>
+      </div>
+      <span className={s.tag}>{x.handoffStatus==="READY_FOR_MANUAL_MAPPING"?"Borrador":"Bloqueado"}</span>
+     </article>)
+    }
+   </div>
+  </div>
+  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>
  </section>;
 }
