@@ -45,7 +45,8 @@ jobs:
             tests/enterprise-test-webhook-signatures.test.mjs \
             tests/enterprise-test-owner-evidence-guards.test.mjs \
             tests/enterprise-modular-commercial-lifecycle.test.mjs \
-            tests/enterprise-modular-contract-reconciliation.test.mjs
+            tests/enterprise-modular-contract-reconciliation.test.mjs \
+            tests/enterprise-modular-test-seat-preview.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
