@@ -12,8 +12,13 @@ export async function GET(req:Request){
  const {data,error}=await a.admin.rpc("leave_list_payroll_packets",{
    p_tenant:a.org,p_actor:a.userId,p_limit:50
  });
- return error?json({error:"LEAVE_PACKETS_UNAVAILABLE"},503):
-  json({packets:data??[],actorId:a.userId,payrollAuthorized:false});
+ if(error)return json({error:"LEAVE_PACKETS_UNAVAILABLE"},503);
+ const {data:membership,error:memberError}=await a.admin.from("organization_memberships")
+  .select("role,active").eq("organization_id",a.org).eq("user_id",a.userId).maybeSingle();
+ if(memberError)return json({error:"LEAVE_PACKETS_PERMISSIONS_UNAVAILABLE"},503);
+ return json({packets:data??[],actorId:a.userId,
+  canAttest:membership?.role==="owner"&&membership?.active===true,
+  payrollAuthorized:false,exportAuthorized:false});
 }
 export async function POST(req:Request){
  const body=await readJson(req,8_192);
