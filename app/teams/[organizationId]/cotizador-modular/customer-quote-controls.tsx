@@ -57,11 +57,14 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
   }
   setBusy(true);setMessage(null);
   const action=draft?.state==='draft'?'revise':'create';
-  const quoteId=action==='revise'?draft!.quoteId:attempt.current?.fingerprint==='create:'+currentKey?
-   attempt.current.quoteId:crypto.randomUUID();
-  const operationKey=action+':'+quoteId+':'+(draft?.revision??0)+':'+currentKey;
+  const operationKey=action+':'+(action==='revise'?draft!.quoteId:'new')+
+   ':'+(draft?.revision??0)+':'+currentKey;
+  // A lost response must reuse BOTH identifiers, so the DB can return
+  // the original quote rather than creating a second commercial request.
   if(attempt.current?.fingerprint!==operationKey)
-   attempt.current={fingerprint:operationKey,requestKey:crypto.randomUUID(),quoteId};
+   attempt.current={fingerprint:operationKey,requestKey:crypto.randomUUID(),
+    quoteId:action==='revise'?draft!.quoteId:crypto.randomUUID()};
+  const quoteId=attempt.current.quoteId;
   const form=new FormData();
   form.set('action',action);form.set('organization_id',organizationId);
   form.set('quote_id',quoteId);form.set('request_key',attempt.current.requestKey);
