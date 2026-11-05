@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {assessLegacyBillingCollision} from '../lib/enterprise-modular-legacy-collision.ts';
 import {verifyAnnualTestInvoice,requireFiscalLaunchApproval} from '../lib/enterprise-modular-tax-policy.ts';
 import {classifyEnterpriseTestLifecycle} from '../lib/enterprise-modular-test-lifecycle.ts';
+import {inspectEnterpriseActivationPreflight} from '../lib/enterprise-modular-activation-readiness.ts';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const now=Date.parse('2026-11-05T12:00:00Z');
@@ -143,4 +144,29 @@ test('QA ledger accepts repeated failed payments, renewal and cancellation obser
  assert.match(webhook,/TEST_EVENT_SUBSCRIPTION_EVENT_STALE|TEST_SUBSCRIPTION_EVENT_STALE/);
  assert.match(webhook,/grantsEntitlements:false/);
  assert.doesNotMatch(webhook,/commercial_apply_stripe_item|organization_module_entitlements|set_company_contract/);
+});
+
+test('activation readiness never grants rights from a TEST receipt or unverified feature mapping',()=>{
+ const result=inspectEnterpriseActivationPreflight({
+  moduleKeys:['workforce_pro','finance_pro','nara_copilot'],
+  hasVerifiedLivePayment:false,fiscalPolicyApproved:false,
+  legacyMigrationReviewed:false,productionCatalogCertified:false
+ });
+ assert.equal(result.readyForEntitlements,false);
+ assert.equal(result.grantsEntitlements,false);
+ assert.equal(result.requiresOwnerFinalApproval,true);
+ assert.ok(result.blockers.includes('NO_VERIFIED_LIVE_PAYMENT'));
+ assert.ok(result.blockers.includes('MODULE_NOT_CERTIFIED:finance_pro'));
+ assert.ok(result.blockers.includes('PROVISIONING_WRITE_PATH_NOT_IMPLEMENTED'));
+ assert.throws(()=>inspectEnterpriseActivationPreflight({
+  moduleKeys:['fake_module'],hasVerifiedLivePayment:true,
+  fiscalPolicyApproved:true,legacyMigrationReviewed:true,
+  productionCatalogCertified:true
+ }),/ENTITLEMENT_MODULE_UNRECOGNIZED/);
+});
+test('owner quote dossier shows module readiness blockers, no grant controls',()=>{
+ const page=read('app/admin/direccion/cotizaciones/[quoteId]/page.tsx');
+ assert.match(page,/inspectEnterpriseActivationPreflight\(/);
+ assert.match(page,/Activación sigue deshabilitada|activación sigue deshabilitada/);
+ assert.doesNotMatch(page,/\.rpc\('commercial_apply_stripe_item'\)|\.insert\('organization_module_entitlements'/);
 });
