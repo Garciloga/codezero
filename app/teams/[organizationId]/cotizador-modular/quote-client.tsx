@@ -9,7 +9,7 @@ import styles from './quote.module.css';
 import CustomerQuoteControls from './customer-quote-controls';
 
 const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
-export default function ModularQuoteClient({organizationId,customerActionsEnabled,testCheckoutEnabled}:{organizationId:string;customerActionsEnabled:boolean;testCheckoutEnabled:boolean}){
+export default function ModularQuoteClient({organizationId,customerActionsEnabled,testCheckoutEnabled,testSeatPreviewEnabled}:{organizationId:string;customerActionsEnabled:boolean;testCheckoutEnabled:boolean;testSeatPreviewEnabled:boolean}){
  const [base,setBase]=useState<EnterpriseBaseKey>('enterprise');
  const [seats,setSeats]=useState(5);
  const [bundle,setBundle]=useState<EnterpriseBundleKey|null>(null);
@@ -113,7 +113,7 @@ export default function ModularQuoteClient({organizationId,customerActionsEnable
      <p className={styles.notice} role="status">Propuesta no aprobada para venta. No crea órdenes, no cobra y no otorga permisos.</p>
      <button type="button" className={styles.verifyButton} onClick={checkServerQuote} disabled={checking}>{checking?'Verificando…':'Verificar simulación'}</button>
      {serverResult&&<p role="status" className={styles.notice}>{serverResult}</p>}
-     {customerActionsEnabled&&<CustomerQuoteControls organizationId={organizationId} testCheckoutEnabled={testCheckoutEnabled}
+     {customerActionsEnabled&&<CustomerQuoteControls organizationId={organizationId} testCheckoutEnabled={testCheckoutEnabled} testSeatPreviewEnabled={testSeatPreviewEnabled}
        selection={{base,seats,bundle,modules}} annualPrepayCents={quote.annualPrepayCents}
        onLoad={request=>{
          setBase(request.base);setSeats(request.seats);
