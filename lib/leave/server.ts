@@ -145,6 +145,8 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
 export async function submitLeave(a:TtActor,body:Json) {
   const p=await prepareLeave(a,body);
   if (p.employeeId !== a.employeeId) failure("EMPLOYEE_SELF_SERVICE_ONLY");
+  if (p.startPortion!=="FULL_DAY" || p.endPortion!=="FULL_DAY" || p.requestedHours!==null)
+    failure("PARTIAL_LEAVE_PREVIEW_ONLY_UNTIL_ATTENDANCE_INTERVAL_SUPPORT");
   if (!p.unmetered && !p.balance.sufficient) failure("LEAVE_INSUFFICIENT_PROJECTED_BALANCE");
   // Future promises are projected, never inserted as earned grants or secretly overdrawn.
   if (p.needsFutureAccrual) failure("LEAVE_FUTURE_ACCRUAL_REQUIRES_MATURITY");
