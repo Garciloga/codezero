@@ -26,17 +26,20 @@ async function context(token:string){
  let userHash:string|null;
  try{userHash=email?contactHash(email):null;}catch{return {error:'CONTACT_HASH_UNAVAILABLE',status:503} as const;}
  if(!userHash||userHash!==invite.data.email_hash)return {error:'INVITATION_NOT_FOUND',status:404} as const;
- const [request,account,exercise,payment]=await Promise.all([
+ const [request,exercise,payment]=await Promise.all([
   db.from('talent_od_requests').select('id,status,position_title,service,account_id')
    .eq('id',invite.data.request_id).maybeSingle(),
-  db.from('talent_od_accounts').select('company_name')
-   .eq('id',request.data.account_id).eq('owner_user_id',invite.data.owner_user_id).maybeSingle(),
   db.from('talent_od_exercises').select('prompt,rubric,state').eq('request_id',invite.data.request_id).maybeSingle(),
   db.from('talent_od_payments').select('status,purpose').eq('request_id',invite.data.request_id).maybeSingle()
  ]);
- if(request.error||account.error||exercise.error||payment.error)return {error:'UNAVAILABLE',status:503} as const;
- if(!request.data||!account.data||request.data.service!=='talent_per_use')
+ if(request.error||exercise.error||payment.error)return {error:'UNAVAILABLE',status:503} as const;
+ if(!request.data||request.data.service!=='talent_per_use')
   return {error:'EVALUATION_NOT_AVAILABLE',status:409} as const;
+ // Bind the invitation owner to the *exact* enterprise account behind the request.
+ const account=await db.from('talent_od_accounts').select('company_name')
+  .eq('id',request.data.account_id).eq('owner_user_id',invite.data.owner_user_id).maybeSingle();
+ if(account.error)return {error:'UNAVAILABLE',status:503} as const;
+ if(!account.data)return {error:'INVITATION_NOT_FOUND',status:404} as const;
  const ready=['accepted','sourcing','shortlist','interviews'].includes(request.data.status)&&
   payment.data?.status==='paid'&&payment.data.purpose==='talent_per_use'&&
   !!exercise.data&&exercise.data.state==='published';
