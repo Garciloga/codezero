@@ -6,7 +6,7 @@ import {boundedJson} from '../../../../../../../lib/bounded-json';
 import {consumeRateLimit} from '../../../../../../../lib/rate-limit';
 import {requireMetaConfig} from '../../../../../../../lib/nara-copilot/meta-oauth-server';
 import {assessMetaDraftConnection} from '../../../../../../../lib/nara-copilot/meta-drafts.mjs';
-import {normalizeEditorialDecision,canReviewMetaDraft} from '../../../../../../../lib/nara-copilot/meta-editorial.mjs';
+import {normalizeEditorialDecision} from '../../../../../../../lib/nara-copilot/meta-editorial.mjs';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -54,11 +54,7 @@ export async function POST(req:Request){
   if(Date.parse(draft.scheduled_at)<=Date.now()+15*60*1000)
     return reply('TARGET_DATE_TOO_SOON',409);
  }
- // No draft row may be approved twice, promoted after rejection, or edited after cancellation.
- if(!canReviewMetaDraft(draft.status,input.decision)){
-  // Read existing decision via the transaction RPC to support exact idempotent replay.
-  // The function can only return an original response or a state conflict.
- }
+ // The locked database transition is the final authority for status and replay checks.
  const {data:result,error:reviewError}=await admin.rpc('nara_editorial_transition_qa',{
   p_actor:user.id,p_draft:input.id,p_action:input.decision,
   p_key:input.idempotencyKey,p_reason:input.reason,
