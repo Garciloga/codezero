@@ -59,10 +59,12 @@ export async function scheduleEnterpriseTestCancellation(args:{
    item?.price.id!==intent.priceId||item?.quantity!==intent.seatCount||
    item?.price.currency!=='mxn'||item?.price.recurring?.interval!=='year')
   throw Error('TEST_CANCELLATION_SUBSCRIPTION_MISMATCH');
+ if(sub.status!=='active')throw Error('TEST_CANCELLATION_SUBSCRIPTION_NOT_ACTIVE');
  // Only the latest annual period backed by an immutable, signed Stripe TEST
  // invoice may be canceled at period end. An older paid receipt is insufficient.
  const currentPeriodEndEpochMs=(item?.current_period_end??0)*1000;
- if(!Number.isSafeInteger(currentPeriodEndEpochMs)||currentPeriodEndEpochMs<=0)
+ if(!Number.isSafeInteger(currentPeriodEndEpochMs)||currentPeriodEndEpochMs<=0||
+    currentPeriodEndEpochMs>8640000000000000)
   throw Error('TEST_CANCELLATION_PAID_PERIOD_EXPIRED');
  const {data:paidTerm,error:termError}=await createAdminSupabase()
   .from('enterprise_modular_test_paid_terms')
