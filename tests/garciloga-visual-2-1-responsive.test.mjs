@@ -44,11 +44,11 @@ test('Attendance forms have proper field hierarchy and independent action bar',(
  assert.match(attendancePage,/id="empleados"/);
  assert.match(attendancePage,/id="festivos"/);
  assert.match(attendanceForm,/action=\{run\}/);
- assert.match(attendanceForm,/disabled=\\{pending\\}/);
- assert.match(attendance,/\\.page :global\\(#empleados\\) > \\.form > \\.grid2/);
- assert.match(attendance,/\\.page :global\\(#politicas\\) > \\.form > \\.grid2/);
- assert.match(attendance,/\\.page :global\\(#turnos\\) > \\.form > \\.grid2/);
- assert.match(attendance,/grid-template-columns:\\s*repeat\\(3,\\s*minmax\\(0,1fr\\)\\)/);
+ assert.match(attendanceForm,/disabled=\{pending\}/);
+ assert.match(attendance,/\.page :global\(#empleados\) > \.form > \.grid2/);
+ assert.match(attendance,/\.page :global\(#politicas\) > \.form > \.grid2/);
+ assert.match(attendance,/\.page :global\(#turnos\) > \.form > \.grid2/);
+ assert.match(attendance,/grid-template-columns:\s*repeat\(3,\s*minmax\(0,1fr\)\)/);
 });
 
 test('Android and phone layouts protect touch targets and internal table scrolling',()=>{
