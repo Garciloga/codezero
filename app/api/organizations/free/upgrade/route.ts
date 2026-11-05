@@ -54,33 +54,46 @@ export async function POST(req:Request){
    .select('id,requester_id,organization_id,status,stripe_subscription_id,free_upgrade_checkout_id,plan_name,requested_seats,free_upgrade_currency')
    .eq('free_organization_id',org).maybeSingle();
   if(existing.error)throw existing.error;
-  let orderId=requestId;
+  // Reserve a single deterministic Checkout claim before calling Stripe.
+  // Repeated concurrent requests replay the same idempotency key, never charge twice.
+  let orderId=requestId,checkoutNonce=requestId;
   if(existing.data){
    const order=existing.data;
    if(order.requester_id!==session.user.id)return NextResponse.json({error:'FORBIDDEN'},{status:403});
    if(order.organization_id||order.stripe_subscription_id)
     return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
    orderId=order.id;
-   if(order.free_upgrade_checkout_id){
-    const previous=await stripe.checkout.sessions.retrieve(order.free_upgrade_checkout_id);
-    if(previous.payment_status==='paid')return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
-    if(previous.status==='open'){
-     if(order.plan_name!==plan||order.requested_seats!==seats||order.free_upgrade_currency!==currency)
-      return NextResponse.json({error:'CHECKOUT_ALREADY_OPEN',url:previous.url},{status:409});
-     if(!previous.url)return NextResponse.json({error:'CHECKOUT_NOT_AVAILABLE'},{status:503});
-     return NextResponse.json({url:previous.url,reused:true});
+   const previousId=order.free_upgrade_checkout_id;
+   if(previousId?.startsWith('creating:')){
+    const nonce=previousId.slice('creating:'.length);
+    if(!isUuid(nonce)||order.plan_name!==plan||order.requested_seats!==seats||order.free_upgrade_currency!==currency)
+     return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
+    checkoutNonce=nonce;
+   }else{
+    if(previousId){
+     const previous=await stripe.checkout.sessions.retrieve(previousId);
+     if(previous.payment_status==='paid')return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
+     if(previous.status==='open'){
+      if(order.plan_name!==plan||order.requested_seats!==seats||order.free_upgrade_currency!==currency)
+       return NextResponse.json({error:'CHECKOUT_ALREADY_OPEN',url:previous.url},{status:409});
+      if(!previous.url)return NextResponse.json({error:'CHECKOUT_NOT_AVAILABLE'},{status:503});
+      return NextResponse.json({url:previous.url,reused:true});
+     }
     }
+    let update=db.from('company_seat_orders').update({
+     company_name:owner.data.name,plan_name:plan,requested_seats:seats,
+     free_upgrade_currency:currency,free_upgrade_checkout_id:'creating:'+requestId,
+     updated_at:new Date().toISOString()
+    }).eq('id',orderId).eq('requester_id',session.user.id).is('stripe_subscription_id',null);
+    update=previousId?update.eq('free_upgrade_checkout_id',previousId):update.is('free_upgrade_checkout_id',null);
+    const claimed=await update.select('id').maybeSingle();
+    if(claimed.error||!claimed.data)return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
    }
-   const updated=await db.from('company_seat_orders').update({
-    company_name:owner.data.name,plan_name:plan,requested_seats:seats,
-    free_upgrade_currency:currency,free_upgrade_checkout_id:null,updated_at:new Date().toISOString()
-   }).eq('id',orderId).eq('requester_id',session.user.id).is('stripe_subscription_id',null);
-   if(updated.error)throw updated.error;
   }else{
    const inserted=await db.from('company_seat_orders').insert({
     id:orderId,requester_id:session.user.id,company_name:owner.data.name,
     plan_name:plan,requested_seats:seats,free_organization_id:org,
-    free_upgrade_currency:currency
+    free_upgrade_currency:currency,free_upgrade_checkout_id:'creating:'+requestId
    });
    if(inserted.error)return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
   }
@@ -95,7 +108,7 @@ export async function POST(req:Request){
     expires_at:Math.floor(Date.now()/1000)+30*60,
     success_url:base+'/organizations/free/'+org+'?upgrade=processing',
     cancel_url:base+'/organizations/free/'+org+'?upgrade=cancelled'
-   },{idempotencyKey:'free-org-upgrade-'+requestId});
+   },{idempotencyKey:'free-org-upgrade-'+checkoutNonce});
   if(!checkout.url)throw Error('CHECKOUT_URL_UNAVAILABLE');
   // Check current capacity under a locked free organization row after creating
   // the Checkout; no URL is handed out unless it can be honored.
@@ -108,10 +121,17 @@ export async function POST(req:Request){
   }
   const updated=await db.from('company_seat_orders').update({
     free_upgrade_checkout_id:checkout.id,updated_at:new Date().toISOString()
-  }).eq('id',orderId).eq('requester_id',session.user.id).is('stripe_subscription_id',null);
+  }).eq('id',orderId).eq('requester_id',session.user.id).is('stripe_subscription_id',null)
+    .eq('free_upgrade_checkout_id','creating:'+checkoutNonce).select('id').maybeSingle();
   if(updated.error){
    await stripe.checkout.sessions.expire(checkout.id);
    return NextResponse.json({error:'UPGRADE_ORDER_UNAVAILABLE'},{status:503});
+  }
+  if(!updated.data){
+   const stored=await db.from('company_seat_orders').select('free_upgrade_checkout_id')
+     .eq('id',orderId).eq('requester_id',session.user.id).maybeSingle();
+   if(stored.error||stored.data?.free_upgrade_checkout_id!==checkout.id)
+    return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
   }
   return NextResponse.json({url:checkout.url});
  }catch{
