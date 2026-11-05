@@ -89,6 +89,26 @@ export function calculateDailyTimecard(input: CalcInput): CalcResult {
     } else { rawOut = now; provisional = true; trace.push("provisional:open-session"); }
   }
 
+  // A split shift has independently recorded work segments before/after leave.
+  // Never synthesize paid minutes from the approved absence. A shift-level
+  // reconciliation must certify remaining work, so each partial timecard
+  // stays in NEEDS_REVIEW until its scheduled segments have been checked.
+  if(shiftStart!==null&&shiftEnd!==null){
+    for(const leave of input.approvedLeaveIntervals??[]){
+      const lStart=toMs(leave.startUtc),lEnd=toMs(leave.endUtc);
+      const overlap=Math.min(rawOut,lEnd)-Math.max(rawIn,lStart);
+      if(overlap>0)raise("LEAVE_WORK_OVERLAP","HIGH",rawIn,
+        {leaveStartUtc:leave.startUtc,leaveEndUtc:leave.endUtc,
+          overlapMinutes:Math.ceil(overlap/MINUTE)},true);
+      if(lStart>shiftStart&&lEnd<shiftEnd){
+        if(rawIn>=lEnd)expectedAttendanceStart=Math.max(expectedAttendanceStart??shiftStart,lEnd);
+        if(rawOut<=lStart)expectedAttendanceEnd=Math.min(expectedAttendanceEnd??shiftEnd,lStart);
+        raise("LEAVE_SPLIT_SHIFT_REVIEW","MEDIUM",rawIn,
+          {leaveStartUtc:leave.startUtc,leaveEndUtc:leave.endUtc},true);
+      }
+    }
+  }
+
   // ---- 3. Redondeo ----
   let start = roundInstant(rawIn, policy.rounding.clockIn, "start", tz);
   let end = provisional ? rawOut : roundInstant(rawOut, policy.rounding.clockOut, "end", tz);
