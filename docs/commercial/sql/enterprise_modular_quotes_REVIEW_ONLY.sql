@@ -22,15 +22,17 @@ create table if not exists public.enterprise_modular_quotes (
   expires_at timestamptz not null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  check (expires_at > created_at)
+  check (expires_at > created_at),
+  unique(id,organization_id)
 );
 
 create index if not exists enterprise_modular_quotes_org_idx
   on public.enterprise_modular_quotes(organization_id,updated_at desc);
 
 create table if not exists public.enterprise_modular_quote_revisions (
-  quote_id uuid not null references public.enterprise_modular_quotes(id) on delete restrict,
+  quote_id uuid not null,
   organization_id uuid not null references public.organizations(id) on delete restrict,
+  foreign key (quote_id,organization_id) references public.enterprise_modular_quotes(id,organization_id) on delete restrict,
   revision integer not null check(revision >= 1),
   state text not null check(state in ('draft','submitted','owner_approved','rejected','expired','superseded')),
   proposal_version text not null,
