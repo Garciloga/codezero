@@ -22,8 +22,9 @@ async function handlePOST(req: Request) {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return NextResponse.redirect(new URL("/login", req.url), 303);
 
+  let operatorRole:string;
   try {
-    await requireAdmin(user.id);
+    operatorRole=(await requireAdmin(user.id)).role;
   } catch {
     return NextResponse.json({ error: "FORBIDDEN" }, { status: 403 });
   }
@@ -48,7 +49,15 @@ async function handlePOST(req: Request) {
     return NextResponse.json({ error: "INVALID_UPDATE" }, { status: 400 });
   }
 
-  const { error } = await createAdminSupabase().rpc("mutate_support_ticket", {
+  // Fail closed before using an admin RPC for confidential privacy cases.
+  const admin=createAdminSupabase();
+  const {data:target,error:scopeError}=await admin.from("support_tickets")
+    .select("id,category").eq("id",ticketId).maybeSingle();
+  if(scopeError)return NextResponse.json({error:"UNAVAILABLE"},{status:503});
+  if(!target||(target.category==="privacidad"&&operatorRole!=="owner"))
+    return NextResponse.json({error:"TICKET_NOT_FOUND"},{status:404});
+
+  const { error } = await admin.rpc("mutate_support_ticket", {
     p_actor: user.id, p_action: "update", p_ticket: ticketId,
     p_payload: { status: statusRaw, priority: priorityRaw, body: reply },
   });
