@@ -90,9 +90,23 @@ test('OAuth start has owner and CSRF gates, bounded server-side persistence',()=
  for(const value of [
   'isTrustedBrowserRequest(req)','getServerUser()','requireOwner(user.id)',
   'supportSession()','consumeRateLimit(','newMetaState()','META_OAUTH_TTL_MS',
-  "from('nara_social_oauth_attempts')",'.insert({','OAUTH_STATE_STORE_UNAVAILABLE','Response.redirect('
+  "from('nara_social_oauth_attempts')",'.insert({','OAUTH_STATE_STORE_UNAVAILABLE','return new Response(page'
  ])assert.ok(src.includes(value),value);
  assert.ok(src.indexOf('requireOwner(user.id)')<src.indexOf("from('nara_social_oauth_attempts')"));
+ for(const invariant of [
+   "parsed.hostname!=='www.facebook.com'",
+   "parsed.pathname!=='/'+config.apiVersion+'/dialog/oauth'",
+   "referrerpolicy=\"no-referrer\"",
+   "Content-Security-Policy",
+   "frame-ancestors 'none'",
+   "Referrer-Policy",
+   "X-Content-Type-Options",
+   'Continuar con Facebook',
+   'new Response(page,{status:200'
+ ])assert.ok(src.includes(invariant),'handoff invariant '+invariant);
+ assert.doesNotMatch(src,/Response\\.redirect\\(prepareMetaUrl/);
+ assert.ok(src.indexOf("from('nara_social_oauth_attempts')")<src.indexOf('prepareMetaUrl(config,value)'));
+
 });
 test('Callback binds challenge to actor, status and expiry before token exchange',()=>{
  const src=text('app/api/admin/marketing/copilot/meta/callback/route.ts');
