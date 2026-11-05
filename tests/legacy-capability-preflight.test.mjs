@@ -10,14 +10,14 @@ import {
 const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,
- prisma:true,prismaExperience:true,prismaConversation:true};
+ prisma:true,prismaExperience:true,prismaConversation:true,workspace:true};
 const base={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,flags};
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 
-test('twelve existing route guards registered across Academy, Prisma, Skills and People',()=>{
+test('twenty existing route guards registered across Academy, Prisma, Skills and People',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
- assert.equal(ids.length,12);
+ assert.equal(ids.length,20);
  assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','people','prisma','skills']);
  for(const id of ids){
   const feature=featureById(id);
@@ -29,9 +29,10 @@ test('twelve existing route guards registered across Academy, Prisma, Skills and
   assert.ok(legacyCapabilityHref(id,org)?.startsWith('/'),id);
  }
  assert.equal(decision('talent.operations.track'),null);
- assert.equal(decision('people.messages.open'),null,'Enterprise messaging contract is not inferred from membership');
- assert.equal(decision('skills.projectproof.team'),null,'complex review flow remains unclassified');
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,10);
+ assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','Enterprise messaging only after contract verified');
+ assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','review route still enforces scope');
+ assert.equal(decision('academy.campaigns.manage'),null,'not yet classified');
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,12);
 });
 
 test('learner has company academy, personal skills and Prisma but not management views',()=>{

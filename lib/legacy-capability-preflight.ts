@@ -8,11 +8,13 @@ import type {CapabilityCheck, CapabilityDecision} from './capability-decision.ts
  * gates, scope, record consent and contract checks still run at destination.
  */
 export type LegacyFlag = 'courseAssignments'|'playbooks'|'growthAdvanced'|
- 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs';
+ 'prisma'|'prismaExperience'|'prismaConversation'|'toolLabs'|'workspace';
 export type LegacyRule={
  source:'membership'|'leaders'|'personal'|'personalPrisma';
  flag:LegacyFlag|null;
  href:string;
+ audience?:'employee';
+ contract?:'enterprise';
 };
 export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'academy.courses.browse':{source:'personal',flag:null,href:'/courses'},
@@ -23,11 +25,19 @@ export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'prisma.decisions.explore':{source:'personalPrisma',flag:'prismaExperience',href:'/detroid/experiencia'},
  'prisma.conversations.practice':{source:'personalPrisma',flag:'prismaConversation',href:'/detroid/conversaciones'},
  'skills.profile.view':{source:'personal',flag:null,href:'/competencies'},
+ 'skills.projectproof.personal':{source:'personal',flag:null,href:'/project-proof'},
+ 'skills.projectproof.team':{source:'leaders',flag:null,href:'/teams/:organizationId/project-proof'},
+ 'skills.certificates.view':{source:'personal',flag:'workspace',href:'/certificates'},
+ 'skills.credentials.internal':{source:'membership',flag:'workspace',href:'/teams/:organizationId/credentials'},
+ 'skills.evidence.team':{source:'leaders',flag:null,href:'/teams/:organizationId/evidence'},
  // Skills team view additionally authorizes organization_activity_progress
  // in the destination RPC; we verify only its documented prerequisites here.
  'skills.team.review':{source:'leaders',flag:'toolLabs',href:'/teams/:organizationId/skills'},
  'people.organization.view':{source:'leaders',flag:null,href:'/teams/:organizationId/organization'},
  'people.team.progress':{source:'leaders',flag:null,href:'/teams/:organizationId/progress'},
+ 'people.onboarding.personal':{source:'membership',flag:'toolLabs',href:'/teams/:organizationId/my-onboarding',audience:'employee'},
+ 'people.onboarding.manage':{source:'leaders',flag:'toolLabs',href:'/teams/:organizationId/onboarding'},
+ 'people.messages.open':{source:'membership',flag:null,href:'/teams/:organizationId/messages',contract:'enterprise'},
  'people.oneonone.meet':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/one-on-ones'}
 };
 export type LegacyPreflightContext={
@@ -37,6 +47,10 @@ export type LegacyPreflightContext={
  organizationRole:string|null;
  /** Existing personalDetroidSession + revalidate; not org entitlements. */
  personalPrismaAccess:boolean|null;
+ /** Profile audience from an active membership, needed for /my-onboarding. */
+ employeeAudience:boolean|null;
+ /** Exact active Enterprise contract evaluated with existing server-only RPC. */
+ enterpriseContract:boolean|null;
  flags:Readonly<Record<LegacyFlag,boolean|null>>;
 };
 const LEADERS=['owner','admin','manager','supervisor'] as const;
@@ -59,6 +73,10 @@ export function evaluateLegacyPrerequisites(
   return {...base,state:'verification_unavailable'};
  if(rule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))
   return {...base,state:'role_required'};
+ if(rule.audience==='employee'&&ctx.employeeAudience!==true)
+  return {...base,state:ctx.employeeAudience===false?'audience_required':'verification_unavailable'};
+ if(rule.contract==='enterprise'&&ctx.enterpriseContract!==true)
+  return {...base,state:ctx.enterpriseContract===false?'contract_required':'verification_unavailable'};
  if(rule.flag!==null&&ctx.flags[rule.flag]!==true)
   return {...base,state:ctx.flags[rule.flag]===false?'feature_disabled':'verification_unavailable'};
  if(rule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)
@@ -70,6 +88,8 @@ export function evaluateLegacyPrerequisites(
   const depRule=LEGACY_CAPABILITY_RULES[id];
   if(!dep||!depRule||dep.stage==='planned')return false;
   if(depRule.flag&&ctx.flags[depRule.flag]!==true)return false;
+  if(depRule.audience==='employee'&&ctx.employeeAudience!==true)return false;
+  if(depRule.contract==='enterprise'&&ctx.enterpriseContract!==true)return false;
   if(depRule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)return false;
   if(depRule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))return false;
   return true;

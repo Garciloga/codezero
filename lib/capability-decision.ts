@@ -12,7 +12,8 @@ import {featureCommercialLink} from './plan-capability-matrix.ts';
 export type CapabilityCheck =
  'planned'|'reconciliation_required'|'verification_unavailable'|
  'entitlement_required'|'role_required'|'employee_required'|'permission_verified'|
- 'legacy_prerequisites_verified'|'feature_disabled'|'personal_access_required';
+ 'legacy_prerequisites_verified'|'feature_disabled'|'personal_access_required'|
+ 'contract_required'|'audience_required';
 
 export type VerifiedModuleContext={
  /** Resultado de public.has_module_access del usuario autenticado. */
@@ -44,7 +45,9 @@ export const CAPABILITY_CHECK_LABELS:Readonly<Record<CapabilityCheck,string>>={
  permission_verified:'Permiso verificado · el módulo conserva sus controles',
  legacy_prerequisites_verified:'Preverificación de ruta superada · falta conciliar licencia comercial',
  feature_disabled:'Módulo no habilitado en este entorno',
- personal_access_required:'Acceso personal al módulo no verificado'
+ personal_access_required:'Acceso personal al módulo no verificado',
+ contract_required:'Contrato Enterprise vigente no identificado',
+ audience_required:'Disponible para integrantes con perfil de empleado'
 };
 const ALL_ROLES=['owner','admin','manager','supervisor','learner'] as const;
 const LEADERS=['owner','admin','manager','supervisor'] as const;
