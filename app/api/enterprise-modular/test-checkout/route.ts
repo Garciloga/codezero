@@ -48,7 +48,7 @@ export async function POST(req:Request){
   },{headers});
  }catch(e){
   const code=e instanceof Error?e.message:'';
-  if(['TEST_CHECKOUT_QUOTE_NOT_APPROVED','QUOTE_NOT_FOUND_OR_STALE'].includes(code))
+  if(['TEST_CHECKOUT_QUOTE_NOT_APPROVED','QUOTE_NOT_FOUND_OR_STALE','LEGACY_CONTRACT_MIGRATION_REQUIRED'].includes(code))
    return fail('QUOTE_NOT_APPROVED_OR_EXPIRED',409);
   if(['TEST_PRICE_NOT_UNIQUE','TEST_PRICE_MISMATCH','TEST_CHECKOUT_AMOUNT_MISMATCH'].includes(code))
    return fail('STRIPE_TEST_PRICE_NOT_READY',503);
