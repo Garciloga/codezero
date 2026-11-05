@@ -51,12 +51,12 @@ export async function POST(req:Request){
   if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro',currency),currency))
    return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
   const existing=await db.from('company_seat_orders')
-   .select('id,requester_id,organization_id,status,stripe_subscription_id,free_upgrade_checkout_id,plan_name,requested_seats,free_upgrade_currency')
+   .select('id,requester_id,organization_id,status,stripe_subscription_id,free_upgrade_checkout_id,plan_name,requested_seats,free_upgrade_currency,updated_at')
    .eq('free_organization_id',org).maybeSingle();
   if(existing.error)throw existing.error;
   // Reserve a single deterministic Checkout claim before calling Stripe.
   // Repeated concurrent requests replay the same idempotency key, never charge twice.
-  let orderId=requestId,checkoutNonce=requestId;
+  let orderId=requestId,checkoutNonce=requestId,claimTime:string|null=null;
   if(existing.data){
    const order=existing.data;
    if(order.requester_id!==session.user.id)return NextResponse.json({error:'FORBIDDEN'},{status:403});
@@ -69,6 +69,7 @@ export async function POST(req:Request){
     if(!isUuid(nonce)||order.plan_name!==plan||order.requested_seats!==seats||order.free_upgrade_currency!==currency)
      return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
     checkoutNonce=nonce;
+    claimTime=order.updated_at;
    }else{
     if(previousId){
      const previous=await stripe.checkout.sessions.retrieve(previousId);
@@ -86,7 +87,8 @@ export async function POST(req:Request){
      updated_at:new Date().toISOString()
     }).eq('id',orderId).eq('requester_id',session.user.id).is('stripe_subscription_id',null);
     update=previousId?update.eq('free_upgrade_checkout_id',previousId):update.is('free_upgrade_checkout_id',null);
-    const claimed=await update.select('id').maybeSingle();
+    const claimed=await update.select('id,updated_at').maybeSingle();
+    if(claimed.data)claimTime=claimed.data.updated_at;
     if(claimed.error||!claimed.data)return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
    }
   }else{
@@ -94,9 +96,13 @@ export async function POST(req:Request){
     id:orderId,requester_id:session.user.id,company_name:owner.data.name,
     plan_name:plan,requested_seats:seats,free_organization_id:org,
     free_upgrade_currency:currency,free_upgrade_checkout_id:'creating:'+requestId
-   });
+   }).select('updated_at').single();
+   if(inserted.data)claimTime=inserted.data.updated_at;
    if(inserted.error)return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
   }
+  const expiration=claimTime?Math.floor(Date.parse(claimTime)/1000)+40*60:0;
+  if(!Number.isSafeInteger(expiration)||expiration<Math.floor(Date.now()/1000)+30*60)
+   return NextResponse.json({error:'UPGRADE_PROCESSING'},{status:409});
   const checkout=await stripe.checkout.sessions.create({
     mode:'subscription',currency,line_items:[{price:priceId,quantity:seats}],
     ...(profileRead.data?.stripe_customer_id?{customer:profileRead.data.stripe_customer_id}:session.user.email?{customer_email:session.user.email}:{}),
@@ -105,7 +111,7 @@ export async function POST(req:Request){
       free_organization_upgrade:org,plan_name:plan,billing_currency:currency},
     subscription_data:{metadata:{user_id:session.user.id,garciloga_seat_order:orderId,
       free_organization_upgrade:org,plan_name:plan,billing_currency:currency}},
-    expires_at:Math.floor(Date.now()/1000)+30*60,
+    expires_at:expiration,
     success_url:base+'/organizations/free/'+org+'?upgrade=processing',
     cancel_url:base+'/organizations/free/'+org+'?upgrade=cancelled'
    },{idempotencyKey:'free-org-upgrade-'+checkoutNonce});
