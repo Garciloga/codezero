@@ -45,10 +45,10 @@ export async function freeTimeContextForCurrentUser(orgId:string){
  const ownQ=db.from('free_work_sessions')
   .select('id,organization_id,user_id,clock_in_at,clock_out_at,break_started_at,break_seconds,work_note')
   .eq('organization_id',orgId).eq('user_id',session.user.id)
-  .gte('clock_in_at',from).order('clock_in_at',{ascending:false}).limit(200);
+  .or('clock_out_at.is.null,clock_in_at.gte.'+from).order('clock_in_at',{ascending:false}).limit(200);
  const teamQ=isOwner?db.from('free_work_sessions')
   .select('id,organization_id,user_id,clock_in_at,clock_out_at,break_started_at,break_seconds,work_note')
-  .eq('organization_id',orgId).gte('clock_in_at',from)
+  .eq('organization_id',orgId).or('clock_out_at.is.null,clock_in_at.gte.'+from)
   .order('clock_in_at',{ascending:false}).limit(600):Promise.resolve({data:[],error:null});
  const leaveQ=db.from('free_time_off_requests')
   .select('id,user_id,category,starts_on,ends_on,status,requested_at,note')
