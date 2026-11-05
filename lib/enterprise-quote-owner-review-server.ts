@@ -154,3 +154,30 @@ export async function reviewOwnerDetail(quoteId:string):Promise<ReviewDetail|nul
   history,historyTruncated:(events?.length??0)>25
  };
 }
+
+/**
+ * Read back one previously committed owner decision to resolve a lost HTTP
+ * response without a second write. This NEVER creates an approval.
+ */
+export async function reviewOwnerDecisionReplay(args:{
+ quoteId:string;organizationId:string;requestKey:string;
+ expectedRevision:number;decision:'approve'|'reject';
+}):Promise<{state:'owner_approved'|'rejected';revision:number}|null>{
+ const ownerId=await requireVerifiedPlatformOwner();
+ if(!enterpriseQuoteReviewEnabled())return null;
+ if(!isUuid(args.quoteId)||!isUuid(args.organizationId)||!isUuid(args.requestKey)||
+    !Number.isSafeInteger(args.expectedRevision)||args.expectedRevision<1)
+   throw Error('INVALID_REPLAY_IDENTITY');
+ const expectedState=args.decision==='approve'?'owner_approved':'rejected';
+ const admin=createAdminSupabase();
+ const {data,error}=await admin.from('enterprise_modular_quote_revisions')
+  .select('revision,state,event_kind,actor_id')
+  .eq('quote_id',args.quoteId).eq('organization_id',args.organizationId)
+  .eq('request_key',args.requestKey).eq('revision',args.expectedRevision+1).maybeSingle();
+ if(error)throw Error('DECISION_REPLAY_UNAVAILABLE');
+ if(!data)return null;
+ if(data.actor_id!==ownerId||data.event_kind!==args.decision||
+    data.state!==expectedState||data.revision!==args.expectedRevision+1)
+   throw Error('DECISION_REPLAY_CONFLICT');
+ return {state:expectedState,revision:data.revision};
+}
