@@ -139,7 +139,7 @@ export function evaluateLegacyPrerequisites(
   if(depRule.flag&&ctx.flags[depRule.flag]!==true)return false;
   if(depRule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)return false;
   if(depRule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))return false;
-  if(depRule.source==='ownerEmployee'&&!['owner','admin'].includes(ctx.organizationRole))return false;
+  if(depRule.source==='ownerEmployee'&&!['owner','admin'].includes(ctx.organizationRole??''))return false;
   if((depRule.source==='employee'||depRule.source==='ownerEmployee')&&ctx.organizationMemberKind!=='employee')return false;
   if(depRule.source==='verifiedEmail'&&ctx.emailConfirmed!==true)return false;
   if(depRule.source==='performanceLicensed'&&ctx.performanceLicensed!==true)return false;
