@@ -3,7 +3,7 @@
 **Dependencia:** PR #588 y cadena #573–#577, #587.
 
 ## Alcance comprobado en código
-Se añaden 11 diagnósticos **de navegación** a las 29 rutas ya conciliadas. La mayoría son `legacy_prerequisites_verified`, es decir: una persona puede intentar abrir la ruta; allí permanecen los controles completos. La ruta pública `/talent` no existía: se creó una portada de descubrimiento real, bilingüe ES/EN, que enlaza a los servicios y oculta On Demand si su bandera está apagada.
+Se añaden 11 diagnósticos **de navegación** a las 29 rutas ya conciliadas. La mayoría son `legacy_prerequisites_verified`, es decir: una persona puede intentar abrir la ruta; allí permanecen los controles completos. La ruta pública `/talent` estaba cubierta por `app/talent/[[...path]]/page.tsx` (redirigía antes). La portada de descubrimiento, bilingüe ES/EN, se integró **en ese catch-all existente**, manteniendo redirecciones de enlaces heredados; el archivo separado `app/talent/page.tsx` se retiró después de que una compilación de Vercel revelara conflicto de especificidad de rutas.
 
 | Capacidad | Ruta | Requisito de navegación | Seguridad y comercialización que quedan en destino |
 | --- | --- | --- | --- |
