@@ -65,7 +65,7 @@ export default function NaraAutonomySettings({
     }catch(err){setError(err instanceof Error?err.message:"Error al guardar");}
     finally{setBusy(false);}
   };
-  const configuredChannels = supportedChannels.filter(c => targets.some(t=>t.channel===c));
+  const configuredChannels: string[] = supportedChannels.filter(c => targets.some(t=>t.channel===c));
   return <form onSubmit={e=>void save(e)} className="card" style={{marginBottom:16}}>
     <h2>Nara · Dirección autónoma de marketing</h2>
     <p className="muted">
