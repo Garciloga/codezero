@@ -25,7 +25,7 @@ test('only three already mapped Time Tracking actions can ever be verified',()=>
  assert.equal(decide('academy.courses.browse').state,'reconciliation_required');
  assert.equal(decide('talent.operations.track').state,'reconciliation_required');
  assert.equal(decide('workforce.timeoff.manage').state,'planned');
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,10);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,13);
 });
 
 test('denies unverifiable licensing, role context and unassigned commercial rights',()=>{

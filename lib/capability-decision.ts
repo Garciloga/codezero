@@ -13,7 +13,7 @@ export type CapabilityCheck =
  'planned'|'reconciliation_required'|'verification_unavailable'|
  'entitlement_required'|'role_required'|'employee_required'|'permission_verified'|
  'legacy_prerequisites_verified'|'feature_disabled'|'personal_access_required'|
- 'email_confirmation_required'|'company_employee_required';
+ 'email_confirmation_required'|'company_employee_required'|'talent_access_required';
 
 export type VerifiedModuleContext={
  /** Resultado de public.has_module_access del usuario autenticado. */
@@ -47,7 +47,8 @@ export const CAPABILITY_CHECK_LABELS:Readonly<Record<CapabilityCheck,string>>={
  feature_disabled:'Módulo no habilitado en este entorno',
  personal_access_required:'Acceso personal al módulo no verificado',
  email_confirmation_required:'Confirma tu correo para acceder a mentorías',
- company_employee_required:'Esta función requiere una membresía laboral activa'
+ company_employee_required:'Esta función requiere una membresía laboral activa',
+ talent_access_required:'Talent requiere autorización específica para esta empresa'
 };
 const ALL_ROLES=['owner','admin','manager','supervisor','learner'] as const;
 const LEADERS=['owner','admin','manager','supervisor'] as const;
