@@ -61,12 +61,12 @@ export async function companyLegacyPreflightContext(
   }
  }
  const [employeeAudience,enterpriseContract,performanceRight,mentoringStorageReady]=await Promise.all([
-  includeEmployeeAudience?ctx.supabase.from('organization_memberships').select('member_kind')
-   .eq('organization_id',organizationId).eq('user_id',ctx.user.id).eq('active',true).maybeSingle()
+  includeEmployeeAudience?Promise.resolve(ctx.supabase.from('organization_memberships').select('member_kind')
+   .eq('organization_id',organizationId).eq('user_id',ctx.user.id).eq('active',true).maybeSingle())
    .then(result=>result.error||!result.data?null:result.data.member_kind==='employee')
    .catch(()=>null):Promise.resolve(null),
   includeMessaging?enterpriseMessagingContractPreflight(ctx,organizationId):Promise.resolve(null),
-  includePerformance?ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'})
+  includePerformance?Promise.resolve(ctx.supabase.rpc('has_module_access',{p_org:organizationId,p_entitlement:'performance_reviews'}))
    .then(result=>result.error||typeof result.data!=='boolean'?null:result.data)
    .catch(()=>null):Promise.resolve(null),
   includeMentoring?personalMentoringStoragePreflight(ctx,organizationId):Promise.resolve(null)
