@@ -35,6 +35,8 @@ test('authorization binds every checkout to current owner and whitelisted price'
  assert.match(upgrade,/form\.get\('payment_authorization'\)!=='1'/);
  assert.match(upgrade,/garciloga_seat_order:orderId/);
  assert.match(upgrade,/idempotencyKey:'free-org-upgrade-'/);
+ assert.match(upgrade,/free_upgrade_checkout_id:'creating:'/);
+ assert.match(upgrade,/const expiration=claimTime\?/);
 });
 
 test('upgrade is not automatically completed by returning from Stripe',()=>{
