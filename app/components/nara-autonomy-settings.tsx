@@ -51,7 +51,8 @@ export default function NaraAutonomySettings({
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           action:"autonomy_settings",enabled,maxPostsPerDay:maxDaily,
-          channels,expectedPolicyRevision:policy.policy_revision
+          channels: channels.length ? channels : policy.allowed_channels,
+          expectedPolicyRevision:policy.policy_revision
         })
       });
       if(!response.ok) throw Error(response.status===409
@@ -85,13 +86,13 @@ export default function NaraAutonomySettings({
     <fieldset style={{border:0,padding:0,margin:0}}>
       <legend>Redes autorizadas</legend>
       <div style={{display:"flex",flexWrap:"wrap",gap:12,marginTop:8}}>
-        {configuredChannels.map(channel=><label key={channel} style={{display:"flex",gap:6,alignItems:"center"}}>
-          <input type="checkbox" disabled={busy}
+        {supportedChannels.map(channel=><label key={channel} style={{display:"flex",gap:6,alignItems:"center"}}>
+          <input type="checkbox" disabled={busy || (!configuredChannels.includes(channel) && !channels.includes(channel))}
             checked={channels.includes(channel)} onChange={event=>setChannels(current=>
               event.target.checked ? [...current.filter(c=>c!==channel),channel]
                 : current.filter(c=>c!==channel)
             )}/>
-          {channel}
+          {channel}{!configuredChannels.includes(channel)?" (sin conexión verificada)":""}
         </label>)}
       </div>
     </fieldset>
@@ -105,8 +106,8 @@ export default function NaraAutonomySettings({
     </p>}
     {error&&<p role="alert">{error}</p>}
     {notice&&<p role="status">{notice}</p>}
-    <button type="submit" className="btn" disabled={busy||channels.length===0 ||
-      (enabled&&(!available||channels.some(c=>!configuredChannels.includes(c))))}>
+    <button type="submit" className="btn" disabled={busy ||
+      (enabled&&(!available||channels.length===0||channels.some(c=>!configuredChannels.includes(c))))}>
       {busy?"Guardando…":enabled?"Guardar autonomía de Nara":"Guardar pausa de Nara"}
     </button>
   </form>;
