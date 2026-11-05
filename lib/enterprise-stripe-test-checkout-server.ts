@@ -70,6 +70,8 @@ export async function createEnterpriseStripeTestCheckout(args:{
   proposal_version:ENTERPRISE_PROPOSAL_VERSION,
   test_request_key:args.requestKey
  };
+ const useTaxPreview=process.env.GARCILOGA_ENTERPRISE_STRIPE_TEST_AUTOMATIC_TAX==='1'&&
+   process.env.GARCILOGA_ENTERPRISE_TAX_REGISTRATION_VERIFIED==='1';
  const session=intent.checkoutSessionId
   ?await stripe.checkout.sessions.retrieve(intent.checkoutSessionId)
   :await stripe.checkout.sessions.create({
@@ -78,6 +80,12 @@ export async function createEnterpriseStripeTestCheckout(args:{
   // No real charges are possible with the dedicated sk_test_ key.
   customer_email:args.email,
   line_items:[{price:plan.priceId,quantity:plan.quantity}],
+  // Optional TEST-only Stripe Tax preview, never enabled by default.
+  // Requires a verified tax registration and a billing address from the user.
+  ...(useTaxPreview?{
+   automatic_tax:{enabled:true},
+   billing_address_collection:'required' as const
+  }:{}),
   success_url:redirectBase+'?test_checkout=return',
   cancel_url:redirectBase+'?test_checkout=cancelled',
   metadata,
