@@ -85,6 +85,7 @@ import AnnouncementBanners from './components/announcement-banners';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
 import SiteVisit from './components/site-visit';
+import AnalyticsConsentControls from './components/analytics-consent-controls';
 import ServiceWorkerRegister from './components/service-worker-register';
 import localFont from "next/font/local";
 import {PWA_STARTUP_IMAGES} from "../lib/pwa-startup";
@@ -183,6 +184,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         <SiteVisit/>
+        <AnalyticsConsentControls/>
         <ServiceWorkerRegister enabled={process.env.NODE_ENV==='production'&&process.env.GARCILOGA_PWA!=='0'}/>
         <PlatformUsage userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.role!=='owner'}/>
         <UserPresence userId={user?.id??null} enabled={Boolean(user)&&workspaceEnabled()&&!support&&navigation?.profile?.status==='active'}/>
