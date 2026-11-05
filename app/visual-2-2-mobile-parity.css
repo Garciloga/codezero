@@ -143,3 +143,37 @@
     box-shadow:none;
   }
 }
+/* Garciloga Vision 3.0 · Android/PWA safeguards in existing mobile sheet.
+   Do not modify Classic/Pocket bottom navigation, safe area or route behavior. */
+@media screen and (max-width:900px){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{
+    align-items:flex-start;padding-block-end:14px;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-dashboard-widget>summary,.gx-dashboard-settings>summary){
+    min-height:48px;padding-block:14px;
+  }
+  html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap){
+    max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  }
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-dashboard-widget,.published-course-card)
+    :is(h2,h3,h4){overflow-wrap:break-word;text-wrap:pretty}
+}
+@media screen and (max-width:600px){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav :is(h1,h2){
+    font-size:clamp(1.45rem,5.5vw,1.95rem);line-height:1.17;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,.crm-owner-ui
+  ) form :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+    select,textarea
+  ){font-size:16px;min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .vivo-content :is(.gx-dashboard-widget>summary,.gx-dashboard-settings>summary){
+    transition:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{border-block-end-color:CanvasText}
+}

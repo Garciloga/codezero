@@ -159,3 +159,44 @@ html[data-design="vivo"] .public-site .public-footer :is(a,p,small){
     box-shadow:none;
   }
 }
+/* Garciloga Vision 3.0 · public surfaces, in place. Keep logos and branded hero untouched. */
+html[data-design="vivo"] .public-site{
+  --g3-public-ink:var(--user-text,var(--vivo-text,#16231e));
+  --g3-public-paper:var(--user-surface,var(--vivo-surface,#fff));
+  --g3-public-accent:var(--user-accent,var(--vivo-primary,#09634d));
+  --g3-public-frame:color-mix(in srgb,var(--g3-public-ink) 14%,var(--g3-public-paper));
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-section,.public-value-section)>:is(h2,h3){
+  font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));
+  letter-spacing:-.032em;line-height:1.18;text-wrap:balance;
+}
+html[data-design="vivo"] .public-site :is(
+  .public-home,.public-pricing,.suite-overview
+) :is(.public-plan:not(.featured),.suite-visual,
+  .card:not(.primary):not(.accent):not(.featured):not(.destructive)){
+  box-shadow:0 0 0 1px var(--g3-public-frame),
+    0 18px 36px -27px color-mix(in srgb,var(--g3-public-ink) 23%,transparent);
+  border-radius:clamp(17px,1.3vw,22px);
+}
+html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+  min-height:48px;border-radius:13px;letter-spacing:-.008em;font-weight:700;
+}
+html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn):focus-visible{
+  outline:3px solid var(--g3-public-accent);outline-offset:3px;
+}
+@media screen and (max-width:767px){
+  html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+    max-width:100%;white-space:normal;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .public-site :is(.public-actions,.public-auth) :is(a.btn,button.btn){
+    transition:none;transform:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .public-site :is(.public-home,.public-pricing,.suite-overview)
+    :is(.public-plan,.suite-visual,.card){border:1px solid CanvasText;box-shadow:none}
+}
