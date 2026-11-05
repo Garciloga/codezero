@@ -6,6 +6,8 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {SUITE_CATALOG} from '../../../../lib/suite-navigation.ts';
 import {customerFeatures,type FeatureSpec} from '../../../../lib/feature-catalog.ts';
 import {companyFeatureState,COMPANY_FEATURE_LABELS,type CompanyAccessSnapshot} from '../../../../lib/feature-access-view.ts';
+import {companyOperationalCapabilityContext} from '../../../../lib/capability-decision-server.ts';
+import {evaluateCapability,verifiedCapabilityHref,CAPABILITY_CHECK_LABELS} from '../../../../lib/capability-decision.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
@@ -31,6 +33,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   ctx.supabase.from('organization_module_seats')
    .select('entitlement_key,user_id').eq('organization_id',org).eq('user_id',ctx.user.id).limit(500)
  ]);
+ const operational=await companyOperationalCapabilityContext(ctx,org);
  const snapshot:CompanyAccessSnapshot={
   verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats)
    &&(entitlements?.data?.length??500)<500&&(seats?.data?.length??500)<500,
@@ -51,7 +54,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
   <section className="card" aria-labelledby="cap-summary">
    <h2 id="cap-summary">Inventario organizado</h2>
    <p><strong>{suites.length}</strong> suites · <strong>{total}</strong> capacidades registradas · <strong>{mapped}</strong> con ruta identificada en el código.</p>
-   <p>Una ruta identificada no significa que el módulo esté operativo, incluido o disponible para comprar. Ningún botón de esta página concede acceso ni crea cargos.</p>
+   <p>Una ruta identificada no significa que el módulo esté operativo, incluido o disponible para comprar. Los permisos verificados solo permiten ir a la herramienta, que vuelve a validar cada operación.</p>
    {internal?<p role="status">Organización interna Garciloga: las excepciones comerciales no sustituyen los permisos de cada herramienta.</p>:
     !snapshot.verified?<p role="status">No se pudo verificar el catálogo nuevo de derechos. Se conservan todos los contratos y accesos existentes; consulta tus licencias y facturación para confirmar las condiciones.</p>:
     <p role="status">Derechos comprobados con tu sesión y las políticas de acceso de tu empresa. Los productos heredados se mantienen en sus sistemas de licencias actuales.</p>}
@@ -65,6 +68,8 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
     <div className="grid grid2">
      {items.map(feature=>{
       const state=companyFeatureState(feature,snapshot);
+      const decision=evaluateCapability(feature,operational);
+      const href=decision.state==='permission_verified'?verifiedCapabilityHref(feature.id,org):null;
       const status=feature.stage==='planned'?COMPANY_FEATURE_LABELS.planned:
        internal?'Empresa interna · sujeto a permiso operativo':COMPANY_FEATURE_LABELS[state];
       return <article className="card" key={feature.id}>
@@ -72,6 +77,8 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
        <h3>{feature.title}</h3>
        <p>{feature.description}</p>
        <p><strong>{status}</strong></p>
+       <p className="muted">Verificación operativa: {CAPABILITY_CHECK_LABELS[decision.state]}</p>
+       {href&&<p><Link className="btn secondary" href={href}>Abrir herramienta</Link></p>}
        {feature.entitlementKey&&<p className="muted">Derecho comercial: {feature.entitlementKey}</p>}
        <small className="muted">Referencia funcional: {feature.id}</small>
       </article>;
