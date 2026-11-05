@@ -12,6 +12,7 @@ import {
   CONNECTIONS,
 } from "../../../../../lib/talent/candidate/model";
 import { boundedForm } from "../../../../../lib/bounded-form";
+import { isOwnedCandidateDocumentPath } from "../../../../../lib/talent/candidate/private-document-policy";
 import { isUuid } from "../../../../../lib/workspace-sandbox";
 import { consumeRateLimit } from "../../../../../lib/rate-limit";
 import { talentErrorFromDb } from "../../../../../lib/talent/core/index";
@@ -58,7 +59,8 @@ export async function GET(req: Request, context: RouteContext) {
         .eq("id", document)
         .maybeSingle();
       checked(error);
-      if (!data) return json({ error: "TALENT_NOT_FOUND" }, 404);
+      if (!data || !isOwnedCandidateDocumentPath(data.storage_path, ctx.organizationId, ctx.user.id))
+        return json({ error: "TALENT_NOT_FOUND" }, 404);
       const file = await ctx.db.storage
         .from(CANDIDATE_BUCKET)
         .download(data.storage_path);
@@ -220,7 +222,8 @@ export async function POST(req: Request, context: RouteContext) {
         .eq("id", input.id)
         .maybeSingle();
       checked(error);
-      if (!data) throw new Error("TALENT_NOT_FOUND");
+      if (!data || !isOwnedCandidateDocumentPath(data.storage_path, ctx.organizationId, ctx.user.id))
+        throw new Error("TALENT_NOT_FOUND");
       const used = await ctx.db
         .from("talent_candidate_submissions")
         .select("id")
@@ -237,6 +240,7 @@ export async function POST(req: Request, context: RouteContext) {
         .from("talent_candidate_documents")
         .delete()
         .eq("organization_id", ctx.organizationId)
+        .eq("candidate_id", ctx.profile.candidate_id)
         .eq("id", input.id);
       checked(deleted.error);
     } else if (op === "submit") {
@@ -255,7 +259,8 @@ export async function POST(req: Request, context: RouteContext) {
           .eq("id", input.document_id)
           .maybeSingle();
         checked(document.error);
-        if (!document.data) throw new Error("TALENT_NOT_FOUND");
+        if (!document.data || !isOwnedCandidateDocumentPath(document.data.storage_path, ctx.organizationId, ctx.user.id))
+          throw new Error("TALENT_NOT_FOUND");
         document_path = document.data.storage_path;
       }
       const { error } = await ctx.db
