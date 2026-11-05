@@ -8,11 +8,12 @@ export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const a = await commercialActor(req, body?.organizationId, true, true); if ("error" in a) return a.error;
   const selection = parseSelection(body?.selection); if (!selection?.length) return Response.json({ error: "INVALID_SELECTION" }, { status: 400 });
+  if (body?.termsAccepted !== true) return Response.json({ error: "TERMS_ACCEPTANCE_REQUIRED" }, { status: 400 });
   const rl = await consumeRateLimit(`commercial-checkout:${a.user.id}`, 10, 3600); if (!rl.allowed) return Response.json({ error: "RATE_LIMITED" }, { status: 429 });
   const appUrl = process.env.NEXT_PUBLIC_APP_URL; if (!appUrl) return Response.json({ error: "APP_URL_NOT_CONFIGURED" }, { status: 503 });
   try {
     const { stripe } = commercialStripe(); // Lanza LIVE_NOT_APPROVED fuera de Test Mode.
-    const session = await createCommercialCheckout({ stripe, admin: createAdminSupabase(), org: a.org, userId: a.user.id, email: a.user.email ?? null, selection, appUrl });
+    const session = await createCommercialCheckout({ stripe, admin: createAdminSupabase(), org: a.org, userId: a.user.id, email: a.user.email ?? null, selection, appUrl, termsAccepted: true });
     return Response.json({ url: session.url });
   } catch (e) {
     const code = e instanceof Error ? e.message.split(":")[0] : "CHECKOUT_FAILED";

@@ -9,7 +9,7 @@ const groups: [string, [string, string][]][] = [
   ["Suite", [["Overview", "/overview"], ["Soluciones", "/soluciones"], ["Productos", "/productos"], ["Garciloga Talent", "/garciloga-talent"], ["Posiciones", "/posiciones"], ["Planes", "/planes"], ["Precios", "/pricing"]]],
   ["Explora", [["Sobre Garciloga", "/about"], ["Cómo funciona", "/como-funciona"], ["Programas", "/programas"], ["La ruta", "/ruta"], ["Para empresas", "/companies"], ["Experiencia interactiva", "/experiencia"], ["Rutas profesionales", "/ruta"], ["En evolución", "/roadmap"], ["Preguntas", "/faq"], ["Novedades", "/news"]]],
   ["Ayuda", [["Centro de ayuda", "/help"], ["Contacto", "/contact"], ["Descargas", "/descargas"]]],
-  ["Legal", [["Términos", "/terms"], ["Privacidad", "/privacy"], ["Confianza y transparencia", "/confianza"], ["Cancelaciones y reembolsos", "/refunds"]]],
+  ["Legal", [["Términos", "/terms"], ["Privacidad", "/privacy"], ["Cookies y preferencias", "/cookies"], ["Confianza y transparencia", "/confianza"], ["Cancelaciones y reembolsos", "/refunds"]]],
 ];
 
 /** Public footer: the approved logotype, the brand line and the legal and contact links. */

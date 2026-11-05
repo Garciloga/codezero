@@ -21,10 +21,15 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
   const supabase=await createServerSupabase();
   const {data:{user}}=await supabase.auth.getUser();
   if(!user) redirect('/login');
-  try {await requireAdmin(user.id);} catch {notFound();}
+  let operatorRole:string;
+  try {operatorRole=(await requireAdmin(user.id)).role;} catch {notFound();}
   const {locale}=await localeContext();
   const t=supportOpsCopy(locale);
   const admin=createAdminSupabase();
+  // Do not retrieve confidential text via service role until actor access is proven.
+  const {data:ticketScope,error:scopeError}=await admin.from("support_tickets")
+    .select("id,category").eq("id",ticketId).maybeSingle();
+  if(scopeError||!ticketScope||(ticketScope.category==="privacidad"&&operatorRole!=="owner"))notFound();
   const [{data:ticket},{data:messages},{data:events},{data:notes},{data:staff}]=await Promise.all([
     admin.from('support_tickets').select('id,user_id,subject,description,category,affected_module,evidence_path,status,priority,assigned_to,created_at,updated_at,first_response_at,first_response_due_at,resolved_at,resolution_due_at,closed_at,reopened_count,resolution_summary').eq('id',ticketId).maybeSingle(),
     admin.from('support_ticket_messages').select('id,sender_role,body,created_at').eq('ticket_id',ticketId).order('id',{ascending:false}).limit(200),

@@ -1,4 +1,5 @@
 import Stripe from 'stripe';
+import {PUBLIC_TERMS_VERSION} from '../../../../lib/legal-document-version';
 import {createHash} from 'node:crypto';
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../lib/admin';
@@ -22,6 +23,7 @@ export async function POST(req:Request){
  let form:FormData;try{form=await boundedForm(req,4096);}catch{return NextResponse.json({error:'INVALID_REQUEST'},{status:400});}
  const seats=Number(form.get('seats')),plan=String(form.get('plan')),name=String(form.get('company_name')??'').trim(),request=String(form.get('request_id'));
  if(!isUuid(request)||!validSeatQuantity(seats)||!['starter','pro'].includes(plan)||name.length<2||name.length>120||form.get('payment_authorization')!=='1'||form.get('permissions_acknowledged')!=='1')return NextResponse.json({error:'INVALID_REQUEST'},{status:400});
+ if(form.get('terms_accepted')!=='1')return NextResponse.json({error:'TERMS_ACCEPTANCE_REQUIRED'},{status:400});
  const currency=parseBillingCurrency(form.get('currency'));
  if(!currency)return NextResponse.json({error:'INVALID_CURRENCY'},{status:400});
  if(currency==='usd'&&!usdBillingConfigured())return NextResponse.json({error:'CURRENCY_NOT_AVAILABLE'},{status:409});
@@ -53,7 +55,7 @@ export async function POST(req:Request){
    if(lookup.data){if(lookup.data.requester_id!==user.id)return NextResponse.json({error:'FORBIDDEN'},{status:403});orderId=lookup.data.id;if(lookup.data.organization_id){const used=await admin.rpc('company_seat_usage',{p_org:lookup.data.organization_id});if(used.error)throw used.error;if(Number(used.data)>seats)return NextResponse.json({error:'SEATS_BELOW_USAGE'},{status:409});}}
    else{const insert=await admin.from('company_seat_orders').insert({id:orderId,requester_id:user.id,company_name:name,plan_name:plan,requested_seats:seats,stripe_subscription_id:subscription.id,stripe_customer_id:customer});if(insert.error)throw insert.error;}
    const saved=await admin.from('company_seat_orders').update({plan_name:plan,requested_seats:seats,updated_at:new Date().toISOString()}).eq('id',orderId).eq('requester_id',user.id);if(saved.error)throw saved.error;
-   await stripe.subscriptions.update(subscription.id,{metadata:{garciloga_seat_order:orderId}},{idempotencyKey:'garciloga-seat-metadata-'+request});
+   await stripe.subscriptions.update(subscription.id,{metadata:{...subscription.metadata,garciloga_seat_order:orderId,terms_version:PUBLIC_TERMS_VERSION,terms_acceptance_confirmed:'true',terms_acceptance_confirmed_at:new Date().toISOString()}},{idempotencyKey:'garciloga-seat-metadata-'+request});
    let changed:Stripe.Subscription;
    try{
     changed=await stripe.subscriptions.update(subscription.id,{
@@ -95,7 +97,7 @@ export async function POST(req:Request){
     discount={grantId:selected.grantId,couponId:selected.couponId,reservationId:reserved.data};
    }
   }
-  const metadata={user_id:user.id,plan_name:plan,billing_currency:currency,garciloga_seat_order:request,payment_authorization_confirmed:'true',permissions_acknowledged:'true',
+  const metadata={user_id:user.id,plan_name:plan,billing_currency:currency,garciloga_seat_order:request,payment_authorization_confirmed:'true',permissions_acknowledged:'true',terms_version:PUBLIC_TERMS_VERSION,terms_acceptance_confirmed:'true',terms_acceptance_confirmed_at:new Date().toISOString(),
    ...(discount?{p0_discount_grant_id:discount.grantId,p0_discount_reservation_id:discount.reservationId}:{})};
   const suffix=Array.from(createHash('sha256').update(request).digest().subarray(0,8),n=>String.fromCharCode(97+n%26)).join('');
   let checkout:Stripe.Checkout.Session;
