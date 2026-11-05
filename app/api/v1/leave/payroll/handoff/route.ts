@@ -6,6 +6,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
  * deductions or external payroll changes are returned/performed here.
  */
 export async function GET(req:Request){
+ // Product decision: payroll is not offered. Keep internal implementation dormant.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const query=new URL(req.url).searchParams;
  const a=await ttActor(req,query.get("organizationId"),{
    mutating:false,need:"admin",rate:["leave-payroll-handoff-read",100]
