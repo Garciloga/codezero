@@ -104,8 +104,10 @@ create or replace function public.audit_organization_mobile_experience()
 returns trigger language plpgsql security definer set search_path=''
 as $$
 begin
-  if tg_op='UPDATE' and new.organization_id is distinct from old.organization_id then
-    raise exception 'COMPANY_SCOPE_IMMUTABLE' using errcode='42501';
+  if tg_op='UPDATE' then
+    if new.organization_id is distinct from old.organization_id then
+      raise exception 'COMPANY_SCOPE_IMMUTABLE' using errcode='42501';
+    end if;
   end if;
   new.updated_at=now();
   if tg_op='INSERT' then
