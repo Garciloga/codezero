@@ -6,6 +6,7 @@ import {assertStripeTestOnly,validateEnterpriseStripeTestPrice} from './enterpri
 import {ENTERPRISE_PROPOSAL_VERSION} from './enterprise-modular-pricing-proposal.ts';
 import {isUuid} from './workspace-sandbox';
 import {reserveEnterpriseTestIntent,bindEnterpriseTestSession} from './enterprise-test-checkout-intent-server';
+import {requireEnterpriseNoLegacyDoubleCharge} from './enterprise-modular-legacy-audit-server';
 
 /**
  * Future Stripe TEST Checkout only; opt-in remains OFF by default. No
@@ -29,6 +30,9 @@ export async function createEnterpriseStripeTestCheckout(args:{
    throw Error('TEST_CHECKOUT_INVALID_IDENTIFIERS');
  const ctx=await requireCustomerQuoteManager(args.organizationId);
  if(ctx.user.id!==args.actorId)throw Error('TEST_CHECKOUT_FORBIDDEN');
+ // A new annual Checkout must never overlap an existing contract,
+ // paid license or unresolved seat order. This is TEST-only preparation.
+ await requireEnterpriseNoLegacyDoubleCharge(args.organizationId);
  const quote=await readCustomerQuote(args.organizationId,args.quoteId);
  if(!quote||quote.state!=='owner_approved'||quote.revision!==args.expectedRevision||
     Date.parse(quote.expiresAt)<=Date.now()||!Number.isFinite(Date.parse(quote.expiresAt)))
