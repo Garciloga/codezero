@@ -7,6 +7,7 @@ const sequence=load("supabase/migrations/20261109093300_leave_pto_payroll_packet
 const aggregate=load("supabase/migrations/20261109093400_leave_pto_payroll_packet_aggregate_order.sql");
 const createRoute=load("app/api/v1/leave/payroll/packets/route.ts");
 const reviewRoute=load("app/api/v1/leave/payroll/packets/[id]/review/route.ts");
+const detailRoute=load("app/api/v1/leave/payroll/packets/[id]/route.ts");
 const panel=load("app/asistencia/ausencias/payroll-packets.tsx");
 const adminPanel=load("app/asistencia/ausencias/admin-panel.tsx");
 
@@ -41,6 +42,11 @@ test("packet history uses monotonic order not same-transaction timestamps",()=>{
 });
 test("HTTP routes and admin-only panel cannot initiate payment or export",()=>{
  assert.match(createRoute,/need:"admin"/);
+ assert.match(detailRoute,/need:"admin"/);
+ assert.match(detailRoute,/\.eq\("tenant_id",a\.org\)/);
+ assert.match(detailRoute,/manifest_sha256/);
+ assert.match(panel,/inspected\.manifest\.items\.map/);
+ assert.match(panel,/inspected\?\.id===p\.id&&/);
  assert.match(reviewRoute,/need:"admin"/);
  assert.match(reviewRoute,/ACKNOWLEDGE_FOR_PAYROLL_REVIEW/);
  assert.match(panel,/Sin autorización de nómina ni pagos realizados/);
