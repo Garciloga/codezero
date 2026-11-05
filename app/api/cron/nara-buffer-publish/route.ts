@@ -73,11 +73,21 @@ export async function GET(request:Request){
       if(!inventory.complete)reason="remote_inventory_partial";
       else if(inventory.possibleDuplicate)reason="possible_duplicate_in_buffer";
       else {
-        const response=await scheduleBufferOnce(input);
-        if(response.outcome==="accepted"){
+        // Check delegation again immediately before the outbound mutation.
+        // If the owner has paused Nara, do not send. The durable outbox
+        // remains single-use and is frozen for reconciliation.
+        const gate=await db.rpc("nara_buffer_verify_attempt",{
+          p_job:claimed.job_id,p_token:claimed.claim_token
+        });
+        if(gate.error||gate.data!==true){
+          reason="owner_pause_or_cutover_changed";
+        } else {
+          const response=await scheduleBufferOnce(input);
+          if(response.outcome==="accepted"){
           outcome="accepted_scheduled";postId=response.id;
           reason=response.status==="sent"?"remote_sent_pending_readback":"scheduled_in_buffer";
-        } else reason=response.reason;
+          } else reason=response.reason;
+        }
       }
     }catch{reason="remote_inventory_or_request_uncertain";}
   }else reason="account_or_draft_mismatch";
