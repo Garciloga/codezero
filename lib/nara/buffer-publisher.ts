@@ -70,20 +70,20 @@ export async function scheduleBufferOnce(
   fetcher:typeof fetch=fetch
 ):Promise<BufferScheduleResult>{
   validInput(input,now);
-  const query=\`mutation NaraSchedule {
+  const query=`mutation NaraSchedule {
     createPost(input:{
-      text:\${gqlString(input.text)}
-      channelId:\${gqlString(input.channelId)}
+      text:${gqlString(input.text)}
+      channelId:${gqlString(input.channelId)}
       schedulingType:automatic
       mode:customScheduled
-      dueAt:\${gqlString(input.dueAt)}
+      dueAt:${gqlString(input.dueAt)}
     }) {
       ... on PostActionSuccess {
         post { id text channelId status dueAt sentAt }
       }
       ... on MutationError { message }
     }
-  }\`;
+  }`;
   try{
     const response=await fetcher("https://api.buffer.com",{
       method:"POST",headers:headers(input.apiKey),
@@ -121,11 +121,11 @@ export async function getBufferDelivery(
   validateBufferReadConfig(input);
   if(!bufferId.test(postId))throw Error("BUFFER_POST_ID_INVALID");
   // Buffer's official "post(input: {id: ...})" returns an owned post.
-  const query=\`query NaraConfirm {
-    post(input:{id:\${gqlString(postId)}}) {
+  const query=`query NaraConfirm {
+    post(input:{id:${gqlString(postId)}}) {
       id channelId text status dueAt sentAt externalLink
     }
-  }\`;
+  }`;
   const response=await fetcher("https://api.buffer.com",{
     method:"POST",headers:headers(input.apiKey),
     body:JSON.stringify({query}),cache:"no-store",
@@ -164,15 +164,15 @@ export async function preflightBufferDuplicate(
   let cursor:string|null=null, scanned=0, found=false;
   const seen=new Set<string>(),seenCursors=new Set<string>();
   for(let page=0;page<4;page++){
-    const query=\`query NaraBeforeCreate {
-      posts(first:50,after:\${cursor===null?"null":gqlString(cursor)},
-        input:{organizationId:\${gqlString(input.organizationId)},
-          filter:{channelIds:[\${gqlString(input.channelId)}],
+    const query=`query NaraBeforeCreate {
+      posts(first:50,after:${cursor===null?"null":gqlString(cursor)},
+        input:{organizationId:${gqlString(input.organizationId)},
+          filter:{channelIds:[${gqlString(input.channelId)}],
             status:[draft,needs_approval,scheduled,sending,sent,error]}}) {
         edges { node {id text channelId status} }
         pageInfo {hasNextPage endCursor}
       }
-    }\`;
+    }`;
     const response=await fetcher("https://api.buffer.com",{
       method:"POST",headers:headers(input.apiKey),
       body:JSON.stringify({query}),cache:"no-store",
