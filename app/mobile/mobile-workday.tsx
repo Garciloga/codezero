@@ -52,6 +52,8 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    <nav className={s.shortcutGroup} aria-label="Otras funciones principales de la app">
      <Link prefetch={false} href="/practicar"><strong>Aprender y practicar</strong><span>Cursos y retos autorizados</span></Link>
      <Link prefetch={false} href="/pasaporte"><strong>Mi pasaporte</strong><span>Competencias y logros personales</span></Link>
+     <Link prefetch={false} href="/mobile/decisiones"><strong>Mis decisiones</strong><span>Retoma escenarios guardados de Prisma</span></Link>
+     <Link prefetch={false} href="/mobile/progreso"><strong>Mi progreso</strong><span>Dashboards y evolución personal</span></Link>
      <Link prefetch={false} href="/notifications"><strong>Notificaciones</strong><span>Avisos de tu cuenta</span></Link>
    </nav>
  </section>;
