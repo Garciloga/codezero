@@ -31,7 +31,7 @@ test('forty implemented route preflights across seven suites',()=>{
   assert.equal(decision(id).state,'legacy_prerequisites_verified',id);
   assert.ok(legacyCapabilityHref(id,org)?.startsWith('/'),id);
  }
- assert.equal(decision('talent.operations.track'),null);
+ assert.equal(decision('talent.operations.track').state,'legacy_prerequisites_verified','Talent authz explicitly checked');
  assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','enterprise RPC must explicitly verify plan');
  assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','destination still enforces human review and team scope');
  assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,13);
