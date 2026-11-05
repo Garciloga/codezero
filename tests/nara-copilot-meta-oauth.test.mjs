@@ -104,7 +104,8 @@ test('OAuth start has owner and CSRF gates, bounded server-side persistence',()=
    'Continuar con Facebook',
    'new Response(page,{status:200'
  ])assert.ok(src.includes(invariant),'handoff invariant '+invariant);
- assert.doesNotMatch(src,/Response\\.redirect\\(prepareMetaUrl/);
+ assert.ok(!src.includes('Response.redirect(prepareMetaUrl'));
+
  assert.ok(src.indexOf("from('nara_social_oauth_attempts')")<src.indexOf('prepareMetaUrl(config,value)'));
 
 });
