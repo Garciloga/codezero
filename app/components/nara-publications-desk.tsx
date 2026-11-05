@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import NaraPublicationEditor from "./nara-publication-editor";
+import NaraBufferMonitor from "./nara-buffer-monitor";
 import NaraAutonomySettings, { type AutonomyPolicyView } from "./nara-autonomy-settings";
 import type { Target } from "../../lib/nara/publication-authoring";
 
@@ -136,6 +137,7 @@ export default function NaraPublicationsDesk() {
         </div>
       </article>)}
     </div>
+    {!loading&&!error&&<NaraBufferMonitor/>}
     {!loading && !error && <section className="card" aria-label="Comprobantes de publicación" style={{marginTop:16}}>
       <h2>Comprobantes confirmados</h2>
       <p className="muted">Solo publicaciones con confirmación real del proveedor y comprobante inmutable. Las programadas no aparecen aquí.</p>
