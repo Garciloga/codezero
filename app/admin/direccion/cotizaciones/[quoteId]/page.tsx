@@ -10,7 +10,7 @@ import {
 import styles from '../cotizaciones.module.css';
 import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
-import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence} from '../../../../../lib/enterprise-test-owner-evidence-server';
+import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence,enterpriseOwnerPaidTermsReadEnabled,readEnterpriseOwnerTestPaidTerms,type OwnerTestPaidTerm} from '../../../../../lib/enterprise-test-owner-evidence-server';
 import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
 import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/enterprise-modular-owner-contract-review-server';
 import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
@@ -36,6 +36,7 @@ export default async function OwnerQuoteDetail({params}:{
  const enabled=enterpriseQuoteReviewEnabled();
  const ownerActionsEnabled=enterpriseQuoteOwnerActionsEnabled();
  const evidenceEnabled=enterpriseOwnerTestEvidenceEnabled();
+ const paidTermsEnabled=enterpriseOwnerPaidTermsReadEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -47,6 +48,12 @@ export default async function OwnerQuoteDetail({params}:{
  if(enabled&&detail?.amountVerified){
   try{reconciliation=await readEnterpriseOwnerContractReconciliation(quoteId);}
   catch{reconciliationFailed=true;}
+ }
+ let paidTerms:{items:OwnerTestPaidTerm[];truncated:boolean}|null=null;
+ let paidTermsFailed=false;
+ if(paidTermsEnabled&&detail){
+  try{paidTerms=await readEnterpriseOwnerTestPaidTerms(quoteId,detail.quote.organizationId);}
+  catch{paidTermsFailed=true;}
  }
  let evidence:{items:OwnerTestEvidence[];truncated:boolean}|null=null;
  let evidenceFailed=false;
@@ -124,6 +131,22 @@ export default async function OwnerQuoteDetail({params}:{
        <span>Referencia anual previa a impuestos: {amount(item.expectedAnnualCents)}</span>
       </li>)}</ol>}
      {evidence?.truncated&&<p className={styles.muted}>Se muestran únicamente los últimos 25 comprobantes.</p>}
+   </section>}
+   {paidTermsEnabled&&<section className={styles.card}>
+    <h2>Períodos anuales y facturas pagadas · TEST</h2>
+    <p className={styles.muted}>Evidencia de prueba separada de los contratos y permisos reales.
+     Incluye subtotal, impuestos verificados y fin del período registrado.</p>
+    {paidTermsFailed?<p role="alert">No se pudieron validar los períodos de pago de prueba.</p>:
+     !paidTerms||paidTerms.items.length===0?<p role="status">Sin períodos pagados de prueba registrados.</p>:
+     <ol className={styles.timeline}>{paidTerms.items.map(term=><li key={term.eventId}>
+      <strong>{term.kind==='renewal_paid_test'?'Renovación anual TEST':'Primera anualidad TEST'}</strong>
+      <span>{term.seats} licencias · Hasta {date(term.paidThrough)}</span>
+      <span>Factura <code>{term.invoiceId}</code></span>
+      <span>Subtotal {amount(term.pretaxCents)} · Impuestos {amount(term.taxCents)}
+       · Total {amount(term.totalCents)}</span>
+      <span>Registrado: {date(term.recordedAt)}</span>
+     </li>)}</ol>}
+    {paidTerms?.truncated&&<p className={styles.muted}>Solo se muestran los últimos 15 períodos.</p>}
    </section>}
    {detail.amountVerified&&<section className={styles.card}>
     <h2>Conciliación de derechos existentes</h2>
