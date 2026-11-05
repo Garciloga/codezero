@@ -11,15 +11,15 @@ const file=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,
  prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true,
- workspace:true,roleTraining:true,workshops:true,performanceReviews:true};
+ workspace:true,roleTraining:true,workshops:true,performanceReviews:true,opportunities:true};
 const base={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,
  verifiedModules:{performance_reviews:true},flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 
-test('thirty-two existing route guards registered across Academy, Prisma, Skills and People',()=>{
+test('thirty-nine existing route guards registered across Academy, Prisma, Skills and People',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
- assert.equal(ids.length,32);
+ assert.equal(ids.length,39);
  assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','intelligence','people','prisma','skills']);
  for(const id of ids){
   const feature=featureById(id);
@@ -27,14 +27,14 @@ test('thirty-two existing route guards registered across Academy, Prisma, Skills
   assert.ok(feature,'known catalog feature: '+id);
   assert.equal(feature.stage,'route_mapped',id);
   assert.equal(feature.entitlementKey,null,'no invented paid entitlement '+id);
-  assert.equal(decision(id).state,'legacy_prerequisites_verified',id);
+  assert.equal(decision(id).state,id==='growth.opportunities.view'?'purchase_path_available':'legacy_prerequisites_verified',id);
   assert.ok(legacyCapabilityHref(id,org)?.startsWith('/'),id);
  }
  assert.equal(decision('talent.operations.track'),null);
  assert.equal(decision('people.messages.open').state,'legacy_prerequisites_verified','Enterprise messaging only after contract verified');
  assert.equal(decision('skills.projectproof.team').state,'legacy_prerequisites_verified','review route still enforces scope');
  assert.equal(decision('academy.campaigns.manage').state,'legacy_prerequisites_verified','campaign prerequisites are mapped');
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,12);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,14);
 });
 
 test('learner has company academy, personal skills and Prisma but not management views',()=>{
