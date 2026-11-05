@@ -24,15 +24,15 @@ begin
     where p.id = p_actor and p.role = 'owner' and p.status = 'active'
   ) then raise exception 'owner_required'; end if;
   if p_workspace_id is distinct from 'garciloga-marketing' then raise exception 'invalid_workspace'; end if;
-  if p_provider not in ('buffer', 'metricool')
-    or p_channel not in ('linkedin', 'facebook', 'instagram', 'tiktok')
+  if p_provider is null or p_provider not in ('buffer', 'metricool')
+    or p_channel is null or p_channel not in ('linkedin', 'facebook', 'instagram', 'tiktok')
     or p_account_id is null or p_account_id !~ '^[A-Za-z0-9:_-]{3,120}$'
     or p_content_hash is null or p_content_hash !~ '^[a-f0-9]{64}$'
     then raise exception 'invalid_target'; end if;
   if p_payload is null or jsonb_typeof(p_payload) <> 'object'
     or jsonb_typeof(p_payload->'text') <> 'string'
     or length(trim(p_payload->>'text')) not between 1 and 5000
-    or p_payload->>'locale' not in ('es', 'en')
+    or p_payload->>'locale' is null or p_payload->>'locale' not in ('es', 'en')
     or p_payload->'media' is distinct from '[]'::jsonb
     then raise exception 'invalid_payload'; end if;
   if p_due_at is null or p_due_at < now() + interval '1 minute'
