@@ -4,7 +4,7 @@ import NaraPublicationEditor from "./nara-publication-editor";
 import type { Target } from "../../lib/nara/publication-authoring";
 
 type Job = {
-  id: string; workspace_id: string; channel: string; account_id: string; provider: string;
+  id: string; workspace_id: string; channel: string; account_id: string; account_identity: string; provider: string;
   revision: number; status: string; due_at: string; approved_at: string | null;
   attempts: number; created_at: string; preview_text: string | null;
   content_hash: string; locale: string | null; media_count: number;
@@ -27,7 +27,7 @@ function verifiedNetworkLink(raw: string | null): string | null {
 }
 const labels: Record<string,string> = {
   draft:"Borrador",pending_approval:"Pendiente de aprobación",approved:"Aprobada",
-  scheduled:"Programada",dispatching:"En proceso",reconcile:"Conciliación",
+  scheduled:"En cola interna (sin enviar)",dispatching:"En proceso",reconcile:"Conciliación",
   published:"Publicada",retry_wait:"Reintento pendiente",failed:"Fallida",cancelled:"Cancelada"
 };
 function availableActions(job: Job): Array<{action:string;label:string}> {
@@ -36,7 +36,7 @@ function availableActions(job: Job): Array<{action:string;label:string}> {
     {action:"approve",label:"Aprobar esta versión"},
     {action:"reject",label:"Rechazar"}
   ];
-  if (job.status === "approved") return [{action:"schedule",label:"Confirmar programación"}];
+  if (job.status === "approved") return [{action:"schedule",label:"Colocar en cola interna"}];
   return [];
 }
 export default function NaraPublicationsDesk() {
@@ -68,7 +68,7 @@ export default function NaraPublicationsDesk() {
     }
     if(action==="approve" && !window.confirm(
       "Autorizar exclusivamente esta versión ("+job.revision+") en "+job.channel+
-      " / "+job.account_id+" mediante "+job.provider+" para "+job.due_at+
+      " / "+job.account_id+" (cuenta social "+job.account_identity+") mediante "+job.provider+" para "+job.due_at+
       "? Esta aprobación NO realiza un envío inmediato."
     ))return;
     setWorking(job.id);setError("");setNotice("");
@@ -102,8 +102,8 @@ export default function NaraPublicationsDesk() {
       {jobs.map(job=><article key={job.id} className="card" style={{minWidth:0,overflowWrap:"anywhere"}}>
         <div className="pill">{labels[job.status]??job.status}</div>
         <h3>{job.channel.toUpperCase()} · {job.locale??"Sin idioma"}</h3>
-        <p className="muted">Cuenta: {job.account_id} · Proveedor: {job.provider}</p>
-        <p className="muted">Programación: {new Date(job.due_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})} (México)</p>
+        <p className="muted">Cuenta: {job.account_id} · Identidad social: {job.account_identity} · Proveedor: {job.provider}</p>
+        <p className="muted">Fecha prevista (no enviada): {new Date(job.due_at).toLocaleString("es-MX",{timeZone:"America/Mexico_City"})} (México)</p>
         <p className="muted">Revisión {job.revision} · Intentos {job.attempts} · Medios {job.media_count}</p>
         <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere",padding:12,borderRadius:12,background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
           {job.preview_text || "Sin vista previa: no se debe aprobar"}
