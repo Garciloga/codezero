@@ -34,13 +34,13 @@ export default function CandidateEvaluation({token}:{token:string}){
     <p><strong>Empresa:</strong> {data.company} · <strong>Posición:</strong> {data.position}</p>
     <p><strong>Identificador:</strong> {data.candidateCode} · <strong>Estado:</strong> {data.status}</p>
     <p>La empresa preparó este ejercicio para valorar conocimientos y decisiones de trabajo. Tus respuestas solo se comparten con esta empresa mientras mantengas tu consentimiento; no se publica un perfil en una bolsa de trabajo.</p>
-    <section>
+    {data.prompt?<section>
      <h2>Ejercicio solicitado</h2>
      <p style={{whiteSpace:'pre-wrap'}}>{data.prompt}</p>
      <h3>Criterios de evaluación</h3>
      <ul>{data.rubric.map(r=><li key={r.name}>{r.name} · {r.weight}%</li>)}</ul>
      <p className="muted">La empresa evaluará tu respuesta con evidencia por competencia. Las puntuaciones no se generan automáticamente con inteligencia artificial.</p>
-    </section>
+    </section>:data.canAccept?<p className="muted">El ejercicio y sus criterios estarán disponibles una vez que autorices su tratamiento y envío a la empresa para esta evaluación.</p>:null}
     {data.canAccept&&<section style={{display:'grid',gap:12}}>
      <h2>Autorización específica</h2>
      <label><input type="checkbox" checked={processing} onChange={e=>setProcessing(e.target.checked)}/> Comprendo el tratamiento de mi respuesta para esta evaluación.</label>
