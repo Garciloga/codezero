@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/free-organization-server';
+import {platformInternalOrganizationForOwner} from '../../../lib/platform-internal-server';
 import LocalizedContent from '../../components/localization/server';
 
 export const metadata={title:'Organizaciones gratuitas · Garciloga',robots:{index:false,follow:false}};
@@ -17,6 +18,8 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
  const data=await freeOrganizationsForCurrentUser().catch(()=>undefined);
  if(data===null)redirect('/login');
  const params=await searchParams;
+ const internal=data?.session.profile.role==='owner'
+  ?await platformInternalOrganizationForOwner(data.session.user.id):null;
  return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
   <header className="editorial-hero">
    <span className="pill">Garciloga · Organizaciones gratis</span>
@@ -27,11 +30,16 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   {!data?<section className="card"><h2>Configuración pendiente</h2>
     <p>La creación gratuita todavía no está disponible en este entorno. No intentes registrar un contrato de pago para continuar.</p>
    </section>:<>
-  <section className="card"><h2>Mis organizaciones gratuitas</h2>
+  {internal&&<section className="card"><h2>Tu organización Garciloga es interna · Enterprise</h2>
+   <p>Tu organización propietaria ya tiene acceso empresarial interno sin cargos ni cupo gratuito de cinco empleados. Las cuentas Free de tus clientes conservan sus límites habituales.</p>
+   <Link className="btn" href={'/teams/'+internal.id}>Abrir mi organización sin limitaciones comerciales</Link>
+   {' '}<Link className="btn secondary" href={'/teams/'+internal.id+'/settings'}>Administrar mis empleados y equipos</Link>
+  </section>}
+  {!internal&&<section className="card"><h2>Mis organizaciones gratuitas</h2>
    {data.organizations.length?
     <ul>{data.organizations.map(org=><li key={org.id}><Link href={'/organizations/free/'+org.id} translate="no">{org.name}</Link></li>)}</ul>:
     <p>Todavía no perteneces a ninguna organización gratuita.</p>}
-  </section>
+  </section>}
   {data.canCreate&&<section className="card"><h2>Crear organización gratis</h2>
    <form action="/api/organizations/free" method="post">
     <input type="hidden" name="action" value="create"/>
