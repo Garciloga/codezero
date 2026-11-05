@@ -93,3 +93,13 @@ export function releaseRetry(job: PublicationJob, now: string): PublicationJob {
   if (job.approvedRevision !== job.revision || !job.approvedBy) throw new Error("approval_expired");
   return { ...job, status: "scheduled", nextAttemptAt: undefined };
 }
+
+/** Cancel only an internal job that has never been claimed by a dispatcher. */
+export function cancelBeforeDispatch(job: PublicationJob): PublicationJob {
+  if (!["draft","pending_approval","approved","scheduled"].includes(job.status) ||
+      job.attempts !== 0 || Boolean(job.proof) || Boolean(job.dispatchKey) ||
+      Boolean(job.leaseUntil) || Boolean(job.nextAttemptAt))
+    throw new Error("dispatch_or_publication_may_exist");
+  return {...job,status:"cancelled",
+    approvedRevision:undefined,approvedBy:undefined,approvedAt:undefined};
+}
