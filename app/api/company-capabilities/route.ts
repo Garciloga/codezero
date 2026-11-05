@@ -26,6 +26,7 @@ export async function GET(request:Request){
   verified:decision.state==='permission_verified',
   routePreflight:decision.state==='legacy_prerequisites_verified',
   purchasePath:decision.state==='purchase_path_available',
+  serviceEntry:decision.state==='talent_service_entry',
   // No plan, seat assignments, other user identities or Stripe data returned.
  },{headers});
 }

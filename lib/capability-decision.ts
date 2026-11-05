@@ -14,7 +14,7 @@ export type CapabilityCheck =
  'entitlement_required'|'role_required'|'employee_required'|'permission_verified'|
  'legacy_prerequisites_verified'|'feature_disabled'|'personal_access_required'|
  'contract_required'|'audience_required'|'email_confirmation_required'|
- 'purchase_path_available';
+ 'purchase_path_available'|'talent_service_entry'|'talent_access_required';
 
 export type VerifiedModuleContext={
  /** Resultado de public.has_module_access del usuario autenticado. */
@@ -50,7 +50,9 @@ export const CAPABILITY_CHECK_LABELS:Readonly<Record<CapabilityCheck,string>>={
  contract_required:'Contrato Enterprise vigente no identificado',
  audience_required:'Disponible para integrantes con perfil de empleado',
  email_confirmation_required:'Confirma tu correo para utilizar la mentoría',
- purchase_path_available:'Contratación personal independiente · verificar acceso o compra en el módulo'
+ purchase_path_available:'Contratación personal independiente · verificar acceso o compra en el módulo',
+ talent_service_entry:'Talent es un servicio independiente · consulta condiciones o regístrate',
+ talent_access_required:'Acceso de Talent no habilitado para tu rol o contrato'
 };
 const ALL_ROLES=['owner','admin','manager','supervisor','learner'] as const;
 const LEADERS=['owner','admin','manager','supervisor'] as const;
