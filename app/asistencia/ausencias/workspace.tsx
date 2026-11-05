@@ -139,6 +139,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      </div>
      <p className={s.muted}>{preview.excludedDates.length} fechas excluidas por festivos o descansos.</p>
      {preview.projectionOnly&&<p className={s.warning}>Saldo proyectado con devengos futuros. La reserva todavía no puede confirmarse hasta que maduren esos devengos.</p>}
+     {preview.partialLeavePreviewOnly&&<p className={s.warning}>Las solicitudes por horas y medios días están en vista previa: falta habilitar el bloqueo parcial de turnos antes de aceptar solicitudes.</p>}
      {!preview.projectedSufficient&&<p className={s.warning}>Saldo insuficiente en las fechas seleccionadas.</p>}
      <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
     </div>}
