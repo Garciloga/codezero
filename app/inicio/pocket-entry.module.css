@@ -1,3 +1,6 @@
+/* Keep the current mobile profile visibly unchanged when the company
+   chooses classic. The modern Pocket route itself is not a license boundary. */
+:global(html[data-mobile-experience="classic"]) .entry{display:none}
 /* One compact entry on phone. Desktop retains its complete executive home. */
 .entry{display:none}
 @media(max-width:900px){
