@@ -34,7 +34,8 @@ jobs:
             tests/enterprise-quote-schema-draft.test.mjs \
             tests/enterprise-quote-preview-api-static.test.mjs \
             tests/enterprise-quote-persistence-guards.test.mjs \
-            tests/enterprise-owner-quote-review-static.test.mjs
+            tests/enterprise-owner-quote-review-static.test.mjs \
+            tests/enterprise-quote-owner-actions-static.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
