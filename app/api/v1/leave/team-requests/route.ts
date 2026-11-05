@@ -30,7 +30,7 @@ export async function GET(req:Request){
     return json({error:"LEAVE_APPROVAL_INBOX_UNAVAILABLE"},503);
   const stages: ActionableApprovalStage[] = rawStages;
   if(!stages.length)return json({requests:[]});
-  const ids=[...new Set(stages.map(s=>s.requestId))];
+  const ids=[...new Set(stages.map((s: {requestId:string})=>s.requestId))];
   const {data:requests,error:reqError}=await a.admin.from("leave_requests")
     .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,team_concurrency_warning_triggered,created_at")
     .eq("tenant_id",a.org).eq("status","PENDING_APPROVAL").in("id",ids);
@@ -43,7 +43,7 @@ export async function GET(req:Request){
   if(employeesError)return json({error:"LEAVE_EMPLOYEE_DIRECTORY_UNAVAILABLE"},503);
   const names=new Map((employees??[]).map(e=>[e.id,e.display_name]));
   const byId=new Map((requests??[]).map(r=>[r.id,r]));
-  return json({requests:stages.flatMap(stage=>{
+  return json({requests:stages.flatMap((stage: {requestId:string;stage:number;role:string})=>{
     const r=byId.get(stage.requestId);
     if(!r||r.employee_id===a.employeeId)return [];
     return [{...r,approvalStage:stage.stage,approvalRole:stage.role,
