@@ -16,7 +16,7 @@ type LeavePolicyRow = {
   policy_config: { unit_settings?: LeaveUnitRules; accrual_and_tenure?: AccrualRule & {waiting_period_days_from_hire?:number}; carryover_and_expiration?: Json; request_constraints?: Json; payroll_and_compliance?: Json };
 };
 const unmetered = new Set(["UNPAID_LEAVE","SICK_LEAVE_SOCIAL_SECURITY","MATERNITY_PATERNITY","JURY_DUTY_CIVIC"]);
-const failure = (error: string): never => { throw new Error(error); };
+function failure(error: string): never { throw new Error(error); }
 function dateShift(date: string, delta: number) {
   return new Date(Date.parse(date+"T00:00:00Z")+delta*86400000).toISOString().slice(0,10);
 }
