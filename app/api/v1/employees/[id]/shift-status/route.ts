@@ -1,4 +1,5 @@
 import { computeShiftStatus } from "../../../../../../lib/time-tracking/proactive";
+import { canAccessEmployeeAttendance } from "../../../../../../lib/time-tracking/employee-attendance-access";
 import { findShift, isUuid, json, loadEmployeeContext, loadWeekToDate, rowToPunch, ttActor } from "../../../../../../lib/time-tracking/server";
 import { calculateDailyTimecard } from "../../../../../../lib/time-tracking/engine";
 import {loadApprovedPartialLeaveIntervals,attendanceWindowForPartialLeave} from "../../../../../../lib/time-tracking/leave-coverage-server";
@@ -20,11 +21,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if ("error" in a) return a.error;
   const employeeId = id === "me" ? a.employeeId : id;
   if (!isUuid(employeeId)) return json({ error: "NOT_FOUND" }, 404);
-  if (employeeId !== a.employeeId && !a.isManager) return json({ error: "NOT_FOUND" }, 404);
+  if (!(await canAccessEmployeeAttendance(a, employeeId))) return json({ error: "NOT_FOUND" }, 404);
   const now = new Date().toISOString();
   const ctx = await loadEmployeeContext(a.admin, a.org, employeeId, now.slice(0, 10)).catch(() => null);
   if (!ctx) return json({ error: "NOT_FOUND" }, 404);
-  const { data: open } = await a.admin.from("tt_work_sessions").select("id,state,clock_in_utc,current_segment_start_utc,current_break_code,meal_codes_taken,scheduled_shift_id").eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
+  const { data: open } = await a.admin.from("tt_work_sessions").select("id,state,clock_in_utc,current_segment_start_utc,current_break_code,meal_codes_taken,scheduled_shift_id").eq("organization_id", a.org).eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
   const shift = await findShift(a.admin, employeeId, now, ctx.policy.punchWindow.earlyClockInLimitMins);
   const today = localParts(Date.parse(now), ctx.timezone).date;
   const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
@@ -50,7 +51,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   }
   let worked = 0;
   if (open) {
-    const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
+    const { data: rows } = await a.admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", open.id).eq("verdict", "ACCEPTED");
     // Cálculo provisional al instante (no se persiste) para el cronómetro de minutos pagables.
     worked = calculateDailyTimecard({ employeeId, sessionId: open.id, timezone: ctx.timezone, punches: (rows ?? []).map(r => rowToPunch(r as never)), shift, policy: ctx.policy, approvedLeaveIntervals, holidays: [], weekToDate: week, overtimePreApprovedMinutes: Number.MAX_SAFE_INTEGER, overtimeDestination: "PAY", compBankBalanceMinutes: 0, previousClockOutUtc: null, hourlyRateCents: null, nowUtc: now }).workedMinutes;
   }
