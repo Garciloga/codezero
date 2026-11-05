@@ -12,6 +12,8 @@ import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
 import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence} from '../../../../../lib/enterprise-test-owner-evidence-server';
 import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
+import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/enterprise-modular-owner-contract-review-server';
+import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -40,6 +42,12 @@ export default async function OwnerQuoteDetail({params}:{
   failed=true;
  }
  if(enabled&&!failed&&!detail)notFound();
+ let reconciliation:ModularContractReconciliation|null=null;
+ let reconciliationFailed=false;
+ if(enabled&&detail?.amountVerified){
+  try{reconciliation=await readEnterpriseOwnerContractReconciliation(quoteId);}
+  catch{reconciliationFailed=true;}
+ }
  let evidence:{items:OwnerTestEvidence[];truncated:boolean}|null=null;
  let evidenceFailed=false;
  if(evidenceEnabled&&detail){
@@ -116,6 +124,25 @@ export default async function OwnerQuoteDetail({params}:{
        <span>Referencia anual previa a impuestos: {amount(item.expectedAnnualCents)}</span>
       </li>)}</ol>}
      {evidence?.truncated&&<p className={styles.muted}>Se muestran únicamente los últimos 25 comprobantes.</p>}
+   </section>}
+   {detail.amountVerified&&<section className={styles.card}>
+    <h2>Conciliación de derechos existentes</h2>
+    <p className={styles.muted}>Revisión sin escrituras ni cambios a contratos. Los accesos
+     actuales no se sustituyen automáticamente por los módulos de la propuesta.</p>
+    {reconciliationFailed?<p role="alert">No se pudo comprobar el historial de derechos actuales.
+     La contratación debe permanecer bloqueada.</p>:
+     !reconciliation?<p>La conciliación requiere una cotización válida y autorización de Dirección.</p>:
+     <>
+      <p>Derechos vigentes a conservar: <strong>{reconciliation.preservedEntitlements.length}</strong>.
+       Módulos pendientes de certificación: <strong>{reconciliation.candidates.filter(x=>!x.certified).length}</strong>.</p>
+      <ul>{reconciliation.candidates.map(candidate=><li key={candidate.sourceModule}>
+       <strong>{candidate.sourceModule}</strong>
+       <span> · {candidate.existingCatalogKey??'Sin clave contractual vigente'}</span>
+       <span> · Certificación de venta y acceso pendiente</span>
+      </li>)}</ul>
+      <p className={styles.muted}>Ningún módulo nuevo se activa desde este expediente.
+       El catálogo y los contratos existentes continúan siendo la fuente autorizada.</p>
+     </>}
    </section>}
    {detail.amountVerified&&<section className={styles.card}>
     <h2>Preparación de licencias y módulos</h2>
