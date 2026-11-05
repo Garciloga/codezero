@@ -17,7 +17,7 @@ Verificar con seguridad las primeras capacidades de una empresa usando **sus con
 |---|---|---|---|
 | `workforce.clockin.record` | `time_tracking` | cualquier rol de miembro vigente | requiere ficha de empleado activa en `tt_my_context` |
 | `workforce.timecards.review` | `time_tracking` | owner, admin, manager o supervisor | NO requiere ficha propia de empleado |
-| `workforce.schedule.configure` | `time_tracking` | owner o admin | configuración completa; el manager solo gestiona turnos en el sistema actual |
+| `workforce.schedule.configure` | `time_tracking` | owner, admin, manager o supervisor | acceso a la pantalla de turnos; solo owner/admin pueden cambiar políticas y catálogos, según la RLS real |
 
 `workforce.timecards.review` y `workforce.schedule.configure` dependen funcionalmente de Clock In, pero **no heredan** su requisito de ficha de empleado. La dependencia se valida por la identidad de módulo y derecho compartido.
 
