@@ -94,6 +94,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
    <h2>Funcionalidades de mi organización</h2>
    <p>La relación entre las 45 funciones y cada plan todavía necesita conciliación con los contratos y licencias heredados. No marcaré como contratada, bloqueada o vendible una función cuya fuente no esté comprobada.</p>
    <div className={styles.actions}>
+    <Link className="btn" href={'/teams/'+org+'/cotizador-modular'}>Simular planes y bundles anuales</Link>
     <Link className="btn" href={'/teams/'+org+'/capabilities'}>Explorar capacidades por suite</Link>
     <Link className="btn secondary" href={'/teams/'+org+'/modules'}>Revisar mis licencias</Link>
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar ampliaciones disponibles</Link>}

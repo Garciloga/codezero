@@ -1,0 +1,62 @@
+#!/usr/bin/env node
+/**
+ * GitHub Actions independent QA for the Enterprise Modular draft.
+ *
+ * Run from a local checkout with Node.js 22+, after npm ci:
+ *   node scripts/enterprise-modular-offline-check.mjs
+ *
+ * Never accesses Supabase, Stripe, Vercel or any network endpoint. It does
+ * not merge, provision entitlements, execute migrations or deploy.
+ */
+import {spawnSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import path from 'node:path';
+
+const root=fileURLToPath(new URL('../',import.meta.url));
+const tests=[
+ 'enterprise-modular-pricing-proposal.test.mjs',
+ 'enterprise-feature-mapping-proposal.test.mjs',
+ 'enterprise-seat-policy-proposal.test.mjs',
+ 'enterprise-stripe-test-proposal.test.mjs',
+ 'enterprise-modular-portal-static.test.mjs',
+ 'enterprise-quote-lifecycle-proposal.test.mjs',
+ 'enterprise-quote-schema-draft.test.mjs',
+ 'enterprise-quote-preview-api-static.test.mjs',
+ 'enterprise-quote-persistence-guards.test.mjs',
+ 'enterprise-owner-quote-review-static.test.mjs',
+ 'enterprise-quote-owner-actions-static.test.mjs',
+];
+const files=tests.map(name=>path.join('tests',name));
+for(const file of files){
+ if(!existsSync(path.join(root,file))){
+  console.error('MISSING_TEST:',file);
+  process.exit(2);
+ }
+}
+if(Number(process.versions.node.split('.')[0])<22){
+ console.error('NODE_22_REQUIRED');
+ process.exit(2);
+}
+console.log('Garciloga Enterprise Modular - offline QA',tests.length,'test files');
+const unit=spawnSync(process.execPath,['--experimental-strip-types','--test',...files],{
+ cwd:root,stdio:'inherit',env:{...process.env,NODE_ENV:'test'},shell:false
+});
+if(unit.error||unit.status!==0){
+ console.error('UNIT_TESTS_FAILED_OR_NOT_RUN',unit.error?.message??unit.status);
+ process.exit(1);
+}
+
+const tscPath=path.join(root,'node_modules','typescript','bin','tsc');
+if(!existsSync(tscPath)){
+ console.error('TYPECHECK_NOT_RUN: install pinned dependencies with npm ci; do not certify build');
+ process.exit(2);
+}
+const types=spawnSync(process.execPath,[tscPath,'--noEmit'],{
+ cwd:root,stdio:'inherit',shell:false
+});
+if(types.error||types.status!==0){
+ console.error('TYPECHECK_FAILED_OR_NOT_RUN',types.error?.message??types.status);
+ process.exit(1);
+}
+console.log('PASS: unit and TypeScript checks only. Not a build, E2E, migration, security sign-off or deployment.');
