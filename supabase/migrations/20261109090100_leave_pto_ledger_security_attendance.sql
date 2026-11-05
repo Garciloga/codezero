@@ -201,19 +201,20 @@ alter table public.tt_shifts_scheduled add constraint tt_shifts_scheduled_status
 -- Only confirmed approved leave synchronizes attendance. Use employee/branch timezone,
 -- never UTC calendar date, to recognize overnight shifts.
 create function codezero_private.leave_sync_shifts() returns trigger language plpgsql set search_path='' as $$
-declare zone text;
+declare zone text; was_approved boolean:=false;
 begin
+ if tg_op='UPDATE' then was_approved:=(old.status='APPROVED'); end if;
  select coalesce(e.timezone,b.timezone,o.default_timezone,'UTC') into zone
  from public.tt_employees e
  left join public.tt_branches b on b.id=e.branch_id and b.organization_id=e.organization_id
  left join public.tt_organization_settings o on o.organization_id=e.organization_id
  where e.id=new.employee_id and e.organization_id=new.tenant_id;
- if new.status='APPROVED' and (tg_op='INSERT' or (tg_op='UPDATE' and old.status<>'APPROVED')) then
+ if new.status='APPROVED' and not was_approved then
    update public.tt_shifts_scheduled s set status='ON_LEAVE'
    where s.organization_id=new.tenant_id and s.employee_id=new.employee_id
      and s.status='SCHEDULED'
      and (s.start_utc at time zone zone)::date between new.start_date and new.end_date;
- elsif tg_op='UPDATE' and old.status='APPROVED' and new.status<>'APPROVED' then
+ elsif was_approved and new.status<>'APPROVED' then
    update public.tt_shifts_scheduled s set status='SCHEDULED'
    where s.organization_id=new.tenant_id and s.employee_id=new.employee_id
      and s.status='ON_LEAVE'
@@ -251,3 +252,42 @@ create trigger leave_clock_in_gate before insert on public.tt_work_sessions
 -- bypass the atomic stored procedures. SECURITY DEFINER RPCs retain owner privileges.
 revoke insert,update,delete on public.leave_ledger_entries,public.leave_journals,
  public.leave_journal_postings,public.leave_requests from service_role;
+
+
+-- Once awarded, immutable bucket identity and expiry protect audit reconstruction.
+create function codezero_private.leave_protect_bucket() returns trigger language plpgsql set search_path='' as $$
+declare remaining numeric(12,4);
+begin
+ if row(new.tenant_id,new.employee_id,new.policy_id,new.cycle_label,new.effective_from,new.expires_at) is distinct from
+    row(old.tenant_id,old.employee_id,old.policy_id,old.cycle_label,old.effective_from,old.expires_at)
+    or (old.is_closed and not new.is_closed)
+ then raise exception 'IMMUTABLE_LEAVE_BUCKET_METADATA';end if;
+ if not old.is_closed and new.is_closed then
+   select coalesce(sum(units_delta),0) into remaining from public.leave_ledger_entries where bucket_id=old.id;
+   if remaining<>0 or old.expires_at is null or old.expires_at>=current_date then
+    raise exception 'LEAVE_BUCKET_HAS_OUTSTANDING_BALANCE_OR_NOT_EXPIRED';end if;
+ end if;
+ return new;
+end $$;
+create trigger leave_bucket_protected before update on public.employee_accrual_buckets
+ for each row execute function codezero_private.leave_protect_bucket();
+
+-- Newly scheduled shifts during an existing approved leave must not generate no-shows.
+create function codezero_private.leave_new_shift_guard() returns trigger language plpgsql set search_path='' as $$
+declare zone text;
+begin
+ if new.status not in ('SCHEDULED','COVERED') then return new;end if;
+ select coalesce(e.timezone,b.timezone,o.default_timezone,'UTC') into zone
+ from public.tt_employees e
+ left join public.tt_branches b on b.id=e.branch_id and b.organization_id=e.organization_id
+ left join public.tt_organization_settings o on o.organization_id=e.organization_id
+ where e.id=new.employee_id and e.organization_id=new.organization_id;
+ if exists(
+  select 1 from public.leave_requests r where r.tenant_id=new.organization_id
+    and r.employee_id=new.employee_id and r.status='APPROVED'
+    and (new.start_utc at time zone zone)::date between r.start_date and r.end_date
+ ) then new.status:='ON_LEAVE';end if;
+ return new;
+end $$;
+create trigger leave_new_shift_guard before insert or update of status,start_utc,employee_id on public.tt_shifts_scheduled
+ for each row execute function codezero_private.leave_new_shift_guard();
