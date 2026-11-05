@@ -76,6 +76,18 @@ create table if not exists public.enterprise_modular_quote_revisions (
 create index if not exists enterprise_modular_quote_revisions_org_idx
   on public.enterprise_modular_quote_revisions(organization_id,inserted_at desc);
 
+-- Cover FK lookups for safe deletion checks and predictable audit queries.
+create index if not exists enterprise_modular_quote_revisions_quote_org_fk_idx
+ on public.enterprise_modular_quote_revisions(quote_id,organization_id);
+create index if not exists enterprise_modular_quote_revisions_actor_fk_idx
+ on public.enterprise_modular_quote_revisions(actor_id);
+create index if not exists enterprise_modular_quote_revisions_consent_fk_idx
+ on public.enterprise_modular_quote_revisions(customer_consent_by);
+create index if not exists enterprise_modular_quote_revisions_approver_fk_idx
+ on public.enterprise_modular_quote_revisions(owner_approved_by);
+create index if not exists enterprise_modular_quotes_creator_fk_idx
+ on public.enterprise_modular_quotes(created_by);
+
 -- Immutable history: never UPDATE or DELETE revisions, even with service_role.
 -- DB owner/superuser can still bypass triggers; this is append-only protection,
 -- not cryptographic immutability.
