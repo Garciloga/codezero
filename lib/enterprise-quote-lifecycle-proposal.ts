@@ -27,13 +27,14 @@ export type QuoteRevision={
  submittedAtEpochMs:number|null;
  ownerApprovedAtEpochMs:number|null;
  ownerApprovedBy:string|null;
+ decisionReason:string|null;
  updatedAtEpochMs:number;
 };
 export type QuoteAction=
  | {kind:'revise';request:EnterpriseQuoteRequest}
  | {kind:'submit';customerConsent:true}
  | {kind:'approve'}
- | {kind:'reject'}
+ | {kind:'reject';reason:string}
  | {kind:'expire'}
  | {kind:'supersede'};
 
@@ -76,7 +77,7 @@ export function createQuoteDraft(args:{
   createdAtEpochMs:args.nowEpochMs,expiresAtEpochMs:args.nowEpochMs+ENTERPRISE_QUOTE_TTL_MS,
   state:'draft',request:args.request,quote:quoteEnterpriseProposal(args.request),
   customerConsentAtEpochMs:null,customerConsentBy:null,submittedAtEpochMs:null,
-  ownerApprovedAtEpochMs:null,ownerApprovedBy:null,updatedAtEpochMs:args.nowEpochMs
+  ownerApprovedAtEpochMs:null,ownerApprovedBy:null,decisionReason:null,updatedAtEpochMs:args.nowEpochMs
  };
 }
 
@@ -117,7 +118,10 @@ export function transitionQuote(args:{
   case 'reject':
    requireActor(actor,current.organizationId,'platform_owner');
    if(current.state!=='submitted')throw Error('QUOTE_NOT_SUBMITTED');
-   next.state='rejected';return next;
+   const reason=action.reason.trim();
+   if(reason.length<10||reason.length>500||/[\\u0000-\\u001f]/.test(reason))
+     throw Error('REJECTION_REASON_REQUIRED');
+   next.state='rejected';next.decisionReason=reason;return next;
   case 'expire':
    requireActor(actor,current.organizationId,'platform_owner');
    if(now<current.expiresAtEpochMs)throw Error('QUOTE_NOT_EXPIRED');
