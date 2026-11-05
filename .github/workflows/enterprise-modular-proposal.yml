@@ -41,7 +41,8 @@ jobs:
             tests/enterprise-modular-preview-gate.test.mjs \
             tests/enterprise-customer-quote-flow.test.mjs \
             tests/enterprise-stripe-test-checkout-guards.test.mjs \
-            tests/enterprise-test-webhook-guards.test.mjs
+            tests/enterprise-test-webhook-guards.test.mjs \
+            tests/enterprise-test-webhook-signatures.test.mjs
   proposal-types:
     runs-on: ubuntu-latest
     timeout-minutes: 20
