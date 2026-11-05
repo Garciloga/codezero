@@ -67,6 +67,7 @@ export async function POST(request: Request) {
       p_workspace_id: draft.workspaceId,
       p_channel: draft.channel,
       p_account_id: draft.accountId,
+      p_account_identity: draft.accountIdentity,
       p_provider: draft.provider,
       p_payload: draft.payload,
       p_content_hash: draft.contentHash,
