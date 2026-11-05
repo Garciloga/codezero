@@ -61,3 +61,14 @@ A separate `BEGIN/ROLLBACK` transaction successfully proved that mismatching con
 
 ## Read-only provider snapshot contracts
 `lib/nara/provider-snapshot-parsers.ts` converts paginated Buffer post-list rows and Metricool scheduled posts to normalized observations. Both parsers intentionally return `complete:false`: these endpoints do not establish full provider history or a real publication receipt. They cannot initiate provider writes. Duplicate/ambiguous target mappings are rejected by `configuredTargets` before any draft can be created.
+
+## Independent Vercel preview build — 2026-11-05
+- **Target:** Vercel `codezero` preview, not production.
+- **Commit tested:** `4fbd4d79918b4c7886a16ce51a216ef9c6a2164a`.
+- **Deployment:** `dpl_2BrKTGpeKXj8uZCQSyZQsxwKERbF`, URL `https://codezero-5kqtdgjcp-codezerov1.vercel.app`.
+- **Outcome:** `READY`; Next.js 16.4.3 optimized build, TypeScript verification and route generation completed.
+- **Nara unit guards:** `test:nara:publishing` reported **47 passed, 0 failed**. Existing `test:nara` reported **127 passed, 0 failed**. Entire `prebuild` advanced to and completed `next build`.
+- **Route evidence:** Next.js manifest includes `/admin/nara-publications`.
+- **Limitations:** feature flag remains closed; no authenticated owner/non-owner browser session test, no API mutation in the preview, no service connections or posting. A `READY` deployment proves build/packaging, **not** E2E behavior or production readiness.
+- **GitHub CI:** historical workflow results are still failed and need independent diagnosis; Vercel preview success does not rewrite those results.
+- The PR may acquire commits after this pinned SHA. Do not extend the build claim to newer commits without another build.
