@@ -30,6 +30,8 @@ type Plan = {
   generatedAt:string;
   currentWeek:string;
   savedWeeklyIdeas:SavedWeeklyIdea[];
+  nextWeek:string;
+  preparedNextWeekIdeas:SavedWeeklyIdea[];
   source:"deterministic_templates";
   externalCoverageComplete:false;
   metricsAvailable:boolean;
@@ -106,6 +108,21 @@ export default function NaraEditorialIdeas() {
         Primero deben configurarse destinos de redes autorizados en el servidor.
         No se inventarán cuentas ni se usarán credenciales del navegador.
       </p>}
+      {plan.preparedNextWeekIdeas.length>0&&<details style={{marginBottom:16}}>
+        <summary style={{cursor:"pointer",fontWeight:700}}>
+          Campaña próxima semana · {plan.nextWeek} · {plan.preparedNextWeekIdeas.length} conceptos
+        </summary>
+        <p className="muted">Ideas preparadas por Nara. Los borradores internos, si se generan,
+          no envían contenido a Buffer ni a Metricool; la publicación requiere el ejecutor
+          autorizado y la conciliación de la agenda externa.</p>
+        <ol style={{paddingLeft:20}}>
+          {plan.preparedNextWeekIdeas.map(idea=><li key={idea.slot}
+            style={{marginBottom:14}}>
+            <strong>{titles[idea.topic]} · {idea.channel.toUpperCase()} · {idea.locale.toUpperCase()}</strong>
+            <div style={{whiteSpace:"pre-wrap",marginTop:5}}>{idea.content_text}</div>
+          </li>)}
+        </ol>
+      </details>}
       {plan.savedWeeklyIdeas.length>0&&<details style={{marginBottom:16}}>
         <summary style={{cursor:"pointer",fontWeight:700}}>
           Plan semanal generado por Nara · {plan.currentWeek} ·
