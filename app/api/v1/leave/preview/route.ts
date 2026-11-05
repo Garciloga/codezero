@@ -15,6 +15,11 @@ export async function POST(req:Request) {
       excludedDates:p.net.excluded,workDates:p.net.workDates,
       projectedAvailableUnits:p.balance.availableUnits,projectedSufficient:p.unmetered||p.balance.sufficient,
       projectionOnly:p.needsFutureAccrual,policyWarnings:p.policyWarnings,
+      canQueueFuture:p.needsFutureAccrual&&p.balance.sufficient&&p.policyWarnings.length===0&&
+        !p.partialRequested&&p.policy.jurisdiction_code==="MX_LFT"&&
+        p.policy.category==="VACATION_STATUTORY"&&
+        p.policy.policy_config?.accrual_and_tenure?.frequency==="ANNUAL_ANNIVERSARY"&&
+        p.policy.policy_config?.unit_settings?.tracking_unit==="DAYS",
       partialInterval:p.partialInterval,partialBlocker:p.partialBlocker,employeeTimezone:p.employeeTimezone,
       partialLeavePreviewOnly:p.partialRequested&&!p.partialInterval,
       canSubmitNow:p.policyWarnings.length===0 && (!p.partialRequested||!!p.partialInterval)
