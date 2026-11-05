@@ -7,7 +7,7 @@ export async function GET(req:Request) {
   const a=await ttActor(req,url.searchParams.get("organizationId"),{mutating:false,need:"member",rate:["leave-list",120]});
   if ("error" in a) return a.error;
   const requested=url.searchParams.get("employeeId"), employeeId=requested && requested!=="me" ? requested : a.employeeId;
-  if (!isUuid(employeeId)||(!a.isManager&&employeeId!==a.employeeId)) return json({error:"NOT_FOUND"},404);
+  if (!isUuid(employeeId)||(!a.isAdmin&&employeeId!==a.employeeId)) return json({error:"NOT_FOUND"},404);
   const {data,error}=await a.admin.from("leave_requests")
     .select("id,employee_id,policy_id,start_date,end_date,status,net_deductible_units,excluded_dates_breakdown,created_at")
     .eq("tenant_id",a.org).eq("employee_id",employeeId).order("created_at",{ascending:false}).limit(100);
