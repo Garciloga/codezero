@@ -39,3 +39,12 @@ Corte: 4 noviembre de 2026. PR apilado sobre Nara 0.2 (PR #569) y Nara 0.1 (PR #
 - Mantener Buffer + Metricool, sin cambios de canales programados.
 - Siguiente: registro/validación de la app Meta, scopes efectivamente concedidos, tokens duraderos/renovación, auditoría y jobs idempotentes. Después LinkedIn y TikTok.
 - Meta documentación de las cuentas vinculadas a Páginas: https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api
+
+
+## QA persistente · actualización verificada 4/5 noviembre de 2026 (hora UTC)
+- Proyecto Supabase QA: lfbviwinvgcydgcpfezp. Migration API success: nara_copilot_meta_oauth_assets_v1, version 20261105035518.
+- Migración de la base reflejada en el repositorio como supabase/migrations/20261105035518_nara_copilot_meta_oauth_assets_v1.sql.
+- Post-write readback: dos tablas creadas en QA, ambas con RLS habilitado; anon y authenticated sin privilegio SELECT; service_role con SELECT; cero políticas de cliente.
+- Advisors de seguridad: únicamente aviso informativo rls_enabled_no_policy para las dos tablas; deliberado porque las tablas solo pueden consultarse mediante el backend privilegiado tras comprobación de owner. Remediación: https://supabase.com/docs/guides/database/database-linter?lint=0008_rls_enabled_no_policy.
+- No se instalaron tablas en producción y no se generaron tokens reales. Falta prueba autenticada con app Meta y validación E2E de selección y desconexión.
+- No ejecutar por segunda vez la misma versión en QA; reconciliar historial de migraciones antes de una integración a otros entornos.
