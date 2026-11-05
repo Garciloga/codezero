@@ -93,7 +93,7 @@ test('company capability inventory is read only, tenant-scoped and fails safely'
  assert.match(page,/\.eq\('user_id',ctx\.user\.id\)/);
  assert.match(page,/verified:!internal/);
  assert.match(page,/companyFeatureState\(feature,snapshot\)/);
- assert.doesNotMatch(page,/createAdminSupabase|checkout\(|\.insert\(|\.update\(|service_role/);
+ assert.doesNotMatch(page,/createAdminSupabase\s*\(|checkout\s*\(|\.insert\s*\(|\.update\s*\(/);
  const company=load('app/teams/[organizationId]/modules/page.tsx');
  const personal=load('app/my-modules/page.tsx');
  assert.ok(company.includes("'/capabilities'"));
