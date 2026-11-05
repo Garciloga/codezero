@@ -25,8 +25,11 @@ test("hourly PTO deducts precise scheduled shift fraction for boundary leave",()
  const tracked=planPartialLeave({...base,unit:"HOURS",portion:"HOURLY",requestedHours:2,startOffsetMinutes:360});
  assert.equal(tracked.netUnits,2);
 });
-test("interior leave and full-length hour requests wait for more attendance capabilities",()=>{
- assert.throws(()=>planPartialLeave({...base,portion:"HOURLY",requestedHours:2,startOffsetMinutes:60}),/INTERIOR_INTERVAL/);
+test("interior hourly leave is supported and full-length hourly requests remain disallowed",()=>{
+ const inside=planPartialLeave({...base,portion:"HOURLY",requestedHours:2,startOffsetMinutes:60});
+ assert.equal(inside.startUtc,"2026-12-10T10:00:00.000Z");
+ assert.equal(inside.endUtc,"2026-12-10T12:00:00.000Z");
+ assert.equal(inside.netUnits,0.25);
  assert.throws(()=>planPartialLeave({...base,portion:"HOURLY",requestedHours:8,startOffsetMinutes:0}),/FULL_SHIFT/);
 });
 test("unspecified break location is never guessed",()=>{
