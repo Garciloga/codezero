@@ -35,7 +35,7 @@ function validate(t:VerifiedTestPaidTerm){
     !Number.isSafeInteger(t.paidThroughEpochSeconds)||t.paidThroughEpochSeconds<=0)
   throw Error('TEST_PAID_TERM_INVALID');
 }
-const fields='stripe_event_id,organization_id,quote_id,quote_revision,checkout_session_id,stripe_subscription_id,stripe_invoice_id,evidence_kind,stripe_price_id,seat_count,annual_pretax_cents,verified_tax_cents,verified_total_cents';
+const fields='stripe_event_id,organization_id,quote_id,quote_revision,checkout_session_id,stripe_subscription_id,stripe_invoice_id,evidence_kind,stripe_price_id,seat_count,annual_pretax_cents,verified_tax_cents,verified_total_cents,paid_through';
 const same=(t:VerifiedTestPaidTerm,other:Record<string,unknown>)=>
  other.stripe_event_id===t.stripeEventId&&other.organization_id===t.organizationId&&
  other.quote_id===t.quoteId&&other.quote_revision===t.quoteRevision&&
@@ -46,7 +46,8 @@ const same=(t:VerifiedTestPaidTerm,other:Record<string,unknown>)=>
  other.seat_count===t.seatCount&&
  Number(other.annual_pretax_cents)===t.annualPretaxCents&&
  Number(other.verified_tax_cents)===t.verifiedTaxCents&&
- Number(other.verified_total_cents)===t.verifiedTotalCents;
+ Number(other.verified_total_cents)===t.verifiedTotalCents&&
+ Date.parse(String(other.paid_through))===t.paidThroughEpochSeconds*1000;
 
 /**
  * Called ONLY after signature verification, provider lookup, owner approval,
