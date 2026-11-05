@@ -29,14 +29,17 @@ export async function GET() {
 
   const trustedTargets = configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS);
   const db = createAdminSupabase();
-  const currentWeek=mexicoWeekStart(new Date());
-  const [jobs,metrics,execution,weekly] = await Promise.all([
+  const now=new Date();
+  const currentWeek=mexicoWeekStart(now);
+  const nextWeek=mexicoWeekStart(new Date(now.getTime()+7*86400_000));
+  const [jobs,metrics,execution,weekly,nextWeekly] = await Promise.all([
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:50}),
     db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100}),
     db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
-    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:currentWeek})
+    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:currentWeek}),
+    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:nextWeek})
   ]);
-  if (jobs.error || metrics.error || execution.error || weekly.error)
+  if (jobs.error || metrics.error || execution.error || weekly.error || nextWeekly.error)
     return response({error:"EDITORIAL_DATA_UNAVAILABLE"},503);
   const executorRows = Array.isArray(execution.data) ? execution.data : [];
   const executor = executorRows[0]?.active_executor;
@@ -102,6 +105,8 @@ export async function GET() {
     configuredTargets:trustedTargets.length,
     currentWeek,
     savedWeeklyIdeas:Array.isArray(weekly.data)?weekly.data:[],
+    nextWeek,
+    preparedNextWeekIdeas:Array.isArray(nextWeekly.data)?nextWeekly.data:[],
     activePublisher:executor,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
