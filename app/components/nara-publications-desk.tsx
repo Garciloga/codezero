@@ -31,13 +31,16 @@ const labels: Record<string,string> = {
   published:"Publicada",retry_wait:"Reintento pendiente",failed:"Fallida",cancelled:"Cancelada"
 };
 function availableActions(job: Job): Array<{action:string;label:string}> {
-  if (job.status === "draft") return [{action:"submit",label:"Enviar a revisión"}];
-  if (job.status === "pending_approval") return [
+  const actions: Array<{action:string;label:string}> = [];
+  if (job.status === "draft") actions.push({action:"submit",label:"Enviar a revisión"});
+  if (job.status === "pending_approval") actions.push(
     {action:"approve",label:"Aprobar esta versión"},
     {action:"reject",label:"Rechazar"}
-  ];
-  if (job.status === "approved") return [{action:"schedule",label:"Colocar en cola interna"}];
-  return [];
+  );
+  if (job.status === "approved") actions.push({action:"schedule",label:"Colocar en cola interna"});
+  if (job.attempts === 0 && ["draft","pending_approval","approved","scheduled"].includes(job.status))
+    actions.push({action:"cancel",label:"Cancelar en Nara"});
+  return actions;
 }
 export default function NaraPublicationsDesk() {
   const [jobs,setJobs]=useState<Job[]>([]);
@@ -71,6 +74,10 @@ export default function NaraPublicationsDesk() {
       " / "+job.account_id+" (cuenta social "+job.account_identity+") mediante "+job.provider+" para "+job.due_at+
       "? Esta aprobación NO realiza un envío inmediato."
     ))return;
+    if(action==="cancel" && !window.confirm(
+      "¿Cancelar esta publicación solo en la cola interna de Nara? "+
+      "Esta acción NO cancela publicaciones previamente programadas en Buffer o Metricool."
+    ))return;
     setWorking(job.id);setError("");setNotice("");
     try {
       const response=await fetch("/api/admin/nara-publications",{
@@ -81,7 +88,9 @@ export default function NaraPublicationsDesk() {
           expectedProvider:job.provider,expectedChannel:job.channel,expectedAccountId:job.account_id})
       });
       if(!response.ok)throw Error(response.status===409?"La publicación cambió o la acción fue rechazada. Actualiza la lista.":"No se pudo guardar la acción");
-      setNotice("Acción guardada. La programación no implica publicación confirmada.");
+      setNotice(action==="cancel"
+        ? "Publicación cancelada solo en la cola interna de Nara. Buffer y Metricool no se modificaron."
+        : "Acción guardada. La programación no implica publicación confirmada.");
       await load();
     }catch(err){setError(err instanceof Error?err.message:"Error al actualizar");}
     finally{setWorking(null);}
@@ -114,7 +123,7 @@ export default function NaraPublicationsDesk() {
             <button type="button" className="btn secondary" disabled={!!working}
               onClick={()=>setEditing(job)}>Editar borrador</button>}
           {availableActions(job).map(({action,label})=>
-            <button type="button" key={action} className={action==="reject"?"btn secondary":"btn"}
+            <button type="button" key={action} className={action==="reject"||action==="cancel"?"btn secondary":"btn"}
               disabled={!!working || (action==="approve"&&(!job.preview_text || job.media_count > 0))}
               onClick={()=>void act(job,action)}>{working===job.id?"Guardando…":label}</button>)}
         </div>
