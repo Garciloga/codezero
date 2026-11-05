@@ -71,3 +71,71 @@
 .homeClockFooter{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding-top:8px;border-top:1px solid var(--line)}
 .homeClockFooter a{font-size:.83rem;color:var(--accent);font-weight:750;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:580px){.homeClockMain{display:grid}.homeClockActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.homeClockActions :is(button,a){min-width:0;line-height:1.25;padding-inline:12px}}
+
+
+/* Garciloga Visual 2.0 · Asistencia (presentational only).
+   Uses the same state machine, route and business rules as prior release. */
+.page{
+ --tt2-shadow:0 2px 3px -2px color-mix(in srgb,var(--ink) 10%,transparent),
+  0 16px 34px -25px color-mix(in srgb,var(--ink) 25%,transparent);
+ --tt2-control:color-mix(in srgb,var(--ink) 20%,var(--paper));
+}
+.hero,.panel,.homeClock{box-shadow:var(--tt2-shadow)}
+.hero{border-radius:24px}
+.panel{border-radius:20px}
+.panel h2{letter-spacing:-.018em;line-height:1.24}
+.lead,.panel :is(p,li){line-height:1.6}
+.btn,.btnGhost,.btnBig{
+ border-radius:12px;
+ letter-spacing:-.005em;
+ box-shadow:0 2px 7px -5px color-mix(in srgb,var(--ink) 30%,transparent);
+ transition:box-shadow 170ms ease,border-color 170ms ease,transform 170ms ease;
+}
+.btnGhost{box-shadow:none}
+.btn:is(:disabled,[aria-disabled="true"],[aria-busy="true"]),
+.btnGhost:is(:disabled,[aria-disabled="true"],[aria-busy="true"]),
+.btnBig:is(:disabled,[aria-disabled="true"],[aria-busy="true"]){
+ box-shadow:none;transform:none
+}
+.input{
+ min-height:44px;
+ border-color:var(--tt2-control,var(--line));
+ box-shadow:inset 0 1px 2px color-mix(in srgb,var(--ink) 3%,transparent);
+}
+.input:focus-visible{
+ border-color:var(--accent);
+ outline:3px solid var(--accent);
+ outline-offset:2px
+}
+.tableWrap{
+ max-width:100%;
+ overflow-x:auto;
+ border:1px solid var(--line);
+ border-radius:15px;
+ scrollbar-width:thin;
+ overscroll-behavior-inline:contain
+}
+.table :is(td,th){padding:12px 14px;line-height:1.5}
+.table th{font-size:.82rem;font-weight:750;letter-spacing:.02em}
+.timer,.homeClockTimer{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.homeClock{
+ border-radius:22px;
+ border-color:color-mix(in srgb,var(--accent) 29%,var(--line));
+}
+.homeClockHead h2{letter-spacing:-.025em;line-height:1.2}
+.homeClockActions button{white-space:normal;line-height:1.3}
+.homeClockFooter{gap:10px 20px}
+@media(min-width:1050px) and (hover:hover){
+ .btn:hover:not(:disabled),.btnBig:hover:not(:disabled){
+  box-shadow:0 5px 12px -8px color-mix(in srgb,var(--ink) 45%,transparent);
+  transform:translateY(-1px)
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .btn,.btnGhost,.btnBig{transition:none}
+ .btn:hover,.btnGhost:hover,.btnBig:hover{transform:none}
+}
+@media(forced-colors:active){
+ .hero,.panel,.homeClock,.tableWrap{border:1px solid CanvasText;box-shadow:none}
+ .btn,.btnGhost,.btnBig{box-shadow:none}
+}
