@@ -39,7 +39,7 @@ async function fetchLedger(a: TtActor, employeeId: string, policyId: string): Pr
   return failure("LEAVE_LEDGER_PAGINATION_LIMIT");
 }
 export type PreparedLeave = {
-  employeeId: string; policy: LeavePolicyRow; onDate: string; startDate: string; endDate: string;
+  employeeId: string; policy: LeavePolicyRow; onDate: string; startDate: string; endDate: string; employeeTimezone:string;
   startPortion: Portion; endPortion: Portion; requestedHours: number | null;
   net: ReturnType<typeof calculateNetLeave>; balance: ReturnType<typeof projectAvailableAt>;
   actualAllocations: Array<{bucketId:string;units:number}>; needsFutureAccrual: boolean;
@@ -187,7 +187,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   });
   const needsFutureAccrual=!noBalanceRequired && (actual.shortfall>0 || usesNotYetEffectiveBucket ||
     balance.allocations.some(x=>x.bucketId.startsWith("forecast:")));
-  return {employeeId,policy,onDate,startDate,endDate,startPortion,endPortion,requestedHours,net,balance,
+  return {employeeId,policy,onDate,startDate,endDate,employeeTimezone:ctx.timezone,startPortion,endPortion,requestedHours,net,balance,
     actualAllocations:actual.allocations.map(a=>({bucketId:a.bucketId,units:a.units})),
     needsFutureAccrual,unmetered:noBalanceRequired,policyWarnings,
     partialRequested,partialInterval,partialBlocker};
