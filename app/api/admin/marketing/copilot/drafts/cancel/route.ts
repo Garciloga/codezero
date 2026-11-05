@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import {getServerUser} from '../../../../../../../lib/supabase-server';
 import {requireOwner,createAdminSupabase} from '../../../../../../../lib/admin';
 import {supportSession} from '../../../../../../../lib/support-session';
@@ -30,17 +31,17 @@ export async function POST(req:Request){
     typeof body.id!=='string'||!UUID.test(body.id))return reply('INVALID_BODY',400);
  const id=body.id;
  const db=createAdminSupabase();
- const {data,error}=await db.from('nara_social_post_drafts')
-  .update({status:'cancelled',updated_at:new Date().toISOString()})
-  .eq('actor_user_id',user.id).eq('id',id).eq('status','pending_review')
-  .select('id').maybeSingle();
+ const {data:existing,error:readError}=await db.from('nara_social_post_drafts')
+  .select('id,status').eq('actor_user_id',user.id).eq('id',id).maybeSingle();
+ if(readError)return reply('DRAFT_STORAGE_UNAVAILABLE',503);
+ if(!existing)return reply('DRAFT_NOT_FOUND',404);
+ if(existing.status==='cancelled')
+   return Response.json({cancelled:true,id,canPublish:false,published:false,idempotentReplay:true},{headers});
+ const {data:result,error}=await db.rpc('nara_editorial_transition_qa',{
+  p_actor:user.id,p_draft:id,p_action:'cancelled',p_key:randomUUID(),p_reason:null,
+ });
  if(error)return reply('DRAFT_STORAGE_UNAVAILABLE',503);
- if(!data){
-  const {data:existing,error:readError}=await db.from('nara_social_post_drafts')
-   .select('status').eq('actor_user_id',user.id).eq('id',id).maybeSingle();
-  if(readError)return reply('DRAFT_STORAGE_UNAVAILABLE',503);
-  if(!existing)return reply('DRAFT_NOT_FOUND',404);
-  if(existing.status!=='cancelled')return reply('DRAFT_STATUS_CONFLICT',409);
- }
+ if(!result||typeof result!=='object'||result.ok!==true)
+  return reply(typeof result?.code==='string'?result.code:'DRAFT_STATUS_CONFLICT',409);
  return Response.json({cancelled:true,id,canPublish:false,published:false},{headers});
 }
