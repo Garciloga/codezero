@@ -1,0 +1,85 @@
+'use client';
+import {useEffect,useState} from 'react';
+import Link from 'next/link';
+import s from '../asistencia/asistencia.module.css';
+
+export type FreeWidgetSession={
+ clock_in_at:string;clock_out_at:string|null;break_started_at:string|null;break_seconds:number;
+};
+const labels:Record<string,string>={
+ ALREADY_CLOCKED_IN:'Ya tienes una jornada abierta.',
+ NOT_CLOCKED_IN:'No existe una jornada abierta.',
+ BREAK_ALREADY_STARTED:'Ya estás en una pausa.',
+ BREAK_NOT_STARTED:'No hay pausa activa.',
+ FREE_ORG_INACTIVE:'Esta empresa dejó el plan Free: utiliza la asistencia empresarial.',
+ FORBIDDEN:'No tienes permisos para marcar esta jornada.',
+ REQUEST_REUSED:'La operación ya fue registrada. Actualiza la pantalla.',
+ FAILED:'No pudimos guardar la marca. Revisa tu conexión.'
+};
+function elapsed(session:FreeWidgetSession|null,now:number|null){
+ if(!session||now===null)return '00:00:00';
+ const start=Date.parse(session.clock_in_at);
+ const end=session.clock_out_at?Date.parse(session.clock_out_at):now;
+ const activeBreak=session.break_started_at?Math.max(0,(now-Date.parse(session.break_started_at))/1000):0;
+ const seconds=Math.max(0,Math.floor((end-start)/1000-session.break_seconds-activeBreak));
+ const two=(n:number)=>String(n).padStart(2,'0');
+ return `${two(Math.floor(seconds/3600))}:${two(Math.floor(seconds%3600/60))}:${two(seconds%60)}`;
+}
+export default function FreeHomeClock({organizationId,organizationName,initialSession}:{
+ organizationId:string;organizationName:string;initialSession:FreeWidgetSession|null
+}){
+ const [session,setSession]=useState(initialSession);
+ const [now,setNow]=useState<number|null>(null);
+ const [busy,setBusy]=useState(false);
+ const [message,setMessage]=useState<{ok:boolean;text:string}|null>(null);
+ useEffect(()=>{setNow(Date.now());const t=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(t)},[]);
+ useEffect(()=>{setSession(initialSession)},[initialSession]);
+ const active=Boolean(session&&!session.clock_out_at);
+ const pause=Boolean(active&&session?.break_started_at);
+ const state=!active?'Fuera de turno':pause?'En descanso':'Trabajando';
+ async function clock(action:'clock_in'|'break_start'|'break_end'|'clock_out'){
+  if(busy)return;
+  setBusy(true);setMessage(null);
+  const body=new FormData();
+  body.set('organization_id',organizationId);
+  body.set('action',action);
+  body.set('request_id',crypto.randomUUID());
+  try{
+   const res=await fetch('/api/organizations/free/time',{
+    method:'POST',body,credentials:'same-origin',headers:{Accept:'application/json'},cache:'no-store'
+   });
+   const data=await res.json() as {ok?:boolean;code?:string;session?:FreeWidgetSession|null};
+   if(!res.ok||!data.ok){
+    setMessage({ok:false,text:labels[data.code??'']??'La marca no pudo guardarse. Comprueba tu jornada y vuelve a intentarlo.'});
+    return;
+   }
+   if(data.session)setSession(data.session);
+   setNow(Date.now());
+   setMessage({ok:true,text:action==='clock_in'?'Entrada guardada.':
+    action==='clock_out'?'Salida guardada.':action==='break_start'?'Pausa iniciada.':'Descanso terminado. Jornada reanudada.'});
+  }catch{
+   setMessage({ok:false,text:'Sin conexión. No se guardó una marca offline; revisa tu conexión antes de intentarlo.'});
+  }finally{setBusy(false)}
+ }
+ return <section className={s.homeClock} aria-label="Mi asistencia del plan gratuito" aria-busy={busy}>
+  <header className={s.homeClockHead}>
+   <div><p className={s.homeClockEyebrow}>MI JORNADA · PLAN FREE</p>
+    <h2>Clock In / Clock Out</h2><p className={s.muted}>Organización: <span translate="no">{organizationName}</span></p></div>
+   <span className={s.state} role="status">{state}</span>
+  </header>
+  <div className={s.homeClockMain}>
+   <div><span className={s.muted}>Tiempo neto registrado</span>
+    <p className={s.homeClockTimer}>{elapsed(session,now)}</p></div>
+   <div className={s.homeClockActions}>
+    {!active?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_in')}>Clock In · Entrada</button>:
+     pause?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('break_end')}>Finalizar descanso</button>:
+     <><button type="button" className={s.btnGhost} disabled={busy} onClick={()=>clock('break_start')}>Iniciar pausa / descanso</button>
+     <button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_out')}>Clock Out · Salida</button></>}
+   </div>
+  </div>
+  {message&&<p role="status" className={message.ok?s.ok:s.bad}>{message.text}</p>}
+  <footer className={s.homeClockFooter}>
+   <Link href={'/organizations/free/'+organizationId+'/work'}>Ver jornadas y solicitar Time Off</Link>
+  </footer>
+ </section>;
+}
