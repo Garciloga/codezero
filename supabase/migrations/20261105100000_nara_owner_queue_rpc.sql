@@ -20,6 +20,7 @@ begin
       j.payload->>'text',j.content_hash,j.payload->>'locale',
       case when jsonb_typeof(j.payload->'media') = 'array' then jsonb_array_length(j.payload->'media') else 0 end
     from nara.publication_jobs j
+    where j.workspace_id = 'garciloga-marketing'
     order by j.created_at desc, j.id desc limit p_limit;
 end $$;
 
@@ -41,7 +42,7 @@ begin
     then raise exception 'invalid_action'; end if;
 
   select * into v_job from nara.publication_jobs j
-    where j.id = p_job for update;
+    where j.id = p_job and j.workspace_id = 'garciloga-marketing' for update;
   if not found then raise exception 'not_found'; end if;
   if v_job.revision is distinct from p_expected_revision
       or v_job.status is distinct from p_expected_status then
@@ -49,13 +50,18 @@ begin
   end if;
   if p_action = 'submit' and v_job.status = 'draft' then
     v_status := 'pending_approval';
-  elsif p_action = 'approve' and v_job.status = 'pending_approval' then
+  elsif p_action = 'approve' and v_job.status = 'pending_approval'
+      and jsonb_typeof(v_job.payload->'text') = 'string'
+      and length(trim(v_job.payload->>'text')) > 0
+      and v_job.payload->>'locale' in ('es','en')
+      and v_job.payload->'media' = '[]'::jsonb then
     v_status := 'approved';
   elsif p_action = 'reject' and v_job.status = 'pending_approval' then
     v_status := 'draft';
   elsif p_action = 'schedule' and v_job.status = 'approved'
       and v_job.approved_by is not null
-      and v_job.approved_revision = v_job.revision then
+      and v_job.approved_revision = v_job.revision
+      and v_job.due_at > p_at then
     v_status := 'scheduled';
   else
     raise exception 'invalid_state';
