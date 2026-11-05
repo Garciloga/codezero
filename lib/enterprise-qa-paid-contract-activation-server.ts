@@ -66,7 +66,8 @@ export async function applyEnterpriseQaPaidActivation(args:{
   result.organizationId!==args.organizationId||
   result.quoteId!==args.quoteId||
   result.grantsTestEntitlements!==true||result.touchesLiveBilling!==false||
-  !Number.isSafeInteger(result.seatLimit)||!(result.seatLimit!>=5))
+  typeof result.seatLimit!=='number'||!Number.isSafeInteger(result.seatLimit)||
+  result.seatLimit<5)
   throw Error('QA_ACTIVATION_RPC_RESULT_INVALID');
  return result as QaPaidActivationResult;
 }
