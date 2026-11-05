@@ -1,6 +1,6 @@
 # Garciloga · Time Off Enterprise — arquitectura e integración
 
-Estado: PR #584 en borrador; rama de desarrollo, sin migraciones ejecutadas en producción.
+Estado: PR #584 en borrador. Ocho migraciones verificadas en Supabase QA; ningún cambio en producción. Evidencia: docs/qa/TIME_OFF_LEDGER_QA_20261105.md.
 
 ## Persistencia
 - La migración base preserva tablas, columnas, enums e índices del DDL proporcionado: holiday_calendars, time_off_policies, employee_accrual_buckets, leave_requests y leave_ledger_entries.
@@ -24,7 +24,7 @@ Estado: PR #584 en borrador; rama de desarrollo, sin migraciones ejecutadas en p
 3. Sin cálculo certificado IMSS, elegibilidad FMLA, reglas UE por país ni exportación integrada a nómina.
 4. Falta worker automático de devengos, expiración y reconciliación de cambios de horarios posteriores.
 5. Requiere seguridad de permisos parciales y conflictos de incapacidad y permisos horarios.
-6. Faltan pruebas SQL en PostgreSQL real, typecheck, tests y validaciones autenticadas por rol; no se han ejecutado migraciones.
-7. GitHub CI falló antes de registrar pasos de ejecución; no hay evidencia de PASS de test ni build.
+6. SQL en PostgreSQL QA: pruebas transaccionales básicas PASS (grant, FIFO/hold, approval/refund, IMSS clock-in block, vacaciones/holiday, expiry, FK e inmutabilidad). Faltan typecheck, tests unitarios ejecutados y validaciones API autenticadas por rol.
+7. GitHub CI volvió a fallar antes de registrar pasos de ejecución; no hay evidencia de PASS de test ni build.
 
 E2E es asesoría posterior según la política del repositorio, pero no sustituye validación de migraciones y controles de seguridad.
