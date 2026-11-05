@@ -146,6 +146,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Comunicación',base+'/messages','messages'),
     item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org??''),'settings'),
     item('Módulos',base+'/modules','modules'),
+    item('Catálogo de capacidades',base+'/capabilities','modules'),
     item('Historial de cambios',base+'/history','history'),
     item('Datos y continuidad',base+'/continuity','database')
    ]),
