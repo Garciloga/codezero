@@ -23,7 +23,7 @@ test("Nara schedules inside the queue without a per-post approval step",()=>{
  assert.match(policy,/autonomous_policy_scheduled/);
  assert.match(policy,/authorization_source='standing_policy'/);
  assert.match(policy,/approved_by=v_policy\.owner_id/);
- assert.match(policy,/j\.payload->'media'/);
+ assert.match(policy,/v_job\.payload->'media'/);
  assert.match(revision,/j\.id <> v_job\.id/);
  assert.doesNotMatch(policy,/http_post|metricool\.com|buffer\.com|publishNow/);
 });
