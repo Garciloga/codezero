@@ -21,9 +21,11 @@ test('quote portal uses only draft proposal calculation and no billing mutations
  assert.match(client,/ENTERPRISE_BUNDLES/);
  assert.match(client,/ENTERPRISE_MODULES/);
  assert.match(client,/Propuesta no aprobada para venta/);
+ assert.match(client,/customerActionsEnabled&&<CustomerQuoteControls/);
+ assert.match(page,/testCheckoutEnabled=\{enterpriseStripeTestCheckoutEnabled\(\)\}/);
  assert.match(client,/fetch\('\/api\/enterprise-modular\/quote-preview'/);
- assert.doesNotMatch(client,/stripe\.|checkout|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
- assert.doesNotMatch(page,/stripe\.|checkout|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
+ assert.doesNotMatch(client,/stripe\.checkout|checkout\.sessions|new Stripe\(|STRIPE_SECRET_KEY|STRIPE_TEST_SECRET_KEY|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
+ assert.doesNotMatch(page,/stripe\.checkout|checkout\.sessions|new Stripe\(|STRIPE_SECRET_KEY|STRIPE_TEST_SECRET_KEY|createAdminSupabase|service_role|\.insert\(|\.upsert\(|\.update\(/i);
 });
 test('portal is linked from current plan and uses responsive contrast-aware styles',()=>{
  assert.match(plan,/cotizador-modular/);
