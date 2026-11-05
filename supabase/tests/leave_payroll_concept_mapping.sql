@@ -155,7 +155,7 @@ begin
  then raise exception 'QA_MAPPING_REVIEW_MISSING';end if;
  begin
   update public.leave_payroll_concept_assignments as x set concept_id=concept_wrong
-   where x.tenant_id=tenant and x.packet_id=packet_id;
+   where x.tenant_id=tenant and x.packet_id=(packet2->>'packetId')::uuid;
   raise exception 'QA_CONCEPT_MAPPING_MUTABLE';
  exception when sqlstate '55000' then null;end;
 
