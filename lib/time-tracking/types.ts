@@ -185,6 +185,8 @@ export type CalcInput = {
   timezone: string;
   punches: RawPunch[];
   shift: ScheduledShift | null;
+  /** Approved, minute-precise Time Off coverage (read only; never changes pay hours). */
+  approvedLeaveIntervals?: Array<{startUtc:string;endUtc:string}>;
   policy: AttendancePolicy;
   /** Fechas locales YYYY-MM-DD del calendario de festivos aplicable. */
   holidays: string[];
