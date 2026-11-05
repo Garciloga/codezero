@@ -37,3 +37,16 @@ test('minimum seats and unknown SKUs fail closed',()=>{
  assert.throws(()=>quoteEnterpriseProposal({seats:5,base:'enterprise',modules:['invalid']}),/UNKNOWN_MODULE/);
  assert.throws(()=>quoteEnterpriseProposal({seats:5,base:'enterprise',bundle:'invalid'}),/UNKNOWN_BUNDLE/);
 });
+
+test('duplicate modules do not produce duplicate charges or seats',()=>{
+ const original=quoteEnterpriseProposal({seats:5,base:'enterprise',modules:['nara_copilot']});
+ const duplicate=quoteEnterpriseProposal({seats:5,base:'enterprise',modules:['nara_copilot','nara_copilot']});
+ assert.equal(original.annualPrepayCents,duplicate.annualPrepayCents);
+ assert.deepEqual(original.moduleKeys,duplicate.moduleKeys);
+ assert.equal(duplicate.moduleKeys.length,1);
+});
+test('unreasonably high seat counts fail closed on safe-integer financial overflow',()=>{
+ assert.throws(()=>quoteEnterpriseProposal({
+  seats:Number.MAX_SAFE_INTEGER,base:'enterprise',bundle:'complete'
+ }),/AMOUNT_OVERFLOW/);
+});
