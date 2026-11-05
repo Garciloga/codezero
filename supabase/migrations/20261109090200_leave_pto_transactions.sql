@@ -1,4 +1,23 @@
 -- Atomic leave workflow using the immutable double-entry writer.
+-- Idempotency is persisted even for unmetered leave (which posts no balance journal).
+create table public.leave_request_commands (
+ tenant_id uuid not null references public.organizations(id),
+ employee_id uuid not null,
+ idempotency_key uuid not null,
+ request_id uuid not null unique references public.leave_requests(id),
+ request_fingerprint text not null,
+ created_at timestamptz not null default now(),
+ primary key(tenant_id,idempotency_key),
+ foreign key(tenant_id,employee_id) references public.tt_employees(organization_id,id)
+);
+alter table public.leave_request_commands enable row level security;
+revoke all on public.leave_request_commands from public,anon,authenticated;
+grant select on public.leave_request_commands to service_role;
+
+create trigger leave_request_commands_immutable before update or delete on public.leave_request_commands
+ for each row execute function codezero_private.leave_immutable();
+create trigger leave_request_commands_no_truncate before truncate on public.leave_request_commands
+ for each statement execute function codezero_private.leave_immutable();
 -- Mutations use server_role-only RPCs after app-level tt_my_context authorization.
 create function public.leave_submit_request(
  p_tenant uuid,p_employee uuid,p_policy uuid,p_actor uuid,
@@ -10,7 +29,7 @@ create function public.leave_submit_request(
 declare
  v_id uuid; v_cat public.leave_category; v_active boolean; v_freq text;
  v_a jsonb; v_allocated numeric(12,4):=0; v_postings jsonb:='[]'::jsonb;
- v_req public.leave_requests%rowtype;
+ v_req public.leave_requests%rowtype; v_existing uuid; v_existing_fingerprint text; v_fingerprint text;
 begin
  if p_tenant is null or p_actor is null or p_employee is null or p_policy is null
  or p_start is null or p_end is null or p_end<p_start or p_end-p_start>366
@@ -19,6 +38,19 @@ begin
  or jsonb_array_length(p_allocations)>100 or p_idempotency is null
  then raise exception 'INVALID_LEAVE_REQUEST'; end if;
  perform pg_advisory_xact_lock(hashtextextended(p_tenant::text||p_employee::text,0));
+
+ v_fingerprint:=md5(jsonb_build_object('employee',p_employee,'policy',p_policy,'start',p_start,
+   'end',p_end,'start_portion',p_start_portion,'end_portion',p_end_portion,
+   'hours',p_hours,'calendar',p_calendar_days,'net',p_net_units,'excluded',p_excluded,
+   'reason',p_reason,'attachment',p_attachment,'certificate',p_certificate,
+   'delegate',p_delegate,'allocations',p_allocations)::text);
+ select request_id,request_fingerprint into v_existing,v_existing_fingerprint
+ from public.leave_request_commands where tenant_id=p_tenant and idempotency_key=p_idempotency;
+ if v_existing is not null then
+   if v_existing_fingerprint<>v_fingerprint then raise exception 'IDEMPOTENCY_KEY_REUSED';end if;
+   return v_existing;
+ end if;
+
  select category,is_active,policy_config#>>'{accrual_and_tenure,frequency}'
  into v_cat,v_active,v_freq from public.time_off_policies
  where tenant_id=p_tenant and id=p_policy;
@@ -58,6 +90,8 @@ begin
  if jsonb_array_length(v_postings)>0 then
    perform public.leave_commit_journal(p_tenant,p_employee,p_policy,p_actor,p_idempotency,v_postings);
  end if;
+ insert into public.leave_request_commands(tenant_id,employee_id,idempotency_key,request_id,request_fingerprint)
+ values(p_tenant,p_employee,p_idempotency,v_id,v_fingerprint);
  return v_id;
 end $$;
 revoke all on function public.leave_submit_request(uuid,uuid,uuid,uuid,date,date,public.day_portion_type,public.day_portion_type,numeric,integer,numeric,jsonb,text,text,text,uuid,jsonb,uuid)
