@@ -25,7 +25,7 @@ test("only scoped manager or HR can approve and no self approval",()=>{
  assert.match(api,/need:"manager"/);
  assert.match(api,/leave_advance_approval/);
  assert.doesNotMatch(api,/rpc\("leave_decide_request"/);
- assert.match(inbox,/approver_actor_id\.eq\./);
+ assert.match(inbox,/leave_list_actionable_approval_steps/);
 });
 test("ledger is finalized only on last approval and every action is immutable",()=>{
  assert.match(migration,/if next_step is null then[\s\S]*?leave_decide_request/);
