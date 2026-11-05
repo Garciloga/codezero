@@ -15,8 +15,9 @@ The following migration SQL was applied in sequence:
 6. `20261105110000_nara_receipt_fk_index.sql` (receipt FK index, after performance advisor).
 7. `20261105113000_nara_owner_receipts.sql` (owner-only confirmed receipt listing).
 8. `20261105114500_nara_exact_owner_approval.sql` (guarded approval checking the exact hash, time and destination; legacy grant revoked).
+9. `20261105120000_nara_owner_safe_cancel.sql` (owner can cancel only an untouched internal job before any dispatch attempt).
 
-All eight migration applications returned `success:true`.
+All nine migration applications returned `success:true`.
 
 ## Database read-back
 - 3 private tables, all 3 with RLS enabled.
@@ -72,3 +73,11 @@ A separate `BEGIN/ROLLBACK` transaction successfully proved that mismatching con
 - **Limitations:** feature flag remains closed; no authenticated owner/non-owner browser session test, no API mutation in the preview, no service connections or posting. A `READY` deployment proves build/packaging, **not** E2E behavior or production readiness.
 - **GitHub CI:** historical workflow results are still failed and need independent diagnosis; Vercel preview success does not rewrite those results.
 - The PR may acquire commits after this pinned SHA. Do not extend the build claim to newer commits without another build.
+
+## Owner-only cancellation — QA transaction
+- Migration `20261105120000_nara_owner_safe_cancel.sql` returned `success:true` on `garciloga-qa`, NOT production.
+- A rollback-only SQL test proved: draft cancellation; cancellation emits an immutable audit event; the unique content slot can be reused after cancellation; stale hash is rejected; a scheduled but never-claimed job can be cancelled; once `claim_approved_publication` creates a reservation, cancellation is denied even when the caller supplies the reviewed fields.
+- Explicit post-test readback: `publication_jobs=0`, `publication_audit_events=0`, `publication_receipts=0`.
+- `service_role` has EXECUTE for `public.nara_queue_owner_cancel_pending`; `anon` and `authenticated` do not.
+- The UI button warns that cancelling **only affects Nara's internal queue**. It does not cancel or change jobs already scheduled through Buffer or Metricool.
+- Browser-to-API session/role behavior and the latest preview build remain separate verifications; the rollback test alone does not certify the frontend.
