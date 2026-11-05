@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
+import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {COMMERCIAL_CATALOG,sellableNow} from '../../../../lib/commercial-catalog';
 import {commercialEnabled,serverReadiness,organizationBase} from '../../../../lib/commercial-billing-server';
@@ -15,6 +16,32 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
  const {checkout}=await searchParams;
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
+ if(await isPlatformInternalOrganization(organizationId))return <LocalizedContent>
+  <main className="wrap" style={{paddingBlock:32}}>
+   <Link href={'/teams/'+organizationId}>Volver a mi organización</Link>
+   <header className="editorial-hero">
+    <span className="pill">GARCILOGA · Enterprise interno</span>
+    <h1>Tu organización no necesita suscripción</h1>
+    <p>La empresa propietaria tiene acceso interno sin cargo, sin cuotas comerciales de empleados ni compras de complementos. Los permisos de cada colaborador continúan definidos por su rol y su pertenencia a esta empresa.</p>
+   </header>
+   <section className="card"><h2>Acceso Enterprise · No se necesita Stripe</h2>
+    <p>Las licencias de esta organización son internas. No hay checkout, renovación, actualización de plan ni factura por adquirir módulos aquí.</p>
+    <p>Los módulos que ya tienen implementación operativa pueden utilizarse sin contratar. Los desarrollos todavía en construcción conservan su estado real y no se presentan como certificados.</p>
+   </section>
+   <section className="card"><h2>Áreas de tu organización</h2><div style={{display:'flex',gap:12,flexWrap:'wrap'}}>
+    <Link className="btn" href={'/teams/'+organizationId}>Mi empresa y equipo</Link>
+    <Link className="btn secondary" href={'/teams/'+organizationId+'/settings'}>Empleados, permisos y organigrama</Link>
+    <Link className="btn secondary" href={'/teams/'+organizationId+'/modules'}>Módulos empresariales</Link>
+    <Link className="btn secondary" href={'/asistencia?empresa='+organizationId}>Clock In y Time Tracking empresarial</Link>
+    <Link className="btn secondary" href={'/business/operations/'+organizationId}>Operaciones 360</Link>
+    <Link className="btn secondary" href={'/business/intelligence/'+organizationId}>Inteligencia empresarial</Link>
+    <Link className="btn secondary" href="/admin/crm">Harkat</Link>
+   </div></section>
+   <section className="card"><h2>Control de acceso</h2>
+    <p>La excepción se aplica únicamente al propietario verificado y la organización interna Garciloga. Las empresas de clientes conservan sus planes, cuotas y cobros normales.</p>
+   </section>
+  </main>
+ </LocalizedContent>;
  const db=createAdminSupabase();
  const base=await organizationBase(db,organizationId);
  const {data:contract}=await db.from('organization_contracts').select('seat_limit,plan_name,valid_until,active')
