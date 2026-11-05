@@ -82,16 +82,18 @@ create trigger leave_posting_no_truncate before truncate on public.leave_journal
 -- A deferred constraint validates the sum of every journal at COMMIT.
 create function codezero_private.leave_assert_balanced() returns trigger
  language plpgsql set search_path='' as $$
-declare total numeric(12,4); c integer; wrong integer;
+declare total numeric(12,4); c integer; wrong integer; available_lines integer; contra_lines integer;
 begin
  select count(*),coalesce(sum(e.units_delta),0),
-   count(*) filter(where e.tenant_id<>j.tenant_id or e.employee_id<>j.employee_id or e.policy_id<>j.policy_id)
- into c,total,wrong
+   count(*) filter(where e.tenant_id<>j.tenant_id or e.employee_id<>j.employee_id or e.policy_id<>j.policy_id),
+   count(*) filter(where p.ledger_account='AVAILABLE'),
+   count(*) filter(where p.ledger_account<>'AVAILABLE')
+ into c,total,wrong,available_lines,contra_lines
  from public.leave_journal_postings p
  join public.leave_ledger_entries e on e.id=p.ledger_entry_id
  join public.leave_journals j on j.id=p.journal_id
  where p.journal_id=new.journal_id;
- if c<2 or total<>0 or wrong<>0 then
+ if c<2 or total<>0 or wrong<>0 or available_lines<1 or contra_lines<1 then
   raise exception 'UNBALANCED_LEAVE_JOURNAL' using errcode='23514';
  end if;
  return null;
@@ -206,7 +208,7 @@ begin
  left join public.tt_branches b on b.id=e.branch_id and b.organization_id=e.organization_id
  left join public.tt_organization_settings o on o.organization_id=e.organization_id
  where e.id=new.employee_id and e.organization_id=new.tenant_id;
- if new.status='APPROVED' and (tg_op='INSERT' or old.status<>'APPROVED') then
+ if new.status='APPROVED' and (tg_op='INSERT' or (tg_op='UPDATE' and old.status<>'APPROVED')) then
    update public.tt_shifts_scheduled s set status='ON_LEAVE'
    where s.organization_id=new.tenant_id and s.employee_id=new.employee_id
      and s.status='SCHEDULED'
@@ -244,3 +246,8 @@ begin
 end $$;
 create trigger leave_clock_in_gate before insert on public.tt_work_sessions
  for each row execute function codezero_private.leave_reject_clock_in();
+
+-- Least privilege: client-side app code and service-role direct writes may not
+-- bypass the atomic stored procedures. SECURITY DEFINER RPCs retain owner privileges.
+revoke insert,update,delete on public.leave_ledger_entries,public.leave_journals,
+ public.leave_journal_postings,public.leave_requests from service_role;
