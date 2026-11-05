@@ -14,7 +14,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
     <div className={s.eyebrow}>GARCILOGA · WORKFORCE</div>
     <h1>Time Off y ausencias</h1>
     <p>Vacaciones, permisos e incapacidades. Consulta tu saldo, proyecta fechas futuras y envía solicitudes con seguimiento.</p>
-    <Link href={\`/asistencia?empresa=\${ctx.organizationId}\`} className={s.back}>Volver a Mi asistencia</Link>
+    <Link href={"/asistencia?empresa=" + ctx.organizationId} className={s.back}>Volver a Mi asistencia</Link>
   </header>
   {!ctx.employeeId ? <section className={s.panel}><h2>Ficha de empleado pendiente</h2><p>Tu administrador debe vincularte al registro de asistencia para solicitar ausencias.</p></section>
     : <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager}/>}
