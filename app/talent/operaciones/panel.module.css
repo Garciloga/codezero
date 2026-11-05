@@ -10,3 +10,42 @@
 .panel button:disabled{cursor:wait;opacity:.6}
 .panel ul{padding-left:22px}.panel li{margin-bottom:12px}
 @media(max-width:480px){.panel{padding:12px}.section{padding:12px}.actions>*{flex:1 1 140px}}
+
+
+/* Visual 2.2 — Talent Operations uses the available workspace width. */
+.panel{
+  width:100%;max-width:none;margin-inline:0;
+  padding:clamp(16px,2vw,34px);
+  --talent22-line:color-mix(in srgb,var(--user-text,var(--vivo-text,#172921)) 16%,var(--user-surface,var(--vivo-surface,#fff)));
+  --talent22-ink:var(--user-text,var(--vivo-text,#172921));
+  --talent22-accent:var(--user-accent,var(--vivo-primary,#09634d));
+}
+.section{
+  border-color:var(--talent22-line);
+  border-radius:20px;
+  padding:clamp(17px,1.7vw,29px);
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--talent22-ink) 14%,transparent),
+    0 18px 40px -30px color-mix(in srgb,var(--talent22-ink) 27%,transparent)
+}
+.grid{gap:clamp(14px,1.35vw,24px)}
+.panel :is(input,select,textarea){
+  min-height:48px;
+  padding:11px 14px;
+  border-radius:12px;
+  border-color:var(--talent22-line);
+  background:var(--user-surface,var(--vivo-surface,#fff));
+  color:var(--talent22-ink)
+}
+.panel :is(input,select,textarea):focus-visible,
+.panel :is(button,.nav a):focus-visible{
+  outline:3px solid var(--talent22-accent);
+  outline-offset:3px
+}
+.panel button,.nav a{border-radius:12px;min-height:44px}
+@media(max-width:700px){
+ .panel{padding:15px 12px 72px}
+ .section{padding:17px 15px;border-radius:17px}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .panel :is(input,select,textarea){font-size:16px}
+}
+@media(forced-colors:active){.section{border-color:CanvasText;box-shadow:none}}
