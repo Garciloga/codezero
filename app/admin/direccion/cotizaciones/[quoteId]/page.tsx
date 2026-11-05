@@ -8,6 +8,8 @@ import {
  type ReviewDetail,type ReviewState
 } from '../../../../../lib/enterprise-quote-owner-review-server';
 import styles from '../cotizaciones.module.css';
+import QuoteOwnerDecisionControls from '../quote-owner-decision-controls';
+import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-quote-owner-actions-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -28,6 +30,7 @@ export default async function OwnerQuoteDetail({params}:{
  const {quoteId}=await params;
  if(!isUuid(quoteId))notFound();
  const enabled=enterpriseQuoteReviewEnabled();
+ const ownerActionsEnabled=enterpriseQuoteOwnerActionsEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -84,7 +87,10 @@ export default async function OwnerQuoteDetail({params}:{
    </section>
    <section className={styles.card}>
     <h2>Acciones comerciales</h2>
-    <p role="status">Aprobar y rechazar permanecen deshabilitados hasta que el esquema, los permisos, las transacciones y las pruebas de QA estén verificados.</p>
+    {ownerActionsEnabled&&detail.amountVerified&&detail.quote.state==='submitted'&&
+      Date.parse(detail.quote.expiresAt)>Date.now()?
+     <QuoteOwnerDecisionControls quoteId={detail.quote.quoteId} revision={detail.quote.revision}/>:
+     <p role="status">Aprobar y rechazar permanecen deshabilitados hasta que el esquema, los permisos, las transacciones y las pruebas de QA estén verificados, o cuando la cotización ya no puede decidirse.</p>}
     <p className={styles.muted}>Una cotización aprobada no crea cobros, no renueva contratos y no habilita módulos automáticamente.</p>
    </section>
   </>}
