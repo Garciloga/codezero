@@ -31,6 +31,7 @@ async function requireScopedBaseQuote(quoteId:string){
  const detail=await reviewOwnerDetail(quoteId);
  if(!detail||!detail.amountVerified||detail.quote.state!=='owner_approved'||
     detail.base!=='enterprise'||detail.bundle!==null||detail.modules.length!==0||
+    !Number.isFinite(Date.parse(detail.quote.expiresAt))||
     Date.parse(detail.quote.expiresAt)<=Date.now())
   throw Error('QA_BASE_CERT_REQUIRES_ENTERPRISE_BASE_ONLY');
  return detail;
@@ -90,6 +91,20 @@ export async function certifyEnterpriseQaBase(args:{
  };
  const {error}=await admin.from('enterprise_modular_qa_certifications').insert(record);
  if(error&&error.code!=='23505')throw Error('QA_BASE_CERT_WRITE_UNAVAILABLE');
+ if(error?.code==='23505'){
+  // Another owner may already have certified this proposal key. Never
+  // represent their certificate as this actor's successful approval.
+  const {data:prior,error:priorError}=await admin
+   .from('enterprise_modular_qa_certifications')
+   .select('certified_by,catalog_key,catalog_version,entitlement_keys,certified')
+   .eq('proposal_version',ENTERPRISE_PROPOSAL_VERSION)
+   .eq('proposal_key','base:enterprise').maybeSingle();
+  if(priorError||!prior||prior.certified_by!==args.ownerId||
+     prior.certified!==true||prior.catalog_key!==catalog.key||
+     prior.catalog_version!==catalog.catalog_version||
+     JSON.stringify([...(prior.entitlement_keys??[])].sort())!==JSON.stringify(expectedKeys))
+   throw Error('QA_BASE_CERT_CONFLICT');
+ }
  const read=await readEnterpriseQaBaseCertification(args.quoteId);
  if(read.state!=='certified')throw Error('QA_BASE_CERT_CONFLICT');
  return read;
