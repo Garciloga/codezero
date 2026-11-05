@@ -18,6 +18,12 @@ test("duplicates are scoped by workspace/network/account/content and ignore canc
   assert.equal(hasDuplicate(a, [job({ ...b, accountId: "a2" })]), false);
   assert.equal(hasDuplicate(a, [job({ ...b, status: "cancelled" })]), false);
 });
+test("duplicate guard uses same canonical social account across providers", () => {
+ const a=job({accountIdentity:"linkedin:garciloga",provider:"buffer"});
+ const b=job({id:"p2",accountId:"different_provider_id",accountIdentity:"linkedin:garciloga",provider:"metricool"});
+ assert.equal(hasDuplicate(a,[b]),true);
+ assert.equal(hasDuplicate(a,[{...b,accountIdentity:"linkedin:another"}]),false);
+});
 test("no dispatch before approval of exact revision, and edits revoke approval", () => {
   const a = job();
   assert.throws(() => schedule(a), /not_approved/);
