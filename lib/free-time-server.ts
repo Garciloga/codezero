@@ -9,7 +9,7 @@ export type FreeWorkSession={
 };
 export type FreeLeave={
  id:string;user_id:string;category:'vacation'|'personal'|'other';starts_on:string;ends_on:string;
- status:'pending'|'approved'|'rejected';requested_at:string;note:string|null
+ status:'pending'|'approved'|'rejected';requested_at:string
 };
 export function freeWorkedMinutes(s:FreeWorkSession,now=Date.now()){
  const start=Date.parse(s.clock_in_at);
@@ -53,7 +53,7 @@ export async function freeTimeContextForCurrentUser(orgId:string){
  // Never fetch another employee's absence notes through the privileged client
  // unless the verified actor is the organization's owner.
  const scopedLeave=db.from('free_time_off_requests')
-  .select('id,user_id,category,starts_on,ends_on,status,requested_at,note')
+  .select('id,user_id,category,starts_on,ends_on,status,requested_at')
   .eq('organization_id',orgId);
  const leaveQ=(isOwner?scopedLeave:scopedLeave.eq('user_id',session.user.id))
   .order('requested_at',{ascending:false}).limit(100);
