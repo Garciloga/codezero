@@ -5,6 +5,7 @@ import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { configuredTargets } from "../../../../lib/nara/publication-authoring";
 import { planOrganicEditorial, inferEditorialTopic } from "../../../../lib/nara/editorial-intelligence";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
+import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
 import type { EditorialHistory, EditorialSignal } from "../../../../lib/nara/editorial-intelligence";
 import type { Target } from "../../../../lib/nara/publication-authoring";
 
@@ -108,7 +109,20 @@ export async function GET() {
   });
   // UI proposals do not prove a channel is free to publish. The existing
   // ChatGPT marketing autopilot is the ONLY authorized live sender.
-  return response({...plan,
+  const ideasWithAssets=plan.ideas.map(idea=>({
+    ...idea,
+    staticImage:{
+      statement:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:idea.channel,variant:"statement"}),
+      question:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:idea.channel,variant:"question"}),
+      path:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:idea.channel,variant:"path"})
+    },
+    imageReady:true,
+    videoReady:false
+  }));
+  return response({...plan,ideas:ideasWithAssets,
     configuredTargets:trustedTargets.length,
     activePublisher:executor,
     bufferPerformanceStatus, liveBufferPostCount,
