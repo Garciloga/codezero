@@ -53,7 +53,7 @@ export async function createCommercialCheckout(o: { stripe: Stripe; admin: Admin
   return o.stripe.checkout.sessions.create({
     mode: "subscription", line_items, client_reference_id: o.org, customer_email: o.email ?? undefined,
     subscription_data: { metadata }, metadata,
-    success_url: `${o.appUrl}/company/modules?checkout=success`, cancel_url: `${o.appUrl}/company/modules?checkout=cancel`,
+    success_url: `${o.appUrl}/teams/${o.org}/ampliar?checkout=processing`, cancel_url: `${o.appUrl}/teams/${o.org}/ampliar?checkout=cancel`,
   }, { idempotencyKey: `gc-checkout-${o.org}-${o.selection.map(s => `${s.key}x${s.quantity}`).sort().join(".")}-${new Date().toISOString().slice(0, 13)}` });
 }
 

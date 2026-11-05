@@ -6,7 +6,7 @@ import {isUuid} from './workspace-sandbox';
 export const FREE_EMPLOYEE_LIMIT=5 as const;
 
 type FreeMembership={organization_id:string;user_id:string;display_name:string;role:'owner'|'employee';joined_at:string};
-type FreeOrganization={id:string;owner_id:string;name:string;created_at:string;active:boolean};
+type FreeOrganization={id:string;owner_id:string;name:string;created_at:string;active:boolean;upgrade_checkout_expires_at?:string|null};
 type FreeInvitation={id:string;email:string;expires_at:string;created_at:string};
 
 export async function freeOrganizationsForCurrentUser(){
@@ -17,12 +17,13 @@ export async function freeOrganizationsForCurrentUser(){
   .select('organization_id,role').eq('user_id',session.user.id).limit(50);
  if(error)throw Error('FREE_ORGANIZATIONS_UNAVAILABLE');
  const ids=(memberships??[]).map(m=>m.organization_id as string);
- const {data:organizations,error:organizationsError}=ids.length
-  ?await admin.from('free_organizations').select('id,owner_id,name,created_at,active').in('id',ids).eq('active',true)
+ const {data:allOrganizations,error:organizationsError}=ids.length
+  ?await admin.from('free_organizations').select('id,owner_id,name,created_at,active').in('id',ids)
   :{data:[],error:null};
+ const organizations=(allOrganizations??[]).filter(o=>o.active);
  if(organizationsError)throw Error('FREE_ORGANIZATIONS_UNAVAILABLE');
  return {session,organizations:(organizations??[]) as FreeOrganization[],
-  memberships:memberships??[],canCreate:!(organizations??[]).some(o=>o.owner_id===session.user.id)};
+  memberships:memberships??[],canCreate:!(allOrganizations??[]).some(o=>o.owner_id===session.user.id)};
 }
 
 export async function freeOrganizationForCurrentUser(organizationId:string){
@@ -36,7 +37,7 @@ export async function freeOrganizationForCurrentUser(organizationId:string){
   .eq('organization_id',organizationId).eq('user_id',session.user.id).maybeSingle();
  if(membershipError||!own)return null;
  const {data:organization,error:orgError}=await admin.from('free_organizations')
-  .select('id,owner_id,name,created_at,active').eq('id',organizationId).eq('active',true).maybeSingle();
+  .select('id,owner_id,name,created_at,active,upgrade_checkout_expires_at').eq('id',organizationId).eq('active',true).maybeSingle();
  if(orgError||!organization)return null;
  const {data:members,error:memberError}=await admin.from('free_organization_memberships')
   .select('organization_id,user_id,display_name,role,joined_at').eq('organization_id',organizationId).order('joined_at');
@@ -57,5 +58,6 @@ export async function freeOrganizationForCurrentUser(organizationId:string){
  const occupied=(members??[]).filter(m=>m.role==='employee').length+pendingCount;
  return {session,organization:organization as FreeOrganization,own:own as FreeMembership,
   members:(members??[]) as FreeMembership[],invitations,isOwner,
-  occupied,remaining:Math.max(0,FREE_EMPLOYEE_LIMIT-occupied)};
+  occupied,remaining:Math.max(0,FREE_EMPLOYEE_LIMIT-occupied),
+  isUpgradePending:Boolean(organization.upgrade_checkout_expires_at&&Date.parse(organization.upgrade_checkout_expires_at)>Date.now())};
 }
