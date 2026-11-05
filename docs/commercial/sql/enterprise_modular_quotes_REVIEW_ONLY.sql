@@ -51,6 +51,14 @@ create table if not exists public.enterprise_modular_quote_revisions (
   inserted_at timestamptz not null default now(),
   primary key(quote_id,revision),
   unique(quote_id,request_key),
+  -- PostgreSQL CHECK accepts UNKNOWN. Require all keys explicitly before
+  -- comparing snapshot data so JSON null/missing values cannot bypass checks.
+  check (snapshot ? 'quoteId' and snapshot->>'quoteId' is not null
+     and snapshot ? 'organizationId' and snapshot->>'organizationId' is not null
+     and snapshot ? 'revision' and snapshot->>'revision' is not null
+     and snapshot ? 'state' and snapshot->>'state' is not null
+     and snapshot ? 'request' and jsonb_typeof(snapshot->'request')='object'
+     and snapshot ? 'quote' and jsonb_typeof(snapshot->'quote')='object'),
   check(snapshot->>'quoteId'=quote_id::text),
   check(snapshot->>'organizationId'=organization_id::text),
   check((snapshot->>'revision')::integer=revision),
