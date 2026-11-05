@@ -9,6 +9,7 @@ export type Target = Readonly<{
   provider: "buffer" | "metricool";
   channel: "linkedin" | "facebook" | "instagram" | "tiktok";
   accountId: string;
+  accountIdentity: string; // Stable network identity, shared across providers for the same social account.
   label: string;
 }>;
 export type Draft = Readonly<{
@@ -16,6 +17,7 @@ export type Draft = Readonly<{
   provider: Target["provider"];
   channel: Target["channel"];
   accountId: string;
+  accountIdentity: string;
   payload: { text: string; locale: "es" | "en"; media: [] };
   dueAt: string;
   contentHash: string;
@@ -27,6 +29,7 @@ function isTarget(raw: unknown): raw is Target {
   return (t.provider === "buffer" || t.provider === "metricool") &&
     ["linkedin", "facebook", "instagram", "tiktok"].includes(String(t.channel)) &&
     typeof t.accountId === "string" && /^[a-zA-Z0-9:_-]{3,120}$/.test(t.accountId) &&
+    typeof t.accountIdentity === "string" && /^[a-z0-9:_-]{3,120}$/.test(t.accountIdentity) &&
     typeof t.label === "string" && t.label.trim().length > 0 && t.label.length <= 100;
 }
 export function configuredTargets(raw: string | undefined): Target[] {
@@ -64,8 +67,8 @@ export function buildDraft(
   const payload: Draft["payload"] = { text, locale: data.locale, media: [] };
   const workspaceId = NARA_MARKETING_WORKSPACE;
   const contentHash = createHash("sha256").update(JSON.stringify([
-    workspaceId,target.provider,target.channel,target.accountId,payload.locale,payload.text,payload.media
+    workspaceId,target.channel,target.accountIdentity,payload.locale,payload.text,payload.media
   ]),"utf8").digest("hex");
   return { workspaceId,provider:target.provider,channel:target.channel,
-    accountId:target.accountId,payload,dueAt:new Date(timestamp).toISOString(),contentHash };
+    accountId:target.accountId,accountIdentity:target.accountIdentity,payload,dueAt:new Date(timestamp).toISOString(),contentHash };
 }
