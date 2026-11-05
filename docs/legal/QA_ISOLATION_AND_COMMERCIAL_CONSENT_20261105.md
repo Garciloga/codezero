@@ -44,7 +44,7 @@ Esto demuestra que la política de eliminación de metadatos bloqueó el intento
 - `tests/commercial-checkout-consent-20261105.test.mjs`: contratos del código; incluido en `npm run test:legal-trust`.
 
 ## Pendiente de cierre
-1. Ejecutar compilación Next y las pruebas `test:legal-trust` del SHA más reciente en Preview; **no afirmar PASS hasta ver logs**.
+1. **Verificado:** Vercel Preview `dpl_2zyop23kE3v6a5eSbBtNAgzzG1Lv` (SHA de código `381aafd`) terminó **READY** y ejecutó `test:legal-trust` antes de compilar Next. Los 17 tests del conjunto (14 previos y 3 de consentimiento comercial) pasaron. Los commits posteriores solo actualizaron esta evidencia; no cambiaron código de aplicación.
 2. Hacer pruebas HTTP autenticadas entre dos organizaciones, candidatos y roles, con carga/descarga real y revocación en entornos de prueba.
 3. Validar accesibilidad, traducciones y flujo de cambio modular en Stripe Test. Los metadatos de aceptación de cambios a suscripciones existentes requieren diseño de auditoría durable adicional.
 4. **QA-only:** la restricción de columna `business_ops_absences.note` está aplicada en QA, pero no en producción. No adelantarla a la UI desplegada.
