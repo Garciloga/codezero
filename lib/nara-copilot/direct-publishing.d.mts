@@ -24,4 +24,4 @@ export declare const DIRECT_NETWORKS: Readonly<Record<DirectNetwork,Readonly<{
   permission:string;
   provider:string;
 }>>>;
-export declare function assessDirectDraft(value:DirectDraft,now?:number):DirectDraftResult;
+export declare function assessDirectDraft(value:unknown,now?:number):DirectDraftResult;
