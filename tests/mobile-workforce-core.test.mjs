@@ -41,7 +41,10 @@ test('mobile navigation includes Mi día with server-side pause option and retai
  const root=read('app/layout.tsx');
  assert.match(root,/mobileCenterEnabled=\{!mobileToolboxPaused\(\)\}/);
  assert.match(shell,/mobileCenterEnabled=\{mobileCenterEnabled\}/);
- assert.match(nav,/mobileCenterEnabled\?\[\{href:"\/mobile",label:t\.day,icon:"clock"/);
+ assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
+ assert.match(nav,/\{href:"\/mobile",label:t\.day,icon:"clock"/);
+ assert.match(nav,/href:"\/mobile\/decisiones"/);
+ assert.match(nav,/href:"\/mobile\/progreso"/);
  for(const s of ["day:'Mi día'","day:'My day'","day:'Meu dia'","day:'Ma journée'"])
   assert.ok(nav.includes(s),s);
  assert.match(nav,/href:courseHref/);
