@@ -22,6 +22,7 @@ function LoginForm() {
   const candidateConsent = /^\/talent\/on-demand\/consentimiento\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??"");
   const candidateEvaluation = /^\/talent\/on-demand\/evaluacion\?token=[A-Za-z0-9_-]{32}$/.test(searchParams.get("next")??"");
   const privateTalentInvitation = candidateConsent||candidateEvaluation;
+  const freeOrganizationInvitation = /^\/organizations\/free\/join\?id=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(searchParams.get("next")??"");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -77,7 +78,8 @@ function LoginForm() {
         const result = await fetch("/api/auth/login",{method:"POST",body:form,credentials:"same-origin"});
         if (!result.ok) return setMsg("No pudimos iniciar sesión. Revisa tus datos o restablece tu contraseña.");
         // Only fixed internal return destinations are accepted; never redirect to an arbitrary URL.
-        if(privateTalentInvitation)router.push(searchParams.get("next")!);
+        if(freeOrganizationInvitation)router.push(searchParams.get("next")!);
+        else if(privateTalentInvitation)router.push(searchParams.get("next")!);
         else if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
         else if(searchParams.get("next")==="/talent/planes")router.push("/talent/planes");
         else if(searchParams.get("next")==="/help/tickets")router.push("/help/tickets");
@@ -104,7 +106,8 @@ function LoginForm() {
       }
       // Save the chosen position now that a session exists; the page still lets them change it.
       if(!talentOnly&&!privateTalentInvitation) { try { const form = new FormData(); form.set("action", "position"); form.set("position", position); await fetch("/api/positions", { method: "POST", body: form, redirect: "manual" }); } catch {} }
-      if(privateTalentInvitation)router.push(searchParams.get("next")!);
+      if(freeOrganizationInvitation)router.push(searchParams.get("next")!);
+      else if(privateTalentInvitation)router.push(searchParams.get("next")!);
       else if(searchParams.get("next")==="/talent/on-demand/portal")router.push("/talent/on-demand/portal");
       else router.push("/positions?diagnostic=1&position=" + encodeURIComponent(position)); router.refresh();
     } catch {

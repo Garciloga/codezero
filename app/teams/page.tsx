@@ -14,7 +14,7 @@ export default async function TeamsPage({searchParams}: {searchParams:Promise<{r
   const context = await workspaceUser();
   if (!context) redirect("/login");
   const {data:organizations,error} = await context.supabase.from("organizations").select("id,name").eq("active",true);
-  return <LocalizedContent><main className="wrap g26-teams-page"><h1>Mis equipos</h1><Link href="/dashboard">Volver al panel</Link>
+  return <LocalizedContent><main className="wrap g26-teams-page"><h1>Mis equipos</h1><p><Link className="btn" href="/organizations/free">Crear o administrar una organización gratuita · hasta 5 empleados</Link></p><Link href="/dashboard">Volver al panel</Link>
     {(await searchParams).result && <p role="status">No se pudo completar la operación. Revisa tus permisos o la invitación.</p>}
     {error ? <p>No pudimos consultar tus equipos. Intenta nuevamente.</p> : organizations?.length ? <ul className="g26-team-list">{organizations.map(org=><li key={org.id}><Link href={`/teams/${org.id}`}><span translate="no">{org.name}</span></Link></li>)}</ul> : <p>Aún no perteneces a una organización.</p>}
     {['owner','admin'].includes(context.profile.role)&&<p><Link href="/admin/companies">Administrar compañías y contratos</Link></p>}
