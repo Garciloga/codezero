@@ -26,9 +26,17 @@ export async function GET(req:Request){
  const shiftId=u.searchParams.get("shiftId");
  if(!isUuid(shiftId))return json({error:"INVALID_SHIFT"},400);
  const {data,error}=await a.admin.from("leave_shift_reconciliation_runs")
-   .select("id,shift_id,employee_id,source_hash,schema_version,state,scheduled_minutes,approved_leave_minutes,presence_minutes,uncovered_minutes,has_overlap,has_leave_work_collision,unresolved_breaks,created_by_actor_id,created_at")
+   .select("id,shift_id,employee_id,source_hash,capture_sequence,schema_version,state,scheduled_minutes,approved_leave_minutes,presence_minutes,uncovered_minutes,has_overlap,has_leave_work_collision,unresolved_breaks,created_by_actor_id,created_at")
    .eq("tenant_id",a.org).eq("shift_id",shiftId)
-   .order("created_at",{ascending:false}).limit(40);
- return error?json({error:"LEAVE_RECONCILIATION_HISTORY_UNAVAILABLE"},503)
-   :json({history:data??[]});
+   .order("capture_sequence",{ascending:false}).limit(40);
+ if(error)return json({error:"LEAVE_RECONCILIATION_HISTORY_UNAVAILABLE"},503);
+ if(!data?.length)return json({history:[]});
+ const ids=data.map(r=>r.id);
+ const {data:decisions,error:decisionError}=await a.admin
+  .from("leave_reconciliation_hr_decisions")
+  .select("id,reconciliation_id,decision,reason,actor_id,created_at")
+  .eq("tenant_id",a.org).in("reconciliation_id",ids);
+ if(decisionError)return json({error:"LEAVE_RECONCILIATION_REVIEWS_UNAVAILABLE"},503);
+ const byId=new Map((decisions??[]).map(r=>[r.reconciliation_id,r]));
+ return json({history:data.map(r=>({...r,hrReview:byId.get(r.id)??null}))});
 }
