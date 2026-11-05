@@ -61,7 +61,19 @@ BEGIN
  req_hourly:=public.leave_submit_partial_request(org,employee,policy,hr,
  '2026-12-11','HOURLY',2,0.25,'QA two hours',null,null,null,
  jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
- shift_hourly,'2026-12-11T13:00:00Z','2026-12-11T15:00:00Z');
+ shift_hourly,'2026-12-11T12:00:00Z','2026-12-11T14:00:00Z');
+ -- Interior 13:00–15:00 is explicitly not eligible until multi-session reconciliation.
+ BEGIN
+  PERFORM public.leave_submit_partial_request(org,employee,policy,hr,
+   '2026-12-11','HOURLY',2,0.25,'QA unsupported interior leave',null,null,null,
+   jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),gen_random_uuid(),
+   shift_hourly,'2026-12-11T13:00:00Z','2026-12-11T15:00:00Z');
+  RAISE EXCEPTION 'INTERIOR_HOURLY_ALLOWED';
+ EXCEPTION WHEN check_violation THEN
+  -- An overlapping pending request is also forbidden by the transaction.
+  IF sqlerrm NOT LIKE '%LEAVE_OVERLAP%' AND
+     sqlerrm NOT LIKE '%LEAVE_INTERIOR_INTERVAL_NOT_YET_SUPPORTED%' THEN RAISE;END IF;
+ END;
  PERFORM public.leave_advance_approval(org,req_hourly,hr,'APPROVE',null,gen_random_uuid());
  IF (SELECT covered_units FROM public.leave_request_intervals WHERE request_id=req_hourly)<>0.25
  THEN RAISE EXCEPTION 'HOURLY_UNIT_WRONG';END IF;
