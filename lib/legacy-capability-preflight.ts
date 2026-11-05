@@ -18,6 +18,7 @@ export type LegacyRule={
  contract?:'enterprise';
  moduleEntitlement?:'performance_reviews';
  requiresConfirmedEmail?:boolean;
+ requiresMentoringStorage?:boolean;
  requiredFlags?:readonly LegacyFlag[];
  /** This route may show a separate purchase screen. This is not a license. */
  commercialEntry?:'personal_opportunities';
@@ -48,7 +49,7 @@ export const LEGACY_CAPABILITY_RULES:Readonly<Record<string,LegacyRule>>={
  'growth.plan90.view':{source:'personal',flag:'roleTraining',href:'/plan-90'},
  'growth.plan90.team':{source:'leaders',flag:'roleTraining',href:'/teams/:organizationId/growth-plan'},
  'growth.mobility.view':{source:'personal',flag:'roleTraining',href:'/growth/mobility'},
- 'growth.mentoring.personal':{source:'personal',flag:'workspace',href:'/mentoring',requiresConfirmedEmail:true},
+ 'growth.mentoring.personal':{source:'personal',flag:'workspace',href:'/mentoring',requiresConfirmedEmail:true,requiresMentoringStorage:true},
  'growth.mentoring.team':{source:'membership',flag:'growthAdvanced',href:'/teams/:organizationId/mentor-match'},
  'growth.opportunities.view':{source:'personal',flag:'opportunities',requiredFlags:['workspace'],href:'/oportunidades',commercialEntry:'personal_opportunities'},
  'people.organization.view':{source:'leaders',flag:null,href:'/teams/:organizationId/organization'},
@@ -78,6 +79,8 @@ export type LegacyPreflightContext={
  enterpriseContract:boolean|null;
  /** Only from the session user, never user_metadata. */
  emailConfirmed:boolean|null;
+ /** The existing personal mentoring reader requires these three tables. */
+ mentoringStorageReady:boolean|null;
  /** Existing auth-bound has_module_access for performance_reviews only. */
  verifiedModules:Readonly<Record<'performance_reviews',boolean|null>>;
  flags:Readonly<Record<LegacyFlag,boolean|null>>;
@@ -112,6 +115,8 @@ export function evaluateLegacyPrerequisites(
   return {...base,state:ctx.enterpriseContract===false?'contract_required':'verification_unavailable'};
  if(rule.requiresConfirmedEmail&&ctx.emailConfirmed!==true)
   return {...base,state:ctx.emailConfirmed===false?'email_confirmation_required':'verification_unavailable'};
+ if(rule.requiresMentoringStorage&&ctx.mentoringStorageReady!==true)
+  return {...base,state:'verification_unavailable'};
  const requiredFlags=[...(rule.flag===null?[]:[rule.flag]),...(rule.requiredFlags??[])];
  for(const key of requiredFlags){
   if(ctx.flags[key]!==true)
@@ -130,6 +135,7 @@ export function evaluateLegacyPrerequisites(
   if(depRule.flag&&ctx.flags[depRule.flag]!==true)return false;
   if(depRule.requiredFlags?.some(key=>ctx.flags[key]!==true))return false;
   if(depRule.requiresConfirmedEmail&&ctx.emailConfirmed!==true)return false;
+  if(depRule.requiresMentoringStorage&&ctx.mentoringStorageReady!==true)return false;
   if(depRule.audience==='employee'&&ctx.employeeAudience!==true)return false;
   if(depRule.contract==='enterprise'&&ctx.enterpriseContract!==true)return false;
   if(depRule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)return false;
