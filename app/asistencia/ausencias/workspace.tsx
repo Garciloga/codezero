@@ -156,7 +156,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      </div>
      {portion==="HOURLY"&&<label>Comienzo del permiso: horas desde el inicio de tu turno programado
        <input type="number" step="0.25" min="0" max="23.75" value={offsetHours} onChange={e=>{setOffsetHours(e.target.value);setPreview(null);}}/>
-       <span className={s.muted}>Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado.</span>
+       <span className={s.muted}>Ejemplo: 2 significa que el permiso inicia dos horas después del comienzo del turno. Se admite un solo día y turno sin descanso no localizado. Los tramos intermedios requieren conciliar las sesiones de trabajo.</span>
      </label>}
      <label>Motivo (privado)<textarea value={reason} onChange={e=>setReason(e.target.value)} rows={3} maxLength={4000} /></label>
      {selected?.category==="SICK_LEAVE_SOCIAL_SECURITY"&&<label>Folio de incapacidad<input value={folio} maxLength={64} onChange={e=>setFolio(e.target.value)} placeholder="Folio IMSS / Seguridad social" /></label>}
