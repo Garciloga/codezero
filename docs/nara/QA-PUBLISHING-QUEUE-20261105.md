@@ -81,3 +81,11 @@ A separate `BEGIN/ROLLBACK` transaction successfully proved that mismatching con
 - `service_role` has EXECUTE for `public.nara_queue_owner_cancel_pending`; `anon` and `authenticated` do not.
 - The UI button warns that cancelling **only affects Nara's internal queue**. It does not cancel or change jobs already scheduled through Buffer or Metricool.
 - Browser-to-API session/role behavior and the latest preview build remain separate verifications; the rollback test alone does not certify the frontend.
+
+## Phase 10 pinned preview result
+- **Deployment:** `dpl_GpG9tbTy1y7HideF48t1YFHnnjxG`, URL `https://codezero-6y5xipuzg-codezerov1.vercel.app`.
+- **Source SHA:** `bcff59a67f45fd39b954a048423815d60366a81a` (functional code and cancellation tests).
+- **Vercel environment:** preview, not production, publication feature flag off.
+- **Final Vercel status:** `READY`, build completed and deployed outputs.
+- `test:nara:publishing`: **51 passed / 0 failed**; `test:nara`: **127 passed / 0 failed**.
+- The complete Next.js build finished successfully. This does not replace authenticated owner/non-owner browser testing and does not validate real Buffer/Metricool publishing.
