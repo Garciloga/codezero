@@ -9,7 +9,7 @@ create table if not exists nara.publication_jobs (
   workspace_id text not null check (length(trim(workspace_id)) > 0),
   channel text not null check (channel in ('linkedin','facebook','instagram','tiktok')),
   account_id text not null check (length(trim(account_id)) > 0),
-  account_identity text not null check (account_identity ~ '^[a-z0-9:_-]{3,120}
+  account_identity text not null check (account_identity ~ '^[a-z0-9:_-]{3,120}$'),
   provider text not null check (provider in ('buffer','metricool')),
   content_hash text not null check (content_hash ~ '^[a-f0-9]{64}$'),
   revision integer not null default 1 check (revision > 0),
