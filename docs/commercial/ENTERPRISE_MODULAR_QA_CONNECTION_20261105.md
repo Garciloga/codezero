@@ -43,7 +43,7 @@ Se creó el destino **TEST exclusivamente** `we_1UYPtN2M1CexOW4yrYZIlcK7` para e
 - `invoice.paid`
 - `invoice.payment_failed`
 
-El destino **permanece `disabled`**. La URL apunta al alias estable de esta rama y lleva un acceso específico de automatización a la vista previa protegida por Vercel. **El token no está en este documento**. Ese token se conserva en el destino de Stripe TEST; otras protecciones de Vercel continúan activas. El destino NO se ha probado con un evento entregado auténticamente por Stripe.
+El destino **permanece `disabled`**. La URL apunta al alias estable de esta rama y lleva un token de automatización de alcance **proyecto Vercel** para atravesar la autenticación de despliegues protegidos; no es un permiso limitado a una sola ruta y debe revocarse después de las pruebas. **El token no está en este documento**. Ese token se conserva en el destino de Stripe TEST; otras protecciones de Vercel continúan activas. El destino NO se ha probado con un evento entregado auténticamente por Stripe.
 
 No se crearon sesiones Checkout, PaymentIntents, clientes, suscripciones ni cargos nuevos. Los comprobantes locales continúan vacíos.
 
