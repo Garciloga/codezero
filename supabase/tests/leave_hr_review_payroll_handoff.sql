@@ -5,7 +5,7 @@ declare
  tenant uuid; hr uuid; worker uuid; outsider uuid;
  employee uuid; policy uuid; bucket uuid; shift_id uuid;
  leave_id uuid; receipt jsonb; decision jsonb; idem uuid:=gen_random_uuid();
- decision_id uuid; handoff_id uuid; error_code text;
+ decision_id uuid; handoff_id uuid; period_id uuid; error_code text;
  other_shift uuid; other_receipt jsonb; handoffs jsonb; refreshed_receipt jsonb;
 begin
  select id into hr from auth.users order by id limit 1;
@@ -82,6 +82,21 @@ begin
  handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
  if jsonb_array_length(handoffs)<>1 or handoffs->0->>'handoffStatus'<>'READY_FOR_MANUAL_MAPPING'
  then raise exception 'QA_HANDOFF_NOT_READY_FOR_MANUAL_MAPPING:%',handoffs;end if;
+ -- A locked payroll period cannot be silently reopened by the handoff adapter.
+ insert into public.tt_payroll_periods(
+  organization_id,starts_on,ends_on,status,locked_at,locked_by)
+ values(tenant,'2026-10-01','2026-10-31','LOCKED',clock_timestamp(),hr)
+ returning id into period_id;
+ update public.tt_work_sessions set period_id=period_id
+ where organization_id=tenant and scheduled_shift_id=shift_id;
+ handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
+ if handoffs->0->>'handoffStatus'<>'PAYROLL_PERIOD_LOCKED'
+ then raise exception 'QA_LOCKED_PAYROLL_PERIOD_HANDOFF_ALLOWED:%',handoffs;end if;
+ update public.tt_work_sessions set period_id=null
+ where organization_id=tenant and scheduled_shift_id=shift_id;
+ handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
+ if handoffs->0->>'handoffStatus'<>'READY_FOR_MANUAL_MAPPING'
+ then raise exception 'QA_UNLOCKED_HANDOFF_READINESS_INCORRECT:%',handoffs;end if;
  begin
   perform public.leave_list_payroll_handoff_candidates(tenant,outsider,100);
   raise exception 'QA_OUTSIDER_ACCESS_TO_HANDOFF';
