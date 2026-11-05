@@ -68,8 +68,11 @@ export function evaluateLegacyPrerequisites(
   return {...base,state:'verification_unavailable'};
  if(rule.source==='leaders'&&!LEADERS.includes(ctx.organizationRole as typeof LEADERS[number]))
   return {...base,state:'role_required'};
- if(rule.flag!==null&&ctx.flags[rule.flag]!==true)
-  return {...base,state:ctx.flags[rule.flag]===false?'feature_disabled':'verification_unavailable'};
+ if(rule.flag!==null&&ctx.flags[rule.flag]!==true){
+  if(ctx.flags[rule.flag]!==false)return {...base,state:'verification_unavailable'};
+  // Unlike a disabled runtime flag, this is a validated plan/contract prerequisite.
+  return {...base,state:rule.flag==='enterpriseMessaging'?'entitlement_required':'feature_disabled'};
+ }
  if(rule.source==='personalPrisma'&&ctx.personalPrismaAccess!==true)
   return {...base,state:ctx.personalPrismaAccess===false?'personal_access_required':'verification_unavailable'};
  // Dependency is not a paid entitlement. Confirm that the prerequisites
