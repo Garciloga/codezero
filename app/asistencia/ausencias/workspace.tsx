@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
 import s from "./leave.module.css";
+import {LeaveManagerDelegations} from "./manager-delegations";
 
 type Policy={id:string;name:string;category:string;jurisdiction_code:string;is_paid:boolean;
  policy_config?:{unit_settings?:{tracking_unit?:string;allow_hourly_requests?:boolean}}};
@@ -268,6 +269,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
     </div>}
    </article>)}</div>
   </section>}
+  {isManager&&<LeaveManagerDelegations organizationId={organizationId}/>}
   {isManager&&<section className={s.panel}>
     <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
     {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
