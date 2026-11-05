@@ -56,7 +56,7 @@ test("read-only diagnostic is authenticated as owner and never issues any publis
  assert.match(route,/consumeRateLimit\(/);
  assert.match(route,/nara_queue_owner_handover_status/);
  assert.match(route,/GARCILOGA_NARA_BUFFER_READ_ENABLED/);
- assert.match(route,/readBufferPosts/);
+ assert.match(route,/readBufferFullInventory/);
  assert.match(route,/Cache-Control":"private, no-store"/);
  assert.doesNotMatch(route,/export async function POST|nara_buffer_claim_next|createPost|set_executor/);
  assert.match(desk,/NaraHandoverDiagnostics/);
