@@ -10,7 +10,7 @@ const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:
  prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true,
  roleTraining:true,workshops:true,performanceReviews:true,opportunities:true};
 const valid={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,mentoringStorageReady:true,
  verifiedModules:{performance_reviews:true},flags};
 const check=(id,context=valid)=>evaluateLegacyPrerequisites(featureById(id),context);
 const added=[
