@@ -39,7 +39,7 @@ begin
        where i.organization_id=new.organization_id and i.platform_owner_id=new.user_id
        and i.enabled and codezero_private.platform_internal_org(new.organization_id)
     ) then raise exception 'PLATFORM_OWNER_PRIVATE';end if;return new;
-end $function$
+end $function$;
 
 
 -- Paid seat limits apply normally everywhere except the verified internal company.
@@ -60,7 +60,7 @@ begin
  if occupied>=seats then raise exception 'SEAT_LIMIT';end if;
  else raise exception 'NO_ACTIVE_CONTRACT';end if;
  end if;return new;
-end $function$
+end $function$;
 
 
 -- Published product entitlements are granted to ACTIVE organization members
@@ -76,7 +76,7 @@ AS $function$
   where e.organization_id=p_org and e.entitlement_key=p_entitlement and e.active and e.valid_until>now()
    and (e.seat_limit=0 or exists(select 1 from public.organization_module_seats s
         where s.organization_id=p_org and s.entitlement_key=p_entitlement and s.user_id=p_user))))
-$function$
+$function$;
 
 
 -- Personal platform owner and company feature access are also allowed here,
@@ -121,7 +121,7 @@ begin
   where k.organization_id=p_org and c.audience<>'individual' and k.active and k.valid_until>now()
   and k.seat_limit>=(select count(*) from public.organization_memberships m where m.organization_id=p_org and m.active)
   and (c.key=p_feature or c.entitlement_key=p_feature or exists(select 1 from public.addon_module_features f where f.addon_key=c.key and f.feature_key=p_feature)));
-end$function$
+end$function$;
 
 
 -- Periodic commercial recomputation must not erase complimentary internal rights.
@@ -177,7 +177,7 @@ begin
   end if;
  end loop;
  return n;
-end $function$
+end $function$;
 
 
 
