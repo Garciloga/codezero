@@ -182,10 +182,11 @@ export function projectAvailableAt(args: {
 }) {
   if (args.requestedStart < args.asOf) throw new Error("PAST_PROJECTION");
   const balances = balanceByBucket(args.buckets, args.ledger, args.requestedStart);
-  const futureBuckets: LeaveBucket[] = args.projected.filter(p => p.effectiveDate <= args.requestedStart).map((p, i) => ({
+  const dueAccruals = args.projected.filter(p => p.effectiveDate <= args.requestedStart);
+  const futureBuckets: LeaveBucket[] = dueAccruals.map((p, i) => ({
     id: "forecast:" + i, effectiveFrom: p.effectiveDate, expiresAt: null,
   }));
-  for (const [i, p] of args.projected.entries()) if (p.effectiveDate <= args.requestedStart) balances.set("forecast:" + i, unitsInt(p.units));
+  for (const [i, p] of dueAccruals.entries()) balances.set("forecast:" + i, unitsInt(p.units));
   const all = [...args.buckets, ...futureBuckets];
   const available = fromUnitsInt([...balances.values()].reduce((sum, x) => sum + x, 0));
   const netRequired = fromUnitsInt(unitsInt(args.requiredUnits) + unitsInt(args.otherFutureCommittedUnits ?? 0));
