@@ -65,3 +65,11 @@ Se realizaron únicamente consultas de metadatos y de advisors Supabase, y cambi
 - Se ejecutaron ocho comprobaciones estructurales en las fuentes actuales del PR mediante el conector de GitHub y todas cumplieron.
 - Los trabajos de GitHub Actions siguen reportando fallo, con descarga de logs 404 `BlobNotFound`; la causa precisa no pudo determinarse.
 - **No se tocó Supabase, Stripe, Vercel o `main` en esta actualización.**
+
+## Actualización posterior — visibilidad de precios y reintentos
+
+1. **Oferta no aprobada oculta por defecto.** `lib/enterprise-modular-preview-server.ts` y la política pura asociada requieren simultáneamente un sandbox válido y `GARCILOGA_ENTERPRISE_MODULAR_PREVIEW=1`. La página `/teams/[organizationId]/cotizador-modular`, el endpoint de simulación y su acceso desde Mi plan usan esa condición. En producción, el interruptor no tiene vía de activación.
+2. **Pruebas de política:** `tests/enterprise-modular-preview-gate.test.mjs` comprueba sandbox habilitado, bandera ausente, Vercel producción, referencia de Supabase productivo y URL de base equivocada. Se incluyó en Actions y en el runner offline. Tres pruebas dinámicas equivalentes ejecutadas localmente con Node 22 en una copia aislada del código pasaron; todavía falta ejecutar la prueba del repositorio íntegro.
+3. **Reintentos de decisiones más estrictos:** el SQL de revisión solo reconoce un `request_key` existente si también coinciden la revisión previa, la solicitud, la cotización, el propietario/actor y, para rechazos, el motivo. No existe segundo evento para esa misma decisión.
+4. **Origen de operaciones administrativas:** el endpoint sensible de decisiones requiere que la cabecera Origin coincida exactamente con el origen solicitado; no acepta alternativamente un dominio externo configurado.
+5. **Estado:** DDL y RPC siguen siendo `REVIEW_ONLY`; no se modificó ninguna base. GitHub Actions continúa sin evidencia de ejecución correcta; evitar fusionar o desplegar hasta completar las comprobaciones esenciales. La autorización real de precios y cobros permanece separada.
