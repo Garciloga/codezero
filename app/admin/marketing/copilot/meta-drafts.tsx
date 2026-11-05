@@ -4,8 +4,9 @@ import styles from './meta-drafts.module.css';
 
 type Network='facebook'|'instagram';
 type Draft={id:string;network:Network;caption:string;mediaUrl:string;scheduledAt:string;
- status:'pending_review'|'cancelled';createdAt:string;updatedAt:string;canPublish:false;published:false};
-type DraftsResponse={drafts:Draft[];canPublish:false};
+ status:'pending_review'|'approved_hold'|'rejected'|'cancelled';createdAt:string;updatedAt:string;canPublish:false;published:false};
+type EditorialEvent={id:string;draftId:string;action:string;fromStatus:string|null;toStatus:string;reason:string|null;at:string;canPublish:false};
+type DraftsResponse={drafts:Draft[];events:EditorialEvent[];canPublish:false};
 const errorMessages:Record<string,string>={
  INVALID_DRAFT:'Revisa el texto, la URL pública del medio y la fecha objetivo.',
  INVALID_NETWORK:'Solo Facebook e Instagram están disponibles para esta revisión.',
@@ -27,6 +28,13 @@ const errorMessages:Record<string,string>={
  RATE_LIMIT_UNAVAILABLE:'El control de solicitudes no está disponible.',
  UNAUTHORIZED:'Vuelve a iniciar sesión.',
  FORBIDDEN:'Solo la cuenta propietaria puede gestionar estos borradores.',
+ EDITORIAL_HISTORY_UNAVAILABLE:'La auditoría editorial no está disponible.',
+ EDITORIAL_STORAGE_UNAVAILABLE:'No se pudo registrar la decisión editorial.',
+ REVIEW_STATE_CONFLICT:'El borrador ya cambió de estado. Actualiza la lista.',
+ REASON_REQUIRED:'Para rechazar, explica el motivo en al menos cinco caracteres.',
+ INVALID_REASON:'El motivo debe tener un máximo de 300 caracteres.',
+ TARGET_DATE_TOO_SOON:'La fecha objetivo debe seguir al menos 15 minutos en el futuro.',
+ META_SELECTION_CHANGED:'La cuenta autorizada cambió. Verifica de nuevo la selección de Meta.',
 };
 function extractError(data:unknown){
  if(!data||typeof data!=='object'||!('error' in data)||typeof data.error!=='string')return 'No se pudo completar la operación.';
@@ -48,6 +56,10 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
  const [mediaUrl,setMediaUrl]=useState('');
  const [scheduledLocal,setScheduledLocal]=useState('');
  const [drafts,setDrafts]=useState<Draft[]>([]);
+ const [events,setEvents]=useState<EditorialEvent[]>([]);
+ const [rejectingId,setRejectingId]=useState<string|null>(null);
+ const [rejectReason,setRejectReason]=useState('');
+ const reviewKeys=useRef(new Map<string,string>());
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState('');
@@ -62,6 +74,7 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
     !Array.isArray(result.drafts)||!('canPublish' in result)||result.canPublish!==false)
     throw Error('La lista de borradores no pudo verificarse.');
   setDrafts((result as DraftsResponse).drafts);
+  setEvents(Array.isArray((result as DraftsResponse).events)?(result as DraftsResponse).events:[]);
  },[]);
  useEffect(()=>{
   if(!active||networks.length===0)return;
@@ -98,6 +111,34 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
   }catch(e){setError(e instanceof Error?e.message:'No se pudo guardar el borrador.');}
   finally{setBusy(false);}
  }
+ async function review(draft:Draft,decision:'approved_hold'|'rejected'){
+  if(busy||draft.status!=='pending_review')return;
+  const reason=decision==='rejected'?rejectReason.trim():null;
+  if(decision==='rejected'&&(!reason||reason.length<5)){
+   setError('Escribe un motivo de rechazo de al menos cinco caracteres.');return;
+  }
+  const key=draft.id+':'+decision;
+  if(!reviewKeys.current.has(key))reviewKeys.current.set(key,crypto.randomUUID());
+  setBusy(true);setError('');setMessage('');
+  try{
+   const response=await fetch('/api/admin/marketing/copilot/drafts/review',{
+    method:'POST',credentials:'same-origin',cache:'no-store',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({id:draft.id,decision,reason,idempotencyKey:reviewKeys.current.get(key)}),
+   });
+   const result:unknown=await response.json();
+   if(!response.ok)throw Error(extractError(result));
+   if(!result||typeof result!=='object'||!('reviewed' in result)||result.reviewed!==true||
+      !('canPublish' in result)||result.canPublish!==false)throw Error('No se confirmó la decisión.');
+   reviewKeys.current.delete(key);
+   setRejectingId(null);setRejectReason('');
+   setMessage(decision==='approved_hold'
+    ?'Contenido aprobado editorialmente y RETENIDO en QA. No se publicará ni se ejecutará por fecha.'
+    :'Borrador rechazado y decisión registrada en auditoría. No se envió nada a Meta.');
+   await refresh();
+  }catch(e){setError(e instanceof Error?e.message:'No se pudo registrar la decisión.');}
+  finally{setBusy(false);}
+ }
  async function cancel(id:string){
   if(busy)return;
   setBusy(true);setError('');setMessage('');
@@ -120,7 +161,7 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
    <div>
     <p className={styles.eyebrow}>Nara Copilot · Etapa 3 · Motor de revisión</p>
     <h2 id="nara-meta-drafts-heading">Contenido directo, bajo tu control</h2>
-    <p>Tu conexión con {pageName||'Meta'} permite preparar borradores duraderos. La fecha es solo una intención de publicación: <strong>no existe envío automático activo</strong>.</p>
+    <p>Tu conexión con {pageName||'Meta'} permite preparar borradores y decidir su aprobación editorial. La fecha es una intención de publicación: <strong>ninguna aprobación habilita envíos a Meta</strong>.</p>
    </div>
    <span className={styles.pill}>MODO QA · ENVÍO BLOQUEADO</span>
   </div>
@@ -152,7 +193,7 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
     <button className={styles.submit} disabled={busy} type="submit">
      {busy?'Guardando…':'Guardar para revisión'}
     </button>
-    <p className={styles.hint}>Sin publicaciones, sin cron de envíos, sin anuncios ni cobros.</p>
+    <p className={styles.hint}>Las aprobaciones permanecen retenidas: sin publicaciones, sin cron de envíos, sin anuncios ni cobros.</p>
    </form>
    <div className={styles.queue}>
     <div className={styles.queueHead}>
@@ -164,15 +205,44 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
     {drafts.map(draft=><article key={draft.id} className={styles.draft}>
      <div className={styles.draftHead}>
       <strong>{draft.network==='facebook'?'Facebook':'Instagram'}</strong>
-      <span className={draft.status==='cancelled'?styles.cancelled:styles.review}>
-       {draft.status==='cancelled'?'Cancelado':'Pendiente de revisión'}
+      <span className={draft.status==='pending_review'?styles.review:draft.status==='approved_hold'?styles.approved:styles.cancelled}>
+       {draft.status==='cancelled'?'Cancelado':draft.status==='approved_hold'?'Aprobado · Retenido':draft.status==='rejected'?'Rechazado':'Pendiente de revisión'}
       </span>
      </div>
      <p className={styles.caption}>{draft.caption}</p>
      {draft.mediaUrl&&<p className={styles.hint}>Medio: URL pública de Garciloga</p>}
      <p className={styles.hint}>Fecha objetivo: <time dateTime={draft.scheduledAt}>{new Date(draft.scheduledAt).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'})}</time></p>
-     {draft.status==='pending_review'&&<button type="button" className={styles.cancelButton}
-      disabled={busy} onClick={()=>void cancel(draft.id)}>Cancelar borrador</button>}
+     {draft.status==='pending_review'&&<div className={styles.editorialActions}>
+      <button type="button" className={styles.approveButton} disabled={busy}
+       onClick={()=>void review(draft,'approved_hold')}>Aprobar contenido · Retener</button>
+      <button type="button" className={styles.cancelButton} disabled={busy}
+       onClick={()=>{setRejectingId(rejectingId===draft.id?null:draft.id);setRejectReason('');}}>
+       Rechazar</button>
+      <button type="button" className={styles.cancelButton} disabled={busy}
+       onClick={()=>void cancel(draft.id)}>Cancelar borrador</button>
+     </div>}
+     {draft.status==='approved_hold'&&<div className={styles.editorialActions}>
+      <p className={styles.hint}>Aprobación editorial, todavía NO autorizada para publicación automática.</p>
+      <button type="button" className={styles.cancelButton} disabled={busy}
+       onClick={()=>void cancel(draft.id)}>Retirar aprobación</button>
+     </div>}
+     {rejectingId===draft.id&&draft.status==='pending_review'&&<div className={styles.rejectPanel}>
+      <label>Motivo del rechazo
+       <textarea maxLength={300} rows={2} value={rejectReason}
+        onChange={e=>setRejectReason(e.target.value)} placeholder="Indica qué debe corregirse…"/>
+      </label>
+      <button type="button" className={styles.rejectConfirm} disabled={busy||rejectReason.trim().length<5}
+       onClick={()=>void review(draft,'rejected')}>Confirmar rechazo</button>
+     </div>}
+     {events.some(e=>e.draftId===draft.id)&&<div className={styles.audit}>
+       <strong>Historial verificable</strong>
+       {events.filter(e=>e.draftId===draft.id).slice(0,5).map(e=>
+        <p key={e.id}>
+         <time dateTime={e.at}>{new Date(e.at).toLocaleString('es-MX',{dateStyle:'short',timeStyle:'short'})}</time>
+         {' · '}{e.action==='created'?'Creado':e.action==='approved_hold'?'Aprobado y retenido':e.action==='rejected'?'Rechazado':'Cancelado'}
+         {e.reason?' · '+e.reason:''}
+        </p>)}
+     </div>}
     </article>)}
    </div>
   </div>
