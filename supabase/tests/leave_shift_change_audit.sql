@@ -37,18 +37,28 @@ BEGIN
  -- Do not silently recalculate a previously approved absence after a shift edit.
  select sum(units_delta) into balance_before from public.leave_ledger_entries
  where tenant_id=org and employee_id=emp and policy_id=pol;
- update public.tt_shifts_scheduled set end_utc='2026-12-12T17:30:00Z'
- where organization_id=org and id=middle_shift;
- select id into alert_id from public.leave_shift_change_alerts
- where tenant_id=org and request_id=rid and shift_id=middle_shift order by event_seq desc limit 1;
- if alert_id is null then raise exception 'QA_SHIFT_EDIT_NOT_FLAGGED';end if;
+ -- An already approved partial shift is frozen. The direct update is rejected.
+ begin
+  update public.tt_shifts_scheduled set end_utc='2026-12-12T17:30:00Z'
+  where organization_id=org and id=middle_shift;
+  raise exception 'QA_LOCKED_APPROVED_SHIFT_MUTABLE';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_PARTIAL_SHIFT_LOCKED%' then raise;end if;
+ end;
+ review:=public.leave_propose_locked_shift_change(org,rid,middle_shift,hr,
+  '2026-12-12T09:00:00Z','2026-12-12T17:30:00Z',0,
+  'Manager proposes a later shift end, HR must assess the leave impact',gen_random_uuid());
+ if review->>'shiftChanged'<>'false' or review->>'reviewRequired'<>'true'
+ then raise exception 'QA_UNSAFE_SHIFT_PROPOSAL:%',review;end if;
+ alert_id:=(review->>'alertId')::uuid;
+ if alert_id is null then raise exception 'QA_SHIFT_PROPOSAL_NOT_STORED';end if;
  observed:=public.leave_list_shift_change_alerts(org,hr,100);
  if jsonb_array_length(observed)<>1 or observed->0->>'requestId'<>rid::text
+   or observed->0->>'changeType'<>'PROPOSED'
  then raise exception 'QA_SHIFT_REVIEW_INBOX_FAILED:%',observed;end if;
- if (select count(*) from public.business_ops_notifications
-   where organization_id=org and recipient_id=hr and kind='leave.schedule_review'
-     and resource_id=rid)<>1
- then raise exception 'QA_HR_SHIFT_NOTICE_MISSING';end if;
+ if (select end_utc from public.tt_shifts_scheduled where id=middle_shift)
+   <>'2026-12-12T17:00:00Z'::timestamptz
+ then raise exception 'QA_PROPOSAL_CHANGED_APPROVED_SHIFT';end if;
  select sum(units_delta) into balance_after from public.leave_ledger_entries
  where tenant_id=org and employee_id=emp and policy_id=pol;
  if balance_after is distinct from balance_before then
