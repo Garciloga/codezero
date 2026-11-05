@@ -76,7 +76,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
     </li>)}</ul>
   </section>
   {isOwner&&<>
-   <section className="card"><h2>Invitar empleados</h2>
+   <section id="invitaciones" className="card" style={{scrollMarginTop:100}}><h2>Invitar empleados</h2>
     <p>Comparte con cada persona su enlace privado. Debe iniciar sesión usando el correo invitado y confirmarlo antes de entrar.</p>
     <form action="/api/organizations/free" method="post">
      {hidden('invite')}<label htmlFor="free-invite-email">Correo de empleado</label>
@@ -98,7 +98,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
       </form>
      </li>)}</ul>:<p>No tienes invitaciones pendientes.</p>}
    </section>
-   <section className="card"><h2>Datos de la organización</h2>
+   <section id="datos-organizacion" className="card" style={{scrollMarginTop:100}}><h2>Datos de la organización</h2>
     <form action="/api/organizations/free" method="post">
      {hidden('rename')}<label htmlFor="free-company-name">Nombre</label>
      <input id="free-company-name" name="name" defaultValue={organization.name} minLength={2} maxLength={120} required/>

@@ -22,11 +22,11 @@ export default async function CompanyModules({params,searchParams}:{params:Promi
    </header>
    <section className="card">
     <h2>Control de asistencia y tiempo</h2>
-    <p>Abre el registro de jornada para fichar entrada, descansos y salida. Como responsable también puedes consultar el equipo y configurar empleados, turnos y reglas.</p>
+    <p>Abre el registro de jornada para fichar entrada, descansos y salida. Como responsable también puedes consultar los registros del equipo. Las reglas, turnos y festivos se administran desde Ajustes.</p>
     <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
      <Link className="btn" href={'/asistencia?empresa='+encodeURIComponent(org)}>Clock In · Time Tracking</Link>
      <Link className="btn secondary" href={'/asistencia/equipo?empresa='+encodeURIComponent(org)}>Time Tracking de mi equipo</Link>
-     <Link className="btn secondary" href={'/asistencia/configuracion?empresa='+encodeURIComponent(org)}>Configurar asistencia y turnos</Link>
+     <Link className="btn secondary" href={'/ajustes?empresa='+encodeURIComponent(org)+'#asistencia'}>Configurar en Ajustes</Link>
     </div>
     <p className="muted" style={{marginTop:12}}>Tu historial de solicitudes de ausencia del antiguo plan Free permanece disponible como consulta. Las solicitudes nuevas se gestionarán mediante las funciones empresariales que estén implementadas y configuradas, sin simular políticas ni nómina.</p>
     <p><Link href={'/organizations/free/'+org+'/work'}>Consultar historial Free de Time Off y jornadas</Link></p>
@@ -46,7 +46,7 @@ export default async function CompanyModules({params,searchParams}:{params:Promi
      <Link className="btn secondary" href={'/business/operations/'+org}>Operaciones 360</Link>
      <Link className="btn secondary" href={'/business/intelligence/'+org}>Inteligencia empresarial</Link>
      <Link className="btn secondary" href="/admin/crm">Harkat · CRM comercial</Link>
-     <Link className="btn secondary" href={'/teams/'+org+'/settings'}>Personas, equipos y permisos</Link>
+     <Link className="btn secondary" href={'/ajustes?empresa='+encodeURIComponent(org)+'#empresa'}>Configurar empresa y permisos en Ajustes</Link>
     </div>
    </section>
    <section className="card">

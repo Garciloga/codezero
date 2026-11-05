@@ -30,8 +30,8 @@ export async function POST(req:Request){
     {user_id:session.user.id,disabled_types:disabled,updated_at:new Date().toISOString()},
     {onConflict:'user_id'}
    ));
-  }catch{return Response.redirect(new URL('/profile?avisos=error',req.url),303);}
-  return Response.redirect(new URL(error?'/profile?avisos=error':'/profile?avisos=guardado',req.url),303);
+  }catch{return Response.redirect(new URL('/ajustes?avisos=error#avisos',req.url),303);}
+  return Response.redirect(new URL(error?'/ajustes?avisos=error#avisos':'/ajustes?avisos=guardado#avisos',req.url),303);
  }
  if(action!=='read'&&action!=='read_all')return new Response(null,{status:400,headers});
  let d;try{d=await loadNotices();}catch{return new Response(null,{status:503,headers});}

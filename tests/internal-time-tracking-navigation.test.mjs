@@ -12,10 +12,10 @@ test('company navigation exposes a distinct time-tracking workspace with explici
  assert.match(nav,/group\('ASISTENCIA Y TIEMPO',org&&c\.timeTracking/);
  assert.match(nav,/Clock In · Mi asistencia/);
  assert.match(nav,/Time Tracking · Equipo/);
- assert.match(nav,/Asistencia · Configuración/);
+ assert.match(nav,/Configurar asistencia/);
  assert.match(nav,/\/asistencia\?empresa=/);
  assert.match(nav,/\/asistencia\/equipo\?empresa=/);
- assert.match(nav,/\/asistencia\/configuracion\?empresa=/);
+ assert.match(nav,/\/ajustes\?empresa=/);
  assert.match(nav,/c\.timeTracking\?\[item\('Mi asistencia · Clock In'/);
 });
 
@@ -27,7 +27,7 @@ test('internal Enterprise module hub renders without optional paid add-ons featu
  assert.match(companyModules,/Módulos de mi organización/);
  assert.match(companyModules,/Clock In · Time Tracking/);
  assert.match(companyModules,/Time Tracking de mi equipo/);
- assert.match(companyModules,/Configurar asistencia y turnos/);
+ assert.match(companyModules,/Configurar en Ajustes/);
  assert.match(companyModules,/Sin cargo/);
  assert.match(companyModules,/historial Free de Time Off/);
 });

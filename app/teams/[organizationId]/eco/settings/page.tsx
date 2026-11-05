@@ -20,6 +20,6 @@ export default async function EcoSettings({params,searchParams}:{params:Promise<
    {!m.planOk?<span className="pill">Requiere plan {PLAN[m.plan]}</span>
     :<Act org={org} action="set_module" module={m.key} extra={{enabled:m.enabled?'0':'1'}} label={m.enabled?'Desactivar':'Activar'} secondary={m.enabled}/>}
   </li>)}</ul>
-  <p><Link className="btn secondary" href={`/teams/${org}/eco`}>Volver</Link></p>
+  <p><Link className="btn secondary" href={`/ajustes?empresa=${encodeURIComponent(org)}#academia`}>← Volver a Ajustes</Link></p>
  </main></LocalizedContent>;
 }
