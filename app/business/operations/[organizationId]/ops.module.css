@@ -54,3 +54,27 @@
 .prose{white-space:pre-wrap;line-height:1.55}
 .shell details summary{cursor:pointer;font-weight:700}
 @media (max-width:600px){.shell{padding-top:14px}.row{align-items:flex-start}.btn{width:100%}.inline .btn{width:auto}}
+
+
+/* Visual 2.2 — business operations usable full workspace, visual only. */
+.shell{width:100%;max-width:none;margin-inline:0;
+  padding-inline:clamp(13px,1.8vw,34px);gap:clamp(16px,1.5vw,25px)}
+.grid,.two{gap:clamp(14px,1.35vw,24px)}
+.card{
+  border-radius:20px;
+  border-color:var(--line);
+  box-shadow:0 2px 4px -3px color-mix(in srgb,var(--ink) 12%,transparent),
+    0 17px 39px -29px color-mix(in srgb,var(--ink) 26%,transparent)
+}
+.card :is(h2,h3){letter-spacing:-.021em;line-height:1.25}
+.nav{overscroll-behavior-inline:contain;scrollbar-width:thin}
+.nav a{min-height:44px;display:inline-flex;align-items:center}
+.tableWrap{max-width:100%;overscroll-behavior-inline:contain;scrollbar-width:thin}
+@media(max-width:700px){
+ .shell{padding:15px 12px 76px}
+ .grid,.two{grid-template-columns:minmax(0,1fr)}
+ .card{padding:17px;border-radius:17px}
+ .nav{-webkit-overflow-scrolling:touch}
+ .tableWrap{-webkit-overflow-scrolling:touch}
+}
+@media(forced-colors:active){.card{box-shadow:none;border-color:CanvasText}}
