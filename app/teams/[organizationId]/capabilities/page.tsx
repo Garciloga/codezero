@@ -32,7 +32,8 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
    .select('entitlement_key,user_id').eq('organization_id',org).eq('user_id',ctx.user.id).limit(500)
  ]);
  const snapshot:CompanyAccessSnapshot={
-  verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats),
+  verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats)
+   &&(entitlements?.data?.length??500)<500&&(seats?.data?.length??500)<500,
   actorId:ctx.user.id,
   entitlements:entitlements?.data??[],
   seats:seats?.data??[],
