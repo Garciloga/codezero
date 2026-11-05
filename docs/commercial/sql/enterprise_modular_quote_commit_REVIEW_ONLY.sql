@@ -149,6 +149,9 @@ begin
        or p_snapshot->>'ownerApprovedBy'<>p_actor::text
      then raise exception 'QUOTE_NOT_APPROVABLE';end if;
    elsif p_action='reject' then
+     if nullif(btrim(p_snapshot->>'decisionReason'),'') is null or
+        char_length(p_snapshot->>'decisionReason') not between 10 and 500
+     then raise exception 'QUOTE_REJECTION_REASON_REQUIRED';end if;
      if v_header.current_state<>'submitted' or v_state<>'rejected'
      then raise exception 'QUOTE_NOT_REJECTABLE';end if;
    elsif p_action='expire' then
@@ -169,7 +172,7 @@ begin
    quote_id,organization_id,revision,request_key,state,proposal_version,
    snapshot,request_snapshot,quote_snapshot,
    customer_consent_at,customer_consent_by,owner_approved_at,owner_approved_by,
-   actor_id,actor_kind,event_kind
+   actor_id,actor_kind,event_kind,decision_reason
  ) values (
    p_quote,p_org,v_revision,p_request_key,v_state,
    p_snapshot->'quote'->>'proposalVersion',
@@ -181,7 +184,8 @@ begin
      then to_timestamp((p_snapshot->>'ownerApprovedAtEpochMs')::double precision/1000) end,
    nullif(p_snapshot->>'ownerApprovedBy','')::uuid,
    p_actor,case when p_action in ('create','revise','submit') then 'company_manager' else 'platform_owner' end,
-   p_action
+   p_action,
+   case when p_action='reject' then p_snapshot->>'decisionReason' else null end
  );
  return p_snapshot;
 end;
