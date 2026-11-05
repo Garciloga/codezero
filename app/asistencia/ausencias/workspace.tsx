@@ -28,9 +28,9 @@ async function api<T>(url:string, options?:RequestInit):Promise<T>{
  if(!r.ok){
   const detail=String((v as Record<string,unknown>).detail??"");
   if(detail.includes("LEAVE_IN_PROGRESS_NEEDS_PAYROLL_RECONCILIATION"))
-   throw new Error("La ausencia ya comenzó. Solicita a RR. HH. la conciliación de asistencia y nómina.");
+   throw new Error("La ausencia ya comenzó. Solicita a RR. HH. una conciliación de asistencia antes de modificarla.");
   if(detail.includes("LEAVE_SUPERVISOR_ASSIGNMENT_CHANGED"))
-   throw new Error("Cambió el responsable del empleado. Hay que cancelar y reenviar la solicitud.");
+   throw new Error("Cambió el responsable del empleado. RR. HH. puede reasignar esta aprobación sin cancelar la solicitud.");
   if(detail.includes("LEAVE_APPROVER_NOT_ASSIGNED"))
    throw new Error("No tienes autorización para aprobar esta solicitud.");
   throw new Error((v.error as string)||"No se pudo completar la operación.");
