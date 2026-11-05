@@ -23,7 +23,9 @@ export async function auditEnterpriseLegacyBilling(
    .eq('organization_id',organizationId).limit(101),
   admin.from('company_seat_orders')
    .select('status,stripe_subscription_id')
-   .eq('organization_id',organizationId).limit(101),
+   // Some legacy free-to-paid orders are linked through free_organization_id.
+   .or('organization_id.eq.'+organizationId+',free_organization_id.eq.'+organizationId)
+   .limit(101),
   admin.from('organization_module_entitlements')
    .select('entitlement_key,active,valid_until,sources')
    .eq('organization_id',organizationId).limit(101)
