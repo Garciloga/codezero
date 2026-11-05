@@ -29,7 +29,7 @@ export type NetInput = {
 };
 export type NetResult = { calendarDays: number; netUnits: number; workDates: Array<{ date: string; units: number; scheduledMinutes: number }>; excluded: Array<{ date: string; reason: string }> };
 export type Allocation = { bucketId: string; units: number; expiresAt: string | null };
-export type ProjectedAccrual = { effectiveDate: string; units: number; cycleLabel: string };
+export type ProjectedAccrual = { effectiveDate: string; units: number; cycleLabel: string; expiresAt?: string | null };
 
 const SCALE = 10_000;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -149,7 +149,7 @@ function entitlement(rule: AccrualRule, years: number, jurisdiction: string) {
   throw new Error("MISSING_TENURE_TIER");
 }
 /** Simulates future entitlements, but never posts them into the immutable ledger. */
-export function projectAccruals(args: { from: string; through: string; hiredOn: string; rule: AccrualRule; jurisdiction: string; knownBucketEffectiveDates?: string[] }): ProjectedAccrual[] {
+export function projectAccruals(args: { from: string; through: string; hiredOn: string; rule: AccrualRule; jurisdiction: string; knownBucketEffectiveDates?: string[]; expirationMonths?: number | null; neverExpire?: boolean }): ProjectedAccrual[] {
   const from = epochDay(args.from), through = epochDay(args.through), hire = epochDay(args.hiredOn);
   if (through < from || through - from > 3660) throw new Error("PROJECTION_HORIZON_INVALID");
   if (args.rule.frequency === "NONE_UNLIMITED") return [];
@@ -171,7 +171,9 @@ export function projectAccruals(args: { from: string; through: string; hiredOn: 
     // For anniversary entitlements statutory MX accrual occurs after each completed year.
     const annual = entitlement(args.rule, Math.max(1, years), args.jurisdiction);
     const units = fromUnitsInt(unitsInt(annual / divisor));
-    out.push({ effectiveDate: date, units, cycleLabel: "Projected " + date });
+    const expiresAt = !args.neverExpire && args.expirationMonths && Number.isInteger(args.expirationMonths) && args.expirationMonths > 0
+      ? datePlusMonths(date, args.expirationMonths) : null;
+    out.push({ effectiveDate: date, units, cycleLabel: "Projected " + date, expiresAt });
   }
   return out;
 }
@@ -184,9 +186,9 @@ export function projectAvailableAt(args: {
   const balances = balanceByBucket(args.buckets, args.ledger, args.requestedStart);
   const dueAccruals = args.projected.filter(p => p.effectiveDate <= args.requestedStart);
   const futureBuckets: LeaveBucket[] = dueAccruals.map((p, i) => ({
-    id: "forecast:" + i, effectiveFrom: p.effectiveDate, expiresAt: null,
+    id: "forecast:" + i, effectiveFrom: p.effectiveDate, expiresAt: p.expiresAt ?? null,
   }));
-  for (const [i, p] of dueAccruals.entries()) balances.set("forecast:" + i, unitsInt(p.units));
+  for (const [i, p] of dueAccruals.entries()) if (!p.expiresAt || p.expiresAt >= args.requestedStart) balances.set("forecast:" + i, unitsInt(p.units));
   const all = [...args.buckets, ...futureBuckets];
   const available = fromUnitsInt([...balances.values()].reduce((sum, x) => sum + x, 0));
   const netRequired = fromUnitsInt(unitsInt(args.requiredUnits) + unitsInt(args.otherFutureCommittedUnits ?? 0));
