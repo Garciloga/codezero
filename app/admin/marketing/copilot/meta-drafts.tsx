@@ -161,7 +161,7 @@ export default function MetaDraftsPanel({status,selectedNetworks,pageName}:{
    <div>
     <p className={styles.eyebrow}>Nara Copilot · Etapa 3 · Motor de revisión</p>
     <h2 id="nara-meta-drafts-heading">Contenido directo, bajo tu control</h2>
-    <p>Tu conexión con {pageName||'Meta'} permite preparar borradores y decidir su aprobación editorial. La fecha es una intención de publicación: <strong>ninguna aprobación habilita envíos a Meta</strong>.</p>
+    <p>Tu conexión con {pageName||'Meta'} permite preparar borradores y decidir su aprobación editorial. La fecha es una intención de publicación: <strong>no existe envío automático activo</strong> y ninguna aprobación habilita envíos a Meta.</p>
    </div>
    <span className={styles.pill}>MODO QA · ENVÍO BLOQUEADO</span>
   </div>
