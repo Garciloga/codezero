@@ -45,6 +45,7 @@ declare
   v_job uuid;
   v_added integer:=0;
   v_seen integer:=0;
+  v_seen_slots integer[]:=array[]::integer[];
   v_slot integer;
   v_found integer;
 begin
@@ -75,6 +76,8 @@ begin
     then raise exception 'invalid_draft_item';end if;
     v_slot:=(v_item->>'slot')::integer;
     if v_slot not between 1 and 3 then raise exception 'invalid_draft_slot';end if;
+    if v_slot=any(v_seen_slots) then raise exception 'duplicate_draft_slot';end if;
+    v_seen_slots:=array_append(v_seen_slots,v_slot);
     v_seen:=v_seen+1;
     if v_seen>3 then raise exception 'draft_limit_exceeded';end if;
 
