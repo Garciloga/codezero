@@ -15,7 +15,7 @@ const hrefs=(groups)=>groups.flatMap(g=>g.items.map(i=>i[1]));
 const inGroup=(groups,title,url)=>groups.some(g=>g.title===title&&g.items.some(i=>i[1]===url));
 
 test('eight commercially groupable suites plus private and transverse homes',()=>{
- const commercial=SUITE_CATALOG.filter(s=>s.commercial).map(s=>s.id);
+ const commercial=SUITE_CATALOG.filter(s=>s.customerFacing).map(s=>s.id);
  assert.deepEqual(commercial,['academy','prisma','skills','growth','people','workforce','intelligence','talent']);
  assert.equal(SUITE_CATALOG.find(s=>s.id==='operator')?.commercial,false);
  const iconSource=readFileSync(new URL('../app/components/line-icon.tsx',import.meta.url),'utf8');
