@@ -11,6 +11,8 @@ import hub from './orbit-action-hub.module.css';
 import OrbitWelcomeWizard from '../components/orbit-welcome-wizard';
 import {orbitPeerEndorsementsEnabled} from '../../lib/orbit-peer-feature';
 import {evolutionMonthlyEnabled} from '../../lib/evolution/monthly-evolution';
+import {mobileToolboxPaused} from '../../lib/mobile-release';
+import pocket from './pocket-entry.module.css';
 
 /** Orbit X 3.0: private, evidence-driven executive home shared by PC and Android WebView. */
 export default function OrbitHome({data,userId,details}:{data:StudentHomeData;userId?:string;details:React.ReactNode}){
@@ -53,6 +55,11 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
  ];
  return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3" data-premium-glass="inicio">
   {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
+  {!mobileToolboxPaused()&&<nav className={pocket.entry} aria-label="Acceso móvil a Garciloga Pocket">
+    <div><span className={pocket.eyebrow}>GARCILOGA POCKET</span>
+     <strong>{{es:'Un momento, una acción',en:'One moment, one action',pt:'Um momento, uma ação',fr:'Un moment, une action'}[language]}</strong></div>
+    <Link prefetch={false} href="/mobile">{{es:'Abrir Pocket',en:'Open Pocket',pt:'Abrir Pocket',fr:'Ouvrir Pocket'}[language]} <LineIcon kind="navigate" size={16}/></Link>
+   </nav>}
   <header className={styles.hero + ' ' + styles.heroDesktop + ' ' + hub.welcome}>
    <div className={styles.heroCopy}>
     <p className={styles.eyebrow}>GARCILOGA · {data.dateLabel}</p>

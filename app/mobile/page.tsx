@@ -1,6 +1,8 @@
 import {redirect} from "next/navigation";
 import {randomUUID} from "node:crypto";
 import {mobileToolboxPaused} from "../../lib/mobile-release";
+import {accountNavigation} from "../../lib/organization-server";
+import MobileWorkday from "./mobile-workday";
 import {createServerSupabase,getServerUser} from "../../lib/supabase-server";
 import {microlearningPlan} from "../../lib/academic-microlearning";
 import {validPracticeProgress} from "../../lib/practice-progress";
@@ -13,13 +15,22 @@ import {mobileWidgetEnabled} from "../../lib/mobile-widget";
 import {mobileEvidenceEnabled} from "../../lib/mobile-evidence";
 import "./mobile.css";
 
-export const metadata = {title:"Centro móvil",robots:{index:false,follow:false}};
+export const metadata = {title:"Garciloga · Mi día",robots:{index:false,follow:false}};
 export const dynamic = "force-dynamic";
 
 export default async function MobilePage() {
   if(mobileToolboxPaused()) redirect("/inicio");
   const {data:{user}} = await getServerUser();
   if(!user) redirect("/login");
+  const account=await accountNavigation();
+  if(!account||account.profile?.status!=="active") redirect("/profile");
+  const organizationId=account.organization?.organization_id??null;
+  const organizationName=account.organization?.name??null;
+  const paidTimeTracking=organizationId?await (async()=>{
+    const supabase=await createServerSupabase();
+    const {data,error}=await supabase.rpc("has_module_access",{p_org:organizationId,p_entitlement:"time_tracking"});
+    return !error&&data===true;
+  })():false;
 
   // Reuse the user's own RLS-scoped practice data. This is not a competency
   // assessment or an enterprise role assignment; failures fall back to guides.
@@ -64,7 +75,13 @@ export default async function MobilePage() {
   }
 
   return <main className="wrap mobile-lab-page">
-    <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
+    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking}/>
+    <details className="mobile-pocket-auxiliary">
+      <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>
+      <div className="mobile-pocket-auxiliary-body">
+        <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
+      </div>
+    </details>
     {mobilePushEnabled()&&<MobilePushSettings/>}
     {mobileWidgetEnabled()&&<MobileWidgetSettings/>}
     {mobileEvidenceEnabled()&&(submissions?<MobileFormalEvidence submissions={submissions}/>:<section className="card"><h2>Entregar evidencia de una práctica</h2><p role="alert">No pudimos cargar tus entregas. Inténtalo de nuevo.</p></section>)}
