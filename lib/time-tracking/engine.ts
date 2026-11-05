@@ -42,6 +42,18 @@ export function calculateDailyTimecard(input: CalcInput): CalcResult {
   const now = toMs(input.nowUtc);
   const shiftStart = input.shift ? toMs(input.shift.startUtc) : null;
   const shiftEnd = input.shift ? toMs(input.shift.endUtc) : null;
+  // Only boundary-aligned PTO can suppress arrival/departure exceptions safely.
+  // An interior absence requires multi-session attendance reconciliation.
+  let expectedAttendanceStart=shiftStart,expectedAttendanceEnd=shiftEnd;
+  if(shiftStart!==null&&shiftEnd!==null){
+    for(const leave of input.approvedLeaveIntervals??[]){
+      const begin=toMs(leave.startUtc),finish=toMs(leave.endUtc);
+      if(begin===shiftStart&&finish>shiftStart&&finish<shiftEnd)
+        expectedAttendanceStart=finish;
+      if(finish===shiftEnd&&begin>shiftStart&&begin<shiftEnd)
+        expectedAttendanceEnd=begin;
+    }
+  }
 
   // ---- 1. Orden y máquina de estados ----
   const punches = [...input.punches].sort((a, b) => toMs(a.recordedAtUtc) - toMs(b.recordedAtUtc) || a.clientPunchId.localeCompare(b.clientPunchId));
@@ -93,7 +105,7 @@ export function calculateDailyTimecard(input: CalcInput): CalcResult {
       else start = shiftStart; // BLOCK (llegó por sincronización offline) o ALLOW_UNPAID_UNTIL_SHIFT_START
       trace.push(`early-window:${pw.earlyClockInAction}`);
     }
-    const late = minutesBetween(shiftStart, start);
+    const late = minutesBetween(expectedAttendanceStart??shiftStart, start);
     if (late > g.gracePeriodMins) {
       const absence = g.absenceAfterMins > 0 && late >= g.absenceAfterMins;
       const sev: Severity = absence ? "CRITICAL" : late >= g.majorTardinessMins ? "HIGH" : late >= g.minorTardinessMins ? "MEDIUM" : "LOW";
@@ -101,7 +113,7 @@ export function calculateDailyTimecard(input: CalcInput): CalcResult {
       // Solo aplica a esquemas con salario base (para pago por hora el tiempo simplemente no se trabajó).
       if (g.deductLateMinutes) tardinessDeduction = late - g.gracePeriodMins;
     }
-    if (!provisional && end < shiftEnd - g.earlyDepartureGraceMins * MINUTE) raise("EARLY_DEPARTURE", "MEDIUM", rawOut, { earlyMinutes: minutesBetween(end, shiftEnd) });
+    if (!provisional && end < (expectedAttendanceEnd??shiftEnd) - g.earlyDepartureGraceMins * MINUTE) raise("EARLY_DEPARTURE", "MEDIUM", rawOut, { earlyMinutes: minutesBetween(end, expectedAttendanceEnd??shiftEnd) });
     if (!provisional && end > shiftEnd + pw.lateClockOutLimitMins * MINUTE) raise("LATE_CLOCK_OUT", "LOW", rawOut, { lateMinutes: minutesBetween(shiftEnd, end), limit: pw.lateClockOutLimitMins });
   }
   if (end <= start) { trace.push("non-positive-span"); return { ...empty(), effectiveStartUtc: toIso(start), effectiveEndUtc: toIso(Math.max(start, end)) }; }
