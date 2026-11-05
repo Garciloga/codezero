@@ -119,6 +119,8 @@
 .table th{font-size:.82rem;font-weight:750;letter-spacing:.02em}
 .timer,.homeClockTimer{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
 .homeClock{
+ --tt2-shadow:0 2px 3px -2px color-mix(in srgb,var(--ink) 10%,transparent),
+  0 16px 34px -25px color-mix(in srgb,var(--ink) 25%,transparent);
  border-radius:22px;
  border-color:color-mix(in srgb,var(--accent) 29%,var(--line));
 }
