@@ -30,3 +30,9 @@ Estas verificaciones describen el **laboratorio independiente**, no la funcional
 6. Excluir completamente nómina: no reactivar API ni migraciones históricas relacionadas con transferencias de nómina.
 
 Este snapshot no cambia ni fusiona el PR #584, no expone rutas nuevas en `app/api`, no ejecuta migraciones y no modifica producción.
+
+## Aislamiento de Deno y conciliación del PR #584
+
+Los archivos de funciones Edge conservados como `edge-functions/*/index.ts.snapshot` **no se incluyen en el glob TypeScript de Next.js**. Nunca renombrarlos a `index.ts` dentro del repositorio sin excluirlos de `tsconfig.json`. Para desplegar una función, copiar la fuente revisada a su proyecto Edge específico bajo un proceso separado.
+
+La clasificación concreta de migraciones 900–927, 928–939 (nómina excluida), 940–951 y los bloqueos de compilación/rebase están en `CORE_RECONCILIATION_584.md`.
