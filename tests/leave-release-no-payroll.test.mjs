@@ -14,8 +14,8 @@ test("Time Off release candidate has no payroll-specific API or component",()=>{
 });
 test("payroll migration series 928–939 was replaced with HR-only evidence review",()=>{
  const names=readdirSync(migrationDir);
- for(let num=929;num<=939;num++){
-  assert.equal(names.some(x=>x.startsWith("2026110909"+num+"00_leave_pto")),false,String(num));
+ for(let num=29;num<=39;num++){
+  assert.equal(names.some(x=>x.startsWith("2026110909"+String(num).padStart(2,"0")+"00_leave_pto")),false,String(num));
  }
  assert.equal(names.includes("20261109092800_leave_pto_hr_review_payroll_handoff.sql"),false);
  assert.match(src,/leave_reconciliation_hr_decisions/);
