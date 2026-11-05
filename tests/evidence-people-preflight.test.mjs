@@ -11,7 +11,7 @@ const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:
  prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true,
  workspace:true,roleTraining:true,workshops:true,performanceReviews:true,opportunities:true};
 const actor={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,mentoringStorageReady:true,
  verifiedModules:{performance_reviews:true},flags};
 const result=(id,context=actor)=>evaluateLegacyPrerequisites(featureById(id),context);
 const NEXT_IDS=[
