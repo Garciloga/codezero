@@ -39,6 +39,8 @@ alter table public.leave_future_reservations enable row level security;
 revoke all on public.leave_future_reservations from public,anon,authenticated,service_role;
 grant select on public.leave_future_reservations to service_role;
 
+alter table public.leave_future_reservations add constraint leave_future_identity unique(tenant_id,id);
+
 create table public.leave_future_reservation_events(
  id uuid primary key default uuid_generate_v4(),
  tenant_id uuid not null,
@@ -50,7 +52,6 @@ create table public.leave_future_reservation_events(
  foreign key(tenant_id,reservation_id) references public.leave_future_reservations(tenant_id,id),
  foreign key(tenant_id,actor_id) references public.organization_memberships(organization_id,user_id)
 );
-alter table public.leave_future_reservations add constraint leave_future_identity unique(tenant_id,id);
 create index leave_future_events_idx on public.leave_future_reservation_events
  (tenant_id,reservation_id,created_at);
 alter table public.leave_future_reservation_events enable row level security;
