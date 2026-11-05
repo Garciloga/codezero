@@ -82,7 +82,7 @@ begin
         'locale',v_idea.locale,'media','[]'::jsonb),
       v_due,'draft',v_idea.id
     )
-    on conflict(editorial_idea_id) do nothing
+    on conflict(editorial_idea_id) where editorial_idea_id is not null do nothing
     returning id into v_job;
     if v_job is not null then
       v_added:=v_added+1;
