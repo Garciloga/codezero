@@ -1,0 +1,99 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+type Idea = {
+  id:string;
+  topic:"decisions"|"teams"|"growth"|"talent";
+  channel:"linkedin"|"facebook"|"instagram"|"tiktok";
+  provider:"buffer"|"metricool";
+  accountId:string;
+  accountIdentity:string;
+  locale:"es"|"en";
+  format:"text"|"media_script";
+  text:string;
+  reason:string;
+  textOnlyEligible:boolean;
+  requiresExternalReconciliation:true;
+};
+type Plan = {
+  generatedAt:string;
+  source:"deterministic_templates";
+  externalCoverageComplete:false;
+  metricsAvailable:boolean;
+  autonomousDispatchAllowed:false;
+  configuredTargets:number;
+  activePublisher:"chatgpt";
+  published:false;
+  ideas:Idea[];
+  warnings:string[];
+};
+const titles:Record<Idea["topic"],string>={
+  decisions:"Decisiones y consecuencias",teams:"Aprendizaje en equipo",
+  growth:"Crecimiento profesional",talent:"Conversaciones sobre talento"
+};
+
+export default function NaraEditorialIdeas() {
+  const [plan,setPlan]=useState<Plan|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState("");
+  const load=useCallback(async()=>{
+    setLoading(true);setError("");
+    try {
+      const result=await fetch("/api/admin/nara-editorial",{
+        cache:"no-store",credentials:"same-origin"
+      });
+      if(!result.ok)throw Error(result.status===429
+        ?"Se alcanzó el límite temporal de consultas editoriales."
+        :"No fue posible consultar la propuesta editorial.");
+      setPlan(await result.json() as Plan);
+    }catch(err){setError(err instanceof Error?err.message:"Error editorial");}
+    finally{setLoading(false);}
+  },[]);
+  useEffect(()=>{void load();},[load]);
+
+  return <section className="card" aria-label="Inteligencia editorial de Nara" style={{marginBottom:16}}>
+    <h2>Nara · Inteligencia editorial</h2>
+    <p className="muted">
+      Propuestas bilingües sin gastos de IA. Nara alterna temas y solo prioriza
+      por rendimiento cuando existen métricas reales suficientes.
+      El autopiloto de ChatGPT sigue gestionando los envíos externos sin aprobación por pieza.
+    </p>
+    <button type="button" className="btn secondary" disabled={loading}
+      onClick={()=>void load()}>{loading?"Analizando…":"Actualizar propuestas"}</button>
+    {error&&<p role="alert">{error}</p>}
+    {!loading&&!error&&plan&&<>
+      <p className="muted">
+        {plan.metricsAvailable
+          ?"Hay muestras verificadas utilizadas en la selección de temas."
+          :"Todavía no hay métricas verificadas suficientes; se utiliza rotación de temas."}
+        {" "}Ideas: {plan.ideas.length}. Ninguna propuesta se ha enviado o programado desde este panel.
+      </p>
+      {plan.configuredTargets===0&&<p role="status" className="muted">
+        Primero deben configurarse destinos de redes autorizados en el servidor.
+        No se inventarán cuentas ni se usarán credenciales del navegador.
+      </p>}
+      <div className="grid"
+        style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:12}}>
+        {plan.ideas.map(idea=><article key={idea.id} className="card"
+          style={{overflowWrap:"anywhere"}}>
+          <h3>{titles[idea.topic]}</h3>
+          <p className="muted">{idea.channel.toUpperCase()} · {idea.locale.toUpperCase()} · {idea.provider}</p>
+          <p className="muted">{idea.textOnlyEligible
+            ?"Idea de texto orgánico."
+            :"Idea de guion: requiere imagen o video real antes de publicar."}</p>
+          <div style={{whiteSpace:"pre-wrap",padding:12,borderRadius:12,
+            background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
+            {idea.text}
+          </div>
+          <p className="muted">{idea.reason}</p>
+        </article>)}
+      </div>
+      <p className="muted">
+        Estas ideas son un insumo editorial, no reservas de espacio en las redes.
+        Antes de cualquier envío, Nara debe verificar la programación existente
+        en Buffer y Metricool para evitar duplicados.
+      </p>
+    </>}
+  </section>;
+}
