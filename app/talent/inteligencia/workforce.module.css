@@ -168,3 +168,11 @@
   padding: 0 8px;
   font-weight: 700;
 }
+/* Garciloga Vision 3.0 · platform-wide / app/talent/inteligencia/workforce.module.css */
+.page{--v3m-ink:var(--ink,#e9eefb);--v3m-paper:#10182a;--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:var(--line,color-mix(in srgb,var(--v3m-ink) 20%,var(--v3m-paper)));min-width:0}
+.page :is(.panel,.result){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.page :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.page :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+@media(max-width:700px){.page :is(.panel,.result){border-radius:17px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.page :is(.panel,.result){border:1px solid CanvasText;box-shadow:none}}
