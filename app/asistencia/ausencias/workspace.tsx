@@ -9,8 +9,11 @@ type RequestRow={id:string;start_date:string;end_date:string;status:string;net_d
  approvalStage?:number;approvalRole?:"DIRECT_MANAGER"|"HR_ADMIN";team_concurrency_warning_triggered?:boolean};
 type BalanceRow={availableUnits:number;buckets:Array<{bucketId:string;expiresAt:string|null;units:number}>};
 type Preview={calendarDays:number;netDeductibleUnits:number;projectedAvailableUnits:number;projectedSufficient:boolean;
- projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;
+ projectionOnly:boolean;partialLeavePreviewOnly?:boolean;policyWarnings?:string[];canSubmitNow:boolean;canQueueFuture?:boolean;
  partialBlocker?:string|null;employeeTimezone?:string;partialInterval?:{startUtc:string;endUtc:string;minutes:number;netUnits:number}|null;excludedDates:Array<{date:string;reason:string}>};
+type FutureReservation={id:string;policy_id:string;requested_start:string;requested_end:string;
+ projected_grant_date:string;requested_units:number;projected_units:number;status:string;converted_request_id:string|null};
+const FUTURE_STATUS:Record<string,string>={WAITING_ACCRUAL:"Esperando devengo",CANCELLED:"Cancelado",CONVERTED:"Convertido en solicitud"};
 const CATEGORIES:Record<string,string>={
  VACATION_STATUTORY:"Vacaciones",PERSONAL_PTO:"Tiempo personal",SICK_LEAVE_COMPANY:"Incapacidad / Empresa",
  SICK_LEAVE_SOCIAL_SECURITY:"Incapacidad / Seguridad social",MATERNITY_PATERNITY:"Maternidad y paternidad",
@@ -44,6 +47,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
  const [requests,setRequests]=useState<RequestRow[]>([]);
  const [team,setTeam]=useState<RequestRow[]>([]);
+ const [future,setFuture]=useState<FutureReservation[]>([]);
  const [start,setStart]=useState("");
  const [end,setEnd]=useState("");
  const [portion,setPortion]=useState("FULL_DAY");
@@ -59,13 +63,14 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
  const allowedHours=selected?.policy_config?.unit_settings?.allow_hourly_requests===true;
  const refresh=useCallback(async()=>{
   try{
-   const [p,b,r,t]=await Promise.all([
+   const [p,b,r,t,projections]=await Promise.all([
     api<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId),
     api<{policies:Record<string,BalanceRow>}>("/api/v1/leave/balance?organizationId="+organizationId),
     api<{requests:RequestRow[]}>("/api/v1/leave/requests?organizationId="+organizationId),
-    isManager?api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId):Promise.resolve({requests:[]})
+    isManager?api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId):Promise.resolve({requests:[]}),
+    api<{reservations:FutureReservation[]}>("/api/v1/leave/future?organizationId="+organizationId)
    ]);
-   setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setTeam(t.requests);
+   setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setTeam(t.requests);setFuture(projections.reservations);
    setPolicyId(current=>current||p.policies[0]?.id||"");
   } catch(e){setNotice((e as Error).message);}
  },[organizationId,isManager]);
@@ -95,6 +100,36 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
    });
    setNotice("Solicitud enviada con folio "+String(result.requestId).slice(0,8)+".");
    setPreview(null);setReason("");await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function queueFuture(){
+  setBusy(true);setNotice("");
+  try{
+   const result=await post("/api/v1/leave/future",{
+    ...body(),reason,idempotencyKey:crypto.randomUUID()
+   });
+   setNotice("Intención futura "+String(result.reservationId).slice(0,8)+
+    " registrada. No es una ausencia aprobada ni saldo disponible.");
+   setPreview(null);await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function cancelFuture(id:string){
+  const explanation=window.prompt("Motivo para cancelar este compromiso futuro:");
+  if(!explanation?.trim())return;
+  setBusy(true);setNotice("");
+  try{
+   await post("/api/v1/leave/future/"+id+"/cancel",{organizationId,reason:explanation.trim()});
+   setNotice("Compromiso futuro cancelado; su proyección vuelve a estar disponible.");
+   await refresh();
+  }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
+ }
+ async function convertFuture(id:string){
+  setBusy(true);setNotice("");
+  try{
+   const result=await post("/api/v1/leave/future/"+id+"/convert",{organizationId});
+   setNotice("Convertido en solicitud "+String(result.requestId).slice(0,8)+
+    ". Todavía requiere el flujo normal de aprobaciones.");
+   await refresh();
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  async function decide(id:string,decision:"APPROVED"|"REJECTED"){
@@ -193,7 +228,12 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
        LEAVE_REQUEST_LENGTH_OUT_OF_POLICY:"La duración no está permitida por la política.",
        LEAVE_WAITING_PERIOD_NOT_MET:"Aún no se cumple la antigüedad mínima para solicitar."
      } as Record<string,string>)[code]??code}</p>)}
-     <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
+     <div className={s.actions}>
+      <button className={s.primary} type="button" disabled={busy||!preview.canSubmitNow} onClick={submit}>Enviar solicitud</button>
+      {preview.canQueueFuture&&<button type="button" disabled={busy} onClick={queueFuture}>
+       Registrar intención futura (sin aprobación)
+      </button>}
+     </div>
     </div>}
    </section>
   </div>
@@ -211,6 +251,23 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
     </article>)}</div>
    )}
   </section>
+  {future.length>0&&<section className={s.panel}>
+   <p className={s.eyebrow}>COMPROMISOS PROYECTADOS · NO DEVENGADOS</p>
+   <h2>Mis intenciones futuras</h2>
+   <p className={s.muted}>Estos registros no garantizan una aprobación, no son un saldo real y no bloquean turnos. Podrás convertirlos al adquirir los días correspondientes.</p>
+   <div className={s.requestList}>{future.map(r=><article key={r.id} className={s.request}>
+    <div><strong>{r.requested_start} — {r.requested_end}</strong>
+      <p>{policies.find(p=>p.id===r.policy_id)?.name??"Vacaciones"} · {r.requested_units} días solicitados · {r.projected_units} por devengar</p>
+      <p>Próximo devengo previsto: {r.projected_grant_date}</p>
+      <span className={s.tag}>{FUTURE_STATUS[r.status]??r.status}</span>
+    </div>
+    {r.status==="WAITING_ACCRUAL"&&<div className={s.actions}>
+      <button type="button" disabled={busy||new Date().toISOString().slice(0,10)<r.projected_grant_date}
+        onClick={()=>void convertFuture(r.id)}>Convertir en solicitud</button>
+      <button type="button" disabled={busy} onClick={()=>void cancelFuture(r.id)}>Cancelar intención</button>
+    </div>}
+   </article>)}</div>
+  </section>}
   {isManager&&<section className={s.panel}>
     <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
     {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
