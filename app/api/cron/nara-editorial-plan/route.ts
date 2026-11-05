@@ -1,7 +1,7 @@
 import {createHmac,timingSafeEqual} from "node:crypto";
 import {NextResponse} from "next/server";
 import {createAdminSupabase} from "../../../../lib/admin";
-import {configuredTargets} from "../../../../lib/nara/publication-authoring";
+import {buildDraft,configuredTargets} from "../../../../lib/nara/publication-authoring";
 import {planOrganicEditorial} from "../../../../lib/nara/editorial-intelligence";
 import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
@@ -61,7 +61,8 @@ export async function GET(request:Request){
     at:now.toISOString(),history,signals,targets:eligible,maxIdeas:3
   });
   if(!plan.ideas.length)return respond({error:"NO_EDITORIAL_IDEAS"},409);
-  const week=mexicoWeekStart(now);
+  // Prepare the following week, leaving the existing week's social queue intact.
+  const week=mexicoWeekStart(new Date(now.getTime()+7*86400_000));
   const records=plan.ideas.map(idea=>({
     topic:idea.topic,provider:idea.provider,channel:idea.channel,
     accountId:idea.accountId,accountIdentity:idea.accountIdentity,
@@ -71,10 +72,52 @@ export async function GET(request:Request){
     p_actor:actor,p_week_start:week,p_ideas:records
   });
   if(error)return respond({error:"WEEKLY_PLAN_NOT_SAVED"},503);
+
+  // The second capability is opt-in and creates DRAFTS ONLY.
+  // A weekly idea does not become a provider post, even after materialization.
+  let draftsCreated=0;
+  let draftsMode:"disabled"|"materialized"="disabled";
+  if(process.env.GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED==="1"){
+    const stored=await db.rpc("nara_editorial_service_week",{
+      p_actor:actor,p_week_start:week
+    });
+    if(stored.error||!Array.isArray(stored.data)||stored.data.length<1||
+       stored.data.length>3)return respond({error:"WEEKLY_IDEAS_UNAVAILABLE"},503);
+    const drafts=[];
+    for(const item of stored.data){
+      const slot=Number(item.slot);
+      if(!Number.isInteger(slot)||slot<1||slot>3 ||
+         typeof item.content_text!=="string")
+        return respond({error:"INVALID_SAVED_EDITORIAL_IDEA"},409);
+      const target=eligible.find(t=>t.provider===item.provider &&
+        t.channel===item.channel&&t.accountId===item.account_id &&
+        t.accountIdentity===item.account_identity);
+      if(!target)return respond({error:"SAVED_TARGET_DISCONNECTED"},409);
+      // Monday / Wednesday / Friday at 12:00 CDMX in the 2026 timezone.
+      // The DB verifies each due date belongs to the stored local week.
+      const dueAt=new Date(Date.parse(week+"T18:00:00.000Z")+
+        (slot-1)*2*86400_000).toISOString();
+      try{
+        const draft=buildDraft({
+          provider:target.provider,channel:target.channel,
+          accountId:target.accountId,locale:item.locale,
+          text:item.content_text,dueAt,media:[]
+        },[target],now.getTime());
+        drafts.push({slot,dueAt:draft.dueAt,contentHash:draft.contentHash});
+      }catch{return respond({error:"INVALID_WEEKLY_DRAFT"},409);}
+    }
+    const materialized=await db.rpc("nara_editorial_materialize_drafts",{
+      p_actor:actor,p_week_start:week,p_drafts:drafts
+    });
+    if(materialized.error)return respond({error:"DRAFT_MATERIALIZATION_FAILED"},503);
+    draftsCreated=Number(materialized.data)||0;
+    draftsMode="materialized";
+  }
   return respond({
     weekStart:week,ideasConsidered:records.length,
     created:Number(data)||0,idempotent:true,
-    source:"nara_editorial_v1",published:false,scheduled:false,
+    draftsMode,draftsCreated,source:"nara_editorial_v1",
+    published:false,scheduled:false,
     requiresExternalReconciliation:true,spendAllowed:false
   });
 }
