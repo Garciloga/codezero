@@ -261,3 +261,7 @@ Documento de contrato: **docs/workforce/LEAVE_PAYROLL_HANDOFF_V1.md**.
 **Documento del contrato:** docs/workforce/LEAVE_PAYROLL_EVIDENCE_PACKETS_V1.md.
 
 **Alcance:** el paquete documental no calcula importes ni horas pagables, no sustituye la firma de nómina, no interactúa con Stripe ni con el proveedor de salarios, no modifica fichajes, no crea tt_payroll_exports ni activa pagos.
+
+### Inspección documental, API e interfaz
+
+Se añadió GET /api/v1/leave/payroll/packets/[id] con filtro de tenant y autorización admin, y la vista de comprobantes de cada paquete en app/asistencia/ausencias/payroll-packets.tsx. La interfaz exige que se abra el manifiesto antes de mostrar las acciones de segunda revisión. El procedimiento SQL continúa siendo la autoridad final sobre permisos y datos fuente. Se añadió prueba de contrato estática en tests/leave-payroll-packets-contract.test.mjs, **sin ejecución Node o navegador confirmada**. No cambia la cifra de 35 migraciones SQL aprobadas en QA.
