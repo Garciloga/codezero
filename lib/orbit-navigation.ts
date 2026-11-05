@@ -1,4 +1,4 @@
-import {organizeSuiteNavigation,SUITE_CATALOG,SUITE_GROUP_ICONS} from './suite-navigation';
+import {organizeSuiteNavigation,SUITE_CATALOG,SUITE_GROUP_ICONS} from './suite-navigation.ts';
 /** Presentation only. Input links must already be filtered by server-supplied permissions. */
 export type NavigationGroup = {title:string;items:string[][]};
 export const ORBIT_MODULES = SUITE_CATALOG.map(s=>s.title);
