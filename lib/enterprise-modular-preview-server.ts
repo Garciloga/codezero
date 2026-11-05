@@ -1,5 +1,5 @@
 import 'server-only';
-import {workspaceSandboxEnabled} from './workspace-sandbox';
+import {enterpriseModularPreviewAllowed} from './enterprise-modular-preview-policy';
 
 /**
  * Preview catalog is commercial DRAFT, not an approved public offer.
@@ -9,6 +9,5 @@ import {workspaceSandboxEnabled} from './workspace-sandbox';
 export function enterpriseModularPreviewEnabled(
  env:Record<string,string|undefined>=process.env
 ):boolean{
- return workspaceSandboxEnabled(env) &&
-  env.GARCILOGA_ENTERPRISE_MODULAR_PREVIEW==='1';
+ return enterpriseModularPreviewAllowed(env);
 }
