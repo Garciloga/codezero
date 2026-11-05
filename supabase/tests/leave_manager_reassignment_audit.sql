@@ -3,7 +3,7 @@
 begin;
 do $qa$
 declare tenant uuid; hr uuid; manager_a uuid; manager_b uuid; employee_user uuid;
- employee_id uuid; policy_id uuid; request_id uuid; idempotency uuid:=gen_random_uuid();
+ employee_id uuid; policy_id uuid; v_request uuid; idempotency uuid:=gen_random_uuid();
  stage_id uuid; first_event jsonb; repeat_event jsonb;
  inbox jsonb; stale jsonb; approved jsonb;
 begin
@@ -25,11 +25,11 @@ begin
  insert into public.time_off_policies(tenant_id,name,category,jurisdiction_code)
  values(tenant,'QA unpaid absence','UNPAID_LEAVE','EU_STD') returning id into policy_id;
  perform public.leave_assign_policy(tenant,employee_id,policy_id,hr,'2026-01-01',null);
- request_id:=public.leave_submit_request(tenant,employee_id,policy_id,employee_user,
+ v_request:=public.leave_submit_request(tenant,employee_id,policy_id,employee_user,
   '2026-12-12','2026-12-12','FULL_DAY','FULL_DAY',null,1,1,'[]'::jsonb,
   'QA leave request across a reporting change',null,null,null,'[]'::jsonb,gen_random_uuid());
  select id into stage_id from public.leave_approval_steps where tenant_id=tenant
-  and request_id=request_id and status='PENDING' and approver_role='DIRECT_MANAGER';
+  and request_id=v_request and status='PENDING' and approver_role='DIRECT_MANAGER';
  if stage_id is null then raise exception 'QA_MANAGER_STAGE_MISSING';end if;
  if (select approver_actor_id from public.leave_approval_steps where id=stage_id)<>manager_a
  then raise exception 'QA_WRONG_ORIGINAL_MANAGER';end if;
@@ -46,23 +46,23 @@ begin
  if jsonb_array_length(stale)<>1 or stale->0->>'currentManagerId'<>manager_b::text
  then raise exception 'QA_HR_DID_NOT_DETECT_STALE_APPROVER:%',stale;end if;
  begin
-  perform public.leave_advance_approval(tenant,request_id,manager_a,'APPROVE',null,gen_random_uuid());
+  perform public.leave_advance_approval(tenant,v_request,manager_a,'APPROVE',null,gen_random_uuid());
   raise exception 'QA_OLD_MANAGER_APPROVED_AFTER_ORG_CHANGE';
  exception when insufficient_privilege then null;end;
  begin
-  perform public.leave_advance_approval(tenant,request_id,manager_b,'APPROVE',null,gen_random_uuid());
+  perform public.leave_advance_approval(tenant,v_request,manager_b,'APPROVE',null,gen_random_uuid());
   raise exception 'QA_NEW_MANAGER_APPROVED_BEFORE_HR_TRANSFER';
  exception when insufficient_privilege then null;end;
  begin
-  perform public.leave_reassign_pending_manager(tenant,request_id,manager_b,
+  perform public.leave_reassign_pending_manager(tenant,v_request,manager_b,
    'Attempt to self-assign without HR',gen_random_uuid());
   raise exception 'QA_MANAGER_SELF_ASSIGNED';
  exception when insufficient_privilege then null;end;
- first_event:=public.leave_reassign_pending_manager(tenant,request_id,hr,
+ first_event:=public.leave_reassign_pending_manager(tenant,v_request,hr,
  'Employee now reports to a different manager',idempotency);
  if first_event->>'fromActorId'<>manager_a::text or first_event->>'toActorId'<>manager_b::text
  then raise exception 'QA_TRANSFER_WRONG_ACTOR:%',first_event;end if;
- repeat_event:=public.leave_reassign_pending_manager(tenant,request_id,hr,
+ repeat_event:=public.leave_reassign_pending_manager(tenant,v_request,hr,
  'Employee now reports to a different manager',idempotency);
  if repeat_event->>'replayed'<>'true' or
     first_event->>'reassignmentId'<>repeat_event->>'reassignmentId'
@@ -79,18 +79,18 @@ begin
  inbox:=public.leave_list_actionable_approval_steps(tenant,manager_a,100);
  if jsonb_array_length(inbox)<>0 then raise exception 'QA_OLD_MANAGER_STILL_VISIBLE';end if;
  begin
-  perform public.leave_advance_approval(tenant,request_id,manager_a,'APPROVE',null,gen_random_uuid());
+  perform public.leave_advance_approval(tenant,v_request,manager_a,'APPROVE',null,gen_random_uuid());
   raise exception 'QA_PREVIOUS_MANAGER_APPROVED_REASSIGNED_REQUEST';
  exception when insufficient_privilege then null;end;
  begin
   update public.leave_manager_reassignment_events set to_actor_id=manager_a where tenant_id=tenant;
   raise exception 'QA_REASSIGNMENT_HISTORY_MUTABLE';
  exception when sqlstate '55000' then null;end;
- approved:=public.leave_advance_approval(tenant,request_id,manager_b,'APPROVE',null,gen_random_uuid());
+ approved:=public.leave_advance_approval(tenant,v_request,manager_b,'APPROVE',null,gen_random_uuid());
  if approved->>'status'<>'APPROVED' or
-  (select status from public.leave_requests where id=request_id)<>'APPROVED'
+  (select status from public.leave_requests where id=v_request)<>'APPROVED'
  then raise exception 'QA_NEW_MANAGER_CANNOT_APPROVE:%',approved;end if;
- if (select count(*) from public.leave_approval_actions where request_id=request_id)<>1
+ if (select count(*) from public.leave_approval_actions where request_id=v_request)<>1
  then raise exception 'QA_APPROVAL_ACTION_AUDIT_MISSING';end if;
  if (select count(*) from public.leave_payroll_packets where tenant_id=tenant)<>0
  then raise exception 'QA_LEAVE_MANAGER_TRANSFER_TOUCHED_PAYROLL';end if;
