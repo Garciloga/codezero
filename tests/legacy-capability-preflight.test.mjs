@@ -55,7 +55,7 @@ test('flags and personal identity must be confirmed, never guessed',()=>{
  assert.equal(decision('prisma.decisions.explore',{...base,flags:{...flags,prismaExperience:false}}).state,'feature_disabled');
  assert.equal(decision('prisma.conversations.practice',{...base,flags:{...flags,prismaConversation:false}}).state,'feature_disabled');
  assert.equal(decision('people.onboarding.manage',{...base,flags:{...flags,toolLabs:false}}).state,'feature_disabled');
- assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:false}}).state,'feature_disabled');
+ assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:false}}).state,'entitlement_required');
  assert.equal(decision('people.messages.open',{...base,flags:{...flags,enterpriseMessaging:null}}).state,'verification_unavailable');
  assert.equal(decision('academy.corporate.open',{...base,authenticatedActive:false}).state,'verification_unavailable');
  assert.equal(decision('academy.corporate.open',{...base,organizationMember:false}).state,'verification_unavailable');
