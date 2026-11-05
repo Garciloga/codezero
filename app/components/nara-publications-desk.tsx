@@ -1,5 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import NaraPublicationEditor from "./nara-publication-editor";
+import type { Target } from "../../lib/nara/publication-authoring";
 
 type Job = {
   id: string; workspace_id: string; channel: string; account_id: string; provider: string;
@@ -7,7 +9,7 @@ type Job = {
   attempts: number; created_at: string; preview_text: string | null;
   content_hash: string; locale: string | null; media_count: number;
 };
-type QueueResponse = { jobs?: Job[]; error?: string; publishingEnabled?: boolean };
+type QueueResponse = { jobs?: Job[]; targets?: Target[]; error?: string; publishingEnabled?: boolean };
 const labels: Record<string,string> = {
   draft:"Borrador",pending_approval:"Pendiente de aprobación",approved:"Aprobada",
   scheduled:"Programada",dispatching:"En proceso",reconcile:"Conciliación",
@@ -24,6 +26,8 @@ function availableActions(job: Job): Array<{action:string;label:string}> {
 }
 export default function NaraPublicationsDesk() {
   const [jobs,setJobs]=useState<Job[]>([]);
+  const [targets,setTargets]=useState<Target[]>([]);
+  const [editing,setEditing]=useState<Job|null>(null);
   const [loading,setLoading]=useState(true);
   const [working,setWorking]=useState<string|null>(null);
   const [error,setError]=useState("");
@@ -34,6 +38,7 @@ export default function NaraPublicationsDesk() {
       if(!response.ok)throw Error(response.status===404?"Cola desactivada": "No fue posible consultar la cola");
       const body:QueueResponse=await response.json();
       setJobs(body.jobs??[]);
+      setTargets(body.targets??[]);
       setError("");
     }catch(err){setError(err instanceof Error?err.message:"Error de consulta");}
     finally{setLoading(false);}
@@ -72,6 +77,8 @@ export default function NaraPublicationsDesk() {
     {error&&<div className="card" role="alert">{error}</div>}
     {notice&&<div className="card" role="status">{notice}</div>}
     {!loading&&!error&&jobs.length===0&&<div className="card">No hay publicaciones en la cola interna. Las publicaciones ya programadas en Buffer y Metricool permanecen allí y no se importan automáticamente.</div>}
+    {!loading&&!error&&<NaraPublicationEditor key={editing ? editing.id+":"+editing.revision : "create"}
+      targets={targets} initial={editing} onSaved={load} onCancel={()=>setEditing(null)}/>}
     <div className="grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,320px),1fr))",gap:16}}>
       {jobs.map(job=><article key={job.id} className="card" style={{minWidth:0,overflowWrap:"anywhere"}}>
         <div className="pill">{labels[job.status]??job.status}</div>
@@ -84,6 +91,9 @@ export default function NaraPublicationsDesk() {
         </div>
         <p className="muted" style={{fontSize:12}}>SHA-256: {job.content_hash}</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:8,marginTop:12}}>
+          {["draft","pending_approval","approved","scheduled"].includes(job.status) &&
+            <button type="button" className="btn secondary" disabled={!!working}
+              onClick={()=>setEditing(job)}>Editar borrador</button>}
           {availableActions(job).map(({action,label})=>
             <button type="button" key={action} className={action==="reject"?"btn secondary":"btn"}
               disabled={!!working || (action==="approve"&&(!job.preview_text || job.media_count > 0))}
