@@ -54,6 +54,8 @@ export async function previewEnterpriseTestSeatChange(args:{
    throw Error('TEST_SEAT_PREVIEW_INTENT_AMBIGUOUS');
   requestKey=matches[0].request_key;
  }
+ if(typeof requestKey!=='string'||!isUuid(requestKey))
+  throw Error('TEST_SEAT_PREVIEW_INTENT_MISMATCH');
  const intent=await readEnterpriseTestIntent(requestKey);
  if(!intent||intent.organizationId!==args.organizationId||
     intent.quoteId!==args.quoteId||!intent.checkoutSessionId)
