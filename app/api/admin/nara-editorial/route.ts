@@ -3,18 +3,17 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { createAdminSupabase, requireOwner } from "../../../../lib/admin";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { configuredTargets } from "../../../../lib/nara/publication-authoring";
-import { planOrganicEditorial, inferEditorialTopic } from "../../../../lib/nara/editorial-intelligence";
+import { planOrganicEditorial } from "../../../../lib/nara/editorial-intelligence";
+import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence";
+import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
-import type { EditorialHistory, EditorialSignal } from "../../../../lib/nara/editorial-intelligence";
-import type { Target } from "../../../../lib/nara/publication-authoring";
+import type {EditorialSignal} from "../../../../lib/nara/editorial-intelligence";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const response = (body: unknown, status = 200) =>
   NextResponse.json(body, {status,headers:{"Cache-Control":"private, no-store"}});
-const channels = new Set(["linkedin","facebook","instagram","tiktok"]);
-const signalTopics = new Set(["decisions","teams","growth","talent"]);
 
 /** Owner-only overview; never writes a draft and never contacts a social network. */
 export async function GET() {
@@ -30,52 +29,21 @@ export async function GET() {
 
   const trustedTargets = configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS);
   const db = createAdminSupabase();
-  const [jobs,metrics,execution] = await Promise.all([
+  const currentWeek=mexicoWeekStart(new Date());
+  const [jobs,metrics,execution,weekly] = await Promise.all([
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:50}),
     db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100}),
-    db.rpc("nara_queue_owner_execution_state",{p_actor:user.id})
+    db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
+    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:currentWeek})
   ]);
-  if (jobs.error || metrics.error || execution.error)
+  if (jobs.error || metrics.error || execution.error || weekly.error)
     return response({error:"EDITORIAL_DATA_UNAVAILABLE"},503);
   const executorRows = Array.isArray(execution.data) ? execution.data : [];
   const executor = executorRows[0]?.active_executor;
   if (executor !== "chatgpt" && executor !== "backend")
     return response({error:"EXECUTOR_UNVERIFIED"},503);
 
-  const history: EditorialHistory[] = [];
-  for(const raw of Array.isArray(jobs.data) ? jobs.data : []) {
-    const job = raw as Record<string,unknown>;
-    const topic = typeof job.preview_text==="string"
-      ? inferEditorialTopic(job.preview_text) : null;
-    if(!topic || !channels.has(String(job.channel)) ||
-       typeof job.due_at!=="string" ||
-       !Number.isFinite(Date.parse(job.due_at))) continue;
-    history.push({
-      topic,channel:job.channel as Target["channel"],date:job.due_at
-    });
-  }
-  history.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
-
-  const signals: EditorialSignal[] = [];
-  for(const raw of Array.isArray(metrics.data) ? metrics.data : []) {
-    const item = raw as Record<string,unknown>;
-    const impressions = Number(item.impressions);
-    const interactions = Number(item.interactions);
-    const channel = String(item.channel);
-    const topic = String(item.topic);
-    const provider = String(item.provider);
-    if(!channels.has(channel) || !signalTopics.has(topic) ||
-       !["buffer","metricool"].includes(provider) ||
-       typeof item.observed_at!=="string" ||
-       !Number.isSafeInteger(impressions) || !Number.isSafeInteger(interactions))
-      continue;
-    signals.push({
-      source:provider as EditorialSignal["source"],
-      channel:channel as EditorialSignal["channel"],
-      topic:topic as EditorialSignal["topic"],
-      impressions,interactions,observedAt:item.observed_at
-    });
-  }
+  const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
     "disabled" | "not_configured" | "available" | "partial" | "unavailable" = "disabled";
   let liveBufferSignals: EditorialSignal[] = [];
@@ -132,6 +100,8 @@ export async function GET() {
   }));
   return response({...plan,ideas:ideasWithAssets,
     configuredTargets:trustedTargets.length,
+    currentWeek,
+    savedWeeklyIdeas:Array.isArray(weekly.data)?weekly.data:[],
     activePublisher:executor,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
