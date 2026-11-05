@@ -60,7 +60,8 @@ export async function createEnterpriseStripeTestCheckout(args:{
  };
  const session=await stripe.checkout.sessions.create({
   mode:'subscription',
-  payment_method_types:['card'],
+  // Stripe's current Checkout SDK selects eligible test payment methods.
+  // No real charges are possible with the dedicated sk_test_ key.
   customer_email:args.email,
   line_items:[{price:plan.priceId,quantity:plan.quantity}],
   success_url:redirectBase+'?test_checkout=return',
