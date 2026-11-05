@@ -6,7 +6,7 @@ import Stripe from 'stripe';
 // customer records or Stripe API writes occur in this test.
 const stripe=new Stripe('sk_test_synthetic_signatures_only');
 const secret='whsec_synthetic_signatures_only';
-const signedBody=(payload:string)=>stripe.webhooks.generateTestHeaderString({
+const signedBody=(payload)=>stripe.webhooks.generateTestHeaderString({
  payload,secret
 });
 const fixture=JSON.stringify({
