@@ -125,6 +125,9 @@ jobs:
   # Owner decision 2026-10-21: end-to-end browser checks are advisory, not a merge gate.
   # They keep running for signal; failures are triaged after customer tickets (QA_E2E_POLICY.md).
   browsers:
+    # Advisory E2E: setup/browser/fixture failures must not make the required
+    # unit/build CI job fail. The independent build job remains mandatory.
+    continue-on-error: true
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
