@@ -17,10 +17,10 @@ const base={authenticatedActive:true,organizationMember:true,organizationRole:'o
  verifiedModules:{performance_reviews:true},flags};
 const decision=(id,ctx=base)=>evaluateLegacyPrerequisites(featureById(id),ctx);
 
-test('thirty-nine existing route guards registered across Academy, Prisma, Skills and People',()=>{
+test('thirty-nine existing route guards registered across six customer suites',()=>{
  const ids=Object.keys(LEGACY_CAPABILITY_RULES);
  assert.equal(ids.length,39);
- assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','intelligence','people','prisma','skills']);
+ assert.deepEqual([...new Set(ids.map(id=>id.split('.')[0]))].sort(),['academy','growth','intelligence','people','prisma','skills']);
  for(const id of ids){
   const feature=featureById(id);
   const rule=LEGACY_CAPABILITY_RULES[id];
