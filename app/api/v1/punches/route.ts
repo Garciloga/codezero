@@ -1,6 +1,7 @@
 import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type IncomingPunch } from "../../../../lib/time-tracking/capture";
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
+import { isClockInBlocked } from "../../../../lib/leave/server";
 import type { SessionState } from "../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -38,6 +39,16 @@ export async function POST(req: Request) {
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
 
+  // Enforce approved statutory/medical leave BEFORE any new working session is created.
+  // The database additionally gates tt_work_sessions for concurrent approval races.
+  try {
+    for (const p of punches) if (p.type === "CLOCK_IN" && await isClockInBlocked(a, employeeId, isOffline ? p.recordedAtUtc : now, ctx.timezone)) {
+      return json({ error: "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE", clientPunchId: p.clientPunchId }, 409);
+    }
+  } catch {
+    return json({ error: "LEAVE_CLOCK_IN_GUARD_UNAVAILABLE" }, 503);
+  }
+
   // Estado actual: sesión abierta (si existe) y última salida.
   const { data: open } = await admin.from("tt_work_sessions").select("id,scheduled_shift_id,period_id,state,current_segment_start_utc,current_break_code").eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
   const { data: lastClosed } = await admin.from("tt_work_sessions").select("clock_out_utc").eq("employee_id", employeeId).not("clock_out_utc", "is", null).order("clock_out_utc", { ascending: false }).limit(1);
@@ -62,8 +73,13 @@ export async function POST(req: Request) {
       const localDate = localParts(Date.parse(p.recordedAtUtc), ctx.timezone).date;
       const period = await periodFor(admin, a.org, ctx.employee.branch_id, localDate);
       const s = await findShift(admin, employeeId, p.recordedAtUtc, ctx.policy.punchWindow.earlyClockInLimitMins);
-      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate }).select("id").single();
-      if (error || !created) return json({ error: error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED", results: verdicts }, 409);
+      const { data: created, error } = await admin.from("tt_work_sessions").insert({ organization_id: a.org, employee_id: employeeId, scheduled_shift_id: s?.id ?? null, period_id: period?.id ?? null, state: "WORKING", work_date_local: localDate, clock_in_utc: p.recordedAtUtc }).select("id").single();
+      if (error || !created) return json({ error:
+        error?.message?.includes("CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE") ||
+        error?.message?.includes("CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE")
+          ? "CLOCK_IN_BLOCKED_BY_APPROVED_LEAVE"
+          : error?.code === "23505" ? "CONCURRENT_OPEN_SESSION" : "SESSION_CREATE_FAILED",
+        results: verdicts }, 409);
       sessionId = created.id;
     }
     const sigHash = sha256(canonicalPunchPayload(p));
