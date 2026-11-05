@@ -237,3 +237,27 @@ test("exportación de nómina: agrega por empleado/cubeta, separa retroactivos y
   assert.equal(payload.employees[0].lines.find(l => l.bucket === "REGULAR").minutes, 960); assert.equal(payload.employees[0].totalAmountCents, 102000);
   assert.match(csv, /"'=CMD\(\)"/);
 });
+
+
+test("Time Off partial AM/PM removes false tardiness and early departure without granting extra worked minutes",()=>{
+  const p=clone(MX_LFT_POLICY);
+  p.breakMeal.types=[];
+  p.rounding.clockIn.interval="NONE";
+  p.rounding.clockOut.interval="NONE";
+  const iso=(time)=>new Date("2026-11-04T"+time+"-06:00").toISOString();
+  const shift={id:"partial-shift",startUtc:iso("09:00:00"),endUtc:iso("17:00:00"),expectedBreakMinutes:0};
+  const am={startUtc:iso("09:00:00"),endUtc:iso("13:00:00")};
+  const pm={startUtc:iso("13:00:00"),endUtc:iso("17:00:00")};
+  const afterMorning=[punch("CLOCK_IN","2026-11-04T13:00:00"),punch("CLOCK_OUT","2026-11-04T17:00:00")];
+  const without=calculateDailyTimecard(base(p,afterMorning,{shift}));
+  assert.ok(has(without,"LATE_ARRIVAL"),"without leave a 13:00 entry is late");
+  const excusedAM=calculateDailyTimecard(base(p,afterMorning,{shift,approvedLeaveIntervals:[am]}));
+  assert.ok(!has(excusedAM,"LATE_ARRIVAL"),"approved morning PTO is not an unjustified late arrival");
+  assert.equal(excusedAM.workedMinutes,240,"leave time is NOT booked as worked time");
+  const beforeAfternoon=[punch("CLOCK_IN","2026-11-04T09:00:00"),punch("CLOCK_OUT","2026-11-04T13:00:00")];
+  const withoutPM=calculateDailyTimecard(base(p,beforeAfternoon,{shift}));
+  assert.ok(has(withoutPM,"EARLY_DEPARTURE"),"without leave leaving at 13:00 is early");
+  const excusedPM=calculateDailyTimecard(base(p,beforeAfternoon,{shift,approvedLeaveIntervals:[pm]}));
+  assert.ok(!has(excusedPM,"EARLY_DEPARTURE"),"approved afternoon PTO is not an early departure");
+  assert.equal(excusedPM.workedMinutes,240);
+});
