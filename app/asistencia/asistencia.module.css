@@ -36,3 +36,33 @@
 .table{width:100%;border-collapse:collapse;font-size:.88rem}
 .table th,.table td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .tableWrap{overflow-x:auto}
+
+
+/* Compact dashboard time tracking card, shared with authenticated /asistencia. */
+.homeClock{
+ --ink:var(--user-text,var(--vivo-text,#13201b));
+ --surface:var(--user-surface,var(--vivo-surface,#fff));
+ --muted:var(--user-muted,var(--vivo-muted,#5b6b64));
+ --accent:var(--user-accent,var(--vivo-primary,#1f6f54));
+ --line:color-mix(in srgb,var(--ink) 17%,transparent);
+ display:grid;gap:14px;min-width:0;padding:clamp(16px,2.2vw,24px);
+ color:var(--ink);background:var(--surface);
+ border:1px solid color-mix(in srgb,var(--accent) 34%,var(--line));
+ border-radius:24px;
+ box-shadow:0 8px 30px color-mix(in srgb,var(--ink) 6%,transparent);
+}
+.homeClock *{box-sizing:border-box}
+.homeClockHead{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.homeClockHead h2{font-size:clamp(1.2rem,2.2vw,1.5rem);margin:4px 0 8px;line-height:1.2}
+.homeClockHead p{margin:0}
+.homeClockEyebrow{font-size:.72rem;font-weight:800;letter-spacing:.095em;color:var(--accent)}
+.homeClockMain{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px}
+.homeClockTimer{margin:4px 0;font-size:clamp(1.9rem,4.5vw,3.1rem);line-height:1.1;font-variant-numeric:tabular-nums;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+.homeClockActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;max-width:100%}
+.homeClockActions :is(button,a){min-width:120px;flex:1 1 auto}
+.homeClockAttest{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;min-width:0}
+.homeClockAttest legend{font-weight:800;padding:0 4px}
+.homeClockAttest label{display:flex;align-items:center;gap:8px}
+.homeClockFooter{display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px;padding-top:8px;border-top:1px solid var(--line)}
+.homeClockFooter a{font-size:.83rem;color:var(--accent);font-weight:750;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:580px){.homeClockMain{display:grid}.homeClockActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.homeClockActions :is(button,a){min-width:0;line-height:1.25;padding-inline:12px}}
