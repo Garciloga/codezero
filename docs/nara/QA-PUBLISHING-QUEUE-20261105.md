@@ -156,3 +156,12 @@ PR #591 is still a draft. Current branch has advanced beyond the previous verifi
 - Nuevas pruebas `tests/nara-organic-media.test.mjs`, `tests/nara-autonomous-weekly-plan.test.mjs` agregadas a prebuild.
 - El primer prebuild integral `dpl_fPP5Rsa1PeHVeUXenSQRQZTuEfgS` falló por `ERR_MODULE_NOT_FOUND` (import de `editorial-intelligence.ts` sin extensión en el parser compartido), **corregido en `4c5602afcd1d4016600c922319d4b35cd19aae32`**. Segunda preview `dpl_FBt2JSotehwniULVD339R3rX49o7` enviada, estado final aún por confirmar.
 - La rama permanece **draft**, sin despliegue de producción. Los límites de publicación y el único ejecutor actual ChatGPT continúan intactos.
+
+## Fase 16 · Puente de observaciones externas (5 nov 2026)
+- Migración Nara **#21** `20261105150000_nara_connector_observation_bridge.sql` aplicada exclusivamente en `garciloga-qa`, con preflight SQL correcto y sin modificaciones en producción.
+- Tabla `nara.connector_observations`: RLS, sólo servicio, registros inmutables y únicos por proveedor/cuenta/post/fecha. El origen `chatgpt_connector_attested` significa que una ejecución autorizada lo registró, **no** que Metricool/Buffer lo firmaran ni que el backend pueda publicar.
+- `BEGIN/ROLLBACK`: se registró un Metricool `PENDING` de prueba, lectura 1, intento repetido 0, modificación rechazada; 0 recibos, 0 intentos de envío y 0 certificados de traspaso. Sin registros persistentes.
+- Permisos: `anon` no puede ejecutar la ingesta; usuario `authenticated` no puede ejecutar `nara_editorial_prepare_week`; `service_role` conserva acceso a la ingesta. `active_executor='chatgpt'`, `backend_ready=false`.
+- API owner-only `/api/admin/nara-connector-observations` no tiene POST y siempre responde `providerVerified:false`, `publishedReceipts:false`, `automaticHandoverAuthorized:false`. Test `tests/nara-connector-observation-bridge.test.mjs` en `prebuild`.
+- Sin ingesta real activada desde la tarea de ChatGPT. La integración requiere comprobar el acceso del conector Supabase en la automatización antes de afirmar sincronización autónoma.
+- La compilación nueva del HEAD `e1ed358bf2e36b34815ef5b382642a910b182788` se lanzó a la vista previa `dpl_13aNyBjXfo9ou9kiJbT8PSfYxs9y`; verificar estado final antes de usar READY.
