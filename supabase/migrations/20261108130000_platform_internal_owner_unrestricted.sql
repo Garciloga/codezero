@@ -124,6 +124,22 @@ begin
 end$function$;
 
 
+-- Do not let contract-editing RPCs accidentally downgrade or bill Garciloga.
+CREATE OR REPLACE FUNCTION public.set_company_contract(p_actor uuid, p_org uuid, p_reference text, p_seats integer, p_plan text, p_until timestamp with time zone, p_active boolean)
+ RETURNS void
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+begin
+ if codezero_private.platform_internal_org(p_org) then raise exception 'INTERNAL_ORG_NO_CHARGE';end if;
+ if not exists(select 1 from public.profiles where id=p_actor and status='active' and role in ('owner','admin')) then raise exception 'FORBIDDEN';end if;
+ perform 1 from public.organizations where id=p_org for update;if not found then raise exception 'UNKNOWN_COMPANY';end if;
+ if p_seats<public.company_seat_usage(p_org) or p_until<=now() then raise exception 'INVALID_CAPACITY';end if;
+ insert into public.organization_contracts(organization_id,reference,seat_limit,plan_name,valid_until,active,recorded_by) values(p_org,trim(p_reference),p_seats,p_plan,p_until,p_active,p_actor)
+ on conflict(organization_id) do update set reference=excluded.reference,seat_limit=excluded.seat_limit,plan_name=excluded.plan_name,valid_until=excluded.valid_until,active=excluded.active,recorded_by=p_actor,updated_at=now();
+ insert into public.organization_audit_log(organization_id,actor_id,action,metadata) values(p_org,p_actor,'contract_updated',jsonb_build_object('reference',p_reference,'seats',p_seats,'active',p_active));
+end $function$;
+
 -- Periodic commercial recomputation must not erase complimentary internal rights.
 CREATE OR REPLACE FUNCTION public.commercial_recompute_entitlements(p_org uuid, p_actor text)
  RETURNS integer
