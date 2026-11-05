@@ -124,7 +124,7 @@ export function transitionQuote(args:{
    requireActor(actor,current.organizationId,'platform_owner');
    if(current.state!=='submitted')throw Error('QUOTE_NOT_SUBMITTED');
    const reason=typeof action.reason==='string'?action.reason.trim():'';
-   if(reason.length<10||reason.length>500||/[\\u0000-\\u001f]/.test(reason))
+   if(reason.length<10||reason.length>500||/[\u0000-\u001f]/.test(reason))
      throw Error('REJECTION_REASON_REQUIRED');
    next.state='rejected';next.decisionReason=reason;return next;
   case 'expire':
