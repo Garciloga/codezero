@@ -1,3 +1,4 @@
+import {organizeSuiteNavigation} from './suite-navigation.ts';
 /** Presentation-only workspace navigation. Source authorization remains in each server loader.
  * Do not infer permissions from a selected workspace or from a URL.
  */
@@ -94,7 +95,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
  ];
  if(workspace==='platform'){
   if(!platform)return [];
-  return nonempty([
+  return organizeSuiteNavigation(nonempty([
    group('PLATAFORMA',[
     item('Panel Garciloga','/inicio?vista=admin','dashboard'),
     item('Operación interna','/admin','settings'),
@@ -110,11 +111,11 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    ]),
    talentGroup,
    group('CUENTA',help)
-  ]);
+  ]));
  }
  if(workspace==='company'){
   if(!company)return [];
-  return nonempty([
+  return organizeSuiteNavigation(nonempty([
    group('EMPRESA',[
     item('Panel ejecutivo','/inicio?vista=empresa','dashboard'),
     item('Espacio de organización',base,'team'),
@@ -145,6 +146,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Comunicación',base+'/messages','messages'),
     item('Ajustes de empresa','/ajustes?empresa='+encodeURIComponent(org??''),'settings'),
     item('Módulos',base+'/modules','modules'),
+    item('Catálogo de capacidades',base+'/capabilities','modules'),
+    item('Mi plan y módulos',base+'/mi-plan','billing'),
     item('Historial de cambios',base+'/history','history'),
     item('Datos y continuidad',base+'/continuity','database')
    ]),
@@ -154,11 +157,11 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    ]),
    talentGroup,
    group('AYUDA',help)
-  ]);
+  ]));
  }
  if(workspace==='team'){
   if(!org||!availableWorkspaces(c).some(w=>w.id==='team'))return [];
-  return nonempty([
+  return organizeSuiteNavigation(nonempty([
    group('MI EQUIPO',[
     item('Panel del equipo',base,'team'),
     item('Personas autorizadas',base+'/people','person'),
@@ -190,9 +193,9 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
    ]),
    talentGroup,
    group('AYUDA',help)
-  ]);
+  ]));
  }
- return nonempty([
+ return organizeSuiteNavigation(nonempty([
   group('INICIO',[item('Mi inicio','/inicio?vista=alumno','home'),
    item('Organización gratuita','/organizations/free','company'),
    ...(org?[item('Mis tareas',base+'/tasks','task')]:[])
@@ -245,5 +248,5 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
   ]),
   talentGroup,
   group('AYUDA',help)
- ]);
+ ]));
 }

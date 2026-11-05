@@ -21,9 +21,11 @@ test("authenticated workspace uses a single primary navigation and preserves rou
 });
 
 test("compact desktop rail has unique modules instead of duplicate subroute icons", () => {
- for (const key of ["INICIO", "ACADEMIA", "PERSONAS", "EQUIPOS", "PRISMA", "ANALÍTICA", "OPERACIÓN", "ADMINISTRACIÓN"]) {
-  assert.ok(registry.includes(key), key);
+ const suites = read("lib/suite-navigation.ts");
+ for (const key of ["INICIO", "ACADEMY", "PRISMA", "SKILLS INTELLIGENCE", "GROWTH & CAREER", "PEOPLE & TEAMS", "WORKFORCE", "BUSINESS INTELLIGENCE", "TALENT", "OPERACIÓN GARCILOGA"]) {
+  assert.ok(suites.includes(key), key);
  }
+ assert.match(registry, /organizeSuiteNavigation/);
  for (const icon of ["academy", "person", "team", "prisma", "analytics", "operation", "administration", "home"]) {
   assert.ok(icons.includes(icon + ":"), icon);
  }
