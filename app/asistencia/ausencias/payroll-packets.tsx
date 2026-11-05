@@ -1,6 +1,7 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
+import {LeavePayrollConcepts} from "./payroll-concepts";
 
 type Period={id:string;starts_on:string;ends_on:string;status:string;branch_id:string|null};
 type Draft={id:string;shiftId:string;evidenceHash:string;approvedLeaveMinutes:number;
@@ -12,7 +13,7 @@ type PacketDetail={id:string;period_id:string;manifest_sha256:string;packet_sequ
 type Packet={id:string;periodId:string;packetSequence:number;manifestSha256:string;
  preparedByActorId:string;itemCount:number;createdAt:string;
  documentReview:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGE_FOR_PAYROLL_REVIEW"|"RETURN_FOR_REWORK";
- handoffState:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGED_EVIDENCE"|"RETURNED"|"STALE";
+ handoffState:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGED_EVIDENCE"|"RETURNED"|"STALE"|"MAPPING_RETURNED"|"CLASSIFIED_AND_REVIEWED";
  payrollAuthorized:boolean;paid:boolean};
 async function call<T>(url:string,body?:object):Promise<T>{
  const res=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
@@ -117,7 +118,9 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
      <div>
       <strong>{p.handoffState==="ACKNOWLEDGED_EVIDENCE"?"Revisado documentalmente":
        p.handoffState==="RETURNED"?"Devuelto para corrección":
-       p.handoffState==="STALE"?"Comprobante obsoleto":"Pendiente de segunda revisión"}</strong>
+       p.handoffState==="STALE"?"Comprobante obsoleto":
+        p.handoffState==="MAPPING_RETURNED"?"Mapeo devuelto":
+        p.handoffState==="CLASSIFIED_AND_REVIEWED"?"Clasificación verificada":"Pendiente de segunda revisión"}</strong>
       <p>Paquete #{p.packetSequence} · {p.itemCount} comprobante(s) ·
        {new Date(p.createdAt).toLocaleString("es-MX")}</p>
       <p>SHA-256 {p.manifestSha256.slice(0,20)}…</p>
@@ -150,6 +153,10 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
        </div>
       </div>)}
      </div>}
+     {inspected?.id===p.id&&p.documentReview==="ACKNOWLEDGE_FOR_PAYROLL_REVIEW"&&
+      <LeavePayrollConcepts organizationId={organizationId} packetId={p.id}
+       actorId={actorId} preparedBy={p.preparedByActorId}
+       documentReview={p.documentReview} handoffState={p.handoffState}/>}
     </article>)
    }
   </div>
