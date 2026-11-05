@@ -19,7 +19,7 @@ const LABELS={
   fr:["Accueil","Cours","Mon parcours","Communauté"],
 } as const;
 
-export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,workspace='personal'}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;workspace?:WorkspaceId}) {
+export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=false,prismaActive=false,teamTabAllowed=false,companyTabAllowed=false,platformTabAllowed=false,mobileCenterEnabled=false,workspace='personal'}:{orgId:string|null;roleTrainingActive:boolean;coursesEnabled?:boolean;prismaActive?:boolean;teamTabAllowed?:boolean;companyTabAllowed?:boolean;platformTabAllowed?:boolean;mobileCenterEnabled?:boolean;workspace?:WorkspaceId}) {
   const pathname=usePathname();
   const {locale}=useLanguage();
   const labels=LABELS[locale as keyof typeof LABELS]??LABELS.es;
@@ -31,17 +31,18 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   const showTeams=Boolean(orgId&&teamTabAllowed);
   const base=orgId?'/teams/'+encodeURIComponent(orgId):'';
   const names={
-    es:{home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi área'},
-    en:{home:'Home',people:'People',training:'Training',progress:'Progress',company:'Company',team:'Team',analysis:'Insights',academy:'Academy',customers:'Clients',support:'Support',personal:'My space'},
-    pt:{home:'Início',people:'Pessoas',training:'Formação',progress:'Progresso',company:'Empresa',team:'Equipe',analysis:'Análise',academy:'Academia',customers:'Clientes',support:'Suporte',personal:'Meu espaço'},
-    fr:{home:'Accueil',people:'Personnes',training:'Formation',progress:'Progrès',company:'Entreprise',team:'Équipe',analysis:'Analyses',academy:'Académie',customers:'Clients',support:'Support',personal:'Mon espace'}
+    es:{day:'Mi día',home:'Inicio',people:'Personas',training:'Formación',progress:'Avance',company:'Empresa',team:'Equipo',analysis:'Análisis',academy:'Academia',customers:'Clientes',support:'Soporte',personal:'Mi área'},
+    en:{day:'My day',home:'Home',people:'People',training:'Training',progress:'Progress',company:'Company',team:'Team',analysis:'Insights',academy:'Academy',customers:'Clients',support:'Support',personal:'My space'},
+    pt:{day:'Meu dia',home:'Início',people:'Pessoas',training:'Formação',progress:'Progresso',company:'Empresa',team:'Equipe',analysis:'Análise',academy:'Academia',customers:'Clientes',support:'Suporte',personal:'Meu espaço'},
+    fr:{day:'Ma journée',home:'Accueil',people:'Personnes',training:'Formation',progress:'Progrès',company:'Entreprise',team:'Équipe',analysis:'Analyses',academy:'Académie',customers:'Clients',support:'Support',personal:'Mon espace'}
   };
   const t=names[locale as keyof typeof names]??names.es;
   const is=(href:string)=>pathname===href.split('?')[0]||pathname.startsWith(href.split('?')[0]+'/');
   const personal=[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
+    ...(mobileCenterEnabled?[{href:"/mobile",label:t.day,icon:"clock",selected:is("/mobile")}]:[]),
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},
-    {href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)},
+    ...(!mobileCenterEnabled?[{href:routeHref,label:labels[2],icon:"route",selected:is(routeHref)||["/competencies","/pasaporte","/growth","/role-training"].some(is)}]:[]),
     prismaActive?{href:"/detroid",label:"Prisma",icon:"prisma",selected:is("/detroid")}:{href:"/community",label:labels[3],icon:"people",selected:is("/community")},
   ];
   const links=[...(workspace==='platform'&&platformTabAllowed?[
