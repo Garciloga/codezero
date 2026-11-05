@@ -22,20 +22,18 @@ begin
  values(tenant,worker,'QA-HR-RECONCILIATION','QA Worker','UTC','2023-01-01')
  returning id into employee;
  insert into public.time_off_policies(tenant_id,name,category,jurisdiction_code)
- values(tenant,'QA Hourly PTO','PERSONAL_PTO','US_CA') returning id into policy;
+ values(tenant,'QA Unpaid Partial Leave','UNPAID_LEAVE','EU_STD') returning id into policy;
  update public.time_off_policies set policy_config=jsonb_set(
  jsonb_set(policy_config,'{unit_settings,allow_hourly_requests}','true'::jsonb),
  '{request_constraints,min_consecutive_days_per_request}','0.25'::jsonb)
  where id=policy;
  perform public.leave_assign_policy(tenant,employee,policy,hr,'2026-01-01',null);
- bucket:=public.leave_grant_bucket(tenant,employee,policy,hr,gen_random_uuid(),
-  'QA paid leave allotment',4,'2026-10-01',null,'ACCRUAL_GRANT');
  insert into public.tt_shifts_scheduled(organization_id,employee_id,start_utc,end_utc,expected_break_minutes)
  values(tenant,employee,'2026-10-20T09:00:00Z','2026-10-20T17:00:00Z',0)
  returning id into shift_id;
  leave_id:=public.leave_submit_partial_request(tenant,employee,policy,worker,
  '2026-10-20','HOURLY',2,0.25,'QA middle shift',null,null,null,
- jsonb_build_array(jsonb_build_object('bucketId',bucket,'units',0.25)),
+ '[]'::jsonb,
  gen_random_uuid(),shift_id,'2026-10-20T11:00:00Z','2026-10-20T13:00:00Z');
  perform public.leave_advance_approval(tenant,leave_id,hr,'APPROVE',null,gen_random_uuid());
  insert into public.tt_work_sessions(
