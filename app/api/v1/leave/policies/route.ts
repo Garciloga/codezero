@@ -9,6 +9,7 @@ export async function GET(req:Request) {
  if (error) return json({error:"LEAVE_POLICY_READ_FAILED"},503);
  // Self-service must show only policies actually assigned to the employee.
  // HR admins without an employee record can still read the policy catalog.
+ if (a.isAdmin && new URL(req.url).searchParams.get("catalog")==="all") return json({policies:data??[]});
  if (!a.employeeId) return json({policies:a.isAdmin?(data??[]):[]});
  const {data:grants,error:grantError}=await a.admin.from("employee_time_off_policy_assignments")
   .select("policy_id,effective_from,effective_to")
