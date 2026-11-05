@@ -4,6 +4,8 @@ import {evaluateCapability,type CapabilityDecision,type VerifiedModuleContext} f
 import {featureById} from './feature-catalog.ts';
 import {LEGACY_CAPABILITY_RULES} from './legacy-capability-preflight.ts';
 import {companyLegacyCapabilityDecision} from './legacy-capability-preflight-server.ts';
+import {TALENT_CAPABILITY_RULES} from './talent-capability-preflight.ts';
+import {companyTalentCapabilityDecision} from './talent-capability-preflight-server.ts';
 
 type CompanyContext=NonNullable<Awaited<ReturnType<typeof companyContext>>>;
 
@@ -49,6 +51,8 @@ export async function companyCapabilityDecision(
 ):Promise<CapabilityDecision|null>{
  const feature=featureById(featureId);
  if(!feature)return null;
+ if(TALENT_CAPABILITY_RULES[featureId as keyof typeof TALENT_CAPABILITY_RULES])
+  return companyTalentCapabilityDecision(ctx,organizationId,featureId);
  if(LEGACY_CAPABILITY_RULES[featureId])
   return companyLegacyCapabilityDecision(ctx,organizationId,featureId);
  const context=await companyOperationalCapabilityContext(ctx,organizationId);
