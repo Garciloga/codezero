@@ -89,14 +89,34 @@ export async function POST(request: Request) {
   if (typeof body.jobId !== "string" || !isUuid(body.jobId) ||
       !Number.isInteger(body.expectedRevision) || Number(body.expectedRevision) < 1 ||
       typeof body.expectedStatus !== "string" ||
-      !["draft", "pending_approval", "approved"].includes(body.expectedStatus))
+      !["draft", "pending_approval", "approved"].includes(body.expectedStatus) ||
+      typeof body.expectedContentHash !== "string" ||
+      !/^[a-f0-9]{64}$/.test(body.expectedContentHash) ||
+      typeof body.expectedDueAt !== "string" ||
+      !Number.isFinite(Date.parse(body.expectedDueAt)) ||
+      typeof body.expectedProvider !== "string" ||
+      typeof body.expectedChannel !== "string" ||
+      typeof body.expectedAccountId !== "string")
     return reply("INVALID_REQUEST", 400);
-  const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_transition", {
+
+  // Destination may have been disconnected after draft creation. Fail closed.
+  if (action !== "reject" && !targets().some(t =>
+    t.provider === body.expectedProvider &&
+    t.channel === body.expectedChannel &&
+    t.accountId === body.expectedAccountId
+  )) return reply("TARGET_NOT_CONFIGURED", 409);
+
+  const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_transition_guarded", {
     p_actor: actor,
     p_job: body.jobId,
     p_action: action,
     p_expected_revision: body.expectedRevision,
-    p_expected_status: body.expectedStatus
+    p_expected_status: body.expectedStatus,
+    p_expected_content_hash: body.expectedContentHash,
+    p_expected_due_at: body.expectedDueAt,
+    p_expected_provider: body.expectedProvider,
+    p_expected_channel: body.expectedChannel,
+    p_expected_account_id: body.expectedAccountId
   });
   if (error) return reply("QUEUE_TRANSITION_REJECTED", 409);
   return NextResponse.json({ status: data }, { headers: { "Cache-Control": "private, no-store" } });
