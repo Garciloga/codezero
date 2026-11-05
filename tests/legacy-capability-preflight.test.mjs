@@ -295,7 +295,7 @@ test('Phase 8 original route guards and distinct Talent billing remain authorita
  const onDemand=file('app/talent/on-demand/page.tsx');
  assert.match(onDemand,/TALENT_ON_DEMAND_ENABLED/);
  assert.match(onDemand,/TALENT_OD_STRIPE_LIVE_ENABLED/);
- const talentHome=file('app/talent/page.tsx');
+ const talentHome=file('app/talent/[[...path]]/page.tsx');
  assert.match(talentHome,/href="\/talent\/planes"/);
  assert.match(talentHome,/onDemand\?/);
  const pipeline=file('app/talent/operaciones/page.tsx');
