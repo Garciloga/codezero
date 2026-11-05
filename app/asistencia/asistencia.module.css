@@ -44,6 +44,11 @@
  --surface:var(--user-surface,var(--vivo-surface,#fff));
  --muted:var(--user-muted,var(--vivo-muted,#5b6b64));
  --accent:var(--user-accent,var(--vivo-primary,#1f6f54));
+ --on-accent:var(--user-accent-foreground,#fff);
+ --soft:color-mix(in srgb,var(--ink) 6%,var(--surface));
+ --good:var(--vivo-positive,#1f8a5b);
+ --warn:#b7791f;
+ --bad:var(--vivo-reinforce,#c2410c);
  --line:color-mix(in srgb,var(--ink) 17%,transparent);
  display:grid;gap:14px;min-width:0;padding:clamp(16px,2.2vw,24px);
  color:var(--ink);background:var(--surface);
