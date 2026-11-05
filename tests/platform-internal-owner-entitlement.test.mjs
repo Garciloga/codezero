@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const sql=read('supabase/migrations/20261108130000_platform_internal_owner_unrestricted.sql');
+const unlimitedInvites=read('supabase/migrations/20261108131000_platform_internal_invites_unlimited.sql');
 const owner=read('lib/platform-internal-server.ts');
 const profile=read('app/profile/page.tsx');
 const company=read('app/teams/[organizationId]/ampliar/page.tsx');
