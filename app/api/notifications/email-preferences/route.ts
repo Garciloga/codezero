@@ -30,6 +30,6 @@ export async function POST(req:Request){
    user_id:ctx.user.id,opted_in:opt==='1',enabled_types:opt==='1'?enabled:[],
    locale,updated_at:new Date().toISOString()
   },{onConflict:'user_id'});
-  return Response.redirect(new URL('/notifications/email-settings?correo='+(error?'error':'guardado'),req.url),303);
- }catch{return Response.redirect(new URL('/notifications/email-settings?correo=error',req.url),303);}
+  return Response.redirect(new URL('/ajustes?correo='+(error?'error':'guardado')+'#correos',req.url),303);
+ }catch{return Response.redirect(new URL('/ajustes?correo=error#correos',req.url),303);}
 }
