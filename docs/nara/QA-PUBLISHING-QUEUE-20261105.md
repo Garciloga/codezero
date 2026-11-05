@@ -13,15 +13,17 @@ The following migration SQL was applied in sequence:
 4. `20261105100000_nara_owner_queue_rpc.sql` (owner list/transitions).
 5. `20261105103000_nara_owner_draft_authoring.sql` (draft create/edit with revision invalidation).
 6. `20261105110000_nara_receipt_fk_index.sql` (receipt FK index, after performance advisor).
+7. `20261105113000_nara_owner_receipts.sql` (owner-only confirmed receipt listing).
 
-All six migration applications returned `success:true`.
+All seven migration applications returned `success:true`.
 
 ## Database read-back
 - 3 private tables, all 3 with RLS enabled.
-- 6 expected functions.
+- 7 expected functions.
 - `anon` and `authenticated` have no direct SELECT on `nara.publication_jobs`.
 - `authenticated` has neither `USAGE` on `nara` nor direct EXECUTE on owner write RPCs.
 - After the transaction test and `ROLLBACK`: `publication_jobs=0`, `publication_receipts=0`, `publication_audit_events=0`.
+- The owner-only confirmed receipts RPC returned **zero** receipts; `anon` and `authenticated` have no EXECUTE grant on the function.
 
 ## Database integration test (transaction rolled back)
 With the existing active QA owner, executed:
@@ -49,3 +51,6 @@ This validates database behavior, **not** end-to-end UI, API session handling or
 
 ## Provider-neutral dedupe
 Server allowlist entries now require `accountIdentity`, a verified canonical social identity reused across Buffer and Metricool for the same social account. The server hash excludes the provider ID, and the DB unique index uses the canonical identity. **Do not invent a value**; identify the same social account on both providers before mapping.
+
+## External-provider inventory
+A read-only check found one LinkedIn post in Buffer and six posts in Metricool (four Facebook, one Instagram, one TikTok). See `docs/nara/EXTERNAL-PUBLISHING-INVENTORY-20261105.md`. These seven posts were NOT imported or changed.
