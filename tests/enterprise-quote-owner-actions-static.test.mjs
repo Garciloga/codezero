@@ -56,6 +56,14 @@ test('owner UI requires explicit check and never exposes live purchase actions',
  assert.match(page,/detail\.quote\.state==='submitted'/);
  assert.match(page,/QuoteOwnerDecisionControls/);
  assert.match(client,/crypto\.randomUUID\(\)/);
+ assert.match(client,/useRef/);
+ assert.match(client,/attempt\.current\?\.fingerprint!==fingerprint/);
+ assert.match(client,/attempt\.current!\.requestKey/);
+ assert.match(api,/reviewOwnerDecisionReplay\(/);
+ assert.match(api,/replayed:true/);
+ assert.match(service,/reviewOwnerDecisionReplay/);
+ assert.match(service,/\.eq\('request_key',args\.requestKey\)/);
+ assert.match(service,/data\.actor_id!==ownerId/);
  assert.match(client,/credentials:'same-origin'/);
  assert.match(client,/router\.refresh\(\)/);
  assert.match(client,/Confirmo que revisé la cotización/);
