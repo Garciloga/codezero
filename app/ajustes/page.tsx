@@ -18,6 +18,7 @@ import NotificationEmailPreferences from '../components/notification-email-prefe
 import MobilePushSettings from '../mobile/mobile-push-settings';
 import MobileWidgetSettings from '../mobile/mobile-widget-settings';
 import './ajustes.css';
+import '../mobile/mobile.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Ajustes · Garciloga',robots:{index:false,follow:false}};
