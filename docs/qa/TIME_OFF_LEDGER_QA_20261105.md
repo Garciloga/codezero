@@ -155,3 +155,42 @@ Controles SQL adicionales: `anon` y `authenticated` no pueden ejecutar la aproba
 - El endpoint exige turnos programados y no presume posiciones de descanso desconocidas.
 - Faltan E2E autenticadas, build/typecheck y pruebas de integración frontend contra QA; GitHub Actions sigue sin ejecutar pasos útiles.
 - Próximo frente: conciliación automática idempotente por turno con verificación de reglas de pago, y reservas respaldadas por devengos futuros aún no adquiridos.
+
+## QA nueva etapa — Conciliación auditable y futuras vacaciones (2026-11-05)
+
+**Supabase QA:** 28 migraciones Leave aplicadas correctamente (`20261109090000`–`20261109092700`). Ninguna aplicada en producción.
+
+### Comprobantes de conciliación (migración 923)
+- Tabla `leave_shift_reconciliation_runs` append-only, por tenant, turno y huella de datos fuente; sólo administradores de empresa pueden generar comprobantes.
+- Se guarda presencia de sesiones, ventanas de permisos aprobados, tiempos sin cobertura y solapamientos. Son **evidencias de presencia**, NO minutos de trabajo a pagar.
+- Procedimiento `leave_capture_shift_reconciliation` idempotente: misma fuente devuelve mismo comprobante; nueva fuente crea nueva versión, sin modificar anteriores.
+- QA SQL PASS: turno 480 minutos documentado, replay idempotente, mutación rechazada por trigger, nueva sesión solapada dispara `REQUIRES_REVIEW` y segunda versión inmutable.
+- QA reproducible: `supabase/tests/leave_shift_evidence_capture.sql`. Historial y captura a través de `/api/v1/leave/reconciliation/capture`; el panel de RR. HH. consulta turnos asociados a permisos parciales.
+- **No se modifican tarjetas de nómina ni fichajes al generar un comprobante.** El cierre económico de sesiones partidas sigue pendiente de validación legal/contable.
+
+### Compromisos proyectados LFT (migraciones 924–925)
+- Tabla `leave_future_reservations` con intención no devengada y eventos inmutables. **No equivale a un saldo contable ni a una ausencia aprobada.**
+- Por ahora sólo permite vacaciones estatutarias `MX_LFT`, modalidad `ANNUAL_ANNIVERSARY`, unidad `DAYS` y el **siguiente** aniversario.
+- QA SQL PASS: mismo idempotency key no duplica, fechas superpuestas rechazadas, suma de futuros compromisos limitada al devengo legal del próximo aniversario, cancelación libera proyección y no altera libro mayor ni `leave_requests`.
+- QA reproducible: `supabase/tests/leave_future_accrual_commitments.sql`.
+- Conversión: después del aniversario y de la concesión real de saldo, la solicitud convencional vuelve a validar política, turnos, saldo y autorización. La función `leave_link_matured_future_reservation` la vincula mediante el mismo idempotency key; QA positivo y retry PASS, cancelación postconversión rechazada.
+- QA reproducible: `supabase/tests/leave_future_maturity_conversion.sql`. La simulación de una fecha devengada se realiza **sólo dentro de la transacción de prueba revertida**, sin alterar reloj ni producción.
+- UI: intención futura claramente separada de solicitudes aprobadas, opciones cancelar/convertir y avisos de que no es garantía de aprobación.
+
+### Recuperación de devengos (migración 927)
+- El devengo manual anual LFT admite ejecutar hasta **30 días después del aniversario** con fecha efectiva real del aniversario.
+- Sólo administrador activo; exige que la asignación estuviera vigente ese día; no otorga créditos por ciclos anteriores a la ventana sin proceso de importación verificado.
+- QA SQL PASS: aniversario 16 días atrás otorgó 12 días, segundo intento otorgó 0, actor no administrador rechazado, aniversarios antiguos o asignaciones posteriores al aniversario excluidos.
+- QA reproducible: `supabase/tests/leave_mx_anniversary_catchup.sql`.
+
+### Seguridad, rendimiento y limpieza
+- Migración 926 creó seis índices para nuevas llaves foráneas multi-tenant. Reconsulta del asesor de rendimiento Supabase QA: **0** hallazgos de FK sin índice para las tablas nuevas de compromisos y conciliación.
+- Asesor de seguridad: tablas nuevas reportan RLS sin policies a nivel INFO, de forma intencional para bloquear acceso SQL a `anon` y `authenticated`.
+- Consultas de permisos: browser no puede leer directamente compromisos/comprobantes ni ejecutar RPC privilegiadas; `service_role` tampoco tiene INSERT directo, sólo RPC protegidas.
+- Verificación final: **0** registros residuales de fixtures en solicitudes, compromisos futuros, eventos, conciliaciones, libro mayor y empleados QA.
+
+### Pendientes críticos
+- **Build Next.js, typecheck, pruebas Node y flujo autenticado de UI siguen sin evidencia de PASS.** No fusionar ni desplegar a clientes.
+- No hay cron de conciliación/devengo activo; las capturas y recuperaciones requieren una acción autorizada de RR. HH.
+- Conciliación usa ventanas de presencia, no sustituye validación de pausas, periodos de nómina, primas, salarios ni horas extras para un ajuste automático.
+- El futuro sólo cubre LFT/primer aniversario próximo; otras jurisdicciones y reservas automáticas definitivas siguen fuera del alcance verificado.
