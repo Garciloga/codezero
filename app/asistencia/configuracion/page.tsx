@@ -50,7 +50,8 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         <h1>Configuración</h1>
         <p className={s.lead}>{isAdmin ? "Sucursales, empleados, geocercas, festivos, reglas laborales y turnos." : "Como supervisor puedes programar turnos. El resto lo configura un administrador."}</p>
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
-          <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}`}>← Equipo</Link>
+          <Link className={s.btnGhost} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}>← Ajustes</Link>
+          <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}`}>Equipo</Link>
           {nav.map(([id, l]) => <a key={id} className={s.muted} href={`#${id}`}>{l}</a>)}
         </nav>
       </section>
