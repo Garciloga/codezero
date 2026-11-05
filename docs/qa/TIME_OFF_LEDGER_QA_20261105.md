@@ -47,3 +47,14 @@ Se realizaron dentro de `BEGIN; DO $qa$...; ROLLBACK;`; después se verificó qu
 - E2E no bloquea automáticamente el deploy por la política del repositorio; aislamiento, migraciones y compilación sí deben verificarse.
 
 **Decisión QA:** migraciones estructurales y flujo transaccional básicos verificados; PR permanece draft. No hacer merge ni publicar Time Off a clientes todavía.
+## Ampliación QA — segundo ciclo (2026-11-05)
+- Nuevas migraciones efectivamente aplicadas a `garciloga-qa`: 908 política de permisos y restricciones; 909 asignación explícita/auditada; 910 devengo anual LFT por aniversario; 911 congelación de configuración histórica; 912 protección de lotes FIFO para fechas futuras.
+- **PASS:** aviso mínimo y extendido, periodos blackout, máximo de días netos, adjuntos al aprobar y reversión de aprobaciones incompletas.
+- **PASS:** solicitud sin política asignada denegada; asignación válida aceptada; asignación superpuesta denegada; finalización auditada.
+- **PASS:** devengo de 12 días por primer aniversario LFT, ejecución repetida sin duplicación, sin caducidad automática de la prestación estatutaria.
+- **PASS:** rechazar mutación de política usada en asignaciones o saldos; permitir renombrar/desactivar; rechazar nuevas aprobaciones con política desactivada y permitir cancelar las anteriores.
+- **PASS:** lote válido hoy pero vencido antes de inicio de vacaciones no se puede reservar; lote vigente en inicio sí se reserva.
+- **PASS:** verificación posterior dejó cero registros residuales en Leave (políticas, solicitudes, movimientos, journals y asignaciones). Todas las pruebas se ejecutaron en transacciones revertidas.
+- Seguridad: roles `anon` y `authenticated` no pueden ejecutar directamente funciones de concesión/adscripción; tampoco existe INSERT directo del libro mayor por `service_role`.
+- El asesor de rendimiento devolvió un error de permisos durante esta ampliación; el resultado anterior sobre índices corresponde a la migración 905. No se afirma una nueva auditoría de rendimiento.
+- CI, compilación Next.js, typecheck y UI autenticada **siguen sin evidencia de éxito**; mantener PR draft sin merge/despliegue.
