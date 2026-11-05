@@ -58,6 +58,22 @@ begin
    'Attempt to self-assign without HR',gen_random_uuid());
   raise exception 'QA_MANAGER_SELF_ASSIGNED';
  exception when insufficient_privilege then null;end;
+ -- Stale or inactive target must not be silently assigned a pending request.
+ update public.organization_memberships set active=false
+ where organization_id=tenant and user_id=manager_b;
+ begin
+  perform public.leave_reassign_pending_manager(tenant,v_request,hr,
+   'Cannot assign to inactive supervisor',gen_random_uuid());
+  raise exception 'QA_INACTIVE_MANAGER_ASSIGNED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_REASSIGN_TARGET_NOT_AUTHORIZED%' then raise;end if;
+ end;
+ update public.organization_memberships set active=true
+ where organization_id=tenant and user_id=manager_b;
+ begin
+  perform public.leave_list_stale_manager_approval_steps(gen_random_uuid(),hr,100);
+  raise exception 'QA_HR_ACCESSED_OTHER_TENANT';
+ exception when insufficient_privilege then null;end;
  first_event:=public.leave_reassign_pending_manager(tenant,v_request,hr,
  'Employee now reports to a different manager',idempotency);
  if first_event->>'fromActorId'<>manager_a::text or first_event->>'toActorId'<>manager_b::text
@@ -94,6 +110,13 @@ begin
  then raise exception 'QA_APPROVAL_ACTION_AUDIT_MISSING';end if;
  if (select count(*) from public.leave_payroll_packets where tenant_id=tenant)<>0
  then raise exception 'QA_LEAVE_MANAGER_TRANSFER_TOUCHED_PAYROLL';end if;
+ begin
+  perform public.leave_reassign_pending_manager(tenant,v_request,hr,
+   'Attempt to rewrite an approved request',gen_random_uuid());
+  raise exception 'QA_APPROVED_REQUEST_REASSIGNED';
+ exception when check_violation then
+  if sqlerrm not like '%LEAVE_REASSIGN_REQUEST_NOT_PENDING%' then raise;end if;
+ end;
  set constraints all immediate;
 end $qa$;
 rollback;
