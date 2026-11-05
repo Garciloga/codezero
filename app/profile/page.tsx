@@ -11,6 +11,7 @@ import SignOutButton from "../components/signout-button";
 import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
 import { accountNavigation } from "../../lib/organization-server";
+import {platformInternalOrganizationForOwner} from "../../lib/platform-internal-server";
 
 type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string }> };
 
@@ -26,6 +27,8 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     .select("email,full_name,role,plan_name,status,billing_status,stripe_customer_id,stripe_cancel_at_period_end,created_at,avatar_version")
     .eq("id", user.id)
     .single();
+
+  const internalOrganization=profile?.role==="owner"?await platformInternalOrganizationForOwner(user.id):null;
 
   const { data: certificate } = await supabase
     .from("certificates")
@@ -91,34 +94,39 @@ export default async function ProfilePage({ searchParams }: PageProps) {
 
         <section className="card">
           <h2>Suscripción</h2>
-          <p><Link prefetch={false} className="btn" href="/organizations/free">Crear o administrar mi organización gratis · 5 empleados</Link></p>
+          {internalOrganization?
+            <><p><strong>Organización interna Enterprise · Sin cargo ni límite comercial de empleados.</strong></p>
+             <p><Link prefetch={false} className="btn" href={'/teams/'+internalOrganization.id}>Administrar mi organización Garciloga</Link></p>
+             <p><Link prefetch={false} className="btn secondary" href={'/teams/'+internalOrganization.id+'/settings'}>Configurar equipos y permisos</Link></p>
+             <p>Tu cuenta propietaria tiene cuotas internas de ejercicios, exámenes, proyectos y consultas de IA sin límite comercial.</p></>:
+            <p><Link prefetch={false} className="btn" href="/organizations/free">Crear o administrar mi organización gratis · 5 empleados</Link></p>}
           {profile?.role !== 'owner' && <p><Link prefetch={false} className="btn secondary" href="/teams/seats">Contratar o administrar seats · mínimo 5 usuarios</Link></p>}
           <p><b>Plan:</b> <span translate="no" style={{textTransform:"capitalize"}}>{profile?.plan_name}</span></p>
           <p><b>Estado de cuenta:</b> {profile?.status}</p>
           {profile?.plan_name !== "free" && (
-            <p><b>Estado de facturación:</b> {profile?.billing_status ?? "pendiente"}</p>
+            <p><b>{internalOrganization?'Organización interna':'Estado de facturación'}:</b> {internalOrganization?'Sin cargo · Acceso Enterprise':profile?.billing_status ?? "pendiente"}</p>
           )}
           {profile?.stripe_cancel_at_period_end && (
             <p className="muted">Cancelación programada al finalizar el periodo vigente.</p>
           )}
 
-          {profile?.plan_name && profile.plan_name !== "free" && profile.stripe_customer_id ? (
+          {!internalOrganization&&profile?.plan_name && profile.plan_name !== "free" && profile.stripe_customer_id ? (
             <form action="/api/stripe/portal" method="post" style={{ marginTop: 20 }}>
               <button className="btn secondary" type="submit">
                 Administrar suscripción
               </button>
             </form>
-          ) : profile?.plan_name && profile.plan_name !== "free" ? (
+          ) : !internalOrganization&&profile?.plan_name && profile.plan_name !== "free" ? (
             <p className="muted" style={{ marginTop: 20 }}>
               Este acceso fue asignado sin una suscripción de Stripe. Para cambios de plan, contacta soporte.
             </p>
-          ) : (
+           ) : !internalOrganization ? (
             <div style={{ marginTop: 20 }}>
               <Link prefetch={false} className="btn secondary" href="/pricing">
                 Ver planes
               </Link>
             </div>
-          )}
+          ) : null}
 
           {certificate && (
             <div style={{ marginTop: 20 }}>
