@@ -6,7 +6,7 @@ declare
  employee uuid; policy uuid; bucket uuid; shift_id uuid;
  leave_id uuid; receipt jsonb; decision jsonb; idem uuid:=gen_random_uuid();
  decision_id uuid; handoff_id uuid; error_code text;
- other_shift uuid; other_receipt jsonb;
+ other_shift uuid; other_receipt jsonb; handoffs jsonb; refreshed_receipt jsonb;
 begin
  select id into hr from auth.users order by id limit 1;
  select id into worker from auth.users order by id offset 1 limit 1;
@@ -79,6 +79,29 @@ begin
  then raise exception 'QA_HR_DUPLICATE_DECISION';end if;
  if (select count(*) from public.tt_calculated_timecards where organization_id=tenant)<>0
  then raise exception 'QA_HR_AUTOMATIC_PAYROLL_WRITE';end if;
+ handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
+ if jsonb_array_length(handoffs)<>1 or handoffs->0->>'handoffStatus'<>'READY_FOR_MANUAL_MAPPING'
+ then raise exception 'QA_HANDOFF_NOT_READY_FOR_MANUAL_MAPPING:%',handoffs;end if;
+ begin
+  perform public.leave_list_payroll_handoff_candidates(tenant,outsider,100);
+  raise exception 'QA_OUTSIDER_ACCESS_TO_HANDOFF';
+ exception when insufficient_privilege then
+  if sqlerrm not like '%LEAVE_HANDOFF_ADMIN_REQUIRED%' then raise;end if;
+ end;
+ -- A new session invalidates the old accepted snapshot even before recapture.
+ insert into public.tt_work_sessions(
+ organization_id,employee_id,scheduled_shift_id,clock_in_utc,clock_out_utc,state,work_date_local)
+ values(tenant,employee,shift_id,
+ '2026-10-20T10:00:00Z','2026-10-20T10:30:00Z','COMPLETED','2026-10-20');
+ handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
+ if handoffs->0->>'handoffStatus'<>'STALE_SOURCE'
+ then raise exception 'QA_LIVE_SNAPSHOT_INVALIDATION_FAILED:%',handoffs;end if;
+ refreshed_receipt:=public.leave_capture_shift_reconciliation(tenant,shift_id,hr);
+ if refreshed_receipt->>'state'<>'REQUIRES_REVIEW' then
+  raise exception 'QA_NEW_OVERLAP_RECEIPT_NOT_FLAGGED';end if;
+ handoffs:=public.leave_list_payroll_handoff_candidates(tenant,hr,100);
+ if handoffs->0->>'handoffStatus'<>'SUPERSEDED'
+ then raise exception 'QA_SUPERSEDED_RECEIPT_NOT_BLOCKED:%',handoffs;end if;
  begin
   update public.leave_payroll_handoff_drafts set presence_minutes=5 where id=handoff_id;
   raise exception 'QA_HR_HANDOFF_MUTABLE';
