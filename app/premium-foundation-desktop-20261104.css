@@ -80,7 +80,7 @@ html[data-design="vivo"] .vivo-content :is(a.btn,button.btn,input[type="submit"]
     color 170ms var(--gv2-motion),
     transform 170ms var(--gv2-motion);
 }
-html[data-design="vivo"] .vivo-content :is(a.btn,button.btn).secondary {
+html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):is(.secondary,.ghost,.destructive) {
   box-shadow: none;
 }
 html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):disabled,
@@ -162,7 +162,15 @@ html[data-design="vivo"] .vivo-content .stat {
   html[data-design="vivo"] .vivo-content :is(.grid,.grid2,.grid3,.grid4,.vivo-kpis) {
     gap: clamp(16px, 1.5vw, 24px);
   }
-  html[data-design="vivo"] .vivo-content .card:not(.inicio-card) {
+  /* Limit padding adjustments to outer layout cards; inner component-owned
+     cards may have intentional edge-to-edge charts, tables or accordions. */
+  html[data-design="vivo"] .vivo-content :is(
+    main.wrap > .card,
+    main.wrap > .grid > .card,
+    main.wrap > .grid2 > .card,
+    main.wrap > .grid3 > .card,
+    main.wrap > .grid4 > .card
+  ) {
     padding: clamp(21px, 1.6vw, 28px);
   }
   html[data-design="vivo"] .vivo-content .settings-entry {
