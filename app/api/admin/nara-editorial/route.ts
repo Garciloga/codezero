@@ -119,6 +119,14 @@ export async function GET() {
       path:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
         channel:idea.channel,variant:"path"})
     },
+    verticalVideoScenes:{
+      statement:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:"tiktok",variant:"statement"}),
+      question:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:"tiktok",variant:"question"}),
+      path:naraVisualAssetUrl({topic:idea.topic,locale:idea.locale,
+        channel:"tiktok",variant:"path"})
+    },
     imageReady:true,
     videoReady:false
   }));
