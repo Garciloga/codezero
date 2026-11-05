@@ -1,5 +1,5 @@
-import type { PublicationJob } from "./publishing-queue";
-import { approve, requestApproval, revise, schedule } from "./publishing-queue";
+import type { PublicationJob } from "./publishing-queue.ts";
+import { approve, requestApproval, revise, schedule } from "./publishing-queue.ts";
 
 export type VerifiedActor = Readonly<{
   userId: string;
