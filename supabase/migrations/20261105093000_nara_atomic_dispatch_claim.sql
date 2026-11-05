@@ -5,7 +5,7 @@ returns table (job_id uuid, dispatch_token text, provider text, channel text, ac
 language plpgsql security invoker set search_path = '' as $$
 declare
   v_job nara.publication_jobs%rowtype;
-  v_token text;
+  v_token uuid;
 begin
   if p_lease_seconds < 30 or p_lease_seconds > 900 or p_now is null then
     raise exception 'invalid_lease';
@@ -23,12 +23,13 @@ begin
   for update skip locked limit 1;
 
   if not found then return; end if;
-  v_token := pg_catalog.gen_random_uuid()::text;
+  v_token := pg_catalog.gen_random_uuid();
 
   update nara.publication_jobs j
   set status = 'dispatching',
       attempts = j.attempts + 1,
       dispatch_key = coalesce(j.dispatch_key, j.id::text || ':' || j.revision::text),
+      claim_token = v_token,
       lease_until = p_now + make_interval(secs => p_lease_seconds),
       updated_at = p_now
   where j.id = v_job.id;
@@ -39,7 +40,7 @@ begin
     v_job.revision, pg_catalog.jsonb_build_object('claim_token', v_token));
 
   job_id := v_job.id;
-  dispatch_token := v_token;
+  dispatch_token := v_token::text;
   provider := v_job.provider;
   channel := v_job.channel;
   account_id := v_job.account_id;
