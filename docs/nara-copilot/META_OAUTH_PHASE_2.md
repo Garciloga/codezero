@@ -37,3 +37,25 @@
 ## Links
 - Official Meta collection: https://www.postman.com/meta/instagram/documentation/6yqw8pt/instagram-api
 - Supabase server-side auth: https://supabase.com/docs/guides/auth/server-side
+
+## Meta business configuration set by owner — 2026-11-04
+- App: **Garciloga Nara Copilot**, Meta App ID (public identifier from URL): `1865787727744685`.
+- Facebook Login for Business Configuration ID (public, not a secret): `2686936171777314`.
+- Stored as `META_BUSINESS_CONFIG_ID` in `lib/nara-copilot/meta-connection.mjs`; `NARA_META_CONFIG_ID` permits an explicit tested override per environment. No access tokens or app secrets were inserted into Git.
+- OAuth authorization URL now sends `config_id`, `response_type=code`, `override_default_response_type=true` and random one-use `state`. The six permissions come from Meta's saved configuration, **not** an independent `scope` query parameter. This avoids accidentally requesting a different permission set.
+- Permissions selected in Meta by owner: `business_management`, `instagram_basic`, `instagram_content_publish`, `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`. All permissions marked ready for *testing* by Meta, not app-reviewed for broader production use.
+- Owner registered the QA callback URL on the Meta developer UI: `https://qa.garciloga.com/api/admin/marketing/copilot/meta/callback`.
+- Owner must enter `NARA_META_APP_SECRET`, `NARA_META_TOKEN_KEY` into Vercel's protected QA environment directly, never in chat, commit history, or browser console. Ensure `NARA_META_APP_ID` agrees with the public app ID above. The Graph API version must be currently supported before enabling; keep `NARA_META_OAUTH_ENABLED=0` until QA authenticates and tests complete.
+- This branch change only prepares code; it **does not** prove login, token exchange, renewal, connection or publishability. Preview host is intentionally refused by `requireMetaConfig` when the configured callback uses the QA domain; deploy reviewed code to QA before any real login.
+
+## QA host isolation · 2026-11-05
+- `nara-qa.garciloga.com` was added and verified in Vercel for Git branch `feat/nara-copilot-meta-page-selection-20261104` only.
+- Do NOT redirect OAuth to the general `qa.garciloga.com`, currently bound to the separate mail-branding branch.
+- Configure a new Valid OAuth Redirect URI in Meta: `https://nara-qa.garciloga.com/api/admin/marketing/copilot/meta/callback`.
+- Set branch-scoped Vercel `NARA_META_REDIRECT_URI` to the new URI. Old earlier QA callback may remain registered until clean-up; the runtime now rejects it.
+- Do NOT enable `NARA_META_OAUTH_ENABLED` until owner-verified auth and flow QA. Public domain verification does not prove a working OAuth flow.
+
+## QA database guard · 2026-11-05
+- Before any Meta OAuth token exchange on `nara-qa.garciloga.com`, the server validates `NEXT_PUBLIC_SUPABASE_URL` points to the dedicated QA project `lfbviwinvgcydgcpfezp.supabase.co`.
+- Misconfigured, absent or production Supabase URL blocks OAuth and disables the authorization button; the page shows a safe diagnostic without exposing secrets. User must verify the preview environment's public Supabase URL and matching publishable/server keys before logging in.
+- The branch-scoped `NARA_META_OAUTH_ENABLED=1` only enables the *potential* OAuth flow, not publishing, and cannot bypass this guard.

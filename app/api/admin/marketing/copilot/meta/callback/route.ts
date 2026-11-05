@@ -42,7 +42,7 @@ export async function GET(req:Request){
   const {error:saveError}=await admin.from('nara_social_connections').upsert({
     actor_user_id:user.id,provider:'meta',status:'pending_page_selection',
     token_expires_at:token.expires_at,
-    scopes_requested:['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish'],
+    scopes_requested:['pages_show_list','pages_read_engagement','pages_manage_posts','instagram_basic','instagram_content_publish','business_management'],
     ...sealed,
     updated_at:new Date().toISOString(),
   },{onConflict:'actor_user_id,provider'});
