@@ -27,6 +27,10 @@ test('owner list and history are bounded and read only',()=>{
  assert.match(service,/\.eq\('revision',head\.current_revision\)/);
  assert.match(service,/quoteEnterpriseProposal\(/);
  assert.match(service,/amountVerified/);
+ assert.match(service,/stored\.status===proposed\.status/);
+ assert.match(service,/stored\.currency===proposed\.currency/);
+ assert.match(service,/stored\.billingInterval===proposed\.billingInterval/);
+ assert.match(service,/stored\.excludesTax===true/);
  assert.doesNotMatch(service,/\.insert\(|\.update\(|\.delete\(|\.upsert\(|\.rpc\(|stripe\.|checkout|service_role/);
 });
 test('UI renders owner-only detail without forms or approval writes',()=>{
