@@ -1,0 +1,145 @@
+/* Garciloga Visual 2.2 · Android, PWA and small-screen parity.
+ * Prioritise reading hierarchy and touch, never compress desktop data tables
+ * into fake cards or alter bottom navigation, permissions, modal behaviour. */
+@media screen and (max-width:900px){
+  html[data-design="vivo"] .vivo-content :is(
+    main.wrap,.gx-page,.g26-teams-page,.admin-workspace
+  ){
+    min-width:0;
+    max-width:100%;
+  }
+  html[data-design="vivo"] .vivo-content main.wrap{
+    width:100%;
+    margin-inline:0;
+    padding-inline:clamp(12px,3.2vw,22px);
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .grid,.grid2,.grid3,.grid4,.vivo-kpis,.gx-kpis,.inicio-grid3
+  ){
+    min-width:0;
+    column-gap:clamp(12px,3vw,18px);
+    row-gap:clamp(12px,3vw,18px);
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card:not(.board):not(.primary):not(.accent),
+    .gx-panel,.gx-dashboard-widget,.published-course-card
+  ){
+    max-width:100%;
+    min-width:0;
+    border-radius:18px;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap,
+    .competency-matrix-scroll,.finance-ledger
+  ){
+    max-width:100%;
+    overflow-x:auto;
+    overscroll-behavior-inline:contain;
+    -webkit-overflow-scrolling:touch;
+    scrollbar-width:thin;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .mixed-tabs,.gx-tabs,.inicio-tabs,.crm-tabs,.finance-nav
+  ){
+    max-width:100%;
+    min-width:0;
+    gap:8px;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.admin-workspace,.settings-editors
+  ) :is(fieldset,form,select,textarea,input){
+    min-width:0;
+    max-width:100%;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,.crm-owner-ui
+  ) form :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]),
+    select,textarea
+  ){
+    min-height:48px;
+    font-size:16px;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    a.btn,button.btn,.gx-button,.inicio-btn
+  ){
+    min-height:44px;
+    max-width:100%;
+    white-space:normal;
+    line-height:1.35;
+  }
+}
+/* Phone: one strong content column, reliable safe-area spacing and shorter
+ * text measures. Retain dedicated app tabs and their existing layout. */
+@media screen and (max-width:600px){
+  html[data-design="vivo"] .vivo-content main.wrap{
+    padding-inline:12px;
+    padding-block-end:calc(76px + env(safe-area-inset-bottom,0px));
+  }
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{
+    gap:10px;
+    margin-block-end:18px;
+  }
+  html[data-design="vivo"] .vivo-content main.wrap>.nav h1{
+    font-size:clamp(1.45rem,5.5vw,1.95rem);
+    line-height:1.16;
+    overflow-wrap:break-word;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card:not(.board):not(.primary):not(.accent),
+    .gx-panel,.gx-dashboard-widget,.published-course-card
+  ){
+    padding:clamp(15px,4vw,21px);
+    border-radius:17px;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.gx-dashboard-widget,.published-course-card
+  ) :is(h2,h3,h4){
+    line-height:1.27;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors
+  ) form :is(button[type="submit"],.btn){
+    min-height:48px;
+    max-width:100%;
+    white-space:normal;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .vivo-kpis,.gx-kpis
+  )>*,html[data-design="vivo"] .vivo-content :is(
+    .grid,.grid2,.grid3,.grid4
+  )>*{
+    min-width:0;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .vivo-table-scroll,.crm-table-wrap,.inicio-table,.usage-table
+  ){
+    border-radius:13px;
+  }
+}
+/* Very narrow Android devices need breathing room, not smaller actions. */
+@media screen and (max-width:380px){
+  html[data-design="vivo"] .vivo-content main.wrap{
+    padding-inline:10px;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card:not(.primary):not(.accent):not(.board),.gx-panel
+  ){
+    padding-inline:14px;
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.gx-dashboard-widget,.published-course-card
+  ){
+    transition:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.gx-dashboard-widget,.published-course-card
+  ){
+    border:1px solid CanvasText;
+    box-shadow:none;
+  }
+}
