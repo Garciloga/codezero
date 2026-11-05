@@ -89,3 +89,32 @@ A separate `BEGIN/ROLLBACK` transaction successfully proved that mismatching con
 - **Final Vercel status:** `READY`, build completed and deployed outputs.
 - `test:nara:publishing`: **51 passed / 0 failed**; `test:nara`: **127 passed / 0 failed**.
 - The complete Next.js build finished successfully. This does not replace authenticated owner/non-owner browser testing and does not validate real Buffer/Metricool publishing.
+
+## Autonomous marketing / read-only Buffer gateway — QA update (5 Nov 2026)
+
+### Additional QA migrations beyond the original nine
+10. `20261105121500_nara_standing_autonomy_policy.sql`: revocable standing policy, no per-post approval and no advertising spend.
+11. `20261105123000_nara_standing_policy_dispatch_guard.sql`: pause and policy revision block autonomous claims.
+12. `20261105124500_nara_autonomous_quota_revision_fix.sql`: editing a job does not double count its own daily quota.
+13. `20261105130000_nara_weekly_organic_quota.sql`: maximum three organic jobs per CDMX calendar week inside the internal queue.
+14. `20261105131500_nara_single_publisher_guard.sql`: **single executor default `chatgpt`**; backend claims blocked until an explicitly verified handover.
+
+All five later migration applications returned success in QA, making **14 Nara migrations applied to QA in total**. Production remains unchanged.
+
+### Verified behavior
+- Rollback-only DB tests: standing-policy autoscheduling without approving each post; daily limit; policy pause; revision-sensitive claim; edit without double counting; fourth autonomous post in same CDMX week rejected.
+- Single-publisher transaction test: an internally scheduled autonomous job could NOT be claimed while `marketing_execution_authority.active_executor='chatgpt'`. No attempts, lease or receipt created.
+- Privilege readback: anonymous users cannot select execution authority, and authenticated end users cannot execute `nara_queue_owner_execution_state`.
+- Last QA readback showed `active_executor='chatgpt'`, `backend_ready=false`, 0 jobs, 0 receipts and 0 saved autonomy policies.
+
+### New server-side Buffer read integration (code prepared)
+- `lib/nara/buffer-readonly.ts`: bounded GraphQL post fetcher at fixed `https://api.buffer.com`, with server-only Bearer credential, strict organization/channel validation, maximum four pages, no write operations.
+- `app/api/admin/nara-buffer/route.ts`: owner-authenticated, separately feature-gated GET, allowlisted corporate LinkedIn account, rate-limited, no sensitive tokens in responses.
+- `app/components/nara-buffer-monitor.tsx` and owner dashboard show scheduled/sent/error states separately. A Buffer response is always marked `crossProviderCoverageComplete:false`.
+- `tests/nara-buffer-readonly.test.mjs` covers authorization guards, pagination, errors, cross-account and malicious responses. Node/Vercel run is **pending final result for the current SHA**.
+- The existing Buffer connection in ChatGPT is **not** a server API key for Garciloga. No real HTTP test using a backend secret has been performed. A key would have to be stored in the Vercel server secret store.
+- Metricool Advanced/Custom API is paid; retain the existing ChatGPT connector under the zero-extra-budget rule. Do not activate a second publisher.
+- Configuration and source references: `docs/nara/BUFFER_READONLY_BACKEND_20261105.md`.
+
+### Release status
+PR #591 is still a draft. Current branch has advanced beyond the previous verified READY deployment. The latest preview build, typecheck, owner/nonowner authenticated UI verification and reconciliation with latest `main` remain separate release gates. Do not promote to production based solely on SQL QA.
