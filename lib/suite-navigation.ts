@@ -103,7 +103,7 @@ export function suiteForHref(href: string): SuiteId {
  * are deduplicated by the same canonical URL, never by label.
  */
 export function organizeSuiteNavigation(groups: readonly SuiteNavGroup[]): SuiteNavGroup[] {
-  const buckets = new Map<SuiteId, string[][]>(SUITE_CATALOG.map(s => [s.id, []]));
+  const buckets = new Map<SuiteId, string[][]>(SUITE_CATALOG.map(s => [s.id, [] as string[][]] as const));
   const seen = new Set<string>();
   for (const group of groups) for (const item of group.items) {
     const href = item[1];
