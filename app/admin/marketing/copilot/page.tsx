@@ -7,6 +7,7 @@ import {supportSession} from '../../../../lib/support-session';
 import {DIRECT_NETWORKS} from '../../../../lib/nara-copilot/direct-publishing.mjs';
 import DirectPublishingPreflight from './preflight';
 import MetaAssetsPanel from './meta-accounts';
+import MetaDraftsPanel from './meta-drafts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Nara Copilot · Publicación directa · Garciloga',robots:{index:false,follow:false}};
@@ -26,10 +27,14 @@ export default async function NaraCopilotMarketingPage({searchParams}:Props){
  const meta=inspectMetaEnvironment(process.env);
  const status=(await searchParams).meta;
  let metaConnectionStatus:string|null=null;
+ let selectedMetaNetworks:string[]=[];
+ let selectedMetaPage:string|null=null;
  if(meta.configured){
   const {data,error}=await createAdminSupabase().from('nara_social_connections')
-    .select('status').eq('actor_user_id',user.id).eq('provider','meta').maybeSingle();
+    .select('status,selected_networks,selected_page_name').eq('actor_user_id',user.id).eq('provider','meta').maybeSingle();
   metaConnectionStatus=error?'STORAGE_UNAVAILABLE':data?.status??'NOT_CONNECTED';
+  selectedMetaNetworks=Array.isArray(data?.selected_networks)?data.selected_networks:[];
+  selectedMetaPage=data?.selected_page_name??null;
  }
  return <main className="wrap">
   <div className="nav">
@@ -64,13 +69,14 @@ export default async function NaraCopilotMarketingPage({searchParams}:Props){
    <p className="muted">Al pulsar, se prepara una pantalla segura con un enlace «Continuar con Facebook» para abrir Meta manualmente. Cada enlace es de un solo uso, vence en 10 minutos y no publica contenido.</p>
   </section>
   <MetaAssetsPanel configured={meta.configured} status={metaConnectionStatus}/>
+  <MetaDraftsPanel status={metaConnectionStatus} selectedNetworks={selectedMetaNetworks} pageName={selectedMetaPage}/>
   <DirectPublishingPreflight/>
   <section className="card">
    <h2>Hacia la publicación autónoma</h2>
    <ol>
     <li>Registrar la aplicación de Meta, validar su callback y aplicar el esquema de credenciales protegido en QA.</li>
     <li>Completar selección de página y revocación local, renovación de tokens y auditoría de permisos por red; incorporar después LinkedIn y TikTok.</li>
-    <li>Incorporar cola durable con idempotencia, estados, auditoría, reintentos limitados y consentimiento por canal.</li>
+    <li>Guardar borradores privados con idempotencia, estado y fecha objetivo en QA; después incorporar cola de envío, auditoría de resultados y aprobación final antes de publicar.</li>
     <li>Certificar publicaciones en sandbox o cuentas de prueba, antes de activar envíos reales.</li>
    </ol>
    <p><strong>Regla de seguridad:</strong> ni una validación exitosa ni un borrador implican que la red esté autorizada o que el contenido se haya publicado.</p>
