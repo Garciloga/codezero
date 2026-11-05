@@ -34,3 +34,7 @@
 @media(max-width:390px){.cards{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media(forced-colors:active){.panel,.summary,.hero,.module,.choice,.selected{border:1px solid CanvasText}.selected{outline:2px solid Highlight}}
+
+.verifyButton{width:100%;min-height:46px;border:1px solid var(--vivo-primary);border-radius:12px;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff);font:inherit;font-weight:750;cursor:pointer;margin-block:12px}
+.verifyButton:disabled{opacity:.6;cursor:wait}
+.verifyButton:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
