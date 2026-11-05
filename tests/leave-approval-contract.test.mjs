@@ -6,6 +6,8 @@ const read=(relative)=>readFileSync(new URL("../"+relative,import.meta.url),"utf
 const migration=read("supabase/migrations/20261109091300_leave_pto_approval_chain.sql");
 const fix=read("supabase/migrations/20261109091400_leave_pto_rejection_stage_fix.sql");
 const cancel=read("supabase/migrations/20261109091500_leave_pto_controlled_cancellation.sql");
+const manager=read("supabase/migrations/20261109091600_leave_pto_live_manager_authorization.sql");
+const coverage=read("supabase/migrations/20261109091700_leave_pto_department_coverage_escalation.sql");
 const api=read("app/api/v1/leave/requests/[id]/decision/route.ts");
 const cancelApi=read("app/api/v1/leave/requests/[id]/cancel/route.ts");
 const inbox=read("app/api/v1/leave/team-requests/route.ts");
@@ -37,4 +39,15 @@ test("rejected stages and future cancellation are handled separately",()=>{
  assert.match(cancel,/leave_cancellation_immutable/);
  assert.match(cancelApi,/leave_cancel_request/);
  assert.match(cancelApi,/need:"member"/);
+});
+
+test("current reporting line is rechecked and manager transfer revokes previous authority",()=>{
+ assert.match(manager,/worker\.reports_to=p_actor/);
+ assert.match(manager,/LEAVE_SUPERVISOR_ASSIGNMENT_CHANGED/);
+});
+test("department coverage risk escalates to HR without silently auto-rejecting PTO",()=>{
+ assert.match(coverage,/max_concurrent_absent_pct_in_dept/);
+ assert.match(coverage,/new\.team_concurrency_warning_triggered/);
+ assert.match(coverage,/or new\.team_concurrency_warning_triggered/);
+ assert.doesNotMatch(coverage,/raise exception 'LEAVE_COVERAGE_BLOCKED'/);
 });
