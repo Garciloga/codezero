@@ -41,7 +41,7 @@ test('provider paid event is verified from Stripe API and bound to a real QA che
  assert.match(policy,/session\.amount_subtotal!==intent\.expectedAnnualCents/);
  assert.match(policy,/subscription\.items\.data\.length!==1/);
  assert.match(policy,/price\?\.id!==intent\.priceId/);
- assert.match(policy,/invoice\.status!=='paid'/);
+ assert.match(policy,/invoice\?\.status==='paid'/);
  assert.match(policy,/verifyAnnualTestInvoice\(/);
  assert.match(policy,/classifyEnterpriseTestLifecycle\(/);
  assert.match(policy,/cancellation_scheduled_test/);
