@@ -5,6 +5,8 @@ import {isUuid} from './workspace-sandbox';
 import {enterpriseStripeTestCheckoutEnabled} from './enterprise-stripe-test-checkout-server';
 import {readEnterpriseTestIntent,type EnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
 import {quoteEnterpriseProposal,type EnterpriseQuoteRequest} from './enterprise-modular-pricing-proposal.ts';
+import {verifyAnnualTestInvoice} from './enterprise-modular-tax-policy.ts';
+import {classifyEnterpriseTestLifecycle} from './enterprise-modular-test-lifecycle.ts';
 
 export function enterpriseTestWebhookEnabled(env:Record<string,string|undefined>=process.env):boolean{
  return enterpriseStripeTestCheckoutEnabled(env) &&
@@ -14,9 +16,10 @@ export function enterpriseTestWebhookEnabled(env:Record<string,string|undefined>
 }
 const eventKinds=new Set<string>([
  'checkout.session.completed','checkout.session.async_payment_succeeded',
- 'invoice.paid','invoice.payment_failed'
+ 'invoice.paid','invoice.payment_failed',
+ 'customer.subscription.updated','customer.subscription.deleted'
 ]);
-export type TestWebhookResult={received:true;ignored?:true;duplicate?:true;recorded?:'checkout_observed'|'paid_test'|'payment_failed_test';grantsEntitlements:false};
+export type TestWebhookResult={received:true;ignored?:true;duplicate?:true;recorded?:'checkout_observed'|'paid_test'|'renewal_paid_test'|'payment_failed_test'|'cancellation_scheduled_test'|'cancellation_reversed_test'|'canceled_test';grantsEntitlements:false};
 const ignored=():TestWebhookResult=>({received:true,ignored:true,grantsEntitlements:false});
 const ref=(item:{id:string}|string|null|undefined)=>
  typeof item==='string'?item:item?.id??null;
@@ -62,7 +65,7 @@ async function requireApprovedSnapshot(intent:EnterpriseTestIntent){
 }
 
 type TestReceipt={
- stripe_event_id:string;stripe_event_type:string;evidence_kind:'checkout_observed'|'paid_test'|'payment_failed_test';
+ stripe_event_id:string;stripe_event_type:string;evidence_kind:'checkout_observed'|'paid_test'|'renewal_paid_test'|'payment_failed_test'|'cancellation_scheduled_test'|'cancellation_reversed_test'|'canceled_test';
  organization_id:string;quote_id:string;quote_revision:number;
  checkout_session_id:string;stripe_price_id:string;seat_count:number;
  expected_total_cents:number;stripe_subscription_id:string;stripe_invoice_id:string|null;
@@ -88,8 +91,11 @@ async function saveSignedReceipt(receipt:TestReceipt):Promise<TestWebhookResult>
   // Stripe retries the same event ID, or might deliver a duplicate event for
   // an already recorded invoice. Only acknowledge matching signed evidence.
   let query=admin.from('enterprise_modular_test_payment_receipts').select(receiptFields);
-  if(receipt.stripe_invoice_id)
-   query=query.eq('stripe_event_type',receipt.stripe_event_type).eq('stripe_invoice_id',receipt.stripe_invoice_id);
+  // A paid invoice is unique. Failed attempts may occur more than once
+  // for the same invoice; those are distinct Stripe events, not duplicates.
+  if(receipt.stripe_invoice_id&&['paid_test','renewal_paid_test'].includes(receipt.evidence_kind))
+   query=query.eq('stripe_invoice_id',receipt.stripe_invoice_id)
+    .in('evidence_kind',['paid_test','renewal_paid_test']);
   else query=query.eq('stripe_event_id',receipt.stripe_event_id);
   const {data:existing,error:readError}=await query.maybeSingle();
   if(readError||!existing||!sameReceipt(existing as TestReceipt,receipt))
@@ -112,6 +118,7 @@ export async function handleVerifiedEnterpriseTestEvent(
  let subscriptionId:string|null=null;
  let invoice:Stripe.Invoice|null=null;
  let emittedSessionId:string|null=null;
+ let emittedSubscription:Stripe.Subscription|null=null;
  let metadata:Stripe.Metadata|undefined;
  if(event.type==='checkout.session.completed'||event.type==='checkout.session.async_payment_succeeded'){
   const notified=event.data.object as Stripe.Checkout.Session;
@@ -119,6 +126,16 @@ export async function handleVerifiedEnterpriseTestEvent(
   emittedSessionId=notified.id;
   metadata=notified.metadata??undefined;
   subscriptionId=ref(notified.subscription);
+ }else if(event.type==='customer.subscription.updated'||event.type==='customer.subscription.deleted'){
+  const notified=event.data.object as Stripe.Subscription;
+  if(notified.metadata?.type!=='enterprise_modular_test')return ignored();
+  if(event.type==='customer.subscription.updated'){
+   const previous=(event.data as {previous_attributes?:Record<string,unknown>}).previous_attributes;
+   if(!previous||!Object.prototype.hasOwnProperty.call(previous,'cancel_at_period_end'))
+    return ignored();
+  }
+  emittedSubscription=notified;subscriptionId=notified.id;
+  metadata=notified.metadata;
  }else{
   const notified=event.data.object as Stripe.Invoice;
   invoice=await stripe.invoices.retrieve(notified.id);
@@ -131,6 +148,10 @@ export async function handleVerifiedEnterpriseTestEvent(
  const subscription=await stripe.subscriptions.retrieve(subscriptionId);
  if(subscription.livemode||subscription.id!==subscriptionId)
   throw Error('LIVE_SUBSCRIPTION_FORBIDDEN');
+ if(emittedSubscription&&
+   (subscription.status!==emittedSubscription.status||
+    subscription.cancel_at_period_end!==emittedSubscription.cancel_at_period_end))
+   throw Error('TEST_SUBSCRIPTION_EVENT_STALE');
  if(subscription.metadata?.type!=='enterprise_modular_test')return ignored();
  const requestKey=subscription.metadata?.test_request_key;
  if(!isUuid(requestKey))throw Error('TEST_EVENT_REQUEST_KEY_MISSING');
@@ -154,20 +175,50 @@ export async function handleVerifiedEnterpriseTestEvent(
     subscription.items.data[0]?.price.recurring?.interval!=='year')
   throw Error('TEST_EVENT_PRICE_OR_SEATS_MISMATCH');
  await requireApprovedSnapshot(intent);
- let evidence:'checkout_observed'|'paid_test'|'payment_failed_test'='checkout_observed';
+ let evidence:TestReceipt['evidence_kind']='checkout_observed';
+ const lifecycle=classifyEnterpriseTestLifecycle({
+  eventType:event.type,subscriptionStatus:subscription.status,
+  cancelAtPeriodEnd:subscription.cancel_at_period_end,
+  currentPeriodEndEpochSec:subscription.items.data[0]?.current_period_end??null,
+  invoiceBillingReason:invoice?.billing_reason??null,
+  invoicePaid:invoice?.status==='paid',
+  eventCreatedEpochSec:event.created
+ });
  if(event.type==='invoice.paid'){
-  if(!invoice||invoice.status!=='paid'||
-     invoice.amount_paid!==intent.expectedAnnualCents||invoice.currency!=='mxn'||
-     invoice.amount_remaining!==0||
-     ref(invoice.customer)!==ref(subscription.customer))
+  if(!invoice||ref(invoice.customer)!==ref(subscription.customer))
    throw Error('TEST_EVENT_INVOICE_NOT_PAID_AS_QUOTED');
-  evidence='paid_test';
+  const raw=invoice as Stripe.Invoice&{
+   total_discount_amounts?:{amount:number}[];
+   automatic_tax?:{status?:string|null};
+  };
+  const taxStatus=raw.automatic_tax?.status??'not_enabled';
+  verifyAnnualTestInvoice({
+   currency:invoice.currency,expectedPretaxCents:intent.expectedAnnualCents,
+   providerSubtotalCents:invoice.subtotal,providerTotalCents:invoice.total,
+   providerAmountPaidCents:invoice.amount_paid,
+   providerRemainingCents:invoice.amount_remaining,
+   providerTaxCents:invoice.total-invoice.subtotal,
+   automaticTaxStatus:taxStatus==='complete'?'complete':
+     taxStatus==='failed'?'failed':
+     taxStatus==='requires_location_inputs'?'requires_location_inputs':'not_enabled',
+   hasDiscounts:(raw.total_discount_amounts??[]).some(x=>x.amount>0),
+   status:invoice.status==='paid'?'paid':'open'
+  });
+  if(lifecycle.kind!=='initial_paid_test'&&lifecycle.kind!=='annual_renewal_paid_test')
+   throw Error('TEST_EVENT_UNAPPROVED_INVOICE_REASON');
+  evidence=lifecycle.kind==='annual_renewal_paid_test'?'renewal_paid_test':'paid_test';
  }else if(event.type==='invoice.payment_failed'){
   if(!invoice||invoice.currency!=='mxn'||
-    invoice.amount_due!==intent.expectedAnnualCents||
+    invoice.subtotal!==intent.expectedAnnualCents||
+    invoice.amount_due!==invoice.total||
     ref(invoice.customer)!==ref(subscription.customer))
    throw Error('TEST_EVENT_INVOICE_FAILED_MISMATCH');
   evidence='payment_failed_test';
+ }else if(event.type==='customer.subscription.updated'||event.type==='customer.subscription.deleted'){
+  if(!lifecycle.kind)return ignored();
+  if(!['cancellation_scheduled_test','cancellation_reversed_test','canceled_test'].includes(lifecycle.kind))
+   throw Error('TEST_EVENT_UNEXPECTED_SUBSCRIPTION_TRANSITION');
+  evidence=lifecycle.kind as TestReceipt['evidence_kind'];
  }
  if(!/^evt_[A-Za-z0-9]+$/.test(event.id)||
     !Number.isSafeInteger(event.created)||event.created<=0)
