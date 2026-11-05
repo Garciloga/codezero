@@ -2,8 +2,9 @@ import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
 import Link from "next/link";
 import { publicMetadata } from "../../../lib/public-metadata";
+import { PUBLIC_PRIVACY_VERSION } from "../../../lib/legal-document-version";
 
-export async function generateMetadata() { return translatedMetadata(publicMetadata("Aviso de privacidad", "Consulta cómo Garciloga trata los datos de cuenta y aprendizaje.", "/privacy")); }
+export async function generateMetadata() { return translatedMetadata(publicMetadata("Aviso de privacidad", "Consulta el tratamiento de datos de cuentas, empresas, personal y postulantes.", "/privacy")); }
 
 export default function PrivacyPage() {
   return (
@@ -13,7 +14,7 @@ export default function PrivacyPage() {
         <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
       </div>
       <article className="card" style={{lineHeight:1.75}}>
-        <p>Última actualización: 29 de octubre de 2026.</p>
+        <p>Última actualización: {PUBLIC_PRIVACY_VERSION}.</p>
 
         <h2>Responsable</h2>
         <p>
@@ -41,16 +42,38 @@ export default function PrivacyPage() {
 
         <h2>Datos que podemos tratar</h2>
         <p>
-          Información de cuenta como nombre y correo, progreso académico, respuestas e intentos,
-          proyectos enviados, datos de plan y referencias de facturación. Los datos completos de
-          tarjeta son procesados por Stripe y no se almacenan directamente en Garciloga.
+          Según el servicio utilizado, podemos tratar identificación y contacto, información
+          de cuenta, membresías y puestos, actividad educativa, decisiones y evaluaciones,
+          documentos aportados, datos de planes y referencias de facturación. Los datos
+          completos de tarjeta son procesados por Stripe y no se guardan directamente
+          en Garciloga.
         </p>
+        <h2>Información laboral, de asistencia y reclutamiento</h2>
+        <p>
+          Cuando la organización tenga habilitados módulos correspondientes, podrían tratarse
+          registros de entrada y salida, tiempo y ausencias, organigramas, historial laboral,
+          perfiles profesionales, currículums, vacantes, postulaciones y expedientes del personal.
+          Los justificantes de incapacidad pueden incluir información especialmente delicada;
+          su acceso, finalidad, conservación y tratamiento requieren controles específicos.
+          La empresa que aporta los datos debe informar al personal y postulantes conforme
+          a las obligaciones que le sean aplicables.
+        </p>
+        <p>
+          El acceso a estas categorías se limita a los módulos contratados y permisos autorizados.
+          Antes de habilitar tratamientos nuevos o sensibles se deben verificar sus bases jurídicas,
+          avisos, retención y medidas técnicas; este aviso no los autoriza automáticamente.
+        </p>
+
+        
 
         <p>Idioma preferido y edad opcional de registro. La elección de idioma solo personaliza la presentación; no cambia permisos, calificaciones ni precios.</p>
         <section className="card"><h2>Activación y portafolio voluntario</h2><p>Registramos cinco eventos mínimos: registro, primera lección completada, primera entrega, primera asignación y regreso después de una semana. Guardamos únicamente identificador de cuenta, evento y fecha por un máximo de 90 días para mejorar el aprendizaje. No registramos el contenido de tus entregas en estos eventos. Se incluyen en la exportación de tu cuenta.</p><p>El portafolio está apagado por defecto. Con tu consentimiento explícito, cualquier persona con el enlace puede ver tu nombre público y la selección de proyectos personales aprobados, competencias y certificados. No publica textos de entregas, datos de compañías, datos de otras personas ni tu foto privada. Puedes retirarlo en cualquier momento; los enlaces anteriores dejan de funcionar. Una persona que lo haya visto puede conservar una copia fuera de Garciloga.</p></section><h2>Fotos, soporte y colaboración</h2><p>Tu foto de perfil se guarda en almacenamiento privado, puedes cambiarla o eliminarla desde Mi cuenta. La marca de compañía solo es visible a sus miembros autorizados.</p><p>El propietario puede abrir una vista de alumno de solo lectura durante un máximo de 20 minutos para revisar progreso y errores. La sesión se registra, caduca y bloquea escrituras; no entrega tu contraseña.</p><p>La comunidad usa un alias voluntario y publicaciones moderadas. Puedes retirar tus publicaciones; los moderadores revisan reportes. Las solicitudes de mentoría guardan tema, horario y estado visibles a ti y al propietario.</p><p>Los mensajes de compañía se limitan a la organización o equipo autorizado y se conservan hasta 90 días. La práctica ejecutable utiliza código y datos ficticios en ejecución aislada; la evidencia guardada pertenece a tu aprendizaje.</p><p>Los planes de desarrollo conservan objetivos, fecha, actividades, aceptación y comentarios dentro del mismo alcance del equipo. No modifican calificaciones ni se vinculan a compensación.</p><p>Los avisos se derivan de eventos existentes; guardamos preferencias y marcas de lectura, estas últimas por un máximo de 90 días. Puedes silenciar cada tipo y exportar tus datos desde Mi cuenta.</p><h2>Uso dentro de la plataforma</h2><p>Para ofrecer acompañamiento registramos por cuenta, día y sección los conteos de clics en controles y visitas, y la última actividad. Solo el propietario consulta el ranking de cuentas activas; las vistas de soporte como alumno y el uso del propietario quedan excluidos. No capturamos textos escritos, contraseñas, contenido de mensajes ni direcciones completas en esta medición. No mide aprendizaje ni desempeño. Se conserva hasta 90 días y está incluida en la exportación de tu cuenta. Puedes solicitar revisión u oposición mediante el contacto de privacidad.</p><p>También registramos el estado aproximado de conexión y acumulados diarios de tiempo con una pestaña visible conectada y tiempo con interacción reciente, con una duración máxima de aproximadamente 93 días de historial. Si la conexión se pierde, el estado expira automáticamente. Tu propio registro es visible desde Mi cuenta; dueños y administradores de la empresa pueden ver estos indicadores únicamente para integrantes activos de su organización. El tiempo conectado no equivale a tiempo laboral ni a productividad y no se debe usar para calificar el desempeño. Estos datos se incluyen en tu exportación personal y puedes solicitar acceso, revisión u oposición al contacto de privacidad.</p><h2>Finalidades</h2>
         <p>
-          Autenticación, prestación del servicio, seguimiento del progreso, soporte, prevención
-          de abuso, operación de pagos, seguridad y mejora del producto.
+          Autenticación, prestación y administración de servicios individuales y empresariales,
+          seguimiento de formación, gestión de flujos de personal y reclutamiento cuando
+          estén habilitados, atención de soporte, prevención de abuso, operación de pagos,
+          seguridad, reportes autorizados y mejora del producto. Cada módulo debe limitar
+          el uso de información a las finalidades informadas y permitidas.
         </p>
 
         <h2>Marco de seguridad y privacidad</h2>
@@ -79,18 +102,23 @@ export default function PrivacyPage() {
 
         <h2>Conservación y seguridad</h2>
         <p>
-          Conservamos los datos durante el tiempo necesario para operar la cuenta, cumplir
-          obligaciones aplicables y proteger la integridad del servicio. Aplicamos controles
-          técnicos como autenticación, permisos, restricciones de acceso y separación entre
-          operaciones públicas y administrativas.
+          Las categorías de datos tienen distintos plazos de conservación según su finalidad,
+          la relación contractual y las obligaciones legales aplicables. Se está verificando
+          el inventario y la ejecución efectiva de borrado, anonimización y retención para
+          documentos empresariales, expedientes de personas y registros de reclutamiento.
+          Aplicamos controles técnicos como autenticación, permisos, restricciones de acceso
+          y separación entre operaciones públicas y administrativas.
         </p>
 
         <h2>Derechos de las personas usuarias</h2>
         <p>
-          Puedes descargar desde tu perfil una copia de los datos de cuenta y aprendizaje asociados
-          a tu usuario. También puedes solicitar acceso, rectificación, corrección, eliminación u
-          oposición al tratamiento de tus datos cuando corresponda conforme a la legislación
-          aplicable. Para estas solicitudes puedes escribir a
+          Puedes descargar desde tu perfil una copia de los datos personales disponibles en
+          la exportación de cuenta; esa exportación puede no abarcar todos los expedientes
+          laborales o de postulaciones gestionados por una organización. También puedes
+          solicitar acceso, rectificación, cancelación u oposición al tratamiento cuando
+          corresponda conforme a la legislación aplicable. Cuando los datos hayan sido
+          proporcionados por una empresa cliente, es posible que debamos coordinar
+          la respuesta con ella. Para estas solicitudes puedes escribir a
           {" "}<a href="mailto:codescerooficial@gmail.com">codescerooficial@gmail.com</a>.
         </p>
 
