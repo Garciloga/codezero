@@ -32,6 +32,14 @@ Estas modificaciones son de aplicación en rama; **no se efectuaron cargos ni ac
 5. La migración de privilegios de la columna `note` continúa solo en QA; no modificar en producción antes de desplegar UI conciliada.
 6. Continuar controles de retención y supresión de documentos, permisos Storage y auditoría de solicitudes ARCO.
 
+
+## 5. Lectura de catálogo en Stripe Test (sin cargos)
+Se consultó únicamente el listado de precios **activos en la cuenta Stripe Test** conectada a Garciloga. Aparecen:
+- Plan Starter de prueba: **249 MXN mensuales**.
+- Plan Pro de prueba: **699 MXN mensuales**.
+
+No aparecieron otros Price activos en esa consulta (sin paginación pendiente). Esto **no valida** que los flujos de seats, Talent, add-ons ni pagos por uso estén configurados en Stripe Test: pueden usar importes dinámicos, cuentas/envíos separados o no estar habilitados. No se crearon PaymentIntents, sesiones, clientes ni suscripciones en Stripe.
+
 ## Evidencia previa
 - Matriz principal: `docs/legal/COMPLIANCE_TRUST_20_PUNTOS_20261105.md`.
 - Aislamiento multiempresa en QA: `docs/legal/QA_ISOLATION_AND_COMMERCIAL_CONSENT_20261105.md`.
