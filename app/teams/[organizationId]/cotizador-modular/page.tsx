@@ -3,6 +3,7 @@ import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
 import {enterpriseModularPreviewEnabled} from '../../../../lib/enterprise-modular-preview-server';
+import {enterpriseQuoteCustomerActionsEnabled} from '../../../../lib/enterprise-quote-customer-server';
 import ModularQuoteClient from './quote-client';
 import styles from './quote.module.css';
 
@@ -30,7 +31,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
      <p>Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.</p>
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
-     <ModularQuoteClient organizationId={organizationId}/>}
+     <ModularQuoteClient organizationId={organizationId} customerActionsEnabled={enterpriseQuoteCustomerActionsEnabled()}/>}
    <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
  </main>;
 }
