@@ -1,5 +1,6 @@
 import 'server-only';
 import type {companyContext} from './company-server.ts';
+import {createAdminSupabase} from './admin.ts';
 import {courseAssignmentsEnabled} from './course-assignments.ts';
 import {playbooksEnabled} from './company-playbooks.ts';
 import {growthAdvancedEnabled} from './growth-suite/advanced-feature.ts';
@@ -23,13 +24,14 @@ type CompanyContext=NonNullable<Awaited<ReturnType<typeof companyContext>>>;
 export async function companyLegacyPreflightContext(
  ctx:CompanyContext,
  organizationId:string,
- includePersonalPrisma:boolean=true
+ includePersonalPrisma:boolean=true,
+ includeEnterpriseMessaging:boolean=true
 ):Promise<LegacyPreflightContext>{
  const empty:LegacyPreflightContext={
   authenticatedActive:false,organizationMember:false,organizationRole:null,
   personalPrismaAccess:null,
   flags:{courseAssignments:null,playbooks:null,growthAdvanced:null,toolLabs:null,
-   prisma:null,prismaExperience:null,prismaConversation:null}
+   prisma:null,prismaExperience:null,prismaConversation:null,enterpriseMessaging:null}
  };
  if(ctx.company.id!==organizationId||ctx.profile.status!=='active')return empty;
  const prisma=detroidEnabled();
@@ -45,6 +47,17 @@ export async function companyLegacyPreflightContext(
    }
   }
  }
+ // Read only: match the existing enterprise messages page contract gate.
+ // A missing response is UNKNOWN, not evidence of a free or enterprise plan.
+ let enterpriseMessaging:boolean|null=null;
+ if(includeEnterpriseMessaging){
+  try {
+   const {data,error}=await createAdminSupabase().rpc('company_learning_plan',{
+    p_actor:ctx.user.id,p_org:organizationId
+   });
+   enterpriseMessaging=!error&&typeof data==='string'?data==='enterprise':null;
+  } catch {enterpriseMessaging=null;}
+ }
  return {
   authenticatedActive:true,organizationMember:true,
   organizationRole:ctx.membership.role,
@@ -56,7 +69,8 @@ export async function companyLegacyPreflightContext(
    toolLabs:toolLabsEnabled(),
    prisma,
    prismaExperience:prismaExperienceEnabled(),
-   prismaConversation:conversationEnabled()
+   prismaConversation:conversationEnabled(),
+   enterpriseMessaging
   }
  };
 }
@@ -67,6 +81,6 @@ export async function companyLegacyCapabilityDecision(
 ):Promise<CapabilityDecision|null>{
  const feature=featureById(featureId);
  if(!feature||!LEGACY_CAPABILITY_RULES[featureId])return null;
- const preflight=await companyLegacyPreflightContext(ctx,organizationId,feature.suite==='prisma');
+ const preflight=await companyLegacyPreflightContext(ctx,organizationId,feature.suite==='prisma',featureId==='people.messages.open');
  return evaluateLegacyPrerequisites(feature,preflight);
 }
