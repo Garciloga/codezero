@@ -23,7 +23,7 @@ La operación `public.enterprise_modular_qa_apply_paid_contract` bloquea la fila
 - RPC `SECURITY INVOKER` con `search_path=''`, `EXECUTE` únicamente `service_role`. `anon` y `authenticated` no pueden ejecutar.
 - Tablas nuevas `enterprise_modular_qa_certifications` y `enterprise_modular_qa_activations` con RLS, sin grants directos a clientes. Una certificación queda **vacía por defecto**: ninguna función propuesta está actualmente habilitada para activar.
 - No se pueden activar automáticamente `Essential` ni `Growth` sin una correspondencia de plan base aprobada. El piloto `Enterprise Base` solo acepta la clave real `plan_enterprise`; `workforce_pro` no puede confundirse con una clave distinta de `time_tracking`. Esto **no certifica** las funciones de Time Off, documentos, Harkat, Finanzas, Nara ni el resto de un bundle.
-- La acción de servidor `lib/enterprise-qa-paid-contract-activation-server.ts` exige a la vez:
+- La certificación aprobada no se puede editar ni borrar: trigger `enterprise_modular_qa_certification_guard`, aplicado solamente a QA.\n- La acción de servidor `lib/enterprise-qa-paid-contract-activation-server.ts` exige a la vez:
   `GARCILOGA_ENTERPRISE_QA_LICENSE_ACTIVATION=1`,
   `GARCILOGA_ENTERPRISE_QA_ACTIVATION_SCHEMA_VERIFIED=1`,
   el entorno sandbox, flags existentes de aprobación del propietario y Stripe Test. **Todos los nuevos flags apagados por defecto**.
@@ -33,7 +33,7 @@ La operación `public.enterprise_modular_qa_apply_paid_contract` bloquea la fila
 
 - Migración `qa_enterprise_modular_owner_paid_contract_activation_20261105` aplicada **solo a Supabase QA** y posterior parche `qa_enterprise_modular_activation_preserve_free_launch_rights_20261105`.
 - Caso real descubierto: las empresas nuevas reciben `performance_reviews` gratuito de lanzamiento; el motor inicial lo bloqueaba. Se corrigió para conservarlo sin sustituirlo y seguir rechazando cualquier derecho pagado o clave ya existente.
-- `docs/commercial/sql/ENTERPRISE_MODULAR_QA_ACTIVATION_SMOKE_ROLLBACK_20261105.sql`: **10/10 comprobaciones SQL PASS** con usuarios QA reales y una empresa/cotización/factura sintéticas. Probó aprobación, falta de pago, falta de certificación, manager bloqueado, colisión con licencias existentes, concesión atómica de dos claves canónicas, replay idempotente, segundo intento bloqueado y ausencia de ejecución de RPC pública. **ROLLBACK** al final; no dejó empresas ni licencias de prueba.
+- `docs/commercial/sql/ENTERPRISE_MODULAR_QA_ACTIVATION_SMOKE_ROLLBACK_20261105.sql`: **12/12 comprobaciones SQL PASS** con usuarios QA reales y una empresa/cotización/factura sintéticas. Probó aprobación, falta de pago, falta de certificación, manager bloqueado, colisión con licencias existentes, concesión atómica de dos claves canónicas, replay idempotente, segundo intento bloqueado y ausencia de ejecución de RPC pública. **ROLLBACK** al final; no dejó empresas ni licencias de prueba.
 - Auditoría de Supabase: 0 certificaciones, 0 activaciones, 0 cotizaciones y 0 anualidades TEST persistentes. RLS activa; `anon/authenticated` sin permisos de RPC. Tres índices de FK añadidos por `qa_enterprise_modular_activation_owner_catalog_fk_indexes_20261105`. Los avisos `rls_enabled_no_policy` son intencionales por ser tablas exclusivas de backend.
 - Pruebas unitarias/estáticas: `tests/enterprise-modular-qa-paid-activation.test.mjs`, integradas en `scripts/enterprise-modular-offline-check.mjs` y en el workflow dedicado.
 - La última Preview de Vercel `dpl_Ex15B9Z23tyogW6Bj5LCDaaJgFWN` fue solicitada para el último commit de código, **sin afirmar READY ni número de tests hasta leer los logs**.
@@ -43,3 +43,7 @@ La operación `public.enterprise_modular_qa_apply_paid_contract` bloquea la fila
 **Esta fase demuestra un mecanismo de activación real en QA, no un derecho vendible en producción.** Para pasar a Live faltan: certificación por módulo y ruta backend/RLS (Harkat, Finanzas, Nara, Time Off, documentos, etc.), precios comerciales aprobados, obligaciones fiscales/CFDI e IVA, migración contractual de clientes existentes, registro de suscripciones Live, renovación/cancelación/reembolso con revocación o gracia de permisos, pruebas con eventos auténticos de Stripe Test y la aprobación final del propietario para encender pagos y planes.
 
 No aplicar estas migraciones a producción sin revisión independiente del mecanismo de facturación. El PR permanece DRAFT y no está fusionado.
+
+## Revisión de la compilación
+
+La primera compilación del código de fase18 (commit `2453c8b5cca18792ed265afb3488001facfd47ea`) ejecutó **123 pruebas aprobadas, 0 fallidas**; su estado final debe comprobarse por separado. La última mejora del guard de certificaciones y sus dos casos SQL elevan el total transaccional a **12/12**, con `ROLLBACK`; requieren compilación del último commit para certificar código completo.\n
