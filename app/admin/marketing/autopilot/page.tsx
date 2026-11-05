@@ -49,3 +49,4 @@ export default async function OwnerMarketingAutopilot(){
    <p>Se permiten publicaciones orgánicas sin aprobación por pieza dentro del manual editorial. Nunca afirmar datos, precios o funcionalidades no verificados; no publicar datos privados; no enviar mensajes masivos; no gastar dinero; no declarar como publicada una pieza solo programada.</p>
   </section>
  </main>;
+}
