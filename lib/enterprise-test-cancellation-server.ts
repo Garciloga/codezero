@@ -1,6 +1,8 @@
 import 'server-only';
 import Stripe from 'stripe';
 import {createHash} from 'node:crypto';
+import {createAdminSupabase} from './admin';
+import {requireVerifiedTestCancellationTerm} from './enterprise-modular-contract-amendments.ts';
 import {isUuid} from './workspace-sandbox';
 import {requireCustomerQuoteManager} from './enterprise-quote-customer-server';
 import {enterpriseStripeTestCheckoutEnabled} from './enterprise-stripe-test-checkout-server';
@@ -48,21 +50,46 @@ export async function scheduleEnterpriseTestCancellation(args:{
  if(!subscriptionId||!/^sub_[A-Za-z0-9]+$/.test(subscriptionId))
   throw Error('TEST_CANCELLATION_SUBSCRIPTION_MISSING');
  const sub=await stripe.subscriptions.retrieve(subscriptionId);
+ const item=sub.items.data[0];
  if(sub.livemode||sub.metadata?.test_request_key!==args.requestKey||
    sub.metadata?.organization_id!==args.organizationId||
-   sub.metadata?.quote_id!==args.quoteId||sub.items.data.length!==1||
-   sub.items.data[0]?.price.id!==intent.priceId||
-   sub.items.data[0]?.quantity!==intent.seatCount)
+   sub.metadata?.quote_id!==args.quoteId||
+   sub.metadata?.quote_revision!==String(intent.quoteRevision)||
+   sub.items.data.length!==1||
+   item?.price.id!==intent.priceId||item?.quantity!==intent.seatCount||
+   item?.price.currency!=='mxn'||item?.price.recurring?.interval!=='year')
   throw Error('TEST_CANCELLATION_SUBSCRIPTION_MISMATCH');
- if(sub.status==='canceled')return {
+ // Only the latest annual period backed by an immutable, signed Stripe TEST
+ // invoice may be canceled at period end. An older paid receipt is insufficient.
+ const currentPeriodEndEpochMs=(item?.current_period_end??0)*1000;
+ if(!Number.isSafeInteger(currentPeriodEndEpochMs)||currentPeriodEndEpochMs<=0)
+  throw Error('TEST_CANCELLATION_PAID_PERIOD_EXPIRED');
+ const {data:paidTerm,error:termError}=await createAdminSupabase()
+  .from('enterprise_modular_test_paid_terms')
+  .select('paid_through')
+  .eq('organization_id',args.organizationId)
+  .eq('quote_id',args.quoteId)
+  .eq('quote_revision',intent.quoteRevision)
+  .eq('checkout_session_id',intent.checkoutSessionId)
+  .eq('stripe_subscription_id',subscriptionId)
+  .eq('stripe_price_id',intent.priceId)
+  .eq('seat_count',intent.seatCount)
+  .in('evidence_kind',['paid_test','renewal_paid_test'])
+  .gte('paid_through',new Date(currentPeriodEndEpochMs).toISOString())
+  .order('paid_through',{ascending:false})
+  .limit(1).maybeSingle();
+ if(termError)throw Error('TEST_CANCELLATION_PAID_TERM_READ_UNAVAILABLE');
+ const eligibility=requireVerifiedTestCancellationTerm({
+  subscriptionStatus:sub.status,
+  cancelAtPeriodEnd:sub.cancel_at_period_end,
+  currentPeriodEndEpochMs,
+  verifiedPaidThroughEpochMs:paidTerm?Date.parse(String(paidTerm.paid_through)):null,
+  nowEpochMs:Date.now()
+ });
+ if(eligibility==='already_scheduled')return {
   scheduled:true,subscriptionId,cancelAtPeriodEnd:true,
   grantsEntitlements:false,revokesEntitlements:false,liveCharge:false
  };
- if(sub.cancel_at_period_end)return {
-  scheduled:true,subscriptionId,cancelAtPeriodEnd:true,
-  grantsEntitlements:false,revokesEntitlements:false,liveCharge:false
- };
- if(sub.status!=='active')throw Error('TEST_CANCELLATION_SUBSCRIPTION_NOT_ACTIVE');
  const idempotencyKey='gc-enterprise-test-cancel-'+createHash('sha256')
   .update([args.organizationId,args.quoteId,args.requestKey,subscriptionId].join(':')).digest('hex');
  const updated=await stripe.subscriptions.update(subscriptionId,
