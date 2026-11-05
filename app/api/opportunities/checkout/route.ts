@@ -16,7 +16,7 @@ export async function POST(req:Request){
  if(opportunitiesIncluded(session.profile))return Response.json({included:true});
  let body;try{body=await boundedJson(req,2048);}catch{return Response.json({error:'Solicitud inválida'},{status:400});}
  if(!body||typeof body!=='object'||!('paymentAuthorization' in body)||body.paymentAuthorization!==true)return Response.json({error:'Confirma el cobro mensual antes de continuar'},{status:400});
- if(body.termsAccepted!==true)return Response.json({error:'TERMS_ACCEPTANCE_REQUIRED'},{status:400});
+ if(!('termsAccepted' in body)||body.termsAccepted!==true)return Response.json({error:'TERMS_ACCEPTANCE_REQUIRED'},{status:400});
  if(!process.env.STRIPE_SECRET_KEY||!process.env.NEXT_PUBLIC_APP_URL)return Response.json({error:'El cobro todavía no está disponible'},{status:503});
  const limit=await consumeRateLimit('opportunity-checkout:'+session.user.id,5,600);if(!limit.allowed)return Response.json({error:'Espera unos minutos antes de reintentar'},{status:429});
  const admin=createAdminSupabase(),stripe=new Stripe(process.env.STRIPE_SECRET_KEY,{timeout:10000,maxNetworkRetries:1});
