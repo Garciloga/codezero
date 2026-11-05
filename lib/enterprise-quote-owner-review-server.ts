@@ -45,11 +45,13 @@ async function requireVerifiedPlatformOwner(){
  const session=await workspaceUser();
  if(!session||!isUuid(session.user.id)||session.profile.role!=='owner')
   throw Error('REVIEW_FORBIDDEN');
- await requireOwner(session.user.id);
- // Founder identity is linked to the unique verified platform internal org.
- // Fails closed if that mapping is not installed or no longer valid.
- const internal=await platformInternalOrganizationForOwner(session.user.id);
- if(!internal)throw Error('REVIEW_FORBIDDEN');
+ // Normalize ALL privilege failures to a single denied result; a platform
+ // administrator is not necessarily the verified founder.
+ try{
+  await requireOwner(session.user.id);
+  const internal=await platformInternalOrganizationForOwner(session.user.id);
+  if(!internal)throw Error('REVIEW_FORBIDDEN');
+ }catch{throw Error('REVIEW_FORBIDDEN');}
  return session.user.id;
 }
 function assertUuid(id:string){
