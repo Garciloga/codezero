@@ -5,6 +5,7 @@ import LocalizedContent from "../components/localization/client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {monthlyAmount,type BillingCurrency} from '../../lib/billing-currency';
+import {PUBLIC_TERMS_VERSION} from '../../lib/legal-document-version';
 
 const labels: Record<string, string> = {
   starter: "Starter · $249 MXN/mes",
@@ -26,6 +27,7 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [paymentAuthorization, setPaymentAuthorization] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const requestId=useRef<string|null>(null);
   const [discount,setDiscount]=useState<{percentOff:number;subtotalCents:number;discountCents:number;totalCents:number;currency:string}|null>(null);
   useEffect(()=>{
@@ -50,6 +52,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!termsAccepted) {
+      setError("Lee y acepta los Términos, las condiciones de cancelación y la renovación automática antes de contratar.");
+      return;
+    }
+
     setLoading(true);
     setError("");
 
@@ -58,7 +65,7 @@ export default function CheckoutPage() {
       const response = await fetch("/api/stripe/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan, paymentAuthorization: true, interval: annual ? "year" : "month", currency, checkoutRequestId:requestId.current }),
+        body: JSON.stringify({ plan, paymentAuthorization: true, termsAccepted: true, interval: annual ? "year" : "month", currency, checkoutRequestId:requestId.current }),
       });
 
       const data = await response.json();
@@ -66,6 +73,8 @@ export default function CheckoutPage() {
       if (!response.ok || !data.url) {
         if (data.error === "STRIPE_NOT_CONFIGURED") {
           setError("Los pagos todavía no están activados.");
+        } else if (data.error === "TERMS_ACCEPTANCE_REQUIRED") {
+          setError("Debes aceptar los Términos y la renovación automática para contratar.");
         } else if (data.error === "UNAUTHENTICATED") {
           setError("Inicia sesión antes de contratar un plan.");
         } else if (data.error === "PRICE_NOT_CONFIGURED" && annual) {
@@ -105,6 +114,7 @@ export default function CheckoutPage() {
         {annual && plan !== "enterprise"
           ? <><div className="stat">{plan === "pro" ? "Pro" : "Starter"}</div><p><b>Pago anual.</b> Se cobra una vez al año y se renueva cada año hasta que canceles. Verás el importe exacto en Stripe antes de pagar.</p></>
           : <div className="stat">{currency==='usd'&&plan!=='enterprise'?`${plan==='pro'?'Pro':'Starter'} · $${(monthlyAmount(plan==='pro'?'pro':'starter','usd')/100).toFixed(2)} USD/mes`:labels[plan] ?? labels.starter}</div>}
+        {!annual && plan !== "enterprise" && <p><b>Renovación automática mensual.</b> Se cobra cada mes hasta que canceles desde Perfil → Administrar suscripción. El importe final y los impuestos se muestran en Stripe antes de pagar.</p>}
         <p>Moneda del cobro: {currency.toUpperCase()}. La renovación conserva la moneda de tu suscripción.</p>
 
         {discount&&<section className="card" role="status" aria-label="Descuento autorizado">
@@ -132,9 +142,22 @@ export default function CheckoutPage() {
         </label>
 
         <p className="muted" style={{fontSize:13}}>
-          Al continuar aceptas los <Link href="/terms">Términos</Link> y la política de
-          {" "}<Link href="/refunds">cancelaciones y reembolsos</Link>.
+          Revisa los <Link href="/terms">Términos</Link>, el <Link href="/privacy">Aviso de privacidad</Link> y
+          {" "}<Link href="/refunds">Cancelaciones y reembolsos</Link> antes de continuar.
         </p>
+        <label style={{display:"flex",gap:10,alignItems:"flex-start",margin:"18px 0",fontSize:14}}>
+          <input
+            type="checkbox"
+            checked={termsAccepted}
+            onChange={(e) => setTermsAccepted(e.target.checked)}
+            style={{marginTop:3}}
+          />
+          <span>
+            He leído y acepto los Términos (versión {PUBLIC_TERMS_VERSION}) y las condiciones
+            de cancelación. Entiendo que la suscripción se renueva automáticamente
+            {annual ? " cada año" : " cada mes"} hasta que la cancele.
+          </span>
+        </label>
 
         {error && <p role="alert">{error}</p>}
 
