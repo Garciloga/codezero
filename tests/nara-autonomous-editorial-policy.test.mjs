@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 const policy=readFileSync(new URL("../supabase/migrations/20261105121500_nara_standing_autonomy_policy.sql",import.meta.url),"utf8");
 const claim=readFileSync(new URL("../supabase/migrations/20261105123000_nara_standing_policy_dispatch_guard.sql",import.meta.url),"utf8");
+const weekly=readFileSync(new URL("../supabase/migrations/20261105130000_nara_weekly_organic_quota.sql",import.meta.url),"utf8");
 const revision=readFileSync(new URL("../supabase/migrations/20261105124500_nara_autonomous_quota_revision_fix.sql",import.meta.url),"utf8");
 const route=readFileSync(new URL("../app/api/admin/nara-publications/route.ts",import.meta.url),"utf8");
 const desk=readFileSync(new URL("../app/components/nara-publications-desk.tsx",import.meta.url),"utf8");
@@ -42,4 +43,13 @@ test("owner uses a standing policy rather than approving each scheduled post",()
  assert.match(settings,/Puedes cambiar las reglas o pausar/);
  assert.match(desk,/NaraAutonomySettings/);
  assert.doesNotMatch(route,/sendToMetricool|sendToBuffer|publishPostNow/);
+});
+
+test("hard cap of three organic posts per CDMX week is enforced atomically",()=>{
+ assert.match(weekly,/v_approved_week bigint/);
+ assert.match(weekly,/date_trunc\('week',j\.due_at at time zone 'America\/Mexico_City'\)/);
+ assert.match(weekly,/if v_approved_week >= 3 then return false/);
+ assert.match(weekly,/j\.id <> v_job\.id/);
+ assert.match(weekly,/v_policy\.max_posts_per_day/);
+ assert.match(weekly,/for update/);
 });
