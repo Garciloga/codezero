@@ -38,3 +38,23 @@
 .verifyButton{width:100%;min-height:46px;border:1px solid var(--vivo-primary);border-radius:12px;background:var(--vivo-primary);color:var(--vivo-on-primary,#fff);font:inherit;font-weight:750;cursor:pointer;margin-block:12px}
 .verifyButton:disabled{opacity:.6;cursor:wait}
 .verifyButton:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
+
+.requestArea{display:grid;gap:12px;border-top:1px solid var(--user-border,var(--vivo-border));margin-top:18px;padding-top:20px;min-width:0}
+.requestArea h3{font-size:1.12rem;margin:0;color:var(--vivo-text)}
+.requestArea h4{font-size:.98rem;margin:12px 0 0;color:var(--vivo-text)}
+.requestActions,.requestConsent{display:grid;gap:12px;min-width:0}
+.requestActions button,.requestConsent button,.requestHistory button{min-height:44px;border:1px solid var(--vivo-primary);border-radius:12px;padding:10px 14px;background:var(--vivo-soft);color:var(--vivo-text);font:inherit;font-weight:750;cursor:pointer}
+.requestActions button:hover,.requestConsent button:hover,.requestHistory button:hover{border-color:var(--vivo-primary)}
+.requestActions button:disabled,.requestConsent button:disabled,.requestHistory button:disabled{opacity:.55;cursor:not-allowed}
+.requestConsent{border:1px solid var(--user-border,var(--vivo-border));border-radius:12px;padding:14px}
+.requestConsent label{display:flex;align-items:flex-start;gap:10px;font-size:.9rem;line-height:1.55;color:var(--vivo-text)}
+.requestConsent input{width:18px;height:18px;flex:none;margin-top:3px;accent-color:var(--vivo-primary)}
+.requestHistory{display:grid;gap:10px;border-top:1px solid var(--user-border,var(--vivo-border));padding-top:14px}
+.requestHistory ul{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.requestHistory li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--user-border,var(--vivo-border));border-radius:12px;min-width:0}
+.requestHistory li span{min-width:0;overflow-wrap:anywhere}
+.requestHistory small{color:var(--vivo-muted)}
+.requestHistory button{flex:none}
+.requestArea button:focus-visible,.requestArea input:focus-visible{outline:3px solid var(--vivo-primary);outline-offset:3px}
+@media(max-width:390px){.requestHistory li{align-items:stretch;flex-direction:column}.requestHistory button{width:100%}}
+@media(forced-colors:active){.requestArea button,.requestConsent,.requestHistory li{border:1px solid CanvasText}}
