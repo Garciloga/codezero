@@ -13,6 +13,7 @@ export function enterpriseOwnerTestEvidenceEnabled(
 export type OwnerTestEvidence={
  eventId:string;eventType:string;evidence:'checkout_observed'|'paid_test'|'renewal_paid_test'|'payment_failed_test'|'cancellation_scheduled_test'|'cancellation_reversed_test'|'canceled_test';
  invoiceId:string|null;subscriptionId:string;expectedAnnualCents:number;recordedAt:string;
+ eventCreatedAt:string;
 };
 export async function readEnterpriseOwnerTestEvidence(quoteId:string,organizationId:string):
  Promise<{items:OwnerTestEvidence[];truncated:boolean}>{
@@ -22,7 +23,7 @@ export async function readEnterpriseOwnerTestEvidence(quoteId:string,organizatio
  if(!detail||detail.quote.organizationId!==organizationId)
   throw Error('TEST_EVIDENCE_FORBIDDEN');
  const {data,error}=await createAdminSupabase().from('enterprise_modular_test_payment_receipts')
-  .select('stripe_event_id,stripe_event_type,evidence_kind,stripe_invoice_id,stripe_subscription_id,expected_total_cents,recorded_at')
+  .select('stripe_event_id,stripe_event_type,evidence_kind,stripe_invoice_id,stripe_subscription_id,expected_total_cents,stripe_event_created,recorded_at')
   .eq('organization_id',organizationId).eq('quote_id',quoteId)
   .order('recorded_at',{ascending:false}).limit(26);
  if(error)throw Error('TEST_EVIDENCE_READ_UNAVAILABLE');
@@ -33,7 +34,8 @@ export async function readEnterpriseOwnerTestEvidence(quoteId:string,organizatio
    eventId:x.stripe_event_id,eventType:x.stripe_event_type,
    evidence:x.evidence_kind as OwnerTestEvidence['evidence'],
    invoiceId:x.stripe_invoice_id,subscriptionId:x.stripe_subscription_id,
-   expectedAnnualCents:x.expected_total_cents,recordedAt:x.recorded_at
+   expectedAnnualCents:x.expected_total_cents,recordedAt:x.recorded_at,
+   eventCreatedAt:x.stripe_event_created
   };
  });
  return {items:rows,truncated:(data?.length??0)>25};
