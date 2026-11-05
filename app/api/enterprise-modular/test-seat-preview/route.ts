@@ -24,9 +24,10 @@ export async function POST(req:Request){
  seatsRaw=form.get('target_seats');
  if(typeof organizationId!=='string'||!isUuid(organizationId)||
     typeof quoteId!=='string'||!isUuid(quoteId)||
-    typeof requestKey!=='string'||!isUuid(requestKey)||
+    (requestKey!==null&&(typeof requestKey!=='string'||!isUuid(requestKey)))||
     typeof seatsRaw!=='string'||!/^[1-9][0-9]{0,5}$/.test(seatsRaw)||
-    ['organization_id','quote_id','request_key','target_seats'].some(k=>form.getAll(k).length!==1))
+    ['organization_id','quote_id','target_seats'].some(k=>form.getAll(k).length!==1)||
+    form.getAll('request_key').length>1)
   return fail(400,'TEST_SEAT_PREVIEW_INVALID_REQUEST');
  const requestedSeats=Number(seatsRaw);
  if(!Number.isSafeInteger(requestedSeats)||requestedSeats<5||requestedSeats>100000)
@@ -37,7 +38,8 @@ export async function POST(req:Request){
  }catch{return fail(503,'RATE_LIMIT_UNAVAILABLE');}
  try{
   const result=await previewEnterpriseTestSeatChange({
-   organizationId,quoteId,requestKey,actorId:user.id,requestedSeats
+   organizationId,quoteId,requestKey:typeof requestKey==='string'?requestKey:undefined,
+   actorId:user.id,requestedSeats
   });
   return Response.json(result,{headers:noStore});
  }catch(e){
@@ -46,6 +48,8 @@ export async function POST(req:Request){
    return fail(403,'FORBIDDEN');
   if(code==='TEST_SEAT_PREVIEW_PAID_RECEIPT_REQUIRED')
    return fail(409,'TEST_PAYMENT_NOT_VERIFIED');
+  if(code==='TEST_SEAT_PREVIEW_INTENT_AMBIGUOUS')
+   return fail(409,'TEST_SEAT_PREVIEW_SELECT_SUBSCRIPTION');
   if(code==='TEST_SEAT_PREVIEW_INTENT_MISMATCH')
    return fail(404,'TEST_SUBSCRIPTION_NOT_FOUND');
   return fail(503,'TEST_SEAT_PREVIEW_UNAVAILABLE');
