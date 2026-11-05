@@ -72,6 +72,11 @@ begin
      and b.expires_at<current_date
      and not(pol.jurisdiction_code='US_CA' and pol.is_paid and pol.category in ('PERSONAL_PTO','VACATION_STATUTORY'))
      and not(pol.jurisdiction_code='MX_LFT' and pol.category='VACATION_STATUTORY')
+     and not exists(
+       select 1 from public.leave_ledger_entries e
+       join public.leave_requests r on r.id=e.leave_request_id and r.tenant_id=e.tenant_id
+       where e.bucket_id=b.id and e.transaction_type='PENDING_HOLD' and r.status='PENDING_APPROVAL'
+     )
    order by b.expires_at,b.id limit p_limit
  loop
    perform pg_advisory_xact_lock(hashtextextended(b.tenant_id::text||b.employee_id::text||b.policy_id::text,0));
