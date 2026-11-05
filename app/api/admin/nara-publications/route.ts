@@ -26,21 +26,27 @@ export async function GET() {
   const actor = await ownerId();
   if (!actor) return reply("FORBIDDEN", 403);
   const admin = createAdminSupabase();
-  const [jobsResult, receiptsResult, autonomyResult, executionResult] = await Promise.all([
+  const [jobsResult, receiptsResult, autonomyResult, executionResult, handoverResult] = await Promise.all([
     admin.rpc("nara_queue_owner_list", { p_actor: actor, p_limit: 50 }),
     admin.rpc("nara_queue_owner_receipts", { p_actor: actor, p_limit: 50 }),
     admin.rpc("nara_queue_owner_get_autonomy", { p_actor: actor }),
-    admin.rpc("nara_queue_owner_execution_state", { p_actor: actor })
+    admin.rpc("nara_queue_owner_execution_state", { p_actor: actor }),
+    admin.rpc("nara_queue_owner_handover_status", { p_actor: actor })
   ]);
-  if (jobsResult.error || receiptsResult.error || autonomyResult.error || executionResult.error)
+  if (jobsResult.error || receiptsResult.error || autonomyResult.error ||
+      executionResult.error || handoverResult.error)
     return reply("QUEUE_UNAVAILABLE", 503);
   const policy = Array.isArray(autonomyResult.data) ? autonomyResult.data[0] : null;
   const execution = Array.isArray(executionResult.data) ? executionResult.data[0] : null;
+  const handover = Array.isArray(handoverResult.data) ? handoverResult.data[0] : null;
   return NextResponse.json({
     jobs: jobsResult.data ?? [], receipts: receiptsResult.data ?? [],
     targets: targets(), publishingEnabled: false,
     autonomousSchedulingAvailable: process.env.GARCILOGA_NARA_AUTONOMOUS_SCHEDULING_ENABLED === "1",
     execution: execution ?? {active_executor:"chatgpt",backend_ready:false},
+    handover: handover ?? {active_executor:"chatgpt",backend_ready:false,
+      handover_attested:false,evidence_valid_until:null,
+      external_weekly_posts:null,evidence_week:null},
     autonomy: policy ?? { enabled: false, max_posts_per_day: 2,
       allowed_channels: ["linkedin","facebook","instagram","tiktok"],
       policy_revision: null, paid_spend_allowed: false }
