@@ -1,0 +1,87 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import LocalizedContent from '../../../components/localization/server';
+import {companyContext} from '../../../../lib/company-server';
+import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
+import {SUITE_CATALOG} from '../../../../lib/suite-navigation.ts';
+import {customerFeatures,type FeatureSpec} from '../../../../lib/feature-catalog.ts';
+import {companyFeatureState,COMPANY_FEATURE_LABELS,type CompanyAccessSnapshot} from '../../../../lib/feature-access-view.ts';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Catálogo de capacidades · Garciloga',robots:{index:false,follow:false}};
+const scopes={personal:'Personal',team:'Equipo',organization:'Empresa',service:'Servicio'} as const;
+
+/**
+ * Read-only inventory for authenticated company members.
+ * No new subscription decisions, checkout, prices or privilege grants.
+ */
+export default async function CompanyCapabilities({params}:{params:Promise<{organizationId:string}>}){
+ const {organizationId:org}=await params;
+ const ctx=await companyContext(org);
+ if(!ctx)notFound();
+ const internal=await isPlatformInternalOrganization(org);
+
+ // Query as the signed-in actor, never with service_role. RLS remains authoritative.
+ // Older installations without the commercial tables simply report verification
+ // unavailable; that is not evidence that the client has not paid.
+ const [entitlements,seats]=internal?[null,null]:await Promise.all([
+  ctx.supabase.from('organization_module_entitlements')
+   .select('entitlement_key,active,seat_limit,valid_until')
+   .eq('organization_id',org).limit(500),
+  ctx.supabase.from('organization_module_seats')
+   .select('entitlement_key,user_id').eq('organization_id',org).eq('user_id',ctx.user.id).limit(500)
+ ]);
+ const snapshot:CompanyAccessSnapshot={
+  verified:!internal&&!entitlements?.error&&!seats?.error&&Boolean(entitlements&&seats),
+  actorId:ctx.user.id,
+  entitlements:entitlements?.data??[],
+  seats:seats?.data??[],
+ };
+ const suites=SUITE_CATALOG.filter(s=>s.customerFacing);
+ const total=customerFeatures().length;
+ const mapped=customerFeatures().filter(f=>f.stage==='route_mapped').length;
+ return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+  <p><Link href={'/teams/'+org+'/modules'}>Volver a módulos y licencias</Link></p>
+  <header className="editorial-hero">
+   <span className="pill">Garciloga 360° · Catálogo funcional</span>
+   <h1>Capacidades de {ctx.company.name}</h1>
+   <p>Explora las funciones ordenadas por suite y módulo. Aquí se describe su propiedad funcional; tu contrato, permisos y disponibilidad operativa se verifican por separado.</p>
+  </header>
+  <section className="card" aria-labelledby="cap-summary">
+   <h2 id="cap-summary">Inventario organizado</h2>
+   <p><strong>{suites.length}</strong> suites · <strong>{total}</strong> capacidades registradas · <strong>{mapped}</strong> con ruta identificada en el código.</p>
+   <p>Una ruta identificada no significa que el módulo esté operativo, incluido o disponible para comprar. Ningún botón de esta página concede acceso ni crea cargos.</p>
+   {internal?<p role="status">Organización interna Garciloga: las excepciones comerciales no sustituyen los permisos de cada herramienta.</p>:
+    !snapshot.verified?<p role="status">No se pudo verificar el catálogo nuevo de derechos. Se conservan todos los contratos y accesos existentes; consulta tus licencias y facturación para confirmar las condiciones.</p>:
+    <p role="status">Derechos comprobados con tu sesión y las políticas de acceso de tu empresa. Los productos heredados se mantienen en sus sistemas de licencias actuales.</p>}
+   {ctx.manager&&<p><Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar mi plan y posibles ampliaciones</Link></p>}
+  </section>
+  {suites.map(suite=>{
+   const items=customerFeatures(suite.id as FeatureSpec['suite']);
+   return <section className="card" key={suite.id} aria-labelledby={'cap-'+suite.id}>
+    <h2 id={'cap-'+suite.id}>{suite.title}</h2>
+    <p>{items.length} capacidades · agrupadas por función, no por pantalla.</p>
+    <div className="grid grid2">
+     {items.map(feature=>{
+      const state=companyFeatureState(feature,snapshot);
+      const status=feature.stage==='planned'?COMPANY_FEATURE_LABELS.planned:
+       internal?'Empresa interna · sujeto a permiso operativo':COMPANY_FEATURE_LABELS[state];
+      return <article className="card" key={feature.id}>
+       <p className="muted">{feature.module.replaceAll('_',' ')} · {scopes[feature.scope]}</p>
+       <h3>{feature.title}</h3>
+       <p>{feature.description}</p>
+       <p><strong>{status}</strong></p>
+       {feature.entitlementKey&&<p className="muted">Derecho comercial: {feature.entitlementKey}</p>}
+       <small className="muted">Referencia funcional: {feature.id}</small>
+      </article>;
+     })}
+    </div>
+   </section>;
+  })}
+  <section className="card">
+   <h2>¿Qué corresponde a mi plan?</h2>
+   <p>Las funciones todavía sin vínculo comercial verificado están señaladas como pendientes de conciliación, no como bloqueadas ni gratuitas. Los cobros de Talent y los complementos anteriores conservan sus recorridos independientes.</p>
+   <p><Link href={'/teams/'+org+'/modules'}>Ver licencias existentes</Link>{' · '}<Link href="/my-modules">Ver mis módulos personales</Link></p>
+  </section>
+ </main></LocalizedContent>;
+}
