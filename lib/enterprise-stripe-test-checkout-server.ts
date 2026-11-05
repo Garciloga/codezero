@@ -5,6 +5,7 @@ import {enterpriseQuoteCustomerActionsEnabled,readCustomerQuote,requireCustomerQ
 import {assertStripeTestOnly,validateEnterpriseStripeTestPrice} from './enterprise-stripe-test-proposal.ts';
 import {ENTERPRISE_PROPOSAL_VERSION} from './enterprise-modular-pricing-proposal.ts';
 import {isUuid} from './workspace-sandbox';
+import {reserveEnterpriseTestIntent,bindEnterpriseTestSession} from './enterprise-test-checkout-intent-server';
 
 /**
  * Future Stripe TEST Checkout only; opt-in remains OFF by default. No
@@ -48,6 +49,12 @@ export async function createEnterpriseStripeTestCheckout(args:{
  if(plan.expectedAnnualTotalCents!==quote.annualPrepayCents||
     plan.quantity!==quote.request.seats||plan.grantsEntitlements!==false)
    throw Error('TEST_CHECKOUT_AMOUNT_MISMATCH');
+ const intent=await reserveEnterpriseTestIntent({
+  requestKey:args.requestKey,organizationId:args.organizationId,
+  quoteId:args.quoteId,quoteRevision:args.expectedRevision,actorId:args.actorId,
+  priceId:plan.priceId,seatCount:plan.quantity,expectedAnnualCents:plan.expectedAnnualTotalCents
+ });
+ if(Date.parse(intent.expiresAt)<=Date.now())throw Error('TEST_CHECKOUT_INTENT_EXPIRED');
  const redirectBase=url.origin+'/teams/'+args.organizationId+'/cotizador-modular';
  const idempotencyKey='garciloga-enterprise-test-'+createHash('sha256').update(
    [args.organizationId,args.quoteId,args.expectedRevision,args.actorId,args.requestKey].join(':')
@@ -56,9 +63,12 @@ export async function createEnterpriseStripeTestCheckout(args:{
   type:'enterprise_modular_test',organization_id:args.organizationId,
   quote_id:args.quoteId,quote_revision:String(args.expectedRevision),
   annual_total_cents:String(plan.expectedAnnualTotalCents),
-  proposal_version:ENTERPRISE_PROPOSAL_VERSION
+  proposal_version:ENTERPRISE_PROPOSAL_VERSION,
+  test_request_key:args.requestKey
  };
- const session=await stripe.checkout.sessions.create({
+ const session=intent.checkoutSessionId
+  ?await stripe.checkout.sessions.retrieve(intent.checkoutSessionId)
+  :await stripe.checkout.sessions.create({
   mode:'subscription',
   // Stripe's current Checkout SDK selects eligible test payment methods.
   // No real charges are possible with the dedicated sk_test_ key.
@@ -69,8 +79,14 @@ export async function createEnterpriseStripeTestCheckout(args:{
   metadata,
   subscription_data:{metadata},
  },{idempotencyKey});
- if(session.livemode||session.mode!=='subscription'||!session.url||
+ if(session.livemode||session.mode!=='subscription'||
+    session.metadata?.test_request_key!==args.requestKey||
+    session.metadata?.quote_id!==args.quoteId||
+    session.metadata?.organization_id!==args.organizationId||
+    session.metadata?.quote_revision!==String(args.expectedRevision)||
+    session.status!=='open'||!session.url||
     !session.url.startsWith('https://checkout.stripe.com/'))
    throw Error('TEST_CHECKOUT_SESSION_INVALID');
+ await bindEnterpriseTestSession({intent,sessionId:session.id});
  return {url:session.url,sessionId:session.id,liveCharge:false,grantsEntitlements:false};
 }
