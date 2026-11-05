@@ -153,7 +153,9 @@ BEGIN
   OR EXISTS(SELECT 1 FROM public.organization_module_subscriptions s
   WHERE s.organization_id=p_organization_id)
   OR EXISTS(SELECT 1 FROM public.organization_module_entitlements e
-  WHERE e.organization_id=p_organization_id)
+  WHERE e.organization_id=p_organization_id
+   AND NOT (e.sources <@ ARRAY[
+     'launch_included_unbilled_20261104','free','baseline','system']::text[]))
  THEN RAISE EXCEPTION 'QA_ACTIVATION_LEGACY_MIGRATION_REQUIRED'; END IF;
 
  -- The entire proposed bundle is atomic. No partial certification/grants.
@@ -195,6 +197,11 @@ BEGIN
  FROM pg_catalog.unnest(v_keys) x;
  IF pg_catalog.cardinality(v_keys) IS NULL OR pg_catalog.cardinality(v_keys)=0
  THEN RAISE EXCEPTION 'QA_ACTIVATION_NO_CERTIFIED_RIGHTS';END IF;
+ -- Keep any pre-existing free launch rights. A collision on the granted key
+ -- is blocked rather than updating or overwriting that old source.
+ IF EXISTS(SELECT 1 FROM public.organization_module_entitlements e
+  WHERE e.organization_id=p_organization_id AND e.entitlement_key=ANY(v_keys))
+ THEN RAISE EXCEPTION 'QA_ACTIVATION_EXISTING_RIGHT_COLLISION';END IF;
 
  INSERT INTO public.enterprise_modular_qa_activations(
   request_key,organization_id,quote_id,quote_revision,stripe_invoice_id,
