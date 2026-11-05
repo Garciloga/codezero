@@ -3,7 +3,7 @@ import {boundedForm} from '../../../../lib/bounded-form';
 import {isUuid,trustedWorkspaceMutation} from '../../../../lib/workspace-sandbox';
 import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {enterpriseQuoteOwnerActionsEnabled} from '../../../../lib/enterprise-quote-owner-actions-server';
-import {reviewOwnerDetail} from '../../../../lib/enterprise-quote-owner-review-server';
+import {reviewOwnerDetail,reviewOwnerDecisionReplay} from '../../../../lib/enterprise-quote-owner-review-server';
 import {changeEnterpriseQuote} from '../../../../lib/enterprise-quote-persistence-server';
 
 export const runtime='nodejs';
@@ -57,7 +57,19 @@ export async function POST(req:Request){
 
  try{
   const detail=await reviewOwnerDetail(quoteId);
-  if(!detail||!detail.amountVerified||
+  if(!detail)return fail('QUOTE_NOT_FOUND',404);
+  // A lost response can be replayed by looking up the EXACT committed event.
+  // Never infer a successful decision solely from the current quote state.
+  const replay=await reviewOwnerDecisionReplay({
+    quoteId,organizationId:detail.quote.organizationId,requestKey,
+    expectedRevision,decision
+  });
+  if(replay)return Response.json({
+   kind:'commercial_quote_decision',status:replay.state,
+   quoteId,revision:replay.revision,replayed:true,
+   createsCharge:false,grantsEntitlements:false
+  },{headers:noStore});
+  if(!detail.amountVerified||
      detail.quote.state!=='submitted'||
      detail.quote.revision!==expectedRevision||
      !Number.isFinite(Date.parse(detail.quote.expiresAt))||
