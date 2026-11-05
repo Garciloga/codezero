@@ -6,6 +6,11 @@ type Employee={id:string;display_name:string;employee_number:string;hired_on:str
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
 type Assignment={id:string;employee_id:string;policy_id:string;effective_from:string;effective_to:string|null};
 type AccrualResult={scanned:number;granted:number;nextCursor:string|null};
+type ReconciliationShift={id:string;employee_name:string;start_utc:string;end_utc:string};
+type ReconciliationReceipt={id:string;state:string;replayed:boolean;scheduledMinutes?:number;
+ approvedLeaveMinutes?:number;presenceMinutes?:number;uncoveredMinutes?:number};
+type ReconciliationHistory={id:string;state:string;created_at:string;
+ approved_leave_minutes:number;presence_minutes:number;uncovered_minutes:number;has_overlap:boolean};
 
 async function request<T>(url:string,body?:object):Promise<T>{
  const r=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
@@ -27,13 +32,18 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
  const [feedback,setFeedback]=useState("");
  const [cursor,setCursor]=useState<string|null>(null);
  const [accumulated,setAccumulated]=useState(0);
+ const [reconcileShifts,setReconcileShifts]=useState<ReconciliationShift[]>([]);
+ const [selectedShift,setSelectedShift]=useState("");
+ const [reconcileHistory,setReconcileHistory]=useState<ReconciliationHistory[]>([]);
  const loadAll=useCallback(async()=>{
   try {
-   const [e,p]=await Promise.all([
+   const [e,p,shifts]=await Promise.all([
     request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
-    request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all")
+    request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all"),
+    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
    ]);
-   setEmployees(e.employees);setPolicies(p.policies);
+   setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
+   setSelectedShift(current=>shifts.shifts.some(x=>x.id===current)?current:shifts.shifts[0]?.id??"");
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
   } catch(e){setFeedback((e as Error).message);}
@@ -48,6 +58,15 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
  },[organizationId]);
  useEffect(()=>{void loadAll();},[loadAll]);
  useEffect(()=>{void loadAssignments(employee);},[employee,loadAssignments]);
+ const loadHistory=useCallback(async(shiftId:string)=>{
+  if(!shiftId){setReconcileHistory([]);return;}
+  try{
+   const x=await request<{history:ReconciliationHistory[]}>(
+    "/api/v1/leave/reconciliation/capture?organizationId="+organizationId+"&shiftId="+shiftId);
+   setReconcileHistory(x.history);
+  }catch(e){setFeedback((e as Error).message);}
+ },[organizationId]);
+ useEffect(()=>{void loadHistory(selectedShift);},[selectedShift,loadHistory]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
@@ -79,6 +98,20 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    setAccumulated(total);setCursor(r.result.nextCursor);
    setFeedback("Devengos LFT: "+r.result.granted+" concedidos en este lote; "+
     total+" en la ejecución actual. "+(r.result.nextCursor?"Quedan empleados por revisar.":"Revisión de este grupo terminada."));
+  }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
+ };
+ const capture=async()=>{
+  if(!selectedShift)return;
+  setIsRunning(true);setFeedback("");
+  try{
+   const x=await request<{receipt:ReconciliationReceipt}>("/api/v1/leave/reconciliation/capture",{
+    organizationId,shiftId:selectedShift
+   });
+   setFeedback(x.receipt.replayed
+    ?"El comprobante ya existía y no se duplicó."
+    :"Se guardó una conciliación inmutable: "+x.receipt.state+
+      ". No se aplicaron cambios de nómina.");
+   await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  return <section className={s.panel} aria-label="Administración de Time Off">
@@ -120,6 +153,34 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    <div className={s.actions}>
     <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Revisar y devengar</button>
     {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
+   </div>
+  </div>
+  <div className={s.preview} style={{marginTop:22}}>
+   <h2>Conciliación de asistencia · Permisos parciales</h2>
+   <p className={s.muted}>Registra evidencia inmutable de turnos terminados con ausencias aprobadas. Los periodos sin cobertura y las sesiones solapadas quedan para revisión; no modifica fichajes ni autoriza pagos.</p>
+   <div className={s.form}>
+    <label>Turno con permiso parcial
+     <select value={selectedShift} onChange={e=>setSelectedShift(e.target.value)}>
+      {reconcileShifts.length===0&&<option value="">Sin turnos pendientes de conciliar</option>}
+      {reconcileShifts.map(x=><option key={x.id} value={x.id}>
+       {x.employee_name} · {new Date(x.start_utc).toLocaleDateString("es-MX")}
+      </option>)}
+     </select>
+    </label>
+    <button type="button" className={s.primary} disabled={isRunning||!selectedShift||
+      new Date(reconcileShifts.find(x=>x.id===selectedShift)?.end_utc??0)>new Date()}
+      onClick={()=>void capture()}>Generar comprobante de conciliación</button>
+   </div>
+   <div className={s.requestList} style={{marginTop:16}}>
+    {reconcileHistory.length===0?<p className={s.muted}>Aún no hay comprobantes para este turno.</p>
+      :reconcileHistory.slice(0,8).map(x=><article className={s.request} key={x.id}>
+        <div><strong>{x.state==="COVERED"?"Cobertura documentada":"Revisión requerida"}</strong>
+         <p>{new Date(x.created_at).toLocaleString("es-MX")} · Ausencia: {x.approved_leave_minutes} min · Presencia: {x.presence_minutes} min</p>
+         {x.uncovered_minutes>0&&<p>Sin cobertura: {x.uncovered_minutes} min</p>}
+         {x.has_overlap&&<p>Hay sesiones superpuestas que requieren revisión.</p>}
+        </div>
+        <span className={s.tag}>{x.state}</span>
+       </article>)}
    </div>
   </div>
   {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
