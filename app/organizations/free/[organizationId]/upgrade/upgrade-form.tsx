@@ -1,6 +1,6 @@
 "use client";
 import {useState,type FormEvent} from 'react';
-import {monthlyAmount,usdBillingConfigured,type BillingCurrency} from '../../../../../lib/billing-currency';
+import {monthlyAmount,type BillingCurrency} from '../../../../../lib/billing-currency';
 
 const ERRORS:Record<string,string>={
  EMAIL_UNVERIFIED:'Verifica tu correo antes de contratar.',
