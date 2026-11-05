@@ -16,7 +16,9 @@ begin
   if p_limit < 1 or p_limit > 100 then raise exception 'invalid_limit'; end if;
   return query
     select j.id,j.workspace_id,j.channel,j.account_id,j.provider,
-      j.revision,j.status,j.due_at,j.approved_at,j.attempts,j.created_at,\n      j.payload->>'text',j.content_hash,j.payload->>'locale',\n      case when jsonb_typeof(j.payload->'media') = 'array' then jsonb_array_length(j.payload->'media') else 0 end
+      j.revision,j.status,j.due_at,j.approved_at,j.attempts,j.created_at,
+      j.payload->>'text',j.content_hash,j.payload->>'locale',
+      case when jsonb_typeof(j.payload->'media') = 'array' then jsonb_array_length(j.payload->'media') else 0 end
     from nara.publication_jobs j
     order by j.created_at desc, j.id desc limit p_limit;
 end $$;
