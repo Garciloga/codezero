@@ -52,6 +52,8 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  feature('skills.projectproof.team','skills','projectproof','Revisión ProjectProof','Revisar entregables empresariales autorizados.','/teams/:organizationId/project-proof','team','company_contract',['skills.projectproof.personal']),
  feature('skills.passport.view','skills','passport','Pasaporte profesional','Consultar evidencias y logros propios.','/pasaporte','personal','existing_plan'),
  feature('skills.certificates.view','skills','certifications','Certificados y diplomas','Consultar documentos emitidos tras cumplir requisitos.','/certificates','personal','existing_plan'),
+ feature('skills.credentials.internal','skills','company_credentials','Credenciales internas','Consultar credenciales empresariales sujetas a vigencia y revocación.','/teams/:organizationId/credentials','organization','company_contract'),
+ feature('skills.evidence.team','skills','validated_evidence','Evidencia validada del equipo','Consultar niveles respaldados por evidencia revisada en equipos autorizados.','/teams/:organizationId/evidence','team','company_contract'),
  // Growth
  feature('growth.plan90.view','growth','growth_plan','GrowthPlan 90 días','Organizar objetivos y seguimiento profesional.','/plan-90','personal','existing_plan'),
  feature('growth.plan90.team','growth','growth_plan','Planes del equipo','Proponer objetivos de desarrollo a personas autorizadas.','/teams/:organizationId/growth-plan','team','company_contract',['growth.plan90.view']),
@@ -62,6 +64,7 @@ export const FEATURE_CATALOG:readonly FeatureSpec[]=[
  // People
  feature('people.organization.view','people','organization','Personas y organigrama','Consultar la estructura de la organización.','/teams/:organizationId/organization','organization','company_contract'),
  feature('people.team.progress','people','teams','Progreso del equipo','Consultar progreso dentro del ámbito autorizado.','/teams/:organizationId/progress','team','company_contract'),
+ feature('people.onboarding.personal','people','onboarding','Mi incorporación','Consultar los hitos 30/60/90 propios como empleado activo.','/teams/:organizationId/my-onboarding','personal','company_contract'),
  feature('people.onboarding.manage','people','onboarding','Incorporación empresarial','Gestionar hitos de incorporación habilitados.','/teams/:organizationId/onboarding','team','company_contract'),
  feature('people.oneonone.meet','people','one_on_one','Reuniones One-on-One','Gestionar conversaciones y acuerdos autorizados.','/teams/:organizationId/one-on-ones','team','company_contract'),
  feature('people.performance.review','people','performance','Desempeño y carrera','Acceder a evaluaciones con sus reglas de privacidad.','/desempeno','team','company_contract'),
