@@ -17,7 +17,7 @@ export async function GET(req:Request){
   if(!stages?.length)return json({requests:[]});
   const ids=[...new Set(stages.map(s=>s.request_id))];
   const {data:requests,error:reqError}=await a.admin.from("leave_requests")
-    .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,created_at")
+    .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,team_concurrency_warning_triggered,created_at")
     .eq("tenant_id",a.org).eq("status","PENDING_APPROVAL").in("id",ids);
   if(reqError)return json({error:"LEAVE_APPROVAL_INBOX_UNAVAILABLE"},503);
   const employeeIds=[...new Set((requests??[]).map(r=>r.employee_id))];
