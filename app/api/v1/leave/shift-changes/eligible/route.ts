@@ -12,12 +12,12 @@ export async function GET(req:Request){
  if(intervalError)return json({error:"LEAVE_SHIFT_ELIGIBLE_UNAVAILABLE"},503);
  const requestIds=[...new Set((intervals??[]).map(x=>x.request_id))];
  const {data:requests,error:reqError}=requestIds.length?
-  await a.admin.from("leave_requests").select("id,status")
+  await a.admin.from("leave_requests").select("id,status,employee_id")
    .eq("tenant_id",a.org).eq("status","APPROVED").in("id",requestIds):
   {data:[],error:null};
  if(reqError)return json({error:"LEAVE_SHIFT_ELIGIBLE_UNAVAILABLE"},503);
- const allowed=new Set((requests??[]).map(x=>x.id));
- const filtered=(intervals??[]).filter(x=>allowed.has(x.request_id));
+ const approvedOwners=new Map((requests??[]).map(x=>[x.id,x.employee_id]));
+ const filtered=(intervals??[]).filter(x=>approvedOwners.get(x.request_id)===x.employee_id);
  const shiftIds=[...new Set(filtered.map(x=>x.shift_id))];
  const {data:shifts,error:shiftError}=shiftIds.length?
   await a.admin.from("tt_shifts_scheduled")
