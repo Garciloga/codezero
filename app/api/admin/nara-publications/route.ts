@@ -4,6 +4,7 @@ import { createServerSupabase } from "../../../../lib/supabase-server";
 import { trustedWorkspaceMutation, isUuid } from "../../../../lib/workspace-sandbox";
 import { consumeRateLimit } from "../../../../lib/rate-limit";
 import { boundedJson } from "../../../../lib/bounded-json";
+import { buildDraft, configuredTargets } from "../../../../lib/nara/publication-authoring";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 const reply = (error: string, status: number) =>
   NextResponse.json({ error }, { status, headers: { "Cache-Control": "private, no-store" } });
 const enabled = () => process.env.GARCILOGA_NARA_QUEUE_ENABLED === "1";
+const targets = () => configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS);
 
 async function ownerId(): Promise<string | null> {
   const server = await createServerSupabase();
@@ -27,11 +29,11 @@ export async function GET() {
     p_actor: actor, p_limit: 50
   });
   if (error) return reply("QUEUE_UNAVAILABLE", 503);
-  return NextResponse.json({ jobs: data ?? [], publishingEnabled: false },
+  return NextResponse.json({ jobs: data ?? [], targets: targets(), publishingEnabled: false },
     { headers: { "Cache-Control": "private, no-store" } });
 }
 
-/** This endpoint ONLY changes approval states. It does not call any provider. */
+/** Owner-only editorial state changes. No provider API or autonomous publishing. */
 export async function POST(request: Request) {
   if (!enabled()) return reply("NOT_FOUND", 404);
   if (!trustedWorkspaceMutation(request)) return reply("INVALID_ORIGIN", 403);
@@ -41,11 +43,42 @@ export async function POST(request: Request) {
   if (!limit.allowed) return reply("RATE_LIMITED", 429);
   let body: Record<string, unknown>;
   try {
-    const parsed = await boundedJson(request, 2048);
+    const parsed = await boundedJson(request, 12000);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw Error("invalid");
     body = parsed as Record<string, unknown>;
   } catch { return reply("INVALID_REQUEST", 400); }
+
   const action = body.action;
+  if (action === "draft_create" || action === "draft_update") {
+    let draft: ReturnType<typeof buildDraft>;
+    try { draft = buildDraft(body, targets()); }
+    catch { return reply("INVALID_DRAFT_OR_TARGET", 400); }
+    const editing = action === "draft_update";
+    if (editing && (typeof body.jobId !== "string" || !isUuid(body.jobId) ||
+      !Number.isInteger(body.expectedRevision) || Number(body.expectedRevision) < 1 ||
+      typeof body.expectedStatus !== "string" ||
+      !["draft","pending_approval","approved","scheduled"].includes(body.expectedStatus)))
+      return reply("INVALID_REVISION", 400);
+    const { data, error } = await createAdminSupabase().rpc("nara_queue_owner_save_draft", {
+      p_actor: actor,
+      p_job: editing ? body.jobId : null,
+      p_expected_revision: editing ? body.expectedRevision : null,
+      p_expected_status: editing ? body.expectedStatus : null,
+      p_workspace_id: draft.workspaceId,
+      p_channel: draft.channel,
+      p_account_id: draft.accountId,
+      p_provider: draft.provider,
+      p_payload: draft.payload,
+      p_content_hash: draft.contentHash,
+      p_due_at: draft.dueAt
+    });
+    if (error) return reply(error.code === "PGRST202" ? "QUEUE_MIGRATION_REQUIRED" :
+      error.code === "23505" ? "DUPLICATE_CONTENT" : "DRAFT_SAVE_REJECTED",
+      error.code === "PGRST202" ? 503 : 409);
+    return NextResponse.json({ jobId: data, saved: true, approved: false },
+      { headers: { "Cache-Control": "private, no-store" } });
+  }
+
   if (!["submit", "approve", "reject", "schedule"].includes(String(action)))
     return reply("INVALID_ACTION", 400);
   if (typeof body.jobId !== "string" || !isUuid(body.jobId) ||
