@@ -50,9 +50,13 @@ export async function freeTimeContextForCurrentUser(orgId:string){
   .select('id,organization_id,user_id,clock_in_at,clock_out_at,break_started_at,break_seconds,work_note')
   .eq('organization_id',orgId).or('clock_out_at.is.null,clock_in_at.gte.'+from)
   .order('clock_in_at',{ascending:false}).limit(600):Promise.resolve({data:[],error:null});
- const leaveQ=db.from('free_time_off_requests')
+ // Never fetch another employee's absence notes through the privileged client
+ // unless the verified actor is the organization's owner.
+ const scopedLeave=db.from('free_time_off_requests')
   .select('id,user_id,category,starts_on,ends_on,status,requested_at,note')
-  .eq('organization_id',orgId).order('requested_at',{ascending:false}).limit(100);
+  .eq('organization_id',orgId);
+ const leaveQ=(isOwner?scopedLeave:scopedLeave.eq('user_id',session.user.id))
+  .order('requested_at',{ascending:false}).limit(100);
  const membersQ=isOwner?db.from('free_organization_memberships')
   .select('user_id,display_name,role').eq('organization_id',orgId):Promise.resolve({data:[],error:null});
  const [own,team,leave,members]=await Promise.all([ownQ,teamQ,leaveQ,membersQ]);
