@@ -28,6 +28,7 @@ const tests=[
  'enterprise-quote-owner-actions-static.test.mjs',
  'enterprise-modular-preview-gate.test.mjs',
  'enterprise-customer-quote-flow.test.mjs',
+ 'enterprise-stripe-test-checkout-guards.test.mjs',
 ];
 const files=tests.map(name=>path.join('tests',name));
 for(const file of files){
