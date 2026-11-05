@@ -2,6 +2,7 @@ import { canonicalPunchPayload, validatePunchBatch, validatePunchShape, type Inc
 import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../lib/time-tracking/server";
 import { localParts } from "../../../../lib/time-tracking/time";
 import { isClockInBlocked } from "../../../../lib/leave/server";
+import { canAccessEmployeeAttendance } from "../../../../lib/time-tracking/employee-attendance-access";
 import type { SessionState } from "../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -22,7 +23,7 @@ export async function POST(req: Request) {
   const a = await ttActor(req, body.organizationId, { mutating: true, need: "member", rate: ["tt-punch", 120] });
   if ("error" in a) return a.error;
   const kiosk = body.employeeId !== undefined && body.employeeId !== a.employeeId;
-  if (kiosk && (!a.isManager || !isUuid(body.employeeId))) return json({ error: "FORBIDDEN" }, 403);
+  if (kiosk && (!isUuid(body.employeeId) || !(await canAccessEmployeeAttendance(a, body.employeeId)))) return json({ error: "FORBIDDEN" }, 403);
   const employeeId = (kiosk ? body.employeeId : a.employeeId) as string | null;
   if (!employeeId) return json({ error: "NOT_AN_EMPLOYEE" }, 403);
   if (!Array.isArray(body.punches) || body.punches.length === 0 || body.punches.length > MAX_BATCH) return json({ error: "INVALID_BATCH", max: MAX_BATCH }, 400);
@@ -50,9 +51,9 @@ export async function POST(req: Request) {
   }
 
   // Estado actual: sesión abierta (si existe) y última salida.
-  const { data: open } = await admin.from("tt_work_sessions").select("id,scheduled_shift_id,period_id,state,current_segment_start_utc,current_break_code").eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
-  const { data: lastClosed } = await admin.from("tt_work_sessions").select("clock_out_utc").eq("employee_id", employeeId).not("clock_out_utc", "is", null).order("clock_out_utc", { ascending: false }).limit(1);
-  const { data: known } = await admin.from("tt_time_punches_raw").select("client_punch_id").eq("employee_id", employeeId).in("client_punch_id", punches.map(p => p.clientPunchId));
+  const { data: open } = await admin.from("tt_work_sessions").select("id,scheduled_shift_id,period_id,state,current_segment_start_utc,current_break_code").eq("organization_id", a.org).eq("employee_id", employeeId).in("state", ["WORKING", "ON_BREAK", "ON_MEAL"]).maybeSingle();
+  const { data: lastClosed } = await admin.from("tt_work_sessions").select("clock_out_utc").eq("organization_id", a.org).eq("employee_id", employeeId).not("clock_out_utc", "is", null).order("clock_out_utc", { ascending: false }).limit(1);
+  const { data: known } = await admin.from("tt_time_punches_raw").select("client_punch_id").eq("organization_id", a.org).eq("employee_id", employeeId).in("client_punch_id", punches.map(p => p.clientPunchId));
   const firstAt = punches.map(p => p.recordedAtUtc).sort()[0];
   const shift = await findShift(admin, employeeId, firstAt, ctx.policy.punchWindow.earlyClockInLimitMins);
   const { verdicts, finalState } = validatePunchBatch(punches, {
@@ -106,10 +107,10 @@ export async function POST(req: Request) {
 
   // Proyección del estado de cada sesión tocada a partir de sus marcas (fuente de verdad).
   for (const sid of touched) {
-    const { data: rows } = await admin.from("tt_time_punches_raw").select("*").eq("work_session_id", sid).eq("verdict", "ACCEPTED");
+    const { data: rows } = await admin.from("tt_time_punches_raw").select("*").eq("organization_id", a.org).eq("employee_id", employeeId).eq("work_session_id", sid).eq("verdict", "ACCEPTED");
     const proj = sessionProjection((rows ?? []).map(r => rowToPunch(r as never)));
     const anyFlag = (rows ?? []).some(r => (r.flags as string[]).length > 0 || r.signature_matches === false);
-    await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("id", sid);
+    await admin.from("tt_work_sessions").update({ ...proj, requires_review: anyFlag || undefined }).eq("organization_id", a.org).eq("employee_id", employeeId).eq("id", sid);
   }
   if (kiosk) await audit(admin, { organization_id: a.org, entity: "PUNCH", entity_id: employeeId, action: "KIOSK_PUNCH", actor_id: a.userId, new_value_json: { count: punches.length } });
 
