@@ -233,7 +233,7 @@ begin
      and coalesce(new.clock_in_utc,now())<i.end_utc
  ) then raise exception 'CLOCK_IN_BLOCKED_BY_PARTIAL_LEAVE' using errcode='23514';end if;
  return new;
-end $;
+end $$;
 
 -- If an offline clock-in occurred inside a protected leave interval, refuse
 -- the accepted punch even if a session was opened before this trigger executes.
