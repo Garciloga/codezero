@@ -38,3 +38,11 @@ Por defecto no se muestran ni llaman operaciones de persistencia. Las banderas *
 - No emitir cotizaciones vinculantes ni garantías de disponibilidad de módulos aún no conciliados.
 
 No se han aplicado migraciones SQL, fusionado el PR ni cambiado producción.
+
+## Validación y situación del proveedor — 5 nov 2026
+
+- **Compilación Vercel Preview READY:** commit `be2892f07df35eb37102044e7a693f99d9a81989`, deployment `dpl_9MgmKZmz2APHvTw9fzDgizwSpFpg`, URL `https://codezero-ce8834xi0-codezerov1.vercel.app`. Build de Next.js/TypeScript completado.
+- **Suite dirigida:** `npm run test:enterprise-modular:offline` ejecutó 13 archivos con **66 pruebas exitosas, cero fallos**, seguida de TypeScript exitoso. Las pruebas de la ruta del cliente son unitarias/estáticas; no constituyen autorización multiempresa E2E.
+- **Stripe TEST (lectura mediante conector, cuenta conectada; no Live):** GET /v1/prices con `active=true` y límite 100 devolvió 2 precios activos, `has_more=false`; **cero** con prefijo `gc_enterprise_modular_v1_`. Falta configurar los Prices de prueba aprobados para que la conciliación real de fase 4 pueda operar. No se han creado ni modificado precios, productos, suscripciones, cargos ni sesiones de Checkout.
+- **Bloqueos concretos:** QA permanente carece aún de `platform_internal_organizations` y de tablas/RPC de cotizaciones; la función SQL sí pasó un ensayo secuencial con `ROLLBACK` y datos sintéticos en un esquema de prueba temporal. Siguen pendientes el control de concurrencia con conexiones separadas, los recorridos por roles de QA y el catálogo Stripe Test.
+- **Protección continua:** todo el flujo de escritura requiere `GARCILOGA_ENTERPRISE_QUOTE_CUSTOMER_ACTIONS=1`, además de las banderas de sandbox y esquema verificado; está apagado por defecto, sin funciones activas sobre producción.
