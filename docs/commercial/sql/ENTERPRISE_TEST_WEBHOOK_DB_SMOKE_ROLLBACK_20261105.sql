@@ -4,9 +4,9 @@ CREATE TEMP TABLE enterprise_test_evidence_assertions(name text primary key,pass
 DO $qa$
 DECLARE
  v_org uuid;v_user uuid;v_quote uuid:=gen_random_uuid();v_key uuid:=gen_random_uuid();
- v_event text:='evt_QA'+replace(gen_random_uuid()::text,'-','');
- v_session text:='cs_test_QA'+replace(gen_random_uuid()::text,'-','');
- v_sub text:='sub_QA'+replace(gen_random_uuid()::text,'-','');
+ v_event text:='evt_QA'||replace(gen_random_uuid()::text,'-','');
+ v_session text:='cs_test_QA'||replace(gen_random_uuid()::text,'-','');
+ v_sub text:='sub_QA'||replace(gen_random_uuid()::text,'-','');
  v_created bigint:=(extract(epoch from clock_timestamp())*1000)::bigint;
  v_draft jsonb;
 BEGIN
@@ -88,7 +88,7 @@ BEGIN
    stripe_event_id,stripe_event_type,evidence_kind,organization_id,quote_id,quote_revision,
    checkout_session_id,stripe_price_id,seat_count,expected_total_cents,
    stripe_subscription_id,stripe_invoice_id,currency,stripe_livemode,stripe_event_created
-  ) VALUES('evt_AnotherQA'+replace(gen_random_uuid()::text,'-',''),
+  ) VALUES('evt_AnotherQA'||replace(gen_random_uuid()::text,'-',''),
    'checkout.session.completed','checkout_observed',v_org,v_quote,1,
    v_session,'price_1UYP5q2M1CexOW4y7WYeZwP3',7,480000,v_sub,null,'mxn',false,now());
   RAISE EXCEPTION 'FORGED_SEAT_COUNT_ACCEPTED';
