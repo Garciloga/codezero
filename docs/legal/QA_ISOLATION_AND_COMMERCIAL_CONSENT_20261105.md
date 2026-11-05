@@ -27,6 +27,15 @@ Resultado de limpieza posterior: 0 documentos de candidatos, 0 perfiles Talent, 
 
 **Interpretación:** en estos escenarios controlados, la lectura bajo RLS bloquea accesos entre las dos empresas y el endurecimiento de la columna `note` opera en QA. La prueba NO es un E2E HTTP ni verifica descargas de archivos reales, sesiones en navegador, revocaciones, concurrencia ni todos los roles.
 
+## Prueba adicional: borrado cruzado de CV en QA
+Se repitieron los expedientes sintéticos en una nueva transacción reversible. Con el rol `authenticated` y la identidad del candidato A:
+- Borrar mediante `DELETE` el documento del candidato B (otra empresa): **0 filas afectadas**.
+- Borrar el documento propio A: **1 fila afectada**.
+- Al consultar con el actor B, su documento permanecía presente: **1 fila**.
+- Se realizó `ROLLBACK`; no hubo modificaciones persistentes.
+
+Esto demuestra que la política de eliminación de metadatos bloqueó el intento cruzado en el escenario probado. No certifica todavía Storage, enlaces prefirmados o la API HTTP real.
+
 ## Contratación comercial — corrección de consentimiento
 - `app/teams/[organizationId]/ampliar/modules-checkout.tsx`: checkbox no preseleccionado, enlaces a términos y reembolsos, renovación mensual explícita. Cada cambio de selección o cotización invalida la aceptación previa. La cotización preliminar no exige aceptación; el cobro o cambio definitivo sí.
 - `app/api/commercial/checkout/route.ts`: rechazo `TERMS_ACCEPTANCE_REQUIRED` si falta aceptación.
