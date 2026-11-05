@@ -1,0 +1,40 @@
+# QA — Time Off sin nómina, PR #596
+
+Fecha: 2026-11-05. **No se desplegó ni fusionó**. Rama `feat/time-off-only-clean-20261105`, nacida del main avanzado `4215818ea4982627a6138c2d767df9fb37c527c9`.
+
+## Separación estructural
+- Se seleccionaron 109 archivos del PR #584, se excluyeron 42, y se añadieron migración separada de RR. HH. y documento de release; posteriormente se incorporaron una prueba SQL de RR. HH. y dos correcciones de contratos Node.
+- Las migraciones nuevas de Time Off son `20261109090000`–`20261109092700`, `20261109092800_leave_pto_hr_review_only.sql` y `20261109094000`–`20261109095100`. Las migraciones 929–939 de nómina no se incluyen.
+- No existen rutas `app/api/v1/leave/payroll/**`, componentes `payroll-*.tsx`, ni tablas/rutas nuevas de exportación salarial.
+- Los 8 archivos previamente existentes de Time Tracking que se modifican se compararon con el ancestro común: main mantenía el mismo contenido previo, por lo que no se sobrescribieron cambios recientes en ellos.
+- La diferencia frente a `main` es un solo commit inicial con archivos seleccionados, más pequeños commits de pruebas; ninguna fusión de la rama original.
+
+## Evidencia ejecutada en Supabase QA
+Se repitieron **13 pruebas SQL completas** desde el nuevo PR, todas **PASS**:
+- leave_future_accrual_commitments
+- leave_future_maturity_conversion
+- leave_inapp_approval_notifications
+- leave_interior_split_shift
+- leave_manager_reassignment_audit
+- leave_manager_reassignment_multiple_changes
+- leave_mx_anniversary_catchup
+- leave_partial_intervals
+- leave_regional_holiday_calendars
+- leave_shift_change_applied_review
+- leave_shift_change_audit
+- leave_shift_evidence_capture
+- leave_temporary_manager_delegation
+
+**Una prueba adicional de RR. HH. sin nómina, PASS**: `supabase/tests/leave_hr_evidence_review_only.sql`, con `CREATE OR REPLACE FUNCTION` de la candidata dentro de una transacción reversible en Supabase QA. Verifica que la conciliación se puede validar/devolver sin crear documentos salariales, con actor autorizado, separación de empleado, idempotencia y evidencia inmutable. El reemplazo temporal de función se revirtió con `ROLLBACK`.
+
+## Auditoría de código
+- Los 41 archivos de migración de la candidata se inspeccionaron para dependencias de los componentes excluidos; no se hallaron referencias a `leave_payroll_*`, `tt_payroll_periods` ni endpoints de nómina en las nuevas migraciones.
+- Se verificaron los imports relativos en **55 archivos** TypeScript/JavaScript de la candidata, contra el árbol real de GitHub (6422 entradas); **ningún destino faltante**.
+- Se añadió el test de contrato `tests/leave-release-no-payroll.test.mjs` para que futuras revisiones detecten rutas/migraciones salariales agregadas por error. Aún no se ejecutó `node --test`.
+
+## Estado seguro y límites
+El proyecto `garciloga-qa` tiene **52 migraciones de la rama antigua**, incluidas estructuras históricas de nómina. Por eso las 14 pruebas transaccionales anteriores verifican comportamiento sobre QA existente, **no demuestran una instalación desde cero de estas 41 migraciones**. Para el siguiente gate se necesita DB aislada sin migraciones anteriores, sin alterar producción.
+
+Los workflow jobs CI, Security y Release terminan con `failure` y **0 steps** en la candidata, de modo que no hay resultado válido de build, TypeScript o pruebas ejecutadas por GitHub Actions.
+
+**Pendiente antes de fusionar o publicar**: ensayo de migración limpia, build Next.js, `npm run typecheck`, `npm test`, revisión multiempresa con sesiones autenticadas y validación visual. E2E no es bloqueo automático, pero seguridad multiempresa y ausencia de dependencias salariales sí requieren certificación.
