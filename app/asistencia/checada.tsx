@@ -21,7 +21,9 @@ async function position(): Promise<{ lat: number; lng: number; accuracyMeters: n
   return new Promise(res => navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, accuracyMeters: Math.round(p.coords.accuracy) }), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }));
 }
 
-export function Checada({ organizationId, compact = false }: { organizationId: string; compact?: boolean }) {
+export function Checada({ organizationId, compact = false, showTeam = false }: {
+  organizationId: string; compact?: boolean; showTeam?: boolean
+}) {
   const queueKey = `tt-queue:${organizationId}`;
   const [status, setStatus] = useState<Status | null>(null);
   const [seconds, setSeconds] = useState(0);
@@ -138,7 +140,7 @@ export function Checada({ organizationId, compact = false }: { organizationId: s
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
         <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>Ver mi asistencia completa</Link>
-        <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}>Mi equipo</Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}>Mi equipo</Link>}
       </footer>
     </section>
   );
