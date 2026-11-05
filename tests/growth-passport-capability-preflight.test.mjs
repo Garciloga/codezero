@@ -22,7 +22,7 @@ const growth=[
 test('phase 8 completes 7 Growth and Passport prerequisites without inventing licenses',()=>{
  assert.equal(FEATURE_CATALOG.length,48);
  assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,39);
- assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,14);
+ assert.equal(Object.keys(CAPABILITY_CHECK_LABELS).length,16);
  for(const id of growth){
   const f=featureById(id);
   assert.ok(f,id);
