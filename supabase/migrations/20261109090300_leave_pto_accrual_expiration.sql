@@ -10,6 +10,7 @@ create function public.leave_grant_bucket(
 ) returns uuid language plpgsql security definer set search_path='' as $$
 declare
  v_bucket uuid; v_jurisdiction text; v_category public.leave_category; v_paid boolean; v_postings jsonb;
+ v_existing_units numeric(12,4); v_existing_expiry date;
 begin
  if p_tenant is null or p_actor is null or p_employee is null or p_policy is null
   or p_idempotency is null or p_effective is null or p_effective>current_date
@@ -32,8 +33,13 @@ begin
  if v_bucket is null then
    select id into v_bucket from public.employee_accrual_buckets where tenant_id=p_tenant and employee_id=p_employee
      and policy_id=p_policy and cycle_label=p_cycle_label and effective_from=p_effective;
-   if exists(select 1 from public.leave_ledger_entries where bucket_id=v_bucket and transaction_type=p_type)
-   then return v_bucket;end if;
+   if exists(select 1 from public.leave_ledger_entries where bucket_id=v_bucket and transaction_type=p_type) then
+     select coalesce(sum(units_delta),0) into v_existing_units from public.leave_ledger_entries
+      where bucket_id=v_bucket and transaction_type=p_type;
+     select expires_at into v_existing_expiry from public.employee_accrual_buckets where id=v_bucket;
+     if v_existing_units=p_units and v_existing_expiry is not distinct from p_expires then return v_bucket;end if;
+     raise exception 'GRANT_CYCLE_ALREADY_EXISTS_WITH_DIFFERENT_TERMS';
+   end if;
  end if;
  v_postings:=jsonb_build_array(
    jsonb_build_object('account','AVAILABLE','bucket_id',v_bucket,'delta',p_units,
@@ -66,9 +72,11 @@ begin
      and b.expires_at<current_date
      and not(pol.jurisdiction_code='US_CA' and pol.is_paid and pol.category in ('PERSONAL_PTO','VACATION_STATUTORY'))
      and not(pol.jurisdiction_code='MX_LFT' and pol.category='VACATION_STATUTORY')
-   order by b.expires_at,b.id limit p_limit for update of b skip locked
+   order by b.expires_at,b.id limit p_limit
  loop
    perform pg_advisory_xact_lock(hashtextextended(b.tenant_id::text||b.employee_id::text||b.policy_id::text,0));
+   perform 1 from public.employee_accrual_buckets where id=b.id and not is_closed for update;
+   if not found then continue;end if;
    select coalesce(sum(e.units_delta),0) into remaining from public.leave_ledger_entries e where e.bucket_id=b.id;
    if remaining>0 then
      p:=jsonb_build_array(
