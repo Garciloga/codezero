@@ -17,7 +17,7 @@ async function context(token:string){
  if(!user?.email||!user.email_confirmed_at)return {error:'SIGN_IN_REQUIRED',status:401} as const;
  const db=createAdminSupabase();
  const invite=await db.from('talent_od_candidate_invites')
-  .select('id,request_id,candidate_id,created_by,status,consent_policy,invite_expires_at,consent_expires_at,accepted_at,accepted_by,revoked_at')
+  .select('id,request_id,candidate_id,status,consent_policy,invite_expires_at,consent_expires_at,accepted_at,accepted_by,revoked_at')
   .eq('invite_hash',hash(token)).maybeSingle();
  if(invite.error)return {error:'UNAVAILABLE',status:503} as const;
  if(!invite.data)return {error:'INVITATION_NOT_FOUND',status:404} as const;
