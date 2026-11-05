@@ -138,7 +138,7 @@ export async function saveCriticalRole(f:FormData){await run(f,async c=>{
 export async function deleteCriticalRole(f:FormData){await run(f,async c=>{must(await c.supabase.from('business_ops_critical_roles').delete().eq('id',uuidOrNull(f,'id')??'').eq('organization_id',c.ctx.organizationId));});}
 export async function recordAbsence(f:FormData){await run(f,async c=>{
  const kind=str(f,'kind',20);
- must(await c.supabase.from('business_ops_absences').insert({organization_id:c.ctx.organizationId,user_id:uuidOrNull(f,'user_id')??c.ctx.actorId,starts_on:dateOnly(f,'starts_on'),ends_on:dateOnly(f,'ends_on'),kind:['planned','unplanned','training','other'].includes(kind)?kind:'other',note:opt(f,'note',200)}));
+ must(await c.supabase.from('business_ops_absences').insert({organization_id:c.ctx.organizationId,user_id:uuidOrNull(f,'user_id')??c.ctx.actorId,starts_on:dateOnly(f,'starts_on'),ends_on:dateOnly(f,'ends_on'),kind:['planned','unplanned','training','other'].includes(kind)?kind:'other'}));
 });}
 export async function deleteAbsence(f:FormData){await run(f,async c=>{must(await c.supabase.from('business_ops_absences').delete().eq('id',uuidOrNull(f,'id')??'').eq('organization_id',c.ctx.organizationId));});}
 /** Evalúa todos los puestos críticos y registra riesgos (deduplicados por día en BD). */
