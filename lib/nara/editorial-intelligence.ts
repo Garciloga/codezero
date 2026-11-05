@@ -96,6 +96,15 @@ export function composeEditorialText(
     locale==="es"?hashtagByTopic[topic]:tagEn[topic]]
     .filter(Boolean).join("\n\n");
 }
+/** Recognize only our own previously generated, deterministic concepts. */
+export function inferEditorialTopic(text: string): EditorialTopic | null {
+  for (const topic of topics) {
+    if (text.includes(contentLibrary[topic].es.hook) ||
+        text.includes(contentLibrary[topic].en.hook)) return topic;
+  }
+  return null;
+}
+
 export function usableEditorialSignals(
   signals: readonly EditorialSignal[], at: string
 ): EditorialSignal[] {
@@ -140,7 +149,9 @@ export function planOrganicEditorial(input: Readonly<{
   maxIdeas?: number;
 }>): EditorialPlan {
   if (!Number.isFinite(Date.parse(input.at))) throw Error("EDITORIAL_DATE_INVALID");
-  const count = Math.min(3,Math.max(0,Math.trunc(input.maxIdeas??3)));
+  const maxIdeas = input.maxIdeas ?? 3;
+  if (!Number.isFinite(maxIdeas) || !Number.isInteger(maxIdeas)) throw Error("EDITORIAL_LIMIT_INVALID");
+  const count = Math.min(3,Math.max(0,maxIdeas));
   const targets = input.targets.filter(t=>
     ["linkedin","facebook","instagram","tiktok"].includes(t.channel) &&
     ["buffer","metricool"].includes(t.provider) && Boolean(t.accountIdentity));
