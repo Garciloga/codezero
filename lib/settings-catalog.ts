@@ -6,7 +6,7 @@ export type SettingLink={key:string;title:string;description:string;href:string}
 export type SettingGroup={id:string;title:string;subtitle:string;links:SettingLink[]};
 export type SettingsContext={
  orgId?:string|null;orgRole?:string|null;timeTracking?:boolean;academy360?:boolean;
- freeOrgId?:string|null;platformOwner?:boolean;discounts?:boolean;
+ freeOrgId?:string|null;platformOwner?:boolean;discounts?:boolean;notices?:boolean;emails?:boolean;
  mobilePush?:boolean;mobileWidget?:boolean;
 };
 const link=(key:string,title:string,description:string,href:string):SettingLink=>({key,title,description,href});
@@ -15,8 +15,8 @@ export function settingsCatalog(c:SettingsContext):SettingGroup[]{
  groups.push({id:'cuenta',title:'Cuenta y preferencias',subtitle:'Ajustes personales para tus dispositivos y comunicaciones.',links:[
   link('cuenta','Datos y fotografía','Actualiza tu nombre, foto y datos de perfil.','/profile'),
   link('apariencia','Apariencia y colores','Modo claro, oscuro, automático y colores de Garciloga.','#apariencia'),
-  link('avisos','Notificaciones internas','Selecciona qué avisos quieres recibir.','#avisos'),
-  link('correos','Correos automáticos','Gestiona los correos opcionales por categoría.','#correos'),
+  ...(c.notices?[link('avisos','Notificaciones internas','Selecciona qué avisos quieres recibir.','#avisos')]:[]),
+  ...(c.emails?[link('correos','Correos automáticos','Gestiona los correos opcionales por categoría.','#correos')]:[]),
   ...(c.mobilePush||c.mobileWidget?[link('dispositivo','Configuración del dispositivo','Avisos push y widget privado de la app.','#dispositivo')]:[])
  ]});
  const org=c.orgId;
@@ -56,7 +56,7 @@ export function settingsCatalog(c:SettingsContext):SettingGroup[]{
       '/teams/'+encodeURIComponent(org)+'/eco/settings')
    ]});
  }
- if(c.freeOrgId&&!org){
+ if(c.freeOrgId){
   const url='/organizations/free/'+encodeURIComponent(c.freeOrgId);
   groups.push({id:'free',title:'Organización gratuita',subtitle:'Configuración básica de tu espacio Free, sin módulos premium.',links:[
     link('nombre-free','Nombre de la organización','Editar el nombre y los datos de tu empresa Free.',url+'#datos-organizacion'),
