@@ -21,8 +21,15 @@ type Idea = {
   imageReady:boolean;
   videoReady:false;
 };
+type SavedWeeklyIdea = {
+  slot:number;topic:Idea["topic"];channel:Idea["channel"];
+  provider:Idea["provider"];locale:Idea["locale"];
+  content_text:string;format:Idea["format"];created_at:string;
+};
 type Plan = {
   generatedAt:string;
+  currentWeek:string;
+  savedWeeklyIdeas:SavedWeeklyIdea[];
   source:"deterministic_templates";
   externalCoverageComplete:false;
   metricsAvailable:boolean;
@@ -99,6 +106,19 @@ export default function NaraEditorialIdeas() {
         Primero deben configurarse destinos de redes autorizados en el servidor.
         No se inventarán cuentas ni se usarán credenciales del navegador.
       </p>}
+      {plan.savedWeeklyIdeas.length>0&&<details style={{marginBottom:16}}>
+        <summary style={{cursor:"pointer",fontWeight:700}}>
+          Plan semanal generado por Nara · {plan.currentWeek} ·
+          {" "}{plan.savedWeeklyIdeas.length} ideas guardadas
+        </summary>
+        <p className="muted">Son conceptos preparados automáticamente; no están programados ni publicados.</p>
+        <ol style={{paddingLeft:20}}>
+          {plan.savedWeeklyIdeas.map(idea=><li key={idea.slot} style={{marginBottom:14}}>
+            <strong>{titles[idea.topic]} · {idea.channel.toUpperCase()} · {idea.locale.toUpperCase()}</strong>
+            <div style={{whiteSpace:"pre-wrap",marginTop:5}}>{idea.content_text}</div>
+          </li>)}
+        </ol>
+      </details>}
       <div className="grid"
         style={{gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:12}}>
         {plan.ideas.map(idea=><article key={idea.id} className="card"
