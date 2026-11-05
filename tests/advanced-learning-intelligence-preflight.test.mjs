@@ -8,9 +8,9 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const org='11111111-1111-4111-8111-111111111111';
 const flags={courseAssignments:true,playbooks:true,growthAdvanced:true,toolLabs:true,workspace:true,
  prisma:true,prismaExperience:true,prismaConversation:true,prismaAcademy:true,
- roleTraining:true,workshops:true,performanceReviews:true};
+ roleTraining:true,workshops:true,performanceReviews:true,opportunities:true};
 const valid={authenticatedActive:true,organizationMember:true,organizationRole:'owner',
- personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,
+ personalPrismaAccess:true,employeeAudience:true,enterpriseContract:true,emailConfirmed:true,
  verifiedModules:{performance_reviews:true},flags};
 const check=(id,context=valid)=>evaluateLegacyPrerequisites(featureById(id),context);
 const added=[
@@ -22,8 +22,8 @@ const added=[
 
 test('phase 7 maps exactly 12 additional existing routes without invented commercial entitlements',()=>{
  assert.equal(FEATURE_CATALOG.length,48);
- assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,32);
- assert.equal(new Set(Object.keys(LEGACY_CAPABILITY_RULES)).size,32);
+ assert.equal(Object.keys(LEGACY_CAPABILITY_RULES).length,39);
+ assert.equal(new Set(Object.keys(LEGACY_CAPABILITY_RULES)).size,39);
  for(const id of added){
   const item=featureById(id);
   assert.ok(item,'missing feature '+id);
