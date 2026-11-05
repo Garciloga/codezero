@@ -90,6 +90,8 @@ test("server route can only be read by the platform owner",()=>{
  assert.match(api,/requireOwner\(user\.id\)/);
  assert.match(api,/consumeRateLimit\(/);
  assert.match(api,/nara_queue_owner_metric_samples/);
+ assert.match(api,/nara_queue_owner_execution_state/);
+ assert.match(api,/EXECUTOR_UNVERIFIED/);
  assert.match(api,/nara_queue_owner_list/);
  assert.match(api,/configuredTargets/);
  assert.match(api,/published:false/);
