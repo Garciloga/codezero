@@ -10,6 +10,8 @@ on:
       - 'app/admin/direccion/cotizaciones/**'
       - 'app/admin/direccion/page.tsx'
       - '.github/workflows/enterprise-modular-proposal.yml'
+      - 'scripts/enterprise-modular-offline-check.mjs'
+      - 'package.json'
   workflow_dispatch:
 permissions:
   contents: read
