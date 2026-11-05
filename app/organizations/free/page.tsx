@@ -43,7 +43,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   </section>}
   </>}
   <section className="card"><h2>¿Qué incluye el plan gratuito?</h2>
-   <p>Alta de empresa, directorio básico, invitaciones y acceso personal al plan gratis de Garciloga. Las evaluaciones corporativas, módulos avanzados, Talent, Harkat, automatizaciones y reportes empresariales requieren contratación independiente.</p>
+   <p>Alta de empresa, directorio, invitaciones, Clock In/Out, Time Tracking de 30 días, Time Off con aprobación y exportación CSV básica. Las evaluaciones corporativas, nómina, políticas avanzadas, módulos Talent, Harkat, automatizaciones y reportes empresariales requieren contratación independiente.</p>
    <p>Los datos de este espacio gratuito están separados de los espacios empresariales de pago.</p>
    <Link className="btn secondary" href="/companies">Explorar planes empresariales</Link>
   </section>
