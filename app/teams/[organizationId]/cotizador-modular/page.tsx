@@ -2,6 +2,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
+import {enterpriseModularPreviewEnabled} from '../../../../lib/enterprise-modular-preview-server';
 import ModularQuoteClient from './quote-client';
 import styles from './quote.module.css';
 
@@ -10,6 +11,7 @@ export const metadata={title:'Cotizador modular · Garciloga',robots:{index:fals
 
 /** Authorized organization managers only. No server billing operations. */
 export default async function ModularQuotePage({params}:{params:Promise<{organizationId:string}>}){
+ if(!enterpriseModularPreviewEnabled())notFound();
  const {organizationId}=await params;
  const ctx=await companyContext(organizationId);
  if(!ctx||!ctx.manager)notFound();
