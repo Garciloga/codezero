@@ -118,3 +118,18 @@ All five later migration applications returned success in QA, making **14 Nara m
 
 ### Release status
 PR #591 is still a draft. Current branch has advanced beyond the previous verified READY deployment. The latest preview build, typecheck, owner/nonowner authenticated UI verification and reconciliation with latest `main` remain separate release gates. Do not promote to production based solely on SQL QA.
+
+## Phase 11 QA: autonomous editorial intelligence and metrics
+- Migrations 15 and 16 in QA:
+  - `20261105133000_nara_marketing_metric_samples.sql`: private immutable provider metrics snapshots, RLS and owner-only read RPC.
+  - `20261105134500_nara_buffer_metrics_ingest.sql`: service-only idempotent ingestion from trusted server source; owner reads only newest snapshot per post.
+- Both migrations passed a SQL transaction preflight, then applied successfully in `garciloga-qa` **only**.
+- Rollback tests passed: initial metric sample insert and owner read; update rejection by immutable trigger; repeated ingestion of an identical sample adds zero records; a newer sample is readable as one latest post snapshot; invalid impression/interaction counts are rejected.
+- Privilege readback: `anon`/`authenticated` cannot call writer or owner metric reader; `service_role` can. No table rows persisted from QA tests.
+- QA readback after tests: 0 metric samples, 0 publication jobs, 0 receipts, 0 saved policies, `active_executor=chatgpt`.
+- SQL advisors: 6 intentional INFO notices about private RLS tables without client policies (no direct grants); 2 unused-index INFO notices because the queue is empty. No newly identified high-severity Nara lint.
+- Current code adds `lib/nara/editorial-intelligence.ts`, `lib/nara/buffer-performance.ts`, the protected `/api/cron/nara-buffer-metrics` metric-only route, owner editorial API and UI. These do not post to social networks.
+- First new build at SHA `3db77e5` failed in Node tests because runtime TypeScript imports lacked extensions. Fixed in SHA `22a0752` and verified by an independent Vercel **READY** preview of SHA `b7599657f27304282a7bdf89c2c1e3b1b6d8b2d5`, deployment `dpl_2zd5TbbnwguPjsRCj4JbKQiHnAxn`, URL `https://codezero-53dj3pfo6-codezerov1.vercel.app`. That build completed prebuild, Next.js and TypeScript.
+- A final preview was requested for SHA `392ffce50aa3751231016c66de8ff7cbb94e6aba`, deployment `dpl_HZNxjyZJJ72Yoi21zm9kojrhLXif`; verify its final status before certification.
+- `CRON_SECRET` and provider key are not configured by this PR, and no Vercel Cron schedule is enabled. Real Buffer metrics ingestion has NOT been tested with a legitimate API key.
+- No migrations to production, no code merged to `main`, no new publisher enabled.
