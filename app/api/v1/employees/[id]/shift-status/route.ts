@@ -29,8 +29,15 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const shift = await findShift(a.admin, employeeId, now, ctx.policy.punchWindow.earlyClockInLimitMins);
   const today = localParts(Date.parse(now), ctx.timezone).date;
   const week = await loadWeekToDate(a.admin, employeeId, today, ctx.weekStartsOn, open?.id ?? "00000000-0000-0000-0000-000000000000");
-  const approvedLeaveIntervals=await loadApprovedPartialLeaveIntervals(a.admin,a.org,employeeId,shift?.id??null);
-  const attendanceShift=attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
+  let approvedLeaveIntervals: Awaited<ReturnType<typeof loadApprovedPartialLeaveIntervals>>;
+  let attendanceShift: typeof shift;
+  try {
+    approvedLeaveIntervals = await loadApprovedPartialLeaveIntervals(a.admin,a.org,employeeId,shift?.id??null);
+    attendanceShift = attendanceWindowForPartialLeave(shift,approvedLeaveIntervals);
+  } catch {
+    // Do not emit unjustified late/no-show alerts while coverage evidence is unavailable.
+    return json({ error: "LEAVE_COVERAGE_UNAVAILABLE" }, 503);
+  }
   let leaveReconciliation=null;
   if(shift&&approvedLeaveIntervals.length){
    const {data:sessions,error:sessionErr}=await a.admin.from("tt_work_sessions")
