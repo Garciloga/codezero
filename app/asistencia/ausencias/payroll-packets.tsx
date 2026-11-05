@@ -2,6 +2,7 @@
 import {useCallback,useEffect,useState} from "react";
 import s from "./leave.module.css";
 import {LeavePayrollConcepts} from "./payroll-concepts";
+import {LeavePayrollTransfer} from "./payroll-transfer";
 
 type Period={id:string;starts_on:string;ends_on:string;status:string;branch_id:string|null};
 type Draft={id:string;shiftId:string;evidenceHash:string;approvedLeaveMinutes:number;
@@ -14,6 +15,7 @@ type Packet={id:string;periodId:string;packetSequence:number;manifestSha256:stri
  preparedByActorId:string;itemCount:number;createdAt:string;
  documentReview:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGE_FOR_PAYROLL_REVIEW"|"RETURN_FOR_REWORK";
  handoffState:"PENDING_INDEPENDENT_REVIEW"|"ACKNOWLEDGED_EVIDENCE"|"RETURNED"|"STALE"|"MAPPING_RETURNED"|"CLASSIFIED_AND_REVIEWED";
+ conceptReview?:"PENDING_CLASSIFICATION"|"ACKNOWLEDGE_CONCEPT_MAPPING"|"RETURN_CONCEPT_MAPPING";
  payrollAuthorized:boolean;paid:boolean};
 async function call<T>(url:string,body?:object):Promise<T>{
  const res=await fetch(url,{method:body?"POST":"GET",credentials:"same-origin",cache:"no-store",
@@ -28,6 +30,7 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
  const [drafts,setDrafts]=useState<Draft[]>([]);
  const [packets,setPackets]=useState<Packet[]>([]);
  const [actorId,setActorId]=useState("");
+ const [ownerCanAttest,setOwnerCanAttest]=useState(false);
  const [inspected,setInspected]=useState<PacketDetail|null>(null);
  const [periodId,setPeriodId]=useState("");
  const [chosen,setChosen]=useState<string[]>([]);
@@ -38,10 +41,11 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
   const [periodResult,draftResult,packetResult]=await Promise.all([
    call<{periods:Period[]}>("/api/v1/leave/payroll/periods"+qs),
    call<{candidates:Draft[]}>("/api/v1/leave/payroll/handoff"+qs),
-   call<{packets:Packet[];actorId:string}>("/api/v1/leave/payroll/packets"+qs)
+   call<{packets:Packet[];actorId:string;canAttest:boolean}>("/api/v1/leave/payroll/packets"+qs)
   ]);
   setPeriods(periodResult.periods);setDrafts(draftResult.candidates);
   setPackets(packetResult.packets);setActorId(packetResult.actorId);
+   setOwnerCanAttest(packetResult.canAttest);
   setPeriodId(old=>periodResult.periods.some(p=>p.id===old)?old:periodResult.periods[0]?.id??"");
  },[organizationId]);
  useEffect(()=>{void reload().catch(err=>setNotice((err as Error).message));},[reload]);
@@ -157,6 +161,9 @@ export function LeavePayrollPackets({organizationId}:{organizationId:string}){
       <LeavePayrollConcepts organizationId={organizationId} packetId={p.id}
        actorId={actorId} preparedBy={p.preparedByActorId}
        documentReview={p.documentReview} handoffState={p.handoffState}/>}
+     {inspected?.id===p.id&&p.conceptReview==="ACKNOWLEDGE_CONCEPT_MAPPING"&&
+      <LeavePayrollTransfer organizationId={organizationId} packetId={p.id}
+       canAttest={ownerCanAttest}/>}
     </article>)
    }
   </div>
