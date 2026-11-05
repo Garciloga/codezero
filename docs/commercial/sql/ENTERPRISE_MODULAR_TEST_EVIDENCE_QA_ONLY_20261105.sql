@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_test_checkout_intents (
 );
 CREATE INDEX IF NOT EXISTS enterprise_test_intents_quote_idx
  ON public.enterprise_modular_test_checkout_intents(organization_id,quote_id,quote_revision);
+CREATE INDEX IF NOT EXISTS enterprise_test_intents_quote_org_fk_idx
+ ON public.enterprise_modular_test_checkout_intents(quote_id,organization_id);
 CREATE INDEX IF NOT EXISTS enterprise_test_intents_actor_idx
  ON public.enterprise_modular_test_checkout_intents(created_by);
 
