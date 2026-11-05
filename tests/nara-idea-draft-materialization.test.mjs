@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+
+const migration=readFileSync(new URL("../supabase/migrations/20261105151500_nara_weekly_ideas_to_drafts.sql",import.meta.url),"utf8");
+const fix=readFileSync(new URL("../supabase/migrations/20261105153500_nara_draft_partial_unique_conflict.sql",import.meta.url),"utf8");
+const cron=readFileSync(new URL("../app/api/cron/nara-editorial-plan/route.ts",import.meta.url),"utf8");
+const api=readFileSync(new URL("../app/api/admin/nara-editorial/route.ts",import.meta.url),"utf8");
+const ui=readFileSync(new URL("../app/components/nara-editorial-ideas.tsx",import.meta.url),"utf8");
+
+test("weekly ideas have unique internal draft provenance",()=>{
+  assert.match(migration,/editorial_idea_id uuid/);
+  assert.match(migration,/references nara\.editorial_weekly_ideas\(id\) on delete restrict/);
+  assert.match(migration,/nara_jobs_editorial_idea_once/);
+  assert.match(migration,/on nara\.publication_jobs\(editorial_idea_id\) where editorial_idea_id is not null/);
+  assert.match(migration,/on conflict\(editorial_idea_id\) where editorial_idea_id is not null do nothing/);
+  assert.match(fix,/on conflict\(editorial_idea_id\) where editorial_idea_id is not null do nothing/);
+});
+test("transaction materializes only private drafts with empty media and no approval or dispatch",()=>{
+  assert.match(migration,/create or replace function public\.nara_editorial_materialize_drafts/);
+  assert.match(migration,/pg_advisory_xact_lock/);
+  assert.match(migration,/v_seen_slots/);
+  assert.match(migration,/duplicate_draft_slot/);
+  assert.match(migration,/'draft',v_idea\.id/);
+  assert.match(migration,/'media','\[\]'::jsonb/);
+  assert.match(migration,/editorial_draft_materialized/);
+  assert.match(migration,/'no_provider_contact',true/);
+  assert.match(migration,/'zero_spend',true/);
+  assert.doesNotMatch(migration,/createPost|nara_buffer_claim_next|status='scheduled'/);
+});
+test("only active delegated owner with a no-spend policy can create next-week drafts",()=>{
+  assert.match(migration,/p\.role='owner' and p\.status='active'/);
+  assert.match(migration,/v_policy\.enabled is not true/);
+  assert.match(migration,/v_policy\.paid_spend_allowed is not false/);
+  assert.match(migration,/date_trunc\('week',v_due at time zone 'America\/Mexico_City'\)/);
+  assert.match(migration,/v_due<now\(\)\+interval '1 hour'/);
+  assert.match(migration,/revoke all on function public\.nara_editorial_materialize_drafts/);
+  assert.match(migration,/to service_role/);
+  assert.match(migration,/nara_editorial_service_week/);
+});
+test("cron is opt-in and checks server allowlist, canonical hash and remote-free semantics",()=>{
+  assert.match(cron,/GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED==="1"/);
+  assert.match(cron,/GARCILOGA_NARA_EDITORIAL_PLAN_ENABLED!=="1"/);
+  assert.match(cron,/nara_editorial_service_week/);
+  assert.match(cron,/SAVED_TARGET_DISCONNECTED/);
+  assert.match(cron,/buildDraft/);
+  assert.match(cron,/nara_editorial_materialize_drafts/);
+  assert.match(cron,/draftsCreated/);
+  assert.match(cron,/published:false,scheduled:false/);
+  assert.doesNotMatch(cron,/publishPostNow|scheduleBufferOnce|metricoolCreatePost/);
+});
+test("owner sees next week's generated ideas without confusing them with social posts",()=>{
+  assert.match(api,/nextWeek/);
+  assert.match(api,/preparedNextWeekIdeas/);
+  assert.match(ui,/plan\.preparedNextWeekIdeas/);
+  assert.match(ui,/no envían contenido a Buffer ni a Metricool/);
+});
