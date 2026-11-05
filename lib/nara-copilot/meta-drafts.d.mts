@@ -1,5 +1,5 @@
 export type MetaDraftNetwork='facebook'|'instagram';
-export type MetaDraftStatus='pending_review'|'cancelled';
+export type MetaDraftStatus='pending_review'|'approved_hold'|'rejected'|'cancelled';
 export type NormalizedMetaDraft={
  network:MetaDraftNetwork;
  caption:string;
