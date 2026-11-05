@@ -18,7 +18,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
     <Link href={"/asistencia?empresa=" + ctx.organizationId} className={s.back}>Volver a Mi asistencia</Link>
   </header>
   {!ctx.employeeId ? <section className={s.panel}><h2>Ficha de empleado pendiente</h2><p>Tu administrador debe vincularte al registro de asistencia para solicitar ausencias.</p></section>
-    : <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isAdmin}/>}
+    : <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager}/>}
   {ctx.isAdmin && <LeaveAdminPanel organizationId={ctx.organizationId}/>}
  </main>;
 }
