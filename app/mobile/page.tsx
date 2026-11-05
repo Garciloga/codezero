@@ -76,9 +76,12 @@ export default async function MobilePage() {
 
   return <main className="wrap mobile-lab-page">
     <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking}/>
-    <section className="mobile-pocket-auxiliary" aria-label="Pulso y herramientas de captura rápida">
-      <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
-    </section>
+    <details className="mobile-pocket-auxiliary">
+      <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>
+      <div className="mobile-pocket-auxiliary-body">
+        <MobileToolkit accountId={user.id} supportRequestId={randomUUID()} recommendations={recommendations}/>
+      </div>
+    </details>
     {mobilePushEnabled()&&<MobilePushSettings/>}
     {mobileWidgetEnabled()&&<MobileWidgetSettings/>}
     {mobileEvidenceEnabled()&&(submissions?<MobileFormalEvidence submissions={submissions}/>:<section className="card"><h2>Entregar evidencia de una práctica</h2><p role="alert">No pudimos cargar tus entregas. Inténtalo de nuevo.</p></section>)}
