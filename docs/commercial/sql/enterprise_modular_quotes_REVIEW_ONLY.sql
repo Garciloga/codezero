@@ -44,6 +44,7 @@ create table if not exists public.enterprise_modular_quote_revisions (
   customer_consent_by uuid references auth.users(id),
   owner_approved_at timestamptz,
   owner_approved_by uuid references auth.users(id),
+  decision_reason text check (decision_reason is null or char_length(decision_reason) between 10 and 500),
   actor_id uuid not null references auth.users(id),
   actor_kind text not null check(actor_kind in ('company_manager','platform_owner')),
   event_kind text not null check(event_kind in ('create','revise','submit','approve','reject','expire','supersede')),
@@ -60,6 +61,7 @@ create table if not exists public.enterprise_modular_quote_revisions (
   check ((owner_approved_at is null)=(owner_approved_by is null)),
   check (event_kind <> 'approve' or (state='owner_approved' and owner_approved_at is not null and customer_consent_at is not null)),
   check (event_kind <> 'submit' or (state='submitted' and customer_consent_at is not null)),
+  check (event_kind <> 'reject' or (state='rejected' and decision_reason is not null)),
   unique(quote_id,revision,organization_id)
 );
 
