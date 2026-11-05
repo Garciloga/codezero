@@ -21,7 +21,7 @@ const id=(value:string|{id:string}|null):string|null=>
  * Requires a signed, persisted TEST paid-invoice receipt from this quote.
  */
 export async function previewEnterpriseTestSeatChange(args:{
- organizationId:string;quoteId:string;requestKey:string;
+ organizationId:string;quoteId:string;requestKey?:string;
  actorId:string;requestedSeats:number;
 }):Promise<{
  kind:'increase'|'decrease'|'unchanged';effectiveAt:string;
@@ -31,13 +31,30 @@ export async function previewEnterpriseTestSeatChange(args:{
  executesBilling:false;grantsEntitlements:false;
 }>{
  if(!enterpriseTestSeatPreviewEnabled())throw Error('TEST_SEAT_PREVIEW_DISABLED');
- if(![args.organizationId,args.quoteId,args.requestKey,args.actorId].every(isUuid)||
+ if(![args.organizationId,args.quoteId,args.actorId].every(isUuid)||
+    (args.requestKey!==undefined&&!isUuid(args.requestKey))||
     !Number.isSafeInteger(args.requestedSeats)||args.requestedSeats<5||
     args.requestedSeats>100000)
   throw Error('TEST_SEAT_PREVIEW_INVALID_REQUEST');
  const ctx=await requireCustomerQuoteManager(args.organizationId);
  if(ctx.user.id!==args.actorId)throw Error('TEST_SEAT_PREVIEW_FORBIDDEN');
- const intent=await readEnterpriseTestIntent(args.requestKey);
+ // If the browser lost its TEST request token after redirect, reconstruct the
+ // only bound Checkout for this quote AND this authenticated manager.
+ let requestKey=args.requestKey;
+ if(requestKey===undefined){
+  const {data:matches,error:lookupError}=await createAdminSupabase()
+   .from('enterprise_modular_test_checkout_intents')
+   .select('request_key')
+   .eq('organization_id',args.organizationId)
+   .eq('quote_id',args.quoteId)
+   .eq('created_by',args.actorId)
+   .not('checkout_session_id','is',null)
+   .limit(2);
+  if(lookupError||!matches||matches.length!==1)
+   throw Error('TEST_SEAT_PREVIEW_INTENT_AMBIGUOUS');
+  requestKey=matches[0].request_key;
+ }
+ const intent=await readEnterpriseTestIntent(requestKey);
  if(!intent||intent.organizationId!==args.organizationId||
     intent.quoteId!==args.quoteId||!intent.checkoutSessionId)
   throw Error('TEST_SEAT_PREVIEW_INTENT_MISMATCH');
@@ -46,7 +63,7 @@ export async function previewEnterpriseTestSeatChange(args:{
  const stripe=new Stripe(key);
  const session=await stripe.checkout.sessions.retrieve(intent.checkoutSessionId);
  if(session.livemode||session.status!=='complete'||session.mode!=='subscription'||
-    session.metadata?.test_request_key!==args.requestKey||
+    session.metadata?.test_request_key!==requestKey||
     session.metadata?.organization_id!==args.organizationId||
     session.metadata?.quote_id!==args.quoteId)
   throw Error('TEST_SEAT_PREVIEW_SESSION_MISMATCH');
@@ -67,7 +84,7 @@ export async function previewEnterpriseTestSeatChange(args:{
  const item=sub.items.data[0];
  if(sub.livemode||sub.id!==subId||sub.status!=='active'||
     sub.metadata?.type!=='enterprise_modular_test'||
-    sub.metadata?.test_request_key!==args.requestKey||
+    sub.metadata?.test_request_key!==requestKey||
     sub.metadata?.organization_id!==args.organizationId||
     sub.metadata?.quote_id!==args.quoteId||
     sub.metadata?.quote_revision!==String(intent.quoteRevision)||
