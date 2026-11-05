@@ -133,3 +133,15 @@ PR #591 is still a draft. Current branch has advanced beyond the previous verifi
 - A final preview was requested for SHA `392ffce50aa3751231016c66de8ff7cbb94e6aba`, deployment `dpl_HZNxjyZJJ72Yoi21zm9kojrhLXif`, reached **READY** at https://codezero-88dr8hdmf-codezerov1.vercel.app. The prebuild suite, Next.js compilation, TypeScript and route generation all completed.
 - `CRON_SECRET` and provider key are not configured by this PR, and no Vercel Cron schedule is enabled. Real Buffer metrics ingestion has NOT been tested with a legitimate API key.
 - No migrations to production, no code merged to `main`, no new publisher enabled.
+
+## Phase 12: Buffer one-attempt scheduler and sent receipts — 5 Nov 2026
+- Migration `20261105140000_nara_buffer_outbox_at_most_once.sql` and `20261105141500_nara_buffer_pre_send_policy_recheck.sql` applied successfully to **garciloga-qa only**. Nara QA migration count: **18**.
+- Added private `nara.buffer_outbound_attempts` table, unique job/claim/dispatch key; no browser access, RLS enabled. Legacy `nara.claim_approved_publication` is no longer executable by `service_role`.
+- Rollback QA: with `active_executor='chatgpt'`, no buffer job can be claimed. After simulating a verified `backend` cutover in a transaction, the first claim creates exactly one outbox attempt; the second claim returns none.
+- `accepted_scheduled` results in `external_scheduled` **without** a publication receipt. A subsequent independently observed Buffer `sent` with exact provider ID creates immutable receipt and marks `published`. Another attempt at the old claim fails.
+- Unknown provider response marks job `reconcile` and never makes it eligible for another claim. A paused standing policy rejects `nara_buffer_verify_attempt` even after an attempt was reserved.
+- Security readback: `active_executor='chatgpt'`, `backend_ready=false`, `cutover_verified_until=null`, 0 jobs, 0 outbox attempts, 0 receipts, 0 active policies. `anon/authenticated` have no execute grants on the worker RPCs; the legacy claim lacks service role EXECUTE.
+- Two cron route files are **not** included in `vercel.json` and their feature flags are absent/off by default. No actual Buffer createPost call has been made.
+- Mocked HTTP regression file: `tests/nara-buffer-publisher.test.mjs`, invoked from `test:nara:publishing` in `prebuild`.
+- First Vercel preview `dpl_6F2x1YVPmfJFyST7f48ZHyZP6cus` failed a Node TypeScript parser check because delimiters in the new query template were escaped. Corrected on `a07fde4`. The next preview `dpl_FLs66snSXrJzDSfu8Qavz8XM4MR8` passed its Node suite and code compilation but initially failed TypeScript narrow typing for the Buffer status. Corrected in `7ac1b32`. A fresh preview `dpl_H9XF39CciFvdEg7MEVxQnc75DuxW` was requested; validate the final status separately.
+- No merge to main, no changes to production, no publication worker turned on. Prior to a backend cutover, disable the existing ChatGPT publisher and reconcile Buffer and Metricool; the owner does NOT need to approve every post.
