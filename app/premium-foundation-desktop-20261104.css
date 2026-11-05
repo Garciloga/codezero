@@ -118,6 +118,12 @@ html[data-design="vivo"] .vivo-content :is(
   outline: 3px solid var(--gv2-accent);
   outline-offset: 2px;
 }
+/* Never let the premium field chrome hide validation feedback. */
+html[data-design="vivo"] .vivo-content :is(.card form,.settings-editors form,.admin-workspace form)
+  :is(input,select,textarea)[aria-invalid="true"] {
+  border-color: var(--ds-error, #a52b24);
+  box-shadow: 0 0 0 1px var(--ds-error, #a52b24);
+}
 html[data-design="vivo"] .vivo-content :is(.card,.settings-editors,.admin-workspace) label {
   line-height: 1.45;
 }
@@ -163,8 +169,8 @@ html[data-design="vivo"] .vivo-content .stat {
     border-radius: 18px;
   }
   html[data-design="vivo"] .vivo-sidebar nav a {
-    transition: background-color 180ms var(--gv2-motion), border-color 180ms var(--gv2-motion),
-      transform 180ms var(--gv2-motion);
+    transition: background-color 180ms var(--gv2-motion, ease), border-color 180ms var(--gv2-motion, ease),
+      transform 180ms var(--gv2-motion, ease);
   }
   @media (hover:hover) {
     html[data-design="vivo"] .vivo-content :is(a.btn,button.btn):not(:disabled):not([aria-disabled="true"]):not([aria-busy="true"]):hover {
