@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {assessLegacyBillingCollision} from '../lib/enterprise-modular-legacy-collision.ts';
 import {verifyAnnualTestInvoice,requireFiscalLaunchApproval} from '../lib/enterprise-modular-tax-policy.ts';
 import {classifyEnterpriseTestLifecycle} from '../lib/enterprise-modular-test-lifecycle.ts';
+import {requireVerifiedTestCancellationTerm} from '../lib/enterprise-modular-contract-amendments.ts';
 import {inspectEnterpriseActivationPreflight} from '../lib/enterprise-modular-activation-readiness.ts';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
@@ -179,4 +180,43 @@ test('Stripe Tax preview is explicitly QA-only and requires a verified registrat
  assert.match(checkout,/automatic_tax:\{enabled:true\}/);
  assert.match(checkout,/billing_address_collection:'required'/);
  assert.match(checkout,/enterpriseStripeTestCheckoutEnabled\(\)/);
+});
+
+test('Stripe TEST cancellation is eligible only for the current verified paid annual term',()=>{
+ const args={
+  subscriptionStatus:'active',cancelAtPeriodEnd:false,
+  currentPeriodEndEpochMs:Date.parse('2027-11-05T12:00:00Z'),
+  verifiedPaidThroughEpochMs:Date.parse('2027-11-05T12:00:00Z'),
+  nowEpochMs:now
+ };
+ assert.equal(requireVerifiedTestCancellationTerm(args),'can_schedule');
+ assert.equal(requireVerifiedTestCancellationTerm({...args,cancelAtPeriodEnd:true}),'already_scheduled');
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,verifiedPaidThroughEpochMs:null}),
+  /TEST_CANCELLATION_PAID_TERM_REQUIRED/);
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,
+  verifiedPaidThroughEpochMs:Date.parse('2026-12-05T12:00:00Z')}),
+  /TEST_CANCELLATION_PAID_TERM_REQUIRED/);
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,subscriptionStatus:'past_due'}),
+  /TEST_CANCELLATION_SUBSCRIPTION_NOT_ACTIVE/);
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,subscriptionStatus:'canceled',
+  cancelAtPeriodEnd:true}),/TEST_CANCELLATION_SUBSCRIPTION_NOT_ACTIVE/);
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,nowEpochMs:args.currentPeriodEndEpochMs}),
+  /TEST_CANCELLATION_PAID_PERIOD_EXPIRED/);
+ assert.throws(()=>requireVerifiedTestCancellationTerm({...args,nowEpochMs:NaN}),
+  /TEST_CANCELLATION_INVALID_TIME/);
+});
+test('TEST cancellation verifies immutable paid-term ownership, invoice term and QA-only scope',()=>{
+ const service=read('lib/enterprise-test-cancellation-server.ts');
+ const route=read('app/api/enterprise-modular/test-cancellation/route.ts');
+ assert.match(service,/enterprise_modular_test_paid_terms/);
+ assert.match(service,/requireVerifiedTestCancellationTerm\(/);
+ for(const column of ['organization_id','quote_id','quote_revision',
+  'checkout_session_id','stripe_subscription_id','stripe_price_id','seat_count']){
+  assert.ok(service.includes(".eq('"+column+"'"),column);
+ }
+ assert.match(service,/\.in\('evidence_kind',\['paid_test','renewal_paid_test'\]\)/);
+ assert.match(service,/\.gte\('paid_through'/);
+ assert.match(service,/sub\.metadata\?\.quote_revision!==String\(intent\.quoteRevision\)/);
+ assert.match(route,/TEST_CANCELLATION_REQUIRES_VERIFIED_PAID_TERM/);
+ assert.doesNotMatch(service,/subscriptions\.cancel\(|refunds\.create\(|STRIPE_SECRET_KEY\b/);
 });
