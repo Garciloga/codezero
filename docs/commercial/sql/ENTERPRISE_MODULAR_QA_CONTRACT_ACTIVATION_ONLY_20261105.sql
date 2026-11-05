@@ -38,6 +38,13 @@ CREATE TABLE public.enterprise_modular_qa_activations (
 );
 CREATE INDEX enterprise_modular_qa_activation_quote_idx
  ON public.enterprise_modular_qa_activations(organization_id,quote_id,quote_revision);
+CREATE INDEX enterprise_modular_qa_activation_owner_fk_idx
+ ON public.enterprise_modular_qa_activations(approved_by);
+CREATE INDEX enterprise_modular_qa_cert_catalog_fk_idx
+ ON public.enterprise_modular_qa_certifications(catalog_key);
+CREATE INDEX enterprise_modular_qa_cert_owner_fk_idx
+ ON public.enterprise_modular_qa_certifications(certified_by)
+ WHERE certified_by IS NOT NULL;
 
 CREATE OR REPLACE FUNCTION public.enterprise_modular_qa_activation_immutable()
 RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $f$
