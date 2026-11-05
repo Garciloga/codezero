@@ -26,8 +26,10 @@ declare
 begin
  if p_org is null or p_quote is null or p_actor is null or p_request_key is null
    or p_expected_revision is null or p_expected_revision<0
-   or p_action not in ('create','revise','submit','approve','reject','expire','supersede')
-   or jsonb_typeof(p_snapshot)<>'object'
+   or p_action is null or p_action not in ('create','revise','submit','approve','reject','expire','supersede')
+   or jsonb_typeof(p_snapshot) is distinct from 'object'
+   or jsonb_typeof(p_snapshot->'request') is distinct from 'object'
+   or jsonb_typeof(p_snapshot->'quote') is distinct from 'object'
  then raise exception 'QUOTE_INVALID_COMMAND';end if;
 
  if not exists(select 1 from public.organizations where id=p_org and active)
@@ -56,13 +58,13 @@ begin
  end if;
 
  -- Canonical data shape, cap, amount and cross-tenant guards.
- if p_snapshot->>'quoteId'<>p_quote::text or
-    p_snapshot->>'organizationId'<>p_org::text or
-    p_snapshot->'quote'->>'currency'<>'MXN' or
-    p_snapshot->'quote'->>'billingInterval'<>'year' or
-    p_snapshot->'quote'->>'proposalVersion'<>'enterprise-modular-proposal-2026-11-05' or
-    p_snapshot->'quote'->>'grantsEntitlements'<>'false' or
-    p_snapshot->'quote'->>'requiresOwnerApproval'<>'true'
+ if p_snapshot->>'quoteId' is distinct from p_quote::text or
+    p_snapshot->>'organizationId' is distinct from p_org::text or
+    p_snapshot->'quote'->>'currency' is distinct from 'MXN' or
+    p_snapshot->'quote'->>'billingInterval' is distinct from 'year' or
+    p_snapshot->'quote'->>'proposalVersion' is distinct from 'enterprise-modular-proposal-2026-11-05' or
+    p_snapshot->'quote'->>'grantsEntitlements' is distinct from 'false' or
+    p_snapshot->'quote'->>'requiresOwnerApproval' is distinct from 'true'
  then raise exception 'QUOTE_SNAPSHOT_INVALID';end if;
  begin
   v_revision := (p_snapshot->>'revision')::integer;
@@ -72,10 +74,11 @@ begin
  exception when invalid_text_representation or numeric_value_out_of_range then
   raise exception 'QUOTE_AMOUNT_INVALID';
  end;
- if v_seats<5 or v_seats>100000 or
-    v_seats<>(p_snapshot->'request'->>'seats')::integer or
+ if v_revision is null or v_seats is null or v_monthly is null or v_annual is null or
+    v_seats<5 or v_seats>100000 or
+    v_seats is distinct from (p_snapshot->'request'->>'seats')::integer or
     v_monthly<0 or v_monthly>8000 or
-    v_annual<>v_monthly*v_seats*12
+    v_annual is distinct from (v_monthly*v_seats*12)
  then raise exception 'QUOTE_AMOUNT_MISMATCH';end if;
 
  if p_action='create' then
