@@ -122,8 +122,15 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   }
   const balance=projectAvailableAt({asOf:onDate,requestedStart:startDate,
     requiredUnits:noBalanceRequired?0:net.netUnits,buckets,ledger,projected});
-  const actual=allocateFifo(noBalanceRequired?0:net.netUnits,buckets,balanceByBucket(buckets,ledger,onDate),onDate);
-  const needsFutureAccrual=!noBalanceRequired && (actual.shortfall>0 || balance.allocations.some(x=>x.bucketId.startsWith("forecast:")));
+  // A bucket expiring before the requested leave start cannot fund that request,
+  // even if it was still spendable on the submission date.
+  const actual=allocateFifo(noBalanceRequired?0:net.netUnits,buckets,balanceByBucket(buckets,ledger,startDate),startDate);
+  const usesNotYetEffectiveBucket=actual.allocations.some(x=> {
+    const b=buckets.find(b=>b.id===x.bucketId);
+    return !!b && b.effectiveFrom>onDate;
+  });
+  const needsFutureAccrual=!noBalanceRequired && (actual.shortfall>0 || usesNotYetEffectiveBucket ||
+    balance.allocations.some(x=>x.bucketId.startsWith("forecast:")));
   return {employeeId,policy,onDate,startDate,endDate,startPortion,endPortion,requestedHours,net,balance,
     actualAllocations:actual.allocations.map(a=>({bucketId:a.bucketId,units:a.units})),
     needsFutureAccrual,unmetered:noBalanceRequired};
