@@ -26,10 +26,29 @@ test('unique stable feature IDs and valid dependencies across the eight suites',
   for(const dep of f.dependencies){assert.ok(ids.has(dep),f.id+' depends on '+dep);assert.notEqual(dep,f.id);}
   if(f.stage==='planned')assert.equal(f.routePattern,null,f.id);
   else assert.ok(f.routePattern?.startsWith('/'),f.id);
+  assert.ok(f.entitlementKey===null||typeof f.entitlementKey==='string',f.id+' entitlement must be string or null');
+  assert.ok(Array.isArray(f.dependencies),f.id+' dependencies must be array');
   if(f.entitlementKey)assert.equal(f.billingOwner,'company_contract',f.id);
  }
  assert.equal(featureById('unknown.feature.key'),null);
  assert.ok(!FEATURE_CATALOG.some(f=>/harkat|owner\.finance|nara\.copilot/i.test(f.id)));
+});
+
+test('dependency arrays cannot masquerade as commercial entitlement keys',()=>{
+ const expected={
+  'academy.assignments.manage':['academy.corporate.open'],
+  'academy.campaigns.manage':['academy.assignments.manage'],
+  'prisma.decisions.explore':['prisma.scenarios.open'],
+  'prisma.evidence.review':['prisma.scenarios.open'],
+  'skills.projectproof.team':['skills.projectproof.personal'],
+  'growth.plan90.team':['growth.plan90.view']
+ };
+ for(const [id,deps] of Object.entries(expected)){
+  const item=featureById(id);
+  assert.ok(item,id);
+  assert.equal(item.entitlementKey,null,id+' may not carry a dependency as entitlement');
+  assert.deepEqual([...item.dependencies],deps,id+' dependency contract');
+ }
 });
 
 test('company module links use the shared taxonomy',()=>{
