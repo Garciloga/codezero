@@ -28,7 +28,7 @@ export async function GET(req:Request){
  const shiftsById=new Map((shifts??[]).map(x=>[x.id,x]));
  return json({eligible:filtered.flatMap(i=>{
   const shift=shiftsById.get(i.shift_id);
-  if(!shift)return [];
+  // Never expose or propose a change to a different employee\'s shift.\n  if(!shift||shift.employee_id!==i.employee_id)return [];
   return [{requestId:i.request_id,shiftId:i.shift_id,
    employeeId:i.employee_id,startUtc:shift.start_utc,endUtc:shift.end_utc,
    breakMinutes:shift.expected_break_minutes}];
