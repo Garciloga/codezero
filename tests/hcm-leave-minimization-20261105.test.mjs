@@ -30,3 +30,18 @@ test('coverage analysis and report are built from dates, not medical narratives'
  assert.match(exportRoute,/business_ops_absences'\)\.select\('user_id,starts_on,ends_on'\)/);
  assert.doesNotMatch(exportRoute,/absence.*note|absence.*diagnos/i);
 });
+
+test('Free Time Off never stores or displays optional medical narratives',()=>{
+ const api=read('app/api/organizations/free/time/route.ts');
+ const server=read('lib/free-time-server.ts');
+ const page=read('app/organizations/free/[organizationId]/work/page.tsx');
+ const start=api.indexOf("if(action==='request_leave')");
+ const finish=api.indexOf("if(action==='decide_leave')",start);
+ assert.ok(start>=0&&finish>start);
+ const request=api.slice(start,finish);
+ assert.match(request,/p_note:''/);
+ assert.doesNotMatch(request,/data\.get\('note'\)/);
+ assert.match(server,/select\('id,user_id,category,starts_on,ends_on,status,requested_at'\)/);
+ assert.doesNotMatch(page,/r\.note|Comentario \(opcional, no incluyas información médica\)/);
+ assert.match(page,/solicitud registra únicamente el tipo y las fechas/);
+});
