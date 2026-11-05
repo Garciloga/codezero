@@ -147,7 +147,9 @@ export async function readBufferPerformance(
 export function signalsFromBufferPerformance(
   snapshot:BufferPerformanceSnapshot, target:Target
 ):EditorialSignal[]{
-  if(target.provider!=="buffer"||target.channel!=="linkedin")
+  if(target.provider!=="buffer"||target.channel!=="linkedin" ||
+    snapshot.provider!=="buffer" || !snapshot.readOnly ||
+    snapshot.posts.some(p=>p.channelId!==target.accountId))
     return[];
   return snapshot.posts.filter(p=>p.hasUsableRankingSignal&&p.topic!==null &&
     p.impressions!==null&&p.interactions!==null&&p.metricsUpdatedAt!==null)
