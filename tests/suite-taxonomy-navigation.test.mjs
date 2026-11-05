@@ -17,7 +17,7 @@ const inGroup=(groups,title,url)=>groups.some(g=>g.title===title&&g.items.some(i
 test('eight commercially groupable suites plus private and transverse homes',()=>{
  const commercial=SUITE_CATALOG.filter(s=>s.customerFacing).map(s=>s.id);
  assert.deepEqual(commercial,['academy','prisma','skills','growth','people','workforce','intelligence','talent']);
- assert.equal(SUITE_CATALOG.find(s=>s.id==='operator')?.commercial,false);
+ assert.equal(SUITE_CATALOG.find(s=>s.id==='operator')?.customerFacing,false);
  const iconSource=readFileSync(new URL('../app/components/line-icon.tsx',import.meta.url),'utf8');
  for(const s of SUITE_CATALOG) {
    assert.ok(orbitGroupIcon(s.title)!=='',s.title);
