@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {inspectMetaEnvironment,metaAuthorizationUrl,validOAuthState,validMetaAuthorizationCode,META_SCOPES,META_BUSINESS_CONFIG_ID} from '../lib/nara-copilot/meta-connection.mjs';
 
 const text=path=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
-const callback='https://qa.garciloga.com/api/admin/marketing/copilot/meta/callback';
+const callback='https://nara-qa.garciloga.com/api/admin/marketing/copilot/meta/callback';
 const key=Buffer.alloc(32,7).toString('base64');
 const env={
  NARA_META_OAUTH_ENABLED:'1',NARA_META_APP_ID:'1234567890123456',
@@ -36,6 +36,7 @@ test('Meta is disabled unless every server-only setting is valid',()=>{
 test('Meta redirect URI has an explicit domain, no query, port, credentials or fragment',()=>{
  for(const url of [
   'http://garciloga.com/api/admin/marketing/copilot/meta/callback',
+  'https://qa.garciloga.com/api/admin/marketing/copilot/meta/callback',
   'https://garciloga.com.evil.example/api/admin/marketing/copilot/meta/callback',
   'https://garciloga.com:8443/api/admin/marketing/copilot/meta/callback',
   'https://garciloga.com/api/admin/marketing/copilot/meta/callback?next=https://evil.example',
