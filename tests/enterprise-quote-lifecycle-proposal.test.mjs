@@ -49,7 +49,7 @@ test('other tenant cannot submit or revise company quote',()=>{
 });
 test('quote expiration and rejection are fail closed',()=>{
  const submitted=step(create(),{kind:'submit',customerConsent:true});
- const rejected=step(submitted,{kind:'reject'},owner,start+200);
+ const rejected=step(submitted,{kind:'reject',reason:'Condiciones por revisar antes de cotizar'},owner,start+200);
  assert.equal(rejected.state,'rejected');
  assert.throws(()=>step(rejected,{kind:'approve'},owner,start+300),/UNSUBMITTED_OR_UNCONSENTED_QUOTE/);
  const expiration=start+ENTERPRISE_QUOTE_TTL_MS;
@@ -69,4 +69,13 @@ test('equal amount with manipulated module set must not be approved',()=>{
  assert.throws(()=>step(changed,{kind:'submit',customerConsent:true}),/STALE_OR_TAMPERED_QUOTE/);
  const wrongBundle={...original,quote:{...original.quote,bundle:'workforce'}};
  assert.throws(()=>step(wrongBundle,{kind:'submit',customerConsent:true}),/STALE_OR_TAMPERED_QUOTE/);
+});
+
+test('rejection requires auditable reason without control characters',()=>{
+ const submitted=step(create(),{kind:'submit',customerConsent:true});
+ assert.throws(()=>step(submitted,{kind:'reject',reason:'corto'},owner,start+200),/REJECTION_REASON_REQUIRED/);
+ assert.throws(()=>step(submitted,{kind:'reject',reason:'Motivo\\nincorrecto'},owner,start+200),/REJECTION_REASON_REQUIRED/);
+ const rejected=step(submitted,{kind:'reject',reason:'Presupuesto pendiente de autorización'},owner,start+200);
+ assert.equal(rejected.decisionReason,'Presupuesto pendiente de autorización');
+ assert.equal(rejected.quote.grantsEntitlements,false);
 });
