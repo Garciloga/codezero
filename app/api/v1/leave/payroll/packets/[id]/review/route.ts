@@ -4,6 +4,9 @@ export const dynamic="force-dynamic";export const runtime="nodejs";
 
 /** Independent documentary signoff. Never creates a payroll export/payment. */
 export async function POST(req:Request,{params}:{params:Promise<{id:string}>}){
+ // Payroll is not a Garciloga offering at this time.
+ return json({error:"MODULE_NOT_OFFERED"},404);
+
  const {id}=await params;
  const body=await readJson(req,4096);
  if(!body||!isUuid(id)||!["ACKNOWLEDGE_FOR_PAYROLL_REVIEW","RETURN_FOR_REWORK"].includes(String(body.decision))||
