@@ -29,7 +29,8 @@ async function context(token:string){
  const [request,account,exercise,payment]=await Promise.all([
   db.from('talent_od_requests').select('id,status,position_title,service,account_id')
    .eq('id',invite.data.request_id).maybeSingle(),
-  db.from('talent_od_accounts').select('company_name').eq('owner_user_id',invite.data.owner_user_id).maybeSingle(),
+  db.from('talent_od_accounts').select('company_name')
+   .eq('id',request.data.account_id).eq('owner_user_id',invite.data.owner_user_id).maybeSingle(),
   db.from('talent_od_exercises').select('prompt,rubric,state').eq('request_id',invite.data.request_id).maybeSingle(),
   db.from('talent_od_payments').select('status,purpose').eq('request_id',invite.data.request_id).maybeSingle()
  ]);
@@ -57,10 +58,14 @@ export async function GET(req:Request){
  }
  const consentValid=ctx.invite.status==='accepted'&&ctx.invite.accepted_by===ctx.user.id&&
   !!ctx.invite.consent_expires_at&&Date.parse(ctx.invite.consent_expires_at)>Date.now();
+ const canAccept=ctx.ready&&ctx.invite.status==='invited'&&Date.parse(ctx.invite.expires_at)>Date.now();
+ // Never return the private exercise after a decline, expiry or revocation.
+ const canReadExercise=canAccept||(ctx.ready&&consentValid);
  return reply({company:ctx.account.company_name,position:ctx.request.position_title,
   candidateCode:ctx.invite.candidate_code,status:ctx.invite.status,policyVersion:policy,
-  prompt:ctx.exercise?.prompt??'',rubric:ctx.exercise?.rubric??[],
-  canAccept:ctx.ready&&ctx.invite.status==='invited'&&Date.parse(ctx.invite.expires_at)>Date.now(),
+  prompt:canReadExercise?(ctx.exercise?.prompt??''):'',
+  rubric:canReadExercise?(ctx.exercise?.rubric??[]):[],
+  canAccept,
   canRevoke:ctx.invite.status==='accepted'&&ctx.invite.accepted_by===ctx.user.id,
   canSubmit:ctx.ready&&consentValid&&!submitted,submitted,consentExpiresAt:ctx.invite.consent_expires_at});
 }
