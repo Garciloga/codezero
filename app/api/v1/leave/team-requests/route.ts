@@ -6,16 +6,14 @@ export async function GET(req:Request){
   const a=await ttActor(req,new URL(req.url).searchParams.get("organizationId"),
     {mutating:false,need:"manager",rate:["leave-team",100]});
   if("error" in a)return a.error;
-  let query=a.admin.from("leave_approval_steps")
-    .select("id,request_id,stage_number,approver_role,approver_actor_id,created_at")
-    .eq("tenant_id",a.org).eq("status","PENDING")
-    .order("created_at",{ascending:true}).limit(200);
-  query=a.isAdmin?query.or("approver_role.eq.HR_ADMIN,approver_actor_id.eq."+a.userId)
-    :query.eq("approver_role","DIRECT_MANAGER").eq("approver_actor_id",a.userId);
-  const {data:stages,error:stagesError}=await query;
+  // SQL scopes the inbox to the currently authorized manager/HR actor.
+  // Reassigned steps use immutable effective-assignee events, never stale snapshots.
+  const {data:stages,error:stagesError}=await a.admin.rpc("leave_list_actionable_approval_steps",{
+    t:a.org,a:a.userId,max_rows:200
+  });
   if(stagesError)return json({error:"LEAVE_APPROVAL_INBOX_UNAVAILABLE"},503);
   if(!stages?.length)return json({requests:[]});
-  const ids=[...new Set(stages.map(s=>s.request_id))];
+  const ids=[...new Set(stages.map(s=>s.requestId))];
   const {data:requests,error:reqError}=await a.admin.from("leave_requests")
     .select("id,employee_id,policy_id,start_date,end_date,net_deductible_units,status,team_concurrency_warning_triggered,created_at")
     .eq("tenant_id",a.org).eq("status","PENDING_APPROVAL").in("id",ids);
@@ -29,9 +27,9 @@ export async function GET(req:Request){
   const names=new Map((employees??[]).map(e=>[e.id,e.display_name]));
   const byId=new Map((requests??[]).map(r=>[r.id,r]));
   return json({requests:stages.flatMap(stage=>{
-    const r=byId.get(stage.request_id);
+    const r=byId.get(stage.requestId);
     if(!r||r.employee_id===a.employeeId)return [];
-    return [{...r,approvalStage:stage.stage_number,approvalRole:stage.approver_role,
+    return [{...r,approvalStage:stage.stage,approvalRole:stage.role,
       employeeName:names.get(r.employee_id)??"Empleado"}];
   })});
 }
