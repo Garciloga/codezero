@@ -24,6 +24,9 @@ type Plan = {
   autonomousDispatchAllowed:false;
   configuredTargets:number;
   activePublisher:"chatgpt";
+  bufferPerformanceStatus:"disabled"|"not_configured"|"available"|"partial"|"unavailable";
+  liveBufferPostCount:number;
+  liveBufferSignals:number;
   published:false;
   ideas:Idea[];
   warnings:string[];
@@ -68,6 +71,19 @@ export default function NaraEditorialIdeas() {
           ?"Hay muestras verificadas utilizadas en la selección de temas."
           :"Todavía no hay métricas verificadas suficientes; se utiliza rotación de temas."}
         {" "}Ideas: {plan.ideas.length}. Ninguna propuesta se ha enviado o programado desde este panel.
+      </p>
+      <p className="muted">
+        Métricas de Buffer: {plan.bufferPerformanceStatus==="disabled"
+          ?"lectura directa desactivada"
+          :plan.bufferPerformanceStatus==="not_configured"
+            ?"sin credencial/cuenta autorizada en servidor"
+            :plan.bufferPerformanceStatus==="unavailable"
+              ?"consulta remota no disponible"
+              :plan.bufferPerformanceStatus==="partial"
+                ?"consulta parcial: no usar como inventario completo"
+                :"consulta realizada"}.
+        {" "}Posts consultados: {plan.liveBufferPostCount}.
+        {" "}Muestras atribuibles a contenidos de Nara: {plan.liveBufferSignals}.
       </p>
       {plan.configuredTargets===0&&<p role="status" className="muted">
         Primero deben configurarse destinos de redes autorizados en el servidor.
