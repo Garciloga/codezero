@@ -1,12 +1,9 @@
-import NotificationPreferences from '../components/notification-preferences';
-import NotificationEmailPreferences from '../components/notification-email-preferences';
 import LocalizedContent from "../components/localization/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
 import ProfilePhotoSettings from "../components/profile-photo-settings";
 import PresenceReport from "../components/presence-report";
-import AppearanceSettings from "../components/appearance-settings";
 import SignOutButton from "../components/signout-button";
 import GarcilogaSocialLinks from "../components/garciloga-social-links";
 import { workspaceEnabled } from "../../lib/workspace-sandbox";
@@ -39,8 +36,6 @@ export default async function ProfilePage({ searchParams }: PageProps) {
 
   const cloudAppearance = workspaceEnabled();
   const hasOrganization = Boolean((await accountNavigation())?.organization);
-  const appearance = cloudAppearance
-    ? (await supabase.from("user_preferences").select("mode,accent,colors").eq("user_id",user.id).maybeSingle()).data : null;
   return (
     <LocalizedContent><main className="wrap profile-page">
       <div className="nav">
@@ -139,7 +134,11 @@ export default async function ProfilePage({ searchParams }: PageProps) {
       </div>
 
       {workspaceEnabled()&&<><nav aria-label="Periodo de tiempo de uso" style={{display:'flex',gap:10,marginTop:18}}>{[7,30,90].map(d=><Link key={d} prefetch={false} href={'/profile?presencia='+d} className="btn secondary" aria-current={d===presenceDays?'page':undefined}>{d} días</Link>)}</nav><PresenceReport actorId={user.id} days={presenceDays}/></>}
-      <AppearanceSettings userId={user.id} initialPreference={appearance} syncEnabled={cloudAppearance} />
+      <section className="card" id="preferencias" style={{marginTop:18}}>
+        <h2>Preferencias y configuraciones</h2>
+        <p>Tu apariencia, colores, notificaciones, correos y las configuraciones empresariales ahora están reunidas en <strong>Ajustes</strong>.</p>
+        <Link className="btn" href="/ajustes">Abrir Ajustes</Link>
+      </section>
       {hasOrganization && <p><Link prefetch={false} className="btn secondary" href="/teams">Mis equipos y organigrama</Link></p>}
       <div className="card" style={{marginTop:18}}>
         <h2>Privacidad y soporte</h2>
@@ -161,12 +160,6 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         <p className="muted">Síguenos para conocer novedades y contenido profesional.</p>
         <GarcilogaSocialLinks />
       </section>
-    {cloudAppearance&&<>
-      {avisos==='guardado'&&<p role="status" className="notice">Preferencias de avisos guardadas.</p>}
-      {avisos==='error'&&<p role="alert" className="notice">No se pudieron guardar las preferencias de avisos. Inténtalo de nuevo.</p>}
-      <NotificationPreferences userId={user.id}/>
-      <NotificationEmailPreferences userId={user.id} status={correo}/>
-    </>}
     </main></LocalizedContent>
   );
 }
