@@ -4,9 +4,9 @@
  * Missing metrics are NULL, never a fabricated zero.
  */
 import type { Target } from "./publication-authoring";
-import { composeEditorialText } from "./editorial-intelligence";
+import { composeEditorialText } from "./editorial-intelligence.ts";
 import type { EditorialTopic, EditorialSignal } from "./editorial-intelligence";
-import { validateBufferReadConfig } from "./buffer-readonly";
+import { validateBufferReadConfig } from "./buffer-readonly.ts";
 
 type BufferConfig = {
   organizationId:string;
