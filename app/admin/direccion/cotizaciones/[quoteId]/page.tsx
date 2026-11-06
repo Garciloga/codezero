@@ -189,7 +189,7 @@ export default async function OwnerQuoteDetail({params}:{
         MULTIPLE_SUBSCRIPTIONS_REQUIRE_RECONCILIATION:'Se observaron varias suscripciones',
         PAID_TERM_RECEIPT_NOT_IN_REVIEW_WINDOW:'No se pudo conciliar la anualidad con su evento pagado',
         COMPETING_PAID_TERMS:'Hay anualidades simultáneas incompatibles',
-        FAILED_PAYMENT_REQUIRES_OWNER_REVIEW:'Hay pagos fallidos posteriores a la última evidencia pagada',
+        FAILED_PAYMENT_REQUIRES_OWNER_REVIEW:'Hay pagos fallidos registrados después del último pago verificado',
         CANCELLATION_OBSERVED_VERIFY_PROVIDER:'Se observó una cancelación; confirmar con el proveedor',
         NO_VERIFIED_PAID_ANNUAL_TERM:'No consta una anualidad pagada',
         PAID_PERIOD_EXPIRED_REVIEW:'El período pagado registrado venció'
