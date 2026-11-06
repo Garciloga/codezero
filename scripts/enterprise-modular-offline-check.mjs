@@ -19,6 +19,8 @@ const tests=[
  'enterprise-feature-mapping-proposal.test.mjs',
  'enterprise-seat-policy-proposal.test.mjs',
  'enterprise-stripe-test-proposal.test.mjs',
+ 'enterprise-qa-test-price-provisioning.test.mjs',
+ 'enterprise-qa-test-price-provisioning-runtime.test.mjs',
  'enterprise-modular-portal-static.test.mjs',
  'enterprise-quote-lifecycle-proposal.test.mjs',
  'enterprise-quote-schema-draft.test.mjs',
