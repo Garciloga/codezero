@@ -74,7 +74,7 @@ test('safe one-time follow-up copy: no invented booking, unsubscribe or identity
 });
 
 test('implementation is private, no mass messaging, explicit opt-out uses POST',()=>{
- const cron=readFileSync('app/api/cron/nara-commercial-followup/route.ts','utf8');
+ const cron=readFileSync('app/api/cron/commercial-followup/route.ts','utf8');
  const runner=readFileSync('lib/organic-followup-server.ts','utf8');
  const form=readFileSync('app/(public)/marketing/preferencias/page.tsx','utf8');
  const unsubscribe=readFileSync('app/api/marketing/unsubscribe/route.ts','utf8');
@@ -88,5 +88,5 @@ test('implementation is private, no mass messaging, explicit opt-out uses POST',
  assert.match(form,/method="post"/);
  assert.match(unsubscribe,/validOptoutToken/);
  assert.match(unsubscribe,/boundedForm/);
- assert.ok(vercel.crons.some(c=>c.path==='/api/cron/nara-commercial-followup'));
+ assert.ok(vercel.crons.some(c=>c.path==='/api/cron/commercial-followup'));
 });
