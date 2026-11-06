@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {assessEditorialScheduling} from "../lib/nara/editorial-scheduling-readiness.ts";
 
 const migration=readFileSync(new URL("../supabase/migrations/20261105151500_nara_weekly_ideas_to_drafts.sql",import.meta.url),"utf8");
 const fix=readFileSync(new URL("../supabase/migrations/20261105153500_nara_draft_partial_unique_conflict.sql",import.meta.url),"utf8");
@@ -79,4 +80,45 @@ test("phase 18: editorial cron opt-in schedules internally, never sends to provi
   assert.match(cron,/schedulingMode=count>0/);
   assert.match(cron,/published:false,scheduled:scheduledCreated>0/);
   assert.match(cron,/providerContacted:false/);
+});
+
+test("phase 19: owner scheduling diagnostic cannot authorize publishing or silently transfer executor",()=>{
+  const base={
+    enabled:true,draftsEnabled:true,planEnabled:true,activePublisher:"chatgpt",
+    backendReady:false,policyEnabled:true,paidSpendAllowed:false,
+    linkedinAllowed:true,bufferTargetConfigured:true,handoverAttested:false,
+    evidenceWeek:"2026-11-09",evidenceValidUntil:null,
+    declaredExternalPosts:2,nextWeek:"2026-11-09",
+    observedAt:"2026-11-05T18:00:00.000Z"
+  };
+  const blocked=assessEditorialScheduling(base);
+  assert.equal(blocked.canRequestInternalScheduling,false);
+  assert.equal(blocked.providerPublishAllowed,false);
+  assert.equal(blocked.internalSchedulingOnly,true);
+  assert.ok(blocked.blockerCodes.includes("PUBLISHER_HANDOVER_NOT_COMPLETE"));
+  assert.ok(blocked.blockerCodes.includes("HANDOVER_EVIDENCE_MISSING_OR_EXPIRED"));
+
+  const ready=assessEditorialScheduling({
+    ...base,activePublisher:"backend",backendReady:true,
+    handoverAttested:true,evidenceValidUntil:"2026-11-05T18:10:00.000Z"
+  });
+  assert.equal(ready.canRequestInternalScheduling,true);
+  assert.equal(ready.remainingWeeklySlotsUpperBound,1);
+  assert.equal(ready.providerPublishAllowed,false);
+
+  const full=assessEditorialScheduling({
+    ...base,activePublisher:"backend",backendReady:true,
+    handoverAttested:true,evidenceValidUntil:"2026-11-05T18:10:00.000Z",
+    declaredExternalPosts:3
+  });
+  assert.equal(full.canRequestInternalScheduling,false);
+  assert.ok(full.blockerCodes.includes("ORGANIC_WEEKLY_CAP_REACHED"));
+});
+test("phase 19: readiness visible only through guarded owner editorial API",()=>{
+  assert.match(api,/nara_queue_owner_handover_status/);
+  assert.match(api,/nara_queue_owner_get_autonomy/);
+  assert.match(api,/assessEditorialScheduling/);
+  assert.match(api,/schedulingReadiness/);
+  assert.match(ui,/plan\\.schedulingReadiness/);
+  assert.match(ui,/No implica publicación ni traspaso automático/);
 });
