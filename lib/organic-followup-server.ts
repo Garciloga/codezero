@@ -1,9 +1,9 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
-import {FOLLOWUP_BATCH_LIMIT,FOLLOWUP_MIN_AGE_MS,FOLLOWUP_MAX_AGE_MS,followupStatus,followupReady,followupMessage,followupDedupe,type FollowupCandidate} from './organic-followup';
+import {FOLLOWUP_BATCH_LIMIT,FOLLOWUP_MIN_AGE_MS,FOLLOWUP_MAX_AGE_MS,followupStatus,followupReady,followupSendAllowed,followupMessage,followupDedupe,type FollowupCandidate} from './organic-followup';
 
 type Admin=ReturnType<typeof createAdminSupabase>;
-type Counters={scanned:number;eligible:number;queued:number;already_queued:number;blocked:number;not_open:number;errors:number};
+type Counters={scanned:number;eligible:number;wouldQueue:number;queued:number;already_queued:number;blocked:number;not_open:number;errors:number};
 
 /** Called by the protected daily cron, never by the public request.
  * A single follow-up lifetime per address, only with explicit marketing opt-in.
@@ -13,7 +13,8 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
  const secret=process.env.GARCILOGA_LEAD_FOLLOWUP_SECRET!;
  const app=process.env.NEXT_PUBLIC_APP_URL!;
  const sender=process.env.GARCILOGA_LEAD_FOLLOWUP_FROM!;
- const result:Counters={scanned:0,eligible:0,queued:0,already_queued:0,blocked:0,not_open:0,errors:0};
+ const maySend=followupSendAllowed(process.env);
+ const result:Counters={scanned:0,eligible:0,wouldQueue:0,queued:0,already_queued:0,blocked:0,not_open:0,errors:0};
  const old=new Date(now.getTime()-FOLLOWUP_MAX_AGE_MS).toISOString();
  const recent=new Date(now.getTime()-FOLLOWUP_MIN_AGE_MS).toISOString();
  const {data,error}=await admin.from('crm_lead_intakes')
@@ -24,7 +25,7 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
  const seen=new Set<string>();
  for(const item of (data??[]) as FollowupCandidate[]){
   result.scanned++;
-  if(result.queued>=FOLLOWUP_BATCH_LIMIT)break;
+  if(result.queued+result.wouldQueue>=FOLLOWUP_BATCH_LIMIT)break;
   const email=(item.contact_email??'').toLowerCase();
   if(!email||seen.has(email))continue;
   if(followupStatus(item,'lead',now.getTime())!=='eligible')continue;
@@ -42,6 +43,7 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
   if(existing.error||suppressed.error){result.errors++;continue;}
   if(existing.data){result.already_queued++;continue;}
   if(suppressed.data){result.blocked++;continue;}
+  if(!maySend){result.wouldQueue++;continue;}
   let msg:{subject:string;text:string};
   try{msg=followupMessage(item,app,secret);}catch{result.errors++;continue;}
   const queued=await admin.rpc('notify_email',{
@@ -51,7 +53,7 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
   if(queued.error){result.errors++;continue;}
   result.queued++;
  }
- return {state:'checked' as const,...result,hasMore:(data?.length??0)===250};
+ return {state:maySend?'checked' as const:'preview' as const,...result,hasMore:(data?.length??0)===250};
 }
 
 
