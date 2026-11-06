@@ -120,8 +120,9 @@ export async function handleVerifiedEnterpriseTestEvent(
  // A separately registered, signed TEST seat-amendment invoice does NOT
  // match the initial annual seat quantity. Leave it to the independent
  // QA amendment evidence webhook; do not retry a false annual mismatch.
- if(event.type==='invoice.paid'&&
-    isQaSeatAmendmentInvoice(event.data.object as Stripe.Invoice))
+ if(event.type==='invoice.paid'&&(
+    (event.data.object as Stripe.Invoice).billing_reason==='subscription_update'||
+    isQaSeatAmendmentInvoice(event.data.object as Stripe.Invoice)))
    return ignored();
  let subscriptionId:string|null=null;
  let invoice:Stripe.Invoice|null=null;
