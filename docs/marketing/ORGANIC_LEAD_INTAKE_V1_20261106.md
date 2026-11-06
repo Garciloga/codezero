@@ -114,6 +114,18 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - **QA Supabase**: prueba transaccional de alta, actividad, campos de intención y conservación de etapa comercial; rollback y lectura posterior: 0 solicitudes y 0 contactos ficticios persistidos.
 - Pendiente: prueba HTTP real desde navegador con la página desprotegida en un entorno QA y la variable `GARCILOGA_LEAD_CAPTURE_ENABLED=1` únicamente allí; sin estas condiciones, Vercel READY no certifica el formulario.
 
+## Coordinación de demostraciones en Harkat · fase interna (novena iteración)
+
+- Desde la pestaña privada **Harkat → Solicitudes → Demostraciones solicitadas** cada expediente web con `detail.request_type = demo` tiene una sección de coordinación. No crea un nuevo CRM y no hay pagos, invitaciones o llamadas a Calendar.
+- Estados manuales: `requested → reviewing → proposal_ready → shared_manual → confirmed_manual → completed_manual`; puede terminar en `cancelled`. Todos los estados están etiquetados explícitamente como **internos**, no se presentan como disponibilidad/confirmación verificada por proveedores.
+- `proposal_ready` almacena una propuesta **sin enviar** con horario de Ciudad de México (UTC−06:00), validado para un período futuro entre 30 minutos y 90 días. `shared_manual` exige que un operador confirme haber comunicado la propuesta por fuera. `confirmed_manual` exige confirmar por separado aceptación del interesado y agenda, más referencia manual (8–180 caracteres). `completed_manual` solo se admite tras la hora propuesta, con resultado `held` o `no_show` afirmado por operador.
+- Ruta `POST /api/admin/crm/leads/demo`: requiere sesión vigente de personal owner/admin de plataforma, rechazo de sesión de soporte delegado, protección de Origin, rate-limit y formulario con tamaño y campos limitados. Rechaza operaciones en clientes ganados/perdidos y solicitudes no-web/no-demo. El update compara el JSONB leído para impedir que datos stale sobrescriban un cambio simultáneo.
+- El mismo `detail.demo_coordination` conserva los últimos 20 cambios internos con fecha, estado previo/nuevo e ID del operador. **No es un libro mayor inmutable ni prueba de calendario**.
+- La bandeja muestra distribución de estados dentro de los hasta 200 expedientes de la muestra; evita anunciar estadísticas globales cuando existe truncamiento.
+- **QA aislada:** transacción `begin...rollback` comprobó alta de prospecto ficticio y actualización de `demo_coordination` manteniendo consentimiento; un cambio obsoleto no revirtió una baja posterior y el pipeline no pasó a `demo` solo por la solicitud.
+- Pendiente: prueba autenticada POST/GET de la ruta en Vercel Preview con sesión owner de QA, sesión de cliente externo, concurrencia real de PostgREST, accesibilidad Android/PC, disponibilidad de agenda real y confirmación auténtica del interesado. No habilitar invitaciones automáticas hasta integrar un calendario autorizado y su propia validación de horarios.
+- Las pruebas `tests/organic-demo-coordination.test.mjs` quedan en `prebuild`, sin convertir E2E generales en bloqueo de lanzamiento.
+
 ## Siguiente fase (no incluida)
 
 Atención generativa con Nara y conocimiento aprobado, consentimiento legal y entregabilidad del seguimiento, solicitudes de cita verificadas y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
