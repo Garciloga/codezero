@@ -65,3 +65,19 @@
 .searchCount{min-width:53px;font-size:.75rem;text-align:right;color:var(--vivo-muted,#55675e)}
 .noModules{margin:0;padding:14px;background:var(--vivo-soft,#e6f4ed);color:var(--vivo-text,#17322a);border-radius:12px;font-size:.84rem}
 .moduleSearchWrap input:focus-visible,.backLink:focus-visible{outline:3px solid var(--vivo-primary,#075c45);outline-offset:3px}
+
+/* Jornada is a focused view, not the two-column overview. */
+.workday[data-pocket-page="jornada"]{grid-template-columns:minmax(0,1fr);width:100%;max-width:700px;margin-inline:auto}
+.workday[data-pocket-page="jornada"]>.heading,
+.workday[data-pocket-page="jornada"]>.attendance,
+.workday[data-pocket-page="jornada"]>.absenceSection{grid-column:1;grid-row:auto}
+.workday[data-pocket-page="jornada"] .clockSurface{min-height:185px}
+.workday[data-pocket-page="jornada"] .attendance{gap:13px}
+@media(prefers-contrast:more){
+ .absenceAction{border-width:2px}
+ .module,.quickGrid a,.moduleDisabled{border-width:2px}
+}
+@media(forced-colors:active){
+ .clockSurface,.absenceAction,.absenceActionUnavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}
+ .moduleIcon{background:Canvas;color:CanvasText;border:1px solid CanvasText}
+}
