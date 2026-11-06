@@ -5,7 +5,7 @@
  * No sandbox object or provider mutation is performed here.
  */
 export type QaJourneyPaidTerm={
- invoiceId:string;subscriptionId:string;
+ invoiceId:string;subscriptionId:string;quoteRevision:number;
  kind:'paid_test'|'renewal_paid_test';seats:number;
  pretaxCents:number;taxCents:number;totalCents:number;paidThrough:string;
 };
@@ -54,7 +54,8 @@ export function assessEnterpriseQaLifecycle(args:{
   throw Error('QA_LIFECYCLE_SCOPE_INVALID');
  const quoteOk=args.ownerApproved===true&&args.amountVerified===true;
  const approvedTerms=args.paidTerms.filter(t=>
-  t.kind==='paid_test'&&provider(t.invoiceId,'in_')&&
+  t.kind==='paid_test'&&t.quoteRevision===args.quoteRevision&&
+  provider(t.invoiceId,'in_')&&
   provider(t.subscriptionId,'sub_')&&
   Number.isSafeInteger(t.seats)&&t.seats>=5&&t.seats<=100000&&
   Number.isSafeInteger(t.pretaxCents)&&t.pretaxCents>0&&
