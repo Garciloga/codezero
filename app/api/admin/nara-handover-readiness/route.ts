@@ -10,6 +10,8 @@ import {auditBufferWeek} from "../../../../lib/nara/buffer-weekly-audit";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import type {BufferWeekAudit} from "../../../../lib/nara/buffer-weekly-audit";
 import {assessHandoverReadiness} from "../../../../lib/nara/handover-readiness";
+import {summarizeConnectorSchedule} from "../../../../lib/nara/connector-schedule-summary";
+import {buildHandoverChecklist} from "../../../../lib/nara/handover-checklist";
 import type {BufferEvidence,HandoverStatus} from "../../../../lib/nara/handover-readiness";
 
 export const runtime="nodejs";
@@ -35,13 +37,18 @@ export async function GET() {
   if(!limited.allowed)return respond({error:"RATE_LIMITED"},429);
 
   const admin=createAdminSupabase();
-  const [handoverResult,jobsResult]=await Promise.all([
+  const [handoverResult,jobsResult,policyResult,observationsResult]=await Promise.all([
     admin.rpc("nara_queue_owner_handover_status",{p_actor:user.id}),
-    admin.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100})
+    admin.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100}),
+    admin.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id}),
+    admin.rpc("nara_connector_owner_latest",{p_actor:user.id,p_limit:100})
   ]);
   const {data,error:dbError}=handoverResult;
   if(jobsResult.error||!Array.isArray(jobsResult.data))
     return respond({error:"INTERNAL_QUEUE_UNAVAILABLE"},503);
+  if(policyResult.error||!Array.isArray(policyResult.data)||
+     observationsResult.error||!Array.isArray(observationsResult.data))
+    return respond({error:"HANDOVER_DIAGNOSTIC_DATA_UNAVAILABLE"},503);
   const rows=Array.isArray(data)?data:[];
   if(dbError||rows.length!==1)return respond({error:"HANDOVER_STATE_UNAVAILABLE"},503);
   const status=rows[0] as HandoverStatus;
@@ -92,5 +99,21 @@ export async function GET() {
   const diagnostic=assessHandoverReadiness(
     status,evidence,now.toISOString(),configured,weekly,crosscheck
   );
-  return respond(diagnostic);
+  const connectorSummary=summarizeConnectorSchedule(
+    observationsResult.data,now.toISOString()
+  );
+  const autonomyRows=policyResult.data;
+  const policy=autonomyRows.length===1&&
+    typeof autonomyRows[0]?.paid_spend_allowed==="boolean"&&
+    typeof autonomyRows[0]?.enabled==="boolean"&&
+    Array.isArray(autonomyRows[0]?.allowed_channels)
+    ?{
+      enabled:autonomyRows[0].enabled as boolean,
+      paid_spend_allowed:autonomyRows[0].paid_spend_allowed as boolean,
+      allowed_channels:autonomyRows[0].allowed_channels as string[]
+    }:null;
+  const checklist=buildHandoverChecklist(
+    status,diagnostic,policy,connectorSummary,true
+  );
+  return respond({...diagnostic,checklist});
 }
