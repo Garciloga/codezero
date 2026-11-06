@@ -82,7 +82,7 @@ export async function GET() {
   if(!Array.isArray(jobs.data)||!Array.isArray(observations.data))
     return response({error:"EXTERNAL_OBSERVATIONS_UNAVAILABLE"},503);
   const externalCollisionAudit=findAttestedExternalCollisions(
-    jobs.data,observations.data
+    jobs.data,observations.data,20,now.toISOString()
   );
   const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
