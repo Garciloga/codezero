@@ -61,6 +61,7 @@ export function reviewEnterpriseQaSeatSettlement(args:{
  request:QaSeatSettlementRequest;
  nowEpochMs:number;
  currentAnnualPaidTermVerified:boolean;
+ verifiedAnnualInvoiceId:string|null;
  tenantSubscriptionVerified:boolean;
  legacyContractsReconciled:boolean;
  amendmentInvoice:QaSeatAmendmentInvoice|null;
@@ -84,7 +85,9 @@ export function reviewEnterpriseQaSeatSettlement(args:{
   blockers.push('OWNER_QA_APPROVAL_MISSING');
  if(r.paidThroughEpochMs<=args.nowEpochMs)
   blockers.push('PAID_ANNUAL_TERM_EXPIRED');
- if(!args.currentAnnualPaidTermVerified)
+ if(!args.currentAnnualPaidTermVerified||
+    !args.verifiedAnnualInvoiceId||
+    !providerId(args.verifiedAnnualInvoiceId,'in_'))
   blockers.push('CURRENT_ANNUAL_INVOICE_NOT_VERIFIED');
  if(!args.tenantSubscriptionVerified)
   blockers.push('TENANT_PROVIDER_SUBSCRIPTION_NOT_VERIFIED');
@@ -101,7 +104,8 @@ export function reviewEnterpriseQaSeatSettlement(args:{
    if(!providerId(invoice.invoiceId,'in_')||
       !providerId(invoice.originalAnnualInvoiceId,'in_')||
       !providerId(invoice.eventId,'evt_')||
-      invoice.invoiceId===invoice.originalAnnualInvoiceId)
+      invoice.invoiceId===args.verifiedAnnualInvoiceId||
+      invoice.originalAnnualInvoiceId!==args.verifiedAnnualInvoiceId)
     blockers.push('DISTINCT_AMENDMENT_INVOICE_REQUIRED');
    if(invoice.organizationId!==r.organizationId||
       invoice.quoteId!==r.quoteId||
