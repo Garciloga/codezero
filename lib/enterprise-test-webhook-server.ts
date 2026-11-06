@@ -8,6 +8,7 @@ import {quoteEnterpriseProposal,type EnterpriseQuoteRequest} from './enterprise-
 import {verifyAnnualTestInvoice} from './enterprise-modular-tax-policy.ts';
 import {classifyEnterpriseTestLifecycle} from './enterprise-modular-test-lifecycle.ts';
 import {enterpriseTestPaidTermsEnabled,saveEnterpriseTestPaidTerm} from './enterprise-test-paid-term-server';
+import {isQaSeatAmendmentInvoice} from './enterprise-qa-seat-invoice-metadata.ts';
 
 export function enterpriseTestWebhookEnabled(env:Record<string,string|undefined>=process.env):boolean{
  return enterpriseStripeTestCheckoutEnabled(env) &&
@@ -120,8 +121,8 @@ export async function handleVerifiedEnterpriseTestEvent(
  // match the initial annual seat quantity. Leave it to the independent
  // QA amendment evidence webhook; do not retry a false annual mismatch.
  if(event.type==='invoice.paid'&&
-    (event.data.object as Stripe.Invoice).metadata?.type===
-     'enterprise_modular_test_seat_amendment')return ignored();
+    isQaSeatAmendmentInvoice(event.data.object as Stripe.Invoice))
+   return ignored();
  let subscriptionId:string|null=null;
  let invoice:Stripe.Invoice|null=null;
  let emittedSessionId:string|null=null;
