@@ -21,7 +21,7 @@ export function followupStatus(row:FollowupCandidate,stage:string|null,now=Date.
 }
 export function followupReady(env:Record<string,string|undefined>){
  if(env.GARCILOGA_LEAD_FOLLOWUP_ENABLED!=='1'||env.GARCILOGA_LEAD_CAPTURE_ENABLED!=='1'||env.GARCILOGA_OPERATIONS_ENABLED!=='1')return false;
- if(!env.GARCILOGA_LEAD_FOLLOWUP_FROM||/[\\r\\n]/.test(env.GARCILOGA_LEAD_FOLLOWUP_FROM))return false;
+ if(!env.GARCILOGA_LEAD_FOLLOWUP_FROM||/[\r\n]/.test(env.GARCILOGA_LEAD_FOLLOWUP_FROM))return false;
  if((env.GARCILOGA_LEAD_FOLLOWUP_SECRET?.length??0)<32)return false;
  try{const u=new URL(env.NEXT_PUBLIC_APP_URL??'');return u.protocol==='https:'&&u.pathname==='/'&&u.search===''&&u.hash==='';}
  catch{return false;}
