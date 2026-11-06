@@ -29,7 +29,7 @@ export default async function Home() {
         <span className="pill">Suite empresarial modular de talento y aprendizaje</span><p className="public-eyebrow">Workforce Development &amp; Skills Intelligence Suite</p><h1>Aprende, decide, desarrolla y contrata talento en una sola suite.</h1>
         <p>Garciloga reúne formación por puesto, decisiones en Prisma, inteligencia de habilidades, analítica de equipos, herramientas de desarrollo y Garciloga Talent. Activa los módulos que necesitas para personas, equipos o toda tu empresa.</p>
         <p className="muted">Con Garciloga Prisma, explora escenarios de decisión y sus efectos simulados. La práctica no sustituye la experiencia laboral real; te ayuda a prepararte para ella.</p>
-        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/overview">Ver overview de la suite</Link><Link prefetch={false} className="btn secondary" href="/contact">Contactar a ventas</Link></div>
+        <div className="public-actions"><Link prefetch={false} className="btn accent" href="/login?modo=registro">Empezar gratis</Link><Link prefetch={false} className="btn secondary" href="/overview">Ver overview de la suite</Link><Link prefetch={false} className="btn secondary" href="/contact#demo">Solicitar demostración</Link></div>
         <p className="muted">Registro sin costo · Nivel 1 gratis · Módulos según plan y permisos</p>
       </div>
       <ProductWalkthrough/>
