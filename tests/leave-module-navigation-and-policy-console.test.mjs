@@ -68,3 +68,18 @@ test("Time Off cards and input fields always retain readable light/dark contrast
  assert.match(css,/@media\(max-width:760px\)/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
 });
+
+test("canonical Time Off module owns top-level routes while legacy links remain supported",()=>{
+ const moduleNav=read("app/asistencia/ausencias/module-nav.tsx");
+ assert.match(moduleNav,/const base="\/time-off"/);
+ for(const segment of ["","configuracion/","aprobaciones/","operaciones/"]){
+  const canonical="app/time-off/"+segment+"page.tsx";
+  const adapter=read(canonical);
+  assert.match(adapter,/export \{default,dynamic\} from/);
+ }
+ const nav=read("lib/navigation-workspaces.ts");
+ assert.match(nav,/\/time-off\?empresa=/);
+ assert.match(nav,/\/time-off\/configuracion\?empresa=/);
+ const suite=read("lib/suite-navigation.ts");
+ assert.match(suite,/path === '\/time-off'/);
+});
