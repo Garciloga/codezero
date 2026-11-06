@@ -15,7 +15,7 @@ const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',tim
 export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
- const {items,pending,total,summary}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
+ const {items,pending,total,summary,followups}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
  return <main className="wrap crm-x">
   <header className="crm-head"><div><span className="crm-eyebrow">Privado · Personal autorizado</span><h1>Solicitudes de prospectos</h1>
    <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
@@ -32,6 +32,20 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
    {summary.isSample?<p className="muted">Muestra limitada a las 200 solicitudes más recientes de todos los canales. Los conteos pueden ser parciales.</p>:null}
    {summary.bySource.length>0?<p><strong>Origen declarado:</strong> {summary.bySource.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
    {summary.byProduct.length>0?<p><strong>Intereses:</strong> {summary.byProduct.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
+  </section>
+  <section className="card" aria-labelledby="nara-commercial-followup">
+   <span className="pill">Nara · Seguimiento comercial</span>
+   <h2 id="nara-commercial-followup">Comunicaciones consentidas · últimos 30 días</h2>
+   <p className="muted">Estado de la cola real de correos de seguimiento comercial. No incluye respuestas recibidas, citas ni ventas. Enviar no significa entregar.</p>
+   <p><strong>Automatización:</strong> {process.env.GARCILOGA_LEAD_FOLLOWUP_ENABLED==='1'?'Habilitada en este entorno':'Desactivada en este entorno'}</p>
+   <div className="grid grid3">
+    <div><strong>{followups.queued}</strong><p>En cola / procesándose</p></div>
+    <div><strong>{followups.sent}</strong><p>Enviados sin entrega confirmada</p></div>
+    <div><strong>{followups.delivered}</strong><p>Entregados según proveedor</p></div>
+    <div><strong>{followups.failed}</strong><p>Fallidos o rebotados</p></div>
+    <div><strong>{followups.suppressed}</strong><p>Suprimidos</p></div>
+   </div>
+   {followups.sampleLimited?<p className="muted">Consulta limitada a los 500 eventos más recientes. El conteo puede ser parcial.</p>:null}
   </section>
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
   {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
