@@ -41,6 +41,15 @@ type Readiness={
   canAutomaticallyRenewHandover:false;
   publishingAllowedByThisDiagnostic:false;
   missingChecks:string[];
+  checklist:{
+    checks:Array<{
+      code:string;status:"locally_verified"|"blocked"|"externally_unverified";
+      detail:string;
+    }>;
+    locallyVerified:number;blocked:number;externallyUnverified:number;
+    completeProviderCoverage:false;productionCertified:false;
+    canSwitchPublisher:false;canDispatch:false;
+  };
 };
 export default function NaraHandoverDiagnostics(){
   const [data,setData]=useState<Readiness|null>(null);
@@ -147,6 +156,34 @@ export default function NaraHandoverDiagnostics(){
         <p className="muted">Metricool y la tarea autónoma de ChatGPT no están
           comprobados por esta consulta. Ningún resultado de esta pantalla
           concede permiso de publicación.</p>
+      </div>}
+      {data.checklist&&<div className="card" aria-label="Requisitos antes de activar Nara"
+        style={{marginTop:12,marginBottom:12}}>
+        <h3>Revisión previa a la activación</h3>
+        <p className="muted">
+          Comprobaciones locales: <strong>{data.checklist.locallyVerified}</strong>
+          {" "}· Bloqueos: <strong>{data.checklist.blocked}</strong>
+          {" "}· Verificación externa pendiente: <strong>{data.checklist.externallyUnverified}</strong>.
+        </p>
+        <p role="status">
+          <strong>Transferencia y publicación del backend: no autorizadas.</strong>
+          {" "}La compilación READY tampoco acredita sesiones autenticadas,
+          pausa de ChatGPT ni cobertura de todos los proveedores.
+        </p>
+        <details>
+          <summary style={{cursor:"pointer",fontWeight:650}}>
+            Ver los requisitos y su evidencia
+          </summary>
+          <ul style={{paddingLeft:20}}>
+            {data.checklist.checks.map(check=><li key={check.code}
+              style={{marginBottom:10}}>
+              <strong>
+                {check.status==="locally_verified"?"Verificado en esta consulta":
+                 check.status==="blocked"?"Bloqueado":"Por verificar externamente"}
+              </strong>: {check.detail}
+            </li>)}
+          </ul>
+        </details>
       </div>}
       <p className="muted"><strong>La renovación autónoma del traspaso no está disponible todavía.</strong>
         {" "}No existe verificación directa de Metricool ni del estado de la tarea de ChatGPT desde el backend.
