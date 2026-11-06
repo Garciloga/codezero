@@ -19,6 +19,8 @@ import {enterpriseQaPaidActivationEnabled} from '../../../../../lib/enterprise-q
 import EnterpriseQaActivationControls from '../enterprise-qa-activation-controls';
 import EnterpriseQaBaseCertificationControls from '../enterprise-qa-base-certification-controls';
 import {enterpriseQaBaseCertificationEnabled,readEnterpriseQaBaseCertification,type QaBaseCertificationStatus} from '../../../../../lib/enterprise-qa-base-certification-server';
+import {enterpriseQaSeatOwnerDecisionsEnabled,readEnterpriseQaOwnerSeatRequests,type EnterpriseQaOwnerSeatRequest} from '../../../../../lib/enterprise-qa-seat-request-server';
+import EnterpriseQaSeatOwnerReviewControls from '../enterprise-qa-seat-owner-review-controls';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -44,6 +46,7 @@ export default async function OwnerQuoteDetail({params}:{
  const paidTermsEnabled=enterpriseOwnerPaidTermsReadEnabled();
  const qaPaidActivationEnabled=enterpriseQaPaidActivationEnabled();
  const qaBaseCertificationEnabled=enterpriseQaBaseCertificationEnabled();
+ const qaSeatReviewEnabled=enterpriseQaSeatOwnerDecisionsEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -61,6 +64,13 @@ export default async function OwnerQuoteDetail({params}:{
  if(paidTermsEnabled&&detail){
   try{paidTerms=await readEnterpriseOwnerTestPaidTerms(quoteId,detail.quote.organizationId);}
   catch{paidTermsFailed=true;}
+ }
+ let qaSeatRequests:{items:EnterpriseQaOwnerSeatRequest[];truncated:boolean}|null=null;
+ let qaSeatRequestsFailed=false;
+ if(qaSeatReviewEnabled&&detail){
+  try{qaSeatRequests=await readEnterpriseQaOwnerSeatRequests({
+   organizationId:detail.quote.organizationId,quoteId
+  });}catch{qaSeatRequestsFailed=true;}
  }
  let qaBaseCertification:QaBaseCertificationStatus|null=null;
  let qaBaseCertificationFailed=false;
@@ -213,6 +223,30 @@ export default async function OwnerQuoteDetail({params}:{
         Se requiere revisión manual, sin cambios de acceso.</p>;
       }
      })()}
+   </section>}
+   {qaSeatReviewEnabled&&<section className={styles.card}>
+    <h2>Cambios de licencias pendientes · QA</h2>
+    <p className={styles.muted}>Solo revisión de solicitudes empresariales de prueba.
+     Aprobar aquí no modifica el contrato, la suscripción ni los accesos.</p>
+    {qaSeatRequestsFailed||!qaSeatRequests?
+     <p role="alert">No fue posible consultar el registro de cambios; las decisiones permanecen bloqueadas.</p>:
+     qaSeatRequests.items.length===0?
+     <p role="status">Todavía no hay solicitudes de cambio de licencias en este expediente.</p>:
+     <ol className={styles.timeline}>{qaSeatRequests.items.map(item=><li key={item.requestId}>
+      <strong>{item.direction==='increase'?'Aumento':'Reducción'} · {item.oldSeats} → {item.requestedSeats} licencias</strong>
+      <span>Solicitud <code>{item.requestId.slice(0,8)}</code> · {date(item.submittedAt)}</span>
+      <span>Período de prueba pagado hasta: {date(item.paidThrough)}</span>
+      {item.status==='submitted'?
+       <EnterpriseQaSeatOwnerReviewControls requestId={item.requestId}
+        organizationId={item.organizationId} quoteId={item.quoteId}
+        oldSeats={item.oldSeats} requestedSeats={item.requestedSeats}
+        estimateCents={item.estimateCents}/>:
+       <span>{item.status==='rejected'?'Solicitud rechazada':
+        'Aprobación de revisión QA registrada, sin efectos de cobro'}</span>}
+     </li>)}</ol>}
+    {qaSeatRequests?.truncated&&<p className={styles.muted}>
+     Se muestran las últimas 25 solicitudes; el historial completo se conserva en QA.
+    </p>}
    </section>}
    {qaBaseCertificationFailed&&<section className={styles.card}>
     <h2>Certificación del catálogo · QA</h2>
