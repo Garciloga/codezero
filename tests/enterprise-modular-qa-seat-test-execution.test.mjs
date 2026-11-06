@@ -62,7 +62,9 @@ test('the TEST writer is isolated, capped and requires a distinct confirmed foun
  assert.match(writer,/STRIPE_TEST_SECRET_KEY/);
  assert.match(writer,/key\?\.startsWith\('sk_test_'\)/);
  assert.match(writer,/QA_SEAT_TEST_EXECUTION_AMOUNT_OVER_CAP/);
- assert.match(writer,/quote\.amount_due!==estimate/);
+ assert.match(writer,/reviewEnterpriseQaSeatProrationPrice\(/);
+ assert.match(writer,/approvedMaximumCents:estimate/);
+ assert.match(writer,/p_expected_cents:settledPrice\.latestProviderAmountCents/);
  assert.match(writer,/reviewOwnerDetail\(args\.quoteId\)/);
  // Once a TEST annual term is paid, offer expiration must not stop an
  // upgrade months later; immutable paid-through and quote revision govern.
