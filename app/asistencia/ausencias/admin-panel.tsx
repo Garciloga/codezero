@@ -60,6 +60,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
  useEffect(()=>{void loadAll();},[loadAll]);
+ useEffect(()=>{const onChange=()=>{void loadAll();};window.addEventListener("leave:policies-updated",onChange);return ()=>window.removeEventListener("leave:policies-updated",onChange);},[loadAll]);
  useEffect(()=>{void loadAssignments(employee);},[employee,loadAssignments]);
  const loadHistory=useCallback(async(shiftId:string)=>{
   if(!shiftId){setReconcileHistory([]);return;}
