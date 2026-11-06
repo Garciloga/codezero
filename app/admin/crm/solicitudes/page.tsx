@@ -6,6 +6,8 @@ import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
 import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus,organicRequestLabel,organicContactHorizonLabel} from '../../../../lib/crm-leads';
 import {demoCoordination,demoAllowedActions,demoCoordinationSummary,demoProposalDraft,DEMO_LABELS} from '../../../../lib/organic-demo-coordination';
+import {demoCalendarReady} from '../../../../lib/organic-demo-availability';
+import DemoAvailabilityProposalForm from './demo-availability-proposal-form';
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
@@ -101,11 +103,7 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
       {allowed.includes('review')&&<form method="post" action="/api/admin/crm/leads/demo">
        <input type="hidden" name="id" value={r.id}/><button type="submit" name="action" value="review">Iniciar revisión interna</button>
       </form>}
-      {allowed.includes('prepare')&&<form method="post" action="/api/admin/crm/leads/demo">
-       <input type="hidden" name="id" value={r.id}/>
-       <label>Horario propuesto · CDMX (UTC−06:00) <input type="datetime-local" name="timeLocal" required/></label>
-       <button type="submit" name="action" value="prepare">Preparar propuesta sin enviar</button>
-      </form>}
+      {allowed.includes('prepare')&&<DemoAvailabilityProposalForm intakeId={r.id} calendarConnected={demoCalendarReady(process.env)}/>}
       {['proposal_ready','shared_manual'].includes(coordination.state)&&<details>
        <summary>Textos sugeridos para compartir manualmente (ES / EN)</summary>
        <p className="muted">Borradores únicamente. Revisar disponibilidad y consentimiento de contacto antes de compartirlos. No se envían desde Garciloga.</p>
