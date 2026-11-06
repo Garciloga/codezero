@@ -32,7 +32,8 @@ export default function CommercialGuide({source}:{source:string}){
    <h3>{current.title}</h3><p>{current.message}</p>
    <div className="organic-guide-actions">
     <Link className="btn secondary" prefetch={false} href={current.href}>{current.link}</Link>
-    <Link className="btn accent" prefetch={false} href={'/contact?'+query.toString()+'#demo'}>Solicitar información</Link>
+    <Link className="btn secondary" prefetch={false} href={'/contact?'+query.toString()+'&request=information#demo'}>Solicitar información</Link>
+    <Link className="btn accent" prefetch={false} href={'/contact?'+query.toString()+'&request=demo#demo'}>Solicitar demostración</Link>
    </div>
   </div>
  </section>;
