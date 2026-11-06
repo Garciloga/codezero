@@ -13,7 +13,7 @@ async function handle(req:Request){
  if(!followupReady(process.env))return Response.json({state:'disabled'},{headers:{'Cache-Control':'no-store'}});
  try{
   const result=await runOrganicFollowups();
-  return Response.json(result,{status:result.state==='checked'&&result.errors>0?503:200,headers:{'Cache-Control':'no-store'}});
+  return Response.json(result,{status:(result.state==='checked'||result.state==='preview')&&result.errors>0?503:200,headers:{'Cache-Control':'no-store'}});
  }catch{
   return Response.json({code:'COMMERCIAL_FOLLOWUP_UNAVAILABLE'},{status:503,headers:{'Cache-Control':'no-store'}});
  }
