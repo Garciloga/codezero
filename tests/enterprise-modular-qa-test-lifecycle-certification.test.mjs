@@ -12,6 +12,7 @@ const annualInvoice='in_InitialAnnual1';
 const subscriptionId='sub_AnnualFixture1';
 const paidTerms=[{
  invoiceId:annualInvoice,subscriptionId,quoteRevision:4,
+ organizationId,quoteId,
  kind:'paid_test',seats:5,pretaxCents:480000,
  taxCents:76800,totalCents:556800,paidThrough:'2027-11-05T12:00:00Z'
 }];
@@ -63,6 +64,23 @@ test('a legitimately renewed annual term can support a subsequent TEST seat incr
  assert.equal(r.status,'qa_chain_observed');
  assert.equal(r.completed,6);
  assert.equal(r.certifiesProduction,false);
+});
+test('cannot claim signed paid annual from another company or quote',()=>{
+ for(const field of ['organizationId','quoteId']){
+  const changed={...paidTerms[0],[field]:field==='organizationId'?
+   'acf32d45-21be-4ad9-9a82-906d2d2d6049':
+   'dac91a37-5e70-4a9d-94d4-d282cf2c4d85'};
+  const r=inspect({paidTerms:[changed]});
+  assert.equal(r.completed,1,field);
+  assert.equal(r.stages[1].verified,false);
+ }
+});
+test('a paid annual from another term cannot be attached to an unrelated request',()=>{
+ const row={...paidTerms[0],paidThrough:'2028-11-05T12:00:00Z'};
+ const r=inspect({paidTerms:[row]});
+ assert.equal(r.completed,2);
+ assert.equal(r.stages[2].verified,false);
+ assert.equal(r.stages[4].verified,false);
 });
 test('annual ledger from an older quote revision cannot certify current contract',()=>{
  const r=inspect({paidTerms:[{...paidTerms[0],quoteRevision:3}]});
@@ -145,6 +163,8 @@ test('owner dossier shows a read-only and exact-revision certification ladder',(
  const paid=read('lib/enterprise-test-owner-evidence-server.ts');
  const runner=read('scripts/enterprise-modular-offline-check.mjs');
  assert.match(policy,/t\.quoteRevision===args\.quoteRevision/);
+ assert.match(policy,/t\.organizationId===args\.organizationId/);
+ assert.match(policy,/t\.quoteId===args\.quoteId/);
  assert.match(policy,/r\.organizationId===args\.organizationId/);
  assert.match(policy,/r\.quoteId===args\.quoteId/);
  assert.match(policy,/a\.annualInvoiceId/);
@@ -155,6 +175,7 @@ test('owner dossier shows a read-only and exact-revision certification ladder',(
  assert.match(owner,/paidTerms\?\.truncated===true/);
  assert.match(owner,/Certificaci[oó]n QA · Recorrido empresarial modular/);
  assert.match(owner,/quoteRevision:t\.quoteRevision/);
+ assert.match(owner,/organizationId:t\.organizationId,quoteId:t\.quoteId/);
  assert.match(paid,/quoteRevision:x\.quote_revision/);
  assert.match(runner,/enterprise-modular-qa-test-lifecycle-certification\.test\.mjs/);
 });
