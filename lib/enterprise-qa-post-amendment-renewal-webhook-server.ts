@@ -199,8 +199,11 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
  };
  const priceId=linePrice?.pricing?.price_details?.price??
   linePrice?.price?.id??null;
+ // Stripe's current InvoiceLineItem type no longer exposes the former
+ // top-level proration boolean. Require subscription_cycle, exactly one
+ // yearly priced line, matching quantity, amount and period instead.
  if(invoice.lines.has_more||invoice.lines.data.length!==1||!line||
-    line.proration===true||line.quantity!==req.requested_seats||
+    line.quantity!==req.requested_seats||
     line.amount!==invoice.subtotal||
     priceId!==req.stripe_price_id||
     !Number.isSafeInteger(line.period?.start)||
