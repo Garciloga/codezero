@@ -137,3 +137,65 @@ export async function decideEnterpriseQaSeatRequest(args:{
  if(error)throw Error('QA_SEAT_REVIEW_PERSISTENCE_UNAVAILABLE');
  return verifiedWrite(data,args.requestId,proposed.status);
 }
+
+export type EnterpriseQaOwnerSeatRequest={
+ requestId:string;
+ organizationId:string;
+ quoteId:string;
+ quoteRevision:number;
+ oldSeats:number;
+ requestedSeats:number;
+ direction:'increase'|'decrease';
+ estimateCents:number|null;
+ paidThrough:string;
+ submittedAt:string;
+ status:'submitted'|'approved_for_qa_review'|'rejected';
+};
+
+export async function readEnterpriseQaOwnerSeatRequests(args:{
+ quoteId:string;organizationId:string;
+}):Promise<{items:EnterpriseQaOwnerSeatRequest[];truncated:boolean}>{
+ if(!enterpriseQaSeatOwnerDecisionsEnabled())return {items:[],truncated:false};
+ if(!isUuid(args.quoteId)||!isUuid(args.organizationId))
+  throw Error('QA_SEAT_REVIEW_INVALID_INPUT');
+ const quote=await reviewOwnerDetail(args.quoteId);
+ if(!quote||quote.quote.organizationId!==args.organizationId)
+  throw Error('QA_SEAT_REVIEW_FORBIDDEN');
+ const admin=createAdminSupabase();
+ const {data:rows,error}=await admin
+  .from('enterprise_modular_qa_seat_change_requests')
+  .select('request_id,organization_id,quote_id,quote_revision,old_seats,requested_seats,direction,provider_estimate_cents,current_paid_through,submitted_at')
+  .eq('organization_id',args.organizationId).eq('quote_id',args.quoteId)
+  .order('submitted_at',{ascending:false}).limit(26);
+ if(error)throw Error('QA_SEAT_REVIEW_REQUESTS_UNAVAILABLE');
+ const items=(rows??[]).slice(0,25);
+ const requestIds=items.map(x=>x.request_id);
+ const decisions=requestIds.length?await admin
+  .from('enterprise_modular_qa_seat_change_reviews')
+  .select('request_id,review_kind').eq('organization_id',args.organizationId)
+  .in('request_id',requestIds).limit(26):null;
+ if(decisions?.error)throw Error('QA_SEAT_REVIEW_DECISIONS_UNAVAILABLE');
+ const status=new Map((decisions?.data??[]).map(x=>[
+  x.request_id,x.review_kind==='reject'?'rejected':'approved_for_qa_review'
+ ] as const));
+ return {items:items.map(row=>{
+  if(!isUuid(row.request_id)||row.organization_id!==args.organizationId||
+     row.quote_id!==args.quoteId||
+     !Number.isSafeInteger(row.old_seats)||!Number.isSafeInteger(row.requested_seats)||
+     !['increase','decrease'].includes(row.direction))
+   throw Error('QA_SEAT_REVIEW_REQUEST_CORRUPT');
+  const estimate=row.provider_estimate_cents===null?null:
+   Number(row.provider_estimate_cents);
+  if(estimate!==null&&(!Number.isSafeInteger(estimate)||estimate<0))
+   throw Error('QA_SEAT_REVIEW_AMOUNT_CORRUPT');
+  return {
+   requestId:row.request_id,organizationId:row.organization_id,
+   quoteId:row.quote_id,quoteRevision:row.quote_revision,
+   oldSeats:row.old_seats,requestedSeats:row.requested_seats,
+   direction:row.direction as 'increase'|'decrease',
+   estimateCents:estimate,paidThrough:row.current_paid_through,
+   submittedAt:row.submitted_at,
+   status:(status.get(row.request_id)??'submitted') as EnterpriseQaOwnerSeatRequest['status']
+  };
+ }),truncated:(rows?.length??0)>25};
+}
