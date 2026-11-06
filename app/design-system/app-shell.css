@@ -54,7 +54,7 @@ html[data-design="vivo"]:root .vivo-content .gds-kpi .bar { margin-top: auto; }
 /* ---------- Readable small type ---------- */
 /* A sweep of every signed-in screen found labels at 10-11.8px on phones (eyebrows, kickers,
  * overlines, <small>). Eyebrow-type labels share one 12px size; <small> never drops below 12px. */
-html[data-design="vivo"]:root .vivo-content main :is([class*="eyebrow"], [class*="kicker"], [class*="overline"]) {
+html[data-design="vivo"]:root .vivo-content main :is([class*="eyebrow" i], [class*="kicker" i], [class*="overline" i]) {
   font-size: .75rem;
   line-height: 1.35;
 }
