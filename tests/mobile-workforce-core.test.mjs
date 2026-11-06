@@ -159,10 +159,26 @@ test('Clock in Pocket cannot fall back to a different Free company',()=>{
  const hub=read('app/mobile/mobile-workday.tsx');
  const jornada=read('app/mobile/jornada/page.tsx');
  assert.match(clock,/strictOrganization=false/);
- assert.match(clock,/if\(strictOrganization&&!organizationId\)return unavailable/);
- assert.match(clock,/if\(strictOrganization&&!selected\)return unavailable/);
+ assert.match(clock,/if\(strictOrganization&&!selected&&\(organizationId\|\|orgs\.length!==1\)\)return unavailable/);
+ assert.match(clock,/const selected=orgs\.find\(o=>o\.id===organizationId\)/);
  assert.match(clock,/const free=selected\?\?orgs\[0\]/);
  assert.match(hub,/showUnavailable strictOrganization/);
  assert.match(jornada,/showUnavailable strictOrganization/);
  assert.doesNotMatch(clock,/const free=orgs\.find\(o=>o\.id===organizationId\)\?\?orgs\[0\]/);
+});
+
+test('Vacation status card only reads current authenticated tenant API',()=>{
+ const card=read('app/mobile/pocket-leave-preview.tsx');
+ const home=read('app/mobile/mobile-workday.tsx');
+ const css=read('app/mobile/mobile-workday.module.css');
+ assert.match(home,/canRequestTimeOff&&organizationId&&<PocketLeavePreview organizationId=\{organizationId\}\/>/);
+ assert.match(card,/credentials:"same-origin"/);
+ assert.match(card,/cache:"no-store"/);
+ assert.match(card,/controller\.abort\(\)/);
+ for(const endpoint of ['policies','balance','requests']) assert.ok(card.includes('"'+endpoint+'"'),endpoint);
+ assert.match(card,/category==="VACATION_STATUTORY"/);
+ assert.match(card,/status==="PENDING_APPROVAL"/);
+ assert.match(card,/state==="unavailable"/);
+ assert.match(css,/\.leavePreviewGrid/);
+ assert.doesNotMatch(card,/method:"POST"|\.insert\(|createAdminSupabase|localStorage/);
 });
