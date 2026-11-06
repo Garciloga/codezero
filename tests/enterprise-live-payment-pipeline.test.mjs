@@ -77,6 +77,9 @@ test('SQL ledger has tenant RLS, service-only atomic receipts and immutable evid
  assert.match(sql,/enable row level security/g);
  assert.match(sql,/to authenticated\s+using \(codezero_private\.commercial_admin/);
  assert.match(sql,/enterprise_live_receipt_append_only/);
+ assert.ok(sql.includes('drop policy if exists enterprise_live_orders_owner_read'));
+ assert.ok(sql.includes('drop policy if exists enterprise_live_receipts_owner_read'));
+ assert.ok(sql.includes('drop trigger if exists enterprise_live_receipt_no_mutation'));
  assert.match(sql,/revoke all on function public\.enterprise_live_record_paid_invoice/);
  assert.match(sql,/to service_role/);
  assert.match(sql,/ENTREPRISE_LIVE_RECEIPT_IMMUTABLE|ENTERPRISE_LIVE_RECEIPT_IMMUTABLE/);

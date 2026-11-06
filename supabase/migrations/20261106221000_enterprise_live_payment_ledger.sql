@@ -68,8 +68,10 @@ revoke all on public.enterprise_live_payment_receipts from anon,authenticated;
 revoke all on public.enterprise_live_event_inbox from anon,authenticated;
 grant select on public.enterprise_live_order_intents,public.enterprise_live_payment_receipts
  to authenticated;
+drop policy if exists enterprise_live_orders_owner_read on public.enterprise_live_order_intents;
 create policy enterprise_live_orders_owner_read on public.enterprise_live_order_intents for select to authenticated
  using (codezero_private.commercial_admin(organization_id,(select auth.uid())) OR codezero_private.commercial_staff((select auth.uid())));
+drop policy if exists enterprise_live_receipts_owner_read on public.enterprise_live_payment_receipts;
 create policy enterprise_live_receipts_owner_read on public.enterprise_live_payment_receipts for select to authenticated
  using (codezero_private.commercial_admin(organization_id,(select auth.uid())) OR codezero_private.commercial_staff((select auth.uid())));
 -- Defense in depth: a receipt is immutable even if service_role bypasses RLS.
@@ -77,6 +79,7 @@ create or replace function codezero_private.enterprise_live_receipt_append_only(
  returns trigger language plpgsql security invoker set search_path='' as $$
 begin raise exception 'ENTERPRISE_LIVE_RECEIPT_IMMUTABLE'; end;
 $$;
+drop trigger if exists enterprise_live_receipt_no_mutation on public.enterprise_live_payment_receipts;
 create trigger enterprise_live_receipt_no_mutation before update or delete
  on public.enterprise_live_payment_receipts for each row
  execute function codezero_private.enterprise_live_receipt_append_only();
