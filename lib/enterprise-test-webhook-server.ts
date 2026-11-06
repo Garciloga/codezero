@@ -200,8 +200,32 @@ export async function handleVerifiedEnterpriseTestEvent(
      amendment.evidence_kind!=='seat_increase_paid_test'||
      subscription.metadata?.seat_change_request_id!==amendment.request_id)
    throw Error('QA_POST_RENEWAL_AMENDMENT_NOT_VERIFIED');
-  // Dedicated signed renewal webhook must save the invoice; never
-  // insert into the original annual receipt or paid-term table.
+  // Never acknowledge a paid post-upgrade renewal silently if the
+  // separate signed webhook has not yet recorded its immutable evidence.
+  // Delivery order is unspecified: return a retryable error until the
+  // dedicated TEST renewal handler has verified and inserted it.
+  if(event.type==='invoice.paid'){
+   const {data:renewal,error:renewalError}=await createAdminSupabase()
+    .from('enterprise_modular_qa_post_amendment_renewals')
+    .select('stripe_event_id,stripe_invoice_id,organization_id,quote_id,quote_revision,stripe_subscription_id,amendment_request_id,seat_count,stripe_livemode,evidence_kind')
+    .eq('stripe_invoice_id',invoice.id).eq('organization_id',intent.organizationId)
+    .eq('quote_id',intent.quoteId).eq('stripe_subscription_id',subscriptionId)
+    .maybeSingle();
+   if(renewalError||!renewal)
+    throw Error('QA_POST_RENEWAL_SIGNED_RECEIPT_PENDING');
+   if(renewal.stripe_invoice_id!==invoice.id||
+      renewal.organization_id!==intent.organizationId||
+      renewal.quote_id!==intent.quoteId||
+      renewal.quote_revision!==intent.quoteRevision||
+      renewal.stripe_subscription_id!==subscriptionId||
+      renewal.amendment_request_id!==amendment.request_id||
+      renewal.seat_count!==amendment.requested_seats||
+      renewal.stripe_livemode!==false||
+      renewal.evidence_kind!=='renewal_after_amendment_paid_test'||
+      !/^evt_[A-Za-z0-9]+$/.test(renewal.stripe_event_id))
+    throw Error('QA_POST_RENEWAL_SIGNED_RECEIPT_MISMATCH');
+  }
+  // Never insert a changed-seat invoice into the initial annual ledger.
   return ignored();
  }
  if(subscription.items.data.length!==1||
