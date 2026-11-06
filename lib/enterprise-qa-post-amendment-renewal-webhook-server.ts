@@ -40,13 +40,17 @@ function isSame(a:SavedRow,b:SavedRow):boolean{
   'stripe_event_id','stripe_invoice_id','amendment_request_id',
   'amendment_invoice_id','organization_id','quote_id','quote_revision',
   'stripe_subscription_id','original_annual_invoice_id','stripe_price_id',
-  'seat_count','period_start','paid_through','invoice_paid_at','event_created_at',
-  'currency','stripe_livemode','evidence_kind'
+  'seat_count','currency','stripe_livemode','evidence_kind'
  ];
  const numeric:(keyof SavedRow)[]=[
   'annual_unit_cents','subtotal_cents','tax_cents','total_cents','amount_paid_cents'
  ];
+ const dateKeys:(keyof SavedRow)[]=[
+  'period_start','paid_through','invoice_paid_at','event_created_at'
+ ];
  return keys.every(k=>a[k]===b[k])&&
+  dateKeys.every(k=>Number.isFinite(Date.parse(String(a[k])))&&
+   Date.parse(String(a[k]))===Date.parse(String(b[k])))&&
   numeric.every(k=>Number(a[k])===Number(b[k]));
 }
 export type PostAmendmentRenewalWebhookResult={
@@ -172,7 +176,12 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
   throw Error('QA_POST_RENEWAL_STRIPE_SCOPE_MISMATCH');
 
  const line=invoice.lines.data[0];
- const priceId=(line as (Stripe.InvoiceLineItem&{price?:{id:string}|null})).price?.id??null;
+ const linePrice=line as Stripe.InvoiceLineItem&{
+  price?:{id:string}|null;
+  pricing?:{price_details?:{price:string|null}|null}|null
+ };
+ const priceId=linePrice?.pricing?.price_details?.price??
+  linePrice?.price?.id??null;
  if(invoice.lines.has_more||invoice.lines.data.length!==1||!line||
     line.proration===true||line.quantity!==req.requested_seats||
     line.amount!==invoice.subtotal||
