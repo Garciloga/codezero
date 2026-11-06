@@ -125,6 +125,10 @@ test('original TEST webhook yields only when separate signed renewal writer and 
  const annual=read('lib/enterprise-test-webhook-server.ts');
  assert.match(annual,/enterpriseQaPostAmendmentRenewalWebhookEnabled\(\)/);
  assert.match(annual,/QA_POST_RENEWAL_AMENDMENT_NOT_VERIFIED/);
+ assert.match(annual,/QA_POST_RENEWAL_SIGNED_RECEIPT_PENDING/);
+ assert.match(annual,/QA_POST_RENEWAL_SIGNED_RECEIPT_MISMATCH/);
+ assert.match(annual,/event\.type==='invoice\.paid'/);
+ assert.match(annual,/\.from\('enterprise_modular_qa_post_amendment_renewals'\)/);
  assert.match(annual,/QA_POST_RENEWAL_WRITER_NOT_ENABLED/);
  assert.match(annual,/enterprise_modular_qa_seat_amendment_invoices/);
  assert.match(annual,/return ignored\(\)/);
