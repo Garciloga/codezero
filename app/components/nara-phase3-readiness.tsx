@@ -21,6 +21,13 @@ type Report={
  draftsInQueue:number;
  blockers:string[];
  observedAt:string;
+ latestAuthenticatedCronSuccess:null|{
+   week_start:string;
+   completed_at:string;
+   idea_count:number;
+   draft_count:number;
+   source:"authenticated_editorial_route";
+ };
  error?:string;
 };
 const bufferText:Record<Report["bufferDirectRead"],string>={
@@ -81,6 +88,19 @@ export default function NaraPhase3Readiness(){
           {" "}Credencial configurada: <strong>{data.cronSecretConfigured?"sí":"no"}</strong>.
           {" "}Primera ejecución comprobada: <strong>no</strong>.
         </li>
+        <li>Última ejecución correcta del endpoint autenticado:
+          {" "}<strong>{data.latestAuthenticatedCronSuccess
+            ?new Date(data.latestAuthenticatedCronSuccess.completed_at).toLocaleString(
+                "es-MX",{timeZone:"America/Mexico_City"})
+            :"Sin comprobante registrado"}</strong>.
+          {data.latestAuthenticatedCronSuccess&&
+            <> Semana {data.latestAuthenticatedCronSuccess.week_start}:
+              {" "}{data.latestAuthenticatedCronSuccess.idea_count} ideas y
+              {" "}{data.latestAuthenticatedCronSuccess.draft_count} borradores.
+            </>}
+          {" "}Esta constancia no demuestra por sí sola que Vercel haya
+          iniciado la tarea automáticamente.
+        </li>
         <li>Generación autónoma de ideas y borradores:
           {" "}<strong>{data.draftPreparationConfigured
             ?"Configuración preparada; ejecución pendiente de confirmar"
@@ -101,6 +121,23 @@ export default function NaraPhase3Readiness(){
         <li>Cola Nara: {data.draftsInQueue} borradores,
           {" "}{data.scheduledInternalJobs} trabajos de envío o programación.</li>
       </ul>
+      <div style={{marginTop:12,padding:12,borderRadius:12,
+        background:"var(--surface-secondary,rgba(100,100,100,.08))"}}>
+        <h3>Fase 4 · Preparación del traspaso supervisado</h3>
+        <p className="muted">
+          Sin una lectura independiente de Buffer, cobertura verificable de
+          Metricool y constancia de ejecución del cron no procede entregar
+          el publicador a Nara.
+        </p>
+        <p className="muted">
+          Secuencia segura cuando se complete la evidencia: conciliar toda
+          la agenda de redes; verificar que ChatGPT haya dejado de publicar;
+          emitir una constancia temporal de transferencia; permitir solo
+          LinkedIn primero y verificar su comprobante remoto. Si falla
+          cualquier paso, mantener el backend apagado, sin reintentos ciegos.
+        </p>
+        <strong role="status">Traspaso no ejecutado. No hay publicaciones nuevas.</strong>
+      </div>
       {data.blockers.length>0&&<details style={{marginTop:12}}>
         <summary style={{cursor:"pointer",fontWeight:650}}>
           Ver verificaciones pendientes ({data.blockers.length})
