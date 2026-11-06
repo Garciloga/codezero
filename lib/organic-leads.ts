@@ -6,7 +6,11 @@ export const ORGANIC_CONSENT_VERSION='garciloga-public-interest-2026-11-06';
 export const ORGANIC_PRODUCTS=['workforce','time_off','development','prisma','talent','enterprise','general'] as const;
 export type OrganicProduct=(typeof ORGANIC_PRODUCTS)[number];
 export const ORGANIC_SEATS=['1-4','5-10','11-30','31-100','101+','unknown'] as const;
-export type OrganicLead={company:string;name:string;email:string;product:OrganicProduct;seats:(typeof ORGANIC_SEATS)[number];source:string|null;marketing:boolean};
+export const ORGANIC_REQUEST_TYPES=['information','demo'] as const;
+export const ORGANIC_CONTACT_HORIZONS=['flexible','soon','this_month'] as const;
+export type OrganicRequestType=(typeof ORGANIC_REQUEST_TYPES)[number];
+export type OrganicContactHorizon=(typeof ORGANIC_CONTACT_HORIZONS)[number];
+export type OrganicLead={company:string;name:string;email:string;product:OrganicProduct;seats:(typeof ORGANIC_SEATS)[number];source:string|null;marketing:boolean;requestType:OrganicRequestType;contactHorizon:OrganicContactHorizon};
 
 export function organicLeadReady(env:Record<string,string|undefined>):boolean{
   const secret=env.GARCILOGA_LEAD_FORM_SECRET;
@@ -37,15 +41,16 @@ export function validOrganicToken(token:string,secret:string,now=Date.now()){
 export function parseOrganicLead(form:FormData):OrganicLead|null{
   const get=(key:string)=>typeof form.get(key)==='string'?String(form.get(key)).trim():'';
   const company=get('company'),name=get('name'),email=get('email').toLowerCase(),
-    product=get('product'),seats=get('seats'),source=get('source');
+    product=get('product'),seats=get('seats'),source=get('source'),requestType=get('requestType')||'information',contactHorizon=get('contactHorizon')||'flexible';
   if(company.length<2||company.length>160||name.length<2||name.length>120||email.length>200||
     !/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(email)||
     !ORGANIC_PRODUCTS.includes(product as OrganicProduct)||!ORGANIC_SEATS.includes(seats as OrganicLead['seats'])||
+    !ORGANIC_REQUEST_TYPES.includes(requestType as OrganicRequestType)||!ORGANIC_CONTACT_HORIZONS.includes(contactHorizon as OrganicContactHorizon)||
     !/^[a-z0-9_-]{0,60}$/i.test(source)||
     get('consent')!=='yes'||get('consentVersion')!==ORGANIC_CONSENT_VERSION||
     /[\u0000-\u001f\u007f]/.test(company+name+email))return null;
   return {company,name,email,product:product as OrganicProduct,seats:seats as OrganicLead['seats'],
-    source:source||null,marketing:get('marketing')==='yes'};
+    source:source||null,marketing:get('marketing')==='yes',requestType:requestType as OrganicRequestType,contactHorizon:contactHorizon as OrganicContactHorizon};
 }
 /** Deterministic request routing, not an AI prediction or sales-performance score. */
 export function routeOrganicLead(lead:Pick<OrganicLead,'product'|'seats'>){
@@ -59,7 +64,7 @@ export function routeOrganicLead(lead:Pick<OrganicLead,'product'|'seats'>){
 }
 export function organicLeadCapture(lead:OrganicLead,when=new Date()){
   return {channel:'web',origin:'/contact',company:lead.company,name:lead.name,email:lead.email,phone:null,
-    product:lead.product,detail:{seats:lead.seats,source:lead.source,qualification:routeOrganicLead(lead),privacy_consent:ORGANIC_CONSENT_VERSION,
+    product:lead.product,detail:{seats:lead.seats,source:lead.source,request_type:lead.requestType,contact_horizon:lead.contactHorizon,qualification:routeOrganicLead(lead),privacy_consent:ORGANIC_CONSENT_VERSION,
       consent_at:when.toISOString(),marketing_opt_in:lead.marketing}};
 }
 /** Transactional acknowledgement copy only; never promises a meeting or sends marketing. */
