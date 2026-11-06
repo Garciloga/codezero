@@ -2,7 +2,7 @@
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 
-export default function OrganicLeadForm({token,source}:{token:string;source:string}){
+export default function OrganicLeadForm({token,source,initialProduct='enterprise'}:{token:string;source:string;initialProduct?:string}){
  const [status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');
  const [message,setMessage]=useState('');
  async function submit(event:FormEvent<HTMLFormElement>){
@@ -38,7 +38,7 @@ export default function OrganicLeadForm({token,source}:{token:string;source:stri
     <option value="31-100">31–100 personas</option><option value="101+">Más de 100</option>
    </select></label>
   </div>
-  <label>¿Qué te interesa conocer? <select name="product" required defaultValue="enterprise">
+  <label>¿Qué te interesa conocer? <select name="product" required defaultValue={initialProduct}>
    <option value="enterprise">Suite empresarial modular</option>
    <option value="workforce">Asistencias y control de tiempo</option>
    <option value="time_off">Vacaciones y ausencias</option>
