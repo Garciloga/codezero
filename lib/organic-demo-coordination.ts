@@ -6,7 +6,7 @@ export const DEMO_LABELS:Record<DemoState,string>={
  requested:'Solicitud recibida',
  reviewing:'En revisión',
  proposal_ready:'Horario preparado (sin enviar)',
- shared_manual:'Propuesta comunicada manualmente',
+ shared_manual:'Lista para compartir manualmente · sin envío confirmado',
  accepted_link:'Interesado aceptó la propuesta · sin reserva',
  confirmed_manual:'Confirmación declarada por el equipo',
  completed_manual:'Resultado registrado por el equipo',
