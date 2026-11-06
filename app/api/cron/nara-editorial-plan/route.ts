@@ -113,11 +113,31 @@ export async function GET(request:Request){
     draftsCreated=Number(materialized.data)||0;
     draftsMode="materialized";
   }
+  // Optional, guarded INTERNAL scheduling. This does not contact providers.
+  // SQL permits only LinkedIn / Buffer after a recent, verified handover,
+  // without competing with the existing ChatGPT autopilot or exceeding quota.
+  let scheduledCreated=0;
+  let schedulingMode:"disabled"|"blocked"|"scheduled"="disabled";
+  if(process.env.GARCILOGA_NARA_EDITORIAL_AUTOSCHEDULE_ENABLED==="1"){
+    if(process.env.GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED!=="1")
+      return respond({error:"DRAFT_STAGE_REQUIRED"},409);
+    const scheduled=await db.rpc("nara_editorial_schedule_safe_week",{
+      p_actor:actor,p_week_start:week
+    });
+    if(scheduled.error)return respond({error:"WEEKLY_SCHEDULING_UNAVAILABLE"},503);
+    const count=Number(scheduled.data);
+    if(!Number.isSafeInteger(count)||count<0||count>3)
+      return respond({error:"INVALID_SCHEDULING_RECEIPT"},503);
+    scheduledCreated=count;
+    schedulingMode=count>0?"scheduled":"blocked";
+  }
   return respond({
     weekStart:week,ideasConsidered:records.length,
     created:Number(data)||0,idempotent:true,
-    draftsMode,draftsCreated,source:"nara_editorial_v1",
-    published:false,scheduled:false,
+    draftsMode,draftsCreated,schedulingMode,scheduledCreated,
+    source:"nara_editorial_v1",
+    published:false,scheduled:scheduledCreated>0,
+    providerContacted:false,
     requiresExternalReconciliation:true,spendAllowed:false
   });
 }
