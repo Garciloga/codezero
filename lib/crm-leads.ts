@@ -1,3 +1,4 @@
+import {verifiedForFollowup} from './organic-email-verification.ts';
 /** CRM-03: pure helpers for inbound prospect requests and owner notifications.
  * Shared by the public intake adapter, the staff inbox and tests. No I/O. */
 export type LeadCapture={channel:string;origin:string|null;company:string|null;name:string|null;email:string|null;phone:string|null;product:string|null;detail:Record<string,unknown>};
@@ -49,6 +50,12 @@ export function leadIntakeSummary(rows:readonly IntakeRow[],now=new Date()){
  }
  const ranked=(map:Map<string,number>)=>[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6).map(([label,count])=>({label,count}));
  return {total:web.length,last7,last30,byProduct:ranked(byProduct),bySource:ranked(bySource),isSample:rows.length===200};
+}
+/** Display only the verified state actually recorded on this exact intake. */
+export function organicEmailStatus(r:IntakeRow,now=Date.now()){
+ if(r.channel!=='web')return 'No aplica';
+ if(r.detail?.marketing_opt_in!==true)return 'No solicitó novedades';
+ return verifiedForFollowup(r,now)?'Correo confirmado':'Pendiente de confirmar';
 }
 export const accountHref=(accountId:string)=>`/admin/crm?view=cuentas&account=${encodeURIComponent(accountId)}#detalle`;
 /** Plain-text email for owners only; header-safe subject. */
