@@ -40,7 +40,9 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_qa_post_amendment_renewals 
  CHECK(stripe_invoice_id<>amendment_invoice_id),
  CHECK(stripe_invoice_id<>original_annual_invoice_id),
  CHECK(period_start<paid_through),
+ CHECK(period_start<=invoice_paid_at),
  CHECK(invoice_paid_at<=event_created_at),
+ UNIQUE(stripe_subscription_id,paid_through),
  CHECK(subtotal_cents=annual_unit_cents*seat_count),
  CHECK(total_cents=subtotal_cents+tax_cents),
  CHECK(total_cents=amount_paid_cents)
@@ -86,11 +88,16 @@ BEGIN
     r.quote_revision<>NEW.quote_revision OR
     r.requested_seats<>NEW.seat_count
  THEN RAISE EXCEPTION 'QA_POST_AMENDMENT_RENEWAL_REQUEST_MISMATCH'; END IF;
+ -- Serialize independent webhook deliveries for this subscription, not
+ -- just repeated event IDs, to block overlapping different paid invoices.
+ PERFORM pg_catalog.pg_advisory_xact_lock(
+  pg_catalog.hashtextextended(NEW.stripe_subscription_id,0));
  IF EXISTS (
   SELECT 1 FROM public.enterprise_modular_qa_post_amendment_renewals prev
   WHERE prev.stripe_subscription_id=NEW.stripe_subscription_id
     AND prev.organization_id=NEW.organization_id
-    AND prev.paid_through>=NEW.paid_through
+    AND (prev.paid_through>NEW.period_start OR
+      prev.paid_through>=NEW.paid_through)
  ) THEN RAISE EXCEPTION 'QA_POST_AMENDMENT_RENEWAL_PERIOD_REPLAY'; END IF;
  RETURN NEW;
 END $$;
