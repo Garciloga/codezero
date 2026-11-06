@@ -55,3 +55,11 @@ La branch de Pocket permanece en revisión hasta tener evidencias de compilació
 - La tarjeta cancela sus peticiones al cambiar la organización o desmontarse, comunica errores y nunca inventa tiempos ni saldos.
 - Se añadió un caso de prueba para renderizar la navegación Pocket y otros contratos para impedir fallbacks entre empresas.
 
+
+## Actualización · flujo directo de ausencias y aislamiento de estado
+
+- En Pocket, **Solicitar ausencia** abre `/asistencia/ausencias?empresa=<uuid>&origen=pocket#leave-new-title`, con el formulario real y su simulación de saldo. El catálogo `Time Off` sigue ofreciendo la vista general, sin forzar el formulario.
+- Dentro de Time Off aparecen atajos a saldos, nueva solicitud e historial; son anclas sobre secciones que ya existían y no reemplazan políticas, auditoría, ledger ni aprobaciones.
+- La tarjeta de resumen de vacaciones tiene `key={organizationId}` para reiniciarse por empresa sin mostrar brevemente valores previos durante un cambio de contexto.
+- Cuando hay varias políticas de vacaciones, no suma saldos de diferentes unidades o jurisdicciones: presenta el aviso **Ver mis saldos** para consultarlas por separado.
+- Los casos de contrato de Pocket validan anclas de navegación, reinicio por tenant y la ausencia de agregaciones ficticias.
