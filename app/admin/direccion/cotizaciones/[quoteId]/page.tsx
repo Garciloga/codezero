@@ -121,6 +121,7 @@ export default async function OwnerQuoteDetail({params}:{
    amountVerified:detail.amountVerified,nowEpochMs:Date.now(),
    paidTerms:(paidTerms?.items??[]).map(t=>({
     invoiceId:t.invoiceId,subscriptionId:t.subscriptionId,
+    quoteRevision:t.quoteRevision,
     kind:t.kind,seats:t.seats,pretaxCents:t.pretaxCents,
     taxCents:t.taxCents,totalCents:t.totalCents,paidThrough:t.paidThrough
    })),
