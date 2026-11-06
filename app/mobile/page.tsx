@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import {randomUUID} from "node:crypto";
 import {mobileToolboxPaused} from "../../lib/mobile-release";
 import {accountNavigation} from "../../lib/organization-server";
+import {readPocketWorkforceAccess} from "../../lib/pocket/workforce-access";
 import MobileWorkday from "./mobile-workday";
 import {createServerSupabase,getServerUser} from "../../lib/supabase-server";
 import {microlearningPlan} from "../../lib/academic-microlearning";
@@ -26,11 +27,7 @@ export default async function MobilePage() {
   if(!account||account.profile?.status!=="active") redirect("/profile");
   const organizationId=account.organization?.organization_id??null;
   const organizationName=account.organization?.name??null;
-  const paidTimeTracking=organizationId?await (async()=>{
-    const supabase=await createServerSupabase();
-    const {data,error}=await supabase.rpc("has_module_access",{p_org:organizationId,p_entitlement:"time_tracking"});
-    return !error&&data===true;
-  })():false;
+  const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
 
   // Reuse the user's own RLS-scoped practice data. This is not a competency
   // assessment or an enterprise role assignment; failures fall back to guides.
@@ -75,7 +72,7 @@ export default async function MobilePage() {
   }
 
   return <main className="wrap mobile-lab-page">
-    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking}/>
+    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||"de nuevo"}/>
     <details className="mobile-pocket-auxiliary">
       <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>
       <div className="mobile-pocket-auxiliary-body">

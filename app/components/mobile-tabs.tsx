@@ -38,15 +38,14 @@ export default function MobileTabs({orgId,roleTrainingActive,coursesEnabled=fals
   };
   const t=names[locale as keyof typeof names]??names.es;
   const is=(href:string)=>pathname===href.split('?')[0]||pathname.startsWith(href.split('?')[0]+'/');
-  // Four primary personal tabs (plus the existing Nara/support slot).
-  // Desktop/team/company/platform navigation remains unchanged.
+  // Pocket has four primary destinations plus the existing support dock.
+  // In Classic mode, preserve the original learning navigation unchanged.
+  // Nara remains behind its existing release flag, never a fake active tab.
   const personal=mobileCenterEnabled?[
-    {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
-    {href:"/mobile",label:t.day,icon:"clock",selected:pathname==="/mobile"},
-    prismaActive
-      ? {href:"/mobile/decisiones",label:({es:"Decisiones",en:"Decisions",pt:"Decisões",fr:"Décisions"}[locale]??"Decisiones"),icon:"decision",selected:is("/mobile/decisiones")}
-      : {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)},
-    {href:"/mobile/progreso",label:t.progress,icon:"analytics",selected:is("/mobile/progreso")},
+    {href:"/mobile",label:t.home,icon:"home",selected:pathname==="/mobile"},
+    {href:"/mobile/jornada",label:t.day,icon:"clock",selected:is("/mobile/jornada")},
+    {href:"/mobile/modulos",label:({es:"Módulos",en:"Modules",pt:"Módulos",fr:"Modules"}[locale]??"Módulos"),icon:"modules",selected:is("/mobile/modulos")},
+    {href:"/profile",label:({es:"Perfil",en:"Profile",pt:"Perfil",fr:"Profil"}[locale]??"Perfil"),icon:"person",selected:is("/profile")},
   ]:[
     {href:"/inicio?vista=alumno",label:labels[0],icon:"home",selected:pathname==="/inicio"||pathname==="/dashboard"},
     {href:courseHref,label:coursesEnabled?labels[1]:({es:"Practicar",en:"Practice",pt:"Praticar",fr:"Pratiquer"}[locale]??"Practicar"),icon:"course",selected:is(courseHref)||["/weekly-cases","/decisions","/tool-labs","/simulator"].some(is)},

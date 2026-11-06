@@ -3,58 +3,84 @@ import Link from 'next/link';
 import {Suspense} from 'react';
 import InicioTimeClock from '../inicio/time-clock-widget';
 import s from './mobile-workday.module.css';
+import PocketModules from './pocket-modules';
+import PocketLeavePreview from './pocket-leave-preview';
 
-/** Daily mobile workplace. Reuses existing authenticated Clock In implementation.
- * Time Off and workforce documents are NOT live entitlements yet. Never invent a route.
- */
-export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking}:{
- organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;
+export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canRequestTimeOff,canManageTimeOff,firstName}:{
+ organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
 }){
- const attendanceHref=organizationId&&paidTimeTracking?
-  '/asistencia?empresa='+encodeURIComponent(organizationId):null;
- return <section className={s.workday} aria-labelledby="pocket-workday-title">
-   <header className={s.heading}>
-     <div>
-       <p className={s.overline}>GARCILOGA · MI DÍA</p>
-       <h1 id="pocket-workday-title">Mi espacio de trabajo</h1>
-       <p>Registra tu jornada, consulta tus gestiones y continúa con tu desarrollo desde el teléfono.</p>
-       {organizationName&&<span className={s.company} translate="no">{organizationName}</span>}
-     </div>
-   </header>
-   <section className={s.attendance} aria-labelledby="pocket-clockin-title">
-     <div className={s.sectionHeading}>
-       <div>
-         <span className={s.kicker}>01 · TU JORNADA</span>
-         <h2 id="pocket-clockin-title">Clock In <span>y Time Tracking</span></h2>
-       </div>
-       {attendanceHref&&<Link className={s.secondaryLink} prefetch={false} href={attendanceHref}>Mi historial</Link>}
-     </div>
-     <p>Entrada, descanso y salida con los registros existentes. El servidor valida tu empresa y tus permisos.</p>
-     <Suspense fallback={<p role="status">Consultando tu control de asistencia…</p>}>
-       <InicioTimeClock organizationId={organizationId} userId={userId}/>
-     </Suspense>
-     <p className={s.footnote}>Si todavía no aparece tu reloj, tu organización debe habilitar tu modalidad de asistencia o tu ficha de empleado. Las marcas no se simulan.</p>
-   </section>
-   <div className={s.essentials} aria-label="Gestiones fundamentales de personas">
-     <section className={s.essential} aria-labelledby="pocket-timeoff-title">
-       <div className={s.essentialHead}><span className={s.kicker}>02 · AUSENCIAS</span><span className={s.status}>En desarrollo</span></div>
-       <h2 id="pocket-timeoff-title">Time Off</h2>
-       <p>Solicitudes de vacaciones, permisos y ausencias; saldos y decisiones cuando se habilite el módulo empresarial.</p>
-       <small>No admite solicitudes todavía. No se generan aprobaciones ni se modifican saldos.</small>
-     </section>
-     <section className={s.essential} aria-labelledby="pocket-docs-title">
-       <div className={s.essentialHead}><span className={s.kicker}>03 · EXPEDIENTE</span><span className={s.status}>En desarrollo</span></div>
-       <h2 id="pocket-docs-title">Mis documentos laborales</h2>
-       <p>Expediente, contratos, políticas y acuses privados cuando esté activa su autorización empresarial.</p>
-       <small>No se ha habilitado el expediente de empleados; tus certificados personales son independientes.</small>
-     </section>
+ // A visible card is not an entitlement: the existing server-side attendance
+ // and leave pages enforce membership, employee identity and module access.
+ const attendanceHref=organizationId&&paidTimeTracking
+  ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
+ const leaveHref=organizationId&&canRequestTimeOff
+  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket#leave-new-title':null;
+ return <div className={s.workday}>
+  <header className={s.heading}>
+   <div className={s.headingTop}>
+    <span className={s.brand}>GARCILOGA <strong>POCKET</strong></span>
+    {organizationName?<span className={s.company} translate="no">{organizationName}</span>:<span className={s.company}>Mi espacio personal</span>}
    </div>
-   <nav className={s.shortcutGroup} aria-label="Otras funciones principales de la app">
-     <Link prefetch={false} href="/practicar"><strong>Aprender y practicar</strong><span>Cursos y retos autorizados</span></Link>
-     <Link prefetch={false} href="/pasaporte"><strong>Mi pasaporte</strong><span>Competencias y logros personales</span></Link>
-     <Link prefetch={false} href="/mobile/decisiones"><strong>Mis decisiones</strong><span>Retoma escenarios guardados de Prisma</span></Link>
-     <Link prefetch={false} href="/mobile/progreso"><strong>Mi progreso</strong><span>Dashboards y evolución personal</span></Link>
-     <Link prefetch={false} href="/notifications"><strong>Notificaciones</strong><span>Avisos de tu cuenta</span></Link>
-   </nav>
- </section>;
+   <p className={s.overline}>TU ESPACIO DE TRABAJO</p>
+   <h1>¡Hola, {firstName}!</h1>
+   <p>Tu jornada, tus gestiones y tus módulos, en un solo lugar.</p>
+  </header>
+
+  <nav className={s.sectionNav} aria-label="Secciones de Garciloga Pocket">
+   <a href="#pocket-clockin-title">Jornada</a>
+   <a href="#pocket-timeoff-title">Ausencias</a>
+   <a href="#pocket-modules-title">Módulos</a>
+  </nav>
+
+  <section className={s.attendance} aria-labelledby="pocket-clockin-title">
+   <div className={s.sectionHeading}>
+    <div><span className={s.kicker}>01 · MI JORNADA</span><h2 id="pocket-clockin-title">Clock In <span>en vivo</span></h2></div>
+    {attendanceHref&&<Link className={s.secondaryLink} prefetch={false} href={attendanceHref}>Ver historial</Link>}
+   </div>
+   <div className={s.clockSurface}>
+    <Suspense fallback={<p className={s.clockPending} role="status">Consultando tu jornada…</p>}>
+     <InicioTimeClock organizationId={organizationId} userId={userId} showUnavailable strictOrganization/>
+    </Suspense>
+   </div>
+   <p className={s.footnote}>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
+  </section>
+
+  <section id="pocket-timeoff-title" className={s.absenceSection} aria-labelledby="pocket-timeoff-heading">
+   {leaveHref?
+    <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
+    canManageTimeOff&&organizationId?
+    <Link prefetch={false} className={s.absenceAction} href={'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'}>
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Administrar ausencias</strong><small>Configura políticas y revisa solicitudes. Para solicitar necesitas una ficha de empleado.</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
+    <div className={s.absenceActionUnavailable} aria-disabled="true">
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
+     <span className={s.pendingPill}>No habilitado</span>
+    </div>}
+  </section>
+
+  {canRequestTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}
+
+  <section className={s.quickSection} aria-labelledby="pocket-today-title">
+   <div className={s.sectionHeading}><div><span className={s.kicker}>02 · ACCESOS RÁPIDOS</span><h2 id="pocket-today-title">Accesos rápidos</h2></div></div>
+   <div className={s.quickGrid}>
+    <Link href="/mobile/progreso" prefetch={false}><span aria-hidden="true">◫</span><strong>Mi progreso</strong><small>Consulta tus avances</small></Link>
+    <Link href="/notifications" prefetch={false}><span aria-hidden="true">◉</span><strong>Mis avisos</strong><small>Notificaciones recientes</small></Link>
+    <Link href="/mobile/decisiones" prefetch={false}><span aria-hidden="true">◇</span><strong>Prisma</strong><small>Mis decisiones</small></Link>
+    <Link href="/pasaporte" prefetch={false}><span aria-hidden="true">✧</span><strong>Mi pasaporte</strong><small>Competencias y logros</small></Link>
+   </div>
+  </section>
+
+  <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
+   <div className={s.sectionHeading}><div><span className={s.kicker}>03 · TU ESPACIO MODULAR</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
+   <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
+   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff}/>
+  </section>
+ </div>;
 }

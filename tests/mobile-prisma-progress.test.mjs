@@ -37,31 +37,39 @@ test('personal dashboards reuse reviewed competency analytics and display zero o
  assert.doesNotMatch(page,/createAdminSupabase|\.insert\(|\.upsert\(|\.update\(|rankPeople|automaticScore/);
 });
 
-test('mobile bottom bar stays compact, role aware and gives Prisma decisions a real entitlement fallback',()=>{
+test('Pocket bottom bar stays compact; Prisma and progress remain accessible via modules',()=>{
  const nav=file('app/components/mobile-tabs.tsx');
+ const modules=file('app/mobile/pocket-modules.tsx');
  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
- assert.match(nav,/href:"\/mobile\/decisiones"/);
- assert.match(nav,/href:"\/mobile\/progreso"/);
- assert.match(nav,/prismaActive\s*\?/);
+ assert.match(nav,/href:"\/mobile\/jornada"/);
+ assert.match(nav,/href:"\/mobile\/modulos"/);
+ assert.match(nav,/href:"\/profile"/);
+ assert.match(modules,/href:"\/mobile\/decisiones"/);
+ assert.match(modules,/href:"\/mobile\/progreso"/);
+ assert.match(modules,/href:"\/practicar"/);
+ assert.match(nav,/prismaActive\?/);
  assert.match(nav,/href:courseHref/);
  assert.match(nav,/workspace==='platform'/);
  assert.match(nav,/workspace==='company'/);
  assert.match(nav,/workspace==='team'/);
  assert.match(nav,/gx-support-dock-slot/);
  assert.match(nav,/pathname==="\/mobile"/);
- for(const locale of ['Decisiones','Decisions','Decisões','Décisions'])assert.ok(nav.includes(locale),locale);
+ for(const locale of ['Módulos','Modules'])assert.ok(nav.includes(locale),locale);
 });
 
-test('Mi día keeps employee essentials while exposing real decision and dashboard routes',()=>{
+test('Mi día keeps live Clock In and absence request while routing development through modules',()=>{
  const hub=file('app/mobile/mobile-workday.tsx');
+ const modules=file('app/mobile/pocket-modules.tsx');
  const moduleCSS=file('app/mobile/mobile-journey.module.css');
  assert.match(hub,/InicioTimeClock/);
- assert.match(hub,/Time Off/);
- assert.match(hub,/Mis documentos laborales/);
+ assert.match(hub,/Solicitar ausencia/);
+ assert.match(hub,/PocketModules/);
  assert.match(hub,/href="\/mobile\/decisiones"/);
  assert.match(hub,/href="\/mobile\/progreso"/);
  assert.match(hub,/href="\/pasaporte"/);
- assert.match(hub,/href="\/practicar"/);
+ assert.match(modules,/name:"Time Off"/);
+ assert.match(modules,/name:"Documentos"[^\n]*href:null/);
+ assert.match(modules,/href:"\/practicar"/);
  assert.match(moduleCSS,/@media\(max-width:370px\)/);
  assert.match(moduleCSS,/\.metricGrid/);
  assert.match(moduleCSS,/\.trendList/);

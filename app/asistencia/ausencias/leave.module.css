@@ -36,3 +36,47 @@
 
 .secondaryButton{padding:10px 13px;border:1px solid color-mix(in srgb,currentColor 28%,transparent);border-radius:10px;background:transparent;color:inherit;font:inherit;font-weight:650;cursor:pointer}
 .secondaryButton:disabled{cursor:not-allowed;opacity:.5}
+
+/* Pocket entry: scoped visual treatment, no leave business-rule overrides. */
+.pocketEntryLabel{display:block;margin-top:10px;font-size:.76rem;line-height:1.45;color:inherit;opacity:.9}
+.page[data-pocket-origin="true"]{color:var(--vivo-text,#17322a);width:100%;max-width:1040px}
+.page[data-pocket-origin="true"] .hero{background:linear-gradient(128deg,#045b43,#087e62 65%,#0b9177);color:#fff;border:1px solid #ffffff30;box-shadow:0 15px 36px #063d2d21}
+.page[data-pocket-origin="true"] .hero :is(h1,p,.eyebrow,.pocketEntryLabel){color:#fff;opacity:1}
+.page[data-pocket-origin="true"] .hero h1{font-size:clamp(1.6rem,5vw,2.3rem);letter-spacing:-.03em}
+.page[data-pocket-origin="true"] .back{display:inline-flex;align-items:center;min-height:44px;border-color:#ffffff66;background:#ffffff17;color:#fff;opacity:1}
+.page[data-pocket-origin="true"] .panel{background:var(--vivo-surface,#fff);color:var(--vivo-text,#17322a);border-color:var(--vivo-border,#cdded5);box-shadow:0 10px 30px #002e2111}
+.page[data-pocket-origin="true"] .balance{background:var(--vivo-soft,#e5f4ec);border-color:var(--vivo-border,#cdded5);color:var(--vivo-text,#17322a)}
+.page[data-pocket-origin="true"] .form :is(input,textarea,select){background:var(--vivo-surface,#fff);color:var(--vivo-text,#17322a);border-color:var(--vivo-border,#cdded5);min-height:44px}
+.page[data-pocket-origin="true"] .form textarea{min-height:110px}
+.page[data-pocket-origin="true"] .primary{min-height:48px;background:linear-gradient(120deg,#087d60,#065d49);color:#fff}
+.page[data-pocket-origin="true"] .preview{background:var(--vivo-soft,#e5f4ec);border-color:var(--vivo-border,#cdded5)}
+.page[data-pocket-origin="true"] :is(.primary,.back,.secondaryButton,.actions button,input,select,textarea):focus-visible{outline:3px solid var(--vivo-primary,#08765b);outline-offset:3px}
+@media(max-width:600px){
+ .page[data-pocket-origin="true"]{padding:12px 10px 110px;min-width:0}
+ .page[data-pocket-origin="true"] .hero{padding:21px 17px;margin-bottom:12px;border-radius:22px}
+ .page[data-pocket-origin="true"] .hero p{font-size:.86rem;line-height:1.48}
+ .page[data-pocket-origin="true"] .workspace{gap:12px}
+ .page[data-pocket-origin="true"] .layout{grid-template-columns:minmax(0,1fr);gap:12px}
+ .page[data-pocket-origin="true"] .panel{padding:17px 14px;border-radius:20px}
+ .page[data-pocket-origin="true"] .panel h2{font-size:1.18rem;margin:5px 0 12px}
+ .page[data-pocket-origin="true"] .balanceGrid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(144px,75%);grid-template-columns:none;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;padding:1px 2px 9px;gap:9px}
+ .page[data-pocket-origin="true"] .balance{scroll-snap-align:start;border-radius:16px;padding:14px}
+ .page[data-pocket-origin="true"] .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+ .page[data-pocket-origin="true"] .two label{min-width:0;font-size:.79rem}
+ .page[data-pocket-origin="true"] .two :is(input,select){min-width:0;padding:10px 6px;font-size:.76rem}
+ .page[data-pocket-origin="true"] .form{gap:13px}
+ .page[data-pocket-origin="true"] .previewStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .page[data-pocket-origin="true"] .actions button{min-height:44px}
+}
+@media(max-width:345px){
+ .page[data-pocket-origin="true"] .two{grid-template-columns:minmax(0,1fr)}
+ .page[data-pocket-origin="true"] .two :is(input,select){font-size:.86rem;padding:10px 12px}
+}
+
+/* Pocket-specific section shortcuts; the underlying request flow remains unchanged. */
+.pocketLeaveNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 15px}
+.pocketLeaveNav a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:9px 7px;text-align:center;text-decoration:none;color:var(--vivo-text,#17322a);background:var(--vivo-surface,#fff);border:1px solid var(--vivo-border,#cdded5);border-radius:13px;font-size:.79rem;line-height:1.25;font-weight:750}
+.pocketLeaveNav a:focus-visible{outline:3px solid var(--vivo-primary,#08765b);outline-offset:3px}
+.page[data-pocket-origin="true"] h2[id^="leave-"]{scroll-margin-top:100px}
+@media(max-width:350px){.pocketLeaveNav{gap:5px}.pocketLeaveNav a{font-size:.72rem;padding:8px 5px}}
+@media(forced-colors:active){.pocketLeaveNav a{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
