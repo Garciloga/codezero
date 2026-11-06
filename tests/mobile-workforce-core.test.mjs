@@ -183,10 +183,12 @@ test('Vacation status card only reads current authenticated tenant API',()=>{
  assert.doesNotMatch(card,/method:"POST"|\.insert\(|createAdminSupabase|localStorage/);
 });
 
-test('Catalog metadata maps Time Off without turning on new commercial entitlements',()=>{
+test('Pocket links Time Off without changing the global commercial release catalog',()=>{
  const catalog=read('lib/feature-catalog.ts');
- assert.match(catalog,/feature\('workforce\.timeoff\.manage'[^\n]*'\/asistencia\/ausencias'[^\n]*'unassigned','time_tracking'/);
+ const modules=read('app/mobile/pocket-modules.tsx');
+ assert.match(catalog,/feature\('workforce\.timeoff\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
  assert.match(catalog,/feature\('workforce\.documents\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
+ assert.match(modules,/\/asistencia\/ausencias\?empresa=/);
  assert.match(catalog,/A route in source code is not proof of a live operation/);
 });
 
