@@ -47,6 +47,18 @@ export default function OrganicLeadForm({token,source,initialProduct='enterprise
    <option value="talent">Garciloga Talent</option>
    <option value="general">Quiero orientación</option>
   </select></label>
+  <div className="organic-lead-grid" aria-label="Tipo de atención solicitada">
+   <label>¿Qué necesitas? <select name="requestType" required defaultValue="information">
+    <option value="information">Recibir información de Garciloga</option>
+    <option value="demo">Solicitar una demostración</option>
+   </select></label>
+   <label>¿Cuándo te gustaría recibir respuesta? <select name="contactHorizon" required defaultValue="flexible">
+    <option value="flexible">No tengo prisa</option>
+    <option value="soon">Lo antes posible</option>
+    <option value="this_month">Durante este mes</option>
+   </select></label>
+  </div>
+  <p className="muted">La preferencia nos ayuda a organizar solicitudes; no establece una cita ni garantiza un horario de respuesta.</p>
   <label className="organic-lead-consent"><input type="checkbox" required name="consent" value="yes"/>
    Autorizo el uso de estos datos para atender esta solicitud, conforme al <Link href="/privacy">Aviso de privacidad</Link>.</label>
   <label className="organic-lead-consent"><input type="checkbox" name="marketing" value="yes"/>
