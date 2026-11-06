@@ -69,4 +69,7 @@ assert.ok(policy.includes("workspaceSandboxEnabled(env)"),"Assignments confined 
 assert.ok(policy.includes('CODEZERO_DRAFT_COURSE_ASSIGNMENTS==="1"'),"Explicit opt-in flag");
 const home=fs.readFileSync("app/(public)/page.tsx","utf8");
 assert.equal([...home.matchAll(/<Link\b(?![^>]*\bprefetch=\{false\})[^>]*>/g)].length,0,"Public marketing routes disable nonessential RSC prefetch");
+const publicLink=fs.readFileSync("app/components/public-link.tsx","utf8");
+assert.ok(publicLink.includes("prefetch={false}"),"Public links never prefetch on viewport entry");
+for(const route of ["/login","/checkout","/dashboard","/role-training","/diagnostico"])assert.ok(!publicLink.includes('"'+route+'"'),route+" is never intent-prefetched");
 console.log("Draft integrity PASS",JSON.stringify({programs:names.length,authoredStages:totalLevels,units:totalUnits,practices:totalPractices,originalPrograms:originalNames.length,originalUnits,additionalPrograms:additionalNames.length,editorialStages:15,publicRelease:false}));

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import PublicLink from "./public-link";
 import {usePathname} from "next/navigation";
 import {useEffect, useRef} from "react";
 import LineIcon from "./line-icon";
@@ -92,15 +92,15 @@ export default function PublicSuiteMenu(){
       <p className="suite-mega-eyebrow">{copy.eyebrow}</p>
       <p className="suite-mega-intro">{copy.description}</p>
       <div className="suite-mega-cards">
-        {SECTIONS.map(item=><Link prefetch={false} className="suite-mega-card" key={item.key} href={item.href}>
+        {SECTIONS.map(item=><PublicLink className="suite-mega-card" key={item.key} href={item.href}>
           <span className="suite-mega-card-icon"><LineIcon kind={item.icon} size={20}/></span>
           <span><strong>{copy.cards[item.key][0]}</strong><small>{copy.cards[item.key][1]}</small></span>
           <LineIcon kind="navigate" size={16}/>
-        </Link>)}
+        </PublicLink>)}
       </div>
       <p className="suite-mega-section-heading">{copy.quick}</p>
-      <div className="suite-mega-links">{LINKS.map(item=><Link prefetch={false} key={item.href}
-        href={item.href} aria-current={path===item.href?"page":undefined}>{copy.links[item.key]}</Link>)}</div>
+      <div className="suite-mega-links">{LINKS.map(item=><PublicLink key={item.href}
+        href={item.href} aria-current={path===item.href?"page":undefined}>{copy.links[item.key]}</PublicLink>)}</div>
     </div>
   </details>;
 }

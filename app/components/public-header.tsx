@@ -2,7 +2,7 @@
 import LocalizedContent from "./localization/client";
 import LanguageSelector from "./localization/language-selector";
 
-import Link from "next/link";
+import PublicLink from "./public-link";
 import AnimatedBrand from "./animated-brand";
 import PublicSuiteMenu from "./public-suite-menu";
 import { usePathname } from "next/navigation";
@@ -49,14 +49,14 @@ export default function PublicHeader({ authenticated }: { authenticated: boolean
     document.addEventListener("pointerdown", closeOutside, { passive: true });
     return () => document.removeEventListener("pointerdown", closeOutside);
   }, []);
-  const navigation = <LocalizedContent><>{links.map(link => <Link prefetch={false} href={link.href} key={link.href}
-    aria-current={pathname === link.href ? "page" : undefined}>{link.label}</Link>)}</></LocalizedContent>;
+  const navigation = <LocalizedContent><>{links.map(link => <PublicLink href={link.href} key={link.href}
+    aria-current={pathname === link.href ? "page" : undefined}>{link.label}</PublicLink>)}</></LocalizedContent>;
   return <LocalizedContent><header className={"public-header"+(isMobileHome?" public-header--orbit-home":"")} data-home-scrolled={isMobileHome && glass ? "true" : undefined}>
     <div className="public-header-inner public-header-layout">
-      <Link prefetch={false} className="public-brand g-brand-interactive" href="/" aria-label="Garciloga · Inicio"><AnimatedBrand key={pathname}/></Link>
-      <nav className="public-nav public-desktop-nav suite-public-desktop-nav" aria-label="Navegación pública"><Link prefetch={false} href="/" aria-current={pathname==="/"?"page":undefined}>Inicio</Link><PublicSuiteMenu/><Link prefetch={false} href="/garciloga-talent" aria-current={pathname==="/garciloga-talent"?"page":undefined}>Garciloga Talent</Link></nav>
-      <div className="public-auth">{authenticated ? <Link prefetch={false} className="btn" href="/dashboard">Ir a mi panel</Link> : <>
-        <Link prefetch={false} href="/login">Entrar</Link><Link prefetch={false} className="btn" href="/login?modo=registro">Empezar gratis</Link>
+      <PublicLink className="public-brand g-brand-interactive" href="/" aria-label="Garciloga · Inicio"><AnimatedBrand key={pathname}/></PublicLink>
+      <nav className="public-nav public-desktop-nav suite-public-desktop-nav" aria-label="Navegación pública"><PublicLink href="/" aria-current={pathname==="/"?"page":undefined}>Inicio</PublicLink><PublicSuiteMenu/><PublicLink href="/garciloga-talent" aria-current={pathname==="/garciloga-talent"?"page":undefined}>Garciloga Talent</PublicLink></nav>
+      <div className="public-auth">{authenticated ? <PublicLink className="btn" href="/dashboard">Ir a mi panel</PublicLink> : <>
+        <PublicLink href="/login">Entrar</PublicLink><PublicLink className="btn" href="/login?modo=registro">Empezar gratis</PublicLink>
       </>}</div>
       <details ref={mobileMenu} className="public-mobile-menu public-mobile-menu--premium" onKeyDown={event => {
         if (event.key === "Escape" && mobileMenu.current?.open) {
