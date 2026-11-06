@@ -60,7 +60,7 @@ test('the TEST writer is isolated, capped and requires a distinct confirmed foun
  assert.match(writer,/GARCILOGA_ENTERPRISE_QA_SEAT_TEST_EXECUTION_SCHEMA_VERIFIED==='1'/);
  assert.match(writer,/GARCILOGA_ENTERPRISE_QA_SEAT_TEST_EXECUTION_WRITES==='1'/);
  assert.match(writer,/STRIPE_TEST_SECRET_KEY/);
- assert.match(writer,/key\.startsWith\('sk_test_'\)/);
+ assert.match(writer,/key\?\.startsWith\('sk_test_'\)/);
  assert.match(writer,/QA_SEAT_TEST_EXECUTION_AMOUNT_OVER_CAP/);
  assert.match(writer,/quote\.amount_due!==estimate/);
  assert.match(writer,/reviewOwnerDetail\(args\.quoteId\)/);
