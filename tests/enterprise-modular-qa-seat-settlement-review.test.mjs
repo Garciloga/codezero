@@ -29,6 +29,7 @@ const paid={
 };
 const review=(extra={})=>reviewEnterpriseQaSeatSettlement({
  request,nowEpochMs:now,currentAnnualPaidTermVerified:true,
+ verifiedAnnualInvoiceId:'in_OriginalAnnual9',
  tenantSubscriptionVerified:true,legacyContractsReconciled:true,
  amendmentInvoice:paid,...extra
 });
@@ -58,6 +59,13 @@ test('same invoice used twice or renewals disguised as seat payments are rejecte
   ...paid,invoiceId:paid.originalAnnualInvoiceId
  }});
  assert.ok(original.blockers.includes('DISTINCT_AMENDMENT_INVOICE_REQUIRED'));
+ const mismatch=review({amendmentInvoice:{
+  ...paid,originalAnnualInvoiceId:'in_WrongAnnual'
+ }});
+ assert.ok(mismatch.blockers.includes('DISTINCT_AMENDMENT_INVOICE_REQUIRED'));
+ const missing=review({verifiedAnnualInvoiceId:null});
+ assert.ok(missing.blockers.includes('CURRENT_ANNUAL_INVOICE_NOT_VERIFIED'));
+ assert.equal(missing.readyForManualCommercialReconciliation,false);
  for(const billingReason of ['subscription_cycle','subscription_create','manual']){
   const r=review({amendmentInvoice:{...paid,billingReason}});
   assert.ok(r.blockers.includes('ANNUAL_RENEWAL_CANNOT_PAY_SEAT_AMENDMENT'));
