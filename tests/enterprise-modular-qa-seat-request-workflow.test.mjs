@@ -113,6 +113,7 @@ test('SQL proposal is QA-only, append-only, tenant-aware, idempotent and no paym
  assert.match(sql,/SECURITY INVOKER SET search_path=''/g);
  assert.match(sql,/CREATE TRIGGER qa_seat_change_requests_append_only/);
  assert.match(sql,/CREATE TRIGGER qa_seat_change_reviews_append_only/);
+ assert.match(sql,/FOREIGN KEY \(request_id,organization_id\)/);
  assert.match(sql,/pg_advisory_xact_lock/);
  assert.match(sql,/QA_SEAT_CHANGE_IDEMPOTENCY_CONFLICT/);
  assert.match(sql,/QA_SEAT_CHANGE_CURRENT_PAID_TERM_REQUIRED/);
