@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import {createAdminSupabase} from '../../../lib/admin';
-import {demoResponseEnabled} from '../../../lib/organic-demo-response';
-import {readDemoOffer} from '../../../lib/organic-demo-response-server';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {demoResponseEnabled} from '../../../../lib/organic-demo-response';
+import {readDemoOffer} from '../../../../lib/organic-demo-response-server';
 
 export const dynamic='force-dynamic';
 export const metadata={
