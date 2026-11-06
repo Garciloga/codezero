@@ -87,6 +87,7 @@ export async function readEnterpriseQaPostAmendmentRenewal(args:{
    Number(boundMeta.quote_revision):null,
   requestId:boundMeta?.seat_change_request_id??null,
   status:subscription.status,livemode:subscription.livemode,
+  subscriptionType:boundMeta?.type??null,
   pendingUpdate:subscription.pending_update!==null,
   priceId:subscription.items.data.length===1?item?.price.id??'': '',
   currency:subscription.items.data.length===1?item?.price.currency??'':'',
