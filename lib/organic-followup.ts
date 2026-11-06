@@ -1,5 +1,6 @@
 import {createHmac,timingSafeEqual} from 'node:crypto';
 import {ORGANIC_CONSENT_VERSION} from './organic-leads.ts';
+import {verifiedForFollowup} from './organic-email-verification.ts';
 
 export const FOLLOWUP_MIN_AGE_MS=72*60*60*1000;
 export const FOLLOWUP_MAX_AGE_MS=7*24*60*60*1000;
@@ -9,12 +10,13 @@ export type FollowupCandidate={
  contact_email:string|null;contact_name:string|null;product:string|null;
  detail:Record<string,unknown>|null;
 };
-export type FollowupStatus='eligible'|'no_consent'|'wrong_channel'|'outside_window'|'invalid_contact'|'not_open';
+export type FollowupStatus='eligible'|'no_consent'|'wrong_channel'|'outside_window'|'invalid_contact'|'unverified_email'|'not_open';
 
 export function followupStatus(row:FollowupCandidate,stage:string|null,now=Date.now()):FollowupStatus{
  if(row.channel!=='web')return 'wrong_channel';
  if(row.detail?.marketing_opt_in!==true || row.detail.privacy_consent!==ORGANIC_CONSENT_VERSION)return 'no_consent';
  if(!row.contact_email || row.contact_email.length>200 || !/^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/.test(row.contact_email))return 'invalid_contact';
+ if(!verifiedForFollowup(row,now))return 'unverified_email';
  const age=now-Date.parse(row.created_at);
  if(!Number.isFinite(age)||age<FOLLOWUP_MIN_AGE_MS||age>FOLLOWUP_MAX_AGE_MS)return 'outside_window';
  return stage==='lead'||stage==='contacted'?'eligible':'not_open';
