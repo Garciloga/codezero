@@ -6,6 +6,8 @@ import {configuredTargets} from "../../../../lib/nara/publication-authoring";
 import {readBufferFullInventory} from "../../../../lib/nara/buffer-full-inventory";
 import {assessNaraPhase3} from "../../../../lib/nara/phase3-runtime-readiness";
 import type {BufferReadState} from "../../../../lib/nara/phase3-runtime-readiness";
+import {reconcileNaraDraftsWithExternal} from "../../../../lib/nara/phase2-draft-reconciliation";
+import {assessNaraPhase5Shadow} from "../../../../lib/nara/phase5-shadow-readiness";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -31,16 +33,18 @@ export async function GET(){
   if(!limit.allowed)return reply({error:"RATE_LIMITED"},429);
 
   const db=createAdminSupabase();
-  const [executionResult,policyResult,jobsResult,cronReceiptResult]=await Promise.all([
+  const [executionResult,policyResult,jobsResult,cronReceiptResult,observationsResult]=await Promise.all([
     db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
     db.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id}),
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100}),
-    db.rpc("nara_editorial_owner_latest_cron_success",{p_actor:user.id})
+    db.rpc("nara_editorial_owner_latest_cron_success",{p_actor:user.id}),
+    db.rpc("nara_connector_owner_latest",{p_actor:user.id,p_limit:100})
   ]);
   if(executionResult.error||policyResult.error||jobsResult.error||
      !Array.isArray(executionResult.data)||executionResult.data.length!==1||
      !Array.isArray(policyResult.data)||!Array.isArray(jobsResult.data)||
-     cronReceiptResult.error||!Array.isArray(cronReceiptResult.data))
+     cronReceiptResult.error||!Array.isArray(cronReceiptResult.data)||
+     observationsResult.error||!Array.isArray(observationsResult.data))
     return reply({error:"NARA_PHASE3_DATA_UNAVAILABLE"},503);
 
   const execution=executionResult.data[0];
@@ -88,7 +92,19 @@ export async function GET(){
     pendingInternalJobs:jobs.filter(j=>["scheduled","dispatching","external_scheduled"].includes(j.status)).length,
     recordedDrafts:jobs.filter(j=>j.status==="draft").length
   });
-  return reply({...report,observedAt:new Date().toISOString(),
+  const observedAt=new Date().toISOString();
+  let phase5Shadow;
+  try{
+    const reconciliation=reconcileNaraDraftsWithExternal(
+      jobsResult.data,observationsResult.data,observedAt
+    );
+    phase5Shadow=assessNaraPhase5Shadow({
+      phase3:report,reconciliation,
+      latestAuthenticatedCronSuccess:cronReceiptResult.data[0]??null,
+      observedAt
+    });
+  }catch{return reply({error:"NARA_PHASE5_SHADOW_UNAVAILABLE"},503);}
+  return reply({...report,observedAt,phase5Shadow,
     // Source code/flag presence is not evidence of an actual cron invocation.
     directProviderAttempted:bufferReadState==="available"||
       bufferReadState==="partial"||bufferReadState==="unavailable",
