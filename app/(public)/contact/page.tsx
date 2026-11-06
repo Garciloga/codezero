@@ -9,6 +9,9 @@ import {organicLeadReady,organicFormToken} from '../../../lib/organic-leads';
 import './organic-lead.css';
 import {supportContact} from '../../../lib/support-contact.mjs';
 
+/** Every visitor needs a fresh signed form token; never cache the HTML token. */
+export const dynamic='force-dynamic';
+
 export async function generateMetadata() {
   return translatedMetadata(publicMetadata(
     "Contacto",
