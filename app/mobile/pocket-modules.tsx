@@ -12,6 +12,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canReques
 }){
  const inputId=useId();
  const [query,setQuery]=useState("");
+ const [category,setCategory]=useState<"Todos"|Entry["category"]>("Todos");
  const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  const leaveHref=organizationId&&(canRequestTimeOff||canManageTimeOff)?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
  const modules:Entry[]=[
@@ -25,12 +26,17 @@ export default function PocketModules({organizationId,paidTimeTracking,canReques
   {id:"notices",name:"Notificaciones",description:"Tareas, novedades y avisos.",icon:"bell",href:"/notifications",category:"Mi cuenta"},
  ];
  const normalized=query.trim().toLocaleLowerCase("es");
- const filtered=modules.filter(m=>(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
+ const filtered=modules.filter(m=>(category==="Todos"||m.category===category)
+  &&(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
  return <div className={s.moduleBrowser}>
   {searchable&&<div className={s.moduleSearchWrap}>
    <label htmlFor={inputId}>Buscar módulo</label>
    <input id={inputId} type="search" inputMode="search" autoComplete="off" placeholder="Buscar módulo…" value={query} onChange={event=>setQuery(event.target.value)}/>
    <span className={s.searchCount} role="status">{filtered.length} de {modules.length}</span>
+  </div>}
+  {searchable&&<div className={s.moduleFilters} role="group" aria-label="Filtrar módulos por categoría">
+   {(["Todos","Jornada","Desarrollo","Mi cuenta"] as const).map(value=>
+    <button key={value} type="button" aria-pressed={category===value} onClick={()=>setCategory(value)}>{value}</button>)}
   </div>}
   <div className={s.moduleGrid}>
    {filtered.map(module=>{
