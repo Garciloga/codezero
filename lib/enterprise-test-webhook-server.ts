@@ -116,6 +116,12 @@ export async function handleVerifiedEnterpriseTestEvent(
 ):Promise<TestWebhookResult>{
  if(event.livemode)throw Error('LIVE_EVENT_FORBIDDEN');
  if(!eventKinds.has(event.type))return ignored();
+ // A separately registered, signed TEST seat-amendment invoice does NOT
+ // match the initial annual seat quantity. Leave it to the independent
+ // QA amendment evidence webhook; do not retry a false annual mismatch.
+ if(event.type==='invoice.paid'&&
+    (event.data.object as Stripe.Invoice).metadata?.type===
+     'enterprise_modular_test_seat_amendment')return ignored();
  let subscriptionId:string|null=null;
  let invoice:Stripe.Invoice|null=null;
  let emittedSessionId:string|null=null;
