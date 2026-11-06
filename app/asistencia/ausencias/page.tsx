@@ -8,7 +8,7 @@ export const dynamic="force-dynamic";
 export default async function AusenciasPage({searchParams}:{searchParams:Promise<{empresa?:string}>}){
  const {empresa}=await searchParams;
  const ctx=await asistenciaContext(empresa);
- if(!ctx)notFound();
+ if (!ctx) notFound();
  const query="?empresa="+encodeURIComponent(ctx.organizationId);
  return <main className={s.page}>
   <header className={s.hero}>
