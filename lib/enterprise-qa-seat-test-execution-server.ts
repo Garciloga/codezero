@@ -53,9 +53,11 @@ export async function executeEnterpriseQaSeatTestIncrease(args:{
   throw Error('QA_SEAT_TEST_EXECUTION_CONFIRMATION_REQUIRED');
 
  const detail=await reviewOwnerDetail(args.quoteId);
+ // A paid annual term remains the operative contract even after the
+ // original offer's acceptance deadline. Quote revision and owner-approved
+ // immutable snapshot must still match; term expiry is checked separately.
  if(!detail||detail.quote.organizationId!==args.organizationId||
-    detail.quote.state!=='owner_approved'||!detail.amountVerified||
-    Date.parse(detail.quote.expiresAt)<=Date.now())
+    detail.quote.state!=='owner_approved'||!detail.amountVerified)
   throw Error('QA_SEAT_TEST_EXECUTION_QUOTE_NOT_READY');
  const admin=createAdminSupabase();
  const {data:request,error:reqError}=await admin
