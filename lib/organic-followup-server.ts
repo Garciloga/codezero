@@ -53,3 +53,40 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
  }
  return {state:'checked' as const,...result,hasMore:(data?.length??0)===250};
 }
+
+
+/** A signed, user-initiated preference change. Uses server-only tables,
+ * preserves the other CRM metadata, and cancels queued/failed follow-ups.
+ * An email already in the provider's sending phase cannot be recalled. */
+export async function disableOrganicFollowups(admin:Admin,intakeId:string,now=new Date()){
+ const record=await admin.from('crm_lead_intakes')
+  .select('contact_email,channel').eq('id',intakeId).maybeSingle();
+ if(record.error||!record.data||record.data.channel!=='web'||!record.data.contact_email)
+  return {state:'not_found' as const};
+ const email=record.data.contact_email.toLowerCase();
+ const all=await admin.from('crm_lead_intakes')
+  .select('id,detail').eq('channel','web').eq('contact_email',email).order('created_at',{ascending:false}).limit(501);
+ if(all.error)throw Error('PREFERENCE_LOOKUP_FAILED');
+ // Fail closed on incomplete pagination; never promise a global opt-out if incomplete.
+ if((all.data?.length??0)>500)throw Error('PREFERENCE_PAGE_LIMIT');
+ let changed=0;
+ for(const row of all.data??[]){
+  const detail=row.detail&&typeof row.detail==='object'&&!Array.isArray(row.detail)
+   ? row.detail as Record<string,unknown>:{};
+  if(detail.marketing_opt_in===false)continue;
+  const update=await admin.from('crm_lead_intakes')
+   .update({detail:{...detail,marketing_opt_in:false,marketing_opt_out_at:now.toISOString(),marketing_opt_out_source:'self_service'}})
+   .eq('id',row.id).eq('contact_email',email);
+  if(update.error)throw Error('PREFERENCE_UPDATE_FAILED');
+  changed++;
+ }
+ const secret=process.env.GARCILOGA_LEAD_FOLLOWUP_SECRET;
+ if(secret&&secret.length>=32){
+  const key=followupDedupe(email,secret);
+  const cancel=await admin.from('notification_outbox')
+   .update({state:'suppressed',updated_at:now.toISOString()})
+   .eq('dedupe_key',key).in('state',['queued','failed']);
+  if(cancel.error)throw Error('FOLLOWUP_CANCEL_FAILED');
+ }
+ return {state:'updated' as const,changed};
+}
