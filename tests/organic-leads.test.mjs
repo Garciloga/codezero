@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {leadIntakeSummary} from '../lib/crm-leads.ts';
 import {organicLeadReady,organicFormToken,validOrganicToken,parseOrganicLead,organicLeadCapture,routeOrganicLead,organicAcknowledgement,handleOrganicLead,ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
 
 const secret='qa-only-'.repeat(8);
@@ -90,6 +91,21 @@ const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
  assert.match(server,/GARCILOGA_LEAD_ACK_ENABLED!=='1'/);
  assert.match(server,/crm-ack:/);
  assert.match(server,/notify_email/);
+});
+
+test('CRM dashboard reports only actual sampled web inquiries, never inferred sales',()=>{
+ const rows=[
+  {channel:'web',created_at:'2026-11-06T10:00:00Z',product:'enterprise',detail:{source:'linkedin'}},
+  {channel:'web',created_at:'2026-10-20T10:00:00Z',product:'prisma',detail:{source:'instagram'}},
+  {channel:'talent_commercial',created_at:'2026-11-06T10:00:00Z',product:'talent',detail:{source:'linkedin'}},
+ ];
+ const summary=leadIntakeSummary(rows,new Date('2026-11-06T12:00:00Z'));
+ assert.equal(summary.total,2);
+ assert.equal(summary.last7,1);
+ assert.equal(summary.last30,2);
+ assert.deepEqual(summary.bySource,[{label:'instagram',count:1},{label:'linkedin',count:1}]);
+ assert.equal(summary.isSample,false);
+ assert.equal(leadIntakeSummary(Array.from({length:200},()=>rows[0]),new Date('2026-11-06T12:00:00Z')).isSample,true);
 });
 
 test('self-service guide routes visitors without claiming generative AI or unverified launch',()=>{
