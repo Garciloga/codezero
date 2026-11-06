@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {organicLeadReady,organicFormToken,validOrganicToken,parseOrganicLead,organicLeadCapture,handleOrganicLead,ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
+import {organicLeadReady,organicFormToken,validOrganicToken,parseOrganicLead,organicLeadCapture,routeOrganicLead,organicAcknowledgement,handleOrganicLead,ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
 
 const secret='qa-only-'.repeat(8);
 const now=Date.UTC(2026,10,6,10,12,40);
@@ -62,6 +62,30 @@ test('retries keep same dedupe fingerprint and anti-spam checks reject without d
  assert.equal((await handleOrganicLead(request(data(), 'https://evil.example'),deps)).status,403);
  assert.equal((await handleOrganicLead(request(data()),{...deps,consume:async()=>false})).status,429);
  assert.equal(count,2);
+});
+
+test('deterministic lead routing uses only product and size, not identity',()=>{
+ const p=routeOrganicLead({product:'talent',seats:'11-30'});
+ assert.deepEqual(p,{route:'talent',bucket:'growing',version:'rules_v1'});
+ assert.deepEqual(routeOrganicLead({product:'general',seats:'unknown'}),{route:'discovery',bucket:'unqualified',version:'rules_v1'});
+ const qualified=organicLeadCapture({company:'ACME',name:'Ana',email:'ana@acme.example',product:'workforce',seats:'5-10',source:null,marketing:false},new Date(now));
+ assert.deepEqual(qualified.detail.qualification,{route:'enterprise',bucket:'small',version:'rules_v1'});
+});
+
+test('transactional acknowledgement avoids invented bookings or marketing consent',()=>{
+ const lead={company:'ACME',name:'Ana\\r\\nBcc: malicious',email:'ana@acme.example',product:'prisma',seats:'5-10',source:null,marketing:false};
+ const msg=organicAcknowledgement(lead,'https://garciloga.com');
+ assert.equal(msg.subject,'Garciloga · recibimos tu solicitud');
+ assert.match(msg.text,/PRISMA/);
+ assert.match(msg.text,/https:\/\/garciloga.com\/planes/);
+ assert.doesNotMatch(msg.text,/Bcc:|reserva confirmada|fecha agendada|suscripción a comunicaciones publicitarias aceptada/i);
+ assert.throws(()=>organicAcknowledgement(lead,'http://other.example'));
+ const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
+ const server=readFileSync('lib/organic-leads-server.ts','utf8');
+ assert.match(route,/queueOrganicAcknowledgement/);
+ assert.match(server,/GARCILOGA_LEAD_ACK_ENABLED!=='1'/);
+ assert.match(server,/crm-ack:/);
+ assert.match(server,/notify_email/);
 });
 
 test('public form links to privacy and preserves existing internal CRM, no public database grants',()=>{
