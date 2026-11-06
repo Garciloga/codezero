@@ -1,6 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {boundedForm} from '../../../../lib/bounded-form';
+import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {isTrustedBrowserRequest} from '../../../../lib/security';
 import {validOptoutToken} from '../../../../lib/organic-followup';
 import {disableOrganicFollowups} from '../../../../lib/organic-followup-server';
@@ -22,6 +23,8 @@ export async function POST(req:Request){
  const id=String(form.get('intake')??''),token=String(form.get('token')??''),
   secret=process.env.GARCILOGA_LEAD_FOLLOWUP_SECRET;
  if(!secret||!validOptoutToken(id,token,secret))return new Response(null,{status:404,headers});
+ const quota=await consumeRateLimit('organic-optout:'+id,8,3600);
+ if(!quota.allowed)return new Response(null,{status:429,headers});
  try{
   const outcome=await disableOrganicFollowups(createAdminSupabase(),id);
   if(outcome.state==='not_found')return new Response(null,{status:404,headers});
