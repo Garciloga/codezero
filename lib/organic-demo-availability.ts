@@ -20,7 +20,6 @@ export function demoSlot(timeLocal:string,now=Date.now()):DemoSlot|null{
  const start=cdmxTimeToIso(timeLocal,now);
  if(!start)return null;
  // Explicitly conservative office window: Mon–Fri 09:00–18:00 CDMX.
- const day=new Date(start).getUTCDay(); // CDMX UTC−06:00; use local clock to avoid host TZ
  const localDay=new Date(Date.parse(start)-6*3600_000).getUTCDay();
  if(localDay===0||localDay===6)return null;
  const parts=timeLocal.slice(11).split(':').map(Number),minute=parts[0]*60+parts[1];
@@ -39,7 +38,7 @@ export function evaluateFreeBusy(data:unknown,calendarId:string,slot:DemoSlot):'
  const record=calendars[calendarId];
  if(!record||typeof record!=='object')return 'unavailable';
  const entry=record as {busy?:unknown;errors?:unknown};
- if(!Array.isArray(entry.busy)||Array.isArray(entry.errors)&&entry.errors.length>0)return 'unavailable';
+ if(!Array.isArray(entry.busy)||entry.errors!==undefined&&(!Array.isArray(entry.errors)||entry.errors.length>0))return 'unavailable';
  const start=Date.parse(slot.start),end=Date.parse(slot.checkEnd);
  for(const interval of entry.busy){
   if(!interval||typeof interval!=='object')return 'unavailable';
