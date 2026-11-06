@@ -2,6 +2,8 @@
 
 **PR:** #595 DRAFT, rama `integration/enterprise-modular-main-20261105`. No producción.
 
+**Actualización Fase 24:** los tres borradores SQL de solicitudes, reservas y facturas ya fueron aplicados y verificados **únicamente en Supabase `garciloga-qa`**, sin flags ni Stripe activados. Consultar `ENTERPRISE_MODULAR_PHASE24_QA_SCHEMA_VALIDATED_20261105.md`. Las frases posteriores «SQL sin aplicar» describen el estado anterior a esta actualización y **siguen siendo ciertas para producción**, no para el entorno QA.
+
 ## Arquitectura implementada
 
 - `lib/enterprise-qa-seat-invoice-metadata.ts` extrae metadata del snapshot `invoice.parent.subscription_details.metadata`, NO de `invoice.metadata`. La clasificación requiere `billing_reason=subscription_update` para que un futuro `subscription_cycle` no sea confundido con una ampliación. La metadata se adjunta a la suscripción, preservando la identidad base del Checkout TEST.
