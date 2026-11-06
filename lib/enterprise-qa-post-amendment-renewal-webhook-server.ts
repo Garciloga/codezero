@@ -260,7 +260,9 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
   payments:allocations.map(p=>({
    invoiceId:stripeRef(p.invoice)??'',paymentIntentId:stripeRef(p.payment?.payment_intent),
    paymentType:p.payment?.type??'',status:p.status,
-   amountPaidCents:p.amount_paid,currency:p.currency,livemode:p.livemode
+   // Stripe may return null for a payment allocation; fail closed
+   // instead of treating absence as a collected amount.
+   amountPaidCents:p.amount_paid??-1,currency:p.currency,livemode:p.livemode
   })),
   intent:paymentIntent?{
    id:paymentIntent.id,status:paymentIntent.status,livemode:paymentIntent.livemode,
