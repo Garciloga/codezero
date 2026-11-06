@@ -4,6 +4,7 @@ import {Suspense} from 'react';
 import InicioTimeClock from '../inicio/time-clock-widget';
 import s from './mobile-workday.module.css';
 import PocketModules from './pocket-modules';
+import PocketLeavePreview from './pocket-leave-preview';
 
 export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canRequestTimeOff,canManageTimeOff,firstName}:{
  organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
@@ -63,6 +64,8 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
      <span className={s.pendingPill}>No habilitado</span>
     </div>}
   </section>
+
+  {canRequestTimeOff&&organizationId&&<PocketLeavePreview organizationId={organizationId}/>}
 
   <section className={s.quickSection} aria-labelledby="pocket-today-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>02 · ACCESOS RÁPIDOS</span><h2 id="pocket-today-title">Accesos rápidos</h2></div></div>
