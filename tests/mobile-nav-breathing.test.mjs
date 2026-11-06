@@ -27,3 +27,13 @@ test('bottom nav keeps four distinct destinations with avatar access to profile'
   const premium=fs.readFileSync(new URL("../app/orbit-x-premium-all-modules-20261028.css",import.meta.url),"utf8");
   assert.match(premium,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
+
+test('Pocket navigation uses four real destinations and preserves Support dock',()=>{
+  const html=renderMobileTabs({mobileCenterEnabled:true,pathname:'/mobile/jornada'});
+  assert.equal((html.match(/<a /g)??[]).length,4);
+  assert.match(html,/href="\/mobile\/jornada"[^>]*aria-current="page"/);
+  assert.match(html,/href="\/mobile\/modulos"/);
+  assert.match(html,/href="\/profile"/);
+  assert.match(html,/class="gx-support-dock-slot"/);
+  assert.doesNotMatch(html,/href="\/inicio\?vista=alumno"/);
+});
