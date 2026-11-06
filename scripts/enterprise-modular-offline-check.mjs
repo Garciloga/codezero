@@ -50,6 +50,7 @@ const tests=[
  'enterprise-modular-qa-test-clock-subscription-inventory.test.mjs',
  'enterprise-modular-qa-seat-decrease-boundary.test.mjs',
  'enterprise-modular-qa-multi-seat-chain.test.mjs',
+ 'enterprise-modular-qa-v2-reservation.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
  'enterprise-modular-qa-paid-activation.test.mjs',
  'enterprise-modular-qa-integration.test.mjs',
