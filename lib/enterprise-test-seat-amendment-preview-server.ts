@@ -5,7 +5,10 @@ import {isUuid} from './workspace-sandbox';
 import {enterpriseStripeTestCheckoutEnabled} from './enterprise-stripe-test-checkout-server';
 import {requireCustomerQuoteManager} from './enterprise-quote-customer-server';
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
-import {previewEnterpriseSeatAmendment} from './enterprise-modular-contract-amendments.ts';
+import {
+ previewEnterpriseSeatAmendment,requireVerifiedTestSeatAmendmentTerm,
+ reviewEnterpriseSeatChangeReadiness
+} from './enterprise-modular-contract-amendments.ts';
 
 export function enterpriseTestSeatPreviewEnabled(
  env:Record<string,string|undefined>=process.env
@@ -28,6 +31,8 @@ export async function previewEnterpriseTestSeatChange(args:{
  currentSeats:number;requestedSeats:number;termEndEpochMs:number;
  providerProrationCents:number|null;currency:'mxn';
  requiresCustomerConsent:boolean;requiresOwnerApproval:boolean;
+ requiresVerifiedInvoice:boolean;requiresContractReconciliation:boolean;
+ readinessBlockers:readonly string[];
  executesBilling:false;grantsEntitlements:false;
 }>{
  if(!enterpriseTestSeatPreviewEnabled())throw Error('TEST_SEAT_PREVIEW_DISABLED');
@@ -79,6 +84,9 @@ export async function previewEnterpriseTestSeatChange(args:{
   .eq('quote_id',args.quoteId)
   .eq('checkout_session_id',intent.checkoutSessionId)
   .eq('stripe_subscription_id',subId)
+  .eq('quote_revision',intent.quoteRevision)
+  .eq('stripe_price_id',intent.priceId)
+  .eq('seat_count',intent.seatCount)
   .in('evidence_kind',['paid_test','renewal_paid_test'])
   .limit(1).maybeSingle();
  if(error||!receipt)throw Error('TEST_SEAT_PREVIEW_PAID_RECEIPT_REQUIRED');
@@ -95,12 +103,39 @@ export async function previewEnterpriseTestSeatChange(args:{
     item.price.currency!=='mxn'||item.price.recurring?.interval!=='year'||
     item.quantity!==intent.seatCount)
   throw Error('TEST_SEAT_PREVIEW_SUBSCRIPTION_MISMATCH');
+ // A prior-year receipt cannot unlock a seat-change estimate for an
+ // unverified renewed term. Read the current immutable TEST paid-term ledger.
+ const currentPeriodEndEpochMs=item.current_period_end*1000;
+ if(!Number.isSafeInteger(currentPeriodEndEpochMs)||currentPeriodEndEpochMs<=0||
+    currentPeriodEndEpochMs>8640000000000000)
+  throw Error('TEST_SEAT_CHANGE_PERIOD_INVALID');
+ const {data:paidTerm,error:termError}=await createAdminSupabase()
+  .from('enterprise_modular_test_paid_terms')
+  .select('paid_through')
+  .eq('organization_id',args.organizationId)
+  .eq('quote_id',args.quoteId)
+  .eq('quote_revision',intent.quoteRevision)
+  .eq('checkout_session_id',intent.checkoutSessionId)
+  .eq('stripe_subscription_id',subId)
+  .eq('stripe_price_id',intent.priceId)
+  .eq('seat_count',intent.seatCount)
+  .in('evidence_kind',['paid_test','renewal_paid_test'])
+  .gte('paid_through',new Date(currentPeriodEndEpochMs).toISOString())
+  .order('paid_through',{ascending:false})
+  .limit(1).maybeSingle();
+ if(termError)throw Error('TEST_SEAT_CHANGE_PAID_TERM_READ_UNAVAILABLE');
  const now=Date.now();
+ requireVerifiedTestSeatAmendmentTerm({
+  subscriptionStatus:sub.status,cancelAtPeriodEnd:sub.cancel_at_period_end,
+  currentPeriodEndEpochMs,
+  verifiedPaidThroughEpochMs:paidTerm?Date.parse(String(paidTerm.paid_through)):null,
+  nowEpochMs:now
+ });
  const plan=previewEnterpriseSeatAmendment({
   term:{
    organizationId:args.organizationId,stripeSubscriptionId:subId,
-   seatCount:intent.seatCount,paidThroughEpochMs:item.current_period_end*1000,
-   renewalAtEpochMs:item.current_period_end*1000,
+   seatCount:intent.seatCount,paidThroughEpochMs:currentPeriodEndEpochMs,
+   renewalAtEpochMs:currentPeriodEndEpochMs,
    currency:'mxn',billedInterval:'year'
   },
   targetSeatCount:args.requestedSeats,nowEpochMs:now
@@ -120,13 +155,21 @@ export async function previewEnterpriseTestSeatChange(args:{
    throw Error('TEST_SEAT_PREVIEW_PROVIDER_INVALID');
   providerProrationCents=preview.amount_due;
  }
+ const readiness=reviewEnterpriseSeatChangeReadiness({
+  plan,currentPaidPeriodVerified:true,legacyContractsReconciled:false,
+  managerConsentVerified:false,ownerApprovalVerified:false,
+  providerPreviewCents:providerProrationCents
+ });
  return {
   kind:plan.kind,effectiveAt:plan.effectiveAt,
   currentSeats:intent.seatCount,requestedSeats:args.requestedSeats,
-  termEndEpochMs:item.current_period_end*1000,
+  termEndEpochMs:currentPeriodEndEpochMs,
   providerProrationCents,currency:'mxn',
-  requiresCustomerConsent:plan.requireCustomerConsent,
-  requiresOwnerApproval:plan.requireOwnerApproval,
+  requiresCustomerConsent:readiness.requiresCustomerConsent,
+  requiresOwnerApproval:readiness.requiresOwnerApproval,
+  requiresVerifiedInvoice:readiness.requiresVerifiedInvoice,
+  requiresContractReconciliation:readiness.requiresContractReconciliation,
+  readinessBlockers:readiness.blockers,
   executesBilling:false,grantsEntitlements:false
  };
 }
