@@ -89,7 +89,7 @@ export function applyDemoAction(detail:Record<string,unknown>|null|undefined,inp
     !/^[\p{L}\p{N}][\p{L}\p{N} .:_/#-]{7,179}$/u.test(input.reference))return null;
    next.state='confirmed_manual';next.calendar_reference=input.reference;break;
   case 'complete':
-   if(!input.affirmed||!['held','no_show'].includes(input.outcome))return null;
+   if(!next.proposed_at||Date.parse(next.proposed_at)>now.getTime()||!input.affirmed||!['held','no_show'].includes(input.outcome))return null;
    next.state='completed_manual';next.outcome=input.outcome;break;
   case 'cancel':
    next.state='cancelled';break;
