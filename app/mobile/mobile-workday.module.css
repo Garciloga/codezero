@@ -17,7 +17,7 @@
 .sectionHeading h2 span{font-size:.84rem;font-weight:600;color:var(--vivo-muted,#526e60)}
 .kicker{font-size:.65rem;font-weight:850;color:var(--vivo-primary,#075c45);letter-spacing:.09em}
 .secondaryLink{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:44px;padding:9px 11px;text-decoration:none;border-radius:12px;font-weight:750;font-size:.76rem;color:var(--vivo-primary,#075c45);border:1px solid var(--vivo-border,#cdded5);background:var(--vivo-soft,#e7f4ed)}
-.clockSurface{position:relative;min-height:118px;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#096347 0%,#064a38 55%,#043b33 100%);color:#fff;box-shadow:0 9px 22px #003c2f20}
+.clockSurface{--accent:#bcf7d4;--on-accent:#063d2d;--ink:#fff;--muted:#d3ebdf;--surface:#07513e;--line:#ffffff3b;--good:#b8f5cb;position:relative;min-height:118px;border-radius:19px;overflow:hidden;background:linear-gradient(135deg,#096347 0%,#064a38 55%,#043b33 100%);color:#fff;box-shadow:0 9px 22px #003c2f20}
 .clockSurface:after{content:'';position:absolute;inset:auto -25px -130px auto;width:220px;height:220px;border:1px solid #ffffff20;border-radius:50%;pointer-events:none}
 .clockPending{padding:30px 16px;text-align:center;color:#fff;font-weight:700}
 .clockSurface :global(section[data-jornada-state]){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important;margin:0!important}
