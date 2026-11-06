@@ -2,7 +2,7 @@
  * Shared by the public intake adapter, the staff inbox and tests. No I/O. */
 export type LeadCapture={channel:string;origin:string|null;company:string|null;name:string|null;email:string|null;phone:string|null;product:string|null;detail:Record<string,unknown>};
 export const LEAD_CHANNEL_LABELS:Record<string,string>={talent_commercial:'Formulario Garciloga Talent',web:'Sitio web'};
-export const LEAD_PRODUCT_LABELS:Record<string,string>={search:'Búsqueda de talento',assessment:'Evaluación',intelligence:'Inteligencia de talento',development:'Desarrollo',advisory:'Consultoría',success:'Customer Success','employer-brand':'Marca empleadora'};
+export const LEAD_PRODUCT_LABELS:Record<string,string>={search:'Búsqueda de talento',assessment:'Evaluación',intelligence:'Inteligencia de talento',development:'Desarrollo',workforce:'Asistencias y tiempo',time_off:'Vacaciones y ausencias',prisma:'Prisma y decisiones',talent:'Garciloga Talent',enterprise:'Suite empresarial modular',general:'Orientación comercial',advisory:'Consultoría',success:'Customer Success','employer-brand':'Marca empleadora'};
 /** Dedupe key: never contains raw PII; callers pass an HMAC of the request token. */
 export const leadDedupeKey=(channel:string,digest:string)=>{
  const key=`${channel}:${digest}`.toLowerCase().slice(0,160);
