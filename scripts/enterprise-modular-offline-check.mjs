@@ -20,6 +20,7 @@ const tests=[
  'enterprise-seat-policy-proposal.test.mjs',
  'enterprise-stripe-test-proposal.test.mjs',
  'enterprise-modular-live-stripe-preflight.test.mjs',
+ 'enterprise-live-payment-pipeline.test.mjs',
  'enterprise-qa-test-price-provisioning.test.mjs',
  'enterprise-qa-test-price-provisioning-runtime.test.mjs',
  'enterprise-modular-portal-static.test.mjs',

@@ -64,5 +64,7 @@ test('commercial checkout and Stripe webhook are not silently redirected into th
  assert.ok(checkout.includes('createCommercialCheckout'));
  assert.ok(webhook.includes('syncCommercialEvent'));
  assert.doesNotMatch(checkout,/enterprise-modular-live-stripe-preflight/);
- assert.doesNotMatch(webhook,/enterprise-modular-live-stripe-preflight/);
+ assert.ok(webhook.includes('enterpriseModularLivePaymentsEnabled()'));
+ assert.ok(webhook.includes('handleEnterpriseLiveStripeEvent(stripe,admin,event)'));
+ assert.ok(webhook.includes('syncCommercialEvent(stripe,admin,event)'));
 });
