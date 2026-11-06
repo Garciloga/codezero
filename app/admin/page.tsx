@@ -14,6 +14,7 @@ import { createAdminSupabase, requireAdmin } from "../../lib/admin";
 import {roleTrainingEnabled} from '../../lib/role-training-policy';
 import AdminUserList from '../components/admin-user-list';
 import OwnerUserCreate from '../components/owner-user-create';
+import vision from './vision3-admin.module.css';
 
 type PageProps = {
   searchParams: Promise<{ updated?: string; reviewed?: string; ticket?: string; support?: string }>;
@@ -122,8 +123,8 @@ export default async function Admin({ searchParams }: PageProps) {
   }
 
   return (
-    <LocalizedContent><main className="wrap admin-workspace">{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
-      <div className="nav">
+    <LocalizedContent><main className={"wrap admin-workspace "+vision.workspace}>{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
+      <div className={"nav "+vision.hero}>
         <div>
           <span className="pill">Propietario y administración</span>
           <h1>Panel de control</h1>
@@ -131,7 +132,19 @@ export default async function Admin({ searchParams }: PageProps) {
         </div>
         <a className="btn secondary" href="/dashboard">Mi cuenta</a>
       </div>
-      <nav className="admin-links" aria-label="Secciones de administración">
+      <section className={vision.command} aria-label="Centro de mando administrativo">
+        <div className={vision.commandIntro}>
+          <span className={vision.kicker}>GARCILOGA · MISSION CONTROL</span>
+          <h2>Tu operación, conectada.</h2>
+          <p>Accede a las cuentas, la atención y las revisiones desde los datos reales que tu rol puede consultar.</p>
+        </div>
+        <nav className={vision.commandNav} aria-label="Ir a áreas operativas">
+          <a className={vision.commandLink} href="#vision3-admin-accounts"><span>01 · CUENTAS</span><strong>Gestión de personas</strong><small>{activeExternalUserCount===null?'Conteo no disponible':activeExternalUserCount+' cuentas externas activas'}</small></a>
+          <a className={vision.commandLink} href={supportOpsDraftEnabled?'/admin/support':'#support-tickets'}><span>02 · SOPORTE</span><strong>Bandeja de atención</strong><small>{openSupportTickets===null?'Conteo no disponible':openSupportTickets+' tickets abiertos'}</small></a>
+          <a className={vision.commandLink} href="#vision3-admin-projects"><span>03 · REVISIÓN</span><strong>Proyectos y entregables</strong><small>Continuar las revisiones autorizadas</small></a>
+        </nav>
+      </section>
+      <nav className={"admin-links "+vision.quickLinks} aria-label="Secciones de administración">
         {operatorRole==='owner'&&<a className="btn" href="/admin/direccion">Dirección · Harkat y Finanzas</a>}
         {operatorRole==='owner'&&<a className="btn" href="/admin/marketing/autopilot">Harkat Marketing Autopilot</a>}
         {operatorRole==='owner'&&internalCenterEnabled()&&<a className="btn" href="/internal">{internalCopy(locale).nav}</a>}
@@ -175,7 +188,7 @@ export default async function Admin({ searchParams }: PageProps) {
         </div>
       )}
 
-      <div className="grid grid4">
+      <div className={"grid grid4 "+vision.metricGrid}>
         <div className="card">
           <div className="muted">Usuarios activos</div>
           <div className="stat">{activeUserCount ?? 0}</div>
@@ -213,7 +226,9 @@ export default async function Admin({ searchParams }: PageProps) {
         </div>
       )}
 
-      <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      <section id="vision3-admin-accounts" className={vision.accountAnchor} aria-label="Gestión de cuentas">
+        <AdminUserList users={users??[]} plans={plans??[]} owner={operatorRole==='owner'} lessons={lessonCounts}/>
+      </section>
       {operatorRole === "owner" && <p className="muted" style={{marginTop: 12, fontSize: "0.9rem"}}><a href="/admin/users/history">Consultar historial de cuentas eliminadas</a> · Disponible solo para el propietario.</p>}
 
       {!supportOpsDraftEnabled&&<div id="support-tickets" className="card" style={{ marginTop: 18, scrollMarginTop: "8rem" }}>
@@ -276,7 +291,7 @@ export default async function Admin({ searchParams }: PageProps) {
         )}
       </div>
 
-      <div className="card" style={{ marginTop: 18 }}>
+      <div id="vision3-admin-projects" className="card" style={{ marginTop: 18, scrollMarginTop: 24 }}>
         <h2>Revisión de proyectos</h2>
         <p className="muted" style={{lineHeight:1.6}}>
           Guía sugerida de puntuación: problema y alcance 15 pts · arquitectura 20 ·
