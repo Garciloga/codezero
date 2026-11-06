@@ -3,6 +3,7 @@ import {consumeRateLimit} from '../../../../lib/rate-limit';
 import {captureArgs} from '../../../../lib/crm-leads';
 import {notifyNewLead} from '../../../../lib/crm-leads-server';
 import {handleOrganicLead,organicLeadCapture,type OrganicLead} from '../../../../lib/organic-leads';
+import {queueOrganicAcknowledgement} from '../../../../lib/organic-leads-server';
 
 export const runtime='nodejs';
 
@@ -15,7 +16,10 @@ async function save(lead:OrganicLead,dedupeKey:string){
  const row=Array.isArray(data)?data[0]:data;
  if(error||typeof row?.intake_id!=='string')throw Error('CRM_UNAVAILABLE');
  // Existing email outbox is optional and idempotent; it cannot fail capture.
- if(row.created)await notifyNewLead(admin,row.intake_id).catch(()=>null);
+ if(row.created){
+  await notifyNewLead(admin,row.intake_id).catch(()=>null);
+  await queueOrganicAcknowledgement(admin,row.intake_id,lead).catch(()=>null);
+ }
  return row;
 }
 
