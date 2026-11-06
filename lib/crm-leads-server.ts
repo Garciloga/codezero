@@ -17,7 +17,7 @@ export async function notifyNewLead(admin:Admin,intakeId:string){
  const r=await admin.rpc('notify_email',{p_dedupe:'crm-lead:'+intakeId,p_template:'crm.new_lead',p_category:'operations',p_user:null,p_email:to,p_sender:from,p_subject:msg.subject,p_body:msg.text});
  return r.error?'unavailable':'queued';
 }
-export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pending'|'read'){
+export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pending'|'read'|'demo'){
  const since=new Date(Date.now()-30*86400000).toISOString();
  const [rows,reads,mails]=await Promise.all([
   admin.from('crm_lead_intakes').select(COLUMNS).order('created_at',{ascending:false}).limit(200),
@@ -37,5 +37,5 @@ export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pend
   failed:(mailsByState.get('failed')??0)+(mailsByState.get('dead')??0)+(mailsByState.get('bounced')??0),
   suppressed:mailsByState.get('suppressed')??0,
   sampleLimited:(mails.data?.length??0)===500};
- return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all),followups,funnel:webLeadFunnel(all,stages.data??[],all.length===200)};
+ return {items:all.filter(r=>filter==='demo'?(r.channel==='web'&&r.detail?.request_type==='demo'):filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all),followups,funnel:webLeadFunnel(all,stages.data??[],all.length===200)};
 }
