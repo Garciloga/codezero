@@ -14,7 +14,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
  const attendanceHref=organizationId&&paidTimeTracking
   ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
  const leaveHref=organizationId&&canRequestTimeOff
-  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket':null;
+  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket#leave-new-title':null;
  return <div className={s.workday}>
   <header className={s.heading}>
    <div className={s.headingTop}>
@@ -65,7 +65,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
     </div>}
   </section>
 
-  {canRequestTimeOff&&organizationId&&<PocketLeavePreview organizationId={organizationId}/>}
+  {canRequestTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}
 
   <section className={s.quickSection} aria-labelledby="pocket-today-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>02 · ACCESOS RÁPIDOS</span><h2 id="pocket-today-title">Accesos rápidos</h2></div></div>
