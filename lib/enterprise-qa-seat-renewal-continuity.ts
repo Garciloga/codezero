@@ -80,7 +80,7 @@ export function reviewQaPostAmendmentRenewal(args:{
   blockers.push('QA_RENEWAL_PERIOD_INVALID');
  if(i){
   if(!id(i.invoiceId,'in_')||i.invoiceId===o.initialAnnualInvoiceId||
-     i.invoiceId===o.amendmentInvoiceId||
+     (i.reason==='subscription_cycle'&&i.invoiceId===o.amendmentInvoiceId)||
      i.subscriptionId!==o.subscriptionId||i.livemode!==false||
      i.currency!=='mxn')
    blockers.push('QA_RENEWAL_INVOICE_IDENTITY_CONFLICT');
@@ -92,13 +92,16 @@ export function reviewQaPostAmendmentRenewal(args:{
   }else{
    if(!cents(i.subtotalCents)||!cents(i.totalCents)||
       !cents(i.amountPaidCents)||!cents(i.remainingCents)||
-      !positive(i.createdAtEpochMs)||i.hasDiscounts)
+      !positive(i.createdAtEpochMs)||i.hasDiscounts||
+      i.totalCents<i.subtotalCents||
+      p.currentPeriodEndEpochMs<=o.initialPaidThroughEpochMs)
     blockers.push('QA_RENEWAL_INVOICE_TOTAL_INVALID');
    const expected=Number(p.priceUnitAmountCents)*o.updatedSeats;
    if(!Number.isSafeInteger(expected)||expected<=0||
       i.subtotalCents!==expected)
     blockers.push('QA_RENEWAL_SUBTOTAL_DIFFERS_FROM_NEW_SEATS');
-   if(i.createdAtEpochMs<=o.amendmentPaidEpochMs)
+   if(i.createdAtEpochMs<=o.amendmentPaidEpochMs||
+      i.paidAtEpochMs!==null&&i.paidAtEpochMs<=o.amendmentPaidEpochMs)
     blockers.push('QA_RENEWAL_CREATED_BEFORE_AMENDMENT');
   }
  }
