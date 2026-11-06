@@ -26,12 +26,14 @@ test('reference surfaces are consistent across six core areas',()=>{
   assert.match(css,/\.published-courses-list\s*\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/s);
 });
 
-test('four active tabs retain feature gates and account settings via avatar menu',()=>{
+test('classic gates remain intact while Pocket also exposes an account tab',()=>{
   assert.match(nav,/const links=\[/);
   assert.match(nav,/coursesEnabled\?"\/courses":"\/practicar"/);
   assert.match(nav,/roleTrainingActive\?"\/positions"/);
   assert.match(nav,/href:"\/community"/);
-  assert.doesNotMatch(nav,/href:"\/profile"/);
+  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
+  assert.match(nav,/href:"\/profile"/);
+  assert.match(nav,/href:"\/mobile\/modulos"/);
   assert.match(shell,/className="vivo-mobile-profile-shortcut" href="\/profile"/);
   assert.match(nav,/aria-current=\{item\.selected\?"page":undefined\}/);
   assert.match(shell,/coursesEnabled=\{academyLinks\.courses\}/);
