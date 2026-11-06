@@ -1,5 +1,6 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
+import {createHmac} from 'node:crypto';
 import {ORGANIC_CONSENT_VERSION} from './organic-leads';
 import {
  verificationReady,validEmailToken,verificationNotice,eligibleToVerify,
@@ -22,7 +23,7 @@ export async function queueEmailVerification(admin:Admin,intakeId:string,contact
  // The intake already has per-email and per-IP request limits. This outbox
  // dedupe fences a second verification email for the same form.
  const r=await admin.rpc('notify_email',{
-  p_dedupe:'crm-verify:'+intakeId,p_template:'crm.verify_marketing',
+  p_dedupe:'crm-verify:'+createHmac('sha256',secret).update(row.contact_email!.toLowerCase()+':'+row.created_at.slice(0,10)).digest('hex').slice(0,48),p_template:'crm.verify_marketing',
   p_category:'operations',p_user:null,p_email:contactEmail.toLowerCase(),
   p_sender:process.env.GARCILOGA_LEAD_VERIFY_FROM!,
   p_subject:msg.subject,p_body:msg.text
@@ -48,7 +49,7 @@ export async function confirmEmailVerification(admin:Admin,intakeId:string,token
  const updated=await admin.from('crm_lead_intakes')
   .update({detail:next})
   .eq('id',intakeId)
-  .eq('detail',detail)
+  .eq('detail',JSON.stringify(detail))
   .select('id')
   .maybeSingle();
  if(updated.error)throw Error('EMAIL_VERIFICATION_WRITE_FAILED');
