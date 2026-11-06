@@ -5,7 +5,8 @@ import {isUuid} from './workspace-sandbox';
 import {enterpriseQaSeatAmendmentEvidenceReadEnabled,readEnterpriseQaSeatAmendmentEvidence}
  from './enterprise-qa-seat-amendment-evidence-read-server';
 import {reviewOwnerDetail} from './enterprise-quote-owner-review-server';
-import {reviewQaPostAmendmentRenewal,type QaPostAmendmentRenewalReview}
+import {reviewQaPostAmendmentRenewal,type QaPostAmendmentRenewalReview,
+ type QaSignedPostAmendmentRenewalEvidence}
  from './enterprise-qa-seat-renewal-continuity.ts';
 
 /** Founder read-only TEST audit, never a payment or entitlement endpoint. */
@@ -14,6 +15,7 @@ export function enterpriseQaPostAmendmentRenewalReadEnabled(
 ):boolean{
  return enterpriseQaSeatAmendmentEvidenceReadEnabled(env)&&
   env.GARCILOGA_ENTERPRISE_QA_POST_AMENDMENT_RENEWAL_READ==='1'&&
+  env.GARCILOGA_ENTERPRISE_QA_POST_AMENDMENT_RENEWAL_SCHEMA_VERIFIED==='1'&&
   typeof env.STRIPE_TEST_SECRET_KEY==='string'&&
   env.STRIPE_TEST_SECRET_KEY.startsWith('sk_test_');
 }
@@ -112,7 +114,34 @@ export async function readEnterpriseQaPostAmendmentRenewal(args:{
   createdAtEpochMs:invoice.created*1000,
   hasDiscounts:(invoice.total_discount_amounts??[]).some(x=>x.amount>0)
  }:null;
+ let signedRenewalReceipt:QaSignedPostAmendmentRenewalEvidence|null=null;
+ if(invoice?.billing_reason==='subscription_cycle'&&invoice.status==='paid'){
+  const {data:signed,error:signedError}=await admin
+   .from('enterprise_modular_qa_post_amendment_renewals')
+   .select('stripe_event_id,stripe_invoice_id,stripe_subscription_id,organization_id,quote_id,quote_revision,amendment_request_id,seat_count,paid_through,total_cents,stripe_livemode,evidence_kind')
+   .eq('stripe_invoice_id',invoice.id)
+   .eq('stripe_subscription_id',amendment.subscriptionId)
+   .eq('organization_id',args.organizationId)
+   .eq('quote_id',args.quoteId).maybeSingle();
+  if(signedError)throw Error('QA_POST_RENEWAL_SIGNED_LEDGER_READ_FAILED');
+  if(signed){
+   const expiry=Date.parse(signed.paid_through);
+   if(!Number.isSafeInteger(expiry)||expiry<=0)
+    throw Error('QA_POST_RENEWAL_SIGNED_LEDGER_INVALID_PERIOD');
+   signedRenewalReceipt={
+    eventId:signed.stripe_event_id,invoiceId:signed.stripe_invoice_id,
+    subscriptionId:signed.stripe_subscription_id,
+    organizationId:signed.organization_id,quoteId:signed.quote_id,
+    quoteRevision:signed.quote_revision,
+    amendmentRequestId:signed.amendment_request_id,
+    seatCount:signed.seat_count,periodEndEpochMs:expiry,
+    totalCents:Number(signed.total_cents),livemode:signed.stripe_livemode,
+    evidenceKind:signed.evidence_kind
+   };
+  }
+ }
  const review=reviewQaPostAmendmentRenewal({
+  signedRenewalReceipt,
   original:{
    organizationId:args.organizationId,quoteId:args.quoteId,
    quoteRevision:amendment.quoteRevision,
