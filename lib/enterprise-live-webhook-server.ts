@@ -85,7 +85,7 @@ export async function handleEnterpriseLiveStripeEvent(
   if(!ctx)return false;
   const {invoice,sub,item,order,customer,validated}=ctx;
   if(event.type==='invoice.paid'){
-   if(invoice.status!=='paid'||invoice.paid!==true)
+   if(invoice.status!=='paid')
     throw Error('ENTERPRISE_INVOICE_NOT_PAID');
    const lines=invoiceLines(invoice);
    const positive=lines.filter(l=>l.amount>0);
@@ -102,7 +102,8 @@ export async function handleEnterpriseLiveStripeEvent(
     throw Error('ENTERPRISE_INVOICE_TOTAL_MISMATCH');
    const until=line.period?.end??item.current_period_end;
    const start=line.period?.start;
-   if(!Number.isSafeInteger(until)||!Number.isSafeInteger(start)||
+   if(typeof until!=='number'||typeof start!=='number'||
+      !Number.isSafeInteger(until)||!Number.isSafeInteger(start)||
       until<=Math.floor(Date.now()/1000)||
       until-start<300*86400||until-start>400*86400)
     throw Error('ENTERPRISE_INVOICE_TERM_INVALID');
