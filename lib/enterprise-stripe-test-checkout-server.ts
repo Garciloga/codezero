@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import {createHash} from 'node:crypto';
 import {enterpriseQuoteCustomerActionsEnabled,readCustomerQuote,requireCustomerQuoteManager} from './enterprise-quote-customer-server';
 import {assertStripeTestOnly,validateEnterpriseStripeTestPrice} from './enterprise-stripe-test-proposal.ts';
+import {provisionEnterpriseStripeTestPrice} from './enterprise-qa-test-price-provisioning-server';
 import {ENTERPRISE_PROPOSAL_VERSION} from './enterprise-modular-pricing-proposal.ts';
 import {isUuid} from './workspace-sandbox';
 import {reserveEnterpriseTestIntent,bindEnterpriseTestSession} from './enterprise-test-checkout-intent-server';
@@ -47,9 +48,20 @@ export async function createEnterpriseStripeTestCheckout(args:{
  const key=process.env.STRIPE_TEST_SECRET_KEY;
  assertStripeTestOnly(key);
  const stripe=new Stripe(key!);
- const plan=await validateEnterpriseStripeTestPrice({
-  stripe,testSecretKey:key,organizationId:args.organizationId,request:quote.request
- });
+ // Only a missing price may enter the optional, sandbox-scoped provisioning
+ // path. Mismatched, duplicated or live prices still fail closed.
+ let plan;
+ try {
+  plan=await validateEnterpriseStripeTestPrice({
+   stripe,testSecretKey:key,organizationId:args.organizationId,request:quote.request
+  });
+ } catch(e) {
+  if(!(e instanceof Error)||e.message!=='TEST_PRICE_NOT_UNIQUE')throw e;
+  plan=await provisionEnterpriseStripeTestPrice({
+   stripe,testSecretKey:key,organizationId:args.organizationId,
+   quoteId:args.quoteId,expectedRevision:args.expectedRevision,quote
+  });
+ }
  if(plan.expectedAnnualTotalCents!==quote.annualPrepayCents||
     plan.quantity!==quote.request.seats||plan.grantsEntitlements!==false)
    throw Error('TEST_CHECKOUT_AMOUNT_MISMATCH');

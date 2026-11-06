@@ -79,6 +79,20 @@ type Plan = {
     source:"chatgpt_connector_attested";
   };
   connectorScheduleSummary:{
+    observedWeeklyOrganicCap:{
+      weeklyLimit:3;
+      currentWeek:string;nextWeek:string;
+      observedCurrentWeek:number;observedNextWeek:number;
+      arithmeticRemainingCurrentWeek:number;
+      arithmeticRemainingNextWeek:number;
+      currentWeekObservedAtCap:boolean;
+      nextWeekObservedAtCap:boolean;
+      allSampleRowsFresh:boolean;
+      incompleteEvidence:boolean;
+      completeProviderInventory:false;
+      schedulingAuthorized:false;
+      publishingAuthorized:false;
+    };
     networks:Array<{
       provider:"buffer"|"metricool";
       channel:"linkedin"|"facebook"|"instagram"|"tiktok";
@@ -250,6 +264,38 @@ export default function NaraEditorialIdeas() {
           Son datos informados por conectores de ChatGPT; no certifican cobertura completa.
         </p>
         <div aria-label="Resumen observado por red" style={{marginBottom:12}}>
+          <h3>Control orgánico · máximo 3 piezas por semana</h3>
+          <p className="muted">
+            Totales observados en todas las redes y cuentas de Buffer y Metricool;
+            no son cupos autorizados ni inventarios completos.
+          </p>
+          <p>
+            Semana {plan.connectorScheduleSummary.observedWeeklyOrganicCap.currentWeek}:
+            {" "}<strong>{plan.connectorScheduleSummary.observedWeeklyOrganicCap.observedCurrentWeek}/3</strong>
+            {" "}publicaciones observadas (pendientes o enviadas).
+            {" "}Margen aritmético de la muestra:
+            {" "}{plan.connectorScheduleSummary.observedWeeklyOrganicCap.arithmeticRemainingCurrentWeek}.
+          </p>
+          <p>
+            Semana {plan.connectorScheduleSummary.observedWeeklyOrganicCap.nextWeek}:
+            {" "}<strong>{plan.connectorScheduleSummary.observedWeeklyOrganicCap.observedNextWeek}/3</strong>
+            {" "}publicaciones observadas (pendientes o enviadas).
+            {" "}Margen aritmético de la muestra:
+            {" "}{plan.connectorScheduleSummary.observedWeeklyOrganicCap.arithmeticRemainingNextWeek}.
+          </p>
+          {(plan.connectorScheduleSummary.observedWeeklyOrganicCap.currentWeekObservedAtCap||
+            plan.connectorScheduleSummary.observedWeeklyOrganicCap.nextWeekObservedAtCap)&&
+            <p role="status" className="muted">
+              El límite semanal aparece alcanzado en al menos una semana de la muestra.
+              No agregar publicaciones para esa semana sin conciliar toda la agenda.
+            </p>}
+          <p className="muted">
+            {plan.connectorScheduleSummary.observedWeeklyOrganicCap.incompleteEvidence
+              ?"Muestra incompleta, vencida o sin ambas fuentes; el margen no está confirmado."
+              :"La muestra está vigente, pero puede omitir publicaciones externas."}
+            {" "}Ningún valor habilita programación ni publicación. El autopiloto de
+            ChatGPT debe consultar sus inventarios reales antes de actuar.
+          </p>
           <strong>Estado informado por canal y semana (CDMX)</strong>
           {plan.connectorScheduleSummary.networks.length===0
             ?<p className="muted">Sin observaciones guardadas de Buffer ni Metricool.
