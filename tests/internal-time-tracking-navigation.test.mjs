@@ -40,3 +40,21 @@ test('time tracking links point to existing authenticated pages',()=>{
  assert.match(timeConfig,/asistenciaContext\(empresa\)/);
  assert.match(timeConfig,/Políticas de asistencia/);
 });
+
+test('time off is discoverable in every entitled workspace without exposing it to unlicensed tenants',()=>{
+ const matches=nav.match(/\/asistencia\/ausencias\?empresa=/g)??[];
+ assert.equal(matches.length,3,'personal, team and company navigation');
+ assert.match(nav,/group\('ASISTENCIA Y TIEMPO',org&&c\.timeTracking/);
+ assert.match(nav,/org&&c\.timeTracking\?\[item\('Mi asistencia · Clock In'/);
+ assert.match(nav,/Time Off · Vacaciones y ausencias/);
+ assert.match(nav,/Time Off · Mis vacaciones/);
+ const moduleHub=read('app/teams/[organizationId]/modules/page.tsx');
+ assert.match(moduleHub,/Time Off · Vacaciones y ausencias/);
+ assert.match(moduleHub,/\/asistencia\/ausencias\?empresa=/);
+ const noEmployee=timePage.slice(timePage.indexOf('if (!employeeId) return'),timePage.indexOf('const since ='));
+ assert.match(noEmployee,/Abrir Time Off · Vacaciones y ausencias/);
+ assert.match(noEmployee,/\/asistencia\/ausencias\?empresa=/);
+ const leave=read('app/asistencia/ausencias/page.tsx');
+ assert.match(leave,/const ctx=await asistenciaContext\(empresa\)/);
+ assert.match(leave,/if \(!ctx\) notFound\(\)/);
+});
