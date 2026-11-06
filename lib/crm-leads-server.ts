@@ -17,12 +17,21 @@ export async function notifyNewLead(admin:Admin,intakeId:string){
  return r.error?'unavailable':'queued';
 }
 export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pending'|'read'){
- const [rows,reads]=await Promise.all([
+ const since=new Date(Date.now()-30*86400000).toISOString();
+ const [rows,reads,mails]=await Promise.all([
   admin.from('crm_lead_intakes').select(COLUMNS).order('created_at',{ascending:false}).limit(200),
   admin.from('crm_lead_intake_reads').select('intake_id').eq('user_id',userId).limit(5000),
+  admin.from('notification_outbox').select('state').eq('template','crm.lead_followup').gte('created_at',since).order('created_at',{ascending:false}).limit(500),
  ]);
- if(rows.error||reads.error)throw Error('LEADS_UNAVAILABLE');
+ if(rows.error||reads.error||mails.error)throw Error('LEADS_UNAVAILABLE');
  const read=new Set((reads.data??[]).map(r=>r.intake_id as string));
  const all=((rows.data??[]) as IntakeRow[]).map(r=>({...r,read:read.has(r.id)}));
- return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all)};
+ const mailsByState=new Map<string,number>();
+ for(const m of mails.data??[])mailsByState.set(m.state,(mailsByState.get(m.state)??0)+1);
+ const followups={queued:(mailsByState.get('queued')??0)+(mailsByState.get('sending')??0),
+  sent:mailsByState.get('sent')??0,delivered:mailsByState.get('delivered')??0,
+  failed:(mailsByState.get('failed')??0)+(mailsByState.get('dead')??0)+(mailsByState.get('bounced')??0),
+  suppressed:mailsByState.get('suppressed')??0,
+  sampleLimited:(mails.data?.length??0)===500};
+ return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all),followups};
 }
