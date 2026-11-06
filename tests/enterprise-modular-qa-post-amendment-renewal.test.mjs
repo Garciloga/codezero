@@ -148,5 +148,17 @@ test('founder read-only QA server verifies immutable annual term, request and la
  assert.match(owner,/Renovaci[oó]n anual despu[eé]s de ampliar licencias/);
  assert.match(runner,/enterprise-modular-qa-post-amendment-renewal\.test\.mjs/);
  assert.match(originalWebhook,/subscription\.items\.data\[0\]\?\.quantity!==intent\.seatCount/);
+ const ledger=read('docs/commercial/sql/ENTERPRISE_QA_SEAT_POST_AMENDMENT_RENEWAL_LEDGER_REVIEW_ONLY_20261105.sql');
+ assert.match(ledger,/REVIEW ONLY/);
+ assert.match(ledger,/enterprise_modular_qa_post_amendment_renewals/);
+ assert.match(ledger,/REFERENCES\s+public\.enterprise_modular_qa_seat_amendment_invoices\(request_id\)/);
+ assert.match(ledger,/REFERENCES\s+public\.enterprise_modular_qa_seat_amendment_invoices\(stripe_invoice_id\)/);
+ assert.match(ledger,/QA_POST_AMENDMENT_RENEWAL_ORIGIN_MISMATCH/);
+ assert.match(ledger,/QA_POST_AMENDMENT_RENEWAL_PERIOD_REPLAY/);
+ assert.match(ledger,/CHECK\(subtotal_cents=annual_unit_cents\*seat_count\)/);
+ assert.match(ledger,/BEFORE INSERT OR UPDATE OR DELETE/);
+ assert.match(ledger,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(ledger,/GRANT SELECT,INSERT ON public\.enterprise_modular_qa_post_amendment_renewals/);
+ assert.doesNotMatch(ledger,/organization_module_entitlements|stripe\.subscriptions\.update|refunds\.create/i);
  assert.doesNotMatch(server,/stripe\.subscriptions\.update\(|stripe\.invoices\.pay\(|\.insert\(|\.upsert\(|organization_module_entitlements/);
 });
