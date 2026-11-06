@@ -109,6 +109,9 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
       item('Descuentos comerciales','/admin/p0-discounts','billing')
     ]:[])
    ]),
+   group('ASISTENCIA DE MI EMPRESA',org&&company&&c.timeTracking?[
+    item('Time Off · Vacaciones y ausencias','/asistencia/ausencias?empresa='+encodeURIComponent(org),'clock')
+   ]:[]),
    talentGroup,
    group('CUENTA',help)
   ]));
