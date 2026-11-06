@@ -140,6 +140,18 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - Pruebas automáticas `tests/organic-demo-availability.test.mjs` usan un transporte HTTP simulado, sin acceder a Google. Comprueban horarios, cruces de intervalos ocupados, cortes del proveedor, OAuth fallido, endpoints fijos, respuestas sin datos personales y cero llamadas con función apagada.
 - Fuente de API: https://developers.google.com/workspace/calendar/api/v3/reference/freebusy/query y https://developers.google.com/identity/protocols/oauth2/web-server
 
+## Autonomía de respuesta a propuestas: aceptación de enlace (undécima iteración, APAGADA)
+
+- El equipo de Harkat primero debe preparar el horario y marcar que comunicó la propuesta. Solo con estado `shared_manual` y `GARCILOGA_DEMO_RESPONSE_ENABLED=1` aparece un enlace firmado de respuesta en la vista **privada** del expediente.
+- El enlace usa `GARCILOGA_DEMO_RESPONSE_SECRET` (32+ caracteres, solo servidor) y HMAC sobre **ID del expediente, correo normalizado, horario y revisión de la propuesta**, con caducidad de 48 horas a partir de `demo_coordination.updated_at`. No incluye correo ni datos de contacto en URL.
+- El portador del enlace **puede responder, pero poseerlo no demuestra por sí solo titularidad del correo**. Por ello se prepara únicamente para compartir de forma manual por un canal de contacto verificado, sin envío automático ni marketing implícito.
+- Página pública `/marketing/responder-demostracion`: GET es exclusivamente lectura, protegida mediante `no-referrer`, `noindex` y `no-store`. Muestra el horario con zona Ciudad de México, y botones para **«Este horario me funciona»** o **«Necesito otro horario»**; ambos ejecutan POST same-origin con tamaño limitado, rate-limit, token y expiración válidos.
+- El primer POST guarda en el mismo `crm_lead_intakes.detail.demo_coordination` un estado `accepted_link` (aceptó tentativamente) o vuelve a `reviewing` (solicita otro horario). Se añade un movimiento `actor: prospect_link` a la historia limitada. No introduce una reserva, mensaje saliente, pago, evento en Google ni modificación de `crm_accounts.stage`.
+- El registro usa comparación optimista del JSONB y la revisión HMAC depende de la fecha/etapa de propuesta: si un operador cancela, cambia el horario o la otra respuesta llega primero, el enlace anterior queda inválido y la escritura repetida no puede sobrescribir el resultado.
+- `accepted_link` se distingue de `confirmed_manual`: el equipo deberá comprobar la disponibilidad real y registrar por separado la confirmación del calendario antes de afirmar que la cita existe.
+- Test `tests/organic-demo-response.test.mjs` en `prebuild`: expiración, manipulación del enlace, repeticiones, cambios de etapa, correo, consentimiento comercial independiente y controles de API. Prueba SQL QA `begin/rollback` acreditó CAS de aceptación y rechazo del segundo intento. Readback `0` solicitudes ficticias.
+- **Bloqueos de activación específicos:** prueba HTTP autenticada con solicitud QA y entrega manual del enlace al receptor autorizado, revisión de privacidad y almacenamiento de tokens, confirmación de calendario externo, cancelación y manejo de enlaces extraviados. Sin estas pruebas no activar el flag ni convertir la respuesta en una reserva real.
+
 ## Siguiente fase (no incluida)
 
 Atención generativa con Nara y conocimiento aprobado, consentimiento legal y entregabilidad del seguimiento, solicitudes de cita verificadas y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
