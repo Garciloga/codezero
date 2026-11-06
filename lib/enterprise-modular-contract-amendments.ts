@@ -188,7 +188,19 @@ export function reviewEnterpriseSeatChangeReadiness(args:{
     (plan.kind==='increase'&&plan.toSeats<=plan.fromSeats)||
     (plan.kind==='decrease'&&plan.toSeats>=plan.fromSeats)||
     (plan.kind==='unchanged'&&plan.toSeats!==plan.fromSeats)||
-    plan.autoApplies!==false||plan.permitRefundAutomatically!==false)
+    plan.autoApplies!==false||plan.permitRefundAutomatically!==false||
+    plan.prorationCents!==null||
+    (plan.kind==='increase'&&(
+      plan.effectiveAt!=='after_stripe_paid_confirmation'||
+      plan.requireStripeProrationPreview!==true||
+      plan.requireCustomerConsent!==true||plan.requireOwnerApproval!==true))||
+    (plan.kind==='decrease'&&(
+      plan.effectiveAt!=='period_end'||
+      plan.requireStripeProrationPreview!==false||
+      plan.requireCustomerConsent!==true||plan.requireOwnerApproval!==true))||
+    (plan.kind==='unchanged'&&(
+      plan.effectiveAt!=='none'||plan.requireStripeProrationPreview!==false||
+      plan.requireCustomerConsent!==false||plan.requireOwnerApproval!==false)))
   throw Error('SEAT_CHANGE_PLAN_INVALID');
  const amount=args.providerPreviewCents;
  if(amount!==null&&(!Number.isSafeInteger(amount)||amount<0))
