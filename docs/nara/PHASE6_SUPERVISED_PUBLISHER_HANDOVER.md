@@ -38,7 +38,7 @@ Mientras falte una prueba, ChatGPT permanece como **único publicador**, las dos
 ## Situación observada el 6 de noviembre de 2026
 
 - Fase 4: PR #614 fusionado; el backend incorpora recibos de cron autenticado.
-- Fase 5: PR #616 propone únicamente revisión de sombra en lectura.
+- Fase 5: PR #616 fusionado en `main` con revisión de sombra solo de lectura; producción sujeta a comprobación de despliegue.
 - Consulta de producción: **3 borradores**, **0 trabajos internos pendientes de envío**, **0 recibos de cron autenticado** y **16 observaciones de conectores** (instantánea, no certificación de inventario total).
 - **No existe autorización para la Etapa C.** No se modifica el publicador actual.
 
