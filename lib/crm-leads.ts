@@ -13,10 +13,21 @@ export function captureArgs(actor:string,dedupe:string,l:LeadCapture){
  return {p_actor:actor,p_dedupe:dedupe,p_channel:l.channel,p_origin:l.origin,p_company:l.company,p_name:l.name,
   p_email:l.email,p_phone:l.phone,p_product:l.product,p_detail:l.detail};
 }
-export type IntakeRow={id:string;account_id:string;channel:string;origin:string|null;company:string|null;contact_name:string|null;contact_email:string|null;contact_phone:string|null;product:string|null;created_at:string;repeat_count:number;account_created:boolean};
+export type IntakeRow={id:string;account_id:string;channel:string;origin:string|null;company:string|null;contact_name:string|null;contact_email:string|null;contact_phone:string|null;product:string|null;detail?:Record<string,unknown>|null;created_at:string;repeat_count:number;account_created:boolean};
 export const contactMethod=(r:Pick<IntakeRow,'contact_email'|'contact_phone'>)=>[r.contact_email&&'Correo',r.contact_phone&&'Teléfono'].filter(Boolean).join(' · ')||'—';
 export const productLabel=(p:string|null)=>p?LEAD_PRODUCT_LABELS[p]??p:'—';
 export const channelLabel=(c:string)=>LEAD_CHANNEL_LABELS[c]??c;
+/** Safe, deterministic display of stored routing metadata (not predictive scoring). */
+export function organicRouteLabel(detail:Record<string,unknown>|null|undefined){
+ const value=detail?.qualification;
+ const route=value&&typeof value==='object'&&!Array.isArray(value)?(value as Record<string,unknown>).route:null;
+ return route==='talent'?'Garciloga Talent':route==='learning'?'Desarrollo y formación':
+  route==='enterprise'?'Equipo empresarial':route==='discovery'?'Orientación inicial':'Sin clasificación';
+}
+export function organicTeamLabel(detail:Record<string,unknown>|null|undefined){
+ const size=detail?.seats;
+ return typeof size==='string'&&['1-4','5-10','11-30','31-100','101+'].includes(size)?size+' personas':'Sin especificar';
+}
 export const accountHref=(accountId:string)=>`/admin/crm?view=cuentas&account=${encodeURIComponent(accountId)}#detalle`;
 /** Plain-text email for owners only; header-safe subject. */
 export function leadEmail(r:Pick<IntakeRow,'id'|'company'|'contact_name'|'contact_email'|'contact_phone'|'product'|'channel'|'origin'|'created_at'>,appUrl:string){
