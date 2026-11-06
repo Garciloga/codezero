@@ -42,6 +42,7 @@ const tests=[
  'enterprise-modular-qa-seat-amendment-webhook.test.mjs',
  'enterprise-modular-qa-seat-test-execution.test.mjs',
  'enterprise-modular-qa-seat-proration-ceiling.test.mjs',
+ 'enterprise-modular-qa-seat-fixture-readiness.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
  'enterprise-modular-qa-paid-activation.test.mjs',
  'enterprise-modular-qa-integration.test.mjs',
