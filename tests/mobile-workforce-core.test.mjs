@@ -136,3 +136,20 @@ test('Pocket access fails closed per organization and distinguishes employee fro
  assert.match(journey,/data-pocket-page="jornada"/);
  assert.match(read('app/mobile/mobile-workday.module.css'),/\.workday\[data-pocket-page="jornada"\]/);
 });
+
+test('Pocket module discovery supports accessible search and category filters',()=>{
+ const catalogue=read('app/mobile/pocket-modules.tsx');
+ const css=read('app/mobile/mobile-workday.module.css');
+ assert.match(catalogue,/type="search"/);
+ assert.match(catalogue,/role="group" aria-label="Filtrar módulos por categoría"/);
+ assert.match(catalogue,/aria-pressed=\{category===value\}/);
+ assert.match(catalogue,/category==="Todos"\|\|m.category===category/);
+ assert.match(css,/\.moduleFilters button\[aria-pressed="true"\]/);
+ assert.match(css,/\.moduleFilters button:focus-visible/);
+});
+
+test('Pocket Time Off deep-link requires exact selected tenant',()=>{
+ const page=read('app/asistencia/ausencias/page.tsx');
+ assert.match(page,/fromPocket && \(!empresa \|\| ctx.organizationId!==empresa\)/);
+ assert.match(page,/if \(!ctx\) notFound\(\)/);
+});
