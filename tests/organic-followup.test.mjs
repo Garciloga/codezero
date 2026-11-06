@@ -40,7 +40,7 @@ test('eligibility window: not before 72 hours or after one week',()=>{
  assert.equal(FOLLOWUP_MAX_AGE_MS,7*24*60*60*1000);
  assert.equal(followupStatus(row({created_at:new Date(now-71*3600000).toISOString()}),'lead',now),'outside_window');
  assert.equal(followupStatus(row({created_at:new Date(now-8*86400000).toISOString()}),'lead',now),'outside_window');
- assert.equal(followupStatus(row({created_at:new Date(now-3*86400000).toISOString()}),'lead',now),'eligible');
+ assert.equal(followupStatus(row({created_at:new Date(now-3*86400000).toISOString(),detail:{marketing_opt_in:true,privacy_consent:ORGANIC_CONSENT_VERSION,marketing_email_verified_at:new Date(now-70*3600000).toISOString(),marketing_email_verified_for:'ana@example.test',marketing_email_verified_consent_version:ORGANIC_CONSENT_VERSION}}),'lead',now),'eligible');
  assert.equal(FOLLOWUP_BATCH_LIMIT,10);
 });
 
