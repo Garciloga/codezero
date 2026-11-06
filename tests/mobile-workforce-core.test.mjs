@@ -14,7 +14,7 @@ test('Pocket renders real workday first, then the existing supplemental device t
   assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar ausencia/);
  assert.match(hub,/\/asistencia\/ausencias\?empresa=/);
- assert.match(hub,/Pendiente de habilitación/);
+ assert.match(modules,/Pendiente de habilitación/);
 });
 
 test('Pocket preserves the real tenant-scoped clock and guards leave access',()=>{
@@ -50,7 +50,7 @@ test('Mobile navigation still uses the existing company-selected Pocket gate',()
  assert.match(nav,/href:"\/mobile\/jornada"/);
  assert.match(nav,/href:"\/mobile\/modulos"/);
  assert.match(nav,/href:"\/profile"/);
- assert.match(nav,/href:"\/mobile\/decisiones"/);
+ assert.match(read("app/mobile/pocket-modules.tsx"),/href:"\/mobile\/decisiones"/);
  assert.match(nav,/href:courseHref/);
  assert.match(nav,/workspace==='platform'/);
  assert.match(nav,/workspace==='company'/);
