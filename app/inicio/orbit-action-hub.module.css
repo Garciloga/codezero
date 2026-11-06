@@ -506,3 +506,230 @@
  .home[data-premium-glass="inicio"] .heroRing{background:Canvas;border:2px solid Highlight}
  .home[data-premium-glass="inicio"] .premiumStatIcon,.home[data-premium-glass="inicio"] .premiumQuickIcon{background:Canvas;color:CanvasText}
 }
+/* Garciloga Vision 3.0 / Phase 2 — actual master-screen treatments.
+   Scoped CSS Module + explicit data-vision-master selectors; appearance tokens
+   control hues, not hardcoded greens or a new cascade-wide stylesheet. */
+.home[data-vision-master]{
+  --v3-edge:color-mix(in srgb,var(--hub-ink) 15%,var(--hub-paper));
+  --v3-glint:color-mix(in srgb,var(--hub-green) 11%,var(--hub-paper));
+  --v3-rise:0 0 0 1px var(--v3-edge),
+    0 19px 42px -29px color-mix(in srgb,var(--hub-ink) 33%,transparent);
+  --v3-transition:cubic-bezier(.2,.7,.2,1);
+}
+/* Personal: editorial welcome + tangible, readable development console. */
+.home[data-vision-master="personal"] > header {
+  border-radius:clamp(20px,2vw,30px);
+  background:
+    radial-gradient(ellipse at 96% 6%,color-mix(in srgb,var(--hub-green) 18%,transparent),transparent 47%),
+    linear-gradient(125deg,color-mix(in srgb,var(--hub-green) 7%,var(--hub-paper)),var(--hub-paper) 68%);
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="personal"] > header h1 {
+  font-size:clamp(2.2rem,4.3vw,4.1rem);
+  letter-spacing:-.053em;
+  line-height:1.07;
+  text-wrap:balance;
+}
+.home[data-vision-master="personal"] .premiumOverview {
+  border-color:var(--v3-edge);
+  background:linear-gradient(145deg,var(--v3-glint),var(--hub-paper) 56%);
+  box-shadow:var(--v3-rise);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.home[data-vision-master="personal"] .premiumStat {
+  position:relative;
+  min-height:120px;
+  border-radius:19px;
+  border-color:var(--v3-edge);
+  background:var(--hub-paper);
+  overflow:hidden;
+}
+.home[data-vision-master="personal"] .premiumStat::before {
+  content:"";
+  position:absolute;
+  inset-block-start:0;
+  inset-inline:0;
+  height:3px;
+  background:linear-gradient(90deg,var(--hub-green),color-mix(in srgb,var(--hub-green) 20%,transparent));
+}
+.home[data-vision-master="personal"] .premiumStat strong {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.035em;
+}
+.home[data-vision-master="personal"] .premiumQuickLink {
+  border-color:var(--v3-edge);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--hub-green) 4%,var(--hub-paper));
+  min-height:112px;
+}
+.home[data-vision-master="personal"] .premiumQuickIcon {
+  border-radius:15px;
+  background:color-mix(in srgb,var(--hub-green) 13%,var(--hub-paper));
+}
+.home[data-vision-master="personal"] .actionCard {
+  border-radius:21px;
+  border-color:var(--v3-edge);
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="personal"] .actionPrimary {
+  background:linear-gradient(125deg,color-mix(in srgb,var(--hub-green) 11%,var(--hub-paper)),var(--hub-paper));
+}
+/* Enterprise and admin-role home: same visual vocabulary but not shared data. */
+.home[data-vision-master="enterprise"] > header,
+.home[data-vision-master="platform"] > header,
+.home[data-vision-master="team"] > header {
+  border-radius:clamp(20px,2vw,30px);
+  border-color:color-mix(in srgb,var(--hub-green) 25%,var(--hub-paper));
+  background:linear-gradient(120deg,var(--v3-glint),var(--hub-paper) 73%);
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="enterprise"] > header h1,
+.home[data-vision-master="platform"] > header h1,
+.home[data-vision-master="team"] > header h1 {
+  font-size:clamp(2.15rem,4vw,3.75rem);
+  letter-spacing:-.049em;
+  text-wrap:balance;
+}
+.home[data-vision-master="enterprise"] .actionCard,
+.home[data-vision-master="platform"] .actionCard,
+.home[data-vision-master="team"] .actionCard {
+  border-color:var(--v3-edge);
+  border-radius:20px;
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="enterprise"] .actionPrimary,
+.home[data-vision-master="platform"] .actionPrimary {
+  background:linear-gradient(135deg,var(--v3-glint),var(--hub-paper) 78%);
+}
+/* The existing role-scoped metrics are not calculated or edited here. */
+.home[data-vision-master="enterprise"] > section:has(> article),
+.home[data-vision-master="platform"] > section:has(> article) {
+  gap:clamp(12px,1.2vw,20px);
+}
+.home[data-vision-master="enterprise"] > section > article,
+.home[data-vision-master="platform"] > section > article {
+  border-color:var(--v3-edge);
+  border-radius:19px;
+  background:var(--hub-paper);
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="enterprise"] > section > article strong,
+.home[data-vision-master="platform"] > section > article strong {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.034em;
+}
+/* Company detail remains inside its existing disclosure and per-company
+   personalizer; do not force visibility or remove configurable sections. */
+.home[data-vision-master="enterprise"] :global(.gx-enterprise-layout) {
+  min-width:0;
+  display:grid;
+  gap:clamp(14px,1.7vw,24px);
+}
+.home[data-vision-master="enterprise"] :global(.gx-enterprise-layout-toolbar) {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px;
+}
+.home[data-vision-master="enterprise"] :global(.inicio-kpis) {
+  gap:clamp(12px,1.2vw,20px);
+}
+.home[data-vision-master="enterprise"] :global(.inicio-kpi),
+.home[data-vision-master="enterprise"] :global(.inicio-card:not(.board):not(.alert)),
+.home[data-vision-master="enterprise"] :global(.inicio-next) {
+  border:1px solid var(--v3-edge);
+  border-radius:20px;
+  background:var(--hub-paper);
+  box-shadow:var(--v3-rise);
+}
+.home[data-vision-master="enterprise"] :global(.inicio-kpi-value) {
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.035em;
+}
+.home[data-vision-master="enterprise"] :global(.gx-enterprise-quick-links .inicio-list > li > a) {
+  display:flex;
+  min-height:48px;
+  width:100%;
+  padding-block:8px;
+}
+.home[data-vision-master="enterprise"] :global(.gx-enterprise-quick-links .inicio-list > li > a):focus-visible {
+  outline:3px solid var(--hub-green);
+  outline-offset:3px;
+}
+/* A soft graphic detail requires no image payload or runtime JS. */
+@media screen and (min-width:1050px) and (hover:hover) and (pointer:fine) {
+  .home[data-vision-master] .actionCard,
+  .home[data-vision-master="personal"] .premiumQuickLink,
+  .home[data-vision-master="personal"] .premiumStat {
+    transition:box-shadow 200ms var(--v3-transition),border-color 200ms var(--v3-transition);
+  }
+  .home[data-vision-master] .actionCard:hover,
+  .home[data-vision-master="personal"] .premiumQuickLink:hover,
+  .home[data-vision-master="personal"] .premiumStat:hover {
+    box-shadow:0 0 0 1px color-mix(in srgb,var(--hub-green) 33%,var(--hub-paper)),
+      0 20px 42px -27px color-mix(in srgb,var(--hub-ink) 34%,transparent);
+  }
+}
+@media screen and (max-width:900px) {
+  .home[data-vision-master] > header {
+    border-radius:20px;
+    padding:clamp(18px,4vw,26px);
+  }
+  .home[data-vision-master] > header h1 {
+    font-size:clamp(1.75rem,5.6vw,2.5rem);
+    line-height:1.16;
+    overflow-wrap:break-word;
+  }
+  .home[data-vision-master="personal"] .premiumOverview {padding:clamp(16px,3.5vw,22px)}
+  .home[data-vision-master="personal"] .premiumQuickLink {min-height:96px}
+  .home[data-vision-master="enterprise"] :global(.inicio-kpis) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home[data-vision-master="enterprise"] :global(.inicio-kpi) {min-width:0}
+}
+@media screen and (max-width:480px) {
+  .home[data-vision-master="enterprise"] :global(.inicio-kpis) {grid-template-columns:minmax(0,1fr)}
+  .home[data-vision-master="personal"] .premiumStat {min-height:105px}
+  .home[data-vision-master] > header {padding:18px 16px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .home[data-vision-master] :is(.actionCard,.premiumQuickLink,.premiumStat) {
+    transition:none;
+    transform:none;
+  }
+}
+@media (forced-colors:active) {
+  .home[data-vision-master] :is(.actionCard,.premiumOverview,.premiumQuickLink,.premiumStat),
+  .home[data-vision-master="enterprise"] :global(.inicio-kpi),
+  .home[data-vision-master="enterprise"] :global(.inicio-card),
+  .home[data-vision-master="enterprise"] :global(.inicio-next) {
+    border:1px solid CanvasText;
+    background:Canvas;
+    color:CanvasText;
+    box-shadow:none;
+  }
+}
+/* Garciloga Vision 3.0 · Mobile refinement: personal overview at 320–420px. */
+@media screen and (max-width:420px){
+ .home[data-vision-master="personal"] .premiumStats{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ }
+ .home[data-vision-master="personal"] .premiumStat:last-child:nth-child(odd){
+  grid-column:1/-1;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"icon value" "label label";
+  align-items:center;min-height:88px;
+ }
+ .home[data-vision-master="personal"] .premiumQuick{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ }
+ .home[data-vision-master="personal"] .premiumQuickLink{
+  min-height:94px;padding:12px 10px;
+ }
+ .home[data-vision-master="personal"] :is(.premiumStat,.premiumQuickLink) strong{
+  overflow-wrap:break-word;
+ }
+}
+@media (forced-colors:active){
+ .home[data-vision-master="personal"] :is(.premiumStat,.premiumQuickLink):focus-visible{outline:2px solid Highlight}
+}

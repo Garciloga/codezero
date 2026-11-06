@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState} from 'react';
 import Link from 'next/link';
+import LineIcon from '../components/line-icon';
 import s from '../asistencia/asistencia.module.css';
 
 export type FreeWidgetSession={
@@ -61,25 +62,25 @@ export default function FreeHomeClock({organizationId,organizationName,initialSe
    setMessage({ok:false,text:'Sin conexión. No se guardó una marca offline; revisa tu conexión antes de intentarlo.'});
   }finally{setBusy(false)}
  }
- return <section className={s.homeClock} aria-label="Mi asistencia del plan gratuito" aria-busy={busy}>
+ return <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={pause?"ON_BREAK":active?"WORKING":"OUT_OF_SHIFT"} aria-label="Mi asistencia del plan gratuito" aria-busy={busy}>
   <header className={s.homeClockHead}>
-   <div><p className={s.homeClockEyebrow}>MI JORNADA · PLAN FREE</p>
-    <h2>Clock In / Clock Out</h2><p className={s.muted}>Organización: <span translate="no">{organizationName}</span></p></div>
+   <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>MI JORNADA · PLAN FREE</p>
+    <h2>Control de jornada</h2><p className={s.muted}>Organización: <span translate="no">{organizationName}</span></p></div>
    <span className={s.state} role="status">{state}</span>
   </header>
   <div className={s.homeClockMain}>
-   <div><span className={s.muted}>Tiempo neto registrado</span>
-    <p className={s.homeClockTimer}>{elapsed(session,now)}</p></div>
+   <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO REGISTRADO HOY</span>
+    <p className={s.homeClockTimer} aria-live="off">{elapsed(session,now)}</p></div>
    <div className={s.homeClockActions}>
-    {!active?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_in')}>Clock In · Entrada</button>:
+    {!active?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_in')}>Registrar entrada</button>:
      pause?<button type="button" className={s.btn} disabled={busy} onClick={()=>clock('break_end')}>Finalizar descanso</button>:
      <><button type="button" className={s.btnGhost} disabled={busy} onClick={()=>clock('break_start')}>Iniciar pausa / descanso</button>
-     <button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_out')}>Clock Out · Salida</button></>}
+     <button type="button" className={s.btn} disabled={busy} onClick={()=>clock('clock_out')}>Registrar salida</button></>}
    </div>
   </div>
   {message&&<p role="status" className={message.ok?s.ok:s.bad}>{message.text}</p>}
   <footer className={s.homeClockFooter}>
-   <Link href={'/organizations/free/'+organizationId+'/work'}>Ver jornadas y solicitar Time Off</Link>
+   <Link href={'/organizations/free/'+organizationId+'/work'}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mis jornadas y Time Off</span></Link>
   </footer>
  </section>;
 }

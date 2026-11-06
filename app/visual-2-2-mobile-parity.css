@@ -143,3 +143,82 @@
     box-shadow:none;
   }
 }
+/* Garciloga Vision 3.0 · Android/PWA safeguards in existing mobile sheet.
+   Do not modify Classic/Pocket bottom navigation, safe area or route behavior. */
+@media screen and (max-width:900px){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{
+    align-items:flex-start;padding-block-end:14px;
+  }
+  html[data-design="vivo"] .vivo-content :is(.gx-dashboard-widget>summary,.gx-dashboard-settings>summary){
+    min-height:48px;padding-block:14px;
+  }
+  html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.usage-table,.inicio-table,.crm-table-wrap){
+    max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;
+  }
+  html[data-design="vivo"] .vivo-content :is(.card,.gx-panel,.gx-dashboard-widget,.published-course-card)
+    :is(h2,h3,h4){overflow-wrap:break-word;text-wrap:pretty}
+}
+@media screen and (max-width:600px){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav :is(h1,h2){
+    font-size:clamp(1.45rem,5.5vw,1.95rem);line-height:1.17;
+  }
+  html[data-design="vivo"] .vivo-content :is(
+    .card,.gx-panel,.admin-workspace,.finops-page,.settings-editors,.crm-owner-ui
+  ) form :is(
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+    select,textarea
+  ){font-size:16px;min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){
+  html[data-design="vivo"] .vivo-content :is(.gx-dashboard-widget>summary,.gx-dashboard-settings>summary){
+    transition:none;
+  }
+}
+@media (forced-colors:active){
+  html[data-design="vivo"] .vivo-content main.wrap>.nav{border-block-end-color:CanvasText}
+}
+/* Garciloga Vision 3.0 · platform-wide / Android and mobile web.
+   Keep Classic/Pocket navigation, touch safe areas and financial forms intact. */
+@media screen and (max-width:900px){
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card,.training-competency-panel){
+  max-width:100%;min-width:0;overflow-wrap:break-word;
+ }
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.admin-workspace,.finops-page)
+   :is(button[type="submit"],a.btn,button.btn){min-height:48px;max-width:100%;white-space:normal}
+ html[data-design="vivo"] .vivo-content :is(.vivo-table-scroll,.usage-table,.crm-table-wrap,.finance-ledger,.competency-matrix-scroll){
+  max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;
+ }
+}
+@media screen and (max-width:600px){
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card){
+  border-radius:17px;padding:clamp(15px,4vw,21px);
+ }
+}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){transition:none}}
+@media(forced-colors:active){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){border:1px solid CanvasText;box-shadow:none}}
+/* Garciloga Vision 3.0 · Mobile refinement 2026-11-05
+   Keep five slots, safe areas, authorized links and native keyboard behavior. */
+@media screen and (max-width:900px) and (min-height:501px){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{
+  min-height:54px;padding-block:4px 3px;gap:2px;
+ }
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger{
+  min-height:54px;padding-block:4px 3px;gap:2px;
+ }
+}
+@media screen and (max-width:420px){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{column-gap:3px}
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card)
+ :is(h2,h3,h4,p,li,small){min-width:0;overflow-wrap:break-word}
+}
+@media screen and (max-width:900px) and (prefers-reduced-motion:reduce){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a,
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger{transition:none}
+}
+@media (forced-colors:active){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a:focus-visible,
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger:focus-visible{outline:2px solid Highlight}
+}
