@@ -25,6 +25,8 @@ import {enterpriseQaSeatAmendmentEvidenceReadEnabled,listEnterpriseQaSeatAmendme
 import EnterpriseQaSeatOwnerReviewControls from '../enterprise-qa-seat-owner-review-controls';
 import EnterpriseQaSeatTestExecutionControls from '../enterprise-qa-seat-test-execution-controls';
 import {enterpriseQaSeatTestExecutionEnabled} from '../../../../../lib/enterprise-qa-seat-test-execution-server';
+import {enterpriseQaPostAmendmentRenewalReadEnabled,readEnterpriseQaPostAmendmentRenewal} from '../../../../../lib/enterprise-qa-post-amendment-renewal-server';
+import type {QaPostAmendmentRenewalReview} from '../../../../../lib/enterprise-qa-seat-renewal-continuity.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -53,6 +55,7 @@ export default async function OwnerQuoteDetail({params}:{
  const qaSeatReviewEnabled=enterpriseQaSeatOwnerDecisionsEnabled();
  const qaSeatTestExecutionEnabled=enterpriseQaSeatTestExecutionEnabled();
  const qaSeatAmendmentEvidenceEnabled=enterpriseQaSeatAmendmentEvidenceReadEnabled();
+ const qaPostAmendmentRenewalEnabled=enterpriseQaPostAmendmentRenewalReadEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -91,6 +94,21 @@ export default async function OwnerQuoteDetail({params}:{
  const amendmentByRequest=new Map(
   qaSeatAmendmentEvidence.map(x=>[x.requestId,x])
  );
+ let postAmendmentRenewal:QaPostAmendmentRenewalReview|null=null;
+ let postAmendmentRenewalFailed=false;
+ if(qaPostAmendmentRenewalEnabled&&detail&&
+    !qaSeatRequestsFailed&&!qaSeatAmendmentEvidenceFailed&&
+    qaSeatAmendmentEvidence.length){
+  // Never traverse arbitrary subscriptions or mix tenants.
+  const latest=[...qaSeatAmendmentEvidence].sort((a,b)=>
+   Date.parse(b.paidAt)-Date.parse(a.paidAt))[0];
+  try{
+   postAmendmentRenewal=await readEnterpriseQaPostAmendmentRenewal({
+    organizationId:detail.quote.organizationId,quoteId,
+    requestId:latest.requestId
+   });
+  }catch{postAmendmentRenewalFailed=true;}
+ }
  let qaBaseCertification:QaBaseCertificationStatus|null=null;
  let qaBaseCertificationFailed=false;
  if(qaBaseCertificationEnabled&&detail?.amountVerified&&
@@ -242,6 +260,50 @@ export default async function OwnerQuoteDetail({params}:{
         Se requiere revisión manual, sin cambios de acceso.</p>;
       }
      })()}
+   </section>}
+   {qaPostAmendmentRenewalEnabled&&<section className={styles.card}>
+    <h2>Renovación anual después de ampliar licencias · QA</h2>
+    <p className={styles.muted}>Conciliación de solo lectura con Stripe Test.
+     La anualidad inicial conserva su cantidad histórica; una renovación posterior
+     necesita una factura de ciclo independiente y un nuevo comprobante firmado.
+     Ningún resultado de esta sección puede cambiar licencias reales.</p>
+    {qaSeatRequestsFailed||qaSeatAmendmentEvidenceFailed||postAmendmentRenewalFailed?
+     <p role="alert">No se pudo conciliar la ampliación y su siguiente renovación.
+      Revisar manualmente antes de usar cualquier evidencia de pago.</p>:
+     !postAmendmentRenewal?
+     <p role="status">Todavía no existe una ampliación pagada y verificada
+      que permita estudiar una renovación posterior.</p>:
+     <>
+      <p role="status"><strong>{postAmendmentRenewal.state==='awaiting_next_renewal'?
+       'La siguiente factura anual aún no se ha observado':
+       postAmendmentRenewal.state==='provider_renewal_payment_pending'?
+       'El proveedor muestra una renovación pendiente de pago':
+       postAmendmentRenewal.state==='paid_renewal_requires_signed_ledger'?
+       'Stripe Test muestra un pago anual: falta registrar su evento firmado por separado':
+       'Existen diferencias que deben resolverse antes de reconocer la renovación'}</strong></p>
+      <p>Licencias de la anualidad inicial: {postAmendmentRenewal.originalAnnualSeats}.
+       {' '}Licencias de la ampliación TEST: {postAmendmentRenewal.verifiedAmendedSeats}.</p>
+      {postAmendmentRenewal.latestRenewalInvoiceId&&<p>Factura del nuevo ciclo:
+       {' '}<code>{postAmendmentRenewal.latestRenewalInvoiceId}</code></p>}
+      {postAmendmentRenewal.blockers.length>0&&<ul>
+       {postAmendmentRenewal.blockers.map(x=><li key={x}>{({
+        QA_RENEWAL_PROVIDER_IDENTITY_CHANGED:'La empresa, cotización o solicitud no coincide con Stripe',
+        QA_RENEWAL_PROVIDER_NOT_ACTIVE_OR_PENDING:'La suscripción no está activa o tiene cambios pendientes',
+        QA_RENEWAL_ANNUAL_PRICE_INVALID:'La tarifa anual o moneda no coincide con la contratación TEST',
+        QA_RENEWAL_SEATS_DIVERGED_FROM_PAID_AMENDMENT:'La cantidad actual no coincide con la ampliación pagada',
+        QA_RENEWAL_PERIOD_INVALID:'El período anual del proveedor no es válido',
+        QA_RENEWAL_INVOICE_IDENTITY_CONFLICT:'La factura no pertenece a la misma suscripción o se reutilizó',
+        QA_RENEWAL_INVOICE_UNEXPECTED_REASON:'La factura más reciente no corresponde a un ciclo anual reconocido',
+        QA_RENEWAL_INVOICE_TOTAL_INVALID:'El importe, impuestos o período de la renovación no se conciliaron',
+        QA_RENEWAL_SUBTOTAL_DIFFERS_FROM_NEW_SEATS:'El subtotal anual no coincide con las licencias ampliadas',
+        QA_RENEWAL_CREATED_BEFORE_AMENDMENT:'La renovación tiene una fecha anterior a la ampliación',
+        QA_RENEWAL_SIGNED_EVENT_AND_DISTINCT_LEDGER_REQUIRED:'Hace falta registrar un nuevo evento Stripe firmado, sin reutilizar el contrato original'
+       } as Record<string,string>)[x]??'Evidencia de renovación pendiente de revisión'}</li>)}
+      </ul>}
+      <p className={styles.muted}>No concede, revoca ni suspende derechos;
+       la verificación de pago en el proveedor no sustituye la validación
+       contractual ni fiscal.</p>
+     </>}
    </section>}
    {qaSeatReviewEnabled&&<section className={styles.card}>
     <h2>Cambios de licencias pendientes · QA</h2>
