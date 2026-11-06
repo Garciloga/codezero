@@ -4,7 +4,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
-import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus} from '../../../../lib/crm-leads';
+import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus,organicRequestLabel,organicContactHorizonLabel} from '../../../../lib/crm-leads';
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
@@ -28,6 +28,8 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
     <div><strong>{summary.total}</strong><p>Solicitudes web en esta muestra</p></div>
     <div><strong>{summary.last7}</strong><p>Recibidas en 7 días</p></div>
     <div><strong>{summary.last30}</strong><p>Recibidas en 30 días</p></div>
+    <div><strong>{summary.demoRequests}</strong><p>Solicitudes de demostración (no agendadas)</p></div>
+    <div><strong>{summary.informationRequests}</strong><p>Solicitudes de información</p></div>
    </div>
    {summary.isSample?<p className="muted">Muestra limitada a las 200 solicitudes más recientes de todos los canales. Los conteos pueden ser parciales.</p>:null}
    {summary.bySource.length>0?<p><strong>Origen declarado:</strong> {summary.bySource.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
@@ -69,7 +71,7 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
      <dt>Empresa</dt><dd>{r.company??'—'}</dd>
      <dt>Medio de contacto</dt><dd>{contactMethod(r)}{r.contact_email?<> · <a href={'mailto:'+r.contact_email}>{r.contact_email}</a></>:null}{r.contact_phone?' · '+r.contact_phone:''}</dd>
      <dt>Producto de interés</dt><dd>{productLabel(r.product)}</dd>
-     {r.channel==='web'?<><dt>Ruta sugerida</dt><dd>{organicRouteLabel(r.detail)}</dd><dt>Tamaño de equipo</dt><dd>{organicTeamLabel(r.detail)}</dd><dt>Consentimiento comercial</dt><dd>{organicEmailStatus(r)}</dd></>:null}
+     {r.channel==='web'?<><dt>Tipo de solicitud</dt><dd>{organicRequestLabel(r.detail)}</dd><dt>Preferencia de contacto</dt><dd>{organicContactHorizonLabel(r.detail)}</dd><dt>Ruta sugerida</dt><dd>{organicRouteLabel(r.detail)}</dd><dt>Tamaño de equipo</dt><dd>{organicTeamLabel(r.detail)}</dd><dt>Consentimiento comercial</dt><dd>{organicEmailStatus(r)}</dd></>:null}
      <dt>Fecha</dt><dd><time dateTime={r.created_at}>{date(r.created_at)}</time></dd>
      <dt>Origen</dt><dd>{channelLabel(r.channel)}{r.origin?` (${r.origin})`:''}</dd>
     </dl>
