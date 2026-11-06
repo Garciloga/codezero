@@ -13,6 +13,7 @@ import {enterpriseQuoteOwnerActionsEnabled} from '../../../../../lib/enterprise-
 import {enterpriseOwnerTestEvidenceEnabled,readEnterpriseOwnerTestEvidence,type OwnerTestEvidence,enterpriseOwnerPaidTermsReadEnabled,readEnterpriseOwnerTestPaidTerms,type OwnerTestPaidTerm} from '../../../../../lib/enterprise-test-owner-evidence-server';
 import {inspectEnterpriseActivationPreflight} from '../../../../../lib/enterprise-modular-activation-readiness.ts';
 import {reviewEnterpriseQaRenewal} from '../../../../../lib/enterprise-modular-renewal-review.ts';
+import {reviewEnterpriseQaSeatSettlement} from '../../../../../lib/enterprise-qa-seat-settlement-review.ts';
 import {readEnterpriseOwnerContractReconciliation} from '../../../../../lib/enterprise-modular-owner-contract-review-server';
 import {type ModularContractReconciliation} from '../../../../../lib/enterprise-modular-contract-reconciliation.ts';
 import {enterpriseQaPaidActivationEnabled} from '../../../../../lib/enterprise-qa-paid-contract-activation-server';
@@ -236,6 +237,51 @@ export default async function OwnerQuoteDetail({params}:{
       <strong>{item.direction==='increase'?'Aumento':'Reducción'} · {item.oldSeats} → {item.requestedSeats} licencias</strong>
       <span>Solicitud <code>{item.requestId.slice(0,8)}</code> · {date(item.submittedAt)}</span>
       <span>Período de prueba pagado hasta: {date(item.paidThrough)}</span>
+      {(()=>{
+       try{
+        const paidUntil=Date.parse(item.paidThrough);
+        const matchedAnnualTerm=paidTermsEnabled&&!paidTermsFailed&&paidTerms!==null&&
+         !paidTerms.truncated&&paidTerms.items.some(term=>
+          term.subscriptionId===item.subscriptionId&&term.seats===item.oldSeats&&
+          Date.parse(term.paidThrough)>=paidUntil);
+        const result=reviewEnterpriseQaSeatSettlement({
+         request:{
+          organizationId:item.organizationId,quoteId:item.quoteId,
+          quoteRevision:item.quoteRevision,requestId:item.requestId,
+          subscriptionId:item.subscriptionId,currentSeats:item.oldSeats,
+          requestedSeats:item.requestedSeats,paidThroughEpochMs:paidUntil,
+          direction:item.direction,reviewStatus:item.status
+         },
+         nowEpochMs:Date.now(),
+         currentAnnualPaidTermVerified:matchedAnnualTerm,
+         tenantSubscriptionVerified:false,
+         legacyContractsReconciled:false,
+         amendmentInvoice:null
+        });
+        const labels:Record<string,string>={
+         OWNER_QA_APPROVAL_MISSING:'Pendiente de aprobación del propietario para revisión QA',
+         PAID_ANNUAL_TERM_EXPIRED:'La anualidad TEST indicada venció',
+         CURRENT_ANNUAL_INVOICE_NOT_VERIFIED:'La evidencia anual TEST actual no está completa',
+         TENANT_PROVIDER_SUBSCRIPTION_NOT_VERIFIED:'Falta reconfirmar la suscripción con Stripe TEST',
+         LEGACY_CONTRACT_RECONCILIATION_REQUIRED:'Conciliar el contrato y las licencias anteriores',
+         SEPARATE_AMENDMENT_INVOICE_REQUIRED:'El aumento necesita una factura adicional distinta, pagada y firmada'
+        };
+        return <div className={styles.muted}>
+         <span><strong>Conciliación de cambio:</strong> {item.direction==='increase'?
+          'Factura adicional por aumento pendiente de verificar':
+          'Reducción prevista al cierre anual, sin aplicación automática'}</span>
+         <ul>{result.blockers.map(blocker=><li key={blocker}>
+          {labels[blocker]??'Evidencia adicional de conciliación requerida'}
+         </li>)}</ul>
+         <span>Ninguna factura anual TEST sustituye el comprobante específico del aumento;
+          este diagnóstico no puede aplicar licencias.</span>
+        </div>;
+       }catch{
+        return <p role="alert" className={styles.muted}>
+         No fue posible verificar la coherencia de esta solicitud. La operación permanece bloqueada.
+        </p>;
+       }
+      })()}
       {item.status==='submitted'?
        <EnterpriseQaSeatOwnerReviewControls requestId={item.requestId}
         organizationId={item.organizationId} quoteId={item.quoteId}
