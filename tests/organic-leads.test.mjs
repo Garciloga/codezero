@@ -73,12 +73,14 @@ test('deterministic lead routing uses only product and size, not identity',()=>{
 });
 
 test('transactional acknowledgement avoids invented bookings or marketing consent',()=>{
- const lead={company:'ACME',name:'Ana\\r\\nBcc: malicious',email:'ana@acme.example',product:'prisma',seats:'5-10',source:null,marketing:false};
+ const lead={company:'ACME',name:'Ana\r\nBcc: malicious',email:'ana@acme.example',product:'prisma',seats:'5-10',source:null,marketing:false};
  const msg=organicAcknowledgement(lead,'https://garciloga.com');
  assert.equal(msg.subject,'Garciloga · recibimos tu solicitud');
  assert.match(msg.text,/PRISMA/);
  assert.match(msg.text,/https:\/\/garciloga.com\/planes/);
  assert.doesNotMatch(msg.text,/Bcc:|reserva confirmada|fecha agendada|suscripción a comunicaciones publicitarias aceptada/i);
+ const literal=organicAcknowledgement({...lead,name:'Ana\\\\r\\\\nBcc: malicious'},'https://garciloga.com');
+ assert.doesNotMatch(literal.text,/Bcc:|\\\\r\\\\n/i);
  assert.throws(()=>organicAcknowledgement(lead,'http://other.example'));
  const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
  const server=readFileSync('lib/organic-leads-server.ts','utf8');
