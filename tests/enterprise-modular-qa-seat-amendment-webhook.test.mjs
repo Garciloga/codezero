@@ -134,7 +134,7 @@ test('the new webhook uses a different verified signing secret and avoids Stripe
  assert.match(service,/stripe\.checkout\.sessions\.retrieve/);
  assert.match(service,/stripe\.subscriptions\.retrieve/);
  assert.match(service,/signedBinding\(meta,bind\)/);
- assert.match(service,/signedBinding\(enterpriseInvoiceSubscriptionSnapshot\(invoice\),bind\)/);
+ assert.match(service,/signedBinding\(providerSnapshot,bind\)/);
  assert.match(service,/verifyEnterpriseQaSeatAmendmentInvoice\(/);
  assert.match(service,/QA_SEAT_AMENDMENT_DUPLICATE_CONFLICT/);
  const reader=read('lib/enterprise-qa-seat-amendment-evidence-read-server.ts');
@@ -146,7 +146,9 @@ test('the new webhook uses a different verified signing secret and avoids Stripe
  assert.match(owner,/listEnterpriseQaSeatAmendmentEvidence\(/);
  assert.match(owner,/amendmentByRequest/);
  assert.match(annual,/isQaSeatAmendmentInvoice/);
- assert.match(service,/isQaSeatAmendmentInvoice\(notified\)/);
+ assert.match(service,/notified\.billing_reason!=='subscription_update'/);
+ assert.match(service,/enterprise_modular_qa_seat_test_execution_reservations/);
+ assert.match(service,/stripeRef\(sub\.latest_invoice\)!==invoice\.id/);
  assert.match(runner,/enterprise-modular-qa-seat-amendment-webhook\.test\.mjs/);
  assert.doesNotMatch(service,/stripe\.subscriptions\.update\(|stripe\.invoices\.pay\(|refunds\.create\(|organization_module_entitlements/);
 });
