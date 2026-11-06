@@ -111,7 +111,7 @@ test('dedicated endpoint verifies raw Stripe signature, independent TEST secret 
  assert.match(service,/enterpriseQaSeatOwnerDecisionsEnabled\(env\)/);
  assert.match(service,/GARCILOGA_ENTERPRISE_QA_POST_AMENDMENT_RENEWAL_SCHEMA_VERIFIED==='1'/);
  assert.match(service,/GARCILOGA_ENTERPRISE_QA_POST_AMENDMENT_RENEWAL_WEBHOOKS==='1'/);
- assert.match(service,/stripe\.invoices\.retrieve\(notified\.id\)/);
+ assert.match(service,/stripe\.invoices\.retrieve\(notified\.id,\{expand:\['payments'\]\}\)/);
  assert.match(service,/stripe\.subscriptions\.retrieve\(subscriptionId\)/);
  assert.match(service,/stripe\.checkout\.sessions\.retrieve/);
  assert.match(service,/readEnterpriseTestIntent\(/);
