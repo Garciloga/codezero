@@ -41,7 +41,7 @@ export async function readEnterpriseQaPostAmendmentRenewal(args:{
  const admin=createAdminSupabase();
  const [{data:request,error:requestError},{data:term,error:termError}]=await Promise.all([
   admin.from('enterprise_modular_qa_seat_change_requests')
-   .select('request_id,organization_id,quote_id,quote_revision,stripe_subscription_id,stripe_price_id,old_seats,requested_seats,direction,stripe_livemode')
+   .select('request_id,organization_id,quote_id,quote_revision,stripe_subscription_id,stripe_price_id,old_seats,requested_seats,direction,current_paid_through,stripe_livemode')
    .eq('request_id',args.requestId)
    .eq('organization_id',args.organizationId)
    .eq('quote_id',args.quoteId).maybeSingle(),
@@ -66,11 +66,9 @@ export async function readEnterpriseQaPostAmendmentRenewal(args:{
     term.stripe_price_id!==request.stripe_price_id||
     term.seat_count!==amendment.oldSeats||
     !Number.isFinite(ms(term.paid_through))||
-    ms(term.paid_through)!==ms(amendment.paidAt)&&
-     ms(term.paid_through)!==ms(amendment.eventCreatedAt)&&
-     ms(term.paid_through)!==ms(amendment.paidAt)) {
-  // The period is independently compared below to the immutable amendment.
-  // Never trust a missing/mismatched annual term or request.
+    !Number.isFinite(ms(request.current_paid_through))||
+    ms(term.paid_through)<ms(request.current_paid_through)||
+    ms(term.paid_through)<=ms(amendment.paidAt)) {
   throw Error('QA_POST_AMENDMENT_RENEWAL_EVIDENCE_MISMATCH');
  }
  const key=process.env.STRIPE_TEST_SECRET_KEY;
