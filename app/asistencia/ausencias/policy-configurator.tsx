@@ -94,6 +94,7 @@ export function LeavePolicyConfigurator({organizationId}:{organizationId:string}
     body:JSON.stringify({organizationId,name:name.trim(),category,jurisdictionCode:"MX",isPaid:paid,policyConfig})});
    setFeedback("Política creada para esta empresa. Asigna la política a los empleados en la sección siguiente.");
    await load();
+   window.dispatchEvent(new Event("leave:policies-updated"));
   }catch(e){setFeedback((e as Error).message);}finally{setSaving(false);}
  };
  return <section className={s.panel} aria-labelledby="policy-config-heading">
@@ -137,7 +138,7 @@ export function LeavePolicyConfigurator({organizationId}:{organizationId:string}
     <div className={s.formHelp}>Los derechos se registran mediante el libro mayor; cambiar este dato no concede días automáticamente.</div>
    </div>}
    <div className={s.checkGrid}>
-    <label><input type="checkbox" checked={paid} onChange={e=>setPaid(e.target.checked)}/> Ausencia remunerada (clasificación, sin nómina)</label>
+    <label><input type="checkbox" checked={paid} disabled={category==="UNPAID_LEAVE"} onChange={e=>setPaid(e.target.checked)}/> Ausencia remunerada (clasificación, sin nómina)</label>
     <label><input type="checkbox" checked={halfDay} onChange={e=>setHalfDay(e.target.checked)}/> Permitir medios días</label>
     <label><input type="checkbox" checked={holidays} onChange={e=>setHolidays(e.target.checked)}/> Excluir días festivos</label>
     <label><input type="checkbox" checked={restDays} onChange={e=>setRestDays(e.target.checked)}/> Excluir días de descanso</label>
