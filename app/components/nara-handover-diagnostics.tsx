@@ -17,6 +17,25 @@ type Readiness={
     maxRemainingWeeklySlotsUpperBound:number|null;
     crossProviderCoverageComplete:false;publishingAuthorized:false;
   }>;
+  bufferQueueCrosscheck:null|{
+    accountIdentity:string;
+    channelId:string;
+    checkedJobs:number;
+    checkedBufferPosts:number;
+    warnings:Array<{
+      jobId:string;bufferPostId:string;bufferStatus:string;
+      reason:"same_content"|"nearby_schedule"|"both";
+    }>;
+    warningsTruncated:boolean;
+    invalidJobs:number;
+    undatedBufferPosts:number;
+    internalLimitReached:boolean;
+    inventoryCompleteAndFresh:boolean;
+    zeroCollisionVerified:false;
+    crossProviderCoverageComplete:false;
+    authorizesPublishing:false;
+    source:"buffer_server_readonly";
+  };
   metricoolDirectRead:"unavailable_from_backend";
   chatgptAutomationDisabled:"not_verified_from_backend";
   canAutomaticallyRenewHandover:false;
@@ -93,6 +112,41 @@ export default function NaraHandoverDiagnostics(){
             {" "}{w.errorPosts} errores en esta semana que requieren conciliación.
           </p>}
         </div>)}
+      </div>}
+      {data.bufferQueueCrosscheck&&<div className="card"
+        aria-label="Comparación entre Buffer y Nara" style={{marginTop:12,marginBottom:12}}>
+        <h3>Coincidencias entre Nara y Buffer</h3>
+        <p className="muted">
+          {data.bufferQueueCrosscheck.checkedJobs} trabajos internos y
+          {" "}{data.bufferQueueCrosscheck.checkedBufferPosts} publicaciones de Buffer
+          examinados para la cuenta {data.bufferQueueCrosscheck.accountIdentity}.
+        </p>
+        {data.bufferQueueCrosscheck.warnings.length>0
+          ?<div role="alert">
+            <strong>{data.bufferQueueCrosscheck.warnings.length} posibles coincidencias</strong>
+            <ul style={{paddingLeft:20}}>
+              {data.bufferQueueCrosscheck.warnings.map((item,index)=><li
+                key={item.jobId+":"+item.bufferPostId+":"+index}>
+                Nara {item.jobId.slice(0,8)} · Buffer {item.bufferPostId.slice(0,16)}
+                {" "}({item.bufferStatus}) ·
+                {" "}{item.reason==="both"?"mismo texto y horario cercano":
+                  item.reason==="same_content"?"texto repetido":"horario dentro de 30 minutos"}
+              </li>)}
+            </ul>
+          </div>
+          :<p className="muted">No se encontraron coincidencias en el alcance consultado.
+            Esto no significa que la agenda completa esté libre ni autoriza publicar.</p>}
+        {(data.bufferQueueCrosscheck.internalLimitReached||
+          data.bufferQueueCrosscheck.warningsTruncated||
+          data.bufferQueueCrosscheck.invalidJobs>0||
+          data.bufferQueueCrosscheck.undatedBufferPosts>0||
+          !data.bufferQueueCrosscheck.inventoryCompleteAndFresh)&&<p role="status" className="muted">
+          Revisión incompleta: pueden faltar trabajos internos, fechas o publicaciones
+          de Buffer. Se requiere conciliación adicional antes del traspaso.
+        </p>}
+        <p className="muted">Metricool y la tarea autónoma de ChatGPT no están
+          comprobados por esta consulta. Ningún resultado de esta pantalla
+          concede permiso de publicación.</p>
       </div>}
       <p className="muted"><strong>La renovación autónoma del traspaso no está disponible todavía.</strong>
         {" "}No existe verificación directa de Metricool ni del estado de la tarea de ChatGPT desde el backend.
