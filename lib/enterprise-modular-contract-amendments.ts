@@ -181,6 +181,15 @@ export function reviewEnterpriseSeatChangeReadiness(args:{
  providerPreviewCents:number|null;
 }):EnterpriseSeatChangeReadiness{
  const {plan}=args;
+ // Reject unknown / spoofed flags, including misleading plural names.
+ const expectedKeys=new Set([
+  'kind','fromSeats','toSeats','effectiveAt','requireStripeProrationPreview',
+  'requireCustomerConsent','requireOwnerApproval','permitRefundAutomatically',
+  'prorationCents','autoApplies'
+ ]);
+ if(Object.keys(plan).length!==expectedKeys.size||
+    Object.keys(plan).some(k=>!expectedKeys.has(k)))
+  throw Error('SEAT_CHANGE_PLAN_INVALID');
  // Independent fail-closed consent gate for user-supplied/mutated previews.
  // This remains in place even if a later pricing-policy refactor changes
  // how plan shapes are generated.
