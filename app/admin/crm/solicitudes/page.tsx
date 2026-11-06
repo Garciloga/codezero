@@ -4,7 +4,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
-import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel} from '../../../../lib/crm-leads';
+import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus} from '../../../../lib/crm-leads';
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
@@ -69,7 +69,7 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
      <dt>Empresa</dt><dd>{r.company??'—'}</dd>
      <dt>Medio de contacto</dt><dd>{contactMethod(r)}{r.contact_email?<> · <a href={'mailto:'+r.contact_email}>{r.contact_email}</a></>:null}{r.contact_phone?' · '+r.contact_phone:''}</dd>
      <dt>Producto de interés</dt><dd>{productLabel(r.product)}</dd>
-     {r.channel==='web'?<><dt>Ruta sugerida</dt><dd>{organicRouteLabel(r.detail)}</dd><dt>Tamaño de equipo</dt><dd>{organicTeamLabel(r.detail)}</dd></>:null}
+     {r.channel==='web'?<><dt>Ruta sugerida</dt><dd>{organicRouteLabel(r.detail)}</dd><dt>Tamaño de equipo</dt><dd>{organicTeamLabel(r.detail)}</dd><dt>Consentimiento comercial</dt><dd>{organicEmailStatus(r)}</dd></>:null}
      <dt>Fecha</dt><dd><time dateTime={r.created_at}>{date(r.created_at)}</time></dd>
      <dt>Origen</dt><dd>{channelLabel(r.channel)}{r.origin?` (${r.origin})`:''}</dd>
     </dl>
