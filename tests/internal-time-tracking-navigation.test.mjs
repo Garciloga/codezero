@@ -43,7 +43,8 @@ test('time tracking links point to existing authenticated pages',()=>{
 
 test('time off is discoverable in every entitled workspace without exposing it to unlicensed tenants',()=>{
  const matches=nav.match(/\/asistencia\/ausencias\?empresa=/g)??[];
- assert.equal(matches.length,3,'personal, team and company navigation');
+ assert.equal(matches.length,4,'personal, team, company and scoped platform-owner navigation');
+ assert.match(nav,/group\('ASISTENCIA DE MI EMPRESA',org&&company&&c\.timeTracking/);
  assert.match(nav,/group\('ASISTENCIA Y TIEMPO',org&&c\.timeTracking/);
  assert.match(nav,/org&&c\.timeTracking\?\[item\('Mi asistencia · Clock In'/);
  assert.match(nav,/Time Off · Vacaciones y ausencias/);
