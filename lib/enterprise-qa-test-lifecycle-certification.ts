@@ -6,6 +6,7 @@
  */
 export type QaJourneyPaidTerm={
  invoiceId:string;subscriptionId:string;quoteRevision:number;
+ organizationId:string;quoteId:string;
  kind:'paid_test'|'renewal_paid_test';seats:number;
  pretaxCents:number;taxCents:number;totalCents:number;paidThrough:string;
 };
@@ -56,6 +57,7 @@ export function assessEnterpriseQaLifecycle(args:{
  const approvedTerms=args.paidTerms.filter(t=>
   (t.kind==='paid_test'||t.kind==='renewal_paid_test')&&
   t.quoteRevision===args.quoteRevision&&
+  t.organizationId===args.organizationId&&t.quoteId===args.quoteId&&
   provider(t.invoiceId,'in_')&&
   provider(t.subscriptionId,'sub_')&&
   Number.isSafeInteger(t.seats)&&t.seats>=5&&t.seats<=100000&&
@@ -72,7 +74,7 @@ export function assessEnterpriseQaLifecycle(args:{
   r.requestedSeats<=100000&&validDate(r.paidThrough)&&
   Date.parse(r.paidThrough)>0&&
   approvedTerms.some(t=>t.subscriptionId===r.subscriptionId&&
-   t.seats===r.oldSeats&&Date.parse(t.paidThrough)>=Date.parse(r.paidThrough)));
+   t.seats===r.oldSeats&&Date.parse(t.paidThrough)===Date.parse(r.paidThrough)));
  const reviewed=candidates.filter(r=>r.status==='approved_for_qa_review');
  const matched=reviewed.flatMap(r=>args.amendments.filter(a=>
   a.requestId===r.requestId&&a.organizationId===args.organizationId&&
@@ -85,7 +87,8 @@ export function assessEnterpriseQaLifecycle(args:{
   Number.isSafeInteger(a.amountDueCents)&&a.amountDueCents>0&&
   a.amountPaidCents===a.amountDueCents&&
   approvedTerms.some(t=>t.invoiceId===a.annualInvoiceId&&
-   t.subscriptionId===a.subscriptionId&&t.seats===a.oldSeats)
+   t.subscriptionId===a.subscriptionId&&t.seats===a.oldSeats&&
+   Date.parse(t.paidThrough)===Date.parse(r.paidThrough))
  ).map(a=>({r,a})));
  const renewal=matched.some(({r,a})=>
   args.signedRenewal?.state==='paid_renewal_recorded_test'&&
@@ -100,7 +103,7 @@ export function assessEnterpriseQaLifecycle(args:{
  ][]=[
   ['owner_quote',quoteOk,'Cotización de la misma empresa y revisión aprobada por Dirección'],
   ['signed_annual',quoteOk&&approvedTerms.length>0,
-   'Anualidad inicial TEST pagada, vigente y firmada en libro independiente'],
+   'Anualidad TEST firmada, inicial o renovada, enlazada a esta revisión'],
   ['customer_request',quoteOk&&candidates.length>0,
    'Solicitud de aumento respaldada por la misma anualidad y empresa'],
   ['owner_review',quoteOk&&reviewed.length>0,
