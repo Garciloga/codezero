@@ -7,6 +7,7 @@ import {loadLeadInbox} from '../../../../lib/crm-leads-server';
 import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus,organicRequestLabel,organicContactHorizonLabel} from '../../../../lib/crm-leads';
 import {demoCoordination,demoAllowedActions,demoCoordinationSummary,demoProposalDraft,DEMO_LABELS} from '../../../../lib/organic-demo-coordination';
 import {demoCalendarReady} from '../../../../lib/organic-demo-availability';
+import {demoResponseLink} from '../../../../lib/organic-demo-response';
 import DemoAvailabilityProposalForm from './demo-availability-proposal-form';
 import '../crm-premium.css';
 
@@ -98,6 +99,12 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
       <p><strong>Estado interno:</strong> {DEMO_LABELS[coordination.state]}</p>
       {coordination.proposed_at?<p>Horario sugerido (Ciudad de México): <time dateTime={coordination.proposed_at}>{date(coordination.proposed_at)}</time></p>:null}
       {coordination.calendar_reference?<p><strong>Referencia declarada:</strong> {coordination.calendar_reference}</p>:null}
+      {coordination.state==='accepted_link'?<p role="status"><strong>Interesado aceptó el horario propuesto mediante enlace.</strong> Es una respuesta, no una reserva. Confirma la agenda externa antes de registrar la cita.</p>:null}
+      {coordination.state==='shared_manual'&&demoResponseLink(r,process.env)?<details>
+       <summary>Enlace privado para que el interesado responda (sin reserva)</summary>
+       <p className="muted">Comparte esta dirección únicamente con el interesado, por un canal cuya titularidad hayas verificado. Quien tenga el enlace puede responder; no demuestra identidad por sí solo. Caduca en 48 horas y no crea eventos.</p>
+       <input readOnly aria-label="Enlace firmado de aceptación o rechazo" value={demoResponseLink(r,process.env)??''}/>
+      </details>:null}
       {coordination.outcome?<p><strong>Resultado declarado:</strong> {coordination.outcome==='held'?'Celebrada':'No asistió'}</p>:null}
       <p className="muted">No hay integración ni comprobación de disponibilidad externa. Todas estas acciones son registros manuales; no envían mensajes al interesado ni realizan reservas.</p>
       {allowed.includes('review')&&<form method="post" action="/api/admin/crm/leads/demo">
