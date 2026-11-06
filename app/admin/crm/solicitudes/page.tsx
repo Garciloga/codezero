@@ -48,7 +48,7 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
    <span className="pill">Nara · Seguimiento comercial</span>
    <h2 id="nara-commercial-followup">Comunicaciones consentidas · últimos 30 días</h2>
    <p className="muted">Estado de la cola real de correos de seguimiento comercial. No incluye respuestas recibidas, citas ni ventas. Enviar no significa entregar.</p>
-   <p><strong>Automatización:</strong> {process.env.GARCILOGA_LEAD_FOLLOWUP_ENABLED==='1'?'Habilitada en este entorno':'Desactivada en este entorno'}</p>
+   <p><strong>Automatización:</strong> {process.env.GARCILOGA_LEAD_FOLLOWUP_ENABLED!=='1'?'Desactivada en este entorno':process.env.GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED==='1'?'Seguimiento autorizado para cola en este entorno':'Simulación de elegibilidad: no se encolan correos'}</p>
    <div className="grid grid3">
     <div><strong>{followups.queued}</strong><p>En cola / procesándose</p></div>
     <div><strong>{followups.sent}</strong><p>Enviados sin entrega confirmada</p></div>
