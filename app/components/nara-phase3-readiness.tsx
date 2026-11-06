@@ -29,6 +29,8 @@ type Report={
  phase:"read_only_preflight";
  cronRegisteredInSource:true;
  cronScheduleUtc:"15 13 * * 1";
+ cronNextExpectedAtUtc:string;
+ cronRegisteredOnVercelVerified:false;
  cronSecretConfigured:boolean;
  cronExecutionObserved:false;
  cronRunCertified:false;
@@ -111,6 +113,15 @@ export default function NaraPhase3Readiness(){
         <li>Cron semanal declarado: lunes 13:15 UTC (07:15 CDMX).
           {" "}Credencial configurada: <strong>{data.cronSecretConfigured?"sí":"no"}</strong>.
           {" "}Primera ejecución comprobada: <strong>no</strong>.
+        </li>
+        <li>Próxima ejecución prevista por el horario declarado:
+          {" "}<strong>{new Date(data.cronNextExpectedAtUtc).toLocaleString(
+            "es-MX",{timeZone:"America/Mexico_City",dateStyle:"full",timeStyle:"short"}
+          )} (CDMX)</strong>.
+          {" "}Registro activo del cron en Vercel:
+          {" "}<strong>{data.cronRegisteredOnVercelVerified
+            ?"verificado":"aún sin verificar"}</strong>.
+          Este cálculo no demuestra que Vercel vaya a invocarlo ni que haya ocurrido.
         </li>
         <li>Última ejecución correcta del endpoint autenticado:
           {" "}<strong>{data.latestAuthenticatedCronSuccess
