@@ -15,7 +15,7 @@ test('a demo request is internal coordination only; no booking exists by default
  assert.equal(demoCoordination(initial).proposed_at,null);
  assert.deepEqual(demoAllowedActions(initial),['review','cancel']);
  assert.equal(demoCoordination(null).state,'requested');
- assert.deepEqual(DEMO_STATES,['requested','reviewing','proposal_ready','shared_manual','confirmed_manual','completed_manual','cancelled']);
+ assert.deepEqual(DEMO_STATES,['requested','reviewing','proposal_ready','shared_manual','accepted_link','confirmed_manual','completed_manual','cancelled']);
  assert.match(DEMO_LABELS.proposal_ready,/sin enviar/i);
 });
 test('CDMX time converts with explicit timezone and rejects invalid, stale or distant requests',()=>{
@@ -111,6 +111,8 @@ test('staff route enforces access, same-origin, rate limiting and optimistic no-
  assert.match(proposalForm,/name="timeLocal"/);
  assert.match(ui,/name="reference"/);
  assert.match(ui,/Textos sugeridos para compartir manualmente/);
+ assert.match(ui,/demoResponseLink/);
+ assert.match(ui,/Interesado aceptó el horario propuesto/);
  assert.match(ui,/demoProposalDraft/);
  assert.match(ui,/name="affirmed"/);
  assert.match(ui,/value="held"/);
