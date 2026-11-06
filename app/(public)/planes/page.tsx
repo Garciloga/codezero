@@ -31,7 +31,7 @@ export default async function Plans() {
         <article className="card"><p className="public-eyebrow">Para equipos</p><h3>Contratación por seats</h3><p>Starter o Pro por persona con un mínimo de {COMMERCIAL_REFERENCES.minimumSeats} usuarios. Al confirmarse el pago se crea tu organización.</p>
           <Link prefetch={false} className="btn accent" href="/teams/seats">Contratar por seats</Link></article>
         <article className="card"><p className="public-eyebrow">Para empresas</p><h3>Enterprise</h3><p>Cotización por usuarios activos, volumen y alcance: academia corporativa, analítica, BI y funciones de equipos.</p>
-          <Link prefetch={false} className="btn accent" href="/contact">Solicitar propuesta Enterprise</Link></article>
+          <Link prefetch={false} className="btn accent" href="/contact#demo">Solicitar propuesta Enterprise</Link></article>
       </div>
     </section>
     <section className="public-section card" aria-labelledby="plans-talent">
