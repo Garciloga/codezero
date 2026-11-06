@@ -11,6 +11,8 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
  const fromPocket=origen==='pocket';
  const ctx=await asistenciaContext(empresa);
  if (!ctx) notFound();
+ // Pocket deep links must never silently fall back to a different licensed tenant.
+ if (fromPocket && (!empresa || ctx.organizationId!==empresa)) notFound();
  return <main className={s.page} data-pocket-origin={fromPocket?'true':undefined}>
   <header className={s.hero}>
     <div className={s.eyebrow}>GARCILOGA · WORKFORCE</div>
