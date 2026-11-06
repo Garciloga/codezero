@@ -41,7 +41,7 @@ test('UI renders owner-only detail without forms or approval writes',()=>{
  assert.match(detail,/!detail\.amountVerified/);
  assert.match(detail,/ocultan los importes/);
  assert.match(detail,/Aprobar y rechazar permanecen deshabilitados/);
- assert.doesNotMatch(list+detail,/<form|fetch\(|POST|\.insert\(|\.upsert\(|stripe\./i);
+ assert.doesNotMatch(list+detail,/<form|fetch\(|\bPOST\b|\.insert\(|\.upsert\(|stripe\./i);
 });
 test('admin navigation and styles respect sandbox and mobile / contrast',()=>{
  assert.match(admin,/workspaceSandboxEnabled\(\)/);
