@@ -78,6 +78,13 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 3. Dos ejecuciones simultáneas generan a lo sumo un evento de outbox por correo; preferencia de baja cancela pendientes, no afecta notificaciones transaccionales ajenas.
 4. Entrega `delivered` de un correo autorizado de QA y trazabilidad de cuotas de Resend; no exigir E2E de toda Garciloga para revisar este frente.
 
+## Doble autorización y simulación sin envío (sexta iteración)
+
+- `GARCILOGA_LEAD_FOLLOWUP_ENABLED=1` permite ejecutar únicamente la selección de prospectos.
+- `GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED=1` es una **segunda habilitación independiente** imprescindible para escribir al outbox. Sin ella el resultado del cron es `state: preview` y `wouldQueue` contabiliza prospectos que serían elegibles, sin insertar correos ni contactar personas.
+- Ambos flags deben activarse solo tras QA, revisión legal del consentimiento, credenciales de remitente verificadas y límites de envío. Los dos vienen en `0` en `.env.example`.
+- La bandeja privada indica si la automatización está desactivada, simulando elegibilidad o autorizada para encolar. El modo de simulación no afirma haber enviado ni entregado comunicaciones.
+
 ## Informe comercial verificable: etapas de prospectos web (quinta iteración)
 
 - `/admin/crm/solicitudes` relaciona las solicitudes del sitio con `crm_accounts.stage` mediante el ID de expediente, deduplicando prospectos que enviaron más de un formulario.
