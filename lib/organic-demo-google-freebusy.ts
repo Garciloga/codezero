@@ -1,4 +1,4 @@
-import {demoCalendarReady,demoSlot,evaluateFreeBusy,availabilityResponse,type AvailabilityResult,DEMO_TIMEZONE} from './organic-demo-availability';
+import {demoCalendarReady,demoSlot,evaluateFreeBusy,availabilityResponse,type AvailabilityResult,DEMO_TIMEZONE} from './organic-demo-availability.ts';
 
 type Fetcher=typeof fetch;
 const TOKEN_ENDPOINT='https://oauth2.googleapis.com/token';
