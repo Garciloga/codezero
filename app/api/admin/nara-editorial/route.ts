@@ -7,6 +7,7 @@ import { planOrganicEditorial } from "../../../../lib/nara/editorial-intelligenc
 import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import {assessEditorialScheduling} from "../../../../lib/nara/editorial-scheduling-readiness";
+import {findAttestedExternalCollisions} from "../../../../lib/nara/external-collision-advisory";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
 import type {EditorialSignal} from "../../../../lib/nara/editorial-intelligence";
@@ -33,17 +34,18 @@ export async function GET() {
   const now=new Date();
   const currentWeek=mexicoWeekStart(now);
   const nextWeek=mexicoWeekStart(new Date(now.getTime()+7*86400_000));
-  const [jobs,metrics,execution,weekly,nextWeekly,handover,autonomy] = await Promise.all([
+  const [jobs,metrics,execution,weekly,nextWeekly,handover,autonomy,observations] = await Promise.all([
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:50}),
     db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100}),
     db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
     db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:currentWeek}),
     db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:nextWeek}),
     db.rpc("nara_queue_owner_handover_status",{p_actor:user.id}),
-    db.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id})
+    db.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id}),
+    db.rpc("nara_connector_owner_latest",{p_actor:user.id,p_limit:100})
   ]);
   if (jobs.error || metrics.error || execution.error || weekly.error || nextWeekly.error ||
-      handover.error || autonomy.error)
+      handover.error || autonomy.error || observations.error)
     return response({error:"EDITORIAL_DATA_UNAVAILABLE"},503);
   const executorRows = Array.isArray(execution.data) ? execution.data : [];
   const executor = executorRows[0]?.active_executor;
@@ -77,6 +79,11 @@ export async function GET() {
     nextWeek,observedAt:now.toISOString()
   });
 
+  if(!Array.isArray(jobs.data)||!Array.isArray(observations.data))
+    return response({error:"EXTERNAL_OBSERVATIONS_UNAVAILABLE"},503);
+  const externalCollisionAudit=findAttestedExternalCollisions(
+    jobs.data,observations.data
+  );
   const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
     "disabled" | "not_configured" | "available" | "partial" | "unavailable" = "disabled";
@@ -140,6 +147,7 @@ export async function GET() {
     preparedNextWeekIdeas:Array.isArray(nextWeekly.data)?nextWeekly.data:[],
     activePublisher:executor,
     schedulingReadiness,
+    externalCollisionAudit,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
