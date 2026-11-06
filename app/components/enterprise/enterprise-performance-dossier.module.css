@@ -16,3 +16,12 @@
 .notice{font-size:.84rem;line-height:1.5}
 @media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:660px){.grid{grid-template-columns:1fr}.hero{align-items:flex-start;flex-direction:column}}
+/* Garciloga Vision 3.0 · platform-wide / app/components/enterprise/enterprise-performance-dossier.module.css */
+.root{--v3m-ink:var(--user-text,var(--vivo-text,#16281e));--v3m-paper:var(--user-surface,var(--vivo-surface,#fff));--v3m-accent:var(--user-accent,var(--vivo-primary,#09634d));--v3m-line:color-mix(in srgb,var(--v3m-ink) 14%,var(--v3m-paper));min-width:0}
+.root :is(.card){min-width:0;border-color:var(--v3m-line);border-radius:clamp(16px,1.5vw,22px);box-shadow:0 0 0 1px var(--v3m-line),0 17px 36px -28px color-mix(in srgb,var(--v3m-ink) 29%,transparent)}
+.root :is(.hero) :is(h1,h2,h3){font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.029em;line-height:1.2;text-wrap:balance}
+.root :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--v3m-accent);outline-offset:3px}
+
+@media(max-width:700px){.root :is(.card){border-radius:17px}.root :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.root :is(a,button,summary){transition:none}}
+@media(forced-colors:active){.root :is(.card){border:1px solid CanvasText;box-shadow:none}}

@@ -99,3 +99,22 @@
  .settings-entry,.settings-org-choice,.settings-hub-shortcuts a{transition:none}
  .settings-entry:is(:hover,:focus-visible),.settings-org-choice:is(:hover,:focus-visible),.settings-hub-shortcuts a:is(:hover,:focus-visible){transform:none}
 }
+/* Garciloga Vision 3.0 · platform-wide / Appearance and settings.
+   Never override saved account colors, selections or form values. */
+html[data-design="vivo"] .vivo-content .settings-hub{
+ --v3all-ink:var(--user-text,var(--vivo-text,#16281e));
+ --v3all-paper:var(--user-surface,var(--vivo-surface,#fff));
+ --v3all-accent:var(--user-accent,var(--vivo-primary,#09634d));
+ --v3all-line:color-mix(in srgb,var(--v3all-ink) 14%,var(--v3all-paper));
+}
+html[data-design="vivo"] .vivo-content .settings-hub :is(.settings-hub-hero,.settings-category,.settings-entry){
+ border-color:var(--v3all-line);border-radius:clamp(16px,1.4vw,22px);
+ box-shadow:0 0 0 1px var(--v3all-line),0 15px 34px -27px color-mix(in srgb,var(--v3all-ink) 26%,transparent);
+}
+html[data-design="vivo"] .vivo-content .settings-hub :is(.settings-hub-hero,.settings-category-head) :is(h1,h2){
+ font-family:var(--font-orbit-heading,var(--font-ui,sans-serif));letter-spacing:-.032em;line-height:1.18;text-wrap:balance;
+}
+html[data-design="vivo"] .vivo-content .settings-hub :is(a,button,input,select,textarea):focus-visible{outline:3px solid var(--v3all-accent);outline-offset:3px}
+@media(max-width:700px){html[data-design="vivo"] .vivo-content .settings-hub :is(.settings-hub-hero,.settings-entry){border-radius:17px}}
+@media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content .settings-hub :is(a,button){transition:none}}
+@media(forced-colors:active){html[data-design="vivo"] .vivo-content .settings-hub :is(.settings-hub-hero,.settings-entry){border:1px solid CanvasText;box-shadow:none}}

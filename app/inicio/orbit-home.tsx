@@ -53,7 +53,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:premiumCopy.route,href,icon:'route'},
   ...(data.canViewTeam&&data.organizationId?[{label:premiumCopy.team,href:'/teams/'+encodeURIComponent(data.organizationId),icon:'team'}]:[{label:premiumCopy.skills,href:'/competencies',icon:'competency'}])
  ];
- return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3" data-premium-glass="inicio">
+ return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3" data-premium-glass="inicio" data-vision-master="personal">
   {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
   {!mobileToolboxPaused()&&<nav className={pocket.entry} aria-label="Acceso móvil a Garciloga Pocket">
     <div><span className={pocket.eyebrow}>GARCILOGA POCKET</span>
