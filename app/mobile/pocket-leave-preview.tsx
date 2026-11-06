@@ -61,7 +61,7 @@ export default function PocketLeavePreview({organizationId}:{organizationId:stri
      <span>{snapshot?.policy?.name??"Consulta con tu empresa"}</span>
     </div>
     <div>
-     <small>Solicitudes pendientes</small>
+     <small>Solicitudes recientes pendientes</small>
      <strong>{snapshot?.pending??0}</strong>
      <span>En proceso de aprobación</span>
     </div>
