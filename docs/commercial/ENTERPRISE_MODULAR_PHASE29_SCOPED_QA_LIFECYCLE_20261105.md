@@ -26,11 +26,13 @@ https://docs.stripe.com/billing/testing/test-clocks/api-advanced-usage
    TEST pagada, (6) renovación posterior con comprobante firmado independiente.
    Sin permisos de lectura completos, errores o resultados truncados: estado
    `evidence_incomplete` y cero etapas acreditadas, no certificación ficticia.
-2. La primera anualidad **puede estar históricamente vencida** al revisar la
-   renovación siguiente. Su vigencia posterior no es un requisito para
-   certificación histórica; la fecha original debe ser válida y estar enlazada
-   al mismo período de la solicitud. El test de disponibilidad para ejecutar
-   una ampliación **sí** exige anualidad actualmente pagada.
+2. La anualidad comprobada puede ser la **inicial (`paid_test`) o una renovación
+   anual previa (`renewal_paid_test`)** antes de solicitar más licencias. Puede
+   estar históricamente vencida cuando se evalúa el recorrido del siguiente
+   año. Su vigencia posterior no es requisito para certificación histórica,
+   pero su factura y período deben enlazarse a la misma solicitud. El test
+   de disponibilidad para ejecutar una ampliación **sí** exige anualidad
+   actualmente pagada.
 3. `lib/enterprise-test-owner-evidence-server.ts` añade al comprobante anual
    de lectura su `quote_revision`. Una factura de una propuesta anterior
    no puede certificar una cotización revisada.
