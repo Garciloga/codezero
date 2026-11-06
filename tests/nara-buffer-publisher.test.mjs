@@ -82,7 +82,7 @@ test("preflight detects duplicate across scheduled, sent, draft and sending",asy
  const statuses=["scheduled","sent","draft","sending","needs_approval","error"];
  for(const status of statuses){
    const duplicate={data:{posts:{
-     edges:[{node:{id:"remote-1",text:config.text,channelId:config.channelId,status}}],
+     edges:[{node:{id:"remote-1",text:config.text,channelId:config.channelId,status,dueAt:config.dueAt}}],
      pageInfo:{hasNextPage:false,endCursor:null}
    }}};
    const result=await preflightBufferDuplicate(config,async()=>respond(duplicate));
@@ -166,4 +166,72 @@ test("pre-send policy recheck cancels mutation if delegation changed",()=>{
  assert.match(sql,/v_attempt\.status='started'/);
  assert.match(sql,/revoke all on function public\.nara_buffer_verify_attempt/);
  assert.match(sql,/to service_role/);
+});
+
+test("phase5: nearby Buffer slot with DIFFERENT content is unsafe, across scheduled/sent/sending",async()=>{
+ for(const status of ["scheduled","sent","sending"]){
+  for(const minutes of [-30,0,30]){
+   const dueAt=new Date(Date.parse(config.dueAt)+minutes*60_000).toISOString();
+   const payload={data:{posts:{
+    edges:[{node:{id:"remote-near",text:"Distinct unrelated campaign",
+      channelId:config.channelId,status,dueAt}}],
+    pageInfo:{hasNextPage:false,endCursor:null}
+   }}};
+   const result=await preflightBufferDuplicate(config,async()=>respond(payload));
+   assert.equal(result.complete,true);
+   assert.equal(result.possibleDuplicate,true,
+     "Near-slot "+status+" with "+minutes+" minute offset must block");
+  }
+ }
+});
+
+test("phase5: different content beyond 30-minute slot does not assert false collision",async()=>{
+ const payload={data:{posts:{
+   edges:[{node:{id:"remote-later",text:"Different announcement",
+     channelId:config.channelId,status:"scheduled",
+     dueAt:new Date(Date.parse(config.dueAt)+31*60_000).toISOString()}}],
+   pageInfo:{hasNextPage:false,endCursor:null}
+ }}};
+ const result=await preflightBufferDuplicate(config,async()=>respond(payload));
+ assert.equal(result.complete,true);
+ assert.equal(result.possibleDuplicate,false);
+});
+
+test("phase5: scheduled or sending with a missing/unparseable due date fail closed",async()=>{
+ for(const status of ["scheduled","sending"]){
+  for(const dueAt of [undefined,null,"bad-date"]){
+   const payload={data:{posts:{
+     edges:[{node:{id:"remote-bad",text:"Unrelated",channelId:config.channelId,status,dueAt}}],
+     pageInfo:{hasNextPage:false,endCursor:null}
+   }}};
+   await assert.rejects(
+     ()=>preflightBufferDuplicate(config,async()=>respond(payload)),
+     /BUFFER_PREFLIGHT_UNTRUSTED_DUE_AT/
+   );
+  }
+ }
+});
+
+test("phase5: Buffer preflight requests dueAt explicitly and never mutates",async()=>{
+ const queries=[];
+ const payload={data:{posts:{edges:[],pageInfo:{hasNextPage:false,endCursor:null}}}};
+ const result=await preflightBufferDuplicate(config,async(url,init)=>{
+  queries.push({url,method:init.method,query:JSON.parse(init.body).query});
+  return respond(payload);
+ });
+ assert.equal(result.complete,true);
+ assert.equal(result.possibleDuplicate,false);
+ assert.equal(queries.length,1);
+ assert.match(queries[0].query,/node \{id text channelId status dueAt\}/);
+ assert.doesNotMatch(queries[0].query,/mutation|createPost/);
+});
+
+test("phase5: duplicate text still conflicts even on unscheduled draft",async()=>{
+ const payload={data:{posts:{
+   edges:[{node:{id:"remote-draft",text:config.text,
+     channelId:config.channelId,status:"draft",dueAt:null}}],
+   pageInfo:{hasNextPage:false,endCursor:null}
+ }}};
+ const result=await preflightBufferDuplicate(config,async()=>respond(payload));
+ assert.equal(result.possibleDuplicate,true);
 });
