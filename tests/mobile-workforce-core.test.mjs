@@ -9,7 +9,7 @@ test('Pocket renders real workday first, then the existing supplemental device t
  const modules=read('app/mobile/pocket-modules.tsx');
  assert.ok(page.indexOf('<MobileWorkday')<page.indexOf('<MobileToolkit'),'workday must come first');
  assert.match(hub,/import InicioTimeClock from '\.\.\/inicio\/time-clock-widget'/);
- assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\}\/>/);
+ assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\} showUnavailable\/>/);
  for(const title of ['Clock In','Time Tracking','Time Off','Documentos'])
   assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar ausencia/);
@@ -24,6 +24,8 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  assert.match(clock,/\.rpc\('tt_my_context'/);
  assert.match(clock,/return <Checada organizationId=\{organizationId\} compact/);
  assert.match(clock,/return <FreeHomeClock key=\{free\.id\}/);
+ assert.match(clock,/showUnavailable=false/);
+ assert.match(clock,/data-jornada-unavailable/);
  assert.match(hub,/organizationId&&paidTimeTracking/);
  assert.match(hub,/\/asistencia\?empresa=/);
  assert.match(hub,/\/asistencia\/ausencias\?empresa=/);
@@ -93,7 +95,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/has_module_access/);
   assert.match(source,/p_entitlement:"time_tracking"/);
  }
- assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\}\/>/);
+ assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable\/>/);
  assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} searchable\/>/);
  assert.match(catalogue,/type="search"/);
  assert.match(catalogue,/aria-disabled="true"/);
