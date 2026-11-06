@@ -11,7 +11,7 @@ export type QaChainOriginalAnnual={
 };
 export type QaChainRequest={
  requestId:string;organizationId:string;quoteId:string;
- quoteRevision:number;subscriptionId:string;
+ quoteRevision:number;subscriptionId:string;priceId:string;
  oldSeats:number;requestedSeats:number;paidThrough:string;
  direction:'increase'|'decrease';
  status:'submitted'|'approved_for_qa_review'|'rejected';
@@ -79,7 +79,7 @@ export function assessEnterpriseQaMultiSeatChain(args:{
    args.requests.some(r=>
     r.organizationId!==args.organizationId||r.quoteId!==args.quoteId||
     r.quoteRevision!==args.quoteRevision||!uuid(r.requestId)||
-    !stripeId(r.subscriptionId,'sub_'))||
+    !stripeId(r.subscriptionId,'sub_')||!stripeId(r.priceId,'price_'))||
    args.amendments.some(a=>
     a.organizationId!==args.organizationId||a.quoteId!==args.quoteId||
     a.quoteRevision!==args.quoteRevision||!uuid(a.requestId)||
@@ -134,6 +134,7 @@ export function assessEnterpriseQaMultiSeatChain(args:{
      a.amountPaidCents!==a.amountDueCents||
      ids.has(a.invoiceId)||events.has(a.eventId)||requestIds.has(a.requestId)||
      !req||req.subscriptionId!==base.subscriptionId||
+     req.priceId!==base.priceId||
      req.oldSeats!==a.oldSeats||req.requestedSeats!==a.requestedSeats||
      req.direction!=='increase'||req.status!=='approved_for_qa_review'||
      !validTime(req.paidThrough)||
