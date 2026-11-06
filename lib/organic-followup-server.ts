@@ -73,14 +73,27 @@ export async function disableOrganicFollowups(admin:Admin,intakeId:string,now=ne
  if((all.data?.length??0)>500)throw Error('PREFERENCE_PAGE_LIMIT');
  let changed=0;
  for(const row of all.data??[]){
-  const detail=row.detail&&typeof row.detail==='object'&&!Array.isArray(row.detail)
+  // Read-modify-write CAS prevents a near-simultaneous confirmation, demo
+  // coordination change or other CRM update from being silently overwritten.
+  let current=row.detail&&typeof row.detail==='object'&&!Array.isArray(row.detail)
    ? row.detail as Record<string,unknown>:{};
-  if(detail.marketing_opt_in===false)continue;
-  const update=await admin.from('crm_lead_intakes')
-   .update({detail:{...detail,marketing_opt_in:false,marketing_opt_out_at:now.toISOString(),marketing_opt_out_source:'self_service'}})
-   .eq('id',row.id).eq('contact_email',email);
-  if(update.error)throw Error('PREFERENCE_UPDATE_FAILED');
-  changed++;
+  let saved=false;
+  for(let attempt=0;attempt<3;attempt++){
+   if(current.marketing_opt_in===false){saved=true;break;}
+   const updated=await admin.from('crm_lead_intakes')
+    .update({detail:{...current,marketing_opt_in:false,marketing_opt_out_at:now.toISOString(),marketing_opt_out_source:'self_service'}})
+    .eq('id',row.id).eq('contact_email',email)
+    .eq('detail',JSON.stringify(current))
+    .select('id').maybeSingle();
+   if(updated.error)throw Error('PREFERENCE_UPDATE_FAILED');
+   if(updated.data){changed++;saved=true;break;}
+   const fresh=await admin.from('crm_lead_intakes')
+    .select('detail').eq('id',row.id).eq('contact_email',email).maybeSingle();
+   if(fresh.error||!fresh.data)throw Error('PREFERENCE_CONFLICT');
+   current=fresh.data.detail&&typeof fresh.data.detail==='object'&&!Array.isArray(fresh.data.detail)
+    ? fresh.data.detail as Record<string,unknown>:{};
+  }
+  if(!saved)throw Error('PREFERENCE_CONFLICT');
  }
  const secret=process.env.GARCILOGA_LEAD_FOLLOWUP_SECRET;
  if(secret&&secret.length>=32){
