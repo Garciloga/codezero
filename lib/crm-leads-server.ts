@@ -1,6 +1,6 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
-import {leadEmail,type IntakeRow} from './crm-leads';
+import {leadEmail,leadIntakeSummary,type IntakeRow} from './crm-leads';
 type Admin=ReturnType<typeof createAdminSupabase>;
 const COLUMNS='id,account_id,channel,origin,company,contact_name,contact_email,contact_phone,product,detail,created_at,repeat_count,account_created';
 
@@ -24,5 +24,5 @@ export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pend
  if(rows.error||reads.error)throw Error('LEADS_UNAVAILABLE');
  const read=new Set((reads.data??[]).map(r=>r.intake_id as string));
  const all=((rows.data??[]) as IntakeRow[]).map(r=>({...r,read:read.has(r.id)}));
- return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length};
+ return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all)};
 }
