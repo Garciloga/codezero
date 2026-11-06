@@ -11,7 +11,7 @@
 - `docs/commercial/sql/ENTERPRISE_QA_SEAT_AMENDMENT_INVOICES_REVIEW_ONLY_20261105.sql`: propuesta de SQL **sin aplicar** con clave única para el evento, factura y solicitud, FK compuesta por empresa, RLS, acceso exclusivo de `service_role`, trigger contra UPDATE/DELETE y controles en SQL de aprobación/tenant/anualidad vigente. Duplicado idéntico del mismo evento es idempotente, conflicto diferente se rechaza.
 - `lib/enterprise-test-webhook-server.ts`: el webhook antiguo de anualidad ignora explícitamente las facturas firmadas y etiquetadas como `enterprise_modular_test_seat_amendment`; las facturas iniciales y renovaciones siguen por su canal original.
 - `lib/enterprise-qa-seat-amendment-evidence-read-server.ts`: consulta acotada por propietario/empresa/quote/request, con lectura por lote de hasta 25 solicitudes, sin escrituras.
-- Vista del expediente de Dirección muestra el folio e importe TEST de la factura adicional observada. Su conciliación contractual sigue marcada como no certificada para Live.
+- Vista del expediente de Dirección muestra el folio e importe TEST de la factura adicional observada. Si hay evidencia en el ledger, el diagnóstico la reconoce mediante comparación exacta de solicitud, empresa, cotización, revisión, suscripción y seats; nunca eleva `tenantSubscriptionVerified` ni `legacyContractsReconciled` a verdadero por el solo hecho de observar una factura. Su conciliación contractual sigue marcada como no certificada para Live.
 - `tests/enterprise-modular-qa-seat-amendment-webhook.test.mjs`, integrado al runner offline, cubre denegaciones de tenant, firma, cobro parcial, anualidad reutilizada, impuestos, estado de Stripe, errores temporales, unicidad y ausencia de cambios de licencias.
 
 ## Flags (OFF por defecto)
