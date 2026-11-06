@@ -64,6 +64,10 @@ test('the TEST writer is isolated, capped and requires a distinct confirmed foun
  assert.match(writer,/QA_SEAT_TEST_EXECUTION_AMOUNT_OVER_CAP/);
  assert.match(writer,/quote\.amount_due!==estimate/);
  assert.match(writer,/reviewOwnerDetail\(args\.quoteId\)/);
+ // Once a TEST annual term is paid, offer expiration must not stop an
+ // upgrade months later; immutable paid-through and quote revision govern.
+ assert.doesNotMatch(writer,/Date\.parse\(detail\.quote\.expiresAt\)/);
+ assert.match(writer,/Date\.parse\(req\.current_paid_through\)<=Date\.now\(\)/);
  assert.match(writer,/decision\.review_kind!=='approve_for_qa_review'/);
  assert.match(writer,/req\.consent_by===args\.actorId/);
  assert.match(writer,/stripe\.invoices\.createPreview\(/);
@@ -96,6 +100,14 @@ test('SQL one-shot reservation is append-only, rejects repeat other requests and
  assert.match(sql,/GRANT SELECT,INSERT ON public.enterprise_modular_qa_seat_test_execution_reservations/);
  assert.match(sql,/QA_SEAT_TEST_EXECUTION_IMMUTABLE/);
  assert.match(sql,/QA_SEAT_TEST_EXECUTION_OWNER_REVIEW_REQUIRED/);
+ const requests=source('docs/commercial/sql/ENTERPRISE_QA_SEAT_CHANGE_REQUESTS_REVIEW_ONLY_20261105.sql');
+ assert.match(requests,/p_session IS NULL OR p_session !~/);
+ assert.match(requests,/p_subscription IS NULL OR p_subscription !~/);
+ assert.match(requests,/p_price IS NULL OR p_price !~/);
+ assert.match(requests,/p_decision IS NULL OR/);
+ assert.match(requests,/d.review_kind<>'reject'/);
+ assert.equal((requests.match(/CREATE OR REPLACE FUNCTION public\.enterprise_qa_seat_change_decide/g)||[]).length,1);
+ assert.equal((requests.match(/COMMIT;/g)||[]).length,1);
  assert.match(sql,/QA_SEAT_TEST_EXECUTION_SUBSCRIPTION_ALREADY_RESERVED/);
  assert.match(sql,/'mayCallStripe',false/);
  assert.match(sql,/'mayCallStripe',true/);
