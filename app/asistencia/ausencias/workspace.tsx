@@ -77,17 +77,23 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
  const allowedHours=selected?.policy_config?.unit_settings?.allow_hourly_requests===true;
  const refresh=useCallback(async()=>{
   try{
-   const [p,b,r,t,projections]=await Promise.all([
+   if(view==="approvals"){
+    if(!isManager)return;
+    // Managers can review their assigned requests without requiring their own employee record.
+    const result=await api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId);
+    setTeam(result.requests);
+    return;
+   }
+   const [p,b,r,projections]=await Promise.all([
     api<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId),
     api<{policies:Record<string,BalanceRow>}>("/api/v1/leave/balance?organizationId="+organizationId),
     api<{requests:RequestRow[]}>("/api/v1/leave/requests?organizationId="+organizationId),
-    isManager?api<{requests:RequestRow[]}>("/api/v1/leave/team-requests?organizationId="+organizationId):Promise.resolve({requests:[]}),
     api<{reservations:FutureReservation[]}>("/api/v1/leave/future?organizationId="+organizationId)
    ]);
-   setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setTeam(t.requests);setFuture(projections.reservations);
+   setPolicies(p.policies);setBalances(b.policies);setRequests(r.requests);setFuture(projections.reservations);
    setPolicyId(current=>current||p.policies[0]?.id||"");
   } catch(e){setNotice((e as Error).message);}
- },[organizationId,isManager]);
+ },[organizationId,isManager,view]);
  useEffect(()=>{void refresh();},[refresh]);
  const body=()=>{
   const p:Record<string,unknown>={organizationId,policyId,startDate:start,endDate:end,
