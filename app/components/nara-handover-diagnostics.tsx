@@ -10,6 +10,13 @@ type Readiness={
     observedAt:string;totalPosts:number;scheduledPosts:number;
     sentPosts:number;errorPosts:number;truncated:boolean
   };
+  bufferWeekAudits:null|Array<{
+    weekStart:string;scheduled:number;sending:number;sent:number;
+    queuedOrSent:number;undatedActivePosts:number;errorPosts:number;
+    fullChannelInventory:boolean;
+    maxRemainingWeeklySlotsUpperBound:number|null;
+    crossProviderCoverageComplete:false;publishingAuthorized:false;
+  }>;
   metricoolDirectRead:"unavailable_from_backend";
   chatgptAutomationDisabled:"not_verified_from_backend";
   canAutomaticallyRenewHandover:false;
@@ -64,6 +71,29 @@ export default function NaraHandoverDiagnostics(){
           timeZone:"America/Mexico_City"})}.
         Estas cifras no representan toda la agenda de Metricool.
       </p>}
+      {data.bufferWeekAudits&&<div className="card"
+        aria-label="Agenda semanal de Buffer" style={{marginTop:12,marginBottom:12}}>
+        <h3>Agenda semanal · solo LinkedIn en Buffer</h3>
+        {data.bufferWeekAudits.map((w,i)=><div key={w.weekStart}
+          style={{padding:"8px 0"}}>
+          <strong>{i===0?"Esta semana":"Próxima semana"} · {w.weekStart}</strong>
+          <p className="muted">
+            {w.scheduled} programadas · {w.sending} enviándose · {w.sent} publicadas.
+            {" "}Registros contados para esta cuenta: {w.queuedOrSent}.
+          </p>
+          <p className="muted">
+            {w.fullChannelInventory
+              ?`Máximo de espacios restantes estimados en Buffer: ${w.maxRemainingWeeklySlotsUpperBound}.`
+              :"El inventario semanal no es suficientemente completo para estimar espacios."}
+            {" "}Ni siquiera una lectura completa de Buffer incluye lo que ya esté en Metricool
+            o en otras redes. No autoriza nuevas publicaciones.
+          </p>
+          {(w.undatedActivePosts>0||w.errorPosts>0)&&<p role="status" className="muted">
+            Hay {w.undatedActivePosts} publicaciones sin fecha y
+            {" "}{w.errorPosts} errores en esta semana que requieren conciliación.
+          </p>}
+        </div>)}
+      </div>}
       <p className="muted"><strong>La renovación autónoma del traspaso no está disponible todavía.</strong>
         {" "}No existe verificación directa de Metricool ni del estado de la tarea de ChatGPT desde el backend.
       </p>
