@@ -55,6 +55,6 @@ export default function OrganicLeadForm({token,source}:{token:string;source:stri
   <button className="btn accent" type="submit" disabled={status==='sending'}>
    {status==='sending'?'Registrando…':'Solicitar información o una demostración'}
   </button>
-  <p className="muted">Sin compromiso de compra. Te contactaremos por el correo indicado; la fecha de respuesta dependerá de la disponibilidad comercial.</p>
+  <p className="muted">Sin compromiso de compra. Puedes revisar los planes mientras se procesa tu solicitud; no garantizamos un plazo de respuesta.</p>
  </form>;
 }
