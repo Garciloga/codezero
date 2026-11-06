@@ -8,9 +8,13 @@ import FreeHomeClock,{type FreeWidgetSession} from './free-home-clock';
 /** Attendance is visible only to an authenticated member. The paid widget
  * delegates ALL punches to the existing /api/v1/punches state machine;
  * Free uses the existing private Free RPC via the session-authenticated API. */
-export default async function InicioTimeClock({organizationId,userId}:{
- organizationId:string|null;userId:string
+export default async function InicioTimeClock({organizationId,userId,showUnavailable=false}:{
+ organizationId:string|null;userId:string;showUnavailable?:boolean
 }){
+ const unavailable=showUnavailable?<section role="status" data-jornada-unavailable="true" style={{padding:18,color:"inherit"}}>
+  <h2 style={{fontSize:"1.08rem",margin:"0 0 7px",color:"inherit"}}>Clock In</h2>
+  <p style={{margin:0,color:"inherit",fontSize:".83rem",lineHeight:1.5}}>Tu contador aparecerá aquí al habilitar el registro de jornada para tu cuenta y empresa. No se mostrarán horas simuladas.</p>
+ </section>:null;
  const supabase=await createServerSupabase();
  if(organizationId){
   const {data:access,error:accessError}=await supabase.rpc('has_module_access',{
@@ -36,17 +40,17 @@ export default async function InicioTimeClock({organizationId,userId}:{
  const admin=createAdminSupabase();
  const {data:members,error:membershipError}=await admin.from('free_organization_memberships')
   .select('organization_id').eq('user_id',userId).limit(12);
- if(membershipError||!members?.length)return null;
+ if(membershipError||!members?.length)return unavailable;
  const ids=members.map(m=>m.organization_id);
  const {data:orgs,error:orgError}=await admin.from('free_organizations')
   .select('id,name').in('id',ids).eq('active',true).limit(12);
- if(orgError||!orgs?.length)return null;
+ if(orgError||!orgs?.length)return unavailable;
  const free=orgs.find(o=>o.id===organizationId)??orgs[0];
  const {data:session,error:shiftError}=await admin.from('free_work_sessions')
   .select('clock_in_at,clock_out_at,break_started_at,break_seconds')
   .eq('organization_id',free.id).eq('user_id',userId)
   .is('clock_out_at',null).maybeSingle();
- if(shiftError)return null;
+ if(shiftError)return unavailable;
  return <FreeHomeClock key={free.id} organizationId={free.id} organizationName={free.name}
   initialSession={(session??null) as FreeWidgetSession|null}/>;
 }
