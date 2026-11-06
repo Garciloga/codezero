@@ -29,14 +29,27 @@ export function organicTeamLabel(detail:Record<string,unknown>|null|undefined){
  const size=detail?.seats;
  return typeof size==='string'&&['1-4','5-10','11-30','31-100','101+'].includes(size)?size+' personas':'Sin especificar';
 }
+/** A demo request is a visitor's stated intent. It is not a booking or an attended demo. */
+export function organicRequestLabel(detail:Record<string,unknown>|null|undefined){
+ return detail?.request_type==='demo'?'Solicita demostración':
+  detail?.request_type==='information'?'Solicita información':'Tipo no indicado';
+}
+export function organicContactHorizonLabel(detail:Record<string,unknown>|null|undefined){
+ return detail?.contact_horizon==='soon'?'Lo antes posible':
+  detail?.contact_horizon==='this_month'?'Durante este mes':
+  detail?.contact_horizon==='flexible'?'Flexible':'No indicada';
+}
 /** CRM intake summary from the rows actually fetched. Not visitor reach or sales. */
 export function leadIntakeSummary(rows:readonly IntakeRow[],now=new Date()){
  const cutoff7=now.getTime()-7*86_400_000,cutoff30=now.getTime()-30*86_400_000;
  const web=rows.filter(r=>r.channel==='web');
  const byProduct=new Map<string,number>();
  const bySource=new Map<string,number>();
- let last7=0,last30=0;
+ let last7=0,last30=0,demoRequests=0,informationRequests=0,unclassifiedRequests=0;
  for(const r of web){
+  if(r.detail?.request_type==='demo')demoRequests++;
+  else if(r.detail?.request_type==='information')informationRequests++;
+  else unclassifiedRequests++;
   const when=new Date(r.created_at).getTime();
   if(Number.isFinite(when)&&when<=now.getTime()){
    if(when>=cutoff7)last7++;
@@ -49,7 +62,7 @@ export function leadIntakeSummary(rows:readonly IntakeRow[],now=new Date()){
   bySource.set(source,(bySource.get(source)??0)+1);
  }
  const ranked=(map:Map<string,number>)=>[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6).map(([label,count])=>({label,count}));
- return {total:web.length,last7,last30,byProduct:ranked(byProduct),bySource:ranked(bySource),isSample:rows.length===200};
+ return {total:web.length,last7,last30,demoRequests,informationRequests,unclassifiedRequests,byProduct:ranked(byProduct),bySource:ranked(bySource),isSample:rows.length===200};
 }
 /** Display only the verified state actually recorded on this exact intake. */
 export function organicEmailStatus(r:IntakeRow,now=Date.now()){
