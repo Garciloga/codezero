@@ -7,6 +7,8 @@ type Estimate={
  effectiveAt:string;currentSeats:number;requestedSeats:number;
  providerProrationCents:number|null;currency:'mxn';
  requiresCustomerConsent:boolean;requiresOwnerApproval:boolean;
+ requiresVerifiedInvoice:boolean;requiresContractReconciliation:boolean;
+ readinessBlockers:readonly string[];
  executesBilling:false;grantsEntitlements:false;
 };
 const money=(cents:number)=>new Intl.NumberFormat('es-MX',{
@@ -71,6 +73,11 @@ export default function TestSeatPreviewControls(props:{
       :'No se requiere ninguna modificación.'}</p>
     {result.providerProrationCents!==null&&
      <p>Estimación de Stripe Test, no cobrada: {money(result.providerProrationCents)}</p>}
+    {result.kind!=='unchanged'&&<p>
+     Esta solicitud sigue pendiente de consentimiento empresarial, aprobación de Dirección
+     y conciliación de los contratos existentes.
+     {result.requiresVerifiedInvoice?' El aumento además exige nueva factura pagada y verificada.':''}
+    </p>}
     <p>Solo simulación. Sin derechos nuevos ni reembolsos automáticos.</p>
    </div>}
  </section>;
