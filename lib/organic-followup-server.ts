@@ -19,7 +19,7 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
  const {data,error}=await admin.from('crm_lead_intakes')
   .select('id,account_id,channel,created_at,contact_email,contact_name,product,detail')
   .eq('channel','web').gte('created_at',old).lte('created_at',recent)
-  .order('created_at',{ascending:true}).limit(250);
+  .order('created_at',{ascending:false}).limit(250);
  if(error)throw Error('FOLLOWUP_INTAKE_UNAVAILABLE');
  const seen=new Set<string>();
  for(const item of (data??[]) as FollowupCandidate[]){
@@ -27,11 +27,11 @@ export async function runOrganicFollowups(admin:Admin=createAdminSupabase(),now=
   if(result.queued>=FOLLOWUP_BATCH_LIMIT)break;
   const email=(item.contact_email??'').toLowerCase();
   if(!email||seen.has(email))continue;
-  seen.add(email);
   if(followupStatus(item,'lead',now.getTime())!=='eligible')continue;
   const stage=await admin.from('crm_accounts').select('stage').eq('id',item.account_id).maybeSingle();
   if(stage.error){result.errors++;continue;}
   if(followupStatus(item,stage.data?.stage??null,now.getTime())!=='eligible'){result.not_open++;continue;}
+  seen.add(email);
   result.eligible++;
   const key=followupDedupe(email,secret);
   // Idempotency is ultimately enforced by the unique outbox dedupe key.
