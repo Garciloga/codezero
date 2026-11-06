@@ -3,8 +3,7 @@ import Link from 'next/link';
 import {Suspense} from 'react';
 import InicioTimeClock from '../inicio/time-clock-widget';
 import s from './mobile-workday.module.css';
-
-type ModuleEntry={title:string;description:string;icon:string;href:string|null;hint?:string};
+import PocketModules from './pocket-modules';
 
 export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,firstName}:{
  organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;firstName:string;
@@ -14,17 +13,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
  const attendanceHref=organizationId&&paidTimeTracking
   ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
  const leaveHref=organizationId&&paidTimeTracking
-  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId):null;
- const modules:ModuleEntry[]=[
-  {title:'Clock In',description:'Registra tu entrada, descansos y salida.',icon:'◷',href:'#pocket-clockin-title'},
-  {title:'Time Tracking',description:'Revisa tus jornadas y tu asistencia.',icon:'◴',href:attendanceHref,hint:attendanceHref?undefined:'Requiere asistencia empresarial'},
-  {title:'Time Off',description:'Vacaciones, permisos y solicitudes.',icon:'▦',href:leaveHref,hint:leaveHref?undefined:'Requiere Time Tracking empresarial'},
-  {title:'Documentos',description:'Expediente laboral y políticas.',icon:'▤',href:null,hint:'Pendiente de habilitación'},
-  {title:'Prisma',description:'Tus escenarios y decisiones.',icon:'◇',href:'/mobile/decisiones'},
-  {title:'Mi progreso',description:'Evolución y seguimiento personal.',icon:'▥',href:'/mobile/progreso'},
-  {title:'Academia',description:'Aprendizaje y práctica.',icon:'✧',href:'/practicar'},
-  {title:'Notificaciones',description:'Avisos y novedades de tu cuenta.',icon:'◉',href:'/notifications'},
- ];
+  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket':null;
  return <div className={s.workday}>
   <header className={s.heading}>
    <div className={s.headingTop}>
@@ -82,18 +71,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
   <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>03 · TU ESPACIO MODULAR</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
    <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
-   <div className={s.moduleGrid}>
-    {modules.map(module=>module.href?
-     <Link key={module.title} href={module.href} prefetch={false} className={s.module}>
-      <span className={s.moduleIcon} aria-hidden="true">{module.icon}</span>
-      <strong>{module.title}</strong><small>{module.description}</small>
-      <span className={s.moduleArrow} aria-hidden="true">↗</span>
-     </Link>:
-     <div key={module.title} className={s.moduleDisabled} aria-disabled="true">
-      <span className={s.moduleIcon} aria-hidden="true">{module.icon}</span>
-      <strong>{module.title}</strong><small>{module.hint??module.description}</small>
-     </div>)}
-   </div>
+   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking}/>
   </section>
  </div>;
 }
