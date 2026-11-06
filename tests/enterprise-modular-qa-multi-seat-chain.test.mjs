@@ -14,10 +14,10 @@ const annualTerms=[{
 }];
 const requests=[
  {requestId:'3ee1c287-6a4e-4e29-b952-d7b67361c136',organizationId,
-  quoteId,quoteRevision:4,subscriptionId,oldSeats:5,requestedSeats:8,
+  quoteId,quoteRevision:4,subscriptionId,priceId:'price_AnnualQa',oldSeats:5,requestedSeats:8,
   paidThrough,direction:'increase',status:'approved_for_qa_review'},
  {requestId:'b8f9e1d3-68b1-438f-97b9-155011665d77',organizationId,
-  quoteId,quoteRevision:4,subscriptionId,oldSeats:8,requestedSeats:12,
+  quoteId,quoteRevision:4,subscriptionId,priceId:'price_AnnualQa',oldSeats:8,requestedSeats:12,
   paidThrough,direction:'increase',status:'approved_for_qa_review'}
 ];
 const amendments=[
@@ -117,7 +117,7 @@ test('a payment from another paid term cannot support the current amendment',()=
  for(const wrong of [
   {paidThrough:'2028-11-05T12:00:00Z'},
   {oldSeats:7},{requestedSeats:13},{direction:'decrease'},
-  {subscriptionId:'sub_Other'}
+  {subscriptionId:'sub_Other'}, {priceId:'price_Other'}
  ]){
   const r=check({requests:[requests[0],{...requests[1],...wrong}]});
   assert.equal(r.state,'conflicting_evidence',JSON.stringify(wrong));
@@ -152,6 +152,9 @@ test('founder UI and existing one-shot SQL intentionally block a second Stripe m
  assert.match(ddl,/QA_SEAT_TEST_EXECUTION_SUBSCRIPTION_ALREADY_RESERVED/);
  assert.match(writer,/\.from\('enterprise_modular_qa_seat_test_execution_reservations'\)/);
  assert.match(page,/assessEnterpriseQaMultiSeatChain\(/);
+ assert.match(page,/priceId:r\.priceId/);
+ const requestsRead=read('lib/enterprise-qa-seat-request-server.ts');
+ assert.match(requestsRead,/stripe_subscription_id,stripe_price_id,old_seats/);
  assert.match(page,/Continuidad de ampliaciones · Laboratorio QA/);
  assert.match(page,/readsComplete:!paidTermsFailed/);
  assert.match(runner,/enterprise-modular-qa-multi-seat-chain\.test\.mjs/);
