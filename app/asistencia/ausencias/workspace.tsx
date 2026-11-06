@@ -55,7 +55,7 @@ const post=(url:string,body:unknown)=>api<Record<string,unknown>>(url,{
  method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
 });
 const pretty=(v:number,unit:string)=>new Intl.NumberFormat("es-MX",{maximumFractionDigits:4}).format(v)+" "+(unit==="HOURS"?"horas":"días");
-export function LeaveWorkspace({organizationId,isManager}:{organizationId:string;isManager:boolean}){
+export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizationId:string;isManager:boolean;view?:"self"|"approvals"}){
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [policyId,setPolicyId]=useState("");
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
@@ -170,6 +170,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
   }catch(e){setNotice((e as Error).message);}finally{setBusy(false);}
  }
  return <div className={s.workspace}>
+  {view==="self"&&<>
   <div className={s.layout}>
    <section className={s.panel} aria-labelledby="leave-balance-title">
     <p className={s.eyebrow}>01 · TU DISPONIBILIDAD</p><h2 id="leave-balance-title">Mis saldos</h2>
@@ -271,8 +272,9 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
     </div>}
    </article>)}</div>
   </section>}
-  {isManager&&<LeaveManagerDelegations organizationId={organizationId}/>}
-  {isManager&&<section className={s.panel}>
+  </>}
+  {isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
+  {isManager&&view==="approvals"&&<section className={s.panel}>
     <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
     {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
      <div className={s.requestList}>{team.map(r=><article key={r.id} className={s.request}>
@@ -287,5 +289,6 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
      </article>)}</div>
     )}
    </section>}
+  {view==="approvals"&&notice&&<p role="status" className={s.notice}>{notice}</p>}
  </div>;
 }
