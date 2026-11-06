@@ -20,7 +20,7 @@ export default async function PocketJornada(){
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
  const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
- const leaveHref=organizationId&&canRequestTimeOff?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
+ const leaveHref=organizationId&&canRequestTimeOff?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket#leave-new-title":null;
  const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  return <main className="wrap mobile-lab-page">
   <div className={s.workday} data-pocket-page="jornada">
