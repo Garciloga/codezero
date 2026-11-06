@@ -16,7 +16,7 @@ html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading {
 html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading h1 {
   max-width: 24ch;
   margin: 0;
-  font-family: var(--fuente-titulo);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
   font-size: var(--gds-text-2xl);
   font-weight: 700;
   line-height: var(--gds-leading-tight);
@@ -54,7 +54,7 @@ html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-headin
 
 /* ---------- Section headings inside cards: brand heading font, one weight ---------- */
 html[data-design="vivo"] .vivo-content main.gds-app :is(.gx-mission, .gx-panel, .card) :is(h2, h3) {
-  font-family: var(--fuente-titulo);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
   font-weight: 700;
   letter-spacing: -.015em;
   line-height: 1.2;

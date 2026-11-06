@@ -1,0 +1,16 @@
+/*
+ * Signed-in shell · Garciloga design system (tokens in tokens.css).
+ *
+ * Loaded last by the root layout and scoped to .vivo-content (the signed-in shell),
+ * so public pages are never affected. Several dated sheets give page titles different
+ * fonts, weights and sizes (a light serif hero on one page, a small bold title on the next).
+ * This keeps one page-title style everywhere. :root raises the prefix by one class so it
+ * wins over those sheets without !important.
+ */
+html[data-design="vivo"]:root .vivo-content main h1 {
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+}
