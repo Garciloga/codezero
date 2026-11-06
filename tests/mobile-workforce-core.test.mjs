@@ -171,7 +171,7 @@ test('Vacation status card only reads current authenticated tenant API',()=>{
  const card=read('app/mobile/pocket-leave-preview.tsx');
  const home=read('app/mobile/mobile-workday.tsx');
  const css=read('app/mobile/mobile-workday.module.css');
- assert.match(home,/canRequestTimeOff&&organizationId&&<PocketLeavePreview organizationId=\{organizationId\}\/>/);
+ assert.match(home,/canRequestTimeOff&&organizationId&&<PocketLeavePreview key=\{organizationId\} organizationId=\{organizationId\}\/>/);
  assert.match(card,/credentials:"same-origin"/);
  assert.match(card,/cache:"no-store"/);
  assert.match(card,/controller\.abort\(\)/);
@@ -188,4 +188,30 @@ test('Catalog metadata maps Time Off without turning on new commercial entitleme
  assert.match(catalog,/feature\('workforce\.timeoff\.manage'[^\n]*'\/asistencia\/ausencias'[^\n]*'unassigned','time_tracking'/);
  assert.match(catalog,/feature\('workforce\.documents\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
  assert.match(catalog,/A route in source code is not proof of a live operation/);
+});
+
+test('Pocket leave entry opens the form, never a hidden alternative tenant',()=>{
+ const home=read('app/mobile/mobile-workday.tsx');
+ const jornada=read('app/mobile/jornada/page.tsx');
+ const page=read('app/asistencia/ausencias/page.tsx');
+ const workspace=read('app/asistencia/ausencias/workspace.tsx');
+ const css=read('app/asistencia/ausencias/leave.module.css');
+ assert.match(home,/&origen=pocket#leave-new-title/);
+ assert.match(jornada,/&origen=pocket#leave-new-title/);
+ assert.match(page,/fromPocket&&ctx.employeeId&&<nav className=\{s.pocketLeaveNav\}/);
+ for(const anchor of ['leave-balance-title','leave-new-title','leave-requests-title']){
+  assert.ok(page.includes('href="#'+anchor+'"'),anchor);
+  assert.ok(workspace.includes('id="'+anchor+'"'),anchor);
+ }
+ assert.match(css,/\.pocketLeaveNav/);
+ assert.match(css,/scroll-margin-top:100px/);
+});
+
+test('Pocket preview does not aggregate balances across distinct vacation policies',()=>{
+ const card=read('app/mobile/pocket-leave-preview.tsx');
+ assert.match(card,/vacationPolicies.length===1/);
+ assert.match(card,/vacationPolicies:vacationPolicies.length/);
+ assert.match(card,/Hay varias políticas: consúltalas por separado/);
+ assert.match(card,/Sin política asignada/);
+ assert.doesNotMatch(card,/vacationPolicies\.reduce\(/);
 });
