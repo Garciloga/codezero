@@ -31,9 +31,16 @@ export type QaLatestRenewalInvoice = {
  paidAtEpochMs:number|null;createdAtEpochMs:number;
  hasDiscounts:boolean;
 };
+export type QaSignedPostAmendmentRenewalEvidence={
+ eventId:string;invoiceId:string;subscriptionId:string;
+ amendmentRequestId:string;organizationId:string;quoteId:string;
+ quoteRevision:number;seatCount:number;periodEndEpochMs:number;
+ totalCents:number;livemode:boolean;evidenceKind:string;
+};
 export type QaPostAmendmentRenewalReview = {
  state:'awaiting_next_renewal'|'provider_renewal_payment_pending'|
-  'paid_renewal_requires_signed_ledger'|'conflicting_evidence';
+  'paid_renewal_requires_signed_ledger'|'paid_renewal_recorded_test'|
+  'conflicting_evidence';
  blockers:readonly string[];
  originalAnnualSeats:number;verifiedAmendedSeats:number;
  latestRenewalInvoiceId:string|null;proposedNewPeriodEndEpochMs:number|null;
@@ -49,6 +56,7 @@ export function reviewQaPostAmendmentRenewal(args:{
  original:QaAnnualPostAmendment;
  provider:QaProviderPostAmendment;
  latestInvoice:QaLatestRenewalInvoice|null;
+ signedRenewalReceipt?:QaSignedPostAmendmentRenewalEvidence|null;
  nowEpochMs:number;
 }):QaPostAmendmentRenewalReview {
  const {original:o,provider:p,latestInvoice:i}=args;
@@ -121,6 +129,23 @@ export function reviewQaPostAmendmentRenewal(args:{
  if(i.status!=='paid'||!positive(i.paidAtEpochMs??NaN)||
     i.amountPaidCents!==i.totalCents||i.remainingCents!==0)
   return result('provider_renewal_payment_pending');
+ const signed=args.signedRenewalReceipt??null;
+ if(signed){
+  if(!id(signed.eventId,'evt_')||signed.invoiceId!==i.invoiceId||
+     signed.subscriptionId!==o.subscriptionId||
+     signed.amendmentRequestId!==o.amendmentRequestId||
+     signed.organizationId!==o.organizationId||
+     signed.quoteId!==o.quoteId||
+     signed.quoteRevision!==o.quoteRevision||
+     signed.seatCount!==o.updatedSeats||
+     signed.periodEndEpochMs!==p.currentPeriodEndEpochMs||
+     signed.totalCents!==i.totalCents||signed.livemode!==false||
+     signed.evidenceKind!=='renewal_after_amendment_paid_test'){
+   blockers.push('QA_RENEWAL_SIGNED_LEDGER_CONFLICT');
+   return result('conflicting_evidence');
+  }
+  return result('paid_renewal_recorded_test');
+ }
  blockers.push('QA_RENEWAL_SIGNED_EVENT_AND_DISTINCT_LEDGER_REQUIRED');
  return result('paid_renewal_requires_signed_ledger');
 }
