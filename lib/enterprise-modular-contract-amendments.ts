@@ -123,3 +123,97 @@ export function requireVerifiedTestCancellationTerm(args:{
   throw Error('TEST_CANCELLATION_PAID_TERM_REQUIRED');
  return args.cancelAtPeriodEnd?'already_scheduled':'can_schedule';
 }
+
+/**
+ * Fail-closed policy for a TEST seat-change preview. A signed paid receipt
+ * from a previous annual period is not enough. This function cannot change
+ * a subscription, create a charge or grant a paid license.
+ */
+export function requireVerifiedTestSeatAmendmentTerm(args:{
+ subscriptionStatus:string;
+ cancelAtPeriodEnd:boolean;
+ currentPeriodEndEpochMs:number;
+ verifiedPaidThroughEpochMs:number|null;
+ nowEpochMs:number;
+}):void{
+ if(!Number.isSafeInteger(args.nowEpochMs)||args.nowEpochMs<=0)
+  throw Error('TEST_SEAT_CHANGE_INVALID_TIME');
+ if(args.subscriptionStatus!=='active'||args.cancelAtPeriodEnd)
+  throw Error('TEST_SEAT_CHANGE_INACTIVE_SUBSCRIPTION');
+ if(!Number.isSafeInteger(args.currentPeriodEndEpochMs)||
+    args.currentPeriodEndEpochMs<=args.nowEpochMs||
+    args.currentPeriodEndEpochMs>8640000000000000)
+  throw Error('TEST_SEAT_CHANGE_PERIOD_INVALID');
+ if(args.verifiedPaidThroughEpochMs===null||
+    !Number.isSafeInteger(args.verifiedPaidThroughEpochMs)||
+    args.verifiedPaidThroughEpochMs<args.currentPeriodEndEpochMs)
+  throw Error('TEST_SEAT_CHANGE_CURRENT_PAID_TERM_REQUIRED');
+}
+
+export type EnterpriseSeatChangeReadiness={
+ kind:'increase'|'decrease'|'unchanged';
+ requestedSeats:number;
+ currentSeats:number;
+ effectiveAt:'after_stripe_paid_confirmation'|'period_end'|'none';
+ suggestedProrationCents:number|null;
+ requiresFreshProviderQuote:boolean;
+ requiresCustomerConsent:boolean;
+ requiresOwnerApproval:boolean;
+ requiresVerifiedInvoice:boolean;
+ requiresContractReconciliation:boolean;
+ blockers:readonly string[];
+ createsOrder:false;
+ mutatesSubscription:false;
+ grantsEntitlements:false;
+};
+
+/**
+ * A reviewed proposal (not an execution authorization). Amounts from Stripe
+ * are non-binding estimates; approval is always tied to a fresh quote and
+ * invoice, not the value returned here. No existing paid plan is replaced.
+ */
+export function reviewEnterpriseSeatChangeReadiness(args:{
+ plan:AnnualChangePlan;
+ currentPaidPeriodVerified:boolean;
+ legacyContractsReconciled:boolean;
+ managerConsentVerified:boolean;
+ ownerApprovalVerified:boolean;
+ providerPreviewCents:number|null;
+}):EnterpriseSeatChangeReadiness{
+ const {plan}=args;
+ if(!Number.isSafeInteger(plan.fromSeats)||plan.fromSeats<5||
+    !Number.isSafeInteger(plan.toSeats)||plan.toSeats<5||
+    plan.toSeats>100000||
+    !['increase','decrease','unchanged'].includes(plan.kind)||
+    (plan.kind==='increase'&&plan.toSeats<=plan.fromSeats)||
+    (plan.kind==='decrease'&&plan.toSeats>=plan.fromSeats)||
+    (plan.kind==='unchanged'&&plan.toSeats!==plan.fromSeats)||
+    plan.autoApplies!==false||plan.permitRefundAutomatically!==false)
+  throw Error('SEAT_CHANGE_PLAN_INVALID');
+ const amount=args.providerPreviewCents;
+ if(amount!==null&&(!Number.isSafeInteger(amount)||amount<0))
+  throw Error('SEAT_CHANGE_PROVIDER_ESTIMATE_INVALID');
+ if(plan.kind!=='increase'&&amount!==null)
+  throw Error('SEAT_CHANGE_UNEXPECTED_PRORATION');
+ const blockers:string[]=[];
+ if(!args.currentPaidPeriodVerified)blockers.push('CURRENT_PAID_PERIOD_UNVERIFIED');
+ if(!args.legacyContractsReconciled)blockers.push('LEGACY_CONTRACT_RECONCILIATION_REQUIRED');
+ if(plan.kind!=='unchanged'){
+  if(!args.managerConsentVerified)blockers.push('CUSTOMER_CONSENT_REQUIRED');
+  if(!args.ownerApprovalVerified)blockers.push('OWNER_APPROVAL_REQUIRED');
+ }
+ if(plan.kind==='increase'&&amount===null)
+  blockers.push('FRESH_PROVIDER_PRORATION_REQUIRED');
+ // Deliberately no "canApply" status: a separate verified paid invoice
+ // and a certified production write path must still be developed.
+ return {
+  kind:plan.kind,currentSeats:plan.fromSeats,requestedSeats:plan.toSeats,
+  effectiveAt:plan.effectiveAt,suggestedProrationCents:amount,
+  requiresFreshProviderQuote:plan.kind==='increase',
+  requiresCustomerConsent:plan.kind!=='unchanged',
+  requiresOwnerApproval:plan.kind!=='unchanged',
+  requiresVerifiedInvoice:plan.kind==='increase',
+  requiresContractReconciliation:true,
+  blockers,createsOrder:false,mutatesSubscription:false,grantsEntitlements:false
+ };
+}
