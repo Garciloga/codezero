@@ -62,7 +62,7 @@ export default async function TrainingCampaignsPage({params}:{params:Promise<{or
  const total=rows.reduce((n,c)=>n+c.assigned,0),done=rows.reduce((n,c)=>n+c.completed,0),overdue=rows.reduce((n,c)=>n+c.overdue,0);
  return <main className={'wrap '+styles.page}>
   <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · CORPORATE LEARNING</span><h1>{t.title}</h1><p>{t.intro}</p><Link prefetch={false} href="/suite-desarrollo">{t.back} →</Link></header>
-  <section className={styles.metrics} aria-label={t.title}><div><strong>{number(total)}</strong><span>{t.total}</span></div><div><strong>{number(done)}</strong><span>{t.done}</span></div><div><strong>{number(overdue)}</strong><span>{t.overdue}</span></div></section>
+  <section className="gds-kpis" aria-label={t.title}><div className="card gds-kpi"><span className="gds-kpi-label">{t.total}</span><strong className="gds-kpi-value">{number(total)}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">{t.done}</span><strong className="gds-kpi-value">{number(done)}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">{t.overdue}</span><strong className="gds-kpi-value">{number(overdue)}</strong></div></section>
   <section className={styles.panel}><h2>{t.course} · {t.month}</h2>
    {rows.length?<ul className={styles.focus}>{rows.map(row=><li key={row.id}><strong>{row.title} · {row.month}</strong><small>{t.activity}: {number(row.assigned)} · {t.done}: {number(row.completed)} · {t.overdue}: {number(row.overdue)}</small><small>{t.progress}: {number(row.lessonsRead)} / {number(row.lessonsTotal)}</small></li>)}</ul>:<p className={styles.muted}>{t.none}</p>}
   </section>

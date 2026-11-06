@@ -23,11 +23,11 @@ export default async function EcoHome({params,searchParams}:{params:Promise<{org
  return <LocalizedContent><main className="wrap eco"><span className="pill">{c.organization.name}</span><h1>Academia 360°</h1>
   <p>Todo el aprendizaje de tu organización en un solo lugar: cursos, conocimiento, incorporación, práctica diaria, sesiones en vivo y comunidades.</p>
   <Flash q={q}/>{failed&&<p role="alert">No pudimos cargar parte de tu resumen. Intenta de nuevo.</p>}
-  <section className="grid grid2 eco-stats" aria-label="Tu resumen">
-   <div className="card"><span className="muted">Actividades completadas</span><div className="stat">{done}</div></div>
-   <div className="card"><span className="muted">Asignaciones para ti</span><div className="stat">{mine.length}</div></div>
-   <div className="card"><span className="muted">Sesiones inscritas</span><div className="stat">{(seats.data??[]).length}</div></div>
-   <div className="card"><span className="muted">Plan de incorporación</span><div className="stat">{plan.data?'Activo':'—'}</div>{plan.data&&<Link prefetch={false} href={`/teams/${org}/eco/launchpad`}>Ver mis tareas</Link>}</div>
+  <section className="gds-kpis eco-stats" aria-label="Tu resumen">
+   <div className="card gds-kpi"><span className="gds-kpi-label">Actividades completadas</span><div className="gds-kpi-value">{done}</div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Asignaciones para ti</span><div className="gds-kpi-value">{mine.length}</div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Sesiones inscritas</span><div className="gds-kpi-value">{(seats.data??[]).length}</div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Plan de incorporación</span><div className="gds-kpi-value">{plan.data?'Activo':'—'}</div>{plan.data&&<Link prefetch={false} href={`/teams/${org}/eco/launchpad`}>Ver mis tareas</Link>}</div>
   </section>
   {c.admin_role&&<p><Link prefetch={false} className="btn secondary" href={`/teams/${org}/eco/settings`}>Activar o desactivar módulos</Link></p>}
   {!visible.length&&<p className="eco-empty">{c.admin_role?'Todavía no hay módulos activos. Actívalos según tu plan.':'Tu organización todavía no activa módulos de la Academia 360°.'}</p>}
