@@ -19,6 +19,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
       <section className={s.hero}><p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p><h1>Aún no tienes ficha de empleado</h1>
         <p className={s.lead}>Para registrar entradas y salidas, un administrador debe darte de alta en el control de asistencia.</p></section>
       {ctx.isManager && <Link className={s.btn} href={`/asistencia/equipo?empresa=${organizationId}`}>Ir a la asistencia del equipo</Link>}
+      <p><Link className={s.btnGhost} href={`/asistencia/ausencias?empresa=${organizationId}`}>Abrir Time Off · Vacaciones y ausencias</Link></p>
     </main>
   );
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
