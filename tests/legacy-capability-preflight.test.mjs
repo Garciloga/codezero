@@ -109,3 +109,46 @@ test('course assignment feature points to existing manager course route',()=>{
  assert.match(actual,/courseAssignmentsEnabled\(\)/);
  assert.match(actual,/courseAssignmentContext\(org\)/);
 });
+
+test('missing authentication or tenant membership fails closed across all legacy routes',()=>{
+ for(const id of Object.keys(LEGACY_CAPABILITY_RULES)){
+  assert.equal(decision(id,{...base,authenticatedActive:false}).state,'verification_unavailable',id+' unauthenticated');
+  assert.equal(decision(id,{...base,organizationMember:false}).state,'verification_unavailable',id+' outside tenant');
+  assert.equal(decision(id,{...base,organizationRole:null}).state,'verification_unavailable',id+' unverified role');
+ }
+});
+
+test('employee audience and role boundaries remain distinct',()=>{
+ assert.equal(decision('skills.projectproof.team',{...base,organizationRole:'learner'}).state,'role_required');
+ assert.equal(decision('people.onboarding.manage',{...base,organizationRole:'learner'}).state,'role_required');
+ assert.equal(decision('people.onboarding.manage',{...base,organizationRole:'supervisor'}).state,'legacy_prerequisites_verified');
+ assert.equal(decision('intelligence.learning_roi.view',{...base,organizationRole:'manager'}).state,'role_required');
+ assert.equal(decision('intelligence.learning_roi.view',{...base,employeeAudience:false}).state,'audience_required');
+ assert.equal(decision('intelligence.succession.view',{...base,organizationRole:'learner'}).state,'legacy_prerequisites_verified');
+ assert.equal(decision('intelligence.succession.view',{...base,employeeAudience:false}).state,'audience_required');
+ assert.equal(decision('intelligence.succession.view',{...base,employeeAudience:null}).state,'verification_unavailable');
+});
+
+test('Enterprise messaging and performance entitlement cannot be inferred from membership',()=>{
+ const messages='people.messages.open';
+ assert.equal(decision(messages,{...base,enterpriseContract:false}).state,'contract_required');
+ assert.equal(decision(messages,{...base,enterpriseContract:null}).state,'verification_unavailable');
+ assert.equal(decision(messages,{...base,organizationMember:false}).state,'verification_unavailable');
+ assert.equal(decision(messages).state,'legacy_prerequisites_verified');
+ const performance='people.performance.review';
+ assert.equal(decision(performance,{...base,verifiedModules:{performance_reviews:false}}).state,'entitlement_required');
+ assert.equal(decision(performance,{...base,verifiedModules:{performance_reviews:null}}).state,'verification_unavailable');
+ assert.equal(decision(performance,{...base,flags:{...flags,performanceReviews:false}}).state,'feature_disabled');
+ assert.equal(decision(performance).state,'legacy_prerequisites_verified');
+});
+
+test('personal mentoring and paid opportunities require original safeguards',()=>{
+ const mentoring='growth.mentoring.personal';
+ assert.equal(decision(mentoring,{...base,emailConfirmed:false}).state,'email_confirmation_required');
+ assert.equal(decision(mentoring,{...base,emailConfirmed:null}).state,'verification_unavailable');
+ assert.equal(decision(mentoring,{...base,mentoringStorageReady:false}).state,'verification_unavailable');
+ const opportunities='growth.opportunities.view';
+ assert.equal(decision(opportunities).state,'purchase_path_available');
+ assert.equal(decision(opportunities,{...base,flags:{...flags,opportunities:false}}).state,'feature_disabled');
+ assert.equal(decision(opportunities,{...base,flags:{...flags,workspace:null}}).state,'verification_unavailable');
+});
