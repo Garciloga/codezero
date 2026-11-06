@@ -58,19 +58,19 @@ test("owner sees next week's generated ideas without confusing them with social 
 });
 
 test("phase 18: verified handover gates owner-delegated weekly scheduling",()=>{
-  assert.match(safeSchedule,/public\\.nara_editorial_schedule_safe_week/);
-  assert.match(safeSchedule,/p\\.role='owner' and p\\.status='active'/);
+  assert.match(safeSchedule,/public\.nara_editorial_schedule_safe_week/);
+  assert.match(safeSchedule,/p\.role='owner' and p\.status='active'/);
   assert.match(safeSchedule,/active_executor<>'backend'/);
-  assert.match(safeSchedule,/cutover_verified_until<=now\\(\\)/);
-  assert.match(safeSchedule,/v_handover\\.valid_until<=now\\(\\)/);
-  assert.match(safeSchedule,/v_handover\\.week_start is distinct from p_week_start/);
-  assert.match(safeSchedule,/v_handover\\.scheduled_external_this_week\\+v_internal>=3/);
-  assert.match(safeSchedule,/j\\.provider='buffer' and j\\.channel='linkedin'/);
-  assert.match(safeSchedule,/j\\.account_id=v_handover\\.buffer_channel_id/);
-  assert.match(safeSchedule,/public\\.nara_queue_autonomous_schedule\\(v_job\\.id\\)/);
-  assert.match(safeSchedule,/revoke all on function public\\.nara_editorial_schedule_safe_week/);
+  assert.match(safeSchedule,/cutover_verified_until<=now\(\)/);
+  assert.match(safeSchedule,/v_handover\.valid_until<=now\(\)/);
+  assert.match(safeSchedule,/v_handover\.week_start is distinct from p_week_start/);
+  assert.match(safeSchedule,/v_handover\.scheduled_external_this_week\+v_internal>=3/);
+  assert.match(safeSchedule,/j\.provider='buffer' and j\.channel='linkedin'/);
+  assert.match(safeSchedule,/j\.account_id=v_handover\.buffer_channel_id/);
+  assert.match(safeSchedule,/public\.nara_queue_autonomous_schedule\(v_job\.id\)/);
+  assert.match(safeSchedule,/revoke all on function public\.nara_editorial_schedule_safe_week/);
   assert.match(safeSchedule,/to service_role/);
-  assert.doesNotMatch(safeSchedule,/createPost\\(|fetch\\(|sendToMetricool|insert into nara\\.buffer_outbound_attempts/);
+  assert.doesNotMatch(safeSchedule,/createPost\(|fetch\(|sendToMetricool|insert into nara\.buffer_outbound_attempts/);
 });
 test("phase 18: editorial cron opt-in schedules internally, never sends to providers",()=>{
   assert.match(cron,/GARCILOGA_NARA_EDITORIAL_AUTOSCHEDULE_ENABLED==="1"/);
