@@ -47,7 +47,7 @@ export function suiteForHref(href: string): SuiteId {
   if (path === '/inicio' || path === '/dashboard') return 'home';
   if (path === '/admin' || path.startsWith('/admin/')) return 'operator';
   if (path === '/talent' || path.startsWith('/talent/')) return 'talent';
-  if (path === '/asistencia' || path.startsWith('/asistencia/')) return 'workforce';
+  if (path === '/asistencia' || path.startsWith('/asistencia/') || path === '/time-off' || path.startsWith('/time-off/')) return 'workforce';
   // Attendance settings are reached through an anchor in the shared settings page.
   if (path === '/ajustes' && href.includes('#asistencia')) return 'workforce';
   if (path === '/ajustes' || path === '/profile') return 'account';
