@@ -5,6 +5,7 @@ import {buildDraft,configuredTargets} from "../../../../lib/nara/publication-aut
 import {planOrganicEditorial} from "../../../../lib/nara/editorial-intelligence";
 import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
+import {classifyNaraCronOrigin} from "../../../../lib/nara/cron-origin-hint";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -37,6 +38,14 @@ export async function GET(request:Request){
   if(!uuid.test(actor))return respond({error:"OWNER_NOT_CONFIGURED"},503);
   const targets=configuredTargets(process.env.GARCILOGA_NARA_ALLOWED_TARGETS);
   if(!targets.length)return respond({error:"TARGETS_NOT_CONFIGURED"},503);
+
+  // Headers are untrusted hints only; never authenticate or certify origin
+  // from them. Preserve CRON_SECRET and all existing fail-closed guards.
+  const originHint=classifyNaraCronOrigin(request.headers);
+  console.info("nara_editorial_cron_authenticated",JSON.stringify({
+    at:new Date().toISOString(),originHint,
+    schedulerOriginVerified:false,providerContacted:false
+  }));
 
   const db=createAdminSupabase();
   const [policyResult,jobsResult,metricsResult]=await Promise.all([
@@ -145,6 +154,11 @@ export async function GET(request:Request){
         published:false,providerContacted:false},503);
     cronCompletionReceipt=receipt.data?"recorded":"already_recorded";
   }
+  console.info("nara_editorial_cron_completed",JSON.stringify({
+    at:new Date().toISOString(),originHint,cronCompletionReceipt,
+    draftsMode,draftsCreated,schedulingMode,scheduledCreated,
+    schedulerOriginVerified:false,providerContacted:false,published:false
+  }));
   return respond({
     cronCompletionReceipt,
     weekStart:week,ideasConsidered:records.length,
