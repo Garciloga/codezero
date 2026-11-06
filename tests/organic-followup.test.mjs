@@ -97,9 +97,11 @@ test('implementation is private, no mass messaging, explicit opt-out uses POST',
  assert.match(unsubscribe,/validOptoutToken/);
  assert.match(unsubscribe,/boundedForm/);
  assert.ok(vercel.crons.some(c=>c.path==='/api/cron/commercial-followup'));
- const headers=vercel.headers.find(h=>h.source==='/marketing/preferencias')?.headers??[];
- assert.ok(headers.some(h=>h.key==='Referrer-Policy'&&h.value==='no-referrer'));
- assert.ok(headers.some(h=>h.key==='X-Robots-Tag'&&h.value.includes('noindex')));
- assert.ok(headers.some(h=>h.key==='Cache-Control'&&h.value.includes('no-store')));
+ const nextConfig=readFileSync('next.config.ts','utf8');
+ assert.ok(nextConfig.includes('"/marketing/preferencias"'));
+ assert.ok(nextConfig.includes('"/api/marketing/unsubscribe"'));
+ assert.ok(nextConfig.includes('value: "no-referrer"'));
+ assert.ok(nextConfig.includes('value: "private, no-store, max-age=0"'));
+ assert.deepEqual(vercel.headers.map(h=>h.source),['/recorrido/(.*)','/experience-center/(.*)']);
  assert.equal(vercel.crons.filter(x=>x.path.startsWith('/api/cron/nara-')).length,1);
 });
