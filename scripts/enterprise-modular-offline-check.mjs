@@ -39,6 +39,7 @@ const tests=[
  'enterprise-modular-seat-amendment-readiness.test.mjs',
  'enterprise-modular-qa-seat-request-workflow.test.mjs',
  'enterprise-modular-qa-seat-settlement-review.test.mjs',
+ 'enterprise-modular-qa-seat-amendment-webhook.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
  'enterprise-modular-qa-paid-activation.test.mjs',
  'enterprise-modular-qa-integration.test.mjs',
