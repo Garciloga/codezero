@@ -196,3 +196,29 @@
 }
 @media(prefers-reduced-motion:reduce){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){transition:none}}
 @media(forced-colors:active){html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget){border:1px solid CanvasText;box-shadow:none}}
+/* Garciloga Vision 3.0 · Mobile refinement 2026-11-05
+   Keep five slots, safe areas, authorized links and native keyboard behavior. */
+@media screen and (max-width:900px) and (min-height:501px){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a{
+  min-height:54px;padding-block:4px 3px;gap:2px;
+ }
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger{
+  min-height:54px;padding-block:4px 3px;gap:2px;
+ }
+}
+@media screen and (max-width:420px){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs{column-gap:3px}
+ html[data-design="vivo"] .vivo-content :is(.gx-panel,.gx-dashboard-widget,.published-course-card)
+ :is(h2,h3,h4,p,li,small){min-width:0;overflow-wrap:break-word}
+}
+@media screen and (max-width:900px) and (prefers-reduced-motion:reduce){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a,
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger{transition:none}
+}
+@media (forced-colors:active){
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs a:focus-visible,
+ html[data-design="vivo"] .vivo-shell .garciloga-mobile-tabs
+ .gx-support-dock-slot > button.gx-support-trigger:focus-visible{outline:2px solid Highlight}
+}
