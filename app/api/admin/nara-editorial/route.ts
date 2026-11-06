@@ -6,6 +6,7 @@ import { configuredTargets } from "../../../../lib/nara/publication-authoring";
 import { planOrganicEditorial } from "../../../../lib/nara/editorial-intelligence";
 import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
+import {assessEditorialScheduling} from "../../../../lib/nara/editorial-scheduling-readiness";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
 import type {EditorialSignal} from "../../../../lib/nara/editorial-intelligence";
@@ -32,19 +33,49 @@ export async function GET() {
   const now=new Date();
   const currentWeek=mexicoWeekStart(now);
   const nextWeek=mexicoWeekStart(new Date(now.getTime()+7*86400_000));
-  const [jobs,metrics,execution,weekly,nextWeekly] = await Promise.all([
+  const [jobs,metrics,execution,weekly,nextWeekly,handover,autonomy] = await Promise.all([
     db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:50}),
     db.rpc("nara_queue_owner_metric_samples",{p_actor:user.id,p_limit:100}),
     db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
     db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:currentWeek}),
-    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:nextWeek})
+    db.rpc("nara_editorial_owner_week",{p_actor:user.id,p_week_start:nextWeek}),
+    db.rpc("nara_queue_owner_handover_status",{p_actor:user.id}),
+    db.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id})
   ]);
-  if (jobs.error || metrics.error || execution.error || weekly.error || nextWeekly.error)
+  if (jobs.error || metrics.error || execution.error || weekly.error || nextWeekly.error ||
+      handover.error || autonomy.error)
     return response({error:"EDITORIAL_DATA_UNAVAILABLE"},503);
   const executorRows = Array.isArray(execution.data) ? execution.data : [];
   const executor = executorRows[0]?.active_executor;
   if (executor !== "chatgpt" && executor !== "backend")
     return response({error:"EXECUTOR_UNVERIFIED"},503);
+
+  const handoverRows=Array.isArray(handover.data)?handover.data:[];
+  if(handoverRows.length!==1)
+    return response({error:"HANDOVER_STATE_UNAVAILABLE"},503);
+  const delegationRows=Array.isArray(autonomy.data)?autonomy.data:[];
+  const delegation=delegationRows[0]??null;
+  const handoverState=handoverRows[0];
+  const schedulingReadiness=assessEditorialScheduling({
+    enabled:process.env.GARCILOGA_NARA_EDITORIAL_AUTOSCHEDULE_ENABLED==="1",
+    draftsEnabled:process.env.GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED==="1",
+    planEnabled:process.env.GARCILOGA_NARA_EDITORIAL_PLAN_ENABLED==="1",
+    activePublisher:executor,
+    backendReady:handoverState.backend_ready===true,
+    policyEnabled:delegation?.enabled===true,
+    paidSpendAllowed:delegation?.paid_spend_allowed!==false,
+    linkedinAllowed:Array.isArray(delegation?.allowed_channels)&&
+      delegation.allowed_channels.includes("linkedin"),
+    bufferTargetConfigured:trustedTargets.some(t=>t.provider==="buffer"&&
+      t.channel==="linkedin"&&
+      t.accountId===process.env.GARCILOGA_NARA_BUFFER_CHANNEL_ID),
+    handoverAttested:handoverState.handover_attested===true,
+    evidenceWeek:handoverState.evidence_week??null,
+    evidenceValidUntil:handoverState.evidence_valid_until??null,
+    declaredExternalPosts:typeof handoverState.external_weekly_posts==="number"
+      ?handoverState.external_weekly_posts:null,
+    nextWeek,observedAt:now.toISOString()
+  });
 
   const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
@@ -108,6 +139,7 @@ export async function GET() {
     nextWeek,
     preparedNextWeekIdeas:Array.isArray(nextWeekly.data)?nextWeekly.data:[],
     activePublisher:executor,
+    schedulingReadiness,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
