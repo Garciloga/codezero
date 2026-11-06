@@ -54,7 +54,8 @@ export function assessEnterpriseQaLifecycle(args:{
   throw Error('QA_LIFECYCLE_SCOPE_INVALID');
  const quoteOk=args.ownerApproved===true&&args.amountVerified===true;
  const approvedTerms=args.paidTerms.filter(t=>
-  t.kind==='paid_test'&&t.quoteRevision===args.quoteRevision&&
+  (t.kind==='paid_test'||t.kind==='renewal_paid_test')&&
+  t.quoteRevision===args.quoteRevision&&
   provider(t.invoiceId,'in_')&&
   provider(t.subscriptionId,'sub_')&&
   Number.isSafeInteger(t.seats)&&t.seats>=5&&t.seats<=100000&&
