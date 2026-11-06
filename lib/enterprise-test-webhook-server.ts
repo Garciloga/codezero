@@ -9,6 +9,7 @@ import {verifyAnnualTestInvoice} from './enterprise-modular-tax-policy.ts';
 import {classifyEnterpriseTestLifecycle} from './enterprise-modular-test-lifecycle.ts';
 import {enterpriseTestPaidTermsEnabled,saveEnterpriseTestPaidTerm} from './enterprise-test-paid-term-server';
 import {isQaSeatAmendmentInvoice} from './enterprise-qa-seat-invoice-metadata.ts';
+import {enterpriseQaPostAmendmentRenewalWebhookEnabled} from './enterprise-qa-post-amendment-renewal-webhook-server';
 
 export function enterpriseTestWebhookEnabled(env:Record<string,string|undefined>=process.env):boolean{
  return enterpriseStripeTestCheckoutEnabled(env) &&
@@ -177,6 +178,32 @@ export async function handleVerifiedEnterpriseTestEvent(
     session.amount_subtotal!==intent.expectedAnnualCents)
   throw Error('TEST_EVENT_SESSION_UNVERIFIED');
  requireMetadata(session.metadata,intent);
+ // A paid TEST upgrade changes the provider quantity while the immutable
+ // Checkout intent still describes the ORIGINAL seats. Only after a
+ // verified signed seat-increase receipt and a separately ENABLED renewal
+ // writer may the initial ledger ignore a subsequent subscription_cycle.
+ if(invoice?.billing_reason==='subscription_cycle'&&
+    subscription.items.data[0]?.quantity!==intent.seatCount){
+  if(!enterpriseQaPostAmendmentRenewalWebhookEnabled())
+   throw Error('QA_POST_RENEWAL_WRITER_NOT_ENABLED');
+  const {data:amendment,error:amendmentError}=await createAdminSupabase()
+   .from('enterprise_modular_qa_seat_amendment_invoices')
+   .select('request_id,organization_id,quote_id,quote_revision,stripe_subscription_id,annual_invoice_id,original_seats,requested_seats,stripe_livemode,evidence_kind')
+   .eq('stripe_subscription_id',subscriptionId)
+   .eq('organization_id',intent.organizationId)
+   .eq('quote_id',intent.quoteId).maybeSingle();
+  if(amendmentError||!amendment||
+     amendment.quote_revision!==intent.quoteRevision||
+     amendment.original_seats!==intent.seatCount||
+     amendment.requested_seats!==subscription.items.data[0]?.quantity||
+     amendment.stripe_livemode!==false||
+     amendment.evidence_kind!=='seat_increase_paid_test'||
+     subscription.metadata?.seat_change_request_id!==amendment.request_id)
+   throw Error('QA_POST_RENEWAL_AMENDMENT_NOT_VERIFIED');
+  // Dedicated signed renewal webhook must save the invoice; never
+  // insert into the original annual receipt or paid-term table.
+  return ignored();
+ }
  if(subscription.items.data.length!==1||
     subscription.items.data[0]?.price?.id!==intent.priceId||
     subscription.items.data[0]?.quantity!==intent.seatCount||
