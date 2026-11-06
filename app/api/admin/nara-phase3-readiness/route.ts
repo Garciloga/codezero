@@ -8,6 +8,7 @@ import {assessNaraPhase3} from "../../../../lib/nara/phase3-runtime-readiness";
 import type {BufferReadState} from "../../../../lib/nara/phase3-runtime-readiness";
 import {reconcileNaraDraftsWithExternal} from "../../../../lib/nara/phase2-draft-reconciliation";
 import {assessNaraPhase5Shadow} from "../../../../lib/nara/phase5-shadow-readiness";
+import {summarizeNaraConnectorEvidenceFreshness} from "../../../../lib/nara/connector-evidence-freshness";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -94,7 +95,11 @@ export async function GET(){
   });
   const observedAt=new Date().toISOString();
   let phase5Shadow;
+  let connectorEvidenceFreshness;
   try{
+    connectorEvidenceFreshness=summarizeNaraConnectorEvidenceFreshness(
+      observationsResult.data,observedAt
+    );
     const reconciliation=reconcileNaraDraftsWithExternal(
       jobsResult.data,observationsResult.data,observedAt
     );
@@ -104,7 +109,7 @@ export async function GET(){
       observedAt
     });
   }catch{return reply({error:"NARA_PHASE5_SHADOW_UNAVAILABLE"},503);}
-  return reply({...report,observedAt,phase5Shadow,
+  return reply({...report,observedAt,phase5Shadow,connectorEvidenceFreshness,
     // Source code/flag presence is not evidence of an actual cron invocation.
     directProviderAttempted:bufferReadState==="available"||
       bufferReadState==="partial"||bufferReadState==="unavailable",
