@@ -44,7 +44,7 @@ function Chapter({ index, id, children }: { index: number; id: string; children:
 // Public editorial update, 2026-11-01. Curriculum counts remain sourced from the published catalogue.
 export default async function Home() {
   const counts=await publishedCatalogCounts();
-  return <LocalizedContent><main className="wrap public-home">
+  return <LocalizedContent><main className="wrap gds-page public-home">
     <section className="gds-block public-hero">
       <div className="home-hero-copy">
         <span className="pill">Suite empresarial modular de talento y aprendizaje</span>

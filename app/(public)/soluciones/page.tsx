@@ -11,7 +11,7 @@ import '../../design-system/public-components.css';
 export async function generateMetadata() { return translatedMetadata(publicMetadata('Soluciones', 'Soluciones de Garciloga para personas, equipos y empresas, agrupadas por beneficio empresarial.', '/soluciones')); }
 
 export default function Solutions() {
-  return <LocalizedContent><main className="wrap public-home suite-page">
+  return <LocalizedContent><main className="wrap gds-page public-home suite-page">
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Soluciones</p>
       <h1>Funcionalidades agrupadas por beneficio empresarial</h1>

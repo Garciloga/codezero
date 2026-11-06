@@ -18,7 +18,7 @@ const PLAN_LABEL: Record<string, string> = {free: 'Free', starter: 'Starter', pr
 /** Plan hub. Academy prices come from the live public plans; Talent prices from its billing catalogue. */
 export default async function Plans() {
   const plans = await getPublicPlans();
-  return <LocalizedContent><main className="wrap public-home suite-page">
+  return <LocalizedContent><main className="wrap gds-page public-home suite-page">
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Planes</p>
       <h1>Contrata la suite a la medida de tu organización</h1>

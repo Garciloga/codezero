@@ -244,3 +244,42 @@ html[data-design="vivo"] .public-site .public-home .suite-cta {
   html[data-design="vivo"] .public-site .public-home .home-chapter-nav { justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
   html[data-design="vivo"] .public-site .public-home .home-chapter-nav a { flex: none; }
 }
+
+/* ---------- Phone carousels ----------
+ * On phones, long stacks of cards become horizontal swipe rows (CSS scroll-snap, no JavaScript).
+ * Nothing is hidden: every card stays in the page and in the reading order; the next card peeks in
+ * so the row reads as swipeable. This cuts the home length on phones without removing content. */
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid) {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 84%;
+    grid-template-columns: none;
+    gap: var(--gds-space-3);
+    margin-inline: calc(-1 * var(--gds-gutter));
+    padding: var(--gds-space-1) var(--gds-gutter) var(--gds-space-3);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gds-gutter);
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid)::-webkit-scrollbar { display: none; }
+  html[data-design="vivo"] .public-site main.gds-page.public-home :is(.gds-carousel, .suite-card-grid, .editorial-feature-grid, .grid3, .job-cases, .public-paths, .suite-visual-grid, .public-audience, .home-explore-grid) > * {
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* Cards in a row lift nothing on touch; keep them flat and equal height. */
+  html[data-design="vivo"] .public-site main.gds-page.public-home .gds-block :is(.suite-card-grid, .editorial-feature-grid, .grid3, .public-paths, .public-audience) > .card { height: 100%; }
+}
+html[data-design="vivo"] .public-site .public-home .launch-pillar-list { align-self: stretch; width: 100%; }
+@media (max-width: 760px) {
+  html[data-design="vivo"] .public-site main.gds-page.public-home .launch-pillar-list > .launch-pillar {
+    margin: 0;
+    padding: var(--gds-space-5);
+    border: 1px solid var(--gds-line);
+    border-radius: var(--gds-radius-md);
+    background: var(--gds-surface);
+  }
+}

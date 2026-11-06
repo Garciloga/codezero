@@ -12,7 +12,7 @@ import '../../design-system/public-components.css';
 export async function generateMetadata() { return translatedMetadata(publicMetadata('Productos', 'Productos de la suite Garciloga: Academy, Prisma, Skills Intelligence, Growth Suite, Orbit Analytics y Garciloga Talent.', '/productos')); }
 
 export default function Products() {
-  return <LocalizedContent><main className="wrap public-home suite-page">
+  return <LocalizedContent><main className="wrap gds-page public-home suite-page">
     <section className="gds-block gds-page-intro public-section">
       <p className="public-eyebrow">Productos</p>
       <h1>Seis productos que funcionan juntos</h1>
