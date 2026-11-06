@@ -35,7 +35,7 @@ test("phase 30: detects normalized text and nearby times from the actual Buffer 
     identity,now
   );
   assert.deepEqual(audit.warnings.map(x=>x.reason),
-    ["both","nearby_schedule","nearby_schedule","same_content"]);
+    ["both","nearby_schedule","nearby_schedule","nearby_schedule","same_content"]);
   assert.equal(audit.checkedJobs,3);
   assert.equal(audit.checkedBufferPosts,3);
   assert.equal(audit.inventoryCompleteAndFresh,true);
