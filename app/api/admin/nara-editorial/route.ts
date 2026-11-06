@@ -9,6 +9,7 @@ import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import {assessEditorialScheduling} from "../../../../lib/nara/editorial-scheduling-readiness";
 import {findAttestedExternalCollisions} from "../../../../lib/nara/external-collision-advisory";
 import {summarizeConnectorSchedule} from "../../../../lib/nara/connector-schedule-summary";
+import {reconcileNaraDraftsWithExternal} from "../../../../lib/nara/phase2-draft-reconciliation";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
 import type {EditorialSignal} from "../../../../lib/nara/editorial-intelligence";
@@ -88,6 +89,11 @@ export async function GET() {
   const connectorScheduleSummary=summarizeConnectorSchedule(
     observations.data,now.toISOString()
   );
+  // Phase 2: compare each internal draft to the latest attested provider rows.
+  // The result is advisory only, never an authorization for publication.
+  const phase2Reconciliation=reconcileNaraDraftsWithExternal(
+    jobs.data,observations.data,now.toISOString()
+  );
   const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
     "disabled" | "not_configured" | "available" | "partial" | "unavailable" = "disabled";
@@ -151,7 +157,7 @@ export async function GET() {
     preparedNextWeekIdeas:Array.isArray(nextWeekly.data)?nextWeekly.data:[],
     activePublisher:executor,
     schedulingReadiness,
-    externalCollisionAudit,connectorScheduleSummary,
+    externalCollisionAudit,connectorScheduleSummary,phase2Reconciliation,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
