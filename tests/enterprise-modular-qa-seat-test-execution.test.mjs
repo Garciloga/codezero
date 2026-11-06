@@ -13,6 +13,7 @@ const metadata={
  seat_change_request_id:'3ee1c287-6a4e-4e29-b952-d7b67361c136'
 };
 const immutableInvoice={
+ billing_reason:'subscription_update',
  metadata:{type:'enterprise_modular_test_seat_amendment'},
  parent:{subscription_details:{metadata}}
 };
@@ -20,10 +21,12 @@ test('invoice metadata comes from immutable subscription_details snapshot, not e
  assert.deepEqual(enterpriseInvoiceSubscriptionSnapshot(immutableInvoice),metadata);
  assert.equal(isQaSeatAmendmentInvoice(immutableInvoice),true);
  assert.equal(isQaSeatAmendmentInvoice({
+  billing_reason:'subscription_update',
   metadata:{...metadata},parent:{subscription_details:{metadata:{type:'enterprise_modular_test'}}}
  }),false);
  assert.equal(isQaSeatAmendmentInvoice({metadata:{...metadata}}),false);
- assert.equal(isQaSeatAmendmentInvoice({parent:{subscription_details:{metadata:{type:'other',...metadata,seat_change_type:'other'}}}}),false);
+ assert.equal(isQaSeatAmendmentInvoice({billing_reason:'subscription_update',parent:{subscription_details:{metadata:{type:'other',...metadata,seat_change_type:'other'}}}}),false);
+ assert.equal(isQaSeatAmendmentInvoice({...immutableInvoice,billing_reason:'subscription_cycle'}),false);
 });
 test('writer attaches only server-issued request identity to subscription metadata',()=>{
  const m=qaSeatInvoiceMetadata({
