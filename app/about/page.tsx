@@ -1,12 +1,14 @@
 import PlatformValue from '../components/platform-value';
 import ProductOverview from "../components/product-overview";
-import Link from 'next/link';
+import PublicLink from '../components/public-link';
 import PublicHeader from '../components/public-header';
 import PublicFooter from '../components/public-footer';
 import LocalizedContent from '../components/localization/server';
 import {getServerUser} from '../../lib/supabase-server';
 import {translatedMetadata} from '../../lib/localization/metadata';
 import {publicMetadata} from '../../lib/public-metadata';
+import '../design-system/tokens.css';
+import '../design-system/public-components.css';
 export async function generateMetadata(){return translatedMetadata(publicMetadata('Sobre Garciloga','Garciloga une desarrollo profesional, decisiones con consecuencias simuladas y visibilidad del aprendizaje para personas y empresas.','/about'));}
 // Approved institutional copy (Notion · Identidad, 9 Oct 2026). No dates, figures or claims beyond the record.
 const values=[
@@ -31,14 +33,14 @@ const goals=[
 ];
 export default async function About(){
  const {data:{user}}=await getServerUser();
- return <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap about">
+ return <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap gds-page about">
  <section className="about-intro"><p className="public-eyebrow">Sobre Garciloga</p><h1>Una suite para aprender, decidir, desarrollar y seleccionar talento.</h1>
  <p className="about-lead">Garciloga es una Workforce Development &amp; Skills Intelligence Suite modular: conecta Academia, Prisma, Skills Intelligence, Growth Suite, analítica organizacional y Garciloga Talent. Harkat y finanzas apoyan la operación interna, sin ofrecerse como módulos abiertos a clientes.</p></section>
- <section className="public-section" aria-labelledby="about-audience">
+ <section className="gds-block public-section" aria-labelledby="about-audience">
   <span className="pill">¿A quién va dirigido?</span><h2 id="about-audience">Personas, líderes y empresas en un mismo ecosistema</h2>
   <div className="grid grid2">
-    <article className="card"><h3>Personas que buscan experiencia y crecimiento</h3><p>Si estás empezando, cambiando de profesión o reforzando tu carrera, explora casos por puesto, toma decisiones, observa las consecuencias simuladas de tus elecciones y aprende a justificar y mejorar tu criterio.</p><Link href="/como-funciona">Conoce la experiencia individual</Link></article>
-    <article className="card"><h3>Empresas que necesitan visibilidad del talento</h3><p>Si diriges personas, lideras un equipo o gestionas aprendizaje, consulta competencias, entregables y avances dentro de los permisos autorizados. Identifica necesidades de capacitación sin confundir la práctica con resultados laborales.</p><Link href="/companies">Conoce Garciloga para empresas</Link></article>
+    <article className="card"><h3>Personas que buscan experiencia y crecimiento</h3><p>Si estás empezando, cambiando de profesión o reforzando tu carrera, explora casos por puesto, toma decisiones, observa las consecuencias simuladas de tus elecciones y aprende a justificar y mejorar tu criterio.</p><PublicLink href="/como-funciona">Conoce la experiencia individual</PublicLink></article>
+    <article className="card"><h3>Empresas que necesitan visibilidad del talento</h3><p>Si diriges personas, lideras un equipo o gestionas aprendizaje, consulta competencias, entregables y avances dentro de los permisos autorizados. Identifica necesidades de capacitación sin confundir la práctica con resultados laborales.</p><PublicLink href="/companies">Conoce Garciloga para empresas</PublicLink></article>
   </div>
 </section>
 <PlatformValue/>
@@ -63,12 +65,12 @@ export default async function About(){
  <p>Hoy, Garciloga conecta formación por puesto, decisiones en Prisma, evidencias de competencias y herramientas de desarrollo. El Radar profesional orienta próximos pasos de aprendizaje y las vistas empresariales ayudan a priorizar refuerzos con información autorizada.</p>
  <p className="about-story-lead">Nuestra historia está comenzando y queremos construir una plataforma que evolucione junto con las personas que aprenden en ella.</p>
  </div></section>
- <section className="public-section" aria-labelledby="about-values"><h2 id="about-values">Valores</h2>
+ <section className="gds-block public-section" aria-labelledby="about-values"><h2 id="about-values">Valores</h2>
  <dl className="about-values">{values.map(([title,body])=><div key={title}><dt>{title}</dt><dd>{body}</dd></div>)}</dl></section>
- <section className="public-section" aria-labelledby="about-goals"><h2 id="about-goals">Nuestros objetivos</h2>
+ <section className="gds-block public-section" aria-labelledby="about-goals"><h2 id="about-goals">Nuestros objetivos</h2>
  <div className="about-goals">{goals.map(([title,body])=><article className="card" key={title}><h3>{title}</h3><p>{body}</p></article>)}</div></section>
- <section className="public-section" aria-labelledby="about-evolution"><span className="pill">Evolución continua</span><h2 id="about-evolution">¿Qué es Garciloga hoy y hacia dónde crece?</h2><div className="grid grid3"><article className="card"><h3>Aprender para tomar decisiones</h3><p>Garciloga combina programas por puesto, casos sintéticos, actividades y proyectos. La reflexión y la evidencia revisada son más importantes que marcar una lección como terminada.</p></article><article className="card"><h3>Desarrollo de personas y equipos</h3><p>Las organizaciones pueden organizar integrantes, permisos, actividades publicadas y evidencias de aprendizaje dentro de su alcance autorizado. Los líderes observan desarrollo y necesidades de refuerzo; una simulación no mide por sí sola el desempeño real.</p></article><article className="card"><h3>Preparación de nuevas rutas</h3><p>Seguimos ampliando y validando programas y capacidades avanzadas. La disponibilidad de cada ruta depende de su publicación, del plan y de los permisos. La APK oficial de Android se consulta en Descargas; las tiendas y la versión iOS deben verificarse allí antes de anunciarse.</p></article></div><p><Link href="/guides/companies">Conoce los procesos para formar a tu equipo</Link> · <Link href="/roadmap">Distingue lo publicado de lo próximo</Link></p></section>
- <section className="public-close"><h2>Explora la formación por puesto y elige por dónde empezar.</h2><Link className="btn accent" href="/programas">Ver la formación por puesto</Link></section>
+ <section className="gds-block public-section" aria-labelledby="about-evolution"><span className="pill">Evolución continua</span><h2 id="about-evolution">¿Qué es Garciloga hoy y hacia dónde crece?</h2><div className="grid grid3"><article className="card"><h3>Aprender para tomar decisiones</h3><p>Garciloga combina programas por puesto, casos sintéticos, actividades y proyectos. La reflexión y la evidencia revisada son más importantes que marcar una lección como terminada.</p></article><article className="card"><h3>Desarrollo de personas y equipos</h3><p>Las organizaciones pueden organizar integrantes, permisos, actividades publicadas y evidencias de aprendizaje dentro de su alcance autorizado. Los líderes observan desarrollo y necesidades de refuerzo; una simulación no mide por sí sola el desempeño real.</p></article><article className="card"><h3>Preparación de nuevas rutas</h3><p>Seguimos ampliando y validando programas y capacidades avanzadas. La disponibilidad de cada ruta depende de su publicación, del plan y de los permisos. La APK oficial de Android se consulta en Descargas; las tiendas y la versión iOS deben verificarse allí antes de anunciarse.</p></article></div><p><PublicLink href="/guides/companies">Conoce los procesos para formar a tu equipo</PublicLink> · <PublicLink href="/roadmap">Distingue lo publicado de lo próximo</PublicLink></p></section>
+ <section className="public-close"><h2>Explora la formación por puesto y elige por dónde empezar.</h2><PublicLink className="btn accent" href="/programas">Ver la formación por puesto</PublicLink></section>
  <ProductOverview/></main></LocalizedContent><PublicFooter/></div>;
 }
 

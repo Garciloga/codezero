@@ -4,7 +4,7 @@ import {publicMetadata} from '../../lib/public-metadata';
 export async function generateMetadata(){return translatedMetadata(publicMetadata('Centro de ayuda','Respuestas sobre aprendizaje, equipos y privacidad.','/help'));}
 import { serverTranslator } from "../../lib/localization/server";
 import LocalizedContent from "../components/localization/server";
-import Link from "next/link";
+import PublicLink from '../components/public-link';
 import NaraAssistant from "../components/nara-assistant";
 import {naraCareerEnabled} from "../../lib/nara-career/router";
 import {naraCareerCopy} from "../../lib/localization/nara-career";
@@ -13,6 +13,8 @@ import {filterNaraApprovedFaqs} from "../../lib/nara-knowledge-gate.mjs";
 import {normalizeNaraTicketStatuses} from "../../lib/nara-ticket-status.mjs";
 import {getNaraVerifiedSupportTopics} from "../../lib/nara-verified-support-topics.mjs";
 import { createServerSupabase, getServerUser } from "../../lib/supabase-server";
+import '../design-system/tokens.css';
+import '../design-system/public-components.css';
 
 type PageProps = { searchParams: Promise<{ q?: string; feedback?: string }> };
 
@@ -68,22 +70,22 @@ export default async function HelpPage({ searchParams }: PageProps) {
   }
 
   return (
-    <LocalizedContent><div className="public-site">{!user&&<PublicHeader authenticated={false}/>}<main className="wrap">
-      <div className="nav">
+    <LocalizedContent><div className="public-site">{!user&&<PublicHeader authenticated={false}/>}<main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div>
           <span className="pill">GARCILOGA SUPPORT</span>
           <h1>Centro de ayuda</h1>
           <p className="muted">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir un ticket.</p>
         </div>
-        <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-          {user ? <Link prefetch={false} className="btn secondary" href="/help/tickets">Mis tickets</Link> : null}
-          <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
+        <div className="public-actions">
+          {user ? <PublicLink className="btn secondary" href="/help/tickets">Mis tickets</PublicLink> : null}
+          <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
         </div>
-      </div>
+      </header>
 
-      <section className="card"><h2>Conoce tu suite Garciloga</h2><p>Academia, Prisma, inteligencia de competencias, desarrollo de equipos, Talent y analítica trabajan conectados según tu plan y permisos.</p><div className="public-actions"><Link className="btn secondary" href="/overview">Ver la suite</Link><Link className="btn secondary" href="/como-funciona">Cómo funciona</Link><Link className="btn secondary" href="/soluciones">Explorar módulos</Link></div></section><section className="card"><h2>Garciloga en Android</h2><p>Consulta la versión web instalable y las APK beta, con versiones y requisitos actualizados en Descargas. Google Play e iOS se anuncian por separado.</p><Link className="btn secondary" href="/descargas">Descargas e instrucciones</Link></section><section className="card" data-help-welcome-guide><h2>Tus primeros pasos</h2><p>Vuelve a abrir la guía de bienvenida en cualquier momento. Ocultarla del inicio no borra tu avance ni tu objetivo.</p><Link className="btn secondary" prefetch={false} href="/inicio?vista=alumno&guia=bienvenida">Abrir guía de bienvenida</Link> <Link className="btn secondary" prefetch={false} href="/primeros-pasos">Mi recorrido inicial</Link></section><section className="card"><h2>Guía para responsables de equipos</h2><p>Asignación desde el perfil, competencias, proyectos y preguntas frecuentes con procedimiento ilustrado.</p><Link className="btn secondary" href="/guides/companies">Abrir guía para empresas</Link></section>
+      <section className="gds-block card"><h2>Conoce tu suite Garciloga</h2><p>Academia, Prisma, inteligencia de competencias, desarrollo de equipos, Talent y analítica trabajan conectados según tu plan y permisos.</p><div className="public-actions"><PublicLink className="btn secondary" href="/overview">Ver la suite</PublicLink><PublicLink className="btn secondary" href="/como-funciona">Cómo funciona</PublicLink><PublicLink className="btn secondary" href="/soluciones">Explorar módulos</PublicLink></div></section><section className="card"><h2>Garciloga en Android</h2><p>Consulta la versión web instalable y las APK beta, con versiones y requisitos actualizados en Descargas. Google Play e iOS se anuncian por separado.</p><PublicLink className="btn secondary" href="/descargas">Descargas e instrucciones</PublicLink></section><section className="card" data-help-welcome-guide><h2>Tus primeros pasos</h2><p>Vuelve a abrir la guía de bienvenida en cualquier momento. Ocultarla del inicio no borra tu avance ni tu objetivo.</p><PublicLink className="btn secondary" href="/inicio?vista=alumno&guia=bienvenida">Abrir guía de bienvenida</PublicLink> <PublicLink className="btn secondary" href="/primeros-pasos">Mi recorrido inicial</PublicLink></section><section className="card"><h2>Guía para responsables de equipos</h2><p>Asignación desde el perfil, competencias, proyectos y preguntas frecuentes con procedimiento ilustrado.</p><PublicLink className="btn secondary" href="/guides/companies">Abrir guía para empresas</PublicLink></section>
 
-      <section className="card">
+      <section className="gds-block card">
         <form action="/help" method="get" style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           <label htmlFor="help-search" style={{position:"absolute",left:"-9999px"}}>Buscar en ayuda</label>
           <input
@@ -95,7 +97,7 @@ export default async function HelpPage({ searchParams }: PageProps) {
             style={{flex:"1 1 320px",padding:12,borderRadius:10,border:"1px solid #d8dee8"}}
           />
           <button className="btn" type="submit">Buscar</button>
-          {query ? <Link prefetch={false} className="btn secondary" href="/help">Limpiar</Link> : null}
+          {query ? <PublicLink className="btn secondary" href="/help">Limpiar</PublicLink> : null}
         </form>
         {query && (
           <p className="muted" style={{marginBottom:0}}>
@@ -160,21 +162,21 @@ export default async function HelpPage({ searchParams }: PageProps) {
           ))}
       </section>
 
-      <section className="card" style={{marginTop:30}}>
+      <section className="gds-block card">
         <h2>¿No encontraste la respuesta?</h2>
         <p className="muted">El soporte está integrado dentro de Garciloga.</p>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
           {user ? (
             <>
-              <Link prefetch={false} className="btn" href={"/help/tickets"+(query ? "?q="+encodeURIComponent(query) : "")}>Abrir ticket</Link>
-              <Link prefetch={false} className="btn secondary" href="/help/suggestions">Enviar sugerencia</Link>
+              <PublicLink className="btn" href={"/help/tickets"+(query ? "?q="+encodeURIComponent(query) : "")}>Abrir ticket</PublicLink>
+              <PublicLink className="btn secondary" href="/help/suggestions">Enviar sugerencia</PublicLink>
             </>
           ) : (
-            <Link prefetch={false} className="btn" href="/login">Iniciar sesión</Link>
+            <PublicLink className="btn" href="/login">Iniciar sesión</PublicLink>
           )}
         </div>
       </section>
-    </main><footer className="public-footer"><Link href="/news">Novedades</Link> · <Link href="/privacy">Privacidad</Link></footer></div></LocalizedContent>
+    </main><footer className="public-footer"><PublicLink href="/news">Novedades</PublicLink> · <PublicLink href="/privacy">Privacidad</PublicLink></footer></div></LocalizedContent>
   );
 }
 

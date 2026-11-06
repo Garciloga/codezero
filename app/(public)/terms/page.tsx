@@ -1,6 +1,8 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from "../../components/public-link";
+import "../../design-system/tokens.css";
+import "../../design-system/public-components.css";
 import { publicMetadata } from "../../../lib/public-metadata";
 import { PUBLIC_TERMS_VERSION } from "../../../lib/legal-document-version";
 
@@ -8,12 +10,12 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 
 export default function TermsPage() {
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div><span className="pill">LEGAL</span><h1>Términos de uso</h1></div>
-        <Link className="btn secondary" href="/">Inicio</Link>
-      </div>
-      <article className="card" style={{lineHeight:1.75}}>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
+      </header>
+      <article className="gds-block gds-prose card">
         <p>Última actualización: {PUBLIC_TERMS_VERSION}.</p>
 
         <h2>Responsable del servicio</h2>
@@ -78,7 +80,7 @@ export default function TermsPage() {
           en tu perfil. La cancelación programada al cierre del ciclo evita la siguiente renovación,
           sin afectar el acceso del período ya cubierto, sujeto a las condiciones del plan.
           Los servicios de pago único, cuando se ofrezcan, deberán identificarse expresamente como tales.
-          Consulta <Link href="/refunds">Cancelaciones y reembolsos</Link>.
+          Consulta <PublicLink href="/refunds">Cancelaciones y reembolsos</PublicLink>.
         </p>
 
         <h2>Exámenes, diplomas y certificados incluidos</h2>

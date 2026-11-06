@@ -1,6 +1,8 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from "../../components/public-link";
+import "../../design-system/tokens.css";
+import "../../design-system/public-components.css";
 import { publicMetadata } from "../../../lib/public-metadata";
 import { PUBLIC_REFUNDS_VERSION } from "../../../lib/legal-document-version";
 
@@ -8,12 +10,12 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 
 export default function RefundsPage() {
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div><span className="pill">FACTURACIÓN</span><h1>Cancelaciones y reembolsos</h1></div>
-        <Link className="btn secondary" href="/pricing">Planes</Link>
-      </div>
-      <article className="card" style={{lineHeight:1.75}}>
+        <PublicLink className="btn secondary" href="/pricing">Planes</PublicLink>
+      </header>
+      <article className="gds-block gds-prose card">
         <p>Última actualización: {PUBLIC_REFUNDS_VERSION}.</p>
 
         <p>

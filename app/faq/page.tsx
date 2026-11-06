@@ -1,5 +1,7 @@
 import LocalizedContent from "../components/localization/server";
-import Link from "next/link";
+import PublicLink from "../components/public-link";
+import "../design-system/tokens.css";
+import "../design-system/public-components.css";
 import PublicHeader from "../components/public-header";
 import PublicFooter from "../components/public-footer";
 import {getServerUser} from "../../lib/supabase-server";
@@ -71,33 +73,31 @@ const faqs = [
 export default async function FAQPage() {
   const {data:{user}}=await getServerUser();
   return (
-    <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap">
-      <div className="nav">
+    <div className="public-site"><PublicHeader authenticated={Boolean(user)}/><LocalizedContent><main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div>
           <span className="pill">FAQ</span>
           <h1>Preguntas frecuentes</h1>
-          <p className="muted" style={{maxWidth:760,lineHeight:1.7}}>
-            Respuestas rápidas sobre acceso, aprendizaje, suscripciones, privacidad y certificación.
-          </p>
+          <p>Respuestas rápidas sobre acceso, aprendizaje, suscripciones, privacidad y certificación.</p>
         </div>
-        <Link className="btn secondary" href="/">Inicio</Link>
-      </div>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
+      </header>
 
-      <section className="card"><h2>¿Administras un equipo?</h2><p>Consulta el tutorial ilustrado de asignación, las competencias y los cambios previstos.</p><Link className="btn" href="/guides/companies">Guía para empresas</Link></section>
-
-      <div style={{display:"grid",gap:14}}>
+      <section className="gds-block public-section public-faq" aria-label="Preguntas frecuentes">
         {faqs.map((item) => (
-          <section className="card" key={item.q}>
-            <h2 style={{marginTop:0,fontSize:22}}>{item.q}</h2>
-            <p className="muted" style={{lineHeight:1.7,marginBottom:0}}>{item.a}</p>
-          </section>
+          <details key={item.q}>
+            <summary>{item.q}</summary>
+            <p>{item.a}</p>
+          </details>
         ))}
-      </div>
+      </section>
 
-      <div style={{display:"flex",gap:12,flexWrap:"wrap",marginTop:20}}>
-        <Link className="btn" href="/login">Empezar gratis</Link>
-        <Link className="btn secondary" href="/pricing">Ver planes</Link>
-        <Link className="btn secondary" href="/contact">Contacto</Link>
+      <section className="gds-block public-section card"><h2>¿Administras un equipo?</h2><p>Consulta el tutorial ilustrado de asignación, las competencias y los cambios previstos.</p><PublicLink className="btn" href="/guides/companies">Guía para empresas</PublicLink></section>
+
+      <div className="gds-block public-actions">
+        <PublicLink className="btn accent" href="/login">Empezar gratis</PublicLink>
+        <PublicLink className="btn secondary" href="/pricing">Ver planes</PublicLink>
+        <PublicLink className="btn secondary" href="/contact">Contacto</PublicLink>
       </div>
     </main></LocalizedContent><PublicFooter/></div>
   );
