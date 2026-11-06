@@ -6,7 +6,7 @@ import s from "./mobile-workday.module.css";
 type Policy={id:string;name:string;category:string;policy_config?:{unit_settings?:{tracking_unit?:string}}};
 type Balance={availableUnits:number};
 type LeaveRequest={id:string;status:string};
-type Snapshot={policy:Policy|null;balance:number|null;pending:number}|null;
+type Snapshot={policy:Policy|null;balance:number|null;pending:number;vacationPolicies:number}|null;
 
 /** Optional, read-only snapshot. The leave API checks membership, employee and policy. */
 export default function PocketLeavePreview({organizationId}:{organizationId:string}){
@@ -33,10 +33,14 @@ export default function PocketLeavePreview({organizationId}:{organizationId:stri
    request<{requests:LeaveRequest[]}>("requests"),
   ]).then(([policies,balances,requests])=>{
    if(controller.signal.aborted)return;
-   const vacation=(policies.policies??[]).find(p=>p.category==="VACATION_STATUTORY")??null;
+   const vacationPolicies=(policies.policies??[]).filter(p=>p.category==="VACATION_STATUTORY");
+   // Different vacation policies may have different units or jurisdictions.
+   // Never invent a total by summing unrelated ledgers.
+   const vacation=vacationPolicies.length===1?vacationPolicies[0]:null;
    const available=vacation?balances.policies?.[vacation.id]?.availableUnits??0:null;
    setSnapshot({
     policy:vacation,
+    vacationPolicies:vacationPolicies.length,
     balance:typeof available==="number"&&Number.isFinite(available)?available:null,
     pending:(requests.requests??[]).filter(r=>r.status==="PENDING_APPROVAL").length,
    });
@@ -57,8 +61,8 @@ export default function PocketLeavePreview({organizationId}:{organizationId:stri
    <div className={s.leavePreviewGrid}>
     <div>
      <small>Vacaciones disponibles</small>
-     <strong>{snapshot?.balance===null?"Sin política asignada":new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(snapshot?.balance??0)+" "+units}</strong>
-     <span>{snapshot?.policy?.name??"Consulta con tu empresa"}</span>
+     <strong>{snapshot?.vacationPolicies!==1?(snapshot?.vacationPolicies?"Ver mis saldos":"Sin política asignada"):new Intl.NumberFormat("es-MX",{maximumFractionDigits:2}).format(snapshot?.balance??0)+" "+units}</strong>
+     <span>{snapshot?.vacationPolicies&&snapshot.vacationPolicies>1?"Hay varias políticas: consúltalas por separado":snapshot?.policy?.name??"Consulta con tu empresa"}</span>
     </div>
     <div>
      <small>Solicitudes recientes pendientes</small>
