@@ -79,7 +79,8 @@ BEGIN
    AND quote_revision=p_revision FOR SHARE;
  IF NOT FOUND OR v_request.direction<>'increase' OR
     v_request.requested_seats<=v_request.old_seats OR
-    v_request.provider_estimate_cents IS DISTINCT FROM p_expected_cents OR
+    v_request.provider_estimate_cents IS NULL OR
+    p_expected_cents>v_request.provider_estimate_cents OR
     v_request.current_paid_through<=clock_timestamp() OR
     v_request.stripe_livemode<>false THEN
   RAISE EXCEPTION 'QA_SEAT_TEST_EXECUTION_REQUEST_NOT_READY';
