@@ -17,7 +17,7 @@
 - `app/api/enterprise-modular/test-seat-execute/route.ts` comprueba sesión, origen, autorización expresa `I_AUTHORIZE_ONE_STRIPE_TEST_SEAT_INCREASE` y rate limit.
 - `app/admin/direccion/cotizaciones/enterprise-qa-seat-test-execution-controls.tsx` agrega checkbox de autorización TEST y botón separado del control de revisión comercial. Solo aparece bajo el nuevo flag del servidor y cuando la solicitud está aprobada en QA.
 - `lib/enterprise-qa-seat-amendment-webhook-server.ts` admite los casos de metadata pendientes, pero **nunca** acepta una factura sin evento Stripe firmado, `subscription_update`, reserva única en DB, coincidencia proveedor+tenant+quote+seats+invoice+cliente+fecha y pago verificado. Recupera metadata del invoice snapshot si está presente y comprueba explícitamente si contradice la solicitud. Requiere que la suscripción reportada por Stripe ya tenga los nuevos seats y sus metadatos de solicitud aplicados; si aún no los tiene, produce 503 para retry del webhook.
-- `lib/enterprise-test-webhook-server.ts` excluye todos los `subscription_update` de su ledger de facturas anuales. Las renovaciones `subscription_cycle` permanecen en su flujo original.
+- `lib/enterprise-test-webhook-server.ts` excluye los eventos `invoice.paid` **y** `invoice.payment_failed` de `subscription_update` de su ledger de facturas anuales. Las renovaciones `subscription_cycle` permanecen en su flujo original.
 - La tabla append-only de facturas de ampliación exige también una reserva válida anterior al pago, considerando la resolución de segundos de Stripe frente a milisegundos de PostgreSQL.
 
 ## Gating (OFF por defecto)
