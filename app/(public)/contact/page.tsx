@@ -4,6 +4,9 @@ import Link from "next/link";
 import { publicMetadata } from "../../../lib/public-metadata";
 
 import GarcilogaSocialLinks from "../../components/garciloga-social-links";
+import OrganicLeadForm from './organic-lead-form';
+import {organicLeadReady,organicFormToken} from '../../../lib/organic-leads';
+import './organic-lead.css';
 import {supportContact} from '../../../lib/support-contact.mjs';
 
 export async function generateMetadata() {
@@ -15,10 +18,12 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage({ searchParams }: {
-  searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string }>;
+  searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string; source?: string }>;
 }) {
   const q = await searchParams;
   const contact = supportContact();
+  const captureReady=organicLeadReady(process.env);
+  const source=typeof q.source==='string' && /^[a-z0-9_-]{1,60}$/i.test(q.source)?q.source:'';
   const body = [q.name, q.company, q.size, q.positions]
     .filter((v): v is string => typeof v === "string")
     .map(v => v.slice(0, 300))
@@ -38,6 +43,13 @@ export default async function ContactPage({ searchParams }: {
         </div>
         <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
       </div>
+      <section id="demo" className="card" aria-labelledby="contact-demo-title" style={{marginBottom:20}}>
+        <span className="pill">PARA EMPRESAS</span>
+        <h2 id="contact-demo-title">Conoce Garciloga para tu equipo</h2>
+        <p>Cuéntanos qué te interesa y registraremos tu solicitud sin compromiso. La disponibilidad de cada función se confirma durante la demostración.</p>
+        {captureReady ? <OrganicLeadForm token={organicFormToken(process.env.GARCILOGA_LEAD_FORM_SECRET!)} source={source}/> :
+          <p role="status" className="muted">El formulario automático no está habilitado actualmente. Puedes utilizar los canales de contacto que aparecen a continuación.</p>}
+      </section>
       <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
         <article className="card">
           <h2>Correo electrónico</h2>
