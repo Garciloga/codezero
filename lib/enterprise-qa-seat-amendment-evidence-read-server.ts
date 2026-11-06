@@ -16,7 +16,7 @@ export type OwnerQaSeatAmendmentEvidence={
  requestId:string;organizationId:string;quoteId:string;quoteRevision:number;
  invoiceId:string;annualInvoiceId:string;eventId:string;subscriptionId:string;
  oldSeats:number;requestedSeats:number;
- amountPaidCents:number;taxCents:number;
+ amountDueCents:number;amountPaidCents:number;subtotalCents:number;taxCents:number;
  recordedAt:string;eventCreatedAt:string;paidAt:string;
  grantsEntitlements:false;chargesLive:false;
 };
@@ -31,7 +31,7 @@ export async function readEnterpriseQaSeatAmendmentEvidence(args:{
   throw Error('QA_SEAT_AMENDMENT_EVIDENCE_FORBIDDEN');
  const {data,error}=await createAdminSupabase()
   .from('enterprise_modular_qa_seat_amendment_invoices')
-  .select('request_id,organization_id,quote_id,quote_revision,stripe_invoice_id,annual_invoice_id,stripe_event_id,stripe_subscription_id,original_seats,requested_seats,amount_paid_cents,tax_cents,recorded_at,event_created_at,invoice_paid_at,stripe_livemode,evidence_kind')
+  .select('request_id,organization_id,quote_id,quote_revision,stripe_invoice_id,annual_invoice_id,stripe_event_id,stripe_subscription_id,original_seats,requested_seats,amount_due_cents,amount_paid_cents,subtotal_cents,tax_cents,recorded_at,event_created_at,invoice_paid_at,stripe_livemode,evidence_kind')
   .eq('request_id',args.requestId).eq('organization_id',args.organizationId)
   .eq('quote_id',args.quoteId).maybeSingle();
  if(error)throw Error('QA_SEAT_AMENDMENT_EVIDENCE_READ_FAILED');
@@ -55,10 +55,15 @@ function normalizeQaSeatInvoiceEvidence(
     !/^evt_[A-Za-z0-9]+$/.test(data.stripe_event_id)||
     !/^sub_[A-Za-z0-9]+$/.test(data.stripe_subscription_id))
   throw Error('QA_SEAT_AMENDMENT_EVIDENCE_CORRUPT');
+ const amountDue=Number(data.amount_due_cents);
  const amountPaid=Number(data.amount_paid_cents);
+ const subtotal=Number(data.subtotal_cents);
  const tax=Number(data.tax_cents);
- if(!Number.isSafeInteger(amountPaid)||amountPaid<=0||
-    !Number.isSafeInteger(tax)||tax<0||tax>amountPaid)
+ if(!Number.isSafeInteger(amountDue)||amountDue<=0||
+    !Number.isSafeInteger(amountPaid)||amountPaid!==amountDue||
+    !Number.isSafeInteger(subtotal)||subtotal<0||
+    !Number.isSafeInteger(tax)||tax<0||tax>amountPaid||
+    subtotal+tax!==amountDue)
   throw Error('QA_SEAT_AMENDMENT_EVIDENCE_AMOUNT_INVALID');
  for(const value of [data.recorded_at,data.event_created_at,data.invoice_paid_at]){
   if(typeof value!=='string'||!Number.isFinite(Date.parse(value)))
@@ -70,7 +75,8 @@ function normalizeQaSeatInvoiceEvidence(
   invoiceId:data.stripe_invoice_id,annualInvoiceId:data.annual_invoice_id,
   eventId:data.stripe_event_id,subscriptionId:data.stripe_subscription_id,
   oldSeats:data.original_seats,requestedSeats:data.requested_seats,
-  amountPaidCents:amountPaid,taxCents:tax,
+  amountDueCents:amountDue,amountPaidCents:amountPaid,
+  subtotalCents:subtotal,taxCents:tax,
   recordedAt:data.recorded_at,eventCreatedAt:data.event_created_at,
   paidAt:data.invoice_paid_at,grantsEntitlements:false,chargesLive:false
  };
@@ -91,7 +97,7 @@ export async function listEnterpriseQaSeatAmendmentEvidence(args:{
  if(!args.requestIds.length)return [];
  const {data,error}=await createAdminSupabase()
   .from('enterprise_modular_qa_seat_amendment_invoices')
-  .select('request_id,organization_id,quote_id,quote_revision,stripe_invoice_id,annual_invoice_id,stripe_event_id,stripe_subscription_id,original_seats,requested_seats,amount_paid_cents,tax_cents,recorded_at,event_created_at,invoice_paid_at,stripe_livemode,evidence_kind')
+  .select('request_id,organization_id,quote_id,quote_revision,stripe_invoice_id,annual_invoice_id,stripe_event_id,stripe_subscription_id,original_seats,requested_seats,amount_due_cents,amount_paid_cents,subtotal_cents,tax_cents,recorded_at,event_created_at,invoice_paid_at,stripe_livemode,evidence_kind')
   .eq('organization_id',args.organizationId).eq('quote_id',args.quoteId)
   .in('request_id',args.requestIds).limit(26);
  if(error||!data||data.length>25)
