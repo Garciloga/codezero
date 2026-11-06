@@ -61,3 +61,17 @@ html[data-design="vivo"]:root .vivo-content main :is([class*="eyebrow" i], [clas
 html[data-design="vivo"]:root .vivo-content main small {
   font-size: max(.75rem, .85em);
 }
+
+/* ---------- Contrast fixes found by the contrast sweep ---------- */
+/* Dark editorial heroes set a light text colour; titles inside follow it instead of
+ * the shell-wide dark heading ink (that made them 1.2:1 on dark green). */
+html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color: inherit; }
+/* Default palette: the main .btn is coral (design-system-20261022.css, text --ds-on-coral),
+ * but a later sheet forces white text on every .btn with !important, assuming a green
+ * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
+ * Same selector list as that rule plus the palette condition, so it wins; custom
+ * palettes (green or user accent) keep the white foreground. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning) {
+  color: var(--ds-on-coral, #35170e) !important;
+  -webkit-text-fill-color: currentColor;
+}
