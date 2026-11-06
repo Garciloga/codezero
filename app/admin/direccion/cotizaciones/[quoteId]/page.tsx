@@ -280,6 +280,8 @@ export default async function OwnerQuoteDetail({params}:{
        'El proveedor muestra una renovación pendiente de pago':
        postAmendmentRenewal.state==='paid_renewal_requires_signed_ledger'?
        'Stripe Test muestra un pago anual: falta registrar su evento firmado por separado':
+       postAmendmentRenewal.state==='paid_renewal_recorded_test'?
+       'Renovación anual TEST registrada con evento firmado y período conciliado':
        'Existen diferencias que deben resolverse antes de reconocer la renovación'}</strong></p>
       <p>Licencias de la anualidad inicial: {postAmendmentRenewal.originalAnnualSeats}.
        {' '}Licencias de la ampliación TEST: {postAmendmentRenewal.verifiedAmendedSeats}.</p>
@@ -297,7 +299,8 @@ export default async function OwnerQuoteDetail({params}:{
         QA_RENEWAL_INVOICE_TOTAL_INVALID:'El importe, impuestos o período de la renovación no se conciliaron',
         QA_RENEWAL_SUBTOTAL_DIFFERS_FROM_NEW_SEATS:'El subtotal anual no coincide con las licencias ampliadas',
         QA_RENEWAL_CREATED_BEFORE_AMENDMENT:'La renovación tiene una fecha anterior a la ampliación',
-        QA_RENEWAL_SIGNED_EVENT_AND_DISTINCT_LEDGER_REQUIRED:'Hace falta registrar un nuevo evento Stripe firmado, sin reutilizar el contrato original'
+        QA_RENEWAL_SIGNED_EVENT_AND_DISTINCT_LEDGER_REQUIRED:'Hace falta registrar un nuevo evento Stripe firmado, sin reutilizar el contrato original',
+        QA_RENEWAL_SIGNED_LEDGER_CONFLICT:'El libro de renovaciones TEST no coincide con el proveedor y el expediente original'
        } as Record<string,string>)[x]??'Evidencia de renovación pendiente de revisión'}</li>)}
       </ul>}
       <p className={styles.muted}>No concede, revoca ni suspende derechos;
