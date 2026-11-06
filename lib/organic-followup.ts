@@ -26,6 +26,10 @@ export function followupReady(env:Record<string,string|undefined>){
  try{const u=new URL(env.NEXT_PUBLIC_APP_URL??'');return u.protocol==='https:'&&u.pathname==='/'&&u.search===''&&u.hash==='';}
  catch{return false;}
 }
+/** Evaluating eligibility never grants permission to queue a message. */
+export function followupSendAllowed(env:Record<string,string|undefined>){
+ return followupReady(env)&&env.GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED==='1';
+}
 export function optoutToken(intakeId:string,secret:string){
  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(intakeId)||secret.length<32)throw Error('INVALID_PREFERENCE_TOKEN');
  return createHmac('sha256',secret).update('organic-followup-optout:v1:'+intakeId.toLowerCase()).digest('hex');
