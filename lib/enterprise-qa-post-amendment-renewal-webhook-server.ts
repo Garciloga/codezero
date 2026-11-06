@@ -3,6 +3,7 @@ import Stripe from 'stripe';
 import {createAdminSupabase} from './admin';
 import {enterpriseQaSeatOwnerDecisionsEnabled} from './enterprise-qa-seat-request-server';
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
+import {enterpriseInvoiceSubscriptionSnapshot} from './enterprise-qa-seat-invoice-metadata.ts';
 import {reviewQaPostAmendmentRenewalPaidEvidence} from './enterprise-qa-post-amendment-renewal-invoice-policy.ts';
 
 /**
@@ -172,8 +173,24 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
     stripeRef(provider.latest_invoice)!==invoice.id||
     session.livemode!==false||session.status!=='complete'||
     session.mode!=='subscription'||stripeRef(session.subscription)!==subscriptionId||
-    stripeRef(session.customer)!==stripeRef(provider.customer))
+    stripeRef(session.customer)!==stripeRef(provider.customer)||
+    session.metadata?.type!=='enterprise_modular_test'||
+    session.metadata?.test_request_key!==intent.requestKey||
+    session.metadata?.organization_id!==req.organization_id||
+    session.metadata?.quote_id!==req.quote_id||
+    session.metadata?.quote_revision!==String(req.quote_revision))
   throw Error('QA_POST_RENEWAL_STRIPE_SCOPE_MISMATCH');
+ // The invoice snapshot is immutable at generation, unlike the CURRENT
+ // subscription metadata. Reject stale/cross-tenant invoice snapshots.
+ const snapshot=enterpriseInvoiceSubscriptionSnapshot(invoice);
+ if(snapshot?.type!=='enterprise_modular_test'||
+    snapshot.organization_id!==req.organization_id||
+    snapshot.quote_id!==req.quote_id||
+    snapshot.quote_revision!==String(req.quote_revision)||
+    snapshot.test_request_key!==intent.requestKey||
+    snapshot.seat_change_type!=='enterprise_modular_test_seat_amendment'||
+    snapshot.seat_change_request_id!==amendment.request_id)
+  throw Error('QA_POST_RENEWAL_INVOICE_SNAPSHOT_MISMATCH');
 
  const line=invoice.lines.data[0];
  const linePrice=line as Stripe.InvoiceLineItem&{
