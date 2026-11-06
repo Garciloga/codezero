@@ -38,12 +38,30 @@ type Plan = {
   autonomousDispatchAllowed:false;
   configuredTargets:number;
   activePublisher:"chatgpt"|"backend";
+  schedulingReadiness:{
+    canRequestInternalScheduling:boolean;
+    blockerCodes:string[];
+    externalPostsDeclared:number|null;
+    remainingWeeklySlotsUpperBound:number|null;
+    internalSchedulingOnly:true;
+    providerPublishAllowed:false;
+  };
   bufferPerformanceStatus:"disabled"|"not_configured"|"available"|"partial"|"unavailable";
   liveBufferPostCount:number;
   liveBufferSignals:number;
   published:false;
   ideas:Idea[];
   warnings:string[];
+};
+const schedulingBlockerLabels:Record<string,string>={
+  AUTOSCHEDULING_DISABLED:"Programación autónoma apagada.",
+  EDITORIAL_STAGES_DISABLED:"Planificador o generación de borradores apagados.",
+  STANDING_POLICY_NOT_ELIGIBLE:"Política de delegación orgánica no autorizada.",
+  BUFFER_TARGET_UNVERIFIED:"Destino de LinkedIn en Buffer sin correspondencia verificada.",
+  PUBLISHER_HANDOVER_NOT_COMPLETE:"El publicador vigente sigue siendo ChatGPT o el backend no está habilitado.",
+  HANDOVER_EVIDENCE_MISSING_OR_EXPIRED:"Falta conciliación vigente y específica para la próxima semana.",
+  EXTERNAL_WEEKLY_INVENTORY_UNKNOWN:"El inventario externo semanal no se ha confirmado.",
+  ORGANIC_WEEKLY_CAP_REACHED:"Ya se alcanzó el límite de tres publicaciones semanales."
 };
 const titles:Record<Idea["topic"],string>={
   decisions:"Decisiones y consecuencias",teams:"Aprendizaje en equipo",
@@ -91,6 +109,25 @@ export default function NaraEditorialIdeas() {
           ?"autopiloto de ChatGPT":"backend de Garciloga"}.
         La creación de ideas no envía contenido automáticamente.
       </p>
+      <div className="card" aria-label="Preparación de programación semanal" style={{marginBottom:12}}>
+        <h3>Programación interna · próxima semana</h3>
+        <p className="muted">
+          {plan.schedulingReadiness.canRequestInternalScheduling
+            ?"Cumple las condiciones preliminares para solicitar una programación interna. La base de datos vuelve a verificar cuenta, semana y cupos."
+            :"La programación interna sigue retenida hasta completar estas condiciones:"}
+          {" "}No implica publicación ni traspaso automático del publicador.
+        </p>
+        {plan.schedulingReadiness.blockerCodes.length>0&&<ul style={{paddingLeft:20}}>
+          {plan.schedulingReadiness.blockerCodes.map(code=><li key={code}>
+            {schedulingBlockerLabels[code]??"Condición no verificada."}
+          </li>)}
+        </ul>}
+        <p className="muted">
+          Publicaciones externas declaradas: {plan.schedulingReadiness.externalPostsDeclared??"sin verificar"}.
+          {" "}Cupo superior estimado, sin descontar trabajos internos:
+          {" "}{plan.schedulingReadiness.remainingWeeklySlotsUpperBound??"desconocido"}.
+        </p>
+      </div>
       <p className="muted">
         Métricas de Buffer: {plan.bufferPerformanceStatus==="disabled"
           ?"lectura directa desactivada"
