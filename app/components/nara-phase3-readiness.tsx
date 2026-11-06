@@ -1,7 +1,17 @@
 "use client";
 import {useCallback,useEffect,useState} from "react";
 
+type Phase5ShadowReport={
+ phase:"supervised_shadow_read_only";
+ draftsCompared:number; externalPostsObserved:number;
+ possibleCollisions:number; draftsUnverified:number;
+ cronEndpointReceiptFresh:boolean; shadowReviewReady:boolean;
+ readyForPublisherHandover:false; canPublish:false; canSchedule:false;
+ canSpendOnAds:false;
+ checks:{code:string;state:"locally_verified"|"blocked"|"externally_unverified";detail:string}[];
+};
 type Report={
+ phase5Shadow:Phase5ShadowReport;
  phase:"read_only_preflight";
  cronRegisteredInSource:true;
  cronScheduleUtc:"15 13 * * 1";
@@ -137,6 +147,41 @@ export default function NaraPhase3Readiness(){
           cualquier paso, mantener el backend apagado, sin reintentos ciegos.
         </p>
         <strong role="status">Traspaso no ejecutado. No hay publicaciones nuevas.</strong>
+      </div>
+      <div style={{marginTop:12,padding:12,borderRadius:12,
+        border:"1px solid var(--border,rgba(100,100,100,.18))"}}>
+        <h3>Fase 5 · Simulación sin publicar</h3>
+        <p className="muted">
+          Compara borradores con observaciones de Buffer y Metricool, sin
+          programar, publicar ni gastar. Es una revisión parcial: la información
+          de conectores no equivale a inventario remoto certificado.
+        </p>
+        <p>
+          <strong>{data.phase5Shadow.shadowReviewReady
+            ?"La revisión local del subconjunto observado está lista"
+            :"La revisión paralela tiene verificaciones pendientes"}</strong>.
+          {" "}{data.phase5Shadow.draftsCompared} trabajos comparados,
+          {" "}{data.phase5Shadow.externalPostsObserved} publicaciones externas
+          observadas, {" "}{data.phase5Shadow.possibleCollisions} posibles
+          duplicados y {" "}{data.phase5Shadow.draftsUnverified} sin verificar.
+        </p>
+        <details>
+          <summary style={{cursor:"pointer",fontWeight:650}}>
+            Ver controles de la Fase 5 ({data.phase5Shadow.checks.length})
+          </summary>
+          <ul style={{paddingLeft:20}}>
+            {data.phase5Shadow.checks.map(check=><li key={check.code}>
+              <strong>{check.state==="locally_verified"?"Comprobado localmente":
+                check.state==="blocked"?"Bloqueado":"Pendiente externo"}</strong>
+              : {" "}{check.detail}
+            </li>)}
+          </ul>
+        </details>
+        <p className="muted">
+          El publicador sigue siendo ChatGPT. No existe permiso de programación,
+          publicación ni traspaso automático. La primera verificación real del
+          cron y la cobertura de Metricool siguen pendientes.
+        </p>
       </div>
       {data.blockers.length>0&&<details style={{marginTop:12}}>
         <summary style={{cursor:"pointer",fontWeight:650}}>
