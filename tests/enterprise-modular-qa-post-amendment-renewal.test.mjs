@@ -162,3 +162,50 @@ test('founder read-only QA server verifies immutable annual term, request and la
  assert.doesNotMatch(ledger,/organization_module_entitlements|stripe\.subscriptions\.update|refunds\.create/i);
  assert.doesNotMatch(server,/stripe\.subscriptions\.update\(|stripe\.invoices\.pay\(|\.insert\(|\.upsert\(|organization_module_entitlements/);
 });
+
+test('a valid immutable signed QA renewal receipt is observed, never provisioned',()=>{
+ const receipt={
+  eventId:'evt_AnnualRenewal8',invoiceId:annual.invoiceId,
+  subscriptionId:original.subscriptionId,
+  amendmentRequestId:original.amendmentRequestId,
+  organizationId:original.organizationId,quoteId:original.quoteId,
+  quoteRevision:original.quoteRevision,seatCount:original.updatedSeats,
+  periodEndEpochMs:renewedEnd,totalCents:annual.totalCents,
+  livemode:false,evidenceKind:'renewal_after_amendment_paid_test'
+ };
+ const r=review({
+  provider:{...provider,currentPeriodEndEpochMs:renewedEnd},
+  latestInvoice:annual,signedRenewalReceipt:receipt,
+  nowEpochMs:originalEnd+100000
+ });
+ assert.equal(r.state,'paid_renewal_recorded_test');
+ assert.deepEqual(r.blockers,[]);
+ assert.equal(r.lastPaidInvoiceId,undefined);
+ for(const key of ['mayRecordRenewal','grantsEntitlements',
+  'updatesSubscription','changesLegacyContracts'])
+  assert.equal(r[key],false);
+ for(const invalid of [
+  {invoiceId:original.amendmentInvoiceId},
+  {organizationId:'acf32d45-21be-4ad9-9a82-906d2d2d6049'},
+  {seatCount:5},{periodEndEpochMs:originalEnd},
+  {totalCents:annual.totalCents-1},{livemode:true},
+  {evidenceKind:'paid_test'}
+ ]){
+  const denied=review({
+   provider:{...provider,currentPeriodEndEpochMs:renewedEnd},
+   latestInvoice:annual,signedRenewalReceipt:{...receipt,...invalid}
+  });
+  assert.equal(denied.state,'conflicting_evidence',JSON.stringify(invalid));
+  assert.ok(denied.blockers.includes('QA_RENEWAL_SIGNED_LEDGER_CONFLICT'));
+ }
+});
+test('signed renewal owner view is gated by QA schema and bound to the same company',()=>{
+ const service=read('lib/enterprise-qa-post-amendment-renewal-server.ts');
+ const view=read('app/admin/direccion/cotizaciones/[quoteId]/page.tsx');
+ assert.match(service,/GARCILOGA_ENTERPRISE_QA_POST_AMENDMENT_RENEWAL_SCHEMA_VERIFIED==='1'/);
+ assert.match(service,/\.from\('enterprise_modular_qa_post_amendment_renewals'\)/);
+ assert.match(service,/\.eq\('organization_id',args\.organizationId\)/);
+ assert.match(service,/signedRenewalReceipt/);
+ assert.match(view,/paid_renewal_recorded_test/);
+ assert.match(view,/QA_RENEWAL_SIGNED_LEDGER_CONFLICT/);
+});
