@@ -45,6 +45,7 @@ const tests=[
  'enterprise-modular-qa-seat-fixture-readiness.test.mjs',
  'enterprise-modular-qa-post-amendment-renewal.test.mjs',
  'enterprise-modular-qa-post-amendment-renewal-webhook.test.mjs',
+ 'enterprise-modular-qa-stripe-invoice-collection.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
  'enterprise-modular-qa-paid-activation.test.mjs',
  'enterprise-modular-qa-integration.test.mjs',
