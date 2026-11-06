@@ -81,3 +81,10 @@
  .clockSurface,.absenceAction,.absenceActionUnavailable{border:1px solid CanvasText;background:Canvas;color:CanvasText}
  .moduleIcon{background:Canvas;color:CanvasText;border:1px solid CanvasText}
 }
+
+/* Compact category filters; selected state survives search without hiding routes. */
+.moduleFilters{display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;scrollbar-width:thin;padding:2px 1px 8px;overscroll-behavior-inline:contain}
+.moduleFilters button{flex:0 0 auto;min-height:44px;padding:9px 13px;border-radius:999px;border:1px solid var(--vivo-border,#cdded5);background:var(--vivo-surface,#fff);color:var(--vivo-text,#17322a);font:inherit;font-size:.79rem;font-weight:700;cursor:pointer}
+.moduleFilters button[aria-pressed="true"]{background:var(--vivo-primary,#075c45);color:#fff;border-color:var(--vivo-primary,#075c45)}
+.moduleFilters button:focus-visible{outline:3px solid var(--vivo-primary,#075c45);outline-offset:2px}
+@media(forced-colors:active){.moduleFilters button[aria-pressed="true"]{outline:2px solid Highlight;outline-offset:-3px}}
