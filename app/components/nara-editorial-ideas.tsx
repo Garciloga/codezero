@@ -46,6 +46,9 @@ type Plan = {
     checkedInternalJobs:number;
     checkedExternalObservations:number;
     invalidRows:number;
+    supersededObservations:number;
+    staleObservations:number;
+    observationLimitReached:boolean;
     providerCoverageComplete:false;
     authorizesPublishing:false;
     source:"chatgpt_connector_attested";
@@ -163,6 +166,18 @@ export default function NaraEditorialIdeas() {
             Sin coincidencias en las observaciones guardadas. Esto NO autoriza programar
             ni demuestra que Buffer o Metricool estén completamente conciliados.
           </p>}
+        {plan.externalCollisionAudit.supersededObservations>0&&<p className="muted">
+          {plan.externalCollisionAudit.supersededObservations} observaciones históricas
+          reemplazadas por el estado más reciente de cada publicación.
+        </p>}
+        {plan.externalCollisionAudit.staleObservations>0&&<p role="status" className="muted">
+          {plan.externalCollisionAudit.staleObservations} observaciones externas tienen
+          más de 15 minutos. No se consideran prueba de disponibilidad.
+        </p>}
+        {plan.externalCollisionAudit.observationLimitReached&&<p role="alert" className="muted">
+          Se alcanzó el límite de 100 observaciones consultadas.
+          La agenda externa puede estar incompleta y requiere conciliación adicional.
+        </p>}
         {plan.externalCollisionAudit.invalidRows>0&&<p role="status" className="muted">
           Observaciones o trabajos no comparables: {plan.externalCollisionAudit.invalidRows}.
           Se requiere revisión adicional.
