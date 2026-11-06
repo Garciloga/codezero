@@ -12,6 +12,8 @@ import LocalizedContent from '../components/localization/server';
 import LineIcon from '../components/line-icon';
 import {localeContext} from '../../lib/localization/server';
 import {competencyProvenanceCopy} from '../../lib/localization/competency-provenance';
+import "../design-system/tokens.css";
+import "../design-system/app-components.css";
 import CompetencyProvenance from '../components/enterprise/competency-provenance';
 
 export const metadata={title:'Mi pasaporte profesional',robots:{index:false,follow:false}};
@@ -36,7 +38,7 @@ export default async function Passport(){
     .eq('organization_id',org).eq('subject_id',account.user.id)
     .order('requested_at',{ascending:false}).limit(200):null;
   const proofRows:PassportProofRow[]|null=proofRead&&!proofRead.error?proofRead.data as PassportProofRow[]:null;
-  return <LocalizedContent><main className="wrap gx-page" data-experience="pasaporte">
+  return <LocalizedContent><main className="wrap gx-page gds-app" data-experience="pasaporte">
     <header className="gx-heading"><p className="gx-eyebrow">TU PASAPORTE PROFESIONAL</p><h1 translate="no">{account.profile?.full_name||'Mi desarrollo'}</h1><p>{program?.title??'Construye tu trayectoria, una evidencia a la vez.'}</p></header>
     <section className="gx-mission gx-passport-hero"><span className="gx-mission-icon"><LineIcon kind="certificate"/></span><p className="gx-eyebrow">LO QUE HAS DEMOSTRADO</p><h2>{demonstrated.length?`${demonstrated.length} habilidades con autonomía validada`:'Tu experiencia empieza a tomar forma.'}</h2><p>{demonstrated.length?'Cada habilidad está vinculada a actividades y revisiones. Consulta su nivel y sus evidencias.':'Completa actividades de tu ruta y reúne evidencias revisadas para mostrar tus habilidades.'}</p><Link className="gx-text-link" href="/mi-diagnostico">Consultar mi punto de partida →</Link><Link className="gx-button" href="/pasaporte/evidencias">Mis evidencias revisadas <span aria-hidden="true">→</span></Link><Link className="gx-button" href="/portfolio">Ver mi portafolio <span aria-hidden="true">→</span></Link><small>Tu pasaporte es privado. Compartir tu portafolio requiere tu elección explícita.</small></section>
     <section className="gx-panel" aria-labelledby="passport-skills"><div className="gx-section-heading"><h2 id="passport-skills">Habilidades</h2><Link className="gx-text-link" href="/competencies">Ver análisis completo →</Link></div>

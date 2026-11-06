@@ -4,6 +4,8 @@ import NaraTicketFields from "../../components/nara-ticket-fields";
 import { randomUUID } from "node:crypto";
 import { SUPPORT_MODULES } from "../../../lib/support-modules.mjs";
 import { redirect } from "next/navigation";
+import "../../design-system/tokens.css";
+import "../../design-system/app-components.css";
 import { createServerSupabase } from "../../../lib/supabase-server";
 
 type PageProps = { searchParams: Promise<{ created?: string; q?: string }> };
@@ -23,15 +25,15 @@ export default async function TicketsPage({ searchParams }: PageProps) {
     .limit(50);
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gx-page gds-app">
+      <header className="gx-heading gds-app-heading-row">
         <div>
-          <span className="pill">TICKETS</span>
+          <p className="gx-eyebrow">TICKETS</p>
           <h1>Mis casos de soporte</h1>
-          <p className="muted">Abre un ticket si el Centro de ayuda no resolvió tu problema.</p>
+          <p>Abre un ticket si el Centro de ayuda no resolvió tu problema.</p>
         </div>
         <Link prefetch={false} className="btn secondary" href="/help">Centro de ayuda</Link>
-      </div>
+      </header>
 
       {created === "invalid" && <div className="card notice-error" role="alert"><b>Revisa el asunto y la descripción del caso.</b></div>}
       {created === "image" && <div className="card notice-error" role="alert"><b>La captura no es válida. Usa JPG, PNG o WebP de hasta 2 MB.</b></div>}
