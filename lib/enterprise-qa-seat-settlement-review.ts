@@ -19,6 +19,10 @@ export type QaSeatSettlementRequest={
  reviewStatus:'submitted'|'approved_for_qa_review'|'rejected';
 };
 export type QaSeatAmendmentInvoice={
+ organizationId:string;
+ quoteId:string;
+ quoteRevision:number;
+ requestId:string;
  eventId:string;
  invoiceId:string;
  originalAnnualInvoiceId:string;
@@ -99,6 +103,11 @@ export function reviewEnterpriseQaSeatSettlement(args:{
       !providerId(invoice.eventId,'evt_')||
       invoice.invoiceId===invoice.originalAnnualInvoiceId)
     blockers.push('DISTINCT_AMENDMENT_INVOICE_REQUIRED');
+   if(invoice.organizationId!==r.organizationId||
+      invoice.quoteId!==r.quoteId||
+      invoice.quoteRevision!==r.quoteRevision||
+      invoice.requestId!==r.requestId)
+    blockers.push('AMENDMENT_TENANT_OR_REQUEST_MISMATCH');
    if(invoice.subscriptionId!==r.subscriptionId||
       invoice.updatedSubscriptionSeatCount!==r.requestedSeats)
     blockers.push('AMENDMENT_SUBSCRIPTION_OR_SEATS_MISMATCH');
