@@ -5,7 +5,7 @@ import {enterpriseQaSeatOwnerDecisionsEnabled} from './enterprise-qa-seat-reques
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
 import {verifyEnterpriseQaSeatAmendmentInvoice} from './enterprise-qa-seat-amendment-invoice-policy.ts';
 import {isUuid} from './workspace-sandbox';
-import {enterpriseInvoiceSubscriptionSnapshot,isQaSeatAmendmentInvoice} from './enterprise-qa-seat-invoice-metadata.ts';
+import {enterpriseInvoiceSubscriptionSnapshot} from './enterprise-qa-seat-invoice-metadata.ts';
 
 /**
  * SECOND independent Stripe TEST webhook. It does not modify the original
@@ -75,23 +75,40 @@ export async function handleVerifiedQaSeatAmendmentEvent(
  if(event.livemode)throw Error('LIVE_EVENT_FORBIDDEN');
  if(event.type!=='invoice.paid')return ignored();
  const notified=event.data.object as Stripe.Invoice;
- // This endpoint is strictly for signed metadata-scoped QA amendments.
- // Unrelated annual/renewal invoices are processed by the legacy TEST
- // webhook and must never create an amendment row.
- if(!isQaSeatAmendmentInvoice(notified))return ignored();
+ // Subscription pending updates may apply metadata only after payment.
+ // Use the signed provider invoice's subscription identity and an immutable
+ // DB execution reservation, not browser-supplied invoice.metadata.
+ if(notified.billing_reason!=='subscription_update')return ignored();
  if(!/^evt_[A-Za-z0-9]+$/.test(event.id)||
     !Number.isSafeInteger(event.created)||event.created<=0||
     !/^in_[A-Za-z0-9]+$/.test(notified.id))
   throw Error('QA_SEAT_AMENDMENT_EVENT_ID_INVALID');
- const meta=enterpriseInvoiceSubscriptionSnapshot(notified);
- const requestId=meta?.seat_change_request_id;
- if(!isUuid(requestId))throw Error('QA_SEAT_AMENDMENT_REQUEST_ID_INVALID');
+ const notifiedSubscriptionId=stripeRef(notified.parent?.subscription_details?.subscription);
+ if(!notifiedSubscriptionId||!/^sub_[A-Za-z0-9]+$/.test(notifiedSubscriptionId))
+  throw Error('QA_SEAT_AMENDMENT_SUBSCRIPTION_MISSING');
  const admin=createAdminSupabase();
+ const {data:reservation,error:reservationError}=await admin
+  .from('enterprise_modular_qa_seat_test_execution_reservations')
+  .select('request_id,organization_id,stripe_subscription_id,reserved_at')
+  .eq('stripe_subscription_id',notifiedSubscriptionId).maybeSingle();
+ if(reservationError)throw Error('QA_SEAT_AMENDMENT_RESERVATION_READ_FAILED');
+ if(!reservation)return ignored();
+ if(!isUuid(reservation.request_id)||!isUuid(reservation.organization_id)||
+    reservation.stripe_subscription_id!==notifiedSubscriptionId||
+    !Number.isFinite(Date.parse(reservation.reserved_at))||
+    event.created*1000+3000<Date.parse(reservation.reserved_at))
+  throw Error('QA_SEAT_AMENDMENT_RESERVATION_MISMATCH');
+ const requestId=reservation.request_id;
+ const meta=enterpriseInvoiceSubscriptionSnapshot(notified);
+ if(meta?.type!=='enterprise_modular_test')
+  throw Error('QA_SEAT_AMENDMENT_ORIGINAL_METADATA_MISSING');
  const {data:req,error:reqError}=await admin
   .from('enterprise_modular_qa_seat_change_requests')
   .select('request_id,organization_id,quote_id,quote_revision,stripe_checkout_session_id,stripe_subscription_id,stripe_price_id,old_seats,requested_seats,direction,current_paid_through,stripe_livemode')
   .eq('request_id',requestId).maybeSingle();
- if(reqError||!req||req.direction!=='increase'||req.stripe_livemode!==false)
+ if(reqError||!req||req.direction!=='increase'||req.stripe_livemode!==false||
+    req.organization_id!==reservation.organization_id||
+    req.stripe_subscription_id!==notifiedSubscriptionId)
   throw Error('QA_SEAT_AMENDMENT_REQUEST_UNAVAILABLE');
  const {data:review,error:reviewError}=await admin
   .from('enterprise_modular_qa_seat_change_reviews')
@@ -118,7 +135,9 @@ export async function handleVerifiedQaSeatAmendmentEvent(
   subscriptionId:req.stripe_subscription_id,
   seats:req.requested_seats,annualInvoiceId:term.stripe_invoice_id
  };
- if(!signedBinding(meta,bind))
+ // A snapshot with amendment fields MUST be exactly bound. If pending
+ // metadata was not yet applied, the unique DB reservation is authoritative.
+ if(meta.seat_change_type!==undefined&&!signedBinding(meta,bind))
   throw Error('QA_SEAT_AMENDMENT_SIGNED_METADATA_MISMATCH');
  const originalIntent=await readEnterpriseTestIntent(
   (await stripe.subscriptions.retrieve(req.stripe_subscription_id)).metadata?.test_request_key??''
@@ -142,6 +161,8 @@ export async function handleVerifiedQaSeatAmendmentEvent(
     session.livemode!==false||session.mode!=='subscription'||
     session.status!=='complete'||stripeRef(session.subscription)!==sub.id||
     sub.metadata?.type!=='enterprise_modular_test'||
+    sub.metadata?.seat_change_type!=='enterprise_modular_test_seat_amendment'||
+    sub.metadata?.seat_change_request_id!==req.request_id||
     sub.metadata?.test_request_key!==originalIntent.requestKey||
     sub.metadata?.organization_id!==req.organization_id||
     sub.metadata?.quote_id!==req.quote_id||
@@ -151,10 +172,14 @@ export async function handleVerifiedQaSeatAmendmentEvent(
     sub.items.data[0]?.price.currency!=='mxn'||
     sub.items.data[0]?.price.recurring?.interval!=='year'||
     sub.items.data[0]?.quantity!==req.requested_seats||
+    stripeRef(sub.latest_invoice)!==invoice.id||
     sub.items.data[0]?.current_period_end===undefined||
     sub.items.data[0].current_period_end*1000<Date.parse(req.current_paid_through))
   throw Error('QA_SEAT_AMENDMENT_PROVIDER_MISMATCH');
- if(!signedBinding(enterpriseInvoiceSubscriptionSnapshot(invoice),bind))
+ const providerSnapshot=enterpriseInvoiceSubscriptionSnapshot(invoice);
+ if(providerSnapshot?.type!=='enterprise_modular_test'||
+    providerSnapshot.seat_change_type!==undefined&&
+     !signedBinding(providerSnapshot,bind))
   throw Error('QA_SEAT_AMENDMENT_PROVIDER_METADATA_MISMATCH');
  const tax=invoice.total-invoice.subtotal;
  const raw=invoice as Stripe.Invoice&{
