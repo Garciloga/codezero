@@ -38,7 +38,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    </div>
    <div className={s.clockSurface}>
     <Suspense fallback={<p className={s.clockPending} role="status">Consultando tu jornada…</p>}>
-     <InicioTimeClock organizationId={organizationId} userId={userId} showUnavailable/>
+     <InicioTimeClock organizationId={organizationId} userId={userId} showUnavailable strictOrganization/>
     </Suspense>
    </div>
    <p className={s.footnote}>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
