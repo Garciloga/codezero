@@ -29,6 +29,8 @@ export async function previewEnterpriseTestSeatChange(args:{
 }):Promise<{
  kind:'increase'|'decrease'|'unchanged';effectiveAt:string;
  currentSeats:number;requestedSeats:number;termEndEpochMs:number;
+ checkoutRequestKey:string;checkoutSessionId:string;subscriptionId:string;
+ stripePriceId:string;quoteRevision:number;
  providerProrationCents:number|null;currency:'mxn';
  requiresCustomerConsent:boolean;requiresOwnerApproval:boolean;
  requiresVerifiedInvoice:boolean;requiresContractReconciliation:boolean;
@@ -164,6 +166,8 @@ export async function previewEnterpriseTestSeatChange(args:{
   kind:plan.kind,effectiveAt:plan.effectiveAt,
   currentSeats:intent.seatCount,requestedSeats:args.requestedSeats,
   termEndEpochMs:currentPeriodEndEpochMs,
+  checkoutRequestKey:requestKey,checkoutSessionId:intent.checkoutSessionId,
+  subscriptionId:subId,stripePriceId:intent.priceId,quoteRevision:intent.quoteRevision,
   providerProrationCents,currency:'mxn',
   requiresCustomerConsent:readiness.requiresCustomerConsent,
   requiresOwnerApproval:readiness.requiresOwnerApproval,
