@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
 import {
  FOLLOWUP_MIN_AGE_MS,FOLLOWUP_MAX_AGE_MS,FOLLOWUP_BATCH_LIMIT,
- followupStatus,followupReady,followupMessage,followupDedupe,optoutToken,validOptoutToken,
+ followupStatus,followupReady,followupSendAllowed,followupMessage,followupDedupe,optoutToken,validOptoutToken,
 } from '../lib/organic-followup.ts';
 
 const secret='qa-followup-secret-'.repeat(3);
@@ -43,6 +43,9 @@ test('eligibility window: not before 72 hours or after one week',()=>{
 
 test('follow-up is fail-closed; only an approved server URL, sender and secret can enable it',()=>{
  assert.equal(followupReady(env),true);
+ assert.equal(followupSendAllowed(env),false);
+ assert.equal(followupSendAllowed({...env,GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED:'1'}),true);
+ assert.equal(followupSendAllowed({...env,GARCILOGA_LEAD_FOLLOWUP_ENABLED:'0',GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED:'1'}),false);
  assert.equal(followupReady({...env,GARCILOGA_LEAD_FOLLOWUP_ENABLED:'0'}),false);
  assert.equal(followupReady({...env,GARCILOGA_LEAD_CAPTURE_ENABLED:'0'}),false);
  assert.equal(followupReady({...env,GARCILOGA_LEAD_FOLLOWUP_SECRET:'short'}),false);
@@ -85,6 +88,11 @@ test('implementation is private, no mass messaging, explicit opt-out uses POST',
  assert.match(runner,/notification_suppressions/);
  assert.match(runner,/notify_email/);
  assert.match(runner,/followupDedupe/);
+ assert.match(runner,/followupSendAllowed/);
+ assert.match(runner,/if\(!maySend\)\{result\.wouldQueue\+\+;continue;\}/);
+ assert.match(cron,/state==='preview'/);
+ const envFile=readFileSync('.env.example','utf8');
+ assert.match(envFile,/GARCILOGA_LEAD_FOLLOWUP_SEND_ENABLED=0/);
  assert.match(form,/method="post"/);
  assert.match(unsubscribe,/validOptoutToken/);
  assert.match(unsubscribe,/boundedForm/);
