@@ -7,6 +7,7 @@ const fix=readFileSync(new URL("../supabase/migrations/20261105153500_nara_draft
 const cron=readFileSync(new URL("../app/api/cron/nara-editorial-plan/route.ts",import.meta.url),"utf8");
 const api=readFileSync(new URL("../app/api/admin/nara-editorial/route.ts",import.meta.url),"utf8");
 const ui=readFileSync(new URL("../app/components/nara-editorial-ideas.tsx",import.meta.url),"utf8");
+const safeSchedule=readFileSync(new URL("../supabase/migrations/20261105155000_nara_autonomous_verified_week_scheduling.sql",import.meta.url),"utf8");
 
 test("weekly ideas have unique internal draft provenance",()=>{
   assert.match(migration,/editorial_idea_id uuid/);
@@ -46,7 +47,7 @@ test("cron is opt-in and checks server allowlist, canonical hash and remote-free
   assert.match(cron,/buildDraft/);
   assert.match(cron,/nara_editorial_materialize_drafts/);
   assert.match(cron,/draftsCreated/);
-  assert.match(cron,/published:false,scheduled:false/);
+  assert.match(cron,/published:false,scheduled:scheduledCreated>0/);
   assert.doesNotMatch(cron,/publishPostNow|scheduleBufferOnce|metricoolCreatePost/);
 });
 test("owner sees next week's generated ideas without confusing them with social posts",()=>{
@@ -54,4 +55,28 @@ test("owner sees next week's generated ideas without confusing them with social 
   assert.match(api,/preparedNextWeekIdeas/);
   assert.match(ui,/plan\.preparedNextWeekIdeas/);
   assert.match(ui,/no envían contenido a Buffer ni a Metricool/);
+});
+
+test("phase 18: verified handover gates owner-delegated weekly scheduling",()=>{
+  assert.match(safeSchedule,/public\\.nara_editorial_schedule_safe_week/);
+  assert.match(safeSchedule,/p\\.role='owner' and p\\.status='active'/);
+  assert.match(safeSchedule,/active_executor<>'backend'/);
+  assert.match(safeSchedule,/cutover_verified_until<=now\\(\\)/);
+  assert.match(safeSchedule,/v_handover\\.valid_until<=now\\(\\)/);
+  assert.match(safeSchedule,/v_handover\\.week_start is distinct from p_week_start/);
+  assert.match(safeSchedule,/v_handover\\.scheduled_external_this_week\\+v_internal>=3/);
+  assert.match(safeSchedule,/j\\.provider='buffer' and j\\.channel='linkedin'/);
+  assert.match(safeSchedule,/j\\.account_id=v_handover\\.buffer_channel_id/);
+  assert.match(safeSchedule,/public\\.nara_queue_autonomous_schedule\\(v_job\\.id\\)/);
+  assert.match(safeSchedule,/revoke all on function public\\.nara_editorial_schedule_safe_week/);
+  assert.match(safeSchedule,/to service_role/);
+  assert.doesNotMatch(safeSchedule,/createPost\\(|fetch\\(|sendToMetricool|insert into nara\\.buffer_outbound_attempts/);
+});
+test("phase 18: editorial cron opt-in schedules internally, never sends to providers",()=>{
+  assert.match(cron,/GARCILOGA_NARA_EDITORIAL_AUTOSCHEDULE_ENABLED==="1"/);
+  assert.match(cron,/GARCILOGA_NARA_EDITORIAL_DRAFTS_ENABLED!=="1"/);
+  assert.match(cron,/nara_editorial_schedule_safe_week/);
+  assert.match(cron,/schedulingMode=count>0/);
+  assert.match(cron,/published:false,scheduled:scheduledCreated>0/);
+  assert.match(cron,/providerContacted:false/);
 });
