@@ -43,7 +43,9 @@ test("actual Courses route has executive cover and count, with content disclaime
 test("the desktop fix preserves the mobile bar and the live content contract",()=>{
  const tabs=read("app/components/mobile-tabs.tsx");
  const style=read("app/orbit-x-22-desktop-parity.css");
- assert.doesNotMatch(tabs,/href:"\/profile"/);
+ assert.match(tabs,/const personal=mobileCenterEnabled\?\[/);
+ assert.match(tabs,/href:"\/profile"/);
+ assert.match(tabs,/href:courseHref/);
  assert.match(style,/@media\(max-width:900px\)/);
  assert.match(read("public/sw.js"),/only hashed/);
  assert.match(read("public/sw.js"),/Network only for pages/);
