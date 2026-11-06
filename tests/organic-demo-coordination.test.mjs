@@ -94,6 +94,7 @@ test('safe bilingual templates are draft-only and sanitize user-provided names',
 test('staff route enforces access, same-origin, rate limiting and optimistic no-overwrite',()=>{
  const route=readFileSync('app/api/admin/crm/leads/demo/route.ts','utf8');
  const ui=readFileSync('app/admin/crm/solicitudes/page.tsx','utf8');
+ const proposalForm=readFileSync('app/admin/crm/solicitudes/demo-availability-proposal-form.tsx','utf8');
  const server=readFileSync('lib/organic-demo-coordination.ts','utf8');
  assert.match(route,/isTrustedBrowserRequest/);
  assert.match(route,/operationsStaff/);
@@ -106,7 +107,8 @@ test('staff route enforces access, same-origin, rate limiting and optimistic no-
  assert.match(route,/NextResponse\.redirect/);
  assert.doesNotMatch(route,/notify_email|createEvent|scheduleBufferOnce|checkout|Stripe|Resend/);
  assert.match(ui,/Coordinación interna · Sin envíos automáticos/);
- assert.match(ui,/name="timeLocal"/);
+ assert.match(ui,/DemoAvailabilityProposalForm/);
+ assert.match(proposalForm,/name="timeLocal"/);
  assert.match(ui,/name="reference"/);
  assert.match(ui,/Textos sugeridos para compartir manualmente/);
  assert.match(ui,/demoProposalDraft/);
