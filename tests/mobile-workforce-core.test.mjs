@@ -6,11 +6,12 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 test('Pocket renders real workday first, then the existing supplemental device toolkit',()=>{
  const page=read('app/mobile/page.tsx');
  const hub=read('app/mobile/mobile-workday.tsx');
+ const modules=read('app/mobile/pocket-modules.tsx');
  assert.ok(page.indexOf('<MobileWorkday')<page.indexOf('<MobileToolkit'),'workday must come first');
  assert.match(hub,/import InicioTimeClock from '\.\.\/inicio\/time-clock-widget'/);
  assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\}\/>/);
  for(const title of ['Clock In','Time Tracking','Time Off','Documentos'])
-  assert.ok(hub.includes(title),title);
+  assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar ausencia/);
  assert.match(hub,/\/asistencia\/ausencias\?empresa=/);
  assert.match(hub,/Pendiente de habilitación/);
@@ -45,7 +46,10 @@ test('Mobile navigation still uses the existing company-selected Pocket gate',()
  assert.match(root,/!mobileToolboxPaused\(\)&&mobileExperience==='pocket'/);
  assert.match(shell,/mobileCenterEnabled=\{mobileCenterEnabled\}/);
  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
- assert.match(nav,/\{href:"\/mobile",label:t\.day,icon:"clock"/);
+ assert.match(nav,/\{href:"\/mobile",label:t\.home,icon:"home"/);
+ assert.match(nav,/href:"\/mobile\/jornada"/);
+ assert.match(nav,/href:"\/mobile\/modulos"/);
+ assert.match(nav,/href:"\/profile"/);
  assert.match(nav,/href:"\/mobile\/decisiones"/);
  assert.match(nav,/href:courseHref/);
  assert.match(nav,/workspace==='platform'/);
@@ -70,8 +74,40 @@ test('Employee essentials stay visible; toolkit remains an optional disclosure',
 
 test('Only verified workforce routes become clickable modules',()=>{
  const hub=read('app/mobile/mobile-workday.tsx');
- assert.match(hub,/href:attendanceHref/);
- assert.match(hub,/href:leaveHref/);
- assert.match(hub,/href:null,hint:'Pendiente de habilitación'/);
+ const modules=read('app/mobile/pocket-modules.tsx');
+ assert.match(modules,/href:attendanceHref/);
+ assert.match(modules,/href:leaveHref/);
+ assert.match(modules,/href:null,unavailable:"Pendiente de habilitación"/);
  assert.doesNotMatch(hub,/createAdminSupabase|<form|onSubmit=|fetch\(/);
+ assert.doesNotMatch(modules,/createAdminSupabase|<form|onSubmit=|fetch\(/);
+});
+
+test('Pocket jornada and module discovery remain authenticated, without fake leave writes',()=>{
+ const journey=read('app/mobile/jornada/page.tsx');
+ const modulesPage=read('app/mobile/modulos/page.tsx');
+ const catalogue=read('app/mobile/pocket-modules.tsx');
+ for(const source of [journey,modulesPage]){
+  assert.match(source,/mobileToolboxPaused\(\)/);
+  assert.match(source,/getServerUser\(\)/);
+  assert.match(source,/accountNavigation\(\)/);
+  assert.match(source,/has_module_access/);
+  assert.match(source,/p_entitlement:"time_tracking"/);
+ }
+ assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\}\/>/);
+ assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} searchable\/>/);
+ assert.match(catalogue,/type="search"/);
+ assert.match(catalogue,/aria-disabled="true"/);
+ assert.match(catalogue,/&origen=pocket/);
+ assert.doesNotMatch(catalogue,/onSubmit=|method:"POST"|method:"PATCH"/);
+});
+
+test('Pocket leave entry is a presentation change; business rules stay in existing workspace',()=>{
+ const page=read('app/asistencia/ausencias/page.tsx');
+ const css=read('app/asistencia/ausencias/leave.module.css');
+ assert.match(page,/asistenciaContext\(empresa\)/);
+ assert.match(page,/<LeaveWorkspace organizationId=\{ctx\.organizationId\} isManager=\{ctx\.isManager\}\/>/);
+ assert.match(page,/data-pocket-origin=\{fromPocket\?'true':undefined\}/);
+ assert.match(css,/\.page\[data-pocket-origin="true"\]/);
+ assert.match(css,/--vivo-text/);
+ assert.match(css,/@media\(max-width:345px\)/);
 });
