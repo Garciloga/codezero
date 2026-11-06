@@ -47,9 +47,19 @@ export function parseOrganicLead(form:FormData):OrganicLead|null{
   return {company,name,email,product:product as OrganicProduct,seats:seats as OrganicLead['seats'],
     source:source||null,marketing:get('marketing')==='yes'};
 }
+/** Deterministic request routing, not an AI prediction or sales-performance score. */
+export function routeOrganicLead(lead:Pick<OrganicLead,'product'|'seats'>){
+  const route=lead.product==='talent'?'talent':
+    lead.product==='prisma'||lead.product==='development'?'learning':
+    lead.product==='general'?'discovery':'enterprise';
+  const bucket=lead.seats==='unknown'?'unqualified':
+    lead.seats==='1-4'?'micro':lead.seats==='5-10'?'small':
+    lead.seats==='11-30'?'growing':lead.seats==='31-100'?'medium':'large';
+  return {route,bucket,version:'rules_v1'} as const;
+}
 export function organicLeadCapture(lead:OrganicLead,when=new Date()){
   return {channel:'web',origin:'/contact',company:lead.company,name:lead.name,email:lead.email,phone:null,
-    product:lead.product,detail:{seats:lead.seats,source:lead.source,privacy_consent:ORGANIC_CONSENT_VERSION,
+    product:lead.product,detail:{seats:lead.seats,source:lead.source,qualification:routeOrganicLead(lead),privacy_consent:ORGANIC_CONSENT_VERSION,
       consent_at:when.toISOString(),marketing_opt_in:lead.marketing}};
 }
 export interface OrganicDeps{
