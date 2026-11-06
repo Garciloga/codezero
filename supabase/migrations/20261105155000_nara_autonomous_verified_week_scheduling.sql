@@ -59,7 +59,9 @@ begin
     join nara.editorial_weekly_ideas i on i.id=j.editorial_idea_id
     where j.workspace_id='garciloga-marketing'
       and i.workspace_id=j.workspace_id and i.owner_id=p_actor
-      and i.week_start=p_week_start
+      and i.week_start=p_week_start and i.format='text'
+      and j.payload->>'text'=i.content_text
+      and j.payload->>'locale'=i.locale
       and j.status='draft' and j.attempts=0 and j.proof_id is null
       and j.provider='buffer' and j.channel='linkedin'
       and j.account_id=v_handover.buffer_channel_id
