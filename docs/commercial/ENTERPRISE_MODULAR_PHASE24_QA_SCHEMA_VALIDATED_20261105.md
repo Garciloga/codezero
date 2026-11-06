@@ -16,6 +16,7 @@
   3. `enterprise_qa_seat_amendment_invoices_20261105` — signed TEST invoice observation.
 - PostgreSQL catalog verification after application found all four target tables and confirmed on **each**: `relrowsecurity=true`; `anon` cannot SELECT; `authenticated` cannot INSERT; `service_role` can INSERT; one custom trigger is present; FK and unique constraints exist.
 - Six related SQL functions confirmed `SECURITY INVOKER` and `search_path=''`; `anon` and `authenticated` cannot EXECUTE, `service_role` can.
+- Executed `docs/commercial/sql/ENTERPRISE_QA_SEAT_INVALID_INPUT_SMOKE_QA_ONLY_20261105.sql` in QA: three PostgreSQL RPCs rejected NULL input with their precise expected error codes (submit, founder decision, one-shot reservation). No valid actors, Stripe requests, customer rows or entitlements were involved.
 - Supabase security advisor reports `rls_enabled_no_policy` INFO on these four tables, intentional for `service_role`-only access. The existing project has other pre-existing INFO and WARN findings; this does NOT certify the whole project's security.
 - Verification used PostgreSQL catalog queries only; **no customer rows were read, and no synthetic payments or subscriptions were generated**.
 
