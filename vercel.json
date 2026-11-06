@@ -29,6 +29,10 @@
     {
       "path": "/api/cron/nara-editorial-plan",
       "schedule": "15 13 * * 1"
+    },
+    {
+      "path": "/api/cron/nara-commercial-followup",
+      "schedule": "10 14 * * *"
     }
   ],
   "headers": [
