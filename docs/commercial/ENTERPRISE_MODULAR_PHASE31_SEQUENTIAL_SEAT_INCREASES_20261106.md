@@ -17,7 +17,7 @@ Esto protege contra duplicados, pero **no es aún un sistema de múltiples incre
 - `lib/enterprise-qa-multi-seat-chain-policy.ts`: política pura de solo lectura para validar la secuencia de facturas Stripe TEST firmadas. Parte de una anualidad base real, única empresa, cotización y revisión, suscripción/price identificados, período inmutable, solicitud aprobada por Dirección y pago completo por cada aumento. Reconstruye del asiento inicial una cadena ordenada, por ejemplo 5 → 8 → 12 licencias, y exige que cada `oldSeats` sea exactamente el `requestedSeats` anterior.
 - Cada factura, evento y solicitud debe ser única. Se rechazan cambios de empresa, distinta anualidad base, períodos distintos, cantidades saltadas, duplicados, descuentos implícitos, pagos incompletos, fechas iguales/invertidas y resultados truncados. Esta auditoría **no hace llamadas a Stripe ni a Supabase**.
 - El expediente `app/admin/direccion/cotizaciones/[quoteId]/page.tsx` muestra el historial reconstruido por el propietario usando lecturas QA previas y un nuevo apartado de continuidad. Si hay un único incremento pagado, advierte que otra operación aún está bloqueada. Se listan facturas, nunca cobros desde el panel.
-- `lib/enterprise-test-owner-evidence-server.ts` expone ahora `stripe_price_id` del comprobante anual, además de empresa/cotización/revisión, con validación estricta. Esto reduce la ambigüedad al diseñar la siguiente etapa y permite verificar el precio del contrato base.
+- `lib/enterprise-test-owner-evidence-server.ts` expone ahora `stripe_price_id` del comprobante anual, además de empresa/cotización/revisión, con validación estricta. Esto reduce la ambigüedad al diseñar la siguiente etapa y permite verificar el precio del contrato base. La lectura `readEnterpriseQaOwnerSeatRequests` también expone `stripe_price_id` y la política exige que cada solicitud mantenga la misma tarifa anual firmada. Un cambio de precio debe llevar su propio flujo contractual: no puede disfrazarse como aumento de licencias.
 - `tests/enterprise-modular-qa-multi-seat-chain.test.mjs` se incorporó al runner offline. Simula cadenas secuenciales válidas y rechazos, pero **la cadena de dos incrementos es un fixture puro**, no un resultado de Stripe ni de Supabase.
 
 ## Migración v2 necesaria antes de permitir otro cobro TEST
@@ -33,3 +33,8 @@ Esto protege contra duplicados, pero **no es aún un sistema de múltiples incre
 ## Auditoría de límites
 
 Esta fase **no realizó migraciones, no generó suscripciones, no llamó a Stripe UPDATE, no concedió ni revocó accesos y no fusionó el PR**. El estado READY de la vista previa confirma compilación, no la ejecución v2 ni los pagos reales.
+
+## Compilaciones por commit
+
+- `dpl_Am4KhsfqxB9AZDqWBBZXmHthxkMT`, SHA `34ac70df92847a60a9b4c8f25080a84be153ccb3`: **READY**; 268 pruebas unitarias aprobadas, TypeScript y Next build correctos. No certifica pagos.
+- `dpl_D8DJGzAMxBT4CjgsUWLfr3QWyhCd`, SHA `65826b33ce328dcfccb284f4a99438f5c5f251e4`: solicitado tras agregar verificación de `stripe_price_id`; no asumir READY sin consultar estado.
