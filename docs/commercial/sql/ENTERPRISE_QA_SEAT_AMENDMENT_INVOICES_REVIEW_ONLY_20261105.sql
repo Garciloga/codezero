@@ -70,7 +70,7 @@ BEGIN
  SELECT * INTO v_review FROM public.enterprise_modular_qa_seat_change_reviews
   WHERE request_id=NEW.request_id AND organization_id=NEW.organization_id
    AND review_kind='approve_for_qa_review' FOR SHARE;
- IF NOT FOUND OR NEW.invoice_paid_at<v_review.reviewed_at OR
+ IF NOT FOUND OR NEW.invoice_paid_at<pg_catalog.date_trunc('second',v_review.reviewed_at) OR
     NEW.event_created_at<v_review.reviewed_at
  THEN RAISE EXCEPTION 'QA_SEAT_AMENDMENT_OWNER_APPROVAL_REQUIRED'; END IF;
  -- Every amendment payment must be backed by a one-shot founder
@@ -83,7 +83,7 @@ BEGIN
    AND x.original_annual_invoice_id=NEW.annual_invoice_id
    AND x.requested_seats=NEW.requested_seats
    AND x.stripe_livemode=false
-   AND x.reserved_at<=NEW.invoice_paid_at
+   AND pg_catalog.date_trunc('second',x.reserved_at)<=NEW.invoice_paid_at
  ) THEN RAISE EXCEPTION 'QA_SEAT_AMENDMENT_EXECUTION_RESERVATION_REQUIRED'; END IF;
  IF NOT EXISTS (
   SELECT 1 FROM public.enterprise_modular_quotes q
