@@ -44,7 +44,7 @@ export async function readEnterpriseQaSeatDiagnostics():
  const annualPrices=priceList.data.filter(p=>
   p.livemode===false&&p.currency==='mxn'&&p.active&&
   p.recurring?.interval==='year'&&p.unit_amount!==null&&
-  Number.isSafeInteger(p.unit_amount)&&p.unit_amount!>0);
+  Number.isSafeInteger(p.unit_amount)&&p.unit_amount>0);
  const subscriptions:QaTestProviderSubscription[]=subscriptionList.data.map(s=>{
   const item=s.items.data[0];
   const period=item?.current_period_end;
