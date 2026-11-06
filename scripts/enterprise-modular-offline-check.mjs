@@ -48,6 +48,7 @@ const tests=[
  'enterprise-modular-qa-stripe-invoice-collection.test.mjs',
  'enterprise-modular-qa-test-lifecycle-certification.test.mjs',
  'enterprise-modular-qa-test-clock-subscription-inventory.test.mjs',
+ 'enterprise-modular-qa-seat-decrease-boundary.test.mjs',
  'enterprise-modular-test-paid-terms.test.mjs',
  'enterprise-modular-qa-paid-activation.test.mjs',
  'enterprise-modular-qa-integration.test.mjs',
