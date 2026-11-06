@@ -7,6 +7,8 @@ import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../../lib/bounded-form';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {applyDemoAction,parseDemoInput} from '../../../../../../lib/organic-demo-coordination';
+import {demoCalendarReady} from '../../../../../../lib/organic-demo-availability';
+import {checkDemoAvailability} from '../../../../../../lib/organic-demo-availability-server';
 
 export const runtime='nodejs';
 /** Staff-only manual coordination, never sends email, creates a calendar event,
@@ -41,6 +43,14 @@ export async function POST(req:Request){
  const deal=await admin.from('crm_accounts').select('stage').eq('id',r.data.account_id).maybeSingle();
  if(deal.error)return new Response(null,{status:503,headers});
  if(!deal.data||['won','lost'].includes(deal.data.stage))return new Response(null,{status:409,headers});
+ // When a calendar is actually connected, require a fresh read-only FreeBusy
+ // result before persisting the tentative slot; never infer availability from hours.
+ if(input.action==='prepare'&&demoCalendarReady(process.env)){
+  const check=await checkDemoAvailability(input.timeLocal);
+  if(check.status==='busy')return new Response(null,{status:409,headers});
+  if(check.status==='outside_policy')return new Response(null,{status:422,headers});
+  if(check.status!=='available')return new Response(null,{status:503,headers});
+ }
  const updatedDetail=applyDemoAction(r.data.detail,input,staff.user.id);
  if(!updatedDetail)return new Response(null,{status:409,headers});
  const updated=await admin.from('crm_lead_intakes').update({detail:updatedDetail})
