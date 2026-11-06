@@ -2,7 +2,7 @@ import 'server-only';
 import {createAdminSupabase} from './admin';
 import {leadEmail,type IntakeRow} from './crm-leads';
 type Admin=ReturnType<typeof createAdminSupabase>;
-const COLUMNS='id,account_id,channel,origin,company,contact_name,contact_email,contact_phone,product,created_at,repeat_count,account_created';
+const COLUMNS='id,account_id,channel,origin,company,contact_name,contact_email,contact_phone,product,detail,created_at,repeat_count,account_created';
 
 /** Optional email channel: only when an owner alert address and sender are configured.
  * Queued in the existing outbox (dedupe per intake, suppressions honoured) and sent
