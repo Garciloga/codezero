@@ -28,6 +28,8 @@ import {enterpriseQaSeatTestExecutionEnabled} from '../../../../../lib/enterpris
 import {enterpriseQaPostAmendmentRenewalReadEnabled,readEnterpriseQaPostAmendmentRenewal} from '../../../../../lib/enterprise-qa-post-amendment-renewal-server';
 import type {QaPostAmendmentRenewalReview} from '../../../../../lib/enterprise-qa-seat-renewal-continuity.ts';
 import {assessEnterpriseQaLifecycle,type QaJourneyReport} from '../../../../../lib/enterprise-qa-test-lifecycle-certification.ts';
+import {enterpriseQaSeatDecreaseReadEnabled,readEnterpriseQaSeatDecreaseBoundary} from '../../../../../lib/enterprise-qa-seat-decrease-read-server';
+import type {QaSeatDecreaseReview} from '../../../../../lib/enterprise-qa-seat-decrease-boundary-policy.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -57,6 +59,7 @@ export default async function OwnerQuoteDetail({params}:{
  const qaSeatTestExecutionEnabled=enterpriseQaSeatTestExecutionEnabled();
  const qaSeatAmendmentEvidenceEnabled=enterpriseQaSeatAmendmentEvidenceReadEnabled();
  const qaPostAmendmentRenewalEnabled=enterpriseQaPostAmendmentRenewalReadEnabled();
+ const qaSeatDecreaseEnabled=enterpriseQaSeatDecreaseReadEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -109,6 +112,17 @@ export default async function OwnerQuoteDetail({params}:{
     requestId:latest.requestId
    });
   }catch{postAmendmentRenewalFailed=true;}
+ }
+ let qaSeatDecreaseReview:QaSeatDecreaseReview|null=null;
+ let qaSeatDecreaseFailed=false;
+ if(detail&&qaSeatDecreaseEnabled&&qaSeatRequests&&!qaSeatRequestsFailed){
+  const decrease=qaSeatRequests.items.find(x=>x.direction==='decrease');
+  if(decrease){
+   try{qaSeatDecreaseReview=await readEnterpriseQaSeatDecreaseBoundary({
+    organizationId:detail.quote.organizationId,quoteId,
+    requestId:decrease.requestId
+   });}catch{qaSeatDecreaseFailed=true;}
+  }
  }
  let lifecycle:QaJourneyReport|null=null;
  if(detail&&qaPostAmendmentRenewalEnabled){
@@ -383,6 +397,47 @@ export default async function OwnerQuoteDetail({params}:{
        la verificación de pago en el proveedor no sustituye la validación
        contractual ni fiscal.</p>
      </>}
+   </section>}
+   {qaSeatDecreaseEnabled&&<section className={styles.card}>
+    <h2>Reducción de licencias al finalizar la anualidad · QA</h2>
+    <p className={styles.muted}>La reducción se evalúa para el próximo
+     límite anual, nunca durante el período ya pagado.
+     La solicitud no devuelve importes ni revoca accesos por sí sola.</p>
+    {qaSeatRequestsFailed||qaSeatDecreaseFailed?
+     <p role="alert">No se pudo comprobar el contrato y el historial
+      de autorización. La reducción está bloqueada.</p>:
+     !qaSeatDecreaseReview?
+      <p role="status">No hay solicitudes de reducción para este expediente.</p>:
+      <>
+       <p role="status"><strong>{qaSeatDecreaseReview.state==='eligible_for_future_boundary_review'?
+        'Revisión preparada para el vencimiento anual':
+        qaSeatDecreaseReview.state==='awaiting_owner_approval'?
+        'Pendiente de autorización del propietario':
+        qaSeatDecreaseReview.state==='renewal_boundary_requires_fresh_approval'?
+        'Período cumplido: requiere nueva confirmación y cotización':
+        'Existen diferencias que impiden programar la reducción'}</strong></p>
+       <p>Licencias actuales: {qaSeatDecreaseReview.originalSeats}.
+        {' '}Licencias solicitadas: {qaSeatDecreaseReview.requestedSeats}.</p>
+       {qaSeatDecreaseReview.candidateEffectiveAtEpochMs&&
+        <p>Fecha más temprana para revisión:
+         {' '}{date(new Date(qaSeatDecreaseReview.candidateEffectiveAtEpochMs).toISOString())}</p>}
+       {qaSeatDecreaseReview.blockers.length>0&&<ul>
+        {qaSeatDecreaseReview.blockers.map(x=><li key={x}>{
+         ({
+          QA_SEAT_DECREASE_CUSTOMER_CONSENT_REQUIRED:'No existe constancia de consentimiento empresarial',
+          QA_SEAT_DECREASE_PAID_ANNUAL_INVOICE_REQUIRED:'Falta la anualidad TEST pagada y firmada',
+          QA_SEAT_DECREASE_OWNER_APPROVAL_REQUIRED:'Falta autorización de Dirección distinta del solicitante',
+          QA_SEAT_DECREASE_TENANT_OR_QUOTE_MISMATCH:'La empresa o cotización no coincide con Stripe',
+          QA_SEAT_DECREASE_PROVIDER_NOT_STABLE:'La suscripción está pendiente, cancelada o no es TEST',
+          QA_SEAT_DECREASE_ANNUAL_PRICE_OR_SEATS_CHANGED:'Tarifa, moneda o número de licencias diferente',
+          QA_SEAT_DECREASE_PAID_TERM_NOT_CURRENT:'El período pagado no coincide con el proveedor',
+          QA_SEAT_DECREASE_FRESH_RENEWAL_APPROVAL_REQUIRED:'En la renovación se requiere nuevo consentimiento y aprobación'
+         } as Record<string,string>)[x]??'Se requiere reconciliación de evidencia'
+        }</li>)}
+       </ul>}
+       <p className={styles.muted}>No se ha programado una actualización de Stripe;
+        la fecha indicada es solamente una referencia para revisión manual.</p>
+      </>}
    </section>}
    {qaSeatReviewEnabled&&<section className={styles.card}>
     <h2>Cambios de licencias pendientes · QA</h2>
