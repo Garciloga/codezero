@@ -137,6 +137,14 @@ test('the new webhook uses a different verified signing secret and avoids Stripe
  assert.match(service,/signedBinding\(invoice\.metadata,bind\)/);
  assert.match(service,/verifyEnterpriseQaSeatAmendmentInvoice\(/);
  assert.match(service,/QA_SEAT_AMENDMENT_DUPLICATE_CONFLICT/);
+ const reader=read('lib/enterprise-qa-seat-amendment-evidence-read-server.ts');
+ const owner=read('app/admin/direccion/cotizaciones/[quoteId]/page.tsx');
+ assert.match(reader,/enterpriseQaSeatOwnerDecisionsEnabled\(env\)/);
+ assert.match(reader,/GARCILOGA_ENTERPRISE_QA_SEAT_AMENDMENT_EVIDENCE_READ==='1'/);
+ assert.match(reader,/\.eq\('organization_id',args\.organizationId\)\.eq\('quote_id',args\.quoteId\)/);
+ assert.match(reader,/\.in\('request_id',args\.requestIds\)/);
+ assert.match(owner,/listEnterpriseQaSeatAmendmentEvidence\(/);
+ assert.match(owner,/amendmentByRequest/);
  assert.match(annual,/enterprise_modular_test_seat_amendment/);
  assert.match(runner,/enterprise-modular-qa-seat-amendment-webhook\.test\.mjs/);
  assert.doesNotMatch(service,/stripe\.subscriptions\.update\(|stripe\.invoices\.pay\(|refunds\.create\(|organization_module_entitlements/);
