@@ -5,14 +5,14 @@ import InicioTimeClock from '../inicio/time-clock-widget';
 import s from './mobile-workday.module.css';
 import PocketModules from './pocket-modules';
 
-export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,firstName}:{
- organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;firstName:string;
+export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canRequestTimeOff,canManageTimeOff,firstName}:{
+ organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
 }){
  // A visible card is not an entitlement: the existing server-side attendance
  // and leave pages enforce membership, employee identity and module access.
  const attendanceHref=organizationId&&paidTimeTracking
   ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
- const leaveHref=organizationId&&paidTimeTracking
+ const leaveHref=organizationId&&canRequestTimeOff
   ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket':null;
  return <div className={s.workday}>
   <header className={s.heading}>
@@ -51,15 +51,21 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
      <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
     </Link>:
+    canManageTimeOff&&organizationId?
+    <Link prefetch={false} className={s.absenceAction} href={'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'}>
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Administrar ausencias</strong><small>Configura políticas y revisa solicitudes. Para solicitar necesitas una ficha de empleado.</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
     <div className={s.absenceActionUnavailable} aria-disabled="true">
      <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>Disponible al activar Time Tracking y vincularte a una empresa autorizada.</small></span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
      <span className={s.pendingPill}>No habilitado</span>
     </div>}
   </section>
 
   <section className={s.quickSection} aria-labelledby="pocket-today-title">
-   <div className={s.sectionHeading}><div><span className={s.kicker}>02 · ACCESOS RÁPIDOS</span><h2 id="pocket-today-title">Resumen de hoy</h2></div></div>
+   <div className={s.sectionHeading}><div><span className={s.kicker}>02 · ACCESOS RÁPIDOS</span><h2 id="pocket-today-title">Accesos rápidos</h2></div></div>
    <div className={s.quickGrid}>
     <Link href="/mobile/progreso" prefetch={false}><span aria-hidden="true">◫</span><strong>Mi progreso</strong><small>Consulta tus avances</small></Link>
     <Link href="/notifications" prefetch={false}><span aria-hidden="true">◉</span><strong>Mis avisos</strong><small>Notificaciones recientes</small></Link>
@@ -71,7 +77,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
   <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>03 · TU ESPACIO MODULAR</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
    <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
-   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking}/>
+   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff}/>
   </section>
  </div>;
 }
