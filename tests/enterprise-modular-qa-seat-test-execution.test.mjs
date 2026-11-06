@@ -101,7 +101,7 @@ test('SQL one-shot reservation is append-only, rejects repeat other requests and
  assert.match(sql,/'mayCallStripe',true/);
  assert.match(sql,/SECURITY INVOKER/);
  assert.match(invoiceSql,/QA_SEAT_AMENDMENT_EXECUTION_RESERVATION_REQUIRED/);
- assert.match(invoiceSql,/x\.reserved_at<=NEW\.invoice_paid_at/);
+ assert.match(invoiceSql,/date_trunc\('second',x\.reserved_at\)<=NEW\.invoice_paid_at/);
  assert.doesNotMatch(sql,/UPDATE public\.organization_module_entitlements|INSERT INTO public\.organization_module_entitlements/);
 });
 test('owner UX is gate-controlled, separate from commercial review and does not auto-execute',()=>{
