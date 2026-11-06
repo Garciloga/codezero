@@ -1,4 +1,5 @@
 -- REVIEW ONLY / QA ONLY. DO NOT DEPLOY TO PRODUCTION.
+-- Requires ENTERPRISE_QA_SEAT_TEST_EXECUTION_RESERVATIONS_REVIEW_ONLY_20261105.sql, 
 -- Requires ENTERPRISE_QA_SEAT_CHANGE_REQUESTS_REVIEW_ONLY_20261105.sql,
 -- ENTERPRISE_TEST_PAID_TERMS_QA_ONLY_20261105.sql and a disposable
 -- Supabase sandbox with existing organization, quote and TEST intent schema.
@@ -72,6 +73,18 @@ BEGIN
  IF NOT FOUND OR NEW.invoice_paid_at<v_review.reviewed_at OR
     NEW.event_created_at<v_review.reviewed_at
  THEN RAISE EXCEPTION 'QA_SEAT_AMENDMENT_OWNER_APPROVAL_REQUIRED'; END IF;
+ -- Every amendment payment must be backed by a one-shot founder
+ -- reservation issued BEFORE the provider update (separate from QA review).
+ IF NOT EXISTS (
+  SELECT 1 FROM public.enterprise_modular_qa_seat_test_execution_reservations x
+  WHERE x.request_id=NEW.request_id AND x.organization_id=NEW.organization_id
+   AND x.quote_id=NEW.quote_id AND x.quote_revision=NEW.quote_revision
+   AND x.stripe_subscription_id=NEW.stripe_subscription_id
+   AND x.original_annual_invoice_id=NEW.annual_invoice_id
+   AND x.requested_seats=NEW.requested_seats
+   AND x.stripe_livemode=false
+   AND x.reserved_at<=NEW.invoice_paid_at
+ ) THEN RAISE EXCEPTION 'QA_SEAT_AMENDMENT_EXECUTION_RESERVATION_REQUIRED'; END IF;
  IF NOT EXISTS (
   SELECT 1 FROM public.enterprise_modular_quotes q
   WHERE q.id=NEW.quote_id AND q.organization_id=NEW.organization_id
