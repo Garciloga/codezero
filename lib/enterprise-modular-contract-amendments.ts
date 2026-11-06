@@ -181,6 +181,17 @@ export function reviewEnterpriseSeatChangeReadiness(args:{
  providerPreviewCents:number|null;
 }):EnterpriseSeatChangeReadiness{
  const {plan}=args;
+ // Independent fail-closed consent gate for user-supplied/mutated previews.
+ // This remains in place even if a later pricing-policy refactor changes
+ // how plan shapes are generated.
+ if(plan.kind==='increase'&&
+    (plan.requireCustomerConsent!==true||plan.requireOwnerApproval!==true||
+     plan.requireStripeProrationPreview!==true))
+  throw Error('SEAT_CHANGE_PLAN_INVALID');
+ if(plan.kind==='decrease'&&
+    (plan.requireCustomerConsent!==true||plan.requireOwnerApproval!==true||
+     plan.requireStripeProrationPreview!==false))
+  throw Error('SEAT_CHANGE_PLAN_INVALID');
  if(!Number.isSafeInteger(plan.fromSeats)||plan.fromSeats<5||
     !Number.isSafeInteger(plan.toSeats)||plan.toSeats<5||
     plan.toSeats>100000||
