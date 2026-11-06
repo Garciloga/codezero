@@ -19,7 +19,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
       <section className={s.hero}><p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p><h1>Aún no tienes ficha de empleado</h1>
         <p className={s.lead}>Para registrar entradas y salidas, un administrador debe darte de alta en el control de asistencia.</p></section>
       {ctx.isManager && <Link className={s.btn} href={`/asistencia/equipo?empresa=${organizationId}`}>Ir a la asistencia del equipo</Link>}
-      <p><Link className={s.btnGhost} href={`/asistencia/ausencias?empresa=${organizationId}`}>Abrir Time Off · Vacaciones y ausencias</Link></p>
+      <p><Link className={s.btnGhost} href={`/time-off?empresa=${organizationId}`}>Abrir Time Off · Vacaciones y ausencias</Link></p>
     </main>
   );
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10);
@@ -39,7 +39,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <h1>Mi asistencia</h1>
         <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
         {ctx.isManager && <p style={{ marginTop: 12 }}><Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link></p>}
-        <p style={{ marginTop: 12 }}><Link href={"/asistencia/ausencias?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link></p>
+        <p style={{ marginTop: 12 }}><Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link></p>
       </section>
       <Checada organizationId={organizationId} />
       <div className={s.grid2}>

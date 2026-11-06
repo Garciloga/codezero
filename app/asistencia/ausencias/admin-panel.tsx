@@ -23,7 +23,7 @@ async function request<T>(url:string,body?:object):Promise<T>{
  return d as T;
 }
 
-export function LeaveAdminPanel({organizationId}:{organizationId:string}){
+export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId:string;mode?:"policies"|"operations"}){
  const [employees,setEmployees]=useState<Employee[]>([]);
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [assignments,setAssignments]=useState<Assignment[]>([]);
@@ -41,16 +41,19 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
  const loadAll=useCallback(async()=>{
   try {
    const [e,p,shifts]=await Promise.all([
-    request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
-    request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all"),
-    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+    mode==="policies"?request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId)
+      :Promise.resolve({employees:[] as Employee[]}),
+    mode==="policies"?request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all")
+      :Promise.resolve({policies:[] as Policy[]}),
+    mode==="operations"?request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+      :Promise.resolve({shifts:[] as ReconciliationShift[]})
    ]);
    setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
    setSelectedShift(current=>shifts.shifts.some(x=>x.id===current)?current:shifts.shifts[0]?.id??"");
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
   } catch(e){setFeedback((e as Error).message);}
- },[organizationId]);
+ },[organizationId,mode]);
  const loadAssignments=useCallback(async(id:string)=>{
   if(!id){setAssignments([]);return;}
   try {
@@ -60,7 +63,8 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
  useEffect(()=>{void loadAll();},[loadAll]);
- useEffect(()=>{void loadAssignments(employee);},[employee,loadAssignments]);
+ useEffect(()=>{const onChange=()=>{void loadAll();};window.addEventListener("leave:policies-updated",onChange);return ()=>window.removeEventListener("leave:policies-updated",onChange);},[loadAll]);
+ useEffect(()=>{if(mode==="policies")void loadAssignments(employee);},[employee,loadAssignments,mode]);
  const loadHistory=useCallback(async(shiftId:string)=>{
   if(!shiftId){setReconcileHistory([]);return;}
   try{
@@ -69,7 +73,7 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    setReconcileHistory(x.history);
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
- useEffect(()=>{void loadHistory(selectedShift);},[selectedShift,loadHistory]);
+ useEffect(()=>{if(mode==="operations")void loadHistory(selectedShift);},[selectedShift,loadHistory,mode]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
@@ -133,7 +137,8 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
    await loadHistory(selectedShift);
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
- return <section className={s.panel} aria-label="Administración de Time Off">
+ return <div className={s.workspace} aria-label="Administración de Time Off">
+  {mode==="policies"&&<section className={s.panel}>
   <p className={s.eyebrow}>ADMINISTRACIÓN · RECURSOS HUMANOS</p>
   <h2>Políticas y devengos</h2>
   <p className={s.muted}>Controla individualmente a quién corresponde cada política. Los saldos solo se generan a través del libro mayor.</p>
@@ -174,7 +179,11 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
     {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
    </div>
   </div>
-  <div className={s.preview} style={{marginTop:22}}>
+  </section>}
+  {mode==="operations"&&<>
+  <section className={s.panel}>
+   <p className={s.eyebrow}>RR. HH. · CONCILIACIÓN Y TURNOS</p>
+  <div className={s.preview}>
    <h2>Conciliación de asistencia · Permisos parciales</h2>
    <p className={s.muted}>Registra evidencia inmutable de turnos terminados con ausencias aprobadas. Los periodos sin cobertura y las sesiones solapadas quedan para revisión; no modifica fichajes ni autoriza pagos.</p>
    <div className={s.form}>
@@ -209,9 +218,11 @@ export function LeaveAdminPanel({organizationId}:{organizationId:string}){
        </article>)}
    </div>
   </div>
+  </section>
   <LeaveHolidayCalendars organizationId={organizationId}/>
   <LeaveShiftChangeReview organizationId={organizationId}/>
   <LeaveManagerReassignment organizationId={organizationId}/>
-  {feedback&&<p className={s.notice} role="status" style={{marginTop:16}}>{feedback}</p>}
- </section>;
+  </>}
+  {feedback&&<p className={s.notice} role="status">{feedback}</p>}
+ </div>;
 }
