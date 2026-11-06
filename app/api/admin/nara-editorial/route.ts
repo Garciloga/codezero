@@ -8,6 +8,7 @@ import {extractEditorialEvidence} from "../../../../lib/nara/editorial-evidence"
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import {assessEditorialScheduling} from "../../../../lib/nara/editorial-scheduling-readiness";
 import {findAttestedExternalCollisions} from "../../../../lib/nara/external-collision-advisory";
+import {summarizeConnectorSchedule} from "../../../../lib/nara/connector-schedule-summary";
 import { readBufferPerformance, signalsFromBufferPerformance } from "../../../../lib/nara/buffer-performance";
 import {naraVisualAssetUrl} from "../../../../lib/marketing/nara-organic-assets";
 import type {EditorialSignal} from "../../../../lib/nara/editorial-intelligence";
@@ -84,6 +85,9 @@ export async function GET() {
   const externalCollisionAudit=findAttestedExternalCollisions(
     jobs.data,observations.data,20,now.toISOString()
   );
+  const connectorScheduleSummary=summarizeConnectorSchedule(
+    observations.data,now.toISOString()
+  );
   const {history,signals}=extractEditorialEvidence(jobs.data,metrics.data);
   let bufferPerformanceStatus:
     "disabled" | "not_configured" | "available" | "partial" | "unavailable" = "disabled";
@@ -147,7 +151,7 @@ export async function GET() {
     preparedNextWeekIdeas:Array.isArray(nextWeekly.data)?nextWeekly.data:[],
     activePublisher:executor,
     schedulingReadiness,
-    externalCollisionAudit,
+    externalCollisionAudit,connectorScheduleSummary,
     bufferPerformanceStatus, liveBufferPostCount,
     liveBufferSignals:liveBufferSignals.length,
     requiresExternalReconciliation:true,
