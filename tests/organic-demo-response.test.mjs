@@ -104,7 +104,7 @@ test('public POST is bounded, guarded, rate limited, and protected by CAS; GET n
  assert.match(page,/name="choice" value="decline"/);
  assert.doesNotMatch(route,/notify_email|events\.insert|createEvent|stripe|checkout/i);
  assert.match(staff,/demoResponseLink/);
- assert.match(staff,/no una reserva/i);
+ assert.match(staff,/sin reserva/i);
  assert.match(next,/\/marketing\/responder-demostracion/);
  assert.match(next,/\/api\/marketing\/demo-response/);
  assert.match(next,/value: "no-referrer"/);
