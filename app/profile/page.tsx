@@ -11,6 +11,8 @@ import { accountNavigation } from "../../lib/organization-server";
 import {platformInternalOrganizationForOwner} from "../../lib/platform-internal-server";
 import {readCompanyMobileExperience} from "../../lib/company-mobile-experience";
 import CompanyMobileModeSetting from "../components/enterprise/company-mobile-mode-setting";
+import "../design-system/tokens.css";
+import "../design-system/app-components.css";
 
 type PageProps = { searchParams: Promise<{ updated?: string; avisos?: string; correo?: string; presencia?: string; mobile?: string; mobile_org?: string }> };
 
@@ -44,15 +46,15 @@ export default async function ProfilePage({ searchParams }: PageProps) {
     id:org.organization_id,name:org.name??'Empresa',mode:await readCompanyMobileExperience(supabase,org.organization_id)
   })));
   return (
-    <LocalizedContent><main className="wrap profile-page">
-      <div className="nav">
+    <LocalizedContent><main className="wrap profile-page gds-app">
+      <header className="gx-heading gds-app-heading-row">
         <div>
-          <span className="pill">PERFIL</span>
+          <p className="gx-eyebrow">PERFIL</p>
           <h1>Mi cuenta</h1>
-          <p className="muted">Consulta tu cuenta y estado de aprendizaje.</p>
+          <p>Consulta tu cuenta y estado de aprendizaje.</p>
         </div>
         <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
-      </div>
+      </header>
 
       {updated === "1" && (
         <div className="card" style={{marginBottom:18}}>

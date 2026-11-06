@@ -1,0 +1,77 @@
+/*
+ * Signed-in shell · Garciloga design system (tokens in tokens.css).
+ *
+ * Loaded last by the root layout and scoped to .vivo-content (the signed-in shell),
+ * so public pages are never affected. Several dated sheets give page titles different
+ * fonts, weights and sizes (a light serif hero on one page, a small bold title on the next).
+ * This keeps one page-title style everywhere. :root raises the prefix by one class so it
+ * wins over those sheets without !important.
+ */
+html[data-design="vivo"]:root .vivo-content main h1 {
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+}
+
+/* ---------- Indicator cards (KPI): one look for every company screen ---------- */
+/* Label on top, large number in the brand heading font. Used by insights, licenses and the monthly report. */
+html[data-design="vivo"]:root .vivo-content .gds-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--gds-space-3);
+  margin-block: var(--gds-space-4);
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 7.5rem;
+  margin: 0;
+  padding: var(--gds-space-4) var(--gds-space-5);
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-label {
+  margin: 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value {
+  margin: 0;
+  color: var(--vivo-text);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"]:root .vivo-content .gds-kpi .bar { margin-top: auto; }
+
+/* ---------- Readable small type ---------- */
+/* A sweep of every signed-in screen found labels at 10-11.8px on phones (eyebrows, kickers,
+ * overlines, <small>). Eyebrow-type labels share one 12px size; <small> never drops below 12px. */
+html[data-design="vivo"]:root .vivo-content main :is([class*="eyebrow" i], [class*="kicker" i], [class*="overline" i]) {
+  font-size: .75rem;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content main small {
+  font-size: max(.75rem, .85em);
+}
+
+/* ---------- Contrast fixes found by the contrast sweep ---------- */
+/* Dark editorial heroes set a light text colour; titles inside follow it instead of
+ * the shell-wide dark heading ink (that made them 1.2:1 on dark green). */
+html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color: inherit; }
+/* Default palette: the main .btn is coral (design-system-20261022.css, text --ds-on-coral),
+ * but a later sheet forces white text on every .btn with !important, assuming a green
+ * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
+ * Same selector list as that rule plus the palette condition, so it wins; custom
+ * palettes (green or user accent) keep the white foreground. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning) {
+  color: var(--ds-on-coral, #35170e) !important;
+  -webkit-text-fill-color: currentColor;
+}

@@ -81,6 +81,8 @@ import './visual-2-1-fluid-quality-20261104.css';
 import './visual-2-2-enterprise-wide.css';
 import './visual-2-2-public-experience.css';
 import './visual-2-2-mobile-parity.css';
+import './design-system/tokens.css';
+import './design-system/app-shell.css';
 import AnnouncementBanners from './components/announcement-banners';
 import SupportSessionBanner from './components/support-session-banner';
 import {supportSession} from '../lib/support-session';
@@ -164,22 +166,26 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const requestHeaders=await headers();
   const nativeInsets=/(?:^|\s)GarcilogaAndroid\/1\./.test(requestHeaders.get('user-agent')??'');
   const section=messageSection(requestHeaders.get('x-garciloga-path')??'/');
-  const messages = locale==='es'?{}:(await import(`../lib/localization/sections/${locale}-${section}.json`)).default;
-  const support=await supportSession();
-  const navigation = user ? await accountNavigation() : null;
-  const preference = user && workspaceEnabled()
-    ? (await supabase.from("user_preferences").select("mode,accent,colors,news_read").eq("user_id",user.id).maybeSingle()).data : null;
+  // Independent request data is fetched in parallel: each page waits for the slowest query, not their sum.
+  const [messages, support, navigation, preference] = await Promise.all([
+    locale==='es' ? {} : import(`../lib/localization/sections/${locale}-${section}.json`).then(module=>module.default),
+    supportSession(),
+    user ? accountNavigation() : null,
+    user && workspaceEnabled()
+      ? supabase.from("user_preferences").select("mode,accent,colors,news_read").eq("user_id",user.id).maybeSingle().then(result=>result.data) : null,
+  ]);
   const selectedPerfOrg = navigation?.organization?.organization_id ?? null;
-  // Server-selected per-company mobile presentation, not a browser preference.
-  // A company defaults to the original mobile experience until its owner/admin opts in.
-  const mobileExperience = user ? await readCompanyMobileExperience(supabase,selectedPerfOrg) : 'classic';
+  // These depend on the selected company, so they run together once navigation is known.
+  const [mobileExperience, performanceActive, timeTrackingActive] = await Promise.all([
+    // Server-selected per-company mobile presentation, not a browser preference.
+    // A company defaults to the original mobile experience until its owner/admin opts in.
+    user ? readCompanyMobileExperience(supabase,selectedPerfOrg) : 'classic',
+    performanceReviewsEnabled() && selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "performance_reviews" }).then(result=>result.data === true) : false,
+    selectedPerfOrg
+      ? supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" }).then(result=>result.data === true) : false,
+  ]);
   const pocketEnabled=!mobileToolboxPaused()&&mobileExperience==='pocket';
-  const performanceActive = Boolean(performanceReviewsEnabled() && selectedPerfOrg &&
-    (await supabase.rpc("has_module_access", {
-      p_org: selectedPerfOrg, p_entitlement: "performance_reviews",
-    })).data === true);
-  const timeTrackingActive = Boolean(selectedPerfOrg &&
-    (await supabase.rpc("has_module_access", { p_org: selectedPerfOrg, p_entitlement: "time_tracking" })).data === true);
   const serverMode: "system"|"light"|"dark"|"schedule" =
     preference?.mode==="dark"||preference?.mode==="light"||preference?.mode==="schedule" ? preference.mode : "system";
   return (

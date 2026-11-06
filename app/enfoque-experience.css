@@ -16,8 +16,8 @@ html[data-design="vivo"] .gx-mission h2{font-size:clamp(1.65rem,3vw,2.6rem);max-
 .gx-mission p:not(.gx-eyebrow){color:#d1e2d8;max-width:62ch}
 .gx-mission .gx-eyebrow,.gx-mission small{color:#b9d5c5}
 .gx-mission-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#ffffff10;border:1px solid #ffffff14;color:#a5e4c5}
-html[data-design="vivo"] .gx-button{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:50px;padding:13px 24px;margin-top:6px;border-radius:999px;background:#55dba0;color:#08251c!important;text-decoration:none;font-weight:750;border:1px solid transparent;max-width:100%;text-align:center;line-height:1.4}
-.gx-button:hover{background:#80e6b8}
+html[data-design="vivo"] .gx-button{display:inline-flex;align-items:center;justify-content:center;gap:24px;min-height:50px;padding:13px 24px;margin-top:6px;border-radius:999px;background:var(--user-accent,var(--vivo-primary));color:var(--user-accent-foreground,#fff)!important;text-decoration:none;font-weight:750;border:1px solid transparent;max-width:100%;text-align:center;line-height:1.4}
+.gx-button:hover{background:color-mix(in srgb,var(--user-accent,var(--vivo-primary)) 86%,#000)}
 .gx-panel{background:var(--vivo-surface);border:1px solid var(--gx-line);border-radius:23px;padding:clamp(20px,3vw,30px);display:flex;flex-direction:column;gap:20px;min-width:0}
 html[data-design="vivo"] .gx-panel h2{font-size:1.2rem;font-weight:700}
 .gx-panel>p,.gx-focus-suggestion p{color:var(--vivo-muted)}

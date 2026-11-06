@@ -14,7 +14,7 @@ for(const width of [320,360,390,412,768,1440])for(const account of ['guest','aut
  if(m.overflow||(width<=768&&(m.header>210||m.menu>64)))throw Error(JSON.stringify(results.at(-1)));
  if(width===390)await page.screenshot({path:`${out}/header-${account}.png`});
 }
-await page.addStyleTag({content:await fs.readFile('app/(public)/launch.css','utf8')});
+await page.addStyleTag({content:await fs.readFile('app/(public)/home.css','utf8')});
 await page.locator('main').first().evaluate(e=>e.outerHTML='<main class="wrap public-home"><section class="public-hero"><div><p class="public-eyebrow">Workforce Development &amp; Skills Intelligence Suite</p><h1>Desarrolla habilidades para el trabajo real, desde tu primer puesto.</h1><p>Aprende con casos, practica decisiones y reúne evidencias para avanzar profesionalmente.</p><div class="public-actions"><a class="btn accent" href="/login?modo=registro">Empezar gratis</a><a class="btn secondary" href="/programas">Ver programas por puesto</a></div></div><aside class="card launch-preview"><h2>De una decisión a una evidencia</h2><p>Recorrido ilustrativo · datos ficticios</p></aside></section></main>');
 for(const width of [320,360,390,412,768,1440]){
  await page.setViewportSize({width,height:900});

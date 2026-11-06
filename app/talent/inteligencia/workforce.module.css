@@ -176,3 +176,7 @@
 @media(max-width:700px){.page :is(.panel,.result){border-radius:17px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.page :is(.panel,.result){border:1px solid CanvasText;box-shadow:none}}
+
+/* The signed-in shell paints every h1/h2 with the light-theme ink. This page is dark,
+ * so headings follow the page colour instead (repeated class only raises specificity). */
+.page.page.page :is(h1, h2, h3) { color: inherit; }

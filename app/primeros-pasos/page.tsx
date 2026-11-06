@@ -3,6 +3,8 @@ import {redirect} from 'next/navigation';
 import {accountNavigation} from '../../lib/organization-server';
 import LocalizedContent from '../components/localization/server';
 import {IntroGuideFinish} from '../components/intro-guides';
+import '../design-system/tokens.css';
+import '../design-system/app-components.css';
 export const metadata={title:'Mis primeros pasos · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 export default async function FirstTenMinutes(){
@@ -20,17 +22,18 @@ export default async function FirstTenMinutes(){
   {minute:'Minutos 4–7',title:'Descubre tu punto de partida',detail:'Consulta lo que tu evidencia real permite afirmar; sin registros suficientes no se inventan niveles.',href:'/mi-diagnostico',button:'Mi diagnóstico con evidencia'},
   {minute:'Minutos 8–10',title:'Conoce tu pasaporte',detail:'Revisa tu propio historial y decide si deseas compartir algo mediante el portafolio.',href:'/pasaporte',button:'Abrir pasaporte'},
  ];
- return <LocalizedContent><main className="wrap editorial-page garciloga-orientation-page" style={{paddingBlock:'2rem'}}>
-  <header className="editorial-hero"><span className="pill">Tu primer recorrido</span><h1>Diez minutos para encontrar valor</h1>
-   <p className="editorial-lead">Esta guía usa tu contexto de cuenta y organización para sugerir un recorrido, sin cambiar permisos ni registrar tus elecciones.</p></header>
-  <section aria-labelledby="ten-minute-steps" className="editorial-section">
-   <h2 id="ten-minute-steps">Tres pasos para empezar</h2><div className="grid grid3">
-   {steps.map(step=><article className="card" key={step.minute}>
+ return <LocalizedContent><main className="wrap gx-page gds-app garciloga-orientation-page">
+  <header className="gx-heading"><p className="gx-eyebrow">Tu primer recorrido</p><h1>Diez minutos para encontrar valor</h1>
+   <p>Esta guía usa tu contexto de cuenta y organización para sugerir un recorrido, sin cambiar permisos ni registrar tus elecciones.</p></header>
+  <section aria-labelledby="ten-minute-steps" className="gx-panel">
+   <h2 id="ten-minute-steps">Tres pasos para empezar</h2><ol className="gds-app-steps">
+   {steps.map(step=><li className="card" key={step.minute}>
     <span className="pill">{step.minute}</span><h3>{step.title}</h3><p>{step.detail}</p>
     <Link href={step.href} className="btn secondary">{step.button}</Link>
-   </article>)}</div>
-  </section><p className="muted">Las duraciones son sugeridas, no tiempos de uso medidos. No garantizan resultados ni habilitan funciones fuera de tu plan.</p>
+   </li>)}</ol>
+   <p className="gds-app-note">Las duraciones son sugeridas, no tiempos de uso medidos. No garantizan resultados ni habilitan funciones fuera de tu plan.</p>
+  </section>
   <IntroGuideFinish userId={account.user.id} guide="recorrido"/>
-  <Link href="/inicio" className="btn secondary">Volver a mi inicio</Link>
+  <div className="gds-app-actions"><Link href="/inicio" className="btn secondary">Volver a mi inicio</Link></div>
  </main></LocalizedContent>;
 }

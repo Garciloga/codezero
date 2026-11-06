@@ -1,14 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asistenciaContext, EXCEPTION_LABEL } from "../../../lib/time-tracking/page-context";
+import { asistenciaContext, CORRECTION_REASON_LABEL, EXCEPTION_LABEL, OPEN_SHIFT_REASON_LABEL, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime, ttTime } from "../../../lib/time-tracking/page-context";
 import { SignPeriod } from "../sign-period";
 import { CorrectionReview, ExceptionsBoard, PeriodForm, PeriodLock } from "./board";
 import s from "../asistencia.module.css";
 
 export const dynamic = "force-dynamic";
 const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es-MX", { day: "numeric", month: "short" });
-const fmtTime = (iso: string) => new Date(iso).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" });
-const STATE: Record<string, string> = { WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida" };
 
 export default async function EquipoAsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; periodo?: string }> }) {
   const { empresa, periodo } = await searchParams;
@@ -47,12 +45,12 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <section className={s.panel} aria-labelledby="enturno">
           <h2 id="enturno">En turno ahora ({open?.length ?? 0})</h2>
           {!open?.length ? <p className={s.empty}>Nadie está en turno en este momento.</p> :
-            <ul className={s.list}>{open.map(o => <li key={o.id}><span className={s.name}>{who(o.employee_id)}</span><span className={s.badge}>{STATE[o.state] ?? o.state} · desde {o.clock_in_utc ? new Date(o.clock_in_utc).toLocaleTimeString("es-MX", { timeStyle: "short" }) : "—"}</span></li>)}</ul>}
+            <ul className={s.list}>{open.map(o => <li key={o.id}><span className={s.name}>{who(o.employee_id)}</span><span className={s.badge}>{SESSION_STATE_LABEL[o.state] ?? o.state} · desde {o.clock_in_utc ? ttTime(o.clock_in_utc, ctx.timeZone) : "—"}</span></li>)}</ul>}
         </section>
         <section className={s.panel} aria-labelledby="cobertura">
           <h2 id="cobertura">Turnos por cubrir ({openShifts?.length ?? 0})</h2>
           {!openShifts?.length ? <p className={s.empty}>No hay turnos abiertos.</p> :
-            <ul className={s.list}>{openShifts.map(o => <li key={o.id}><span>{fmtTime(o.start_utc)} – {new Date(o.end_utc).toLocaleTimeString("es-MX", { timeStyle: "short" })}{o.role ? ` · ${o.role}` : ""}</span><span className={s.badge}>{o.reason === "NO_SHOW" ? "Ausencia" : o.reason} · {(o.tt_open_shift_bids ?? []).length} ofertas</span></li>)}</ul>}
+            <ul className={s.list}>{openShifts.map(o => <li key={o.id}><span>{ttDateTime(o.start_utc, ctx.timeZone)} – {ttTime(o.end_utc, ctx.timeZone)}{o.role ? ` · ${o.role}` : ""}</span><span className={s.badge}>{OPEN_SHIFT_REASON_LABEL[o.reason] ?? o.reason} · {(o.tt_open_shift_bids ?? []).length === 1 ? "1 oferta" : `${(o.tt_open_shift_bids ?? []).length} ofertas`}</span></li>)}</ul>}
         </section>
       </div>
 
@@ -64,13 +62,13 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
 
       <section className={s.panel} aria-labelledby="anomalias">
         <h2 id="anomalias">Anomalías pendientes ({exceptions?.length ?? 0})</h2>
-        <ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: fmtTime(e.occurred_at_utc), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />
+        <ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: ttDateTime(e.occurred_at_utc, ctx.timeZone), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />
       </section>
 
       <section className={s.panel} aria-labelledby="correcciones">
         <h2 id="correcciones">Correcciones solicitadas ({corrections?.length ?? 0})</h2>
         {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
-          <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {c.requested_type}</p><p className={s.muted}>{fmtTime(c.requested_at_utc)} · {c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
+          <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {PUNCH_LABEL[c.requested_type] ?? c.requested_type}</p><p className={s.muted}>{ttDateTime(c.requested_at_utc, ctx.timeZone)} · {CORRECTION_REASON_LABEL[c.reason_code] ?? c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
             {c.employee_id === ctx.employeeId ? <span className={s.muted}>Tu propia solicitud: la revisa otro supervisor.</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
       </section>
 

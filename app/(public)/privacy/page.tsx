@@ -1,6 +1,8 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from "../../components/public-link";
+import "../../design-system/tokens.css";
+import "../../design-system/public-components.css";
 import { publicMetadata } from "../../../lib/public-metadata";
 import { PUBLIC_PRIVACY_VERSION } from "../../../lib/legal-document-version";
 
@@ -8,12 +10,12 @@ export async function generateMetadata() { return translatedMetadata(publicMetad
 
 export default function PrivacyPage() {
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <header className="gds-block gds-page-intro public-section gds-intro-row">
         <div><span className="pill">PRIVACIDAD</span><h1>Aviso de privacidad</h1></div>
-        <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
-      </div>
-      <article className="card" style={{lineHeight:1.75}}>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
+      </header>
+      <article className="gds-block gds-prose card">
         <p>Última actualización: {PUBLIC_PRIVACY_VERSION}.</p>
 
         <h2>Responsable</h2>
@@ -122,8 +124,8 @@ export default function PrivacyPage() {
           {" "}<a href="mailto:codescerooficial@gmail.com">codescerooficial@gmail.com</a>.
         </p>
 
-        <p>Si ya tienes una cuenta, también puedes <Link href="/privacy-requests">registrar tu solicitud de privacidad</Link> y consultar el seguimiento en tus tickets. Ese registro no elimina datos automáticamente ni sustituye la validación de identidad y conservación aplicable.</p>
-        <p>Para controlar la medición opcional de visitas públicas, consulta <Link href="/cookies">Cookies y almacenamiento</Link>.</p>
+        <p>Si ya tienes una cuenta, también puedes <PublicLink href="/privacy-requests">registrar tu solicitud de privacidad</PublicLink> y consultar el seguimiento en tus tickets. Ese registro no elimina datos automáticamente ni sustituye la validación de identidad y conservación aplicable.</p>
+        <p>Para controlar la medición opcional de visitas públicas, consulta <PublicLink href="/cookies">Cookies y almacenamiento</PublicLink>.</p>
         <h2>Solicitudes ARCO y revocación del consentimiento</h2>
         <p>Escribe al correo de privacidad con tu nombre, un medio de respuesta, el derecho que deseas ejercer y una descripción de los datos o cuenta. Verificaremos tu identidad o representación por un medio adecuado; no envíes contraseñas ni datos de tarjeta. Para rectificación indica el cambio solicitado y su respaldo.</p>
         <p>Comunicaremos la determinación dentro de veinte días hábiles desde la recepción de la solicitud y, cuando proceda, la haremos efectiva dentro de los quince días hábiles siguientes, conforme a la ley y sus excepciones o ampliaciones aplicables. La solicitud de acceso es gratuita, salvo costos legalmente permitidos de reproducción o envío.</p>

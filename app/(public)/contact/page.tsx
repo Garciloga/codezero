@@ -1,10 +1,12 @@
 import { translatedMetadata } from '../../../lib/localization/metadata';
 import LocalizedContent from "../../components/localization/server";
-import Link from "next/link";
+import PublicLink from '../../components/public-link';
 import { publicMetadata } from "../../../lib/public-metadata";
 
 import GarcilogaSocialLinks from "../../components/garciloga-social-links";
 import {supportContact} from '../../../lib/support-contact.mjs';
+import '../../design-system/tokens.css';
+import '../../design-system/public-components.css';
 
 export async function generateMetadata() {
   return translatedMetadata(publicMetadata(
@@ -29,16 +31,16 @@ export default async function ContactPage({ searchParams }: {
     + (body ? "&body=" + encodeURIComponent(body) : "") : null;
 
   return (
-    <LocalizedContent><main className="wrap">
-      <div className="nav">
+    <LocalizedContent><main className="wrap gds-page">
+      <div className="gds-block gds-page-intro public-section contact-intro">
         <div>
           <span className="pill">CONTACTO</span>
           <h1>Contacta a Garciloga</h1>
           <p className="muted">Nuestro equipo puede atenderte por correo, WhatsApp Business o mediante un ticket de soporte.</p>
         </div>
-        <Link prefetch={false} className="btn secondary" href="/">Inicio</Link>
+        <PublicLink className="btn secondary" href="/">Inicio</PublicLink>
       </div>
-      <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
+      <section className="gds-block grid grid3" aria-label="Canales de contacto de Garciloga">
         <article className="card">
           <h2>Correo electrónico</h2>
           {emailHref ? <><p><a href={contact.emailHref!}>{contact.email}</a></p>
@@ -52,10 +54,10 @@ export default async function ContactPage({ searchParams }: {
         <article className="card">
           <h2>Ticket de soporte</h2>
           <p>Reporta incidencias o solicita ayuda y consulta el seguimiento de tu caso.</p>
-          <Link prefetch={false} className="btn" href="/help/tickets">Crear ticket</Link>
+          <PublicLink className="btn" href="/help/tickets">Crear ticket</PublicLink>
         </article>
       </section>
-      <section className="card" aria-labelledby="social-contact-heading" style={{marginTop:20}}>
+      <section className="gds-block card" aria-labelledby="social-contact-heading" style={{marginTop:20}}>
         <h2 id="social-contact-heading">Síguenos en redes sociales</h2>
         <p className="muted">Conoce nuestros contenidos, novedades y recursos de desarrollo profesional.</p>
         <GarcilogaSocialLinks />

@@ -1,4 +1,6 @@
-import Link from "next/link";
+import PublicLink from "../../components/public-link";
+import "../../design-system/tokens.css";
+import "../../design-system/public-components.css";
 import LocalizedContent from "../../components/localization/server";
 import AnalyticsConsentControls from "../../components/analytics-consent-controls";
 import {translatedMetadata} from "../../../lib/localization/metadata";
@@ -13,12 +15,12 @@ export async function generateMetadata() {
 }
 
 export default function CookiesPage(){
-  return <LocalizedContent><main className="wrap">
-    <div className="nav">
+  return <LocalizedContent><main className="wrap gds-page">
+    <header className="gds-block gds-page-intro public-section gds-intro-row">
       <div><span className="pill">PRIVACIDAD</span><h1>Cookies y almacenamiento</h1></div>
-      <Link className="btn secondary" href="/privacy">Aviso de privacidad</Link>
-    </div>
-    <article className="card" style={{lineHeight:1.75}}>
+      <PublicLink className="btn secondary" href="/privacy">Aviso de privacidad</PublicLink>
+    </header>
+    <article className="gds-block gds-prose card">
       <h2>Almacenamiento necesario</h2>
       <p>La aplicación usa mecanismos de sesión y almacenamiento del navegador para autenticación,
         seguridad y preferencias de visualización. Algunas integraciones, como el proveedor de
@@ -32,7 +34,7 @@ export default function CookiesPage(){
       <p>La medición opcional de visitantes es distinta de los registros de seguridad,
         facturación, asistencia y actividad dentro de una cuenta, según el módulo utilizado.
         Estos registros tienen las finalidades y derechos descritos en
-        {" "}<Link href="/privacy">el Aviso de privacidad</Link>.
+        {" "}<PublicLink href="/privacy">el Aviso de privacidad</PublicLink>.
         El inventario técnico de terceros y la clasificación completa de almacenamiento
         siguen sujetos a auditoría.</p>
     </article>

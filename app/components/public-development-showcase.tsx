@@ -29,7 +29,7 @@ export default function PublicDevelopmentShowcase({showPositions = true}: {showP
       <p className="public-eyebrow">Nueve puestos · Habilidades que se practican</p>
       <h2>Fórmate para las decisiones de tu trabajo.</h2>
       <p>Elige tu puesto actual o explora tu siguiente paso. Conecta conocimientos, casos, proyectos y evidencias en una ruta de desarrollo profesional.</p>
-      <div className="development-positions">{positions.map(([key,title,benefit,description])=><Link prefetch={false} href={'/programas/'+key} className="development-position" key={key}>
+      <div className="development-positions gds-carousel">{positions.map(([key,title,benefit,description])=><Link prefetch={false} href={'/programas/'+key} className="development-position" key={key}>
         <span>{title}</span><h3>{benefit}</h3><p>{description}</p><strong>Explorar el programa <span aria-hidden="true">↗</span></strong>
       </Link>)}</div>
     </section>}

@@ -16,15 +16,26 @@ export async function asistenciaContext(requestedOrg?: string) {
   const org = licensed.find(m => m.organization_id === requestedOrg) ?? licensed.find(m => m.organization_id === cookieOrg) ?? licensed[0];
   const { data: ctx } = await supabase.rpc("tt_my_context", { p_org: org.organization_id });
   const role = (ctx as { role?: string } | null)?.role ?? null;
-  const { data: orgRow } = await supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle();
+  const [{ data: orgRow }, { data: settings }] = await Promise.all([
+    supabase.from("organizations").select("name").eq("id", org.organization_id).maybeSingle(),
+    supabase.from("tt_organization_settings").select("default_timezone").eq("organization_id", org.organization_id).maybeSingle(),
+  ]);
   return {
-    supabase, userId: user.id, organizationId: org.organization_id as string, organizationName: (orgRow?.name as string) ?? "Empresa",
+    supabase, userId: user.id, organizationId: org.organization_id as string, organizationName: (orgRow?.name as string) ?? "Empresa", timeZone: (settings?.default_timezone as string | undefined) ?? TT_DEFAULT_TIMEZONE,
     role, employeeId: (ctx as { employee_id?: string | null } | null)?.employee_id ?? null,
     isManager: ["owner", "admin", "manager", "supervisor"].includes(role ?? ""), isAdmin: role === "owner" || role === "admin",
     otherOrgs: licensed.filter(m => m.organization_id !== org.organization_id).map(m => m.organization_id as string),
   };
 }
 
+/** Server pages render in UTC: every time shown to people uses the company time zone. */
+export const TT_DEFAULT_TIMEZONE = "America/Mexico_City";
+export const ttTime = (iso: string, timeZone: string) => new Date(iso).toLocaleTimeString("es-MX", { timeZone, timeStyle: "short" });
+export const ttDateTime = (iso: string, timeZone: string, dateStyle: "short" | "medium" = "short") => new Date(iso).toLocaleString("es-MX", { timeZone, dateStyle, timeStyle: "short" });
+export const PUNCH_LABEL: Record<string, string> = { CLOCK_IN: "Entrada", BREAK_START: "Inicio de descanso", BREAK_END: "Fin de descanso", JOB_SWITCH: "Cambio de actividad", CLOCK_OUT: "Salida" };
+export const CORRECTION_REASON_LABEL: Record<string, string> = { FORGOT_PUNCH: "Olvidó registrar", DEVICE_FAILURE: "Falla del dispositivo", NO_CONNECTIVITY: "Sin conexión", WRONG_PROJECT: "Proyecto equivocado", OTHER: "Otro motivo" };
+export const OPEN_SHIFT_REASON_LABEL: Record<string, string> = { NO_SHOW: "No se presentó", ABSENCE: "Ausencia", MANUAL: "Publicado manualmente" };
+export const SESSION_STATE_LABEL: Record<string, string> = { OUT_OF_SHIFT: "Fuera de turno", WORKING: "Trabajando", ON_BREAK: "En descanso", ON_MEAL: "En comida", COMPLETED: "Completado", AUTO_CLOSED_ANOMALY: "Cerrado automáticamente" };
 export const fmtMinutes = (m: number) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
 export const EXCEPTION_LABEL: Record<string, string> = {
   LATE_ARRIVAL: "Retardo", EARLY_DEPARTURE: "Salida anticipada", EARLY_CLOCK_IN: "Entrada anticipada", LATE_CLOCK_OUT: "Salida tardía",

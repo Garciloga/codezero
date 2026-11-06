@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { asistenciaContext, BUCKET_LABEL, EXCEPTION_LABEL, fmtMinutes } from "../../lib/time-tracking/page-context";
+import { asistenciaContext, BUCKET_LABEL, EXCEPTION_LABEL, fmtMinutes, PUNCH_LABEL, SESSION_STATE_LABEL, ttDateTime } from "../../lib/time-tracking/page-context";
 import { Checada } from "./checada";
 import { CorrectionForm } from "./correction-form";
 import { SignPeriod } from "./sign-period";
@@ -56,16 +56,16 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
           {!exceptions?.length ? <p className={s.empty}>Sin avisos. ¡Todo en orden!</p> : (
             <ul className={s.list}>{exceptions.map(e => (
               <li key={e.id}><div><p className={`${s.name} ${s["sev" + e.severity]}`}>{EXCEPTION_LABEL[e.exception_type] ?? e.exception_type}</p>
-                <p className={s.muted}>{new Date(e.occurred_at_utc).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</p></div>
+                <p className={s.muted}>{ttDateTime(e.occurred_at_utc, ctx.timeZone, "medium")}</p></div>
                 <span className={s.badge}>{e.resolution === "PENDING" ? "Pendiente" : e.resolution === "EXCUSED" ? "Justificado" : e.resolution === "REJECTED" ? "Rechazado" : "Resuelto"}</span></li>))}</ul>)}
         </section>
       </div>
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="correccion">
           <h2 id="correccion">¿Olvidaste registrar?</h2>
-          <CorrectionForm organizationId={organizationId} sessions={(sessions ?? []).map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : "Sin fecha"} · ${x.state}` }))} />
+          <CorrectionForm organizationId={organizationId} sessions={(sessions ?? []).map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : "Sin fecha"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />
           {!!corrections?.length && <ul className={s.list} style={{ marginTop: 12 }}>{corrections.map(c => (
-            <li key={c.id}><span>{c.requested_type} · {new Date(c.requested_at_utc).toLocaleString("es-MX", { dateStyle: "short", timeStyle: "short" })}</span><span className={s.badge}>{c.status === "PENDING" ? "En revisión" : c.status === "APPROVED" ? "Aprobada" : c.status === "REJECTED" ? "Rechazada" : "Cancelada"}</span></li>))}</ul>}
+            <li key={c.id}><span>{PUNCH_LABEL[c.requested_type] ?? c.requested_type} · {ttDateTime(c.requested_at_utc, ctx.timeZone)}</span><span className={s.badge}>{c.status === "PENDING" ? "En revisión" : c.status === "APPROVED" ? "Aprobada" : c.status === "REJECTED" ? "Rechazada" : "Cancelada"}</span></li>))}</ul>}
         </section>
         <section className={s.panel} aria-labelledby="firma">
           <h2 id="firma">Firma de periodo</h2>

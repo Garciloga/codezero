@@ -1,0 +1,96 @@
+/*
+ * Private learner pages · Garciloga design system (tokens in tokens.css).
+ *
+ * Applies to <main class="... gds-app"> inside the signed-in shell (.vivo-content).
+ * It is the last word for the shared "gx" page pieces, which several dated sheets
+ * style in competing ways (fonts, heading sizes, spacing). One scope prefix keeps
+ * every rule at the same strength; no !important, no backdrop-filter.
+ */
+
+/* ---------- Page heading: same look on every learner page ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading {
+  gap: var(--gds-space-3);
+  max-width: none;
+  padding-top: clamp(var(--gds-space-4), 3vw, var(--gds-space-6));
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading h1 {
+  max-width: 24ch;
+  margin: 0;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: var(--gds-leading-tight);
+  letter-spacing: -.025em;
+  color: var(--vivo-text);
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading > p:not(.gx-eyebrow) {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-md);
+  line-height: 1.55;
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading .gx-eyebrow {
+  margin: 0;
+  color: var(--vivo-primary);
+  font-size: var(--gds-text-xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+/* Heading with a side action (Mi cuenta, Mis tickets). */
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row > div:first-child {
+  display: grid;
+  flex: 1 1 28rem;
+  gap: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app > .gx-heading.gds-app-heading-row > :not(:first-child) { flex: none; }
+
+/* ---------- Section headings inside cards: brand heading font, one weight ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app :is(.gx-mission, .gx-panel, .card) :is(h2, h3) {
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gx-mission h2 { font-size: var(--gds-text-xl); }
+html[data-design="vivo"] .vivo-content main.gds-app .gx-panel h2 { font-size: var(--gds-text-lg); }
+
+/* ---------- First steps (Primeros pasos) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gds-space-4);
+  margin: var(--gds-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  margin: 0;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li > :is(h3, p) { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps > li > .btn { margin-top: auto; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-note {
+  margin: var(--gds-space-4) 0 0;
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-3);
+}
+
+@media (max-width: 900px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps { grid-template-columns: minmax(0, 1fr); }
+}

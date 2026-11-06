@@ -63,17 +63,12 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
   ] as const;
 
   return <LocalizedContent><div className="g26-mobile-home">
-    <section className="g26-mobile-hero" aria-labelledby="g26-mobile-hero-title">
-      <p className="g26-mobile-overline">WORKFORCE DEVELOPMENT &amp; SKILLS INTELLIGENCE SUITE</p>
+    {/* The shared home hero (same title and calls to action as desktop) comes first on phones too.
+        This branded card follows it with the Learn · Decide · Evolve journey. */}
+    <section className="g26-mobile-hero g26-mobile-intro" aria-labelledby="g26-mobile-hero-title">
       <div className="g26-mobile-hero-copy">
-        <h1 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h1>
+        <h2 id="g26-mobile-hero-title">Decide, aprende y haz visible tu progreso.</h2>
         <p>Conecta formación por puesto, decisiones en Prisma, evidencias y planificación profesional. Desarrolla tus habilidades o acompaña el crecimiento de tu equipo.</p>
-      </div>
-      <div className="g26-mobile-hero-art" aria-hidden="true">
-        <div className="g26-mobile-hero-halo"/>
-        <span className="g26-mobile-hero-mark"/>
-        <span className="g26-mobile-data-card"><LineIcon kind="analytics" size={24}/><i/><i/><i/></span>
-        <span className="g26-mobile-hero-spark"><LineIcon kind="competency" size={24}/></span>
       </div>
       <div className="g26-mobile-glass-journey" aria-label="Cómo se desarrolla experiencia">
         <div className="g26-mobile-journey-top"><span className="g26-mobile-journey-title"><LineIcon kind="prisma" size={20}/> TU EXPERIENCIA PROFESIONAL</span><span className="g26-mobile-journey-status">En tus manos</span></div>
@@ -84,11 +79,6 @@ export default function PublicMobileLanding({ counts }: { counts: Counts }) {
         </div>
         <p>Practica decisiones y explora sus consecuencias simuladas. Construye habilidades a tu ritmo.</p>
       </div>
-      <div className="g26-mobile-hero-actions">
-        <Link prefetch={false} href="/inicio" className="g26-mobile-action primary">Ir a mi panel <span aria-hidden="true">→</span></Link>
-        <Link prefetch={false} href="#arbol-interactivo" className="g26-mobile-action secondary">Ver ejemplos <span aria-hidden="true">→</span></Link>
-      </div>
-      <p className="g26-mobile-hero-footnote">Nivel 1 gratis · Casos simulados · Accesos según plan y permisos</p>
     </section>
 
     <div className="g26-mobile-trust-line"><LineIcon kind="certificate" size={20}/><span>Experiencia práctica · Rutas por puesto · Evidencias revisadas</span></div>
