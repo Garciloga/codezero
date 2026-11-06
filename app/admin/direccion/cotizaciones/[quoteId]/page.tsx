@@ -21,6 +21,7 @@ import EnterpriseQaActivationControls from '../enterprise-qa-activation-controls
 import EnterpriseQaBaseCertificationControls from '../enterprise-qa-base-certification-controls';
 import {enterpriseQaBaseCertificationEnabled,readEnterpriseQaBaseCertification,type QaBaseCertificationStatus} from '../../../../../lib/enterprise-qa-base-certification-server';
 import {enterpriseQaSeatOwnerDecisionsEnabled,readEnterpriseQaOwnerSeatRequests,type EnterpriseQaOwnerSeatRequest} from '../../../../../lib/enterprise-qa-seat-request-server';
+import {enterpriseQaSeatAmendmentEvidenceReadEnabled,listEnterpriseQaSeatAmendmentEvidence,type OwnerQaSeatAmendmentEvidence} from '../../../../../lib/enterprise-qa-seat-amendment-evidence-read-server';
 import EnterpriseQaSeatOwnerReviewControls from '../enterprise-qa-seat-owner-review-controls';
 
 export const dynamic='force-dynamic';
@@ -48,6 +49,7 @@ export default async function OwnerQuoteDetail({params}:{
  const qaPaidActivationEnabled=enterpriseQaPaidActivationEnabled();
  const qaBaseCertificationEnabled=enterpriseQaBaseCertificationEnabled();
  const qaSeatReviewEnabled=enterpriseQaSeatOwnerDecisionsEnabled();
+ const qaSeatAmendmentEvidenceEnabled=enterpriseQaSeatAmendmentEvidenceReadEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
   if(e instanceof Error&&e.message==='REVIEW_FORBIDDEN')notFound();
@@ -73,6 +75,19 @@ export default async function OwnerQuoteDetail({params}:{
    organizationId:detail.quote.organizationId,quoteId
   });}catch{qaSeatRequestsFailed=true;}
  }
+ let qaSeatAmendmentEvidence:OwnerQaSeatAmendmentEvidence[]=[];
+ let qaSeatAmendmentEvidenceFailed=false;
+ if(qaSeatAmendmentEvidenceEnabled&&detail&&qaSeatRequests){
+  try{
+   qaSeatAmendmentEvidence=await listEnterpriseQaSeatAmendmentEvidence({
+    organizationId:detail.quote.organizationId,quoteId,
+    requestIds:qaSeatRequests.items.map(x=>x.requestId)
+   });
+  }catch{qaSeatAmendmentEvidenceFailed=true;}
+ }
+ const amendmentByRequest=new Map(
+  qaSeatAmendmentEvidence.map(x=>[x.requestId,x])
+ );
  let qaBaseCertification:QaBaseCertificationStatus|null=null;
  let qaBaseCertificationFailed=false;
  if(qaBaseCertificationEnabled&&detail?.amountVerified&&
@@ -237,6 +252,18 @@ export default async function OwnerQuoteDetail({params}:{
       <strong>{item.direction==='increase'?'Aumento':'Reducción'} · {item.oldSeats} → {item.requestedSeats} licencias</strong>
       <span>Solicitud <code>{item.requestId.slice(0,8)}</code> · {date(item.submittedAt)}</span>
       <span>Período de prueba pagado hasta: {date(item.paidThrough)}</span>
+      {qaSeatAmendmentEvidenceEnabled&&(
+       qaSeatAmendmentEvidenceFailed?
+       <p role="alert">No se pudieron consultar facturas de ampliación TEST para este expediente.</p>:
+       amendmentByRequest.has(item.requestId)?
+       <p className={styles.muted}>
+        <strong>Factura de ampliación Stripe TEST registrada:</strong>{' '}
+        <code>{amendmentByRequest.get(item.requestId)!.invoiceId}</code>.
+        {' '}Pago TEST registrado: {amount(amendmentByRequest.get(item.requestId)!.amountPaidCents)}.
+        {' '}No es un cargo Live ni autoriza cambios de licencias.
+       </p>:
+       <p className={styles.muted}>Sin factura adicional TEST firmada registrada para esta solicitud.</p>
+      )}
       {(()=>{
        try{
         const paidUntil=Date.parse(item.paidThrough);
