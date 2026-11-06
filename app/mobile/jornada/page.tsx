@@ -40,7 +40,7 @@ export default async function PocketJornada(){
     </div>
     <div className={s.clockSurface}>
      <Suspense fallback={<p role="status" className={s.clockPending}>Consultando tu jornada…</p>}>
-      <InicioTimeClock organizationId={organizationId} userId={user.id}/>
+      <InicioTimeClock organizationId={organizationId} userId={user.id} showUnavailable/>
      </Suspense>
     </div>
     <p className={s.footnote}>Este reloj utiliza el registro de asistencia autenticado. Una conexión interrumpida no confirma una marca hasta que el servidor o la sincronización la acepta.</p>
