@@ -77,5 +77,7 @@ test('customer UI retains identifiers when retrying after a lost response',()=>{
  assert.match(component,/CONFIRM_NONBINDING_QUOTE_REVIEW/);
  assert.match(component,/Guardar borrador/);
  assert.match(component,/Enviar a revisión/);
- assert.match(page,/customerActionsEnabled=\{enterpriseQuoteCustomerActionsEnabled\(\)\}/);
+ assert.match(page,/const productionReadOnly=enterpriseModularProductionReadOnlyAllowed\(\)/);
+ assert.match(page,/customerActionsEnabled=\{!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled\(\)\}/);
+ assert.doesNotMatch(page,/customerActionsEnabled=\{enterpriseQuoteCustomerActionsEnabled\(\)\}/);
 });
