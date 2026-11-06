@@ -14,7 +14,8 @@ const row=(o={})=>({
  id,account_id:'22222222-2222-4222-8222-222222222222',
  channel:'web',created_at:new Date(now-96*3600000).toISOString(),
  contact_email:'ana@example.test',contact_name:'Ana Prospecto',
- product:'enterprise',detail:{marketing_opt_in:true,privacy_consent:ORGANIC_CONSENT_VERSION},...o
+ product:'enterprise',detail:{marketing_opt_in:true,privacy_consent:ORGANIC_CONSENT_VERSION,
+ marketing_email_verified_at:new Date(now-95*3600000).toISOString(),marketing_email_verified_for:'ana@example.test',marketing_email_verified_consent_version:ORGANIC_CONSENT_VERSION},...o
 });
 const env={
  GARCILOGA_LEAD_FOLLOWUP_ENABLED:'1',GARCILOGA_LEAD_CAPTURE_ENABLED:'1',GARCILOGA_OPERATIONS_ENABLED:'1',
@@ -25,6 +26,8 @@ const env={
 test('eligibility: explicit marketing consent, matching privacy version and open CRM stage',()=>{
  assert.equal(followupStatus(row(),'lead',now),'eligible');
  assert.equal(followupStatus(row(),'contacted',now),'eligible');
+ assert.equal(followupStatus(row({detail:{marketing_opt_in:true,privacy_consent:ORGANIC_CONSENT_VERSION}}),'lead',now),'unverified_email');
+ assert.equal(followupStatus(row({contact_email:'different@example.test'}),'lead',now),'unverified_email');
  for(const stage of ['demo','proposal','won','lost',null])assert.equal(followupStatus(row(),stage,now),'not_open');
  assert.equal(followupStatus(row({channel:'talent_commercial'}),'lead',now),'wrong_channel');
  assert.equal(followupStatus(row({detail:{marketing_opt_in:false,privacy_consent:ORGANIC_CONSENT_VERSION}}),'lead',now),'no_consent');
