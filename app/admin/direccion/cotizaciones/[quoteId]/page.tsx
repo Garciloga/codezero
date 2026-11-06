@@ -28,6 +28,7 @@ import {enterpriseQaSeatTestExecutionEnabled} from '../../../../../lib/enterpris
 import {enterpriseQaPostAmendmentRenewalReadEnabled,readEnterpriseQaPostAmendmentRenewal} from '../../../../../lib/enterprise-qa-post-amendment-renewal-server';
 import type {QaPostAmendmentRenewalReview} from '../../../../../lib/enterprise-qa-seat-renewal-continuity.ts';
 import {assessEnterpriseQaLifecycle,type QaJourneyReport} from '../../../../../lib/enterprise-qa-test-lifecycle-certification.ts';
+import {assessEnterpriseQaMultiSeatChain,type QaMultiSeatChainReport} from '../../../../../lib/enterprise-qa-multi-seat-chain-policy.ts';
 import {enterpriseQaSeatDecreaseReadEnabled,readEnterpriseQaSeatDecreaseBoundary} from '../../../../../lib/enterprise-qa-seat-decrease-read-server';
 import type {QaSeatDecreaseReview} from '../../../../../lib/enterprise-qa-seat-decrease-boundary-policy.ts';
 
@@ -169,6 +170,43 @@ export default async function OwnerQuoteDetail({params}:{
     !paidTerms||!qaSeatRequests,
    inventoryTruncated:paidTerms?.truncated===true||
     qaSeatRequests?.truncated===true||qaSeatAmendmentEvidence.length>=25
+  });
+ }
+ let multiSeatChain:QaMultiSeatChainReport|null=null;
+ if(detail&&qaSeatReviewEnabled&&paidTermsEnabled&&
+    qaSeatAmendmentEvidenceEnabled){
+  multiSeatChain=assessEnterpriseQaMultiSeatChain({
+   organizationId:detail.quote.organizationId,quoteId,
+   quoteRevision:detail.quote.revision,
+   annualTerms:(paidTerms?.items??[])
+    .filter(t=>t.quoteRevision===detail.quote.revision)
+    .map(t=>({
+     invoiceId:t.invoiceId,subscriptionId:t.subscriptionId,
+     organizationId:t.organizationId,quoteId:t.quoteId,
+     quoteRevision:t.quoteRevision,priceId:t.priceId,
+     seats:t.seats,paidThrough:t.paidThrough,kind:t.kind
+    })),
+   requests:(qaSeatRequests?.items??[])
+    .filter(r=>r.quoteRevision===detail.quote.revision).map(r=>({
+     requestId:r.requestId,organizationId:r.organizationId,quoteId:r.quoteId,
+     quoteRevision:r.quoteRevision,subscriptionId:r.subscriptionId,
+     oldSeats:r.oldSeats,requestedSeats:r.requestedSeats,
+     paidThrough:r.paidThrough,direction:r.direction,status:r.status
+    })),
+   amendments:qaSeatAmendmentEvidence
+    .filter(a=>a.quoteRevision===detail.quote.revision).map(a=>({
+     invoiceId:a.invoiceId,annualInvoiceId:a.annualInvoiceId,
+     eventId:a.eventId,requestId:a.requestId,
+     organizationId:a.organizationId,quoteId:a.quoteId,
+     quoteRevision:a.quoteRevision,subscriptionId:a.subscriptionId,
+     oldSeats:a.oldSeats,requestedSeats:a.requestedSeats,
+     paidAt:a.paidAt,amountDueCents:a.amountDueCents,
+     amountPaidCents:a.amountPaidCents
+    })),
+   readsComplete:!paidTermsFailed&&!qaSeatRequestsFailed&&
+    !qaSeatAmendmentEvidenceFailed&&!!paidTerms&&!!qaSeatRequests&&
+    !paidTerms.truncated&&!qaSeatRequests.truncated&&
+    qaSeatAmendmentEvidence.length<25
   });
  }
  let qaBaseCertification:QaBaseCertificationStatus|null=null;
@@ -322,6 +360,41 @@ export default async function OwnerQuoteDetail({params}:{
         Se requiere revisión manual, sin cambios de acceso.</p>;
       }
      })()}
+   </section>}
+   {multiSeatChain&&<section className={styles.card}>
+    <h2>Continuidad de ampliaciones · Laboratorio QA</h2>
+    <p className={styles.muted}>Conciliación cronológica de facturas TEST
+     de una sola empresa, una sola anualidad y una revisión comercial.
+     El registro actual permite una única ejecución por suscripción:
+     ninguna ampliación adicional queda habilitada por este diagnóstico.</p>
+    <p role="status"><strong>{
+     multiSeatChain.state==='evidence_incomplete'?
+      'Historial incompleto: no se certifica una cadena':
+     multiSeatChain.state==='conflicting_evidence'?
+      'Facturas o licencias inconsistentes: requiere revisión':
+     multiSeatChain.state==='no_signed_annual'?
+      'Todavía no existe anualidad TEST firmada':
+     multiSeatChain.state==='awaiting_first_increase'?
+      'Anualidad firmada; primera ampliación pendiente':
+     multiSeatChain.state==='first_increase_paid_test'?
+      'Una ampliación TEST conciliada; siguientes operaciones bloqueadas':
+      'Secuencia histórica conciliada; ejecución múltiple todavía no disponible'
+    }</strong></p>
+    <p>Ampliaciones verificadas: {multiSeatChain.verifiedIncreases}.
+     {' '}Licencias originales: {multiSeatChain.initialSeats??'—'}.
+     {' '}Último número de licencias: {multiSeatChain.verifiedSeats??'—'}.</p>
+    {multiSeatChain.invoiceIds.length>0&&
+     <ol>{multiSeatChain.invoiceIds.map(id=><li key={id}>
+      Comprobante TEST: <code>{id}</code>
+     </li>)}</ol>}
+    {multiSeatChain.blockers.length>0&&<p role="alert">
+     Se detectaron referencias de otra empresa, anualidades diferentes,
+     comprobantes repetidos, fechas o cantidades incoherentes,
+     o información incompleta. No se habilita ninguna operación.
+    </p>}
+    <p className={styles.muted}>La próxima ampliación necesitará
+     su propia reserva atómica, aprobación vigente y factura firmada.
+     Este panel no realiza cobros ni concede accesos.</p>
    </section>}
    {lifecycle&&<section className={styles.card}>
     <h2>Certificación QA · Recorrido empresarial modular</h2>
