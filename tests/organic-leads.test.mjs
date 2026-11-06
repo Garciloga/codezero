@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {organicLeadReady,organicFormToken,validOrganicToken,parseOrganicLead,organicLeadCapture,handleOrganicLead,ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
+
+const secret='qa-only-'.repeat(8);
+const now=Date.UTC(2026,10,6,10,12,40);
+const actor='11111111-1111-4111-8111-111111111111';
+const env={NODE_ENV:'test',GARCILOGA_LEAD_FORM_SECRET:secret,GARCILOGA_LEAD_CAPTURE_ENABLED:'1',
+ GARCILOGA_OPERATIONS_ENABLED:'1',GARCILOGA_LEAD_CRM_ACTOR_ID:actor,
+ GARCILOGA_LEAD_ORIGIN:'http://qa.local',NEXT_PUBLIC_SUPABASE_URL:'https://qa.example.supabase.co',
+ SUPABASE_SECRET_KEY:'test-only-not-real'};
+const data=(fields={})=>new URLSearchParams({
+ company:'Acme QA',name:'Ana Prospecto',email:'ana@acme.example',seats:'5-10',product:'enterprise',
+ consent:'yes',consentVersion:ORGANIC_CONSENT_VERSION,token:organicFormToken(secret,now-3000),
+ source:'linkedin',...fields,
+});
+const request=(body,origin='http://qa.local')=>new Request('http://qa.local/api/marketing/leads',{
+ method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded'},body,
+});
+
+test('capture is fail-closed, with explicit trusted origin and server-only secrets',()=>{
+ assert.equal(organicLeadReady(env),true);
+ assert.equal(organicLeadReady({...env,GARCILOGA_LEAD_CAPTURE_ENABLED:'0'}),false);
+ assert.equal(organicLeadReady({...env,GARCILOGA_LEAD_CRM_ACTOR_ID:'some-user'}),false);
+ assert.equal(organicLeadReady({...env,NODE_ENV:'production'}),false);
+ assert.equal(organicLeadReady({...env,GARCILOGA_LEAD_ORIGIN:'https://garciloga.com'}),true);
+ const token=organicFormToken(secret,now-3000);
+ assert.equal(validOrganicToken(token,secret,now),true);
+ assert.equal(validOrganicToken(token,secret,now+31*60*1000),false);
+ assert.equal(validOrganicToken(token,'wrong-secret',now),false);
+});
+
+test('valid inquiry is mapped to existing private CRM, with consent details but no user-selected actor',async()=>{
+ const captured=[],limits=[];
+ const deps={env,now:()=>now,consume:async(key)=>{limits.push(key);return true;},
+  save:async(lead,dedupe)=>captured.push({lead,dedupe})};
+ const answer=await handleOrganicLead(request(data()),deps);
+ assert.equal(answer.status,201);
+ assert.equal((await answer.json()).code,'saved');
+ assert.equal(captured.length,1);
+ assert.deepEqual(captured[0].lead,{company:'Acme QA',name:'Ana Prospecto',email:'ana@acme.example',seats:'5-10',product:'enterprise',source:'linkedin',marketing:false});
+ assert.match(captured[0].dedupe,/^web:[a-f0-9]{64}$/);
+ assert.equal(limits.length,2);
+ assert.ok(limits.every(key=>!key.includes('ana@acme.example')));
+ const crm=organicLeadCapture(captured[0].lead,new Date(now));
+ assert.equal(crm.channel,'web');
+ assert.equal(crm.origin,'/contact');
+ assert.equal(crm.detail.privacy_consent,ORGANIC_CONSENT_VERSION);
+ assert.equal(crm.detail.marketing_opt_in,false);
+ assert.ok(!('actor' in crm));
+});
+
+test('retries keep same dedupe fingerprint and anti-spam checks reject without database writes',async()=>{
+ let count=0;const keys=[];
+ const deps={env,now:()=>now,consume:async()=>true,save:async(_,key)=>{count++;keys.push(key);}};
+ const sample=data();await handleOrganicLead(request(sample),deps);await handleOrganicLead(request(sample),deps);
+ assert.equal(keys[0],keys[1]);
+ assert.equal((await handleOrganicLead(request(data({website:'bad'})),deps)).status,400);
+ assert.equal((await handleOrganicLead(request(data({consent:'no'})),deps)).status,422);
+ assert.equal((await handleOrganicLead(request(data({source:'bad%20source'})),deps)).status,422);
+ assert.equal((await handleOrganicLead(request(data(), 'https://evil.example'),deps)).status,403);
+ assert.equal((await handleOrganicLead(request(data()),{...deps,consume:async()=>false})).status,429);
+ assert.equal(count,2);
+});
+
+test('public form links to privacy and preserves existing internal CRM, no public database grants',()=>{
+ const form=readFileSync('app/(public)/contact/organic-lead-form.tsx','utf8');
+ const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
+ const contact=readFileSync('app/(public)/contact/page.tsx','utf8');
+ const homepage=readFileSync('app/(public)/page.tsx','utf8');
+ assert.match(form,/href="\/privacy"/);
+ assert.match(form,/name="consent"/);
+ assert.match(route,/crm_capture_lead/);
+ assert.match(route,/notifyNewLead/);
+ assert.match(contact,/organicLeadReady/);
+ assert.match(homepage,/href="\/contact#demo"/);
+ const m=readFileSync('supabase/migrations/20261107090000_crm_lead_notifications.sql','utf8');
+ assert.match(m,/revoke all on public\.crm_lead_intakes,public\.crm_lead_intake_reads from public,anon,authenticated/);
+});
