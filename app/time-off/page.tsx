@@ -1,2 +1,4 @@
 /** Canonical standalone Time Off route; retain legacy /asistencia/ausencias bookmarks. */
-export {default,dynamic} from "../asistencia/ausencias/page";
+export {default} from "../asistencia/ausencias/page";
+
+export const dynamic="force-dynamic";
