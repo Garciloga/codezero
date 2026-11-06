@@ -119,6 +119,6 @@ test("phase 19: readiness visible only through guarded owner editorial API",()=>
   assert.match(api,/nara_queue_owner_get_autonomy/);
   assert.match(api,/assessEditorialScheduling/);
   assert.match(api,/schedulingReadiness/);
-  assert.match(ui,/plan\\.schedulingReadiness/);
+  assert.match(ui,/plan\.schedulingReadiness/);
   assert.match(ui,/No implica publicación ni traspaso automático/);
 });
