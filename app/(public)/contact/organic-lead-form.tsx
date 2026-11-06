@@ -50,7 +50,7 @@ export default function OrganicLeadForm({token,source,initialProduct='enterprise
   <label className="organic-lead-consent"><input type="checkbox" required name="consent" value="yes"/>
    Autorizo el uso de estos datos para atender esta solicitud, conforme al <Link href="/privacy">Aviso de privacidad</Link>.</label>
   <label className="organic-lead-consent"><input type="checkbox" name="marketing" value="yes"/>
-   Opcional: deseo recibir comunicaciones comerciales y novedades de Garciloga.</label>
+   Opcional: deseo recibir comunicaciones comerciales y novedades de Garciloga. Necesitaré confirmar mi correo para autorizar su envío.</label>
   {message?<p role="alert" className="organic-lead-error">{message}</p>:null}
   <button className="btn accent" type="submit" disabled={status==='sending'}>
    {status==='sending'?'Registrando…':'Solicitar información o una demostración'}
