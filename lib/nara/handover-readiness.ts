@@ -7,6 +7,7 @@
  * to the Garciloga backend. Treat those as missing rather than invent proof.
  */
 import type {BufferWeekAudit} from "./buffer-weekly-audit.ts";
+import type {BufferQueueCrosscheck} from "./buffer-queue-crosscheck.ts";
 export type Publisher = "chatgpt" | "backend";
 export type BufferEvidence = Readonly<{
   observedAt:string;
@@ -33,6 +34,7 @@ export type HandoverDiagnostic = Readonly<{
   providerReadStatus:"available"|"incomplete"|"disabled"|"unavailable";
   buffer:BufferEvidence|null;
   bufferWeekAudits:readonly BufferWeekAudit[]|null;
+  bufferQueueCrosscheck:BufferQueueCrosscheck|null;
   metricoolDirectRead:"unavailable_from_backend";
   chatgptAutomationDisabled:"not_verified_from_backend";
   canAutomaticallyRenewHandover:false;
@@ -45,7 +47,8 @@ export function assessHandoverReadiness(
   buffer:BufferEvidence|null,
   now:string,
   bufferConfigured:boolean,
-  bufferWeekAudits:readonly BufferWeekAudit[]|null=null
+  bufferWeekAudits:readonly BufferWeekAudit[]|null=null,
+  bufferQueueCrosscheck:BufferQueueCrosscheck|null=null
 ):HandoverDiagnostic{
   const current=Date.parse(now);
   if(!Number.isFinite(current))throw Error("INVALID_HANDOVER_TIME");
@@ -71,12 +74,23 @@ export function assessHandoverReadiness(
     missingChecks.push("No existe una lectura completa y reciente de Buffer en el backend.");
   if(bufferWeekAudits?.some(week=>!week.fullChannelInventory))
     missingChecks.push("La agenda semanal de Buffer contiene registros sin fecha, errores o datos incompletos.");
+  if(bufferQueueCrosscheck?.warnings.length)
+    missingChecks.push("Se detectaron posibles publicaciones duplicadas entre Nara y Buffer.");
+  if(bufferQueueCrosscheck?.warningsTruncated)
+    missingChecks.push("Existen más colisiones que las mostradas en el panel.");
+  if(bufferQueueCrosscheck?.internalLimitReached)
+    missingChecks.push("La lectura de la cola interna alcanzó su límite de 100 trabajos.");
+  if(bufferQueueCrosscheck?.undatedBufferPosts)
+    missingChecks.push("Hay publicaciones activas de Buffer sin fecha verificable.");
+  if(bufferQueueCrosscheck?.invalidJobs)
+    missingChecks.push("Hay trabajos internos con datos no comparables.");
   missingChecks.push("La API de Metricool no está verificada directamente por el backend.");
   missingChecks.push("El backend no puede comprobar por sí mismo que la automatización de ChatGPT fue deshabilitada.");
   return {
     activePublisher:handover.active_executor,
     backendReady:handover.backend_ready,
     evidenceCurrentlyValid,providerReadStatus,buffer,bufferWeekAudits,
+    bufferQueueCrosscheck,
     metricoolDirectRead:"unavailable_from_backend",
     chatgptAutomationDisabled:"not_verified_from_backend",
     canAutomaticallyRenewHandover:false,
