@@ -58,6 +58,12 @@ test('annual price or Checkout alone cannot certify paid evidence',()=>{
  assert.equal(r.status,'in_progress');
  assert.equal(r.stages[1].verified,false);
 });
+test('a legitimately renewed annual term can support a subsequent TEST seat increase',()=>{
+ const r=inspect({paidTerms:[{...paidTerms[0],kind:'renewal_paid_test'}]});
+ assert.equal(r.status,'qa_chain_observed');
+ assert.equal(r.completed,6);
+ assert.equal(r.certifiesProduction,false);
+});
 test('annual ledger from an older quote revision cannot certify current contract',()=>{
  const r=inspect({paidTerms:[{...paidTerms[0],quoteRevision:3}]});
  assert.equal(r.completed,1);
