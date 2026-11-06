@@ -27,6 +27,7 @@ export default async function CompanyModules({params,searchParams}:{params:Promi
     <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
      <Link className="btn" href={'/asistencia?empresa='+encodeURIComponent(org)}>Clock In · Time Tracking</Link>
      <Link className="btn secondary" href={'/asistencia/equipo?empresa='+encodeURIComponent(org)}>Time Tracking de mi equipo</Link>
+     <Link className="btn secondary" href={'/asistencia/ausencias?empresa='+encodeURIComponent(org)}>Time Off · Vacaciones y ausencias</Link>
      <Link className="btn secondary" href={'/ajustes?empresa='+encodeURIComponent(org)+'#asistencia'}>Configurar en Ajustes</Link>
     </div>
     <p className="muted" style={{marginTop:12}}>Tu historial de solicitudes de ausencia del antiguo plan Free permanece disponible como consulta. Las solicitudes nuevas se gestionarán mediante las funciones empresariales que estén implementadas y configuradas, sin simular políticas ni nómina.</p>
