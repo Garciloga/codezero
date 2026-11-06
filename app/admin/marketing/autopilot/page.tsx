@@ -20,7 +20,7 @@ export default async function OwnerMarketingAutopilot(){
   <div className="nav"><div><span className="pill">Solo propietario · Marketing orgánico</span>
    <h1>Harkat Marketing Autopilot</h1>
    <p>Control editorial y de publicación de Garciloga. No compra publicidad ni modifica tus suscripciones.</p></div>
-   <Link className="btn secondary" href="/admin">Administración</Link></div>
+   <div className="public-actions"><Link className="btn" href="/admin/marketing/copilot">Nara Copilot · Publicación directa</Link><Link className="btn secondary" href="/admin">Administración</Link></div></div>
   <section className="card">
    <h2>Publicaciones programadas</h2>
    <p>Metricool gestiona el estado en tiempo real. Estas son las cuatro publicaciones inicialmente programadas el 4 de noviembre de 2026; esta lista es un registro inicial, no un feed sincronizado.</p>
@@ -39,10 +39,10 @@ export default async function OwnerMarketingAutopilot(){
    <h2>Conexiones y límites</h2>
    <ul>
     <li>Facebook: conectado y con publicaciones programadas en Metricool.</li>
-    <li>TikTok: cuenta vinculada; necesita recursos visuales compatibles para publicar.</li>
-    <li>Instagram y LinkedIn: requieren conectar las cuentas y verificar permisos/cupos.</li>
+    <li>TikTok: cuenta vinculada y primera publicación con imagen programada para el 6 de noviembre de 2026; verificar estado en Metricool.</li>
+    <li>Instagram: cuenta vinculada y primera publicación programada para el 5 de noviembre. LinkedIn empresarial: conectado y programado mediante Buffer.</li>
     <li>Atención automática, mensajes directos y captura en Harkat: aún no activados; necesitan integración oficial con consentimiento y protección anti-spam.</li>
-    <li>Metricool Free: respetar cuota mensual y evitar publicaciones duplicadas; no presupuestar una API de pago.</li>
+    <li>Metricool Free: respetar cuota mensual y evitar publicaciones duplicadas; no presupuestar una API de pago.</li><li>Nara Copilot: fase de validación directa en desarrollo; no tiene aún OAuth ni publicación por API propia.</li>
    </ul>
   </section>
   <section className="card"><h2>Política de publicación</h2>
