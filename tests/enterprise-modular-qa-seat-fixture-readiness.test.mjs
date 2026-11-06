@@ -101,6 +101,7 @@ test('founder diagnostics are TEST-only, read-only and gated separately from wri
  assert.match(server,/STRIPE_TEST_SECRET_KEY/);
  assert.match(server,/stripe\.subscriptions\.list\(/);
  assert.match(server,/stripe\.prices\.list\(/);
+ assert.match(server,/activeAnnualPriceIds\.has\(item\.price\.id\)/);
  assert.match(server,/reviewOwnerQueue\(null\)/);
  assert.match(server,/enterprise_modular_test_paid_terms/);
  assert.match(server,/paidTermsTruncated:termsResult\.data\.length>50/);
