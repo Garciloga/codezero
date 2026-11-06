@@ -21,7 +21,25 @@ export type NetworkSummary=Readonly<{
   stale:number;
   lastObservedAt:string;
 }>;
+export type ObservedWeeklyOrganicCap=Readonly<{
+  /** Three posts total across all networks, not three per provider. */
+  weeklyLimit:3;
+  currentWeek:string;
+  nextWeek:string;
+  observedCurrentWeek:number;
+  observedNextWeek:number;
+  arithmeticRemainingCurrentWeek:number;
+  arithmeticRemainingNextWeek:number;
+  currentWeekObservedAtCap:boolean;
+  nextWeekObservedAtCap:boolean;
+  allSampleRowsFresh:boolean;
+  incompleteEvidence:boolean;
+  completeProviderInventory:false;
+  schedulingAuthorized:false;
+  publishingAuthorized:false;
+}>;
 export type ConnectorScheduleSummary=Readonly<{
+  observedWeeklyOrganicCap:ObservedWeeklyOrganicCap;
   networks:readonly NetworkSummary[];
   checkedRows:number;
   supersededRows:number;
@@ -141,7 +159,32 @@ export function summarizeConnectorSchedule(
     a.provider.localeCompare(b.provider)||a.channel.localeCompare(b.channel)||
     a.accountIdentity.localeCompare(b.accountIdentity)
   ).map(({lastObservedMs,...summary})=>summary);
-  return {networks,checkedRows:latest.size,supersededRows,invalidRows,
+  // Observations represent separate posts per provider/account/post ID.
+  // Sum scheduled + sent/published over ALL networks for the 3-piece organic
+  // weekly cap; never interpret a reduced count as an available slot.
+  const observedCurrentWeek=networks.reduce((sum,n)=>
+    sum+n.scheduledCurrentWeek+n.publishedCurrentWeek,0);
+  const observedNextWeek=networks.reduce((sum,n)=>
+    sum+n.scheduledNextWeek+n.publishedNextWeek,0);
+  const allSampleRowsFresh=networks.length>0&&
+    networks.some(n=>n.provider==="buffer")&&
+    networks.some(n=>n.provider==="metricool")&&
+    networks.every(n=>n.stale===0);
+  const incompleteEvidence=!allSampleRowsFresh||invalidRows>0||
+    rawObservations.length>=100||
+    networks.some(n=>n.undated>0);
+  const observedWeeklyOrganicCap:ObservedWeeklyOrganicCap={
+    weeklyLimit:3,currentWeek,nextWeek,
+    observedCurrentWeek,observedNextWeek,
+    arithmeticRemainingCurrentWeek:Math.max(0,3-observedCurrentWeek),
+    arithmeticRemainingNextWeek:Math.max(0,3-observedNextWeek),
+    currentWeekObservedAtCap:observedCurrentWeek>=3,
+    nextWeekObservedAtCap:observedNextWeek>=3,
+    allSampleRowsFresh,incompleteEvidence,
+    completeProviderInventory:false,
+    schedulingAuthorized:false,publishingAuthorized:false
+  };
+  return {networks,observedWeeklyOrganicCap,checkedRows:latest.size,supersededRows,invalidRows,
     observationLimitReached:rawObservations.length>=100,
     hasFreshMetricoolObservation,completeCoverage:false,
     authorizesScheduling:false,authorizesPublishing:false,
