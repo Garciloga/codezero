@@ -117,6 +117,7 @@ test('SQL proposal is QA-only, append-only, tenant-aware, idempotent and no paym
  assert.match(sql,/pg_advisory_xact_lock/);
  assert.match(sql,/QA_SEAT_CHANGE_IDEMPOTENCY_CONFLICT/);
  assert.match(sql,/QA_SEAT_CHANGE_CURRENT_PAID_TERM_REQUIRED/);
+ assert.match(sql,/QA_SEAT_CHANGE_QUOTE_STALE/);
  assert.match(sql,/d\.request_id IS NULL/);
  assert.match(sql,/platform_internal_organizations/);
  assert.match(sql,/organization_memberships/);
