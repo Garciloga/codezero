@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_qa_seat_change_requests (
  submitted_at timestamptz NOT NULL DEFAULT now(),
  stripe_livemode boolean NOT NULL DEFAULT false CHECK(stripe_livemode=false),
  UNIQUE(organization_id,operation_key),
+ UNIQUE(request_id,organization_id),
  FOREIGN KEY (quote_id,organization_id)
   REFERENCES public.enterprise_modular_quotes(id,organization_id) ON DELETE RESTRICT,
  CHECK(
@@ -35,9 +36,11 @@ CREATE TABLE IF NOT EXISTS public.enterprise_modular_qa_seat_change_requests (
 );
 
 CREATE TABLE IF NOT EXISTS public.enterprise_modular_qa_seat_change_reviews (
- request_id uuid PRIMARY KEY REFERENCES public.enterprise_modular_qa_seat_change_requests(request_id)
-  ON DELETE RESTRICT,
+ request_id uuid PRIMARY KEY,
  organization_id uuid NOT NULL REFERENCES public.organizations(id) ON DELETE RESTRICT,
+ FOREIGN KEY (request_id,organization_id)
+  REFERENCES public.enterprise_modular_qa_seat_change_requests(request_id,organization_id)
+  ON DELETE RESTRICT,
  operation_key uuid NOT NULL,
  review_kind text NOT NULL CHECK(review_kind IN ('approve_for_qa_review','reject')),
  owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE RESTRICT,
