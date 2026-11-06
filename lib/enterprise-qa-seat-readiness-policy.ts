@@ -43,12 +43,12 @@ export function assessEnterpriseQaSeatFixtures(args:{
   !!s.testRequestKey&&uuid(s.testRequestKey)&&
   !!s.organizationId&&uuid(s.organizationId)&&
   !!s.quoteId&&uuid(s.quoteId)&&
-  Number.isSafeInteger(s.quoteRevision)&&s.quoteRevision!>=1&&
+  Number.isSafeInteger(s.quoteRevision)&&s.quoteRevision!==null&&s.quoteRevision>=1&&
   !!s.priceId&&provider(s.priceId,'price_')&&
   s.currency==='mxn'&&s.recurringInterval==='year'&&
-  Number.isSafeInteger(s.seats)&&s.seats!>=5&&
+  Number.isSafeInteger(s.seats)&&s.seats!==null&&s.seats>=5&&
   Number.isSafeInteger(s.paidThroughEpochMs)&&
-  s.paidThroughEpochMs!>args.nowEpochMs);
+  s.paidThroughEpochMs!==null&&s.paidThroughEpochMs>args.nowEpochMs);
  const eligibleTerms=args.paidTerms.filter(t=>
   provider(t.subscriptionId,'sub_')&&uuid(t.organizationId)&&
   uuid(t.quoteId)&&Number.isSafeInteger(t.quoteRevision)&&
@@ -62,7 +62,7 @@ export function assessEnterpriseQaSeatFixtures(args:{
   t.subscriptionId===s.id&&t.organizationId===s.organizationId&&
   t.quoteId===s.quoteId&&t.quoteRevision===s.quoteRevision&&
   t.priceId===s.priceId&&t.seats===s.seats&&
-  t.paidThroughEpochMs>=s.paidThroughEpochMs!));
+  s.paidThroughEpochMs!==null&&t.paidThroughEpochMs>=s.paidThroughEpochMs));
  const blockers:string[]=[];
  if(args.stripeInventoryTruncated||args.paidTermsTruncated)
   blockers.push('QA_FIXTURE_INVENTORY_INCOMPLETE');
