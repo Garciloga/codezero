@@ -52,7 +52,7 @@ test("documents are server-only, and no embedded credentials appear in snapshots
 test("all 35 SQL functions are auditable snapshots, NOT auto-migrations", () => {
   const sql = [1, 2, 3].map((part) => read("sql/functions-0" + part + ".snapshot.sql")).join("\n");
   assert.match(sql, /SNAPSHOT ONLY - NOT A PRODUCTION MIGRATION/);
-  assert.equal((sql.match(/^-- public\.qa_leave_/gm) ?? []).length, 35);
+  assert.equal((sql.match(/^-- qa_leave_/gm) ?? []).length, 35);
   for (const name of [
     "qa_leave_employee_calendar_preview", "qa_leave_replace_partial",
     "qa_leave_retroactive_sign", "qa_leave_document_scan_state",
