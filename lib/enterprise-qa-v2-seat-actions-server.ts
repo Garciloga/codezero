@@ -132,7 +132,7 @@ export async function submitEnterpriseQaV2SeatRequest(args:{
  // browser-provided subscription IDs, prices, invoices or seat counts.
  const {data:chain,error:chainError}=await admin
   .from('enterprise_modular_qa_seat_v2_receipts')
-  .select('request_id,organization_id,quote_id,quote_revision,sequence_no,stripe_subscription_id,stripe_price_id,base_annual_invoice_id,stripe_invoice_id,requested_seats,paid_through,stripe_livemode,evidence_kind')
+  .select('stripe_event_id,request_id,organization_id,quote_id,quote_revision,sequence_no,stripe_subscription_id,stripe_price_id,base_annual_invoice_id,stripe_invoice_id,predecessor_invoice_id,old_seats,requested_seats,paid_through,invoice_paid_at,amount_due_cents,amount_paid_cents,stripe_livemode,evidence_kind')
   .eq('organization_id',args.organizationId).eq('quote_id',args.quoteId)
   .eq('quote_revision',quote.revision)
   .eq('stripe_subscription_id',v1.stripe_subscription_id)
@@ -157,9 +157,21 @@ export async function submitEnterpriseQaV2SeatRequest(args:{
      Date.parse(last.paid_through)!==Date.parse(term.paid_through))
     throw Error('QA_V2_REQUEST_CHAIN_CONFLICT');
   // Fail closed on skipped sequence or inconsistent intermediate quantities.
-  for(let i=0;i<chain.length;i++){
-   const row=chain[i];
-   if(row.sequence_no!==last.sequence_no-i||
+  const invoiceIds=new Set<string>([v1.annual_invoice_id,v1.stripe_invoice_id]);
+  const eventIds=new Set<string>();
+  const requestIds=new Set<string>();
+  // DB rows are ordered DESC by sequence. Rebuild from oldest to newest
+  // and ensure EACH paid receipt points to its exact predecessor.
+  let previousInvoice=v1.stripe_invoice_id,previousSeats=v1.requested_seats,
+   previousPaidAt=Date.parse(v1.invoice_paid_at);
+  if(!validDate(v1.invoice_paid_at))
+   throw Error('QA_V2_REQUEST_CHAIN_CONFLICT');
+  for(let i=chain.length-1;i>=0;i--){
+   const row=chain[i],expectedSequence=chain.length-i+1;
+   const paidAt=Date.parse(row.invoice_paid_at);
+   const amountDue=Number(row.amount_due_cents);
+   const amountPaid=Number(row.amount_paid_cents);
+   if(row.sequence_no!==expectedSequence||
       row.stripe_subscription_id!==v1.stripe_subscription_id||
       row.organization_id!==args.organizationId||
       row.quote_id!==args.quoteId||
@@ -168,9 +180,26 @@ export async function submitEnterpriseQaV2SeatRequest(args:{
       row.base_annual_invoice_id!==v1.annual_invoice_id||
       row.stripe_livemode!==false||
       row.evidence_kind!=='seat_increase_v2_paid_test'||
+      row.predecessor_invoice_id!==previousInvoice||
+      row.old_seats!==previousSeats||
+      !Number.isSafeInteger(row.requested_seats)||
+      row.requested_seats<=row.old_seats||row.requested_seats>100000||
+      !stripeId(row.stripe_event_id,'evt_')||
       !stripeId(row.stripe_invoice_id,'in_')||
-      (i<chain.length-1&&row.requested_seats<=chain[i+1].requested_seats))
+      !isUuid(row.request_id)||invoiceIds.has(row.stripe_invoice_id)||
+      eventIds.has(row.stripe_event_id)||requestIds.has(row.request_id)||
+      !validDate(row.invoice_paid_at)||paidAt<=previousPaidAt||
+      paidAt>=Date.parse(term.paid_through)||
+      !Number.isSafeInteger(amountDue)||amountDue<=0||
+      amountPaid!==amountDue||
+      Date.parse(row.paid_through)!==Date.parse(term.paid_through))
     throw Error('QA_V2_REQUEST_CHAIN_CONFLICT');
+   invoiceIds.add(row.stripe_invoice_id);
+   eventIds.add(row.stripe_event_id);
+   requestIds.add(row.request_id);
+   previousInvoice=row.stripe_invoice_id;
+   previousSeats=row.requested_seats;
+   previousPaidAt=paidAt;
   }
   sequence=last.sequence_no+1;
   oldSeats=last.requested_seats;
