@@ -62,6 +62,30 @@ export function organicLeadCapture(lead:OrganicLead,when=new Date()){
     product:lead.product,detail:{seats:lead.seats,source:lead.source,qualification:routeOrganicLead(lead),privacy_consent:ORGANIC_CONSENT_VERSION,
       consent_at:when.toISOString(),marketing_opt_in:lead.marketing}};
 }
+/** Transactional acknowledgement copy only; never promises a meeting or sends marketing. */
+export function organicAcknowledgement(lead:OrganicLead,appUrl:string){
+ const app=new URL(appUrl);
+ if(app.protocol!=='https:'&&app.hostname!=='localhost')throw Error('INVALID_APP_URL');
+ const clean=(v:string)=>v.replace(/[\r\n\u0000-\u001f\u007f]+/g,' ').trim().slice(0,120);
+ const product:Record<OrganicProduct,string>={
+  workforce:'asistencia y control de tiempo',time_off:'vacaciones y ausencias',
+  development:'desarrollo de equipos',prisma:'PRISMA y práctica de decisiones',
+  talent:'Garciloga Talent',enterprise:'la suite empresarial',general:'Garciloga'};
+ const name=clean(lead.name).split(/\s+/)[0]||'';
+ const body=[
+  `Hola${name?' '+name:''},`,
+  '',
+  `Recibimos tu solicitud sobre ${product[lead.product]}.`,
+  'Puedes consultar nuestra información y opciones actuales directamente en el sitio oficial:',
+  new URL('/planes',app.origin).toString(),
+  '',
+  'La disponibilidad de funciones, condiciones y precios se confirma en los canales oficiales. Este correo no constituye una reserva ni un contrato.',
+  'Este mensaje confirma tu solicitud. No es una suscripción a comunicaciones publicitarias.',
+  '',
+  'Garciloga',
+ ].join('\n');
+ return {subject:'Garciloga · recibimos tu solicitud',text:body};
+}
 export interface OrganicDeps{
  env:Record<string,string|undefined>;
  consume:(bucket:string,limit:number,seconds:number)=>Promise<boolean>;
