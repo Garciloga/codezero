@@ -23,6 +23,8 @@ import {enterpriseQaBaseCertificationEnabled,readEnterpriseQaBaseCertification,t
 import {enterpriseQaSeatOwnerDecisionsEnabled,readEnterpriseQaOwnerSeatRequests,type EnterpriseQaOwnerSeatRequest} from '../../../../../lib/enterprise-qa-seat-request-server';
 import {enterpriseQaSeatAmendmentEvidenceReadEnabled,listEnterpriseQaSeatAmendmentEvidence,type OwnerQaSeatAmendmentEvidence} from '../../../../../lib/enterprise-qa-seat-amendment-evidence-read-server';
 import EnterpriseQaSeatOwnerReviewControls from '../enterprise-qa-seat-owner-review-controls';
+import EnterpriseQaSeatTestExecutionControls from '../enterprise-qa-seat-test-execution-controls';
+import {enterpriseQaSeatTestExecutionEnabled} from '../../../../../lib/enterprise-qa-seat-test-execution-server';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -49,6 +51,7 @@ export default async function OwnerQuoteDetail({params}:{
  const qaPaidActivationEnabled=enterpriseQaPaidActivationEnabled();
  const qaBaseCertificationEnabled=enterpriseQaBaseCertificationEnabled();
  const qaSeatReviewEnabled=enterpriseQaSeatOwnerDecisionsEnabled();
+ const qaSeatTestExecutionEnabled=enterpriseQaSeatTestExecutionEnabled();
  const qaSeatAmendmentEvidenceEnabled=enterpriseQaSeatAmendmentEvidenceReadEnabled();
  let failed=false,detail:ReviewDetail|null=null;
  try{detail=await reviewOwnerDetail(quoteId);}catch(e){
@@ -341,6 +344,15 @@ export default async function OwnerQuoteDetail({params}:{
         estimateCents={item.estimateCents}/>:
        <span>{item.status==='rejected'?'Solicitud rechazada':
         'Aprobación de revisión QA registrada, sin efectos de cobro'}</span>}
+      {qaSeatTestExecutionEnabled&&
+       item.status==='approved_for_qa_review'&&
+       item.direction==='increase'&&
+       item.estimateCents!==null&&item.estimateCents>0&&
+       !amendmentByRequest.has(item.requestId)&&
+       <EnterpriseQaSeatTestExecutionControls
+        requestId={item.requestId} organizationId={item.organizationId}
+        quoteId={item.quoteId} fromSeats={item.oldSeats}
+        toSeats={item.requestedSeats} estimateCents={item.estimateCents}/>}
      </li>)}</ol>}
     {qaSeatRequests?.truncated&&<p className={styles.muted}>
      Se muestran las últimas 25 solicitudes; el historial completo se conserva en QA.
