@@ -46,3 +46,12 @@ Los permisos de presentación **no autorizan escrituras**. No se altera el libro
 - [ ] Evaluar el catálogo Enterprise Modular para futuras contrataciones sin inventar derechos o habilitar módulos pendientes.
 
 La branch de Pocket permanece en revisión hasta tener evidencias de compilación e integración. Ningún resultado de QA o despliegue de producción se infiere del código por sí solo.
+
+## Actualización · consistencia visual y seguridad del Clock In
+
+- El reloj reutilizado acepta `strictOrganization` en Pocket, sin alterar su comportamiento clásico. Si hay una empresa elegida, nunca sustituye su reloj por el de otra organización Free. Si no hay empresa seleccionada y existe una única Free activa, permite ese reloj; si hay varias, muestra indisponibilidad sin asumir ninguna.
+- El fondo del reloj utiliza variables de contraste propias (verde profundo, acento menta y texto legible) tanto con los botones primarios como con los secundarios.
+- Después del acceso principal a Time Off, el empleado con ficha vinculada ve una tarjeta read-only de vacaciones y solicitudes pendientes. Los números proceden de `/api/v1/leave/policies`, `balance` y `requests`, autenticados y filtrados en el servidor. No se escriben transacciones y no se cuentan políticas sin asignación.
+- La tarjeta cancela sus peticiones al cambiar la organización o desmontarse, comunica errores y nunca inventa tiempos ni saldos.
+- Se añadió un caso de prueba para renderizar la navegación Pocket y otros contratos para impedir fallbacks entre empresas.
+
