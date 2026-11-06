@@ -55,7 +55,7 @@ test("cron is disabled by default, owner-scoped, server-secret protected and nev
  assert.match(cron,/extractEditorialEvidence/);
  assert.match(cron,/planOrganicEditorial/);
  assert.match(cron,/requiresExternalReconciliation:true/);
- assert.match(cron,/published:false,scheduled:false/);
+ assert.match(cron,/published:false,scheduled:scheduledCreated>0/);
  assert.doesNotMatch(cron,/export async function POST|createPost\(|nara_buffer_claim_next|sendToMetricool/);
 });
 test("owner editorial UI API reads saved weekly ideas, but does not schedule them",()=>{
