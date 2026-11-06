@@ -94,6 +94,16 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - La ruta `/marketing/preferencias` se protege desde `next.config.ts` con `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex` para reducir filtración del token firmado de baja en cabeceras, índices y cachés.
 - Antes de activar seguimiento automático deben revisarse los posibles cruces entre baja y despacho ya reclamado por el proveedor; un envío en fase `sending` no puede garantizarse recuperable. No afirmar bajas universales más allá de este circuito.
 
+## Confirmación de propiedad del correo (séptima iteración, DESACTIVADA)
+
+- La casilla opcional comercial crea una **solicitud no verificada**. No puede recibir seguimientos por marcarla solamente: `followupStatus` requiere `marketing_email_verified_at`, `marketing_email_verified_for` y versión del consentimiento válidos en el registro exacto.
+- Opcional: `GARCILOGA_LEAD_VERIFY_SEND_ENABLED=1`, remitente corporativo autorizado en `GARCILOGA_LEAD_VERIFY_FROM` y secreto de 32+ caracteres en `GARCILOGA_LEAD_VERIFY_SECRET` permiten solicitar al outbox un único correo **neutral de confirmación**, no publicidad. Todo permanece en `0` por defecto; no se habilita en esta rama.
+- El correo invita a `/marketing/confirmar-correo?intake=...&token=...`; el token HMAC SHA-256 cubre el expediente, la dirección y fecha de recepción. No contiene la dirección en la URL y caduca a las **48 horas** desde la solicitud.
+- **GET nunca modifica el consentimiento**. El prospecto pulsa confirmar, `POST /api/marketing/verify-email` comprueba firma, tiempo, casilla, origen de navegación y límite de frecuencia antes de actualizar la prueba de posesión del correo. Usa comparación optimista de JSONB para no pisar un cambio simultáneo de preferencias.
+- Nara solo podrá considerar el seguimiento después de **72 horas** y con ambas autorizaciones separadas: correo verificado y envío comercial habilitado. El acuse transaccional anterior sigue siendo distinto.
+- Harkat muestra `Correo confirmado` / `Pendiente de confirmar` / `No solicitó novedades`. No se considera venta ni reunión.
+- QA requerida: correo realmente entregado, enlace abierto por receptor autorizado, POST real, lectura de CRM, baja simultánea, manejo de enlace expirado, control anti-abuso de confirmaciones y suplantación. El estado READY de un build no equivale a esas pruebas.
+
 ## Siguiente fase (no incluida)
 
 Atención generativa con Nara y conocimiento aprobado, consentimiento legal y entregabilidad del seguimiento, solicitudes de cita verificadas y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
