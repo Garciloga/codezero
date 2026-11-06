@@ -53,6 +53,32 @@ type Plan = {
     authorizesPublishing:false;
     source:"chatgpt_connector_attested";
   };
+  connectorScheduleSummary:{
+    networks:Array<{
+      provider:"buffer"|"metricool";
+      channel:"linkedin"|"facebook"|"instagram"|"tiktok";
+      accountIdentity:string;
+      scheduledCurrentWeek:number;
+      scheduledNextWeek:number;
+      publishedCurrentWeek:number;
+      publishedNextWeek:number;
+      failed:number;
+      cancelled:number;
+      draft:number;
+      undated:number;
+      stale:number;
+      lastObservedAt:string;
+    }>;
+    checkedRows:number;
+    supersededRows:number;
+    invalidRows:number;
+    observationLimitReached:boolean;
+    hasFreshMetricoolObservation:boolean;
+    completeCoverage:false;
+    authorizesScheduling:false;
+    authorizesPublishing:false;
+    source:"chatgpt_connector_attested";
+  };
   schedulingReadiness:{
     canRequestInternalScheduling:boolean;
     blockerCodes:string[];
@@ -150,6 +176,38 @@ export default function NaraEditorialIdeas() {
           y {plan.externalCollisionAudit.checkedExternalObservations} observaciones externas.
           Son datos informados por conectores de ChatGPT; no certifican cobertura completa.
         </p>
+        <div aria-label="Resumen observado por red" style={{marginBottom:12}}>
+          <strong>Estado informado por canal y semana (CDMX)</strong>
+          {plan.connectorScheduleSummary.networks.length===0
+            ?<p className="muted">Sin observaciones guardadas de Buffer ni Metricool.
+              La ausencia de registros no demuestra que las agendas estén vacías.</p>
+            :<ul style={{paddingLeft:20}}>
+              {plan.connectorScheduleSummary.networks.map(s=><li
+                key={s.provider+":"+s.accountIdentity+":"+s.channel}
+                style={{marginBottom:8}}>
+                <strong>{s.channel.toUpperCase()} · {s.provider}</strong>
+                {" "}· pendientes esta semana: {s.scheduledCurrentWeek}
+                {" "}· pendientes próxima semana: {s.scheduledNextWeek}
+                {" "}· publicadas informadas esta semana: {s.publishedCurrentWeek}
+                {" "}· publicadas informadas próxima semana: {s.publishedNextWeek}
+                {(s.stale>0||s.undated>0||s.failed>0)&&
+                  <span> · incompletas/caducadas/sin fecha o error:
+                    {" "}{s.stale+s.undated+s.failed}</span>}
+              </li>)}
+            </ul>}
+          {plan.connectorScheduleSummary.observationLimitReached&&
+            <p role="status" className="muted">
+              Límite de observaciones alcanzado; falta revisar más registros.
+            </p>}
+          {plan.connectorScheduleSummary.invalidRows>0&&
+            <p role="status" className="muted">
+              Observaciones no interpretables: {plan.connectorScheduleSummary.invalidRows}.
+            </p>}
+          <p className="muted">
+            Las etiquetas PUBLISHED y SENT son observaciones, no recibos de entrega.
+            Esta vista no verifica toda la agenda de Metricool ni habilita publicaciones.
+          </p>
+        </div>
         {plan.externalCollisionAudit.warnings.length>0
           ?<div role="alert">
             <strong>Posibles colisiones: {plan.externalCollisionAudit.warnings.length}</strong>
