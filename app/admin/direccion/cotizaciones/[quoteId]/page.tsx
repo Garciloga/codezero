@@ -31,6 +31,10 @@ import {assessEnterpriseQaLifecycle,type QaJourneyReport} from '../../../../../l
 import {assessEnterpriseQaMultiSeatChain,type QaMultiSeatChainReport} from '../../../../../lib/enterprise-qa-multi-seat-chain-policy.ts';
 import {enterpriseQaSeatDecreaseReadEnabled,readEnterpriseQaSeatDecreaseBoundary} from '../../../../../lib/enterprise-qa-seat-decrease-read-server';
 import type {QaSeatDecreaseReview} from '../../../../../lib/enterprise-qa-seat-decrease-boundary-policy.ts';
+import {enterpriseQaV2SeatRequestEnabled,enterpriseQaV2SeatOwnerReviewEnabled} from '../../../../../lib/enterprise-qa-v2-seat-actions-server';
+import {enterpriseQaV2SeatExecutionEnabled} from '../../../../../lib/enterprise-qa-v2-seat-execution-server';
+import {readOwnerQaV2SeatLedger} from '../../../../../lib/enterprise-qa-v2-seat-read-server';
+import EnterpriseQaV2SeatPanel from '../enterprise-qa-v2-seat-panel';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -124,6 +128,11 @@ export default async function OwnerQuoteDetail({params}:{
     requestId:decrease.requestId
    });}catch{qaSeatDecreaseFailed=true;}
   }
+ }
+ let qaV2Ledger:Awaited<ReturnType<typeof readOwnerQaV2SeatLedger>>|null=null;
+ let qaV2LedgerFailed=false;
+ if(detail&&enterpriseQaV2SeatRequestEnabled()){
+  try{qaV2Ledger=await readOwnerQaV2SeatLedger(quoteId);}catch{qaV2LedgerFailed=true;}
  }
  let lifecycle:QaJourneyReport|null=null;
  if(detail&&qaPostAmendmentRenewalEnabled){
@@ -697,6 +706,10 @@ export default async function OwnerQuoteDetail({params}:{
      <p role="status">Aprobar y rechazar permanecen deshabilitados hasta que el esquema, los permisos, las transacciones y las pruebas de QA estén verificados, o cuando la cotización ya no puede decidirse.</p>}
     <p className={styles.muted}>Una cotización aprobada no crea cobros, no renueva contratos y no habilita módulos automáticamente.</p>
    </section>
+   {qaV2LedgerFailed&&<section className={styles.card} role="alert"><h2>Ampliaciones v2</h2><p>No se pudo leer el expediente v2; no se muestra información parcial.</p></section>}
+   {qaV2Ledger&&<EnterpriseQaV2SeatPanel ledger={qaV2Ledger} quoteId={quoteId}
+     reviewEnabled={enterpriseQaV2SeatOwnerReviewEnabled()&&detail.quote.state==='owner_approved'}
+     executionEnabled={enterpriseQaV2SeatExecutionEnabled()&&detail.quote.state==='owner_approved'}/>}
   </>}
  </main></LocalizedContent>;
 }
