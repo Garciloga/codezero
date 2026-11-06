@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {leadIntakeSummary} from '../lib/crm-leads.ts';
+import {webLeadFunnel} from '../lib/organic-conversions.ts';
 import {organicLeadReady,organicFormToken,validOrganicToken,parseOrganicLead,organicLeadCapture,routeOrganicLead,organicAcknowledgement,handleOrganicLead,ORGANIC_CONSENT_VERSION} from '../lib/organic-leads.ts';
 
 const secret='qa-only-'.repeat(8);
@@ -106,6 +107,32 @@ test('CRM dashboard reports only actual sampled web inquiries, never inferred sa
  assert.deepEqual(summary.bySource,[{label:'instagram',count:1},{label:'linkedin',count:1}]);
  assert.equal(summary.isSample,false);
  assert.equal(leadIntakeSummary(Array.from({length:200},()=>rows[0]),new Date('2026-11-06T12:00:00Z')).isSample,true);
+});
+
+test('web CRM pipeline reflects unique linked accounts and never counts other channels',()=>{
+ const rows=[
+  {channel:'web',account_id:'a'},
+  {channel:'web',account_id:'a'},
+  {channel:'web',account_id:'b'},
+  {channel:'talent_commercial',account_id:'c'},
+  {channel:'web',account_id:'missing'},
+ ];
+ const funnel=webLeadFunnel(rows,[{id:'a',stage:'contacted'},{id:'b',stage:'won'},{id:'c',stage:'demo'}]);
+ assert.equal(funnel.accounts,3);
+ assert.equal(funnel.known,2);
+ assert.equal(funnel.unavailable,1);
+ assert.equal(funnel.stages.contacted,1);
+ assert.equal(funnel.stages.won,1);
+ assert.equal(funnel.stages.demo,0);
+ assert.equal(funnel.inConversation,1);
+ assert.equal(funnel.closedWon,1);
+ assert.equal(funnel.partial,true);
+ const empty=webLeadFunnel([],[{id:'a',stage:'won'}]);
+ assert.equal(empty.accounts,0);
+ assert.equal(empty.closedWon,0);
+ assert.equal(empty.partial,false);
+ const sampled=webLeadFunnel([{channel:'web',account_id:'a'}],[{id:'a',stage:'lead'}],true);
+ assert.equal(sampled.partial,true);
 });
 
 test('self-service guide routes visitors without claiming generative AI or unverified launch',()=>{
