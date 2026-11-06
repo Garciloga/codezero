@@ -1,0 +1,43 @@
+import Link from 'next/link';
+import {notFound} from 'next/navigation';
+import {companyContext} from '../../../../lib/company-server';
+import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-server';
+import {enterpriseModularPreviewEnabled} from '../../../../lib/enterprise-modular-preview-server';
+import {enterpriseQuoteCustomerActionsEnabled} from '../../../../lib/enterprise-quote-customer-server';
+import {enterpriseStripeTestCheckoutEnabled} from '../../../../lib/enterprise-stripe-test-checkout-server';
+import {enterpriseTestSeatPreviewEnabled} from '../../../../lib/enterprise-test-seat-amendment-preview-server';
+import {enterpriseQaSeatRequestsEnabled} from '../../../../lib/enterprise-qa-seat-request-server';
+import ModularQuoteClient from './quote-client';
+import styles from './quote.module.css';
+
+export const dynamic='force-dynamic';
+export const metadata={title:'Cotizador modular · Garciloga',robots:{index:false,follow:false}};
+
+/** Authorized organization managers only. No server billing operations. */
+export default async function ModularQuotePage({params}:{params:Promise<{organizationId:string}>}){
+ if(!enterpriseModularPreviewEnabled())notFound();
+ const {organizationId}=await params;
+ const ctx=await companyContext(organizationId);
+ if(!ctx||!ctx.manager)notFound();
+ const internal=await isPlatformInternalOrganization(organizationId);
+ return <main className={styles.page}>
+   <nav className={styles.breadcrumbs} aria-label="Ruta de navegación">
+     <Link href={'/teams/'+organizationId}>Mi empresa</Link>
+     <span aria-hidden="true">/</span>
+     <Link href={'/teams/'+organizationId+'/mi-plan'}>Mi plan</Link>
+     <span aria-hidden="true">/</span>
+     <strong>Cotizador modular</strong>
+   </nav>
+   <header className={styles.hero}>
+     <p className={styles.eyebrow}>Garciloga · Enterprise Modular</p>
+     <h1>Diseña tu plataforma, a tu medida</h1>
+     <p>Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.</p>
+   </header>
+   {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:
+     <ModularQuoteClient organizationId={organizationId} customerActionsEnabled={enterpriseQuoteCustomerActionsEnabled()}
+       testCheckoutEnabled={enterpriseStripeTestCheckoutEnabled()}
+       testSeatPreviewEnabled={enterpriseTestSeatPreviewEnabled()}
+       qaSeatRequestsEnabled={enterpriseQaSeatRequestsEnabled()}/>}
+   <p className={styles.disclaimer}>Vista de simulación, pendiente de aprobación del propietario, validación operativa y configuración de cobros. Tu acceso vigente no cambia.</p>
+ </main>;
+}

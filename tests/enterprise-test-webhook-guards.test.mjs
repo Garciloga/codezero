@@ -1,0 +1,66 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+const policy=read('lib/enterprise-test-webhook-server.ts');
+const route=read('app/api/enterprise-modular/test-webhook/route.ts');
+const intent=read('lib/enterprise-test-checkout-intent-server.ts');
+const checkout=read('lib/enterprise-stripe-test-checkout-server.ts');
+const ddl=read('docs/commercial/sql/ENTERPRISE_MODULAR_TEST_EVIDENCE_QA_ONLY_20261105.sql');
+
+test('TEST webhook rejects live events and requires independent signing secret and separate sandbox flags',()=>{
+ assert.match(policy,/enterpriseStripeTestCheckoutEnabled\(env\)/);
+ assert.match(policy,/GARCILOGA_ENTERPRISE_STRIPE_TEST_WEBHOOKS==='1'/);
+ assert.match(policy,/STRIPE_TEST_WEBHOOK_SECRET/);
+ assert.match(route,/import Stripe from 'stripe'/);
+ assert.match(route,/if\(!enterpriseTestWebhookEnabled\(\)\)return reject\(404/);
+ assert.match(route,/stripe\.webhooks\.constructEvent\(raw,signature,secret\)/);
+ assert.match(route,/if\(event\.livemode\)return reject\(400/);
+ assert.match(route,/Buffer\.byteLength\(raw,'utf8'\)>262144/);
+ assert.match(route,/TEST_EVENT_NOT_RECONCILED/);
+ assert.match(route,/status:503/);
+});
+test('only server can reserve intent prior to TEST session; request key and immutable scope survive replay',()=>{
+ assert.match(intent,/import 'server-only'/);
+ assert.match(intent,/\.insert\(/);
+ assert.match(intent,/TEST_INTENT_IDEMPOTENCY_CONFLICT/);
+ assert.match(intent,/checkout_session_id/);
+ assert.match(intent,/\.is\('checkout_session_id',null\)/);
+ assert.match(checkout,/reserveEnterpriseTestIntent\(/);
+ assert.match(checkout,/bindEnterpriseTestSession\(/);
+ assert.match(checkout,/test_request_key:args\.requestKey/);
+ assert.match(checkout,/intent\.checkoutSessionId/);
+ assert.match(checkout,/idempotencyKey/);
+});
+test('provider paid event is verified from Stripe API and bound to a real QA checkout intent',()=>{
+ assert.match(policy,/stripe\.subscriptions\.retrieve\(subscriptionId\)/);
+ assert.match(policy,/stripe\.checkout\.sessions\.retrieve\(intent\.checkoutSessionId\)/);
+ assert.match(policy,/stripe\.invoices\.retrieve\(notified\.id\)/);
+ assert.match(policy,/readEnterpriseTestIntent\(requestKey\)/);
+ assert.match(policy,/requireMetadata\(subscription\.metadata,intent\)/);
+ assert.match(policy,/session\.amount_subtotal!==intent\.expectedAnnualCents/);
+ assert.match(policy,/subscription\.items\.data\.length!==1/);
+ assert.match(policy,/price\?\.id!==intent\.priceId/);
+ assert.match(policy,/invoice\?\.status==='paid'/);
+ assert.match(policy,/verifyAnnualTestInvoice\(/);
+ assert.match(policy,/classifyEnterpriseTestLifecycle\(/);
+ assert.match(policy,/cancellation_scheduled_test/);
+ assert.match(policy,/renewal_paid_test/);
+ assert.match(policy,/TEST_EVENT_UNAPPROVED_INVOICE_REASON/);
+ assert.match(policy,/requireApprovedSnapshot\(intent\)/);
+ assert.match(policy,/data\.event_kind!=='approve'/);
+});
+test('signed TEST receipts are immutable, unique and do not mutate payment or entitlement ledgers',()=>{
+ assert.match(ddl,/CREATE TABLE IF NOT EXISTS public\.enterprise_modular_test_checkout_intents/);
+ assert.match(ddl,/CREATE TABLE IF NOT EXISTS public\.enterprise_modular_test_payment_receipts/);
+ assert.match(ddl,/stripe_event_id text PRIMARY KEY/);
+ assert.match(ddl,/CREATE UNIQUE INDEX IF NOT EXISTS enterprise_test_payment_receipts_invoice_unique/);
+ assert.match(ddl,/FOREIGN KEY\(checkout_session_id,organization_id,quote_id,quote_revision,stripe_price_id,seat_count,expected_total_cents\)/);
+ assert.match(ddl,/CHECK\(stripe_livemode=false\)/);
+ assert.match(ddl,/BEFORE UPDATE OR DELETE/);
+ assert.match(ddl,/ENABLE ROW LEVEL SECURITY/);
+ assert.match(ddl,/REVOKE ALL ON public\.enterprise_modular_test_payment_receipts FROM PUBLIC,anon,authenticated/);
+ assert.match(policy,/duplicate:true/);
+ assert.match(policy,/grantsEntitlements:false/);
+ assert.doesNotMatch(policy,/commercial_apply_stripe_item|organization_module_entitlements|company_seat_orders|set_company_contract|refunds\.create|subscriptions\.create/);
+});
