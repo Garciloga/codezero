@@ -144,6 +144,7 @@ export type EnterpriseQaOwnerSeatRequest={
  quoteId:string;
  quoteRevision:number;
  subscriptionId:string;
+ priceId:string;
  oldSeats:number;
  requestedSeats:number;
  direction:'increase'|'decrease';
@@ -165,7 +166,7 @@ export async function readEnterpriseQaOwnerSeatRequests(args:{
  const admin=createAdminSupabase();
  const {data:rows,error}=await admin
   .from('enterprise_modular_qa_seat_change_requests')
-  .select('request_id,organization_id,quote_id,quote_revision,stripe_subscription_id,old_seats,requested_seats,direction,provider_estimate_cents,current_paid_through,submitted_at')
+  .select('request_id,organization_id,quote_id,quote_revision,stripe_subscription_id,stripe_price_id,old_seats,requested_seats,direction,provider_estimate_cents,current_paid_through,submitted_at')
   .eq('organization_id',args.organizationId).eq('quote_id',args.quoteId)
   .order('submitted_at',{ascending:false}).limit(26);
  if(error)throw Error('QA_SEAT_REVIEW_REQUESTS_UNAVAILABLE');
@@ -183,6 +184,7 @@ export async function readEnterpriseQaOwnerSeatRequests(args:{
   if(!isUuid(row.request_id)||row.organization_id!==args.organizationId||
      row.quote_id!==args.quoteId||
      !/^sub_[A-Za-z0-9]+$/.test(row.stripe_subscription_id)||
+     !/^price_[A-Za-z0-9]+$/.test(row.stripe_price_id)||
      !Number.isSafeInteger(row.old_seats)||!Number.isSafeInteger(row.requested_seats)||
      !['increase','decrease'].includes(row.direction))
    throw Error('QA_SEAT_REVIEW_REQUEST_CORRUPT');
@@ -194,6 +196,7 @@ export async function readEnterpriseQaOwnerSeatRequests(args:{
    requestId:row.request_id,organizationId:row.organization_id,
    quoteId:row.quote_id,quoteRevision:row.quote_revision,
    subscriptionId:row.stripe_subscription_id,
+   priceId:row.stripe_price_id,
    oldSeats:row.old_seats,requestedSeats:row.requested_seats,
    direction:row.direction as 'increase'|'decrease',
    estimateCents:estimate,paidThrough:row.current_paid_through,
