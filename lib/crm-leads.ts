@@ -55,7 +55,7 @@ export function leadIntakeSummary(rows:readonly IntakeRow[],now=new Date()){
 export function organicEmailStatus(r:IntakeRow,now=Date.now()){
  if(r.channel!=='web')return 'No aplica';
  if(r.detail?.marketing_opt_in!==true)return 'No solicitó novedades';
- return verifiedForFollowup(r,now)?'Correo confirmado':'Pendiente de confirmar';
+ return verifiedForFollowup({...r,detail:r.detail??null},now)?'Correo confirmado':'Pendiente de confirmar';
 }
 export const accountHref=(accountId:string)=>`/admin/crm?view=cuentas&account=${encodeURIComponent(accountId)}#detalle`;
 /** Plain-text email for owners only; header-safe subject. */
