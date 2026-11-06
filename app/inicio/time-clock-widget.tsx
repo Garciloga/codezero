@@ -8,8 +8,8 @@ import FreeHomeClock,{type FreeWidgetSession} from './free-home-clock';
 /** Attendance is visible only to an authenticated member. The paid widget
  * delegates ALL punches to the existing /api/v1/punches state machine;
  * Free uses the existing private Free RPC via the session-authenticated API. */
-export default async function InicioTimeClock({organizationId,userId,showUnavailable=false}:{
- organizationId:string|null;userId:string;showUnavailable?:boolean
+export default async function InicioTimeClock({organizationId,userId,showUnavailable=false,strictOrganization=false}:{
+ organizationId:string|null;userId:string;showUnavailable?:boolean;strictOrganization?:boolean
 }){
  const unavailable=showUnavailable?<section role="status" data-jornada-unavailable="true" style={{padding:18,color:"inherit"}}>
   <h2 style={{fontSize:"1.08rem",margin:"0 0 7px",color:"inherit"}}>Clock In</h2>
@@ -35,6 +35,9 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
     </section>;
   }
  }
+ // Pocket must never substitute an unrelated Free company when the selected
+ // organization has no active paid context. Other callers retain prior behavior.
+ if(strictOrganization&&!organizationId)return unavailable;
  // Free company members have a separate tenant-safe attendance store. Only
  // active organizations are eligible; upgraded companies use the paid module.
  const admin=createAdminSupabase();
@@ -45,7 +48,9 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
  const {data:orgs,error:orgError}=await admin.from('free_organizations')
   .select('id,name').in('id',ids).eq('active',true).limit(12);
  if(orgError||!orgs?.length)return unavailable;
- const free=orgs.find(o=>o.id===organizationId)??orgs[0];
+ const selected=orgs.find(o=>o.id===organizationId);
+ if(strictOrganization&&!selected)return unavailable;
+ const free=selected??orgs[0];
  const {data:session,error:shiftError}=await admin.from('free_work_sessions')
   .select('clock_in_at,clock_out_at,break_started_at,break_seconds')
   .eq('organization_id',free.id).eq('user_id',userId)
