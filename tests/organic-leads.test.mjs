@@ -82,12 +82,28 @@ test('transactional acknowledgement avoids invented bookings or marketing consen
  const literal=organicAcknowledgement({...lead,name:'Ana\\\\r\\\\nBcc: malicious'},'https://garciloga.com');
  assert.doesNotMatch(literal.text,/Bcc:|\\\\r\\\\n/i);
  assert.throws(()=>organicAcknowledgement(lead,'http://other.example'));
- const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
+  const singleEscaped=organicAcknowledgement({...lead,name:'Ana\\r\\nBcc: malicious'},'https://garciloga.com');
+ assert.doesNotMatch(singleEscaped.text,/Bcc:/i);
+const route=readFileSync('app/api/marketing/leads/route.ts','utf8');
  const server=readFileSync('lib/organic-leads-server.ts','utf8');
  assert.match(route,/queueOrganicAcknowledgement/);
  assert.match(server,/GARCILOGA_LEAD_ACK_ENABLED!=='1'/);
  assert.match(server,/crm-ack:/);
  assert.match(server,/notify_email/);
+});
+
+test('self-service guide routes visitors without claiming generative AI or unverified launch',()=>{
+ const guide=readFileSync('app/(public)/contact/commercial-guide.tsx','utf8');
+ const contact=readFileSync('app/(public)/contact/page.tsx','utf8');
+ const form=readFileSync('app/(public)/contact/organic-lead-form.tsx','utf8');
+ assert.match(guide,/Sin costo/);
+ assert.match(guide,/No es un chat con inteligencia artificial/);
+ assert.match(guide,/URLSearchParams/);
+ assert.match(guide,/\\/contact\\?/);
+ assert.match(contact,/initialProduct/);
+ assert.match(contact,/dynamic='force-dynamic'/);
+ assert.match(form,/defaultValue=\\{initialProduct\\}/);
+ assert.doesNotMatch(guide,/fetch\\(|sendEmail|sendMessage|stripe/);
 });
 
 test('public form links to privacy and preserves existing internal CRM, no public database grants',()=>{
