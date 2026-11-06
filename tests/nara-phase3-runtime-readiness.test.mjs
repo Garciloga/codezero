@@ -82,7 +82,7 @@ test("phase3: privileged route is GET-only, rate-limited and uses allowlisted re
  const ui=readFileSync(new URL("../app/components/nara-phase3-readiness.tsx",import.meta.url),"utf8");
  const desk=readFileSync(new URL("../app/components/nara-publications-desk.tsx",import.meta.url),"utf8");
  const config=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
- assert.match(route,/supabase\.auth\.getUser\(\)/);
+ assert.match(route,/server\.auth\.getUser\(\)/);
  assert.match(route,/requireOwner\(user\.id\)/);
  assert.match(route,/consumeRateLimit\(/);
  assert.match(route,/Cache-Control":"private, no-store"/);
