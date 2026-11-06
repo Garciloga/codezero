@@ -241,9 +241,9 @@ export default async function OwnerQuoteDetail({params}:{
        try{
         const paidUntil=Date.parse(item.paidThrough);
         const matchedAnnualTerm=paidTermsEnabled&&!paidTermsFailed&&paidTerms!==null&&
-         !paidTerms.truncated&&paidTerms.items.some(term=>
+         !paidTerms.truncated?paidTerms.items.find(term=>
           term.subscriptionId===item.subscriptionId&&term.seats===item.oldSeats&&
-          Date.parse(term.paidThrough)>=paidUntil);
+          Date.parse(term.paidThrough)>=paidUntil):undefined;
         const result=reviewEnterpriseQaSeatSettlement({
          request:{
           organizationId:item.organizationId,quoteId:item.quoteId,
@@ -253,7 +253,8 @@ export default async function OwnerQuoteDetail({params}:{
           direction:item.direction,reviewStatus:item.status
          },
          nowEpochMs:Date.now(),
-         currentAnnualPaidTermVerified:matchedAnnualTerm,
+         currentAnnualPaidTermVerified:Boolean(matchedAnnualTerm),
+         verifiedAnnualInvoiceId:matchedAnnualTerm?.invoiceId??null,
          tenantSubscriptionVerified:false,
          legacyContractsReconciled:false,
          amendmentInvoice:null
