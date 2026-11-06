@@ -271,6 +271,14 @@ export default async function OwnerQuoteDetail({params}:{
          !paidTerms.truncated?paidTerms.items.find(term=>
           term.subscriptionId===item.subscriptionId&&term.seats===item.oldSeats&&
           Date.parse(term.paidThrough)>=paidUntil):undefined;
+        const observed=qaSeatAmendmentEvidenceEnabled&&!qaSeatAmendmentEvidenceFailed?
+         amendmentByRequest.get(item.requestId):undefined;
+        const matching=observed&&observed.organizationId===item.organizationId&&
+         observed.quoteId===item.quoteId&&
+         observed.quoteRevision===item.quoteRevision&&
+         observed.subscriptionId===item.subscriptionId&&
+         observed.oldSeats===item.oldSeats&&
+         observed.requestedSeats===item.requestedSeats;
         const result=reviewEnterpriseQaSeatSettlement({
          request:{
           organizationId:item.organizationId,quoteId:item.quoteId,
@@ -284,7 +292,22 @@ export default async function OwnerQuoteDetail({params}:{
          verifiedAnnualInvoiceId:matchedAnnualTerm?.invoiceId??null,
          tenantSubscriptionVerified:false,
          legacyContractsReconciled:false,
-         amendmentInvoice:null
+         // Immutable QA evidence was verified on receipt, not revalidated
+         // against the provider in this request. Other safety gates stay
+         // false, so no Live entitlement can ever be inferred here.
+         amendmentInvoice:matching&&observed?{
+          organizationId:observed.organizationId,quoteId:observed.quoteId,
+          quoteRevision:observed.quoteRevision,requestId:observed.requestId,
+          eventId:observed.eventId,invoiceId:observed.invoiceId,
+          originalAnnualInvoiceId:observed.annualInvoiceId,
+          subscriptionId:observed.subscriptionId,billingReason:'subscription_update',
+          currency:'mxn',livemode:false,paid:true,invoiceStatus:'paid',
+          invoiceAmountDueCents:observed.amountDueCents,
+          amountPaidCents:observed.amountPaidCents,remainingCents:0,
+          invoiceTaxCents:observed.taxCents,taxVerified:true,
+          signedEventVerified:true,providerInvoiceVerified:true,
+          updatedSubscriptionSeatCount:observed.requestedSeats
+         }:null
         });
         const labels:Record<string,string>={
          OWNER_QA_APPROVAL_MISSING:'Pendiente de aprobación del propietario para revisión QA',
@@ -296,6 +319,7 @@ export default async function OwnerQuoteDetail({params}:{
         };
         return <div className={styles.muted}>
          <span><strong>Conciliación de cambio:</strong> {item.direction==='increase'?
+          matching?'Factura adicional TEST registrada; pendiente de conciliación de contrato y proveedor':
           'Factura adicional por aumento pendiente de verificar':
           'Reducción prevista al cierre anual, sin aplicación automática'}</span>
          <ul>{result.blockers.map(blocker=><li key={blocker}>
