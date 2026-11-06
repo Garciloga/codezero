@@ -4,6 +4,7 @@ import NaraPublicationEditor from "./nara-publication-editor";
 import NaraBufferMonitor from "./nara-buffer-monitor";
 import NaraEditorialIdeas from "./nara-editorial-ideas";
 import NaraHandoverDiagnostics from "./nara-handover-diagnostics";
+import NaraPhase3Readiness from "./nara-phase3-readiness";
 import NaraConnectorObservations from "./nara-connector-observations";
 import NaraAutonomySettings, { type AutonomyPolicyView } from "./nara-autonomy-settings";
 import type { Target } from "../../lib/nara/publication-authoring";
@@ -172,6 +173,7 @@ export default function NaraPublicationsDesk() {
         </div>
       </article>)}
     </div>
+    {!loading&&!error&&<NaraPhase3Readiness/>}
     {!loading&&!error&&<NaraHandoverDiagnostics/>}
     {!loading&&!error&&<NaraConnectorObservations/>}
     {!loading&&!error&&<NaraEditorialIdeas/>}
