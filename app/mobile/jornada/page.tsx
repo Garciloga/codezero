@@ -20,10 +20,10 @@ export default async function PocketJornada(){
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
  const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
- const leaveHref=organizationId&&paidTimeTracking?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
+ const leaveHref=organizationId&&canRequestTimeOff?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
  const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  return <main className="wrap mobile-lab-page">
-  <div className={s.workday}>
+  <div className={s.workday} data-pocket-page="jornada">
    <header className={s.heading}>
     <Link prefetch={false} className={s.backLink} href="/mobile">← Inicio Pocket</Link>
     <p className={s.overline}>GARCILOGA POCKET · MI JORNADA</p>
@@ -47,9 +47,15 @@ export default async function PocketJornada(){
      <span className={s.absenceIcon} aria-hidden="true">▦</span>
      <span className={s.absenceCopy}><strong>Solicitar ausencia</strong><small>Vacaciones, permisos o incapacidades · consulta tus saldos</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:<div className={s.absenceActionUnavailable} aria-disabled="true">
+    </Link>:canManageTimeOff&&organizationId?
+    <Link prefetch={false} href={'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'} className={s.absenceAction}>
      <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong>Solicitar ausencia</strong><small>Tu empresa debe habilitar el módulo de asistencia y vincular tu ficha de empleado.</small></span>
+     <span className={s.absenceCopy}><strong>Administrar ausencias</strong><small>Políticas, aprobaciones y configuración empresarial.</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
+    <div className={s.absenceActionUnavailable} aria-disabled="true">
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong>Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado.':'Requiere asistencia empresarial habilitada.'}</small></span>
     </div>}
    </section>
   </div>
