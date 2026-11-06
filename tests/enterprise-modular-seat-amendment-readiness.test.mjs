@@ -118,6 +118,10 @@ test('no-op seat changes never promise an invoice, grant or new order',()=>{
 test('forged approval or seat-count plan shape is denied',()=>{
  const plan=previewEnterpriseSeatAmendment({term,targetSeatCount:7,nowEpochMs:now});
  assert.throws(()=>reviewEnterpriseSeatChangeReadiness({
+  ...options,plan:{...plan,requireCustomerConsent:false}
+ }),/SEAT_CHANGE_PLAN_INVALID/);
+ // A misleading EXTRA property must also fail, rather than being ignored.
+ assert.throws(()=>reviewEnterpriseSeatChangeReadiness({
   ...options,plan:{...plan,requiresCustomerConsent:false}
  }),/SEAT_CHANGE_PLAN_INVALID/);
  assert.throws(()=>reviewEnterpriseSeatChangeReadiness({
