@@ -5,6 +5,7 @@ import {enterpriseQaSeatOwnerDecisionsEnabled} from './enterprise-qa-seat-reques
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
 import {enterpriseInvoiceSubscriptionSnapshot} from './enterprise-qa-seat-invoice-metadata.ts';
 import {reviewQaPostAmendmentRenewalPaidEvidence} from './enterprise-qa-post-amendment-renewal-invoice-policy.ts';
+import {verifyQaStripeInvoiceCollected} from './enterprise-qa-stripe-invoice-collection-policy.ts';
 
 /**
  * Dedicated TEST-only, signature-verified annual cycle after a paid increase.
@@ -160,7 +161,7 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
     intent.seatCount!==req.old_seats||intent.priceId!==req.stripe_price_id)
   throw Error('QA_POST_RENEWAL_INITIAL_INTENT_UNVERIFIED');
  const [invoice,session]=await Promise.all([
-  stripe.invoices.retrieve(notified.id),
+  stripe.invoices.retrieve(notified.id,{expand:['payments']}),
   stripe.checkout.sessions.retrieve(req.stripe_checkout_session_id)
  ]);
  const item=provider.items.data[0];
@@ -232,6 +233,40 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
   automatic_tax?:{status?:string|null};
   total_discount_amounts?:{amount:number}[];
  };
+ // invoice.paid is also emitted for out-of-band payments in modern
+ // Stripe APIs. Require one actual TEST PaymentIntent and a complete,
+ // non-truncated invoice payment allocation for this dedicated QA writer.
+ const verifiedInvoice=invoice as Stripe.Invoice&{
+  amount_paid_off_stripe?:number|null;
+  payments?:{
+   has_more:boolean;
+   data:Array<{
+    invoice:string|{id:string};amount_paid:number;status:string;
+    currency:string;livemode:boolean;
+    payment:{type:string;payment_intent:string|{id:string}|null}
+   }>
+  }
+ };
+ const allocations=verifiedInvoice.payments?.data??[];
+ const piId=allocations.length===1?
+  stripeRef(allocations[0].payment?.payment_intent):null;
+ const paymentIntent=piId&&/^pi_[A-Za-z0-9]+$/.test(piId)?
+  await stripe.paymentIntents.retrieve(piId):null;
+ verifyQaStripeInvoiceCollected({
+  invoiceId:invoice.id,invoiceCurrency:invoice.currency,
+  amountPaidCents:invoice.amount_paid,
+  offStripeAmountCents:verifiedInvoice.amount_paid_off_stripe??null,
+  paymentsHaveMore:verifiedInvoice.payments?.has_more??true,
+  payments:allocations.map(p=>({
+   invoiceId:stripeRef(p.invoice)??'',paymentIntentId:stripeRef(p.payment?.payment_intent),
+   paymentType:p.payment?.type??'',status:p.status,
+   amountPaidCents:p.amount_paid,currency:p.currency,livemode:p.livemode
+  })),
+  intent:paymentIntent?{
+   id:paymentIntent.id,status:paymentIntent.status,livemode:paymentIntent.livemode,
+   currency:paymentIntent.currency,amountReceivedCents:paymentIntent.amount_received
+  }:null
+ });
  const tax=invoice.total-invoice.subtotal;
  reviewQaPostAmendmentRenewalPaidEvidence({
   evidence:{
