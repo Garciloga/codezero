@@ -2,6 +2,7 @@ import 'server-only';
 import Stripe from 'stripe';
 import {createAdminSupabase} from './admin';
 import {workspaceSandboxEnabled} from './workspace-sandbox';
+import {planEnterpriseQaSubscriptionLookups} from './enterprise-qa-test-subscription-inventory.ts';
 import {enterpriseQuoteReviewEnabled,reviewOwnerQueue} from './enterprise-quote-owner-review-server';
 import {
  assessEnterpriseQaSeatFixtures,
@@ -41,12 +42,25 @@ export async function readEnterpriseQaSeatDiagnostics():
  ]);
  if(termsResult.error||!termsResult.data)
   throw Error('QA_SEAT_DIAGNOSTICS_PAID_TERM_READ_FAILED');
+ const lookupPlan=planEnterpriseQaSubscriptionLookups({
+  listedSubscriptionIds:subscriptionList.data.map(s=>s.id),
+  signedAnnualSubscriptionIds:termsResult.data.map(t=>t.stripe_subscription_id),
+  maximumReads:20
+ });
+ const lookups=await Promise.allSettled(
+  lookupPlan.lookupIds.map(id=>stripe.subscriptions.retrieve(id))
+ );
+ const failedProviderLookup=lookups.some(x=>x.status==='rejected');
+ const supplemental=lookups.flatMap(r=>r.status==='fulfilled'?[r.value]:[]);
+ const uniqueSubscriptions=new Map(subscriptionList.data.map(s=>[s.id,s]));
+ for(const found of supplemental)uniqueSubscriptions.set(found.id,found);
+ const providerSubscriptions=[...uniqueSubscriptions.values()];
  const annualPrices=priceList.data.filter(p=>
   p.livemode===false&&p.currency==='mxn'&&p.active&&
   p.recurring?.interval==='year'&&p.unit_amount!==null&&
   Number.isSafeInteger(p.unit_amount)&&p.unit_amount>0);
  const activeAnnualPriceIds=new Set(annualPrices.map(p=>p.id));
- const subscriptions:QaTestProviderSubscription[]=subscriptionList.data.map(s=>{
+ const subscriptions:QaTestProviderSubscription[]=providerSubscriptions.map(s=>{
   const item=s.items.data[0];
   const period=item?.current_period_end;
   const rev=s.metadata?.quote_revision;
@@ -76,7 +90,8 @@ export async function readEnterpriseQaSeatDiagnostics():
  const result=assessEnterpriseQaSeatFixtures({
   nowEpochMs:now,annualActiveTestPriceCount:annualPrices.length,
   subscriptions,paidTerms,
-  stripeInventoryTruncated:subscriptionList.has_more||priceList.has_more,
+  stripeInventoryTruncated:subscriptionList.has_more||priceList.has_more||
+   lookupPlan.truncated||failedProviderLookup,
   paidTermsTruncated:termsResult.data.length>50
  });
  return result;
