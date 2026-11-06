@@ -77,6 +77,6 @@
 .pocketLeaveNav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 15px}
 .pocketLeaveNav a{display:flex;align-items:center;justify-content:center;min-width:0;min-height:46px;padding:9px 7px;text-align:center;text-decoration:none;color:var(--vivo-text,#17322a);background:var(--vivo-surface,#fff);border:1px solid var(--vivo-border,#cdded5);border-radius:13px;font-size:.79rem;line-height:1.25;font-weight:750}
 .pocketLeaveNav a:focus-visible{outline:3px solid var(--vivo-primary,#08765b);outline-offset:3px}
-.page[data-pocket-origin="true"] :is(#leave-balance-title,#leave-new-title,#leave-requests-title){scroll-margin-top:100px}
+.page[data-pocket-origin="true"] h2[id^="leave-"]{scroll-margin-top:100px}
 @media(max-width:350px){.pocketLeaveNav{gap:5px}.pocketLeaveNav a{font-size:.72rem;padding:8px 5px}}
 @media(forced-colors:active){.pocketLeaveNav a{border:1px solid CanvasText;background:Canvas;color:CanvasText}}
