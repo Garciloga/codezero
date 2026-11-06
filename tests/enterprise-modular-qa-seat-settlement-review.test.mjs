@@ -159,7 +159,10 @@ test('owner UI does not infer payment certification from annual receipt or execu
  const reader=source('lib/enterprise-qa-seat-request-server.ts');
  const runner=source('scripts/enterprise-modular-offline-check.mjs');
  assert.match(ui,/reviewEnterpriseQaSeatSettlement\(/);
- assert.match(ui,/amendmentInvoice:null/);
+ assert.match(ui,/amendmentInvoice:matching&&observed\?/);
+ assert.match(ui,/tenantSubscriptionVerified:false/);
+ assert.match(ui,/legacyContractsReconciled:false/);
+ assert.match(ui,/originalAnnualInvoiceId:observed\.annualInvoiceId/);
  assert.match(ui,/tenantSubscriptionVerified:false/);
  assert.match(ui,/legacyContractsReconciled:false/);
  assert.match(ui,/term\.subscriptionId===item\.subscriptionId/);
