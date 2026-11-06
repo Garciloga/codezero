@@ -63,6 +63,16 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Keep signed commercial opt-out URLs out of browser referrers and caches.
+      // Path-specific rules must follow the catch-all so the stricter policy wins.
+      ...["/marketing/preferencias", "/api/marketing/unsubscribe"].map(source => ({
+        source,
+        headers: [
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      })),
       // Talent uses same-origin POST forms followed by a 303 to the hosted Stripe UI.
       // Override only these billing paths; keep the global form-action restricted to self.
       ...["/talent/planes", "/api/talent/billing/checkout"].map(source => ({ source, headers: [{
