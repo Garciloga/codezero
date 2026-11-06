@@ -36,6 +36,12 @@ export async function readEnterpriseQaSeatAmendmentEvidence(args:{
   .eq('quote_id',args.quoteId).maybeSingle();
  if(error)throw Error('QA_SEAT_AMENDMENT_EVIDENCE_READ_FAILED');
  if(!data)return null;
+ return normalizeQaSeatInvoiceEvidence(data,args);
+}
+function normalizeQaSeatInvoiceEvidence(
+ data:Record<string,any>,
+ args:{requestId:string;organizationId:string;quoteId:string}
+):OwnerQaSeatAmendmentEvidence{
  if(data.organization_id!==args.organizationId||data.request_id!==args.requestId||
     data.quote_id!==args.quoteId||data.stripe_livemode!==false||
     data.evidence_kind!=='seat_increase_paid_test'||
@@ -68,4 +74,35 @@ export async function readEnterpriseQaSeatAmendmentEvidence(args:{
   recordedAt:data.recorded_at,eventCreatedAt:data.event_created_at,
   paidAt:data.invoice_paid_at,grantsEntitlements:false,chargesLive:false
  };
+}
+
+/** Bounded single-query read for the founder dossier, never cross-tenant. */
+export async function listEnterpriseQaSeatAmendmentEvidence(args:{
+ organizationId:string;quoteId:string;requestIds:string[];
+}):Promise<OwnerQaSeatAmendmentEvidence[]>{
+ if(!enterpriseQaSeatAmendmentEvidenceReadEnabled())return [];
+ if(!isUuid(args.organizationId)||!isUuid(args.quoteId)||
+    !Array.isArray(args.requestIds)||args.requestIds.length>25||
+    args.requestIds.some(id=>!isUuid(id)))
+  throw Error('QA_SEAT_AMENDMENT_INVALID_IDENTIFIERS');
+ const quote=await reviewOwnerDetail(args.quoteId);
+ if(!quote||quote.quote.organizationId!==args.organizationId)
+  throw Error('QA_SEAT_AMENDMENT_EVIDENCE_FORBIDDEN');
+ if(!args.requestIds.length)return [];
+ const {data,error}=await createAdminSupabase()
+  .from('enterprise_modular_qa_seat_amendment_invoices')
+  .select('request_id,organization_id,quote_id,quote_revision,stripe_invoice_id,annual_invoice_id,stripe_event_id,stripe_subscription_id,original_seats,requested_seats,amount_paid_cents,tax_cents,recorded_at,event_created_at,invoice_paid_at,stripe_livemode,evidence_kind')
+  .eq('organization_id',args.organizationId).eq('quote_id',args.quoteId)
+  .in('request_id',args.requestIds).limit(26);
+ if(error||!data||data.length>25)
+  throw Error('QA_SEAT_AMENDMENT_EVIDENCE_READ_FAILED');
+ const allowed=new Set(args.requestIds);
+ return data.map(row=>{
+  if(!allowed.has(row.request_id))
+   throw Error('QA_SEAT_AMENDMENT_EVIDENCE_CROSS_TENANT');
+  return normalizeQaSeatInvoiceEvidence(row,{
+   organizationId:args.organizationId,quoteId:args.quoteId,
+   requestId:row.request_id
+  });
+ });
 }
