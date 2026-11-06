@@ -5,6 +5,7 @@
 ## Implementación
 
 - Política pura `lib/enterprise-qa-seat-settlement-review.ts` para distinguir entre **factura de la anualidad original** y **factura separada por aumento de licencias**.
+- La identidad de la factura anual original se obtiene **independientemente** del ledger inmutable que lee Dirección (`verifiedAnnualInvoiceId`). Si falta o no coincide con la referencia de la factura de ampliación, la solicitud se bloquea; la factura nueva no puede inventar su propio comprobante anual de referencia.
 - Una factura `subscription_create` o `subscription_cycle` no acredita un aumento. La factura debe reflejar `subscription_update`, tener identificadores `in_` y `evt_` válidos, ser distinta de la original, estar asociada a la misma organización/cotización/revisión/solicitud/suscripción y reflejar la nueva cantidad de seats.
 - Para admitir el comprobante *solo para revisión humana*, exige evento firmado, corroboración en el proveedor Stripe TEST, moneda MXN, `livemode=false`, importe cobrado íntegro, saldo cero y confirmación de impuestos cuando corresponda. No se asume ninguna tasa fija de IVA ni se confunde una estimación de prorrateo con un cobro.
 - Para reducciones se marca `period_end` y no se acepta una factura adicional como condición de reducción. El plan jamás modifica Stripe, concede permisos, cobra, sustituye derechos heredados o programa una baja por sí solo.
