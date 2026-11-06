@@ -37,7 +37,6 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
  }
  // Pocket must never substitute an unrelated Free company when the selected
  // organization has no active paid context. Other callers retain prior behavior.
- if(strictOrganization&&!organizationId)return unavailable;
  // Free company members have a separate tenant-safe attendance store. Only
  // active organizations are eligible; upgraded companies use the paid module.
  const admin=createAdminSupabase();
@@ -49,7 +48,7 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
   .select('id,name').in('id',ids).eq('active',true).limit(12);
  if(orgError||!orgs?.length)return unavailable;
  const selected=orgs.find(o=>o.id===organizationId);
- if(strictOrganization&&!selected)return unavailable;
+ if(strictOrganization&&!selected&&(organizationId||orgs.length!==1))return unavailable;
  const free=selected??orgs[0];
  const {data:session,error:shiftError}=await admin.from('free_work_sessions')
   .select('clock_in_at,clock_out_at,break_started_at,break_seconds')
