@@ -31,7 +31,7 @@
       "schedule": "15 13 * * 1"
     },
     {
-      "path": "/api/cron/nara-commercial-followup",
+      "path": "/api/cron/commercial-followup",
       "schedule": "10 14 * * *"
     }
   ],
