@@ -182,3 +182,10 @@ test('Vacation status card only reads current authenticated tenant API',()=>{
  assert.match(css,/\.leavePreviewGrid/);
  assert.doesNotMatch(card,/method:"POST"|\.insert\(|createAdminSupabase|localStorage/);
 });
+
+test('Catalog metadata maps Time Off without turning on new commercial entitlements',()=>{
+ const catalog=read('lib/feature-catalog.ts');
+ assert.match(catalog,/feature\('workforce\.timeoff\.manage'[^\n]*'\/asistencia\/ausencias'[^\n]*'unassigned','time_tracking'/);
+ assert.match(catalog,/feature\('workforce\.documents\.manage'[^\n]*null,'organization','unassigned',null,\[\],'planned'/);
+ assert.match(catalog,/A route in source code is not proof of a live operation/);
+});
