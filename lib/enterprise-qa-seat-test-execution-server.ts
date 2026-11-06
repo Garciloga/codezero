@@ -108,6 +108,33 @@ export async function executeEnterpriseQaSeatTestIncrease(args:{
     !providerId(terms[0].stripe_invoice_id,'in_'))
   throw Error('QA_SEAT_TEST_EXECUTION_PAID_ANNUAL_INVOICE_REQUIRED');
  const annualInvoiceId=terms[0].stripe_invoice_id;
+ // Recover an uncertain prior attempt without re-running the provider
+ // update. This check happens before the old-seat provider guard because
+ // a successful first update may already have changed the quantity.
+ const {data:existing,error:existingError}=await admin
+  .from('enterprise_modular_qa_seat_test_execution_reservations')
+  .select('request_id,organization_id,quote_id,quote_revision,operation_key,owner_id,stripe_subscription_id,original_annual_invoice_id,requested_seats,expected_provider_cents,stripe_livemode')
+  .eq('request_id',req.request_id).eq('organization_id',args.organizationId)
+  .maybeSingle();
+ if(existingError)throw Error('QA_SEAT_TEST_EXECUTION_RECOVERY_UNAVAILABLE');
+ if(existing){
+  if(existing.request_id!==req.request_id||
+     existing.quote_id!==args.quoteId||
+     existing.quote_revision!==req.quote_revision||
+     existing.operation_key!==args.operationKey||
+     existing.owner_id!==args.actorId||
+     existing.stripe_subscription_id!==req.stripe_subscription_id||
+     existing.original_annual_invoice_id!==annualInvoiceId||
+     existing.requested_seats!==req.requested_seats||
+     Number(existing.expected_provider_cents)!==estimate||
+     existing.stripe_livemode!==false)
+   throw Error('QA_SEAT_TEST_EXECUTION_IDEMPOTENCY_CONFLICT');
+  return {
+   requestId:req.request_id,subscriptionId:req.stripe_subscription_id,
+   replayed:true,providerAttempted:false,requiresSignedPaymentEvidence:true,
+   canGrantLiveEntitlements:false,changesLegacyContract:false,liveCharge:false
+  };
+ }
 
  const key=process.env.STRIPE_TEST_SECRET_KEY;
  if(!key?.startsWith('sk_test_'))throw Error('QA_SEAT_TEST_KEY_REQUIRED');
