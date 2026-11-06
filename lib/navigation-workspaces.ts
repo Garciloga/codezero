@@ -110,7 +110,8 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     ]:[])
    ]),
    group('ASISTENCIA DE MI EMPRESA',org&&company&&c.timeTracking?[
-    item('Time Off · Vacaciones y ausencias','/asistencia/ausencias?empresa='+encodeURIComponent(org),'clock')
+    item('Time Off · Vacaciones y ausencias','/asistencia/ausencias?empresa='+encodeURIComponent(org),'clock'),
+    item('Configurar políticas de Time Off','/asistencia/ausencias/configuracion?empresa='+encodeURIComponent(org),'settings')
    ]:[]),
    talentGroup,
    group('CUENTA',help)
@@ -144,6 +145,7 @@ export function navigationForWorkspace(c:WorkspaceConfig,workspace:WorkspaceId):
     item('Clock In · Mi asistencia','/asistencia?empresa='+encodeURIComponent(org??''),'clock'),
     item('Time Tracking · Equipo','/asistencia/equipo?empresa='+encodeURIComponent(org??''),'clock'),
     item('Time Off · Vacaciones y ausencias','/asistencia/ausencias?empresa='+encodeURIComponent(org??''),'clock'),
+    item('Configurar Time Off','/asistencia/ausencias/configuracion?empresa='+encodeURIComponent(org??''),'settings'),
     item('Configurar asistencia','/ajustes?empresa='+encodeURIComponent(org??'')+'#asistencia','settings')
    ]:[]),
    group('OPERACIÓN',[
