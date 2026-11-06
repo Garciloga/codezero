@@ -75,11 +75,22 @@ test("canonical Time Off module owns top-level routes while legacy links remain 
  for(const segment of ["","configuracion/","aprobaciones/","operaciones/"]){
   const canonical="app/time-off/"+segment+"page.tsx";
   const adapter=read(canonical);
-  assert.match(adapter,/export \{default,dynamic\} from/);
+  assert.match(adapter,/export \{default\} from/);
+  assert.match(adapter,/export const dynamic="force-dynamic"/);
  }
  const nav=read("lib/navigation-workspaces.ts");
  assert.match(nav,/\/time-off\?empresa=/);
  assert.match(nav,/\/time-off\/configuracion\?empresa=/);
  const suite=read("lib/suite-navigation.ts");
  assert.match(suite,/path === '\/time-off'/);
+});
+
+test("manager inbox and HR policy console fetch only their own required services",()=>{
+ const workspace=read("app/asistencia/ausencias/workspace.tsx");
+ assert.match(workspace,/if\(view==="approvals"\)\{/);
+ assert.match(workspace,/setTeam\(result\.requests\);/);
+ assert.match(workspace,/if\(!isManager\)return;/);
+ const admin=read("app/asistencia/ausencias/admin-panel.tsx");
+ assert.match(admin,/mode==="policies"\?request<\{employees:Employee\[\]\}>/);
+ assert.match(admin,/mode==="operations"\?request<\{shifts:ReconciliationShift\[\]\}>/);
 });
