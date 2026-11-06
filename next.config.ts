@@ -65,7 +65,7 @@ const nextConfig: NextConfig = {
       },
       // Keep signed commercial opt-out URLs out of browser referrers and caches.
       // Path-specific rules must follow the catch-all so the stricter policy wins.
-      ...["/marketing/preferencias", "/api/marketing/unsubscribe", "/marketing/confirmar-correo", "/api/marketing/verify-email"].map(source => ({
+      ...["/marketing/preferencias", "/api/marketing/unsubscribe", "/marketing/confirmar-correo", "/api/marketing/verify-email", "/marketing/responder-demostracion", "/api/marketing/demo-response"].map(source => ({
         source,
         headers: [
           { key: "Referrer-Policy", value: "no-referrer" },
