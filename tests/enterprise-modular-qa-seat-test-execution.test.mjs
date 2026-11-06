@@ -111,6 +111,9 @@ test('owner UX is gate-controlled, separate from commercial review and does not 
  assert.match(page,/item\.status==='approved_for_qa_review'/);
  assert.match(page,/item\.direction==='increase'/);
  assert.match(page,/<EnterpriseQaSeatTestExecutionControls/);
+ const annual=source('lib/enterprise-test-webhook-server.ts');
+ assert.match(annual,/event\.type==='invoice\.payment_failed'/);
+ assert.match(annual,/billing_reason==='subscription_update'/);
  assert.match(regular,/I_CONFIRM_QA_REVIEW_NOT_BILLING/);
  assert.doesNotMatch(regular,/I_AUTHORIZE_ONE_STRIPE_TEST_SEAT_INCREASE/);
  const runner=source('scripts/enterprise-modular-offline-check.mjs');
