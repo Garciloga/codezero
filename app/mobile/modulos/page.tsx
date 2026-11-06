@@ -1,8 +1,9 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {accountNavigation} from "../../../lib/organization-server";
+import {readPocketWorkforceAccess} from "../../../lib/pocket/workforce-access";
 import {mobileToolboxPaused} from "../../../lib/mobile-release";
-import {createServerSupabase,getServerUser} from "../../../lib/supabase-server";
+import {getServerUser} from "../../../lib/supabase-server";
 import PocketModules from "../pocket-modules";
 import s from "../mobile-workday.module.css";
 import "../mobile.css";
@@ -17,11 +18,7 @@ export default async function PocketModulos(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const paidTimeTracking=organizationId?await (async()=>{
-  const supabase=await createServerSupabase();
-  const {data,error}=await supabase.rpc("has_module_access",{p_org:organizationId,p_entitlement:"time_tracking"});
-  return !error&&data===true;
- })():false;
+ const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
  return <main className="wrap mobile-lab-page">
   <div className={s.workday}>
    <header className={s.heading}>
@@ -31,7 +28,7 @@ export default async function PocketModulos(){
     <p>Encuentra las herramientas que necesitas. Los accesos empresariales respetan el plan, tu organización y tus permisos.</p>
    </header>
    <section className={s.modulesSection} aria-label="Explorar módulos de Garciloga">
-    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} searchable/>
+    <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} searchable/>
    </section>
   </div>
  </main>;
