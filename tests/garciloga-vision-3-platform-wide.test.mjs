@@ -61,7 +61,11 @@ test('Build and visual test scripts include previous staged phases',()=>{
 });
 test('Public/mobile styles protect identity, route and scroll behaviors',()=>{
  const publicCss=read('app/visual-2-2-public-experience.css');const mobile=read('app/visual-2-2-mobile-parity.css');
- const p=publicCss.slice(publicCss.lastIndexOf(marker)),m=mobile.slice(mobile.lastIndexOf(marker));
+ const p=publicCss.slice(publicCss.lastIndexOf(marker));
+ // A later, dedicated phone-dock phase owns those controls. Scope this original
+ // platform-wide contract to its own CSS section, not unrelated later work.
+ const mobilePhase=mobile.slice(mobile.lastIndexOf(marker));
+ const m=mobilePhase.split('/* Garciloga Vision 3.0 · Mobile refinement')[0];
  assert.doesNotMatch(p,/brand-logo|brand-mark|logo\s*:/);
  assert.doesNotMatch(m,/garciloga-mobile-tabs|vivo-mobile-navigation|safe-area-inset-bottom/);
  assert.match(m,/overflow-x:auto/);assert.match(m,/min-height:48px/);

@@ -709,3 +709,27 @@
     box-shadow:none;
   }
 }
+/* Garciloga Vision 3.0 · Mobile refinement: personal overview at 320–420px. */
+@media screen and (max-width:420px){
+ .home[data-vision-master="personal"] .premiumStats{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;
+ }
+ .home[data-vision-master="personal"] .premiumStat:last-child:nth-child(odd){
+  grid-column:1/-1;
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"icon value" "label label";
+  align-items:center;min-height:88px;
+ }
+ .home[data-vision-master="personal"] .premiumQuick{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+ }
+ .home[data-vision-master="personal"] .premiumQuickLink{
+  min-height:94px;padding:12px 10px;
+ }
+ .home[data-vision-master="personal"] :is(.premiumStat,.premiumQuickLink) strong{
+  overflow-wrap:break-word;
+ }
+}
+@media (forced-colors:active){
+ .home[data-vision-master="personal"] :is(.premiumStat,.premiumQuickLink):focus-visible{outline:2px solid Highlight}
+}

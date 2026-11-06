@@ -186,3 +186,11 @@
   }
   .metricGrid > :global(.card)::before{background:CanvasText}
 }
+/* Garciloga Vision 3.0 · Mobile refinement: admin KPI readability. */
+.metricGrid :global(.stat){max-width:100%;overflow-wrap:anywhere}
+@media screen and (max-width:420px){
+ .metricGrid{grid-template-columns:minmax(0,1fr)}
+ .metricGrid > :global(.card){min-height:110px;padding:16px}
+ .metricGrid :global(.stat){font-size:clamp(1.8rem,8vw,2.3rem)}
+ .commandLink{min-height:74px}
+}
