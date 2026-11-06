@@ -91,7 +91,7 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - Muestra cuántos expedientes se encuentran actualmente en `lead`, `contacted`, `demo`, `proposal`, `won` o `lost`, y marca explícitamente las lecturas parciales.
 - La etapa `demo` **NO acredita cita realizada**; `won` **NO acredita cobro**. Para conversión pagada hace falta una fuente contable/Stripe conciliada con ID de expediente y una prueba funcional real.
 - Las consultas usan únicamente tablas privadas ya existentes, con autorización de personal de plataforma, y no añaden permisos públicos ni costos externos.
-- La ruta `/marketing/preferencias` tiene `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex` para reducir filtración del token firmado de baja en cabeceras, índices y cachés.
+- La ruta `/marketing/preferencias` se protege desde `next.config.ts` con `Referrer-Policy: no-referrer`, `Cache-Control: no-store`, `X-Robots-Tag: noindex` para reducir filtración del token firmado de baja en cabeceras, índices y cachés.
 - Antes de activar seguimiento automático deben revisarse los posibles cruces entre baja y despacho ya reclamado por el proveedor; un envío en fase `sending` no puede garantizarse recuperable. No afirmar bajas universales más allá de este circuito.
 
 ## Siguiente fase (no incluida)
