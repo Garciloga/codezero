@@ -27,6 +27,12 @@ test('manager must have a verified company role, same quote and signed predecess
  assert.match(s,/first\.length!==1/);
  assert.match(s,/annual\.length!==1/);
  assert.match(s,/chain\.length>25/);
+ assert.match(s,/row\.predecessor_invoice_id!==previousInvoice/);
+ assert.match(s,/row\.old_seats!==previousSeats/);
+ assert.match(s,/paidAt<=previousPaidAt/);
+ assert.match(s,/eventIds\.has\(row\.stripe_event_id\)/);
+ assert.match(s,/invoiceIds\.has\(row\.stripe_invoice_id\)/);
+ assert.match(s,/amountPaid!==amountDue/);
  assert.match(s,/Date\.parse\(term\.paid_through\)===?Date\.parse\(v1\.paid_through\)|Date\.parse\(term\.paid_through\)!==Date\.parse\(v1\.paid_through\)/);
  assert.match(s,/item\.quantity!==oldSeats/);
  assert.match(s,/sub\.pending_update!==null/);
