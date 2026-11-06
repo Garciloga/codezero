@@ -5,6 +5,7 @@ import {enterpriseQaSeatOwnerDecisionsEnabled} from './enterprise-qa-seat-reques
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
 import {verifyEnterpriseQaSeatAmendmentInvoice} from './enterprise-qa-seat-amendment-invoice-policy.ts';
 import {isUuid} from './workspace-sandbox';
+import {enterpriseInvoiceSubscriptionSnapshot,isQaSeatAmendmentInvoice} from './enterprise-qa-seat-invoice-metadata.ts';
 
 /**
  * SECOND independent Stripe TEST webhook. It does not modify the original
@@ -36,7 +37,8 @@ function signedBinding(m:Stripe.Metadata|null|undefined,p:{
  organizationId:string;quoteId:string;quoteRevision:number;
  requestId:string;subscriptionId:string;seats:number;annualInvoiceId:string;
 }){
- return m?.type==='enterprise_modular_test_seat_amendment'&&
+ return m?.type==='enterprise_modular_test'&&
+  m.seat_change_type==='enterprise_modular_test_seat_amendment'&&
   m.organization_id===p.organizationId&&m.quote_id===p.quoteId&&
   m.quote_revision===String(p.quoteRevision)&&
   m.seat_change_request_id===p.requestId&&
@@ -76,13 +78,12 @@ export async function handleVerifiedQaSeatAmendmentEvent(
  // This endpoint is strictly for signed metadata-scoped QA amendments.
  // Unrelated annual/renewal invoices are processed by the legacy TEST
  // webhook and must never create an amendment row.
- if(notified.metadata?.type!=='enterprise_modular_test_seat_amendment')
-  return ignored();
+ if(!isQaSeatAmendmentInvoice(notified))return ignored();
  if(!/^evt_[A-Za-z0-9]+$/.test(event.id)||
     !Number.isSafeInteger(event.created)||event.created<=0||
     !/^in_[A-Za-z0-9]+$/.test(notified.id))
   throw Error('QA_SEAT_AMENDMENT_EVENT_ID_INVALID');
- const meta=notified.metadata;
+ const meta=enterpriseInvoiceSubscriptionSnapshot(notified);
  const requestId=meta?.seat_change_request_id;
  if(!isUuid(requestId))throw Error('QA_SEAT_AMENDMENT_REQUEST_ID_INVALID');
  const admin=createAdminSupabase();
@@ -153,7 +154,7 @@ export async function handleVerifiedQaSeatAmendmentEvent(
     sub.items.data[0]?.current_period_end===undefined||
     sub.items.data[0].current_period_end*1000<Date.parse(req.current_paid_through))
   throw Error('QA_SEAT_AMENDMENT_PROVIDER_MISMATCH');
- if(!signedBinding(invoice.metadata,bind))
+ if(!signedBinding(enterpriseInvoiceSubscriptionSnapshot(invoice),bind))
   throw Error('QA_SEAT_AMENDMENT_PROVIDER_METADATA_MISMATCH');
  const tax=invoice.total-invoice.subtotal;
  const raw=invoice as Stripe.Invoice&{
