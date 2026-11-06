@@ -1,0 +1,70 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=path=>readFileSync(new URL("../"+path,import.meta.url),"utf8");
+
+test("Time Off root is separate from policies, reconciliation and delegated approvals",()=>{
+ const root=read("app/asistencia/ausencias/page.tsx");
+ const config=read("app/asistencia/ausencias/configuracion/page.tsx");
+ const approvals=read("app/asistencia/ausencias/aprobaciones/page.tsx");
+ const operations=read("app/asistencia/ausencias/operaciones/page.tsx");
+ assert.match(root,/LeaveModuleNav/);
+ assert.match(root,/LeaveWorkspace/);
+ assert.doesNotMatch(root,/<LeaveAdminPanel/);
+ assert.doesNotMatch(root,/<LeaveManagerDelegations/);
+ assert.match(config,/ctx\.isAdmin/);
+ assert.match(config,/LeavePolicyConfigurator/);
+ assert.match(config,/mode="policies"/);
+ assert.match(approvals,/ctx\.isManager/);
+ assert.match(approvals,/view="approvals"/);
+ assert.match(operations,/ctx\.isAdmin/);
+ assert.match(operations,/mode="operations"/);
+});
+test("manager delegate UI is confined to approvals view",()=>{
+ const workspace=read("app/asistencia/ausencias/workspace.tsx");
+ assert.match(workspace,/view==="self"&&<>/);
+ assert.match(workspace,/isManager&&view==="approvals"&&<LeaveManagerDelegations/);
+ assert.match(workspace,/isManager&&view==="approvals"&&<section/);
+});
+test("policy creator calls real authenticated backend without changing entitlements or payroll",()=>{
+ const creator=read("app/asistencia/ausencias/policy-configurator.tsx");
+ const api=read("app/api/v1/leave/policies/route.ts");
+ assert.match(creator,/\/api\/v1\/leave\/policies/);
+ assert.match(creator,/method:"POST"/);
+ assert.match(creator,/organizationId,name:name\.trim\(\),category,jurisdictionCode:"MX",isPaid:paid,policyConfig/);
+ assert.match(creator,/annual_entitlement:12/);
+ assert.match(creator,/annual_entitlement:26/);
+ assert.match(creator,/frequency:legal\?"ANNUAL_ANNIVERSARY":"NONE_UNLIMITED"/);
+ assert.match(creator,/window\.dispatchEvent\(new Event\("leave:policies-updated"\)\)/);
+ assert.match(api,/need:"admin"/);
+ assert.match(api,/\.eq\("tenant_id",a\.org\)/);
+ const panel=read("app/asistencia/ausencias/admin-panel.tsx");
+ assert.match(panel,/addEventListener\("leave:policies-updated"/);
+ assert.match(panel,/mode==="policies"/);
+ assert.match(panel,/mode==="operations"/);
+});
+test("new routes do not bypass per-company authorization",()=>{
+ const nav=read("app/asistencia/ausencias/module-nav.tsx");
+ for(const path of ["configuracion","aprobaciones","operaciones"]){
+  assert.match(nav,new RegExp('"/'+path+'"'));
+ }
+ const pages=["app/asistencia/ausencias/page.tsx",
+ "app/asistencia/ausencias/configuracion/page.tsx",
+ "app/asistencia/ausencias/aprobaciones/page.tsx",
+ "app/asistencia/ausencias/operaciones/page.tsx"];
+ for(const path of pages)assert.match(read(path),/asistenciaContext\(empresa\)/);
+ const workspaceNav=read("lib/navigation-workspaces.ts");
+ assert.match(workspaceNav,/org&&c\.timeTracking/);
+ assert.match(workspaceNav,/Time Off · Vacaciones y ausencias/);
+ assert.match(workspaceNav,/Configurar políticas de Time Off/);
+});
+test("Time Off cards and input fields always retain readable light/dark contrast",()=>{
+ const css=read("app/asistencia/ausencias/leave.module.css");
+ assert.match(css,/--leave-ink:#17352d/);
+ assert.match(css,/--leave-ink:#f1f9f5/);
+ assert.match(css,/:global\(\[data-appearance="dark"\]\)/);
+ assert.match(css,/\.page \.panel\{[^}]*color:var\(--leave-ink\)/);
+ assert.match(css,/\.page \.form input:not\(\[type="checkbox"\]\)/);
+ assert.match(css,/@media\(max-width:760px\)/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
+});
