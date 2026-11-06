@@ -21,6 +21,11 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
     <Link href={fromPocket?"/mobile":"/asistencia?empresa=" + ctx.organizationId} className={s.back}>{fromPocket?"← Volver a Pocket":"Volver a Mi asistencia"}</Link>
     {fromPocket&&<span className={s.pocketEntryLabel}>Tu información está protegida por los permisos de tu empresa.</span>}
   </header>
+  {fromPocket&&ctx.employeeId&&<nav className={s.pocketLeaveNav} aria-label="Secciones de ausencias">
+   <a href="#leave-balance-title">Mis saldos</a>
+   <a href="#leave-new-title">Nueva solicitud</a>
+   <a href="#leave-requests-title">Mis solicitudes</a>
+  </nav>}
   {!ctx.employeeId ? <section className={s.panel}><h2>Ficha de empleado pendiente</h2><p>Tu administrador debe vincularte al registro de asistencia para solicitar ausencias.</p></section>
     : <LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager}/>}
   {ctx.isAdmin && <LeaveAdminPanel organizationId={ctx.organizationId}/>}
