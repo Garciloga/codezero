@@ -27,11 +27,11 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   <h1>Licencias y bajas</h1><p><Link href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></p><p translate="no">{session.company.name}</p>
   <p><Link href={`/teams/${org}`}>Volver a mi compañía</Link> · <Link href={`/teams/${org}/import`}>Alta masiva por Excel</Link> · <Link href={`/teams/${org}/evaluation`}>Informes de evaluación</Link></p>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
-  <section className="grid grid4">
-   <div className="card"><span className="muted">{internal?'Licencias internas':'Asientos contratados'}</span><div className="stat">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
-   <div className="card"><span className="muted">En uso (miembros + invitaciones)</span><div className="stat">{capacity.used}</div><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div></div>
-   <div className="card"><span className="muted">Disponibles</span><div className="stat">{internal?'Sin límite':s.available}</div></div>
-   <div className="card"><span className="muted">Vigencia</span><div className="stat">{internal?'Interna, sin cobro':s.daysLeft==null?'—':s.valid?s.daysLeft+' días':'Vencido'}</div></div>
+  <section className="gds-kpis">
+   <div className="card gds-kpi"><span className="gds-kpi-label">{internal?'Licencias internas':'Asientos contratados'}</span><div className="gds-kpi-value">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">En uso (miembros + invitaciones)</span><div className="gds-kpi-value">{capacity.used}</div><div className="bar"><i style={{width:Math.round(s.utilization*100)+'%'}}/></div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Disponibles</span><div className="gds-kpi-value">{internal?'Sin límite':s.available}</div></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Vigencia</span><div className="gds-kpi-value">{internal?'Interna, sin cobro':s.daysLeft==null?'—':s.valid?s.daysLeft+' días':'Vencido'}</div></div>
   </section>
   {!internal&&s.overLimit&&<p role="alert">Hay más asientos ocupados que contratados. Da de baja o libera invitaciones, o amplía el contrato.</p>}
   <section className="card"><h2>Qué pasa al dar de baja</h2><ul>{OFFBOARDING_STEPS.map(x=><li key={x}>{x}</li>)}</ul></section>

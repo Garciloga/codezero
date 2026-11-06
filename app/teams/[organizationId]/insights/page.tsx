@@ -42,15 +42,15 @@ export default async function TeamInsights({params,searchParams}:{
     </form>
     <section aria-labelledby="impacto-equipo">
       <h2 id="impacto-equipo">Indicadores con procedencia</h2>
-      <div className="grid grid3">
+      <div className="gds-kpis">
         {[
           ['Personas en alcance',impact.peopleInScope],
           ['Actividades revisadas',impact.reviewedActivities],
           ['Asignaciones vencidas',impact.overdueAssignments],
           ['Objetivos vencidos',impact.goalsOverdue],
           ['Competencias sustentadas',impact.supportedCompetencies]
-        ].map(([label,value])=><article className="card" key={String(label)}>
-          <p className="muted">{label}</p><h3>{value}</h3>
+        ].map(([label,value])=><article className="card gds-kpi" key={String(label)}>
+          <p className="gds-kpi-label">{label}</p><p className="gds-kpi-value">{value}</p>
         </article>)}
       </div>
     </section>
