@@ -45,6 +45,7 @@ export async function readEnterpriseQaSeatDiagnostics():
   p.livemode===false&&p.currency==='mxn'&&p.active&&
   p.recurring?.interval==='year'&&p.unit_amount!==null&&
   Number.isSafeInteger(p.unit_amount)&&p.unit_amount>0);
+ const activeAnnualPriceIds=new Set(annualPrices.map(p=>p.id));
  const subscriptions:QaTestProviderSubscription[]=subscriptionList.data.map(s=>{
   const item=s.items.data[0];
   const period=item?.current_period_end;
@@ -56,7 +57,8 @@ export async function readEnterpriseQaSeatDiagnostics():
    organizationId:s.metadata?.organization_id??null,
    quoteId:s.metadata?.quote_id??null,
    quoteRevision:rev&&/^\d+$/.test(rev)?Number(rev):null,
-   priceId:s.items.data.length===1?item?.price.id??null:null,
+   priceId:s.items.data.length===1&&item&&
+    activeAnnualPriceIds.has(item.price.id)?item.price.id:null,
    currency:item?.price.currency??null,
    recurringInterval:item?.price.recurring?.interval??null,
    seats:s.items.data.length===1?item?.quantity??null:null,
