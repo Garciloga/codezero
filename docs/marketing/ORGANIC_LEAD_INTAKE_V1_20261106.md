@@ -19,6 +19,8 @@ GARCILOGA_LEAD_CAPTURE_ENABLED=0
 GARCILOGA_LEAD_FORM_SECRET=<secreto-aleatorio-de-32-caracteres-o-mas>
 GARCILOGA_LEAD_CRM_ACTOR_ID=<uuid-de-usuario-plataforma-activo-y-autorizado>
 GARCILOGA_LEAD_ORIGIN=https://garciloga.com
+GARCILOGA_LEAD_ACK_ENABLED=0
+GARCILOGA_LEAD_ACK_FROM=<remitente-corporativo-autorizado>
 GARCILOGA_OPERATIONS_ENABLED=1
 NEXT_PUBLIC_SUPABASE_URL=<proyecto-autorizado>
 SUPABASE_SECRET_KEY=<clave-servidor-existente>
@@ -38,6 +40,15 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - Prueba controlada con empresa ficticia en QA: POST -> una fila en `crm_lead_intakes`, un expediente CRM, una actividad y alertas privadas a personal autorizado. Reenvío -> ninguna fila duplicada.
 - Leer los registros en `/admin/crm/solicitudes`. Comprobar que otros usuarios no pueden leerlos.
 - Verificar con un navegador real y un correo de prueba. No enviar mensajes promocionales automáticamente.
+
+
+## Enrutamiento y confirmación comercial (segunda iteración)
+
+- Cada solicitud añade `detail.qualification`: ruta (`enterprise`, `learning`, `talent` o `discovery`), rango de tamaño y versión `rules_v1`. Es clasificación determinista, **no una predicción de IA ni una puntuación sobre personas**.
+- El personal autorizado puede consultar la ruta y tamaño aproximado en `/admin/crm/solicitudes`; la selección se hace solamente con producto y rango de empleados, sin analizar identidad, origen étnico ni otro atributo sensible.
+- Confirmación transaccional opcional, **desactivada por defecto**. Con `GARCILOGA_LEAD_ACK_ENABLED=1` y remitente corporativo autorizado, el backend solicita una entrada idempotente al outbox existente con clave `crm-ack:<intake-uuid>`, aplicando supresiones existentes. **Entrada en outbox NO significa enviada o entregada**. No se añade a campañas, no se programa seguimiento ni se envían mensajes en frío.
+- Antes de habilitar la confirmación real, verificar cuota gratuita de correo, dominio remitente, ejecución del dispatcher, estado `delivered` y opt-out/suppression. Mantener `0` sin esas pruebas.
+- La bandeja privada ya existe en el código. No se creó una copia del CRM ni ninguna migración adicional.
 
 ## Siguiente fase (no incluida)
 
