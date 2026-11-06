@@ -28,6 +28,28 @@ export function organicTeamLabel(detail:Record<string,unknown>|null|undefined){
  const size=detail?.seats;
  return typeof size==='string'&&['1-4','5-10','11-30','31-100','101+'].includes(size)?size+' personas':'Sin especificar';
 }
+/** CRM intake summary from the rows actually fetched. Not visitor reach or sales. */
+export function leadIntakeSummary(rows:readonly IntakeRow[],now=new Date()){
+ const cutoff7=now.getTime()-7*86_400_000,cutoff30=now.getTime()-30*86_400_000;
+ const web=rows.filter(r=>r.channel==='web');
+ const byProduct=new Map<string,number>();
+ const bySource=new Map<string,number>();
+ let last7=0,last30=0;
+ for(const r of web){
+  const when=new Date(r.created_at).getTime();
+  if(Number.isFinite(when)&&when<=now.getTime()){
+   if(when>=cutoff7)last7++;
+   if(when>=cutoff30)last30++;
+  }
+  const name=productLabel(r.product);
+  byProduct.set(name,(byProduct.get(name)??0)+1);
+  const raw=r.detail?.source;
+  const source=typeof raw==='string'&&/^[a-z0-9_-]{1,60}$/i.test(raw)?raw:'directo/no informado';
+  bySource.set(source,(bySource.get(source)??0)+1);
+ }
+ const ranked=(map:Map<string,number>)=>[...map.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,6).map(([label,count])=>({label,count}));
+ return {total:web.length,last7,last30,byProduct:ranked(byProduct),bySource:ranked(bySource),isSample:rows.length===200};
+}
 export const accountHref=(accountId:string)=>`/admin/crm?view=cuentas&account=${encodeURIComponent(accountId)}#detalle`;
 /** Plain-text email for owners only; header-safe subject. */
 export function leadEmail(r:Pick<IntakeRow,'id'|'company'|'contact_name'|'contact_email'|'contact_phone'|'product'|'channel'|'origin'|'created_at'>,appUrl:string){
