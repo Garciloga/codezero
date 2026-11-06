@@ -1,6 +1,7 @@
 import 'server-only';
 import {createAdminSupabase} from './admin';
 import {leadEmail,leadIntakeSummary,type IntakeRow} from './crm-leads';
+import {webLeadFunnel} from './organic-conversions';
 type Admin=ReturnType<typeof createAdminSupabase>;
 const COLUMNS='id,account_id,channel,origin,company,contact_name,contact_email,contact_phone,product,detail,created_at,repeat_count,account_created';
 
@@ -24,6 +25,9 @@ export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pend
   admin.from('notification_outbox').select('state').eq('template','crm.lead_followup').gte('created_at',since).order('created_at',{ascending:false}).limit(500),
  ]);
  if(rows.error||reads.error||mails.error)throw Error('LEADS_UNAVAILABLE');
+ const ids=[...new Set((rows.data??[]).filter(r=>r.channel==='web').map(r=>r.account_id).filter((x):x is string=>typeof x==='string'))];
+ const stages=ids.length?await admin.from('crm_accounts').select('id,stage').in('id',ids).limit(200):{data:[],error:null};
+ if(stages.error)throw Error('LEADS_PIPELINE_UNAVAILABLE');
  const read=new Set((reads.data??[]).map(r=>r.intake_id as string));
  const all=((rows.data??[]) as IntakeRow[]).map(r=>({...r,read:read.has(r.id)}));
  const mailsByState=new Map<string,number>();
@@ -33,5 +37,5 @@ export async function loadLeadInbox(admin:Admin,userId:string,filter:'all'|'pend
   failed:(mailsByState.get('failed')??0)+(mailsByState.get('dead')??0)+(mailsByState.get('bounced')??0),
   suppressed:mailsByState.get('suppressed')??0,
   sampleLimited:(mails.data?.length??0)===500};
- return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all),followups};
+ return {items:all.filter(r=>filter==='all'||(filter==='read')===r.read),pending:all.filter(r=>!r.read).length,total:all.length,summary:leadIntakeSummary(all),followups,funnel:webLeadFunnel(all,stages.data??[],all.length===200)};
 }
