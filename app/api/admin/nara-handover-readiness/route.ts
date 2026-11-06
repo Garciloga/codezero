@@ -4,6 +4,9 @@ import {createServerSupabase} from "../../../../lib/supabase-server";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 import {configuredTargets} from "../../../../lib/nara/publication-authoring";
 import {readBufferFullInventory} from "../../../../lib/nara/buffer-full-inventory";
+import {auditBufferWeek} from "../../../../lib/nara/buffer-weekly-audit";
+import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
+import type {BufferWeekAudit} from "../../../../lib/nara/buffer-weekly-audit";
 import {assessHandoverReadiness} from "../../../../lib/nara/handover-readiness";
 import type {BufferEvidence,HandoverStatus} from "../../../../lib/nara/handover-readiness";
 
@@ -49,9 +52,15 @@ export async function GET() {
     hex.test(organizationId)&&hex.test(channelId)&&Boolean(apiKey)&&
     Boolean(allowed);
   let evidence:BufferEvidence|null=null;
+  let weekly:readonly BufferWeekAudit[]|null=null;
+  const now=new Date();
   if(configured&&allowed){
     try{
       const snapshot=await readBufferFullInventory({organizationId,channelId,apiKey});
+      weekly=[
+        auditBufferWeek(snapshot,mexicoWeekStart(now),now.toISOString()),
+        auditBufferWeek(snapshot,mexicoWeekStart(new Date(now.getTime()+7*86400_000)),now.toISOString())
+      ];
       evidence={
         observedAt:snapshot.observedAt,
         accountIdentity:allowed.accountIdentity,
@@ -69,7 +78,7 @@ export async function GET() {
     }
   }
   const diagnostic=assessHandoverReadiness(
-    status,evidence,new Date().toISOString(),configured
+    status,evidence,now.toISOString(),configured,weekly
   );
   return respond(diagnostic);
 }
