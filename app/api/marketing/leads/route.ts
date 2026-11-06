@@ -4,6 +4,7 @@ import {captureArgs} from '../../../../lib/crm-leads';
 import {notifyNewLead} from '../../../../lib/crm-leads-server';
 import {handleOrganicLead,organicLeadCapture,type OrganicLead} from '../../../../lib/organic-leads';
 import {queueOrganicAcknowledgement} from '../../../../lib/organic-leads-server';
+import {queueEmailVerification} from '../../../../lib/organic-email-verification-server';
 
 export const runtime='nodejs';
 
@@ -19,6 +20,7 @@ async function save(lead:OrganicLead,dedupeKey:string){
  if(row.created){
   await notifyNewLead(admin,row.intake_id).catch(()=>null);
   await queueOrganicAcknowledgement(admin,row.intake_id,lead).catch(()=>null);
+  if(lead.marketing)await queueEmailVerification(admin,row.intake_id,lead.email).catch(()=>null);
  }
  return row;
 }
