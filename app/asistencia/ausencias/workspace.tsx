@@ -242,7 +242,7 @@ export function LeaveWorkspace({organizationId,isManager}:{organizationId:string
   </div>
   {notice&&<p role="status" className={s.notice}>{notice}</p>}
   <section className={s.panel}>
-   <p className={s.eyebrow}>03 · HISTORIAL</p><h2>Mis solicitudes</h2>
+   <p className={s.eyebrow}>03 · HISTORIAL</p><h2 id="leave-requests-title">Mis solicitudes</h2>
    {!requests.length?<p className={s.muted}>Todavía no has solicitado ausencias.</p>:(
     <div className={s.requestList}>{requests.map(r=><article key={r.id} className={s.request}>
      <div><strong>{r.start_date} — {r.end_date}</strong><p>{policies.find(p=>p.id===r.policy_id)?.name??"Ausencia"} · {r.net_deductible_units} unidades</p></div>
