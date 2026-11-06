@@ -43,6 +43,7 @@ export function qaSeatInvoiceMetadata(args:QaSeatInvoiceIdentity):Record<string,
  };
 }
 export function isQaSeatAmendmentInvoice(invoice:Stripe.Invoice):boolean{
+ if(invoice.billing_reason!=='subscription_update')return false;
  const metadata=enterpriseInvoiceSubscriptionSnapshot(invoice);
  return metadata?.type==='enterprise_modular_test'&&
   metadata.seat_change_type==='enterprise_modular_test_seat_amendment';
