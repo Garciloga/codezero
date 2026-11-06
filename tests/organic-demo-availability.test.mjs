@@ -5,7 +5,7 @@ import {
  DEMO_DURATION_MINUTES,DEMO_BUFFER_MINUTES,demoSlot,
  demoCalendarReady,evaluateFreeBusy,
 } from '../lib/organic-demo-availability.ts';
-import {checkDemoAvailability} from '../lib/organic-demo-availability-server.ts';
+import {checkGoogleFreeBusy} from '../lib/organic-demo-google-freebusy.ts';
 
 const now=new Date('2026-11-06T12:00:00Z');
 const local='2026-11-09T10:00';
@@ -53,7 +53,7 @@ test('provider busy overlaps are fail-closed; no errors or fabricated availabili
 });
 test('no credentials => zero external calls and no availability claim',async()=>{
  let calls=0;
- const result=await checkDemoAvailability(local,now,{},async()=>{calls++;throw Error('must not call');});
+ const result=await checkGoogleFreeBusy(local,now,{},async()=>{calls++;throw Error('must not call');});
  assert.equal(calls,0);
  assert.equal(result.status,'not_configured');
  assert.equal(result.checkedAt,null);
@@ -68,7 +68,7 @@ test('real FreeBusy protocol uses exactly two fixed Google endpoints, no PII and
    return new Response(JSON.stringify({calendars:{[calendarId]:{busy:[]}}}),{status:200});
   throw Error('unexpected host');
  };
- const result=await checkDemoAvailability(local,now,env,requester);
+ const result=await checkGoogleFreeBusy(local,now,env,requester);
  assert.equal(result.status,'available');
  assert.equal(result.checkedAt,now.toISOString());
  assert.equal(result.durationMinutes,45);
@@ -88,11 +88,11 @@ test('real FreeBusy protocol uses exactly two fixed Google endpoints, no PII and
  assert.equal(second.options.cache,'no-store');
 });
 test('busy/outage/revoked OAuth never return a free slot',async()=>{
- const denied=await checkDemoAvailability(local,now,env,async()=>new Response('{}',{status:401}));
+ const denied=await checkGoogleFreeBusy(local,now,env,async()=>new Response('{}',{status:401}));
  assert.equal(denied.status,'unavailable');
- const broken=await checkDemoAvailability(local,now,env,async()=>{throw Error('network down');});
+ const broken=await checkGoogleFreeBusy(local,now,env,async()=>{throw Error('network down');});
  assert.equal(broken.status,'unavailable');
- const busy=await checkDemoAvailability(local,now,env,async(url)=>{
+ const busy=await checkGoogleFreeBusy(local,now,env,async(url)=>{
   if(url.includes('oauth2.googleapis.com'))return new Response(JSON.stringify({access_token:'long-access-token-here',token_type:'Bearer'}),{status:200});
   return new Response(JSON.stringify({calendars:{[calendarId]:{busy:[{start:'2026-11-09T16:10:00Z',end:'2026-11-09T16:50:00Z'}]}}}),{status:200});
  });
