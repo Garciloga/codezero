@@ -20,7 +20,7 @@ export default async function AusenciasPage({searchParams}:{searchParams:Promise
   <LeaveModuleNav org={ctx.organizationId} isManager={ctx.isManager} isAdmin={ctx.isAdmin} active="requests"/>
   {ctx.isAdmin&&<section className={s.quickStart} aria-label="Administración de vacaciones">
    <div><strong>Administra las reglas de tu empresa</strong><p>Define las políticas, sus condiciones y a qué empleados corresponden.</p></div>
-   <Link className={s.quickStartAction} href={"/asistencia/ausencias/configuracion"+query}>Configurar políticas</Link>
+   <Link className={s.quickStartAction} href={"/time-off/configuracion"+query}>Configurar políticas</Link>
   </section>}
   {ctx.employeeId?<LeaveWorkspace organizationId={ctx.organizationId} isManager={ctx.isManager} view="self"/>:
    <section className={s.panel}>
