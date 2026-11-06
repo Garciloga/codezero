@@ -29,7 +29,7 @@ const bufferStatuses: Record<string,ExternalObservation["status"]> = {
 };
 const metricoolStatuses: Record<string,ExternalObservation["status"]> = {
   PENDING:"scheduled", SCHEDULED:"scheduled", SENDING:"sending",
-  PUBLISHED:"unknown", SENT:"unknown", ERROR:"unknown",
+  PUBLISHED:"published", SENT:"unknown", ERROR:"unknown",
   FAILED:"unknown", DRAFT:"unknown", CANCELLED:"cancelled"
 };
 
@@ -95,7 +95,8 @@ export function parseMetricoolScheduledPosts(
       externalId,text,status:metricoolStatuses[status],observedAt
     });
   }
-  // Metricool's scheduled endpoint is date scoped and excludes published posts.
+  // Metricool's date-scoped planner may also include PUBLISHED entries.
+  // Such statuses are observations, NOT independent delivery receipts.
   return {observations,complete:false,invalidRows,hasMore:null,
     reason:"scheduled_posts_only"};
 }
