@@ -205,7 +205,7 @@ export default async function OwnerQuoteDetail({params}:{
         </li>)}</ul>}
         <p className={styles.muted}>{review.requiresOwnerReview?
          'Se requiere revisión del propietario antes de decidir sobre el contrato.':
-         'Sin conflictos en la evidencia seleccionada; la certificación comercial sigue pendiente.'}
+         'Sin conflictos en la evidencia seleccionada; la aprobación final para venta y permisos sigue pendiente.'}
          {' '}La ventana de gracia no está aprobada; ninguna observación suspende ni concede licencias.</p>
        </>;
       }catch{
