@@ -96,6 +96,8 @@ test('implementation is private, no mass messaging, explicit opt-out uses POST',
  assert.match(form,/method="post"/);
  assert.match(unsubscribe,/validOptoutToken/);
  assert.match(unsubscribe,/boundedForm/);
+ assert.match(unsubscribe,/consumeRateLimit/);
+ assert.match(unsubscribe,/organic-optout:/);
  assert.ok(vercel.crons.some(c=>c.path==='/api/cron/commercial-followup'));
  const nextConfig=readFileSync('next.config.ts','utf8');
  assert.ok(nextConfig.includes('"/marketing/preferencias"'));
