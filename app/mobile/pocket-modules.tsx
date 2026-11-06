@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useId,useMemo,useState} from "react";
+import {useId,useState} from "react";
 import LineIcon from "../components/line-icon";
 import s from "./mobile-workday.module.css";
 
@@ -25,7 +25,7 @@ export default function PocketModules({organizationId,paidTimeTracking,searchabl
   {id:"notices",name:"Notificaciones",description:"Tareas, novedades y avisos.",icon:"bell",href:"/notifications",category:"Mi cuenta"},
  ];
  const normalized=query.trim().toLocaleLowerCase("es");
- const filtered=useMemo(()=>modules.filter(m=>(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized)),[normalized]);
+ const filtered=modules.filter(m=>(m.name+" "+m.description+" "+m.category).toLocaleLowerCase("es").includes(normalized));
  return <div className={s.moduleBrowser}>
   {searchable&&<div className={s.moduleSearchWrap}>
    <label htmlFor={inputId}>Buscar módulo</label>
