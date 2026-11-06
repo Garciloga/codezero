@@ -6,6 +6,7 @@ import {enterpriseQaSeatOwnerDecisionsEnabled} from './enterprise-qa-seat-reques
 import {reviewOwnerDetail} from './enterprise-quote-owner-review-server';
 import {readEnterpriseTestIntent} from './enterprise-test-checkout-intent-server';
 import {qaSeatInvoiceMetadata} from './enterprise-qa-seat-invoice-metadata.ts';
+import {reviewEnterpriseQaSeatProrationPrice} from './enterprise-qa-seat-proration-policy.ts';
 
 /**
  * Owner-explicit QA Stripe TEST subscription increase ONLY. It never uses
@@ -128,7 +129,9 @@ export async function executeEnterpriseQaSeatTestIncrease(args:{
      existing.stripe_subscription_id!==req.stripe_subscription_id||
      existing.original_annual_invoice_id!==annualInvoiceId||
      existing.requested_seats!==req.requested_seats||
-     Number(existing.expected_provider_cents)!==estimate||
+     (!Number.isSafeInteger(Number(existing.expected_provider_cents))||
+      Number(existing.expected_provider_cents)<=0||
+      Number(existing.expected_provider_cents)>estimate)||
      existing.stripe_livemode!==false)
    throw Error('QA_SEAT_TEST_EXECUTION_IDEMPOTENCY_CONFLICT');
   return {
@@ -181,15 +184,24 @@ export async function executeEnterpriseQaSeatTestIncrease(args:{
    items:[{id:item.id,quantity:req.requested_seats}]
   }
  });
- if(quote.livemode!==false||quote.currency!=='mxn'||
-    !Number.isSafeInteger(quote.amount_due)||
-    quote.amount_due!==estimate||quote.amount_due>max||quote.amount_due<=0)
+ // Stripe prorations shrink with the remaining annual term. The manager's
+ // reviewed estimate is an upper limit; a fresher TEST quote may be lower.
+ // Never accept a higher amount, an invalid amount or another currency.
+ let settledPrice:ReturnType<typeof reviewEnterpriseQaSeatProrationPrice>;
+ try{
+  settledPrice=reviewEnterpriseQaSeatProrationPrice({
+   approvedMaximumCents:estimate,latestProviderAmountCents:quote.amount_due,
+   laboratoryMaximumCents:max,currency:quote.currency,
+   livemode:quote.livemode
+  });
+ }catch{
   throw Error('QA_SEAT_TEST_EXECUTION_PRICE_CHANGED');
+ }
  const response=await admin.rpc('enterprise_qa_seat_test_execution_reserve',{
   p_request:req.request_id,p_org:args.organizationId,p_quote:args.quoteId,
   p_revision:req.quote_revision,p_operation:args.operationKey,
   p_owner:args.actorId,p_annual_invoice:annualInvoiceId,
-  p_expected_cents:estimate
+  p_expected_cents:settledPrice.latestProviderAmountCents
  });
  const reserved=response.data as null|Record<string,unknown>;
  if(response.error||!reserved||reserved.requestId!==req.request_id||
