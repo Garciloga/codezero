@@ -55,7 +55,7 @@ export default async function ContactPage({ searchParams }: {
         <span className="pill">PARA EMPRESAS</span>
         <h2 id="contact-demo-title">Conoce Garciloga para tu equipo</h2>
         <p>Cuéntanos qué te interesa y registraremos tu solicitud sin compromiso. La disponibilidad de cada función se confirma durante la demostración.</p>
-        {captureReady ? <OrganicLeadForm token={organicFormToken(process.env.GARCILOGA_LEAD_FORM_SECRET!)} source={source} initialProduct={initialProduct} initialRequestType={initialRequestType}/> :
+        {captureReady ? <OrganicLeadForm key={initialProduct+':'+initialRequestType+':'+source} token={organicFormToken(process.env.GARCILOGA_LEAD_FORM_SECRET!)} source={source} initialProduct={initialProduct} initialRequestType={initialRequestType}/> :
           <p role="status" className="muted">El formulario automático no está habilitado actualmente. Puedes utilizar los canales de contacto que aparecen a continuación.</p>}
       </section>
       <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
