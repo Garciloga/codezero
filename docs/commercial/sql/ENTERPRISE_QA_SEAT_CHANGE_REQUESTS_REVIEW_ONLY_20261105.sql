@@ -221,6 +221,13 @@ BEGIN
  IF NOT FOUND OR v_request.consent_by=p_actor THEN
   RAISE EXCEPTION 'QA_SEAT_CHANGE_REQUEST_UNAVAILABLE';
  END IF;
+ -- The quote must still match the immutable approved commercial revision.
+ IF NOT EXISTS (
+  SELECT 1 FROM public.enterprise_modular_quotes q
+  WHERE q.id=v_request.quote_id AND q.organization_id=p_org
+   AND q.current_revision=v_request.quote_revision
+   AND q.current_state='owner_approved'
+ ) THEN RAISE EXCEPTION 'QA_SEAT_CHANGE_QUOTE_STALE'; END IF;
  SELECT * INTO v_prior FROM public.enterprise_modular_qa_seat_change_reviews
   WHERE request_id=p_request FOR UPDATE;
  IF FOUND THEN
