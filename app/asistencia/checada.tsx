@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import LineIcon from "../components/line-icon";
 import { explain } from "./api";
 import s from "./asistencia.module.css";
 
@@ -89,28 +90,28 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
   const open = st === "WORKING" || st === "ON_BREAK" || st === "ON_MEAL";
   const meal = status?.rules.breaks.find(b => b.kind === "UNPAID_MEAL"), rest = status?.rules.breaks.find(b => b.kind === "PAID_REST");
   if (compact) return (
-    <section className={s.homeClock} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
+    <section className={s.homeClock + " " + s.jornadaPulse} data-jornada-state={st} aria-label="Mi asistencia: control de jornada" aria-busy={busy}>
       <header className={s.homeClockHead}>
-        <div><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
-          <h2>Clock In / Clock Out</h2>
-          <p className={s.muted}>Registra tu entrada, pausas y salida desde el inicio.</p>
+        <div className={s.jornadaPulseIntro}><p className={s.homeClockEyebrow}>OPERACIÓN · MI JORNADA</p>
+          <h2>Control de jornada</h2>
+          <p className={s.muted}>Entrada, pausas y salida en un solo lugar.</p>
         </div>
         <span className={s.state} role="status">{status ? STATE_LABEL[st] ?? st : "Consultando…"}</span>
       </header>
       <div className={s.homeClockMain}>
-        <div><span className={s.muted}>Tiempo de jornada</span>
-          <p className={s.homeClockTimer}>{open ? hms(seconds) : "00:00:00"}</p>
+        <div className={s.jornadaPulseTime}><span className={s.jornadaPulseTimeLabel}>TIEMPO REGISTRADO HOY</span>
+          <p className={s.homeClockTimer} aria-live="off">{open ? hms(seconds) : "00:00:00"}</p>
           {open && <p className={s.muted}>{status?.workedMinutesSoFar ?? 0} minutos pagables aproximados</p>}
         </div>
         <div className={s.homeClockActions}>
           {!open && <button type="button" className={s.btn} disabled={busy || !status}
-            onClick={() => punch("CLOCK_IN")}>Clock In · Entrada</button>}
+            onClick={() => punch("CLOCK_IN")}>Registrar entrada</button>}
           {st === "WORKING" && <>
             {meal && <button type="button" className={s.btnGhost} disabled={busy}
               onClick={() => punch("BREAK_START", { breakKind: "UNPAID_MEAL", breakCode: meal.code })}>Pausa / descanso</button>}
             {rest && <button type="button" className={s.btnGhost} disabled={busy}
               onClick={() => punch("BREAK_START", { breakKind: "PAID_REST", breakCode: rest.code })}>Descanso</button>}
-            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Clock Out · Salida</button>
+            <button type="button" className={s.btn} disabled={busy} onClick={() => setAttest(true)}>Registrar salida</button>
             {!meal && !rest && <span className={s.muted}>Aún no hay descansos configurados para esta jornada.</span>}
           </>}
           {(st === "ON_BREAK" || st === "ON_MEAL") && <button type="button" className={s.btn}
@@ -139,8 +140,8 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
       {queued > 0 && <p className={s.muted}>{queued} marca(s) guardadas sin conexión; se sincronizarán al volver.</p>}
       {msg && <p role="status" className={msg.ok ? s.ok : s.bad}>{msg.text}</p>}
       <footer className={s.homeClockFooter}>
-        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}>Ver mi asistencia completa</Link>
-        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}>Mi equipo</Link>}
+        <Link href={'/asistencia?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mi asistencia</span></Link>
+        {showTeam && <Link href={'/asistencia/equipo?empresa=' + encodeURIComponent(organizationId)}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="team" size={20}/></span><span>Mi equipo</span></Link>}
       </footer>
     </section>
   );

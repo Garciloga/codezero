@@ -395,3 +395,119 @@
 @media(max-width:700px){.page :is(.panel,.homeClock){border-radius:17px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.page :is(.panel,.homeClock){border:1px solid CanvasText;box-shadow:none}}
+/* Vision 3.0 · Jornada Pulse. Scoped to the real compact time-clock widgets. */
+.jornadaPulse{
+ --jp-edge:color-mix(in srgb,var(--ink) 13%,var(--surface));
+ --jp-wash:color-mix(in srgb,var(--accent) 5%,var(--surface));
+ width:100%;min-width:0;max-width:100%;position:relative;isolation:isolate;
+ gap:clamp(12px,1.5vw,18px);padding:clamp(16px,2.3vw,26px);
+ background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 49%),linear-gradient(135deg,var(--jp-wash),var(--surface) 66%);
+ border:1px solid var(--jp-edge);border-radius:clamp(19px,2.3vw,26px);
+ box-shadow:0 1px 1px color-mix(in srgb,var(--ink) 8%,transparent),0 17px 32px -27px color-mix(in srgb,var(--ink) 30%,transparent);
+}
+.jornadaPulse::before{
+ content:"";position:absolute;top:0;left:clamp(18px,2vw,28px);width:58px;height:3px;
+ border-radius:0 0 5px 5px;background:var(--accent);
+}
+.jornadaPulse .homeClockHead{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;align-items:start;
+}
+.jornadaPulseIntro{min-width:0}
+.jornadaPulse .homeClockEyebrow{
+ color:var(--accent);font-size:.7rem;font-weight:800;letter-spacing:.11em;line-height:1.5;
+}
+.jornadaPulse .homeClockHead h2{
+ margin:5px 0 5px;font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-size:clamp(1.35rem,2.4vw,1.95rem);line-height:1.14;letter-spacing:-.04em;
+ color:var(--ink);text-wrap:balance;
+}
+.jornadaPulse .homeClockHead .muted{font-size:.84rem;line-height:1.4;overflow-wrap:break-word}
+.jornadaPulse .state{
+ align-self:start;border:1px solid var(--jp-edge);background:var(--surface);color:var(--ink);
+ font-size:.76rem;line-height:1.35;padding:8px 11px;border-radius:999px;
+ white-space:normal;text-align:center;max-width:142px;
+}
+.jornadaPulse[data-jornada-state="WORKING"] .state{
+ border-color:color-mix(in srgb,var(--good) 45%,var(--surface));
+ background:color-mix(in srgb,var(--good) 10%,var(--surface));
+}
+.jornadaPulse .homeClockMain{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,auto);
+ gap:clamp(12px,2vw,26px);align-items:center;
+}
+.jornadaPulseTime{min-width:0}
+.jornadaPulseTimeLabel{
+ display:block;font-size:.7rem;font-weight:750;letter-spacing:.085em;
+ line-height:1.35;color:var(--muted);
+}
+.jornadaPulse .homeClockTimer{
+ margin:5px 0 0;color:var(--ink);
+ font-family:var(--font-orbit-heading,var(--font-ui,inherit));
+ font-size:clamp(2.1rem,4.8vw,3.25rem);font-weight:800;
+ font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+ letter-spacing:-.045em;line-height:1.12;white-space:nowrap;
+}
+.jornadaPulseTime .muted{font-size:.76rem;line-height:1.4}
+.jornadaPulse .homeClockActions{
+ display:flex;flex-wrap:wrap;gap:9px;justify-content:flex-end;align-items:stretch;max-width:100%;
+}
+.jornadaPulse .homeClockActions :is(button,a){
+ min-width:0;flex:1 1 160px;min-height:50px;padding:11px 15px;
+ border-radius:14px;line-height:1.25;font-size:.92rem;font-weight:750;box-shadow:none;
+}
+.jornadaPulse .homeClockActions .btn{
+ background:var(--accent);color:var(--on-accent);
+ box-shadow:0 9px 20px -14px color-mix(in srgb,var(--accent) 64%,transparent);
+}
+.jornadaPulse .homeClockActions .btnGhost{
+ background:var(--surface);color:var(--ink);border-color:var(--jp-edge);
+}
+.jornadaPulse .homeClockFooter{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+ gap:9px;padding-top:12px;border-top:1px solid var(--jp-edge);
+}
+.jornadaPulse .homeClockFooter a{
+ display:flex;align-items:center;justify-content:flex-start;gap:10px;
+ min-width:0;min-height:48px;padding:10px 12px;text-decoration:none;
+ border-radius:13px;border:1px solid var(--jp-edge);
+ background:color-mix(in srgb,var(--accent) 3%,var(--surface));
+ color:var(--ink);font-size:.83rem;font-weight:700;
+ line-height:1.35;overflow-wrap:break-word;
+}
+.jornadaPulseLinkIcon{
+ display:grid;place-items:center;flex:none;width:29px;height:29px;border-radius:9px;
+ background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent);
+}
+.jornadaPulse :is(button,a):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:680px){
+ .jornadaPulse .homeClockMain{grid-template-columns:minmax(0,1fr);align-items:stretch;gap:13px}
+ .jornadaPulse .homeClockTimer{font-size:clamp(2.05rem,8vw,2.85rem);letter-spacing:-.05em}
+ .jornadaPulse .homeClockActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch}
+ .jornadaPulse .homeClockActions :is(button,a){width:100%;min-height:50px;flex:none}
+ .jornadaPulse .homeClockActions :only-child{grid-column:1/-1}
+}
+@media(max-width:420px){
+ .jornadaPulse{gap:13px;padding:16px 15px;border-radius:21px}
+ .jornadaPulse .homeClockHead{gap:8px;grid-template-columns:minmax(0,1fr) auto}
+ .jornadaPulse .homeClockHead h2{font-size:clamp(1.28rem,5.6vw,1.47rem);line-height:1.14;letter-spacing:-.03em}
+ .jornadaPulse .homeClockHead .muted{font-size:.78rem;line-height:1.38}
+ .jornadaPulse .state{padding:7px 9px;font-size:.72rem;max-width:118px}
+ .jornadaPulse .homeClockTimer{font-size:clamp(2rem,9.8vw,2.65rem)}
+ .jornadaPulse .homeClockActions :is(button,a){padding:10px 11px;font-size:.88rem}
+ .jornadaPulse .homeClockFooter{gap:8px}
+ .jornadaPulse .homeClockFooter a{padding:9px 10px}
+}
+@media(max-width:345px){
+ .jornadaPulse .homeClockHead{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulse .state{justify-self:start;max-width:none}
+ .jornadaPulse .homeClockActions{grid-template-columns:minmax(0,1fr)}
+ .jornadaPulse .homeClockFooter{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.jornadaPulse :is(button,a){transition:none;transform:none}}
+@media(forced-colors:active){
+ .jornadaPulse,.jornadaPulse .state,.jornadaPulse .homeClockFooter a{
+  background:Canvas;color:CanvasText;border:1px solid CanvasText;box-shadow:none;
+ }
+ .jornadaPulse::before{background:Highlight}
+ .jornadaPulse :is(button,a):focus-visible{outline:2px solid Highlight}
+}
