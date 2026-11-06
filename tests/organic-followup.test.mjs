@@ -92,6 +92,8 @@ test('implementation is private, no mass messaging, explicit opt-out uses POST',
  assert.match(runner,/notify_email/);
  assert.match(runner,/followupDedupe/);
  assert.match(runner,/followupSendAllowed/);
+ assert.match(runner,/\.eq\('detail',JSON\.stringify\(current\)\)/);
+ assert.match(runner,/PREFERENCE_CONFLICT/);
  assert.match(runner,/if\(!maySend\)\{result\.wouldQueue\+\+;continue;\}/);
  assert.match(cron,/state==='preview'/);
  const envFile=readFileSync('.env.example','utf8');
