@@ -118,6 +118,15 @@ export async function handleEnterpriseLiveStripeEvent(
    });
    if(error||!['recorded_no_entitlements','duplicate'].includes(String(data)))
     throw Error('ENTERPRISE_PAID_RECEIPT_UNAVAILABLE');
+   // Grant ONLY rights explicitly certified and linked to this paid invoice.
+   // A revoked/unknown SKU fails closed and returns 503 for Stripe retry.
+   const grant=await admin.rpc('enterprise_live_apply_paid_license',{
+    p_invoice_id:invoice.id,
+    p_stripe_event_id:event.id,
+    p_event_created:event.created
+   });
+   if(grant.error||grant.data!=='license_active')
+    throw Error('ENTERPRISE_LICENSE_DELIVERY_UNAVAILABLE');
   }else{
    const {error}=await admin.from('enterprise_live_order_intents')
     .update({status:'past_due',updated_at:new Date().toISOString()})
@@ -148,10 +157,22 @@ export async function handleEnterpriseLiveStripeEvent(
   throw Error('ENTERPRISE_EVENT_CHECKOUT_MISMATCH');
  // No grant from checkout redirects, subscription state or unverified events.
  if(event.type==='customer.subscription.deleted'){
-  const {error:err}=await admin.from('enterprise_live_order_intents')
-   .update({status:'canceled',updated_at:new Date().toISOString()})
-   .eq('id',orderId).eq('organization_id',org);
-  if(err)throw Error('ENTERPRISE_CANCELLATION_RECORD_UNAVAILABLE');
+  // A verified Stripe cancellation revokes this order's enterprise grants
+  // only. Never change commercial-v1 entitlements or internal owner rights.
+  if(order.status==='paid'||order.status==='past_due'){
+   const result=await admin.rpc('enterprise_live_revoke_license',{
+    p_order_id:orderId,p_subscription_id:sub.id,
+    p_stripe_event_id:event.id,p_event_created:event.created
+   });
+   if(result.error||!['license_revoked','stale'].includes(String(result.data)))
+    throw Error('ENTERPRISE_LICENSE_REVOCATION_UNAVAILABLE');
+  }else{
+   const {error:err}=await admin.from('enterprise_live_order_intents')
+    .update({status:'canceled',updated_at:new Date().toISOString()})
+    .eq('id',orderId).eq('organization_id',org)
+    .in('status',['reserved','checkout_created','payment_review']);
+   if(err)throw Error('ENTERPRISE_CANCELLATION_RECORD_UNAVAILABLE');
+  }
  }
  return true;
 }

@@ -99,6 +99,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     {enterpriseModularPreviewEnabled()&&!internal&&<Link className="btn secondary" href={'/teams/'+org+'/ampliaciones-licencias'}>Ampliaciones de licencias</Link>}
     <Link className="btn" href={'/teams/'+org+'/capabilities'}>Explorar capacidades por suite</Link>
     <Link className="btn secondary" href={'/teams/'+org+'/modules'}>Revisar mis licencias</Link>
+    {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/enterprise-licenses'}>Administrar licencias Enterprise Modular</Link>
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar ampliaciones disponibles</Link>}
    </div>
    <p className="muted">Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.</p>

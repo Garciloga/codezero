@@ -1,0 +1,29 @@
+import {notFound} from 'next/navigation';
+import {companyContext} from '../../../../lib/company-server';
+import EnterpriseLiveLicenseSeats from './license-seats';
+export const dynamic='force-dynamic';
+export const metadata={title:'Licencias Enterprise Modular | Garciloga',robots:{index:false,follow:false}};
+export default async function EnterpriseLicenses({params}:{
+ params:Promise<{organizationId:string}>
+}){
+ const {organizationId}=await params;
+ const ctx=await companyContext(organizationId);
+ if(!ctx||!ctx.manager)notFound();
+ const [grants,members,seats]=await Promise.all([
+  ctx.supabase.from('enterprise_live_license_grants')
+   .select('entitlement_key,quantity,paid_until,order_id')
+   .eq('organization_id',organizationId).eq('status','active').gt('paid_until',new Date().toISOString()).limit(100),
+  ctx.supabase.from('organization_memberships')
+   .select('user_id,role').eq('organization_id',organizationId).eq('active',true).limit(1000),
+  ctx.supabase.from('enterprise_live_license_seats')
+   .select('entitlement_key,user_id,order_id').eq('organization_id',organizationId).limit(1000)
+ ]);
+ const ok=!grants.error&&!members.error&&!seats.error;
+ return <main style={{width:'100%',maxWidth:1250,margin:'0 auto',padding:'clamp(20px,4vw,48px)'}}>
+  <h1>Licencias Enterprise Modular</h1>
+  <p>{ctx.company.name} · Solo administradores y propietarios.</p>
+  {!ok?<p>Los datos de licencias no están disponibles. No se modificó ningún permiso.</p>:
+   <EnterpriseLiveLicenseSeats organizationId={organizationId}
+    grants={grants.data??[]} members={members.data??[]} assignments={seats.data??[]}/>}
+ </main>;
+}
