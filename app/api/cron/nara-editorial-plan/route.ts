@@ -131,7 +131,22 @@ export async function GET(request:Request){
     scheduledCreated=count;
     schedulingMode=count>0?"scheduled":"blocked";
   }
+  // Phase 4: durable proof that THIS AUTHENTICATED ROUTE completed
+  // planning AND draft materialization. This does not establish whether
+  // Vercel's scheduler or an authorized manual invocation called the route.
+  // It never authorizes sending posts or transferring publisher ownership.
+  let cronCompletionReceipt:"not_applicable"|"recorded"|"already_recorded"="not_applicable";
+  if(draftsMode==="materialized"&&schedulingMode==="disabled"){
+    const receipt=await db.rpc("nara_editorial_record_successful_cron",{
+      p_actor:actor,p_week_start:week
+    });
+    if(receipt.error||typeof receipt.data!=="boolean")
+      return respond({error:"EDITORIAL_COMPLETION_RECEIPT_UNAVAILABLE",
+        published:false,providerContacted:false},503);
+    cronCompletionReceipt=receipt.data?"recorded":"already_recorded";
+  }
   return respond({
+    cronCompletionReceipt,
     weekStart:week,ideasConsidered:records.length,
     created:Number(data)||0,idempotent:true,
     draftsMode,draftsCreated,schedulingMode,scheduledCreated,
