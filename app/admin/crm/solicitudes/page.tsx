@@ -5,6 +5,7 @@ import {operationsStaff} from '../../../../lib/operations-server';
 import {supportSession} from '../../../../lib/support-session';
 import {loadLeadInbox} from '../../../../lib/crm-leads-server';
 import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLabel,organicEmailStatus,organicRequestLabel,organicContactHorizonLabel} from '../../../../lib/crm-leads';
+import {demoCoordination,demoAllowedActions,demoCoordinationSummary,DEMO_LABELS} from '../../../../lib/organic-demo-coordination';
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
@@ -12,7 +13,7 @@ const FILTERS={pendientes:'pending',demostraciones:'demo',leidas:'read',todas:'a
 const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(iso));
 
 /** CRM-03: private prospect notification center (owner/admin only, service-role reads after staff check). */
-export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
+export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string;resultado?:string}>}){
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
  const {items,pending,total,summary,followups,funnel}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
@@ -60,6 +61,18 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
    </div>
    {followups.sampleLimited?<p className="muted">Consulta limitada a los 500 eventos más recientes. El conteo puede ser parcial.</p>:null}
   </section>
+  {key==='demostraciones'&&<section className="card" aria-labelledby="demo-coordination-status">
+   <span className="pill">Coordinación interna · Sin envíos automáticos</span>
+   <h2 id="demo-coordination-status">Seguimiento de solicitudes de demostración</h2>
+   <p className="muted">Los estados indican pasos declarados por el equipo comercial. No comprueban disponibilidad en un calendario externo, no crean reservas ni envían invitaciones.</p>
+   {sp.resultado==='guardado'?<p role="status">Coordinación interna actualizada; no se enviaron comunicaciones al interesado.</p>:null}
+   <div className="grid grid3">
+    {Object.entries(demoCoordinationSummary(items).counts).map(([state,count])=>
+     <div key={state}><strong>{count}</strong><p>{DEMO_LABELS[state as keyof typeof DEMO_LABELS]}</p></div>
+    )}
+   </div>
+   <p className="muted">Esta vista muestra hasta 200 solicitudes totales. Los totales pueden ser parciales; no equivalen a citas celebradas ni cobros.</p>
+  </section>}
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='demostraciones'?`Demostraciones solicitadas (${summary.demoRequests})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
   {pending>0&&key!=='demostraciones'&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
   {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
@@ -75,6 +88,56 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
      <dt>Fecha</dt><dd><time dateTime={r.created_at}>{date(r.created_at)}</time></dd>
      <dt>Origen</dt><dd>{channelLabel(r.channel)}{r.origin?` (${r.origin})`:''}</dd>
     </dl>
+    {key==='demostraciones'&&r.channel==='web'&&r.detail?.request_type==='demo'&&(()=>{
+     const coordination=demoCoordination(r.detail);
+     const allowed=demoAllowedActions(r.detail);
+     return <section className="card" aria-label="Coordinación interna de demostración">
+      <h3>Coordinación de demostración</h3>
+      <p><strong>Estado interno:</strong> {DEMO_LABELS[coordination.state]}</p>
+      {coordination.proposed_at?<p>Horario sugerido (Ciudad de México): <time dateTime={coordination.proposed_at}>{date(coordination.proposed_at)}</time></p>:null}
+      {coordination.calendar_reference?<p><strong>Referencia declarada:</strong> {coordination.calendar_reference}</p>:null}
+      {coordination.outcome?<p><strong>Resultado declarado:</strong> {coordination.outcome==='held'?'Celebrada':'No asistió'}</p>:null}
+      <p className="muted">No hay integración ni comprobación de disponibilidad externa. Todas estas acciones son registros manuales; no envían mensajes al interesado ni realizan reservas.</p>
+      {allowed.includes('review')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/><button type="submit" name="action" value="review">Iniciar revisión interna</button>
+      </form>}
+      {allowed.includes('prepare')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/>
+       <label>Horario propuesto · CDMX (UTC−06:00) <input type="datetime-local" name="timeLocal" required/></label>
+       <button type="submit" name="action" value="prepare">Preparar propuesta sin enviar</button>
+      </form>}
+      {allowed.includes('mark_shared')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/>
+       <label><input type="checkbox" name="affirmed" value="yes" required/> Confirmo que comuniqué personalmente la propuesta al interesado por un canal externo.</label>
+       <button type="submit" name="action" value="mark_shared">Registrar comunicación manual</button>
+      </form>}
+      {allowed.includes('confirm_manual')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/>
+       <label>Referencia de agenda o confirmación externa (8–180 caracteres) <input name="reference" minLength={8} maxLength={180} required placeholder="Referencia del calendario"/></label>
+       <label><input type="checkbox" name="affirmed" value="yes" required/> Verifiqué por separado la aceptación del interesado y el calendario.</label>
+       <button type="submit" name="action" value="confirm_manual">Registrar confirmación manual</button>
+      </form>}
+      {allowed.includes('complete')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/>
+       <label>Resultado declarado <select name="outcome" defaultValue="" required>
+        <option value="" disabled>Selecciona un resultado</option>
+        <option value="held">Se realizó la demostración</option>
+        <option value="no_show">No se presentó</option>
+       </select></label>
+       <label><input type="checkbox" name="affirmed" value="yes" required/> Confirmo que estoy registrando el resultado, no una venta ni un pago.</label>
+       <button type="submit" name="action" value="complete">Guardar resultado manual</button>
+      </form>}
+      {allowed.includes('cancel')&&<form method="post" action="/api/admin/crm/leads/demo">
+       <input type="hidden" name="id" value={r.id}/><button type="submit" name="action" value="cancel">Cerrar solicitud sin cita</button>
+      </form>}
+      {coordination.history.length>0?<details>
+       <summary>Últimos movimientos internos ({coordination.history.length})</summary>
+       <ol>{coordination.history.slice(-5).map((entry,i)=>
+        <li key={entry.at+i}>{DEMO_LABELS[entry.from]} → {DEMO_LABELS[entry.to]} · {date(entry.at)}</li>
+       )}</ol>
+      </details>:null}
+     </section>;
+    })()}
     <form method="post" action="/api/admin/crm/leads"><input type="hidden" name="id" value={r.id}/><input type="hidden" name="filtro" value={key}/>
      <button type="submit" name="action" value="open">Abrir expediente</button>
      {!r.read&&<button type="submit" name="action" value="read">Marcar como leída</button>}
