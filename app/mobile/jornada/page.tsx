@@ -2,8 +2,9 @@ import Link from "next/link";
 import {redirect} from "next/navigation";
 import {Suspense} from "react";
 import {accountNavigation} from "../../../lib/organization-server";
+import {readPocketWorkforceAccess} from "../../../lib/pocket/workforce-access";
 import {mobileToolboxPaused} from "../../../lib/mobile-release";
-import {createServerSupabase,getServerUser} from "../../../lib/supabase-server";
+import {getServerUser} from "../../../lib/supabase-server";
 import InicioTimeClock from "../../inicio/time-clock-widget";
 import s from "../mobile-workday.module.css";
 import "../mobile.css";
@@ -18,11 +19,7 @@ export default async function PocketJornada(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const paidTimeTracking=organizationId?await (async()=>{
-  const supabase=await createServerSupabase();
-  const {data,error}=await supabase.rpc("has_module_access",{p_org:organizationId,p_entitlement:"time_tracking"});
-  return !error&&data===true;
- })():false;
+ const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
  const leaveHref=organizationId&&paidTimeTracking?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
  const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  return <main className="wrap mobile-lab-page">
