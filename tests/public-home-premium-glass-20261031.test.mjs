@@ -6,7 +6,7 @@ const page=read('app/(public)/page.tsx');
 const landing=read('app/components/public-mobile-landing.tsx');
 const css=read('app/(public)/orbit-x-mobile-home.css');
 // launch.css was replaced by the design-system home layout (home.css + tokens.css).
-const home=read('app/(public)/home.css');
+const home=read('app/(public)/home.css')+read('app/design-system/public-components.css');
 const header=read('app/components/public-header.tsx');
 
 test('the public root / is styled, not the private /inicio dashboard',()=>{

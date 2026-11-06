@@ -7,7 +7,8 @@
 @media screen and (max-width:767px) {
   html[data-design="vivo"] .public-site:has(.g26-mobile-home) {overflow-x:clip}
   html[data-design="vivo"] .public-site .public-home {padding-top:0}
-  html[data-design="vivo"] .public-home:has(.g26-mobile-home) > .public-hero {display:none}
+  /* 2026-11-06: phones show the same hero as desktop; the catalogue counts appear once, in the mobile metrics. */
+  html[data-design="vivo"] .public-home:has(.g26-mobile-home) > .public-stats {display:none}
   html[data-design="vivo"] .public-home .g26-mobile-home {
     --g26-ink:var(--vivo-text,#142b24);
     --g26-surface:var(--vivo-surface,#fffefb);
@@ -39,10 +40,10 @@
     font-weight:760;line-height:1.5;max-width:35ch;text-transform:uppercase;
   }
   html[data-design="vivo"] .g26-mobile-hero-copy{position:relative;z-index:1;max-width:100%}
-  html[data-design="vivo"] .g26-mobile-hero h1{
+  html[data-design="vivo"] .g26-mobile-hero :is(h1,h2){
     max-width:13ch;color:#fff;
     font-family:var(--font-orbit-heading,var(--font-ui,system-ui));
-    font-weight:780;font-size:clamp(1.95rem,7.7vw,2.55rem);
+    font-weight:780;font-size:clamp(1.5rem,6.2vw,1.95rem);
     letter-spacing:-.045em;line-height:1.03;text-wrap:balance;
     overflow-wrap:normal;
   }
@@ -327,8 +328,8 @@
   background:radial-gradient(circle at 60% 42%,rgba(94,255,181,.31),transparent 65%);
  }
  html[data-design="vivo"] .g26-mobile-hero-copy{z-index:2;max-width:100%}
- html[data-design="vivo"] .g26-mobile-hero h1{
-  font-size:clamp(1.9rem,7.5vw,2.55rem);
+ html[data-design="vivo"] .g26-mobile-hero :is(h1,h2){
+  font-size:clamp(1.5rem,6.2vw,1.95rem);
   line-height:1.07;letter-spacing:-.042em;
   text-wrap:balance;text-shadow:0 2px 17px rgba(0,19,13,.35);
  }

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const home = read('app/(public)/page.tsx');
 // home-readability-20261101.css was replaced by the design-system home layout.
-const css = read('app/(public)/home.css');
+const css = read('app/(public)/home.css') + read('app/design-system/public-components.css');
 const tokens = read('app/design-system/tokens.css');
 const switcherCss = read('app/components/workspace-switcher.module.css');
 const switcher = read('app/components/workspace-switcher.tsx');
@@ -16,7 +16,7 @@ test('desktop public hero uses legible brand ink from the design-system tokens',
  assert.ok(tokens.includes('--gds-ink: var(--vivo-text'));
  assert.ok(tokens.includes('--gds-muted: var(--vivo-muted'));
  assert.match(css,/\.home-lead \{[\s\S]*?color: var\(--gds-ink\)/);
- assert.match(css,/\.home-block \.btn\.secondary \{[\s\S]*?color: var\(--gds-ink\)/);
+ assert.match(css,/\.gds-block \.btn\.secondary \{[\s\S]*?color: var\(--gds-ink\)/);
  assert.match(css,/\.launch-preview \{[\s\S]*?color: var\(--gds-ink\)/);
  assert.doesNotMatch(css, /!important\s*[;}]/, 'home.css declares nothing with !important');
  assert.ok(!css.includes('--vivo-sidebar-muted'));

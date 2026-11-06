@@ -12,7 +12,10 @@ test("Android home stays scoped to public root and preserves original desktop he
   assert.match(page,/ProductOverview\/>/);
   assert.match(page,/ProductPillars\/>/);
   assert.match(css,/@media screen and \(max-width:767px\)/);
-  assert.match(css,/\.public-home:has\(\.g26-mobile-home\) > \.public-hero \{display:none\}/);
+  // 2026-11-06: phones show the same hero as desktop; only the duplicated counts band is hidden.
+  assert.doesNotMatch(css,/\.public-home:has\(\.g26-mobile-home\) > \.public-hero \{display:none\}/);
+  assert.match(css,/\.public-home:has\(\.g26-mobile-home\) > \.public-stats \{display:none\}/);
+  assert.ok(page.indexOf('public-hero')<page.indexOf('<PublicMobileLanding'),'shared hero renders before the mobile journey card');
   assert.match(css,/\.g26-mobile-home \{display:none\}/);
 });
 test("public content names capabilities and links to actual routes without fabricated progress",()=>{
