@@ -9,7 +9,7 @@ test('Pocket renders real workday first, then the existing supplemental device t
  const modules=read('app/mobile/pocket-modules.tsx');
  assert.ok(page.indexOf('<MobileWorkday')<page.indexOf('<MobileToolkit'),'workday must come first');
  assert.match(hub,/import InicioTimeClock from '\.\.\/inicio\/time-clock-widget'/);
- assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\} showUnavailable\/>/);
+ assert.match(hub,/<InicioTimeClock organizationId=\{organizationId\} userId=\{userId\} showUnavailable strictOrganization\/>/);
  for(const title of ['Clock In','Time Tracking','Time Off','Documentos'])
   assert.ok(modules.includes(title),title);
  assert.match(hub,/Solicitar ausencia/);
@@ -99,7 +99,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/accountNavigation\(\)/);
   assert.match(source,/readPocketWorkforceAccess\(organizationId\)/);
  }
- assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable\/>/);
+ assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable strictOrganization\/>/);
  assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} searchable\/>/);
  assert.match(catalogue,/type="search"/);
  assert.match(catalogue,/aria-disabled="true"/);
@@ -152,4 +152,17 @@ test('Pocket Time Off deep-link requires exact selected tenant',()=>{
  const page=read('app/asistencia/ausencias/page.tsx');
  assert.match(page,/fromPocket && \(!empresa \|\| ctx.organizationId!==empresa\)/);
  assert.match(page,/if \(!ctx\) notFound\(\)/);
+});
+
+test('Clock in Pocket cannot fall back to a different Free company',()=>{
+ const clock=read('app/inicio/time-clock-widget.tsx');
+ const hub=read('app/mobile/mobile-workday.tsx');
+ const jornada=read('app/mobile/jornada/page.tsx');
+ assert.match(clock,/strictOrganization=false/);
+ assert.match(clock,/if\(strictOrganization&&!organizationId\)return unavailable/);
+ assert.match(clock,/if\(strictOrganization&&!selected\)return unavailable/);
+ assert.match(clock,/const free=selected\?\?orgs\[0\]/);
+ assert.match(hub,/showUnavailable strictOrganization/);
+ assert.match(jornada,/showUnavailable strictOrganization/);
+ assert.doesNotMatch(clock,/const free=orgs\.find\(o=>o\.id===organizationId\)\?\?orgs\[0\]/);
 });
