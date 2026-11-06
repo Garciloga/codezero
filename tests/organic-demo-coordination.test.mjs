@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {
  DEMO_STATES,DEMO_LABELS,parseDemoInput,cdmxTimeToIso,applyDemoAction,
- demoCoordination,demoAllowedActions,demoCoordinationSummary,
+ demoCoordination,demoAllowedActions,demoCoordinationSummary,demoProposalDraft,
 } from '../lib/organic-demo-coordination.ts';
 
 const actor='11111111-1111-4111-8111-111111111111';
@@ -75,6 +75,22 @@ test('summary counts only actual demo requests, not CRM demo stages or Talent',(
  assert.equal(counts.confirmed_manual,1);
  assert.equal(counts.completed_manual,0);
 });
+test('safe bilingual templates are draft-only and sanitize user-provided names',()=>{
+ const reviewed=applyDemoAction(initial,command('review'),actor,start);
+ const proposal=applyDemoAction(reviewed,command('prepare',{timeLocal:'2026-11-07T09:30'}),actor,start);
+ const row={contact_name:'Ana\r\nBcc: injection',detail:proposal};
+ const es=demoProposalDraft(row,'es',start.getTime()),en=demoProposalDraft(row,'en',start.getTime());
+ assert.match(es.subject,/propuesta de horario/);
+ assert.match(es.text,/Ciudad de México/);
+ assert.match(es.text,/no una reserva ni una reunión confirmada/);
+ assert.doesNotMatch(es.text,/Bcc:|\\r\\n/);
+ assert.match(en.subject,/proposed demo time/);
+ assert.match(en.text,/not a booking or a confirmed meeting/);
+ assert.doesNotMatch(en.text,/Bcc:/);
+ assert.equal(demoProposalDraft({contact_name:'Ana',detail:initial},'es',start.getTime()),null);
+ assert.equal(demoProposalDraft(row,'es',Date.parse('2026-11-08T00:00:00Z')),null);
+});
+
 test('staff route enforces access, same-origin, rate limiting and optimistic no-overwrite',()=>{
  const route=readFileSync('app/api/admin/crm/leads/demo/route.ts','utf8');
  const ui=readFileSync('app/admin/crm/solicitudes/page.tsx','utf8');
@@ -92,6 +108,8 @@ test('staff route enforces access, same-origin, rate limiting and optimistic no-
  assert.match(ui,/Coordinación interna · Sin envíos automáticos/);
  assert.match(ui,/name="timeLocal"/);
  assert.match(ui,/name="reference"/);
+ assert.match(ui,/Textos sugeridos para compartir manualmente/);
+ assert.match(ui,/demoProposalDraft/);
  assert.match(ui,/name="affirmed"/);
  assert.match(ui,/value="held"/);
  assert.match(server,/CDMX/);
