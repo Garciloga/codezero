@@ -26,8 +26,8 @@ const date=(value:string)=>{
  * Customer quote writes are hidden unless the server proves sandbox + schema
  * + explicit quote feature flags. A form submission is NOT a checkout.
  */
-export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad,testCheckoutEnabled,testSeatPreviewEnabled}:{
- organizationId:string;selection:Selection;annualPrepayCents:number;testCheckoutEnabled:boolean;testSeatPreviewEnabled:boolean;
+export default function CustomerQuoteControls({organizationId,selection,annualPrepayCents,onLoad,testCheckoutEnabled,testSeatPreviewEnabled,qaSeatRequestsEnabled}:{
+ organizationId:string;selection:Selection;annualPrepayCents:number;testCheckoutEnabled:boolean;testSeatPreviewEnabled:boolean;qaSeatRequestsEnabled:boolean;
  onLoad:(request:EnterpriseQuoteRequest)=>void;
 }){
  const [draft,setDraft]=useState<Draft|null>(null);
@@ -172,7 +172,8 @@ export default function CustomerQuoteControls({organizationId,selection,annualPr
     organizationId={organizationId} quoteId={draft.quoteId} revision={draft.revision}/>}
   {testSeatPreviewEnabled&&draft?.state==='owner_approved'&&
    <TestSeatPreviewControls organizationId={organizationId}
-     quoteId={draft.quoteId} originalSeats={selection.seats}/>}
+     quoteId={draft.quoteId} originalSeats={selection.seats}
+     qaSeatRequestsEnabled={qaSeatRequestsEnabled}/>}
   {message&&<p role="status" className={styles.notice}>{message}</p>}
   <div className={styles.requestHistory}>
    <h4>Mis cotizaciones recientes</h4>
