@@ -31,14 +31,16 @@ export async function GET(){
   if(!limit.allowed)return reply({error:"RATE_LIMITED"},429);
 
   const db=createAdminSupabase();
-  const [executionResult,policyResult,jobsResult]=await Promise.all([
+  const [executionResult,policyResult,jobsResult,cronReceiptResult]=await Promise.all([
     db.rpc("nara_queue_owner_execution_state",{p_actor:user.id}),
     db.rpc("nara_queue_owner_get_autonomy",{p_actor:user.id}),
-    db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100})
+    db.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100}),
+    db.rpc("nara_editorial_owner_latest_cron_success",{p_actor:user.id})
   ]);
   if(executionResult.error||policyResult.error||jobsResult.error||
      !Array.isArray(executionResult.data)||executionResult.data.length!==1||
-     !Array.isArray(policyResult.data)||!Array.isArray(jobsResult.data))
+     !Array.isArray(policyResult.data)||!Array.isArray(jobsResult.data)||
+     cronReceiptResult.error||!Array.isArray(cronReceiptResult.data))
     return reply({error:"NARA_PHASE3_DATA_UNAVAILABLE"},503);
 
   const execution=executionResult.data[0];
@@ -91,6 +93,9 @@ export async function GET(){
     directProviderAttempted:bufferReadState==="available"||
       bufferReadState==="partial"||bufferReadState==="unavailable",
     independentMetricoolPending:true,
+    // A successful authenticated invocation is durable, but does not prove
+    // it was launched by Vercel's scheduler rather than an authorized operator.
+    latestAuthenticatedCronSuccess:cronReceiptResult.data[0]??null,
     requiresFirstScheduledRunVerification:true
   });
 }
