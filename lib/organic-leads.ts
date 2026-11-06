@@ -66,7 +66,7 @@ export function organicLeadCapture(lead:OrganicLead,when=new Date()){
 export function organicAcknowledgement(lead:OrganicLead,appUrl:string){
  const app=new URL(appUrl);
  if(app.protocol!=='https:'&&app.hostname!=='localhost')throw Error('INVALID_APP_URL');
- const clean=(v:string)=>v.split(/\r|\n|\\\\r|\\\\n/)[0].replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,120);
+ const clean=(v:string)=>v.split(/\r|\n|\\+[rn]/)[0].replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,120);
  const product:Record<OrganicProduct,string>={
   workforce:'asistencia y control de tiempo',time_off:'vacaciones y ausencias',
   development:'desarrollo de equipos',prisma:'PRISMA y práctica de decisiones',
