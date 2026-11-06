@@ -50,6 +50,18 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - Antes de habilitar la confirmación real, verificar cuota gratuita de correo, dominio remitente, ejecución del dispatcher, estado `delivered` y opt-out/suppression. Mantener `0` sin esas pruebas.
 - La bandeja privada ya existe en el código. No se creó una copia del CRM ni ninguna migración adicional.
 
+## Guía comercial y observabilidad añadidas (tercera iteración)
+
+- `/contact` incorpora una **guía interactiva** que orienta al comprador hacia casos de uso, documentación de módulos y solicitud con producto preseleccionado. Es contenido basado en reglas, no un chat generativo ni una promesa de capacidad productiva; no recopila datos personales por sí sola.
+- `/contact?product=enterprise&source=linkedin#demo` conserva un origen declarado opcional y el interés seleccionado; ambos se validan por lista blanca antes del guardado.
+- La bandeja privada de Harkat muestra un pequeño resumen real de solicitudes web: conteos de 7 y 30 días, intereses y fuentes. NO son visitas únicas, reuniones confirmadas, conversiones pagadas ni métricas de todas las redes.
+- El resumen usa como máximo las **200 solicitudes más recientes**, incluidos otros canales; se indica expresamente cuando el resultado es una muestra y puede ser parcial.
+- Las páginas son responsive, y `/contact` es dinámica para emitir tokens HMAC frescos. La guía puede verse sin configurar la captura, pero el formulario permanece oculto hasta activar las variables revisadas.
+- Corrección de sanitización de nombres ante intentos de inyectar texto similar a cabeceras `Bcc:`, cubriendo saltos de línea y secuencias escapadas.
+- QA: el flujo de almacenamiento/actividad y la deduplicación del outbox se probaron en Supabase QA dentro de transacciones revertidas; no se guardaron clientes ficticios ni correos.
+
+**Límites:** aún no hay atención generativa, integración de mensajería comercial, agenda automática, confirmación de entrega de email, atribución publicitaria ni garantía de clientes. No se habilita ninguna publicación por medio de este PR.
+
 ## Siguiente fase (no incluida)
 
 Atención comercial entrante con Nara, confirmación transaccional responsable, calificación, seguimiento consentido y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
