@@ -9,11 +9,14 @@ test("Mobile dashboard reads actual progress and routes instead of fabricated me
   assert.match(page,/nextTitle=\{professionalTitle\?\?nextLesson\?\.title/);
   assert.match(read("app/components/mobile-learning-home.tsx"),/role="progressbar"/);
 });
-test("Mobile dock keeps practice and development while profile remains in the avatar menu",()=>{
+test("Classic keeps learning tabs; Pocket adds a profile destination without removing avatar access",()=>{
   const nav=read("app/components/mobile-tabs.tsx");
   assert.match(nav,/\/weekly-cases/);
   assert.match(nav,/\/competencies/);
-  assert.doesNotMatch(nav,/href:"\/profile"/);
+  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
+  assert.match(nav,/href:"\/profile"/);
+  assert.match(nav,/href:"\/mobile\/jornada"/);
+  assert.match(nav,/href:"\/mobile\/modulos"/);
   assert.match(read("app/components/vivo-shell.tsx"),/className="vivo-mobile-profile-shortcut" href="\/profile"/);
   assert.match(nav,/aria-current=/);
 });
