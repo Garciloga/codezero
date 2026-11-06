@@ -162,6 +162,9 @@ export async function preflightBufferDuplicate(
   validateBufferReadConfig(input);
   if(typeof input.text!=="string"||!input.text.trim())throw Error("BUFFER_PREFLIGHT_INVALID");
   const needle=comparableText(input.text);
+  const candidateDue=Date.parse(input.dueAt);
+  if(!Number.isFinite(candidateDue))
+    throw Error("BUFFER_PREFLIGHT_INVALID_DUE_AT");
   let cursor:string|null=null, scanned=0, found=false;
   const seen=new Set<string>(),seenCursors=new Set<string>();
   for(let page=0;page<4;page++){
@@ -170,7 +173,7 @@ export async function preflightBufferDuplicate(
         input:{organizationId:${gqlString(input.organizationId)},
           filter:{channelIds:[${gqlString(input.channelId)}],
             status:[draft,needs_approval,scheduled,sending,sent,error]}}) {
-        edges { node {id text channelId status} }
+        edges { node {id text channelId status dueAt} }
         pageInfo {hasNextPage endCursor}
       }
     }`;
@@ -194,7 +197,19 @@ export async function preflightBufferDuplicate(
          !["draft","needs_approval","scheduled","sending","sent","error"].includes(String(node.status)))
         throw Error("BUFFER_PREFLIGHT_UNTRUSTED");
       seen.add(node.id);scanned++;
-      if(comparableText(node.text)===needle)found=true;
+      const state=String(node.status);
+      const remoteDue=typeof node.dueAt==="string"
+        ?Date.parse(node.dueAt):NaN;
+      // An active Buffer post must have a verifiable scheduled instant.
+      // If it is missing, freeze the outbox instead of accepting a clear slot.
+      if((node.dueAt!=null&&!Number.isFinite(remoteDue))||
+         ((state==="scheduled"||state==="sending")&&
+           !Number.isFinite(remoteDue)))
+        throw Error("BUFFER_PREFLIGHT_UNTRUSTED_DUE_AT");
+      const nearSlot=Number.isFinite(remoteDue)&&
+        (state==="scheduled"||state==="sending"||state==="sent")&&
+        Math.abs(remoteDue-candidateDue)<=30*60_000;
+      if(comparableText(node.text)===needle||nearSlot)found=true;
     }
     if(!info.hasNextPage)return {complete:true,possibleDuplicate:found,scanned};
     if(typeof info.endCursor!=="string"||
