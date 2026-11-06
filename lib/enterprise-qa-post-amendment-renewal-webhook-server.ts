@@ -99,12 +99,27 @@ export async function handleVerifiedQaPostAmendmentRenewalEvent(
  const existing=await admin.from('enterprise_modular_qa_post_amendment_renewals')
   .select(columns).eq('stripe_invoice_id',notified.id).maybeSingle();
  if(existing.error)throw Error('QA_POST_RENEWAL_LEDGER_READ_FAILED');
- if(existing.data&&
-    (existing.data.stripe_event_id!==event.id||
+ if(existing.data){
+  if(existing.data.stripe_event_id!==event.id||
+     existing.data.stripe_invoice_id!==notified.id||
      existing.data.organization_id!==amendment.organization_id||
+     existing.data.quote_id!==amendment.quote_id||
+     existing.data.quote_revision!==amendment.quote_revision||
      existing.data.stripe_subscription_id!==subscriptionId||
-     existing.data.amendment_request_id!==amendment.request_id))
-  throw Error('QA_POST_RENEWAL_DUPLICATE_CONFLICT');
+     existing.data.amendment_request_id!==amendment.request_id||
+     existing.data.amendment_invoice_id!==amendment.stripe_invoice_id||
+     existing.data.original_annual_invoice_id!==amendment.annual_invoice_id||
+     existing.data.seat_count!==amendment.requested_seats||
+     existing.data.stripe_livemode!==false||
+     existing.data.evidence_kind!=='renewal_after_amendment_paid_test'||
+     Date.parse(existing.data.event_created_at)!==event.created*1000)
+   throw Error('QA_POST_RENEWAL_DUPLICATE_CONFLICT');
+  // An old retry is safe after a later renewal: the signed event already
+  // has a strictly matching, immutable receipt in QA. Do NOT require the
+  // old invoice to remain provider.latest_invoice forever.
+  return {received:true,duplicate:true,createsCharge:false,
+   updatesSubscription:false,grantsEntitlements:false,changesLegacyContracts:false};
+ }
 
  const [{data:req,error:reqError},{data:term,error:termError}]=await Promise.all([
   admin.from('enterprise_modular_qa_seat_change_requests')
