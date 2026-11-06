@@ -41,16 +41,19 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
  const loadAll=useCallback(async()=>{
   try {
    const [e,p,shifts]=await Promise.all([
-    request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId),
-    request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all"),
-    request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+    mode==="policies"?request<{employees:Employee[]}>("/api/v1/leave/employees?organizationId="+organizationId)
+      :Promise.resolve({employees:[] as Employee[]}),
+    mode==="policies"?request<{policies:Policy[]}>("/api/v1/leave/policies?organizationId="+organizationId+"&catalog=all")
+      :Promise.resolve({policies:[] as Policy[]}),
+    mode==="operations"?request<{shifts:ReconciliationShift[]}>("/api/v1/leave/reconciliation/shifts?organizationId="+organizationId)
+      :Promise.resolve({shifts:[] as ReconciliationShift[]})
    ]);
    setEmployees(e.employees);setPolicies(p.policies);setReconcileShifts(shifts.shifts);
    setSelectedShift(current=>shifts.shifts.some(x=>x.id===current)?current:shifts.shifts[0]?.id??"");
    setEmployee(current=>e.employees.some(x=>x.id===current)?current:e.employees[0]?.id??"");
    setPolicy(current=>p.policies.some(x=>x.id===current)?current:p.policies[0]?.id??"");
   } catch(e){setFeedback((e as Error).message);}
- },[organizationId]);
+ },[organizationId,mode]);
  const loadAssignments=useCallback(async(id:string)=>{
   if(!id){setAssignments([]);return;}
   try {
@@ -61,7 +64,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
  },[organizationId]);
  useEffect(()=>{void loadAll();},[loadAll]);
  useEffect(()=>{const onChange=()=>{void loadAll();};window.addEventListener("leave:policies-updated",onChange);return ()=>window.removeEventListener("leave:policies-updated",onChange);},[loadAll]);
- useEffect(()=>{void loadAssignments(employee);},[employee,loadAssignments]);
+ useEffect(()=>{if(mode==="policies")void loadAssignments(employee);},[employee,loadAssignments,mode]);
  const loadHistory=useCallback(async(shiftId:string)=>{
   if(!shiftId){setReconcileHistory([]);return;}
   try{
@@ -70,7 +73,7 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    setReconcileHistory(x.history);
   }catch(e){setFeedback((e as Error).message);}
  },[organizationId]);
- useEffect(()=>{void loadHistory(selectedShift);},[selectedShift,loadHistory]);
+ useEffect(()=>{if(mode==="operations")void loadHistory(selectedShift);},[selectedShift,loadHistory,mode]);
  const save=async()=>{
   setIsRunning(true);setFeedback("");
   try {
