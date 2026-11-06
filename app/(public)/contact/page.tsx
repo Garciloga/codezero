@@ -23,13 +23,14 @@ export async function generateMetadata() {
 }
 
 export default async function ContactPage({ searchParams }: {
-  searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string; source?: string; product?: string }>;
+  searchParams: Promise<{ name?: string; company?: string; size?: string; positions?: string; source?: string; product?: string; request?: string }>;
 }) {
   const q = await searchParams;
   const contact = supportContact();
   const captureReady=organicLeadReady(process.env);
   const source=typeof q.source==='string' && /^[a-z0-9_-]{1,60}$/i.test(q.source)?q.source:'';
   const initialProduct=typeof q.product==='string'&&ORGANIC_PRODUCTS.includes(q.product as typeof ORGANIC_PRODUCTS[number])?q.product:'enterprise';
+  const initialRequestType=q.request==='demo'?'demo':'information';
   const body = [q.name, q.company, q.size, q.positions]
     .filter((v): v is string => typeof v === "string")
     .map(v => v.slice(0, 300))
@@ -54,7 +55,7 @@ export default async function ContactPage({ searchParams }: {
         <span className="pill">PARA EMPRESAS</span>
         <h2 id="contact-demo-title">Conoce Garciloga para tu equipo</h2>
         <p>Cuéntanos qué te interesa y registraremos tu solicitud sin compromiso. La disponibilidad de cada función se confirma durante la demostración.</p>
-        {captureReady ? <OrganicLeadForm token={organicFormToken(process.env.GARCILOGA_LEAD_FORM_SECRET!)} source={source} initialProduct={initialProduct}/> :
+        {captureReady ? <OrganicLeadForm token={organicFormToken(process.env.GARCILOGA_LEAD_FORM_SECRET!)} source={source} initialProduct={initialProduct} initialRequestType={initialRequestType}/> :
           <p role="status" className="muted">El formulario automático no está habilitado actualmente. Puedes utilizar los canales de contacto que aparecen a continuación.</p>}
       </section>
       <section className="grid grid3" aria-label="Canales de contacto de Garciloga">
