@@ -18,8 +18,8 @@ export default async function OwnerMarketingAutopilot(){
  try{await requireOwner(user.id);}catch{notFound();}
  return <main className="wrap" translate="no">
   <div className="nav"><div><span className="pill">Solo propietario · Marketing orgánico</span>
-   <h1>Harkat Marketing Autopilot</h1>
-   <p>Control editorial y de publicación de Garciloga. No compra publicidad ni modifica tus suscripciones.</p></div>
+   <h1>Nara · Dirección de Marketing</h1>
+   <p>Nara gestiona el marketing orgánico dentro de los límites existentes sin solicitar aprobación por publicación. No compra publicidad ni modifica suscripciones.</p></div>
    <Link className="btn secondary" href="/admin">Administración</Link></div>
   <section className="card">
    <h2>Publicaciones programadas</h2>
@@ -36,15 +36,20 @@ export default async function OwnerMarketingAutopilot(){
    <p><strong>Primer ciclo:</strong> lunes 9 de noviembre de 2026. <strong>Presupuesto autorizado de anuncios:</strong> $0 MXN.</p>
   </section>
   <section className="card">
-   <h2>Conexiones y límites</h2>
+   <h2>Conexiones verificadas y límites</h2>
    <ul>
     <li>Facebook: conectado y con publicaciones programadas en Metricool.</li>
     <li>TikTok: cuenta vinculada; necesita recursos visuales compatibles para publicar.</li>
-    <li>Instagram y LinkedIn: requieren conectar las cuentas y verificar permisos/cupos.</li>
+    <li>Instagram: hay cuenta con programación en Metricool. LinkedIn corporativo: canal de Buffer verificado; la cuenta personal no está incluida. Verificación realizada el 5 de noviembre de 2026.</li>
     <li>Atención automática, mensajes directos y captura en Harkat: aún no activados; necesitan integración oficial con consentimiento y protección anti-spam.</li>
-    <li>Metricool Free: respetar cuota mensual y evitar publicaciones duplicadas; no presupuestar una API de pago.</li>
+    <li>La API directa de Metricool requiere un plan de pago; mientras no exista ese permiso, Nara usa el conector de ChatGPT. El backend puede incorporar la API gratuita de Buffer con una clave de servidor independiente.</li>
    </ul>
   </section>
+  {process.env.GARCILOGA_NARA_QUEUE_ENABLED==='1'&&<section className="card">
+    <h2>Centro editorial de Nara</h2>
+    <p>Acceso exclusivo del propietario al calendario interno, política de autonomía y vista externa de Buffer cuando la lectura del servidor esté configurada. No crea un segundo publicador.</p>
+    <Link className="btn" href="/admin/nara-publications">Abrir supervisión editorial</Link>
+  </section>}
   <section className="card"><h2>Política de publicación</h2>
    <p>Se permiten publicaciones orgánicas sin aprobación por pieza dentro del manual editorial. Nunca afirmar datos, precios o funcionalidades no verificados; no publicar datos privados; no enviar mensajes masivos; no gastar dinero; no declarar como publicada una pieza solo programada.</p>
   </section>
