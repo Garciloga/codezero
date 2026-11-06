@@ -190,6 +190,7 @@ export default async function OwnerQuoteDetail({params}:{
     .filter(r=>r.quoteRevision===detail.quote.revision).map(r=>({
      requestId:r.requestId,organizationId:r.organizationId,quoteId:r.quoteId,
      quoteRevision:r.quoteRevision,subscriptionId:r.subscriptionId,
+     priceId:r.priceId,
      oldSeats:r.oldSeats,requestedSeats:r.requestedSeats,
      paidThrough:r.paidThrough,direction:r.direction,status:r.status
     })),
