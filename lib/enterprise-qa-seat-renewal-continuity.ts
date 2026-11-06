@@ -18,6 +18,7 @@ export type QaProviderPostAmendment = {
  subscriptionId:string;organizationId:string|null;quoteId:string|null;
  quoteRevision:number|null;requestId:string|null;
  status:string;livemode:boolean;pendingUpdate:boolean;
+ subscriptionType:string|null;
  priceId:string;currency:string;interval:string;
  priceUnitAmountCents:number|null;seats:number;
  currentPeriodEndEpochMs:number;
@@ -68,7 +69,8 @@ export function reviewQaPostAmendmentRenewal(args:{
     p.organizationId!==o.organizationId||p.quoteId!==o.quoteId||
     p.quoteRevision!==o.quoteRevision||p.requestId!==o.amendmentRequestId)
   blockers.push('QA_RENEWAL_PROVIDER_IDENTITY_CHANGED');
- if(p.livemode!==false||p.status!=='active'||p.pendingUpdate)
+ if(p.livemode!==false||p.status!=='active'||p.pendingUpdate||
+    p.subscriptionType!=='enterprise_modular_test')
   blockers.push('QA_RENEWAL_PROVIDER_NOT_ACTIVE_OR_PENDING');
  if(p.priceId!==o.priceId||p.currency!=='mxn'||p.interval!=='year'||
     !positive(p.priceUnitAmountCents??NaN))
