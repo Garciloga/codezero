@@ -12,12 +12,13 @@ export type QaSeatDecreaseRequest={
  currentSeats:number;requestedSeats:number;paidThroughEpochMs:number;
  consentedBy:string;reviewedBy:string|null;
  reviewStatus:'submitted'|'approved_for_qa_review'|'rejected';
- customerConsentSigned:boolean;
+ customerConsentRecorded:boolean;
  annualTermInvoiceVerified:boolean;
 };
 export type QaSeatDecreaseProvider={
  organizationId:string|null;quoteId:string|null;quoteRevision:number|null;
  subscriptionId:string;priceId:string;livemode:boolean;
+ subscriptionType:string|null;
  status:string;pendingUpdate:boolean;cancelAtPeriodEnd:boolean;
  billingInterval:string;currency:string;seats:number;
  currentPeriodEndEpochMs:number;
@@ -54,7 +55,7 @@ export function reviewQaSeatDecreaseBoundary(args:{
     !['submitted','approved_for_qa_review','rejected'].includes(r.reviewStatus))
   throw Error('QA_SEAT_DECREASE_REQUEST_INVALID');
  const blockers:string[]=[];
- if(!r.customerConsentSigned)
+ if(!r.customerConsentRecorded)
   blockers.push('QA_SEAT_DECREASE_CUSTOMER_CONSENT_REQUIRED');
  if(!r.annualTermInvoiceVerified)
   blockers.push('QA_SEAT_DECREASE_PAID_ANNUAL_INVOICE_REQUIRED');
@@ -67,6 +68,7 @@ export function reviewQaSeatDecreaseBoundary(args:{
     p.quoteRevision!==r.quoteRevision)
   blockers.push('QA_SEAT_DECREASE_TENANT_OR_QUOTE_MISMATCH');
  if(p.livemode!==false||p.status!=='active'||p.pendingUpdate||
+    p.subscriptionType!=='enterprise_modular_test'||
     p.cancelAtPeriodEnd)
   blockers.push('QA_SEAT_DECREASE_PROVIDER_NOT_STABLE');
  if(p.priceId!==r.priceId||p.billingInterval!=='year'||p.currency!=='mxn'||
