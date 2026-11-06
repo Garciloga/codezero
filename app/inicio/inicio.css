@@ -326,3 +326,14 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
     grid-template-columns: minmax(0,1fr);
   }
 }
+/* Jornada Pulse: provide an anchor offset below sticky mobile navigation
+   without altering safe area, viewport or native Android header geometry. */
+@media screen and (max-width:900px){
+ html[data-design="vivo"] .vivo-content main.inicio-page{
+  scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));
+ }
+ html[data-design="vivo"] .vivo-content main.inicio-page .inicio{padding-block-start:clamp(12px,3vw,18px)}
+ html[data-design="vivo"] .vivo-content main.inicio-page .inicio-tabs{
+  scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));
+ }
+}
