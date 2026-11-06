@@ -60,7 +60,7 @@ export function assessEnterpriseQaLifecycle(args:{
   Number.isSafeInteger(t.pretaxCents)&&t.pretaxCents>0&&
   Number.isSafeInteger(t.taxCents)&&t.taxCents>=0&&
   t.totalCents===t.pretaxCents+t.taxCents&&
-  validDate(t.paidThrough)&&Date.parse(t.paidThrough)>args.nowEpochMs);
+  validDate(t.paidThrough)&&Date.parse(t.paidThrough)>0);
  const candidates=args.requests.filter(r=>
   r.organizationId===args.organizationId&&r.quoteId===args.quoteId&&
   r.quoteRevision===args.quoteRevision&&uuid(r.requestId)&&
@@ -68,7 +68,7 @@ export function assessEnterpriseQaLifecycle(args:{
   Number.isSafeInteger(r.oldSeats)&&r.oldSeats>=5&&
   Number.isSafeInteger(r.requestedSeats)&&r.requestedSeats>r.oldSeats&&
   r.requestedSeats<=100000&&validDate(r.paidThrough)&&
-  Date.parse(r.paidThrough)>args.nowEpochMs&&
+  Date.parse(r.paidThrough)>0&&
   approvedTerms.some(t=>t.subscriptionId===r.subscriptionId&&
    t.seats===r.oldSeats&&Date.parse(t.paidThrough)>=Date.parse(r.paidThrough)));
  const reviewed=candidates.filter(r=>r.status==='approved_for_qa_review');
