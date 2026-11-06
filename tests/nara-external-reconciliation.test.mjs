@@ -114,3 +114,75 @@ test("phase 22: owner UI warns but never treats clean attested data as authoriza
   assert.ok(editorialUI.includes("externalCollisionAudit.warnings"));
   assert.ok(editorialUI.includes("Esto NO autoriza programar"));
 });
+
+
+test("phase 24: later cancellation supersedes scheduled, without hiding other active posts",()=>{
+  const job={id:"job123",account_identity:"linkedin:garciloga",preview_text:"Decisiones para crecer",
+    due_at:"2026-11-09T18:00:00Z",status:"draft"};
+  const observation={provider:"metricool",external_post_id:"remote123",remote_label:"PENDING",
+    account_identity:"linkedin:garciloga",reported_text:"Decisiones para crecer",
+    due_at:"2026-11-09T18:10:00Z",observed_at:"2026-11-05T11:30:00Z"};
+  const audit=findAttestedExternalCollisions([job],[
+    observation,{...observation,remote_label:"CANCELLED",observed_at:"2026-11-05T11:45:00Z"}
+  ],20,"2026-11-05T12:00:00Z");
+  assert.equal(audit.warnings.length,0);
+  assert.equal(audit.supersededObservations,1);
+  assert.equal(audit.checkedExternalObservations,0);
+  assert.equal(audit.providerCoverageComplete,false);
+  assert.equal(audit.authorizesPublishing,false);
+});
+test("phase 24: an old cancellation cannot hide a more recent scheduled post",()=>{
+  const job={id:"job321",account_identity:"linkedin:garciloga",preview_text:"Nueva propuesta",
+    due_at:"2026-11-09T18:00:00Z",status:"draft"};
+  const observation={provider:"buffer",external_post_id:"remote321",
+    account_identity:"linkedin:garciloga",reported_text:"Nueva propuesta",
+    due_at:"2026-11-09T18:00:00Z",observed_at:"2026-11-05T11:45:00Z",
+    remote_label:"scheduled"};
+  const audit=findAttestedExternalCollisions([job],[
+    observation,{...observation,remote_label:"CANCELLED",observed_at:"2026-11-05T11:00:00Z"}
+  ],20,"2026-11-05T12:00:00Z");
+  assert.equal(audit.warnings.length,1);
+  assert.equal(audit.warnings[0].reason,"both");
+  assert.equal(audit.supersededObservations,1);
+});
+test("phase 24: ambiguous equal-time status is fail-closed and never silently cancelled",()=>{
+  const job={id:"job2",account_identity:"linkedin:garciloga",preview_text:"Prisma",
+    due_at:"2026-11-09T18:00:00Z",status:"draft"};
+  const base={provider:"buffer",external_post_id:"remote2",
+    account_identity:"linkedin:garciloga",reported_text:"Prisma",
+    due_at:"2026-11-09T18:00:00Z",observed_at:"2026-11-05T11:59:00Z"};
+  const audit=findAttestedExternalCollisions([job],[
+    {...base,remote_label:"scheduled"},{...base,remote_label:"CANCELLED"}
+  ],20,"2026-11-05T12:00:00Z");
+  assert.equal(audit.warnings.length,1);
+  assert.equal(audit.checkedExternalObservations,1);
+});
+test("phase 24: stale, invalid future and capped evidence explicitly mark insufficient coverage",()=>{
+  const job={id:"job3",account_identity:"linkedin:garciloga",preview_text:"Una idea",
+    due_at:"2026-11-09T18:00:00Z",status:"draft"};
+  const make=(i)=>({provider:"buffer",external_post_id:"remote"+i,
+    account_identity:"linkedin:garciloga",reported_text:"Otra idea",
+    due_at:"2026-11-09T19:00:00Z",observed_at:"2026-11-05T11:30:00Z",
+    remote_label:"scheduled"});
+  const audit=findAttestedExternalCollisions([job],Array.from({length:100},(_,i)=>make(i)),
+    20,"2026-11-05T12:00:00Z");
+  assert.equal(audit.observationLimitReached,true);
+  assert.equal(audit.staleObservations,100);
+  assert.equal(audit.checkedExternalObservations,100);
+  assert.equal(audit.warnings.length,0);
+  assert.equal(audit.authorizesPublishing,false);
+  const future=findAttestedExternalCollisions([job],[{
+    ...make(1),observed_at:"2026-11-05T12:02:00Z"
+  }],20,"2026-11-05T12:00:00Z");
+  assert.equal(future.invalidRows,1);
+  assert.equal(future.checkedExternalObservations,0);
+  assert.throws(()=>findAttestedExternalCollisions([job],[],20,"invalid"),
+    /INVALID_EXTERNAL_COLLISION_TIME/);
+});
+test("phase 24: editorial read view exposes age and truncation without permission escalation",()=>{
+  assert.match(editorialApi,/findAttestedExternalCollisions\(/);
+  assert.match(editorialApi,/observations\.data,20,now\.toISOString\(\)/);
+  assert.match(editorialUI,/externalCollisionAudit\.staleObservations/);
+  assert.match(editorialUI,/externalCollisionAudit\.observationLimitReached/);
+  assert.match(editorialUI,/La agenda externa puede estar incompleta/);
+});
