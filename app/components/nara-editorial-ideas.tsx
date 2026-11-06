@@ -38,6 +38,18 @@ type Plan = {
   autonomousDispatchAllowed:false;
   configuredTargets:number;
   activePublisher:"chatgpt"|"backend";
+  externalCollisionAudit:{
+    warnings:Array<{
+      jobId:string;provider:"buffer"|"metricool";externalPostId:string;
+      reason:"same_content"|"nearby_schedule"|"both";observedAt:string;
+    }>;
+    checkedInternalJobs:number;
+    checkedExternalObservations:number;
+    invalidRows:number;
+    providerCoverageComplete:false;
+    authorizesPublishing:false;
+    source:"chatgpt_connector_attested";
+  };
   schedulingReadiness:{
     canRequestInternalScheduling:boolean;
     blockerCodes:string[];
@@ -127,6 +139,34 @@ export default function NaraEditorialIdeas() {
           {" "}Cupo superior estimado, sin descontar trabajos internos:
           {" "}{plan.schedulingReadiness.remainingWeeklySlotsUpperBound??"desconocido"}.
         </p>
+      </div>
+      <div className="card" aria-label="Conciliación de agenda externa" style={{marginBottom:12}}>
+        <h3>Conciliación · Buffer y Metricool</h3>
+        <p className="muted">
+          Se revisaron {plan.externalCollisionAudit.checkedInternalJobs} trabajos internos
+          y {plan.externalCollisionAudit.checkedExternalObservations} observaciones externas.
+          Son datos informados por conectores de ChatGPT; no certifican cobertura completa.
+        </p>
+        {plan.externalCollisionAudit.warnings.length>0
+          ?<div role="alert">
+            <strong>Posibles colisiones: {plan.externalCollisionAudit.warnings.length}</strong>
+            <ul style={{paddingLeft:20}}>
+              {plan.externalCollisionAudit.warnings.map((w,index)=><li key={w.jobId+":"+w.externalPostId+":"+index}>
+                {w.provider.toUpperCase()} · trabajo interno {w.jobId.slice(0,8)}
+                {" "}· externo {w.externalPostId.slice(0,16)}
+                {" "}· {w.reason==="both"?"texto y horario coincidentes"
+                  :w.reason==="same_content"?"contenido repetido":"menos de 30 minutos entre publicaciones"}
+              </li>)}
+            </ul>
+          </div>
+          :<p className="muted">
+            Sin coincidencias en las observaciones guardadas. Esto NO autoriza programar
+            ni demuestra que Buffer o Metricool estén completamente conciliados.
+          </p>}
+        {plan.externalCollisionAudit.invalidRows>0&&<p role="status" className="muted">
+          Observaciones o trabajos no comparables: {plan.externalCollisionAudit.invalidRows}.
+          Se requiere revisión adicional.
+        </p>}
       </div>
       <p className="muted">
         Métricas de Buffer: {plan.bufferPerformanceStatus==="disabled"
