@@ -98,6 +98,29 @@ export function applyDemoAction(detail:Record<string,unknown>|null|undefined,inp
  next.history.push({from,to:next.state,at:next.updated_at,actor});
  return {...detail,demo_coordination:next};
 }
+/** Draft text for an operator to review/copy. Never sends, holds or books a time. */
+export function demoProposalDraft(
+ row:{contact_name:string|null;detail?:Record<string,unknown>|null},
+ locale:'es'|'en'='es',now=Date.now(),
+){
+ const d=demoCoordination(row.detail);
+ if(!['proposal_ready','shared_manual'].includes(d.state)||!d.proposed_at||Date.parse(d.proposed_at)<=now)return null;
+ const clean=(row.contact_name??'').split(/\r|\n|\\+[rn]/)[0].replace(/[\u0000-\u001f\u007f]/g,' ').trim().split(/\s+/)[0].slice(0,48);
+ const when=new Intl.DateTimeFormat(locale==='es'?'es-MX':'en-US',{
+  timeZone:'America/Mexico_City',dateStyle:'full',timeStyle:'short',
+ }).format(new Date(d.proposed_at));
+ const text=locale==='es'
+  ?['Hola'+(clean?' '+clean:'')+',','','Gracias por solicitar una demostración de Garciloga.',
+    'Podemos proponerte el siguiente horario: '+when+' (hora de Ciudad de México).',
+    'Por favor confírmanos si te funciona. Es una propuesta, no una reserva ni una reunión confirmada.',
+    'La disponibilidad definitiva y el enlace de reunión se confirmarían por separado.','','Garciloga'].join('\n')
+  :['Hello'+(clean?' '+clean:'')+',','','Thank you for requesting a Garciloga demo.',
+    'We would like to propose: '+when+' (Mexico City time).',
+    'Please let us know if this works for you. This is a proposal, not a booking or a confirmed meeting.',
+    'Final availability and a meeting link would be confirmed separately.','','Garciloga'].join('\n');
+ return {subject:locale==='es'?'Garciloga · propuesta de horario para demostración':'Garciloga · proposed demo time',text};
+}
+
 export function demoCoordinationSummary(rows:readonly {channel:string;detail?:Record<string,unknown>|null}[]){
  const counts=Object.fromEntries(DEMO_STATES.map(s=>[s,0])) as Record<DemoState,number>;
  for(const r of rows)if(r.channel==='web'&&r.detail?.request_type==='demo')counts[demoCoordination(r.detail).state]++;
