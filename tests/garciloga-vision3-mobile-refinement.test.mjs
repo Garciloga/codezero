@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const m=read('app/visual-2-2-mobile-parity.css');
+const shell=read('app/f6-mobile-shell-20261022.css');
 const h=read('app/inicio/orbit-action-hub.module.css');
 const a=read('app/admin/vision3-admin.module.css');
 const nav=read('app/components/mobile-tabs.tsx');
@@ -15,7 +16,7 @@ test('five-slot, role-based mobile navigation remains intact',()=>{
  assert.match(nav,/workspace==='company'&&companyTabAllowed&&orgId/);
  assert.match(nav,/workspace==='team'&&showTeams&&orgId/);
  assert.match(nav,/className="gx-support-dock-slot"/);
- assert.match(m,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ assert.match(shell,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(cut(m),/min-height:54px/);
  assert.doesNotMatch(cut(m),/display:\s*none|pointer-events:\s*none|position:\s*fixed|overflow-x:\s*hidden/);
 });
