@@ -149,6 +149,12 @@ REVOKE ALL ON public.enterprise_modular_qa_seat_v2_requests FROM PUBLIC,anon,aut
 REVOKE ALL ON public.enterprise_modular_qa_seat_v2_reviews FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON public.enterprise_modular_qa_seat_v2_reservations FROM PUBLIC,anon,authenticated;
 REVOKE ALL ON public.enterprise_modular_qa_seat_v2_receipts FROM PUBLIC,anon,authenticated;
+-- Supabase may grant service_role ALL by default on new public tables.
+-- Explicit revocation is necessary: GRANT SELECT alone does NOT remove INSERT.
+REVOKE ALL ON public.enterprise_modular_qa_seat_v2_requests FROM service_role;
+REVOKE ALL ON public.enterprise_modular_qa_seat_v2_reviews FROM service_role;
+REVOKE ALL ON public.enterprise_modular_qa_seat_v2_reservations FROM service_role;
+REVOKE ALL ON public.enterprise_modular_qa_seat_v2_receipts FROM service_role;
 GRANT SELECT ON public.enterprise_modular_qa_seat_v2_requests TO service_role;
 GRANT SELECT ON public.enterprise_modular_qa_seat_v2_reviews TO service_role;
 GRANT SELECT,INSERT ON public.enterprise_modular_qa_seat_v2_reservations TO service_role;
