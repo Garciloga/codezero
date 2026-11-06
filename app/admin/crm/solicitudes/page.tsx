@@ -8,7 +8,7 @@ import {channelLabel,contactMethod,productLabel,organicRouteLabel,organicTeamLab
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
-const FILTERS={pendientes:'pending',leidas:'read',todas:'all'} as const;
+const FILTERS={pendientes:'pending',demostraciones:'demo',leidas:'read',todas:'all'} as const;
 const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(iso));
 
 /** CRM-03: private prospect notification center (owner/admin only, service-role reads after staff check). */
@@ -60,8 +60,8 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
    </div>
    {followups.sampleLimited?<p className="muted">Consulta limitada a los 500 eventos más recientes. El conteo puede ser parcial.</p>:null}
   </section>
-  <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
-  {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
+  <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='demostraciones'?`Demostraciones solicitadas (${summary.demoRequests})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
+  {pending>0&&key!=='demostraciones'&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
   {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
    <li key={r.id} id={'solicitud-'+r.id} data-state={r.read?'read':'pending'} aria-current={sp.id===r.id?'true':undefined} className={'crm-card'+(r.read?'':' warn')}>
     <p><span className="crm-pill">{r.read?'Leída':'Pendiente'}</span> {r.account_created?'Prospecto nuevo':'Prospecto existente actualizado'}{r.repeat_count>0?` · ${r.repeat_count} reintento${r.repeat_count===1?'':'s'} agrupado${r.repeat_count===1?'':'s'}`:''}</p>
