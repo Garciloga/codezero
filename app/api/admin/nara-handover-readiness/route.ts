@@ -4,6 +4,8 @@ import {createServerSupabase} from "../../../../lib/supabase-server";
 import {consumeRateLimit} from "../../../../lib/rate-limit";
 import {configuredTargets} from "../../../../lib/nara/publication-authoring";
 import {readBufferFullInventory} from "../../../../lib/nara/buffer-full-inventory";
+import {crosscheckBufferWithNaraQueue} from "../../../../lib/nara/buffer-queue-crosscheck";
+import type {BufferQueueCrosscheck} from "../../../../lib/nara/buffer-queue-crosscheck";
 import {auditBufferWeek} from "../../../../lib/nara/buffer-weekly-audit";
 import {mexicoWeekStart} from "../../../../lib/nara/weekly-calendar";
 import type {BufferWeekAudit} from "../../../../lib/nara/buffer-weekly-audit";
@@ -33,9 +35,13 @@ export async function GET() {
   if(!limited.allowed)return respond({error:"RATE_LIMITED"},429);
 
   const admin=createAdminSupabase();
-  const {data,error:dbError}=await admin.rpc("nara_queue_owner_handover_status",{
-    p_actor:user.id
-  });
+  const [handoverResult,jobsResult]=await Promise.all([
+    admin.rpc("nara_queue_owner_handover_status",{p_actor:user.id}),
+    admin.rpc("nara_queue_owner_list",{p_actor:user.id,p_limit:100})
+  ]);
+  const {data,error:dbError}=handoverResult;
+  if(jobsResult.error||!Array.isArray(jobsResult.data))
+    return respond({error:"INTERNAL_QUEUE_UNAVAILABLE"},503);
   const rows=Array.isArray(data)?data:[];
   if(dbError||rows.length!==1)return respond({error:"HANDOVER_STATE_UNAVAILABLE"},503);
   const status=rows[0] as HandoverStatus;
@@ -53,10 +59,14 @@ export async function GET() {
     Boolean(allowed);
   let evidence:BufferEvidence|null=null;
   let weekly:readonly BufferWeekAudit[]|null=null;
+  let crosscheck:BufferQueueCrosscheck|null=null;
   const now=new Date();
   if(configured&&allowed){
     try{
       const snapshot=await readBufferFullInventory({organizationId,channelId,apiKey});
+      crosscheck=crosscheckBufferWithNaraQueue(
+        snapshot,jobsResult.data,allowed.accountIdentity,now.toISOString()
+      );
       weekly=[
         auditBufferWeek(snapshot,mexicoWeekStart(now),now.toISOString()),
         auditBufferWeek(snapshot,mexicoWeekStart(new Date(now.getTime()+7*86400_000)),now.toISOString())
@@ -75,10 +85,12 @@ export async function GET() {
     }catch{
       // No fallback to fabricated inventory or cached "no duplicates".
       evidence=null;
+      crosscheck=null;
+      weekly=null;
     }
   }
   const diagnostic=assessHandoverReadiness(
-    status,evidence,now.toISOString(),configured,weekly
+    status,evidence,now.toISOString(),configured,weekly,crosscheck
   );
   return respond(diagnostic);
 }
