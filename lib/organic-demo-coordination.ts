@@ -1,12 +1,13 @@
 /** Commercial demo handoff. These are manually reported coordination steps:
  * NOT provider availability, calendar booking, video link creation or attendance proof. */
-export const DEMO_STATES=['requested','reviewing','proposal_ready','shared_manual','confirmed_manual','completed_manual','cancelled'] as const;
+export const DEMO_STATES=['requested','reviewing','proposal_ready','shared_manual','accepted_link','confirmed_manual','completed_manual','cancelled'] as const;
 export type DemoState=typeof DEMO_STATES[number];
 export const DEMO_LABELS:Record<DemoState,string>={
  requested:'Solicitud recibida',
  reviewing:'En revisión',
  proposal_ready:'Horario preparado (sin enviar)',
  shared_manual:'Propuesta comunicada manualmente',
+ accepted_link:'Interesado aceptó la propuesta · sin reserva',
  confirmed_manual:'Confirmación declarada por el equipo',
  completed_manual:'Resultado registrado por el equipo',
  cancelled:'Cerrada sin cita',
@@ -24,6 +25,7 @@ const ACTIONS:Record<DemoState,readonly DemoAction[]>={
  reviewing:['prepare','cancel'],
  proposal_ready:['prepare','mark_shared','cancel'],
  shared_manual:['confirm_manual','cancel'],
+ accepted_link:['confirm_manual','cancel'],
  confirmed_manual:['complete','cancel'],
  completed_manual:[],
  cancelled:[],
@@ -38,7 +40,7 @@ export function demoCoordination(detail:Record<string,unknown>|null|undefined):D
  const history=Array.isArray(o.history)?o.history.filter((v):v is DemoCoordination['history'][number]=>{
   if(!v||typeof v!=='object')return false;
   const h=v as Record<string,unknown>;
-  return isState(h.from)&&isState(h.to)&&typeof h.at==='string'&&typeof h.actor==='string'&&uuid.test(h.actor);
+  return isState(h.from)&&isState(h.to)&&typeof h.at==='string'&&typeof h.actor==='string'&&(uuid.test(h.actor)||h.actor==='prospect_link');
  }).slice(-20):[];
  return {
   state,proposed_at:typeof o.proposed_at==='string'?o.proposed_at:null,
