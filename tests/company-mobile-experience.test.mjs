@@ -87,8 +87,10 @@ test('selected company controls only MOBILE nav; individual account unaffected a
  assert.match(layout,/data-mobile-experience=\{pocketEnabled\?"pocket":"classic"\}/);
  assert.match(layout,/mobileCenterEnabled=\{pocketEnabled\}/);
  assert.match(nav,/const personal=mobileCenterEnabled\?\[/);
- assert.match(nav,/href:"\/mobile\/decisiones"/);
- assert.match(nav,/href:"\/mobile\/progreso"/);
+ assert.match(nav,/href:"\/mobile\/jornada"/);
+ assert.match(nav,/href:"\/mobile\/modulos"/);
+ assert.match(read('app/mobile/pocket-modules.tsx'),/href:"\/mobile\/decisiones"/);
+ assert.match(read('app/mobile/pocket-modules.tsx'),/href:"\/mobile\/progreso"/);
  assert.match(nav,/href:routeHref/);
  assert.match(css,/html\[data-mobile-experience="classic"\]/);
 });
