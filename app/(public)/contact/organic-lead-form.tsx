@@ -20,7 +20,7 @@ export default function OrganicLeadForm({token,source,initialProduct='enterprise
   }catch{setMessage('No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.');setStatus('error');}
  }
  if(status==='success')return <div role="status" className="organic-lead-success">
-  <h3>Solicitud recibida</h3><p>Gracias por tu interés. Registramos tu solicitud comercial. No se ha realizado ningún cobro ni contratado un servicio.</p>
+  <h3>Solicitud recibida</h3><p>Gracias por tu interés. Registramos tu solicitud comercial. Si elegiste recibir novedades, necesitarás confirmar tu correo mediante un enlace que solo se envía cuando ese servicio está habilitado. No se ha realizado ningún cobro ni contratado un servicio.</p>
   <Link href="/planes" className="btn secondary">Conocer planes</Link>
  </div>;
  return <form className="organic-lead-form" action="/api/marketing/leads" method="post" onSubmit={submit}>
