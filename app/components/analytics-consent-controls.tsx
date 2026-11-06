@@ -1,6 +1,7 @@
 "use client";
 
 import {useEffect,useState} from "react";
+import "../design-system/consent.css";
 import {
   ANALYTICS_CONSENT_CHANGED,
   readAnalyticsChoice,
@@ -27,16 +28,17 @@ export default function AnalyticsConsentControls({mode="banner"}:{mode?:"banner"
     writeAnalyticsChoice(next);
     setChoice(readAnalyticsChoice());
   }
-  return <section className="card" aria-label="Preferencias de medición opcional"
-    style={mode==="banner"
-      ? {position:"fixed",bottom:12,left:12,right:12,zIndex:1600,maxWidth:640,margin:"auto",boxShadow:"0 8px 35px rgba(0,0,0,.22)"}
-      : {marginTop:16}}>
+  // The banner is styled by app/design-system/consent.css as a compact bottom bar.
+  return <section className={mode==="banner"?"card consent-banner":"card"} aria-label="Preferencias de medición opcional"
+    style={mode==="banner" ? undefined : {marginTop:16}}>
+    <div className="consent-copy">
     <h2>Medición opcional de visitas</h2>
     <p className="muted">Utilizamos almacenamiento esencial para el funcionamiento y tus preferencias.
       La medición de visitas a ciertas páginas públicas es opcional y estará desactivada
       hasta que la aceptes. Esto no modifica los registros operativos necesarios de tu cuenta.</p>
     {mode==="settings"&&<p>Elección actual: <strong>{choice==="accepted"?"Aceptada":choice==="rejected"?"Rechazada":"Sin elegir"}</strong>.</p>}
-    <div style={{display:"flex",flexWrap:"wrap",gap:10}}>
+    </div>
+    <div className="consent-actions" style={{display:"flex",flexWrap:"wrap",gap:10}}>
       <button className="btn secondary" type="button" onClick={()=>choose("rejected")}>
         Rechazar medición opcional
       </button>

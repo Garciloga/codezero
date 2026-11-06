@@ -3,6 +3,7 @@ import LocalizedContent from "./localization/client";
 import LanguageSelector from "./localization/language-selector";
 
 import PublicLink from "./public-link";
+import "../design-system/public-chrome.css";
 import AnimatedBrand from "./animated-brand";
 import PublicSuiteMenu from "./public-suite-menu";
 import { usePathname } from "next/navigation";

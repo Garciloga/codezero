@@ -1,0 +1,72 @@
+/*
+ * Garciloga design tokens: the single source of truth for new styles.
+ *
+ * Colours are NOT redefined here: they point to the brand variables from lib/vivo-design.ts
+ * (--vivo-*), so light/dark mode and each user's accent keep working.
+ * Every new stylesheet should use these tokens instead of literal values.
+ */
+:root {
+  /* Colour roles (brand) */
+  --gds-bg: var(--vivo-bg, #F6F5F0);
+  --gds-surface: var(--vivo-surface, #FFFEFB);
+  --gds-ink: var(--vivo-text, #142B24);
+  --gds-muted: var(--vivo-muted, #52665D);
+  --gds-primary: var(--vivo-primary, #09634D);
+  --gds-primary-strong: var(--vivo-hover, #074F3D);
+  --gds-primary-soft: var(--vivo-soft, #DCEBE4);
+  --gds-accent: var(--vivo-accent, #FF8A5B);
+  --gds-deep: var(--vivo-sidebar, #073A2D);
+  --gds-line: color-mix(in srgb, var(--gds-ink) 12%, transparent);
+  --gds-line-strong: color-mix(in srgb, var(--gds-ink) 22%, transparent);
+  --gds-tint: color-mix(in srgb, var(--gds-primary) 5%, var(--gds-surface));
+
+  /* Spacing: 4px base */
+  --gds-space-1: .25rem;
+  --gds-space-2: .5rem;
+  --gds-space-3: .75rem;
+  --gds-space-4: 1rem;
+  --gds-space-5: 1.5rem;
+  --gds-space-6: 2rem;
+  --gds-space-7: 3rem;
+  --gds-space-8: 4rem;
+  --gds-space-section: clamp(3.5rem, 7vw, 6.5rem);
+
+  /* Type scale (fluid, 8 steps) */
+  --gds-text-xs: .8125rem;
+  --gds-text-sm: .9375rem;
+  --gds-text-md: 1.0625rem;
+  --gds-text-lg: clamp(1.125rem, 1rem + .4vw, 1.3125rem);
+  --gds-text-xl: clamp(1.3rem, 1.1rem + .7vw, 1.6rem);
+  --gds-text-2xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --gds-text-3xl: clamp(2.25rem, 1.5rem + 2.8vw, 3.75rem);
+  --gds-leading-tight: 1.08;
+  --gds-leading-snug: 1.3;
+  --gds-leading-body: 1.6;
+  --gds-measure: 64ch;
+
+  /* Layout */
+  --gds-container: 1200px;
+  --gds-gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* Shape */
+  --gds-radius-sm: 10px;
+  --gds-radius-md: 16px;
+  --gds-radius-lg: 24px;
+  --gds-radius-pill: 999px;
+
+  /* Elevation: three levels only */
+  --gds-shadow-1: 0 1px 2px color-mix(in srgb, var(--gds-ink) 8%, transparent);
+  --gds-shadow-2: 0 1px 2px color-mix(in srgb, var(--gds-ink) 6%, transparent), 0 8px 24px -12px color-mix(in srgb, var(--gds-ink) 18%, transparent);
+  --gds-shadow-3: 0 2px 4px color-mix(in srgb, var(--gds-ink) 6%, transparent), 0 24px 48px -24px color-mix(in srgb, var(--gds-ink) 28%, transparent);
+
+  /* Motion: animate transform and opacity only */
+  --gds-ease-out: cubic-bezier(.22, 1, .36, 1);
+  --gds-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --gds-duration-fast: 150ms;
+  --gds-duration-base: 220ms;
+  --gds-duration-slow: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --gds-duration-fast: 0ms; --gds-duration-base: 0ms; --gds-duration-slow: 0ms; }
+}

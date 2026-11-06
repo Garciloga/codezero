@@ -5,14 +5,15 @@ const read=(path)=>readFileSync(new URL('../'+path,import.meta.url),'utf8');
 const page=read('app/(public)/page.tsx');
 const landing=read('app/components/public-mobile-landing.tsx');
 const css=read('app/(public)/orbit-x-mobile-home.css');
-const launch=read('app/(public)/launch.css');
+// launch.css was replaced by the design-system home layout (home.css + tokens.css).
+const home=read('app/(public)/home.css');
 const header=read('app/components/public-header.tsx');
 
 test('the public root / is styled, not the private /inicio dashboard',()=>{
  assert.match(page,/PublicMobileLanding counts=\{counts\}/);
  assert.match(landing,/g26-mobile-glass-journey/);
  assert.match(css,/PUBLIC ROOT · Premium Glass/);
- assert.match(launch,/Public \/ Inicio Premium Glass/);
+ assert.match(page,/import '\.\/home\.css'/);
  assert.doesNotMatch(page,/data-premium-glass="inicio"/);
 });
 test('the mobile hero has actual capability copy with no invented metrics',()=>{
@@ -49,8 +50,8 @@ test('glass effects remain legible for Android touch, both themes, high contrast
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/prefers-contrast:more/);
  assert.match(css,/forced-colors:active/);
- assert.match(launch,/min-width:768px/);
- assert.match(launch,/--public-glass-soft/);
+ assert.match(home,/prefers-reduced-motion/);
+ assert.match(home,/backdrop-filter: none/);
 });
 
 test('Android journey labels fit in three glass cards without clipping on narrow or enlarged-text screens',()=>{
