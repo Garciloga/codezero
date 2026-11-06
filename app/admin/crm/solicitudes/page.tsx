@@ -15,12 +15,24 @@ const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',tim
 export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
- const {items,pending,total}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
+ const {items,pending,total,summary}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
  return <main className="wrap crm-x">
   <header className="crm-head"><div><span className="crm-eyebrow">Privado · Personal autorizado</span><h1>Solicitudes de prospectos</h1>
    <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
    <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
   </header>
+  <section className="card" aria-labelledby="crm-organic-summary-title">
+   <h2 id="crm-organic-summary-title">Captación desde el sitio web</h2>
+   <p className="muted">Solicitudes registradas en la bandeja, no visitantes únicos, demostraciones realizadas ni ventas. Las conversiones aún no se miden aquí.</p>
+   <div className="grid grid3" aria-label="Solicitudes orgánicas">
+    <div><strong>{summary.total}</strong><p>Solicitudes web en esta muestra</p></div>
+    <div><strong>{summary.last7}</strong><p>Recibidas en 7 días</p></div>
+    <div><strong>{summary.last30}</strong><p>Recibidas en 30 días</p></div>
+   </div>
+   {summary.isSample?<p className="muted">Muestra limitada a las 200 solicitudes más recientes de todos los canales. Los conteos pueden ser parciales.</p>:null}
+   {summary.bySource.length>0?<p><strong>Origen declarado:</strong> {summary.bySource.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
+   {summary.byProduct.length>0?<p><strong>Intereses:</strong> {summary.byProduct.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
+  </section>
   <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
   {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
   {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
