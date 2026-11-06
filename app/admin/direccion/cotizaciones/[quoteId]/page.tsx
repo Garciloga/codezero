@@ -27,6 +27,7 @@ import EnterpriseQaSeatTestExecutionControls from '../enterprise-qa-seat-test-ex
 import {enterpriseQaSeatTestExecutionEnabled} from '../../../../../lib/enterprise-qa-seat-test-execution-server';
 import {enterpriseQaPostAmendmentRenewalReadEnabled,readEnterpriseQaPostAmendmentRenewal} from '../../../../../lib/enterprise-qa-post-amendment-renewal-server';
 import type {QaPostAmendmentRenewalReview} from '../../../../../lib/enterprise-qa-seat-renewal-continuity.ts';
+import {assessEnterpriseQaLifecycle,type QaJourneyReport} from '../../../../../lib/enterprise-qa-test-lifecycle-certification.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Expediente de cotización · Garciloga',robots:{index:false,follow:false}};
@@ -108,6 +109,51 @@ export default async function OwnerQuoteDetail({params}:{
     requestId:latest.requestId
    });
   }catch{postAmendmentRenewalFailed=true;}
+ }
+ let lifecycle:QaJourneyReport|null=null;
+ if(detail&&qaPostAmendmentRenewalEnabled){
+  const latestAmendment=[...qaSeatAmendmentEvidence]
+   .sort((a,b)=>Date.parse(b.paidAt)-Date.parse(a.paidAt))[0];
+  lifecycle=assessEnterpriseQaLifecycle({
+   organizationId:detail.quote.organizationId,quoteId,
+   quoteRevision:detail.quote.revision,
+   ownerApproved:detail.quote.state==='owner_approved',
+   amountVerified:detail.amountVerified,nowEpochMs:Date.now(),
+   paidTerms:(paidTerms?.items??[]).map(t=>({
+    invoiceId:t.invoiceId,subscriptionId:t.subscriptionId,
+    kind:t.kind,seats:t.seats,pretaxCents:t.pretaxCents,
+    taxCents:t.taxCents,totalCents:t.totalCents,paidThrough:t.paidThrough
+   })),
+   requests:(qaSeatRequests?.items??[]).map(r=>({
+    requestId:r.requestId,organizationId:r.organizationId,
+    quoteId:r.quoteId,quoteRevision:r.quoteRevision,
+    subscriptionId:r.subscriptionId,oldSeats:r.oldSeats,
+    requestedSeats:r.requestedSeats,direction:r.direction,
+    paidThrough:r.paidThrough,status:r.status
+   })),
+   amendments:qaSeatAmendmentEvidence.map(a=>({
+    requestId:a.requestId,organizationId:a.organizationId,
+    quoteId:a.quoteId,quoteRevision:a.quoteRevision,
+    subscriptionId:a.subscriptionId,annualInvoiceId:a.annualInvoiceId,
+    invoiceId:a.invoiceId,oldSeats:a.oldSeats,
+    requestedSeats:a.requestedSeats,paidAt:a.paidAt,
+    amountDueCents:a.amountDueCents,amountPaidCents:a.amountPaidCents
+   })),
+   signedRenewal:postAmendmentRenewal?{
+    state:postAmendmentRenewal.state,
+    originalSeats:postAmendmentRenewal.originalAnnualSeats,
+    updatedSeats:postAmendmentRenewal.verifiedAmendedSeats,
+    invoiceId:postAmendmentRenewal.latestRenewalInvoiceId,
+    requestId:latestAmendment?.requestId??null
+   }:null,
+   hasAllReadPermissions:paidTermsEnabled&&qaSeatReviewEnabled&&
+    qaSeatAmendmentEvidenceEnabled&&qaPostAmendmentRenewalEnabled,
+   anyReadError:paidTermsFailed||qaSeatRequestsFailed||
+    qaSeatAmendmentEvidenceFailed||postAmendmentRenewalFailed||
+    !paidTerms||!qaSeatRequests,
+   inventoryTruncated:paidTerms?.truncated===true||
+    qaSeatRequests?.truncated===true||qaSeatAmendmentEvidence.length>=25
+  });
  }
  let qaBaseCertification:QaBaseCertificationStatus|null=null;
  let qaBaseCertificationFailed=false;
@@ -260,6 +306,34 @@ export default async function OwnerQuoteDetail({params}:{
         Se requiere revisión manual, sin cambios de acceso.</p>;
       }
      })()}
+   </section>}
+   {lifecycle&&<section className={styles.card}>
+    <h2>Certificación QA · Recorrido empresarial modular</h2>
+    <p className={styles.muted}>Seis comprobaciones enlazadas al mismo expediente:
+     aprobación, anualidad pagada, solicitud, revisión de Dirección,
+     aumento facturado y renovación firmada. Es un contador de evidencia
+     del laboratorio, no de desarrollo ni disponibilidad comercial.</p>
+    <p role="status"><strong>{lifecycle.completed} de {lifecycle.total}
+     {' '}etapas acreditadas · {lifecycle.verifiedPercent}% de evidencia QA</strong></p>
+    {lifecycle.status==='evidence_incomplete'&&
+     <p role="alert">Faltan permisos, hay datos truncados o falló una lectura.
+      No puede certificarse este recorrido con información parcial.</p>}
+    <ol className={styles.timeline}>
+     {lifecycle.stages.map(stage=><li key={stage.key}>
+      <strong>{stage.verified?'Verificada':'Pendiente'} · {({
+       owner_quote:'Cotización y aprobación comercial',
+       signed_annual:'Anualidad TEST pagada y firmada',
+       customer_request:'Solicitud empresarial de aumento',
+       owner_review:'Revisión del propietario',
+       paid_increase:'Ampliación TEST facturada y conciliada',
+       signed_renewal:'Renovación anual TEST con comprobante firmado'
+      } as Record<string,string>)[stage.key]}</strong>
+      <span>{stage.detail}</span>
+     </li>)}
+    </ol>
+    <p className={styles.muted}>La certificación de este recorrido no activa
+     licencias ni contratos Live. Las pruebas de aislamiento multiempresa,
+     concurrencia y Stripe Test real se verifican por separado.</p>
    </section>}
    {qaPostAmendmentRenewalEnabled&&<section className={styles.card}>
     <h2>Renovación anual después de ampliar licencias · QA</h2>
