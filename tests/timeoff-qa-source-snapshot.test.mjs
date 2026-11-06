@@ -66,3 +66,13 @@ test("reconciliation reports production blockers rather than claiming certificat
   assert.ok(doc.includes("20261109092800"));
   assert.ok(doc.includes("NO fusionar"));
 });
+
+test("HR reconciliation draft splits decision audit from payroll", () => {
+  const draft = read("migration-candidates/0001_nonpayroll_hr_review.sql");
+  assert.match(draft, /CANDIDATE ONLY - NOT AN APPLIED OR PRODUCTION MIGRATION/);
+  assert.match(draft, /create table public\.leave_reconciliation_hr_decisions/i);
+  assert.match(draft, /create function public\.leave_review_reconciliation/i);
+  assert.match(draft, /'noPayroll',true/i);
+  assert.doesNotMatch(draft, /leave_payroll_handoff_drafts|tt_payroll_periods|handoffDraftId/i);
+  assert.doesNotMatch(draft, /security definer/i);
+});

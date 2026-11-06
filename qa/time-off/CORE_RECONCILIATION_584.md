@@ -43,3 +43,9 @@
 | Despliegue producción | NO |
 
 **NO fusionar ni activar para clientes** antes de reconciliar los cambios funcionales del #584 con main y confirmar permisos, saldos y migraciones. Las pruebas E2E completas siguen siendo no bloqueantes automáticamente según política vigente, pero ello no exime los checks de seguridad y contabilidad.
+
+## Candidata SQL de separación del tramo 928 (sin nómina)
+
+Se extrajo del SQL original del #584 la parte de `leave_reconciliation_hr_decisions`, su auditoría inmutable, la fuente de evidencia y la función de revisión. La candidata está en `qa/time-off/migration-candidates/0001_nonpayroll_hr_review.sql`, **fuera de `supabase/migrations` y sin aplicar a ningún entorno**.
+
+Se retiraron de la candidata las tablas de handoff de nómina, la consulta de periodos de nómina y la creación de borradores de pago. La operación devuelve `noPayroll: true` y usa `SECURITY INVOKER` solo con `service_role`, pero **necesita pruebas de schema/RLS y revisiones contra las migraciones 900–927**. Las migraciones 930–931 también redefinen la función original, así que **no deben migrarse después sin separar nuevamente el código de nómina**. No representa aún una migración final.
