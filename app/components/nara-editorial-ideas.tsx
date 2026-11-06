@@ -38,6 +38,31 @@ type Plan = {
   autonomousDispatchAllowed:false;
   configuredTargets:number;
   activePublisher:"chatgpt"|"backend";
+  phase2Reconciliation:{
+    checkedJobs:number;
+    checkedExternalPosts:number;
+    invalidRows:number;
+    observationLimitReached:boolean;
+    providerCoverageComplete:false;
+    publishingAuthorized:false;
+    schedulingAuthorized:false;
+    handoverCertified:false;
+    source:"chatgpt_connector_attested";
+    drafts:Array<{
+      jobId:string;channel:string;dueAt:string;
+      externalPostsOnAccount:number;
+      externallyScheduledSameWeek:number;
+      staleObservations:number;
+      missingRemoteText:number;
+      status:"potential_collision"|"no_match_observed"|"unverified";
+      possibleCollisions:Array<{
+        provider:"buffer"|"metricool";
+        externalPostId:string;
+        reason:"same_content"|"nearby_schedule"|"both";
+        remoteStatus:string;
+      }>;
+    }>;
+  };
   externalCollisionAudit:{
     warnings:Array<{
       jobId:string;provider:"buffer"|"metricool";externalPostId:string;
@@ -167,6 +192,54 @@ export default function NaraEditorialIdeas() {
           Publicaciones externas declaradas: {plan.schedulingReadiness.externalPostsDeclared??"sin verificar"}.
           {" "}Cupo superior estimado, sin descontar trabajos internos:
           {" "}{plan.schedulingReadiness.remainingWeeklySlotsUpperBound??"desconocido"}.
+        </p>
+      </div>
+      <div className="card" aria-label="Conciliación por borrador" style={{marginBottom:12}}>
+        <h3>Fase 2 · Conciliación por borrador</h3>
+        <p className="muted">
+          Nara comparó {plan.phase2Reconciliation.checkedJobs} trabajos de la cola con
+          {" "}{plan.phase2Reconciliation.checkedExternalPosts} publicaciones externas observadas.
+          Los datos provienen de los conectores de ChatGPT, no de lecturas certificadas
+          por el backend.
+        </p>
+        {plan.phase2Reconciliation.drafts.length===0
+          ?<p className="muted">No hay borradores comparables; no se infiere agenda libre.</p>
+          :<ul style={{paddingLeft:20}}>
+            {plan.phase2Reconciliation.drafts.map(d=><li
+              key={d.jobId} style={{marginBottom:10}}>
+              <strong>{d.channel.toUpperCase()} · borrador {d.jobId.slice(0,8)}</strong>
+              {" "}{d.status==="potential_collision"
+                ?"· Posible conflicto con publicación externa."
+                :d.status==="unverified"
+                  ?"· Evidencia externa insuficiente o caducada."
+                  :"· Sin coincidencias en la muestra observada (no equivale a estar libre)."}
+              {" "}Publicaciones externas observadas en la cuenta: {d.externalPostsOnAccount}.
+              {" "}Pendientes externas en la misma semana: {d.externallyScheduledSameWeek}.
+              {(d.staleObservations>0||d.missingRemoteText>0)&&
+                <span role="status"> Requiere revisión:
+                  {" "}{d.staleObservations} observaciones caducadas;
+                  {" "}{d.missingRemoteText} sin texto para comparar.</span>}
+              {d.possibleCollisions.length>0&&<ul style={{paddingLeft:20}}>
+                {d.possibleCollisions.map((hit,i)=><li key={hit.externalPostId+":"+i}>
+                  {hit.provider.toUpperCase()} · {hit.externalPostId.slice(0,16)}
+                  {" "}({hit.remoteStatus}): {hit.reason==="both"
+                    ?"contenido y horario coinciden"
+                    :hit.reason==="same_content"?"contenido repetido"
+                      :"menos de 30 minutos de separación"}.
+                </li>)}
+              </ul>}
+            </li>)}
+          </ul>}
+        {(plan.phase2Reconciliation.observationLimitReached||
+          plan.phase2Reconciliation.invalidRows>0)&&
+          <p role="alert" className="muted">
+            La revisión tiene registros incompletos o alcanzó el límite de observaciones.
+          </p>}
+        <p className="muted">
+          <strong>Ningún resultado habilita publicaciones.</strong>
+          {" "}No se ha certificado la cobertura completa de Metricool,
+          la exclusividad del ejecutor ni una transferencia de control.
+          Las publicaciones existentes de ChatGPT permanecen intactas.
         </p>
       </div>
       <div className="card" aria-label="Conciliación de agenda externa" style={{marginBottom:12}}>
