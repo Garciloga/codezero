@@ -2,7 +2,7 @@
 import {useState,type FormEvent} from 'react';
 import Link from 'next/link';
 
-export default function OrganicLeadForm({token,source,initialProduct='enterprise'}:{token:string;source:string;initialProduct?:string}){
+export default function OrganicLeadForm({token,source,initialProduct='enterprise',initialRequestType='information'}:{token:string;source:string;initialProduct?:string;initialRequestType?:'demo'|'information'}){
  const [status,setStatus]=useState<'idle'|'sending'|'success'|'error'>('idle');
  const [message,setMessage]=useState('');
  async function submit(event:FormEvent<HTMLFormElement>){
@@ -48,7 +48,7 @@ export default function OrganicLeadForm({token,source,initialProduct='enterprise
    <option value="general">Quiero orientación</option>
   </select></label>
   <div className="organic-lead-grid" aria-label="Tipo de atención solicitada">
-   <label>¿Qué necesitas? <select name="requestType" required defaultValue="information">
+   <label>¿Qué necesitas? <select name="requestType" required defaultValue={initialRequestType}>
     <option value="information">Recibir información de Garciloga</option>
     <option value="demo">Solicitar una demostración</option>
    </select></label>
