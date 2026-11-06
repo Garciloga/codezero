@@ -15,7 +15,7 @@ const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',tim
 export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
- const {items,pending,total,summary,followups}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
+ const {items,pending,total,summary,followups,funnel}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
  return <main className="wrap crm-x">
   <header className="crm-head"><div><span className="crm-eyebrow">Privado · Personal autorizado</span><h1>Solicitudes de prospectos</h1>
    <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
@@ -32,6 +32,17 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
    {summary.isSample?<p className="muted">Muestra limitada a las 200 solicitudes más recientes de todos los canales. Los conteos pueden ser parciales.</p>:null}
    {summary.bySource.length>0?<p><strong>Origen declarado:</strong> {summary.bySource.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
    {summary.byProduct.length>0?<p><strong>Intereses:</strong> {summary.byProduct.map(x=>x.label+' ('+x.count+')').join(' · ')}</p>:null}
+  </section>
+  <section className="card" aria-labelledby="organic-prospects-stages">
+   <h2 id="organic-prospects-stages">Progreso comercial registrado · Solicitudes web</h2>
+   <p className="muted">Etapa actual de los expedientes únicos asociados a las solicitudes web visibles. Estar en «Demostración» no acredita una reunión celebrada; «Venta cerrada» no acredita un cobro.</p>
+   <div className="grid grid3">
+    <div><strong>{funnel.accounts}</strong><p>Prospectos únicos vinculados</p></div>
+    <div><strong>{funnel.inConversation}</strong><p>Contactados, en demostración o propuesta</p></div>
+    <div><strong>{funnel.closedWon}</strong><p>Marcados como venta cerrada</p></div>
+   </div>
+   <p><strong>Etapas:</strong> {Object.entries(funnel.stages).map(([stage,count])=>funnel.labels[stage as keyof typeof funnel.labels]+' ('+count+')').join(' · ')}</p>
+   {funnel.partial?<p className="muted">Lectura parcial: la bandeja solo muestra las 200 solicitudes más recientes o existen expedientes no disponibles. No utilices estos datos como tasa de conversión histórica.</p>:null}
   </section>
   <section className="card" aria-labelledby="nara-commercial-followup">
    <span className="pill">Nara · Seguimiento comercial</span>
