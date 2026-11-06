@@ -52,7 +52,7 @@ export function enterpriseOwnerPaidTermsReadEnabled(
   env.GARCILOGA_ENTERPRISE_TEST_PAID_TERMS_READ==='1';
 }
 export type OwnerTestPaidTerm={
- eventId:string;invoiceId:string;subscriptionId:string;
+ eventId:string;invoiceId:string;subscriptionId:string;quoteRevision:number;
  kind:'paid_test'|'renewal_paid_test';seats:number;
  pretaxCents:number;taxCents:number;totalCents:number;
  paidThrough:string;recordedAt:string;
@@ -66,7 +66,7 @@ export async function readEnterpriseOwnerTestPaidTerms(
  if(!detail||detail.quote.organizationId!==organizationId)
   throw Error('TEST_PAID_TERMS_FORBIDDEN');
  const {data,error}=await createAdminSupabase().from('enterprise_modular_test_paid_terms')
-  .select('stripe_event_id,stripe_invoice_id,stripe_subscription_id,evidence_kind,seat_count,annual_pretax_cents,verified_tax_cents,verified_total_cents,paid_through,recorded_at')
+  .select('stripe_event_id,stripe_invoice_id,stripe_subscription_id,quote_revision,evidence_kind,seat_count,annual_pretax_cents,verified_tax_cents,verified_total_cents,paid_through,recorded_at')
   .eq('organization_id',organizationId).eq('quote_id',quoteId)
   .order('recorded_at',{ascending:false}).limit(16);
  if(error)throw Error('TEST_PAID_TERMS_READ_UNAVAILABLE');
@@ -75,7 +75,7 @@ export async function readEnterpriseOwnerTestPaidTerms(
    throw Error('TEST_PAID_TERMS_INVALID_EVIDENCE');
   return {
    eventId:x.stripe_event_id,invoiceId:x.stripe_invoice_id,
-   subscriptionId:x.stripe_subscription_id,
+   subscriptionId:x.stripe_subscription_id,quoteRevision:x.quote_revision,
    kind:x.evidence_kind as OwnerTestPaidTerm['kind'],seats:x.seat_count,
    pretaxCents:Number(x.annual_pretax_cents),
    taxCents:Number(x.verified_tax_cents),
@@ -83,7 +83,8 @@ export async function readEnterpriseOwnerTestPaidTerms(
    paidThrough:x.paid_through,recordedAt:x.recorded_at
   };
  });
- for(const r of rows)if(![r.pretaxCents,r.taxCents,r.totalCents,r.seats].every(Number.isSafeInteger)||
+ for(const r of rows)if(![r.pretaxCents,r.taxCents,r.totalCents,r.seats,r.quoteRevision].every(Number.isSafeInteger)||
+  r.quoteRevision<1||
   r.totalCents!==r.pretaxCents+r.taxCents)
   throw Error('TEST_PAID_TERMS_AMOUNT_INVALID');
  return {items:rows,truncated:(data?.length??0)>15};
