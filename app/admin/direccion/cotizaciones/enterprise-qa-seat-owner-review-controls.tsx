@@ -52,7 +52,7 @@ export default function EnterpriseQaSeatOwnerReviewControls(props:{
   }catch{setMessage('No hubo confirmación; vuelve a intentar la misma decisión.');}
   finally{setBusy(false);}
  }
- return <div className={styles.requestArea}>
+ return <div className={styles.decision}>
   <p>{props.oldSeats} licencias actuales → {props.requestedSeats} solicitadas.</p>
   <p className={styles.muted}>
    {props.estimateCents===null?'Reducción propuesta al vencimiento anual.':
@@ -61,11 +61,13 @@ export default function EnterpriseQaSeatOwnerReviewControls(props:{
    {' '}Esta revisión no autoriza cargos ni cambios de contrato.
   </p>
   {!outcome&&<>
-   <label htmlFor={'qa-seat-reason-'+props.requestId}>Motivo en caso de rechazo</label>
-   <textarea id={'qa-seat-reason-'+props.requestId} value={reason} maxLength={500}
-    onChange={e=>setReason(e.target.value)}
-    placeholder="Explica el rechazo (mínimo diez caracteres)"/>
-   <div className={styles.requestActions}>
+   <label className={styles.reason} htmlFor={'qa-seat-reason-'+props.requestId}>
+    Motivo en caso de rechazo
+    <textarea id={'qa-seat-reason-'+props.requestId} value={reason} maxLength={500}
+     onChange={e=>setReason(e.target.value)}
+     placeholder="Explica el rechazo (mínimo diez caracteres)"/>
+   </label>
+   <div className={styles.decisionButtons}>
     <button type="button" disabled={busy}
      onClick={()=>void decide('approve_for_qa_review')}>
      {busy?'Procesando…':'Aprobar solo para revisión QA'}
