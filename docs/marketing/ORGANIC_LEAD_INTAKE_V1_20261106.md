@@ -62,6 +62,22 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 
 **Límites:** aún no hay atención generativa, integración de mensajería comercial, agenda automática, confirmación de entrega de email, atribución publicitaria ni garantía de clientes. No se habilita ninguna publicación por medio de este PR.
 
+## Fase de seguimiento consentido (cuarta iteración: candidatos, NO activada)
+
+- `/api/cron/nara-commercial-followup` usa la autenticación de trabajadores preexistente (`CRON_SECRET` o clave de worker) y comprueba `GARCILOGA_LEAD_FOLLOWUP_ENABLED=1`; por defecto responde desactivado. `vercel.json` registra una comprobación diaria a las **14:10 UTC / 08:10 CDMX** en el plan existente. No hay proveedor nuevo, anuncios ni acciones sobre Stripe.
+- Solo evalúa solicitudes web creadas entre **72 horas y 7 días** antes y con `marketing_opt_in === true` más versión vigente de consentimiento, dirección de correo válida y CRM en fase `lead` o `contacted`; nunca contacta a clientes ganados, perdidos, en propuesta o con demo registrada.
+- El correo se redacta sin precios ni promesas de citas, con un enlace público oficial correspondiente al interés y una vía para cancelar futuros seguimientos. Se limita a **10 correos como máximo por ciclo**, y la clave HMAC por dirección es única para toda la vida del sistema, por lo que **nunca se programa un segundo seguimiento para la misma dirección** desde este circuito.
+- Los envíos no se realizan directamente: se solicitan al outbox ya existente con plantilla `crm.lead_followup` y supresiones activas. Registro `queued` no prueba envío ni entrega. La cola normal de operaciones entrega solo si existe proveedor y permiso de envío.
+- `/marketing/preferencias` presenta un formulario de cancelación sin inicio de sesión. Su URL contiene UUID de la solicitud y HMAC verificable, no correo electrónico. El GET es de solo lectura; el POST firmado desactiva `marketing_opt_in` en solicitudes web previas del mismo correo y cancela seguimientos `queued` o `failed` asociados a esta integración. Un envío ya reclamado por el proveedor podría no poderse retirar.
+- **No activar** `GARCILOGA_LEAD_FOLLOWUP_ENABLED` hasta revisar privacidad/legal, cuota del correo, cumplimiento de baja, protección contra carreras y el envío/recepción de pruebas con identidades autorizadas en QA. El diseño es una propuesta técnica todavía no certificada funcionalmente.
+
+### Validaciones específicas que faltan
+
+1. Contrato de privacidad y duración del consentimiento, verificado para el país aplicable; baja por correo real desde navegador móvil/PC.
+2. Cron no autorizado devuelve 401; flag apagada no provoca escrituras; plantilla, ventana 72h y opt-in sin falsos positivos.
+3. Dos ejecuciones simultáneas generan a lo sumo un evento de outbox por correo; preferencia de baja cancela pendientes, no afecta notificaciones transaccionales ajenas.
+4. Entrega `delivered` de un correo autorizado de QA y trazabilidad de cuotas de Resend; no exigir E2E de toda Garciloga para revisar este frente.
+
 ## Siguiente fase (no incluida)
 
-Atención comercial entrante con Nara, confirmación transaccional responsable, calificación, seguimiento consentido y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
+Atención generativa con Nara y conocimiento aprobado, consentimiento legal y entregabilidad del seguimiento, solicitudes de cita verificadas y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
