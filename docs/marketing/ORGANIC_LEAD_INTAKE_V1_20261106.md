@@ -104,6 +104,16 @@ SUPABASE_SECRET_KEY=<clave-servidor-existente>
 - Harkat muestra `Correo confirmado` / `Pendiente de confirmar` / `No solicitó novedades`. No se considera venta ni reunión.
 - QA requerida: correo realmente entregado, enlace abierto por receptor autorizado, POST real, lectura de CRM, baja simultánea, manejo de enlace expirado, control anti-abuso de confirmaciones y suplantación. El estado READY de un build no equivale a esas pruebas.
 
+## Solicitudes de demostración registradas, sin prometer agenda (octava iteración)
+
+- El formulario público diferencia `requestType=information` y `requestType=demo`, además de la preferencia `contactHorizon=flexible|soon|this_month`. Todos estos valores se validan con lista blanca; el formulario nunca envía fechas de citas, enlaces de Zoom ni reservas.
+- El enlace desde la guía admite `/contact?product=enterprise&request=demo#demo`: preselecciona el interés y el tipo de solicitud. El formulario se reinicia al cambiar de ruta para no conservar un valor anterior incorrecto.
+- Se guardan `detail.request_type` y `detail.contact_horizon` en el **mismo** `crm_lead_intakes` existente mediante el RPC de captura; no se crea una segunda base de prospectos ni se aplica una migración nueva.
+- Harkat ofrece un filtro privado `demostraciones`, cuenta las **solicitudes** y muestra la preferencia del interesado. No las denomina reuniones agendadas, celebradas o cerradas. Tampoco cambia automáticamente `crm_accounts.stage` a `demo` por recibir el formulario.
+- El filtro no ofrece una operación masiva de «Marcar todas leídas» para evitar actualizar por accidente solicitudes ajenas.
+- **QA Supabase**: prueba transaccional de alta, actividad, campos de intención y conservación de etapa comercial; rollback y lectura posterior: 0 solicitudes y 0 contactos ficticios persistidos.
+- Pendiente: prueba HTTP real desde navegador con la página desprotegida en un entorno QA y la variable `GARCILOGA_LEAD_CAPTURE_ENABLED=1` únicamente allí; sin estas condiciones, Vercel READY no certifica el formulario.
+
 ## Siguiente fase (no incluida)
 
 Atención generativa con Nara y conocimiento aprobado, consentimiento legal y entregabilidad del seguimiento, solicitudes de cita verificadas y recorrido de conversión/cobro. Evitar mensajes fríos masivos y preservar autorización del propietario para descuentos o costes.
