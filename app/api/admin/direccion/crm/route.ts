@@ -56,10 +56,18 @@ export async function POST(req:Request){
   const validRoles=['primary','champion','decision_maker','billing','technical','administrator'];
   const roles=[...new Set(form.getAll('role').map(String))];
   if((contactId&&!uuid.test(contactId))||name.length<2||name.length>120||jobTitle.length>120||
-     !/^[^\\s@]{1,64}@[^\\s@]{1,190}\\.[^\\s@]{2,}$/.test(email)||
-     (phone&&!/^\\+?[0-9 ()-]{7,25}$/.test(phone))||
+     ((!contactId||email)&&!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email))||
+     (phone&&!/^\+?[0-9 ()-]{7,25}$/.test(phone))||
      roles.some(r=>!validRoles.includes(r)))return new Response(null,{status:400});
   let selectedContact=contactId;
+  if(selectedContact){
+   const existing=await admin.from('crm_contacts').select('email,phone')
+    .eq('id',selectedContact).eq('account_id',id).maybeSingle();
+   if(existing.error||!existing.data)return new Response(null,{status:404});
+   // Roles and title may change; canonical CRM contact email and phone need their own identity flow.
+   if((existing.data.email??'').toLowerCase()!==email||(existing.data.phone??'')!==phone)
+    return new Response(null,{status:409});
+  }
   if(!selectedContact){
    // Use the existing canonical identity resolver: no duplicate account on conversion.
    const registration=await admin.rpc('crm_register_prospect',{
@@ -76,7 +84,7 @@ export async function POST(req:Request){
    selectedContact=found.data.id;
   }
   const update=await admin.from('crm_contacts')
-   .update({full_name:name,email,phone:phone||null,job_title:jobTitle||null,relationship_roles:roles})
+   .update({full_name:name,job_title:jobTitle||null,relationship_roles:roles})
    .eq('id',selectedContact).eq('account_id',id).select('id').maybeSingle();
   if(update.error||!update.data)return new Response(null,{status:409});
   const log=await admin.from('crm_activities').insert({
