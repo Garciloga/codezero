@@ -8,10 +8,17 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
+import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
+import {certifiedEnterpriseOffers} from '../../../../lib/enterprise-live-storefront-server.ts';
+
+
+
+
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi plan y mis módulos · Garciloga',robots:{index:false,follow:false}};
 const labels:Readonly<Record<BaseKey,string>>={free:'Free',starter:'Starter',pro:'Pro',enterprise:'Enterprise'};
+
 
 /**
  * Commercial discovery, not entitlement enforcement or authorization.
@@ -22,6 +29,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
  const ctx=await companyContext(org);
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(org);
+ const offers=internal?[]:await certifiedEnterpriseOffers();
  const contract=internal?null:await ctx.supabase.from('organization_contracts')
   .select('plan_name,active,valid_until,seat_limit')
   .eq('organization_id',org).maybeSingle();
@@ -63,6 +71,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <p>{audit.exactLinks} vinculadas a un producto comercial de forma estricta; {audit.pendingReconciliation} pendientes de conciliación y {audit.planned} planificadas.</p>
    </article>
   </section>
+  {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
    <h2>¿Qué incluye cada plan?</h2>
    <p>Las comparaciones proceden del catálogo comercial existente, no de promesas nuevas de funciones. Una inclusión declarada lleva asterisco porque depende de habilitación, vigencia, contenido y permisos. «Sin inclusión registrada» no equivale a una exclusión de tu contrato histórico.</p>
@@ -101,7 +110,9 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/enterprise-licenses'}>Administrar licencias Enterprise Modular</Link>}
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar ampliaciones disponibles</Link>}
    </div>
-   <p className="muted">Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.</p>
+   <p className="muted">{offers.length>0?
+    'La compra requiere confirmación expresa en Stripe; ningún módulo se asigna por regresar del pago.':
+    'Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.'}</p>
   </section>
  </main></LocalizedContent>;
 }

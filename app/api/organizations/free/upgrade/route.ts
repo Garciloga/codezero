@@ -6,6 +6,7 @@ import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {workspaceUser} from '../../../../../lib/workspace-server';
 import {trustedWorkspaceMutation,isUuid} from '../../../../../lib/workspace-sandbox';
 import {monthlyPriceId,monthlyAmount,parseBillingCurrency,usdBillingConfigured} from '../../../../../lib/billing-currency';
+import {ENTERPRISE_MODULAR_LIVE_PRODUCT_ID} from '../../../../../lib/enterprise-modular-live-stripe-preflight.ts';
 import {validSeatPrice,validSeatQuantity} from '../../../../../lib/seat-policy';
 
 /** Free -> paid: creates only an order. The signed, paid Stripe webhook
@@ -24,13 +25,16 @@ export async function POST(req:Request){
  const org=String(form.get('organization_id')??''),plan=String(form.get('plan')??'');
  const seats=Number(form.get('seats')),requestId=String(form.get('request_id')??'');
  const currency=parseBillingCurrency(form.get('currency'));
- if(!isUuid(org)||!isUuid(requestId)||!['starter','pro'].includes(plan)
+ if(!isUuid(org)||!isUuid(requestId)||!['starter','pro','enterprise'].includes(plan)
   ||!validSeatQuantity(seats)||!currency||form.get('payment_authorization')!=='1'
   ||form.get('permissions_acknowledged')!=='1')
   return NextResponse.json({error:'INVALID_REQUEST'},{status:400});
  if(currency==='usd'&&!usdBillingConfigured())return NextResponse.json({error:'CURRENCY_UNAVAILABLE'},{status:409});
+ const enterprise=plan==='enterprise';
+ if(enterprise&&(currency!=='mxn'||process.env.GARCILOGA_ENTERPRISE_BASE_DIRECT_UPGRADE!=='1'))
+  return NextResponse.json({error:'ENTERPRISE_BASE_NOT_AVAILABLE'},{status:409});
  const key=process.env.STRIPE_SECRET_KEY,base=process.env.NEXT_PUBLIC_APP_URL;
- const priceId=monthlyPriceId(plan as 'starter'|'pro',currency);
+ const priceId=monthlyPriceId(plan as 'starter'|'pro'|'enterprise',currency);
  if(!key||!base||!priceId)return NextResponse.json({error:'STRIPE_NOT_CONFIGURED'},{status:503});
  const db=createAdminSupabase();
  const profileRead=await db.from('profiles').select('stripe_customer_id').eq('id',session.user.id).maybeSingle();
@@ -48,8 +52,18 @@ export async function POST(req:Request){
  const stripe=new Stripe(key,{timeout:10000,maxNetworkRetries:1});
  try{
   const price=await stripe.prices.retrieve(priceId);
-  if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro',currency),currency))
+  if(!price.active||!validSeatPrice(price,monthlyAmount(plan as 'starter'|'pro'|'enterprise',currency),currency))
    return NextResponse.json({error:'PRICE_MISMATCH'},{status:503});
+  if(enterprise){
+   if(!key.startsWith('sk_live_')||!price.livemode||
+      (typeof price.product==='string'?price.product:price.product?.id)!==ENTERPRISE_MODULAR_LIVE_PRODUCT_ID||
+      price.tax_behavior!=='exclusive'||
+      price.lookup_key!=='gc_enterprise_modular_v1_enterprise_custom_none_month')
+    return NextResponse.json({error:'ENTERPRISE_PRICE_NOT_APPROVED'},{status:503});
+   const product=await stripe.products.retrieve(ENTERPRISE_MODULAR_LIVE_PRODUCT_ID);
+   if('deleted' in product||!product.active||product.metadata?.scope!=='enterprise_modular')
+    return NextResponse.json({error:'ENTERPRISE_PRODUCT_UNAVAILABLE'},{status:503});
+  }
   const existing=await db.from('company_seat_orders')
    .select('id,requester_id,organization_id,status,stripe_subscription_id,free_upgrade_checkout_id,plan_name,requested_seats,free_upgrade_currency,updated_at')
    .eq('free_organization_id',org).maybeSingle();
@@ -111,6 +125,7 @@ export async function POST(req:Request){
       free_organization_upgrade:org,plan_name:plan,billing_currency:currency},
     subscription_data:{metadata:{user_id:session.user.id,garciloga_seat_order:orderId,
       free_organization_upgrade:org,plan_name:plan,billing_currency:currency}},
+    ...(enterprise?{automatic_tax:{enabled:true},tax_id_collection:{enabled:true},billing_address_collection:'required' as const}:{}),
     expires_at:expiration,
     success_url:base+'/organizations/free/'+org+'?upgrade=processing',
     cancel_url:base+'/organizations/free/'+org+'?upgrade=cancelled'

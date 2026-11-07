@@ -12,10 +12,23 @@ type Observation={
   observed_at:string;
   provenance:"chatgpt_connector_attested";
 };
+type AttestedRun={
+  source_run_id:string;
+  first_observed_at:string;
+  last_observed_at:string;
+  last_recorded_at:string;
+  buffer_rows:number;
+  metricool_rows:number;
+  total_rows:number;
+};
 type ObservationsResponse={
   observations:Observation[];
+  runs:AttestedRun[];
+  runAuditAvailable:boolean;
   source:"chatgpt_connector_attested";
   providerVerified:false;
+  automatedRefreshVerified:false;
+  directProviderCoverageVerified:false;
   publishedReceipts:false;
   automaticHandoverAuthorized:false;
 };
@@ -61,6 +74,33 @@ export default function NaraConnectorObservations(){
             <small className="muted">ID remoto informado: {post.external_post_id}</small>
           </li>)}
         </ul>}
+      <div style={{marginTop:14,padding:12,borderRadius:12,
+        border:"1px solid var(--border,rgba(100,100,100,.18))"}}>
+        <h3>Historial de sincronización de evidencias</h3>
+        <p className="muted">Cada lote es una declaración de lectura registrada
+          en Garciloga, no un certificado de ejecución de una automatización
+          ni una prueba de inventario completo de Buffer o Metricool.</p>
+        {!data.runAuditAvailable
+          ?<p role="status">No fue posible verificar el historial de lotes.</p>
+          :data.runs.length===0
+            ?<p className="muted">Todavía no hay lotes registrados.</p>
+            :<ul style={{paddingLeft:20}}>
+              {data.runs.slice(0,5).map(run=><li key={run.source_run_id}>
+                <strong>{run.total_rows} observaciones</strong>
+                {" "}(Buffer: {run.buffer_rows}, Metricool: {run.metricool_rows}).
+                {" "}Última observación: {local(run.last_observed_at)} (CDMX).
+                {" "}Registrado en Garciloga: {local(run.last_recorded_at)}.
+                {" "}Origen declarado: <code>{run.source_run_id}</code>.
+              </li>)}
+            </ul>}
+        <p className="muted">Refresco automático:
+          {" "}<strong>{data.automatedRefreshVerified?"verificado":"no verificado"}</strong>.
+          {" "}Cobertura directa de proveedores:
+          {" "}<strong>no verificada</strong>.
+          Los registros históricos pueden quedar obsoletos después de un cambio de ID
+          o de programación; la fecha de lectura importa más que el estado anterior.
+        </p>
+      </div>
       <p className="muted">Los estados `SENT` y `PUBLISHED` informados aquí
         no sustituyen la confirmación independiente del proveedor.</p>
     </>}

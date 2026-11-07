@@ -1,7 +1,7 @@
 import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
 import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
 import {commercialEnabled,syncCommercialEvent} from '../../../../lib/commercial-billing-server';
-import {enterpriseModularLivePaymentsEnabled} from '../../../../lib/enterprise-modular-live-stripe-preflight';
+import {enterpriseModularLiveWebhooksEnabled} from '../../../../lib/enterprise-modular-live-stripe-preflight';
 import {handleEnterpriseLiveStripeEvent} from '../../../../lib/enterprise-live-webhook-server';
 import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
 import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
@@ -68,7 +68,7 @@ async function handlePOST(req: Request) {
   }
   // Enterprise Live: isolate signed events from legacy, grant NOTHING before paid reconciliation.
   // Gate remains OFF until real module delivery is verified.
-  if(enterpriseModularLivePaymentsEnabled()){
+  if(enterpriseModularLiveWebhooksEnabled()){
     try{
       if(await handleEnterpriseLiveStripeEvent(stripe,admin,event))
         return Response.json({received:true,flow:'enterprise-live-v1'});

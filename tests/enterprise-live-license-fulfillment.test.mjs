@@ -70,7 +70,7 @@ test('ordinary members can inspect only paid rights they have been assigned',()=
 test('marketing release remains disabled by independent SKU readiness blockers',()=>{
  const blockers=enterpriseLiveReleaseBlockers();
  assert.ok(blockers.unverifiedModules.length>0);
- assert.equal(blockers.missingEntitlementReconciliation,true);
+ assert.equal(blockers.missingEntitlementReconciliation,false);
  assert.equal(enterpriseModularLivePaymentsEnabled({
   CODEZERO_WORKSPACE_PRODUCTION:'1',CODEZERO_ENVIRONMENT:'production',
   VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co',
