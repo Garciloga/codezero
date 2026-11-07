@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { reportPdf } from "../../../../lib/report-pdf";
 import { json, readJson, sha256, ttActor, isUuid } from "../../../../lib/time-tracking/server";
 import { mexicanLaborLimits, safeCsv } from "../../../../lib/time-tracking/mx-compliance";
 
@@ -155,13 +157,35 @@ export async function POST(req: Request) {
     const csv = safeCsv(rows);
     if (Buffer.byteLength(csv,"utf8") > 8_000_000) return json({ error: "EXPORT_TOO_LARGE" }, 413);
     const digest = sha256(csv);
+    const limits = mexicanLaborLimits(to);
+    const summary = [
+      "GARCILOGA | RESUMEN DE REGISTRO ELECTRONICO DE ASISTENCIA",
+      "Expediente tecnico preparatorio. NO es certificacion STPS.",
+      "Organizacion: " + org,
+      "Periodo de registros locales: " + from + " a " + to,
+      "Generado UTC: " + new Date().toISOString(),
+      "Empleados: " + employees.length + " | Marcas: " + punches.length + " | Jornadas: " + cards.length,
+      "Auditorias: " + audits.length + " | Aceptaciones vigentes: " + accepted.size,
+      "Limite ordinario al cierre: " + limits.ordinaryWeeklyMinutes / 60 + " horas semanales",
+      "Horas extra con prima doble (tope semanal): " + limits.doubleOvertimeWeeklyMinutes / 60,
+      "SHA256 DEL DETALLE CSV:",
+      digest,
+      "El CSV contiene el detalle original con fechas UTC, decisiones, cambios, identificadores y acuses.",
+      "Los datos requieren revision y el alcance de las reglas futuras de la STPS esta pendiente.",
+      "No se incluyen datos biometricos, geolocalizacion ni direcciones IP."
+    ];
+    const pdf = reportPdf(summary);
+    const pdfBase64 = pdf.toString("base64");
+    const pdfDigest = createHash("sha256").update(pdf).digest("hex");
     const { data: saved, error } = await admin.from("tt_mx_inspection_exports").insert({
       organization_id: org, from_date: from, to_date: to, csv_content: csv,
-      csv_sha256: digest, row_count: rows.length - 1, generated_by: userId
+      csv_sha256: digest, pdf_content_base64: pdfBase64, pdf_sha256: pdfDigest,
+      row_count: rows.length - 1, generated_by: userId
     }).select("id,generated_at").single();
     if (error || !saved) return json({ error: "EXPORT_SAVE_FAILED" }, 500);
     return json({ exportId: saved.id, generatedAt: saved.generated_at, sha256: digest,
       filename: "garciloga-registro-electronico-" + from + "-" + to + ".csv", csv,
+      pdfFilename: "garciloga-inspeccion-resumen-" + from + "-" + to + ".pdf", pdfBase64, pdfSha256: pdfDigest,
       rowCount: rows.length - 1, legalLimits: mexicanLaborLimits(to), disclaimer: "Expediente técnico. Requiere revisión legal; no es certificación STPS." });
   } catch (error) {
     return json({ error: error instanceof Error && error.message === "TOO_MANY_ROWS" ? "TOO_MANY_ROWS" : "EXPORT_FAILED" },
