@@ -5,6 +5,7 @@ import {enterpriseLiveCheckoutSelection} from '../lib/enterprise-live-checkout-p
 import {ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE,ENTERPRISE_MODULAR_LIVE_STRIPE_SPECS}
  from '../lib/enterprise-modular-live-stripe-preflight.ts';
 import {enterprisePaidTermValid} from '../lib/enterprise-live-term-policy.ts';
+import {enterpriseModularLiveWebhooksEnabled,enterpriseModularLivePaymentsEnabled} from '../lib/enterprise-modular-live-stripe-preflight.ts';
 const read=(p)=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const month=ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE;
 
@@ -58,4 +59,23 @@ test('live checkout and signed webhook bind the price and cadence to order and s
  assert.match(sql,/on conflict\(sku_key\) do nothing/);
  assert.doesNotMatch(sql,/insert into public\.enterprise_live_license_grants/);
  assert.doesNotMatch(sql,/certified\s*=\s*true/);
+});
+
+test('paid renewals remain independently processable when new checkout sales are disabled',()=>{
+ const prod={
+  CODEZERO_WORKSPACE_PRODUCTION:'1',CODEZERO_ENVIRONMENT:'production',
+  VERCEL_ENV:'production',NEXT_PUBLIC_SUPABASE_URL:'https://kwfzhpapvpdatdfwhouf.supabase.co',
+  GARCILOGA_ENTERPRISE_MODULAR_LIVE_WEBHOOK_VERIFIED:'1',
+  GARCILOGA_ENTERPRISE_MODULAR_LIVE_SCHEMA_VERIFIED:'1',
+  GARCILOGA_ENTERPRISE_MODULAR_LIVE_ENTITLEMENTS_VERIFIED:'1',
+  STRIPE_SECRET_KEY:'sk_live_synthetic'
+ };
+ assert.equal(enterpriseModularLiveWebhooksEnabled(prod),true);
+ assert.equal(enterpriseModularLivePaymentsEnabled(prod),false);
+ assert.equal(enterpriseModularLivePaymentsEnabled({...prod,GARCILOGA_ENTERPRISE_MODULAR_LIVE_CHECKOUT:'1'}),false);
+ assert.equal(enterpriseModularLivePaymentsEnabled({
+  ...prod,GARCILOGA_ENTERPRISE_MODULAR_LIVE_CHECKOUT:'1',
+  GARCILOGA_ENTERPRISE_MODULAR_CERTIFIED_SKU_RELEASE:'1'
+ }),true);
+ assert.equal(enterpriseModularLiveWebhooksEnabled({...prod,STRIPE_SECRET_KEY:'sk_test_unsafe'}),false);
 });
