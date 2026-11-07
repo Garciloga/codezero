@@ -20,8 +20,16 @@ export async function POST(req:Request){
   result=await admin.rpc('crm_create_account',{p_actor:actor,p_name:input.name,p_source:input.source,p_contact_name:input.contact_name,p_contact_email:input.contact_email,p_contact_phone:input.contact_phone,p_seats:input.expected_seats,p_cents:input.expected_mxn_cents,p_next_step:input.next_step,p_next_at:input.next_step_at});
  }else if(action==='move'){
   const account=text('account_id'),stage=text('stage'),reason=text('lost_reason')||null,org=text('organization_id')||null;
-  if(!isUuid(account)||!isCrmStage(stage)||(stage==='lost'&&!(CRM_LOST_REASONS as readonly string[]).includes(reason??''))||(org&&!isUuid(org))||text('note').length>2000)return new Response(null,{status:400});
-  result=await admin.rpc('crm_move_stage',{p_actor:actor,p_account:account,p_stage:stage,p_lost_reason:stage==='lost'?reason:null,p_organization:stage==='won'?org:null,p_note:text('note')});
+  const next=text('next_step').trim(),at=text('next_step_at').trim(),needsFollowup=stage==='nurture'||stage==='on_hold';
+  const validDate=!at||(/^\d{4}-\d{2}-\d{2}$/.test(at)&&!Number.isNaN(Date.parse(at))&&new Date(at).toISOString().slice(0,10)===at);
+  if(!isUuid(account)||!isCrmStage(stage)||(stage==='lost'&&!(CRM_LOST_REASONS as readonly string[]).includes(reason??''))||
+    (org&&!isUuid(org))||text('note').length>2000||next.length>300||!validDate||(needsFollowup&&(!next||!at)))
+    return NextResponse.redirect(new URL('/admin/crm?result=invalid',req.url),303);
+  // Atomic change: status, next action and audit event are committed together by the RPC.
+  result=await admin.rpc('crm_move_stage_with_followup',{p_actor:actor,p_account:account,p_stage:stage,
+   p_lost_reason:stage==='lost'?reason:null,p_organization:stage==='won'?org:null,p_note:text('note'),
+   p_next_step:stage==='won'||stage==='lost'?null:next||null,
+   p_next_at:stage==='won'||stage==='lost'||!at?null:new Date(at+'T12:00:00-06:00').toISOString()});
  }else if(action==='note'){
   const account=text('account_id'),at=text('next_step_at');
   if(!isUuid(account)||text('body').length>2000||text('next_step').length>300||(at&&Number.isNaN(Date.parse(at))))return new Response(null,{status:400});
