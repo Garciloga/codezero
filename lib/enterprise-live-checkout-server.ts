@@ -5,6 +5,7 @@ import {isPlatformInternalOrganization} from './platform-internal-server';
 import {requireEnterpriseNoLegacyDoubleCharge} from './enterprise-modular-legacy-audit-server';
 import {enterpriseLiveCheckoutGate,enterpriseLiveCheckoutSelection} from './enterprise-live-checkout-policy.ts';
 import {ENTERPRISE_MODULAR_LIVE_PRODUCT_ID} from './enterprise-modular-live-stripe-preflight.ts';
+import {assertEnterpriseLiveSkuCertified} from './enterprise-live-sku-certification-policy.ts';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 type Admin=ReturnType<typeof createAdminSupabase>;
@@ -34,6 +35,29 @@ async function requireLivePrice(stripe:Stripe,selection:ReturnType<typeof enterp
   throw Error('ENTERPRISE_LIVE_PRICE_NOT_RELEASED');
 }
 
+/**
+ * Reconcile production DB certification BEFORE creating a Stripe session.
+ * If a merchant cannot deliver a SKU, no customer may be charged for it.
+ * Signed invoice handling independently checks these rights at fulfillment.
+ */
+async function requireCertifiedEnterpriseSku(admin:Admin,selection:ReturnType<typeof enterpriseLiveCheckoutSelection>){
+ const {data:certificate,error}=await admin.from('enterprise_live_sku_certifications')
+  .select('sku_key,stripe_price_id,entitlement_keys,certified,certification_version,certified_by,certified_at')
+  .eq('sku_key',selection.lookupKey).maybeSingle();
+ if(error)throw Error('ENTERPRISE_SKU_CERTIFICATION_UNAVAILABLE');
+ const result=assertEnterpriseLiveSkuCertified(certificate,{
+  skuKey:selection.lookupKey,priceId:selection.priceId
+ });
+ // Only the verified Garciloga platform owner can approve these SKU rights.
+ const {data:owner,error:ownerError}=await admin.from('platform_internal_organizations')
+  .select('platform_owner_id')
+  .eq('platform_owner_id',result.certifiedBy)
+  .eq('internal_key','garciloga_platform')
+  .eq('enabled',true).maybeSingle();
+ if(ownerError||!owner||owner.platform_owner_id!==result.certifiedBy)
+  throw Error('ENTERPRISE_SKU_OWNER_NOT_VERIFIED');
+}
+
 export async function createEnterpriseLiveCheckout(args:{
  organizationId:string,userId:string,userEmail:string|null,requestKey:string;
  sku:string;seats:number;termsAccepted:boolean;stripe:Stripe;admin:Admin;
@@ -46,6 +70,7 @@ export async function createEnterpriseLiveCheckout(args:{
  await requireEnterpriseNoLegacyDoubleCharge(args.organizationId);
  const selection=enterpriseLiveCheckoutSelection({sku:args.sku,seats:args.seats});
  await requireLivePrice(args.stripe,selection);
+ await requireCertifiedEnterpriseSku(args.admin,selection);
  const appUrl=checkoutUrl();
  const orderRow={
   organization_id:args.organizationId,requester_id:args.userId,request_key:args.requestKey,

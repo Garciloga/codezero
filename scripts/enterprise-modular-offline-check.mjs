@@ -22,6 +22,7 @@ const tests=[
  'enterprise-modular-live-stripe-preflight.test.mjs',
  'enterprise-live-payment-pipeline.test.mjs',
  'enterprise-live-license-fulfillment.test.mjs',
+ 'enterprise-live-sku-certification.test.mjs',
  'enterprise-qa-test-price-provisioning.test.mjs',
  'enterprise-qa-test-price-provisioning-runtime.test.mjs',
  'enterprise-modular-portal-static.test.mjs',
