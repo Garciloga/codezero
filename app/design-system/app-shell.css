@@ -210,3 +210,37 @@ html[data-design="vivo"] .vivo-content .gds-empty-inline::before {
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-6l-2 3h-4l-2-3H2'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center/contain no-repeat;
 }
 @media print { html[data-design="vivo"] .vivo-content .gds-empty-inline::before { display: none; } }
+/* ---------- Data tables: one look for every plain table in the panel ---------- */
+/* Only class-less tables, so module tables (CRM, finance, Detroid, mobile cards) keep their own design. */
+html[data-design="vivo"] .vivo-content main table:not([class]) {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--vivo-border, #dfe4e0);
+  border-radius: 14px;
+  background: var(--vivo-surface, #fff);
+  font-size: var(--gds-text-sm, .875rem);
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) th {
+  padding: .65rem .9rem;
+  background: color-mix(in srgb, var(--vivo-primary) 6%, transparent);
+  color: var(--vivo-muted);
+  font-size: .75rem;
+  font-weight: 650;
+  letter-spacing: .04em;
+  text-align: start;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) td {
+  padding: .7rem .9rem;
+  border-top: 1px solid var(--vivo-border, #e6eae7);
+  vertical-align: middle;
+}
+html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:first-child td { border-top-color: var(--vivo-border, #dfe4e0); }
+html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-child th:first-child { border-start-start-radius: 13px; }
+html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-child th:last-child { border-start-end-radius: 13px; }
+@media (hover: hover) {
+  html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:hover td { background: color-mix(in srgb, var(--vivo-primary) 4%, transparent); }
+}
