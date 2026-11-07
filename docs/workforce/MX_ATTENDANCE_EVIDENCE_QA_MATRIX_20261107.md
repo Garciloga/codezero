@@ -9,7 +9,7 @@
 ## Estado de producto
 - Implementado en #648: captura y auditoría, motor por año/fecha local, aviso empresarial versionado y aceptación propia individual, expediente CSV/PDF con SHA-256, acceso admin y RLS/append-only.
 - Esta rama añade análisis de **correspondencia entre sesiones y marcas crudas aceptadas**. No cuenta un cierre calculado o automático como salida original.
-- El CSV incluye registros `ALERTA_INTEGRIDAD` con la sesión, empleado, fecha local y causa. El PDF expresa totales; el administrador recibe el número de sesiones con alertas.
+- El CSV incluye registros `ALERTA_INTEGRIDAD` con la sesión, empleado, fecha local y causa. También incluye `ALERTA_TURNO` para turnos programados vencidos sin sesión identificable, sin presumir incumplimiento cuando pudiera haber ausencia aprobada. El PDF expresa totales; el administrador recibe el número de alertas.
 - Distinguir `NO_ACCEPTED_CLOCK_IN`, `NO_ACCEPTED_CLOCK_OUT`, `AUTO_CLOSED_ANOMALY`, `PENDING_HUMAN_REVIEW` e `INVALID_SESSION_TIMES`.
 - La revisión **no comprueba** turnos programados sin sesión, ausencias protegidas, todas las reglas sectoriales, la firma jurídica del acuerdo ni recuperación ante desastre. No llamar al producto «certificado STPS».
 
@@ -19,6 +19,7 @@
 | Aislamiento empresa A/B | Admin A exporta A; empleado A intenta exportar y acceder al id de B: 403/404 sin datos | Peticiones sanitizadas, capturas de respuestas, pruebas RLS |
 | Aviso/acuerdo | Admin publica v1; empleado acepta; admin publica v2; no se hereda v1; empleado ajeno no acepta | IDs, SHA-256, auditoría, verificación jurídica del texto |
 | Jornada completa | Entrada, descanso, reanudación y salida; una sola pareja aceptada por sesión | CSV `MARCA`, tarjeta y sesión coherentes, cero alertas injustificadas |
+| Turno sin fichaje | Programar turno pasado sin sesión, además de cancelado y futuro | `ALERTA_TURNO` sólo para vencido y activo; revisión de Time Off antes de determinar causa |
 | Salida omitida | Entrada sin salida, periodo finalizado | `NO_ACCEPTED_CLOCK_OUT` en CSV; nunca «salida acreditada» |
 | Autocierre | El backend cierra por política | `AUTO_CLOSED_ANOMALY` y ausencia de `CLOCK_OUT` original; revisión humana |
 | Marca rechazada | Dispositivo envía `CLOCK_OUT` rechazada | Marca preservada en CSV y alerta `NO_ACCEPTED_CLOCK_OUT` |
@@ -41,7 +42,7 @@
 6. Sólo después, publicar «herramienta de registro electrónico con verificaciones funcionales y revisión jurídica»; **no atribuir certificación oficial** sin un procedimiento que realmente exista.
 
 ## Riesgos conocidos que no deben ocultarse
-- Falta de ficha completa para un turno programado sin ninguna sesión: esta inspección se limita a sesiones existentes.
+- Los turnos programados vencidos sin sesión identificable se señalan preventivamente, pero su causa (vacaciones, incapacidad, suspensión, movimiento de horario o incumplimiento) requiere revisión con Time Off y calendarios. La asociación por hora local puede necesitar conciliación humana.
 - Marcas tardías/correcciones registradas fuera de la ventana de extracción requieren reconciliación en revisión histórica.
 - Exportaciones se materializan por consultas paginadas, no transacciones con snapshot atómico: certificar consistencia concurrente en QA antes de uso probatorio.
 - La semántica final de excepciones, formato y retención de la STPS no está confirmada.
