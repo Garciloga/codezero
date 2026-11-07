@@ -4,6 +4,7 @@ import {createAdminSupabase} from '../../../lib/admin';
 import {operationsStaff} from '../../../lib/operations-server';
 import {supportSession} from '../../../lib/support-session';
 import {suggestContactRole,priorityForReview,CONTACT_ROLE_LABELS} from '../../../lib/nara/sales/contact-role-suggestions';
+import {suggestResearchContact,focusForReview,salesAngleForReview} from '../../../lib/nara/sales/review-queue';
 import './nara-sales.css';
 
 export const dynamic='force-dynamic';
@@ -13,12 +14,16 @@ type Contact= {id:string;full_name:string|null;email:string|null;phone:string|nu
 type Account= {id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
 type Activity= {account_id:string;metadata:Record<string,unknown>};
 type Params= {filtro?:string};
-type Filter='todos'|'prioritarios'|'con_nombre'|'pendientes';
+type Filter='todos'|'prioritarios'|'con_nombre'|'pendientes'|'direccion'|'rh'|'operaciones'|'sin_candidato';
 const FILTERS:ReadonlyArray<{value:Filter;label:string}>=[
  {value:'todos',label:'Todas las empresas'},
  {value:'prioritarios',label:'Prioridad de revisión'},
  {value:'con_nombre',label:'Con contacto identificado'},
- {value:'pendientes',label:'Canales por identificar'}
+ {value:'pendientes',label:'Canales por identificar'},
+ {value:'direccion',label:'Dirección'},
+ {value:'rh',label:'RH y formación'},
+ {value:'operaciones',label:'Operaciones'},
+ {value:'sin_candidato',label:'Sin responsable sugerido'}
 ];
 
 /** Owner-only read model of Harkat. There are no mutating actions or outbound provider clients. */
@@ -59,13 +64,19 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
     suggestion:suggestContactRole({fullName:c.full_name,email:c.email,department:evidence?.department})};
   });
   const priority=priorityForReview(contacts.map(c=>c.suggestion));
-  return {...a,contacts,priority,named:contacts.filter(c=>c.suggestion.namedPerson).length};
+  const researchContact=suggestResearchContact(contacts);
+  const focus=focusForReview(researchContact);
+  return {...a,contacts,priority,researchContact,focus,named:contacts.filter(c=>c.suggestion.namedPerson).length};
  }).sort((a,b)=>({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority])||a.name.localeCompare(b.name,'es'));
  const params=await searchParams;
  const filter=FILTERS.some(x=>x.value===params?.filtro)?params!.filtro as Filter:'todos';
  const visible=detailed.filter(a=>
   filter==='todos'||(filter==='prioritarios'&&a.priority!=='low')||
-  (filter==='con_nombre'&&a.named>0)||(filter==='pendientes'&&a.named===0));
+  (filter==='con_nombre'&&a.named>0)||(filter==='pendientes'&&a.named===0)||
+  (filter==='direccion'&&a.focus==='leadership')||
+  (filter==='rh'&&a.focus==='people_training')||
+  (filter==='operaciones'&&a.focus==='operations')||
+  (filter==='sin_candidato'&&a.focus==='missing'));
  const count=accounts.reduce((n,a)=>n+(a.crm_contacts?.length??0),0);
  const named=detailed.reduce((n,a)=>n+a.named,0);
  const high=detailed.filter(a=>a.priority==='high').length;
@@ -105,7 +116,17 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
      </span>
     </summary>
     <div className="nara-sales__detail">
-     {a.next_step&&<p><strong>Próximo paso:</strong> {a.next_step}</p>}
+     {a.researchContact?
+      <div className="nara-sales__brief">
+       <strong>Primer contacto sugerido para investigar</strong>
+       <p>{a.researchContact.full_name||'Canal departamental sin responsable identificado'} · {CONTACT_ROLE_LABELS[a.researchContact.suggestion.role]}</p>
+       <p>Posible propuesta: {salesAngleForReview(a.focus)}.</p>
+       <small>Selección orientativa por área y nombre disponible; no verifica cargo, interés ni permiso para enviar correos.</small>
+      </div>:
+      <div className="nara-sales__brief"><strong>Antes de ofrecer una demostración</strong>
+       <p>{salesAngleForReview('missing')}.</p>
+      </div>}
+     {a.next_step&&<p><strong>Próximo paso registrado:</strong> {a.next_step}</p>}
      <ul>{a.contacts.map(c=><li key={c.id}>
       <div className="nara-sales__contact-main">
        <strong>{c.full_name||'Canal corporativo sin persona identificada'}</strong>
@@ -115,7 +136,7 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
        <span>{CONTACT_ROLE_LABELS[c.suggestion.role]}</span>
        <small>{c.department||(
         c.suggestion.evidence==='email_alias'?'Área sugerida por el alias del correo':'Cargo no identificado'
-       )} · {c.suggestion.evidence==='published_department'?'Área publicada (vigencia no comprobada)':
+       )} · {c.suggestion.evidence==='published_department'?'Área anotada (vigencia y origen por verificar)':
        c.suggestion.evidence==='email_alias'?'Inferencia; requiere revisión':'Sin evidencia de cargo'}</small>
        {c.sourceUrl&&<a href={c.sourceUrl} target="_blank" rel="noopener noreferrer">Fuente pública</a>}
       </div>
