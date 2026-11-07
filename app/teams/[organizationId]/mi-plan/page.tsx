@@ -8,10 +8,44 @@ import {serverReadiness,commercialEnabled} from '../../../../lib/commercial-bill
 import {COMMERCIAL_MATRIX_ROWS,PLAN_ORDER,PLAN_CELL_LABELS,catalogPlanCell,matrixAudit,verifyCompanyPlan} from '../../../../lib/plan-capability-matrix.ts';
 import {type CatalogItem,type BaseKey} from '../../../../lib/commercial-catalog.ts';
 import styles from './mi-plan.module.css';
+import EnterpriseCheckoutPicker from './enterprise-checkout-picker';
+import {createAdminSupabase} from '../../../../lib/admin';
+import {enterpriseLiveCheckoutGate} from '../../../../lib/enterprise-live-checkout-policy.ts';
+import {ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE,enterpriseLiveCatalogQuotes} from '../../../../lib/enterprise-modular-live-stripe-preflight.ts';
+import {assertEnterpriseLiveSkuCertified} from '../../../../lib/enterprise-live-sku-certification-policy.ts';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mi plan y mis módulos · Garciloga',robots:{index:false,follow:false}};
 const labels:Readonly<Record<BaseKey,string>>={free:'Free',starter:'Starter',pro:'Pro',enterprise:'Enterprise'};
+
+/** Server-only display gate. Checkout independently revalidates the full certificate and live Price. */
+async function certifiedEnterpriseOffers(){
+ if(!enterpriseLiveCheckoutGate())return [];
+ const candidates=[
+  {priceId:ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE.priceId,
+   name:ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE.name,
+   interval:'month' as const,unitAmountCents:ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE.unitSeatCents,
+   lookupKey:ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE.lookupKey},
+  ...enterpriseLiveCatalogQuotes().filter(x=>x.base==='enterprise').map(x=>({
+   priceId:x.priceId,name:x.name,interval:'year' as const,
+   unitAmountCents:x.annualSeatCents,lookupKey:x.lookupKey
+  }))
+ ];
+ const {data,error}=await createAdminSupabase().from('enterprise_live_sku_certifications')
+  .select('sku_key,stripe_price_id,entitlement_keys,certified,certification_version,certified_by,certified_at')
+  .eq('certified',true).in('sku_key',candidates.map(x=>x.lookupKey));
+ if(error||!data)return [];
+ return candidates.filter(candidate=>{
+  const row=data.find(item=>item.sku_key===candidate.lookupKey);
+  try{
+   assertEnterpriseLiveSkuCertified(row??null,{
+    skuKey:candidate.lookupKey,priceId:candidate.priceId
+   });
+   return true;
+  }catch{return false;}
+ }).map(({priceId,name,interval,unitAmountCents})=>({priceId,name,interval,unitAmountCents}));
+}
+
 
 /**
  * Commercial discovery, not entitlement enforcement or authorization.
@@ -22,6 +56,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
  const ctx=await companyContext(org);
  if(!ctx||!ctx.manager)notFound();
  const internal=await isPlatformInternalOrganization(org);
+ const offers=internal?[]:await certifiedEnterpriseOffers();
  const contract=internal?null:await ctx.supabase.from('organization_contracts')
   .select('plan_name,active,valid_until,seat_limit')
   .eq('organization_id',org).maybeSingle();
@@ -64,6 +99,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     <p>{audit.exactLinks} vinculadas a un producto comercial de forma estricta; {audit.pendingReconciliation} pendientes de conciliación y {audit.planned} planificadas.</p>
    </article>
   </section>
+  {offers.length>0&&<EnterpriseCheckoutPicker organizationId={org} offers={offers}/>}
   <section className="card">
    <h2>¿Qué incluye cada plan?</h2>
    <p>Las comparaciones proceden del catálogo comercial existente, no de promesas nuevas de funciones. Una inclusión declarada lleva asterisco porque depende de habilitación, vigencia, contenido y permisos. «Sin inclusión registrada» no equivale a una exclusión de tu contrato histórico.</p>
@@ -102,7 +138,9 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/enterprise-licenses'}>Administrar licencias Enterprise Modular</Link>}
     {!internal&&<Link className="btn secondary" href={'/teams/'+org+'/ampliar'}>Consultar ampliaciones disponibles</Link>}
    </div>
-   <p className="muted">Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.</p>
+   <p className="muted">{offers.length>0?
+    'La compra requiere confirmación expresa en Stripe; ningún módulo se asigna por regresar del pago.':
+    'Esta página solo informa; no asigna módulos, no cambia el plan y no inicia cobros.'}</p>
   </section>
  </main></LocalizedContent>;
 }
