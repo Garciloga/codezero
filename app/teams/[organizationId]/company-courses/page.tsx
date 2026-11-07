@@ -5,6 +5,8 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {validateCompanyContent} from '../../../../lib/company-course-content';
 import LocalizedContent from '../../../components/localization/server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Cursos de la empresa | Garciloga',robots:{index:false,follow:false}};
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -27,13 +29,13 @@ export default async function CompanyCourses({params,searchParams}:{params:Promi
  const assigned=new Map((assignments.data??[]).map(a=>[a.course_id,a]));
  const visible=(courses.data??[]).filter(c=>isManager?(c.status==='published'||c.created_by===s.user.id||isApprover):c.status==='published'&&assigned.has(c.id));
  const q=await searchParams;
- return <LocalizedContent><main className="wrap team-development-page">
+ return <LocalizedContent><main className="wrap team-development-page gds-app">
   <header className="gx-heading"><p className="gx-eyebrow">{company.name} · Academia privada</p><h1>Cursos de tu empresa</h1></header>
   <p>Tu empresa puede preparar y publicar formación para sus equipos sin modificar los cursos oficiales de Garciloga. Solo miembros activos autorizados pueden acceder.</p>
   {q.error&&<p role="alert">No se pudo crear el curso. Comprueba el título y la descripción.</p>}
   {isManager&&<section className="card"><h2>Crear un curso nuevo</h2>
    <p>El curso nace como borrador. Antes de publicarse debe revisarlo otra persona con rol de administrador empresarial.</p>
-   <form method="post" action="/api/teams/company-courses">
+   <form className="card" method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="create"/><input type="hidden" name="organization_id" value={org}/>
     <label>Título<input name="title" required minLength={3} maxLength={120} placeholder="Atención al cliente · Nuestro proceso"/></label>
     <label>Descripción<textarea name="summary" required minLength={20} maxLength={1200} rows={3} placeholder="Qué aprenderá el equipo y cómo aplicarlo en su trabajo."/></label>

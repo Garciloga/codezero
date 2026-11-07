@@ -6,13 +6,15 @@ import {playbooksEnabled} from '../../../../../../lib/company-playbooks';
 import {playbookContext} from '../../../../../../lib/company-playbooks-server';
 import PlaybookForm from '../../playbook-form';
 import {PLAYBOOK_ERRORS} from '../../errors';
+import "../../../../../design-system/tokens.css";
+import "../../../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export default async function EditPlaybook({params,searchParams}:{params:Promise<{organizationId:string;playbookId:string}>;searchParams:Promise<{error?:string}>}){
  const {organizationId:org,playbookId:id}=await params;if(!isUuid(org)||!isUuid(id)||!playbooksEnabled())notFound();
  const c=await playbookContext(org);if(!c)redirect('/dashboard');if(!c.editor)redirect(`/teams/${org}/playbooks/${id}`);
  const p=c.playbooks.find(x=>x.id===id);if(!p||!p.content)notFound();
  const q=await searchParams;
- return <LocalizedContent><main className="wrap playbook-edit"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Editar playbook</h1></header>
+ return <LocalizedContent><main className="wrap playbook-edit gds-app"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Editar playbook</h1></header>
   {p.state==='published'&&<p role="note">Al guardar, el playbook vuelve a borrador. Cuando lo publiques de nuevo, el equipo deberá leer la nueva versión.</p>}
   {q.error&&<p role="alert">{PLAYBOOK_ERRORS[q.error]??PLAYBOOK_ERRORS.SAVE_FAILED}</p>}
   <PlaybookForm org={org} playbookId={id} content={p.content}/>
