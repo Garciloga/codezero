@@ -185,3 +185,6 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a:not([ar
   -webkit-text-fill-color: var(--crm-pro-mut) !important;
 }
 html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a:not([aria-current="page"]):hover { -webkit-text-fill-color: var(--crm-pro-ink) !important; background: none !important; }
+/* Tabs stay on one line and scroll sideways on small screens (older rules let them wrap into four rows). */
+html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a { flex: none !important; white-space: nowrap; }
