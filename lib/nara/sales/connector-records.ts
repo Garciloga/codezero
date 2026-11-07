@@ -28,11 +28,13 @@ export function candidateFromInput(provider:SalesProvider,raw:Record<string,unkn
 }
 export function candidateFromApolloAccount(raw:unknown):SalesCandidate|null{
  const r=asObject(raw),id=safeString(r.id);
+ if(!id)return null;
  return candidateFromInput('apollo',{external_ref:'account:'+id,company:safeString(r.name),
   phone:safeString(r.sanitized_phone)||safeString(r.phone)});
 }
 export function candidateFromApolloContact(raw:unknown):SalesCandidate|null{
  const r=asObject(raw),id=safeString(r.id),organization=asObject(r.organization);
+ if(!id)return null;
  const first=safeString(r.first_name),last=safeString(r.last_name);
  const name=[first,last].filter(Boolean).join(' ')||safeString(r.name);
  const numbers=Array.isArray(r.phone_numbers)?r.phone_numbers:[];
