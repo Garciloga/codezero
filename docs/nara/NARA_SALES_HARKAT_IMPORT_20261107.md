@@ -37,3 +37,33 @@ Se escribieron y rele-yeron en `public.crm_accounts` y `public.crm_contacts` **1
 3. Construir importación auditable consentida (idempotencia por dominio+email, opt-outs, fuente individual por contacto).
 4. Continuar discovery sin costo a partir de fuentes permitidas; clasificar empresas, destinatarios y relevancia antes de activar.
 5. Revisar horario `America/Los_Angeles` actualmente configurado como base Apollo (con `use_contacts_time_zone=true`), ajustar al horario México cuando corresponda.
+
+
+## Ampliación de prospección (mismo día, segundo lote)
+
+Tras investigación en páginas oficiales, se añadieron **18 empresas nuevas y 29 correos empresariales**. Comprobación SQL del estado actual: **29 empresas, 59 registros, 58 correos y 1 teléfono** en CRM source='outbound', stage='lead'. Esta cifra reemplaza al subtotal anterior de 11 empresas/30 registros.
+
+| Empresa incorporada | Correos | Fuente empresarial |
+| --- | ---: | --- |
+| Grupo PIASA | 4 | https://grupopiasa.com.mx/contacto/ |
+| Dulcería Ragón | 5 | https://ragon.com.mx/pages/contacto |
+| Logística Operativa | 1 | https://logisticaoperativa.com.mx/contacto/ |
+| Bonanza Logistics | 3 | https://bonanzalogistics.com.mx/contacto/ |
+| Logística SIEC | 2 | https://logisticasiec.mx/contacto/ |
+| CBA Logistics | 1 | https://cbalogistics.com.mx/contacto/ |
+| APRO Logistics | 1 | https://www.aprologistics.com/contacto.php |
+| Trust Logistics | 1 | https://trustlogistics.com.mx/contacto/ |
+| Transmodal | 2 | https://www.transmodal.com.mx/contacto |
+| Logistify | 1 | https://www.logistify.com.mx/contacto/ |
+| Felana Logistics | 1 | https://www.felana.com.mx/contacto/ |
+| Call Services | 1 | https://callservices.com.mx/services/ |
+| Core Voice | 1 | https://corevoice.com.mx/ |
+| Crea CC | 1 | https://creacc.com.mx/ |
+| Leance Logistics & Customs | 1 | https://leance.com.mx/ |
+| INTENEG | 1 | https://www.inteneg.mx/index.php |
+| Logistar | 1 | https://logistar.mx/contacto/ |
+| BPO Contact Center | 1 | https://www.bpocc.com.mx/ |
+
+El origen web y el correo exacto se registraron en `crm_activities.metadata` con banderas `email_verified:false`, `person_qualified:false` y `outreach_enabled:false`. Se revisó deduplicación por cuenta (nombre normalizado) y por email dentro de la cuenta. Los datos son buzones de negocio publicados, **no** correos verificados en cuanto a entrega, aceptación de marketing, ni personas compradoras. La prioridad alta corresponde a los canales específicamente de RH, Operaciones y Dirección; los de ventas, administración general y marketing requieren encontrar a la persona adecuada.
+
+En Vercel, la Preview para el commit `85467bd8fb3f01200001e852ef8792f14c92498b` terminó `READY`. No garantiza despliegue productivo ni prueba autenticada de permisos.
