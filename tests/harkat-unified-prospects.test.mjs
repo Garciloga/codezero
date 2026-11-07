@@ -36,10 +36,14 @@ test('all CRM account registrations route through one identity resolver',()=>{
  assert.match(form,/admin\.rpc\('crm_register_prospect'/);
  assert.match(form,/admin\.rpc\('crm_account_set_archived'/);
  const inbound=read('app/api/admin/crm/import/route.ts');
- assert.match(inbound,/\['apollo','nara'\]/);
- assert.match(inbound,/p_identity_source:provider,p_external_ref:externalRef/);
- assert.match(inbound,/action:data\.archived\?'KEPT_ARCHIVED'/);
+ assert.match(inbound,/provider!=='apollo'&&provider!=='nara'/);
+ assert.match(inbound,/candidateFromInput\(provider,input\)/);
+ assert.match(inbound,/ingestSalesCandidate/);
+ const shared=read('lib/nara/sales/ingest-server.ts');
+ assert.match(shared,/p_identity_source:candidate\.provider,p_external_ref:candidate\.external_ref/);
+ assert.match(shared,/action:data\.archived\?'KEPT_ARCHIVED'/);
  assert.doesNotMatch(inbound,/sendEmail|enrollContact|createCampaign/);
+ assert.doesNotMatch(shared,/sendEmail|enrollContact|createCampaign/);
 });
 
 test('CRM export is owner-only, private, and includes archived records',()=>{
