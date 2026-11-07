@@ -11,6 +11,7 @@ import {supportSession} from '../../../../../lib/support-session';
 import {operationsEnabled} from '../../../../../lib/operations-feature';
 import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,CRM_STAGES} from '../../../../../lib/crm';
 import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
+import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
 export const dynamic='force-dynamic';
@@ -49,7 +50,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const a=accountResult.data as Account;
  const contacts=(contactsResult.data??[]).slice(0,100);
  const activities=(activitiesResult.data??[]).slice(0,100) as Activity[];
- const alerts=(alertsResult.data??[]).slice(0,20);
+ let alerts=(alertsResult.data??[]).slice(0,20);
  const tasks=(tasksResult.data??[]).slice(0,100);
  const openTasks=tasks.filter(t=>t.status==='open');
  const milestones=['onboarding_7','onboarding_30','onboarding_60','onboarding_90'] as const;
@@ -57,14 +58,14 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const onboardingTasks=new Map(tasks.filter(t=>t.milestone_key).map(t=>[t.milestone_key,t]));
  const onboardingCompleted=milestones.filter(key=>onboardingTasks.get(key)?.status==='done').length;
  const onboardingEstablished=milestones.filter(key=>onboardingTasks.has(key)).length;
- const partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
+ let partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
  let organization:{id:string;name:string;active:boolean}|null=null;
  let contract:CustomerContract|null=null;
  let commercial:CustomerCommercialSummary|null=null;
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
@@ -73,9 +74,16 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    admin.from('organization_module_entitlements').select('entitlement_key,active,seat_limit,valid_until,sources').eq('organization_id',a.organization_id).order('entitlement_key').limit(101),
    admin.from('organization_module_subscriptions').select('module_key,status,quantity,current_period_end,cancel_at_period_end,livemode').eq('organization_id',a.organization_id).order('module_key').limit(101),
    admin.from('enterprise_live_payment_receipts').select('stripe_invoice_id,amount_paid_cents,currency,received_at,livemode,entitlements_granted,paid_period_end').eq('organization_id',a.organization_id).eq('livemode',true).order('received_at',{ascending:false}).limit(26),
+   admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('organization_id',a.organization_id).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
+  if(organizationAlerts.error)throw Error('CRM_RETENTION_ALERTS_UNAVAILABLE');
+  if((organizationAlerts.data?.length??0)>20)partial=true;
+  const combined=new Map([...alerts,...(organizationAlerts.data??[]).slice(0,20)].map(item=>[item.id,item]));
+  const merged=[...combined.values()].sort((x,y)=>Date.parse(y.created_at)-Date.parse(x.created_at));
+  if(merged.length>20)partial=true;
+  alerts=merged.slice(0,20);
   if(!seats.error)assignedSeats=seats.count;
   if(!enabled.error)enabledMembers=enabled.count;
   if(usageResult.error)usageUnavailable=true;
@@ -307,7 +315,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   </section>
   <section className="crm-card"><div className="crm-section-title"><UsersRound size={20} aria-hidden="true"/><h2>Alertas abiertas</h2></div>
    {!alerts.length?<p>Sin alertas pendientes de este registro.</p>:<ul>
-    {alerts.map(x=><li key={x.id}>{x.kind} · Prioridad {x.severity} · {date(x.created_at)}</li>)}
+    {alerts.map(x=><li key={x.id}><span className={'crm-dot '+(x.severity==='critical'?'critical':x.severity==='warning'?'warning':'info')} aria-hidden="true"/><b>{ALERT_LABELS[x.kind as AlertKind]??x.kind}</b> · Prioridad {x.severity} · {date(x.created_at)}</li>)}
    </ul>}
   </section>
  </main></LocalizedContent>;
