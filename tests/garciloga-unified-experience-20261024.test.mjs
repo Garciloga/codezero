@@ -21,7 +21,7 @@ test('reference surfaces are consistent across six core areas',()=>{
   for(const selector of ['.gx-kpi','.gx-dashboard-widget','.published-courses-list','.g26-certificates-grid','.g26-skills-page','.g26-team-list'])assert.ok(css.includes(selector),selector);
   assert.match(read('app/courses/page.tsx'),/className="garciloga-course-art"/);
   assert.match(read('app/certificates/page.tsx'),/className="g26-certificates-grid"/);
-  assert.match(read('app/competencies/page.tsx'),/className="wrap g26-skills-page"/);
+  assert.match(read('app/competencies/page.tsx'),/className="wrap g26-skills-page[^"]*"/);
   assert.match(read('app/teams/page.tsx'),/className="g26-team-list"/);
   assert.match(css,/\.published-courses-list\s*\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/s);
 });

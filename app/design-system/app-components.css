@@ -94,3 +94,120 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-app-actions {
 @media (max-width: 900px) {
   html[data-design="vivo"] .vivo-content main.gds-app .gds-app-steps { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- Toolbar: filters on the left, page action on the right ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar > :is(nav, div) { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-toolbar form { margin: 0; }
+
+/* ---------- Card grid: lists of equal items (cases, resources) ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  gap: var(--gds-space-4);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gds-space-3);
+  margin: 0;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > :is(h2, h3, p) { margin: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > .btn { margin-top: auto; }
+
+/* ---------- Link grid: related tools as tiles instead of a cloud of buttons ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--gds-space-2);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 3.25rem;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--gds-duration-fast, 140ms) ease, transform var(--gds-duration-fast, 140ms) ease;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a::after { content: "→"; color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a:hover { border-color: var(--vivo-primary); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a { transition: none; } }
+
+/* ---------- Bulk import: seats + checklist side by side, then numbered steps ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-import-intro {
+  display: grid;
+  grid-template-columns: minmax(12rem, 16rem) 1fr;
+  gap: var(--gds-space-4);
+  align-items: start;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gds-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-check-list > li {
+  padding: var(--gds-space-1) var(--gds-space-3);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-pill);
+  background: var(--vivo-surface);
+  font-size: var(--gds-text-sm);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps {
+  display: grid;
+  gap: var(--gds-space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: gds-step;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li {
+  position: relative;
+  padding-inline-start: 3.5rem;
+  counter-increment: gds-step;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::before {
+  content: counter(gds-step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: var(--gds-space-4);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--vivo-primary);
+  color: #fff;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-weight: 700;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1.25rem;
+  top: calc(var(--gds-space-4) + 2.75rem);
+  bottom: calc(-1 * var(--gds-space-5));
+  border-inline-start: 2px dashed var(--gds-line-strong);
+}
+@media (max-width: 760px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-import-intro { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li { padding-inline-start: 0; padding-top: 3rem; }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::before { top: 0; }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-steps > li::after { display: none; }
+}

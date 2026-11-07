@@ -53,8 +53,9 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   {label:premiumCopy.route,href,icon:'route'},
   ...(data.canViewTeam&&data.organizationId?[{label:premiumCopy.team,href:'/teams/'+encodeURIComponent(data.organizationId),icon:'team'}]:[{label:premiumCopy.skills,href:'/competencies',icon:'competency'}])
  ];
+ /** Merged access: tools already offered as quick links are not repeated below. */
+ const moreTools=shortcuts.filter(link=>!topShortcuts.some(top=>top.href===link.href));
  return <LocalizedContent><div className={styles.surface + ' ' + hub.home} data-experience="orbit-x" data-orbit-version="3" data-premium-glass="inicio" data-vision-master="personal">
-  {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
   {!mobileToolboxPaused()&&<nav className={pocket.entry} aria-label="Acceso móvil a Garciloga Pocket">
     <div><span className={pocket.eyebrow}>GARCILOGA POCKET</span>
      <strong>{{es:'Un momento, una acción',en:'One moment, one action',pt:'Um momento, uma ação',fr:'Un moment, une action'}[language]}</strong></div>
@@ -75,6 +76,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
     <Link prefetch={false} href={href}>Continuar ahora <LineIcon kind="navigate" size={16}/></Link>
    </aside>
   </header>
+  {userId && <OrbitWelcomeWizard userId={userId} locale={data.locale} signals={{view:'personal',positionTitle:position?.title??null,nextTitle:position?.nextTitle??null,nextHref:href,pickPositionHref:data.pickPositionHref,routeProgress:percent,learningUnavailable:data.learningUnavailable,unread:data.unread,evidenceUnavailable:data.evidenceUnavailable,verifiedSkills:skills.length,canViewTeam:data.canViewTeam}}/> }
 
   <section className={hub.premiumOverview} aria-labelledby="premium-overview-title">
    <div className={hub.premiumHeader}>
@@ -149,7 +151,7 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
   <section className={hub.panel} aria-labelledby="orbit-shortcuts-title">
    <div className={hub.sectionHeading}><div><p className={hub.kicker}>A UN TOQUE</p><h2 id="orbit-shortcuts-title">{premiumCopy.allTools}</h2></div></div>
    <nav className={hub.shortcutGrid} aria-label="Accesos rápidos a las funciones de Garciloga">
-    {shortcuts.map(link=><Link prefetch={false} href={link.href} key={link.label} className={hub.shortcut}>
+    {moreTools.map(link=><Link prefetch={false} href={link.href} key={link.label} className={hub.shortcut}>
      <span className={hub.shortcutIcon}><LineIcon kind={link.icon} size={24}/></span>
      <strong>{link.label}</strong><small>{link.description}</small>
     </Link>)}
@@ -176,8 +178,10 @@ export default function OrbitHome({data,userId,details}:{data:StudentHomeData;us
    </section>
   </div>
 
+  <div className={hub.bottomGrid}>
   <section className={hub.panel} aria-label="Tu espacio de concentración"><FocusSession routeHref={href} simulatorEnabled={prisma}/></section>
   {prisma&&<section className={hub.prismaPanel}><div><p className={hub.kicker}>GARCILOGA PRISMA</p><h2>Aprende de tus decisiones</h2><p>Explora experiencias de práctica y revisa sus consecuencias. Las simulaciones no certifican competencias por sí mismas.</p></div><Link prefetch={false} href="/detroid" data-orbit-cta="prisma" className={hub.prismaLaunch}>Abrir Prisma <LineIcon kind="navigate" size={16}/></Link></section>}
+  </div>
   <details className={styles.panel + ' ' + hub.detail}><summary>Herramientas y análisis detallados de mi desarrollo</summary>{details}</details>
  </div></LocalizedContent>;
 }

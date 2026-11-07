@@ -70,8 +70,101 @@ html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color:
  * but a later sheet forces white text on every .btn with !important, assuming a green
  * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
  * Same selector list as that rule plus the palette condition, so it wins; custom
- * palettes (green or user accent) keep the white foreground. */
-html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning) {
+ * palettes (green or user accent) and the green tabs of the internal finance nav keep white. */
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn) {
   color: var(--ds-on-coral, #35170e) !important;
   -webkit-text-fill-color: currentColor;
 }
+
+/* ---------- Brand watermark: smaller G + full Garciloga logo (requested 2026-11-06) ---------- */
+/* The large G behind every page competed with the content. It stays (same approved asset),
+ * at about a third of its size and lighter. The full logo becomes a quiet watermark fixed in
+ * the bottom-right corner, so the brand is present without sitting behind headings. Focus
+ * mode, high contrast, forced colours and print keep hiding them (rules in the aurora sheet). */
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"] { --garciloga-global-g-opacity: .09; }
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"]::before {
+  top: clamp(84px, 11vh, 120px);
+  right: clamp(12px, 2vw, 40px);
+  width: clamp(150px, 17vw, 260px);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-design="vivo"]:root main.wrap.inicio-page::before {
+  width: clamp(150px, 17vw, 260px);
+  top: clamp(40px, 6vh, 80px);
+  right: clamp(12px, 2vw, 40px);
+  opacity: .09;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after {
+  content: "";
+  position: fixed;
+  top: auto;
+  right: clamp(16px, 2.5vw, 40px);
+  bottom: clamp(16px, 3vh, 32px);
+  width: clamp(180px, 18vw, 300px);
+  height: auto;
+  aspect-ratio: 415 / 106;
+  background: url("/brand-wordmark.svg") center / contain no-repeat;
+  opacity: .07;
+  pointer-events: none;
+  z-index: 0;
+}
+html[data-design="vivo"][data-appearance="dark"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { filter: invert(1) hue-rotate(180deg); opacity: .09; }
+@media (max-width: 900px) {
+  /* Phones: the bottom navigation owns the bottom edge; keep only the small G. */
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { display: none; }
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora="global"]::before,
+  html[data-design="vivo"]:root main.wrap.inicio-page::before { width: clamp(110px, 30vw, 160px); top: 72px; }
+}
+html[data-design="vivo"]:root .vivo-shell[data-focus-mode="on"] > .vivo-content[data-brand-aurora]::after { display: none; }
+@media (prefers-contrast: more), (forced-colors: active), print {
+  html[data-design="vivo"]:root .vivo-shell > .vivo-content[data-brand-aurora]::after { display: none; }
+}
+
+/* ---------- One empty state for every module ---------- */
+/* A new account sees many empty sections. They used 8+ different looks (radius, padding,
+ * alignment, tint). One pattern: centred, dashed, soft brand tint, inbox icon on top. */
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty, .ds-state[data-kind="empty"]) {
+  display: grid;
+  justify-items: center;
+  gap: var(--gds-space-2);
+  margin-block: var(--gds-space-2);
+  padding: var(--gds-space-6) var(--gds-space-5);
+  border: 1.5px dashed color-mix(in srgb, var(--vivo-primary) 28%, var(--vivo-surface));
+  border-radius: var(--gds-radius-md);
+  background: color-mix(in srgb, var(--vivo-primary) 4%, var(--vivo-surface));
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  line-height: 1.55;
+  text-align: center;
+}
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty):is(p, div, section)::before {
+  content: "";
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--vivo-primary) 12%, var(--vivo-surface)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke='%2309634d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 12 16 12 14 15 10 15 8 12 2 12'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / 100% no-repeat;
+}
+html[data-design="vivo"]:root .vivo-content main .ds-state[data-kind="empty"] :is(h1, h2) { font-size: var(--gds-text-lg); color: var(--vivo-text); }
+
+/* ---------- Inicio: compact time clock on desktop ---------- */
+/* The clock sat above the greeting as a tall card with a 50px timer. On desktop it becomes
+ * one row: title on the left, timer and actions on the right, links underneath. */
+@media (min-width: 901px) {
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"]:not([class*="jornadaPulseIntro"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--gds-space-3) var(--gds-space-6);
+    padding: var(--gds-space-4) var(--gds-space-5);
+  }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockHead"] { grid-column: 1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockMain"] { grid-column: 2; flex-wrap: nowrap; gap: var(--gds-space-4); }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > :not([class*="homeClockHead"]):not([class*="homeClockMain"]) { grid-column: 1 / -1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="homeClockTimer"] { font-size: clamp(1.5rem, 2vw, 2rem); margin: 0; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] [class*="homeClockHead"] h2 { margin: 2px 0; font-size: var(--gds-text-lg); }
+}
+html[data-design="vivo"]:root .vivo-content main .gds-empty :is(h2, h3) { margin: 0; color: var(--vivo-text); font-size: var(--gds-text-lg); }
+html[data-design="vivo"]:root .vivo-content main .gds-empty p { margin: 0; }
