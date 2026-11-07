@@ -8,7 +8,7 @@ const make=(overrides={})=>({
  organization_id:'00000000-0000-4000-8000-000000000002',
  closed_at:older,organization_created_at:older,enabled_members:10,
  active_7d:8,active_30d:9,active_previous_7d:8,active_previous_30d:6,
- clock_actions_30d:24,training_actions_30d:6,academy_actions_30d:2,time_off_actions_30d:0,
+ clock_actions_30d:24,training_actions_30d:6,academy_actions_30d:2,time_off_actions_30d:0,course_decision_actions_30d:0,attendance_ack_actions_30d:0,
  last_observed_at:'2026-11-06T18:00:00.000Z',as_of:new Date(anchor).toISOString(),
  ...overrides,
 });
@@ -57,4 +57,11 @@ test('Time Off events are validated as product activity without claiming compreh
  assert.equal(evaluateCustomerAdoption(withLeave,anchor).status,'green');
  assert.equal(evaluateCustomerAdoption(make({time_off_actions_30d:-1}),anchor).status,'unknown');
  assert.equal(evaluateCustomerAdoption(make({time_off_actions_30d:Number.NaN}),anchor).status,'unknown');
+});
+
+test('submitted course decisions and digital attendance acknowledgments are validated as distinct activity sources',()=>{
+ const s=make({course_decision_actions_30d:4,attendance_ack_actions_30d:2});
+ assert.equal(evaluateCustomerAdoption(s,anchor).status,'green');
+ assert.equal(evaluateCustomerAdoption(make({course_decision_actions_30d:-1}),anchor).status,'unknown');
+ assert.equal(evaluateCustomerAdoption(make({attendance_ack_actions_30d:NaN}),anchor).status,'unknown');
 });
