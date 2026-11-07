@@ -121,6 +121,17 @@ export async function POST(req:Request){
    });
    error=log.error;
   }
+ }else if(action==='customer_support_link'){
+  if(account.stage!=='won')return new Response(null,{status:409});
+  const ticket=Number(value('ticket_id'));
+  if(!Number.isSafeInteger(ticket)||ticket<=0||value('confirm_link')!=='yes')
+   return new Response(null,{status:400});
+  // DB independently enforces owner, a unique verified tenant membership,
+  // excluded sensitive categories and one account per ticket.
+  const linked=await admin.rpc('crm_link_customer_support_ticket',{
+   p_account:id,p_ticket:ticket,p_actor:user.id,
+  });
+  if(linked.error)return new Response(null,{status:409});
  }else if(action==='customer_task_complete'){
   if(account.stage!=='won')return new Response(null,{status:409});
   const taskId=value('task_id');
