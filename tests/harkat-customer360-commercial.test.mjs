@@ -66,6 +66,11 @@ test('owner-only server scope is retained and all commercial sources are filtere
   ".eq('livemode',true)",
   "crm-owner-ui","crm-kpis","crm-card",
   'Pago no acreditado en esta fuente',
+  "organizationAlerts",
+  ".eq('organization_id',a.organization_id).is('resolved_at',null)",
+  "ALERT_LABELS[x.kind as AlertKind]",
+  "const combined=new Map(",
+
  ])assert.ok(page.includes(token),token);
  assert.ok(!page.includes('stripe.checkout.sessions.create'));
  assert.ok(!page.includes('stripe.paymentIntents.create'));
