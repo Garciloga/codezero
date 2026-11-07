@@ -27,7 +27,7 @@ export default async function HarkatAgenda(){
    .order('created_at',{ascending:false}).limit(800)
  ]);
  if([requests,sessions,activities,organizations,briefs].some(x=>x.error))
-  return <main className="wrap harkat-headhunter"><h1>Agenda de selección</h1><p role="alert">No se pueden cargar todas las fuentes de la agenda. No mostramos cifras incompletas.</p></main>;
+  return <main className="wrap harkat-headhunter"><header className="gx-heading"><h1>Agenda de selección</h1></header><p role="alert">No se pueden cargar todas las fuentes de la agenda. No mostramos cifras incompletas.</p></main>;
  const list=requests.data??[],dates=sessions.data??[],pending=activities.data??[];
  const names=new Map((organizations.data??[]).map(x=>[x.id,x.name]));
  const byCase=new Map(list.map(x=>[x.id,x]));
@@ -41,7 +41,7 @@ export default async function HarkatAgenda(){
  const upcoming=due.filter(x=>Date.parse(x.due_at??'')>=now.getTime()).slice(0,50);
  const truncated=list.length===500||dates.length===500||pending.length===800||briefs.data?.length===800;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
-  <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · OPERACIÓN PRIVADA</span><h1>Agenda y alertas de búsqueda</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · OPERACIÓN PRIVADA</p><h1>Agenda y alertas de búsqueda</h1>
    <p>Entrevistas, disponibilidad levantada, compromisos y semáforos SLA calculados desde expedientes reales. No se envían correos automáticos ni se confirma disponibilidad por una fuente externa.</p></div>
    <nav><Link href="/admin/crm/headhunting">Cartera Harkat</Link><Link href="/admin/crm/headhunting/radar">Radar de posiciones</Link></nav>
   </header>

@@ -66,9 +66,8 @@ export default async function ProjectPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">PROYECTO · NIVEL {levelNumber}</span>
-          <h1>{project.title}</h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">PROYECTO · NIVEL {levelNumber}</p><h1>{project.title}</h1>
           <p className="muted">{project.brief}</p>
         </div>
         <Link className="btn secondary" href={`/learn/${levelNumber}`}>Volver al nivel</Link>

@@ -40,8 +40,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
  for(const row of deliveries.data??[])counts.set(row.status,(counts.get(row.status)??0)+1);
  return <main className="wrap">
   <p><Link href="/notifications/organizations">← Organizaciones</Link></p>
-  <span className="pill">SANDBOX · SOLO PRUEBAS</span>
-  <h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1>
+  <header className="gx-heading"><p className="gx-eyebrow">SANDBOX · SOLO PRUEBAS</p><h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1></header>
   <p>Configura únicamente texto plano para correos de prueba. Los enlaces siempre se generan internamente. Los destinatarios deben haber aceptado recibir este tipo de mensaje.</p>
   {result==='saved'&&<p role="status">Plantilla guardada.</p>}
   {result==='removed'&&<p role="status">Plantilla eliminada.</p>}
@@ -66,7 +65,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
      <input name="locale" type="hidden" value={t.locale}/>
      <button className="btn secondary" type="submit">Eliminar plantilla</button>
     </form>
-   </li>)}</ul>:<p>No hay personalizaciones. Se usan las plantillas generales seguras.</p>}
+   </li>)}</ul>:<p className="gds-empty-inline">No hay personalizaciones. Se usan las plantillas generales seguras.</p>}
   </section>
   <section className="card"><h2>Seguimiento de envíos</h2>
    <p>Estados en los últimos 50 trabajos de esta organización; no incluye destinatarios ni contenido. «Aceptado» no significa «entregado».</p>
@@ -87,7 +86,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
      <td>{event.status}</td><td>{event.attempt_no}</td><td>{event.error_code??'—'}</td>
     </tr>)}
    </tbody></table></div>
-   {!history.data?.length&&<p>No hay intentos registrados.</p>}
+   {!history.data?.length&&<p className="gds-empty-inline">No hay intentos registrados.</p>}
   </section>
  </main>;
 }

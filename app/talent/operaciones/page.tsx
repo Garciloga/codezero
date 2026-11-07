@@ -4,6 +4,8 @@ import {createServerSupabase,getServerUser} from '../../../lib/supabase-server';
 import {requireTalent} from '../../../lib/talent/server/authz';
 import {operationsEnabled} from '../../../lib/talent/operations/workspace';
 import {localeContext} from '../../../lib/localization/server';
+import "../../design-system/tokens.css";
+import "../../design-system/app-components.css";
 import {operationsCopy} from '../../../lib/talent/operations/copy';
 export default async function OrganizationsPage(){
  if(!operationsEnabled())notFound();
@@ -15,5 +17,5 @@ export default async function OrganizationsPage(){
  const ids=allowed.filter((id):id is string=>id!==null);
  const names=ids.length?await db.from('organizations').select('id,name').in('id',ids):{data:[],error:null};
  if(names.error)throw Error('TALENT_UNAVAILABLE');
- return <main className="wrap"><h1>{t.title}</h1><h2>{t.workspace}</h2><ul>{ids.map(id=><li key={id}><Link prefetch={false} href={'/talent/operaciones/'+id}>{names.data?.find(n=>n.id===id)?.name??t.workspace}</Link></li>)}</ul>{!ids.length&&<p>{t.empty}</p>}</main>;
+ return <main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">GARCILOGA TALENT</p><h1>{t.title}</h1></header><section className="gx-panel"><h2>{t.workspace}</h2><nav className="gds-link-grid">{ids.map(id=><Link key={id} prefetch={false} href={'/talent/operaciones/'+id}>{names.data?.find(n=>n.id===id)?.name??t.workspace}</Link>)}</nav>{!ids.length&&<p className="gds-empty">{t.empty}</p>}</section></main>;
 }

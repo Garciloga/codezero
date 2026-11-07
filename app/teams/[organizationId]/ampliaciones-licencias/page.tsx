@@ -42,7 +42,7 @@ export default async function SeatAmendmentsPage({params}:{params:Promise<{organ
   </nav>
   <header className={styles.hero}>
    <p className={styles.eyebrow}>Garciloga · Enterprise Modular</p>
-   <h1>Ampliaciones sucesivas de licencias</h1>
+   <header className="gx-heading"><h1>Ampliaciones sucesivas de licencias</h1></header>
    <p>Solicita más licencias dentro de tu anualidad vigente. Cada ampliación requiere tu consentimiento, la revisión de Dirección Garciloga y un pago verificado antes de reflejarse.</p>
   </header>
   {internal?<section className={styles.panel}><h2>Organización interna</h2><p>Exenta de cobros; no aplica.</p></section>:

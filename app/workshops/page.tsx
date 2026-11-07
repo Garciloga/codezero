@@ -21,16 +21,16 @@ export default async function Workshops({searchParams}:{searchParams:Promise<{er
   session.supabase.from('workshops').select('id,title,description,exercise,resources,starts_at,duration_minutes,capacity,state').in('state',['published','closed']).gte('starts_at',new Date(Date.now()-30*86400000).toISOString()).order('starts_at',{ascending:true}).limit(50),
   session.supabase.from('workshop_participants').select('workshop_id,cancelled_at,exercise_response,exercise_submitted_at,attendance').eq('user_id',session.user.id),
  ]);
- if(list.error||mine.error)return <LocalizedContent><main className="wrap workshops-page"><h1>Talleres guiados</h1><p role="alert">No pudimos cargar los talleres. Inténtalo de nuevo.</p></main></LocalizedContent>;
+ if(list.error||mine.error)return <LocalizedContent><main className="wrap workshops-page"><header className="gx-heading"><h1>Talleres guiados</h1></header><p role="alert">No pudimos cargar los talleres. Inténtalo de nuevo.</p></main></LocalizedContent>;
  const own=new Map((mine.data??[]).map(p=>[p.workshop_id,p]));
  const now=Date.now();
  // Session link only for active registrations, from 15 minutes before until the end; read server-side.
  const live=(list.data??[]).filter(w=>{const p=own.get(w.id),s=Date.parse(w.starts_at);return p&&!p.cancelled_at&&now>=s-15*60000&&now<=s+w.duration_minutes*60000;}).map(w=>w.id);
  const links=live.length?new Map(((await createAdminSupabase().from('workshops').select('id,meeting_url').in('id',live)).data??[]).map(r=>[r.id,r.meeting_url])):new Map<string,string|null>();
- return <LocalizedContent><main className="wrap workshops-page"><span className="pill">ACADEMIA</span><h1>Talleres guiados</h1>
+ return <LocalizedContent><main className="wrap workshops-page"><header className="gx-heading"><p className="gx-eyebrow">ACADEMIA</p><h1>Talleres guiados</h1></header>
   <p>Sesiones en vivo con una persona facilitadora, recursos y un ejercicio práctico. La participación completa requiere asistencia confirmada por quien facilita y el ejercicio entregado. No acredita competencias ni emite certificados.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
-  {!(list.data??[]).length&&<p>No hay talleres programados por ahora.</p>}
+  {!(list.data??[]).length&&<p className="gds-empty-inline">No hay talleres programados por ahora.</p>}
   {(list.data??[]).map(w=>{const p=own.get(w.id),active=Boolean(p&&!p.cancelled_at),started=now>=Date.parse(w.starts_at);
    const evidence=participationEvidence(p?{registered:active,attendance:p.attendance as 'pending'|'attended'|'absent',submitted:Boolean(p.exercise_submitted_at)}:null);
    return <section className="card" key={w.id} id={'w-'+w.id} style={{marginTop:20}}>

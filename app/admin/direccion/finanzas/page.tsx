@@ -67,8 +67,7 @@ export default async function FinanzasDireccion(){
  const show=(value:string)=>partial?'—':value;
  return <LocalizedContent><main className="wrap admin-workspace">
   <div className="nav">
-   <div><span className="pill">Solo propietario · Finanzas</span>
-    <h1>Compromisos y renovaciones</h1>
+   <div className="gx-heading"><p className="gx-eyebrow">Solo propietario · Finanzas</p><h1>Compromisos y renovaciones</h1>
     <p className="muted">Planeación desde cuentas por cobrar/pagar y contratos FinOps. Datos registrados; sin conexión bancaria ni pagos automáticos.</p>
    </div>
    <Link className="btn secondary" href="/admin/direccion">Regresar a Dirección</Link>
@@ -107,7 +106,7 @@ export default async function FinanzasDireccion(){
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.refunds/100)}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.due/100)}</td>
     </tr>)}</tbody></table></div>}
-   {talentAvailable&&!talentPartial&&!talentGroups.size&&<p>Sin facturas de headhunting registradas todavía.</p>}
+   {talentAvailable&&!talentPartial&&!talentGroups.size&&<p className="gds-empty-inline">Sin facturas de headhunting registradas todavía.</p>}
    <p style={{display:'flex',gap:10,flexWrap:'wrap'}}>
     <Link className="btn secondary" href="/admin/crm/talent/operaciones">Abrir cartera, hitos y cobranza de Talent</Link>
     <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=live">Exportar conciliación LIVE (CSV)</Link>
@@ -161,7 +160,7 @@ export default async function FinanzasDireccion(){
      <td>{money(outstanding(x))}</td><td>{x.due_date}</td>
     </tr>)}</tbody>
    </table></div>}
-   {!partial&&!overdue.length&&!soon.length&&<p className="muted">Sin pagos o cobros próximos registrados.</p>}
+   {!partial&&!overdue.length&&!soon.length&&<p className="gds-empty-inline">Sin pagos o cobros próximos registrados.</p>}
    <p className="muted">Las obligaciones pueden incluir facturas de proveedores FinOps. Se muestran como fuentes distintas, sin sumarlas dos veces.</p>
   </section>
  </main></LocalizedContent>;

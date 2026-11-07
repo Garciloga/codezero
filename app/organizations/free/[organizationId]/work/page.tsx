@@ -65,8 +65,7 @@ export default async function FreeTimePage({params,searchParams}:{
   <p><Link href={canWrite?'/organizations/free/'+organizationId:'/teams/'+organizationId}>
    Volver a la organización</Link></p>
   <header className="editorial-hero">
-   <span className="pill">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</span>
-   <h1>Clock In, Time Tracking y Time Off</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</p><h1>Clock In, Time Tracking y Time Off</h1></header>
    <p>Empresa: <span translate="no">{title}</span>. Registro sencillo de jornadas, descansos y solicitudes de ausencia. Horarios mostrados en Ciudad de México.</p>
   </header>
   {result&&<p className="card" role={['CLOCK_SAVED','LEAVE_CREATED','LEAVE_DECIDED'].includes(result)?'status':'alert'}>
@@ -90,7 +89,7 @@ export default async function FreeTimePage({params,searchParams}:{
   </section>
   <section className="card"><h2>Mi tiempo trabajado</h2>
    <p><strong>{freeMinutesLabel(total)}</strong> en jornadas cerradas de los últimos 30 días. Las jornadas abiertas se muestran por separado.</p>
-   {ownSessions.length?<ul>{ownSessions.map(fmtSession)}</ul>:<p>Aún no tienes jornadas registradas.</p>}
+   {ownSessions.length?<ul>{ownSessions.map(fmtSession)}</ul>:<p className="gds-empty-inline">Aún no tienes jornadas registradas.</p>}
   </section>
   <section className="card"><h2>Time Off · Mis ausencias</h2>
    {canWrite&&<form action="/api/organizations/free/time" method="post" style={{display:'grid',gap:10,maxWidth:480}}>
@@ -106,7 +105,7 @@ export default async function FreeTimePage({params,searchParams}:{
    </form>}
    {ownLeave.length?<ul>{ownLeave.map(r=><li key={r.id}>
     {categories[r.category]} · {day(r.starts_on)} a {day(r.ends_on)} · <strong>{statuses[r.status]}</strong>
-   </li>)}</ul>:<p>Sin solicitudes de ausencia.</p>}
+   </li>)}</ul>:<p className="gds-empty-inline">Sin solicitudes de ausencia.</p>}
    <p className="muted">Este control básico no calcula saldo vacacional ni sustituye una política laboral o nómina.</p>
   </section>
   {isOwner&&<>
@@ -117,7 +116,7 @@ export default async function FreeTimePage({params,searchParams}:{
     {members.length?<ul>{members.map(m=><li key={m.user_id}>
      <span translate="no">{m.display_name}</span> · <strong>{freeMinutesLabel(totals.get(m.user_id)??0)}</strong>
      {open.some(o=>o.user_id===m.user_id)&&' · Jornada en curso'}
-    </li>)}</ul>:<p>Sin colaboradores.</p>}
+    </li>)}</ul>:<p className="gds-empty-inline">Sin colaboradores.</p>}
    </section>
    <section className="card"><h2>Aprobar solicitudes de Time Off</h2>
     {teamLeave.length?<ul>{teamLeave.map(r=><li key={r.id}>
@@ -132,7 +131,7 @@ export default async function FreeTimePage({params,searchParams}:{
        <button className="btn secondary" type="submit">{decision==='approved'?'Aprobar':'Rechazar'}</button>
       </form>)}
      </div>}
-    </li>)}</ul>:<p>No hay solicitudes recientes.</p>}
+    </li>)}</ul>:<p className="gds-empty-inline">No hay solicitudes recientes.</p>}
    </section>
   </>}
   <section className="card"><h2>Más funciones con un plan empresarial</h2>

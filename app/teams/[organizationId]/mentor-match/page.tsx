@@ -41,7 +41,7 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
  const {locale}=await localeContext(),t=copy[locale];
  const topicLabels:Record<string,string>=labels[locale];
  return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · MENTORMATCH</span><h1>MentorMatch</h1><p>{t.intro}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
+  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · MENTORMATCH</span><header className="gx-heading"><h1>MentorMatch</h1></header><p>{t.intro}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
   {q.done&&<p role="status">{t.ok}</p>}{q.error&&<p role="alert">{t.error}</p>}
   <section className={styles.panel}><h2>{t.preferences}</h2>
    <form action="/api/teams/mentor-match" method="post" className={styles.form}>

@@ -57,7 +57,7 @@ export default async function InternalTeam({searchParams}:{searchParams:Promise<
  const activeStaff=editableStaffOnPage(staff,users);
  const permissionTargets=users.filter(p=>p.role!=='owner'&&activeStaff.some(s=>s.user_id===p.id));
  return <main className="wrap">
- <div className="nav"><div><span className="pill">{t.ownerOnly}</span><h1>{t.teamTitle}</h1><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
+ <div className="nav"><div><header className="gx-heading"><p className="gx-eyebrow">{t.ownerOnly}</p><h1>{t.teamTitle}</h1></header><p className="muted">{t.teamIntro}</p></div><a href="/internal" className="btn secondary">{t.center}</a></div>
  {params.updated==='1'&&<p role="status" className="card">{t.updatedMessage}</p>}
  <section className="card"><h2>{t.inviteTitle}</h2><form method="post" action="/api/internal/staff" style={{display:'grid',gap:12,maxWidth:540}}>
  <input type="hidden" name="action" value="invite"/><label>{t.fullName}<input name="full_name" required minLength={2} maxLength={100}/></label><label>{t.email}<input name="email" required type="email"/></label>

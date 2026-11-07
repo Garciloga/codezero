@@ -57,9 +57,8 @@ export default async function Direccion(){
 
   return <LocalizedContent><main className="wrap admin-workspace">
     <div className="nav">
-      <div>
-        <span className="pill">Solo propietario · Garciloga</span>
-        <h1>Dirección general</h1>
+      <div className="gx-heading">
+        <p className="gx-eyebrow">Solo propietario · Garciloga</p><h1>Dirección general</h1>
         <p className="muted">Harkat y finanzas conectados por indicadores, sin confundir oportunidades con ingresos ni el libro con el dinero disponible.</p>
       </div>
       {workspaceSandboxEnabled()&&<Link className="btn secondary" href="/admin/direccion/cotizaciones">Cotizaciones modulares · QA</Link>}

@@ -20,7 +20,7 @@ export default async function PlanesPage({ params }: { params: Promise<{ userId:
     <main className={s.page}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
-        <h1>{t("Plan de desarrollo")}</h1>
+        <header className="gx-heading"><h1>{t("Plan de desarrollo")}</h1></header>
         <Link href={`/desempeno/planes/${userId}/nuevo`} className={s.btn}>{t("Nuevo objetivo")}</Link>
       </header>
       {(plans ?? []).length === 0 && <div className={s.empty}>{t("Todavía no hay objetivos.")}</div>}

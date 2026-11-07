@@ -19,7 +19,7 @@ export default async function BetaAdmin({searchParams}:{searchParams:Promise<{re
  const readiness=betaReadiness((participants.data??[]) as {status:BetaStatus;consent_at:string|null}[]);
  const ratings=(feedback.data??[]).map(f=>f.rating),avg=ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1):'—';
  return <LocalizedContent><main className="wrap">
-  <h1>Beta cerrada</h1><p><Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link></p>
+  <header className="gx-heading"><h1>Beta cerrada</h1></header><p><Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link></p>
   {result&&<p role="status">{RESULTS[result]??RESULTS.failed}</p>}
   <section className="grid grid4">
    <div className="card"><span className="muted">Activos con consentimiento</span><div className="stat">{readiness.active} / {CLOSED_BETA.min}</div></div>
@@ -32,6 +32,6 @@ export default async function BetaAdmin({searchParams}:{searchParams:Promise<{re
    <form action="/api/admin/beta" method="post"><input type="hidden" name="action" value="invite"/><label>Correo de la cuenta<input name="email" type="email" required maxLength={200}/></label><button className="btn" disabled={readiness.free===0}>Invitar</button></form></section>
   <section className="card"><h2>Participantes</h2><ul>{participants.data?.map(p=><li key={p.user_id}><span translate="no">{who(p.user_id)}</span> · {BETA_STATUS_LABELS[p.status as BetaStatus]}{p.consent_at&&<> · consentimiento {p.consent_at.slice(0,10)}</>}
    {(p.status==='invited'||p.status==='active')&&<>{' '}<form action="/api/admin/beta" method="post" style={{display:'inline'}}><input type="hidden" name="user_id" value={p.user_id}/><button className="btn secondary" name="action" value="completed">Completó</button> <button className="btn secondary" name="action" value="withdrawn">Retirar</button></form></>}</li>)}</ul></section>
-  <section className="card"><h2>Comentarios</h2>{feedback.data?.length?<ul>{feedback.data.map(f=><li key={f.id}><strong>{BETA_AREA_LABELS[f.area as keyof typeof BETA_AREA_LABELS]}</strong> · {f.rating}/5 · <span translate="no">{who(f.user_id)}</span> · {f.created_at.slice(0,10)}<p translate="no">{f.message}</p></li>)}</ul>:<p className="muted">Todavía no hay comentarios.</p>}</section>
+  <section className="card"><h2>Comentarios</h2>{feedback.data?.length?<ul>{feedback.data.map(f=><li key={f.id}><strong>{BETA_AREA_LABELS[f.area as keyof typeof BETA_AREA_LABELS]}</strong> · {f.rating}/5 · <span translate="no">{who(f.user_id)}</span> · {f.created_at.slice(0,10)}<p translate="no">{f.message}</p></li>)}</ul>:<p className="gds-empty-inline">Todavía no hay comentarios.</p>}</section>
  </main></LocalizedContent>;
 }

@@ -57,8 +57,7 @@ export default async function CompanyCapabilities({params}:{params:Promise<{orga
  return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
   <p><Link href={'/teams/'+org+'/modules'}>Volver a módulos y licencias</Link></p>
   <header className="editorial-hero">
-   <span className="pill">Garciloga 360° · Catálogo funcional</span>
-   <h1>Capacidades de {ctx.company.name}</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Catálogo funcional</p><h1>Capacidades de {ctx.company.name}</h1></header>
    <p>Explora las funciones ordenadas por suite y módulo. Aquí se describe su propiedad funcional; tu contrato, permisos y disponibilidad operativa se verifican por separado.</p>
   </header>
   <section className="card" aria-labelledby="cap-summary">

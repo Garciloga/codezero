@@ -7,6 +7,8 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {readTrainingPerson} from '../../../../lib/role-training-reader';
 import {eligibleDevelopmentOffers} from '../../../../lib/growth-suite/development-offers';
 import {localeContext} from '../../../../lib/localization/server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 import {growthAdvancedEnabled} from '../../../../lib/growth-suite/advanced-feature';
 
 export const dynamic='force-dynamic';
@@ -48,11 +50,11 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
  }[locale];
  const due=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  const fmt=(n:number)=>String(n);
- return <LocalizedContent><main className="wrap team-development-page">
-  <span className="pill">GARCILOGA · GrowthPlan</span><h1>{t.title}</h1><p>{t.description}</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app">
+  <header className="gx-heading"><p className="gx-eyebrow">GARCILOGA · GrowthPlan</p><h1>{t.title}</h1><p>{t.description}</p></header>
   {q.done==='proposed'&&<p role="status">{t.proposed}</p>}{q.error&&<p role="alert">{t.invalid}</p>}
   <section className="card"><h2>{t.list}</h2>
-   {manager.people.length?<nav aria-label={t.choose} style={{display:'flex',gap:8,flexWrap:'wrap'}}>{manager.people.map(p=><Link key={p.user_id} prefetch={false} className={p.user_id===target?'btn':'btn secondary'} href={'?target='+encodeURIComponent(p.user_id)}><span translate="no">{p.name}</span></Link>)}</nav>:<p>{t.empty}</p>}
+   {manager.people.length?<nav aria-label={t.choose} className="gds-person-grid">{manager.people.map(p=><Link key={p.user_id} prefetch={false} className="card gds-person" aria-current={p.user_id===target?'true':undefined} href={'?target='+encodeURIComponent(p.user_id)}><span className="gds-avatar" aria-hidden="true">{(p.name??'?').split(/s+/).filter(Boolean).slice(0,2).map(w=>w[0]?.toUpperCase()).join('')||'?'}</span><span className="gds-person-text"><strong translate="no">{p.name}</strong></span></Link>)}</nav>:<p>{t.empty}</p>}
   </section>
   {target&&<section className="card">
    <h2>{t.goal}</h2>
@@ -99,6 +101,6 @@ export default async function ProposeGrowth({params,searchParams}:{params:Promis
      <small>Próximo paso: {x.next_action}</small>{x.blocker&&<p>Necesita apoyo: {x.blocker}</p>}
     </li>)}</ul>:<p>La persona no ha compartido registros. Su seguimiento es privado por defecto.</p>}
   </section>}
-  <p><Link className="btn secondary" href="/suite-desarrollo">{t.back}</Link></p>
+  <div className="gds-app-actions"><Link className="btn secondary" href="/suite-desarrollo">{t.back}</Link></div>
  </main></LocalizedContent>;
 }

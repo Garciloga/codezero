@@ -64,7 +64,7 @@ export default async function MobileDecisions(){
            <span><strong translate="no">{a.company}</strong><small>Guardado el {a.updatedAt.slice(0,10)}</small></span>
            <span aria-hidden="true">→</span>
          </Link>
-       </li>)}</ul>:<p>Aún no hay escenarios guardados disponibles. Comienza con un capítulo autorizado y se conservará tu avance.</p>}
+       </li>)}</ul>:<p className="gds-empty-inline">Aún no hay escenarios guardados disponibles. Comienza con un capítulo autorizado y se conservará tu avance.</p>}
      </section>
      <nav className={s.moreLinks} aria-label="Continuar mi evolución">
        <Link href="/mobile/progreso">Ver mi progreso</Link>

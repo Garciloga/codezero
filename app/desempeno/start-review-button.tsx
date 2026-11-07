@@ -9,7 +9,7 @@ import { startReview } from "./actions";
 import type { ReviewKind } from "../../lib/perf/types";
 import s from "./desempeno.module.css";
 
-export function StartReviewButton({ cycleId, subjectId, kind }: { cycleId: string; subjectId: string; kind: ReviewKind }) {
+export function StartReviewButton({ cycleId, subjectId, kind, variant = "primary" }: { cycleId: string; subjectId: string; kind: ReviewKind; variant?: "primary" | "ghost" }) {
   const {locale}=useLanguage();
   const t=(value:string)=>performanceText(locale,value);
   const router = useRouter();
@@ -26,7 +26,7 @@ export function StartReviewButton({ cycleId, subjectId, kind }: { cycleId: strin
             router.push(`/desempeno/evaluacion/${r.data.reviewId}`);
           })
         }
-        className={s.btn}
+        className={variant === "ghost" ? s.btnGhost : s.btn}
       >
         {pending ? "Preparando…" : "Iniciar evaluación"}
       </button>

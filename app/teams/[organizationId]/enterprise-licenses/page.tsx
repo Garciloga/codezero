@@ -20,7 +20,7 @@ export default async function EnterpriseLicenses({params}:{
  ]);
  const ok=!grants.error&&!members.error&&!seats.error;
  return <main style={{width:'100%',maxWidth:1250,margin:'0 auto',padding:'clamp(20px,4vw,48px)'}}>
-  <h1>Licencias Enterprise Modular</h1>
+  <header className="gx-heading"><h1>Licencias Enterprise Modular</h1></header>
   <p>{ctx.company.name} · Solo administradores y propietarios.</p>
   {!ok?<p>Los datos de licencias no están disponibles. No se modificó ningún permiso.</p>:
    <EnterpriseLiveLicenseSeats organizationId={organizationId}

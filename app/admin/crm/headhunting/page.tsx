@@ -34,7 +34,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
   db.from('talent_employer_case_costs').select('request_id,amount_cents,currency,voided_at').limit(1500)
  ]);
  if([companies,requests,crm,links,agreements,invoices,activities,evidence,costs].some(r=>r.error))
-  return <main className="wrap harkat-headhunter"><h1>Centro de negocios · Headhunting</h1><p role="alert">No se pueden consultar todas las fuentes en este entorno. No mostramos cifras parciales que puedan confundirse con el estado real de un cliente.</p><Link href="/admin/crm">Volver a Harkat</Link></main>;
+  return <main className="wrap harkat-headhunter"><header className="gx-heading"><h1>Centro de negocios · Headhunting</h1></header><p role="alert">No se pueden consultar todas las fuentes en este entorno. No mostramos cifras parciales que puedan confundirse con el estado real de un cliente.</p><Link href="/admin/crm">Volver a Harkat</Link></main>;
  const cases=(requests.data??[]) as Case[];
  const orgs=companies.data??[];
  const accounts=crm.data??[];
@@ -80,7 +80,7 @@ export default async function HeadhuntingBusinessCenter({searchParams}:{searchPa
  const red=rows.filter(x=>x.maxPriority===3).length;
  const amber=rows.filter(x=>x.maxPriority===2).length;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter">
-  <header className="hh-hero"><div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Centro de negocios de Headhunting</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Centro de negocios de Headhunting</h1>
    <p>Una vista empresarial del circuito Harkat → Talent → Evaluaciones. Semáforo basado en solicitudes, seguimientos y cobranza reales, no en decisiones automatizadas de contratación.</p></div>
    <nav aria-label="Secciones relacionadas"><Link href="/admin/crm">Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent · Mesa privada</Link><Link href="/admin/crm/evaluaciones">Evaluaciones</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link><Link href="/admin/crm/headhunting/radar">Radar de demanda</Link><Link href="/admin/crm/headhunting/demostracion">Explorar demo completa · 15 módulos</Link></nav>
   </header>

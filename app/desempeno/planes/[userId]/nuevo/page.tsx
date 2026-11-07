@@ -38,7 +38,7 @@ export default async function NuevoPlanPage({
     <main className={`${s.page} ${s.narrow}`}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Plan de carrera · OKR")}</p>
-        <h1>{t("Nuevo objetivo de desarrollo")}</h1>
+        <header className="gx-heading"><h1>{t("Nuevo objetivo de desarrollo")}</h1></header>
       </header>
       <PlanEditor organizationId={orgId} subjectId={userId} cycleId={ciclo ?? null} gaps={gaps?.ok ? gaps.data : []} />
     </main>

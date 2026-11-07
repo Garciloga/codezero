@@ -24,7 +24,7 @@ export default async function PublishedCourses(){
  const ordered=courses?[...courses].sort((a,b)=>Number(dueByCourse.has(b.courseId))-Number(dueByCourse.has(a.courseId))):null;
  return <LocalizedContent><main className="wrap published-courses">
   <header className="ox23-academy-hero" aria-label="Biblioteca de aprendizaje">
-   <div className="ox23-academy-copy"><span className="pill">ACADEMIA · BIBLIOTECA PROFESIONAL</span><h1>Cursos publicados</h1>
+   <div className="ox23-academy-copy"><header className="gx-heading"><p className="gx-eyebrow">ACADEMIA · BIBLIOTECA PROFESIONAL</p><h1>Cursos publicados</h1></header>
     <p className="oxp-summary">Aprende a tu ritmo con contenido aprobado. Tu siguiente lección está a un clic.</p>
     <details className="oxp-intro"><summary>Privacidad y alcance de los cursos</summary><p>Tu avance de lectura es privado. Los cursos son revisados y aprobados por el equipo académico. Leer no acredita competencias ni emite certificados.</p></details>
    </div>

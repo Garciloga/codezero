@@ -38,7 +38,7 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
  const expiring=expiringConsents(pool,30);
  const name=(id:string)=>pool.find(c=>c.id===id)?.display_name??'—';
  return <LocalizedContent><main className="wrap">
-  <h1>Sourcing y Talent Network</h1>
+  <header className="gx-heading"><h1>Sourcing y Talent Network</h1></header>
   <p><Link prefetch={false} href="/admin">Administración</Link> · <Link prefetch={false} href="/admin/crm">CRM</Link></p>
   <p className="muted">Prospección humana con base legal y consentimiento. Sin scraping, sin contacto automático a terceros y sin reutilizar CV o assessment sin consentimiento específico. Toda búsqueda y cambio queda auditado.</p>
   {result&&<p role="status" aria-live="polite">{result==='saved'?'Cambios guardados.':result.startsWith('imported_')?(([c,m,r,s])=>`Importación verificada: ${c} nuevos, ${m} fusionados por contacto consentido, ${r} rechazados, ${s} en lista de supresión.`)(result.split('_').slice(1)):result==='four_eyes'?'La fuente debe aprobarla otra persona del equipo.':result==='invited'?'Invitación creada. Envíala tú mismo; no se envía automáticamente.':result.startsWith('blocked_')?'Acción bloqueada: no hay consentimiento vigente o el estado no lo permite.':'Revisa los datos o tus permisos.'}</p>}
@@ -64,18 +64,18 @@ export default async function TalentSourcingPage({searchParams}:{searchParams:Pr
      <label>Canal<select name="channel"><option value="email">Correo</option><option value="phone">Teléfono</option><option value="event">Evento</option><option value="referral_intro">Intro por referido</option></select></label>
      <label>Recordatorio<input type="datetime-local" name="due_at" required/></label>
      <label>Nota<input name="note" maxLength={1000}/></label>
-     <button className="btn secondary" aria-label={`Planear seguimiento humano para ${h.display_name}`}>Planear seguimiento</button></form>:<p className="muted">Sin consentimiento de contacto vigente.</p>}
+     <button className="btn secondary" aria-label={`Planear seguimiento humano para ${h.display_name}`}>Planear seguimiento</button></form>:<p className="gds-empty-inline">Sin consentimiento de contacto vigente.</p>}
     <div style={{display:'flex',flexWrap:'wrap',gap:8,marginTop:8}}>
      {['prospect','candidate'].includes(c.status)&&hasConsent(c,'contact')&&vacancies.length>0&&<form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="invite"/><input type="hidden" name="candidate_id" value={h.id}/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="request_id" value={crypto.randomUUID()}/><label>Proceso privado autorizado<select name="vacancy_id" required>{vacancies.map(v=><option key={v.id} value={v.id}>{v.title}</option>)}</select></label><button className="btn secondary">Invitar a evaluación privada</button></form>}
      <form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="candidate_id" value={h.id}/>
       <label>Retirar permiso<select name="purpose" defaultValue="all"><option value="all">Todos</option>{PURPOSES.map(p=><option key={p} value={p}>{PURPOSE_LABELS[p]}</option>)}</select></label><button className="btn secondary">Retirar</button></form>
      <form action="/api/admin/talent/sourcing" method="post"><input type="hidden" name="action" value="suppress"/><input type="hidden" name="candidate_id" value={h.id}/><button className="btn secondary" aria-label={`Suprimir a ${h.display_name} y no volver a contactar`}>Suprimir</button></form>
     </div></li>;})}</ul>}
-   {valid?.ok&&!hits.length&&<p className="muted">Sin coincidencias con consentimiento vigente.</p>}
+   {valid?.ok&&!hits.length&&<p className="gds-empty-inline">Sin coincidencias con consentimiento vigente.</p>}
   </section>
   <section className="card" aria-labelledby="rem-h"><h2 id="rem-h">Recordatorios de seguimiento</h2>
    {reminders.length?<ul>{reminders.map(t=><li key={t.id}><span translate="no">{name(t.candidate_id)}</span> · {t.channel} · {t.due_at.slice(0,16).replace('T',' ')} {t.blocked&&<strong>· bloqueado por consentimiento</strong>}
-    <form action="/api/admin/talent/sourcing" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="candidate_id" value={t.candidate_id}/><input type="hidden" name="task_id" value={t.id}/> <button className="btn secondary">Hecho</button></form></li>)}</ul>:<p className="muted">Sin recordatorios vencidos.</p>}
+    <form action="/api/admin/talent/sourcing" method="post" style={{display:'inline'}}><input type="hidden" name="action" value="complete_task"/><input type="hidden" name="candidate_id" value={t.candidate_id}/><input type="hidden" name="task_id" value={t.id}/> <button className="btn secondary">Hecho</button></form></li>)}</ul>:<p className="gds-empty-inline">Sin recordatorios vencidos.</p>}
    {expiring.length>0&&<><h3>Consentimientos por caducar</h3><ul>{expiring.slice(0,20).map(e=><li key={e.candidate_id+e.purpose}><span translate="no">{name(e.candidate_id)}</span> · {PURPOSE_LABELS[e.purpose]} · {e.expires_at.slice(0,10)}</li>)}</ul><p className="muted">Pide la renovación personalmente; al caducar se deja de mostrar y contactar.</p></>}
   </section>
   <section className="card" aria-labelledby="src-h"><h2 id="src-h">Registro de fuentes y listas autorizadas</h2>

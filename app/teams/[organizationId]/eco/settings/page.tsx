@@ -12,7 +12,7 @@ export default async function EcoSettings({params,searchParams}:{params:Promise<
  const {organizationId:org}=await params;if(!ecosystemEnabled())notFound();
  const c=await ecoContext(org);if(!c)redirect('/dashboard');if(!c.admin_role)redirect(`/teams/${org}/eco`);
  const q=await searchParams;
- return <LocalizedContent><main className="wrap eco"><span className="pill">{c.organization.name}</span><h1>Módulos de la Academia 360°</h1>
+ return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Módulos de la Academia 360°</h1></header>
   <p>Plan del contrato: <strong>{c.plan?PLAN[c.plan]:'sin contrato vigente'}</strong>. Activar un módulo no genera cobros; los planes se gestionan en el contrato.</p>
   <Flash q={q}/>
   <ul className="eco-settings">{c.modules.map(m=><li className="card" key={m.key}>

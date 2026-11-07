@@ -35,7 +35,7 @@ export default async function MyTrajectory360({params}:{params:Promise<{organiza
  ];
  return <LocalizedContent><main className={'wrap '+styles.root}>
   <header className={styles.hero}><div><span className={styles.eyebrow}>GARCILOGA · TRAYECTORIA PERSONAL 360</span>
-   <h1>Mi desarrollo, conectado a mis evidencias</h1><p><strong translate="no">{d.organization.name}</strong> · {me.display_name} · {me.job_title??'Puesto aún sin definir'}</p>
+   <header className="gx-heading"><h1>Mi desarrollo, conectado a mis evidencias</h1></header><p><strong translate="no">{d.organization.name}</strong> · {me.display_name} · {me.job_title??'Puesto aún sin definir'}</p>
    <div className={styles.topActions}><Link href={base}>Mi equipo <ArrowRight size={15}/></Link><Link href="/dashboard">Mi espacio personal <ArrowRight size={15}/></Link></div></div>
    <span className={styles.private}><ShieldCheck size={18}/> Solo tu información</span></header>
   <section className={styles.stats} aria-label="Mi avance real">

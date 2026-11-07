@@ -13,7 +13,7 @@ export default async function Playbooks({params,searchParams}:{params:Promise<{o
  const c=await playbookContext(org);if(!c)redirect('/dashboard');
  const q=await searchParams,published=c.playbooks.filter(p=>p.state==='published');
  const reads=published.length?await c.supabase.from('organization_playbook_reads').select('playbook_id,version,module_index,lesson_index').eq('user_id',c.user.id).in('playbook_id',published.map(p=>p.id)):null;
- return <LocalizedContent><main className="wrap playbooks"><span className="pill">{c.organization.name}</span><h1>Playbooks de la empresa</h1>
+ return <LocalizedContent><main className="wrap playbooks"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Playbooks de la empresa</h1></header>
   <p>Los procesos propios de tu organización, explicados paso a paso. Marcar un paso como leído no evalúa tu desempeño ni certifica competencias.</p>
   {q.done==='archive'&&<p role="status">Playbook archivado.</p>}
   {reads?.error&&<p role="alert">No pudimos cargar tu avance.</p>}

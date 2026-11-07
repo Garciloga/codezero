@@ -25,7 +25,7 @@ export default async function TeamLabs({params}:{params:Promise<{organizationId:
   <section className="card">
    {people.length?<div className="vivo-table-scroll"><table><thead><tr><th scope="col">Persona</th><th scope="col">Laboratorios dominados</th><th scope="col">Laboratorios iniciados</th><th scope="col">Intentos</th><th scope="col">Último intento</th></tr></thead>
     <tbody>{people.map(p=><tr key={p.user_id}><th scope="row" translate="no">{p.name||p.user_id.slice(0,8)}</th><td>{p.mastered}</td><td>{p.started}</td><td>{p.attempts}</td><td>{date(p.last_at)}</td></tr>)}</tbody></table></div>
-   :<p>Todavía no hay intentos desde esta compañía.</p>}</section>
+   :<p className="gds-empty-inline">Todavía no hay intentos desde esta compañía.</p>}</section>
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }

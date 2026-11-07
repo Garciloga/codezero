@@ -75,7 +75,7 @@ export default async function CommercialCircuitPage(){
   .filter((x):x is number=>x!==null).reduce((a,b)=>a+b,0);
  return <main className="wrap crm-x crm-owner-ui harkat-circuit">
   <header className="harkat-hero">
-   <div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Circuito comercial</h1>
+   <div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Circuito comercial</h1>
     <p className="crm-sub">La operación de Harkat en una sola vista: solicitudes, contratos, Stripe, Talent y correos. Cifras tomadas de registros de producción.</p></div>
    <Link prefetch={false} className="harkat-back" href="/admin/crm">Volver a Harkat <ArrowUpRight size={17} aria-hidden="true"/></Link>
   </header>

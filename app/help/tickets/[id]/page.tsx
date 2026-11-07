@@ -61,9 +61,8 @@ export default async function TicketPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">TICKET #{ticket.id}</span>
-          <h1><span translate="no">{ticket.subject}</span></h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">TICKET #{ticket.id}</p><h1><span translate="no">{ticket.subject}</span></h1>
           <p className="muted">{ticket.category} · prioridad {ticket.priority} · estado {ticket.status}</p>
           <p><b>Módulo afectado:</b> {supportModuleLabel(ticket.affected_module)}</p>
           <p className="muted" style={{overflowWrap:'anywhere'}}>{profile.data?.full_name||'Usuario'} · {user.email||'Correo no disponible'} · ID: {user.id}</p>

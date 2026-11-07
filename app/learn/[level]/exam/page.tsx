@@ -135,9 +135,8 @@ export default async function ExamPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">EVALUACIÓN · NIVEL {levelNumber}</span>
-          <h1>{exam.title}</h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">EVALUACIÓN · NIVEL {levelNumber}</p><h1>{exam.title}</h1>
           <p className="muted">{exam.description}</p>
         </div>
         <Link className="btn secondary" href={`/learn/${levelNumber}`}>Volver al nivel</Link>

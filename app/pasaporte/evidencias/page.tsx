@@ -23,7 +23,7 @@ export default async function MyEvidence(){
      {unique.length?<ul>{unique.map(e=><li key={e.id} style={{marginBottom:18}}>
        <strong translate="no">{e.activity_key}</strong>
        <p>Fecha: <time dateTime={e.observed_at}>{e.observed_at.slice(0,10)}</time> · {e.kind==='capstone'?'Proyecto final':e.kind==='project'?'Proyecto':e.kind==='deliverable'?'Entregable':'Ejercicio'} · Revisión {e.review_source==='admin'?'administrativa':'de responsable'}</p>
-     </li>)}</ul>:<p>Aún no hay evidencias revisadas por una persona en este recorrido. Puedes completar actividades de tu ruta y solicitar revisión cuando corresponda.</p>}
+     </li>)}</ul>:<p className="gds-empty-inline">Aún no hay evidencias revisadas por una persona en este recorrido. Puedes completar actividades de tu ruta y solicitar revisión cuando corresponda.</p>}
      <p className="muted">Las evidencias siguen siendo privadas. Compartir material mediante el portafolio es una acción voluntaria separada, con sus propias revisiones y permisos.</p>
     </section>}
   <nav className="card" aria-label="Acciones de tu trayectoria">

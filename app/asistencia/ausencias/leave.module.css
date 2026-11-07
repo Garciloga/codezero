@@ -183,3 +183,7 @@
 }
 @media(max-width:420px){.moduleNav{grid-template-columns:1fr 1fr}.policyCatalog{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.moduleNavItem,.moduleNavActive{transition:none}}
+
+/* The policy form is a column: its fields must fill the width. A shared rule aligned them to the end,
+ * leaving "Tipo de política" and "Nombre visible" squeezed on the right with an empty left half. */
+.page .form.form{align-items:stretch}

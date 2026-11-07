@@ -32,7 +32,7 @@ export default async function NotificationEmailSettings({searchParams}:{searchPa
  const w=words[language.locale as keyof typeof words]??words.es;
  return <main className="wrap">
   <p><Link href="/notifications">← Volver a avisos</Link></p>
-  <h1>Preferencias de correo</h1>
+  <header className="gx-heading"><h1>Preferencias de correo</h1></header>
   <p>Los correos automáticos están desactivados por defecto. Actívalos solo para los tipos de aviso que quieras recibir.</p>
   <NotificationEmailPreferences userId={session.user.id} status={correo}/>
   {scheduling&&<section className="card">

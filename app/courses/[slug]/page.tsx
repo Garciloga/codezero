@@ -19,7 +19,7 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  const {slug}=await params;if(!isSlug(slug))notFound();
  const session=await workspaceUser();if(!session)redirect('/login');
  const q=await searchParams,course=await getPublishedCourse(slug);
- if(course===undefined)return <LocalizedContent><main className="wrap"><h1>Curso</h1><p role="alert">No pudimos cargar el curso. Inténtalo de nuevo.</p></main></LocalizedContent>;
+ if(course===undefined)return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Curso</h1></header><p role="alert">No pudimos cargar el curso. Inténtalo de nuevo.</p></main></LocalizedContent>;
  if(!course)notFound();
  const reads=await session.supabase.from('course_lesson_reads').select('module_index,lesson_index').eq('user_id',session.user.id).eq('version_id',course.versionId);
  const readRefs=(reads.data??[]).map(r=>({module:r.module_index,lesson:r.lesson_index})),done=new Set(readRefs.filter(r=>!unmetPrerequisites(course.content,r,readRefs).length).map(lessonKey));
@@ -31,7 +31,7 @@ export default async function PublishedCourse({params,searchParams}:{params:Prom
  const prev=flat[pos-1],next=flat[pos+1],href=(r:{module:number;lesson:number})=>'/courses/'+slug+'?m='+r.module+'&l='+r.lesson;
  return <LocalizedContent><main className="wrap published-course">
   <p><Link prefetch={false} href="/courses">← Cursos publicados</Link></p>
-  <header className="published-course-header"><span className="pill">Versión {course.version}</span><h1>{course.content.title}</h1><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
+  <header className="published-course-header"><header className="gx-heading"><p className="gx-eyebrow">Versión {course.version}</p><h1>{course.content.title}</h1></header><p className="muted">{course.content.audience}</p><p>{course.content.summary}</p>
    <p className="published-course-meta">{totalMinutes(course.content)} min en total</p>
    {reads.error?<p className="published-course-progress" role="status">Avance no disponible</p>:<p className="published-course-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance de lectura"/> {progress.read} de {progress.total} lecciones leídas</p>}</header>
   {reads.error&&<p role="alert">No pudimos cargar tu avance. Lo que ves puede no incluir tus lecturas.</p>}

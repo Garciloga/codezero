@@ -28,7 +28,7 @@ export default async function OneOnOnes({params,searchParams}:{params:Promise<{o
  const q=await searchParams;
  const field=(m:Meeting)=><><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="meeting_id" value={m.id}/><input type="hidden" name="revision" value={m.revision}/></>;
  return <LocalizedContent><main className={'wrap '+styles.page}>
- <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><h1>Reuniones de desarrollo con acuerdos</h1>
+ <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONE-ON-ONE</span><header className="gx-heading"><h1>Reuniones de desarrollo con acuerdos</h1></header>
  <p>Un integrante propone la conversación, la otra persona confirma. Solo quien lidera redacta acuerdos; el empleado debe validarlos para cerrar el encuentro. Acceso limitado a las dos personas y a su organización activa.</p>
  <Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
  {q.done&&<p role="status">Cambio registrado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa las condiciones y permisos.</p>}

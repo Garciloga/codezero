@@ -4,6 +4,8 @@ import LocalizedContent from '../../../components/localization/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 import {RELATION_LABELS,groupResults,hiddenGroups,pairState,type Pair,type Relation,type ResultRow} from '../../../../lib/feedback-mentoring';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_REQUEST:'Revisa la solicitud: un enfoque de 10 a 500 caracteres, de 7 a 30 días y, para 360°, de 3 a 12 colegas.',ALREADY_OPEN:'Ya tienes una solicitud abierta. Ciérrala antes de iniciar otra.',NO_MANAGER:'Necesitas tener un manager asignado para pedir feedback.',
@@ -16,7 +18,7 @@ function Results({rows,invited}:{rows:ResultRow[];invited:{relation:Relation;sub
  const hidden=hiddenGroups(invited,rows);
  return <>{groupResults(rows).map(g=><div key={g.relation}><h4>{g.label}</h4>{g.items.map((r,i)=><blockquote key={i} className="card"><p><strong>Fortalezas:</strong> {r.strengths}</p><p><strong>Para mejorar:</strong> {r.improve}</p>{r.example&&<p><strong>Ejemplo:</strong> {r.example}</p>}</blockquote>)}</div>)}
   {hidden.map(h=><p className="muted" key={h}>{RELATION_LABELS[h]}: se mostrará cuando haya al menos 3 respuestas, para proteger el anonimato.</p>)}
-  {!rows.length&&!hidden.length&&<p className="muted">Aún no hay respuestas.</p>}</>;
+  {!rows.length&&!hidden.length&&<p className="gds-empty-inline">Aún no hay respuestas.</p>}</>;
 }
 
 /** B3.6 · Feedback 180°/360° con consentimiento y mentorías internas. */
@@ -54,8 +56,8 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
   <label>Qué podría mejorar y cómo<textarea name="improve" rows={3} required minLength={10} maxLength={3000}/></label>
   <label>Un ejemplo concreto (opcional)<textarea name="example" rows={2} maxLength={3000}/></label>
   <button className="btn" name="action" value="answer">{label}</button></form>;
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Desarrollo</span><h1>Feedback y mentorías</h1>
-  <p>Feedback cualitativo para tu desarrollo, siempre iniciado por ti. Las respuestas de colegas y de quienes te reportan son anónimas y solo se muestran si hay al menos 3. Tu manager solo ve los resultados si tú los compartes. No hay puntajes y no se usa para evaluar desempeño, sueldo ni ascensos.</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">DESARROLLO</p><h1>Feedback y mentorías</h1>
+  <p>Feedback cualitativo para tu desarrollo, siempre iniciado por ti. Las respuestas de colegas y de quienes te reportan son anónimas y solo se muestran si hay al menos 3. Tu manager solo ve los resultados si tú los compartes. No hay puntajes y no se usa para evaluar desempeño, sueldo ni ascensos.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
   {pending.length>0&&<section className="card"><h2>Te pidieron feedback · {pending.length}</h2>{pending.map(i=><article key={i.request_id} style={{marginBottom:20}}>
    <h3>{i.relation==='manager'?'Como manager de ':'Para '}<span translate="no">{names.get(i.feedback_requests.subject_id)??'una persona de tu equipo'}</span></h3><p>Enfoque: {i.feedback_requests.focus}</p><p className="muted">Cierra el {i.feedback_requests.closes_at.slice(0,10)}. {i.relation==='manager'?'Tu respuesta se muestra con tu rol de manager.':'Tu respuesta es anónima.'}</p>
@@ -68,14 +70,14 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
     <Results rows={(myResults?.data??[]) as ResultRow[]} invited={(myInvited?.data??[]).map(i=>({relation:i.relation as Relation,submitted:Boolean(i.submitted_at)}))}/>
     <div className="ds-state-actions"><form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="request_id" value={latest.id}/>
      <button className="btn secondary" name="action" value={latest.share_with_manager?'unshare':'share'}>{latest.share_with_manager?'Dejar de compartir con mi manager':'Compartir resultados con mi manager'}</button>
-     {open&&<button className="btn secondary" name="action" value="close">Cerrar solicitud</button>}</form></div></>:<p>Aún no has pedido feedback.</p>}
+     {open&&<button className="btn secondary" name="action" value="close">Cerrar solicitud</button>}</form></div></>:<p className="gds-empty-inline">Aún no has pedido feedback.</p>}
   </section>
   {!open&&<form className="card" method="post" action="/api/teams/feedback"><h2>Pedir feedback</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="start"/>
-   {!boss&&<p role="status">Necesitas un manager asignado para pedir feedback.</p>}
-   <fieldset><legend>Tipo</legend><label style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="radio" name="kind" value="180" defaultChecked/>180°: tú y tu manager</label><label style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="radio" name="kind" value="360"/>360°: además de 3 a 12 colegas o personas que te reportan</label></fieldset>
+   {!boss&&<p role="status" className="gds-callout">Necesitas un manager asignado para pedir feedback.</p>}
+   <fieldset className="gds-choice-group"><legend>Tipo</legend><label className="gds-choice"><input type="radio" name="kind" value="180" defaultChecked/>180°: tú y tu manager</label><label className="gds-choice"><input type="radio" name="kind" value="360"/>360°: además de 3 a 12 colegas o personas que te reportan</label></fieldset>
    <label>¿Sobre qué quieres feedback?<textarea name="focus" rows={2} required minLength={10} maxLength={500} placeholder="Por ejemplo: cómo comunico avances a clientes"/></label>
    <label>Días para responder<input type="number" name="days" min={7} max={30} defaultValue={14} required/></label>
-   <fieldset><legend>Colegas para el 360°</legend>{names.size?<div style={{maxHeight:260,overflowY:'auto'}}>{[...names].filter(([id])=>id!==boss).map(([id,n])=><label key={id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="reviewer" value={id}/><span translate="no">{n}</span></label>)}</div>:<p className="muted">No encontramos colegas de tu equipo o línea de reporte.</p>}</fieldset>
+   <fieldset className="gds-choice-group"><legend>Colegas para el 360°</legend>{names.size?<div className="gds-choice-grid">{[...names].filter(([id])=>id!==boss).map(([id,n])=><label key={id} className="gds-choice"><input type="checkbox" name="reviewer" value={id}/><span translate="no">{n}</span></label>)}</div>:<p className="muted">No encontramos colegas de tu equipo o línea de reporte.</p>}</fieldset>
    <button className="btn" disabled={!boss}>Enviar solicitud</button></form>}
   {sharedResults.length>0&&<section className="card"><h2>Compartido contigo</h2>{sharedResults.map(({s,rows,invited})=><details key={s.id}><summary><span translate="no">{names.get(s.subject_id)??'Persona'}</span> · {s.kind}° · {s.focus}</summary><Results rows={rows} invited={invited}/></details>)}</section>}
   <section className="card"><h2>Mentorías internas</h2>
@@ -87,6 +89,6 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
     <label>Tu papel<select name="role"><option value="mentee">Quiero que me mentore</option><option value="mentor">Quiero mentorarla</option></select></label>
     <label>Objetivo<textarea name="goal" rows={2} required minLength={10} maxLength={1000}/></label><button className="btn secondary">Proponer mentoría</button></form>}
   </section>
-  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }

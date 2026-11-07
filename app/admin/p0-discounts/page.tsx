@@ -22,9 +22,8 @@ export default async function P0DiscountsPage(){
  const liveCheckoutEnabled=production&&process.env.GARCILOGA_P0_DISCOUNT_LIVE_CHECKOUT==='1';
  const prorationEnabled=production&&process.env.GARCILOGA_P0_DISCOUNT_PRORATION==='1';
  return <LocalizedContent><main className="wrap" style={{paddingBottom:64}}>
-  <div className="nav"><div>
-   <span className="pill">ADMINISTRACIÓN · SOLO PROPIETARIO</span>
-   <h1>Descuentos comerciales</h1>
+  <div className="nav"><div className="gx-heading">
+   <p className="gx-eyebrow">ADMINISTRACIÓN · SOLO PROPIETARIO</p><h1>Descuentos comerciales</h1>
    <p className="muted">Autoriza y revoca descuentos individuales y por empresa del 5% al 80%. Ningún cliente puede concedérselos.</p>
   </div><Link className="btn secondary" href="/admin">Volver a Administración</Link></div>
   {production?<section className="card" role="status">

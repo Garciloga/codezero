@@ -28,9 +28,8 @@ export default async function InternalHome() {
 
   return <main className="wrap">
     <div className="nav">
-      <div>
-        <span className="pill">{t.internal}</span>
-        <h1>{t.center}</h1>
+      <div className="gx-heading">
+        <p className="gx-eyebrow">{t.internal}</p><h1>{t.center}</h1>
         <p className="muted">{t.homeIntro}</p>
       </div>
       <a className="btn secondary" href="/dashboard">{t.myAccount}</a>

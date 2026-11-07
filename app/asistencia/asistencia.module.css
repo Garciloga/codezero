@@ -511,3 +511,9 @@
  .jornadaPulse::before{background:Highlight}
  .jornadaPulse :is(button,a):focus-visible{outline:2px solid Highlight}
 }
+
+/* Long configuration page: the section index is a tab bar that stays visible while scrolling. */
+.sectionTabs{position:sticky;top:76px;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:6px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--paper) 92%,transparent);box-shadow:0 8px 24px -18px color-mix(in srgb,var(--ink) 45%,transparent);scrollbar-width:none}
+.sectionTabs a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);font-weight:650;font-size:.9rem;text-decoration:none;white-space:nowrap}
+.sectionTabs a:hover,.sectionTabs a:focus-visible{background:color-mix(in srgb,var(--accent) 12%,var(--paper));color:var(--accent)}
+.page :is(section,form)[id]{scroll-margin-top:140px}

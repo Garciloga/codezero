@@ -28,9 +28,8 @@ export default async function SuggestionsPage({ searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">SUGERENCIAS</span>
-          <h1>Ayúdanos a mejorar Garciloga</h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">SUGERENCIAS</p><h1>Ayúdanos a mejorar Garciloga</h1>
           <p className="muted">Ideas de producto, mejoras de contenido, dudas confusas o una nueva FAQ.</p>
         </div>
         <Link prefetch={false} className="btn secondary" href="/help">Centro de ayuda</Link>

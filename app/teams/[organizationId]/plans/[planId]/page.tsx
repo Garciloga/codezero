@@ -36,7 +36,7 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
  const reviewed=evidenceFromHistory(history.data??[],c.catalog);
  const progress=planProgress(targetIds,activityIds,assign.data??[],[...(evidence.data??[]),...reviewed]);
  const state=plan.data.state as PlanState;
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">{c.organization.name} · Plan de formación</span><h1>{plan.data.name}</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Plan de formación</p><h1>{plan.data.name}</h1></header>
   <p>{PLAN_STATES[state]} · vence {plan.data.due_date} · responsable: {c.names.get(plan.data.owner_id)??'—'}</p><p>{plan.data.objective}</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done&&<p role="status">{q.done==='activate'?`Plan activo. Asignaciones creadas o actualizadas: ${q.n??0}.`:q.done==='close'?'Plan cerrado. Las asignaciones y la evidencia se conservan.':'Plan guardado.'}</p>}
@@ -45,7 +45,7 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
    {state==='draft'&&<p className="muted">El avance empieza cuando actives el plan.</p>}
    {progress.people.length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Persona</th><th scope="col">Hechas</th><th scope="col">Vencidas</th><th scope="col">Estado</th></tr></thead><tbody>
     {progress.people.map(p=><tr key={p.user_id}><td><Link prefetch={false} href={`/teams/${org}/person/${p.user_id}`}>{c.names.get(p.user_id)??'Persona'}</Link></td><td>{p.done}/{p.total}</td><td>{p.overdue}</td><td>{STATUS[p.status]}</td></tr>)}
-   </tbody></table></div>:<p>Sin personas en el plan.</p>}
+   </tbody></table></div>:<p className="gds-empty-inline">Sin personas en el plan.</p>}
    <h3>Actividades</h3><ol>{catalog.map(a=><li key={a.id}>{a.title}</li>)}</ol>
   </section>
   {state!=='closed'&&<section className="card"><h2>Acciones</h2><div className="ds-state-actions">

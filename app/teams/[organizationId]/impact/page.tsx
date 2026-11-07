@@ -5,6 +5,8 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {impact,methodText,type Measure,type Study} from '../../../../lib/impact-study';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 import {impactEvidenceChecks,type ImpactReportMeasure} from '../../../../lib/growth-suite/impact-report';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_STUDY:'Revisa el estudio: nombre y métrica (3+), unidad, dirección, etiquetas de periodo (3+) y montos no negativos.',INVALID_MEASURE:'Captura un promedio numérico, un tamaño de muestra entero (1 o más) y la fuente (5 a 500 caracteres).',INVALID_PLAN:'Ese plan de formación no es de esta empresa.',NOT_FOUND:'No encontramos el estudio.',FORBIDDEN:'Solo owner o admin gestionan los estudios de impacto.',SAVE_FAILED:'No se pudo guardar. Inténtalo de nuevo.'};
@@ -30,10 +32,11 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
  const quality=study?impactEvidenceChecks(measures.map(m=>({...m,mean:Number(m.mean)})) as ImpactReportMeasure[]):[];
  const v=current??{name:'',metric:'',unit:'',better:'lower',training_plan_id:'',baseline_label:'',after_label:'',training_cost:'',value_per_unit:'',currency:'MXN',method_notes:''};
  const hidden=(n:string,val:string)=><input type="hidden" name={n} value={val}/>;
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Impacto</span><h1>Impacto y retorno de la formación</h1>
-  <p>Compara una métrica de negocio antes y después de la formación, con un grupo de comparación si lo tienes. Solo se capturan promedios y tamaños de muestra con su fuente, nunca datos por persona. El resultado muestra su método y sus límites para que cualquiera pueda recalcularlo.</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">Impacto</p><h1>Impacto y retorno de la formación</h1>
+  <p>Compara una métrica de negocio antes y después de la formación, con un grupo de comparación si lo tienes. Solo se capturan promedios y tamaños de muestra con su fuente, nunca datos por persona. El resultado muestra su método y sus límites para que cualquiera pueda recalcularlo.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
-  <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p>Aún no hay estudios.</p>}
+  <div className="gds-split"><div className="gds-split-main">
+  <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p className="gds-empty-inline">Aún no hay estudios.</p>}
    {current&&<p><Link prefetch={false} href={`/teams/${org}/impact`}>Nuevo estudio</Link></p>}</section>
   {current&&study&&<section className="card">
    <h2>Integridad y trazabilidad del estudio</h2>
@@ -56,6 +59,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
     <label>Fuente (sistema, reporte o periodo)<input name="source" required minLength={5} maxLength={500} defaultValue={m?.source??''}/></label>
     <button className="btn secondary" name="action" value="measure">Guardar valor</button>{m&&<> <button className="btn secondary" name="action" value="remove">Quitar</button></>}</form>;})}</fieldset>)}
   </section>}
+  </div><aside className="gds-split-side">
   <form className="card" method="post" action="/api/teams/impact"><h2>{current?'Editar estudio':'Nuevo estudio'}</h2>{hidden('organization_id',org)}{hidden('action','save')}{current&&hidden('study_id',current.id)}
    <label>Nombre<input name="name" required minLength={3} maxLength={120} defaultValue={v.name}/></label>
    <label>Métrica de negocio<input name="metric" required minLength={3} maxLength={120} defaultValue={v.metric} placeholder="Tiempo medio de resolución de tickets"/></label>
@@ -69,6 +73,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
    <label>Moneda<input name="currency" maxLength={3} pattern="[A-Za-z]{3}" defaultValue={v.currency}/></label>
    <label>Notas de método (cómo se eligieron grupos y periodos)<textarea name="method_notes" rows={3} maxLength={3000} defaultValue={v.method_notes??''}/></label>
    <button className="btn">Guardar estudio</button></form>
-  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  </aside></div>
+  <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }

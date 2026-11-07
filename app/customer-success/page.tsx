@@ -14,7 +14,7 @@ export const dynamic='force-dynamic';
 export async function generateMetadata() { return translatedMetadata({title:'Customer Success · Cuenta Faro',robots:{index:false,follow:false}}); }
 export default async function CustomerSuccess({searchParams}:{searchParams:Promise<{result?:string}>}){
  if(!workspaceEnabled())notFound();const session=await workspaceUser();if(!session)redirect('/login');
- if(!hasCustomerSuccessCourse(session.profile))return <LocalizedContent><main className="wrap"><h1>Customer Success</h1><p>Este curso práctico está incluido en Pro y Enterprise, con examen y certificado sin cargo adicional al aprobar.</p><Link className="btn" href="/pricing">Ver planes</Link></main></LocalizedContent>;
+ if(!hasCustomerSuccessCourse(session.profile))return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Customer Success</h1></header><p>Este curso práctico está incluido en Pro y Enterprise, con examen y certificado sin cargo adicional al aprobar.</p><Link className="btn" href="/pricing">Ver planes</Link></main></LocalizedContent>;
  const [{data:units,error:unitError},{data:attempts,error:examError},{data:projects,error:projectError},{data:certificate,error:certError}]=await Promise.all([
  session.supabase.from('cs_course_units').select('unit_index,draft,choice').eq('user_id',session.user.id).order('unit_index'),
  session.supabase.from('cs_course_attempts').select('score,passed,created_at').eq('user_id',session.user.id).order('created_at',{ascending:false}).limit(10),
@@ -24,7 +24,7 @@ export default async function CustomerSuccess({searchParams}:{searchParams:Promi
  if(unitError||examError||projectError||certError)throw Error('COURSE_UNAVAILABLE');
  const publication=certificate?(await session.supabase.from('certificate_publications').select('public_id,status').eq('certificate_id',certificate.id).eq('user_id',session.user.id).maybeSingle()).data:null;
  const result=(await searchParams).result;const completed=units?.length??0;
- return <LocalizedContent><main className="wrap"><span className="pill">CURSO PRÁCTICO · INCLUIDO EN PRO Y ENTERPRISE</span><h1>Customer Success: de handoff a renovación</h1><p>Ocho unidades sobre una cuenta ficticia. Lee la explicación, toma una decisión y entrega un borrador. El examen y el proyecto final comprueban aprendizajes distintos.</p>
+ return <LocalizedContent><main className="wrap"><header className="gx-heading"><p className="gx-eyebrow">CURSO PRÁCTICO · INCLUIDO EN PRO Y ENTERPRISE</p><h1>Customer Success: de handoff a renovación</h1></header><p>Ocho unidades sobre una cuenta ficticia. Lee la explicación, toma una decisión y entrega un borrador. El examen y el proyecto final comprueban aprendizajes distintos.</p>
  <p>Examen incluido dentro de tu cuota mensual; proyecto incluido dentro de tu cuota de entregas. Certificado sin pago adicional al aprobar ambos y completar las ocho unidades.</p>
  {result&&<p role="status" className="card">{({saved:'Actividad guardada.',passed:'Examen aprobado.',failed:'Examen no aprobado. Repasa las unidades antes de volver a intentarlo.',submitted:'Proyecto enviado para revisión humana.',limit:'Alcanzaste la cuota mensual. Puedes esperar al siguiente periodo o cambiar de plan.'} as Record<string,string>)[result]??'Revisa el estado de tu curso.'}</p>}
  <p>{completed} de 8 unidades entregadas</p><progress max={8} value={completed} aria-label="Unidades entregadas"/>

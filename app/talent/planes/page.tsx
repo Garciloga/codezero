@@ -1,6 +1,8 @@
 import {getServerUser} from '../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {PLANS,subscriptionPrice} from '../../../lib/talent/finance/catalog';
+import "../../design-system/tokens.css";
+import "../../design-system/app-components.css";
 import {liveBillingEnabled} from '../../../lib/talent/finance/live';
 export const dynamic='force-dynamic';
 export const metadata={title:'Planes Garciloga Talent'};
@@ -14,7 +16,7 @@ export default async function TalentPlans({searchParams}:{searchParams:Promise<{
  const ids=memberships?.data?.map(m=>m.organization_id)??[];
  const organizations=ids.length&&db?await db.from('organizations').select('id,name').in('id',ids).eq('active',true):null;
  const money=(cents:number)=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(cents/100);
- return <main className="wrap"><h1>Planes Garciloga Talent</h1><p>Suscripción independiente de tu plan educativo. Selecciona tu empresa y modalidad, acepta las condiciones y pulsa «Revisar total y pagar en Stripe». Stripe mostrará los impuestos y el total antes de confirmar el pago.</p>
+ return <main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">GARCILOGA TALENT</p><h1>Planes Garciloga Talent</h1><p>Suscripción independiente de tu plan educativo. Selecciona tu empresa y modalidad, acepta las condiciones y pulsa «Revisar total y pagar en Stripe». Stripe mostrará los impuestos y el total antes de confirmar el pago.</p></header>
   {selectedPlan&&<p role="status">Has elegido {PLANS[selectedPlan as keyof typeof PLANS].name}. Puedes revisar y contratar este plan a continuación.</p>}
   {result==='pending'&&<p role="status">Estamos confirmando el pago. Podrás entrar a Talent cuando se confirme.</p>}
   {organizations?.data?.length?<form action="/api/talent/billing/checkout" method="post"><input type="hidden" name="operation" value="portal"/><label>Empresa para gestionar facturas, método de pago o cancelación<select name="organization">{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><button disabled={!liveBillingEnabled()}>Gestionar suscripción existente</button></form>:null}

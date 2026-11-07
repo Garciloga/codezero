@@ -9,7 +9,7 @@ export default async function EvaluationPage({params}:{params:Promise<{organizat
  const {organizationId:org}=await params,report=await evaluationReport(org);if(!report)notFound();
  const {summary,plans}=report;
  return <LocalizedContent><main className="wrap">
-  <h1>Informes de evaluación</h1><p translate="no">{report.organization.name}</p>
+  <header className="gx-heading"><h1>Informes de evaluación</h1></header><p translate="no">{report.organization.name}</p>
   <p><Link href={`/teams/${org}`}>Volver a mi compañía</Link> · <a href={`/api/teams/${org}/evaluation`}>Descargar CSV</a></p>
   <p className="muted">El plan de cada persona empieza con su primera asignación. Solo cuenta la evidencia registrada antes de cada corte; una calificación faltante no se cuenta como cero.</p>
   <section className="card"><h2>Plan 7/30/90</h2><ul>{CHECKPOINTS.map(c=><li key={c.key}><strong>{c.label}</strong>: {c.goal}</li>)}</ul></section>

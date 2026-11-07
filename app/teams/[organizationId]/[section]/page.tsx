@@ -215,7 +215,7 @@ export default async function TeamSection({
   return (
     <LocalizedContent>
       <main className="wrap">
-        <h1>
+        <header className="gx-heading"><h1>
           {section === "people" ? (
             <>
               Hola, <span translate="no">{d.own.display_name}</span>
@@ -223,7 +223,7 @@ export default async function TeamSection({
           ) : (
             titles[section]
           )}
-        </h1>
+        </h1></header>
         <p>
           {section === "people" ? (
             "Así va tu equipo."

@@ -212,11 +212,11 @@ export default function IntelligencePage() {
     <main className={styles.page}>
       <header className={styles.hero}>
         <p className={styles.eyebrow}>GARCILOGA TALENT · INTELLIGENCE</p>
-        <h1>
+        <header className="gx-heading"><h1>
           Decisiones con contexto.
           <br />
           Equipos preparados para crecer.
-        </h1>
+        </h1></header>
         <p>
           Digital Workforce Twin: describe tu estructura, compara alternativas y
           revisa sus límites antes de actuar.

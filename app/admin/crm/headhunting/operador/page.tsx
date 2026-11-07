@@ -44,7 +44,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
   db.from('talent_employer_case_activities').select('id,request_id,status,due_at,minutes_spent,created_at').eq('request_id',caseId).limit(1200)
  ]);
  if([company,briefs,sessions,scorecards,hires,reviews,activities].some(x=>x.error))
-  return <main className="wrap harkat-headhunter"><h1>Operador privado Harkat</h1><p role="alert">Los datos operativos no están disponibles. Revisa la migración y permisos del entorno.</p></main>;
+  return <main className="wrap harkat-headhunter"><header className="gx-heading"><h1>Operador privado Harkat</h1></header><p role="alert">Los datos operativos no están disponibles. Revisa la migración y permisos del entorno.</p></main>;
  const latest=briefs.data?.[0];
  const closed=['completed','canceled','rejected'].includes(r.status);
  const elapsed=timeRecorded(activities.data??[]);
@@ -72,8 +72,7 @@ export default async function HeadhuntingCaseOperator({searchParams}:{searchPara
  const tooLarge=(sessions.data??[]).length===200||scoreHistory.length===400||reviewHistory.length===400||(activities.data??[]).length===1200;
  const reviewCount=reviewHistory.filter(x=>x.revision===1).length;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
-  <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · EXPEDIENTE ÚNICO · PROPIETARIO</span>
-   <h1>Operador de selección y contratación</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · EXPEDIENTE ÚNICO · PROPIETARIO</p><h1>Operador de selección y contratación</h1>
    <p><strong>{r.position_title}</strong> · {company.data?.name??'Cliente empresarial'} · {r.status}</p>
    <p>Información confidencial. El briefing, las entrevistas, las recomendaciones y las revisiones siempre quedan en manos de Garciloga.</p>
   </div><nav><Link href="/admin/crm/headhunting">Cartera Harkat</Link>

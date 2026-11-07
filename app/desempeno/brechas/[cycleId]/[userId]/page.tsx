@@ -16,7 +16,7 @@ export default async function BrechasPage({ params }: { params: Promise<{ cycleI
     <main className={s.page}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
-        <h1>{t("Skills Gap Analysis")}</h1>
+        <header className="gx-heading"><h1>{t("Skills Gap Analysis")}</h1></header>
         <p className={s.lead}>{t("Nivel actual (líder 50% · auto 20% · 360° 30%) vs. nivel requerido por el puesto.")}</p>
       </header>
       <SkillsGapDashboard rows={res.data} planHref={`/desempeno/planes/${userId}/nuevo?ciclo=${cycleId}`} />

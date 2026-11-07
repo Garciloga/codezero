@@ -22,7 +22,7 @@ export default async function WorkshopAdmin({searchParams}:{searchParams:Promise
  const people=current?await s.admin.from('workshop_participants').select('user_id,registered_at,exercise_response,exercise_submitted_at,attendance').eq('workshop_id',current.id).is('cancelled_at',null).order('registered_at'):null;
  const names=people?.data?.length?new Map(((await s.admin.from('profiles').select('id,full_name').in('id',people.data.map(p=>p.user_id))).data??[]).map(p=>[p.id,p.full_name||'Persona inscrita'])):new Map<string,string>();
  const canConfirm=Boolean(current&&(current.facilitator_id===s.user.id||s.access.owner)&&Date.now()>=Date.parse(current.starts_at));
- return <LocalizedContent><main className="wrap academic-editor-page"><span className="pill">Administración de Garciloga · Calidad académica</span><h1>Talleres guiados</h1>
+ return <LocalizedContent><main className="wrap academic-editor-page"><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Calidad académica</p><h1>Talleres guiados</h1></header>
   <p>Crea talleres, publícalos y confirma la asistencia al terminar. Quien crea un taller queda como persona facilitadora.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   {current&&<section className="card"><h2>{current.title}</h2><p>{STATE_LABELS[current.state as WorkshopState]} · {current.starts_at.slice(0,16).replace('T',' ')} UTC · {taken.get(current.id)??0}/{current.capacity} inscritos</p>
@@ -45,7 +45,7 @@ export default async function WorkshopAdmin({searchParams}:{searchParams:Promise
    <label>Cupo<input name="capacity" type="number" min={1} max={500} defaultValue={25} required/></label>
    <label>Enlace de la sesión (https, solo lo ven personas inscritas)<input name="meeting_url" type="url" maxLength={500}/></label>
    <button className="btn">Crear borrador</button></form>}
-  <section className="card"><h2>Talleres · {(list.data??[]).length}</h2>{(list.data??[]).length?<ul>{(list.data??[]).map(w=><li key={w.id}><Link prefetch={false} href={'/internal/academic/workshops?w='+w.id}>{w.title}</Link> · {STATE_LABELS[w.state as WorkshopState]} · {w.starts_at.slice(0,10)} · {taken.get(w.id)??0}/{w.capacity}</li>)}</ul>:<p>Aún no hay talleres.</p>}</section>
+  <section className="card"><h2>Talleres · {(list.data??[]).length}</h2>{(list.data??[]).length?<ul>{(list.data??[]).map(w=><li key={w.id}><Link prefetch={false} href={'/internal/academic/workshops?w='+w.id}>{w.title}</Link> · {STATE_LABELS[w.state as WorkshopState]} · {w.starts_at.slice(0,10)} · {taken.get(w.id)??0}/{w.capacity}</li>)}</ul>:<p className="gds-empty-inline">Aún no hay talleres.</p>}</section>
   <p><Link className="btn secondary" href="/internal/academic/courses">Editor de cursos</Link> <Link className="btn secondary" href="/internal">Centro interno</Link></p>
  </main></LocalizedContent>;
 }

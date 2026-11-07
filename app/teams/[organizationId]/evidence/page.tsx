@@ -11,7 +11,7 @@ export default async function CompetencyEvidence({params,searchParams}:{params:P
  const {organizationId:org}=await params;if(!isUuid(org))notFound();
  const data=await loadCompetencyMatrix(org);if(!data)redirect('/dashboard');
  const {c}=await searchParams,current=data.rows.find(r=>r.key===c)??null;
- return <LocalizedContent><main className="wrap"><span className="pill">{data.organization.name}</span><h1>Competencias con evidencia validada</h1>
+ return <LocalizedContent><main className="wrap"><header className="gx-heading"><p className="gx-eyebrow">{data.organization.name}</p><h1>Competencias con evidencia validada</h1></header>
   <p>El nivel oficial solo pasa de «Aplica con apoyo» cuando una persona revisora valida la evidencia. El nivel provisional, basado en práctica propia, se muestra aparte. Es un mapa formativo: no ordena personas ni decide contrataciones o ascensos.</p>
   <p><a className="btn secondary" href={`/teams/${org}/evidence/export`} download>Descargar CSV para auditoría</a></p>
   <div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Personas por nivel oficial en cada competencia"><table className="ds-mobile-cards"><caption>Personas por nivel oficial</caption><thead><tr><th scope="col">Competencia</th>{LEVEL_LABELS.map(l=><th scope="col" key={l}>{l}</th>)}<th scope="col">Provisional por encima</th></tr></thead><tbody>
@@ -20,7 +20,7 @@ export default async function CompetencyEvidence({params,searchParams}:{params:P
   <p className="muted">«Provisional por encima» cuenta a quienes su práctica propia sugiere un nivel mayor que el validado: candidatos a una revisión humana, no un ascenso.</p>
   {current&&<section className="card" style={{marginTop:20}} aria-labelledby="competency-detail"><h2 id="competency-detail">{current.name}</h2>
    {current.people.length?<ul>{current.people.map(p=><li key={p.user_id} style={{marginBottom:12}}><Link prefetch={false} href={`/teams/${org}/person/${p.user_id}`} translate="no">{p.name}</Link> · {LEVEL_LABELS[p.level]}{p.provisional>p.level?` · provisional: ${LEVEL_LABELS[p.provisional]}`:''}
-    {p.validated.length?<ul>{p.validated.map(v=><li key={v.id}><time dateTime={v.observed_at}>{v.observed_at.slice(0,10)}</time> · {v.activity} · {v.score}/4 · revisó {v.reviewer}</li>)}</ul>:<p className="muted">Sin evidencia validada todavía.</p>}</li>)}</ul>:<p>No hay personas visibles para tu rol.</p>}
+    {p.validated.length?<ul>{p.validated.map(v=><li key={v.id}><time dateTime={v.observed_at}>{v.observed_at.slice(0,10)}</time> · {v.activity} · {v.score}/4 · revisó {v.reviewer}</li>)}</ul>:<p className="gds-empty-inline">Sin evidencia validada todavía.</p>}</li>)}</ul>:<p className="gds-empty-inline">No hay personas visibles para tu rol.</p>}
   </section>}
   <p><Link className="btn secondary" href={`/teams/${org}/skills`}>Volver a habilidades</Link></p>
  </main></LocalizedContent>;

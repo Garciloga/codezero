@@ -37,7 +37,7 @@ export default async function Finance({searchParams}:{searchParams:Promise<{mont
  [t.mIVAWithheld,s.ivaWithheldForSuppliers],[t.mReceipts,s.grossReceipts],[t.mCashExpenses,s.cashExpenses]
  ] as const;
  return <LocalizedContent><main className="wrap finops-page finance-page"><FinanceNav current="ledger"/>
- <div className="nav"><div><span className="pill">{t.financeBadge}</span><h1>{t.financeTitle}</h1><p className="muted">{t.financeIntro}</p></div><a className="btn secondary" href="/admin">{t.center}</a></div>
+ <div className="nav"><div><header className="gx-heading"><p className="gx-eyebrow">{t.financeBadge}</p><h1>{t.financeTitle}</h1></header><p className="muted">{t.financeIntro}</p></div><a className="btn secondary" href="/admin">{t.center}</a></div>
  <section className="card"><form method="get"><label>{t.period}<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">{t.query}</button></form>
  {params.created&&<p role="status">{t.saved}</p>}{params.saved==='document'&&<p role="status">Comprobante privado adjuntado al movimiento.</p>}
  {params.receipt==='verified'&&<p role="status">Factura y gasto verificados en el libro y sus comprobantes. {params.receipt_id&&<a href={'#entry-'+params.receipt_id}>Ver movimiento registrado</a>}</p>}

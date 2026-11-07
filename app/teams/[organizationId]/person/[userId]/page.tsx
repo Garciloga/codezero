@@ -91,7 +91,7 @@ export default async function PersonPage({
         <header className={styles.hero}>
           <div>
             <span className={styles.eyebrow}>GARCILOGA · SUITE EMPRESARIAL 360</span>
-            <h1>Expediente profesional 360</h1>
+            <header className="gx-heading"><h1>Expediente profesional 360</h1></header>
             <p className={styles.identity}><strong translate="no">{person.display_name}</strong> · {person.job_title??'Puesto pendiente de definir'}</p>
             <p>Desarrollo, prácticas, competencias y seguimiento conectados a las fuentes autorizadas. La formación no equivale a una evaluación laboral.</p>
             <nav className={styles.topActions} aria-label="Volver a la Suite empresarial">

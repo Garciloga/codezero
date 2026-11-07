@@ -23,9 +23,8 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
  const supervisors=(members.data??[]).filter(m=>m.role!=='learner');
  const hidden=(action:string,user?:string)=><><input type="hidden" name="action" value={action}/>{user&&<input type="hidden" name="user_id" value={user}/>}</>;
  const route=`/api/teams/${org}/seats`;
- return <LocalizedContent><main className="wrap">
-  <h1>Licencias y bajas</h1><p><Link href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></p><p translate="no">{session.company.name}</p>
-  <p><Link href={`/teams/${org}`}>Volver a mi compañía</Link> · <Link href={`/teams/${org}/import`}>Alta masiva por Excel</Link> · <Link href={`/teams/${org}/evaluation`}>Informes de evaluación</Link></p>
+ return <LocalizedContent><main className="wrap gds-app">
+  <header className="gx-heading gds-app-heading-row"><div><p className="gx-eyebrow" translate="no">{session.company.name}</p><h1>Licencias y bajas</h1><p><Link href={`/teams/${org}`}>← Volver a mi compañía</Link></p></div><div className="gds-heading-actions"><Link className="btn secondary" href={`/teams/${org}/import`}>Alta masiva por Excel</Link><Link className="btn secondary" href={`/teams/${org}/evaluation`}>Informes de evaluación</Link><Link className="btn secondary" href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></div></header>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
   <section className="gds-kpis">
    <div className="card gds-kpi"><span className="gds-kpi-label">{internal?'Licencias internas':'Asientos contratados'}</span><div className="gds-kpi-value">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>
@@ -35,7 +34,7 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
   </section>
   {!internal&&s.overLimit&&<p role="alert">Hay más asientos ocupados que contratados. Da de baja o libera invitaciones, o amplía el contrato.</p>}
   <section className="card"><h2>Qué pasa al dar de baja</h2><ul>{OFFBOARDING_STEPS.map(x=><li key={x}>{x}</li>)}</ul></section>
-  <section className="card"><h2>Invitaciones que reservan asiento</h2>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Liberar asiento</button></form></li>)}</ul>:<p className="muted">No hay invitaciones pendientes.</p>}</section>
+  <section className="card"><h2>Invitaciones que reservan asiento</h2>{invites.data?.length?<ul>{invites.data.map(i=><li key={i.id}><span translate="no">{i.invited_name?`${i.invited_name} · `:''}{i.email}</span> · {ORGANIZATION_ROLES[i.role as OrganizationRole]} · vence {i.expires_at.slice(0,10)} <form action={route} method="post" style={{display:'inline'}}>{hidden('release')}<input type="hidden" name="invitation_id" value={i.id}/><button className="btn secondary">Liberar asiento</button></form></li>)}</ul>:<p className="gds-empty-inline">No hay invitaciones pendientes.</p>}</section>
   {members.data?.filter(m=>m.role!=='owner'&&m.user_id!==session.user.id).map(m=><section className="card" key={m.user_id}>
    <h2 translate="no">{m.display_name}</h2><p>{ORGANIZATION_ROLES[m.role as OrganizationRole]}{m.job_title&&<> · <span translate="no">{m.job_title}</span></>}</p>
    <details><summary>Dar de baja</summary><form action={route} method="post">{hidden('offboard',m.user_id)}
@@ -48,6 +47,6 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
     <label>Equipo<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teams.data?.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
     <label><input type="checkbox" name="confirm" value="1" required/>Confirmo la baja de esta persona y la invitación a la nueva</label><button className="btn">Reasignar licencia</button></form></details>
   </section>)}
-  <section className="card"><h2>Historial reciente</h2>{events.data?.length?<ul>{events.data.map(e=><li key={e.id}>{e.created_at.slice(0,10)} · {e.action==='reassigned'?'Licencia reasignada':'Baja'} · <span translate="no">{members.data?.find(m=>m.user_id===e.target_id)?.display_name??'Exmiembro'}</span></li>)}</ul>:<p className="muted">Sin bajas registradas.</p>}</section>
+  <section className="card"><h2>Historial reciente</h2>{events.data?.length?<ul>{events.data.map(e=><li key={e.id}>{e.created_at.slice(0,10)} · {e.action==='reassigned'?'Licencia reasignada':'Baja'} · <span translate="no">{members.data?.find(m=>m.user_id===e.target_id)?.display_name??'Exmiembro'}</span></li>)}</ul>:<p className="gds-empty-inline">Sin bajas registradas.</p>}</section>
  </main></LocalizedContent>;
 }

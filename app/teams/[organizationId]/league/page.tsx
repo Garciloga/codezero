@@ -20,7 +20,7 @@ export default async function WeeklyLeague({params,searchParams}:{params:Promise
  if(league?.error)throw Error('WEEKLY_LEAGUE_UNAVAILABLE');
  const teams=rankTeams((league?.data??[]) as LeagueRow[]),challenge=weeklyCaseForPosition(null);
  const toggle=(value:'1'|'0',label:string,secondary=false)=><form method="post" action="/api/teams/weekly-league"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="enabled" value={value}/><button className={secondary?'btn secondary':'btn'}>{label}</button></form>;
- return <LocalizedContent><main className="wrap weekly-league"><span className="pill">{d.organization.name}</span><h1>Reto semanal y liga por equipos</h1>
+ return <LocalizedContent><main className="wrap weekly-league"><header className="gx-heading"><p className="gx-eyebrow">{d.organization.name}</p><h1>Reto semanal y liga por equipos</h1></header>
   <p>Cada semana se publica un caso nuevo. La liga compara equipos por el porcentaje de integrantes que completaron un caso semanal con revisión humana. No muestra nombres ni puntuaciones individuales y solo incluye equipos de {LEAGUE_MIN_TEAM} o más personas.</p>
   {q.done&&<p role="status">{q.done==='enabled'?'Liga activada para tu organización.':'Liga desactivada.'}</p>}{q.error&&<p role="alert">{q.error==='FORBIDDEN'?'Solo owner o admin pueden cambiar la liga.':'No se pudo guardar. Inténtalo de nuevo.'}</p>}
   {challenge&&<section className="card weekly-league-challenge"><span className="pill">Reto de esta semana</span><h2>{challenge.title}</h2><p>{challenge.lesson}</p><Link prefetch={false} className="btn" href={`/weekly-cases?organization_id=${org}`}>Resolver el reto</Link></section>}

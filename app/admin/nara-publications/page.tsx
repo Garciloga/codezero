@@ -11,7 +11,7 @@ export default async function NaraPublicationsPage() {
   try{await requireOwner(user.id);}catch{notFound();}
   return <main className="wrap admin-workspace">
     <div className="nav">
-      <div><span className="pill">Solo propietario · Nara Copilot</span><h1>Centro de publicaciones</h1></div>
+      <div><header className="gx-heading"><p className="gx-eyebrow">Solo propietario · Nara Copilot</p><h1>Centro de publicaciones</h1></header></div>
       <a className="btn secondary" href="/admin">Administración</a>
     </div>
     <NaraPublicationsDesk />

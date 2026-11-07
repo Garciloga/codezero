@@ -41,7 +41,7 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
   const completed=progress.filter(row=>row.user_id===person.user_id&&row.mastered).map(row=>row.activity_key);
   return {...person,position,coverage:trainingCoverage(position,completed)};
  });
- return <LocalizedContent><main className="wrap team-development-page"><h1>Preparación formativa por puesto</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><h1>Preparación formativa por puesto</h1></header>
   <p>Solo práctica de esta compañía. Cobertura de habilidades prioritarias, no evaluación de desempeño, aptitud laboral, promoción ni certificación.</p>
   <section className="card"><h2>Cobertura de formación</h2>
    <p>Personas con práctica visible: {view.length}. Solo aparecen personas e intentos consultables por tu rol.</p>
@@ -58,7 +58,7 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
       </td>
      </tr>)}</tbody>
     </table></div>
-   :<p>No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
+   :<p className="gds-empty-inline">No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
    <p>La cobertura completa solo abre una revisión humana; no cambia puesto, sueldo, permisos ni acceso.</p>
   </section>
   <p><Link className="btn secondary" href={'/teams/'+org+'/skills'}>Volver a habilidades</Link> <Link className="btn secondary" href={'/role-skills?organization_id='+org}>Abrir prácticas</Link></p>

@@ -32,10 +32,10 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
   ctx.supabase.from("organization_course_practice_drafts").select("assignment_id,unit_id,practice_id,status,revision").eq("user_id",ctx.user.id),
   ctx.supabase.from("organization_course_unit_reviews_drafts").select("assignment_id,unit_id,attempt,unit_status,score_100,minimum_100,feedback").order("attempt")
  ]);
- if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className="wrap"><h1>Prácticas en borrador</h1><p>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
+ if(a.error||u.error||s.error||r.error)return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Prácticas en borrador</h1></header><p>La base de pruebas no está preparada para cargar tus prácticas.</p></main></LocalizedContent>;
  const assignments=(a.data??[]) as Assignment[],units=((u.data??[]) as Unit[]).map(x=>localized(x,locale)),subs=(s.data??[]) as Submission[],reviews=(r.data??[]) as Review[];
  return <LocalizedContent><main className="wrap">
-  <header className="nav"><div><span className="pill">Borrador · revisión humana</span><h1>Prácticas por unidad</h1>
+  <header className="nav"><div className="gx-heading"><p className="gx-eyebrow">Borrador · revisión humana</p><h1>Prácticas por unidad</h1>
    <p>Cada unidad tiene cinco prácticas escritas. Una persona responsable distinta de ti revisa la unidad completa con una rúbrica; la siguiente unidad se abre solo después de su aprobación. No genera certificados ni modifica tu progreso publicado.</p></div>
    <Link className="btn secondary" href="/learn/draft-progress">Decisiones en borrador</Link></header>
   {query.submitted&&<p className="card" role="status">Práctica enviada. Cuando completes las cinco, tu responsable podrá revisar la unidad.</p>}
