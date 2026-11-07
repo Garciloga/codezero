@@ -35,7 +35,7 @@ export function customerCommercialSummary(input:{
  const contractHealth:ContractHealth=!contract?'unknown':
   !contract.active?'inactive':
   contractDaysLeft===null?'unknown':
-  contractDaysLeft<0?'expired':
+  contractDate<now?'expired':
   contractDaysLeft<=30?'due_soon':'active';
  const contractedSeats=contract&&Number.isInteger(contract.seat_limit)&&contract.seat_limit>=0?contract.seat_limit:null;
  const validAssigned=assignedSeats!==null&&Number.isInteger(assignedSeats)&&assignedSeats>=0?assignedSeats:null;
