@@ -326,3 +326,5 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side form.card { 
 @media (max-width: 760px) {
   html[data-design="vivo"] .vivo-content main.gds-app form.card { grid-template-columns: minmax(0, 1fr); }
 }
+/* Several actions on the right of a heading row. */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-heading-actions { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); align-items: center; }

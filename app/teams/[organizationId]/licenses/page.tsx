@@ -23,9 +23,8 @@ export default async function LicensesPage({params,searchParams}:{params:Promise
  const supervisors=(members.data??[]).filter(m=>m.role!=='learner');
  const hidden=(action:string,user?:string)=><><input type="hidden" name="action" value={action}/>{user&&<input type="hidden" name="user_id" value={user}/>}</>;
  const route=`/api/teams/${org}/seats`;
- return <LocalizedContent><main className="wrap">
-  <header className="gx-heading"><h1>Licencias y bajas</h1></header><p><Link href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></p><p translate="no">{session.company.name}</p>
-  <p><Link href={`/teams/${org}`}>Volver a mi compañía</Link> · <Link href={`/teams/${org}/import`}>Alta masiva por Excel</Link> · <Link href={`/teams/${org}/evaluation`}>Informes de evaluación</Link></p>
+ return <LocalizedContent><main className="wrap gds-app">
+  <header className="gx-heading gds-app-heading-row"><div><p className="gx-eyebrow" translate="no">{session.company.name}</p><h1>Licencias y bajas</h1><p><Link href={`/teams/${org}`}>← Volver a mi compañía</Link></p></div><div className="gds-heading-actions"><Link className="btn secondary" href={`/teams/${org}/import`}>Alta masiva por Excel</Link><Link className="btn secondary" href={`/teams/${org}/evaluation`}>Informes de evaluación</Link><Link className="btn secondary" href={`/teams/${org}/departures`}>Bajas programadas y licencias reservadas</Link></div></header>
   {result&&<p role="status">{result==='saved'?'Cambios guardados.':SEAT_ERROR_LABELS[result]??SEAT_ERROR_LABELS.FAILED}</p>}
   <section className="gds-kpis">
    <div className="card gds-kpi"><span className="gds-kpi-label">{internal?'Licencias internas':'Asientos contratados'}</span><div className="gds-kpi-value">{internal?'Sin límite':capacity.contract?.seat_limit??0}</div></div>

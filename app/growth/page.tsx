@@ -38,9 +38,10 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
  const title=(k:string)=>Object.hasOwn(ROLE_WORKFLOWS,k)?t(ROLE_WORKFLOWS[k as keyof typeof ROLE_WORKFLOWS].title):k;
  const skillName=(k:string)=>t(ROLE_SKILLS.find(s=>s.lab.key===k)?.lab.tool??k);
  const withOrg=(path:string)=>org?`${path}?organization_id=${org}`:path;
- return <main className="wrap">
-  <LocalizedContent><header className="gx-heading"><h1>Desarrollo profesional</h1></header><p>Tu onboarding, el playbook de tu puesto, tus siguientes pasos de carrera y la evidencia que puedes mostrar, todo calculado con tu práctica real.</p></LocalizedContent>
-  {orgs.data&&orgs.data.length>0&&<nav aria-label={c.onboarding}><p>{orgs.data.map(o=><span key={o.id}><Link prefetch={false} className={o.id===org?"btn":"btn secondary"} href={`/growth?organization_id=${o.id}`} translate="no">{o.name}</Link> </span>)}</p></nav>}
+ return <main className="wrap gds-app">
+  <LocalizedContent><header className="gx-heading"><p className="gx-eyebrow">Mi carrera</p><h1>Desarrollo profesional</h1></header><p>Tu onboarding, el playbook de tu puesto, tus siguientes pasos de carrera y la evidencia que puedes mostrar, todo calculado con tu práctica real.</p></LocalizedContent>
+  {orgs.data&&orgs.data.length>0&&<div className="gds-toolbar"><nav aria-label={c.onboarding}>{orgs.data.map(o=><span key={o.id}><Link prefetch={false} className={o.id===org?"btn":"btn secondary"} href={`/growth?organization_id=${o.id}`} translate="no">{o.name}</Link> </span>)}</nav></div>}
+  <div className="gds-card-grid">
   <section className="card" aria-labelledby="onboarding"><h2 id="onboarding">{c.onboarding}</h2>
    {onboarding?<><p>{fill(c.onboardingSummary,onboarding.done,onboarding.total)}</p>{onboarding.phases.map(ph=><div key={ph.phase}><h3>{fill(c.phase,ph.phase)} · {ph.done}/{ph.total}</h3><ul>{onboarding.items.filter(i=>i.phase===ph.phase).map(i=><li key={i.key}><strong>{i.done?c.done:c.pending}</strong> · {t(i.title)}: {t(i.detail)} <span className="muted">({i.kind==="manual"?c.manual:i.kind==="plan"?c.planAuto:c.automatic})</span></li>)}</ul></div>)}</>:<p>{c.noCompany}</p>}
   </section>
@@ -55,6 +56,7 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
    {evidence.hasEvidence?<ul>{evidence.skills.length>0&&<li>{c.skillsMastered}: {evidence.skills.map(s=>t(s)).join(" · ")}</li>}<li>{fill(c.labsMastered,evidence.labsMastered)}</li>{org&&<li>{fill(c.milestonesDone,evidence.milestonesDone)}</li>}</ul>:<p>{c.noEvidence}</p>}
    <p><Link prefetch={false} className="btn secondary" href="/employment-kit">{c.openKit}</Link></p>
   </section>
+  </div>
   <LocalizedContent><p><Link prefetch={false} className="btn secondary" href="/install">Instalar la aplicación</Link></p></LocalizedContent>
  </main>;
 }
