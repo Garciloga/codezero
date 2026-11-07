@@ -47,9 +47,9 @@ test('live payments cannot be switched on by environment variables alone',()=>{
  const blockers=enterpriseLiveReleaseBlockers();
  assert.deepEqual(blockers.missingInventory,['harkat_commercial','finance_pro','nara_copilot']);
  assert.equal(blockers.unverifiedModules.length,6);
- assert.equal(blockers.missingPaidInvoicePersistence,true);
- assert.equal(blockers.missingEntitlementReconciliation,true);
- assert.equal(blockers.missingProductionQuoteStorage,true);
+ assert.equal(blockers.missingPaidInvoicePersistence,false);
+ assert.equal(blockers.missingEntitlementReconciliation,false);
+ assert.equal(blockers.missingProductionQuoteStorage,false);
  assert.equal(enterpriseModularLivePaymentsEnabled(prod),false);
  assert.equal(enterpriseModularLivePaymentsEnabled({...prod,VERCEL_ENV:'preview'}),false);
  assert.equal(enterpriseModularLivePaymentsEnabled({...prod,STRIPE_SECRET_KEY:'sk_test_never'}),false);
@@ -64,7 +64,7 @@ test('commercial checkout and Stripe webhook are not silently redirected into th
  assert.ok(checkout.includes('createCommercialCheckout'));
  assert.ok(webhook.includes('syncCommercialEvent'));
  assert.doesNotMatch(checkout,/enterprise-modular-live-stripe-preflight/);
- assert.ok(webhook.includes('enterpriseModularLivePaymentsEnabled()'));
+ assert.ok(webhook.includes('enterpriseModularLiveWebhooksEnabled()'));
  assert.ok(webhook.includes('handleEnterpriseLiveStripeEvent(stripe,admin,event)'));
  assert.ok(webhook.includes('syncCommercialEvent(stripe,admin,event)'));
 });
