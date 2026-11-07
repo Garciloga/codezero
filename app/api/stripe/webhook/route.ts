@@ -1,6 +1,8 @@
 import {ownsTalentEvent} from '../../../../lib/talent/finance/live-routing';
 import {talentWebhook} from '../../../../lib/talent/finance/webhook-handler';
 import {commercialEnabled,syncCommercialEvent} from '../../../../lib/commercial-billing-server';
+import {enterpriseModularLivePaymentsEnabled} from '../../../../lib/enterprise-modular-live-stripe-preflight';
+import {handleEnterpriseLiveStripeEvent} from '../../../../lib/enterprise-live-webhook-server';
 import {claimStripeEvent,finishStripeEvent} from '../../../../lib/stripe-event-lease';
 import {assertPaidCheckoutActivation,verifiedCheckoutPlan} from '../../../../lib/stripe-checkout-verification';
 import {observeOperation} from "../../../../lib/operation-observability";
@@ -63,6 +65,17 @@ async function handlePOST(req: Request) {
     try{
       if(await ownsTalentEvent(stripe,admin,event))return talentWebhook(new Request(req.url,{method:'POST',headers:req.headers,body}),{stripe:()=>stripe,db:()=>admin,secret:()=>webhookSecret,livemode:true});
     }catch{return new Response('Talent routing unavailable',{status:503,headers:{'Retry-After':'30'}});}
+  }
+  // Enterprise Live: isolate signed events from legacy, grant NOTHING before paid reconciliation.
+  // Gate remains OFF until real module delivery is verified.
+  if(enterpriseModularLivePaymentsEnabled()){
+    try{
+      if(await handleEnterpriseLiveStripeEvent(stripe,admin,event))
+        return Response.json({received:true,flow:'enterprise-live-v1'});
+    }catch{
+      return new Response('Enterprise live reconciliation unavailable',
+        {status:503,headers:{'Retry-After':'30'}});
+    }
   }
   // Contratación modular v1: solo suscripciones con metadata garciloga_billing=commercial-v1.
   // Idempotencia propia (commercial_stripe_events); nunca toca plan base, seats, Talent ni Oportunidades.

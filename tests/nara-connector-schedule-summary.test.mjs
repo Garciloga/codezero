@@ -106,3 +106,79 @@ test("phase 32: authenticated, read-only owner dashboard exposes network summary
  assert.match(ui,/Las etiquetas PUBLISHED y SENT son observaciones/);
  assert.doesNotMatch(api,/export async function POST|createPost|nara_buffer_claim_next|set_executor/);
 });
+
+test("phase 33: shared three-piece organic cap counts all networks once, not per network",()=>{
+ const report=summarizeConnectorSchedule([
+   obs("PENDING","fb7"),
+   obs("PENDING","fb10","facebook","2026-11-10T15:30:00.000Z"),
+   obs("PUBLISHED","fb-pub","facebook","2026-11-05T16:30:00.000Z"),
+   obs("PUBLISHED","insta-pub","instagram","2026-11-05T23:45:00.000Z"),
+   obs("PENDING","tiktok","tiktok","2026-11-07T00:00:00.000Z"),
+   {...obs("SENT","linkedin-pub","linkedin","2026-11-10T13:00:00.000Z"),provider:"buffer"}
+ ],at);
+ const cap=report.observedWeeklyOrganicCap;
+ assert.equal(cap.weeklyLimit,3);
+ assert.equal(cap.currentWeek,"2026-11-02");
+ assert.equal(cap.nextWeek,"2026-11-09");
+ assert.equal(cap.observedCurrentWeek,4);
+ assert.equal(cap.observedNextWeek,2);
+ assert.equal(cap.arithmeticRemainingCurrentWeek,0);
+ assert.equal(cap.arithmeticRemainingNextWeek,1);
+ assert.equal(cap.currentWeekObservedAtCap,true);
+ assert.equal(cap.nextWeekObservedAtCap,false);
+ assert.equal(cap.incompleteEvidence,false);
+ assert.equal(cap.completeProviderInventory,false);
+ assert.equal(cap.schedulingAuthorized,false);
+ assert.equal(cap.publishingAuthorized,false);
+});
+
+test("phase 33: cancellation and duplicate observation do not inflate a shared weekly total",()=>{
+ const pending=obs("PENDING","fb7");
+ const cancelled={...pending,remote_label:"CANCELLED",
+   observed_at:"2026-11-05T20:00:00Z"};
+ const report=summarizeConnectorSchedule([
+   pending,pending,cancelled,obs("PENDING","fb10","facebook","2026-11-10T15:30:00Z")
+ ],at);
+ assert.equal(report.observedWeeklyOrganicCap.observedCurrentWeek,0);
+ assert.equal(report.observedWeeklyOrganicCap.observedNextWeek,1);
+ assert.equal(report.observedWeeklyOrganicCap.incompleteEvidence,true);
+ assert.equal(report.observedWeeklyOrganicCap.schedulingAuthorized,false);
+});
+
+test("phase 33: Mexico City week boundary is respected for Sunday night and Monday",()=>{
+ const report=summarizeConnectorSchedule([
+   obs("PENDING","sun","facebook","2026-11-09T05:59:00Z"),
+   obs("PENDING","mon","facebook","2026-11-09T06:01:00Z")
+ ],at);
+ assert.equal(report.observedWeeklyOrganicCap.observedCurrentWeek,1);
+ assert.equal(report.observedWeeklyOrganicCap.observedNextWeek,1);
+});
+
+test("phase 33: incomplete, expired, capped or absent observations cannot authorize publication",()=>{
+ const old=obs("PENDING","old","facebook","2026-11-10T15:30:00Z",{
+   observed_at:"2026-11-05T19:00:00Z"
+ });
+ const stale=summarizeConnectorSchedule([old],at).observedWeeklyOrganicCap;
+ assert.equal(stale.allSampleRowsFresh,false);
+ assert.equal(stale.incompleteEvidence,true);
+ assert.equal(stale.arithmeticRemainingNextWeek,2);
+ assert.equal(stale.schedulingAuthorized,false);
+ assert.equal(summarizeConnectorSchedule([],at).observedWeeklyOrganicCap.incompleteEvidence,true);
+ const capped=summarizeConnectorSchedule(
+   Array.from({length:100},(_,i)=>obs("PENDING","id"+i)),at
+ ).observedWeeklyOrganicCap;
+ assert.equal(capped.incompleteEvidence,true);
+ assert.equal(capped.observedCurrentWeek,100);
+ assert.equal(capped.arithmeticRemainingCurrentWeek,0);
+});
+
+test("phase 33: owner-only editorial UI shows cross-network weekly cap without authorizing scheduling",()=>{
+ const api=readFileSync(new URL("../app/api/admin/nara-editorial/route.ts",import.meta.url),"utf8");
+ const ui=readFileSync(new URL("../app/components/nara-editorial-ideas.tsx",import.meta.url),"utf8");
+ assert.match(api,/requireOwner\(user\.id\)/);
+ assert.match(api,/summarizeConnectorSchedule\(/);
+ assert.match(ui,/Control orgánico · máximo 3 piezas por semana/);
+ assert.match(ui,/observedWeeklyOrganicCap\.observedNextWeek/);
+ assert.match(ui,/Ningún valor habilita programación ni publicación/);
+ assert.doesNotMatch(api,/export async function POST/);
+});

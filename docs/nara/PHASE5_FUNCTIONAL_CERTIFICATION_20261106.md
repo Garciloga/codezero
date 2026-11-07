@@ -50,3 +50,35 @@
 4. **No confundir build READY con QA funcional E2E.** Las E2E generales pueden mantenerse en backlog sin bloquear el despliegue de cambios de solo lectura. Las pruebas de seguridad, exclusividad, idempotencia y proveedor para habilitar un segundo publicador **sí** son obligatorias.
 
 **Conclusión:** desarrollo Fase 5 desplegado, seguridad del modo sombra confirmada en los controles inspeccionados; **certificación integral y autorización de traspaso aún pendientes**.
+
+## Anexo A · Ensayos ejecutados en QA el 6/11 (sin afectar producción)
+
+**Inventario externo, nueva lectura a las 03:24 CDMX.** Buffer devolvió 3 posts LinkedIn en un inventario sin más páginas; Metricool devolvió 6 registros en la ventana del 1 al 24 de noviembre. Los **9 ID externos** corresponden uno a uno con los 9 ID únicos del último inventario persistido en Garciloga; los **9 estados coinciden** (0 diferencias). Esta lectura actual de ChatGPT no actualizó automáticamente las filas de observación de Garciloga, que continúan antiguas y **no resuelve F5-14**. Tampoco constituye inventario histórico integral de Metricool ni demuestra credenciales del backend.
+
+**Pruebas negativas en la base separada `garciloga-qa`.**
+- El ejecutor era `chatgpt` y `backend_ready=false`; `nara_editorial_schedule_safe_week` devolvió **0**. Antes y después: 0 trabajos y 0 recibos.
+- Con ausencia de una política editorial QA delegada, `nara_editorial_prepare_week` rechazó con `editorial_delegation_disabled`.
+- `nara_editorial_materialize_drafts` rechazó con `autonomy_not_delegated`.
+- `nara_editorial_record_successful_cron` rechazó con `cron_delegation_not_enabled` y conservó 0 recibos.
+
+**Prueba positiva e idempotente, sin persistencia.** Se ejecutó una sola instrucción transaccional `DO` en QA con política de prueba temporal, una idea exclusivamente sintética, un borrador interno y un comprobante. Las funciones devolvieron: creación de ideas **1 / reintento 0**, materialización de borradores **1 / reintento 0**, constancia **true / reintento false**. Se lanzó deliberadamente la excepción `NARA_QA_PASS_FORCED_ROLLBACK` para revertir toda la transacción. Las cinco cuentas antes/después fueron iguales: `marketing_autonomy_policy=0`, `editorial_weekly_ideas=0`, `publication_jobs=0`, `publication_audit_events=0`, `editorial_cron_success_receipts=0`. **No hubo publicación, programación externa, gasto, cambio de secrets ni cambio de ejecutor.**
+
+**Significado de la evidencia:** Los ensayos demuestran los guardas SQL, ruta de éxito transaccional e idempotencia en QA. **No demuestran** el `GET` de producción autenticado como propietario, la procedencia automática del cron de Vercel o la conexión directa de Metricool desde el backend. Se conservan **12 controles favorables de 18; 2 bloqueos y 4 verificaciones pendientes** en el checklist integral, sin sumar varias pruebas del mismo control como si fueran controles independientes.
+
+**Próximo evento necesario para concluir el origen del planificador:** cron de Vercel del lunes 9/11/2026 a las **07:15 hora de Ciudad de México** (13:15 UTC). Comprobar ejecución efectiva en runtime de Vercel, registro autenticado en SQL y correlación temporal sin atribuir a Vercel una invocación manual. La prueba de cron puede realizarse manualmente hoy en QA para comprobar sus operaciones, pero eso no reemplaza el disparo automático.
+
+**Dictamen conservado:** Fase 5 **apta para modo sombra de solo lectura**, todavía **no certificada de extremo a extremo** y **sin autorización de Fase 6**.
+
+## Anexo B · Lectura fresca certificada manualmente (6/11, 03:53–03:55 CDMX)
+
+**Fuente real, no ejecución automática.** Se consultaron directamente los conectores autorizados de Buffer (organización 6aebe46b95256ef5ab1d9eba, canal LinkedIn 6aebe4a5e29c69a17167edfc; paginación completa con `hasNextPage=false`) y Metricool (marca 7325810; ventana 1–24/11). La captura devolvió 3 posts de LinkedIn y 6 de Facebook/Instagram/TikTok. Se agregó al libro de observaciones de producción, mediante el RPC de `service_role` `nara_record_connector_observations`, exactamente **9 nuevas filas** a las 03:53:56 CDMX, etiquetadas con `source_run_id=manual_cert_nara_20261106_202611060353`. Esta evidencia es honestamente manual; **no se atribuye al backend ni al cron de Vercel**.
+
+**Resultado de lectura posterior (03:54 CDMX):** 25 filas históricas; nueve ID remotos únicos tras elegir la observación más reciente por proveedor/cuenta/ID; las nueve observaciones tenían antigüedad menor de 15 minutos; cero textos faltantes, tres borradores internos y cero envíos internos pendientes. El estado del ejecutor continuó `chatgpt`. La comparación con la normalización NFC, whitespace y minúsculas en español usada por `comparableText` y la ventana de horario ±30 min arrojó **cero coincidencias sospechosas** para los tres borradores en sus respectivas cuentas.
+
+**Seguridad de producción y QA:** once RPC críticas de Nara son `SECURITY INVOKER`, invocables por `service_role` pero no por `anon` ni por `authenticated`; el registro de observaciones es append-only con conflicto por proveedor/cuenta/ID/hora. En la base QA se probó la idempotencia del RPC con una observación sintética (inserción=1, reintento=0) y una excepción controlada que revirtió toda la transacción (9 filas antes/después, cero publicaciones o cambios externos).
+
+**Reclasificación puntual del checklist:** 13 de 18 verificaciones tienen evidencia favorable **en la instantánea del 6/11 a las 03:54** (72 %, al pasar temporalmente F5-14). No obstante, la observación perderá el umbral de 15 minutos si no hay otro refresco; **solo 12 de 18 controles (67 %) tienen estado favorable sostenido demostrado**. No afirmar certificación integral de Fase 5 a partir de una foto temporal. Permanecen pendientes el origen de ejecución automática F5-13 y los cuatro controles F5-15 a F5-18 (Buffer directo del backend, Metricool directo, sesiones multirol, cobertura total de no duplicación).
+
+**Mejora de observabilidad preparada:** [PR #621](https://github.com/Garciloga/codezero/pull/621) añade registros sanitizados de recepción y terminación del cron autenticado, con señal `vercel_cron_headers_present` que permanece **meramente indicativa** porque las cabeceras HTTP se pueden falsificar. La evidencia definitiva exige correlación de ejecución del planificador en Vercel, logs y recibo SQL tras el cron del lunes 9/11 07:15 CDMX. No se altera el calendario ni las autorizaciones; conservar a ChatGPT como único ejecutor y anuncios en $0.
+
+**Consecuencia:** esta auditoría certifica consistencia y seguridad de la ingesta manual, no continuidad automática ni transición a Fase 6.

@@ -10,11 +10,27 @@ type Phase5ShadowReport={
  canSpendOnAds:false;
  checks:{code:string;state:"locally_verified"|"blocked"|"externally_unverified";detail:string}[];
 };
+type ConnectorEvidenceFreshness={
+ observedAt:string;
+ providerRows:{buffer:number;metricool:number};
+ distinctRows:number;freshRows:number;staleRows:number;
+ invalidRows:number;missingTextRows:number;
+ observationLimitReached:boolean;
+ oldestObservedAt:string|null;newestObservedAt:string|null;
+ sampleFreshNow:boolean;
+ automatedRefreshVerified:false;
+ directProviderCoverageVerified:false;
+ publisherHandoverAuthorized:false;
+ readOnly:true;
+};
 type Report={
+ connectorEvidenceFreshness:ConnectorEvidenceFreshness;
  phase5Shadow:Phase5ShadowReport;
  phase:"read_only_preflight";
  cronRegisteredInSource:true;
  cronScheduleUtc:"15 13 * * 1";
+ cronNextExpectedAtUtc:string;
+ cronRegisteredOnVercelVerified:false;
  cronSecretConfigured:boolean;
  cronExecutionObserved:false;
  cronRunCertified:false;
@@ -97,6 +113,15 @@ export default function NaraPhase3Readiness(){
         <li>Cron semanal declarado: lunes 13:15 UTC (07:15 CDMX).
           {" "}Credencial configurada: <strong>{data.cronSecretConfigured?"sí":"no"}</strong>.
           {" "}Primera ejecución comprobada: <strong>no</strong>.
+        </li>
+        <li>Próxima ejecución prevista por el horario declarado:
+          {" "}<strong>{new Date(data.cronNextExpectedAtUtc).toLocaleString(
+            "es-MX",{timeZone:"America/Mexico_City",dateStyle:"full",timeStyle:"short"}
+          )} (CDMX)</strong>.
+          {" "}Registro activo del cron en Vercel:
+          {" "}<strong>{data.cronRegisteredOnVercelVerified
+            ?"verificado":"aún sin verificar"}</strong>.
+          Este cálculo no demuestra que Vercel vaya a invocarlo ni que haya ocurrido.
         </li>
         <li>Última ejecución correcta del endpoint autenticado:
           {" "}<strong>{data.latestAuthenticatedCronSuccess
@@ -181,6 +206,38 @@ export default function NaraPhase3Readiness(){
           El publicador sigue siendo ChatGPT. No existe permiso de programación,
           publicación ni traspaso automático. La primera verificación real del
           cron y la cobertura de Metricool siguen pendientes.
+        </p>
+      </div>
+      <div style={{marginTop:12,padding:12,borderRadius:12,
+        border:"1px solid var(--border,rgba(100,100,100,.18))"}}>
+        <h3>Evidencia de conectores · lectura actual</h3>
+        <p>
+          <strong>{data.connectorEvidenceFreshness.sampleFreshNow
+            ?"La muestra registrada está fresca por ahora"
+            :"La muestra no tiene frescura o cobertura suficiente"}</strong>.
+          {" "}{data.connectorEvidenceFreshness.freshRows} registros recientes de
+          {" "}{data.connectorEvidenceFreshness.distinctRows}
+          {" "}(Buffer: {data.connectorEvidenceFreshness.providerRows.buffer};
+          {" "}Metricool: {data.connectorEvidenceFreshness.providerRows.metricool}).
+        </p>
+        <p className="muted">
+          Observaciones vencidas: {data.connectorEvidenceFreshness.staleRows}.
+          {" "}Registros inválidos: {data.connectorEvidenceFreshness.invalidRows}.
+          {" "}Textos faltantes: {data.connectorEvidenceFreshness.missingTextRows}.
+          {data.connectorEvidenceFreshness.observationLimitReached
+            ?" La lectura alcanzó su límite de 100 registros.":""}
+        </p>
+        <p className="muted">
+          Última observación registrada:
+          {" "}<strong>{data.connectorEvidenceFreshness.newestObservedAt
+            ?new Date(data.connectorEvidenceFreshness.newestObservedAt)
+              .toLocaleString("es-MX",{timeZone:"America/Mexico_City"})
+            :"Sin observaciones"}</strong> (CDMX).
+        </p>
+        <p className="muted">
+          No acredita actualización automática, inventario total de proveedores
+          ni traspaso al publicador de Nara. Esta lectura puede vencer
+          transcurridos 15 minutos, incluso si hubo una conciliación manual.
         </p>
       </div>
       {data.blockers.length>0&&<details style={{marginTop:12}}>

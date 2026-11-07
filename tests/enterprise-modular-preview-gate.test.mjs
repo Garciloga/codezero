@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {enterpriseModularPreviewAllowed} from '../lib/enterprise-modular-preview-policy.ts';
+import {enterpriseModularProductionReadOnlyAllowed,enterpriseModularQuoteViewerAllowed} from '../lib/enterprise-modular-readonly-policy.ts';
 
 const sandbox={
  CODEZERO_WORKSPACE_SANDBOX:'1',CODEZERO_ENVIRONMENT:'sandbox',
@@ -39,7 +40,36 @@ test('portal, API and plan navigation all use the same server-only switch',()=>{
  const plan=read('app/teams/[organizationId]/mi-plan/page.tsx');
  assert.match(gate,/import 'server-only'/);
  assert.match(gate,/enterpriseModularPreviewAllowed\(env\)/);
- assert.match(page,/if\(!enterpriseModularPreviewEnabled\(\)\)notFound\(\)/);
- assert.match(api,/if\(!enterpriseModularPreviewEnabled\(\)\)return fail\('PREVIEW_NOT_AVAILABLE',404\)/);
- assert.match(plan,/enterpriseModularPreviewEnabled\(\)&&<Link/);
+ assert.match(page,/if\(!enterpriseModularQuoteViewerEnabled\(\)\)notFound\(\)/);
+ assert.match(api,/if\(!enterpriseModularQuoteViewerEnabled\(\)\)return fail\('PREVIEW_NOT_AVAILABLE',404\)/);
+ assert.match(plan,/enterpriseModularQuoteViewerEnabled\(\)&&<Link/);
+});
+
+test('production viewer requires exact server-side production binding and explicit flag',()=>{
+ const safe={...production,CODEZERO_WORKSPACE_PRODUCTION:'1',GARCILOGA_ENTERPRISE_MODULAR_READONLY:'1'};
+ assert.equal(enterpriseModularProductionReadOnlyAllowed(safe),true);
+ assert.equal(enterpriseModularQuoteViewerAllowed(safe),true);
+ assert.equal(enterpriseModularPreviewAllowed(safe),false);
+ for(const bad of [
+  {GARCILOGA_ENTERPRISE_MODULAR_READONLY:'0'},
+  {GARCILOGA_ENTERPRISE_MODULAR_READONLY:undefined},
+  {CODEZERO_WORKSPACE_PRODUCTION:'0'},
+  {CODEZERO_ENVIRONMENT:'sandbox'},
+  {VERCEL_ENV:'preview'},
+  {NEXT_PUBLIC_SUPABASE_URL:'https://lfbviwinvgcydgcpfezp.supabase.co'}
+ ])assert.equal(enterpriseModularProductionReadOnlyAllowed({...safe,...bad}),false);
+});
+test('production read-only mode never exposes writes, checkout or entitlements',()=>{
+ const page=read('app/teams/[organizationId]/cotizador-modular/page.tsx');
+ const client=read('app/teams/[organizationId]/cotizador-modular/quote-client.tsx');
+ const api=read('app/api/enterprise-modular/quote-preview/route.ts');
+ const gate=read('lib/enterprise-modular-preview-server.ts');
+ assert.ok(gate.includes('enterpriseModularQuoteViewerAllowed(env)'));
+ assert.ok(page.includes('enterpriseModularProductionReadOnlyAllowed()'));
+ assert.ok(page.includes('customerActionsEnabled={!productionReadOnly&&enterpriseQuoteCustomerActionsEnabled()}'));
+ assert.ok(client.includes('!productionReadOnly&&customerActionsEnabled&&<CustomerQuoteControls'));
+ assert.ok(api.includes('canPurchase:false'));
+ assert.ok(api.includes('persisted:false'));
+ assert.ok(api.includes('grantsEntitlements:false'));
+ assert.ok(page.includes('index:false'));
 });
