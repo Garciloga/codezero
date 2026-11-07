@@ -10,18 +10,33 @@ export function usdCentsFromMxn(mxnCents: number): number {
   // Integer half-up rounding avoids binary floating-point drift.
   return Number((BigInt(mxnCents) * BigInt(100) + BigInt(980)) / BigInt(1960));
 }
-export function monthlyAmount(plan: 'starter' | 'pro', currency: BillingCurrency) {
-  const mxn = plan === 'starter' ? 24900 : 69900;
-  return currency === 'usd' ? usdCentsFromMxn(mxn) : mxn;
+/** Stripe Live MXN price, reconciled against Garciloga Enterprise Modular.
+ * Starter/Pro retain their legacy, independent pricing.
+ */
+export const ENTERPRISE_BASE_MONTHLY_PRICE_ID='price_1UYzDR2M1CexOW4yUpUhuXGx';
+export const ENTERPRISE_BASE_MONTHLY_CENTS=4000;
+export type CompanySeatPlan='starter'|'pro'|'enterprise';
+
+export function monthlyAmount(plan:CompanySeatPlan,currency:BillingCurrency) {
+ if(plan==='enterprise'){
+  if(currency!=='mxn')throw Error('ENTERPRISE_MXN_ONLY');
+  return ENTERPRISE_BASE_MONTHLY_CENTS;
+ }
+ const mxn=plan==='starter'?24900:69900;
+ return currency==='usd'?usdCentsFromMxn(mxn):mxn;
 }
-export function monthlyPriceId(plan: 'starter' | 'pro', currency: BillingCurrency, env: Record<string, string | undefined> = process.env) {
-  return env[`STRIPE_${plan.toUpperCase()}${currency === 'usd' ? '_USD' : ''}_PRICE_ID`]?.trim() || null;
+export function monthlyPriceId(plan:CompanySeatPlan,currency:BillingCurrency,env:Record<string,string|undefined>=process.env){
+ if(plan==='enterprise')return currency==='mxn'?ENTERPRISE_BASE_MONTHLY_PRICE_ID:null;
+ return env[`STRIPE_${plan.toUpperCase()}${currency==='usd'?'_USD':''}_PRICE_ID`]?.trim()||null;
 }
-export function monthlyPriceBinding(id: string, env: Record<string, string | undefined> = process.env) {
-  const matches = (['mxn', 'usd'] as const).flatMap(currency => (['starter', 'pro'] as const)
-    .filter(plan => monthlyPriceId(plan, currency, env) === id).map(plan => ({ plan, currency, cents: monthlyAmount(plan, currency) })));
-  return matches.length === 1 ? matches[0] : null;
+export function monthlyPriceBinding(id:string,env:Record<string,string|undefined>=process.env){
+ const matches=(['mxn','usd'] as const).flatMap(currency=>
+  (['starter','pro','enterprise'] as const)
+   .filter(plan=>monthlyPriceId(plan,currency,env)===id)
+   .map(plan=>({plan,currency,cents:monthlyAmount(plan,currency)})));
+ return matches.length===1?matches[0]:null;
 }
+
 export function usdBillingConfigured(env: Record<string, string | undefined> = process.env) {
   return env.GARCILOGA_USD_BILLING_ENABLED === '1' && (['starter', 'pro'] as const).every(plan => {
     const id = monthlyPriceId(plan, 'usd', env);
