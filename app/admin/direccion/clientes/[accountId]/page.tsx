@@ -10,6 +10,7 @@ import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,
 export const dynamic='force-dynamic';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const CONTACT_ROLES={primary:'Contacto principal',champion:'Champion',decision_maker:'Decision maker',billing:'Pagos',technical:'Contacto técnico',administrator:'Administrador'} as const;
 const date=(s:string|null)=>s?new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',year:'numeric',month:'short',day:'numeric'}).format(new Date(s)):'Sin fecha';
 type Activity={id:string;kind:string;body:string|null;metadata:Record<string,unknown>|null;created_at:string};
 type Account={
@@ -30,27 +31,35 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  try{role=(await requireAdmin(user.id)).role;}catch{notFound();}
  if(role!=='owner')notFound();
  const admin=createAdminSupabase();
- const [accountResult,contactsResult,activitiesResult,alertsResult]=await Promise.all([
+ const [accountResult,contactsResult,activitiesResult,alertsResult,tasksResult]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,created_at,updated_at,closed_at').eq('id',accountId).maybeSingle(),
-  admin.from('crm_contacts').select('id,full_name,email,phone').eq('account_id',accountId).order('created_at').limit(101),
+  admin.from('crm_contacts').select('id,full_name,email,phone,job_title,relationship_roles').eq('account_id',accountId).order('created_at').limit(101),
   admin.from('crm_activities').select('id,kind,body,metadata,created_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
   admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('crm_account_id',accountId).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
+  admin.from('crm_customer_tasks').select('id,title,due_on,status,created_at,completed_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
  ]);
- if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
+ if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error||tasksResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
  if(!accountResult.data)notFound();
  const a=accountResult.data as Account;
  const contacts=(contactsResult.data??[]).slice(0,100);
  const activities=(activitiesResult.data??[]).slice(0,100) as Activity[];
  const alerts=(alertsResult.data??[]).slice(0,20);
- const partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20;
+ const tasks=(tasksResult.data??[]).slice(0,100);
+ const openTasks=tasks.filter(t=>t.status==='open');
+ const partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
  let organization:{id:string;name:string;active:boolean}|null=null;
  let contract:{plan_name:string;seat_limit:number;active:boolean;valid_until:string}|null=null;
+ let assignedSeats:number|null=null,enabledMembers:number|null=null;
  if(a.organization_id){
-  const [o,c]=await Promise.all([
+  const [o,c,seats,enabled]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
+   admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
+   admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id).eq('active',true),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
+  if(!seats.error)assignedSeats=seats.count;
+  if(!enabled.error)enabledMembers=enabled.count;
   organization=o.data;contract=c.data;
  }
  const done=a.stage==='won'||a.stage==='lost';
@@ -73,10 +82,10 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   {result&&<p role={result==='saved'?'status':'alert'}>{result==='saved'?'Cambio registrado y auditado.':'El cambio no pudo guardarse. Revisa la etapa y vuelve a intentarlo.'}</p>}
   {partial&&<p role="alert">La ficha contiene más historial del permitido en una sola consulta. Mostrando los registros más recientes, no la totalidad.</p>}
   <div className="grid grid4">
-   <article className="card"><div className="muted">Valor comercial esperado</div><div className="stat">{money}</div><small className="muted">Estimación en MXN, no ingreso</small></article>
-   <article className="card"><div className="muted">Asientos potenciales</div><div className="stat">{a.expected_seats??'—'}</div><small className="muted">Aún no facturados por esta oportunidad</small></article>
-   <article className="card"><div className="muted">Etapa actual</div><div className="stat" style={{fontSize:'1.35rem'}}>{CRM_STAGE_LABELS[a.stage]}</div><small className="muted">{done?'Negocio cerrado':'Abierto para seguimiento'}</small></article>
-   <article className="card"><div className="muted">Alertas de retención</div><div className="stat">{alerts.length}</div><small className="muted">Abiertas y asociadas a este prospecto</small></article>
+   <article className="card"><div className="muted">{a.stage==='won'?'Plan vinculado':'Valor comercial esperado'}</div><div className="stat" style={{fontSize:'1.25rem'}}>{a.stage==='won'?(contract?.plan_name??'Sin contrato'):money}</div><small className="muted">{a.stage==='won'?'Contrato interno; pago pendiente de conciliación':'Estimación en MXN, no ingreso'}</small></article>
+   <article className="card"><div className="muted">{a.stage==='won'?'Seats contratados':'Asientos potenciales'}</div><div className="stat">{a.stage==='won'?(contract?.seat_limit??'—'):(a.expected_seats??'—')}</div><small className="muted">{a.stage==='won'?'Según contrato vigente consultable':'Aún no facturados'}</small></article>
+   <article className="card"><div className="muted">{a.stage==='won'?'Membresías habilitadas':'Etapa actual'}</div><div className="stat" style={{fontSize:'1.35rem'}}>{a.stage==='won'?(enabledMembers??'—'):CRM_STAGE_LABELS[a.stage]}</div><small className="muted">{a.stage==='won'?'No equivale a uso en 30 días':'Negocio abierto'}</small></article>
+   <article className="card"><div className="muted">Alertas de retención</div><div className="stat">{alerts.length}</div><small className="muted">Abiertas y vinculadas a esta cuenta</small></article>
   </div>
   <section className="grid grid2">
    <article className="card">
@@ -85,12 +94,12 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <p>Fecha programada: <time>{date(a.next_step_at)}</time></p>
     {a.next_step_at&&!done&&new Date(a.next_step_at).getTime()<Date.now()&&<p role="alert">Seguimiento vencido.</p>}
     {a.lost_reason&&<p>Motivo de pérdida: {CRM_LOST_LABELS[a.lost_reason as keyof typeof CRM_LOST_LABELS]??'Otro'}</p>}
-    {!done&&<details><summary>Registrar nota o próxima acción</summary>
+    {a.stage!=='lost'&&<details><summary>{a.stage==='won'?'Registrar nota de Customer Success':'Registrar nota o próxima acción'}</summary>
       <form action="/api/admin/direccion/crm" method="post" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="note"/>
        <label>Nota de actividad (opcional)<textarea name="body" maxLength={2000} rows={3}/></label>
-       <label>Próximo paso<input name="next_step" maxLength={300} placeholder="Ej. confirmar demostración"/></label>
-       <label>Fecha para seguimiento<input name="next_step_at" type="date"/></label>
+       {a.stage!=='won'&&<><label>Próximo paso<input name="next_step" maxLength={300} placeholder="Ej. confirmar demostración"/></label>
+       <label>Fecha para seguimiento<input name="next_step_at" type="date"/></label></>}
        <button className="btn">Guardar seguimiento</button>
       </form>
      </details>}
@@ -125,14 +134,71 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </>}
    </article>
   </section>
+  {a.stage==='won'&&<section className="card">
+   <h2>Adopción y salud de cuenta</h2>
+   <div className="grid grid4">
+    <article><b>{assignedSeats??'—'}</b><p className="muted">Membresías registradas</p></article>
+    <article><b>{enabledMembers??'—'}</b><p className="muted">Membresías habilitadas</p></article>
+    <article><b>{contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}</b><p className="muted">Seats restantes (referencial)</p></article>
+    <article><b>Sin datos</b><p className="muted">Semáforo de uso real aún no calculado</p></article>
+   </div>
+   <p className="muted">No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. La adopción de 7/30 días y el score requieren telemetría verificable, sin suposiciones ni cifras inventadas.</p>
+  </section>}
   <section className="card">
-   <h2>Contactos</h2>
-   {!contacts.length?<p>No hay contactos registrados.</p>:<div className="grid grid2">
-    {contacts.map(c=><article className="card" key={c.id}><b translate="no">{c.full_name||'Contacto'}</b>
+   <h2>Mapa de contactos y decisores</h2>
+   {!contacts.length?<p>Sin contactos registrados.</p>:<div className="grid grid2">
+    {contacts.map(c=><article className="card" key={c.id}>
+     <b translate="no">{c.full_name||'Contacto'}</b>
+     {c.job_title&&<p className="muted">{c.job_title}</p>}
      {c.email&&<p translate="no">{c.email}</p>}{c.phone&&<p translate="no">{c.phone}</p>}
+     <p>{(c.relationship_roles??[]).map((role:string)=>CONTACT_ROLES[role as keyof typeof CONTACT_ROLES]??role).join(' · ')||'Sin rol definido'}</p>
+     {a.stage==='won'&&<details><summary>Editar responsabilidad</summary>
+      <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:8,paddingBlock:12}}>
+       <input type="hidden" name="account_id" value={a.id}/>
+       <input type="hidden" name="contact_id" value={c.id}/>
+       <input type="hidden" name="action" value="customer_contact"/>
+       <label>Nombre<input name="full_name" maxLength={120} required defaultValue={c.full_name??''}/></label>
+       <label>Cargo<input name="job_title" maxLength={120} defaultValue={c.job_title??''}/></label>
+       <input type="hidden" name="email" value={c.email??''}/>
+       <input type="hidden" name="phone" value={c.phone??''}/>
+       <p className="muted">Correo y teléfono conservan la identidad canónica del CRM.</p>
+       {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role} defaultChecked={(c.relationship_roles??[]).includes(role)}/> {label}</label>)}
+       <button className="btn secondary">Guardar responsabilidades</button>
+      </form>
+     </details>}
     </article>)}
    </div>}
+   {a.stage==='won'&&<details><summary>Agregar contacto del cliente</summary>
+    <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:560,paddingBlock:12}}>
+     <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_contact"/>
+     <label>Nombre completo<input name="full_name" maxLength={120} minLength={2} required/></label>
+     <label>Cargo<input name="job_title" maxLength={120}/></label>
+     <label>Correo electrónico<input name="email" type="email" maxLength={200} required/></label>
+     <label>Teléfono<input name="phone" maxLength={25}/></label>
+     <p>Responsabilidades</p>
+     {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role}/> {label}</label>)}
+     <button className="btn">Agregar contacto</button>
+    </form>
+   </details>}
   </section>
+  {a.stage==='won'&&<section className="card">
+   <h2>Plan de acciones de Customer Success</h2>
+   <p className="muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
+   {tasks.length?<ul>{tasks.map(task=><li key={task.id} style={{marginBlock:10}}>
+    <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on)):'Sin fecha'}
+    {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" style={{display:'inline',marginInlineStart:12}}>
+     <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_complete"/>
+     <input type="hidden" name="task_id" value={task.id}/><button className="btn secondary">Completar</button>
+    </form>}
+   </li>)}</ul>:<p>No hay acciones registradas todavía.</p>}
+   <details><summary>Nueva tarea de seguimiento</summary>
+    <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:560,paddingBlock:12}}>
+     <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_add"/>
+     <label>Acción requerida<input name="title" minLength={2} maxLength={250} required placeholder="Ej. completar onboarding con champion"/></label>
+     <label>Fecha límite<input name="due_on" type="date"/></label><button className="btn">Crear tarea</button>
+    </form>
+   </details>
+  </section>}
   <section className="card">
    <h2>Historial de actividades</h2>
    {!activities.length?<p>Sin actividades registradas.</p>:<ol style={{paddingInlineStart:24}}>
