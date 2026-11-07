@@ -161,8 +161,9 @@ export async function POST(req: Request) {
       rows.push(["AUDITORIA","","",date,"","","",String(a.created_at_utc),"",String(a.action ?? ""),"","",
         "","","","",String(a.entity_id ?? ""),String(a.reason_code ?? ""),String(a.entity ?? "") + " · actor " + String(a.actor_id ?? "")]);
     }
-    const latest = notices[0];
-    const accepted = new Map(acknowledgements.filter(x => x.notice_id === latest?.id).map(x => [String(x.employee_id), x]));
+    // Reconstruye la evidencia vigente al cierre del periodo; nunca acredita retrospectivamente un aviso posterior.
+    const latest = notices.find(x => localDate(String(x.issued_at),orgTz) <= to);
+    const accepted = new Map(acknowledgements.filter(x => x.notice_id === latest?.id && localDate(String(x.accepted_at),tzOf(String(x.employee_id))) <= to).map(x => [String(x.employee_id), x]));
     for (const e of employees) {
       const a = accepted.get(String(e.id));
       rows.push(["ACEPTACION",...info(String(e.id)),"","","","","",String(a?.accepted_at ?? ""),"AVISO_TRABAJADOR",
