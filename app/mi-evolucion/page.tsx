@@ -38,7 +38,7 @@ export default async function MonthlyEvolutionPage({searchParams}:{searchParams:
    highlights=evolutionHighlights(evolution,view,person.profile);
   }else failed=true;
  }catch{failed=true;}
- const monthName=(m:string)=>new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z'));
+ const monthName=(m:string)=>new Intl.DateTimeFormat(lang,{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(m+'-01T00:00:00Z')).replace(/^./,c=>c.toUpperCase());
  const practice='/role-training'+(org?'?organization_id='+encodeURIComponent(org):'');
  const months=view?[...view.months].reverse():[];
  const extra={
@@ -59,9 +59,9 @@ export default async function MonthlyEvolutionPage({searchParams}:{searchParams:
   </header>
   {failed&&<p role="alert" className={styles.notice}>{t.error}</p>}
   {view&&<>
-   <section aria-label={t.year} className={styles.stats}>
+   <section aria-label={t.year} className={`gds-kpis ${styles.stats}`}>
     {[[t.evidence,view.year.evidenceCount],[t.activeMonths,view.year.activeMonths],[t.levelUps,view.year.levelUps],[t.competencies,view.year.competencies.length]].map(([label,value])=>
-     <div key={label} className={styles.stat}><strong>{value}</strong><span>{label}</span></div>)}
+     <div key={label} className={`card gds-kpi ${styles.stat}`}><span className="gds-kpi-label">{label}</span><strong className="gds-kpi-value">{value}</strong></div>)}
    </section>
    {highlights&&<section className={styles.graph} aria-labelledby="evolution-graph-title">
     <div className={styles.graphHead}><div><p className={styles.eyebrow}>12 MESES</p><h2 id="evolution-graph-title">{extra.graph}</h2></div><strong>{highlights.currentMeasured}<small> / 10</small></strong></div>
