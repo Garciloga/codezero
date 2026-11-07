@@ -1,7 +1,7 @@
 /** Read-only Harkat Customer 360 commercial evidence.
  * Platform owner view; no Stripe calls, billing mutations, or guessed revenue.
  * Source-of-truth distinctions: internal contract, module entitlement, live subscription,
- * and immutable live Stripe paid receipt with granted entitlements. */
+ * and recorded live Stripe payment evidence independently from entitlement grants. */
 export type CustomerContract = {plan_name:string;seat_limit:number;active:boolean;valid_until:string|null};
 export type CustomerModuleEntitlement = {entitlement_key:string;active:boolean;seat_limit:number|null;valid_until:string|null;sources:string[]|null};
 export type CustomerModuleSubscription = {module_key:string;status:string;quantity:number;current_period_end:string|null;cancel_at_period_end:boolean;livemode:boolean};
@@ -47,8 +47,8 @@ export function customerCommercialSummary(input:{
  const liveModuleSubscriptions=subscriptions
   .filter(s=>s.livemode&&Boolean(s.module_key))
   .sort((a,b)=>a.module_key.localeCompare(b.module_key,'es'));
- const qualifying=receipts.filter(r=>r.livemode&&r.entitlements_granted&&
-  typeof r.stripe_invoice_id==='string'&&r.stripe_invoice_id.length>0&&
+ const qualifying=receipts.filter(r=>r.livemode&&
+  typeof r.stripe_invoice_id==='string'&&r.stripe_invoice_id.startsWith('in_')&&
   typeof r.amount_paid_cents==='number'&&Number.isInteger(r.amount_paid_cents)&&r.amount_paid_cents>0&&
   Number.isFinite(Date.parse(r.received_at))&&typeof r.currency==='string');
  const distinct=[...new Map(qualifying.map(r=>[r.stripe_invoice_id,r])).values()]
