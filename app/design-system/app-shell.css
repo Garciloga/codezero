@@ -270,7 +270,7 @@ html[data-design="vivo"]:root .vivo-content nav.admin-links {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--gds-space-2, .5rem);
 }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
-  display: flex !important; align-items: center; width: 100%;
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%;
   justify-content: space-between !important; gap: .5rem; min-height: 48px; margin: 0;
   background: var(--vivo-surface, #fff) !important;
   color: var(--vivo-text) !important; -webkit-text-fill-color: var(--vivo-text) !important;
@@ -296,3 +296,5 @@ html[data-design="vivo"]:root .vivo-content :is(nav.admin-links > a.btn, .gds-le
 @media (prefers-reduced-motion: reduce) {
   html[data-design="vivo"]:root .vivo-content nav.admin-links > a.btn { transition: none; }
 }
+/* The global .btn decoration (::before) was taking flex space and pulling the arrow next to the text. */
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::before { display: none !important; }
