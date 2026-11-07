@@ -277,5 +277,5 @@ html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
   font-weight: 600; text-align: start;
 }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
-html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→"; color: var(--vivo-primary); flex: none; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; color: var(--vivo-primary); background: none !important; flex: none; }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn:hover { border-color: var(--vivo-primary) !important; }
