@@ -17,7 +17,7 @@ test('live enterprise command is tenant-scoped, role-gated and uses existing RLS
  assert.doesNotMatch(route,/DEMO_CAUSAL_NODES|client-demo-enterprise|faker/i);
 });
 test('production staff entry point exposes live suite to authorized management',()=>{
- assert.match(home,/management&&<div/);
+ assert.match(home,/management(?:&&<div|\?<>)/); // entry stays gated by management (hero actions or legacy row)
  assert.match(home,/\/suite-360/);
  assert.match(route,/session\.own\.role/);
 });

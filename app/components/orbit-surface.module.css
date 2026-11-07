@@ -481,3 +481,14 @@
   border:1px solid ButtonText!important;box-shadow:none;
  }
 }
+
+/* Team hub destinations as tiles (icon, label, arrow) instead of rows of chips. */
+.hubTiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,15rem),1fr));gap:12px;margin-top:16px}
+.hubTile{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;min-height:64px;padding:14px 16px;border:1px solid var(--orbit-border);border-radius:16px;background:var(--orbit-paper);color:var(--orbit-ink);text-decoration:none;font-weight:600;line-height:1.3;transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease}
+.hubTile:hover{border-color:color-mix(in srgb,var(--orbit-accent) 55%,var(--orbit-border));transform:translateY(-2px);box-shadow:0 10px 24px -18px color-mix(in srgb,var(--orbit-ink) 60%,transparent)}
+.hubTile:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.hubTileIcon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--orbit-accent) 12%,var(--orbit-paper));color:var(--orbit-accent)}
+.hubTileLabel{min-width:0}
+.hubTileArrow{color:var(--orbit-accent);font-weight:700}
+@media (prefers-reduced-motion:reduce){.hubTile{transition:none}.hubTile:hover{transform:none}}
+.heroActions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}

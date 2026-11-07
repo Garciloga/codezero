@@ -32,6 +32,7 @@ export default async function TeamHome({params,searchParams}:{
  return <LocalizedContent><OrbitTeamHub organizationId={organizationId} organizationName={d.organization.name} role={d.own.role}
   own={own?{percent:own.percent,total:own.total,completed:own.completed,pending:own.pending}:null}
   result={typeof query.result==='string'?query.result:undefined} controls={controls}
+  heroActions={management?<><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></>:undefined}
   peers={<Suspense fallback={<p role="status">Consultando tarjetas autorizadas…</p>}><PeerProgressSection organizationId={organizationId}/></Suspense>}/>
   {internal&&<div className="wrap" style={{paddingBottom:14}}>
   <div className="card"><h2>Garciloga · Organización interna Enterprise</h2>
@@ -40,7 +41,7 @@ export default async function TeamHome({params,searchParams}:{
    {' '}<Link className="btn secondary" href={`/asistencia?empresa=${organizationId}`}>Asistencia empresarial</Link>
   </div>
  </div>}
-  {management&&<div className="wrap" style={{paddingBottom:18,display:"flex",gap:10,flexWrap:"wrap"}}><Link prefetch={false} className="btn" href={`/teams/${organizationId}/ampliar`}>{internal?'Acceso interno completo':'Ampliar plan y módulos'}</Link><Link prefetch={false} className="btn" href={`/teams/${organizationId}/suite-360`}>Abrir Suite empresarial 360</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/suite-360?vista=misiones`}>Misión empresarial · datos reales</Link><Link prefetch={false} className="btn secondary" href={`/teams/${organizationId}/insights`}>Ver recomendaciones de desarrollo</Link></div>}
+  
   {priorFree&&<div className="wrap" style={{paddingBottom:18}}>
    <Link className="btn secondary" href={`/organizations/free/${organizationId}/work`}>Consultar historial Clock In y Time Off del periodo gratuito</Link>
   </div>}
