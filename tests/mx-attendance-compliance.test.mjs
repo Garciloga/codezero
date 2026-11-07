@@ -62,7 +62,7 @@ test("Rutas de cumplimiento exigen autorización por organización y avisos con 
   assert.match(db,/tt_mx_attendance_acknowledgements/);
   assert.match(db,/tt_mx_exports_immutable/);
   assert.match(db,/tt_mx_ack_immutable/);
-  assert.match(db,/enable row level security/g);
-  assert.match(db,/revoke all on/);
+  assert.match(db,/enable row level security/i);
+  assert.match(db,/revoke all on/i);
   assert.doesNotMatch(db,/grant insert.*authenticated/i);
 });
