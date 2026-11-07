@@ -185,7 +185,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <h2>Plan de acciones de Customer Success</h2>
    <p className="muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
    {tasks.length?<ul>{tasks.map(task=><li key={task.id} style={{marginBlock:10}}>
-    <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on)):'Sin fecha'}
+    <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on+'T12:00:00Z')):'Sin fecha'}
     {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" style={{display:'inline',marginInlineStart:12}}>
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_complete"/>
      <input type="hidden" name="task_id" value={task.id}/><button className="btn secondary">Completar</button>
