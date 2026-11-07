@@ -22,8 +22,8 @@ export async function GET(){
     phase:NARA_SALES_PHASE,
     enabled:false,
     policy:INITIAL_SALES_POLICY,
-    providers:{apollo:"not_connected",harkat:"adapter_not_implemented"},
+    providers:{apollo:process.env.GARCILOGA_APOLLO_API_KEY&&process.env.GARCILOGA_APOLLO_SYNC_ENABLED==='1'?'configured_read_only':'requires_api_key',harkat:'connected_ingest'},
     canDiscover:false,canContact:false,canSpendOnAds:false,
-    note:"Arquitectura disponible; no existen conectores comerciales activos."
+    note:"Harkat recibe prospectos revisados por Nara. Apollo sincroniza cuentas y contactos guardados solo si se configura su clave de lectura; no hay campañas ni envíos."
   });
 }

@@ -13,7 +13,7 @@ export const metadata={title:'Nara Sales · Prospectos',robots:{index:false,foll
 type Contact= {id:string;full_name:string|null;email:string|null;phone:string|null};
 type Account= {id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
 type Activity= {account_id:string;metadata:Record<string,unknown>};
-type Params= {filtro?:string;vista?:string;pagina?:string};
+type Params= {filtro?:string;vista?:string;pagina?:string;import?:string;apollo?:string};
 type Filter='todos'|'prioritarios'|'con_nombre'|'pendientes'|'direccion'|'rh'|'operaciones'|'sin_candidato';
 const FILTERS:ReadonlyArray<{value:Filter;label:string}>=[
  {value:'todos',label:'Todas las empresas'},
@@ -126,6 +126,23 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
    <div><span>Empresas prioritarias por revisar</span><strong>{high}</strong></div>
   </section>
   <p className="nara-sales__safety">Envíos desactivados · Sin compra de créditos · Archivar no borra contactos ni cambia la etapa comercial.</p>
+  <section className="nara-sales__brief" aria-label="Conexión de prospectos a Harkat">
+   <strong>Nara → Harkat · Registro compartido</strong>
+   <p>Agrega una empresa investigada. Antes de crearla se buscará en toda la cartera, incluidos los archivados.</p>
+   {params?.import&&<p role="status">{params.import==='conflict'?'Posible coincidencia de dos empresas: revisa sus datos en Harkat.':params.import==='invalid'?'Revisa nombre, correo y teléfono.':'No fue posible incorporar la empresa.'}</p>}
+   <form action="/api/admin/nara-sales/import" method="post" className="nara-sales__archive-form">
+    <label>Empresa <input name="company" required minLength={2} maxLength={160}/></label>
+    <label>Contacto <input name="contact_name" maxLength={120}/></label>
+    <label>Correo <input name="email" type="email" maxLength={200}/></label>
+    <label>Teléfono <input name="phone" type="tel" maxLength={20}/></label>
+    <button type="submit">Incorporar a Harkat sin duplicar</button>
+   </form>
+   <p><strong>Apollo → Harkat:</strong> {process.env.GARCILOGA_APOLLO_SYNC_ENABLED==='1'&&!!process.env.GARCILOGA_APOLLO_API_KEY?'Conector de lectura configurado':'Falta habilitar API de Apollo en Vercel'}. Solo importa registros ya guardados; no compra créditos ni envía mensajes.</p>
+   <form action="/api/admin/nara-sales/apollo-sync" method="post" className="nara-sales__archive-form">
+    <button type="submit">Sincronizar registros guardados de Apollo</button>
+   </form>
+   {params?.apollo&&<p role="status">{params.apollo==='unconfigured'?'Apollo requiere la API key y habilitación en Vercel.':params.apollo==='ok'?'Sincronización procesada; consulta los resultados en Harkat.': 'No se pudo sincronizar; consulta el estado de la conexión.'}</p>}
+  </section>
   <nav className="nara-sales__archive-tabs" aria-label="Archivo de prospectos">
    <Link href="/admin/nara-sales?vista=activas" aria-current={view==='activas'?'page':undefined}>Activas ({activeCount})</Link>
    <Link href="/admin/nara-sales?vista=archivadas" aria-current={view==='archivadas'?'page':undefined}>Archivadas ({archivedCount})</Link>

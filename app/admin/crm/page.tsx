@@ -19,7 +19,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
 type Account=CrmDeal&{source:string;organization_id:string|null;next_step:string|null;lost_reason:string|null;crm_contacts:{full_name:string|null;email:string|null;phone:string|null}[]};
 type Activity={id:string;account_id:string;kind:string;body:string|null;created_at:string};
-type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string};
+type Params={result?:string;stage?:string;view?:string;q?:string;source?:string;segment?:string;account?:string;archivo?:string};
 const date=(iso:string|null|undefined)=>iso?new Intl.DateTimeFormat('es-MX',{day:'2-digit',month:'short',year:'numeric',timeZone:'America/Mexico_City'}).format(new Date(iso)):'—';
 const KIND:Record<string,string>={created:'Alta',note:'Seguimiento',stage_change:'Cambio de etapa',alert:'Alerta'};
 const SUB:Record<string,string>={trialing:'En prueba',active:'Activa',past_due:'Pago vencido',canceled:'Cancelada',paused:'En pausa'};
@@ -35,8 +35,9 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const talentOn=talentOperationsEnabled(),financeOn=isOwner&&financeEnabled();
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()),month=today.slice(0,7);
  const [y,m]=month.split('-').map(Number),monthEnd=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
- const [accounts,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
+ const [accounts,archives,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)').order('updated_at',{ascending:false}).limit(500),
+  admin.from('crm_outbound_account_archives').select('account_id,archived_at').limit(10000),
   admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100),
   admin.from('organizations').select('id,name,active,created_at').order('name'),
   safe<Activity>(admin.from('crm_activities').select('id,account_id,kind,body,created_at').order('created_at',{ascending:false}).limit(40)),
@@ -45,19 +46,22 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
   financeOn?safe<LedgerRow>(admin.from('finance_entries').select('kind,amount_net,iva_amount,withheld_isr,withheld_iva,status').gte('operation_date',month+'-01').lt('operation_date',monthEnd).limit(1001)):Promise.resolve(null),
   isOwner?safe<{id:string;status:string;organization_id:string}>(admin.from('talent_employer_requests').select('id,status,organization_id').limit(501)):Promise.resolve(null),
  ]);
- if(accounts.error||alerts.error||companies.error)throw Error('CRM_DATA_UNAVAILABLE');
- const rows=(accounts.data??[]) as Account[],pipeline=crmPipeline(rows),orgs=companies.data??[];
+ if(accounts.error||archives.error||alerts.error||companies.error)throw Error('CRM_DATA_UNAVAILABLE');
+ const rows=(accounts.data??[]) as Account[],archivedIds=new Set((archives.data??[]).map(x=>x.account_id as string));
+ const archiveView=sp.archivo==='archivadas'?'archivadas':'activas';
+ const activeRows=rows.filter(x=>!archivedIds.has(x.id)),archivedRows=rows.filter(x=>archivedIds.has(x.id));
+ const pipeline=crmPipeline(activeRows),orgs=companies.data??[];
  const companyName=(id:string|null)=>orgs.find(c=>c.id===id)?.name??null;
  const accountName=(id:string)=>rows.find(r=>r.id===id)?.name??'Oportunidad';
  const target=(a:{organization_id:string|null;user_id:string|null;crm_account_id:string|null})=>a.organization_id?companyName(a.organization_id)??'Compañía':a.crm_account_id?accountName(a.crm_account_id):'Alumno de pago';
  const health=serviceHealth(contracts??[],subs??[]);
  const ledgerPartial=(ledger?.length??0)>1000,taxes=ledger?ledgerTaxes(ledger.slice(0,1000)):null;
- const tasks=crmTasks(rows),overdueTasks=tasks.filter(t=>t.bucket==='vencida');
- const segCount=Object.fromEntries(CRM_SEGMENTS.map(s=>[s,rows.filter(r=>crmSegment(r.stage)===s).length])) as Record<string,number>;
- const filtered=filterCrmRows(rows,{q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment});
+ const tasks=crmTasks(activeRows),overdueTasks=tasks.filter(t=>t.bucket==='vencida');
+ const segCount=Object.fromEntries(CRM_SEGMENTS.map(s=>[s,activeRows.filter(r=>crmSegment(r.stage)===s).length])) as Record<string,number>;
+ const filtered=filterCrmRows(archiveView==='archivadas'?archivedRows:activeRows,{q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment});
  const selected=rows.find(r=>r.id===sp.account)??null;
  const activeOpen=CRM_STAGES.filter(s=>s!=='won'&&s!=='lost'),maxStage=Math.max(1,...activeOpen.map(s=>pipeline.byStage[s].count));
- const href=(p:Partial<Params>)=>{const u=new URLSearchParams();for(const [k,v] of Object.entries({view,...p}))if(v)u.set(k,v);return '/admin/crm?'+u.toString();};
+ const href=(p:Partial<Params>)=>{const u=new URLSearchParams();for(const [k,v] of Object.entries({view,archivo:sp.archivo,...p}))if(v)u.set(k,v);return '/admin/crm?'+u.toString();};
  const detailHref=(id:string)=>href({view:'cuentas',account:id,q:sp.q,stage:sp.stage,source:sp.source,segment:sp.segment})+'#detalle';
  const contractOf=(org:string)=>(contracts??[]).find(c=>c.organization_id===org);
  const subOf=(org:string)=>(subs??[]).find(s=>s.organization_id===org);
@@ -82,7 +86,8 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     </details>
    </div>
   </header>
-  {result&&<p role="status" className={'crm-flash '+(result==='saved'?'ok':'bad')}>{result==='saved'?'Cambios guardados.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
+  {result&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
+    {result==='saved'?'Cambios guardados.':result==='archived'?'Prospecto archivado. Conservamos su identidad para evitar registros duplicados.':result==='restored'?'Prospecto restaurado.':result==='existing'?'Ya existía este prospecto: abrimos su expediente sin crear otro.':result==='archived_match'?'Prospecto ya archivado: no se creó una copia ni se reactivó.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <nav className="crm-tabs" aria-label="Vistas de Harkat">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
 
   {view==='resumen'&&<>
@@ -169,22 +174,35 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
 
   {view==='cuentas'&&<>
    <section className="crm-card"><h2>Prospectos, oportunidades y clientes</h2>
-    <form method="get" action="/admin/crm" className="crm-filters" role="search"><input type="hidden" name="view" value="cuentas"/>
+    <nav className="crm-tabs" aria-label="Archivo de prospectos">
+     <Link prefetch={false} href={href({view:'cuentas',archivo:'activas',account:undefined})} aria-current={archiveView==='activas'?'page':undefined}>Activos ({activeRows.length})</Link>
+     <Link prefetch={false} href={href({view:'cuentas',archivo:'archivadas',account:undefined})} aria-current={archiveView==='archivadas'?'page':undefined}>Archivados ({archivedRows.length})</Link>
+    </nav>
+    <div className="crm-links"><a href={'/api/admin/crm/accounts/export?archivo='+archiveView}>Descargar esta vista (CSV)</a><a href="/api/admin/crm/accounts/export?archivo=todas">Descargar toda la cartera (CSV)</a></div>
+    <p className="crm-muted">El archivo es reversible. Nara, Apollo y las altas manuales deben consultar el mismo expediente; archivar no cambia la etapa comercial ni autoriza envíos.</p>
+    <form method="get" action="/admin/crm" className="crm-filters" role="search"><input type="hidden" name="view" value="cuentas"/><input type="hidden" name="archivo" value={archiveView}/>
      <label>Buscar<input name="q" type="search" defaultValue={sp.q??''} maxLength={120} placeholder="Nombre, contacto, correo o teléfono"/></label>
      <label>Segmento<select name="segment" defaultValue={sp.segment??''}><option value="">Todos</option>{CRM_SEGMENTS.map(s=><option key={s} value={s}>{CRM_SEGMENT_LABELS[s]}</option>)}</select></label>
      <label>Etapa<select name="stage" defaultValue={sp.stage??''}><option value="">Todas</option>{CRM_STAGES.map(s=><option key={s} value={s}>{CRM_STAGE_LABELS[s]}</option>)}</select></label>
      <label>Origen<select name="source" defaultValue={sp.source??''}><option value="">Todos</option>{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
      <div className="crm-actions"><button className="btn">Filtrar</button><Link prefetch={false} className="btn secondary" href="/admin/crm?view=cuentas">Limpiar</Link></div>
     </form>
-    <p className="crm-muted" role="status">{filtered.length} de {rows.length} registros</p>
-    <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Cuenta</th><th>Segmento</th><th>Etapa</th><th>Origen</th><th className="num">Valor mensual</th><th className="num">Asientos</th><th>Próximo paso</th></tr></thead>
+    <p className="crm-muted" role="status">{filtered.length} de {archiveView==='archivadas'?archivedRows.length:activeRows.length} registros {archiveView==='archivadas'?'archivados':'activos'}</p>
+    <div className="crm-table-wrap"><table className="crm-table"><thead><tr><th>Cuenta</th><th>Segmento</th><th>Etapa</th><th>Origen</th><th className="num">Valor mensual</th><th className="num">Asientos</th><th>Próximo paso</th>{isOwner&&<th>Archivo</th>}</tr></thead>
      <tbody>{filtered.map(r=><tr key={r.id} id={'account-'+r.id} aria-selected={selected?.id===r.id||undefined}>
       <td data-label="Cuenta"><Link prefetch={false} href={detailHref(r.id)} translate="no"><b>{r.name}</b></Link>{r.crm_contacts[0]?.email&&<small translate="no">{r.crm_contacts[0].email}</small>}</td>
       <td data-label="Segmento">{CRM_SEGMENT_LABELS[crmSegment(r.stage)]}</td><td data-label="Etapa">{stagePill(r.stage)}</td>
       <td data-label="Origen">{CRM_SOURCE_LABELS[r.source as keyof typeof CRM_SOURCE_LABELS]??r.source}</td>
       <td data-label="Valor mensual" className="num">{formatMxn(r.expected_mxn_cents)}</td><td data-label="Asientos" className="num">{r.expected_seats??'—'}</td>
-      <td data-label="Próximo paso">{r.next_step??'—'}{r.next_step_at&&<small className={r.stage!=='won'&&r.stage!=='lost'&&Date.parse(r.next_step_at)<Date.now()?'late':''}>{date(r.next_step_at)}</small>}</td></tr>)}
-     {!filtered.length&&<tr><td colSpan={7} className="crm-muted">Sin resultados con estos filtros.</td></tr>}</tbody></table></div>
+      <td data-label="Próximo paso">{r.next_step??'—'}{r.next_step_at&&<small className={r.stage!=='won'&&r.stage!=='lost'&&Date.parse(r.next_step_at)<Date.now()?'late':''}>{date(r.next_step_at)}</small>}</td>
+      {isOwner&&<td data-label="Archivo">
+       {r.stage==='won'&&!archivedIds.has(r.id)?<small>Cliente activo</small>:<form action="/api/admin/crm" method="post">
+        <input type="hidden" name="action" value={archivedIds.has(r.id)?'restore_account':'archive_account'}/>
+        <input type="hidden" name="account_id" value={r.id}/>
+        <button type="submit" className="btn secondary">{archivedIds.has(r.id)?'Restaurar':'Archivar'}</button>
+       </form>}
+      </td>}</tr>)}
+     {!filtered.length&&<tr><td colSpan={isOwner?8:7} className="crm-muted">Sin resultados con estos filtros.</td></tr>}</tbody></table></div>
    </section>
    {selected&&<section className="crm-card crm-detail" id="detalle" aria-label={'Detalle de '+selected.name}>
     <header className="crm-detail-head"><div><h2 translate="no">{selected.name}</h2><p>{stagePill(selected.stage)} · {CRM_SOURCE_LABELS[selected.source as keyof typeof CRM_SOURCE_LABELS]??selected.source}{selected.organization_id&&<> · Cliente: <span translate="no">{companyName(selected.organization_id)}</span></>}</p></div>
