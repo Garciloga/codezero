@@ -11,6 +11,7 @@ import {supportSession} from '../../../../../lib/support-session';
 import {operationsEnabled} from '../../../../../lib/operations-feature';
 import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,CRM_STAGES} from '../../../../../lib/crm';
 import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
+import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
 export const dynamic='force-dynamic';
 
@@ -58,23 +59,36 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const onboardingEstablished=milestones.filter(key=>onboardingTasks.has(key)).length;
  const partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
  let organization:{id:string;name:string;active:boolean}|null=null;
- let contract:{plan_name:string;seat_limit:number;active:boolean;valid_until:string}|null=null;
+ let contract:CustomerContract|null=null;
+ let commercial:CustomerCommercialSummary|null=null;
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id).eq('active',true),
    admin.rpc('crm_customer_usage_snapshot',{p_account:accountId}),
+   admin.from('organization_module_entitlements').select('entitlement_key,active,seat_limit,valid_until,sources').eq('organization_id',a.organization_id).order('entitlement_key').limit(101),
+   admin.from('organization_module_subscriptions').select('module_key,status,quantity,current_period_end,cancel_at_period_end,livemode').eq('organization_id',a.organization_id).order('module_key').limit(101),
+   admin.from('enterprise_live_payment_receipts').select('stripe_invoice_id,amount_paid_cents,currency,received_at,livemode,entitlements_granted,paid_period_end').eq('organization_id',a.organization_id).eq('livemode',true).order('received_at',{ascending:false}).limit(26),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
+  if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
   if(!seats.error)assignedSeats=seats.count;
   if(!enabled.error)enabledMembers=enabled.count;
   if(usageResult.error)usageUnavailable=true;
   else usage=(usageResult.data??null) as CustomerUsageSnapshot|null;
   organization=o.data;contract=c.data;
+  commercial=customerCommercialSummary({
+   contract:c.data as CustomerContract|null,
+   assignedSeats:seats.error?null:seats.count,
+   enabledMembers:enabled.error?null:enabled.count,
+   entitlements:(entitlementsResult.data??[]).slice(0,100) as CustomerModuleEntitlement[],
+   subscriptions:(subscriptionsResult.data??[]).slice(0,100) as CustomerModuleSubscription[],
+   receipts:(receiptsResult.data??[]).slice(0,25) as CustomerLiveReceipt[],
+  });
  }
  const adoption=evaluateCustomerAdoption(usage);
  const adoptionLabel=adoption.status==='green'?'Verde':adoption.status==='yellow'?'Amarillo':adoption.status==='red'?'Rojo':'Gris';
@@ -97,6 +111,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   </header>
   <nav className="crm-tabs" aria-label="Áreas de Customer 360°">
     <a href="#resumen" aria-current="page">Resumen</a>
+    <a href="#comercial">Contrato y cobros</a>
     <a href="#adopcion">Adopción</a>
     <a href="#onboarding">Onboarding</a>
     <a href="#contactos">Contactos</a>
@@ -158,6 +173,37 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </>}
    </article>
   </section>
+  {a.stage==='won'&&<section className="crm-card" id="comercial" aria-label="Estado comercial y evidencia de Stripe">
+   <div className="crm-section-title"><HeartHandshake size={20} aria-hidden="true"/><h2>Contrato, licencias y comprobantes</h2></div>
+   {!organization?<p>Sin organización vinculada. No es posible verificar módulos, licencias o pagos.</p>:<>
+    <div className="crm-kpis crm-kpis-main">
+     <article className="crm-kpi"><span>Contrato registrado</span><b>{contract?.plan_name??'Sin contrato'}</b>
+      <small>{commercial?.contractHealth==='active'?'Vigente según contrato interno':
+       commercial?.contractHealth==='due_soon'?'Revisión de vencimiento próxima':
+       commercial?.contractHealth==='expired'?'Fecha contractual vencida':
+       commercial?.contractHealth==='inactive'?'Registrado como inactivo':'Vigencia sin confirmar'}</small></article>
+     <article className="crm-kpi"><span>Seats contratados</span><b>{commercial?.contractedSeats??'—'}</b><small>Registro del contrato, no cobro verificado</small></article>
+     <article className="crm-kpi"><span>Membresías asignadas</span><b>{commercial?.assignedSeats??'—'}</b><small>{commercial?.overallocatedSeats?'Excedente: '+commercial.overallocatedSeats:'Disponibles: '+(commercial?.availableSeats??'—')}</small></article>
+     <article className="crm-kpi"><span>Miembros habilitados</span><b>{commercial?.enabledMembers??'—'}</b><small>No equivale a personas activas en la plataforma</small></article>
+    </div>
+    {contract?.valid_until&&<p className="crm-muted">Vencimiento del contrato: {date(contract.valid_until)}. {commercial?.contractHealth==='due_soon'?'Programar revisión antes de su fecha de fin.':commercial?.contractHealth==='expired'?'Revisar renovación o suspensión con evidencia.':''}</p>}
+    <h3>Módulos y derechos registrados</h3>
+    {commercial?.enabledModules.length?<ul className="crm-list">{commercial.enabledModules.map(m=><li key={m.entitlement_key}>
+      <b>{m.entitlement_key.replace(/_/g,' ')}</b> · Seat límite {m.seat_limit??'No especificado'} · Vigencia {date(m.valid_until)}
+     </li>)}</ul>:<p>No hay módulos empresariales habilitados consultables para esta organización.</p>}
+    <h3>Suscripciones de módulos registradas en Live</h3>
+    {commercial?.liveModuleSubscriptions.length?<ul className="crm-list">{commercial.liveModuleSubscriptions.map(m=><li key={m.module_key}>
+      <b>{m.module_key.replace(/_/g,' ')}</b> · Estado del registro: {m.status} · Seats: {m.quantity} · Período hasta: {date(m.current_period_end)}
+      {m.cancel_at_period_end?' · Cancelación programada al fin del período':''}
+     </li>)}</ul>:<p>Sin suscripciones Live de módulos registradas; no significa que la empresa no tenga acceso gratuito o contractual.</p>}
+    <h3>Evidencia de pago empresarial Stripe</h3>
+    {commercial?.latestLivePaidReceipt?<p>
+      Último comprobante Live con derechos concedidos: <strong>{(commercial.latestLivePaidReceipt.amount_paid_cents/100).toFixed(2)} {commercial.latestLivePaidReceipt.currency.toUpperCase()}</strong> · Evento recibido {date(commercial.latestLivePaidReceipt.received_at)}. Se consultaron {commercial.qualifyingLiveReceiptsShown} comprobantes válidos en la muestra reciente.
+     </p>:<p><strong>Pago no acreditado en esta fuente.</strong> No se encontró un comprobante Live empresarial con importe positivo y derechos concedidos. Revisar Stripe antes de afirmar que el cliente pagó.</p>}
+    <p className="crm-muted">Cada fuente se muestra por separado. Los derechos habilitados no prueban un cobro; el historial de recibos tampoco confirma automáticamente saldo actual, ausencia de reembolsos ni renovación futura. No se crean facturas ni cargos desde esta ficha.</p>
+    <Link href="/internal/finance/stripe">Consultar conciliación de Stripe</Link>
+   </>}
+  </section>}
   {a.stage==='won'&&<section className="crm-card" id="adopcion" aria-label="Adopción de Customer 360">
    <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Adopción de producto · últimos 7 y 30 días</h2></div>
    <div className="crm-kpis crm-kpis-main">
