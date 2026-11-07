@@ -16,6 +16,7 @@
  */
 import { evaluateAttestation, validateRestPeriod } from "./proactive.ts";
 import { replay } from "./state-machine.ts";
+import { effectiveMexicanPolicy } from "./mx-compliance.ts";
 import { inLocalWindow, localParts, MINUTE, minutesBetween, roundInstant, toIso, toMs } from "./time.ts";
 import type { Allocation, BreakTypeRule, BucketLine, CalcInput, CalcResult, ExceptionDraft, ExceptionType, PayBucket, RawPunch, Severity } from "./types.ts";
 
@@ -33,7 +34,10 @@ const MULT: Record<PayBucket, number> = {
 };
 
 export function calculateDailyTimecard(input: CalcInput): CalcResult {
-  const { policy, timezone: tz } = input;
+  const { timezone: tz } = input;
+  // En recálculos históricos y turnos a futuro se usa la fecha local del evento, no el reloj del servidor.
+  const referenceUtc = input.shift?.startUtc ?? [...input.punches].sort((a, b) => a.recordedAtUtc.localeCompare(b.recordedAtUtc))[0]?.recordedAtUtc ?? input.nowUtc;
+  const policy = effectiveMexicanPolicy(input.policy, localParts(toMs(referenceUtc), tz).date);
   const trace: string[] = [];
   const exceptions: ExceptionDraft[] = [];
   const raise = (type: ExceptionType, severity: Severity, at: number, detail: Record<string, unknown> = {}, blocksAutoApproval = false) => {
@@ -218,7 +222,7 @@ export function calculateDailyTimecard(input: CalcInput): CalcResult {
   if (ot.regime === "MX_LFT") {
     const daily = dailyThreshold === null ? 0 : Math.max(0, worked - dailyThreshold);
     const total = Math.min(worked, Math.max(daily, weeklyExcess));
-    // Art. 66/67/68: máximo 3 h diarias y 3 veces por semana al 200 %; lo que exceda 9 h semanales → 300 %.
+    // LFT arts. 66 y 68: topes efectivos de jornada extraordinaria según la fecha local (transitorios 2026–2030).
     const doubleBudget = wtd.daysWithOvertime < ot.mxDoubleMaxDaysPerWeek ? Math.max(0, Math.min(ot.mxDoubleDailyCapMinutes, ot.mxDoubleWeeklyCapMinutes - wtd.doubleMinutesUsed)) : 0;
     otm.OVERTIME_200 = Math.min(total, doubleBudget);
     otm.OVERTIME_300 = total - otm.OVERTIME_200;
