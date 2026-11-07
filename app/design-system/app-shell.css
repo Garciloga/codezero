@@ -126,7 +126,7 @@ html[data-design="vivo"]:root .vivo-shell[data-focus-mode="on"] > .vivo-content[
 /* ---------- One empty state for every module ---------- */
 /* A new account sees many empty sections. They used 8+ different looks (radius, padding,
  * alignment, tint). One pattern: centred, dashed, soft brand tint, inbox icon on top. */
-html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .inicio-empty, .eco-empty, .opp-empty, .ds-state[data-kind="empty"]) {
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty, .ds-state[data-kind="empty"]) {
   display: grid;
   justify-items: center;
   gap: var(--gds-space-2);
@@ -140,7 +140,7 @@ html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .inicio-
   line-height: 1.55;
   text-align: center;
 }
-html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .inicio-empty, .eco-empty, .opp-empty):is(p, div, section)::before {
+html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .gds-empty, .inicio-empty, .eco-empty, .opp-empty):is(p, div, section)::before {
   content: "";
   width: 2.75rem;
   height: 2.75rem;
@@ -148,3 +148,23 @@ html[data-design="vivo"]:root .vivo-content main :is([class$="_empty"], .inicio-
   background: color-mix(in srgb, var(--vivo-primary) 12%, var(--vivo-surface)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 36 36' fill='none' stroke='%2309634d' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='22 12 16 12 14 15 10 15 8 12 2 12'/%3E%3Cpath d='M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z'/%3E%3C/svg%3E") center / 100% no-repeat;
 }
 html[data-design="vivo"]:root .vivo-content main .ds-state[data-kind="empty"] :is(h1, h2) { font-size: var(--gds-text-lg); color: var(--vivo-text); }
+
+/* ---------- Inicio: compact time clock on desktop ---------- */
+/* The clock sat above the greeting as a tall card with a 50px timer. On desktop it becomes
+ * one row: title on the left, timer and actions on the right, links underneath. */
+@media (min-width: 901px) {
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"]:not([class*="jornadaPulseIntro"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--gds-space-3) var(--gds-space-6);
+    padding: var(--gds-space-4) var(--gds-space-5);
+  }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockHead"] { grid-column: 1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > [class*="homeClockMain"] { grid-column: 2; flex-wrap: nowrap; gap: var(--gds-space-4); }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] > :not([class*="homeClockHead"]):not([class*="homeClockMain"]) { grid-column: 1 / -1; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="homeClockTimer"] { font-size: clamp(1.5rem, 2vw, 2rem); margin: 0; }
+  html[data-design="vivo"]:root .vivo-content .inicio-page [class*="jornadaPulse"] [class*="homeClockHead"] h2 { margin: 2px 0; font-size: var(--gds-text-lg); }
+}
+html[data-design="vivo"]:root .vivo-content main .gds-empty :is(h2, h3) { margin: 0; color: var(--vivo-text); font-size: var(--gds-text-lg); }
+html[data-design="vivo"]:root .vivo-content main .gds-empty p { margin: 0; }
