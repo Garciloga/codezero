@@ -25,7 +25,7 @@ export default async function CourseQueue({searchParams}:{searchParams:Promise<{
  const label=(state:string)=>isCourseState(state)?STATE_LABELS[state]:state;
  const canEdit=s.access.permissions.has('academic.edit');
  return <LocalizedContent><main className="wrap academic-editor-page">
-  <span className="pill">Administración de Garciloga · Calidad académica</span><h1>Editor de cursos</h1>
+  <header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Calidad académica</p><h1>Editor de cursos</h1></header>
   <p>Cada curso pasa por borrador, revisión y aprobación antes de publicarse. Quien escribe una versión no puede aprobarla. Publicar aquí aún no muestra el curso a alumnos.</p>
   {problem&&<p role="alert">{ERRORS[problem]??ERRORS.SAVE_FAILED}</p>}
   <section className="card"><h2>Cola editorial · {queue.length}</h2>

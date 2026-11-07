@@ -22,7 +22,7 @@ export default async function WorkshopAdmin({searchParams}:{searchParams:Promise
  const people=current?await s.admin.from('workshop_participants').select('user_id,registered_at,exercise_response,exercise_submitted_at,attendance').eq('workshop_id',current.id).is('cancelled_at',null).order('registered_at'):null;
  const names=people?.data?.length?new Map(((await s.admin.from('profiles').select('id,full_name').in('id',people.data.map(p=>p.user_id))).data??[]).map(p=>[p.id,p.full_name||'Persona inscrita'])):new Map<string,string>();
  const canConfirm=Boolean(current&&(current.facilitator_id===s.user.id||s.access.owner)&&Date.now()>=Date.parse(current.starts_at));
- return <LocalizedContent><main className="wrap academic-editor-page"><span className="pill">Administración de Garciloga · Calidad académica</span><h1>Talleres guiados</h1>
+ return <LocalizedContent><main className="wrap academic-editor-page"><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Calidad académica</p><h1>Talleres guiados</h1></header>
   <p>Crea talleres, publícalos y confirma la asistencia al terminar. Quien crea un taller queda como persona facilitadora.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   {current&&<section className="card"><h2>{current.title}</h2><p>{STATE_LABELS[current.state as WorkshopState]} · {current.starts_at.slice(0,16).replace('T',' ')} UTC · {taken.get(current.id)??0}/{current.capacity} inscritos</p>

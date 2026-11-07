@@ -13,7 +13,7 @@ export default async function Alerts({searchParams}:{searchParams:Promise<Record
  if(error||history.error)throw Error('ALERTS_UNAVAILABLE');
  const write=s.access.permissions.has('finance.write'),delivery=process.env.GARCILOGA_FINANCE_ALERT_EMAIL==='1'&&Boolean(process.env.GARCILOGA_FINANCE_ALERT_TO);
  return <LocalizedContent><main className="wrap finops-page"><FinanceNav current="alerts"/>
-  <div><span className="pill">Administración de Garciloga · Finanzas</span><h1>Alertas de vencimiento</h1><p>Renovaciones, cuentas por pagar o cobrar, CFDI faltantes o cancelados y payouts sin conciliar. Se calculan cada día y cada aviso se envía una sola vez por ventana (30, 14, 7, 1 día y vencido).</p></div>
+  <div><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Finanzas</p><h1>Alertas de vencimiento</h1></header><p>Renovaciones, cuentas por pagar o cobrar, CFDI faltantes o cancelados y payouts sin conciliar. Se calculan cada día y cada aviso se envía una sola vez por ventana (30, 14, 7, 1 día y vencido).</p></div>
   <Notice params={params}/>
   <p className="muted">Envío por correo: {delivery?'activo (resumen diario, hasta cinco intentos con espera creciente).':'apagado; los avisos se muestran aquí.'}</p>
   {write&&<form method="post" action="/api/internal/finance/alerts"><input type="hidden" name="action" value="refresh"/><button className="btn secondary">Recalcular ahora</button></form>}

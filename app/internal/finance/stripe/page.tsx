@@ -20,7 +20,7 @@ export default async function StripeReconciliation({searchParams}:{searchParams:
  const summary=reconciliationSummary(rows,(payouts.data??[]) as (PayoutRow&{transactions_net:number|null})[]);
  const write=s.access.permissions.has('finance.write'),today=new Date().toISOString().slice(0,10);
  return <LocalizedContent><main className="wrap finops-page"><FinanceNav current="stripe"/>
-  <div><span className="pill">Administración de Garciloga · Finanzas</span><h1>Conciliación Stripe</h1><p>Cobros, comisiones, reembolsos, disputas y payouts importados de Stripe en solo lectura. Las comisiones se muestran aparte del ingreso.</p></div>
+  <div><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Finanzas</p><h1>Conciliación Stripe</h1></header><p>Cobros, comisiones, reembolsos, disputas y payouts importados de Stripe en solo lectura. Las comisiones se muestran aparte del ingreso.</p></div>
   <Notice params={params}/>{partial&&<p role="alert">Vista parcial: más de 5,000 movimientos en el mes.</p>}
   <form method="get" className="nav"><label>Mes<input type="month" name="month" defaultValue={month}/></label><button className="btn secondary">Ver</button></form>
   {!summary.currencies.length&&<p>No hay movimientos importados para {month}.</p>}

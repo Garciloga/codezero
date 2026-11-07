@@ -29,7 +29,7 @@ export default async function FinancePlanning({searchParams}:{searchParams:Promi
  const recommendation=summary.recommendation.type==='collection'?[t.collection,t.collectionWhy]
   :summary.recommendation.type==='liquidity'?[t.liquidity,t.liquidityWhy]:[t.monitor,t.monitorWhy];
  return <LocalizedContent><main className="wrap">
- <div className="nav"><div><span className="pill">{t.heading}</span><h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div><a href="/internal/finance" className="btn secondary">{t.back}</a></div>
+ <div className="nav"><div><header className="gx-heading"><p className="gx-eyebrow">{t.heading}</p><h1>{t.title}</h1></header><p className="muted">{t.subtitle}</p></div><a href="/internal/finance" className="btn secondary">{t.back}</a></div>
  {(await searchParams).updated&&<p role="status">{t.updated}</p>}
  {limited&&<p role="alert">{t.limit}</p>}
  <section className="grid grid4">{metrics.map(([label,value])=><div className="card" key={label}><p className="muted">{label}</p><strong className="stat">{typeof value==='number'&&(label===t.overdueCount||label===t.soon)?String(value):money(value)}</strong></div>)}</section>

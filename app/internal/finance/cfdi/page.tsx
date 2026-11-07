@@ -24,7 +24,7 @@ export default async function Cfdi({searchParams}:{searchParams:Promise<Record<s
  const issuer=issuerFromEnv(),pac=pacConfig(),write=s.access.permissions.has('finance.write');
  const review=received.filter(r=>r.requires_review||['cancelado','no_encontrado'].includes(r.sat_status)).length;
  return <LocalizedContent><main className="wrap finops-page"><FinanceNav current="cfdi"/>
-  <div><span className="pill">Administración de Garciloga · Finanzas</span><h1>CFDI y comprobantes</h1><p>Recibe CFDI de proveedores, verifica su estado ante SAT, vincúlalos con facturas y guarda comprobantes privados.</p></div>
+  <div><header className="gx-heading"><p className="gx-eyebrow">Administración de Garciloga · Finanzas</p><h1>CFDI y comprobantes</h1></header><p>Recibe CFDI de proveedores, verifica su estado ante SAT, vincúlalos con facturas y guarda comprobantes privados.</p></div>
   <Notice params={params}/>
   <section className="grid grid3">{[['CFDI recibidos',received.length],['Requieren revisión',review],['Facturas sin CFDI',open.length],['CFDI emitidos (borrador/timbrado)',issued.length],['Emisor configurado',issuer?`${issuer.rfc} · régimen ${issuer.regime}`:'No configurado'],['PAC',pac?`Facturama · ${pac.base.includes('sandbox')?'sandbox':'producción'}`:'Timbrado apagado']].map(([l,v])=><article className="card" key={String(l)}><p className="muted">{l}</p><strong className="stat">{v}</strong></article>)}</section>
   {write&&<section className="card"><h2>Registrar CFDI recibido</h2><p>Sube el XML timbrado. Se valida la versión 4.0, el folio fiscal, los RFC y que el total cuadre. El XML queda como comprobante privado y se consulta su estado en SAT.</p>

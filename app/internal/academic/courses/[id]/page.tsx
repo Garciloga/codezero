@@ -43,7 +43,7 @@ export default async function CourseEditor({params,searchParams}:{params:Promise
  const editable=s.access.permissions.has('academic.edit')&&(!open||open.state==='draft');
  const slots=[...base.modules,{title:'',lessons:[]}].slice(0,LIMITS.modules);
  return <LocalizedContent><main className="wrap academic-editor-page">
-  <span className="pill">Editor de cursos</span><h1>{base.title||course.data.slug}</h1>
+  <header className="gx-heading"><p className="gx-eyebrow">Editor de cursos</p><h1>{base.title||course.data.slug}</h1></header>
   <p>{open?`Versión ${open.version} · ${STATE_LABELS[state!]}`:'Sin versión en curso.'}{published?` · Publicada: v${published.version}`:''}{base.modules.length&&base.title?` · ${totalMinutes(base)} min`:''}</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {(q.saved||q.created||q.done)&&<p role="status">{q.done?DONE[q.done]??'Listo.':q.created?'Curso creado. Escribe su primer borrador.':'Borrador guardado.'}</p>}
