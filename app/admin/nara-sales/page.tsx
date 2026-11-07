@@ -9,7 +9,6 @@ export const metadata={title:'Nara Sales · Prospección',robots:{index:false,fo
 
 /** Owner-only, read-only Harkat prospect view. No Apollo API or message sending. */
 export default async function NaraSalesPage(){
-  if(process.env.GARCILOGA_NARA_SALES_READONLY_ENABLED!=='1')notFound();
   const staff=await operationsStaff();
   if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
   const admin=createAdminSupabase();
