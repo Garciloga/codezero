@@ -38,8 +38,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <p className={s.eyebrow}>Asistencia · {ctx.organizationName}</p>
         <h1>Mi asistencia</h1>
         <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
-        {ctx.isManager && <p style={{ marginTop: 12 }}><Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link></p>}
-        <p style={{ marginTop: 12 }}><Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link></p>
+        <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link>}<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link></div>
       </section>
       <Checada organizationId={organizationId} />
       <div className={s.grid2}>
