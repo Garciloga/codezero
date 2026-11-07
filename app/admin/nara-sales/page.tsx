@@ -13,7 +13,7 @@ export const metadata={title:'Nara Sales · Prospectos',robots:{index:false,foll
 type Contact= {id:string;full_name:string|null;email:string|null;phone:string|null};
 type Account= {id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
 type Activity= {account_id:string;metadata:Record<string,unknown>};
-type Params= {filtro?:string};
+type Params= {filtro?:string;vista?:string;pagina?:string};
 type Filter='todos'|'prioritarios'|'con_nombre'|'pendientes'|'direccion'|'rh'|'operaciones'|'sin_candidato';
 const FILTERS:ReadonlyArray<{value:Filter;label:string}>=[
  {value:'todos',label:'Todas las empresas'},
@@ -26,24 +26,41 @@ const FILTERS:ReadonlyArray<{value:Filter;label:string}>=[
  {value:'sin_candidato',label:'Sin responsable sugerido'}
 ];
 
-/** Owner-only read model of Harkat. There are no mutating actions or outbound provider clients. */
+/** Owner-only review model. Archiving is a manual owner action in a separate route. No outreach is triggered. */
 export default async function NaraSalesPage({searchParams}:{searchParams?:Promise<Params>}){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
  const admin=createAdminSupabase();
- const {data,error}=await admin.from('crm_accounts')
+ const accounts:Account[]=[];
+ const archived=new Set<string>();
+ const PAGE=200,MAX=10000;
+ for(let offset=0;offset<MAX;offset+=PAGE){
+  const r=await admin.from('crm_accounts')
    .select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
-   .eq('source','outbound').order('created_at',{ascending:false}).limit(500);
- if(error)throw Error('NARA_SALES_READ_UNAVAILABLE');
- const accounts=(data??[]) as Account[];
+   .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+PAGE-1);
+  if(r.error)throw Error('NARA_SALES_READ_UNAVAILABLE');
+  const batch=(r.data??[]) as Account[];
+  accounts.push(...batch);
+  if(batch.length<PAGE)break;
+  if(offset+PAGE===MAX)throw Error('NARA_SALES_ACCOUNT_LIMIT');
+ }
+ for(let offset=0;offset<MAX;offset+=PAGE){
+  const a=await admin.from('crm_outbound_account_archives').select('account_id').order('account_id').range(offset,offset+PAGE-1);
+  if(a.error)throw Error('NARA_SALES_ARCHIVE_UNAVAILABLE');
+  const batch=a.data??[];
+  for(const row of batch)archived.add(row.account_id as string);
+  if(batch.length<PAGE)break;
+  if(offset+PAGE===MAX)throw Error('NARA_SALES_ARCHIVE_LIMIT');
+ }
  const ids=accounts.map(a=>a.id);
- const notes:Activity[]=ids.length?await (async()=>{
+ const notes:Activity[]=[];
+ for(let i=0;i<ids.length;i+=100){
+  const group=ids.slice(i,i+100);
   const result=await admin.from('crm_activities')
-   .select('account_id,metadata').in('account_id',ids)
-   .order('created_at',{ascending:false}).limit(5000);
+   .select('account_id,metadata').in('account_id',group).order('created_at',{ascending:false}).limit(5000);
   if(result.error)throw Error('NARA_SALES_EVIDENCE_UNAVAILABLE');
-  return (result.data??[]) as Activity[];
- })():[];
+  notes.push(...(result.data??[]) as Activity[]);
+ }
  const byEmail=new Map<string,{department:string|null;sourceUrl:string|null}>();
  for(const note of notes){
   const m=note.metadata??{};
@@ -70,16 +87,26 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
  }).sort((a,b)=>({high:0,medium:1,low:2}[a.priority]-{high:0,medium:1,low:2}[b.priority])||a.name.localeCompare(b.name,'es'));
  const params=await searchParams;
  const filter=FILTERS.some(x=>x.value===params?.filtro)?params!.filtro as Filter:'todos';
+ const view=params?.vista==='archivadas'?'archivadas':'activas';
+ const activeCount=accounts.filter(a=>!archived.has(a.id)).length;
+ const archivedCount=accounts.length-activeCount;
  const visible=detailed.filter(a=>
-  filter==='todos'||(filter==='prioritarios'&&a.priority!=='low')||
+  (view==='archivadas'?archived.has(a.id):!archived.has(a.id))&&
+  (filter==='todos'||(filter==='prioritarios'&&a.priority!=='low')||
   (filter==='con_nombre'&&a.named>0)||(filter==='pendientes'&&a.named===0)||
   (filter==='direccion'&&a.focus==='leadership')||
   (filter==='rh'&&a.focus==='people_training')||
   (filter==='operaciones'&&a.focus==='operations')||
-  (filter==='sin_candidato'&&a.focus==='missing'));
+  (filter==='sin_candidato'&&a.focus==='missing')));
+ const PAGE_SIZE=30;
+ const totalPages=Math.max(1,Math.ceil(visible.length/PAGE_SIZE));
+ const requested=Number(params?.pagina);
+ const pageNumber=Number.isSafeInteger(requested)&&requested>0?Math.min(requested,totalPages):1;
+ const shown=visible.slice((pageNumber-1)*PAGE_SIZE,pageNumber*PAGE_SIZE);
+ const pageUrl=(n:number)=>'/admin/nara-sales?'+new URLSearchParams({vista:view,filtro:filter,pagina:String(n)}).toString();
  const count=accounts.reduce((n,a)=>n+(a.crm_contacts?.length??0),0);
  const named=detailed.reduce((n,a)=>n+a.named,0);
- const high=detailed.filter(a=>a.priority==='high').length;
+ const high=detailed.filter(a=>!archived.has(a.id)&&a.priority==='high').length;
  return <main className="wrap nara-sales">
   <header className="nara-sales__header">
    <div>
@@ -89,7 +116,7 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
    </div>
    <nav aria-label="Navegación">
     <Link href="/admin/crm">Abrir Harkat CRM</Link>
-    <a href="/api/admin/nara-sales/export">Descargar contactos CSV</a>
+    <a href="/api/admin/nara-sales/export?vista=todas">Descargar toda la cartera (CSV)</a>
    </nav>
   </header>
   <section className="nara-sales__metrics" aria-label="Estado de la investigación">
@@ -98,16 +125,21 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
    <div><span>Registros con nombre</span><strong>{named}</strong></div>
    <div><span>Empresas prioritarias por revisar</span><strong>{high}</strong></div>
   </section>
-  <p className="nara-sales__safety">Solo lectura · Envíos desactivados · Sin compra de créditos · Sin verificación de entregabilidad ni consentimiento.</p>
+  <p className="nara-sales__safety">Envíos desactivados · Sin compra de créditos · Archivar no borra contactos ni cambia la etapa comercial.</p>
+  <nav className="nara-sales__archive-tabs" aria-label="Archivo de prospectos">
+   <Link href="/admin/nara-sales?vista=activas" aria-current={view==='activas'?'page':undefined}>Activas ({activeCount})</Link>
+   <Link href="/admin/nara-sales?vista=archivadas" aria-current={view==='archivadas'?'page':undefined}>Archivadas ({archivedCount})</Link>
+   <a href={'/api/admin/nara-sales/export?vista='+view}>Descargar {view==='archivadas'?'archivadas':'activas'} (CSV)</a>
+  </nav>
   <nav className="nara-sales__filters" aria-label="Filtrar investigación">
    {FILTERS.map(f=><Link key={f.value} aria-current={f.value===filter?'page':undefined}
-     href={'/admin/nara-sales?filtro='+f.value}>{f.label}</Link>)}
+     href={'/admin/nara-sales?'+new URLSearchParams({vista:view,filtro:f.value}).toString()}>{f.label}</Link>)}
   </nav>
   <section aria-label="Cuentas de prospección" className="nara-sales__accounts">
-   <h2>{visible.length} empresas en esta vista</h2>
-   {accounts.length===500&&<p>Mostrando un máximo de 500 empresas. Ampliar paginación si la cartera supera ese tamaño.</p>}
-   {!visible.length&&<p>No hay empresas en este filtro.</p>}
-   {visible.map(a=><details className="nara-sales__account" key={a.id}>
+   <h2>{visible.length} empresas {view==='archivadas'?'archivadas':'activas'} en este filtro</h2>
+   {visible.length>PAGE_SIZE&&<p>Mostrando {shown.length} empresas en la página {pageNumber} de {totalPages}. La descarga CSV incluye todas.</p>}
+   {!visible.length&&<p>No hay empresas en esta vista.</p>}
+   {shown.map(a=><details className="nara-sales__account" key={a.id}>
     <summary>
      <span className="nara-sales__company">{a.name}
       <small>{a.contacts.length} registros · {a.named} con nombre · {a.stage==='lead'?'Sin contactar':a.stage}</small>
@@ -117,6 +149,15 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
      </span>
     </summary>
     <div className="nara-sales__detail">
+     <form method="post" action="/api/admin/nara-sales/archive" className="nara-sales__archive-form">
+      <input type="hidden" name="account_id" value={a.id}/>
+      <input type="hidden" name="vista" value={view}/>
+      <input type="hidden" name="filtro" value={filter}/>
+      <button type="submit" name="action" value={view==='archivadas'?'restore':'archive'}>
+       {view==='archivadas'?'Restaurar empresa a activas':'Archivar empresa'}
+      </button>
+      <small>Se conserva el expediente y todos sus contactos.</small>
+     </form>
      {a.researchContact?
       <div className="nara-sales__brief">
        <strong>Primer contacto sugerido para investigar</strong>
@@ -144,6 +185,11 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
      </li>)}</ul>
     </div>
    </details>)}
+   {totalPages>1&&<nav className="nara-sales__pager" aria-label="Páginas de empresas">
+    {pageNumber>1&&<Link href={pageUrl(pageNumber-1)}>Anterior</Link>}
+    <span>Página {pageNumber} de {totalPages}</span>
+    {pageNumber<totalPages&&<Link href={pageUrl(pageNumber+1)}>Siguiente</Link>}
+   </nav>}
   </section>
  </main>;
 }

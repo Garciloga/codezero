@@ -42,3 +42,22 @@ test('CSV export routes require staff/owner, no-store, and do not send outreach'
  assert.match(read('lib/crm-csv.ts'),/private, no-store/);
  assert.match(read('app/admin/nara-sales/page.tsx'),/\/api\/admin\/nara-sales\/export/);
 });
+
+test('Nara Sales owner can manually archive/restore accounts without losing contacts',()=>{
+ const sql=read('supabase/migrations/20261107193000_nara_sales_archive.sql');
+ assert.match(sql,/crm_outbound_account_archives/);
+ assert.match(sql,/crm_outbound_set_archived/);
+ assert.match(sql,/p\.role='owner'/);
+ assert.match(sql,/codezero_private\.is_platform_staff/);
+ assert.doesNotMatch(sql,/delete from public\.crm_accounts|delete from public\.crm_contacts/i);
+ const post=read('app/api/admin/nara-sales/archive/route.ts');
+ assert.match(post,/isTrustedBrowserRequest/);
+ assert.match(post,/staff\.profile\.role!=='owner'/);
+ assert.match(post,/supportSession/);
+ assert.match(post,/crm_outbound_set_archived/);
+ const page=read('app/admin/nara-sales/page.tsx');
+ assert.match(page,/Restaurar empresa/);
+ assert.match(page,/Archivar empresa/);
+ assert.match(page,/PAGE_SIZE=30/);
+ assert.match(read('app/api/admin/nara-sales/export/route.ts'),/Archivada/);
+});
