@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
-const course=read('supabase/migrations/20261110176000_harkat_customer360_course_attendance_usage.sql');
-const payment=read('supabase/migrations/20261110176100_harkat_customer360_payment_reconciliation.sql');
+const course=read('supabase/migrations/20261110180000_harkat_customer360_course_attendance_usage.sql');
+const payment=read('supabase/migrations/20261110181000_harkat_customer360_payment_reconciliation.sql');
 const page=read('app/admin/direccion/clientes/[accountId]/page.tsx');
 const adoption=read('lib/crm-customer-adoption.ts');
 const commercial=read('lib/crm-customer-commercial.ts');
