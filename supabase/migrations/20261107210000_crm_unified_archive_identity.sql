@@ -89,6 +89,15 @@ begin
    limit 1;
   if v_id is not null then v_match:='existing_name'; end if;
  end if;
+ -- A shared switchboard/email is not sufficient to merge two differently named firms.
+ -- The matching external provider ID is the only exception for renamed firms.
+ if v_id is not null and not exists(
+   select 1 from public.crm_accounts a where a.id=v_id and
+   lower(regexp_replace(btrim(a.name),'[[:space:]]+',' ','g'))=v_name_key
+ ) and not exists(
+   select 1 from public.crm_account_identity_keys k
+   where k.identity_kind='external' and k.identity_value=v_key and k.account_id=v_id
+ ) then raise exception 'CRM_IDENTITY_CONFLICT_REVIEW_REQUIRED'; end if;
  if v_id is null then
   insert into public.crm_accounts(name,source,expected_seats,expected_mxn_cents,next_step,next_step_at,owner_id)
    values(v_name,p_source,p_seats,p_cents,nullif(btrim(p_next_step),''),p_next_at,p_actor)
@@ -178,7 +187,7 @@ begin
   update public.crm_lead_intakes set repeat_count=repeat_count+1,last_seen_at=now() where id=existing.id;
   return query select existing.id,existing.account_id,false,false; return;
  end if;
- v_registration:=public.crm_register_prospect(p_actor,coalesce(v_company,v_name,v_email,'Prospecto web'),
+ v_registration:=public.crm_register_prospect(p_actor,coalesce(v_company,v_email,v_name,'Prospecto web'),
   'web',v_name,v_email,v_phone,null,null,left('Solicitud entrante: '||coalesce(v_product,p_channel),300),null,null,null);
  v_id:=(v_registration->>'account_id')::uuid;
  v_new:=(v_registration->>'created')::boolean;
