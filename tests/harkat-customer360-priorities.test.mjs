@@ -40,3 +40,20 @@ test('Customer Success priorities stay owner-only in the same Harkat view',()=>{
  for(const tok of ["role!=='owner'","customerSuccessPriorities(","id=\"prioridades\"","crm-owner-ui","crm-card","No crean tareas ni envían correos automáticamente"])assert.ok(page.includes(tok),tok);
  assert.doesNotMatch(rule,/fetch\(|sendEmail\(|stripe\.|createAdminSupabase\(/);
 });
+
+test('only reportable CSAT/NPS data can suggest a customer-experience follow-up',()=>{
+ const noSample=customerSuccessPriorities({...base(),pulse:{
+  status:'insufficient',csatAverage:null,npsScore:null,
+ }});
+ assert.deepEqual(noSample,[]);
+ const lowCsat=customerSuccessPriorities({...base(),pulse:{
+  status:'reportable',csatAverage:2.6,npsScore:-30,
+ }});
+ assert.equal(lowCsat[0].key,'customer_feedback_csat');
+ assert.equal(lowCsat[0].priority,'high');
+ const poorRecommendation=customerSuccessPriorities({...base(),pulse:{
+  status:'reportable',csatAverage:4.1,npsScore:-12,
+ }});
+ assert.equal(poorRecommendation[0].key,'customer_feedback_nps');
+ assert.equal(poorRecommendation[0].priority,'medium');
+});
