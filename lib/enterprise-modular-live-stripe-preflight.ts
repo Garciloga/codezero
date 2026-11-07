@@ -74,9 +74,9 @@ export function auditStagedEnterpriseLivePrice(
 }
 
 /**
- * No flag enables payments until the actual entitlement implementations and
- * webhook migrations are reviewed and code itself is changed for release.
- * Feature mapping currently contains planned or unverified items.
+ * The deployed ledger and license RPCs exist, but six proposed modules still
+ * require rights inventory. Report their actual certification gaps separately:
+ * an unsellable bundle does not block a future certified base SKU.
  */
 export function enterpriseLiveReleaseBlockers(){
  const unverifiedModules=ENTERPRISE_FEATURE_MAPPING.filter(m=>
@@ -84,20 +84,27 @@ export function enterpriseLiveReleaseBlockers(){
  ).map(m=>m.moduleKey);
  const missingInventory=ENTERPRISE_FEATURE_MAPPING.filter(m=>m.status==='needs_inventory').map(m=>m.moduleKey);
  return {unverifiedModules,missingInventory,
-  missingPaidInvoicePersistence:true,missingEntitlementReconciliation:true,
-  missingProductionQuoteStorage:true};
+  missingPaidInvoicePersistence:false,missingEntitlementReconciliation:false,
+  missingProductionQuoteStorage:false};
 }
-export function enterpriseModularLivePaymentsEnabled(
+/** Paid renewals require a separate switch from accepting new customers. */
+export function enterpriseModularLiveWebhooksEnabled(
  env:Record<string,string|undefined>=process.env
 ):boolean{
  return workspaceProductionEnabled(env) &&
-  env.GARCILOGA_ENTERPRISE_MODULAR_LIVE_CHECKOUT==='1' &&
   env.GARCILOGA_ENTERPRISE_MODULAR_LIVE_WEBHOOK_VERIFIED==='1' &&
   env.GARCILOGA_ENTERPRISE_MODULAR_LIVE_SCHEMA_VERIFIED==='1' &&
   env.GARCILOGA_ENTERPRISE_MODULAR_LIVE_ENTITLEMENTS_VERIFIED==='1' &&
-  typeof env.STRIPE_SECRET_KEY==='string'&&env.STRIPE_SECRET_KEY.startsWith('sk_live_') &&
-  enterpriseLiveReleaseBlockers().unverifiedModules.length===0 &&
-  !enterpriseLiveReleaseBlockers().missingPaidInvoicePersistence &&
-  !enterpriseLiveReleaseBlockers().missingEntitlementReconciliation &&
-  !enterpriseLiveReleaseBlockers().missingProductionQuoteStorage;
+  typeof env.STRIPE_SECRET_KEY==='string'&&env.STRIPE_SECRET_KEY.startsWith('sk_live_');
+}
+/**
+ * Checkout requires a second explicit switch. The Checkout server separately
+ * checks live price, seat quantity, company and owner-certified SKU rights.
+ */
+export function enterpriseModularLivePaymentsEnabled(
+ env:Record<string,string|undefined>=process.env
+):boolean{
+ return enterpriseModularLiveWebhooksEnabled(env) &&
+  env.GARCILOGA_ENTERPRISE_MODULAR_LIVE_CHECKOUT==='1' &&
+  env.GARCILOGA_ENTERPRISE_MODULAR_CERTIFIED_SKU_RELEASE==='1';
 }
