@@ -34,8 +34,9 @@ export async function POST(req:Request){
  const context=await companyContext(org);
  if(!context||context.user.id!==user.id)return new Response(null,{status:403});
  if(val('consent')!=='yes'||val('notice_version')!==notice)return new Response(null,{status:400});
- const csat=Number(val('csat')),nps=Number(val('nps'));
- if(!Number.isInteger(csat)||csat<1||csat>5||!Number.isInteger(nps)||nps<0||nps>10)
+ const rawCsat=val('csat'),rawNps=val('nps');
+ const csat=Number(rawCsat),nps=Number(rawNps);
+ if(!rawCsat||!rawNps||!Number.isInteger(csat)||csat<1||csat>5||!Number.isInteger(nps)||nps<0||nps>10)
   return new Response(null,{status:400});
  const saved=await admin.rpc('crm_submit_customer_pulse',{
   p_org:org,p_user:user.id,p_csat:csat,p_nps:nps,p_notice_version:notice,
