@@ -21,6 +21,19 @@ export const ENTERPRISE_MODULAR_LIVE_STRIPE_SPECS=[
  {name:'Garciloga Complete',base:'enterprise',bundle:'complete',annualSeatCents:96000,priceId:'price_1UYmmi2M1CexOW4ycEQepI2A'}
 ] as const;
 
+/**
+ * The approved MXN $40 monthly Enterprise Base Stripe Price is a separate
+ * SKU. Do not represent it as a yearly prepayment.
+ */
+export const ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE={
+ name:'Enterprise Base mensual',
+ base:'enterprise',
+ billingInterval:'month',
+ unitSeatCents:4000,
+ priceId:'price_1UYzDR2M1CexOW4yUpUhuXGx',
+ lookupKey:'gc_enterprise_modular_v1_enterprise_custom_none_month'
+} as const;
+
 export type LiveCatalogPrice={
  id:string;active:boolean;livemode:boolean;product:string;lookup_key:string|null;
  currency:string;unit_amount:number|null;tax_behavior:string|null;
