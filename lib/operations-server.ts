@@ -4,6 +4,7 @@ import {getServerUser} from './supabase-server';
 import {companyContext,companyCapacity} from './company-server';
 import {operationsEnabled} from './operations-feature';
 import {retentionAlerts,type OrgSignal,type LearnerSignal,type DealSignal} from './retention-alerts';
+import {customerAdoptionAlerts,type CustomerUsageSnapshot} from './crm-customer-adoption';
 /** Platform staff (Garciloga owner/admin) for CRM, retention and beta administration. */
 export async function operationsStaff(){
  if(!operationsEnabled())return null;
@@ -55,6 +56,18 @@ export async function runOperationsJob(now=Date.now()){
   admin.from('crm_accounts').select('id,stage,next_step_at,updated_at').not('stage','in','(won,lost)')]);
  if(orgs.error||learners.error||deals.error)throw Error('SIGNALS_UNAVAILABLE');
  const alerts=retentionAlerts({orgs:(orgs.data??[]) as OrgSignal[],learners:(learners.data??[]) as LearnerSignal[],deals:(deals.data??[]) as DealSignal[]},now);
+ // Include genuine tenant-scoped Customer 360 activity. Keyset pagination avoids the REST row cap.
+ let cursor:string|null=null;
+ while(true){
+  const batch=await admin.rpc('crm_customer_usage_batch',{p_after:cursor,p_limit:100});
+  if(batch.error)throw Error('CUSTOMER_ACTIVITY_UNAVAILABLE');
+  const rows=(batch.data??[]) as {account_id:string;snapshot:CustomerUsageSnapshot|null}[];
+  for(const row of rows)alerts.push(...customerAdoptionAlerts(row.snapshot,now));
+  if(rows.length<100)break;
+  const next=rows[rows.length-1]?.account_id;
+  if(!next||next===cursor)throw Error('CUSTOMER_ACTIVITY_PAGINATION_INVALID');
+  cursor=next;
+ }
  const recorded=await admin.rpc('record_retention_alerts',{p_alerts:alerts});if(recorded.error)throw Error('ALERTS_NOT_RECORDED');
  const purged=await admin.rpc('purge_operational_data');if(purged.error)throw Error('PURGE_FAILED');
  return {computed:alerts.length,inserted:recorded.data as number,purged:purged.data};
