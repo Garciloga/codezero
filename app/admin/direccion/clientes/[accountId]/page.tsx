@@ -6,6 +6,7 @@ import {createAdminSupabase,requireAdmin} from '../../../../../lib/admin';
 import {supportSession} from '../../../../../lib/support-session';
 import {operationsEnabled} from '../../../../../lib/operations-feature';
 import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,CRM_STAGES} from '../../../../../lib/crm';
+import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
 
 export const dynamic='force-dynamic';
 
@@ -50,18 +51,24 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  let organization:{id:string;name:string;active:boolean}|null=null;
  let contract:{plan_name:string;seat_limit:number;active:boolean;valid_until:string}|null=null;
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
+ let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled]=await Promise.all([
+  const [o,c,seats,enabled,usageResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id).eq('active',true),
+   admin.rpc('crm_customer_usage_snapshot',{p_account:accountId}),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(!seats.error)assignedSeats=seats.count;
   if(!enabled.error)enabledMembers=enabled.count;
+  if(usageResult.error)usageUnavailable=true;
+  else usage=(usageResult.data??null) as CustomerUsageSnapshot|null;
   organization=o.data;contract=c.data;
  }
+ const adoption=evaluateCustomerAdoption(usage);
+ const adoptionLabel=adoption.status==='green'?'Verde':adoption.status==='yellow'?'Amarillo':adoption.status==='red'?'Rojo':'Gris';
  const done=a.stage==='won'||a.stage==='lost';
  const money=formatMxn(a.expected_mxn_cents);
  const crmHref='/admin/crm#account-'+accountId;
@@ -134,15 +141,21 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </>}
    </article>
   </section>
-  {a.stage==='won'&&<section className="card">
-   <h2>Adopción y salud de cuenta</h2>
+  {a.stage==='won'&&<section className="card" aria-label="Adopción de Customer 360">
+   <h2>Adopción de producto · últimos 7 y 30 días</h2>
    <div className="grid grid4">
-    <article><b>{assignedSeats??'—'}</b><p className="muted">Membresías registradas</p></article>
+    <article><b>{usage?.active_7d??'—'}</b><p className="muted">Personas con acciones · 7 días</p></article>
+    <article><b>{usage?.active_30d??'—'}</b><p className="muted">Personas con acciones · 30 días</p></article>
     <article><b>{enabledMembers??'—'}</b><p className="muted">Membresías habilitadas</p></article>
-    <article><b>{contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}</b><p className="muted">Seats restantes (referencial)</p></article>
-    <article><b>Sin datos</b><p className="muted">Semáforo de uso real aún no calculado</p></article>
+    <article><b>{adoption.score==null?'Sin datos':adoption.score+'/100'}</b><p className="muted">Índice de uso observado · {adoptionLabel}</p></article>
    </div>
-   <p className="muted">No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. La adopción de 7/30 días y el score requieren telemetría verificable, sin suposiciones ni cifras inventadas.</p>
+   <p role="status"><strong>Semáforo: {adoptionLabel}</strong> · {usageUnavailable?'Servicio de medición temporalmente no disponible.':adoption.reason}</p>
+   {adoption.ratio7!=null&&<p>Adopción observable: <strong>{adoption.ratio7}% en 7 días</strong> · <strong>{adoption.ratio30}% en 30 días</strong> de miembros habilitados.</p>}
+   {adoption.declining&&<p role="alert">La cantidad de personas activas esta semana cayó al menos 50% respecto de la semana anterior.</p>}
+   {usage&&<p>Eventos observados en 30 días: Clock-in <b>{usage.clock_actions_30d}</b> · Formación <b>{usage.training_actions_30d}</b> · Academia <b>{usage.academy_actions_30d}</b>.</p>}
+   <p>{adoption.recommendation}</p>
+   <p className="muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
+   <p className="muted">Seats contratados: {contract?.seat_limit??'—'} · Membresías registradas: {assignedSeats??'—'} · Disponibles estimados: {contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}.</p>
   </section>}
   <section className="card">
    <h2>Mapa de contactos y decisores</h2>
