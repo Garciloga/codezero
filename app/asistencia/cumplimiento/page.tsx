@@ -13,9 +13,11 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
   if (!ctx) notFound();
   const { supabase, organizationId: org, employeeId, isAdmin, timeZone } = ctx;
   const cutoff = new Date(Date.now() - 35 * 86400000).toISOString().slice(0,10);
-  const [{ data: notice }, { data: myAcknowledgements }, { data: exports }, { data: employees }, { data: acknowledgements }, { data: recentCards }, { count: pendingCorrections }, { data: settings }] = await Promise.all([
-    supabase.from("tt_mx_attendance_notices").select("id,notice_text,notice_sha256,issued_at").eq("organization_id",org)
-      .order("issued_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle(),
+  // La consulta del aviso debe terminar antes de usar su id al buscar las aceptaciones.
+  const { data: notice } = await supabase.from("tt_mx_attendance_notices")
+    .select("id,notice_text,notice_sha256,issued_at").eq("organization_id",org)
+    .order("issued_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
+  const [{ data: myAcknowledgements }, { data: exports }, { data: employees }, { data: acknowledgements }, { data: recentCards }, { count: pendingCorrections }, { data: settings }] = await Promise.all([
     employeeId ? supabase.from("tt_mx_attendance_acknowledgements").select("id,notice_id,accepted_at").eq("organization_id",org)
       .eq("employee_id",employeeId).order("accepted_at",{ascending:false}).limit(10) : Promise.resolve({data:[] as { id:string;notice_id:string;accepted_at:string }[]}),
     isAdmin ? supabase.from("tt_mx_inspection_exports").select("id,from_date,to_date,csv_sha256,pdf_sha256,row_count,generated_at")
