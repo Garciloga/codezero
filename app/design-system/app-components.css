@@ -334,3 +334,36 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li { paddi
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li time { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li > p { margin: .35rem 0 0; }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li form { margin-top: .5rem; }
+/* Form fields fill their grid cell; labels that wrap their control stack label over control. */
+html[data-design="vivo"] .vivo-content main.gds-app form.card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset { display: grid; gap: var(--gds-space-3); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset label { display: grid; gap: 6px; align-items: start; }
+/* ---------- Garciloga Talent plans: pricing cards side by side ----------
+ * /talent/planes renders in the public layout (no .vivo-content), so these rules are scoped to the page itself. */
+body main.gds-app:not(#_) form.card.talent-manage { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 18px; }
+body main.gds-app:not(#_) form.card.talent-manage > label { display: grid; gap: 6px; flex: 1 1 22rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-note { padding: 12px 14px; border-radius: 12px; border-inline-start: 4px solid #d97706; background: color-mix(in srgb, #d97706 10%, transparent); }
+body main.gds-app:not(#_) .talent-plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 16px; align-items: start; margin-top: var(--gds-space-4); }
+body main.gds-app:not(#_) .talent-plan { display: grid; gap: 12px; margin: 0; padding: 20px 22px; }
+body main.gds-app:not(#_) .talent-plan.is-selected { border-color: var(--vivo-primary, #09634d); box-shadow: 0 0 0 2px color-mix(in srgb, var(--vivo-primary, #09634d) 25%, transparent); }
+body main.gds-app:not(#_) .talent-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+body main.gds-app:not(#_) .talent-plan-head h2 { margin: 0; font-size: 1.3rem; }
+body main.gds-app:not(#_) .talent-plan-badge { padding: 3px 10px; border-radius: 999px; background: var(--vivo-primary, #09634d); color: var(--user-accent-foreground, #fff); font-size: .75rem; font-weight: 700; }
+body main.gds-app:not(#_) .talent-plan-price { display: flex; align-items: baseline; gap: 8px; margin: 0; }
+body main.gds-app:not(#_) .talent-plan-price strong { font-family: var(--font-orbit-heading, var(--fuente-titulo)); font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+body main.gds-app:not(#_) .talent-plan-price span { color: var(--vivo-muted, #5d6a63); font-size: .9rem; }
+body main.gds-app:not(#_) .talent-plan-specs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+body main.gds-app:not(#_) .talent-plan-specs li { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--vivo-primary, #09634d) 8%, transparent); font-size: .82rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-prices { display: grid; gap: 6px; margin: 0; padding: 12px 0; border-block: 1px solid var(--vivo-border, #e3e7e4); }
+body main.gds-app:not(#_) .talent-plan-prices > div { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; }
+body main.gds-app:not(#_) .talent-plan-prices dt { color: var(--vivo-muted, #5d6a63); }
+body main.gds-app:not(#_) .talent-plan-prices dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+body main.gds-app:not(#_) .talent-plan-tax { margin: 0; color: var(--vivo-muted, #5d6a63); font-size: .8rem; }
+body main.gds-app:not(#_) form.talent-plan-form { display: block !important; margin: 0; }
+body main.gds-app:not(#_) .talent-plan-form fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+body main.gds-app:not(#_) .talent-plan-form legend { padding: 0; margin-bottom: 4px; font-weight: 700; }
+body main.gds-app:not(#_) .talent-plan-form label { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; }
+body main.gds-app:not(#_) .talent-plan-form select { width: 100%; box-sizing: border-box; }
+body main.gds-app:not(#_) .talent-plan-form label.talent-plan-terms { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 8px; font-weight: 400; font-size: .82rem; color: var(--vivo-muted, #5d6a63); line-height: 1.5; }
+body main.gds-app:not(#_) .talent-plan-form .btn { width: 100%; justify-content: center; min-height: 44px; }
+body main.gds-app:not(#_) .talent-plan-form fieldset:disabled .btn { opacity: .55; cursor: not-allowed; }

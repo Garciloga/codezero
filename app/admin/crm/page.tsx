@@ -13,6 +13,7 @@ import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp
 import ProspectStageForm from './prospect-stage-form';
 import './crm-premium.css';
 import './crm-owner-premium.css';
+import './crm-pro.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Gestión comercial',robots:{index:false,follow:false}};
@@ -67,20 +68,78 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const stagePill=(s:string)=><span className={'crm-pill crm-stage-'+s}>{CRM_STAGE_LABELS[s as keyof typeof CRM_STAGE_LABELS]??s}</span>;
 
  return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
-  <header className="crm-head">
+  <header className="crm-head crm-head-pro">
    <div className="gx-heading"><p className="gx-eyebrow">{isOwner?'Privado · Propietario':'Privado · Administración autorizada'}</p><h1>Harkat</h1>
     <p className="crm-sub">Gestión comercial de Garciloga: prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>
-   <nav className="crm-links" aria-label="Accesos relacionados">
-    <Link prefetch={false} href="/admin">Administración</Link>{isOwner&&<Link prefetch={false} href="/admin/nara-sales">Nara Sales · Prospectos</Link>}<Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>
-    {isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/circuito">Circuito comercial</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/headhunting">Centro de Headhunting</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/evaluaciones">Evaluaciones</Link>}
-    {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · Harkat</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}{isOwner&&process.env.TALENT_ON_DEMAND_ENABLED==='1'&&<Link prefetch={false} href="/admin/talent/on-demand">Talent On Demand</Link>}
-   </nav>
+   <div className="crm-head-actions">
+    <Link prefetch={false} className="btn" href="/admin/crm?view=cuentas#nuevo-prospecto">Nuevo prospecto</Link>
+    <details className="crm-access"><summary className="btn secondary">Accesos</summary>
+     <nav className="crm-links" aria-label="Accesos relacionados">
+      <p className="crm-access-group">Comercial</p>
+      {isOwner&&<Link prefetch={false} href="/admin/nara-sales">Nara Sales · Prospectos</Link>}<Link prefetch={false} href="/admin/crm/solicitudes">Solicitudes de prospectos</Link>{isOwner&&<Link prefetch={false} href="/admin/crm/circuito">Circuito comercial</Link>}
+      {(isOwner||talentOn)&&<p className="crm-access-group">Talent y headhunting</p>}
+      {isOwner&&<Link prefetch={false} href="/admin/crm/headhunting">Centro de Headhunting</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/evaluaciones">Evaluaciones</Link>}
+      {talentOn&&<Link prefetch={false} href="/talent/operaciones">Talent · Harkat</Link>}{isOwner&&<Link prefetch={false} href="/admin/crm/talent">Solicitudes Talent</Link>}{isOwner&&process.env.TALENT_ON_DEMAND_ENABLED==='1'&&<Link prefetch={false} href="/admin/talent/on-demand">Talent On Demand</Link>}
+      <p className="crm-access-group">Administración</p>
+      <Link prefetch={false} href="/admin">Administración</Link><Link prefetch={false} href="/admin/operations">Operación</Link><Link prefetch={false} href="/admin/beta">Beta cerrada</Link>{isOwner&&<Link prefetch={false} href="/admin/direccion">Dirección</Link>}
+     </nav>
+    </details>
+   </div>
   </header>
   {result&&<p role="status" className={'crm-flash '+(['saved','archived','restored','existing'].includes(result)?'ok':'bad')}>
     {result==='saved'?'Cambios guardados.':result==='archived'?'Prospecto archivado. Conservamos su identidad para evitar registros duplicados.':result==='restored'?'Prospecto restaurado.':result==='existing'?'Ya existía este prospecto: abrimos su expediente sin crear otro.':result==='archived_match'?'Prospecto ya archivado: no se creó una copia ni se reactivó.':result==='invalid'?'Revisa los datos: nombre, correo, teléfono, importe y fecha.':'No se pudo guardar. Revisa la etapa y tus permisos.'}</p>}
   <nav className="crm-tabs" aria-label="Vistas de Harkat">{CRM_VIEWS.map(v=><Link prefetch={false} key={v} href={'/admin/crm?view='+v} aria-current={v===view?'page':undefined}>{CRM_VIEW_LABELS[v]}</Link>)}</nav>
 
   {view==='resumen'&&<>
+   <div className="crm-today-grid">
+    <section className="crm-card crm-today" aria-labelledby="crm-today-title">
+     <div className="crm-section-title"><CalendarClock size={20} aria-hidden="true"/><h2 id="crm-today-title">Hoy</h2></div>
+     {pipeline.overdue>0||(alerts.data?.length??0)>0?<ul className="crm-attention">
+      {pipeline.overdue>0&&<li className="warn"><Link prefetch={false} href="/admin/crm?view=actividad"><b>{pipeline.overdue}</b> {pipeline.overdue===1?'seguimiento vencido':'seguimientos vencidos'}<ArrowUpRight size={16} aria-hidden="true"/></Link></li>}
+      {(alerts.data??[]).slice(0,4).map(a=><li key={a.id}><span className={'crm-dot '+a.severity}/><span><b>{ALERT_LABELS[a.kind as AlertKind]}</b> · <span translate="no">{target(a)}</span></span></li>)}
+     </ul>:<p className="gds-empty-inline">Todo al día: sin seguimientos vencidos ni alertas abiertas.</p>}
+     <p className="crm-card-foot"><Link prefetch={false} href="/admin/crm?view=actividad">Gestionar alertas y actividad</Link></p>
+    </section>
+    <section className="crm-card" aria-labelledby="crm-tasks-title">
+     <div className="crm-section-title"><ClipboardList size={20} aria-hidden="true"/><h2 id="crm-tasks-title">Próximas tareas</h2></div>
+     {tasks.length?<ul className="crm-list">{tasks.slice(0,6).map(t=><li key={t.id}><span className={'crm-pill b-'+t.bucket}>{BUCKET[t.bucket]}</span> <Link prefetch={false} href={detailHref(t.id)} translate="no">{t.name}</Link> · {t.next_step||'Definir siguiente paso'}</li>)}</ul>:<p className="gds-empty-inline">Sin tareas programadas.</p>}
+    </section>
+   </div>
+
+   <section className="crm-kpis crm-kpis-main" aria-label="Indicadores comerciales">
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Target size={18} aria-hidden="true"/></span><span>Pronóstico ponderado</span></div><b>{formatMxn(pipeline.weightedCents)}</b><small>Estimación mensual, no ingreso</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><CircleDollarSign size={18} aria-hidden="true"/></span><span>Ventas cerradas este mes</span></div><b>{formatMxn(pipeline.wonThisMonthCents)}</b><small>Valor esperado registrado</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Percent size={18} aria-hidden="true"/></span><span>Tasa de cierre</span></div><b>{pipeline.winRate==null?'—':Math.round(pipeline.winRate*100)+' %'}</b><small>{pipeline.byStage.won.count} ganadas · {pipeline.byStage.lost.count} perdidas</small></article>
+    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><TrendingUp size={18} aria-hidden="true"/></span><span>Oportunidades abiertas</span></div><b>{activeOpen.reduce((n,s)=>n+pipeline.byStage[s].count,0)}</b><small>{formatMxn(activeOpen.reduce((n,s)=>n+pipeline.byStage[s].cents,0))} estimados</small></article>
+   </section>
+   <nav className="crm-segments" aria-label="Cartera comercial">
+    {CRM_SEGMENTS.map(s=>{
+     const SegmentIcon=s==='prospectos'?UsersRound:s==='oportunidades'?TrendingUp:s==='clientes'?BriefcaseBusiness:CircleX;
+     return <Link prefetch={false} key={s} data-segment={s} href={href({view:'cuentas',segment:s})}><SegmentIcon size={16} aria-hidden="true"/><span>{CRM_SEGMENT_LABELS[s]}</span><b>{segCount[s]}</b></Link>;
+    })}
+   </nav>
+
+   <section className="crm-card" aria-labelledby="crm-funnel-title">
+    <div className="crm-section-head"><div className="crm-section-title"><Funnel size={20} aria-hidden="true"/><h2 id="crm-funnel-title">Embudo activo</h2></div><Link prefetch={false} href="/admin/crm?view=pipeline">Abrir pipeline</Link></div>
+    <ol className="crm-funnel">{activeOpen.map(s=><li key={s} style={{'--h':Math.max(4,Math.round(pipeline.byStage[s].count/maxStage*100))+'%'} as import('react').CSSProperties}><span className="crm-funnel-bar" aria-hidden="true"><i/></span><b>{pipeline.byStage[s].count}</b><span className="crm-funnel-label">{CRM_STAGE_LABELS[s]}</span><small>{formatMxn(pipeline.byStage[s].cents)}</small></li>)}</ol>
+   </section>
+
+   <div className="crm-cols">
+    <section className="crm-card"><div className="crm-section-head"><div className="crm-section-title"><CalendarDays size={20} aria-hidden="true"/><h2>Servicios y renovaciones</h2></div><Link prefetch={false} href="/admin/crm?view=servicios">Ver servicios</Link></div>
+     {contracts==null?<p className="crm-muted">Contratos no disponibles en este entorno.</p>:<dl className="crm-dl">
+      <div><dt>Contratos vigentes</dt><dd>{health.activeContracts}</dd></div><div><dt>Asientos contratados</dt><dd>{health.contractedSeats}</dd></div>
+      <div><dt>Renuevan en 60 días</dt><dd>{health.renewals.length}</dd></div><div><dt>Vencidos sin renovar</dt><dd>{health.expired.length}</dd></div>
+      {subs&&<><div><dt>Talent activas</dt><dd>{health.subStatus.active}</dd></div><div><dt>Talent canceladas</dt><dd>{health.cancellations}</dd></div><div><dt>Talent pago vencido</dt><dd>{health.subStatus.past_due}</dd></div></>}
+     </dl>}
+    </section>
+    {isOwner&&<section className="crm-card"><h2>Ingresos e impuestos del mes <small className="crm-muted">({month})</small></h2>
+     {!financeOn||taxes==null?<p className="crm-muted">Finanzas desactivadas o no disponibles. No se muestran cifras.</p>:ledgerPartial?<p className="crm-muted">Más de 1,000 movimientos: se omite el total para no mostrar cifras parciales. Consulta Finanzas.</p>:<dl className="crm-dl">
+      <div><dt>Ingresos confirmados (neto)</dt><dd>{formatMxn(taxes.incomeCents)}</dd></div><div><dt>Gastos confirmados (neto)</dt><dd>{formatMxn(taxes.expenseCents)}</dd></div>
+      <div><dt>Margen contable</dt><dd>{formatMxn(taxes.marginCents)}</dd></div><div><dt>IVA trasladado</dt><dd>{formatMxn(taxes.ivaChargedCents)}</dd></div>
+      <div><dt>IVA de gastos</dt><dd>{formatMxn(taxes.ivaPaidCents)}</dd></div><div><dt>Retenciones registradas</dt><dd>{formatMxn(taxes.withheldCents)}</dd></div>
+     </dl>}
+     <p className="crm-muted crm-card-foot">Lectura del libro contable ({taxes?.count??0} movimientos confirmados). No es saldo bancario, depósito de Stripe ni declaración fiscal. <Link prefetch={false} href="/admin/direccion/finanzas">Abrir finanzas</Link></p></section>}
+   </div>
    {isOwner&&<section className="crm-card crm-talent-banner" aria-label="Garciloga Talent · Headhunting empresarial">
     <div className="crm-talent-icon" aria-hidden="true"><UsersRound size={29} strokeWidth={1.9}/></div>
     <div className="crm-talent-copy">
@@ -101,42 +160,6 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     </nav>
     <p className="crm-talent-note">Las cotizaciones son previsiones, no cobros. Los ingresos confirmados se registran en Finanzas cuando Stripe los concilia.</p>
    </section>}
-
-   <section className="crm-kpis" aria-label="Indicadores comerciales">
-    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Target size={20} aria-hidden="true"/></span><span>Pronóstico ponderado</span></div><b>{formatMxn(pipeline.weightedCents)}</b><small>Estimación mensual, no ingreso</small></article>
-    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><CircleDollarSign size={20} aria-hidden="true"/></span><span>Ventas cerradas este mes</span></div><b>{formatMxn(pipeline.wonThisMonthCents)}</b><small>Valor esperado registrado</small></article>
-    <article className="crm-kpi"><div className="crm-kpi-header"><span className="crm-kpi-icon"><Percent size={20} aria-hidden="true"/></span><span>Tasa de cierre</span></div><b>{pipeline.winRate==null?'—':Math.round(pipeline.winRate*100)+' %'}</b><small>{pipeline.byStage.won.count} ganadas · {pipeline.byStage.lost.count} perdidas</small></article>
-    <article className={'crm-kpi'+(pipeline.overdue?' warn':'')}><div className="crm-kpi-header"><span className="crm-kpi-icon"><CalendarClock size={20} aria-hidden="true"/></span><span>Seguimientos vencidos</span></div><b>{pipeline.overdue}</b><small>{tasks.length} tareas abiertas</small></article>
-   </section>
-   <section className="crm-kpis" aria-label="Cartera comercial">
-    {CRM_SEGMENTS.map(s=>{
-     const SegmentIcon=s==='prospectos'?UsersRound:s==='oportunidades'?TrendingUp:s==='clientes'?BriefcaseBusiness:CircleX;
-     return <Link prefetch={false} key={s} className="crm-kpi link" data-segment={s} href={href({view:'cuentas',segment:s})}><div className="crm-kpi-header"><span className="crm-kpi-icon"><SegmentIcon size={20} aria-hidden="true"/></span><span>{CRM_SEGMENT_LABELS[s]}</span></div><b>{segCount[s]}</b><small className="crm-kpi-arrow">Ver listado <ArrowUpRight size={15} aria-hidden="true"/></small></Link>;
-    })}
-   </section>
-   <div className="crm-cols">
-    <section className="crm-card"><div className="crm-section-title"><Funnel size={24} aria-hidden="true"/><h2>Embudo activo</h2></div>
-     <ul className="crm-bars">{activeOpen.map(s=><li key={s}><span>{CRM_STAGE_LABELS[s]}</span><i style={{width:Math.round(pipeline.byStage[s].count/maxStage*100)+'%'}}/><b>{pipeline.byStage[s].count}</b><small>{formatMxn(pipeline.byStage[s].cents)}</small></li>)}</ul>
-     <p><Link prefetch={false} href="/admin/crm?view=pipeline">Abrir pipeline</Link></p></section>
-    <section className="crm-card"><div className="crm-section-title"><CalendarDays size={24} aria-hidden="true"/><h2>Servicios y renovaciones</h2></div>
-     {contracts==null?<p className="crm-muted">Contratos no disponibles en este entorno.</p>:<dl className="crm-dl">
-      <div><dt>Contratos vigentes</dt><dd>{health.activeContracts}</dd></div><div><dt>Asientos contratados</dt><dd>{health.contractedSeats}</dd></div>
-      <div><dt>Renuevan en 60 días</dt><dd>{health.renewals.length}</dd></div><div><dt>Vencidos sin renovar</dt><dd>{health.expired.length}</dd></div>
-      {subs&&<><div><dt>Talent activas</dt><dd>{health.subStatus.active}</dd></div><div><dt>Talent canceladas</dt><dd>{health.cancellations}</dd></div><div><dt>Talent pago vencido</dt><dd>{health.subStatus.past_due}</dd></div></>}
-     </dl>}
-     <p><Link prefetch={false} href="/admin/crm?view=servicios">Ver servicios</Link></p></section>
-   </div>
-   {isOwner&&<section className="crm-card"><h2>Ingresos e impuestos del mes <small className="crm-muted">({month})</small></h2>
-    {!financeOn||taxes==null?<p className="crm-muted">Finanzas desactivadas o no disponibles. No se muestran cifras.</p>:ledgerPartial?<p className="crm-muted">Más de 1,000 movimientos: se omite el total para no mostrar cifras parciales. Consulta Finanzas.</p>:<dl className="crm-dl">
-     <div><dt>Ingresos confirmados (neto)</dt><dd>{formatMxn(taxes.incomeCents)}</dd></div><div><dt>Gastos confirmados (neto)</dt><dd>{formatMxn(taxes.expenseCents)}</dd></div>
-     <div><dt>Margen contable</dt><dd>{formatMxn(taxes.marginCents)}</dd></div><div><dt>IVA trasladado</dt><dd>{formatMxn(taxes.ivaChargedCents)}</dd></div>
-     <div><dt>IVA de gastos</dt><dd>{formatMxn(taxes.ivaPaidCents)}</dd></div><div><dt>Retenciones registradas</dt><dd>{formatMxn(taxes.withheldCents)}</dd></div>
-    </dl>}
-    <p className="crm-muted">Lectura del libro contable ({taxes?.count??0} movimientos confirmados). No es saldo bancario, depósito de Stripe ni declaración fiscal. <Link prefetch={false} href="/admin/direccion/finanzas">Abrir finanzas</Link></p></section>}
-   <div className="crm-cols">
-    <section className="crm-card"><h2>Alertas comerciales</h2>{alerts.data?.length?<ul className="crm-list">{alerts.data.slice(0,6).map(a=><li key={a.id}><span className={'crm-dot '+a.severity}/><b>{ALERT_LABELS[a.kind as AlertKind]}</b> · <span translate="no">{target(a)}</span></li>)}</ul>:<p className="crm-muted">Sin alertas abiertas.</p>}<p><Link prefetch={false} href="/admin/crm?view=actividad">Gestionar alertas</Link></p></section>
-    <section className="crm-card"><h2>Próximas tareas</h2>{tasks.length?<ul className="crm-list">{tasks.slice(0,6).map(t=><li key={t.id}><span className={'crm-pill b-'+t.bucket}>{BUCKET[t.bucket]}</span> <Link prefetch={false} href={detailHref(t.id)} translate="no">{t.name}</Link> · {t.next_step||'Definir siguiente paso'}</li>)}</ul>:<p className="crm-muted">Sin tareas programadas.</p>}</section>
-   </div>
   </>}
 
   {view==='pipeline'&&<section className="crm-card"><h2>Pipeline comercial</h2>
@@ -196,7 +219,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
       <label>Nota de seguimiento<input name="body" maxLength={2000}/></label><label>Nuevo próximo paso<input name="next_step" maxLength={300}/></label><label>Fecha<input name="next_step_at" type="date"/></label><button className="btn secondary">Registrar seguimiento</button></form>}
     </div>
    </section>}
-   <section className="crm-card"><h2>Nuevo prospecto</h2><form action="/api/admin/crm" method="post" className="crm-form grid2"><input type="hidden" name="action" value="create"/>
+   <section className="crm-card" id="nuevo-prospecto"><h2>Nuevo prospecto</h2><form action="/api/admin/crm" method="post" className="crm-form grid2"><input type="hidden" name="action" value="create"/>
     <label>Empresa o persona<input name="name" required minLength={2} maxLength={160}/></label>
     <label>Origen<select name="source" defaultValue="web">{CRM_SOURCES.map(s=><option key={s} value={s}>{CRM_SOURCE_LABELS[s]}</option>)}</select></label>
     <label>Contacto<input name="contact_name" maxLength={120}/></label><label>Correo<input name="contact_email" type="email" maxLength={200}/></label>

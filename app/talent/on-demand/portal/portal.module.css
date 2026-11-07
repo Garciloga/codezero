@@ -7,3 +7,6 @@
 @media(max-width:700px){.page :is(.card,.section){border-radius:17px}.page :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),select,textarea){max-width:100%;font-size:16px}}
 @media(prefers-reduced-motion:reduce){.page :is(a,button,summary){transition:none}}
 @media(forced-colors:active){.page :is(.card,.section){border:1px solid CanvasText;box-shadow:none}}
+
+/* The shell lays every form out as a wrapping flex row, which shrank this grid to its content; take the full card width. */
+.fields{width:100%;flex:1 1 100%}

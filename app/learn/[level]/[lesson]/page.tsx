@@ -11,6 +11,7 @@ import { getPassedLevelNumbers, isLevelIncludedInPlan, isLevelUnlocked } from ".
 
 import { ACTIVITY_KIND_LABELS, LESSON_STATE_LABELS, canCompleteLesson, isLessonUnlocked, lessonPercent, lessonState } from "../../../../lib/lesson-rules";
 import { workspaceSandboxEnabled } from "../../../../lib/workspace-sandbox";
+import LessonContent from "./lesson-content";
 
 type PageProps = {
   params: Promise<{
@@ -240,7 +241,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
         </div>
       )}
 
-      <div className="grid grid2">
+      <div className="grid grid2 lesson-layout">
         <article data-lesson-content className="card">
           <div className="muted" style={{ marginBottom: 8 }}>
             {currentLesson.estimated_minutes} minutos estimados
@@ -249,9 +250,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           <h2>Contenido</h2>
           <StudyGuide /><LessonCheckpoint key={currentLesson.id} lessonId={Number(currentLesson.id)} initialPercent={readingPercent} locale={locale}/><LearningCompanion level={levelNumber} />
 
-          <p style={{ lineHeight: 1.75, whiteSpace: "pre-wrap" }}>
-            {currentLesson.content}
-          </p>
+          <LessonContent content={currentLesson.content} />
 
           <div style={{ marginTop: 28 }}>
             {isCompleted ? (
@@ -279,7 +278,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           </div>
         </article>
 
-        <aside className="card">
+        <aside className="card lesson-aside">
           <h3>Tu avance</h3>
           <p>
             <span className="pill" data-lesson-state={state}>{LESSON_STATE_LABELS[state]}</span>
