@@ -253,3 +253,15 @@ html[data-design="vivo"]:root .vivo-content :is(
   [class$="_priority"], .gx-heading > .gx-eyebrow,
   [class$="_miniNetwork"] span, [class$="_filters"] > label, [class$="_scope"], [class$="_infoStrip"] > p
 ) { font-size: .75rem !important; }
+/* ---------- Route levels (Formación por puesto): closed levels side by side, the open one full width ---------- */
+html[data-design="vivo"]:root .vivo-content .gds-level-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3); margin-block: var(--gds-space-4);
+}
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card { margin: 0; min-width: 0; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card:has(details[open]) { grid-column: 1 / -1; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid summary { font-weight: 650; cursor: pointer; }
+@media (max-width: 760px) { html[data-design="vivo"]:root .vivo-content .gds-level-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Compact lesson list of the learning map: two or three columns on wide screens instead of one long column. */
+html[data-design="vivo"]:root .vivo-content .gx-route-stage:not([data-mode="2d"]):not([data-mode="3d"]) .gx-route-nodes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
