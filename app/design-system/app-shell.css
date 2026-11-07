@@ -50,6 +50,30 @@ html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value {
   font-variant-numeric: tabular-nums;
 }
 html[data-design="vivo"]:root .vivo-content .gds-kpi .bar { margin-top: auto; }
+/* Legacy indicator cards (card > muted label + .stat), mostly Administration: same KPI look without touching markup. */
+html[data-design="vivo"]:root .vivo-content .card:has(> .stat) {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 7.5rem;
+  padding: var(--gds-space-4) var(--gds-space-5);
+}
+html[data-design="vivo"]:root .vivo-content .card:has(> .stat) > :is(.muted, small):first-child {
+  color: var(--vivo-muted);
+  font-size: var(--gds-text-sm);
+  font-weight: 600;
+  line-height: 1.35;
+}
+html[data-design="vivo"]:root .vivo-content .card > .stat {
+  margin: 0;
+  color: var(--vivo-text);
+  font-family: var(--font-orbit-heading, var(--fuente-titulo));
+  font-size: var(--gds-text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 
 /* ---------- Readable small type ---------- */
 /* A sweep of every signed-in screen found labels at 10-11.8px on phones (eyebrows, kickers,
