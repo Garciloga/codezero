@@ -19,17 +19,26 @@ export default async function TalentPlans({searchParams}:{searchParams:Promise<{
  return <main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">GARCILOGA TALENT</p><h1>Planes Garciloga Talent</h1><p>Suscripción independiente de tu plan educativo. Selecciona tu empresa y modalidad, acepta las condiciones y pulsa «Revisar total y pagar en Stripe». Stripe mostrará los impuestos y el total antes de confirmar el pago.</p></header>
   {selectedPlan&&<p role="status">Has elegido {PLANS[selectedPlan as keyof typeof PLANS].name}. Puedes revisar y contratar este plan a continuación.</p>}
   {result==='pending'&&<p role="status">Estamos confirmando el pago. Podrás entrar a Talent cuando se confirme.</p>}
-  {organizations?.data?.length?<form action="/api/talent/billing/checkout" method="post"><input type="hidden" name="operation" value="portal"/><label>Empresa para gestionar facturas, método de pago o cancelación<select name="organization">{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><button disabled={!liveBillingEnabled()}>Gestionar suscripción existente</button></form>:null}
-  {!liveBillingEnabled()&&<p role="status">La contratación está pendiente de activación. No se realizarán cobros desde esta página.</p>}
-  {sortedPlans.map(([key,p])=><section key={key} id={`checkout-${key}`} className="card" style={{marginBlock:'1rem',scrollMarginTop:'6rem'}}><h2>{p.name}</h2><p>{p.users} usuarios · {p.vacancies} vacantes · {p.profiles} perfiles · {p.scorecards} scorecards</p>
-   <p>Independiente: {money(p.standalone)}/mes. Complemento de Enterprise vigente: {money(p.enterprise)}/mes. Precios antes de impuestos.</p>
-   <p>Anual independiente: {money(subscriptionPrice(key as keyof typeof PLANS,'standalone','year'))}. Anual Enterprise: {money(subscriptionPrice(key as keyof typeof PLANS,'enterprise','year'))}.</p>
-   {organizations?.data?.length?<form action="/api/talent/billing/checkout" method="post"><input type="hidden" name="plan" value={key}/><fieldset disabled={!liveBillingEnabled()}><legend>Contratar {p.name}</legend>
+  {organizations?.data?.length?<form className="card talent-manage" action="/api/talent/billing/checkout" method="post"><input type="hidden" name="operation" value="portal"/><label>Empresa para gestionar facturas, método de pago o cancelación<select name="organization">{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label><button className="btn secondary" disabled={!liveBillingEnabled()}>Gestionar suscripción existente</button></form>:null}
+  {!liveBillingEnabled()&&<p role="status" className="talent-plan-note">La contratación está pendiente de activación. No se realizarán cobros desde esta página.</p>}
+  <div className="talent-plan-grid">
+  {sortedPlans.map(([key,p])=><section key={key} id={`checkout-${key}`} className={'card talent-plan'+(key===selectedPlan?' is-selected':'')} style={{scrollMarginTop:'6rem'}}>
+   <header className="talent-plan-head"><h2>{p.name}</h2>{key===selectedPlan&&<span className="talent-plan-badge">Elegido</span>}</header>
+   <p className="talent-plan-price"><strong>{money(p.standalone)}</strong><span>/mes · independiente</span></p>
+   <ul className="talent-plan-specs"><li>{p.users} usuarios</li><li>{p.vacancies} vacantes</li><li>{p.profiles} perfiles</li><li>{p.scorecards} scorecards</li></ul>
+   <dl className="talent-plan-prices">
+    <div><dt>Complemento de Enterprise vigente</dt><dd>{money(p.enterprise)}/mes</dd></div>
+    <div><dt>Anual independiente</dt><dd>{money(subscriptionPrice(key as keyof typeof PLANS,'standalone','year'))}</dd></div>
+    <div><dt>Anual Enterprise</dt><dd>{money(subscriptionPrice(key as keyof typeof PLANS,'enterprise','year'))}</dd></div>
+   </dl>
+   <p className="talent-plan-tax">Precios antes de impuestos.</p>
+   {organizations?.data?.length?<form className="talent-plan-form" action="/api/talent/billing/checkout" method="post"><input type="hidden" name="plan" value={key}/><fieldset disabled={!liveBillingEnabled()}><legend>Contratar {p.name}</legend>
     <label>Empresa<select name="organization" required>{organizations.data.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
     <label>Modalidad<select name="channel"><option value="standalone">Talent independiente</option><option value="enterprise">Complemento Enterprise vigente</option></select></label>
     <label>Periodo<select name="interval"><option value="month">Mensual</option><option value="year">Anual, 15% de descuento</option></select></label>
-    <label><input type="checkbox" name="terms" value="yes" required/>Tengo autoridad para contratar por esta empresa y acepto el importe y periodo elegidos, los <a href="/terms">Términos</a> y el <a href="/privacy">Aviso de privacidad</a>. El pago es recurrente y se renueva hasta su cancelación.</label>
-    <button>Revisar total y pagar en Stripe</button></fieldset></form>:<p>{user?<>Para contratar debes ser propietario o administrador de una empresa activa en Garciloga. <a href="/contact">Solicita el alta o acceso empresarial</a> si aún no aparece tu empresa.</>:<a href={`/login?next=${encodeURIComponent('/talent/planes?plan='+key+'#checkout-'+key)}`}>Inicia sesión para contratar {p.name} y continuar a Stripe</a>}</p>}
+    <label className="talent-plan-terms"><input type="checkbox" name="terms" value="yes" required/><span>Tengo autoridad para contratar por esta empresa y acepto el importe y periodo elegidos, los <a href="/terms">Términos</a> y el <a href="/privacy">Aviso de privacidad</a>. El pago es recurrente y se renueva hasta su cancelación.</span></label>
+    <button className="btn">Revisar total y pagar en Stripe</button></fieldset></form>:<p>{user?<>Para contratar debes ser propietario o administrador de una empresa activa en Garciloga. <a href="/contact">Solicita el alta o acceso empresarial</a> si aún no aparece tu empresa.</>:<a href={`/login?next=${encodeURIComponent('/talent/planes?plan='+key+'#checkout-'+key)}`}>Inicia sesión para contratar {p.name} y continuar a Stripe</a>}</p>}
   </section>)}
+  </div>
  </main>;
 }
