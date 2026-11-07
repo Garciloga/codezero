@@ -2,7 +2,7 @@
 
 ## Estado confirmado en Supabase producción
 
-Se escribieron y rele-yeron en `public.crm_accounts` y `public.crm_contacts` **8 empresas y 23 registros** (22 correos corporativos publicados y 1 número empresarial). Fuente `outbound`, etapa `lead`, sin precio esperado ni acuerdos ni acreditación de opt-in. Estos datos están actualmente en **Harkat CRM**, no en la vista de Nara Sales hasta despliegue de `/admin/nara-sales`.
+Se escribieron y rele-yeron en `public.crm_accounts` y `public.crm_contacts` **11 empresas y 30 registros** (29 correos corporativos publicados y 1 número empresarial). Fuente `outbound`, etapa `lead`, sin precio esperado ni acuerdos ni acreditación de opt-in. Estos datos están actualmente en **Harkat CRM**, no en la vista de Nara Sales hasta despliegue de `/admin/nara-sales`.
 
 | Empresa | Registros | Correos | Fuente principal |
 | --- | ---: | ---: | --- |
@@ -14,8 +14,11 @@ Se escribieron y rele-yeron en `public.crm_accounts` y `public.crm_contacts` **8
 | Hessen Logistics | 3 | 3 | https://www.hessen.com/contacto.php?dat=800 , https://new.capim.com.mx/participantes/22 |
 | Voccare | 3 | 3 | https://voccare.global/contacto/ , https://voccare.global/nosotros/ |
 | GT+logistics | 1 | 1 | https://nosotros.oem.com.mx/wp-content/uploads/2024/02/INDUSTRIAL-2023.pdf |
+| R.H. Shipping & Chartering | 3 | 3 | https://directorioproveedores.yucatan.gob.mx/pdf_view/157/ , https://new.capim.com.mx/participantes/22 |
+| NGX Networks | 2 | 2 | https://www.ngxnetworks.com/contactanos/ |
+| Neocenter | 2 | 2 | https://my.cuesystem.com/websites/cuesystem/contacts.aspx , https://sfo3.digitaloceanspaces.com/infochannelvideostream/Anuario%202024/SEGURIDAD.pdf |
 
-**Reconciliación:** `codezero` Supabase `kwfzhpapvpdatdfwhouf`: consulta de read-back de las cuentas `source='outbound' and stage='lead'` produjo 8 empresas / 23 registros / 22 correos / 1 teléfono. Dos registros CRM anteriores de `Ikenianos` y `SAE` permanecieron intactos. Se anotó fuente web y `outreach_enabled=false` en actividades asociadas.
+**Reconciliación:** `codezero` Supabase `kwfzhpapvpdatdfwhouf`: consulta de read-back de las cuentas `source='outbound' and stage='lead'` produjo 11 empresas / 30 registros / 29 correos / 1 teléfono. Dos registros CRM anteriores de `Ikenianos` y `SAE` permanecieron intactos. Se anotó fuente web y `outreach_enabled=false` en actividades asociadas.
 
 **No se hicieron:** pagos o créditos Apollo; compras de dominios; altas de correos en Apollo; mensajes; inclusión en secuencias; correo masivo; cambios de planes; sincronización automática Apollo→Garciloga.
 
