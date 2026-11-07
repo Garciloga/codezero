@@ -57,7 +57,7 @@ export async function POST(req:Request){
   const roles=[...new Set(form.getAll('role').map(String))];
   if((contactId&&!uuid.test(contactId))||name.length<2||name.length>120||jobTitle.length>120||
      ((!contactId||email)&&!/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email))||
-     (phone&&!/^\+?[0-9 ()-]{7,25}$/.test(phone))||
+     (phone&&(!/^\+?[0-9 ()-]{7,25}$/.test(phone)||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15))||
      roles.some(r=>!validRoles.includes(r)))return new Response(null,{status:400});
   let selectedContact=contactId;
   if(selectedContact){
