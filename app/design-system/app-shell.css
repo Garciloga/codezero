@@ -326,3 +326,22 @@ html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 sma
   html[data-design="vivo"]:root .vivo-content .grid.lesson-layout { grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); align-items: start; }
   html[data-design="vivo"]:root .vivo-content .grid.lesson-layout > .lesson-aside { position: sticky; top: 88px; }
 }
+/* ---------- Tutor IA: a single readable column instead of the shell's wrapping flex form ---------- */
+html[data-design="vivo"]:root .vivo-content .tutor-card { display: grid; gap: 14px; max-width: 860px; }
+html[data-design="vivo"]:root .vivo-content .tutor-card > h2 { margin: 0; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form { display: grid !important; grid-template-columns: minmax(0, 1fr); gap: 8px; align-items: stretch; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form label { font-weight: 650; margin-top: 6px; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form :is(select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"]:root .vivo-content form.tutor-form > p { margin: 6px 0 0; }
+html[data-design="vivo"]:root .vivo-content .tutor-note {
+  margin: 0; padding: 12px 14px; border-radius: 12px; border-inline-start: 4px solid #d97706;
+  background: color-mix(in srgb, #d97706 10%, transparent); color: var(--vivo-text);
+}
+html[data-design="vivo"]:root .vivo-content .tutor-error { margin: 0; color: #b42318; font-weight: 600; }
+html[data-design="vivo"]:root .vivo-content .tutor-answer {
+  display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--vivo-border, #e3e7e4);
+  background: color-mix(in srgb, var(--vivo-primary) 5%, var(--vivo-surface, #fff)); line-height: 1.7;
+}
+html[data-design="vivo"]:root .vivo-content .tutor-answer p { margin: 0; }
+html[data-design="vivo"]:root .vivo-content .tutor-answer-label { color: var(--vivo-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+html[data-design="vivo"][data-appearance="dark"]:root .vivo-content .tutor-error { color: #ff9b8f; }
