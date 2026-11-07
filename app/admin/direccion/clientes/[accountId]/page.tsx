@@ -14,6 +14,7 @@ import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../.
 import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
 import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
 import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
+import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
 export const dynamic='force-dynamic';
@@ -67,8 +68,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  let support:CustomerSupportSnapshot|null=null,supportUnavailable=false;
+ let pulse:CustomerPulseSnapshot|null=null,pulseUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult,pulseResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
@@ -79,6 +81,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    admin.from('enterprise_live_payment_receipts').select('stripe_invoice_id,amount_paid_cents,currency,received_at,livemode,entitlements_granted,paid_period_end').eq('organization_id',a.organization_id).eq('livemode',true).order('received_at',{ascending:false}).limit(26),
    admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('organization_id',a.organization_id).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
    admin.rpc('crm_customer_support_summary',{p_account:accountId}),
+   admin.rpc('crm_customer_pulse_summary',{p_account:accountId}),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
@@ -94,6 +97,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   else usage=(usageResult.data??null) as CustomerUsageSnapshot|null;
   if(supportResult.error)supportUnavailable=true;
   else support=(supportResult.data??null) as CustomerSupportSnapshot|null;
+  if(pulseResult.error)pulseUnavailable=true;
+  else pulse=(pulseResult.data??null) as CustomerPulseSnapshot|null;
   organization=o.data;contract=c.data;
   commercial=customerCommercialSummary({
    contract:c.data as CustomerContract|null,
@@ -106,6 +111,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  }
  const adoption=evaluateCustomerAdoption(usage);
  const supportHealth=evaluateCustomerSupport(support);
+ const pulseHealth=evaluateCustomerPulse(pulse);
  const supportLabel=supportHealth.status==='green'?'Verde':supportHealth.status==='yellow'?'Amarillo':supportHealth.status==='red'?'Rojo':'Gris';
  const priorities=customerSuccessPriorities({
   adoption,support:supportHealth,commercial,
@@ -135,6 +141,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <a href="#adopcion">Adopción</a>
     <a href="#onboarding">Onboarding</a>
     <a href="#soporte">Soporte</a>
+    <a href="#satisfaccion">Satisfacción</a>
     <a href="#prioridades">Prioridades</a>
     <a href="#contactos">Contactos</a>
     <a href="#seguimientos">Seguimientos</a>
@@ -269,6 +276,21 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </details>}
    <p className="crm-muted">Semáforo parcial: refleja únicamente los tickets expresamente vinculados. No mide automáticamente todos los tickets, satisfacción CSAT, NPS ni la calidad de resolución. La ausencia de tickets vinculados deja el semáforo gris, no verde.</p>
   </section>}
+  {a.stage==='won'&&<section className="crm-card" id="satisfaccion" aria-label="Satisfacción real de clientes">
+    <div className="crm-section-title"><HeartHandshake size={20} aria-hidden="true"/><h2>Satisfacción y recomendación · CSAT / NPS</h2></div>
+    {!organization?<p>Vincula una organización ganada para habilitar mediciones reales.</p>:<>
+     <div className="crm-kpis crm-kpis-main">
+      <article className="crm-kpi"><span>Respuestas del trimestre</span><b>{pulseHealth.responses??'—'}</b><small>Miembros autenticados de la empresa</small></article>
+      <article className="crm-kpi"><span>CSAT medio</span><b>{pulseHealth.csatAverage===null?'Sin muestra':pulseHealth.csatAverage.toFixed(2)+'/5'}</b><small>Calificación voluntaria de satisfacción</small></article>
+      <article className="crm-kpi"><span>NPS</span><b>{pulseHealth.npsScore===null?'Sin muestra':pulseHealth.npsScore}</b><small>Recomendación agregada, escala de −100 a 100</small></article>
+      <article className="crm-kpi"><span>Protección de muestra</span><b>{pulse?.minimum_responses??3} respuestas</b><small>Mínimo para mostrar CSAT y NPS</small></article>
+     </div>
+     <p role="status">{pulseUnavailable?'No se pudo consultar la satisfacción en este momento.':pulseHealth.reason}</p>
+     <p>Encuesta voluntaria para miembros activos de esta organización: <Link href={'/customer-feedback/'+organization.id}>Abrir enlace de encuesta CSAT/NPS</Link></p>
+     <p className="crm-muted">Puedes compartir el enlace manualmente. Requiere que cada persona inicie sesión en su propia empresa y acepte participar; no se envían mensajes desde aquí.</p>
+     <p className="crm-muted">Solo hay una respuesta por persona y trimestre, que se puede retirar. Las puntuaciones no se muestran con menos de tres respuestas, no se revelan identidades y no se presume satisfacción con muestras insuficientes. La puntuación refleja exclusivamente a quienes respondieron.</p>
+    </>}
+   </section>}
   {a.stage==='won'&&<section className="crm-card" id="prioridades" aria-label="Prioridades de Customer Success">
     <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Prioridades sugeridas · Customer Success</h2></div>
     {priorities.length?<ol className="crm-list">{priorities.map(item=><li key={item.key}>
