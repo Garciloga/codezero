@@ -42,27 +42,32 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  try{role=(await requireAdmin(user.id)).role;}catch{notFound();}
  if(role!=='owner')notFound();
  const admin=createAdminSupabase();
- const [accountResult,contactsResult,activitiesResult,alertsResult,tasksResult]=await Promise.all([
+ const [accountResult,contactsResult,activitiesResult,alertsResult,tasksResult,draftsResult]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,created_at,updated_at,closed_at').eq('id',accountId).maybeSingle(),
   admin.from('crm_contacts').select('id,full_name,email,phone,job_title,relationship_roles').eq('account_id',accountId).order('created_at').limit(101),
   admin.from('crm_activities').select('id,kind,body,metadata,created_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
   admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('crm_account_id',accountId).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
   admin.from('crm_customer_tasks').select('id,title,due_on,status,milestone_key,created_at,completed_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
+  admin.from('crm_customer_success_drafts').select('id,signal_key,priority,title,reason,status,month_bucket,created_at,archived_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(51),
  ]);
- if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error||tasksResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
+ if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error||tasksResult.error||draftsResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
  if(!accountResult.data)notFound();
  const a=accountResult.data as Account;
  const contacts=(contactsResult.data??[]).slice(0,100);
  const activities=(activitiesResult.data??[]).slice(0,100) as Activity[];
  let alerts=(alertsResult.data??[]).slice(0,20);
  const tasks=(tasksResult.data??[]).slice(0,100);
+ const drafts=(draftsResult.data??[]).slice(0,50);
+ const monthParts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Mexico_City',month:'2-digit',year:'numeric'}).formatToParts(new Date());
+ const currentMonth=(monthParts.find(p=>p.type==='year')?.value??'')+'-'+(monthParts.find(p=>p.type==='month')?.value??'');
+ const capturedThisMonth=new Set(drafts.filter(d=>d.month_bucket.slice(0,7)===currentMonth).map(d=>d.signal_key));
  const openTasks=tasks.filter(t=>t.status==='open');
  const milestones=['onboarding_7','onboarding_30','onboarding_60','onboarding_90'] as const;
  const milestoneDays=[7,30,60,90] as const;
  const onboardingTasks=new Map(tasks.filter(t=>t.milestone_key).map(t=>[t.milestone_key,t]));
  const onboardingCompleted=milestones.filter(key=>onboardingTasks.get(key)?.status==='done').length;
  const onboardingEstablished=milestones.filter(key=>onboardingTasks.has(key)).length;
- let partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
+ let partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100||(draftsResult.data?.length??0)>50;
  let organization:{id:string;name:string;active:boolean}|null=null;
  let contract:CustomerContract|null=null;
  let commercial:CustomerCommercialSummary|null=null;
@@ -147,6 +152,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <a href="#soporte">Soporte</a>
     <a href="#satisfaccion">Satisfacción</a>
     <a href="#prioridades">Prioridades</a>
+    <a href="#nara-borradores">Bandeja Nara</a>
     <a href="#contactos">Contactos</a>
     <a href="#seguimientos">Seguimientos</a>
     <a href="#historial">Historial</a>
@@ -319,6 +325,36 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </li>)}</ol>:<p>No hay prioridades adicionales sustentadas por las señales disponibles. Revisa los planes y tickets antes de concluir que la cuenta está sana.</p>}
     <p className="crm-muted">Estas son sugerencias deterministas basadas en contratos internos, actividad observada, tickets verificados y tareas. No representan satisfacción confirmada, predicción de cancelación ni autorización para contactar clientes. No crean tareas ni envían correos automáticamente.</p>
    </section>}
+  {a.stage==='won'&&<section className="crm-card" id="nara-borradores" aria-label="Bandeja interna Nara Customer Success">
+   <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Nara Customer Success · Bandeja interna</h2></div>
+   <p className="crm-muted">Sugerencias basadas en datos comprobados. Guarda una prioridad para revisarla, o archívala cuando deje de ser útil. No se crea una tarea de cliente ni se envían mensajes, llamadas o cargos.</p>
+   {priorities.length>0&&<div>
+    <h3>Guardar sugerencias verificadas</h3>
+    <ul className="crm-list">{priorities.map(item=><li key={item.key}>
+     <b>{item.title}</b> · Prioridad {item.priority==='critical'?'crítica':item.priority==='high'?'alta':item.priority==='medium'?'media':'informativa'}
+     {capturedThisMonth.has(item.key)?<p className="crm-muted">Esta sugerencia ya se registró este mes; no se duplicará.</p>:
+      <form method="post" action="/api/admin/direccion/crm" className="crm-form">
+       <input type="hidden" name="account_id" value={a.id}/>
+       <input type="hidden" name="action" value="customer_success_draft_capture"/>
+       <input type="hidden" name="signal_key" value={item.key}/>
+       <button className="btn secondary" type="submit">Guardar en bandeja de Nara</button>
+      </form>}
+    </li>)}</ul>
+   </div>}
+   <h3>Revisión de borradores registrados</h3>
+   {drafts.length===0?<p>Sin sugerencias guardadas todavía. Nara no ha realizado acciones de contacto.</p>:
+    <ul className="crm-list">{drafts.map(d=><li key={d.id}>
+     <b>{d.title}</b> · {d.status==='draft'?'Pendiente de revisión':'Archivada'} · {date(d.created_at)}
+     <p className="crm-muted">{d.reason}</p>
+     {d.status==='draft'&&<form method="post" action="/api/admin/direccion/crm" className="crm-form">
+      <input type="hidden" name="account_id" value={a.id}/>
+      <input type="hidden" name="action" value="customer_success_draft_archive"/>
+      <input type="hidden" name="draft_id" value={d.id}/>
+      <button className="btn secondary" type="submit">Archivar sugerencia</button>
+     </form>}
+    </li>)}</ul>}
+   <p className="crm-muted">Los registros quedan en una bandeja privada y auditable del propietario. Los formularios recalculan las señales del servidor antes de guardar y un mismo motivo no se duplica por cuenta y mes. Próxima fase: automatización supervisada, nunca habilitada silenciosamente.</p>
+  </section>}
   <section className="crm-card" id="contactos">
    <div className="crm-section-title"><ContactRound size={20} aria-hidden="true"/><h2>Mapa de contactos y decisores</h2></div>
    {!contacts.length?<p>Sin contactos registrados.</p>:<div className="crm-cols">
