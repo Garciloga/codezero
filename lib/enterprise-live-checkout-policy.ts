@@ -1,4 +1,4 @@
-import {ENTERPRISE_MODULAR_LIVE_STRIPE_SPECS,enterpriseLiveCatalogQuotes,
+import {ENTERPRISE_MODULAR_LIVE_STRIPE_SPECS,ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE,enterpriseLiveCatalogQuotes,
  enterpriseModularLivePaymentsEnabled} from './enterprise-modular-live-stripe-preflight.ts';
 
 /** Fixed approved-SKU allowlist. Never accept an arbitrary Price ID, bundle or amount. */
@@ -9,15 +9,22 @@ export function enterpriseLiveCheckoutSelection(value:unknown){
     (s.seats as number)<5||(s.seats as number)>1000)
   throw Error('INVALID_ENTERPRISE_SELECTION');
  const spec=ENTERPRISE_MODULAR_LIVE_STRIPE_SPECS.find(x=>x.priceId===s.sku);
- if(!spec)throw Error('UNKNOWN_ENTERPRISE_PRICE');
- const quote=enterpriseLiveCatalogQuotes().find(q=>q.priceId===spec.priceId);
- if(!quote||quote.annualSeatCents!==spec.annualSeatCents)
+ const monthly=s.sku===ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE.priceId
+  ?ENTERPRISE_MODULAR_LIVE_MONTHLY_BASE:null;
+ if(!spec&&!monthly)throw Error('UNKNOWN_ENTERPRISE_PRICE');
+ const annual=spec?enterpriseLiveCatalogQuotes().find(q=>q.priceId===spec.priceId):null;
+ if(spec&&(!annual||annual.annualSeatCents!==spec.annualSeatCents))
   throw Error('ENTERPRISE_CATALOG_MISMATCH');
- const annualSubtotalCents=spec.annualSeatCents*(s.seats as number);
- if(!Number.isSafeInteger(annualSubtotalCents))throw Error('ENTERPRISE_AMOUNT_OVERFLOW');
- return {priceId:spec.priceId,lookupKey:quote.lookupKey,
-  quantity:s.seats as number,annualUnitCents:spec.annualSeatCents,
-  annualSubtotalCents,currency:'mxn' as const,name:spec.name};
+ const unitAmountCents=spec?spec.annualSeatCents:monthly!.unitSeatCents;
+ const subtotalCents=unitAmountCents*(s.seats as number);
+ if(!Number.isSafeInteger(subtotalCents))throw Error('ENTERPRISE_AMOUNT_OVERFLOW');
+ const interval=spec?'year' as const:'month' as const;
+ const lookupKey=spec?annual!.lookupKey:monthly!.lookupKey;
+ return {priceId:spec!.priceId??monthly!.priceId,lookupKey,
+  quantity:s.seats as number,unitAmountCents,subtotalCents,interval,
+  // Backward-compatible annual aliases used by the existing annual test suite.
+  annualUnitCents:unitAmountCents,annualSubtotalCents:subtotalCents,
+  currency:'mxn' as const,name:spec?.name??monthly!.name};
 }
 
 /**
