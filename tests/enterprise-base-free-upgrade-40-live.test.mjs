@@ -52,6 +52,8 @@ test('Free upgrade requires verified session and explicit terms; Enterprise requ
 });
 test('Free-to-enterprise preserves members and invitations only on a paid provider subscription',()=>{
  const sql=src('supabase/migrations/20261110150000_enterprise_base_free_upgrade_seats.sql');
+ const seatOrderSchema=src('supabase/migrations/20261110150100_enterprise_base_seat_order_plan.sql');
+ assert.match(seatOrderSchema,/check\(plan_name in \('starter','pro','enterprise'\)\)/);
  assert.match(sql,/p_plan not in \('starter','pro','enterprise'\)/);
  assert.match(sql,/if not p_active or not p_paid or p_until<=now\(\)/);
  assert.match(sql,/org:=free_row\.id/);
