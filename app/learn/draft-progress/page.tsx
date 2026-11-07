@@ -21,7 +21,7 @@ export default async function DraftProgress(){
  const assignments=(a.data??[]) as Assignment[],decisions=(d.data??[]) as Decision[];
  return <LocalizedContent><main className="wrap">
   <header className="nav"><div className="gx-heading"><p className="gx-eyebrow">Borrador · revisión humana</p><h1>Decisiones, revisiones y evidencia</h1><p>Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.</p></div><Link prefetch={false} href="/dashboard" className="btn secondary">Ir al panel</Link></header>
-  {assignments.length===0&&<section className="card"><p>No tienes asignaciones de prueba activas. Un responsable autorizado puede crear una desde tu ficha de empresa.</p></section>}
+  {assignments.length===0&&<section className="card"><p className="gds-empty-inline">No tienes asignaciones de prueba activas. Un responsable autorizado puede crear una desde tu ficha de empresa.</p></section>}
   {assignments.map(assignment=>{
    const steps=decisions.filter(x=>x.assignment_id===assignment.id),byPos=new Map(steps.map(x=>[indexOfDecision(x),x]));
    let next=0;while(next<270&&byPos.get(next)?.status==="approved")next++;
