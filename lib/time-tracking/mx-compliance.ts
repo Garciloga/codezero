@@ -15,7 +15,7 @@ export type MxLaborLimits = {
 };
 
 export function mexicanLaborLimits(localDate: string): MxLaborLimits {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || !Number.isFinite(Date.parse(localDate + "T00:00:00Z"))) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(localDate) || !Number.isFinite(Date.parse(localDate + "T00:00:00Z")) || new Date(localDate + "T00:00:00Z").toISOString().slice(0, 10) !== localDate) {
     throw new Error("INVALID_LOCAL_DATE");
   }
   const year = Number(localDate.slice(0, 4));
