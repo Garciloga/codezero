@@ -11,9 +11,10 @@ const provider=source('app/components/appearance-provider.tsx');
 
 test('Harkat owner dashboard keeps authorization and real data',()=>{
  for(const section of ['await operationsStaff()','await supportSession()','createAdminSupabase()',
-  'crmPipeline(rows)','serviceHealth(contracts??[],subs??[])','formatMxn(pipeline.weightedCents)']){
+  'crmPipeline(activeRows)','serviceHealth(contracts??[],subs??[])','formatMxn(pipeline.weightedCents)']){
    assert.ok(page.includes(section),'Missing '+section);
  }
+ assert.ok(page.includes('activeRows=rows.filter(x=>!archivedIds.has(x.id))'),'Archived prospects must not inflate the active pipeline');
  assert.doesNotMatch(page,/mockMetrics|fakeRevenue|syntheticSparkline/);
 });
 
