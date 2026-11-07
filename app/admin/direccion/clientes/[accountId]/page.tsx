@@ -14,6 +14,7 @@ import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../.
 import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
 import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
 import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
+import {customerHealthSummary} from '../../../../../lib/crm-customer-health';
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
@@ -112,6 +113,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const adoption=evaluateCustomerAdoption(usage);
  const supportHealth=evaluateCustomerSupport(support);
  const pulseHealth=evaluateCustomerPulse(pulse);
+ const health=customerHealthSummary({adoption,support:supportHealth,commercial,pulse:pulseHealth});
+ const healthLabel=health.status==='insufficient'?'Sin datos suficientes':health.status==='green'?'Verde':health.status==='yellow'?'Amarillo':'Rojo';
  const supportLabel=supportHealth.status==='green'?'Verde':supportHealth.status==='yellow'?'Amarillo':supportHealth.status==='red'?'Rojo':'Gris';
  const priorities=customerSuccessPriorities({
   adoption,support:supportHealth,commercial,pulse:pulseHealth,
@@ -137,6 +140,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   </header>
   <nav className="crm-tabs" aria-label="Áreas de Customer 360°">
     <a href="#resumen" aria-current="page">Resumen</a>
+    <a href="#salud">Salud integral</a>
     <a href="#comercial">Contrato y cobros</a>
     <a href="#adopcion">Adopción</a>
     <a href="#onboarding">Onboarding</a>
@@ -155,6 +159,21 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <article className="crm-kpi"><span>{a.stage==='won'?'Membresías habilitadas':'Etapa actual'}</span><b>{a.stage==='won'?(enabledMembers??'—'):CRM_STAGE_LABELS[a.stage]}</b><small>{a.stage==='won'?'No equivale a uso en 30 días':'Negocio abierto'}</small></article>
    <article className="crm-kpi"><span>Alertas de retención</span><b>{alerts.length}</b><small>Abiertas y vinculadas a esta cuenta</small></article>
   </section>
+  {a.stage==='won'&&<section className="crm-card" id="salud" aria-label="Salud integral parcial del cliente">
+   <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Salud integral del cliente · evidencia parcial</h2></div>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>Índice orientativo</span><b>{health.score===null?'Sin datos':health.score+'/100'}</b><small>{healthLabel} · no es riesgo predictivo de cancelación</small></article>
+    <article className="crm-kpi"><span>Fuentes disponibles</span><b>{health.availableDomains}/{health.totalDomains}</b><small>Solo combina fuentes verificables</small></article>
+    <article className="crm-kpi"><span>Adopción</span><b>{health.domains[0].score===null?'Sin datos':health.domains[0].score+'/100'}</b><small>Instrumentación parcial de producto</small></article>
+    <article className="crm-kpi"><span>Soporte</span><b>{health.domains[1].score===null?'Sin datos':health.domains[1].score+'/100'}</b><small>Solo tickets vinculados</small></article>
+   </div>
+   <p role="status"><span className={'crm-dot '+(health.status==='red'?'critical':health.status==='yellow'?'warning':'info')} aria-hidden="true"/>
+    <strong>Indicador: {healthLabel}</strong> · {health.availableDomains<2?'Se requieren al menos dos dimensiones con datos válidos antes de emitir una puntuación.':'Promedio ponderado de las dimensiones disponibles, con alertas críticas visibles.'}
+   </p>
+   <ul className="crm-list">{health.domains.map(d=><li key={d.key}><b>{d.label}</b> · {d.score===null?'Sin información suficiente':d.score+'/100'} · <span className="crm-muted">{d.evidence}</span></li>)}</ul>
+   {health.reasons.length>0&&<div role="alert"><b>Señales para revisar</b><ul>{health.reasons.map((reason,i)=><li key={i}>{reason}</li>)}</ul></div>}
+   <p className="crm-muted">Índice descriptivo, no una probabilidad de abandono ni un diagnóstico de satisfacción. Las fuentes ausentes no cuentan como cero. Los contratos internos no prueban pagos; la encuesta solo representa a quienes respondieron. No se generan cobros, mensajes ni decisiones automáticas.</p>
+  </section>}
   <section className="crm-cols" id="seguimientos">
    <article className="crm-card">
     <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Siguiente movimiento</h2></div>
