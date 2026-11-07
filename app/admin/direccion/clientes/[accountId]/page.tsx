@@ -24,6 +24,13 @@ const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]
 const CONTACT_ROLES={primary:'Contacto principal',champion:'Champion',decision_maker:'Decision maker',billing:'Pagos',technical:'Contacto técnico',administrator:'Administrador'} as const;
 const date=(s:string|null)=>s?new Intl.DateTimeFormat('es-MX',{timeZone:'America/Mexico_City',year:'numeric',month:'short',day:'numeric'}).format(new Date(s)):'Sin fecha';
 type Activity={id:string;kind:string;body:string|null;metadata:Record<string,unknown>|null;created_at:string};
+type CustomerPaymentReconciliation={
+ status:'no_live_receipt'|'missing_finance_snapshot'|'finance_needs_review'|'linked_refund_observed'|'finance_matched_refund_unchecked'|'finance_matched_no_refund_observed';
+ invoice_id:string|null;receipt_amount_paid_cents:number|null;receipt_currency:string|null;
+ receipt_recorded_at:string|null;entitlements_granted:boolean|null;
+ finance_snapshot_exists:boolean;finance_paid_cents:number|null;finance_status:string|null;
+ charge_link_count:number;observed_refund_count:number;observed_charge_refund_cents:number;is_partial:boolean;
+};
 type Account={
  id:string;name:string;stage:keyof typeof CRM_STAGE_LABELS;source:keyof typeof CRM_SOURCE_LABELS;
  organization_id:string|null;expected_seats:number|null;expected_mxn_cents:number|null;
@@ -75,8 +82,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
  let support:CustomerSupportSnapshot|null=null,supportUnavailable=false;
  let pulse:CustomerPulseSnapshot|null=null,pulseUnavailable=false;
+ let paymentEvidence:CustomerPaymentReconciliation|null=null,paymentUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult,pulseResult]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult,pulseResult,paymentResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
@@ -88,6 +96,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('organization_id',a.organization_id).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
    admin.rpc('crm_customer_support_summary',{p_account:accountId}),
    admin.rpc('crm_customer_pulse_summary',{p_account:accountId}),
+   admin.rpc('crm_customer_payment_reconciliation',{p_account:accountId}),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
@@ -105,6 +114,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   else support=(supportResult.data??null) as CustomerSupportSnapshot|null;
   if(pulseResult.error)pulseUnavailable=true;
   else pulse=(pulseResult.data??null) as CustomerPulseSnapshot|null;
+  if(paymentResult.error)paymentUnavailable=true;
+  else paymentEvidence=(paymentResult.data??null) as CustomerPaymentReconciliation|null;
   organization=o.data;contract=c.data;
   commercial=customerCommercialSummary({
    contract:c.data as CustomerContract|null,
@@ -252,8 +263,22 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      </li>)}</ul>:<p>Sin suscripciones Live de módulos registradas; no significa que la empresa no tenga acceso gratuito o contractual.</p>}
     <h3>Evidencia de pago empresarial Stripe</h3>
     {commercial?.latestLivePaidReceipt?<p>
-      Último comprobante Live con derechos concedidos: <strong>{(commercial.latestLivePaidReceipt.amount_paid_cents/100).toFixed(2)} {commercial.latestLivePaidReceipt.currency.toUpperCase()}</strong> · Evento recibido {date(commercial.latestLivePaidReceipt.received_at)}. Se consultaron {commercial.qualifyingLiveReceiptsShown} comprobantes válidos en la muestra reciente.
-     </p>:<p><strong>Pago no acreditado en esta fuente.</strong> No se encontró un comprobante Live empresarial con importe positivo y derechos concedidos. Revisar Stripe antes de afirmar que el cliente pagó.</p>}
+      Último comprobante de pago Live registrado: <strong>{(commercial.latestLivePaidReceipt.amount_paid_cents/100).toFixed(2)} {commercial.latestLivePaidReceipt.currency.toUpperCase()}</strong> · Evento recibido {date(commercial.latestLivePaidReceipt.received_at)}. Se consultaron {commercial.qualifyingLiveReceiptsShown} comprobantes válidos en la muestra reciente.
+     </p>:<p><strong>Pago no acreditado en esta fuente.</strong> No se encontró un comprobante Live empresarial con importe positivo registrado. Revisar Stripe antes de afirmar que el cliente pagó.</p>}
+    {commercial?.latestLivePaidReceipt&&<p className="crm-muted">Derechos derivados de este comprobante: {commercial.latestLivePaidReceipt.entitlements_granted?'Concesión registrada':'No se registra concesión de derechos'}. El pago y la habilitación son hechos diferentes.</p>}
+    <h3>Conciliación financiera y reembolsos observados</h3>
+    {paymentUnavailable?<p>La conciliación de Stripe no está disponible temporalmente; no se confirma estado de cobro.</p>:
+     !paymentEvidence?<p>Sin cuenta ganada y vinculada para conciliar.</p>:
+     <div>
+      <p><b>Estado de evidencia:</b> {paymentEvidence.status==='no_live_receipt'?'Sin recibo empresarial Live registrado':
+       paymentEvidence.status==='missing_finance_snapshot'?'Existe comprobante Live; falta su registro de conciliación financiera':
+       paymentEvidence.status==='finance_needs_review'?'El comprobante y el registro financiero necesitan revisión de conciliación':
+       paymentEvidence.status==='linked_refund_observed'?'Se observó al menos un reembolso vinculado al cargo de esta factura':
+       paymentEvidence.status==='finance_matched_refund_unchecked'?'Importe conciliado; sin enlace de cargos para comprobar reembolsos':
+       'Importe conciliado; no se observaron reembolsos vinculados en las fuentes registradas'}</p>
+      {paymentEvidence.invoice_id&&<p className="crm-muted">Factura Stripe: {paymentEvidence.invoice_id} · Importe Live registrado: {paymentEvidence.receipt_amount_paid_cents===null?'—':(paymentEvidence.receipt_amount_paid_cents/100).toFixed(2)} {paymentEvidence.receipt_currency?.toUpperCase()??''} · Estado financiero: {paymentEvidence.finance_status??'Sin conciliación'} · Cargo(s) vinculados: {paymentEvidence.charge_link_count??0} · Reembolso(s) observados: {paymentEvidence.observed_refund_count??0}.</p>}
+      {paymentEvidence.observed_refund_count>0&&<p className="crm-muted">Importe de reembolsos asociados a cargos: {(paymentEvidence.observed_charge_refund_cents/100).toFixed(2)} {paymentEvidence.receipt_currency?.toUpperCase()??''}. Se requiere revisión del estado actual de Stripe y su distribución financiera.</p>}
+     </div>}
     <p className="crm-muted">Cada fuente se muestra por separado. Los derechos habilitados no prueban un cobro; el historial de recibos tampoco confirma automáticamente saldo actual, ausencia de reembolsos ni renovación futura. No se crean facturas ni cargos desde esta ficha.</p>
     <Link href="/internal/finance/stripe">Consultar conciliación de Stripe</Link>
    </>}
