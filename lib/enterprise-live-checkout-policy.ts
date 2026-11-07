@@ -20,7 +20,7 @@ export function enterpriseLiveCheckoutSelection(value:unknown){
  if(!Number.isSafeInteger(subtotalCents))throw Error('ENTERPRISE_AMOUNT_OVERFLOW');
  const interval=spec?'year' as const:'month' as const;
  const lookupKey=spec?annual!.lookupKey:monthly!.lookupKey;
- return {priceId:spec!.priceId??monthly!.priceId,lookupKey,
+ return {priceId:spec?.priceId??monthly!.priceId,lookupKey,
   quantity:s.seats as number,unitAmountCents,subtotalCents,interval,
   // Backward-compatible annual aliases used by the existing annual test suite.
   annualUnitCents:unitAmountCents,annualSubtotalCents:subtotalCents,
