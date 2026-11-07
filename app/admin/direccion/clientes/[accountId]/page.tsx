@@ -12,6 +12,7 @@ import {operationsEnabled} from '../../../../../lib/operations-feature';
 import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,CRM_STAGES} from '../../../../../lib/crm';
 import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
 import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
+import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
 export const dynamic='force-dynamic';
@@ -64,8 +65,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  let commercial:CustomerCommercialSummary|null=null;
  let assignedSeats:number|null=null,enabledMembers:number|null=null;
  let usage:CustomerUsageSnapshot|null=null,usageUnavailable=false;
+ let support:CustomerSupportSnapshot|null=null,supportUnavailable=false;
  if(a.organization_id){
-  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts]=await Promise.all([
+  const [o,c,seats,enabled,usageResult,entitlementsResult,subscriptionsResult,receiptsResult,organizationAlerts,supportResult]=await Promise.all([
    admin.from('organizations').select('id,name,active').eq('id',a.organization_id).maybeSingle(),
    admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',a.organization_id).maybeSingle(),
    admin.from('organization_memberships').select('*',{head:true,count:'exact'}).eq('organization_id',a.organization_id),
@@ -75,6 +77,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    admin.from('organization_module_subscriptions').select('module_key,status,quantity,current_period_end,cancel_at_period_end,livemode').eq('organization_id',a.organization_id).order('module_key').limit(101),
    admin.from('enterprise_live_payment_receipts').select('stripe_invoice_id,amount_paid_cents,currency,received_at,livemode,entitlements_granted,paid_period_end').eq('organization_id',a.organization_id).eq('livemode',true).order('received_at',{ascending:false}).limit(26),
    admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('organization_id',a.organization_id).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
+   admin.rpc('crm_customer_support_summary',{p_account:accountId}),
   ]);
   if(o.error||c.error)throw Error('CRM_ORGANIZATION_UNAVAILABLE');
   if(entitlementsResult.error||subscriptionsResult.error||receiptsResult.error)throw Error('CRM_COMMERCIAL_EVIDENCE_UNAVAILABLE');
@@ -88,6 +91,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   if(!enabled.error)enabledMembers=enabled.count;
   if(usageResult.error)usageUnavailable=true;
   else usage=(usageResult.data??null) as CustomerUsageSnapshot|null;
+  if(supportResult.error)supportUnavailable=true;
+  else support=(supportResult.data??null) as CustomerSupportSnapshot|null;
   organization=o.data;contract=c.data;
   commercial=customerCommercialSummary({
    contract:c.data as CustomerContract|null,
@@ -99,6 +104,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   });
  }
  const adoption=evaluateCustomerAdoption(usage);
+ const supportHealth=evaluateCustomerSupport(support);
+ const supportLabel=supportHealth.status==='green'?'Verde':supportHealth.status==='yellow'?'Amarillo':supportHealth.status==='red'?'Rojo':'Gris';
  const adoptionLabel=adoption.status==='green'?'Verde':adoption.status==='yellow'?'Amarillo':adoption.status==='red'?'Rojo':'Gris';
  const done=a.stage==='won'||a.stage==='lost';
  const money=formatMxn(a.expected_mxn_cents);
@@ -122,6 +129,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <a href="#comercial">Contrato y cobros</a>
     <a href="#adopcion">Adopción</a>
     <a href="#onboarding">Onboarding</a>
+    <a href="#soporte">Soporte</a>
     <a href="#contactos">Contactos</a>
     <a href="#seguimientos">Seguimientos</a>
     <a href="#historial">Historial</a>
@@ -227,6 +235,33 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <p>{adoption.recommendation}</p>
    <p className="crm-muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, solicitudes de Time Off, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
    <p className="crm-muted">Seats contratados: {contract?.seat_limit??'—'} · Membresías registradas: {assignedSeats??'—'} · Disponibles estimados: {contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}.</p>
+  </section>}
+  {a.stage==='won'&&<section className="crm-card" id="soporte" aria-label="Salud de soporte de cliente">
+   <div className="crm-section-title"><UsersRound size={20} aria-hidden="true"/><h2>Salud de soporte · Customer Success</h2></div>
+   <p role="status"><span className={'crm-dot '+(supportHealth.status==='red'?'critical':supportHealth.status==='yellow'?'warning':'info')} aria-hidden="true"/>
+    <strong>Semáforo de soporte: {supportLabel}</strong> · {supportUnavailable?'Resumen temporalmente no disponible.':supportHealth.reason}
+   </p>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>Tickets vinculados</span><b>{support?.total??'—'}</b><small>Asociación explícita y revisada</small></article>
+    <article className="crm-kpi"><span>En seguimiento</span><b>{support?.open??'—'}</b><small>Abiertos, en proceso o esperando usuario</small></article>
+    <article className="crm-kpi"><span>Alta prioridad pendientes</span><b>{support?support.urgent_open+support.high_open:'—'}</b><small>Urgentes y altos; sin leer contenido privado</small></article>
+    <article className="crm-kpi"><span>Resueltos o cerrados</span><b>{support?.resolved??'—'}</b><small>Entre los tickets asociados a la cuenta</small></article>
+   </div>
+   {support&&support.total>0&&<p className="crm-muted">Reaperturas: {support.reopened} · Esperando respuesta inicial: {support.first_response_pending} · Esperando al usuario: {support.waiting_user}.</p>}
+   {support?.recent.length?<ul className="crm-list">{support.recent.map(t=><li key={t.id}>
+    <b>Ticket #{t.id}</b> · Estado {t.status} · Prioridad {t.priority} · Actualizado {date(t.updated_at)}
+   </li>)}</ul>:<p>Sin tickets verificados asociados a esta empresa.</p>}
+   {organization&&<details><summary>Vincular ticket verificado</summary>
+     <form method="post" action="/api/admin/direccion/crm" className="crm-form">
+      <input type="hidden" name="account_id" value={a.id}/>
+      <input type="hidden" name="action" value="customer_support_link"/>
+      <label>ID numérico del ticket de Soporte<input name="ticket_id" type="number" min="1" step="1" required/></label>
+      <label><input name="confirm_link" type="checkbox" value="yes" required/> Confirmo que revisé el ticket y que pertenece a esta cuenta empresarial.</label>
+      <button className="btn secondary">Asociar ticket</button>
+     </form>
+     <p className="crm-muted">Solo se permite asociar un ticket de un usuario con una única membresía empresarial activa en esta organización; no se admiten incidencias privadas ni asociaciones a dos cuentas diferentes. No se copian mensajes, adjuntos, nombres ni descripciones.</p>
+    </details>}
+   <p className="crm-muted">Semáforo parcial: refleja únicamente los tickets expresamente vinculados. No mide automáticamente todos los tickets, satisfacción CSAT, NPS ni la calidad de resolución. La ausencia de tickets vinculados deja el semáforo gris, no verde.</p>
   </section>}
   <section className="crm-card" id="contactos">
    <div className="crm-section-title"><ContactRound size={20} aria-hidden="true"/><h2>Mapa de contactos y decisores</h2></div>
