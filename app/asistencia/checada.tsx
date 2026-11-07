@@ -149,7 +149,7 @@ export function Checada({ organizationId, compact = false, showTeam = false }: {
     <section className={`${s.panel} ${s.clock}`} aria-labelledby="checada" aria-busy={busy}>
       <h2 id="checada" style={{ margin: 0 }}>Checada</h2>
       <p><span className={s.state}>{STATE_LABEL[st] ?? st}</span></p>
-      <p className={s.timer} aria-live="off">{open ? hms(seconds) : "--:--:--"}</p>
+      <p className={s.timer} aria-live="off" data-idle={open?undefined:"true"}>{open ? hms(seconds) : "00:00:00"}</p>
       {status?.shift && <p className={s.muted}>Turno: {new Date(status.shift.startUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })} – {new Date(status.shift.endUtc).toLocaleTimeString("es-MX", { timeStyle: "short" })}</p>}
       {open && <p className={s.muted}>Llevas {Math.floor((status?.workedMinutesSoFar ?? 0) / 60)} h {(status?.workedMinutesSoFar ?? 0) % 60} min pagables hoy.</p>}
       {!!status?.alerts.length && <ul className={s.alerts}>{status.alerts.map(a => <li key={a.code} className={`${s.alert} ${s["alert" + a.severity]}`}>{a.message}</li>)}</ul>}
