@@ -75,7 +75,7 @@ begin
  v_key:=case when v_provider is not null then v_provider||':'||v_ref else null end;
  -- Serialize identity assignment (not reads) to avoid concurrent duplicate inserts.
  perform pg_advisory_xact_lock(hashtextextended('garciloga:crm-identity-v1',0));
- select count(distinct k.account_id),min(k.account_id) into v_count,v_id
+ select count(distinct k.account_id),min(k.account_id::text)::uuid into v_count,v_id
  from public.crm_account_identity_keys k
  where (k.identity_kind='name' and k.identity_value=v_name_key)
     or (v_email is not null and k.identity_kind='email' and k.identity_value=v_email)
