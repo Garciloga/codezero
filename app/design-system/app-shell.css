@@ -280,3 +280,19 @@ html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; margin-inline-start: auto !important; color: var(--vivo-primary); background: none !important; flex: none; }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn:hover { border-color: var(--vivo-primary) !important; }
+/* Phones: indicators two per row and shorter, instead of one tall card per screen row. */
+@media (max-width: 600px) {
+  html[data-design="vivo"]:root .vivo-content .gds-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-2, .5rem); }
+  html[data-design="vivo"]:root .vivo-content :is(.gds-kpi, .card:has(> .stat)) { min-height: 5.25rem; padding: .8rem .9rem; gap: .4rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value,
+  html[data-design="vivo"]:root .vivo-content .card > .stat { font-size: 1.5rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-heading-actions > .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* Keyboard focus for the new tiles, level toggles and table rows' links: same visible ring everywhere. */
+html[data-design="vivo"]:root .vivo-content :is(nav.admin-links > a.btn, .gds-level-grid summary, .gds-link-grid > a, .gds-heading-actions > .btn):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--vivo-primary) 70%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"]:root .vivo-content nav.admin-links > a.btn { transition: none; }
+}
