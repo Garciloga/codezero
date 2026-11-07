@@ -106,6 +106,21 @@ export async function POST(req:Request){
     metadata:{source:'customer360',action:'task_created',task_id:created.data.id},
    });error=log.error;
   }
+ }else if(action==='customer_onboarding_plan'){
+  if(account.stage!=='won')return new Response(null,{status:409});
+  // The SQL function enforces an owner/staff actor and unique account milestones.
+  const planned=await admin.rpc('crm_create_onboarding_plan',{p_account:id,p_actor:user.id});
+  if(planned.error)return new Response(null,{status:409});
+  const created=Number(planned.data?.created??0);
+  if(!Number.isInteger(created)||created<0||created>4)return new Response(null,{status:503});
+  if(created>0){
+   const log=await admin.from('crm_activities').insert({
+    account_id:id,actor_id:user.id,kind:'note',
+    body:'Plan de onboarding Customer Success 7/30/60/90 creado',
+    metadata:{source:'customer360',action:'onboarding_plan_created',milestones_created:created},
+   });
+   error=log.error;
+  }
  }else if(action==='customer_task_complete'){
   if(account.stage!=='won')return new Response(null,{status:409});
   const taskId=value('task_id');
