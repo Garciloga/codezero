@@ -1,7 +1,7 @@
 import 'server-only';
 import type Stripe from 'stripe';
 import {createAdminSupabase} from './admin';
-import {enterpriseModularLivePaymentsEnabled} from './enterprise-modular-live-stripe-preflight.ts';
+import {enterpriseModularLiveWebhooksEnabled} from './enterprise-modular-live-stripe-preflight.ts';
 import {enterpriseLiveCheckoutSelection} from './enterprise-live-checkout-policy.ts';
 import {enterprisePaidTermValid} from './enterprise-live-term-policy.ts';
 
@@ -80,7 +80,7 @@ async function verifiedInvoiceContext(stripe:Stripe,admin:Admin,event:Stripe.Eve
 export async function handleEnterpriseLiveStripeEvent(
  stripe:Stripe,admin:Admin,event:Stripe.Event
 ):Promise<boolean>{
- if(!enterpriseModularLivePaymentsEnabled())return false;
+ if(!enterpriseModularLiveWebhooksEnabled())return false;
  if(!event.livemode||!acceptedEvents.has(event.type))return false;
  if(event.type==='invoice.paid'||event.type==='invoice.payment_failed'){
   const ctx=await verifiedInvoiceContext(stripe,admin,event);
