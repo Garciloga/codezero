@@ -114,7 +114,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const pulseHealth=evaluateCustomerPulse(pulse);
  const supportLabel=supportHealth.status==='green'?'Verde':supportHealth.status==='yellow'?'Amarillo':supportHealth.status==='red'?'Rojo':'Gris';
  const priorities=customerSuccessPriorities({
-  adoption,support:supportHealth,commercial,
+  adoption,support:supportHealth,commercial,pulse:pulseHealth,
   onboarding:{established:onboardingEstablished,completed:onboardingCompleted,partial},
  });
  const adoptionLabel=adoption.status==='green'?'Verde':adoption.status==='yellow'?'Amarillo':adoption.status==='red'?'Rojo':'Gris';
