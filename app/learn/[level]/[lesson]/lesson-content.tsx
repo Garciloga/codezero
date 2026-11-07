@@ -19,7 +19,7 @@ type Block =
   | { kind: "para"; label?: string; text: string };
 
 const HEADING = /^([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ0-9 \-–/]{2,60}?)(?:\s*·\s*(.+))?$/;
-const LABEL = /^([A-ZÁÉÍÓÚÜÑ][^:.!?]{1,34}):\s+(.+)$/s;
+const LABEL = /^([A-ZÁÉÍÓÚÜÑ][^:.!?]{1,34}):\s+([\s\S]+)$/;
 const BULLET = /^[-•]\s+/;
 const STEP = /^\d+[.)]\s+/;
 
