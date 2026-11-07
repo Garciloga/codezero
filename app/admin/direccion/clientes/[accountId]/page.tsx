@@ -13,6 +13,7 @@ import {CRM_STAGE_LABELS,CRM_SOURCE_LABELS,CRM_LOST_LABELS,formatMxn,crmCanMove,
 import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
 import {ALERT_LABELS,type AlertKind} from '../../../../../lib/retention-alerts';
 import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
+import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
 import {customerCommercialSummary,type CustomerCommercialSummary,type CustomerContract,type CustomerModuleEntitlement,type CustomerModuleSubscription,type CustomerLiveReceipt} from '../../../../../lib/crm-customer-commercial';
 
 export const dynamic='force-dynamic';
@@ -106,6 +107,10 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const adoption=evaluateCustomerAdoption(usage);
  const supportHealth=evaluateCustomerSupport(support);
  const supportLabel=supportHealth.status==='green'?'Verde':supportHealth.status==='yellow'?'Amarillo':supportHealth.status==='red'?'Rojo':'Gris';
+ const priorities=customerSuccessPriorities({
+  adoption,support:supportHealth,commercial,
+  onboarding:{established:onboardingEstablished,completed:onboardingCompleted,partial},
+ });
  const adoptionLabel=adoption.status==='green'?'Verde':adoption.status==='yellow'?'Amarillo':adoption.status==='red'?'Rojo':'Gris';
  const done=a.stage==='won'||a.stage==='lost';
  const money=formatMxn(a.expected_mxn_cents);
@@ -130,6 +135,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <a href="#adopcion">Adopción</a>
     <a href="#onboarding">Onboarding</a>
     <a href="#soporte">Soporte</a>
+    <a href="#prioridades">Prioridades</a>
     <a href="#contactos">Contactos</a>
     <a href="#seguimientos">Seguimientos</a>
     <a href="#historial">Historial</a>
@@ -263,6 +269,15 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </details>}
    <p className="crm-muted">Semáforo parcial: refleja únicamente los tickets expresamente vinculados. No mide automáticamente todos los tickets, satisfacción CSAT, NPS ni la calidad de resolución. La ausencia de tickets vinculados deja el semáforo gris, no verde.</p>
   </section>}
+  {a.stage==='won'&&<section className="crm-card" id="prioridades" aria-label="Prioridades de Customer Success">
+    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Prioridades sugeridas · Customer Success</h2></div>
+    {priorities.length?<ol className="crm-list">{priorities.map(item=><li key={item.key}>
+      <span className={'crm-dot '+(item.priority==='critical'?'critical':item.priority==='high'||item.priority==='medium'?'warning':'info')} aria-hidden="true"/>
+      <b>{item.title}</b> · {item.priority==='critical'?'Urgente':item.priority==='high'?'Alta':item.priority==='medium'?'Media':'Informativa'}
+      <p className="crm-muted">{item.reason}</p>
+    </li>)}</ol>:<p>No hay prioridades adicionales sustentadas por las señales disponibles. Revisa los planes y tickets antes de concluir que la cuenta está sana.</p>}
+    <p className="crm-muted">Estas son sugerencias deterministas basadas en contratos internos, actividad observada, tickets verificados y tareas. No representan satisfacción confirmada, predicción de cancelación ni autorización para contactar clientes. No crean tareas ni envían correos automáticamente.</p>
+   </section>}
   <section className="crm-card" id="contactos">
    <div className="crm-section-title"><ContactRound size={20} aria-hidden="true"/><h2>Mapa de contactos y decisores</h2></div>
    {!contacts.length?<p>Sin contactos registrados.</p>:<div className="crm-cols">
