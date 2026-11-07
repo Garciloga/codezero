@@ -9,7 +9,7 @@ export type CustomerUsageSnapshot={
  enabled_members:number;
  active_7d:number; active_30d:number;
  active_previous_7d:number; active_previous_30d:number;
- clock_actions_30d:number; training_actions_30d:number; academy_actions_30d:number;
+ clock_actions_30d:number; training_actions_30d:number; academy_actions_30d:number; time_off_actions_30d:number;
  last_observed_at:string|null; as_of:string;
 };
 export type AdoptionStatus='unknown'|'green'|'yellow'|'red';
@@ -27,7 +27,7 @@ const unknown=(reason:string):AdoptionResult=>({
 });
 export function evaluateCustomerAdoption(s:CustomerUsageSnapshot|null|undefined,now=Date.now()):AdoptionResult{
  if(!s)return unknown('La oportunidad no tiene una organización ganada y vinculada.');
- const fields=[s.enabled_members,s.active_7d,s.active_30d,s.active_previous_7d,s.active_previous_30d,s.clock_actions_30d,s.training_actions_30d,s.academy_actions_30d];
+ const fields=[s.enabled_members,s.active_7d,s.active_30d,s.active_previous_7d,s.active_previous_30d,s.clock_actions_30d,s.training_actions_30d,s.academy_actions_30d,s.time_off_actions_30d];
  if(fields.some(n=>!validCount(n))||!Number.isFinite(now))return unknown('No fue posible validar las métricas.');
  if(s.enabled_members===0)return unknown('No hay miembros habilitados para medir adopción.');
  if(s.active_7d>s.enabled_members||s.active_30d>s.enabled_members||
@@ -43,7 +43,7 @@ export function evaluateCustomerAdoption(s:CustomerUsageSnapshot|null|undefined,
  const score=Math.round(ratio30*0.7+ratio7*0.3);
  const status:AdoptionStatus=score>=70?'green':score>=35?'yellow':'red';
  const declining=s.active_previous_7d>=2&&s.active_7d*2<s.active_previous_7d;
- const reason=status==='red'?'Uso bajo en las acciones observadas de formación y Clock-in.':
+ const reason=status==='red'?'Uso bajo en las acciones observadas de Clock-in, Time Off y aprendizaje.':
   status==='yellow'?'Adopción parcial; conviene acompañar al cliente.':
   'Buena actividad en las fuentes instrumentadas.';
  return {
