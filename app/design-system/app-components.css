@@ -328,3 +328,9 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side form.card { 
 }
 /* Several actions on the right of a heading row. */
 html[data-design="vivo"] .vivo-content main.gds-app .gds-heading-actions { display: flex; flex-wrap: wrap; gap: var(--gds-space-2); align-items: center; }
+/* Message feed (Comunicador): one row per message with a divider, author and time on top. */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list ol { list-style: none; margin: var(--gds-space-3) 0 0; padding: 0; display: grid; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li { padding: var(--gds-space-3) 0; border-top: 1px solid var(--vivo-border, #e6eae7); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li time { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li > p { margin: .35rem 0 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li form { margin-top: .5rem; }

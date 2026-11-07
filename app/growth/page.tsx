@@ -11,6 +11,8 @@ import {ROLE_SKILLS} from "../../lib/role-skills";
 import {ROLE_WORKFLOWS} from "../../lib/career-role-workflows";
 import {TOOL_LAB_ENTRIES,type ProgressRow} from "../../lib/activity-attempts";
 import {PEOPLE_COPY,careerOptions,employabilityEvidence,evaluateOnboarding,playbookFor,type OnboardingState} from "../../lib/people-development";
+import "../design-system/tokens.css";
+import "../design-system/app-components.css";
 
 const fill=(template:string,...values:(string|number)[])=>template.replace(/\{(\d+)\}/g,(token,i)=>String(values[Number(i)]??token));
 export async function generateMetadata(){return translatedMetadata({title:"Desarrollo profesional",robots:{index:false,follow:false}});}

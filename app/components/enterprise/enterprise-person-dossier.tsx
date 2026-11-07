@@ -49,7 +49,7 @@ export default function EnterprisePersonDossier({data,org,memberId}:{
      data.plans.rows.length?<ul>{data.plans.rows.slice(0,6).map(p=><li key={p.id}>
        <strong>{stateLabels[p.state]??'Estado registrado: '+p.state}</strong>
        <small>Creado: {p.created_at.slice(0,10)}{p.due_at?' · Vence: '+p.due_at.slice(0,10):''}</small>
-      </li>)}</ul>:<p>No hay planes visibles en esta fuente.</p>}
+      </li>)}</ul>:<p className="gds-empty-inline">No hay planes visibles en esta fuente.</p>}
    </section>
    <section className={styles.panel}><div className={styles.panelHead}><h3>Reuniones 1:1</h3><Link href={base+'/one-on-ones'} prefetch={false}>Ver mis reuniones</Link></div>
     {data.oneOnOnes.status==='disabled'?<p>Módulo de reuniones no habilitado.</p>:
@@ -57,14 +57,14 @@ export default function EnterprisePersonDossier({data,org,memberId}:{
      data.oneOnOnes.rows.length?<ul>{data.oneOnOnes.rows.slice(0,6).map(m=><li key={m.id}>
        <strong>{stateLabels[m.status]??m.status}</strong><small>{m.starts_at.slice(0,16).replace('T',' ')} UTC</small>
        {m.meeting_url&&<a href={m.meeting_url} target="_blank" rel="noopener noreferrer nofollow">Entrar a {meetingProviderLabel(m.meeting_url)}</a>}
-      </li>)}</ul>:<p>No hay reuniones 1:1 compartidas con tu usuario.</p>}
+      </li>)}</ul>:<p className="gds-empty-inline">No hay reuniones 1:1 compartidas con tu usuario.</p>}
    </section>
    <section className={styles.panel}><div className={styles.panelHead}><h3>Mentorías</h3><Link href={base+'/mentoring-sessions'} prefetch={false}>Mis mentorías</Link></div>
     {data.mentoring.status==='disabled'?<p>Módulo de mentorías no habilitado.</p>:
      data.mentoring.status!=='ready'?<p>Sesiones de mentoría no disponibles.</p>:
      data.mentoring.rows.length?<ul>{data.mentoring.rows.slice(0,6).map(m=><li key={m.id}>
        <strong>{stateLabels[m.state]??m.state}</strong><small>{m.scheduled_at.slice(0,16).replace('T',' ')} UTC</small>
-      </li>)}</ul>:<p>No hay sesiones compartidas de mentorías aceptadas.</p>}
+      </li>)}</ul>:<p className="gds-empty-inline">No hay sesiones compartidas de mentorías aceptadas.</p>}
    </section>
   </div>
   <footer className={styles.footer}>

@@ -220,7 +220,7 @@ export default function TeamDecisionMap({snapshot}:{snapshot:TeamDecisionMapSnap
             {influence.directBefore.length?<div className={styles.traceLinks}>{influence.directBefore.map(node=>
               <button type="button" key={node.id} onClick={()=>seeDecision(node.id)}>
                 <span>Paso {node.sequence} · {monthLabel(node.month)}</span><strong>{node.title}</strong>
-              </button>)}</div>:<p>Sin vínculos anteriores registrados.</p>}
+              </button>)}</div>:<p className="gds-empty-inline">Sin vínculos anteriores registrados.</p>}
             <p className={styles.sectionTitle}>Pasos posteriores vinculados directamente</p>
             {influence.directAfter.length?<div className={styles.traceLinks}>{influence.directAfter.map(node=>
               <button type="button" key={node.id} onClick={()=>seeDecision(node.id)}>

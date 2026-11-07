@@ -55,7 +55,7 @@ export default function NaraBufferMonitor(){
           <small className="muted">ID: {post.id}</small>
         </li>)}
       </ul>
-      {posts.length===0&&<p className="muted">No hay publicaciones en los estados consultados.</p>}
+      {posts.length===0&&<p className="gds-empty-inline">No hay publicaciones en los estados consultados.</p>}
     </>}
   </section>;
 }

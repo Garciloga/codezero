@@ -40,7 +40,7 @@ export default async function PresenceReport({actorId,organizationId,days=30}:{
     </tr>)}</tbody>
    </table>
   </div>
-  {!rows.length&&<p>Sin registros disponibles para este alcance.</p>}
+  {!rows.length&&<p className="gds-empty-inline">Sin registros disponibles para este alcance.</p>}
   {org&&<p className="muted">Solo administración de esta empresa puede consultar este reporte. No se comparten datos con otras empresas.</p>}
  </section>;
 }
