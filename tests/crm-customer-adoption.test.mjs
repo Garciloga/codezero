@@ -14,7 +14,7 @@ test('Harkat Customer 360 usage is scoped, service-only, and does not invent met
  assert.match(page,/Indicador parcial y descriptivo/);
  assert.match(job,/crm_customer_usage_batch/);
  assert.match(job,/CUSTOMER_ACTIVITY_UNAVAILABLE/);
- assert.doesNotMatch(page,/Math\\.random\\(|mockUsage|seedFakeActivity/);
+ for(const token of ['Math.random(','mockUsage','seedFakeActivity'])assert.ok(!page.includes(token));
 });
 test('Customer 360 adoption policy passes runtime cases',()=>{
  const result=spawnSync(process.execPath,['--experimental-strip-types','--test','tests/crm-customer-adoption.runtime.mjs'],{
