@@ -23,6 +23,7 @@ const tests=[
  'enterprise-live-payment-pipeline.test.mjs',
  'enterprise-live-license-fulfillment.test.mjs',
  'enterprise-live-sku-certification.test.mjs',
+ 'enterprise-live-monthly-billing.test.mjs',
  'enterprise-qa-test-price-provisioning.test.mjs',
  'enterprise-qa-test-price-provisioning-runtime.test.mjs',
  'enterprise-modular-portal-static.test.mjs',
