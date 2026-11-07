@@ -1,27 +1,32 @@
-# Garciloga Enterprise Modular — Stripe Live, fase de catálogo (2026-11-06)
+# Garciloga Enterprise Modular — Stripe Live (auditoría 2026-11-06)
 
-## Cambios realizados y verificados
-- Stripe Live, cuenta existente Garciloga. Producto `prod_VZwf4aZhU93GD3`, **INACTIVO**, categorizado SaaS B2B (`txcd_10103001`).
-- Siete precios anuales en MXN, con impuesto exclusivo, **INACTIVOS**: $240, $360, $480, $576, $696, $816 y $960 MXN por asiento/año, respectivamente.
-- Correspondencia anual con catálogo propuesto ($20, $30, $40, $48, $58, $68, $80 MXN por mes equivalente); mínimo cinco asientos.
-- Stripe Tax confirma una inscripción activa en México; el cálculo final de impuestos depende de dirección fiscal y configuración de Checkout.
-- Los dos webhooks Live que existen pertenecen a los circuitos actuales, **no certifican la venta de Enterprise Modular**.
-- No se crearon suscripciones, Checkout Sessions, enlaces de pago, cargos ni licencias.
+## Estado observado en la cuenta Stripe Live
+- Producto `prod_VZwf4aZhU93GD3` **activo**.
+- Precio mensual base de Enterprise: `price_1UYzDR2M1CexOW4yUpUhuXGx`, **$40 MXN por empleado por mes**, activo en el catálogo pero **NO vinculado a Checkout Enterprise Live**.
+- Cinco precios anuales Enterprise activos: $480, $576, $696, $816 y $960 MXN por empleado/año. Corresponden al modelo equivalente de $40 a $80 por mes, con mínimo cinco.
+- Essential y Growth anuales (dos precios adicionales del registro) permanecen inactivos.
+- Los precios son antes de impuestos. Registro fiscal de Stripe Tax México activo.
+- Webhook Live existente `https://garciloga.com/api/stripe/webhook` habilitado y suscrito a invoice.paid, invoice.payment_failed, checkout.session.completed y eventos de suscripción.
+- **Cero** enlaces de cobro activos para este catálogo al cierre de la auditoría.
 
-## Bloqueos actuales (NO habilitar live checkout)
-- El motor actual sigue siendo una **propuesta** y `proposalModuleDetails(...).readyToSell === false` para los seis módulos.
-- Harkat Commercial, Finance Pro y Nara Copilot no están inventariados como derechos comerciales para clientes.
-- Workforce Pro incluye rutas o funcionalidades todavía planificadas.
-- No existe un proceso live firmado de invoice.paid -> verificación del importe, tenant, SKU y asiento -> persistencia idempotente -> concesión transaccional de licencias -> conciliación/reversión.
-- No existe persistencia comercial Enterprise Modular en Supabase producción ni migración que la habilite.
-- Se necesita conservar contratos anteriores, impedir doble cargo, permitir cancelación/impagos/renovaciones y verificar factura e IVA.
+## Estado observado en Supabase producción
+- Tablas Enterprise Live de órdenes, recibos, certificaciones, grants y asientos existentes.
+- Siete SKUs registrados en `enterprise_live_sku_certifications`: **0 certificados y 0 entitlement_keys**.
+- Cero órdenes, recibos, grants y asignaciones en las tablas del nuevo flujo.
+- El código incluye verificación de firma del webhook, relectura de pagos y concesión/revocación por factura pagada, pero permanece con el interruptor comercial desactivado.
 
-## Condiciones de liberación
-1. Aprobar contrato comercial, IVA, facturación, alcance exacto y disponibilidad de módulos.
-2. Implementar esquema de órdenes/recibos/suscripciones Enterprise Live con RLS explícita y servicio de reconciliation + audit.
-3. Confirmar firma del webhook, pago en Stripe Live y verificaciones de cantidad/precio, sin desbloquear en return_url.
-4. Implementar activación por tenant/módulo solo después de invoice.paid confirmado, reversión en cancelación/impago y reconciliación por cron.
-5. Cumplir guard de seguridad sin rutas de prueba/bypass y aprobar todas las variables de activación.
-6. Solo entonces cambiar el código de salida segura y activar precios + producto en Stripe Live antes de abrir Checkout.
+## Cambios de esta rama
+- `assertEnterpriseLiveSkuCertified`: política pura de validación exacta SKU/precio, sello de propietario, fecha, versión y derechos no vacíos/únicos/permitidos.
+- `createEnterpriseLiveCheckout` revalida la certificación actual en Supabase **antes** de crear una Stripe Checkout Session y comprueba que el certificador sea el propietario interno real de Garciloga. Si falla, no cobra.
+- Pruebas negativas para permisos ausentes, alterados, inválidos, duplicados o certificados incompletos.
+- **No** se alteran SKU, precios, IVA, facturas, clientes, tablas, licencias existentes, automatizaciones ni webhook Live.
 
-**Prohibición:** no habilitar cobros a ciegas con links, Payment Links o toggles. No tocar flujos comerciales Legacy, Starter, Pro ni Talent.
+## Condiciones para habilitar cobros públicos
+1. Reconciliar el catálogo de seis módulos contra funciones realmente disponibles por cliente, evitando Harkat y Finanzas internas, Nara no entregable y funcionalidades planned.
+2. Certificar **por separado** cada SKU con derechos reales, versión y propietario correctos, incluyendo la base Enterprise. No asumir que el plan base queda entregado sin licencias.
+3. Aprobar términos comerciales e IVA y asegurar que el catálogo web anuncie solo módulos entregables.
+4. Cambiar deliberadamente el preflight estricto que sigue rechazando activación por los seis módulos no certificados y las condiciones estáticas; no basta con definir banderas de entorno.
+5. Probar cotización → Checkout Stripe TEST → invoice.paid firmado → licencia asignable por empresa → cancelación/renovación e idempotencia, con comprobación de límites de cinco y de cargos.
+6. Después de esas verificaciones, habilitar el flujo Live desde una versión concreta y comprobar webhook/entitlement en una compra autorizada.
+
+**Operación actual:** producto y precios Stripe Live activos **solo en catálogo**. Checkout y concesión comercial por ese catálogo permanecen bloqueados para no recibir pagos sin entrega. No modificar los planes Starter/Pro/Enterprise legacy ni Talent.
