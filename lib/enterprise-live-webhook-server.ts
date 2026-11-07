@@ -3,6 +3,7 @@ import type Stripe from 'stripe';
 import {createAdminSupabase} from './admin';
 import {enterpriseModularLivePaymentsEnabled} from './enterprise-modular-live-stripe-preflight.ts';
 import {enterpriseLiveCheckoutSelection} from './enterprise-live-checkout-policy.ts';
+import {enterprisePaidTermValid} from './enterprise-live-term-policy.ts';
 
 type Admin=ReturnType<typeof createAdminSupabase>;
 const flow='enterprise-live-v1';
@@ -39,20 +40,21 @@ async function verifiedInvoiceContext(stripe:Stripe,admin:Admin,event:Stripe.Eve
  const sub=await stripe.subscriptions.retrieve(subId);
  if(sub.metadata?.garciloga_billing!==flow)return null;
  const {organization_id:org,order_id:orderId,price_id:priceId,
-  seat_count:quantityText,annual_subtotal_cents:subtotalText,sku_key:sku}=sub.metadata;
+  seat_count:quantityText,period_subtotal_cents:subtotalText,sku_key:sku,billing_interval:interval}=sub.metadata;
  if(!org||!orderId||!priceId||!quantityText||!subtotalText||!sku)
   throw Error('ENTERPRISE_EVENT_METADATA_INVALID');
  const {data:order,error}=await admin.from('enterprise_live_order_intents')
-  .select('id,organization_id,requester_id,sku_key,price_id,quantity,annual_unit_amount_cents,expected_subtotal_cents,status,stripe_checkout_id,stripe_subscription_id,stripe_customer_id')
+  .select('id,organization_id,requester_id,sku_key,price_id,quantity,annual_unit_amount_cents,billing_interval,expected_subtotal_cents,status,stripe_checkout_id,stripe_subscription_id,stripe_customer_id')
   .eq('id',orderId).eq('organization_id',org).maybeSingle();
  if(error||!order)throw Error('ENTERPRISE_ORDER_NOT_FOUND');
  const validated=enterpriseLiveCheckoutSelection({sku:priceId,seats:Number(quantityText)});
  if(order.organization_id!==org||order.id!==orderId||
     order.price_id!==priceId||order.sku_key!==sku||
     order.sku_key!==validated.lookupKey||order.quantity!==validated.quantity||
-    order.annual_unit_amount_cents!==validated.annualUnitCents||
-    order.expected_subtotal_cents!==validated.annualSubtotalCents||
-    subtotalText!==String(validated.annualSubtotalCents)||
+    order.billing_interval!==validated.interval||interval!==validated.interval||
+    order.annual_unit_amount_cents!==validated.unitAmountCents||
+    order.expected_subtotal_cents!==validated.subtotalCents||
+    subtotalText!==String(validated.subtotalCents)||
     !order.stripe_checkout_id||!['checkout_created','paid','past_due','payment_review'].includes(order.status))
   throw Error('ENTERPRISE_EVENT_ORDER_MISMATCH');
  if(sub.items.data.length!==1)throw Error('ENTERPRISE_SUBSCRIPTION_ITEMS_INVALID');
@@ -60,8 +62,8 @@ async function verifiedInvoiceContext(stripe:Stripe,admin:Admin,event:Stripe.Eve
  const price=item.price;
  const customer=ref(sub.customer);
  if(!customer||!price.livemode||price.id!==priceId||
-    price.currency!=='mxn'||price.unit_amount!==validated.annualUnitCents||
-    price.recurring?.interval!=='year'||(price.recurring.interval_count??1)!==1||
+    price.currency!=='mxn'||price.unit_amount!==validated.unitAmountCents||
+    price.recurring?.interval!==validated.interval||(price.recurring.interval_count??1)!==1||
     item.quantity!==validated.quantity||
     (order.stripe_subscription_id&&order.stripe_subscription_id!==subId)||
     (order.stripe_customer_id&&order.stripe_customer_id!==customer)||
@@ -94,25 +96,22 @@ export async function handleEnterpriseLiveStripeEvent(
    const line=positive[0];
    const linePrice=line.price?.id??line.pricing?.price_details?.price;
    if(linePrice!==order.price_id||line.quantity!==validated.quantity||
-      line.amount!==validated.annualSubtotalCents)
+      line.amount!==validated.subtotalCents)
     throw Error('ENTERPRISE_INVOICE_LINE_MISMATCH');
    const subtotal=invoice.subtotal??-1, total=invoice.total??-1;
-   if(subtotal!==validated.annualSubtotalCents||total<subtotal||
+   if(subtotal!==validated.subtotalCents||total<subtotal||
       total>Math.ceil(subtotal*1.25)||invoice.amount_paid!==total)
     throw Error('ENTERPRISE_INVOICE_TOTAL_MISMATCH');
    const until=line.period?.end??item.current_period_end;
    const start=line.period?.start;
-   if(typeof until!=='number'||typeof start!=='number'||
-      !Number.isSafeInteger(until)||!Number.isSafeInteger(start)||
-      until<=Math.floor(Date.now()/1000)||
-      until-start<300*86400||until-start>400*86400)
+   if(!enterprisePaidTermValid(start,until,validated.interval,Math.floor(Date.now()/1000)))
     throw Error('ENTERPRISE_INVOICE_TERM_INVALID');
    const {data,error}=await admin.rpc('enterprise_live_record_paid_invoice',{
     p_event_id:event.id,p_invoice_id:invoice.id,p_order_id:order.id,
     p_organization_id:order.organization_id,p_subscription_id:sub.id,
     p_customer_id:customer,p_price_id:order.price_id,
-    p_quantity:validated.quantity,p_unit_cents:validated.annualUnitCents,
-    p_subtotal_cents:validated.annualSubtotalCents,
+    p_quantity:validated.quantity,p_unit_cents:validated.unitAmountCents,
+    p_subtotal_cents:validated.subtotalCents,
     p_total_cents:total,p_amount_paid_cents:invoice.amount_paid,
     p_period_end:new Date(until*1000).toISOString()
    });
