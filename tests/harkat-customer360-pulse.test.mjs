@@ -51,7 +51,8 @@ test('feedback form verifies membership, origin, rate limit and consent with opt
   'isTrustedBrowserRequest(req)','getServerUser()','await supportSession()',
   'consumeRateLimit(','await companyContext(org)',
   'ctx.user.id', // on page, not necessarily api
-  "val('consent')!=='yes'",'crm_submit_customer_pulse','crm_withdraw_customer_pulse',
+  "val('consent')!=='yes'",'!rawCsat||!rawNps',
+  'crm_submit_customer_pulse','crm_withdraw_customer_pulse',
  ])assert.ok(route.includes(token)||page.includes(token),token);
  for(const token of [
   'ctx.company.name','name="csat"','name="nps"','name="consent"',
