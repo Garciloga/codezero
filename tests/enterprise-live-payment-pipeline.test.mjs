@@ -47,9 +47,9 @@ test('public Checkout requires manager, owned tenant, CSRF, terms and rate limit
  assert.match(server,/isPlatformInternalOrganization\(/);
  assert.match(server,/requireEnterpriseNoLegacyDoubleCharge\(/);
  assert.match(server,/stripe\.checkout\.sessions\.create/);
- assert.match(server,/annualSubtotalCents/);
+ assert.match(server,/subtotalCents/);
  assert.match(server,/prices\.retrieve\(selection\.priceId\)/);
- assert.match(server,/price\.unit_amount!==selection\.annualUnitCents/);
+ assert.match(server,/price\.unit_amount!==selection\.unitAmountCents/);
  assert.match(server,/automatic_tax:\{enabled:true\}/);
  assert.match(server,/tax_id_collection:\{enabled:true\}/);
  assert.match(server,/expires_at:expiry/);
