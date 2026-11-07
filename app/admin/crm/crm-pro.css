@@ -188,3 +188,7 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a:not([ar
 /* Tabs stay on one line and scroll sideways on small screens (older rules let them wrap into four rows). */
 html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a { flex: none !important; white-space: nowrap; }
+/* Dark appearance: the brand green is too dark for links and the active-tab underline on a dark page. */
+html[data-design="vivo"][data-appearance="dark"] .vivo-content .crm-owner-ui {
+  --crm-pro-acc: color-mix(in srgb, var(--user-accent, #09634d) 35%, #8fe3c0);
+}
