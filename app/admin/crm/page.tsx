@@ -4,12 +4,13 @@ import {createAdminSupabase} from '../../../lib/admin';
 import {operationsStaff} from '../../../lib/operations-server';
 import {supportSession} from '../../../lib/support-session';
 import {financeEnabled} from '../../../lib/finance-access';
-import {CRM_STAGES,CRM_STAGE_LABELS,CRM_SOURCES,CRM_SOURCE_LABELS,CRM_LOST_REASONS,CRM_LOST_LABELS,crmCanMove,crmPipeline,formatMxn,type CrmDeal} from '../../../lib/crm';
+import {CRM_STAGES,CRM_MAIN_FLOW,CRM_ALTERNATE_STAGES,CRM_STAGE_LABELS,CRM_SOURCES,CRM_SOURCE_LABELS,CRM_LOST_LABELS,crmPipeline,formatMxn,type CrmDeal} from '../../../lib/crm';
 import {CRM_VIEWS,CRM_VIEW_LABELS,CRM_SEGMENTS,CRM_SEGMENT_LABELS,parseCrmView,crmSegment,filterCrmRows,crmTasks,serviceHealth,ledgerTaxes,type Contract,type TalentSub,type LedgerRow} from '../../../lib/crm-workspace';
 import {ALERT_LABELS,type AlertKind} from '../../../lib/retention-alerts';
 import LocalizedContent from '../../components/localization/server';
 import {operationsEnabled as talentOperationsEnabled} from '../../../lib/talent/operations/workspace';
 import {Target, CircleDollarSign, Percent, CalendarClock, UsersRound, TrendingUp, BriefcaseBusiness, CircleX, ClipboardList, Funnel, Tag, ShieldCheck, ReceiptText, ArrowUpRight, CalendarDays} from 'lucide-react';
+import ProspectStageForm from './prospect-stage-form';
 import './crm-premium.css';
 import './crm-owner-premium.css';
 
@@ -168,15 +169,12 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <dl className="crm-dl"><div><dt>Valor mensual estimado</dt><dd>{formatMxn(selected.expected_mxn_cents)}</dd></div><div><dt>Asientos estimados</dt><dd>{selected.expected_seats??'—'}</dd></div>
      <div><dt>Próximo paso</dt><dd>{selected.next_step??'—'} {selected.next_step_at&&<small>({date(selected.next_step_at)})</small>}</dd></div><div><dt>Actualizado</dt><dd>{date(selected.updated_at)}</dd></div>
      {selected.lost_reason&&<div><dt>Motivo de pérdida</dt><dd>{CRM_LOST_LABELS[selected.lost_reason as keyof typeof CRM_LOST_LABELS]}</dd></div>}</dl>
-    <h3>Contactos</h3>{selected.crm_contacts.length?selected.crm_contacts.map((c,i)=><p key={i} translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>):<p className="crm-muted">Sin contactos registrados.</p>}
+    <nav aria-label="Flujo comercial"><ol className="crm-lifecycle">{[...CRM_MAIN_FLOW,...CRM_ALTERNATE_STAGES].map(stage=><li key={stage} aria-current={selected.stage===stage?'step':undefined} className={stage==='nurture'||stage==='on_hold'||stage==='lost'?'alternate':undefined}>{CRM_STAGE_LABELS[stage]}</li>)}</ol></nav>
+     <h3>Contactos</h3>{selected.crm_contacts.length?selected.crm_contacts.map((c,i)=><p key={i} translate="no">{[c.full_name,c.email,c.phone].filter(Boolean).join(' · ')}</p>):<p className="crm-muted">Sin contactos registrados.</p>}
     <h3>Actividad reciente</h3>{(activities??[]).filter(a=>a.account_id===selected.id).length?<ol className="crm-timeline">{(activities??[]).filter(a=>a.account_id===selected.id).map(a=><li key={a.id}><time>{date(a.created_at)}</time><b>{KIND[a.kind]??a.kind}</b>{a.body&&<span>{a.body}</span>}</li>)}</ol>:<p className="crm-muted">Sin actividad entre los 40 eventos más recientes. La ficha 360° muestra el historial completo.</p>}
     <div className="crm-cols">
-     {CRM_STAGES.some(s=>crmCanMove(selected.stage,s))&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Mover de etapa</h3><input type="hidden" name="action" value="move"/><input type="hidden" name="account_id" value={selected.id}/>
-      <label>Mover a<select name="stage">{CRM_STAGES.filter(s=>crmCanMove(selected.stage,s)).map(s=><option key={s} value={s}>{CRM_STAGE_LABELS[s]}</option>)}</select></label>
-      <label>Motivo si se pierde<select name="lost_reason" defaultValue=""><option value="">—</option>{CRM_LOST_REASONS.map(x=><option key={x} value={x}>{CRM_LOST_LABELS[x]}</option>)}</select></label>
-      {selected.stage==='proposal'&&<label>Compañía cliente al cerrar<select name="organization_id" defaultValue=""><option value="">Sin vincular</option>{orgs.map(c=><option key={c.id} value={c.id} translate="no">{c.name}</option>)}</select></label>}
-      <label>Nota<input name="note" maxLength={2000}/></label><button className="btn secondary">Actualizar etapa</button></form>}
-     {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>
+     {selected.stage!=='won'&&<ProspectStageForm accountId={selected.id} currentStage={selected.stage} organizations={orgs}/>}
+      {selected.stage!=='won'&&selected.stage!=='lost'&&<form action="/api/admin/crm" method="post" className="crm-form"><h3>Registrar seguimiento</h3><input type="hidden" name="action" value="note"/><input type="hidden" name="account_id" value={selected.id}/>
       <label>Nota de seguimiento<input name="body" maxLength={2000}/></label><label>Nuevo próximo paso<input name="next_step" maxLength={300}/></label><label>Fecha<input name="next_step_at" type="date"/></label><button className="btn secondary">Registrar seguimiento</button></form>}
     </div>
    </section>}
