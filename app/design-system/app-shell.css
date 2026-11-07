@@ -321,3 +321,8 @@ html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 {
 }
 html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 small { color: var(--vivo-muted); font-family: inherit; font-size: .85rem; font-weight: 500; }
 @media print { html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section { break-inside: avoid; } }
+/* Lesson page: content gets two thirds, progress is a sticky side panel that does not stretch to the content height. */
+@media (min-width: 900px) {
+  html[data-design="vivo"]:root .vivo-content .grid.lesson-layout { grid-template-columns: minmax(0, 2.2fr) minmax(16rem, 1fr); align-items: start; }
+  html[data-design="vivo"]:root .vivo-content .grid.lesson-layout > .lesson-aside { position: sticky; top: 88px; }
+}

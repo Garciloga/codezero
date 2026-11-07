@@ -241,7 +241,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
         </div>
       )}
 
-      <div className="grid grid2">
+      <div className="grid grid2 lesson-layout">
         <article data-lesson-content className="card">
           <div className="muted" style={{ marginBottom: 8 }}>
             {currentLesson.estimated_minutes} minutos estimados
@@ -278,7 +278,7 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
           </div>
         </article>
 
-        <aside className="card">
+        <aside className="card lesson-aside">
           <h3>Tu avance</h3>
           <p>
             <span className="pill" data-lesson-state={state}>{LESSON_STATE_LABELS[state]}</span>
