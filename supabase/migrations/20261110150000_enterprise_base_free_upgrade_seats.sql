@@ -63,7 +63,7 @@ begin
  active=excluded.active,updated_at=now();
  update public.company_seat_orders set organization_id=org,stripe_subscription_id=p_subscription,stripe_customer_id=p_customer,status=case when p_active and p_paid then 'active' else 'inactive' end,updated_at=now() where id=p_order;
  return org;
-end $function$
+end $function$;
 
 revoke all on function public.sync_company_seat_subscription(uuid,text,text,text,integer,timestamptz,boolean,boolean)
  from public,anon,authenticated;
