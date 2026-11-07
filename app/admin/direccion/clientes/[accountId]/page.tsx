@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import {Activity,ArrowLeft,BookOpen,ClipboardCheck,ContactRound,HeartHandshake,UsersRound} from 'lucide-react';
+import {Activity,ArrowLeft,BookOpen,ClipboardCheck,ContactRound,HeartHandshake,UsersRound,CalendarCheck} from 'lucide-react';
 import '../../../crm/crm-premium.css';
 import '../../../crm/crm-owner-premium.css';
 import '../../../crm/crm-pro.css';
@@ -41,7 +41,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   admin.from('crm_contacts').select('id,full_name,email,phone,job_title,relationship_roles').eq('account_id',accountId).order('created_at').limit(101),
   admin.from('crm_activities').select('id,kind,body,metadata,created_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
   admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('crm_account_id',accountId).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
-  admin.from('crm_customer_tasks').select('id,title,due_on,status,created_at,completed_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
+  admin.from('crm_customer_tasks').select('id,title,due_on,status,milestone_key,created_at,completed_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
  ]);
  if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error||tasksResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
  if(!accountResult.data)notFound();
@@ -51,6 +51,11 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const alerts=(alertsResult.data??[]).slice(0,20);
  const tasks=(tasksResult.data??[]).slice(0,100);
  const openTasks=tasks.filter(t=>t.status==='open');
+ const milestones=['onboarding_7','onboarding_30','onboarding_60','onboarding_90'] as const;
+ const milestoneDays=[7,30,60,90] as const;
+ const onboardingTasks=new Map(tasks.filter(t=>t.milestone_key).map(t=>[t.milestone_key,t]));
+ const onboardingCompleted=milestones.filter(key=>onboardingTasks.get(key)?.status==='done').length;
+ const onboardingEstablished=milestones.filter(key=>onboardingTasks.has(key)).length;
  const partial=(contactsResult.data?.length??0)>100||(activitiesResult.data?.length??0)>100||(alertsResult.data?.length??0)>20||(tasksResult.data?.length??0)>100;
  let organization:{id:string;name:string;active:boolean}|null=null;
  let contract:{plan_name:string;seat_limit:number;active:boolean;valid_until:string}|null=null;
@@ -93,6 +98,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   <nav className="crm-tabs" aria-label="Áreas de Customer 360°">
     <a href="#resumen" aria-current="page">Resumen</a>
     <a href="#adopcion">Adopción</a>
+    <a href="#onboarding">Onboarding</a>
     <a href="#contactos">Contactos</a>
     <a href="#seguimientos">Seguimientos</a>
     <a href="#historial">Historial</a>
@@ -163,9 +169,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <p role="status"><span className={'crm-dot '+(adoption.status==='red'?'critical':adoption.status==='yellow'?'warning':'info')} aria-hidden="true"/><strong>Semáforo: {adoptionLabel}</strong> · {usageUnavailable?'Servicio de medición temporalmente no disponible.':adoption.reason}</p>
    {adoption.ratio7!=null&&<p>Adopción observable: <strong>{adoption.ratio7}% en 7 días</strong> · <strong>{adoption.ratio30}% en 30 días</strong> de miembros habilitados.</p>}
    {adoption.declining&&<p role="alert">La cantidad de personas activas esta semana cayó al menos 50% respecto de la semana anterior.</p>}
-   {usage&&<p>Eventos observados en 30 días: Clock-in <b>{usage.clock_actions_30d}</b> · Formación <b>{usage.training_actions_30d}</b> · Academia <b>{usage.academy_actions_30d}</b>.</p>}
+   {usage&&<p>Eventos observados en 30 días: Clock-in <b>{usage.clock_actions_30d}</b> · Time Off <b>{usage.time_off_actions_30d}</b> · Formación <b>{usage.training_actions_30d}</b> · Academia <b>{usage.academy_actions_30d}</b>.</p>}
    <p>{adoption.recommendation}</p>
-   <p className="crm-muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
+   <p className="crm-muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, solicitudes de Time Off, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
    <p className="crm-muted">Seats contratados: {contract?.seat_limit??'—'} · Membresías registradas: {assignedSeats??'—'} · Disponibles estimados: {contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}.</p>
   </section>}
   <section className="crm-card" id="contactos">
@@ -205,6 +211,25 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </form>
    </details>}
   </section>
+  {a.stage==='won'&&<section className="crm-card" id="onboarding">
+   <div className="crm-section-title"><CalendarCheck size={20} aria-hidden="true"/><h2>Onboarding · 7, 30, 60 y 90 días</h2></div>
+   <p className="crm-muted">Plan de Customer Success basado en el cierre real de la oportunidad, sin recordatorios externos ni cargos. Progreso: {onboardingCompleted}/{milestones.length} hitos completados.</p>
+   {onboardingEstablished===0?<p>Esta cuenta todavía no tiene un plan de onboarding registrado.</p>:
+    <ol className="crm-list">{milestones.map((key,index)=>{
+     const task=onboardingTasks.get(key);
+     return <li key={key}><b>Día {milestoneDays[index]}</b> · {task?.title??'Pendiente de configurar'} ·
+       {task?.status==='done'?' Completado':task?' Por realizar':' No generado'}
+       {task?.due_on&&<> · Fecha: {date(task.due_on+'T12:00:00Z')}</>}
+     </li>;
+    })}</ol>}
+   {onboardingEstablished<4&&<form method="post" action="/api/admin/direccion/crm" className="crm-form">
+    <input type="hidden" name="account_id" value={a.id}/>
+    <input type="hidden" name="action" value="customer_onboarding_plan"/>
+    <button className="btn secondary" disabled={!a.closed_at}>{onboardingEstablished===0?'Crear plan de onboarding':'Completar hitos faltantes'}</button>
+    {!a.closed_at&&<p className="crm-muted">La venta necesita una fecha de cierre registrada para programar sus hitos.</p>}
+   </form>}
+   <p className="crm-muted">Los hitos también aparecen en el plan de acciones y pueden marcarse como completados desde allí. La creación es idempotente: no duplica tareas existentes.</p>
+  </section>}
   {a.stage==='won'&&<section className="crm-card">
    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Plan de acciones de Customer Success</h2></div>
    <p className="crm-muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
