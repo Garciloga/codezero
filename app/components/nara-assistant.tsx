@@ -220,7 +220,7 @@ export default function NaraAssistant({faqs,userId,ticketStatuses,ticketStatuses
               {ticket.needsReply&&<Link prefetch={false} href={`/help/tickets/${ticket.id}#reply-body`}
                 className={styles.replyLink} aria-label={`Continuar con soporte en el caso ${ticket.id}`}>Continuar con soporte</Link>}
             </li>)}
-          </ul> : <p>Todavía no tienes casos registrados.</p>}
+          </ul> : <p className="gds-empty-inline">Todavía no tienes casos registrados.</p>}
         <form className={styles.ticketLookup} onSubmit={openOwnedTicket}>
           <label htmlFor="nara-ticket-number">¿Buscas un caso antiguo? Ingresa su número.</label>
           <div className={styles.lookupRow}>

@@ -47,8 +47,8 @@ export default function SkillsUniverse({skills}:{skills:UniverseSkill[]}){
     {!filtered.length&&<p role="status">Sin competencias para estos filtros.</p>}
     <section id="skills-universe-detail" className="gx-universe-detail" aria-live="polite" aria-atomic="true">
       {selected?<><h3>{selected.name}</h3><p>{selected.label} · {selected.count} evidencias válidas</p><dl><dt>Nivel actual</dt><dd>{selected.count>=3?`${selected.level}/4`:t('Sin evidencia suficiente')}</dd><dt>Nivel objetivo</dt><dd>{selected.expected===null?'Sin perfil':`${selected.expected}/4`}</dd><dt>Brecha</dt><dd>{selected.expected!==null&&selected.count>=3?`${Math.max(0,selected.expected-selected.level)} / 4`:'Datos insuficientes'}</dd></dl>
-        <h4>Evidencias y evaluaciones</h4>{selected.evidence.length?<ul>{selected.evidence.map(e=><li key={e.id}><time dateTime={e.date}>{e.date.slice(0,10)}</time> · <span translate="no">{e.activity}</span> · {e.score}/4</li>)}</ul>:<p>Sin registros para esta competencia.</p>}
-        <h4>Acciones para desarrollar la competencia</h4>{selected.units.length?<ul>{selected.units.map(unit=><li key={unit.href}><Link prefetch={false} href={unit.href}>{unit.title}</Link></li>)}</ul>:<p>Sin actividades relacionadas en el catálogo actual.</p>}
+        <h4>Evidencias y evaluaciones</h4>{selected.evidence.length?<ul>{selected.evidence.map(e=><li key={e.id}><time dateTime={e.date}>{e.date.slice(0,10)}</time> · <span translate="no">{e.activity}</span> · {e.score}/4</li>)}</ul>:<p className="gds-empty-inline">Sin registros para esta competencia.</p>}
+        <h4>Acciones para desarrollar la competencia</h4>{selected.units.length?<ul>{selected.units.map(unit=><li key={unit.href}><Link prefetch={false} href={unit.href}>{unit.title}</Link></li>)}</ul>:<p className="gds-empty-inline">Sin actividades relacionadas en el catálogo actual.</p>}
         <p>Consulta las reglas, requisitos y el historial completo en el panel de competencias. Seleccionar una esfera no registra progreso.</p>
       </>:<p>Selecciona una competencia para consultar niveles, evidencia y actividades relacionadas.</p>}
     </section>

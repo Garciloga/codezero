@@ -131,7 +131,7 @@ export default function PracticeLearningPreview({ initialLevel, persistence = fa
     {reviewEvents && <SpacedReview events={reviewEvents} titles={Object.fromEntries([...PRACTICE_ACTIVITIES, ...API_LABS].map(item => [item.id, item.title]))} onOpenSample={() => setLevel(null)} />}
     <section style={{ marginTop: 24 }}><h2>Práctica de lógica, código y comunicación</h2>
       <div className="grid grid2">{activities.map(activity => <Activity key={activity.id} activity={activity} onSuccess={record} />)}</div>
-      {!activities.length && <p>No hay muestra de este formato para el nivel seleccionado.</p>}
+      {!activities.length && <p className="gds-empty-inline">No hay muestra de este formato para el nivel seleccionado.</p>}
     </section>
     <section style={{ marginTop: 24 }}><h2>Laboratorio de APIs · niveles 11–15</h2><p>Arma una petición y analiza el fallo. Todo se simula en tu navegador: no se llama a endpoints externos ni se envían tokens.</p>
       <div className="grid grid2">{labs.map(lab => <ApiActivity key={lab.id} lab={lab} onSuccess={record} />)}</div>

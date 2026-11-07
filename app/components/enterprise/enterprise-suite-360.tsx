@@ -168,7 +168,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      <div className={styles.sectionHead}><span className={styles.eyebrow}>EXPEDIENTES AUTORIZADOS</span><h2>Personas, jerarquías y trayectorias</h2><p>Selecciona una persona autorizada para ver su expediente 360: 24 meses de evidencia formativa, planes, 1:1 y mentorías compartidas contigo.</p></div>
      <div className={styles.split}>
        <div className={styles.panel}><h3>Equipo visible</h3><div className={styles.peopleList}>
-         {visible.length===0&&<p>Sin personas para los filtros seleccionados.</p>}
+         {visible.length===0&&<p className="gds-empty-inline">Sin personas para los filtros seleccionados.</p>}
          {visible.slice(0,120).map(p=><button type="button" key={p.id} className={selected?.id===p.id?styles.activePerson:''} disabled={!p.href} onClick={()=>setPersonId(p.id)}>
            <span className={styles.avatar}>{p.name.split(' ').slice(0,2).map(t=>t.charAt(0)).join('')}</span>
            <span><strong>{p.name}</strong><small>{p.position||'Posición sin definir'} · {p.role}</small></span>
@@ -180,7 +180,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
          <div><h3>{selected.name}</h3><p>{selected.position||'Puesto sin definir'}</p></div></div>
          <dl className={styles.facts}><div><dt>Formación</dt><dd>{value(selected.percent,'%')}</dd></div><div><dt>Ruta</dt><dd>{selected.learningRoute??'Sin ruta configurada'}</dd></div>
            <div><dt>Objetivo profesional</dt><dd>{selected.targetTitle??'Sin objetivo declarado'}</dd></div><div><dt>Competencias verificadas</dt><dd>{selected.skills===null?'—':validSkills(selected).length}</dd></div></dl>
-         <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p>Sin evidencia revisada suficiente.</p>}</div>
+         <h4>Competencias con evidencia suficiente</h4><div className={styles.skillList}>{validSkills(selected).map(skill=><div key={skill.key}><div><span>{skill.name}</span><strong>Nivel {skill.level} / 4</strong></div><div className={styles.track}><i style={{width:percent(skill.level/4*100)+'%'}}/></div></div>)}{!validSkills(selected).length&&<p className="gds-empty-inline">Sin evidencia revisada suficiente.</p>}</div>
          <div className={styles.actionRow}><Link href={selected.href!} prefetch={false}>Abrir expediente integral 360 <ArrowRight size={15}/></Link>
            {capabilities.performance&&<Link prefetch={false} href={'/desempeno?'+new URLSearchParams({empresa:data.organizationId})}>Desempeño y planes de carrera <ArrowRight size={15}/></Link>}
            <Link prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:selected.id})}>Atlas de evidencias y decisiones <Network size={15}/></Link>
@@ -198,7 +198,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
        {[...new Set(openable.flatMap(p=>validSkills(p).map(s=>s.name)))].sort((a,b)=>a.localeCompare(b,'es')).slice(0,12).map(name=><th key={name}>{name}</th>)}</tr></thead>
        <tbody>{openable.slice(0,80).map(p=><tr key={p.id}><th><Link prefetch={false} href={p.href!}>{p.name}</Link></th>
          {[...new Set(openable.flatMap(x=>validSkills(x).map(s=>s.name)))].sort((a,b)=>a.localeCompare(b,'es')).slice(0,12).map(name=>{const skill=validSkills(p).find(x=>x.name===name);return <td key={name}><span className={skill?styles['level'+skill.level]:styles.noSkill} title={skill?'Evidencias: '+skill.count:'Sin evidencia suficiente'}>{skill?skill.level+'/4':'—'}</span></td>})}</tr>)}</tbody>
-       </table>{openable.length===0&&<p>Sin expedientes autorizados que mostrar.</p>}</div>
+       </table>{openable.length===0&&<p className="gds-empty-inline">Sin expedientes autorizados que mostrar.</p>}</div>
        <p className={styles.disclaimer}>No se asigna nivel cero a personas sin evidencias. Las comparaciones son educativas y no determinan promoción, despido ni contratación.</p>
      </div>
      <EnterpriseWeightedScorecard value={evidenceTimeline.weighted} group={team} month={month} onMonthChange={setMonth}/>
@@ -253,7 +253,7 @@ export default function EnterpriseSuite360({data,intelligence,capabilities,curre
      </div><div className={styles.panel}><h3>Atlas individual de trazabilidad</h3>
        <p>Combina metas, evidencias revisadas y decisiones que la persona haya compartido. Muestra vínculos documentados, no consecuencias laborales supuestas.</p>
        {<div className={styles.linkList}>{openable.slice(0,20).map(p=><Link key={p.id} prefetch={false} href={companyRoot+'/suite-360/atlas?'+new URLSearchParams({integrante:p.id})}>{p.name} · Explorar atlas <Network size={14}/></Link>)}</div>}
-       {!openable.length&&<p>No hay expedientes visibles para tu rol.</p>}
+       {!openable.length&&<p className="gds-empty-inline">No hay expedientes visibles para tu rol.</p>}
      </div></div>
      <div className={styles.infoStrip}><ShieldCheck size={18}/><p>Las conexiones entre decisiones, conocimientos y consecuencias requieren evidencia trazable y consentimiento; una gráfica decorativa no se presenta como causalidad real.</p><button type="button" onClick={()=>go('red')}>Explorar la red de evidencias reales <Network size={16}/></button></div>
    </div>}

@@ -118,7 +118,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
         <td><button type="button" onClick={()=>{setTeam(g.id);reset();setTab('hierarchy');}}>Explorar</button></td>
        </tr>;})}
       </tbody></table>
-      {!data.teams.length&&<p>Sin equipos disponibles en tu alcance.</p>}
+      {!data.teams.length&&<p className="gds-empty-inline">Sin equipos disponibles en tu alcance.</p>}
       <p className="gx-talent-footnote">Una persona puede pertenecer a varios equipos. Los promedios solo incluyen datos disponibles.</p>
      </section>:
      <>
@@ -173,7 +173,7 @@ export default function OrganizationCommandExplorer({data}:{data:OrganizationCom
      {detailTab==='skills'&&<section className="gx-talent-detail-section"><h4>Competencias con evidencia</h4>
       {person.skills===null?<p>Las competencias no están disponibles.</p>:person.skills.length?
        <ul className="gx-talent-skills">{person.skills.map(s=><li key={s.key}><span>{s.name}</span><strong>{s.count<3?'Evidencia insuficiente':s.level+'/4'}</strong><small>Esperado: {s.expected??'—'}</small></li>)}</ul>
-       :<p>Aún no hay competencias medidas.</p>}
+       :<p className="gds-empty-inline">Aún no hay competencias medidas.</p>}
      </section>}
      {detailTab==='career'&&<section className="gx-talent-detail-section"><h4>Trayectoria profesional</h4>
       <p><strong>Actual:</strong> <span translate="no">{person.position??ORGANIZATION_ROLES[person.role]}</span></p>

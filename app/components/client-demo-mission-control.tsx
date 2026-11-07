@@ -38,7 +38,7 @@ export default function ClientDemoMissionControl({missionIndex,setMissionIndex,m
     <input id="prisma2-mission-search" value={filter} onChange={event=>setFilter(event.target.value)} placeholder="Cliente, talento, academia..."/>
     <div className={styles.missionList}>{shown.map(item=><button type="button" key={item.id} className={missionIndex===item.index?styles.missionActive:styles.missionButton}
       onClick={()=>choose(item.index)}><strong>{item.index+1}. {item.title}</strong><small>{item.department} · {item.module}</small></button>)}</div>
-    {shown.length===0&&<p>No hay coincidencias para esta búsqueda.</p>}
+    {shown.length===0&&<p className="gds-empty-inline">No hay coincidencias para esta búsqueda.</p>}
    </aside>
    <div className={styles.workArea}>
     <div className={styles.hero}><div><span className={styles.eyebrow}>MISIÓN {String(missionIndex+1).padStart(2,"0")} · PRIORIDAD {mission.priority.toUpperCase()}</span>

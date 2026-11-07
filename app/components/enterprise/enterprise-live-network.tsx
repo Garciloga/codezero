@@ -82,7 +82,7 @@ export default function EnterpriseLiveNetwork({organizationId,organizationName,p
         <div><dt>Ruta de aprendizaje</dt><dd>{person.learningRoute??"Sin ruta declarada"}</dd></div>
         <div><dt>Meta profesional</dt><dd>{person.targetTitle??"Sin meta declarada"}</dd></div></dl>
        <h5>Evidencias revisadas</h5>{(person.skills??[]).filter(x=>x.count>=3&&x.level>=1&&x.level<=4).slice(0,8).map(x=><div className={styles.skillRow} key={x.key}><span>{x.name}</span><b>Nivel {x.level}/4 · {x.count} revisiones</b></div>)}
-       {!person.skills?.some(x=>x.count>=3)&&<p>No hay competencias con evidencia suficiente.</p>}
+       {!person.skills?.some(x=>x.count>=3)&&<p className="gds-empty-inline">No hay competencias con evidencia suficiente.</p>}
        {person.href&&<Link href={person.href} prefetch={false} className={styles.link}>Abrir expediente real <ArrowRight size={15}/></Link>}
        <Link href={base+"/suite-360/atlas?"+new URLSearchParams({integrante:person.id})} prefetch={false} className={styles.link}>Ver atlas y evidencias <GitBranch size={15}/></Link>
        {sharedEnabled&&<Link href={"/analytics/prisma/equipo/decisiones?"+new URLSearchParams({empresa:organizationId,integrante:person.id})} prefetch={false} className={styles.link}>Decisiones compartidas <ArrowRight size={15}/></Link>}</>}

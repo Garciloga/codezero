@@ -150,7 +150,7 @@ export default function ClientDemoLinksManager({initialLinks}:{initialLinks:Demo
             </div>
           </article>;
         })}
-        {links.length===0&&<p className="muted">Todavía no hay enlaces. Crea el primero para compartir el recorrido interactivo.</p>}
+        {links.length===0&&<p className="gds-empty-inline">Todavía no hay enlaces. Crea el primero para compartir el recorrido interactivo.</p>}
       </div>
     </section>
   </div>;

@@ -9,7 +9,7 @@ export default function HiringHandoff({org,queue,projects,busy,onConfirm}:{
  const pending=useRef<{fingerprint:string;command:HireConfirmation}|null>(null);
  return <section aria-labelledby="talent-hiring-handoff"><h2 id="talent-hiring-handoff">De oferta aceptada a contratación</h2>
   <p>Confirma el inicio efectivo y vincula el contrato empresarial aceptado. Esta confirmación no genera una factura ni un cobro.</p>
-  {!queue.length&&<p>No hay ofertas aceptadas pendientes de mostrar.</p>}
+  {!queue.length&&<p className="gds-empty-inline">No hay ofertas aceptadas pendientes de mostrar.</p>}
   {queue.map(item=><article key={item.eventId}><h3>{item.candidate} · {item.vacancy}</h3>
    {item.placementId?<><p>Contratación confirmada.</p><a href={`/talent/desarrollo?organization_id=${org}&placement_id=${item.placementId}`}>Preparar incorporación y Academia</a>
     {!item.memberReady&&<p>Antes de invitar al onboarding, gestiona la membresía empresarial con las herramientas de la empresa.</p>}</>:

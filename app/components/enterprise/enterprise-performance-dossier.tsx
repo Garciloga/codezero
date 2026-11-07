@@ -23,7 +23,7 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
       {data.review===null?<p>No es posible consultar el estado de las evaluaciones autorizadas.</p>:<>
        <p>Autoevaluación: <strong>{data.review.selfSubmitted?'Enviada':'Sin envío visible'}</strong></p>
        <p>Evaluación del líder: <strong>{data.review.managerSubmitted?'Enviada':'Sin envío visible'}</strong></p>
-      </>}</>:<p>No hay ciclos visibles de esta empresa.</p>}
+      </>}</>:<p className="gds-empty-inline">No hay ciclos visibles de esta empresa.</p>}
     <p>Los comentarios y calificaciones individuales de pares y reportes ascendentes no aparecen en este expediente.</p>
    </article>
    <article className={styles.card}><h3>Brechas de competencias</h3>
@@ -35,7 +35,7 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
       {g.gap!==null&&<small>{g.gap>0?'Brecha '+g.gap.toFixed(1):'Nivel requerido alcanzado'}</small>}
      </li>)}</ul>
      <Link prefetch={false} href={'/desempeno/brechas/'+cycle+'/'+self+'?empresa='+encodeURIComponent(org)}>Consultar radar completo</Link>
-     </>:<p>Sin datos suficientes para calcular brechas en este ciclo.</p>}
+     </>:<p className="gds-empty-inline">Sin datos suficientes para calcular brechas en este ciclo.</p>}
     {data.gapsIncomplete&&<p role="status">La consulta de brechas fue parcial o restringida.</p>}
    </article>
    <article className={styles.card}><h3>Planes de carrera · OKR</h3>
@@ -46,7 +46,7 @@ export default function EnterprisePerformanceDossier({org,memberId,data}:{
       <small>{p.achieved===null?'Progreso no disponible':p.achieved+' / '+p.results+' resultados clave alcanzados'}</small>
       {p.progress!==null&&<div className={styles.track} role="progressbar" aria-label={'Progreso de '+p.objective}
         aria-valuenow={p.progress} aria-valuemin={0} aria-valuemax={100}><i style={{width:p.progress+'%'}}/></div>}
-     </li>)}</ul>:<p>No hay objetivos OKR registrados para esta persona.</p>}
+     </li>)}</ul>:<p className="gds-empty-inline">No hay objetivos OKR registrados para esta persona.</p>}
     <Link prefetch={false} href={plans}>Abrir planes y resultados clave</Link>
    </article>
   </div>
