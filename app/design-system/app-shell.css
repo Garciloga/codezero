@@ -354,3 +354,8 @@ html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label 
 html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label:has(input:checked) {
   border-color: var(--vivo-primary); background: color-mix(in srgb, var(--vivo-primary) 7%, var(--vivo-surface, #fff));
 }
+/* Playbook editor modules: label text above its field (an older rule laid them side by side, squeezing "Pasos"). */
+html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > label {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; gap: 6px; align-items: start;
+}
+html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > label > :is(input, textarea) { width: 100%; box-sizing: border-box; }
