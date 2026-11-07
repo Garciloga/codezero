@@ -44,3 +44,8 @@
 .nara-sales__contact-meta{text-align:left}
 .nara-sales__priority{max-width:118px;text-align:center;line-height:1.3}
 }
+
+.nara-sales__brief{border:1px solid color-mix(in srgb,#12875a 27%,transparent);border-left:3px solid #13855a;border-radius:12px;padding:14px 16px;margin:14px 0;background:color-mix(in srgb,#16a36b 5%,transparent)}
+.nara-sales__brief>strong{font-size:13px;font-weight:750}
+.nara-sales__brief p{font-size:13px;line-height:1.55;margin:7px 0}
+.nara-sales__brief small{display:block;opacity:.65;line-height:1.5}
