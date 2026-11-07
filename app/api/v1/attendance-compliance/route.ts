@@ -42,11 +42,27 @@ async function paged(load: (from: number, to: number) => Promise<{ data: Row[] |
 
 export async function POST(req: Request) {
   const body = await readJson(req, 16000);
-  if (!body || !["publish", "accept", "export"].includes(String(body.action))) return json({ error: "INVALID_REQUEST" }, 400);
+  if (!body || !["publish", "accept", "export", "retrieve"].includes(String(body.action))) return json({ error: "INVALID_REQUEST" }, 400);
   const action = body.action as string;
   const actor = await ttActor(req, body.organizationId, { mutating: true, need: action === "accept" ? "member" : "admin", rate: ["tt-mx-compliance-" + action, 12] });
   if ("error" in actor) return actor.error;
   const { admin, org, userId, employeeId } = actor;
+
+  if (action === "retrieve") {
+    if (!isUuid(body.exportId)) return json({ error: "INVALID_EXPORT_ID" }, 400);
+    const { data: record, error } = await admin.from("tt_mx_inspection_exports")
+      .select("id,from_date,to_date,csv_content,csv_sha256,pdf_content_base64,pdf_sha256,row_count")
+      .eq("organization_id", org).eq("id", body.exportId).maybeSingle();
+    if (error) return json({ error: "RETRIEVE_FAILED" }, 500);
+    if (!record) return json({ error: "EXPORT_NOT_FOUND" }, 404);
+    if (sha256(record.csv_content) !== record.csv_sha256) return json({ error: "CSV_INTEGRITY_FAILED" }, 409);
+    const pdfBytes = Buffer.from(record.pdf_content_base64, "base64");
+    if (createHash("sha256").update(pdfBytes).digest("hex") !== record.pdf_sha256) return json({ error: "PDF_INTEGRITY_FAILED" }, 409);
+    return json({ exportId: record.id, sha256: record.csv_sha256, pdfSha256: record.pdf_sha256,
+      rowCount: record.row_count, csv: record.csv_content, pdfBase64: record.pdf_content_base64,
+      filename: "garciloga-registro-electronico-" + record.from_date + "-" + record.to_date + ".csv",
+      pdfFilename: "garciloga-inspeccion-resumen-" + record.from_date + "-" + record.to_date + ".pdf" });
+  }
 
   if (action === "publish") {
     const notice = typeof body.noticeText === "string" ? body.noticeText.trim() : "";
