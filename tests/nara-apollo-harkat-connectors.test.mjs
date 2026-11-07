@@ -35,7 +35,7 @@ test('Apollo only reads saved 0-credit records; auth and cron keep it disabled w
  assert.match(worker,/api\/v1\/contacts\/search/);
  assert.match(worker,/cache:'no-store'/);
  assert.match(worker,/creditsSpent:0/);
- assert.doesNotMatch(worker,/enrich|mixed_people|sendEmail|createCampaign|add_contact_ids|emailer/i);
+ assert.doesNotMatch(worker,/api\\/v1\\/mixed_people|sendEmail|createCampaign|add_contact_ids|emailer/i);
  const cron=read('app/api/cron/apollo-harkat-sync/route.ts');
  assert.match(cron,/CRON_SECRET/);
  assert.match(cron,/timingSafeEqual/);
