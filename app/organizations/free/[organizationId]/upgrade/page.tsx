@@ -16,6 +16,8 @@ export default async function UpgradeFreeOrg({params}:{
  if(!data.isOwner)redirect('/organizations/free/'+organizationId);
  const minSeats=Math.max(5,1+data.occupied);
  const hasPlatformRole=data.session.profile.role==='owner';
+ const enterpriseAvailable=process.env.GARCILOGA_ENTERPRISE_BASE_DIRECT_UPGRADE==='1'&&
+  process.env.STRIPE_SECRET_KEY?.startsWith('sk_live_')===true;
  return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
   <Link href={'/organizations/free/'+organizationId}>Volver a mi organización</Link>
   <header className="editorial-hero">
@@ -30,9 +32,9 @@ export default async function UpgradeFreeOrg({params}:{
   </section>
   {hasPlatformRole?
    <section className="card"><h2>Administración interna</h2><p>La cuenta propietaria de Garciloga no puede contratarse a sí misma mediante checkout público. Utiliza un contrato interno autorizado o una cuenta cliente verificada para probar esta conversión.</p><Link href="/admin/companies">Administración de compañías</Link></section>
-   :<FreeUpgradeForm organizationId={organizationId} requestId={randomUUID()} minimumSeats={minSeats} allowUsd={usdBillingConfigured()}/>}
+   :<FreeUpgradeForm organizationId={organizationId} requestId={randomUUID()} minimumSeats={minSeats} allowUsd={usdBillingConfigured()} enterpriseAvailable={enterpriseAvailable}/>}
   <section className="card"><h2>¿Se habilitan todas las funciones?</h2>
-   <p>Starter y Pro activan los accesos incluidos en su plan. Otros módulos y servicios de Garciloga tienen licencias separadas y se adquieren después, siempre que su checkout y precio estén habilitados. Enterprise requiere contrato autorizado.</p>
+   <p>Starter, Pro y, cuando esté disponible, Enterprise Base se activan únicamente tras un pago verificado. Enterprise Base incluye contrato y cupo empresarial; los módulos premium requieren licencias independientes y no se conceden automáticamente.</p>
    <p>El pago debe estar confirmado; regresar de Stripe no activa nada por sí solo. Tus datos gratuitos no se eliminan.</p>
   </section>
  </main></LocalizedContent>;
