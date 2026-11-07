@@ -35,8 +35,8 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date()),month=today.slice(0,7);
  const [y,m]=month.split('-').map(Number),monthEnd=new Date(Date.UTC(y,m,1)).toISOString().slice(0,10);
  const [accounts,archives,alerts,companies,activities,contracts,subs,ledger,talentCases]=await Promise.all([
-  admin.from('crm_outbound_account_archives').select('account_id,archived_at').limit(10000),
   admin.from('crm_accounts').select('id,name,stage,source,organization_id,expected_seats,expected_mxn_cents,next_step,next_step_at,lost_reason,updated_at,closed_at,crm_contacts(full_name,email,phone)').order('updated_at',{ascending:false}).limit(500),
+  admin.from('crm_outbound_account_archives').select('account_id,archived_at').limit(10000),
   admin.from('retention_alerts').select('id,kind,severity,organization_id,user_id,crm_account_id,detail,created_at').is('resolved_at',null).order('created_at',{ascending:false}).limit(100),
   admin.from('organizations').select('id,name,active,created_at').order('name'),
   safe<Activity>(admin.from('crm_activities').select('id,account_id,kind,body,created_at').order('created_at',{ascending:false}).limit(40)),
