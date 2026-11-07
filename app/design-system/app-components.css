@@ -334,3 +334,7 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li { paddi
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li time { color: var(--vivo-muted); font-size: var(--gds-text-sm); }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li > p { margin: .35rem 0 0; }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-message-list li form { margin-top: .5rem; }
+/* Form fields fill their grid cell; labels that wrap their control stack label over control. */
+html[data-design="vivo"] .vivo-content main.gds-app form.card :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset { display: grid; gap: var(--gds-space-3); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card fieldset label { display: grid; gap: 6px; align-items: start; }

@@ -46,7 +46,7 @@ export default async function MentorMatch({params,searchParams}:{params:Promise<
   <section className={styles.panel}><h2>{t.preferences}</h2>
    <form action="/api/teams/mentor-match" method="post" className={styles.form}>
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="save"/>
-    <fieldset><legend>{t.topics}</legend>
+    <fieldset className="gds-choice-columns"><legend>{t.topics}</legend>
      {TOPICS.map(k=><label key={k} style={{display:'flex',gap:10,alignItems:'center',minHeight:44}}>
       <input type="checkbox" name="topic" value={k} defaultChecked={myself?.topics.includes(k)??false}/>{topicLabels[k]}
      </label>)}</fieldset>

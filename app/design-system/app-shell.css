@@ -345,3 +345,12 @@ html[data-design="vivo"]:root .vivo-content .tutor-answer {
 html[data-design="vivo"]:root .vivo-content .tutor-answer p { margin: 0; }
 html[data-design="vivo"]:root .vivo-content .tutor-answer-label { color: var(--vivo-muted); font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 html[data-design="vivo"][data-appearance="dark"]:root .vivo-content .tutor-error { color: #ff9b8f; }
+/* Long checkbox lists (e.g. MentorMatch topics): two or three columns of tappable options. */
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 6px 14px; }
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > legend { grid-column: 1 / -1; }
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label {
+  padding: 6px 10px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 10px; background: var(--vivo-surface, #fff); cursor: pointer;
+}
+html[data-design="vivo"]:root .vivo-content fieldset.gds-choice-columns > label:has(input:checked) {
+  border-color: var(--vivo-primary); background: color-mix(in srgb, var(--vivo-primary) 7%, var(--vivo-surface, #fff));
+}

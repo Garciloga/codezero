@@ -35,7 +35,7 @@ export default async function CompanyCourses({params,searchParams}:{params:Promi
   {q.error&&<p role="alert">No se pudo crear el curso. Comprueba el título y la descripción.</p>}
   {isManager&&<section className="card"><h2>Crear un curso nuevo</h2>
    <p>El curso nace como borrador. Antes de publicarse debe revisarlo otra persona con rol de administrador empresarial.</p>
-   <form className="card" method="post" action="/api/teams/company-courses">
+   <form method="post" action="/api/teams/company-courses">
     <input type="hidden" name="action" value="create"/><input type="hidden" name="organization_id" value={org}/>
     <label>Título<input name="title" required minLength={3} maxLength={120} placeholder="Atención al cliente · Nuestro proceso"/></label>
     <label>Descripción<textarea name="summary" required minLength={20} maxLength={1200} rows={3} placeholder="Qué aprenderá el equipo y cómo aplicarlo en su trabajo."/></label>
