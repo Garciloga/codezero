@@ -6,6 +6,11 @@ import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {CRM_LOST_REASONS,isCrmStage,crmCanMove,type CrmStage} from '../../../../../lib/crm';
+import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
+import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
+import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
+import {customerCommercialSummary,type CustomerContract} from '../../../../../lib/crm-customer-commercial';
+import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const dateOk=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&
@@ -26,7 +31,7 @@ export async function POST(req:Request){
  if(!uuid.test(id))return new Response(null,{status:400});
  const admin=createAdminSupabase();
  const {data:account,error:readError}=await admin.from('crm_accounts')
- .select('id,name,source,stage').eq('id',id).maybeSingle();
+ .select('id,name,source,stage,organization_id').eq('id',id).maybeSingle();
  if(readError)return new Response(null,{status:503});
  if(!account||!isCrmStage(account.stage))return new Response(null,{status:404});
  let error:unknown=null;
@@ -132,6 +137,54 @@ export async function POST(req:Request){
    p_account:id,p_ticket:ticket,p_actor:user.id,
   });
   if(linked.error)return new Response(null,{status:409});
+ }else if(action==='customer_success_draft_capture'){
+  if(account.stage!=='won'||!account.organization_id)return new Response(null,{status:409});
+  const key=value('signal_key');
+  if(!/^[a-z_]{4,50}$/.test(key))return new Response(null,{status:400});
+  // Recalculate from fresh server-side evidence; never trust priority/title/reason in the form.
+  const org=account.organization_id;
+  const [usage,support,pulse,contract,seats,enabled,tasks]=await Promise.all([
+   admin.rpc('crm_customer_usage_snapshot',{p_account:id}),
+   admin.rpc('crm_customer_support_summary',{p_account:id}),
+   admin.rpc('crm_customer_pulse_summary',{p_account:id}),
+   admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',org).maybeSingle(),
+   admin.from('organization_memberships').select('*',{count:'exact',head:true}).eq('organization_id',org),
+   admin.from('organization_memberships').select('*',{count:'exact',head:true}).eq('organization_id',org).eq('active',true),
+   admin.from('crm_customer_tasks').select('milestone_key,status').eq('account_id',id).limit(101),
+  ]);
+  if(usage.error||support.error||pulse.error||contract.error||seats.error||enabled.error||tasks.error)
+   return new Response(null,{status:503});
+  const milestones=(tasks.data??[]).filter(t=>t.milestone_key);
+  const commercial=customerCommercialSummary({
+   contract:contract.data as CustomerContract|null,
+   assignedSeats:seats.count,enabledMembers:enabled.count,
+   entitlements:[],subscriptions:[],receipts:[],
+  });
+  const suggestions=customerSuccessPriorities({
+   adoption:evaluateCustomerAdoption((usage.data??null) as CustomerUsageSnapshot|null),
+   support:evaluateCustomerSupport((support.data??null) as CustomerSupportSnapshot|null),
+   commercial,
+   pulse:evaluateCustomerPulse((pulse.data??null) as CustomerPulseSnapshot|null),
+   onboarding:{
+    established:milestones.length,completed:milestones.filter(t=>t.status==='done').length,
+    partial:(tasks.data?.length??0)>100,
+   },
+  });
+  const candidate=suggestions.find(s=>s.key===key);
+  if(!candidate)return new Response(null,{status:409});
+  const captured=await admin.rpc('crm_capture_customer_success_draft',{
+   p_account:id,p_actor:user.id,p_key:candidate.key,p_priority:candidate.priority,
+   p_title:candidate.title,p_reason:candidate.reason,
+  });
+  if(captured.error)return new Response(null,{status:409});
+ }else if(action==='customer_success_draft_archive'){
+  if(account.stage!=='won'||!account.organization_id)return new Response(null,{status:409});
+  const draftId=value('draft_id');
+  if(!uuid.test(draftId))return new Response(null,{status:400});
+  const archived=await admin.rpc('crm_archive_customer_success_draft',{
+   p_account:id,p_actor:user.id,p_draft:draftId,
+  });
+  if(archived.error)return new Response(null,{status:409});
  }else if(action==='customer_task_complete'){
   if(account.stage!=='won')return new Response(null,{status:409});
   const taskId=value('task_id');
