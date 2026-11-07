@@ -113,7 +113,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     {a.next_step_at&&!done&&new Date(a.next_step_at).getTime()<Date.now()&&<p role="alert">Seguimiento vencido.</p>}
     {a.lost_reason&&<p>Motivo de pérdida: {CRM_LOST_LABELS[a.lost_reason as keyof typeof CRM_LOST_LABELS]??'Otro'}</p>}
     {a.stage!=='lost'&&<details><summary>{a.stage==='won'?'Registrar nota de Customer Success':'Registrar nota o próxima acción'}</summary>
-      <form action="/api/admin/direccion/crm" method="post" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
+      <form action="/api/admin/direccion/crm" method="post" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="note"/>
        <label>Nota de actividad (opcional)<textarea name="body" maxLength={2000} rows={3}/></label>
        {a.stage!=='won'&&<><label>Próximo paso<input name="next_step" maxLength={300} placeholder="Ej. confirmar demostración"/></label>
@@ -123,7 +123,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      </details>}
     {!!transitions.length&&<details><summary>Cambiar etapa comercial</summary>
       <p className="crm-muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
-      <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
+      <form method="post" action="/api/admin/direccion/crm" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
        <label>Etapa destino<select name="stage">{transitions.map(x=><option key={x} value={x}>{CRM_STAGE_LABELS[x]}</option>)}</select></label>
        <label>Motivo de pérdida (solo al seleccionar Perdido)<select name="lost_reason">
@@ -160,7 +160,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <article className="crm-kpi"><b>{enabledMembers??'—'}</b><p className="crm-muted">Membresías habilitadas</p></article>
     <article className="crm-kpi"><b>{adoption.score==null?'Sin datos':adoption.score+'/100'}</b><p className="crm-muted">Índice de uso observado · {adoptionLabel}</p></article>
    </div>
-   <p role="status"><strong>Semáforo: {adoptionLabel}</strong> · {usageUnavailable?'Servicio de medición temporalmente no disponible.':adoption.reason}</p>
+   <p role="status"><span className={'crm-dot '+(adoption.status==='red'?'critical':adoption.status==='yellow'?'warning':'info')} aria-hidden="true"/><strong>Semáforo: {adoptionLabel}</strong> · {usageUnavailable?'Servicio de medición temporalmente no disponible.':adoption.reason}</p>
    {adoption.ratio7!=null&&<p>Adopción observable: <strong>{adoption.ratio7}% en 7 días</strong> · <strong>{adoption.ratio30}% en 30 días</strong> de miembros habilitados.</p>}
    {adoption.declining&&<p role="alert">La cantidad de personas activas esta semana cayó al menos 50% respecto de la semana anterior.</p>}
    {usage&&<p>Eventos observados en 30 días: Clock-in <b>{usage.clock_actions_30d}</b> · Formación <b>{usage.training_actions_30d}</b> · Academia <b>{usage.academy_actions_30d}</b>.</p>}
@@ -175,9 +175,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
      <b translate="no">{c.full_name||'Contacto'}</b>
      {c.job_title&&<p className="crm-muted">{c.job_title}</p>}
      {c.email&&<p translate="no">{c.email}</p>}{c.phone&&<p translate="no">{c.phone}</p>}
-     <p>{(c.relationship_roles??[]).map((role:string)=>CONTACT_ROLES[role as keyof typeof CONTACT_ROLES]??role).join(' · ')||'Sin rol definido'}</p>
+     <p className="crm-muted">{(c.relationship_roles??[]).map((role:string)=>CONTACT_ROLES[role as keyof typeof CONTACT_ROLES]??role).join(' · ')||'Sin rol definido'}</p>
      {a.stage==='won'&&<details><summary>Editar responsabilidad</summary>
-      <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:8,paddingBlock:12}}>
+      <form method="post" action="/api/admin/direccion/crm" className="crm-form">
        <input type="hidden" name="account_id" value={a.id}/>
        <input type="hidden" name="contact_id" value={c.id}/>
        <input type="hidden" name="action" value="customer_contact"/>
@@ -193,7 +193,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </article>)}
    </div>}
    {a.stage==='won'&&<details><summary>Agregar contacto del cliente</summary>
-    <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:560,paddingBlock:12}}>
+    <form method="post" action="/api/admin/direccion/crm" className="crm-form">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_contact"/>
      <label>Nombre completo<input name="full_name" maxLength={120} minLength={2} required/></label>
      <label>Cargo<input name="job_title" maxLength={120}/></label>
@@ -208,15 +208,15 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   {a.stage==='won'&&<section className="crm-card">
    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Plan de acciones de Customer Success</h2></div>
    <p className="crm-muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
-   {tasks.length?<ul>{tasks.map(task=><li key={task.id} style={{marginBlock:10}}>
+   {tasks.length?<ul className="crm-list">{tasks.map(task=><li key={task.id}>
     <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on+'T12:00:00Z')):'Sin fecha'}
-    {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" style={{display:'inline',marginInlineStart:12}}>
+    {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" className="crm-actions">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_complete"/>
      <input type="hidden" name="task_id" value={task.id}/><button className="btn secondary">Completar</button>
     </form>}
    </li>)}</ul>:<p>No hay acciones registradas todavía.</p>}
    <details><summary>Nueva tarea de seguimiento</summary>
-    <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:560,paddingBlock:12}}>
+    <form method="post" action="/api/admin/direccion/crm" className="crm-form">
      <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="customer_task_add"/>
      <label>Acción requerida<input name="title" minLength={2} maxLength={250} required placeholder="Ej. completar onboarding con champion"/></label>
      <label>Fecha límite<input name="due_on" type="date"/></label><button className="btn">Crear tarea</button>
@@ -225,8 +225,8 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   </section>}
   <section className="crm-card" id="historial">
    <div className="crm-section-title"><BookOpen size={20} aria-hidden="true"/><h2>Historial de actividades</h2></div>
-   {!activities.length?<p>Sin actividades registradas.</p>:<ol style={{paddingInlineStart:24}}>
-    {activities.map(e=><li key={e.id} style={{marginBlock:12}}>
+   {!activities.length?<p>Sin actividades registradas.</p>:<ol className="crm-timeline">
+    {activities.map(e=><li key={e.id}>
       <b>{e.kind==='created'?'Prospecto creado':e.kind==='stage_change'?'Cambio de etapa':e.kind==='note'?'Nota':'Actividad'}</b>
       <span className="crm-muted"> · {date(e.created_at)}</span>
       {e.kind==='stage_change'&&<p className="crm-muted">{String(e.metadata?.from??'')} → {String(e.metadata?.to??'')}</p>}
