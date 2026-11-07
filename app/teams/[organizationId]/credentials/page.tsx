@@ -4,6 +4,8 @@ import LocalizedContent from '../../../components/localization/server';
 import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {organizationView} from '../../../../lib/organization-server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 import {STATUS_LABELS,awardStatus,currentAwards,daysLeft,summarize,type Award} from '../../../../lib/internal-credentials';
 export const dynamic='force-dynamic';
 const MANAGERS=['owner','admin','manager','supervisor'];
@@ -37,12 +39,12 @@ export default async function Credentials({params,searchParams}:{params:Promise<
  const counts=summarize(all.filter(a=>a.user_id!==session.user.id));
  const people=(view?.people??[]).filter(p=>p.user_id!==session.user.id).sort((a,b)=>a.display_name.localeCompare(b.display_name));
  const row=(a:Award)=>{const s=awardStatus(a);return `${STATUS_LABELS[s]}${s==='active'||s==='expiring'?` · vence ${a.expires_at.slice(0,10)} (${daysLeft(a)} días)`:s==='expired'?` · venció ${a.expires_at.slice(0,10)}`:''}`;};
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Credenciales internas</span><h1>Credenciales de la empresa</h1>
-  <p>Credenciales que define tu empresa, con vigencia y renovación. Las otorga una persona gestora distinta de quien la recibe, con evidencia escrita. No son certificados de Garciloga y no cambian puesto, sueldo, permisos ni acceso.</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">Credenciales internas</p><h1>Credenciales de la empresa</h1>
+  <p>Credenciales que define tu empresa, con vigencia y renovación. Las otorga una persona gestora distinta de quien la recibe, con evidencia escrita. No son certificados de Garciloga y no cambian puesto, sueldo, permisos ni acceso.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
   <section className="card"><h2>Mis credenciales</h2>{currentAwards(mine).length?<ul>{currentAwards(mine).map(({current,history})=><li key={current.id}><strong>{credName.get(current.credential_id)??'Credencial'}</strong> · {row(current)}{history>1?` · ${history-1} renovaciones`:''}</li>)}</ul>:<p>Aún no tienes credenciales internas.</p>}
    <p className="muted">Recibirás un aviso 30 días antes del vencimiento. Si la credencial tiene actividades de renovación, se te asignarán con esa fecha.</p></section>
-  {manager&&<><section className="card"><h2>Mi equipo</h2><p>Vigentes {counts.active} · por vencer {counts.expiring} · vencidas {counts.expired} · revocadas {counts.revoked}</p>
+  {manager&&<><section className="card"><h2>Mi equipo</h2><div className="gds-kpis"><div className="card gds-kpi"><span className="gds-kpi-label">Vigentes</span><strong className="gds-kpi-value">{counts.active}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">Por vencer</span><strong className="gds-kpi-value">{counts.expiring}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">Vencidas</span><strong className="gds-kpi-value">{counts.expired}</strong></div><div className="card gds-kpi"><span className="gds-kpi-label">Revocadas</span><strong className="gds-kpi-value">{counts.revoked}</strong></div></div>
    {team.length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Persona</th><th scope="col">Credencial</th><th scope="col">Estado</th><th scope="col">Acción</th></tr></thead><tbody>
     {team.sort((a,b)=>a.current.expires_at.localeCompare(b.current.expires_at)).map(({current})=>{const s=awardStatus(current);return <tr key={current.id}><td translate="no">{name(current.user_id)}</td><td>{credName.get(current.credential_id)}</td><td>{row(current)}</td>
      <td>{(s==='active'||s==='expiring')?<details><summary>Revocar</summary><form method="post" action="/api/teams/credentials"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="revoke"/><input type="hidden" name="award_id" value={current.id}/>
@@ -59,6 +61,6 @@ export default async function Credentials({params,searchParams}:{params:Promise<
    <details><summary>Actividades de renovación (opcional, hasta 10)</summary><div style={{maxHeight:260,overflowY:'auto'}}>{(catalog.data??[]).map(a=><label key={a.id} style={{display:'flex',gap:8,minHeight:44,alignItems:'center'}}><input type="checkbox" name="activity" value={a.id}/><span>{a.title}</span></label>)}</div></details>
    <button className="btn">Crear credencial</button></form>}
   {(defs.data??[]).length>0&&<section className="card"><h2>Credenciales definidas</h2><ul>{(defs.data??[]).map(d=><li key={d.id}><strong>{d.name}</strong> · {d.validity_months} meses{d.renewal_activity_ids.length?` · ${d.renewal_activity_ids.length} actividades de renovación`:''}<p className="muted">{d.description}</p></li>)}</ul></section>}</>}
-  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }

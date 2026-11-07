@@ -295,3 +295,34 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-choice {
 html[data-design="vivo"] .vivo-content main.gds-app .gds-choice:has(input:checked) { border-color: var(--vivo-primary); background: color-mix(in srgb, var(--vivo-primary) 6%, var(--vivo-surface)); }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-choice input { accent-color: var(--vivo-primary); }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-callout { padding: var(--gds-space-3) var(--gds-space-4); border-inline-start: 4px solid var(--gds-accent); border-radius: var(--gds-radius-sm); background: color-mix(in srgb, var(--gds-accent) 10%, var(--vivo-surface)); color: var(--vivo-text); }
+
+/* ---------- Workspace split: what exists on the left, "create" on the right ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(20rem, 28rem);
+  gap: var(--gds-space-5);
+  align-items: start;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-main { display: grid; gap: var(--gds-space-4); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side { display: grid; gap: var(--gds-space-4); position: sticky; top: var(--gds-space-5); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split :is(.gds-split-main, .gds-split-side) > .card { margin: 0; }
+@media (max-width: 1080px) {
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-split { grid-template-columns: minmax(0, 1fr); }
+  html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side { position: static; }
+}
+
+/* ---------- Forms in cards: short fields side by side, long fields full width ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app form.card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gds-space-3) var(--gds-space-4);
+  align-items: end;
+}
+html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(h2, h3, p, fieldset, details, textarea, .gds-callout, div, ul, ol, table), html[data-design="vivo"] .vivo-content main.gds-app form.card > label:has(textarea, select[multiple]), html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(button, .btn) { grid-column: 1 / -1; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > :is(button, .btn) { justify-self: start; }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > label { display: grid; gap: var(--gds-space-1); margin: 0; font-weight: 600; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app form.card > label > :is(input, select, textarea) { width: 100%; font-weight: 400; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-split-side form.card { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 760px) {
+  html[data-design="vivo"] .vivo-content main.gds-app form.card { grid-template-columns: minmax(0, 1fr); }
+}

@@ -6,6 +6,8 @@ import {isUuid,workspaceEnabled} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {ROLE_WORKFLOWS} from '../../../../lib/career-role-workflows';
 import {competencyProfile,type CompetencyEvidence,type JobProfile} from '../../../../lib/competency-matrix';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 import {READINESS,bench,candidateState,type Candidate,type Readiness} from '../../../../lib/succession';
 export const dynamic='force-dynamic';
 const ERRORS:Record<string,string>={INVALID_ROLE:'Revisa el puesto: nombre (3+), por qué es crítico (10+) y un puesto de referencia válido.',INVALID_NOMINATION:'Elige la preparación estimada y explica el motivo (10 a 2000 caracteres).',
@@ -52,8 +54,8 @@ export default async function Succession({params,searchParams}:{params:Promise<{
  }
  const name=(id:string|null)=>id?members.find(m=>m.user_id===id)?.display_name??'Persona':'—';
  const hidden=(n:string,v:string)=><input type="hidden" name={n} value={v}/>;
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Desarrollo</span><h1>Sucesión de puestos clave</h1>
-  <p>Planes de desarrollo para puestos críticos. La preparación la estima una persona, la persona candidata decide si acepta y el sistema no toma decisiones de contratación, ascenso ni sueldo. La brecha de competencias es solo una referencia formativa.</p>
+ return <LocalizedContent><main className="wrap team-development-page gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">Desarrollo</p><h1>Sucesión de puestos clave</h1>
+  <p>Planes de desarrollo para puestos críticos. La preparación la estima una persona, la persona candidata decide si acepta y el sistema no toma decisiones de contratación, ascenso ni sueldo. La brecha de competencias es solo una referencia formativa.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   {mineOnly.length>0&&<section className="card"><h2>Mis nominaciones</h2>{mineOnly.map(c=><article key={c.role_id} style={{marginBottom:16}}><h3>{roleName.get(c.role_id)}</h3>
    <p>Preparación estimada: {READINESS[c.readiness as Readiness]} · {STATE[candidateState(c as Candidate)]}</p><p className="muted">{c.readiness_note}</p>
@@ -72,12 +74,12 @@ export default async function Succession({params,searchParams}:{params:Promise<{
     <p className="muted">La persona recibirá un aviso y deberá aceptar. Hasta entonces no cuenta en la banca.</p><button className="btn">Guardar nominación</button></form></details>
    <form method="post" action="/api/teams/succession">{hidden('organization_id',org)}{hidden('role_id',r.id)}<button className="btn secondary" name="action" value="archive">Archivar puesto</button></form>
   </section>;})}
-  <form className="card" method="post" action="/api/teams/succession" style={{marginTop:20}}><h2>Nuevo puesto clave</h2>{hidden('organization_id',org)}{hidden('action','role')}
+  <form className="card" method="post" action="/api/teams/succession"><h2>Nuevo puesto clave</h2>{hidden('organization_id',org)}{hidden('action','role')}
    <label>Nombre<input name="name" required minLength={3} maxLength={120}/></label><label>Por qué es crítico<textarea name="why_critical" rows={2} required minLength={10} maxLength={1500}/></label>
    <label>Puesto de referencia (para la brecha de competencias)<select name="position_key"><option value="">Sin referencia</option>{Object.entries(ROLE_WORKFLOWS).map(([k,v])=><option key={k} value={k}>{v.title}</option>)}</select></label>
    <label>Quién lo ocupa hoy (opcional)<select name="holder_id"><option value="">Nadie o vacante</option>{members.map(m=><option key={m.user_id} value={m.user_id}>{m.display_name}</option>)}</select></label>
    <button className="btn">Crear puesto</button></form></>}
   {!manage&&!mineOnly.length&&<p>No tienes nominaciones. Owner y admin de tu empresa gestionan los planes de sucesión.</p>}
-  <p><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
+  <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>
  </main></LocalizedContent>;
 }
