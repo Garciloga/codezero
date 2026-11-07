@@ -14,8 +14,8 @@ export const CRM_SEGMENTS=['prospectos','oportunidades','clientes','perdidos'] a
 export type CrmSegment=typeof CRM_SEGMENTS[number];
 export const CRM_SEGMENT_LABELS:Record<CrmSegment,string>={prospectos:'Prospectos',oportunidades:'Oportunidades',clientes:'Clientes',perdidos:'Perdidos'};
 export function crmSegment(stage:CrmStage):CrmSegment{
- if(stage==='lead'||stage==='contacted')return 'prospectos';
- if(stage==='demo'||stage==='proposal')return 'oportunidades';
+ if(['lead','contacting','contacted','nurture'].includes(stage))return 'prospectos';
+ if(['qualified','demo','proposal','negotiation','on_hold'].includes(stage))return 'oportunidades';
  return stage==='won'?'clientes':'perdidos';
 }
 
