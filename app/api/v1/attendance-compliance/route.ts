@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { reportPdf } from "../../../../lib/report-pdf";
 import { json, readJson, sha256, ttActor, isUuid } from "../../../../lib/time-tracking/server";
 import { mexicanLaborLimits, safeCsv } from "../../../../lib/time-tracking/mx-compliance";
-import { inspectMxAttendanceEvidence } from "../../../../lib/time-tracking/mx-evidence-integrity";
+import { inspectMxAttendanceEvidence, inspectMxScheduledShiftCoverage } from "../../../../lib/time-tracking/mx-evidence-integrity";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -101,7 +101,7 @@ export async function POST(req: Request) {
   const bufferedFrom = new Date(Date.parse(from + "T00:00:00Z") - 2 * 86400000).toISOString();
   const bufferedTo = new Date(Date.parse(to + "T00:00:00Z") + 3 * 86400000).toISOString();
   try {
-    const [{ data: settings }, employees, punches, sessions, cards, audits, notices, acknowledgements, corrections] = await Promise.all([
+    const [{ data: settings }, employees, punches, sessions, shifts, cards, audits, notices, acknowledgements, corrections] = await Promise.all([
       admin.from("tt_organization_settings").select("default_timezone").eq("organization_id", org).maybeSingle(),
       paged(async (s,e) => {
         const q = await admin.from("tt_employees").select("id,employee_number,display_name,timezone").eq("organization_id", org).order("id").range(s,e);
@@ -116,9 +116,16 @@ export async function POST(req: Request) {
       }),
       paged(async (s,e) => {
         const q = await admin.from("tt_work_sessions")
-          .select("id,employee_id,work_date_local,clock_in_utc,clock_out_utc,state,requires_review,hr_review_blocked")
+          .select("id,employee_id,scheduled_shift_id,work_date_local,clock_in_utc,clock_out_utc,state,requires_review,hr_review_blocked")
           .eq("organization_id", org).gte("work_date_local", from).lte("work_date_local", to)
           .order("work_date_local").order("id").range(s,e);
+        return { data: q.data as Row[] | null, error: q.error };
+      }),
+      paged(async (s,e) => {
+        const q = await admin.from("tt_shifts_scheduled")
+          .select("id,employee_id,start_utc,end_utc,status")
+          .eq("organization_id", org).gte("start_utc", bufferedFrom).lt("start_utc", bufferedTo)
+          .in("status", ["SCHEDULED", "COVERED"]).order("start_utc").order("id").range(s,e);
         return { data: q.data as Row[] | null, error: q.error };
       }),
       paged(async (s,e) => {
@@ -160,20 +167,30 @@ export async function POST(req: Request) {
     const info = (id: string) => [String(emp.get(id)?.employee_number ?? ""), String(emp.get(id)?.display_name ?? "")];
     // No confundir un cierre automático/calculado con una salida originalmente registrada.
     // Se analizan sesiones y marcas crudas aceptadas, siempre acotadas a esta organización.
-    const integrity = inspectMxAttendanceEvidence(
-      sessions.map(x => ({
+    const modeledSessions = sessions.map(x => ({
         id: String(x.id), employee_id: String(x.employee_id),
+        scheduled_shift_id: typeof x.scheduled_shift_id === "string" ? x.scheduled_shift_id : null,
         work_date_local: typeof x.work_date_local === "string" ? x.work_date_local : null,
         clock_in_utc: typeof x.clock_in_utc === "string" ? x.clock_in_utc : null,
         clock_out_utc: typeof x.clock_out_utc === "string" ? x.clock_out_utc : null,
         state: String(x.state ?? ""), requires_review: x.requires_review === true,
         hr_review_blocked: x.hr_review_blocked === true
-      })),
+      }));
+    const integrity = inspectMxAttendanceEvidence(
+      modeledSessions,
       punches.map(x => ({
         work_session_id: typeof x.work_session_id === "string" ? x.work_session_id : null,
         punch_type: String(x.punch_type ?? ""), verdict: String(x.verdict ?? "")
       }))
     );
+    const shiftFindings = inspectMxScheduledShiftCoverage(
+      shifts.map(x => ({
+        id: String(x.id), employeeId: String(x.employee_id),
+        workDateLocal: localDate(String(x.start_utc), tzOf(String(x.employee_id))),
+        startUtc: String(x.start_utc), endUtc: String(x.end_utc), status: String(x.status)
+      })),
+      modeledSessions, new Date().toISOString()
+    ).filter(f => f.workDateLocal >= from && f.workDateLocal <= to);
     const rows: (string | number | null)[][] = [CSV_HEADERS];
     rows.push(["MANIFIESTO","","",from,"","","","","","GARCILOGA_MX_STPS_PREPARATORIO","SIN_CERTIFICACION","","","","","","",to,"Versión técnica; sujeto a disposiciones STPS"]);
     for (const p of punches) {
@@ -216,6 +233,12 @@ export async function POST(req: Request) {
         "","","","",f.sessionId,f.issues.join("|"),
         "Indicador preventivo: confrontar fichajes originales, correcciones y turno; no sustituye resolución humana"]);
     }
+    for (const f of shiftFindings) {
+      rows.push(["ALERTA_TURNO",...info(f.employeeId),f.workDateLocal,
+        "","","","","","CONCILIACION_TURNO","REVISION_PENDIENTE","",
+        "","","","",f.shiftId,f.issue,
+        "Turno finalizado sin sesion identificable; verificar vacaciones, incapacidad, cambios de turno y asistencia"]);
+    }
     if (rows.length - 1 > MAX) return json({ error: "TOO_MANY_ROWS" }, 413);
     const csv = safeCsv(rows);
     if (Buffer.byteLength(csv,"utf8") > 8_000_000) return json({ error: "EXPORT_TOO_LARGE" }, 413);
@@ -229,6 +252,7 @@ export async function POST(req: Request) {
       "Generado UTC: " + new Date().toISOString(),
       "Empleados: " + employees.length + " | Marcas consultadas: " + punches.length + " | Jornadas: " + cards.length,
       "Sesiones revisadas: " + integrity.sessionCount + " | Sesiones con alertas: " + integrity.flaggedSessionCount,
+      "Turnos programados sin sesion identificable: " + shiftFindings.length + " (requieren revision; NO determinan infraccion)",
       "Sin entrada original aceptada: " + integrity.issueCounts.NO_ACCEPTED_CLOCK_IN +
         " | Sin salida original aceptada: " + integrity.issueCounts.NO_ACCEPTED_CLOCK_OUT,
       "Autocierres anomalos: " + integrity.issueCounts.AUTO_CLOSED_ANOMALY +
@@ -257,7 +281,7 @@ export async function POST(req: Request) {
       pdfFilename: "garciloga-inspeccion-resumen-" + from + "-" + to + ".pdf", pdfBase64, pdfSha256: pdfDigest,
       rowCount: rows.length - 1, integrity: {
         sessionCount: integrity.sessionCount, flaggedSessionCount: integrity.flaggedSessionCount,
-        issueCounts: integrity.issueCounts
+        issueCounts: integrity.issueCounts, uncoveredShiftCount: shiftFindings.length
       }, legalLimits: mexicanLaborLimits(to), disclaimer: "Expediente técnico. Requiere revisión legal; no es certificación STPS." });
   } catch (error) {
     return json({ error: error instanceof Error && error.message === "TOO_MANY_ROWS" ? "TOO_MANY_ROWS" : "EXPORT_FAILED" },
