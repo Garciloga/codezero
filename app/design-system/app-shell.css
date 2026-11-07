@@ -244,6 +244,3 @@ html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-ch
 @media (hover: hover) {
   html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:hover td { background: color-mix(in srgb, var(--vivo-primary) 4%, transparent); }
 }
-/* The welcome guide sits on a light surface since it moved below the Inicio hero; its title
- * was inheriting the hero's white ink (1.06:1). Keep the normal text colour. */
-html[data-design="vivo"]:root .vivo-content :is([class$="_wizard"], [class*="_wizard "]) h2 { color: var(--user-text, var(--vivo-text)); }
