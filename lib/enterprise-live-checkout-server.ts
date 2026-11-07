@@ -48,7 +48,7 @@ async function requireCertifiedEnterpriseSku(admin:Admin,selection:ReturnType<ty
  const result=assertEnterpriseLiveSkuCertified(certificate,{
   skuKey:selection.lookupKey,priceId:selection.priceId
  });
- // Only the verified Garciloga platform owner can certify commercial rights.
+ // Only the verified Garciloga platform owner can approve these SKU rights.
  const {data:owner,error:ownerError}=await admin.from('platform_internal_organizations')
   .select('platform_owner_id')
   .eq('platform_owner_id',result.certifiedBy)
