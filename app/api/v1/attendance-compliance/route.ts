@@ -146,7 +146,7 @@ export async function POST(req: Request) {
       }),
     ]);
     const orgTz = settings?.default_timezone || "America/Mexico_City";
-    const emp = new Map(employees.map(x => [String(x.id), x]));
+    const emp = new Map<string, Row>(employees.map(x => [String(x.id), x]));
     const tzOf = (id: string) => String(emp.get(id)?.timezone || orgTz);
     const info = (id: string) => [String(emp.get(id)?.employee_number ?? ""), String(emp.get(id)?.display_name ?? "")];
     const rows: (string | number | null)[][] = [CSV_HEADERS];
@@ -178,7 +178,7 @@ export async function POST(req: Request) {
         "Solicitante: " + String(item.requested_by ?? "") + "; revisor: " + String(item.reviewed_by ?? "")]);
     }
     const latest = notices.find(x => localDate(String(x.issued_at),orgTz) <= to);
-    const accepted = new Map(acknowledgements.filter(x => x.notice_id === latest?.id && localDate(String(x.accepted_at),tzOf(String(x.employee_id))) <= to).map(x => [String(x.employee_id), x]));
+    const accepted = new Map<string, Row>(acknowledgements.filter(x => x.notice_id === latest?.id && localDate(String(x.accepted_at),tzOf(String(x.employee_id))) <= to).map(x => [String(x.employee_id), x]));
     for (const e of employees) {
       const a = accepted.get(String(e.id));
       rows.push(["ACEPTACION",...info(String(e.id)),"","","","","",String(a?.accepted_at ?? ""),"AVISO_TRABAJADOR",
