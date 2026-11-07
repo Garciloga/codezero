@@ -62,6 +62,11 @@
 .crm-table tr[aria-selected="true"] td{background:color-mix(in srgb,var(--crm-acc) 9%,transparent)}
 .crm-detail{border-color:color-mix(in srgb,var(--crm-acc) 40%,transparent)}
 .crm-detail-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+/* Lifecycle is shown beside the account history and stays legible on mobile. */
+.crm-lifecycle{display:flex;flex-wrap:wrap;gap:7px;list-style:none;margin:14px 0;padding:0}
+.crm-lifecycle li{font-size:.8rem;padding:6px 9px;border-radius:999px;border:1px solid var(--crm-line);color:var(--crm-mut);background:var(--crm-glass)}
+.crm-lifecycle li.alternate{border-style:dashed}
+.crm-lifecycle li[aria-current="step"]{border-color:var(--crm-acc);background:color-mix(in srgb,var(--crm-acc) 12%,var(--crm-glass));color:var(--crm-ink);font-weight:800}
 .crm-timeline{list-style:none;padding:0 0 0 14px;margin:0;border-left:2px solid var(--crm-line);display:grid;gap:10px}
 .crm-timeline li{display:grid;gap:2px;overflow-wrap:anywhere}.crm-timeline time{font-size:.78rem;color:var(--crm-mut)}
 @media (max-width:720px){
