@@ -41,7 +41,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  }
  const companyNames=new Map((orgs.data??[]).map(x=>[x.id,x.name]));
  if(!selected)return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
-  <header className="hh-hero"><div><span className="crm-eyebrow">PRIVADO · SOLO PROPIETARIO</span><h1>Evaluaciones · Inteligencia de selección</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">PRIVADO · SOLO PROPIETARIO</p><h1>Evaluaciones · Inteligencia de selección</h1>
    <p>Elige un encargo para contrastar competencias declaradas, casos, roleplays y evidencias revisadas. No asignamos contratabilidad automática.</p></div>
    <nav><Link href="/admin/crm/headhunting">Centro de negocios Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent</Link></nav>
   </header><section className="crm-card hh-eval-list"><h2>Encargos empresariales</h2>
@@ -77,7 +77,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
  const limited=linksData.length===500||evidenceData.length===1000||sessionsData.length===1000||
   (recommendations.data??[]).length===1000||(scorecards.data??[]).length===1000;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-evaluation">
-  <header className="hh-hero"><div><span className="crm-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</span><h1>{selected.position_title}</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">INTELIGENCIA DE SELECCIÓN · REVISIÓN HUMANA</p><h1>{selected.position_title}</h1>
    <p>{companyNames.get(selected.organization_id)??'Cliente empresarial'} · Evaluaciones vinculadas al catálogo y criterios concretos del encargo. Todas las recomendaciones son privadas y quedan pendientes de decisión humana.</p></div>
    <nav><Link href="/admin/crm/headhunting">Harkat</Link><Link href={'/admin/crm/talent/operaciones?case='+selected.id}>Aplicar casos y roleplays <ArrowUpRight size={15}/></Link>
    <Link href={'/admin/crm/talent?case='+selected.id}>Expediente Talent</Link></nav>

@@ -13,9 +13,8 @@ export default async function OwnerBackups(){
  try{await requireOwner(user.id);}catch{notFound();}
  const hasPrivateBlob=Boolean(process.env.BLOB_READ_WRITE_TOKEN);
  return <LocalizedContent><main className="wrap">
-  <div className="nav"><div>
-    <span className="pill">ADMINISTRACIÓN · SOLO PROPIETARIO</span>
-    <h1>Respaldo y recuperación</h1>
+  <div className="nav"><div className="gx-heading">
+    <p className="gx-eyebrow">ADMINISTRACIÓN · SOLO PROPIETARIO</p><h1>Respaldo y recuperación</h1>
     <p className="muted">Inventario de seguridad, configuración de copias externas y protocolos de restauración.</p>
   </div><Link className="btn secondary" href="/admin">Volver a Administración</Link></div>
   <section className="grid grid3" aria-label="Estado del sistema de respaldos">

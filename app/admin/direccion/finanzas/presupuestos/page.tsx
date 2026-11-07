@@ -61,9 +61,8 @@ export default async function Presupuestos({searchParams}:{
  const byPaid=new Map(summary.rows.map(r=>[r.contract_id,r]));
  const complete=migrationReady&&!partial&&summary.unknownFx===0;
  return <LocalizedContent><main className="wrap admin-workspace">
-  <div className="nav"><div>
-   <span className="pill">Privado · Dirección financiera</span>
-   <h1>Presupuestos por proveedor</h1>
+  <div className="nav"><div className="gx-heading">
+   <p className="gx-eyebrow">Privado · Dirección financiera</p><h1>Presupuestos por proveedor</h1>
    <p className="muted">Compara metas mensuales de gasto con facturas de FinOps pagadas y confirmadas en el libro financiero, siempre antes de IVA.</p>
   </div><Link className="btn secondary" href="/admin/direccion/finanzas">Compromisos y renovaciones</Link></div>
   <form method="get" className="card" style={{display:'flex',gap:12,alignItems:'end',flexWrap:'wrap'}}>

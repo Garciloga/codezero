@@ -19,7 +19,7 @@ export default async function BetaAdmin({searchParams}:{searchParams:Promise<{re
  const readiness=betaReadiness((participants.data??[]) as {status:BetaStatus;consent_at:string|null}[]);
  const ratings=(feedback.data??[]).map(f=>f.rating),avg=ratings.length?(ratings.reduce((a,b)=>a+b,0)/ratings.length).toFixed(1):'—';
  return <LocalizedContent><main className="wrap">
-  <h1>Beta cerrada</h1><p><Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link></p>
+  <header className="gx-heading"><h1>Beta cerrada</h1></header><p><Link prefetch={false} href="/admin/crm">CRM</Link> · <Link prefetch={false} href="/admin/operations">Operación</Link></p>
   {result&&<p role="status">{RESULTS[result]??RESULTS.failed}</p>}
   <section className="grid grid4">
    <div className="card"><span className="muted">Activos con consentimiento</span><div className="stat">{readiness.active} / {CLOSED_BETA.min}</div></div>

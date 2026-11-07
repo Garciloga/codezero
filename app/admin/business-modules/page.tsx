@@ -23,7 +23,7 @@ export default async function BusinessModuleAdmin({searchParams}:{searchParams:P
  const biOn=process.env.GARCILOGA_BUSINESS_INTELLIGENCE_ENABLED==='1';
  const records=new Map((permissions??[]).map(x=>[x.organization_id,x]));
  return <main className="wrap">
-  <header><p><Link href="/admin">Administración</Link></p><h1>Módulos empresariales por cliente</h1>
+  <header className="gx-heading"><p className="gx-eyebrow"><Link href="/admin">Administración</Link></p><h1>Módulos empresariales por cliente</h1>
    <p>Solo el propietario de Garciloga autoriza el acceso. No se generan cargos ni se modifican suscripciones.</p></header>
   {search.saved==='1'&&<p role="status">Autorización registrada con auditoría.</p>}
   {search.error&&<p role="alert">No se guardó el cambio. Comprueba los campos y la empresa.</p>}

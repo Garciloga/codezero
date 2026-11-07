@@ -62,9 +62,8 @@ export default async function HistoricalUsersPage({ searchParams }: HistoryPageP
       <main className="wrap admin-workspace">
         <p><Link href="/admin">Administración</Link> / Historial de usuarios</p>
         <div className="nav">
-          <div>
-            <span className="pill">Solo propietario · Consulta</span>
-            <h1>Historial de cuentas eliminadas</h1>
+          <div className="gx-heading">
+            <p className="gx-eyebrow">Solo propietario · Consulta</p><h1>Historial de cuentas eliminadas</h1>
             <p className="muted">Archivo separado de las cuentas vigentes. Los datos personales eliminados permanecen anonimizados; aquí no se puede reactivar ni editar ninguna cuenta.</p>
           </div>
         </div>

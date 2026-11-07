@@ -58,8 +58,7 @@ export default async function OperatorTicketDetail({params,searchParams}:Props) 
   const hidden=()=><input type="hidden" name="ticket_id" value={ticket.id} />;
   const staffName=(id:string|null)=>staff?.find(p=>p.id===id)?.full_name||staff?.find(p=>p.id===id)?.email||id||t.unassigned;
   return <LocalizedContent><main className="wrap">
-    <div className="nav"><div><span className="pill">SANDBOX · #{ticket.id}</span>
-      <h1><span translate="no">{ticket.subject}</span></h1>
+    <div className="nav"><div className="gx-heading"><p className="gx-eyebrow">SANDBOX · #{ticket.id}</p><h1><span translate="no">{ticket.subject}</span></h1>
       <p className="muted">{t.status}: {label(ticket.status)} · {t.priority}: {label(ticket.priority)}
         {' · '}{t.assigned}: <span translate="no">{staffName(ticket.assigned_to)}</span></p></div>
       <Link prefetch={false} className="btn secondary" href="/admin/support">{t.back}</Link>

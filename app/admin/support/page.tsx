@@ -48,8 +48,7 @@ export default async function OperatorTickets({searchParams}:Props){
   const stamp=(value:string|null)=>value?new Date(value).toLocaleString(locale==='es'?'es-MX':locale):'—';
   const overdue=(value:string|null)=>Boolean(value&&Date.parse(value)<Date.now());
   return <LocalizedContent><main className="wrap">
-    <div className="nav"><div><span className="pill">SANDBOX · GARCILOGA SUPPORT</span>
-      <h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
+    <div className="nav"><div className="gx-heading"><p className="gx-eyebrow">SANDBOX · GARCILOGA SUPPORT</p><h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn secondary" href="/admin/support/reports">Indicadores de SLA</Link><Link className="btn secondary" href="/admin">{t.back}</Link></div></div>
     <p className="muted">{t.sandbox}</p>
     <section className="card" style={{marginTop:18}}>

@@ -43,7 +43,7 @@ export default async function PrivateCompanyReport({params}:{params:Promise<{org
   db.from('talent_employer_case_costs').select('request_id,amount_cents,currency,voided_at').in('request_id',scoped).limit(1500)
  ]);
  const sources=[links,agreements,invoices,activities,evidence,costs];
- if(sources.some(s=>s.error))return <main className="wrap harkat-headhunter"><h1>Informe privado de cliente</h1>
+ if(sources.some(s=>s.error))return <main className="wrap harkat-headhunter"><header className="gx-heading"><h1>Informe privado de cliente</h1></header>
   <p role="alert">Alguna fuente no está disponible; se bloqueó el informe para evitar cifras incompletas.</p>
   <Link href="/admin/crm/headhunting">Volver a Harkat</Link></main>;
  const listed=links.data??[],contracts=agreements.data??[],charges=invoices.data??[],tasks=activities.data??[],proof=evidence.data??[],expenses=costs.data??[];
@@ -64,8 +64,7 @@ export default async function PrivateCompanyReport({params}:{params:Promise<{org
  const marginReady=complete&&paid.length>0&&actual.length>0&&currencies.length===1&&!refunds&&validAmounts;
  const margin=marginReady?paid.reduce((n,x)=>n+Number(x.amount_cents),0)-actual.reduce((n,x)=>n+Number(x.amount_cents),0):null;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-company-report">
-  <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · INFORME EJECUTIVO INTERNO · SOLO PROPIETARIO</span>
-   <h1 translate="no">{company.data.name}</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · INFORME EJECUTIVO INTERNO · SOLO PROPIETARIO</p><h1 translate="no">{company.data.name}</h1>
    <p>Estado del servicio de headhunting, seguimiento, revisión y cobro. No contiene identidades ni dictámenes de candidatos.</p>
    <p className="hh-report-date">Consulta del {date(new Date().toISOString())} · datos operativos actuales, sin firma ni certificación contable.</p></div>
    <nav aria-label="Navegación interna"><Link href="/admin/crm/headhunting">Volver al centro</Link><Link href="/admin/crm/talent/operaciones">Mesa Talent</Link></nav>

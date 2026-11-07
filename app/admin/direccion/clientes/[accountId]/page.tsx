@@ -62,7 +62,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const companiesPartial=(linkedOptions?.data?.length??0)>100;
  return <LocalizedContent><main className="wrap admin-workspace">
   <div className="nav">
-   <div><span className="pill">Privado · Propietario · CRM 360°</span><h1 translate="no">{a.name}</h1>
+   <div className="gx-heading"><p className="gx-eyebrow">Privado · Propietario · CRM 360°</p><h1 translate="no">{a.name}</h1>
     <p className="muted">{CRM_STAGE_LABELS[a.stage]} · Origen: {CRM_SOURCE_LABELS[a.source]??'Otro'} · Creado: {date(a.created_at)}</p>
    </div>
    <div style={{display:'flex',flexWrap:'wrap',gap:8}}>

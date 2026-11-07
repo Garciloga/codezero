@@ -46,7 +46,7 @@ export default async function CaseCostAccounting({searchParams}:{searchParams:Pr
  const provisionalMargin=netCollected-costTotal;
  const minutes=activities.error||activities.data?.length===1200?null:timeRecorded(activities.data??[]);
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh-costs">
-  <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · FINANZAS POR ENCARGO · PROPIETARIO</span><h1>Costos y margen provisional</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · FINANZAS POR ENCARGO · PROPIETARIO</p><h1>Costos y margen provisional</h1>
    <p><strong translate="no">{company}</strong> · {engagement.position_title}</p>
    <p>Solo costos directamente atribuibles a esta búsqueda. El margen es operativo y provisional, nunca utilidad fiscal ni saldo bancario.</p></div>
    <nav><Link href="/admin/crm/headhunting">Cartera de empresas</Link><Link href={'/admin/crm/talent/operaciones?case='+caseId}>Operación Talent</Link><Link href="/admin/direccion/finanzas">Finanzas</Link><Link href={'/admin/crm/headhunting/operador?case='+caseId}>Briefing y tiempos</Link></nav></header>

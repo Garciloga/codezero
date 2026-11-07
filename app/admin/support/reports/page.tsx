@@ -51,9 +51,8 @@ export default async function SupportOperationsReport() {
   const modules = Object.entries(summary.byModule).sort((a,b)=>b[1]-a[1] || a[0].localeCompare(b[0]));
   const partial = (count ?? 0) > summary.sampleSize;
   return <main className="wrap">
-    <div className="nav"><div>
-      <span className="pill">SANDBOX · SOLO LECTURA</span>
-      <h1>Operaciones y SLA de soporte</h1>
+    <div className="nav"><div className="gx-heading">
+      <p className="gx-eyebrow">SANDBOX · SOLO LECTURA</p><h1>Operaciones y SLA de soporte</h1>
       <p className="muted">Indicadores sobre tickets existentes, sin contactar a clientes ni modificar incidencias.</p>
     </div><div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Link className="btn secondary" href="/admin/support/reports/export">Descargar reporte CSV</Link>{process.env.CODEZERO_ENVIRONMENT==='sandbox' && process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL==='1' && <Link className="btn secondary" href="/api/admin/support/evidence-review">Diagnóstico de evidencias (solo lectura)</Link>}{process.env.CODEZERO_ENVIRONMENT==='sandbox' && process.env.GARCILOGA_SUPPORT_EVIDENCE_VERIFY==='1' && process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL==='1' && <Link className="btn secondary" href="/api/admin/support/evidence-review/verify">Verificar metadatos (solo lectura)</Link>}{process.env.CODEZERO_ENVIRONMENT==='sandbox' && process.env.GARCILOGA_SUPPORT_EVIDENCE_JOURNAL==='1' && process.env.GARCILOGA_SUPPORT_EVIDENCE_PAGES==='1' && <Link className="btn secondary" href="/api/admin/support/evidence-review/pages">Revisión de evidencias por páginas</Link>}<Link className="btn secondary" href="/admin/support">Volver a la bandeja</Link></div></div>
 

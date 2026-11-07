@@ -17,8 +17,7 @@ export default async function OwnerMarketingAutopilot(){
  if(!user)redirect('/login');
  try{await requireOwner(user.id);}catch{notFound();}
  return <main className="wrap" translate="no">
-  <div className="nav"><div><span className="pill">Solo propietario · Marketing orgánico</span>
-   <h1>Nara · Dirección de Marketing</h1>
+  <div className="nav"><div className="gx-heading"><p className="gx-eyebrow">Solo propietario · Marketing orgánico</p><h1>Nara · Dirección de Marketing</h1>
    <p>Nara gestiona el marketing orgánico dentro de los límites existentes sin solicitar aprobación por publicación. No compra publicidad ni modifica suscripciones.</p></div>
    <Link className="btn secondary" href="/admin">Administración</Link></div>
   <section className="card">

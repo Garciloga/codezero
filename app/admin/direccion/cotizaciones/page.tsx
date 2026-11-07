@@ -50,7 +50,7 @@ export default async function OwnerQuoteList({searchParams}:{
   </nav>
   <header className={styles.hero}>
    <span className={styles.eyebrow}>Solo propietario · Garciloga</span>
-   <h1>Revisión de cotizaciones empresariales</h1>
+   <header className="gx-heading"><h1>Revisión de cotizaciones empresariales</h1></header>
    <p>Expedientes y solicitudes del modelo Enterprise Modular. Una aprobación comercial no cobra ni activa licencias.</p>
   </header>
   <section className={styles.card} aria-label="Estado de la integración">

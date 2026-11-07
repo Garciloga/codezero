@@ -23,7 +23,7 @@ export default async function HarkatDemandRadar(){
   db.from('talent_network_candidates').select('id,skills,status,consents,source,source_id').limit(2000)
  ]);
  if(requests.error||people.error)
-  return <main className="wrap harkat-headhunter"><h1>Radar de posiciones</h1><p role="alert">No se pudo leer la demanda completa. No presentamos oportunidades calculadas con datos incompletos.</p></main>;
+  return <main className="wrap harkat-headhunter"><header className="gx-heading"><h1>Radar de posiciones</h1></header><p role="alert">No se pudo leer la demanda completa. No presentamos oportunidades calculadas con datos incompletos.</p></main>;
  const req=requests.data??[],pool=people.data??[];
  const complete=req.length<1000&&pool.length<2000;
  const radar=demandRadar(req);
@@ -40,8 +40,7 @@ export default async function HarkatDemandRadar(){
  const distinctCompanies=new Set(req.filter(x=>Date.parse(x.created_at)>=Date.now()-90*86400000)
   .map(x=>x.organization_id)).size;
  return <main className="wrap crm-x crm-owner-ui harkat-headhunter hh15">
-  <header className="hh-hero"><div><span className="crm-eyebrow">HARKAT · INTELIGENCIA DE DEMANDA · SOLO PROPIETARIO</span>
-   <h1>Radar de posiciones y oportunidades</h1>
+  <header className="hh-hero"><div className="gx-heading"><p className="gx-eyebrow">HARKAT · INTELIGENCIA DE DEMANDA · SOLO PROPIETARIO</p><h1>Radar de posiciones y oportunidades</h1>
    <p>Solicitudes de empresas durante los últimos 90 días, competencias repetidas y cobertura declarativa del Talent Network con consentimiento vigente. Es inteligencia descriptiva: nunca un algoritmo que elige o rechaza personas.</p>
   </div><nav><Link href="/admin/crm/headhunting">Centro Harkat</Link><Link href="/admin/talent/sourcing">Sourcing privado</Link><Link href="/admin/crm/headhunting/agenda">Agenda y SLA</Link></nav></header>
   <div className="hh15-stats">

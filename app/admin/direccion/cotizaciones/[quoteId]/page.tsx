@@ -240,7 +240,7 @@ export default async function OwnerQuoteDetail({params}:{
   </nav>
   <header className={styles.hero}>
    <span className={styles.eyebrow}>{ownerActionsEnabled?'Dirección · Acciones controladas QA':'Dirección · Lectura solamente'}</span>
-   <h1>Expediente comercial</h1>
+   <header className="gx-heading"><h1>Expediente comercial</h1></header>
    <p>Revisión de propuesta, consentimiento e historial sin generar cambios contractuales.</p>
   </header>
   {!enabled||failed?<section className={styles.card}>

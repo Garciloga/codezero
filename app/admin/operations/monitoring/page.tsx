@@ -11,7 +11,7 @@ export default async function MonitoringPage(){
  if(!await operationsStaff())notFound();
  const {data,error}=await createAdminSupabase().rpc('operation_monitor_snapshot');
  const rows=(data??[]) as Signal[],alerts=operationAlerts(rows);
- return <LocalizedContent><main className="wrap"><h1>Monitoreo de operación</h1><p><Link href="/admin/operations">Volver a Operación</Link></p>
+ return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Monitoreo de operación</h1></header><p><Link href="/admin/operations">Volver a Operación</Link></p>
  <p>Ventana móvil de 15 minutos. Se registra el resultado de cada solicitud; los permisos denegados requieren revisión y pueden ser esperados. No se guardan mensajes, correos ni archivos.</p>
  {error?<p role="alert">No se pudo consultar el monitoreo. Revisa los logs de la plataforma.</p>:<>
  <section className="card"><h2>Alertas</h2>{alerts.length?<ul>{alerts.map(a=><li key={a.event+a.kind}><strong>{names[a.event]??a.event}</strong>: {a.count} {a.kind==='denied'?'accesos denegados':'fallos'} · responsable: {a.owner}</li>)}</ul>:<p>Sin umbrales superados en la muestra. Esto no acredita ausencia de incidentes.</p>}</section>

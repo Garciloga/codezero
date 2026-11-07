@@ -125,9 +125,8 @@ export default async function Admin({ searchParams }: PageProps) {
   return (
     <LocalizedContent><main className={"wrap admin-workspace "+vision.workspace}>{operatorRole==='owner'&&financeEnabled()&&<section className="card"><h2>Finanzas y operación</h2><p>Libro financiero, gastos, facturas y renovaciones de Garciloga.</p><a className="btn secondary" href="/internal/finance">Abrir Finanzas</a></section>}
       <div className={"nav "+vision.hero}>
-        <div>
-          <span className="pill">Propietario y administración</span>
-          <h1>Panel de control</h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">Propietario y administración</p><h1>Panel de control</h1>
           <p className="muted">Usuarios, planes, acceso y actividad académica.</p>
         </div>
         <a className="btn secondary" href="/dashboard">Mi cuenta</a>

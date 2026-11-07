@@ -26,9 +26,8 @@ export default async function AndroidNewsOwnerDraft({ searchParams }: Props) {
   const copy = item.languages[lang];
   return <main className="wrap" translate="no">
     <div className="nav">
-      <div>
-        <span className="pill">{copy.label}</span>
-        <h1>Vista previa · Novedades Android</h1>
+      <div className="gx-heading">
+        <p className="gx-eyebrow">{copy.label}</p><h1>Vista previa · Novedades Android</h1>
         <p>Solo el propietario puede acceder. Este anuncio no aparece en /news y no se ha publicado.</p>
       </div>
       <Link href="/news" className="btn secondary">Ver Novedades públicas</Link>

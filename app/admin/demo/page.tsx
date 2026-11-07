@@ -15,8 +15,7 @@ export default async function OwnerDemoCenter(){
  try{await requireOwner(user.id);}catch{notFound();}
  const {locale}=await localeContext(),t=ownerDemoCopy(locale);
  return <LocalizedContent><main className="wrap owner-demo-page">
-  <div className="nav"><div><span className="pill">{t.title}</span>
-   <h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
+  <div className="nav"><div className="gx-heading"><p className="gx-eyebrow">{t.title}</p><h1>{t.title}</h1><p className="muted">{t.subtitle}</p></div>
    <Link className="btn secondary" href="/admin">{t.back}</Link>
   </div>
   <p role="note">{t.private}</p>

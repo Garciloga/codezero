@@ -67,8 +67,7 @@ export default async function FinanzasDireccion(){
  const show=(value:string)=>partial?'—':value;
  return <LocalizedContent><main className="wrap admin-workspace">
   <div className="nav">
-   <div><span className="pill">Solo propietario · Finanzas</span>
-    <h1>Compromisos y renovaciones</h1>
+   <div className="gx-heading"><p className="gx-eyebrow">Solo propietario · Finanzas</p><h1>Compromisos y renovaciones</h1>
     <p className="muted">Planeación desde cuentas por cobrar/pagar y contratos FinOps. Datos registrados; sin conexión bancaria ni pagos automáticos.</p>
    </div>
    <Link className="btn secondary" href="/admin/direccion">Regresar a Dirección</Link>

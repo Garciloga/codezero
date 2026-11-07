@@ -28,7 +28,7 @@ try{await requireOwner(user.id);}catch{redirect('/admin');}
  const e=editing;
  return <LocalizedContent><main className="wrap">
   <p><Link href="/admin">Administración</Link> · <Link href="/notifications">Centro de avisos</Link></p>
-  <h1>Centro Global de Comunicados</h1>
+  <header className="gx-heading"><h1>Centro Global de Comunicados</h1></header>
   <p className="muted">Mantenimientos, incidentes, novedades, actualizaciones y comunicados generales. Crear y administrar comunicados es exclusivo del propietario de Garciloga.</p>
   {params.saved&&SAVED[params.saved]&&<p className="card" role="status">{SAVED[params.saved]}</p>}
   {params.error&&<p className="card" role="alert">{announcementErrorMessage(params.error)}</p>}
