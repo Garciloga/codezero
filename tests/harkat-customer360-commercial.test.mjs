@@ -26,17 +26,17 @@ test('contracted, assigned and active members are distinct, not billed inference
  assert.equal(r.enabledModules.length,1);
  assert.equal(r.liveModuleSubscriptions.length,1);
 });
-test('live granted receipt is the only positive historical payment evidence',()=>{
+test('recorded live payment evidence is independent of entitlement grant flag',()=>{
  const r=customerCommercialSummary(input());
  assert.equal(r.hasPaymentEvidence,true);
- assert.equal(r.latestLivePaidReceipt?.stripe_invoice_id,'in_live_1');
- assert.equal(r.qualifyingLiveReceiptsShown,1);
+ assert.equal(r.latestLivePaidReceipt?.stripe_invoice_id,'in_live_notgranted');
+ assert.equal(r.latestLivePaidReceipt?.entitlements_granted,false);
+ assert.equal(r.qualifyingLiveReceiptsShown,2);
 });
-test('test, zero payment and ungranted receipts never prove a paid contract',()=>{
+test('test receipts and zero-amount invoices do not create payment evidence',()=>{
  const x=input({receipts:[
  {stripe_invoice_id:'in_zero',amount_paid_cents:0,currency:'mxn',received_at:'2026-11-03T10:00:00Z',livemode:true,entitlements_granted:true,paid_period_end:null},
  {stripe_invoice_id:'in_test',amount_paid_cents:500,currency:'mxn',received_at:'2026-11-06T10:00:00Z',livemode:false,entitlements_granted:true,paid_period_end:null},
- {stripe_invoice_id:'in_ungranted',amount_paid_cents:500,currency:'mxn',received_at:'2026-11-06T10:00:00Z',livemode:true,entitlements_granted:false,paid_period_end:null},
  ]});
  const r=customerCommercialSummary(x);
  assert.equal(r.hasPaymentEvidence,false);
