@@ -4,6 +4,7 @@
 import type {AdoptionResult} from './crm-customer-adoption';
 import type {CustomerCommercialSummary} from './crm-customer-commercial';
 import type {SupportHealth} from './crm-customer-support';
+import type {CustomerPulseResult} from './crm-customer-pulse';
 
 export type CustomerSuccessPriority='critical'|'high'|'medium'|'info';
 export type CustomerSuccessSuggestion={
@@ -13,6 +14,7 @@ export function customerSuccessPriorities(input:{
  adoption:AdoptionResult;
  support:SupportHealth;
  commercial:CustomerCommercialSummary|null;
+ pulse?:CustomerPulseResult|null;
  onboarding:{established:number;completed:number;partial:boolean};
 }):CustomerSuccessSuggestion[]{
  const out:CustomerSuccessSuggestion[]=[];
@@ -39,6 +41,12 @@ export function customerSuccessPriorities(input:{
  if(input.adoption.status==='yellow')
   add('adoption_followup','medium','Acompañar el uso del producto',
    'La adopción parcial observada recomienda verificar barreras y objetivos con el cliente.');
+ if(input.pulse?.status==='reportable'&&input.pulse.csatAverage!==null&&input.pulse.csatAverage<3)
+  add('customer_feedback_csat','high','Revisar experiencia del cliente',
+   'El CSAT agregado de respuestas voluntarias está por debajo de 3/5; revisar objetivos sin identificar personas.');
+ else if(input.pulse?.status==='reportable'&&input.pulse.npsScore!==null&&input.pulse.npsScore<0)
+  add('customer_feedback_nps','medium','Revisar recomendación de los clientes',
+   'El NPS agregado voluntario es negativo; validar posibles mejoras sin atribuir respuestas individuales.');
  if(!input.onboarding.partial&&input.onboarding.established===0)
   add('onboarding_create','info','Preparar onboarding 7/30/60/90',
    'Todavía no hay un plan de seguimiento por hitos registrado para esta cuenta.');
