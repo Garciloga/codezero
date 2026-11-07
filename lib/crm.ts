@@ -14,20 +14,16 @@ export const CRM_SOURCES=['web','referral','event','outbound','linkedin','other'
 export const CRM_SOURCE_LABELS:Record<typeof CRM_SOURCES[number],string>={web:'Sitio web',referral:'Recomendación',event:'Evento',outbound:'Prospección directa',linkedin:'LinkedIn',other:'Otro'};
 export const CRM_LOST_REASONS=['price','timing','no_budget','competitor','no_response','not_fit','other'] as const;
 export const CRM_LOST_LABELS:Record<typeof CRM_LOST_REASONS[number],string>={price:'Precio',timing:'No es el momento',no_budget:'Sin presupuesto',competitor:'Eligió otra opción',no_response:'Sin respuesta',not_fit:'No encaja',other:'Otro'};
-const NEXT:Record<CrmStage,readonly CrmStage[]>={
- lead:['contacting','contacted','nurture','lost'],
- contacting:['contacted','nurture','on_hold','lost'],
- contacted:['qualified','demo','proposal','nurture','on_hold','lost'],
- qualified:['demo','proposal','nurture','on_hold','lost'],
- demo:['qualified','proposal','nurture','on_hold','lost'],
- proposal:['demo','negotiation','won','nurture','on_hold','lost'],
- negotiation:['proposal','won','nurture','on_hold','lost'],
- nurture:['contacting','contacted','qualified','demo','proposal','negotiation','on_hold','lost'],
- on_hold:['contacting','contacted','qualified','demo','proposal','negotiation','nurture','lost'],
- // Closed-won is immutable; closed-lost may start a fresh cycle with its history retained.
- won:[],lost:['lead'],
+/** Every working status is available directly from the dropdown: a lead can already have
+ * contacted us, completed a demo, or been paused outside of Harkat. A sale, however, must
+ * pass through proposal/negotiation, and a won record is immutable. */
+export const crmCanMove=(from:CrmStage,to:CrmStage):boolean=>{
+ if(from==='won')return false;
+ if(from==='lost')return to==='lead';
+ if(from===to)return false;
+ if(to==='won')return from==='proposal'||from==='negotiation';
+ return isCrmStage(to);
 };
-export const crmCanMove=(from:CrmStage,to:CrmStage)=>NEXT[from].includes(to);
 export const isCrmStage=(value:unknown):value is CrmStage=>typeof value==='string'&&(CRM_STAGES as readonly string[]).includes(value);
 
 export type CrmDeal={id:string;name:string;stage:CrmStage;expected_seats:number|null;expected_mxn_cents:number|null;next_step_at:string|null;updated_at:string;closed_at:string|null};
