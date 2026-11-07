@@ -76,6 +76,7 @@ export async function POST(req: Request) {
   }
 
   if (action === "accept") {
+    if (body.affirmed !== true) return json({ error: "EXPLICIT_CONFIRMATION_REQUIRED" }, 400);
     if (!employeeId || !isUuid(body.noticeId)) return json({ error: "EMPLOYEE_OR_NOTICE_REQUIRED" }, 400);
     const [{ data: employee }, { data: latest }] = await Promise.all([
       admin.from("tt_employees").select("id,user_id").eq("id", employeeId).eq("organization_id", org).eq("active", true).maybeSingle(),
