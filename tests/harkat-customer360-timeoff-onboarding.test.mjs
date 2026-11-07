@@ -19,7 +19,7 @@ test('Time Off measurement is tenant-scoped and includes free and enterprise use
  ])assert.ok(sql.includes(token),token);
  assert.ok(mappingFix.includes('join public.free_organizations fo on fo.id=f.organization_id'));
  assert.ok(mappingFix.includes('c.organization_id=fo.upgraded_organization_id'));
- assert.match(mappingFix,/revoke all on function public\\.crm_customer_usage_snapshot\\(uuid\\)/);
+ assert.ok(mappingFix.includes('revoke all on function public.crm_customer_usage_snapshot(uuid)'));
  assert.match(policy,/time_off_actions_30d:number/);
  assert.match(page,/Time Off <b>\{usage.time_off_actions_30d\}/);
 });
