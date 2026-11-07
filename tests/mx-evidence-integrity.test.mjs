@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { inspectMxAttendanceEvidence } from "../lib/time-tracking/mx-evidence-integrity.ts";
+import { inspectMxAttendanceEvidence, inspectMxScheduledShiftCoverage } from "../lib/time-tracking/mx-evidence-integrity.ts";
 
 const session = (id, overrides={}) => ({
   id, employee_id:"employee-a", work_date_local:"2026-11-07",
@@ -65,4 +65,26 @@ test("contrato: el expediente incorpora sesiones, indicadores de integridad y ad
   assert.match(route,/NO_ACCEPTED_CLOCK_OUT/);
   assert.match(route,/flaggedSessionCount/);
   assert.match(route,/Expediente tecnico preparatorio/);
+});
+
+test("un turno vencido y sin sesión se señala preventivamente, no se declara infracción", () => {
+  const shift={id:"shift-a",employeeId:"employee-a",workDateLocal:"2026-11-06",
+    startUtc:"2026-11-06T14:00:00Z",endUtc:"2026-11-06T22:00:00Z",status:"SCHEDULED"};
+  const result=inspectMxScheduledShiftCoverage([shift],[],"2026-11-07T01:00:00Z");
+  assert.deepEqual(result,[{shiftId:"shift-a",employeeId:"employee-a",
+    workDateLocal:"2026-11-06",issue:"SCHEDULED_SHIFT_WITHOUT_SESSION"}]);
+  assert.deepEqual(inspectMxScheduledShiftCoverage([shift],[],"2026-11-06T15:00:00Z"),[]);
+  assert.deepEqual(inspectMxScheduledShiftCoverage([{...shift,status:"CANCELLED"}],[],"2026-11-07T01:00:00Z"),[]);
+});
+
+test("un turno sí se cubre por vínculo de sesión o fichaje en su intervalo", () => {
+  const shift={id:"shift-a",employeeId:"employee-a",workDateLocal:"2026-11-06",
+    startUtc:"2026-11-06T14:00:00Z",endUtc:"2026-11-06T22:00:00Z",status:"SCHEDULED"};
+  const linked=session("session-a",{work_date_local:"2026-11-06",scheduled_shift_id:"shift-a"});
+  assert.deepEqual(inspectMxScheduledShiftCoverage([shift],[linked],"2026-11-07T01:00:00Z"),[]);
+  const fallback=session("session-b",{work_date_local:"2026-11-06",
+    clock_in_utc:"2026-11-06T14:05:00Z"});
+  assert.deepEqual(inspectMxScheduledShiftCoverage([shift],[fallback],"2026-11-07T01:00:00Z"),[]);
+  assert.equal(inspectMxScheduledShiftCoverage([shift],[session("other",{
+    employee_id:"employee-other",work_date_local:"2026-11-06"})],"2026-11-07T01:00:00Z").length,1);
 });
