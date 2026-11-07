@@ -84,14 +84,6 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
         )}
       </header>
 
-      {adminOrgs.length > 0 && (
-        <section className={s.panel}>
-          <h2>{t("Administrar ciclos de evaluación")}</h2>
-          <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
-          <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
-          {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
-        </section>
-      )}
       {licensedOrgs.length > 1 && (
         <nav className={s.rowActions} aria-label={t("Seleccionar empresa")}>
           {licensedOrgs.map(m => <Link key={m.organization_id} className={s.link}
@@ -140,7 +132,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
                     {r ? (
                       <Link className={s.link} href={`/desempeno/evaluacion/${r.id}`}>{r.state === "submitted" ? t("Ver evaluación") : t("Continuar")}</Link>
                     ) : cycleActive ? (
-                      <StartReviewButton cycleId={cycle.id} subjectId={m.user_id} kind="manager" />
+                      <StartReviewButton cycleId={cycle.id} subjectId={m.user_id} kind="manager" variant="ghost" />
                     ) : (
                       <span className={s.muted}>{t("Ciclo cerrado")}</span>
                     )}
@@ -162,14 +154,14 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
               const existing = myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === peer.user_id && r.kind === "peer");
               return <li key={peer.user_id}><span className={s.name}>{peer.display_name ?? t("Compañero")}</span>
                 {existing ? <Link className={s.link} href={"/desempeno/evaluacion/" + existing.id}>{existing.state === "submitted" ? t("Ver evaluación enviada") : t("Continuar evaluación")}</Link> :
-                  cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={peer.user_id} kind="peer" /> :
+                  cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={peer.user_id} kind="peer" variant="ghost" /> :
                   <span className={s.muted}>{t("Ciclo cerrado")}</span>}
               </li>;
             })}
             {upwardId && <li><span className={s.name}>{t("Retroalimentación ascendente a mi líder")}</span>
               {myReviews?.some(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report") ?
                 <Link className={s.link} href={"/desempeno/evaluacion/" + myReviews?.find(r => r.cycle_id === cycle.id && r.subject_id === upwardId && r.kind === "direct_report")?.id}>{t("Abrir evaluación")}</Link> :
-                cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={upwardId} kind="direct_report" /> :
+                cycleActive ? <StartReviewButton cycleId={cycle.id} subjectId={upwardId} kind="direct_report" variant="ghost" /> :
                 <span className={s.muted}>{t("Ciclo cerrado")}</span>}
             </li>}
           </ul>
@@ -189,6 +181,14 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
                 </li>
               ))}
           </ul>
+        </section>
+      )}
+      {adminOrgs.length > 0 && (
+        <section className={s.panel}>
+          <h2>{t("Administrar ciclos de evaluación")}</h2>
+          <p className={s.muted}>{t("Solo responsables autorizados de la empresa pueden abrir períodos. Cada evaluación utilizará las competencias del puesto asignado.")}</p>
+          <CycleForm organizations={adminOrgs.map(m => ({ id: m.organization_id, label: orgLabel(m.organization_id) }))} />
+          {cycle && adminOrgs.some(m=>m.organization_id===cycle.organization_id) && <div className={s.actions}><CycleStatusButton cycleId={cycle.id} state={cycle.state}/></div>}
         </section>
       )}
     </main>
