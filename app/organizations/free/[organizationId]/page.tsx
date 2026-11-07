@@ -40,8 +40,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
   <input type="hidden" name="organization_id" value={organization.id}/></>;
  return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
   <header className="editorial-hero">
-   <span className="pill">Plan Gratis · Empresa</span>
-   <h1 translate="no">{organization.name}</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">Plan Gratis · Empresa</p><h1 translate="no">{organization.name}</h1></header>
    <p>{isOwner?'Eres responsable de esta organización.':'Perteneces a esta organización como colaborador.'}
     {' '}El plan es gratuito y no habilita módulos empresariales premium.</p>
   </header>

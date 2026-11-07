@@ -72,9 +72,8 @@ export default async function HelpPage({ searchParams }: PageProps) {
   return (
     <LocalizedContent><div className="public-site">{!user&&<PublicHeader authenticated={false}/>}<main className="wrap gds-page">
       <header className="gds-block gds-page-intro public-section gds-intro-row">
-        <div>
-          <span className="pill">GARCILOGA SUPPORT</span>
-          <h1>Centro de ayuda</h1>
+        <div className="gx-heading">
+          <p className="gx-eyebrow">GARCILOGA SUPPORT</p><h1>Centro de ayuda</h1>
           <p className="muted">Busca una respuesta. Si no la encuentras, puedes enviar una sugerencia o abrir un ticket.</p>
         </div>
         <div className="public-actions">

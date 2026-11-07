@@ -40,7 +40,7 @@ export default async function DifferentiatorsPage({searchParams}:{searchParams:P
  const withOrg=(href:string)=>org?href+(href.includes('?')?'&':'?')+'organization_id='+encodeURIComponent(org):href;
  const title=(key:string)=>findTrainingActivity(key)?.title??key;
  return <LocalizedContent><main className="wrap d4-page">
-  <header className="d4-heading"><p className="muted">GARCILOGA 360° · BLOQUE 4 · VISTA PREVIA</p><h1>Misiones, evidencia y carrera</h1><p>Un solo punto de partida para transformar práctica revisada en un siguiente paso concreto. Tus resultados son privados y no equivalen a un título, certificado ni evaluación de desempeño.</p></header>
+  <header className="d4-heading"><p className="muted">GARCILOGA 360° · BLOQUE 4 · VISTA PREVIA</p><header className="gx-heading"><h1>Misiones, evidencia y carrera</h1></header><p>Un solo punto de partida para transformar práctica revisada en un siguiente paso concreto. Tus resultados son privados y no equivalen a un título, certificado ni evaluación de desempeño.</p></header>
   <nav className="d4-quick" aria-label="Accesos a tus herramientas"><Link className="btn secondary" href="/pasaporte">Pasaporte</Link><Link className="btn secondary" href="/competencies">Competencias</Link><Link className="btn secondary" href={withOrg('/growth')}>Desarrollo profesional</Link><Link className="btn secondary" href="/diferenciadores/escenarios">Scenario Studio</Link></nav>
 
   <section className="card d4-card" id="mission-control" aria-labelledby="mission-title"><p className="muted">MISSION CONTROL</p><h2 id="mission-title">Tus misiones</h2>

@@ -163,11 +163,10 @@ export default async function LessonPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">
+        <div className="gx-heading">
+          <p className="gx-eyebrow">
             NIVEL {currentLevel.level_number} · LECCIÓN {currentIndex + 1}
-          </span>
-          <h1 style={{ marginBottom: 8 }}>{currentLesson.title}</h1>
+          </p><h1 style={{ marginBottom: 8 }}>{currentLesson.title}</h1>
           <p className="muted" style={{ maxWidth: 760 }}>
             {currentLesson.description}
           </p>

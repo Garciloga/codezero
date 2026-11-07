@@ -40,8 +40,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
  for(const row of deliveries.data??[])counts.set(row.status,(counts.get(row.status)??0)+1);
  return <main className="wrap">
   <p><Link href="/notifications/organizations">← Organizaciones</Link></p>
-  <span className="pill">SANDBOX · SOLO PRUEBAS</span>
-  <h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1>
+  <header className="gx-heading"><p className="gx-eyebrow">SANDBOX · SOLO PRUEBAS</p><h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1></header>
   <p>Configura únicamente texto plano para correos de prueba. Los enlaces siempre se generan internamente. Los destinatarios deben haber aceptado recibir este tipo de mensaje.</p>
   {result==='saved'&&<p role="status">Plantilla guardada.</p>}
   {result==='removed'&&<p role="status">Plantilla eliminada.</p>}

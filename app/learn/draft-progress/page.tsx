@@ -17,10 +17,10 @@ export default async function DraftProgress(){
   ctx.supabase.from("organization_course_assignment_drafts").select("id,course_key,competency,emphasis,organization_id").eq("user_id",ctx.user.id).eq("status","draft"),
   ctx.supabase.from("organization_course_decision_drafts").select("id,assignment_id,level_number,unit_number,phase_number,revision,status,option_key").eq("user_id",ctx.user.id).order("level_number").order("unit_number").order("phase_number")
  ]);
- if(a.error||d.error) return <LocalizedContent><main className="wrap"><h1>Práctica de decisiones · Borrador</h1><p>La base de pruebas no está preparada para cargar tus entregas.</p></main></LocalizedContent>;
+ if(a.error||d.error) return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Práctica de decisiones · Borrador</h1></header><p>La base de pruebas no está preparada para cargar tus entregas.</p></main></LocalizedContent>;
  const assignments=(a.data??[]) as Assignment[],decisions=(d.data??[]) as Decision[];
  return <LocalizedContent><main className="wrap">
-  <header className="nav"><div><span className="pill">Borrador · revisión humana</span><h1>Decisiones, revisiones y evidencia</h1><p>Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.</p></div><Link prefetch={false} href="/dashboard" className="btn secondary">Ir al panel</Link></header>
+  <header className="nav"><div className="gx-heading"><p className="gx-eyebrow">Borrador · revisión humana</p><h1>Decisiones, revisiones y evidencia</h1><p>Aquí se guardan decisiones y revisiones de cursos en borrador. No acreditan un curso, no cambian tus certificados ni sustituyen las cinco prácticas por unidad.</p></div><Link prefetch={false} href="/dashboard" className="btn secondary">Ir al panel</Link></header>
   {assignments.length===0&&<section className="card"><p>No tienes asignaciones de prueba activas. Un responsable autorizado puede crear una desde tu ficha de empresa.</p></section>}
   {assignments.map(assignment=>{
    const steps=decisions.filter(x=>x.assignment_id===assignment.id),byPos=new Map(steps.map(x=>[indexOfDecision(x),x]));

@@ -19,7 +19,7 @@ export default async function NotificationOrganizations(){
   :{data:[],error:null};
  if(orgError)throw Error('NOTIFICATION_ORG_UNAVAILABLE');
  return <main className="wrap">
-  <p><Link href="/notifications">← Avisos</Link></p><h1>Administrar notificaciones empresariales</h1>
+  <p><Link href="/notifications">← Avisos</Link></p><header className="gx-heading"><h1>Administrar notificaciones empresariales</h1></header>
   <p>Solo organizaciones activas donde tu membresía es propietaria o administradora. Funcionalidad de pruebas locales. El modo por defecto simula las entregas; cualquier envío QA externo requiere aprobación separada.</p>
   {(organizations??[]).length?<ul>{organizations!.map(o=><li key={o.id}><Link href={`/notifications/organization/${o.id}`}><span translate="no">{o.name}</span></Link></li>)}</ul>:<p>No administras organizaciones habilitadas.</p>}
  </main>;

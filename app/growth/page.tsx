@@ -39,7 +39,7 @@ export default async function GrowthPage({searchParams}:{searchParams:Promise<{o
  const skillName=(k:string)=>t(ROLE_SKILLS.find(s=>s.lab.key===k)?.lab.tool??k);
  const withOrg=(path:string)=>org?`${path}?organization_id=${org}`:path;
  return <main className="wrap">
-  <LocalizedContent><h1>Desarrollo profesional</h1><p>Tu onboarding, el playbook de tu puesto, tus siguientes pasos de carrera y la evidencia que puedes mostrar, todo calculado con tu práctica real.</p></LocalizedContent>
+  <LocalizedContent><header className="gx-heading"><h1>Desarrollo profesional</h1></header><p>Tu onboarding, el playbook de tu puesto, tus siguientes pasos de carrera y la evidencia que puedes mostrar, todo calculado con tu práctica real.</p></LocalizedContent>
   {orgs.data&&orgs.data.length>0&&<nav aria-label={c.onboarding}><p>{orgs.data.map(o=><span key={o.id}><Link prefetch={false} className={o.id===org?"btn":"btn secondary"} href={`/growth?organization_id=${o.id}`} translate="no">{o.name}</Link> </span>)}</p></nav>}
   <section className="card" aria-labelledby="onboarding"><h2 id="onboarding">{c.onboarding}</h2>
    {onboarding?<><p>{fill(c.onboardingSummary,onboarding.done,onboarding.total)}</p>{onboarding.phases.map(ph=><div key={ph.phase}><h3>{fill(c.phase,ph.phase)} · {ph.done}/{ph.total}</h3><ul>{onboarding.items.filter(i=>i.phase===ph.phase).map(i=><li key={i.key}><strong>{i.done?c.done:c.pending}</strong> · {t(i.title)}: {t(i.detail)} <span className="muted">({i.kind==="manual"?c.manual:i.kind==="plan"?c.planAuto:c.automatic})</span></li>)}</ul></div>)}</>:<p>{c.noCompany}</p>}

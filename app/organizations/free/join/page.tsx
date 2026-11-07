@@ -18,7 +18,7 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
  if(!isUuid(id))notFound();
  const session=await workspaceUser();
  if(!session)return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
-  <h1>Invitación a una organización de Garciloga</h1>
+  <header className="gx-heading"><h1>Invitación a una organización de Garciloga</h1></header>
   <p>Inicia sesión con el correo al que se dirigió la invitación. Si no tienes cuenta, regístrate y verifica tu correo. Luego regresa a este enlace.</p>
   <Link className="btn" href={'/login?next='+encodeURIComponent('/organizations/free/join?id='+id)}>Entrar o crear cuenta</Link>
  </main></LocalizedContent>;
@@ -34,7 +34,7 @@ export default async function FreeInvitationJoin({searchParams}:{searchParams:Pr
  const valid=Boolean(!error&&invite&&invite.accepted_at===null&&invite.revoked_at===null&&Date.parse(invite.expires_at)>Date.now());
  const matches=Boolean(valid&&session.user.email_confirmed_at&&session.user.email?.toLowerCase()===invite?.email);
  return <LocalizedContent><main className="wrap" style={{paddingBlock:'2rem'}}>
-  <h1>Unirte a una organización gratuita</h1>
+  <header className="gx-heading"><h1>Unirte a una organización gratuita</h1></header>
   {result&&<p role="status">{messages[result]??messages.INVITATION_UNAVAILABLE}</p>}
   {!valid?<p>Esta invitación no está disponible. Solicita una nueva al responsable.</p>:
    !matches?<p>Debes entrar con el correo verificado que recibió esta invitación. Puedes cerrar sesión y entrar con el correcto.</p>:

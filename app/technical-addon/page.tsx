@@ -21,8 +21,7 @@ export default async function TechnicalAddon(){
  return <LocalizedContent><main className={"wrap technical-addon-hub "+styles.page}>
   <header className={"technical-addon-intro "+styles.hero}>
    <div className={styles.heroCopy}>
-    <span className="pill">Especialización técnica opcional</span>
-    <h1>Programación, automatización e integraciones</h1>
+    <header className="gx-heading"><p className="gx-eyebrow">Especialización técnica opcional</p><h1>Programación, automatización e integraciones</h1></header>
     <p>Complementa la formación por puesto con habilidades técnicas. Esta especialización no condiciona el avance ni los exámenes de tus programas profesionales.</p>
     <div className={styles.heroActions}>
      <Link className="btn" prefetch={false} href="/learn/1">Continuar mi aprendizaje <span aria-hidden="true">→</span></Link>

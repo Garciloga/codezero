@@ -19,8 +19,7 @@ export default async function UpgradeFreeOrg({params}:{
  return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
   <Link href={'/organizations/free/'+organizationId}>Volver a mi organización</Link>
   <header className="editorial-hero">
-   <span className="pill">Garciloga Free → Empresarial</span>
-   <h1>Conserva a tu equipo. Amplía tu plataforma.</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">Garciloga Free → Empresarial</p><h1>Conserva a tu equipo. Amplía tu plataforma.</h1></header>
    <p><strong translate="no">{data.organization.name}</strong> mantendrá su identidad, su responsable, sus empleados y las invitaciones vigentes cuando Stripe confirme el pago.</p>
   </header>
   <section className="card">

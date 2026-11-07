@@ -65,8 +65,7 @@ export default async function FreeTimePage({params,searchParams}:{
   <p><Link href={canWrite?'/organizations/free/'+organizationId:'/teams/'+organizationId}>
    Volver a la organización</Link></p>
   <header className="editorial-hero">
-   <span className="pill">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</span>
-   <h1>Clock In, Time Tracking y Time Off</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</p><h1>Clock In, Time Tracking y Time Off</h1></header>
    <p>Empresa: <span translate="no">{title}</span>. Registro sencillo de jornadas, descansos y solicitudes de ausencia. Horarios mostrados en Ciudad de México.</p>
   </header>
   {result&&<p className="card" role={['CLOCK_SAVED','LEAVE_CREATED','LEAVE_DECIDED'].includes(result)?'status':'alert'}>

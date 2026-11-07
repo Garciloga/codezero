@@ -195,11 +195,10 @@ export default async function LevelPage({ params, searchParams }: PageProps) {
   return (
     <LocalizedContent><main className="wrap">
       <div className="nav">
-        <div>
-          <span className="pill">
+        <div className="gx-heading">
+          <p className="gx-eyebrow">
             NIVEL {currentLevel.level_number} · {levelPassed ? "APROBADO" : "EN CURSO"}
-          </span>
-          <h1 style={{ marginBottom: 8 }}>{currentLevel.title}</h1>
+          </p><h1 style={{ marginBottom: 8 }}>{currentLevel.title}</h1>
           <p className="muted" style={{ maxWidth: 760 }}>
             {currentLevel.description}
           </p>
