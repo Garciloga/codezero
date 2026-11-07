@@ -152,7 +152,7 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-import-intro {
   display: grid;
   grid-template-columns: minmax(12rem, 16rem) 1fr;
   gap: var(--gds-space-4);
-  align-items: stretch;
+  align-items: start;
 }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-check-list {
   display: flex;
