@@ -121,3 +121,28 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card {
 }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > :is(h2, h3, p) { margin: 0; }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-card-grid > .card > .btn { margin-top: auto; }
+
+/* ---------- Link grid: related tools as tiles instead of a cloud of buttons ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: var(--gds-space-2);
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gds-space-3);
+  min-height: 3.25rem;
+  padding: var(--gds-space-3) var(--gds-space-4);
+  border: 1px solid var(--gds-line);
+  border-radius: var(--gds-radius-md);
+  background: var(--vivo-surface);
+  color: var(--vivo-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--gds-duration-fast, 140ms) ease, transform var(--gds-duration-fast, 140ms) ease;
+}
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a::after { content: "→"; color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a:hover { border-color: var(--vivo-primary); transform: translateY(-1px); }
+@media (prefers-reduced-motion: reduce) { html[data-design="vivo"] .vivo-content main.gds-app .gds-link-grid > a { transition: none; } }
