@@ -1,4 +1,4 @@
-import type {ContactRoleSuggestion,SuggestedContactRole} from './contact-role-suggestions';
+import type {ContactRoleSuggestion,SuggestedContactRole} from './contact-role-suggestions.ts';
 
 export type ReviewCandidate = Readonly<{
  id:string;
