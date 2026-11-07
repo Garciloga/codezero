@@ -89,6 +89,7 @@ export default async function NaraSalesPage({searchParams}:{searchParams?:Promis
    </div>
    <nav aria-label="Navegación">
     <Link href="/admin/crm">Abrir Harkat CRM</Link>
+    <a href="/api/admin/nara-sales/export">Descargar contactos CSV</a>
    </nav>
   </header>
   <section className="nara-sales__metrics" aria-label="Estado de la investigación">
