@@ -298,3 +298,26 @@ html[data-design="vivo"]:root .vivo-content :is(nav.admin-links > a.btn, .gds-le
 }
 /* The global .btn decoration (::before) was taking flex space and pulling the arrow next to the text. */
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::before { display: none !important; }
+/* ---------- Lesson reading (learn/[level]/[lesson]): structured prose instead of one pre-wrapped block ---------- */
+html[data-design="vivo"]:root .vivo-content .lesson-prose { display: grid; gap: 14px; max-width: 74ch; margin-top: 18px; font-size: 1.02rem; line-height: 1.75; color: var(--vivo-text); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose p { margin: 0; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose strong { color: var(--vivo-text); font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-lead {
+  padding: 14px 16px; border-radius: 12px; border-inline-start: 4px solid var(--vivo-primary);
+  background: color-mix(in srgb, var(--vivo-primary) 7%, transparent); font-size: 1.05rem;
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-list { display: grid; gap: 6px; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-list-lead { font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose :is(ul, ol) { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose ol li::marker { color: var(--vivo-primary); font-weight: 700; }
+html[data-design="vivo"]:root .vivo-content .lesson-prose ul li::marker { color: var(--vivo-primary); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose hr { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--vivo-border, #e3e7e4); }
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section {
+  display: grid; gap: 10px; padding: 16px 18px; border: 1px solid var(--vivo-border, #e3e7e4); border-radius: 14px; background: var(--vivo-surface, #fff);
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0;
+  font-family: var(--font-orbit-heading, var(--fuente-titulo)); font-size: 1.05rem; font-weight: 700; color: var(--vivo-text);
+}
+html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section h3 small { color: var(--vivo-muted); font-family: inherit; font-size: .85rem; font-weight: 500; }
+@media print { html[data-design="vivo"]:root .vivo-content .lesson-prose .lesson-section { break-inside: avoid; } }
