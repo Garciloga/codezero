@@ -30,7 +30,7 @@ export function ComplianceControls({ organizationId, mode, noticeId, accepted, e
     if (busy) return;
     setBusy(true); setStatus(""); setFile(null);
     try {
-      const payload = { organizationId, action: mode, ...(mode === "accept" ? { noticeId } : {}),
+      const payload = { organizationId, action: mode, ...(mode === "accept" ? { noticeId, affirmed } : {}),
         ...(mode === "publish" ? { noticeText } : {}), ...(mode === "export" ? { from, to } : {}),
         ...(mode === "retrieve" ? { exportId } : {}) };
       const response = await fetch("/api/v1/attendance-compliance", {
