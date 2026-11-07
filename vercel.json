@@ -29,6 +29,10 @@
     {
       "path": "/api/cron/nara-editorial-plan",
       "schedule": "15 13 * * 1"
+    },
+    {
+      "path": "/api/cron/apollo-harkat-sync",
+      "schedule": "55 13 * * *"
     }
   ],
   "headers": [
