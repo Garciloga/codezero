@@ -30,7 +30,7 @@ export default async function Workshops({searchParams}:{searchParams:Promise<{er
  return <LocalizedContent><main className="wrap workshops-page"><span className="pill">ACADEMIA</span><h1>Talleres guiados</h1>
   <p>Sesiones en vivo con una persona facilitadora, recursos y un ejercicio práctico. La participación completa requiere asistencia confirmada por quien facilita y el ejercicio entregado. No acredita competencias ni emite certificados.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">{DONE[q.done]??'Listo.'}</p>}
-  {!(list.data??[]).length&&<p>No hay talleres programados por ahora.</p>}
+  {!(list.data??[]).length&&<p className="gds-empty-inline">No hay talleres programados por ahora.</p>}
   {(list.data??[]).map(w=>{const p=own.get(w.id),active=Boolean(p&&!p.cancelled_at),started=now>=Date.parse(w.starts_at);
    const evidence=participationEvidence(p?{registered:active,attendance:p.attendance as 'pending'|'attended'|'absent',submitted:Boolean(p.exercise_submitted_at)}:null);
    return <section className="card" key={w.id} id={'w-'+w.id} style={{marginTop:20}}>

@@ -79,7 +79,7 @@ export default async function PrivateCompanyReport({params}:{params:Promise<{org
   <section className="hh-report-panels">
    <article className="crm-card"><h2><AlertTriangle size={18}/> Prioridades de servicio</h2>
     <p><strong>{urgent}</strong> encargos con intervención prioritaria · <strong>{attention}</strong> necesitan seguimiento.</p>
-    {due.length?<><h3>Próximos vencimientos y atrasos</h3><ul>{due.slice(0,12).map((t,i)=><li key={t.request_id+'-'+i}><strong>{date(t.due_at)}</strong> · {t.next_step||t.summary||'Actividad programada'}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(t.request_id)}>Abrir caso</Link></li>)}</ul></>:<p>No hay seguimientos con fecha en los próximos siete días dentro de las fuentes consultadas.</p>}
+    {due.length?<><h3>Próximos vencimientos y atrasos</h3><ul>{due.slice(0,12).map((t,i)=><li key={t.request_id+'-'+i}><strong>{date(t.due_at)}</strong> · {t.next_step||t.summary||'Actividad programada'}<Link href={'/admin/crm/talent/operaciones?case='+encodeURIComponent(t.request_id)}>Abrir caso</Link></li>)}</ul></>:<p className="gds-empty-inline">No hay seguimientos con fecha en los próximos siete días dentro de las fuentes consultadas.</p>}
    </article>
    <article className="crm-card"><h2><Wallet size={18}/> Comercial y facturación</h2>
     <p><strong>{contracts.filter(x=>x.status==='accepted').length}</strong> acuerdos aceptados · <strong>{contracts.filter(x=>x.status==='proposed').length}</strong> propuestas pendientes.</p>

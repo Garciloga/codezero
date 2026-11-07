@@ -46,7 +46,7 @@ export default async function Playbook({params,searchParams}:{params:Promise<{or
   </div>
   {c.editor&&published&&<section className="card playbook-team"><h2>Avance del equipo · versión {p.version}</h2>
    {team.length?<div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Avance del equipo"><table><thead><tr><th scope="col">Persona</th><th scope="col">Pasos leídos</th><th scope="col">Avance</th></tr></thead><tbody>
-    {team.map(t=><tr key={t.user_id}><th scope="row" translate="no">{t.name}</th><td>{t.read} de {t.total}</td><td>{t.percent}%</td></tr>)}</tbody></table></div>:<p>No hay personas visibles para ti en esta organización.</p>}
+    {team.map(t=><tr key={t.user_id}><th scope="row" translate="no">{t.name}</th><td>{t.read} de {t.total}</td><td>{t.percent}%</td></tr>)}</tbody></table></div>:<p className="gds-empty-inline">No hay personas visibles para ti en esta organización.</p>}
    <p className="muted">Solo ves a las personas que tus permisos te permiten ver. Es seguimiento de lectura, no evaluación.</p></section>}
  </main></LocalizedContent>;
 }

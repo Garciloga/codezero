@@ -64,7 +64,7 @@ export default async function MobileProgress(){
            <progress max={maxVerified} value={m.verified} aria-label={m.month+': '+m.verified+' competencias validadas'}/>
            <strong>{m.verified}</strong>
          </li>)}
-       </ul>:<p>Sin periodos verificados todavía.</p>}
+       </ul>:<p className="gds-empty-inline">Sin periodos verificados todavía.</p>}
      </section>
      <section className={s.panel}>
        <div className={s.headingLine}><span className={s.kicker}>SITUACIÓN ACTUAL</span></div>

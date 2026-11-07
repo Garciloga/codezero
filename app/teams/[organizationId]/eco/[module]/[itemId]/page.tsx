@@ -106,7 +106,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
 
   {published&&!['guilds','pulse','launchpad'].includes(module)&&!(module==='partner'&&item.kind==='portal')&&(module!=='live'||mySeatStatus==='attended')&&<section className="card eco-progress" aria-label="Tu avance">
    <h2>{module==='live'?'Evaluación de la sesión':'Tu avance'}</h2>
-   {progress?<p className="pill eco-ok">{progress.status==='completed'?'Completado':'En curso'}{progress.score!=null?` · ${progress.score}%`:''}</p>:<p className="muted">Aún no registras avance.</p>}
+   {progress?<p className="pill eco-ok">{progress.status==='completed'?'Completado':'En curso'}{progress.score!=null?` · ${progress.score}%`:''}</p>:<p className="gds-empty-inline">Aún no registras avance.</p>}
    {progress?.status!=='completed'&&<form method="post" action="/api/teams/eco" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="progress"/><input type="hidden" name="module" value={module}/><input type="hidden" name="item_id" value={item.id}/>
     {module==='live'&&<label>¿Qué aplicarás de esta sesión y qué mejorarías?<textarea name="answer" rows={4} maxLength={8000} required/></label>}
@@ -120,7 +120,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
   {(assets.length>0||c.editor)&&<section className="card eco-assets" aria-label="Archivos"><h2>Archivos</h2>
    {assets.length?<ul className="eco-list">{assets.map(a=><li key={a.id}><a href={`/api/teams/eco/assets?organization_id=${org}&asset_id=${a.id}`}>{a.name}</a> <span className="muted">{a.mime==='application/pdf'?'PDF':'Imagen'} · {Math.max(1,Math.round(a.bytes/1024))} KB</span>
     {c.editor&&<form method="post" action="/api/teams/eco/assets" className="eco-act"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/><input type="hidden" name="action" value="remove"/><input type="hidden" name="asset_id" value={a.id}/><button className="btn secondary" type="submit">Quitar</button></form>}</li>)}</ul>
-    :<p className="muted">Sin archivos.</p>}
+    :<p className="gds-empty-inline">Sin archivos.</p>}
    {c.editor&&item.state!=='retired'&&<form method="post" action="/api/teams/eco/assets" encType="multipart/form-data" className="eco-inline">
     <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="item_id" value={item.id}/><input type="hidden" name="module" value={module}/>
     <label>Subir PDF o imagen (máx. 4 MB)<input type="file" name="file" accept="application/pdf,image/png,image/jpeg,image/webp" required/></label>

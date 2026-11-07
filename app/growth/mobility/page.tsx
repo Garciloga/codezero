@@ -68,7 +68,7 @@ export default async function Mobility({searchParams}:{searchParams:Promise<{sav
   {rows.length?<div className="grid grid2">{rows.map(r=><article className="card" key={r.key}><span className="pill">{FIT[r.fit]}</span><h2>{r.title}</h2>
    <p>{r.considered?`${r.covered} de ${r.considered} competencias del perfil ya cumplen.`:'Este puesto aún no tiene perfil de referencia.'}{r.people!==null?` · ${r.people} personas en este puesto`:''}</p>
    {r.gaps.length>0&&<><h3>Para acercarte</h3><ul>{r.gaps.map(g=><li key={g.key}>{g.name}{suggestedUnits(g.key as CompetencyKey)[0]?<> · <Link prefetch={false} href={`/role-training?organization_id=${org}&activity=${suggestedUnits(g.key as CompetencyKey)[0].key}`}>{suggestedUnits(g.key as CompetencyKey)[0].title}</Link></>:null}</li>)}</ul></>}
-  </article>)}</div>:<p>Aún no hay otros puestos configurados en tu empresa.</p>}
+  </article>)}</div>:<p className="gds-empty-inline">Aún no hay otros puestos configurados en tu empresa.</p>}
   <p className="muted">Los conteos de personas se muestran solo con 3 o más en el puesto.</p>
   <p><Link className="btn secondary" href={`/growth?organization_id=${org}`}>Volver a desarrollo profesional</Link></p>
  </main></LocalizedContent>;

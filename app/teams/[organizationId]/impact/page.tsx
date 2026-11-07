@@ -36,7 +36,7 @@ export default async function Impact({params,searchParams}:{params:Promise<{orga
   <p>Compara una métrica de negocio antes y después de la formación, con un grupo de comparación si lo tienes. Solo se capturan promedios y tamaños de muestra con su fuente, nunca datos por persona. El resultado muestra su método y sus límites para que cualquiera pueda recalcularlo.</p></header>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}{q.done&&<p role="status">Cambio guardado.</p>}
   <div className="gds-split"><div className="gds-split-main">
-  <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p>Aún no hay estudios.</p>}
+  <section className="card"><h2>Estudios</h2>{(studies.data??[]).length?<ul>{(studies.data??[]).map(s=><li key={s.id}><Link prefetch={false} href={`/teams/${org}/impact?s=${s.id}`} aria-current={current?.id===s.id?'page':undefined}>{s.name}</Link> · {s.metric} ({s.unit})</li>)}</ul>:<p className="gds-empty-inline">Aún no hay estudios.</p>}
    {current&&<p><Link prefetch={false} href={`/teams/${org}/impact`}>Nuevo estudio</Link></p>}</section>
   {current&&study&&<section className="card">
    <h2>Integridad y trazabilidad del estudio</h2>

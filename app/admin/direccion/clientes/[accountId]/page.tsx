@@ -118,7 +118,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     <h2>Relación empresarial</h2>
     {!organization?<p>Sin organización cliente vinculada. No se infiere ninguna suscripción ni cobro de este prospecto.</p>:<>
       <p><b translate="no">{organization.name}</b> · {organization.active?'Activa':'Inactiva'}</p>
-      {contract?<p>Contrato: {contract.plan_name} · {contract.seat_limit} asientos · {contract.active?'Activo':'Inactivo'} · Vigencia: {date(contract.valid_until)}</p>:<p>Sin contrato consultable.</p>}
+      {contract?<p>Contrato: {contract.plan_name} · {contract.seat_limit} asientos · {contract.active?'Activo':'Inactivo'} · Vigencia: {date(contract.valid_until)}</p>:<p className="gds-empty-inline">Sin contrato consultable.</p>}
       <p className="muted">Este contrato interno no confirma una factura o suscripción cobrada en Stripe. La conciliación requiere evidencia del pago y un identificador verificado.</p>
       <Link href="/internal/finance/stripe">Ver conciliación Stripe</Link>
       <Link className="btn secondary" href={'/admin/clients/'+organization.id}>Ver núcleo del cliente</Link>

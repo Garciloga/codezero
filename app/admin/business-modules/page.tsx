@@ -50,7 +50,7 @@ export default async function BusinessModuleAdmin({searchParams}:{searchParams:P
     {orgs?.find(x=>x.id===item.organization_id)?.name??'Organización'} · {new Date(item.changed_at).toLocaleString('es-MX')} ·
     Operations {String(item.old_operations)} → {String(item.new_operations)} ·
     Intelligence {String(item.old_intelligence)} → {String(item.new_intelligence)}
-   </li>)}</ul>:<p>Todavía no hay activaciones.</p>}
+   </li>)}</ul>:<p className="gds-empty-inline">Todavía no hay activaciones.</p>}
   </section>
  </main>;
 }

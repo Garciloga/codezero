@@ -68,7 +68,7 @@ export default async function CourseEditor({params,searchParams}:{params:Promise
    {(a==='request_changes'||a==='approve')&&<label>{a==='request_changes'?'Qué debe cambiar':'Comentario (opcional)'}<textarea name="note" rows={3} minLength={a==='request_changes'?20:0} maxLength={4000} required={a==='request_changes'}/></label>}
    <button className={a==='request_changes'||a==='reopen'?'btn secondary':'btn'}>{ACTION_LABELS[a]}</button></form>)}</section>}
   {open&&isContributor&&['in_review','approved'].includes(open.state)&&<p className="muted">Escribiste en esta versión: otra persona con permiso de aprobación debe revisarla.</p>}
-  <section className="card"><h2>Historial</h2>{allEvents.length?<ol>{allEvents.map(e=><li key={e.id}>{e.created_at.slice(0,16).replace('T',' ')} · {people.get(e.actor_id)??'Persona del equipo'} · {e.action==='save'?'Guardó':e.action==='create'?'Creó la versión':ACTION_LABELS[e.action as keyof typeof ACTION_LABELS]??e.action}{e.note?`: ${e.note}`:''}</li>)}</ol>:<p>Sin movimientos todavía.</p>}
+  <section className="card"><h2>Historial</h2>{allEvents.length?<ol>{allEvents.map(e=><li key={e.id}>{e.created_at.slice(0,16).replace('T',' ')} · {people.get(e.actor_id)??'Persona del equipo'} · {e.action==='save'?'Guardó':e.action==='create'?'Creó la versión':ACTION_LABELS[e.action as keyof typeof ACTION_LABELS]??e.action}{e.note?`: ${e.note}`:''}</li>)}</ol>:<p className="gds-empty-inline">Sin movimientos todavía.</p>}
    <p className="muted">Versiones: {list.map(v=>`v${v.version} ${isCourseState(v.state)?STATE_LABELS[v.state]:v.state}`).join(' · ')||'ninguna'}</p></section>
   <p><Link className="btn secondary" href="/internal/academic/courses">Volver a la cola editorial</Link></p>
  </main></LocalizedContent>;

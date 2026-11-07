@@ -45,7 +45,7 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
    {state==='draft'&&<p className="muted">El avance empieza cuando actives el plan.</p>}
    {progress.people.length?<div style={{overflowX:'auto'}}><table><thead><tr><th scope="col">Persona</th><th scope="col">Hechas</th><th scope="col">Vencidas</th><th scope="col">Estado</th></tr></thead><tbody>
     {progress.people.map(p=><tr key={p.user_id}><td><Link prefetch={false} href={`/teams/${org}/person/${p.user_id}`}>{c.names.get(p.user_id)??'Persona'}</Link></td><td>{p.done}/{p.total}</td><td>{p.overdue}</td><td>{STATUS[p.status]}</td></tr>)}
-   </tbody></table></div>:<p>Sin personas en el plan.</p>}
+   </tbody></table></div>:<p className="gds-empty-inline">Sin personas en el plan.</p>}
    <h3>Actividades</h3><ol>{catalog.map(a=><li key={a.id}>{a.title}</li>)}</ol>
   </section>
   {state!=='closed'&&<section className="card"><h2>Acciones</h2><div className="ds-state-actions">

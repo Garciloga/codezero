@@ -18,7 +18,7 @@ function Results({rows,invited}:{rows:ResultRow[];invited:{relation:Relation;sub
  const hidden=hiddenGroups(invited,rows);
  return <>{groupResults(rows).map(g=><div key={g.relation}><h4>{g.label}</h4>{g.items.map((r,i)=><blockquote key={i} className="card"><p><strong>Fortalezas:</strong> {r.strengths}</p><p><strong>Para mejorar:</strong> {r.improve}</p>{r.example&&<p><strong>Ejemplo:</strong> {r.example}</p>}</blockquote>)}</div>)}
   {hidden.map(h=><p className="muted" key={h}>{RELATION_LABELS[h]}: se mostrará cuando haya al menos 3 respuestas, para proteger el anonimato.</p>)}
-  {!rows.length&&!hidden.length&&<p className="muted">Aún no hay respuestas.</p>}</>;
+  {!rows.length&&!hidden.length&&<p className="gds-empty-inline">Aún no hay respuestas.</p>}</>;
 }
 
 /** B3.6 · Feedback 180°/360° con consentimiento y mentorías internas. */
@@ -70,7 +70,7 @@ export default async function Feedback({params,searchParams}:{params:Promise<{or
     <Results rows={(myResults?.data??[]) as ResultRow[]} invited={(myInvited?.data??[]).map(i=>({relation:i.relation as Relation,submitted:Boolean(i.submitted_at)}))}/>
     <div className="ds-state-actions"><form method="post" action="/api/teams/feedback"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="request_id" value={latest.id}/>
      <button className="btn secondary" name="action" value={latest.share_with_manager?'unshare':'share'}>{latest.share_with_manager?'Dejar de compartir con mi manager':'Compartir resultados con mi manager'}</button>
-     {open&&<button className="btn secondary" name="action" value="close">Cerrar solicitud</button>}</form></div></>:<p>Aún no has pedido feedback.</p>}
+     {open&&<button className="btn secondary" name="action" value="close">Cerrar solicitud</button>}</form></div></>:<p className="gds-empty-inline">Aún no has pedido feedback.</p>}
   </section>
   {!open&&<form className="card" method="post" action="/api/teams/feedback"><h2>Pedir feedback</h2><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="start"/>
    {!boss&&<p role="status" className="gds-callout">Necesitas un manager asignado para pedir feedback.</p>}

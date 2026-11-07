@@ -23,7 +23,7 @@ export default async function TrainingPlans({params,searchParams}:{params:Promis
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   <div className="gds-split"><div className="gds-split-main">
   <section className="card"><h2>Planes · {(plans.data??[]).length}</h2>
-   {(plans.data??[]).length?<ul>{(plans.data??[]).map(p=><li key={p.id}><Link prefetch={false} href={`/teams/${org}/plans/${p.id}`}>{p.name}</Link> · {PLAN_STATES[p.state as PlanState]} · vence {p.due_date}{p.state==='active'&&p.due_date<today?' · vencido':''} · responsable: {c.names.get(p.owner_id)??'—'}</li>)}</ul>:<p>Aún no hay planes.</p>}
+   {(plans.data??[]).length?<ul>{(plans.data??[]).map(p=><li key={p.id}><Link prefetch={false} href={`/teams/${org}/plans/${p.id}`}>{p.name}</Link> · {PLAN_STATES[p.state as PlanState]} · vence {p.due_date}{p.state==='active'&&p.due_date<today?' · vencido':''} · responsable: {c.names.get(p.owner_id)??'—'}</li>)}</ul>:<p className="gds-empty-inline">Aún no hay planes.</p>}
   </section>
   </div><aside className="gds-split-side"><PlanForm org={org} people={c.people} owners={c.owners} catalog={c.catalog} initial={{name:'',objective:'',owner_id:c.user.id,due_date:'',activities:[],targets:[]}}/></aside></div>
   <div className="gds-app-actions"><Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></div>

@@ -55,7 +55,7 @@ try{await requireOwner(user.id);}catch{redirect('/admin');}
   </section>
 
   <section aria-labelledby="history-title"><h2 id="history-title">Historial de comunicados</h2>
-   {!list.length&&<p className="muted">Aún no hay comunicados.</p>}
+   {!list.length&&<p className="gds-empty-inline">Aún no hay comunicados.</p>}
    <div className="grid">{list.map(a=>{const eff=effectiveStatus(a);return <article className="card" key={a.id}>
     <p><span className="pill">{EFFECTIVE_LABELS[eff]}</span> <span className="pill">{ANNOUNCEMENT_KINDS[a.kind]}</span> <span className="pill">{ANNOUNCEMENT_PRIORITIES[a.priority]}</span>{a.mandatory&&<> <span className="pill">Obligatorio</span></>}</p>
     <h3>{a.title}</h3><p style={{whiteSpace:'pre-line'}}>{a.body}</p>

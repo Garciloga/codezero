@@ -106,7 +106,7 @@ export default async function FinanzasDireccion(){
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.refunds/100)}</td>
      <td>{new Intl.NumberFormat('es-MX',{style:'currency',currency:x.currency}).format(x.due/100)}</td>
     </tr>)}</tbody></table></div>}
-   {talentAvailable&&!talentPartial&&!talentGroups.size&&<p>Sin facturas de headhunting registradas todavía.</p>}
+   {talentAvailable&&!talentPartial&&!talentGroups.size&&<p className="gds-empty-inline">Sin facturas de headhunting registradas todavía.</p>}
    <p style={{display:'flex',gap:10,flexWrap:'wrap'}}>
     <Link className="btn secondary" href="/admin/crm/talent/operaciones">Abrir cartera, hitos y cobranza de Talent</Link>
     <Link className="btn secondary" href="/api/admin/crm/talent/finance/export?mode=live">Exportar conciliación LIVE (CSV)</Link>
@@ -160,7 +160,7 @@ export default async function FinanzasDireccion(){
      <td>{money(outstanding(x))}</td><td>{x.due_date}</td>
     </tr>)}</tbody>
    </table></div>}
-   {!partial&&!overdue.length&&!soon.length&&<p className="muted">Sin pagos o cobros próximos registrados.</p>}
+   {!partial&&!overdue.length&&!soon.length&&<p className="gds-empty-inline">Sin pagos o cobros próximos registrados.</p>}
    <p className="muted">Las obligaciones pueden incluir facturas de proveedores FinOps. Se muestran como fuentes distintas, sin sumarlas dos veces.</p>
   </section>
  </main></LocalizedContent>;

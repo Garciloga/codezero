@@ -26,7 +26,7 @@ export default async function TeamCourses({params,searchParams}:{params:Promise<
    <label>Fecha objetivo<input type="date" name="due_date" required min={today}/></label>
    <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{c.teams.map(t=><option key={t.id} value={t.id} translate="no">{t.name}</option>)}</select></label>
    <fieldset className="team-courses-people"><legend>Personas (opcional si eliges un equipo)</legend>
-    {c.people.length?c.people.map(p=><label key={p.user_id}><input type="checkbox" name="target" value={p.user_id}/> <span translate="no">{p.name}</span></label>):<p className="muted">No hay personas que puedas gestionar.</p>}</fieldset>
+    {c.people.length?c.people.map(p=><label key={p.user_id}><input type="checkbox" name="target" value={p.user_id}/> <span translate="no">{p.name}</span></label>):<p className="gds-empty-inline">No hay personas que puedas gestionar.</p>}</fieldset>
    <p className="muted">Solo se asigna a personas activas que puedes gestionar; con un equipo se incluyen sus integrantes. Repetir una asignación no la duplica y conserva el plazo más cercano.</p>
    <button className="btn">Asignar curso</button>
   </form>:<section className="card"><p>Todavía no hay cursos publicados para asignar.</p></section>}
@@ -34,7 +34,7 @@ export default async function TeamCourses({params,searchParams}:{params:Promise<
    {c.assignments.length?<div className="vivo-table-scroll" tabIndex={0} role="region" aria-label="Asignaciones de cursos"><table><thead><tr><th scope="col">Persona</th><th scope="col">Curso</th><th scope="col">Competencia</th><th scope="col">Intensidad</th><th scope="col">Fecha objetivo</th><th scope="col">Avance</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead><tbody>
     {c.assignments.map(a=><tr key={a.id} data-status={a.status}><th scope="row" translate="no">{a.name}</th><td>{a.course_title}</td><td>{COMPETENCIES[a.competency as keyof typeof COMPETENCIES]??a.competency}</td><td>{EMPHASIS_LABELS[a.emphasis as keyof typeof EMPHASIS_LABELS]??a.emphasis}</td><td>{fmt(a.due_at)}</td><td>{a.read} de {a.total} lecciones</td><td>{STATUS_LABELS[a.status]}</td>
      <td><form method="post" action="/api/teams/course-assignments"><input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="assignment_id" value={a.id}/><button className="btn secondary">Retirar</button></form></td></tr>)}
-   </tbody></table></div>:<p>No hay cursos asignados.</p>}</section>
+   </tbody></table></div>:<p className="gds-empty-inline">No hay cursos asignados.</p>}</section>
   <p><Link className="btn secondary" href={`/teams/${org}/plans`}>Planes de formación</Link> <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
  </main></LocalizedContent>;
 }

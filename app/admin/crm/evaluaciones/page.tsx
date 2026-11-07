@@ -45,7 +45,7 @@ export default async function AssessmentIntelligence({searchParams}:{searchParam
    <p>Elige un encargo para contrastar competencias declaradas, casos, roleplays y evidencias revisadas. No asignamos contratabilidad automática.</p></div>
    <nav><Link href="/admin/crm/headhunting">Centro de negocios Harkat</Link><Link href="/admin/crm/talent/operaciones">Talent</Link></nav>
   </header><section className="crm-card hh-eval-list"><h2>Encargos empresariales</h2>
-  {cases.length?cases.map(c=><p key={c.id}><Link href={'/admin/crm/evaluaciones?case='+encodeURIComponent(c.id)}>{c.position_title} · {companyNames.get(c.organization_id)??'Empresa'}</Link></p>):<p>Sin encargos de headhunting.</p>}</section></main>;
+  {cases.length?cases.map(c=><p key={c.id}><Link href={'/admin/crm/evaluaciones?case='+encodeURIComponent(c.id)}>{c.position_title} · {companyNames.get(c.organization_id)??'Empresa'}</Link></p>):<p className="gds-empty-inline">Sin encargos de headhunting.</p>}</section></main>;
  const [links,evidence,sessions,recommendations]=await Promise.all([
   db.from('talent_employer_candidate_links').select('id,request_id,candidate_id,consent_status,pipeline_stage').eq('request_id',selected.id).limit(500),
   db.from('talent_employer_case_evidence').select('id,link_id,title,kind,summary,reviewed_at,share_approved').eq('request_id',selected.id).limit(1000),

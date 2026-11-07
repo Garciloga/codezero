@@ -111,7 +111,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
         <label>Vacante interna abierta <input name="vacancy_id" required pattern="[0-9a-fA-F-]{36}"/></label>
         <PositionSelect available={available} name="target"/><button>Identificar habilidades relevantes</button></form>
         {mobility?<><h3>{mobility.vacancy.title}</h3><p>Perfil elegido por el responsable: {title(mobility.positionKey)}. Verifica que sus requisitos correspondan a la vacante.</p>
-          {!mobility.matches.length&&<p>No hay resúmenes compartidos con permisos suficientes.</p>}
+          {!mobility.matches.length&&<p className="gds-empty-inline">No hay resúmenes compartidos con permisos suficientes.</p>}
           {mobility.matches.map(m=><article key={m.bridgeId}><p>Colaborador {m.userId.slice(0,8)}: {m.matched} de {m.required} competencias demostradas con el nivel esperado. Brechas: {m.gaps.length}.</p>
             <Link href={`/talent/desarrollo?organization_id=${org}&bridge_id=${m.bridgeId}`}>Revisar desarrollo antes de decidir</Link></article>)}
         </>:params.vacancy_id&&<p role="status">No se pudo consultar la vacante con los permisos actuales.</p>}

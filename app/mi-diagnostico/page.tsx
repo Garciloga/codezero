@@ -35,7 +35,7 @@ export default async function MyBaseline(){
   :<><section className="card"><h2>Lo que tu evidencia indica</h2>
     {focus?<><strong>{focus.status==='reinforce'?'Área de refuerzo: ':focus.status==='insufficient'?'Primero reúne evidencias de: ':'Continuar desarrollando: '}{focus.name}</strong>
       <p>{focus.reason}</p><Link className="btn accent" href={href}>Explorar mi siguiente práctica</Link></>
-     :<p>No hay competencias disponibles para resumir. Elige un puesto o inicia una ruta.</p>}
+     :<p className="gds-empty-inline">No hay competencias disponibles para resumir. Elige un puesto o inicia una ruta.</p>}
     <p className="muted">Sugerencias orientativas; solo una revisión humana y las reglas del programa pueden validar habilidades.</p>
    </section>
    <section className="editorial-section"><h2>Competencias y evidencia disponible</h2>

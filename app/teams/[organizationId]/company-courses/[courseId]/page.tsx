@@ -125,7 +125,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
     <label>Fecha objetivo<input type="date" name="due_date" required min={new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'})}/></label>
     <label>Equipo completo (opcional)<select name="team_id" defaultValue=""><option value="">Sin equipo</option>{teamOptions.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></label>
     <fieldset><legend>Colaboradores (opcional si eliges un equipo)</legend>
-     {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p>No hay colaboradores gestionables.</p>}
+     {people.length?people.map(p=><label key={p.user_id} style={{display:'block',marginBlock:8}}><input type="checkbox" name="target" value={p.user_id}/> {p.name}</label>):<p className="gds-empty-inline">No hay colaboradores gestionables.</p>}
     </fieldset>
     <button className="btn">Asignar curso</button>
    </form>
@@ -136,7 +136,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
      <input type="hidden" name="action" value="revoke"/><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="course_id" value={id}/><input type="hidden" name="assignment_id" value={a.id}/>
      <button className="btn secondary">Retirar</button>
     </form>
-   </li>)}</ul>:<p>Aún no hay asignaciones visibles.</p>}
+   </li>)}</ul>:<p className="gds-empty-inline">Aún no hay asignaciones visibles.</p>}
   </section>}
  </main></LocalizedContent>;
 }

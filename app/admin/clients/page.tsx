@@ -14,7 +14,7 @@ export default async function Clients({searchParams}:{searchParams:Promise<{q?:s
  <form method="get" className="card"><label>Buscar compañía<input name="q" defaultValue={q} maxLength={120}/></label><button className="btn">Buscar</button></form>
  <p role="status">{data.total} compañías · Página {page}</p>
  <section className="grid grid2" aria-label="Clientes">{data.rows.map(c=><article className="card" key={c.id}><h2><Link href={'/admin/clients/'+c.id} translate="no">{c.name}</Link></h2><p className="pill">{clientHealth(c)}</p><p>{c.members} integrantes · {c.teams} equipos</p><p>{c.used} / {c.seats??'—'} asientos · {c.plan_name??'Sin contrato'}</p><p>{c.alerts} alertas · Última actividad: {c.last_seen?.slice(0,10)??'Sin registro'}</p></article>)}</section>
- {!data.rows.length&&<p>No hay compañías para esta búsqueda.</p>}
+ {!data.rows.length&&<p className="gds-empty-inline">No hay compañías para esta búsqueda.</p>}
  <nav aria-label="Paginación de clientes">{page>1&&<Link className="btn secondary" href={url(page-1)}>Anterior</Link>} {page*25<data.total&&<Link className="btn secondary" href={url(page+1)}>Siguiente</Link>}</nav>
  <details className="card"><summary>Contrato de datos y fuentes</summary><p>Los contactos de CRM son identidades comerciales; las cuentas personales y membresías mantienen permisos separados.</p><dl>{CLIENT_DATA_CONTRACT.map(d=><div key={d.table}><dt><code>{d.table}</code> · {d.key}</dt><dd>{d.purpose}</dd></div>)}</dl></details>
  </main></LocalizedContent>;

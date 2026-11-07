@@ -25,7 +25,7 @@ export default async function CompanyAdmin({searchParams}:{searchParams:Promise<
   {freeOrganizations?.length?<ul>{freeOrganizations.map(f=><li key={f.id}>
    <span translate="no">{f.name}</span> · Creada el {new Date(f.created_at).toLocaleDateString('es-MX')}
    {f.owner_id===user.id&&<> · <Link href={'/organizations/free/'+f.id}>Administrar mi espacio gratuito</Link></>}
-  </li>)}</ul>:<p>Sin organizaciones gratuitas registradas.</p>}
+  </li>)}</ul>:<p className="gds-empty-inline">Sin organizaciones gratuitas registradas.</p>}
  </section>
  {companies?.map(c=>{const contract=Array.isArray(c.organization_contracts)?c.organization_contracts[0]:c.organization_contracts;
  if(internalIds.has(c.id))return <section key={c.id} className="card">

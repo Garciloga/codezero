@@ -58,7 +58,7 @@ export default async function TeamReadiness({params}:{params:Promise<{organizati
       </td>
      </tr>)}</tbody>
     </table></div>
-   :<p>No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
+   :<p className="gds-empty-inline">No hay prácticas por puesto visibles desde esta compañía. Esto no implica que no exista formación.</p>}
    <p>La cobertura completa solo abre una revisión humana; no cambia puesto, sueldo, permisos ni acceso.</p>
   </section>
   <p><Link className="btn secondary" href={'/teams/'+org+'/skills'}>Volver a habilidades</Link> <Link className="btn secondary" href={'/role-skills?organization_id='+org}>Abrir prácticas</Link></p>

@@ -32,7 +32,7 @@ export default async function TalentOperations({searchParams}:{searchParams:Prom
   <header className="gx-heading"><p className="gx-eyebrow"><Link href="/admin/crm/talent">Harkat · Talent</Link></p><h1>Mesa de operaciones · Headhunting 360°</h1><p>Elige un encargo para administrar candidatos, actividades, ofertas y contrataciones.</p></header>
   <section className="card"><h2>Encargos</h2>{requests.data?.length?requests.data.map(r=><p key={r.id}>
    <Link href={'/admin/crm/talent/operaciones?case='+r.id}>{r.position_title} · {statusLabel[r.status]??r.status}</Link>
-  </p>):<p>Aún no hay encargos empresariales.</p>}</section>
+  </p>):<p className="gds-empty-inline">Aún no hay encargos empresariales.</p>}</section>
  </main>;
  const [links,people,activities,sessions,feedback,offers,hires,events,fees,invoices,agreements]=await Promise.all([
   admin.from('talent_employer_candidate_links').select('id,candidate_id,consent_status,pipeline_stage,published_at').eq('request_id',selected.id).limit(500),
