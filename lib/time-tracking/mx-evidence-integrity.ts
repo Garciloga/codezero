@@ -83,3 +83,45 @@ export function inspectMxAttendanceEvidence(
   findings.sort((a,b) => a.workDateLocal.localeCompare(b.workDateLocal) || a.sessionId.localeCompare(b.sessionId));
   return { sessionCount: sessions.length, flaggedSessionCount: findings.length, issueCounts, findings };
 }
+
+/** Reconciliación conservadora: un turno vencido sin sesión identificable debe revisarse.
+ * Un permiso aprobado o cambio de turno podría justificarlo; nunca es infracción automática.
+ */
+export type MxEvidenceScheduledShift = {
+  id: string;
+  employeeId: string;
+  workDateLocal: string;
+  startUtc: string;
+  endUtc: string;
+  status: string;
+};
+export type MxShiftCoverageFinding = {
+  shiftId: string;
+  employeeId: string;
+  workDateLocal: string;
+  issue: "SCHEDULED_SHIFT_WITHOUT_SESSION";
+};
+export function inspectMxScheduledShiftCoverage(
+  shifts: readonly MxEvidenceScheduledShift[],
+  sessions: readonly (MxEvidenceSession & { scheduled_shift_id?: string | null })[],
+  asOfUtc: string
+): MxShiftCoverageFinding[] {
+  const asOf = Date.parse(asOfUtc);
+  if (!Number.isFinite(asOf)) throw new Error("INVALID_INSPECTION_AS_OF");
+  const findings: MxShiftCoverageFinding[] = [];
+  for (const shift of shifts) {
+    if (shift.status !== "SCHEDULED" && shift.status !== "COVERED") continue;
+    const start = Date.parse(shift.startUtc), end = Date.parse(shift.endUtc);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end > asOf) continue;
+    const matched = sessions.some(s => s.employee_id === shift.employeeId &&
+      (s.scheduled_shift_id === shift.id ||
+       (s.work_date_local === shift.workDateLocal && s.clock_in_utc !== null &&
+        Date.parse(s.clock_in_utc) >= start - 120 * 60_000 &&
+        Date.parse(s.clock_in_utc) <= end)));
+    if (!matched) findings.push({
+      shiftId: shift.id, employeeId: shift.employeeId,
+      workDateLocal: shift.workDateLocal, issue: "SCHEDULED_SHIFT_WITHOUT_SESSION"
+    });
+  }
+  return findings.sort((a,b) => a.workDateLocal.localeCompare(b.workDateLocal) || a.shiftId.localeCompare(b.shiftId));
+}
