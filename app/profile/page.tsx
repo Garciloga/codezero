@@ -57,19 +57,19 @@ export default async function ProfilePage({ searchParams }: PageProps) {
       </header>
 
       {updated === "1" && (
-        <div className="card" style={{marginBottom:18}}>
+        <p className="gds-callout" role="status">
           <b>Perfil actualizado.</b>
-        </div>
+        </p>
       )}
       {updated === "invalid" && (
-        <div className="card" style={{marginBottom:18}}>
+        <p className="gds-callout" role="status">
           <b>Escribe un nombre de entre 2 y 100 caracteres.</b>
-        </div>
+        </p>
       )}
       {updated === "error" && (
-        <div className="card" style={{marginBottom:18}}>
+        <p className="gds-callout" role="status">
           <b>No pudimos actualizar tu perfil en este momento.</b>
-        </div>
+        </p>
       )}
 
       <div className="grid grid2">

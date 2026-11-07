@@ -39,7 +39,7 @@ export default async function DraftPractice({searchParams}:{searchParams:Promise
    <p>Cada unidad tiene cinco prácticas escritas. Una persona responsable distinta de ti revisa la unidad completa con una rúbrica; la siguiente unidad se abre solo después de su aprobación. No genera certificados ni modifica tu progreso publicado.</p></div>
    <Link className="btn secondary" href="/learn/draft-progress">Decisiones en borrador</Link></header>
   {query.submitted&&<p className="card" role="status">Práctica enviada. Cuando completes las cinco, tu responsable podrá revisar la unidad.</p>}
-  {assignments.length===0&&<section className="card"><p>No tienes cursos asignados. Un responsable autorizado puede asignarte uno desde tu ficha de empresa.</p></section>}
+  {assignments.length===0&&<section className="card"><p className="gds-empty-inline">No tienes cursos asignados. Un responsable autorizado puede asignarte uno desde tu ficha de empresa.</p></section>}
   {assignments.map(assignment=>{
    const courseUnits=units.filter(x=>x.course_key===assignment.course_key);
    if(!courseUnits.length)return <section className="card" key={assignment.id}><h2>{assignment.course_key.replaceAll("_"," ")}</h2><p>Este curso todavía no está publicado para práctica.</p></section>;

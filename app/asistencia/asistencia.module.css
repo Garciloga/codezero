@@ -517,3 +517,6 @@
 .sectionTabs a{flex:none;padding:8px 14px;border-radius:999px;color:var(--ink);font-weight:650;font-size:.9rem;text-decoration:none;white-space:nowrap}
 .sectionTabs a:hover,.sectionTabs a:focus-visible{background:color-mix(in srgb,var(--accent) 12%,var(--paper));color:var(--accent)}
 .page :is(section,form)[id]{scroll-margin-top:140px}
+
+/* No open shift: show a neutral zero clock instead of dashes, in muted ink. */
+.timer[data-idle="true"]{color:var(--vivo-muted);opacity:.7}

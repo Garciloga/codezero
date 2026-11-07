@@ -19,10 +19,9 @@ export default async function EnterpriseLicenses({params}:{
    .select('entitlement_key,user_id,order_id').eq('organization_id',organizationId).limit(1000)
  ]);
  const ok=!grants.error&&!members.error&&!seats.error;
- return <main style={{width:'100%',maxWidth:1250,margin:'0 auto',padding:'clamp(20px,4vw,48px)'}}>
-  <header className="gx-heading"><h1>Licencias Enterprise Modular</h1></header>
-  <p>{ctx.company.name} · Solo administradores y propietarios.</p>
-  {!ok?<p>Los datos de licencias no están disponibles. No se modificó ningún permiso.</p>:
+ return <main className="wrap gds-app">
+  <header className="gx-heading"><p className="gx-eyebrow" translate="no">{ctx.company.name}</p><h1>Licencias Enterprise Modular</h1><p>Solo administradores y propietarios.</p></header>
+  {!ok?<p className="gds-callout" role="status">Los datos de licencias no están disponibles. No se modificó ningún permiso.</p>:
    <EnterpriseLiveLicenseSeats organizationId={organizationId}
     grants={grants.data??[]} members={members.data??[]} assignments={seats.data??[]}/>}
  </main>;

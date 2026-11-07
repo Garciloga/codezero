@@ -95,7 +95,7 @@ html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color:
  * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
  * Same selector list as that rule plus the palette condition, so it wins; custom
  * palettes (green or user accent) and the green tabs of the internal finance nav keep white. */
-html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn):not(main.gds-page .btn) {
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn):not(main.gds-page .btn):not(.admin-links .btn) {
   color: var(--ds-on-coral, #35170e) !important;
   -webkit-text-fill-color: currentColor;
 }
@@ -244,3 +244,57 @@ html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-ch
 @media (hover: hover) {
   html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:hover td { background: color-mix(in srgb, var(--vivo-primary) 4%, transparent); }
 }
+/* ---------- Readable minimum (12px) for labels the closing sweep found at 11px ---------- */
+/* Inicio clock and badge, Admin command links, settings counts, Prisma tags, mobile-mode option details,
+ * radar priority and the Suite 360 filters/info strip. Exact class suffixes only; decorative mock windows are left alone. */
+html[data-design="vivo"]:root .vivo-content :is(
+  [class$="_jornadaPulseTimeLabel"], [class$="_heroBadge"], [class$="_commandLink"] > span,
+  .settings-count, span[class$="_critical"], [class$="_optionBody"] > [class$="_detail"],
+  [class$="_priority"], .gx-heading > .gx-eyebrow,
+  [class$="_miniNetwork"] span, [class$="_filters"] > label, [class$="_scope"], [class$="_infoStrip"] > p
+) { font-size: .75rem !important; }
+/* ---------- Route levels (Formación por puesto): closed levels side by side, the open one full width ---------- */
+html[data-design="vivo"]:root .vivo-content .gds-level-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-3); margin-block: var(--gds-space-4);
+}
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card { margin: 0; min-width: 0; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid > .card:has(details[open]) { grid-column: 1 / -1; }
+html[data-design="vivo"]:root .vivo-content .gds-level-grid summary { font-weight: 650; cursor: pointer; }
+@media (max-width: 760px) { html[data-design="vivo"]:root .vivo-content .gds-level-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Compact lesson list of the learning map: two or three columns on wide screens instead of one long column. */
+html[data-design="vivo"]:root .vivo-content .gx-route-stage:not([data-mode="2d"]):not([data-mode="3d"]) .gx-route-nodes {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+/* ---------- Admin home quick links: a tidy grid of neutral tiles instead of a wall of coral buttons ---------- */
+html[data-design="vivo"]:root .vivo-content nav.admin-links {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: var(--gds-space-2, .5rem);
+}
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
+  display: grid !important; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%;
+  justify-content: space-between !important; gap: .5rem; min-height: 48px; margin: 0;
+  background: var(--vivo-surface, #fff) !important;
+  color: var(--vivo-text) !important; -webkit-text-fill-color: var(--vivo-text) !important;
+  border: 1px solid var(--vivo-border, #dfe4e0) !important; box-shadow: none !important;
+  font-weight: 600; text-align: start;
+}
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; margin-inline-start: auto !important; color: var(--vivo-primary); background: none !important; flex: none; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn:hover { border-color: var(--vivo-primary) !important; }
+/* Phones: indicators two per row and shorter, instead of one tall card per screen row. */
+@media (max-width: 600px) {
+  html[data-design="vivo"]:root .vivo-content .gds-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gds-space-2, .5rem); }
+  html[data-design="vivo"]:root .vivo-content :is(.gds-kpi, .card:has(> .stat)) { min-height: 5.25rem; padding: .8rem .9rem; gap: .4rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-kpi .gds-kpi-value,
+  html[data-design="vivo"]:root .vivo-content .card > .stat { font-size: 1.5rem; }
+  html[data-design="vivo"]:root .vivo-content .gds-heading-actions > .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* Keyboard focus for the new tiles, level toggles and table rows' links: same visible ring everywhere. */
+html[data-design="vivo"]:root .vivo-content :is(nav.admin-links > a.btn, .gds-level-grid summary, .gds-link-grid > a, .gds-heading-actions > .btn):focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--vivo-primary) 70%, transparent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-design="vivo"]:root .vivo-content nav.admin-links > a.btn { transition: none; }
+}
+/* The global .btn decoration (::before) was taking flex space and pulling the arrow next to the text. */
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::before { display: none !important; }
