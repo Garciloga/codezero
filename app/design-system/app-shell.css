@@ -95,7 +95,7 @@ html[data-design="vivo"]:root .vivo-content .editorial-hero :is(h1, h2) { color:
  * button (2.3:1 on coral). With the default palette, coral buttons keep their dark ink.
  * Same selector list as that rule plus the palette condition, so it wins; custom
  * palettes (green or user accent) and the green tabs of the internal finance nav keep white. */
-html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn) {
+html[data-design="vivo"]:not([data-custom-palette="true"]) .vivo-content .btn:not(.secondary):not(.accent):not(.ghost):not(.outline):not(.danger):not(.destructive):not(.warning):not(.finance-nav .btn):not(main.gds-page .btn) {
   color: var(--ds-on-coral, #35170e) !important;
   -webkit-text-fill-color: currentColor;
 }
@@ -244,3 +244,6 @@ html[data-design="vivo"] .vivo-content main table:not([class]) thead tr:first-ch
 @media (hover: hover) {
   html[data-design="vivo"] .vivo-content main table:not([class]) tbody tr:hover td { background: color-mix(in srgb, var(--vivo-primary) 4%, transparent); }
 }
+/* The welcome guide sits on a light surface since it moved below the Inicio hero; its title
+ * was inheriting the hero's white ink (1.06:1). Keep the normal text colour. */
+html[data-design="vivo"]:root .vivo-content :is([class$="_wizard"], [class*="_wizard "]) h2 { color: var(--user-text, var(--vivo-text)); }
