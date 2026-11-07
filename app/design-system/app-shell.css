@@ -271,12 +271,12 @@ html[data-design="vivo"]:root .vivo-content nav.admin-links {
 }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn {
   display: flex !important; align-items: center; width: 100%;
-  justify-content: space-between; gap: .5rem; min-height: 48px; margin: 0;
+  justify-content: space-between !important; gap: .5rem; min-height: 48px; margin: 0;
   background: var(--vivo-surface, #fff) !important;
   color: var(--vivo-text) !important; -webkit-text-fill-color: var(--vivo-text) !important;
   border: 1px solid var(--vivo-border, #dfe4e0) !important; box-shadow: none !important;
   font-weight: 600; text-align: start;
 }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn * { color: inherit !important; -webkit-text-fill-color: inherit !important; }
-html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; color: var(--vivo-primary); background: none !important; flex: none; }
+html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn::after { content: "→" !important; display: inline !important; position: static !important; margin-inline-start: auto !important; color: var(--vivo-primary); background: none !important; flex: none; }
 html[data-design="vivo"]:root .vivo-content nav.admin-links:not(#_) > a.btn:hover { border-color: var(--vivo-primary) !important; }
