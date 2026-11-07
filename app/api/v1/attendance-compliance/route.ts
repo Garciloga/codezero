@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { reportPdf } from "../../../../lib/report-pdf";
 import { json, readJson, sha256, ttActor, isUuid } from "../../../../lib/time-tracking/server";
 import { mexicanLaborLimits, safeCsv } from "../../../../lib/time-tracking/mx-compliance";
+import { inspectMxAttendanceEvidence } from "../../../../lib/time-tracking/mx-evidence-integrity";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -100,7 +101,7 @@ export async function POST(req: Request) {
   const bufferedFrom = new Date(Date.parse(from + "T00:00:00Z") - 2 * 86400000).toISOString();
   const bufferedTo = new Date(Date.parse(to + "T00:00:00Z") + 3 * 86400000).toISOString();
   try {
-    const [{ data: settings }, employees, punches, cards, audits, notices, acknowledgements, corrections] = await Promise.all([
+    const [{ data: settings }, employees, punches, sessions, cards, audits, notices, acknowledgements, corrections] = await Promise.all([
       admin.from("tt_organization_settings").select("default_timezone").eq("organization_id", org).maybeSingle(),
       paged(async (s,e) => {
         const q = await admin.from("tt_employees").select("id,employee_number,display_name,timezone").eq("organization_id", org).order("id").range(s,e);
@@ -111,6 +112,13 @@ export async function POST(req: Request) {
           .select("id,employee_id,punch_type,recorded_at_utc,received_at_utc,source,verdict,reject_code,correction_request_id,payload_sha256,work_session_id")
           .eq("organization_id", org).gte("recorded_at_utc", bufferedFrom).lt("recorded_at_utc", bufferedTo)
           .order("recorded_at_utc").order("id").range(s,e);
+        return { data: q.data as Row[] | null, error: q.error };
+      }),
+      paged(async (s,e) => {
+        const q = await admin.from("tt_work_sessions")
+          .select("id,employee_id,work_date_local,clock_in_utc,clock_out_utc,state,requires_review,hr_review_blocked")
+          .eq("organization_id", org).gte("work_date_local", from).lte("work_date_local", to)
+          .order("work_date_local").order("id").range(s,e);
         return { data: q.data as Row[] | null, error: q.error };
       }),
       paged(async (s,e) => {
@@ -150,6 +158,22 @@ export async function POST(req: Request) {
     const emp = new Map<string, Row>(employees.map(x => [String(x.id), x]));
     const tzOf = (id: string) => String(emp.get(id)?.timezone || orgTz);
     const info = (id: string) => [String(emp.get(id)?.employee_number ?? ""), String(emp.get(id)?.display_name ?? "")];
+    // No confundir un cierre automático/calculado con una salida originalmente registrada.
+    // Se analizan sesiones y marcas crudas aceptadas, siempre acotadas a esta organización.
+    const integrity = inspectMxAttendanceEvidence(
+      sessions.map(x => ({
+        id: String(x.id), employee_id: String(x.employee_id),
+        work_date_local: typeof x.work_date_local === "string" ? x.work_date_local : null,
+        clock_in_utc: typeof x.clock_in_utc === "string" ? x.clock_in_utc : null,
+        clock_out_utc: typeof x.clock_out_utc === "string" ? x.clock_out_utc : null,
+        state: String(x.state ?? ""), requires_review: x.requires_review === true,
+        hr_review_blocked: x.hr_review_blocked === true
+      })),
+      punches.map(x => ({
+        work_session_id: typeof x.work_session_id === "string" ? x.work_session_id : null,
+        punch_type: String(x.punch_type ?? ""), verdict: String(x.verdict ?? "")
+      }))
+    );
     const rows: (string | number | null)[][] = [CSV_HEADERS];
     rows.push(["MANIFIESTO","","",from,"","","","","","GARCILOGA_MX_STPS_PREPARATORIO","SIN_CERTIFICACION","","","","","","",to,"Versión técnica; sujeto a disposiciones STPS"]);
     for (const p of punches) {
@@ -186,6 +210,12 @@ export async function POST(req: Request) {
         a ? "ACEPTADO" : "SIN_ACEPTACION","","","","",String(a?.notice_sha256 ?? latest?.notice_sha256 ?? ""),
         String(a?.id ?? latest?.id ?? ""),"",a ? "Aceptación expresa, no certificación legal" : "Falta aceptación del aviso vigente"]);
     }
+    for (const f of integrity.findings) {
+      rows.push(["ALERTA_INTEGRIDAD",...info(f.employeeId),f.workDateLocal,
+        "","","","","","VALIDADOR_ASISTENCIA","REVISION_PENDIENTE","",
+        "","","","",f.sessionId,f.issues.join("|"),
+        "Indicador preventivo: confrontar fichajes originales, correcciones y turno; no sustituye resolución humana"]);
+    }
     if (rows.length - 1 > MAX) return json({ error: "TOO_MANY_ROWS" }, 413);
     const csv = safeCsv(rows);
     if (Buffer.byteLength(csv,"utf8") > 8_000_000) return json({ error: "EXPORT_TOO_LARGE" }, 413);
@@ -197,7 +227,13 @@ export async function POST(req: Request) {
       "Organizacion: " + org,
       "Periodo de registros locales: " + from + " a " + to,
       "Generado UTC: " + new Date().toISOString(),
-      "Empleados: " + employees.length + " | Marcas: " + punches.length + " | Jornadas: " + cards.length,
+      "Empleados: " + employees.length + " | Marcas consultadas: " + punches.length + " | Jornadas: " + cards.length,
+      "Sesiones revisadas: " + integrity.sessionCount + " | Sesiones con alertas: " + integrity.flaggedSessionCount,
+      "Sin entrada original aceptada: " + integrity.issueCounts.NO_ACCEPTED_CLOCK_IN +
+        " | Sin salida original aceptada: " + integrity.issueCounts.NO_ACCEPTED_CLOCK_OUT,
+      "Autocierres anomalos: " + integrity.issueCounts.AUTO_CLOSED_ANOMALY +
+        " | Pendientes revision humana: " + integrity.issueCounts.PENDING_HUMAN_REVIEW,
+      "La ausencia de alertas NO demuestra que todos los turnos programados tengan asistencia.",
       "Auditorias: " + audits.length + " | Correcciones: " + corrections.length + " | Aceptaciones: " + accepted.size,
       "Limite ordinario al cierre: " + limits.ordinaryWeeklyMinutes / 60 + " horas semanales",
       "Horas extra con prima doble (tope semanal): " + limits.doubleOvertimeWeeklyMinutes / 60,
@@ -219,7 +255,10 @@ export async function POST(req: Request) {
     return json({ exportId: saved.id, generatedAt: saved.generated_at, sha256: digest,
       filename: "garciloga-registro-electronico-" + from + "-" + to + ".csv", csv,
       pdfFilename: "garciloga-inspeccion-resumen-" + from + "-" + to + ".pdf", pdfBase64, pdfSha256: pdfDigest,
-      rowCount: rows.length - 1, legalLimits: mexicanLaborLimits(to), disclaimer: "Expediente técnico. Requiere revisión legal; no es certificación STPS." });
+      rowCount: rows.length - 1, integrity: {
+        sessionCount: integrity.sessionCount, flaggedSessionCount: integrity.flaggedSessionCount,
+        issueCounts: integrity.issueCounts
+      }, legalLimits: mexicanLaborLimits(to), disclaimer: "Expediente técnico. Requiere revisión legal; no es certificación STPS." });
   } catch (error) {
     return json({ error: error instanceof Error && error.message === "TOO_MANY_ROWS" ? "TOO_MANY_ROWS" : "EXPORT_FAILED" },
       error instanceof Error && error.message === "TOO_MANY_ROWS" ? 413 : 500);
