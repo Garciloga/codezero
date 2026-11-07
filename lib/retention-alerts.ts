@@ -1,12 +1,13 @@
 /** RET-05: CRM retention alerts. Pure rules over aggregated signals; the cron job stores
  * them with a dedupe key so a repeated run never duplicates an open alert. */
-export type AlertKind='renewal_due'|'contract_expired'|'low_seat_usage'|'team_inactive'|'learner_inactive'|'deal_stalled'|'workforce_reduction';
+export type AlertKind='renewal_due'|'contract_expired'|'low_seat_usage'|'team_inactive'|'learner_inactive'|'deal_stalled'|'workforce_reduction'|'customer_low_adoption'|'customer_activity_drop';
 export type AlertSeverity='info'|'warning'|'critical';
 export type RetentionAlert={kind:AlertKind;severity:AlertSeverity;organization_id:string|null;user_id:string|null;crm_account_id:string|null;dedupe_key:string;detail:Record<string,number|string|null>};
 export const RETENTION_THRESHOLDS={renewalDays:30,lowUsageRatio:0.5,inactiveDays:14,teamInactiveRatio:0.4,stalledDays:7} as const;
 export const ALERT_LABELS:Record<AlertKind,string>={
  workforce_reduction:'Reducción de plantilla',renewal_due:'Renovación próxima',contract_expired:'Contrato vencido',low_seat_usage:'Asientos sin usar',
  team_inactive:'Equipo con baja actividad',learner_inactive:'Alumno de pago inactivo',deal_stalled:'Oportunidad sin seguimiento',
+ customer_low_adoption:'Cliente con baja adopción de la plataforma',customer_activity_drop:'Caída reciente de actividad de un cliente',
 };
 export type OrgSignal={organization_id:string;name:string;seat_limit:number;used:number;active:boolean;valid_until:string;members:{user_id:string;last_seen:string|null}[]};
 export type LearnerSignal={user_id:string;plan_name:string;last_seen:string|null;created_at:string};
