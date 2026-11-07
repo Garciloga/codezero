@@ -1,4 +1,8 @@
 import Link from 'next/link';
+import {Activity,ArrowLeft,BookOpen,ClipboardCheck,ContactRound,HeartHandshake,UsersRound} from 'lucide-react';
+import '../../../crm/crm-premium.css';
+import '../../../crm/crm-owner-premium.css';
+import '../../../crm/crm-pro.css';
 import {notFound,redirect} from 'next/navigation';
 import LocalizedContent from '../../../../components/localization/server';
 import {getServerUser} from '../../../../../lib/supabase-server';
@@ -76,27 +80,34 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
  const linkedOptions=a.stage==='proposal'?await admin.from('organizations').select('id,name').order('name').limit(101):null;
  const companies=linkedOptions&&!linkedOptions.error?(linkedOptions.data??[]).slice(0,100):[];
  const companiesPartial=(linkedOptions?.data?.length??0)>100;
- return <LocalizedContent><main className="wrap admin-workspace">
-  <div className="nav">
-   <div className="gx-heading"><p className="gx-eyebrow">Privado · Propietario · CRM 360°</p><h1 translate="no">{a.name}</h1>
-    <p className="muted">{CRM_STAGE_LABELS[a.stage]} · Origen: {CRM_SOURCE_LABELS[a.source]??'Otro'} · Creado: {date(a.created_at)}</p>
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
+  <header className="crm-head crm-head-pro">
+   <div className="gx-heading"><p className="gx-eyebrow">Harkat · Customer 360° · Privado</p><h1 translate="no">{a.name}</h1>
+    <p className="crm-sub">{CRM_STAGE_LABELS[a.stage]} · Origen: {CRM_SOURCE_LABELS[a.source]??'Otro'} · Creado: {date(a.created_at)}. Seguimiento de la cuenta, personas clave y adopción real, con trazabilidad comercial.</p>
    </div>
-   <div style={{display:'flex',flexWrap:'wrap',gap:8}}>
+   <div className="crm-head-actions">
+    <Link className="btn secondary" href="/admin/crm?view=cuentas"><ArrowLeft size={16} aria-hidden="true"/> Volver a Harkat</Link>
     <Link className="btn secondary" href="/admin/direccion">Dirección</Link>
-    <Link className="btn secondary" href="/admin/crm">CRM</Link>
    </div>
-  </div>
-  {result&&<p role={result==='saved'?'status':'alert'}>{result==='saved'?'Cambio registrado y auditado.':'El cambio no pudo guardarse. Revisa la etapa y vuelve a intentarlo.'}</p>}
-  {partial&&<p role="alert">La ficha contiene más historial del permitido en una sola consulta. Mostrando los registros más recientes, no la totalidad.</p>}
-  <div className="grid grid4">
-   <article className="card"><div className="muted">{a.stage==='won'?'Plan vinculado':'Valor comercial esperado'}</div><div className="stat" style={{fontSize:'1.25rem'}}>{a.stage==='won'?(contract?.plan_name??'Sin contrato'):money}</div><small className="muted">{a.stage==='won'?'Contrato interno; pago pendiente de conciliación':'Estimación en MXN, no ingreso'}</small></article>
-   <article className="card"><div className="muted">{a.stage==='won'?'Seats contratados':'Asientos potenciales'}</div><div className="stat">{a.stage==='won'?(contract?.seat_limit??'—'):(a.expected_seats??'—')}</div><small className="muted">{a.stage==='won'?'Según contrato vigente consultable':'Aún no facturados'}</small></article>
-   <article className="card"><div className="muted">{a.stage==='won'?'Membresías habilitadas':'Etapa actual'}</div><div className="stat" style={{fontSize:'1.35rem'}}>{a.stage==='won'?(enabledMembers??'—'):CRM_STAGE_LABELS[a.stage]}</div><small className="muted">{a.stage==='won'?'No equivale a uso en 30 días':'Negocio abierto'}</small></article>
-   <article className="card"><div className="muted">Alertas de retención</div><div className="stat">{alerts.length}</div><small className="muted">Abiertas y vinculadas a esta cuenta</small></article>
-  </div>
-  <section className="grid grid2">
-   <article className="card">
-    <h2>Siguiente movimiento</h2>
+  </header>
+  <nav className="crm-tabs" aria-label="Áreas de Customer 360°">
+    <a href="#resumen" aria-current="page">Resumen</a>
+    <a href="#adopcion">Adopción</a>
+    <a href="#contactos">Contactos</a>
+    <a href="#seguimientos">Seguimientos</a>
+    <a href="#historial">Historial</a>
+  </nav>
+  {result&&<p className={'crm-flash '+(result==='saved'?'ok':'bad')} role={result==='saved'?'status':'alert'}>{result==='saved'?'Cambio registrado y auditado.':'El cambio no pudo guardarse. Revisa la etapa y vuelve a intentarlo.'}</p>}
+  {partial&&<p className="crm-flash bad" role="alert">La ficha contiene más historial del permitido en una sola consulta. Mostrando los registros más recientes, no la totalidad.</p>}
+  <section className="crm-kpis crm-kpis-main" id="resumen" aria-label="Resumen de cuenta">
+   <article className="crm-kpi"><span>{a.stage==='won'?'Plan vinculado':'Valor comercial esperado'}</span><b>{a.stage==='won'?(contract?.plan_name??'Sin contrato'):money}</b><small>{a.stage==='won'?'Contrato interno; pago pendiente de conciliación':'Estimación en MXN, no ingreso'}</small></article>
+   <article className="crm-kpi"><span>{a.stage==='won'?'Seats contratados':'Asientos potenciales'}</span><b>{a.stage==='won'?(contract?.seat_limit??'—'):(a.expected_seats??'—')}</b><small>{a.stage==='won'?'Según contrato vigente consultable':'Aún no facturados'}</small></article>
+   <article className="crm-kpi"><span>{a.stage==='won'?'Membresías habilitadas':'Etapa actual'}</span><b>{a.stage==='won'?(enabledMembers??'—'):CRM_STAGE_LABELS[a.stage]}</b><small>{a.stage==='won'?'No equivale a uso en 30 días':'Negocio abierto'}</small></article>
+   <article className="crm-kpi"><span>Alertas de retención</span><b>{alerts.length}</b><small>Abiertas y vinculadas a esta cuenta</small></article>
+  </section>
+  <section className="crm-cols" id="seguimientos">
+   <article className="crm-card">
+    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Siguiente movimiento</h2></div>
     <p><b>{a.next_step||'Aún no hay una acción definida'}</b></p>
     <p>Fecha programada: <time>{date(a.next_step_at)}</time></p>
     {a.next_step_at&&!done&&new Date(a.next_step_at).getTime()<Date.now()&&<p role="alert">Seguimiento vencido.</p>}
@@ -111,7 +122,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
       </form>
      </details>}
     {!!transitions.length&&<details><summary>Cambiar etapa comercial</summary>
-      <p className="muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
+      <p className="crm-muted">Las transiciones se registran con historial. Una venta marcada como ganada no puede reabrirse.</p>
       <form method="post" action="/api/admin/direccion/crm" style={{display:'grid',gap:10,maxWidth:520,paddingBlock:12}}>
        <input type="hidden" name="account_id" value={a.id}/><input type="hidden" name="action" value="move"/>
        <label>Etapa destino<select name="stage">{transitions.map(x=><option key={x} value={x}>{CRM_STAGE_LABELS[x]}</option>)}</select></label>
@@ -128,41 +139,41 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
        <button className="btn secondary">Registrar cambio de etapa</button>
       </form>
      </details>}
-    <p className="muted">Estas acciones usan el historial y las reglas transaccionales existentes. No crean cargos, planes ni suscripciones.</p>
+    <p className="crm-muted">Estas acciones usan el historial y las reglas transaccionales existentes. No crean cargos, planes ni suscripciones.</p>
    </article>
-   <article className="card">
-    <h2>Relación empresarial</h2>
+   <article className="crm-card">
+    <div className="crm-section-title"><HeartHandshake size={20} aria-hidden="true"/><h2>Relación empresarial</h2></div>
     {!organization?<p>Sin organización cliente vinculada. No se infiere ninguna suscripción ni cobro de este prospecto.</p>:<>
       <p><b translate="no">{organization.name}</b> · {organization.active?'Activa':'Inactiva'}</p>
       {contract?<p>Contrato: {contract.plan_name} · {contract.seat_limit} asientos · {contract.active?'Activo':'Inactivo'} · Vigencia: {date(contract.valid_until)}</p>:<p className="gds-empty-inline">Sin contrato consultable.</p>}
-      <p className="muted">Este contrato interno no confirma una factura o suscripción cobrada en Stripe. La conciliación requiere evidencia del pago y un identificador verificado.</p>
+      <p className="crm-muted">Este contrato interno no confirma una factura o suscripción cobrada en Stripe. La conciliación requiere evidencia del pago y un identificador verificado.</p>
       <Link href="/internal/finance/stripe">Ver conciliación Stripe</Link>
       <Link className="btn secondary" href={'/admin/clients/'+organization.id}>Ver núcleo del cliente</Link>
     </>}
    </article>
   </section>
-  {a.stage==='won'&&<section className="card" aria-label="Adopción de Customer 360">
-   <h2>Adopción de producto · últimos 7 y 30 días</h2>
-   <div className="grid grid4">
-    <article><b>{usage?.active_7d??'—'}</b><p className="muted">Personas con acciones · 7 días</p></article>
-    <article><b>{usage?.active_30d??'—'}</b><p className="muted">Personas con acciones · 30 días</p></article>
-    <article><b>{enabledMembers??'—'}</b><p className="muted">Membresías habilitadas</p></article>
-    <article><b>{adoption.score==null?'Sin datos':adoption.score+'/100'}</b><p className="muted">Índice de uso observado · {adoptionLabel}</p></article>
+  {a.stage==='won'&&<section className="crm-card" id="adopcion" aria-label="Adopción de Customer 360">
+   <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Adopción de producto · últimos 7 y 30 días</h2></div>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><b>{usage?.active_7d??'—'}</b><p className="crm-muted">Personas con acciones · 7 días</p></article>
+    <article className="crm-kpi"><b>{usage?.active_30d??'—'}</b><p className="crm-muted">Personas con acciones · 30 días</p></article>
+    <article className="crm-kpi"><b>{enabledMembers??'—'}</b><p className="crm-muted">Membresías habilitadas</p></article>
+    <article className="crm-kpi"><b>{adoption.score==null?'Sin datos':adoption.score+'/100'}</b><p className="crm-muted">Índice de uso observado · {adoptionLabel}</p></article>
    </div>
    <p role="status"><strong>Semáforo: {adoptionLabel}</strong> · {usageUnavailable?'Servicio de medición temporalmente no disponible.':adoption.reason}</p>
    {adoption.ratio7!=null&&<p>Adopción observable: <strong>{adoption.ratio7}% en 7 días</strong> · <strong>{adoption.ratio30}% en 30 días</strong> de miembros habilitados.</p>}
    {adoption.declining&&<p role="alert">La cantidad de personas activas esta semana cayó al menos 50% respecto de la semana anterior.</p>}
    {usage&&<p>Eventos observados en 30 días: Clock-in <b>{usage.clock_actions_30d}</b> · Formación <b>{usage.training_actions_30d}</b> · Academia <b>{usage.academy_actions_30d}</b>.</p>}
    <p>{adoption.recommendation}</p>
-   <p className="muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
-   <p className="muted">Seats contratados: {contract?.seat_limit??'—'} · Membresías registradas: {assignedSeats??'—'} · Disponibles estimados: {contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}.</p>
+   <p className="crm-muted">Indicador parcial y descriptivo: solo registra acciones verificadas en Clock-in, formación y academia. No mide sesiones iniciadas, ni todos los módulos, ni la satisfacción. No confundimos membresías habilitadas con usuarios que utilizaron Garciloga. Cuando falta evidencia, el semáforo permanece gris. No confirma cobros ni renovaciones.</p>
+   <p className="crm-muted">Seats contratados: {contract?.seat_limit??'—'} · Membresías registradas: {assignedSeats??'—'} · Disponibles estimados: {contract&&assignedSeats!=null?Math.max(0,contract.seat_limit-assignedSeats):'—'}.</p>
   </section>}
-  <section className="card">
-   <h2>Mapa de contactos y decisores</h2>
-   {!contacts.length?<p>Sin contactos registrados.</p>:<div className="grid grid2">
-    {contacts.map(c=><article className="card" key={c.id}>
+  <section className="crm-card" id="contactos">
+   <div className="crm-section-title"><ContactRound size={20} aria-hidden="true"/><h2>Mapa de contactos y decisores</h2></div>
+   {!contacts.length?<p>Sin contactos registrados.</p>:<div className="crm-cols">
+    {contacts.map(c=><article className="crm-card" key={c.id}>
      <b translate="no">{c.full_name||'Contacto'}</b>
-     {c.job_title&&<p className="muted">{c.job_title}</p>}
+     {c.job_title&&<p className="crm-muted">{c.job_title}</p>}
      {c.email&&<p translate="no">{c.email}</p>}{c.phone&&<p translate="no">{c.phone}</p>}
      <p>{(c.relationship_roles??[]).map((role:string)=>CONTACT_ROLES[role as keyof typeof CONTACT_ROLES]??role).join(' · ')||'Sin rol definido'}</p>
      {a.stage==='won'&&<details><summary>Editar responsabilidad</summary>
@@ -174,7 +185,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
        <label>Cargo<input name="job_title" maxLength={120} defaultValue={c.job_title??''}/></label>
        <input type="hidden" name="email" value={c.email??''}/>
        <input type="hidden" name="phone" value={c.phone??''}/>
-       <p className="muted">Correo y teléfono conservan la identidad canónica del CRM.</p>
+       <p className="crm-muted">Correo y teléfono conservan la identidad canónica del CRM.</p>
        {Object.entries(CONTACT_ROLES).map(([role,label])=><label key={role}><input name="role" type="checkbox" value={role} defaultChecked={(c.relationship_roles??[]).includes(role)}/> {label}</label>)}
        <button className="btn secondary">Guardar responsabilidades</button>
       </form>
@@ -194,9 +205,9 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </form>
    </details>}
   </section>
-  {a.stage==='won'&&<section className="card">
-   <h2>Plan de acciones de Customer Success</h2>
-   <p className="muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
+  {a.stage==='won'&&<section className="crm-card">
+   <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Plan de acciones de Customer Success</h2></div>
+   <p className="crm-muted">{openTasks.length} acciones pendientes. Las tareas se conservan al completar, con su autor y fecha.</p>
    {tasks.length?<ul>{tasks.map(task=><li key={task.id} style={{marginBlock:10}}>
     <b>{task.title}</b> · {task.status==='done'?'Completada':'Pendiente'} · {task.due_on?('Fecha: '+date(task.due_on+'T12:00:00Z')):'Sin fecha'}
     {task.status==='open'&&<form method="post" action="/api/admin/direccion/crm" style={{display:'inline',marginInlineStart:12}}>
@@ -212,18 +223,18 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
     </form>
    </details>
   </section>}
-  <section className="card">
-   <h2>Historial de actividades</h2>
+  <section className="crm-card" id="historial">
+   <div className="crm-section-title"><BookOpen size={20} aria-hidden="true"/><h2>Historial de actividades</h2></div>
    {!activities.length?<p>Sin actividades registradas.</p>:<ol style={{paddingInlineStart:24}}>
     {activities.map(e=><li key={e.id} style={{marginBlock:12}}>
       <b>{e.kind==='created'?'Prospecto creado':e.kind==='stage_change'?'Cambio de etapa':e.kind==='note'?'Nota':'Actividad'}</b>
-      <span className="muted"> · {date(e.created_at)}</span>
-      {e.kind==='stage_change'&&<p className="muted">{String(e.metadata?.from??'')} → {String(e.metadata?.to??'')}</p>}
+      <span className="crm-muted"> · {date(e.created_at)}</span>
+      {e.kind==='stage_change'&&<p className="crm-muted">{String(e.metadata?.from??'')} → {String(e.metadata?.to??'')}</p>}
       {e.body&&<p style={{whiteSpace:'pre-wrap',overflowWrap:'anywhere'}} translate="no">{e.body}</p>}
     </li>)}
    </ol>}
   </section>
-  <section className="card"><h2>Alertas abiertas</h2>
+  <section className="crm-card"><div className="crm-section-title"><UsersRound size={20} aria-hidden="true"/><h2>Alertas abiertas</h2></div>
    {!alerts.length?<p>Sin alertas pendientes de este registro.</p>:<ul>
     {alerts.map(x=><li key={x.id}>{x.kind} · Prioridad {x.severity} · {date(x.created_at)}</li>)}
    </ul>}
