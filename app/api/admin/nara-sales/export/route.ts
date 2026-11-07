@@ -1,0 +1,73 @@
+import {createAdminSupabase} from '../../../../../lib/admin';
+import {operationsStaff} from '../../../../../lib/operations-server';
+import {supportSession} from '../../../../../lib/support-session';
+import {consumeRateLimit} from '../../../../../lib/rate-limit';
+import {csvResponse} from '../../../../../lib/crm-csv';
+
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+type Contact={id:string;full_name:string|null;email:string|null;phone:string|null};
+type Account={id:string;name:string;stage:string;source:string;next_step:string|null;crm_contacts:Contact[]};
+type Note={account_id:string;metadata:Record<string,unknown>};
+const BATCH=100,MAX_ACCOUNTS=10000;
+/** Entire owner-only Harkat outbound contact export, never enrolling or messaging contacts. */
+export async function GET(req:Request){
+ const staff=await operationsStaff();
+ if(!staff||staff.profile.role!=='owner'||await supportSession())return new Response(null,{status:404});
+ const rate=await consumeRateLimit('admin-nara-sales-export:'+staff.user.id,10,3600);
+ if(!rate.allowed)return new Response(null,{status:429});
+ try{
+  const admin=createAdminSupabase();
+  const view=new URL(req.url).searchParams.get('vista')??'todas';
+  if(!['todas','activas','archivadas'].includes(view))return new Response(null,{status:400});
+  const archived=new Map<string,string>();
+  for(let offset=0;offset<MAX_ACCOUNTS;offset+=BATCH){
+   const res=await admin.from('crm_outbound_account_archives').select('account_id,archived_at')
+    .order('account_id').range(offset,offset+BATCH-1);
+   if(res.error)throw Error('ARCHIVE_UNAVAILABLE');
+   for(const item of res.data??[])archived.set(item.account_id as string,item.archived_at as string);
+   if((res.data??[]).length<BATCH)break;
+   if(offset+BATCH===MAX_ACCOUNTS)throw Error('ARCHIVE_LIMIT');
+  }
+  const rows:unknown[][]=[['ID cuenta','Empresa','Etapa','Archivada','Fecha de archivo','ID contacto','Nombre','Correo profesional','Teléfono','Departamento publicado','URL de fuente','Próximo paso','Advertencia']];
+  for(let from=0;from<MAX_ACCOUNTS;from+=BATCH){
+   const res=await admin.from('crm_accounts').select('id,name,stage,source,next_step,crm_contacts(id,full_name,email,phone)')
+    .eq('source','outbound').order('created_at',{ascending:false}).order('id',{ascending:false}).range(from,from+BATCH-1);
+   if(res.error)throw Error('ACCOUNTS_UNAVAILABLE');
+   const accounts=(res.data??[]) as Account[];
+   const ids=accounts.map(a=>a.id);
+   const sourceByEmail=new Map<string,{department:string|null;url:string|null}>();
+   if(ids.length){
+    // At most 100 accounts per batch; paginate notes to preserve complete provenance.
+    for(let offset=0;offset<10000;offset+=500){
+     const n=await admin.from('crm_activities').select('account_id,metadata')
+      .in('account_id',ids).order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+499);
+     if(n.error)throw Error('EVIDENCE_UNAVAILABLE');
+     const notes=(n.data??[]) as Note[];
+     for(const note of notes){
+      const m=note.metadata??{},email=m.contact_email??m.email;
+      if(typeof email!=='string')continue;
+      const k=note.account_id+'|'+email.trim().toLowerCase();
+      if(!sourceByEmail.has(k))sourceByEmail.set(k,{department:typeof m.department==='string'?m.department:null,
+       url:typeof m.source_url==='string'&&m.source_url.startsWith('https://')?m.source_url:null});
+     }
+     if(notes.length<500)break;
+     if(offset+500===10000)throw Error('EVIDENCE_LIMIT');
+    }
+   }
+   for(const a of accounts){
+    const archivedAt=archived.get(a.id)??null;
+    if((view==='activas'&&archivedAt)||(view==='archivadas'&&!archivedAt))continue;
+    if(!a.crm_contacts?.length)rows.push([a.id,a.name,a.stage,archivedAt?'Sí':'No',archivedAt,null,null,null,null,null,null,a.next_step,'Sin contactos registrados']);
+    for(const c of a.crm_contacts??[]){
+     const evidence=sourceByEmail.get(a.id+'|'+(c.email??'').toLowerCase());
+     rows.push([a.id,a.name,a.stage,archivedAt?'Sí':'No',archivedAt,c.id,c.full_name,c.email,c.phone,
+      evidence?.department??null,evidence?.url??null,a.next_step,'Contacto no verificado para envíos']);
+    }
+   }
+   if(accounts.length<BATCH)break;
+   if(from+BATCH===MAX_ACCOUNTS)throw Error('ACCOUNT_LIMIT');
+  }
+  return csvResponse(rows,'garciloga_nara_sales_contactos_'+view+'.csv');
+ }catch{return new Response('No se pudo exportar la cartera completa.',{status:503});}
+}

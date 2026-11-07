@@ -8,24 +8,27 @@ import {channelLabel,contactMethod,productLabel} from '../../../../lib/crm-leads
 import '../crm-premium.css';
 
 export const dynamic='force-dynamic';
-const FILTERS={pendientes:'pending',leidas:'read',todas:'all'} as const;
+const FILTERS={pendientes:'pending',leidas:'read',todas:'all',archivadas:'archived'} as const;
 const date=(iso:string)=>new Intl.DateTimeFormat('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'}).format(new Date(iso));
 
 /** CRM-03: private prospect notification center (owner/admin only, service-role reads after staff check). */
 export default async function LeadInbox({searchParams}:{searchParams:Promise<{filtro?:string;id?:string}>}){
  const staff=await operationsStaff();if(!staff||await supportSession())notFound();
  const sp=await searchParams,key=(sp.filtro&&sp.filtro in FILTERS?sp.filtro:sp.id?'todas':'pendientes') as keyof typeof FILTERS;
- const {items,pending,total}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
+ const {items,pending,total,archived,filteredTotal,truncated}=await loadLeadInbox(createAdminSupabase(),staff.user.id,FILTERS[key]);
  return <main className="wrap crm-x">
   <header className="crm-head"><div className="gx-heading"><p className="gx-eyebrow">Privado · Personal autorizado</p><h1>Solicitudes de prospectos</h1>
-   <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total}.</p></div>
-   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
+   <p className="crm-sub">Cada solicitud comercial recibida crea o actualiza su prospecto en Harkat. {pending} pendiente{pending===1?'':'s'} de {total} activas · {archived} archivada{archived===1?'':'s'}. Archivar oculta solicitudes sin borrar sus expedientes.</p></div>
+   <nav className="crm-links" aria-label="Accesos relacionados"><Link prefetch={false} href="/admin/crm">Harkat</Link><Link prefetch={false} href="/admin/nara-sales">Nara Sales</Link><Link prefetch={false} href="/notifications">Centro de notificaciones</Link></nav>
   </header>
-  <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':'Todas'}</Link>)}</nav>
-  {pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar todas como leídas</button></form>}
+  <nav className="crm-tabs" aria-label="Filtro">{Object.keys(FILTERS).map(f=><Link prefetch={false} key={f} href={'/admin/crm/solicitudes?filtro='+f} aria-current={f===key?'page':undefined}>{f==='pendientes'?`Pendientes (${pending})`:f==='leidas'?'Leídas':f==='archivadas'?`Archivadas (${archived})`:'Todas'}</Link>)}</nav>
+  <div className="crm-links" aria-label="Descargar solicitudes"><a href={"/api/admin/crm/leads/export?filtro="+key}>Descargar esta vista (CSV)</a><a href="/api/admin/crm/leads/export?filtro=everything">Descargar todas, incluso archivadas (CSV)</a></div>
+  {key==="pendientes"&&pending>0&&<form method="post" action="/api/admin/crm/leads"><input type="hidden" name="action" value="read_all"/><input type="hidden" name="filtro" value={key}/><button type="submit">Marcar pendientes visibles como leídas</button></form>}
+  {truncated&&<p role="status">Existe más información que el límite de lectura de esta vista. Usa la exportación de datos para verificar el conjunto completo.</p>}
+  {filteredTotal>items.length&&<p>Mostrando {items.length} de {filteredTotal} solicitudes de este filtro. Puedes descargarlas todas en CSV.</p>}
   {items.length===0?<p role="status">No hay solicitudes en esta vista.</p>:<ul className="crm-list" aria-label="Solicitudes">{items.map(r=>
-   <li key={r.id} id={'solicitud-'+r.id} data-state={r.read?'read':'pending'} aria-current={sp.id===r.id?'true':undefined} className={'crm-card'+(r.read?'':' warn')}>
-    <p><span className="crm-pill">{r.read?'Leída':'Pendiente'}</span> {r.account_created?'Prospecto nuevo':'Prospecto existente actualizado'}{r.repeat_count>0?` · ${r.repeat_count} reintento${r.repeat_count===1?'':'s'} agrupado${r.repeat_count===1?'':'s'}`:''}</p>
+   <li key={r.id} id={'solicitud-'+r.id} data-state={r.archived?'archived':r.read?'read':'pending'} aria-current={sp.id===r.id?'true':undefined} className={'crm-card'+(r.read?'':' warn')}>
+    <p><span className="crm-pill">{r.archived?'Archivada':r.read?'Leída':'Pendiente'}</span> {r.account_created?'Prospecto nuevo':'Prospecto existente actualizado'}{r.repeat_count>0?` · ${r.repeat_count} reintento${r.repeat_count===1?'':'s'} agrupado${r.repeat_count===1?'':'s'}`:''}</p>
     <h2>{r.company??r.contact_name??'Solicitud web'}</h2>
     <dl>
      <dt>Nombre</dt><dd>{r.contact_name??'—'}</dd>
@@ -37,7 +40,8 @@ export default async function LeadInbox({searchParams}:{searchParams:Promise<{fi
     </dl>
     <form method="post" action="/api/admin/crm/leads"><input type="hidden" name="id" value={r.id}/><input type="hidden" name="filtro" value={key}/>
      <button type="submit" name="action" value="open">Abrir expediente</button>
-     {!r.read&&<button type="submit" name="action" value="read">Marcar como leída</button>}
+     {!r.read&&!r.archived&&<button type="submit" name="action" value="read">Marcar como leída</button>}
+     <button type="submit" name="action" value={r.archived?'restore':'archive'}>{r.archived?'Restaurar solicitud':'Archivar solicitud'}</button>
     </form>
    </li>)}</ul>}
  </main>;
