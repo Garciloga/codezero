@@ -176,3 +176,12 @@ html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-talent-banner::after {
 
 /* Finance card keeps a plain h2 (privacy test pins the owner-only markup); same spacing as the other titles. */
 html[data-design="vivo"] .vivo-content .crm-owner-ui .crm-cols > .crm-card > h2 { margin-bottom: 12px; }
+/* Active tab: dark ink on the page background with the accent underline (the older premium rule painted white ink for a filled tab). */
+html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a[aria-current="page"] {
+  background: none !important; color: var(--crm-pro-ink) !important; -webkit-text-fill-color: var(--crm-pro-ink) !important;
+  border-bottom: 2px solid var(--crm-pro-acc) !important; box-shadow: none !important;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a:not([aria-current="page"]) {
+  -webkit-text-fill-color: var(--crm-pro-mut) !important;
+}
+html[data-design="vivo"] .vivo-content .crm-owner-ui:not(#_) .crm-tabs a:not([aria-current="page"]):hover { -webkit-text-fill-color: var(--crm-pro-ink) !important; background: none !important; }
