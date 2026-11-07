@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import {assessmentContext} from "../../../../lib/talent/assessment/server";
 import {OFFICIAL_TEMPLATES} from "../../../../lib/talent/assessment/domain.ts";
 import {TalentError,talentErrorFromDb} from "../../../../lib/talent/core/index.ts";
@@ -21,6 +22,6 @@ export default async function AssessmentPage({params}:{params:Promise<{organizat
       runs={runs.data??[]} rubrics={rubrics.data??[]}/></>;
   } catch(e) {
     const code=e instanceof TalentError?e.code:"TALENT_INVALID_INPUT";
-    return <main><h1>Interview OS</h1><p role="status">{code==="TALENT_DISABLED"?"Este módulo todavía no está habilitado para la empresa.":code==="TALENT_FORBIDDEN"?"Tu sesión no tiene acceso a este espacio.":"El espacio no está disponible. Contacta al administrador."}</p></main>;
+    return <main className="wrap"><section className="gds-empty"><h1>Interview OS</h1><p role="status">{code==="TALENT_DISABLED"?"Este módulo todavía no está habilitado para la empresa.":code==="TALENT_FORBIDDEN"?"Tu sesión no tiene acceso a este espacio.":"El espacio no está disponible. Contacta al administrador."}</p><Link className="btn secondary" href="/teams">Ir a mis empresas</Link></section></main>;
   }
 }

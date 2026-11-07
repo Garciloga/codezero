@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {createAdminSupabase} from '../../../lib/admin';
+import "../../design-system/tokens.css";
+import "../../design-system/app-components.css";
 import {getServerUser} from '../../../lib/supabase-server';
 export const dynamic='force-dynamic';
 export const metadata={title:'Talent para empresas · Garciloga',robots:{index:false,follow:false}};
@@ -19,8 +21,8 @@ export default async function EnterpriseOrganizations(){
  const allowed=(memberships.data??[]).map(m=>m.organization_id);
  const companies=allowed.length?await admin.from('organizations').select('id,name').in('id',allowed).eq('active',true).order('name'):{data:[],error:null};
  if(companies.error)throw Error('TALENT_UNAVAILABLE');
- return <main className="wrap"><h1>Garciloga Talent · Para empresas</h1>
- <p>Elige una posición del catálogo oficial y solicita nuestros servicios. Tú contratas a Garciloga; nuestro propietario realiza personalmente la búsqueda, entrevistas, filtros, evaluaciones y presentación. Sin bolsa de empleo ni directorio de candidatos.</p>
+ return <main className="wrap gx-page gds-app"><header className="gx-heading"><p className="gx-eyebrow">GARCILOGA TALENT</p><h1>Garciloga Talent · Para empresas</h1>
+ <p>Elige una posición del catálogo oficial y solicita nuestros servicios. Tú contratas a Garciloga; nuestro propietario realiza personalmente la búsqueda, entrevistas, filtros, evaluaciones y presentación. Sin bolsa de empleo ni directorio de candidatos.</p></header>
  <section className="card"><h2>Selecciona tu empresa</h2>
  {companies.data?.length?<ul>{companies.data.map(c=><li key={c.id}><Link prefetch={false} href={'/talent/empresa/'+c.id}>{c.name} · Solicitar headhunting</Link></li>)}</ul>:<p>Esta cuenta no administra ninguna empresa activa. Solicita acceso al administrador de tu organización.</p>}
  </section></main>;
