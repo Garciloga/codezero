@@ -71,7 +71,7 @@ test("LFT: jornada diurna 9-19 con comida de 1h → 9h trabajadas, 1h extra dobl
   assert.equal(r.finalState, "COMPLETED");
 });
 
-test("LFT: excedente de 9h semanales y 4.º día con extra se pagan al triple; jornada nocturna 7h", () => {
+test("LFT: excedente semanal y 5.º día con extra se pagan al triple; jornada nocturna 7h", () => {
   const punches = [punch("CLOCK_IN", "2026-11-04T09:00:00"), punch("CLOCK_OUT", "2026-11-04T21:00:00")]; // 12h, sin comida registrada
   const pol = clone(MX_LFT_POLICY); pol.breakMeal.types = [];
   const r1 = calculateDailyTimecard(base(pol, punches, { weekToDate: { workedMinutes: 2000, overtimeMinutes: 480, doubleMinutesUsed: 480, daysWithOvertime: 2 } }));
@@ -80,7 +80,7 @@ test("LFT: excedente de 9h semanales y 4.º día con extra se pagan al triple; j
   assert.equal(bucket(r1, "OVERTIME_200"), 60, "solo quedaban 60 min del tope de 9h");
   assert.equal(bucket(r1, "OVERTIME_300"), 210);
   assert.ok(has(r1, "MAX_DAILY_HOURS_EXCEEDED"));
-  const r2 = calculateDailyTimecard(base(pol, punches, { weekToDate: { workedMinutes: 0, overtimeMinutes: 0, doubleMinutesUsed: 0, daysWithOvertime: 3 } }));
+  const r2 = calculateDailyTimecard(base(pol, punches, { weekToDate: { workedMinutes: 0, overtimeMinutes: 0, doubleMinutesUsed: 0, daysWithOvertime: 4 } }));
   assert.equal(bucket(r2, "OVERTIME_200"), 0); assert.equal(bucket(r2, "OVERTIME_300"), 270);
   const night = calculateDailyTimecard(base(pol, [punch("CLOCK_IN", "2026-11-04T22:00:00"), punch("CLOCK_OUT", "2026-11-05T06:00:00")], { shift: null }));
   assert.equal(night.dayType, "NIGHT"); assert.equal(bucket(night, "OVERTIME_200"), 60, "8h en jornada nocturna (máx. 7h)");

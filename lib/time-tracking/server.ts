@@ -12,6 +12,7 @@ import { consumeRateLimit } from "../rate-limit";
 import { calculateDailyTimecard } from "./engine.ts";
 import {loadApprovedPartialLeaveIntervals} from "./leave-coverage-server";
 import { resolvePolicy, validatePolicy, type PolicyAssignment, type PolicyLevel } from "./policy.ts";
+import { effectiveMexicanPolicy } from "./mx-compliance.ts";
 import { replay } from "./state-machine.ts";
 import { isValidTimeZone, localParts } from "./time.ts";
 import type { AttendancePolicy, CalcResult, Geofence, PolicyPatch, RawPunch, ScheduledShift, SessionState, WeekToDate } from "./types.ts";
@@ -92,7 +93,9 @@ export async function loadEmployeeContext(admin: Admin, org: string, employeeId:
     const lvl = LEVELS.indexOf(r.level as PolicyLevel);
     if (p.holiday_calendar_id && lvl >= calendarLevel) { holidayCalendarId = p.holiday_calendar_id as string; calendarLevel = lvl; }
   }
-  const { policy, trace } = resolvePolicy(assignments);
+  const { policy: configuredPolicy, trace } = resolvePolicy(assignments);
+  const policy = effectiveMexicanPolicy(configuredPolicy, onDate);
+  if (policy.overtime.regime === "MX_LFT") trace.push("mx-legal-effective:" + onDate);
   const errors = validatePolicy(policy);
   if (errors.length) throw new Error(`POLICY_INVALID:${errors.slice(0, 5).join(";")}`);
   holidayCalendarId = policy.shiftDifferential.holidayCalendarId ?? holidayCalendarId;

@@ -52,6 +52,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
         <nav aria-label="Secciones" className={s.row} style={{ marginTop: 12 }}>
           <Link className={s.btnGhost} href={`/ajustes?empresa=${encodeURIComponent(org)}#asistencia`}>← Ajustes</Link>
           <Link className={s.btnGhost} href={`/asistencia/equipo?empresa=${org}`}>Equipo</Link>
+          {isAdmin && <Link className={s.btnGhost} href={`/asistencia/cumplimiento?empresa=${org}`}>Cumplimiento laboral MX</Link>}
           </nav>
       </section>
       <nav aria-label="Secciones de configuración" className={s.sectionTabs}>{nav.map(([id, l]) => <a key={id} href={`#${id}`}>{l}</a>)}</nav>
