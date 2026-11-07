@@ -25,6 +25,7 @@ const tests=[
  'enterprise-live-sku-certification.test.mjs',
  'enterprise-live-monthly-billing.test.mjs',
  'enterprise-live-storefront-gate.test.mjs',
+ 'enterprise-base-free-upgrade-40-live.test.mjs',
  'enterprise-qa-test-price-provisioning.test.mjs',
  'enterprise-qa-test-price-provisioning-runtime.test.mjs',
  'enterprise-modular-portal-static.test.mjs',
