@@ -99,7 +99,7 @@ export async function POST(req: Request) {
   const bufferedFrom = new Date(Date.parse(from + "T00:00:00Z") - 2 * 86400000).toISOString();
   const bufferedTo = new Date(Date.parse(to + "T00:00:00Z") + 3 * 86400000).toISOString();
   try {
-    const [{ data: settings }, employees, punches, cards, audits, notices, acknowledgements] = await Promise.all([
+    const [{ data: settings }, employees, punches, cards, audits, notices, acknowledgements, corrections] = await Promise.all([
       admin.from("tt_organization_settings").select("default_timezone").eq("organization_id", org).maybeSingle(),
       paged(async (s,e) => {
         const q = await admin.from("tt_employees").select("id,employee_number,display_name,timezone").eq("organization_id", org).order("id").range(s,e);
@@ -137,6 +137,13 @@ export async function POST(req: Request) {
           .eq("organization_id", org).order("accepted_at", { ascending: false }).order("id", { ascending: false }).range(s,e);
         return { data: q.data as Row[] | null, error: q.error };
       }),
+      paged(async (s,e) => {
+        const q = await admin.from("tt_correction_requests")
+          .select("id,employee_id,requested_type,requested_at_utc,reviewed_at,reason_code,status,requested_by,reviewed_by,created_punch_id")
+          .eq("organization_id", org).gte("requested_at_utc", bufferedFrom).lt("requested_at_utc", bufferedTo)
+          .order("requested_at_utc").order("id").range(s,e);
+        return { data: q.data as Row[] | null, error: q.error };
+      }),
     ]);
     const orgTz = settings?.default_timezone || "America/Mexico_City";
     const emp = new Map(employees.map(x => [String(x.id), x]));
@@ -162,6 +169,14 @@ export async function POST(req: Request) {
         "","","","",String(a.entity_id ?? ""),String(a.reason_code ?? ""),String(a.entity ?? "") + " · actor " + String(a.actor_id ?? "")]);
     }
     // Reconstruye la evidencia vigente al cierre del periodo; nunca acredita retrospectivamente un aviso posterior.
+    for (const item of corrections) {
+      const id = String(item.employee_id), date = localDate(String(item.requested_at_utc),tzOf(id));
+      if (date < from || date > to) continue;
+      rows.push(["CORRECCION",...info(id),date,"","",String(item.requested_type),String(item.requested_at_utc),
+        String(item.reviewed_at ?? ""),"SOLICITUD_CORRECCION",String(item.status ?? ""),String(item.id),
+        "","","","",String(item.created_punch_id ?? ""),String(item.reason_code ?? ""),
+        "Solicitante: " + String(item.requested_by ?? "") + "; revisor: " + String(item.reviewed_by ?? "")]);
+    }
     const latest = notices.find(x => localDate(String(x.issued_at),orgTz) <= to);
     const accepted = new Map(acknowledgements.filter(x => x.notice_id === latest?.id && localDate(String(x.accepted_at),tzOf(String(x.employee_id))) <= to).map(x => [String(x.employee_id), x]));
     for (const e of employees) {
@@ -182,7 +197,7 @@ export async function POST(req: Request) {
       "Periodo de registros locales: " + from + " a " + to,
       "Generado UTC: " + new Date().toISOString(),
       "Empleados: " + employees.length + " | Marcas: " + punches.length + " | Jornadas: " + cards.length,
-      "Auditorias: " + audits.length + " | Aceptaciones vigentes: " + accepted.size,
+      "Auditorias: " + audits.length + " | Correcciones: " + corrections.length + " | Aceptaciones: " + accepted.size,
       "Limite ordinario al cierre: " + limits.ordinaryWeeklyMinutes / 60 + " horas semanales",
       "Horas extra con prima doble (tope semanal): " + limits.doubleOvertimeWeeklyMinutes / 60,
       "SHA256 DEL DETALLE CSV:",
