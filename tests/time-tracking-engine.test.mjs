@@ -80,7 +80,7 @@ test("LFT: excedente semanal y 5.º día con extra se pagan al triple; jornada n
   assert.equal(bucket(r1, "OVERTIME_200"), 60, "solo quedaban 60 min del tope de 9h");
   assert.equal(bucket(r1, "OVERTIME_300"), 210);
   assert.ok(has(r1, "MAX_DAILY_HOURS_EXCEEDED"));
-  const r2 = calculateDailyTimecard(base(pol, punches, { weekToDate: { workedMinutes: 0, overtimeMinutes: 0, doubleMinutesUsed: 0, daysWithOvertime: 3 } }));
+  const r2 = calculateDailyTimecard(base(pol, punches, { weekToDate: { workedMinutes: 0, overtimeMinutes: 0, doubleMinutesUsed: 0, daysWithOvertime: 4 } }));
   assert.equal(bucket(r2, "OVERTIME_200"), 0); assert.equal(bucket(r2, "OVERTIME_300"), 270);
   const night = calculateDailyTimecard(base(pol, [punch("CLOCK_IN", "2026-11-04T22:00:00"), punch("CLOCK_OUT", "2026-11-05T06:00:00")], { shift: null }));
   assert.equal(night.dayType, "NIGHT"); assert.equal(bucket(night, "OVERTIME_200"), 60, "8h en jornada nocturna (máx. 7h)");
