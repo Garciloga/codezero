@@ -20,7 +20,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
       .eq("employee_id",employeeId).order("accepted_at",{ascending:false}).limit(10) : Promise.resolve({data:[] as { id:string;notice_id:string;accepted_at:string }[]}),
     isAdmin ? supabase.from("tt_mx_inspection_exports").select("id,from_date,to_date,csv_sha256,pdf_sha256,row_count,generated_at")
       .eq("organization_id",org).order("generated_at",{ascending:false}).limit(10) : Promise.resolve({data:[] as {id:string;from_date:string;to_date:string;csv_sha256:string;pdf_sha256:string;row_count:number;generated_at:string}[]}),
-    isAdmin ? supabase.from("tt_employees").select("id,active").eq("organization_id",org).eq("active",true) : Promise.resolve({data:[] as {id:string;active:boolean}[]}),
+    isAdmin ? supabase.from("tt_employees").select("id,active,display_name,employee_number").eq("organization_id",org).eq("active",true) : Promise.resolve({data:[] as {id:string;active:boolean;display_name:string;employee_number:string}[]}),
     isAdmin && notice ? supabase.from("tt_mx_attendance_acknowledgements").select("employee_id,notice_id")
       .eq("organization_id",org).eq("notice_id",notice.id) : Promise.resolve({data:[] as {employee_id:string;notice_id:string}[]}),
     isAdmin ? supabase.from("tt_calculated_timecards").select("employee_id,work_date_local,worked_minutes,status").eq("organization_id",org).gte("work_date_local",cutoff).order("work_date_local",{ascending:false}).limit(1501) : Promise.resolve({data:[] as {employee_id:string;work_date_local:string;worked_minutes:number;status:string}[]}),
@@ -82,7 +82,7 @@ export default async function CumplimientoPage({ searchParams }: { searchParams:
         {overLimitWeeks.length > 0 && <div className={s.tableWrap}><table className={s.table}>
           <thead><tr><th>Empleado</th><th>Semana desde</th><th>Registradas</th><th>Máximo ordinario</th></tr></thead>
           <tbody>{overLimitWeeks.slice(0,12).map(x=><tr key={x.employeeId+"-"+x.weekStart}>
-            <td>{(employees ?? []).find(e=>e.id===x.employeeId)?.id.slice(0,8) ?? "Empleado"}</td>
+            <td>{(employees ?? []).find(e=>e.id===x.employeeId)?.display_name ?? "Empleado"}</td>
             <td>{x.weekStart}</td><td>{(x.minutes/60).toFixed(1)} h</td>
             <td>{mexicanLaborLimits(x.weekStart).ordinaryWeeklyMinutes/60} h</td>
           </tr>)}</tbody>
