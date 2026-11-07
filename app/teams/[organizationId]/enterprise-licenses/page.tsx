@@ -1,6 +1,8 @@
 import {notFound} from 'next/navigation';
 import {companyContext} from '../../../../lib/company-server';
 import EnterpriseLiveLicenseSeats from './license-seats';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export const dynamic='force-dynamic';
 export const metadata={title:'Licencias Enterprise Modular | Garciloga',robots:{index:false,follow:false}};
 export default async function EnterpriseLicenses({params}:{

@@ -3,6 +3,8 @@ import Link from 'next/link';
 import {evaluationReport} from '../../../../lib/evaluation-server';
 import {CHECKPOINTS,checkpointLabel} from '../../../../lib/evaluation-report';
 import LocalizedContent from '../../../components/localization/server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 const pct=(n:number|null)=>n==null?'—':n+' %';
 /** Evaluation reports: 7/30/90-day plan per person and the post-plan team report. */
 export default async function EvaluationPage({params}:{params:Promise<{organizationId:string}>}){

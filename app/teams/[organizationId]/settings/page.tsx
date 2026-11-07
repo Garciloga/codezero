@@ -8,6 +8,8 @@ import LocalizedContent from '../../../components/localization/server';
 import {operationsEnabled} from '../../../../lib/operations-feature';
 import {readCompanyMobileExperience} from '../../../../lib/company-mobile-experience';
 import CompanyMobileModeSetting from '../../../components/enterprise/company-mobile-mode-setting';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 export default async function CompanySettings({params,searchParams}:{params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string;mobile?:string;mobile_org?:string}>}){
  const {organizationId:org}=await params,session=await companyContext(org);if(!session)notFound();
  const internal=await isPlatformInternalOrganization(org);

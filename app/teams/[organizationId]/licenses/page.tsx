@@ -7,6 +7,8 @@ import {isPlatformInternalOrganization} from '../../../../lib/platform-internal-
 import {ORGANIZATION_ROLES,type OrganizationRole} from '../../../../lib/organization-metrics';
 import {seatStatus,OFFBOARDING_STEPS,SEAT_ERROR_LABELS} from '../../../../lib/seat-lifecycle';
 import LocalizedContent from '../../../components/localization/server';
+import "../../../design-system/tokens.css";
+import "../../../design-system/app-components.css";
 const REASONS={left_company:'Dejó la empresa',role_change:'Cambio de función',other:'Otro motivo'};
 /** BILL-SEAT-01 · LIC-02 · OFF-01: who uses each seat, safe offboarding and reassignment. */
 export default async function LicensesPage({params,searchParams}:{params:Promise<{organizationId:string}>;searchParams:Promise<{result?:string}>}){
