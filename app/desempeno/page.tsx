@@ -74,7 +74,7 @@ export default async function DesempenoPage({ searchParams }: { searchParams: Pr
     <main className={s.page}>
       <header className={s.hero}>
         <p className={s.eyebrow}>{t("Desempeño y carrera")}</p>
-        <h1>{t("Evaluación de desempeño")}</h1>
+        <header className="gx-heading"><h1>{t("Evaluación de desempeño")}</h1></header>
         {cycle ? (
           <p className={s.lead}>
             {cycle.name} · {cycleActive ? t("abierto hasta") : t("cerrado el")} {new Date(cycle.ends_on).toLocaleDateString(locale === "en" ? "en-US" : locale === "pt" ? "pt-BR" : locale === "fr" ? "fr-FR" : "es-MX", { day: "numeric", month: "long" })}

@@ -69,8 +69,7 @@ export default async function EcoItemPage({params,searchParams}:{params:Promise<
 
  return <LocalizedContent><main className="wrap eco eco-item" data-module={module} data-branded={accent?'true':undefined} style={accent&&/^#[0-9a-f]{6}$/.test(accent)?{['--eco-accent' as string]:accent}:undefined}>
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={base}>{info.name.es}</Link></nav>
-  <span className="pill">{KIND_LABELS[item.kind]}{c.editor?' · '+STATE_LABELS[item.state as ItemState]:''}{item.version?' · versión '+item.version:''}</span>
-  <h1>{item.title}</h1>{item.summary&&<p className="eco-lead">{item.summary}</p>}
+  <header className="gx-heading"><p className="gx-eyebrow">{KIND_LABELS[item.kind]}{c.editor?' · '+STATE_LABELS[item.state as ItemState]:''}{item.version?' · versión '+item.version:''}</p><h1>{item.title}</h1></header>{item.summary&&<p className="eco-lead">{item.summary}</p>}
   <Flash q={q}/>
   {q.result==='correct'&&<p role="status">¡Correcto! Volverás a verla más adelante.</p>}{q.result==='incorrect'&&<p role="status">No era esa opción. La repasarás pronto.</p>}
   {content.starter&&c.editor&&<p role="note">Contenido inicial de Garciloga: revísalo y adáptalo a tu empresa antes de publicarlo.</p>}

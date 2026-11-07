@@ -26,8 +26,7 @@ export default async function TeamInsights({params,searchParams}:{
   const filters=new URLSearchParams({month,...(q.team?{team:q.team}:{})}).toString();
   return <LocalizedContent><main className="wrap gx-page" style={{paddingBlock:'2rem'}}>
     <header className="card">
-      <span className="pill">Inteligencia de habilidades · Solo roles autorizados</span>
-      <h1>De los indicadores a las acciones</h1>
+      <header className="gx-heading"><p className="gx-eyebrow">Inteligencia de habilidades · Solo roles autorizados</p><h1>De los indicadores a las acciones</h1></header>
       <p translate="no">{d.organization.name} · {month}</p>
       <p>Estas orientaciones se derivan de evidencias de aprendizaje y asignaciones visibles para tu rol. No son evaluaciones de desempeño, ascensos ni decisiones laborales automáticas.</p>
       <p><Link className="btn secondary" href={`/teams/${organizationId}/monthly?${filters}`}>Ver reporte de origen</Link></p>

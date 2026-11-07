@@ -192,3 +192,5 @@ html[data-design="vivo"]:root .vivo-content main .ds-state[data-kind="empty"] :i
 }
 html[data-design="vivo"]:root .vivo-content main .gds-empty :is(h2, h3) { margin: 0; color: var(--vivo-text); font-size: var(--gds-text-lg); }
 html[data-design="vivo"]:root .vivo-content main .gds-empty p { margin: 0; }
+/* Lead paragraph right after a system heading keeps the muted intro style it had under a bare h1. */
+html[data-design="vivo"] .vivo-content main.wrap > .gx-heading + p { max-width: 76ch; color: var(--vivo-muted); line-height: 1.55; }

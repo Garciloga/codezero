@@ -41,8 +41,7 @@ export default async function CompanyPlan({params}:{params:Promise<{organization
    <strong>Mi plan</strong>
   </nav>
   <header className="editorial-hero">
-   <span className="pill">Garciloga 360° · Matriz comercial</span>
-   <h1>Mi plan y mis módulos</h1>
+   <header className="gx-heading"><p className="gx-eyebrow">Garciloga 360° · Matriz comercial</p><h1>Mi plan y mis módulos</h1></header>
    <p>Compara las declaraciones del catálogo por plan y consulta los productos complementarios, sin perder tus condiciones contratadas.</p>
   </header>
   <section className={styles.summary} aria-label="Resumen de contrato">

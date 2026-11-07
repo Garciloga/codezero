@@ -67,8 +67,7 @@ export default async function CompanyCourseDetail({params,searchParams}:{params:
  const base='/teams/'+org+'/company-courses';
  return <LocalizedContent><main className="wrap team-development-page">
   <p><Link href={base} className="btn secondary">Todos los cursos</Link></p>
-  <span className="pill">Curso privado de empresa · {LABELS[course.status]??course.status}</span>
-  <h1>{content.title}</h1><p>{content.summary}</p>
+  <header className="gx-heading"><p className="gx-eyebrow">Curso privado de empresa · {LABELS[course.status]??course.status}</p><h1>{content.title}</h1></header><p>{content.summary}</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done&&<p role="status">{q.done==='assigned'?`Curso asignado a ${q.count??'0'} personas.`:q.done==='progress'?'Avance actualizado.':q.done==='revoked'?'Asignación retirada.':q.done==='publish'?'Curso publicado para la empresa.':q.done==='submit'?'Enviado a revisión.':q.done==='reject'?'Se solicitaron cambios.':'Cambios guardados.'}</p>}
   {course.status==='changes_requested'&&author&&course.review_note&&<section className="card"><h2>Correcciones solicitadas</h2><p>{course.review_note}</p></section>}

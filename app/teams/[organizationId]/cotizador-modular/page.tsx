@@ -32,7 +32,7 @@ export default async function ModularQuotePage({params}:{params:Promise<{organiz
    </nav>
    <header className={styles.hero}>
      <p className={styles.eyebrow}>Garciloga · Enterprise Modular</p>
-     <h1>Diseña tu plataforma, a tu medida</h1>
+     <header className="gx-heading"><h1>Diseña tu plataforma, a tu medida</h1></header>
      <p>{productionReadOnly?'Compara precios orientativos y módulos. Esta simulación no constituye una oferta vinculante ni habilita pagos o licencias.':'Explora la propuesta de planes y módulos con anualidad anticipada. No modifica tu contrato ni activa compras.'}</p>
    </header>
    {internal?<section className={styles.panel}><h2>Organización interna de Garciloga</h2><p>Esta organización está exenta de cobros y no requiere una cotización comercial.</p></section>:

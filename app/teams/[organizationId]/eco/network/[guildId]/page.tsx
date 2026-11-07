@@ -34,7 +34,7 @@ export default async function NetworkGuild({params,searchParams}:{params:Promise
  const matches=searchThreads(list,q.q??'');
  return <LocalizedContent><main className="wrap eco eco-item" data-module="guilds">
   <nav aria-label="Ruta"><Link prefetch={false} href={`/teams/${org}/eco`}>Academia 360°</Link> › <Link prefetch={false} href={`/teams/${org}/eco/guilds`}>Guilds</Link></nav>
-  <span className="pill">Comunidad de la red</span><h1>{guild.title}</h1>{guild.summary&&<p className="eco-lead">{guild.summary}</p>}
+  <header className="gx-heading"><p className="gx-eyebrow">Comunidad de la red</p><h1>{guild.title}</h1></header>{guild.summary&&<p className="eco-lead">{guild.summary}</p>}
   <Flash q={q}/>{posts.error&&<p role="alert">No pudimos cargar las publicaciones.</p>}
   <p role="note">Comunidad pública de otra organización. Comparte solo lo que puedas publicar fuera de tu empresa: nada de datos de clientes, personas o información interna.</p>
   {(guild.content as {body?:string}).body&&<section className="card"><Body text={(guild.content as {body:string}).body}/></section>}

@@ -36,7 +36,7 @@ export default async function TrainingPlan({params,searchParams}:{params:Promise
  const reviewed=evidenceFromHistory(history.data??[],c.catalog);
  const progress=planProgress(targetIds,activityIds,assign.data??[],[...(evidence.data??[]),...reviewed]);
  const state=plan.data.state as PlanState;
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">{c.organization.name} · Plan de formación</span><h1>{plan.data.name}</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Plan de formación</p><h1>{plan.data.name}</h1></header>
   <p>{PLAN_STATES[state]} · vence {plan.data.due_date} · responsable: {c.names.get(plan.data.owner_id)??'—'}</p><p>{plan.data.objective}</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done&&<p role="status">{q.done==='activate'?`Plan activo. Asignaciones creadas o actualizadas: ${q.n??0}.`:q.done==='close'?'Plan cerrado. Las asignaciones y la evidencia se conservan.':'Plan guardado.'}</p>}

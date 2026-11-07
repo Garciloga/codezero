@@ -28,7 +28,7 @@ export default async function CompanyCourses({params,searchParams}:{params:Promi
  const visible=(courses.data??[]).filter(c=>isManager?(c.status==='published'||c.created_by===s.user.id||isApprover):c.status==='published'&&assigned.has(c.id));
  const q=await searchParams;
  return <LocalizedContent><main className="wrap team-development-page">
-  <span className="pill">{company.name} · Academia privada</span><h1>Cursos de tu empresa</h1>
+  <header className="gx-heading"><p className="gx-eyebrow">{company.name} · Academia privada</p><h1>Cursos de tu empresa</h1></header>
   <p>Tu empresa puede preparar y publicar formación para sus equipos sin modificar los cursos oficiales de Garciloga. Solo miembros activos autorizados pueden acceder.</p>
   {q.error&&<p role="alert">No se pudo crear el curso. Comprueba el título y la descripción.</p>}
   {isManager&&<section className="card"><h2>Crear un curso nuevo</h2>

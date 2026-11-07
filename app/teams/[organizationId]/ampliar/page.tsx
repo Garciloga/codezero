@@ -20,8 +20,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
   <main className="wrap" style={{paddingBlock:32}}>
    <Link href={'/teams/'+organizationId}>Volver a mi organización</Link>
    <header className="editorial-hero">
-    <span className="pill">GARCILOGA · Enterprise interno</span>
-    <h1>Tu organización no necesita suscripción</h1>
+    <header className="gx-heading"><p className="gx-eyebrow">GARCILOGA · Enterprise interno</p><h1>Tu organización no necesita suscripción</h1></header>
     <p>La empresa propietaria tiene acceso interno sin cargo, sin cuotas comerciales de empleados ni compras de complementos. Los permisos de cada colaborador continúan definidos por su rol y su pertenencia a esta empresa.</p>
    </header>
    <section className="card"><h2>Acceso Enterprise · No se necesita Stripe</h2>
@@ -60,8 +59,7 @@ export default async function CompanyUpgrade({params,searchParams}:{params:Promi
  return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
    <Link href={'/teams/'+organizationId}>Volver al equipo</Link>
    <header className="editorial-hero">
-    <span className="pill">Garciloga · Ampliar empresa</span>
-    <h1 translate="no">{ctx.company.name}</h1>
+    <header className="gx-heading"><p className="gx-eyebrow">Garciloga · Ampliar empresa</p><h1 translate="no">{ctx.company.name}</h1></header>
     <p>Tu organización ya es empresarial. Puedes gestionar tus usuarios y contratar módulos que estén publicados, con precio aprobado y disponibles para tu plan.</p>
    </header>
    {checkout==='processing'&&<p role="status" className="card">Regresaste de Stripe. Las licencias se activarán únicamente cuando su webhook confirme el pago y los permisos. Consulta tu facturación antes de realizar otro checkout.</p>}

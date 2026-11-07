@@ -7,5 +7,5 @@ import CompanyDepartures,{type DepartureData} from '../../../components/enterpri
 export default async function Page({params}:{params:Promise<{organizationId:string}>}){
  const {organizationId:org}=await params,session=await departureContext(org);if(!session)notFound();
  const t=companyLifecycleCopy((await localeContext()).locale),data=await departureSnapshot(org,session);
- return <main className="wrap"><h1>{t.title}</h1><p><Link href={`/teams/${org}/licenses`}>{t.back}</Link></p><CompanyDepartures org={org} initial={data as DepartureData}/></main>;
+ return <main className="wrap"><header className="gx-heading"><h1>{t.title}</h1></header><p><Link href={`/teams/${org}/licenses`}>{t.back}</Link></p><CompanyDepartures org={org} initial={data as DepartureData}/></main>;
 }

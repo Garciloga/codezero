@@ -39,7 +39,7 @@ export default async function DevelopmentPage({searchParams}:{searchParams:Promi
   }
   const title = (key:string) => programs.find(p=>p.key===key)?.title ?? key;
   return <main className={styles.main}>
-    <header><p>Garciloga Talent · Desarrollo profesional</p><h1>Tu siguiente etapa</h1>
+    <header><p>Garciloga Talent · Desarrollo profesional</p><header className="gx-heading"><h1>Tu siguiente etapa</h1></header>
       <p>Incorporación, aprendizaje y oportunidades internas con objetivos acordados.</p>
       {params.saved==='1'&&<p role="status">Cambio guardado.</p>}
       <nav aria-label="Desarrollo"><a href="#bridge">Talent Bridge Academy</a><a href="#evolution">Career Evolution Engine</a>

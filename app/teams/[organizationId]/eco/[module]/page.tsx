@@ -23,8 +23,8 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  const {organizationId:org,module:key}=await params;const info=moduleInfo(key);if(!ecosystemEnabled()||!info)notFound();
  const c=await ecoContext(org);if(!c)redirect('/dashboard');
  const mod=c.modules.find(m=>m.key===key)!;const q=await searchParams;
- if(!mod.enabled)return <LocalizedContent><main className="wrap eco"><h1>{info.name.es}</h1><p role="alert">Este módulo no está activo para tu organización{mod.planOk?'':' o tu plan no lo incluye'}.</p><p><Link className="btn secondary" href={`/teams/${org}/eco`}>Volver</Link></p></main></LocalizedContent>;
- if(c.partner&&['guilds','launchpad','live'].includes(key))return <LocalizedContent><main className="wrap eco"><h1>{info.name.es}</h1><p role="alert">Acceso denegado: este espacio es interno de la organización.</p></main></LocalizedContent>;
+ if(!mod.enabled)return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Este módulo no está activo para tu organización{mod.planOk?'':' o tu plan no lo incluye'}.</p><p><Link className="btn secondary" href={`/teams/${org}/eco`}>Volver</Link></p></main></LocalizedContent>;
+ if(c.partner&&['guilds','launchpad','live'].includes(key))return <LocalizedContent><main className="wrap eco"><header className="gx-heading"><h1>{info.name.es}</h1></header><p role="alert">Acceso denegado: este espacio es interno de la organización.</p></main></LocalizedContent>;
  const module=key as ModuleKey;
  const sourceModule:ModuleKey=module==='offline'?'studio':module;
  let items:EcoItem[]=[];let loadError=false;
@@ -128,7 +128,7 @@ export default async function EcoModule({params,searchParams}:{params:Promise<{o
  }
 
  const isTree=module==='studio'||module==='partner';
- return <LocalizedContent><main className="wrap eco" data-module={module}><span className="pill">{c.organization.name} · Módulo {info.number}</span><h1>{info.name.es}</h1><p>{info.tagline}</p>
+ return <LocalizedContent><main className="wrap eco" data-module={module}><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name} · Módulo {info.number}</p><h1>{info.name.es}</h1></header><p>{info.tagline}</p>
   <Flash q={q}/>{loadError&&<p role="alert">No pudimos cargar el contenido. Intenta de nuevo.</p>}
   {panel}
   {module!=='offline'&&<>

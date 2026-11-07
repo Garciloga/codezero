@@ -50,7 +50,7 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
    <p className="muted">{t.note}</p>
    {q.progress&&<p role="status">{t.saved}</p>}
   </section>}
-  {academy.data?<><h1>{academy.data.title}</h1><p style={{whiteSpace:'pre-wrap'}}>{academy.data.welcome}</p>
+  {academy.data?<><header className="gx-heading"><h1>{academy.data.title}</h1></header><p style={{whiteSpace:'pre-wrap'}}>{academy.data.welcome}</p>
    {groupBySection(visible).map(([section,list])=><section className="card" key={section} style={{marginTop:20}}><h2>{section}</h2><ul>{list.map(i=><li key={i.id} style={{marginBottom:12}}>
     {i.kind==='activity'?<><Link prefetch={false} href={activityHref(org,byId.get(i.activity_id!)?.content_key??'')}>{byId.get(i.activity_id!)?.title??'Actividad del catálogo'}</Link> <span className="pill">Actividad Garciloga</span></>
      :i.kind==='resource'?<><a href={i.url!} target="_blank" rel="noopener noreferrer">{i.title}</a> <span className="pill">Recurso de la empresa</span>{i.body&&<p className="muted">{i.body}</p>}</>
@@ -63,7 +63,7 @@ export default async function CompanyAcademy({params,searchParams}:{params:Promi
     </form>}
    </li>)}</ul></section>)}
    {!visible.length&&<p>Tu empresa aún no agregó contenido para tu puesto.</p>}</>
-  :<><h1>Academia de {company.data.name}</h1><p>{editor?'Tu academia todavía no está publicada. Puedes prepararla y publicarla cuando esté lista.':'Tu empresa todavía no publica su academia.'}</p></>}
+  :<><header className="gx-heading"><h1>Academia de {company.data.name}</h1></header><p>{editor?'Tu academia todavía no está publicada. Puedes prepararla y publicarla cuando esté lista.':'Tu empresa todavía no publica su academia.'}</p></>}
   <p>{editor&&<Link className="btn" href={`/teams/${org}/academy/edit`}>Editar academia</Link>} {process.env.GARCILOGA_COMPANY_COURSES==='1'&&<Link className="btn" href={`/teams/${org}/company-courses`}>Cursos de la empresa</Link>} <Link className="btn secondary" href={`/teams/${org}`}>Volver al equipo</Link></p>
  </main></LocalizedContent>;
 }

@@ -26,7 +26,7 @@ export default async function CorporateProjectProof({params}:{params:Promise<{or
  const rows=(r.data??[]).filter(x=>visible.has(x.learner_id)&&x.organization_id===org);
  const validated=rows.filter(x=>Boolean(x.final_evidence_id)).length;
  return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · PROJECTPROOF</span><h1>{t.title}</h1><p>{t.intro}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
+  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · PROJECTPROOF</span><header className="gx-heading"><h1>{t.title}</h1></header><p>{t.intro}</p><Link href="/suite-desarrollo" prefetch={false}>{t.back} →</Link></header>
   {r.error?<section role="status" className={styles.panel}>{t.unavailable}</section>:<>
    <section className={styles.metrics}><div><strong>{rows.length}</strong><span>{t.total}</span></div><div><strong>{validated}</strong><span>{t.approved}</span></div></section>
    <section className={styles.panel}><h2>{t.ongoing}</h2>

@@ -33,13 +33,13 @@ export default async function MyOnboarding({params}:{params:Promise<{organizatio
  type Row=OnboardingState&{user_id:string;position_key:string|null};
  const own=((r.data??[]) as Row[]).find(x=>x.user_id===s.user.id);
  const {locale}=await localeContext(),t=copy[locale];
- if(!own)return <main className={'wrap '+styles.page}><h1>{t.title}</h1><p role="status">{t.empty}</p></main>;
+ if(!own)return <main className={'wrap '+styles.page}><header className="gx-heading"><h1>{t.title}</h1></header><p role="status">{t.empty}</p></main>;
  const evaluation=evaluateOnboarding(own,own.position_key);
  const next=evaluation.items.find(x=>!x.done);
  const position=own.position_key&&Object.hasOwn(ROLE_WORKFLOWS,own.position_key)
   ?ROLE_WORKFLOWS[own.position_key as keyof typeof ROLE_WORKFLOWS].title:null;
  return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONBOARDING</span><h1>{t.title}</h1><p>{t.intro}</p>
+  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · ONBOARDING</span><header className="gx-heading"><h1>{t.title}</h1></header><p>{t.intro}</p>
    {position&&<span className="pill">{position}</span>}
   </header>
   <section className={styles.panel}>

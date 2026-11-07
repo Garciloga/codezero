@@ -42,7 +42,7 @@ export default async function CorporateProjects({params,searchParams}:{params:Pr
  </details>;
  const q=await searchParams;
  return <LocalizedContent><main className={'wrap '+styles.page}>
- <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · PROJECTPROOF</span><h1>Proyectos empresariales verificables</h1><p>El responsable asigna un proyecto, el empleado entrega su evidencia y el responsable aprueba o solicita cambios. La aprobación no emite un certificado automáticamente.</p><Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
+ <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · PROJECTPROOF</span><header className="gx-heading"><h1>Proyectos empresariales verificables</h1></header><p>El responsable asigna un proyecto, el empleado entrega su evidencia y el responsable aprueba o solicita cambios. La aprobación no emite un certificado automáticamente.</p><Link href="/suite-desarrollo">Desarrollo integral →</Link></header>
  {q.done&&<p role="status">Cambio guardado.</p>}{q.error&&<p role="alert">No se pudo guardar. Revisa tus permisos.</p>}
  {manager&&<section className={styles.panel}><h2>Asignar proyecto</h2><form method="post" action="/api/teams/enterprise-projects" className={styles.form}>
  <input type="hidden" name="organization_id" value={org}/><input type="hidden" name="action" value="create"/>

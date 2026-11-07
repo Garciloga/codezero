@@ -31,7 +31,7 @@ export default async function CandidatePage({
         <main className={styles.portal}>
           <section className={styles.card}>
             <p>GARCILOGA TALENT</p>
-            <h1>Tu próximo paso comienza contigo</h1>
+            <header className="gx-heading"><h1>Tu próximo paso comienza contigo</h1></header>
             <p>
               Gestiona tus oportunidades con una cuenta y un correo confirmado.
             </p>

@@ -26,7 +26,7 @@ export default async function EditAcademy({params,searchParams}:{params:Promise<
  if(academy.error||items.error||catalog.error||members.error)throw Error('ACADEMY_UNAVAILABLE');
  const canKind=e.role==='owner'||e.role==='admin';
  const text=academyToText(((items.data??[]) as AcademyItem[]).map(i=>({...i,activity_id:i.activity_id??undefined,body:i.body??undefined,url:i.url??undefined,audience:(i.audience??'all') as AcademyItem['audience']})));
- return <LocalizedContent><main className="wrap team-development-page"><span className="pill">Academia privada</span><h1>Editar academia</h1>
+ return <LocalizedContent><main className="wrap team-development-page"><header className="gx-heading"><p className="gx-eyebrow">Academia privada</p><h1>Editar academia</h1></header>
   <p>Solo las personas activas de tu empresa ven la academia publicada. Tu logo y portada salen de la configuración de marca; Garciloga siempre permanece visible.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}{q.line?` (línea ${q.line})`:''}</p>}{q.saved&&<p role="status">Academia guardada.</p>}
   <form className="card" method="post" action="/api/teams/academy"><input type="hidden" name="organization_id" value={org}/>

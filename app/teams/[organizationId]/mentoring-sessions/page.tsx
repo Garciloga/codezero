@@ -43,7 +43,7 @@ export default async function MentoringSessions({params,searchParams}:{params:Pr
  const sessions=((rows.data??[]) as MentoringSession[]).filter(row=>ids.has(row.pair_id));
  const q=await searchParams,{locale}=await localeContext(),t=messages[locale];
  return <main className={'wrap '+styles.page}>
-  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · MENTORMATCH</span><h1>{t.title}</h1><p>{t.intro}</p><Link href={'/teams/'+org+'/feedback'}>{t.back} →</Link></header>
+  <header className={styles.hero}><span className={styles.eyebrow}>GARCILOGA · MENTORMATCH</span><header className="gx-heading"><h1>{t.title}</h1></header><p>{t.intro}</p><Link href={'/teams/'+org+'/feedback'}>{t.back} →</Link></header>
   {q.done&&<p role="status">{t.saved}</p>}{q.error&&<p role="alert">{t.error}</p>}
   <section className={styles.panel}><h2>{t.new}</h2>
    {!active.length?<p className={styles.muted}>{t.none}</p>:<form action="/api/teams/mentoring-sessions" method="post" className={styles.form}>

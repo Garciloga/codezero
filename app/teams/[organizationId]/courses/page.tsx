@@ -14,7 +14,7 @@ export default async function TeamCourses({params,searchParams}:{params:Promise<
  const {organizationId:org}=await params;if(!isUuid(org)||!courseAssignmentsEnabled())notFound();
  const c=await courseAssignmentContext(org);if(!c)redirect('/dashboard');
  const q=await searchParams,today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Mexico_City'});
- return <LocalizedContent><main className="wrap team-courses"><span className="pill">{c.organization.name}</span><h1>Cursos asignados</h1>
+ return <LocalizedContent><main className="wrap team-courses"><header className="gx-heading"><p className="gx-eyebrow">{c.organization.name}</p><h1>Cursos asignados</h1></header>
   <p>Asigna cursos publicados completos a personas o equipos, con una competencia prioritaria, una intensidad y una fecha objetivo. El avance muestra lecciones leídas: no evalúa desempeño, no certifica y no decide ascensos.</p>
   {q.error&&<p role="alert">{ERRORS[q.error]??ERRORS.SAVE_FAILED}</p>}
   {q.done==='assign'&&<p role="status">Curso asignado a {q.n??'0'} personas.</p>}{q.done==='revoke'&&<p role="status">Asignación retirada. Se conserva el historial.</p>}

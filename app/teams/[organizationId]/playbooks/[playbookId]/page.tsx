@@ -15,7 +15,7 @@ export default async function Playbook({params,searchParams}:{params:Promise<{or
  const c=await playbookContext(org);if(!c)redirect('/dashboard');
  const p=c.playbooks.find(x=>x.id===id);if(!p)notFound();
  const q=await searchParams,content=p.content,published=p.state==='published';
- if(!content)return <LocalizedContent><main className="wrap"><h1>Playbook</h1><p role="alert">El contenido guardado no es válido. Edítalo para corregirlo.</p></main></LocalizedContent>;
+ if(!content)return <LocalizedContent><main className="wrap"><header className="gx-heading"><h1>Playbook</h1></header><p role="alert">El contenido guardado no es válido. Edítalo para corregirlo.</p></main></LocalizedContent>;
  const reads=published?await c.supabase.from('organization_playbook_reads').select('version,module_index,lesson_index').eq('user_id',c.user.id).eq('playbook_id',id).eq('version',p.version):null;
  const refs=(reads?.data??[]).map(r=>({version:r.version,module:r.module_index,lesson:r.lesson_index})),done=new Set(refs.map(lessonKey));
  const progress=playbookProgress(content,p.version,refs);
@@ -27,7 +27,7 @@ export default async function Playbook({params,searchParams}:{params:Promise<{or
  const action=(name:string,label:string,secondary=false)=><form method="post" action="/api/teams/playbooks"><input type="hidden" name="organization_id" value={org}/><input type="hidden" name="playbook_id" value={id}/><button className={secondary?'btn secondary':'btn'} name="action" value={name}>{label}</button></form>;
  return <LocalizedContent><main className="wrap playbook">
   <p><Link prefetch={false} href={`/teams/${org}/playbooks`}>← Playbooks de la empresa</Link></p>
-  <header className="playbook-header">{c.editor&&<span className="pill">{PLAYBOOK_STATES[p.state as PlaybookState]}{p.version?' · versión '+p.version:''}</span>}<h1>{content.title}</h1><p className="muted">{content.audience}</p><p>{content.summary}</p><p className="playbook-meta">{totalMinutes(content)} min en total</p>
+  <header className="playbook-header">{c.editor&&<span className="pill">{PLAYBOOK_STATES[p.state as PlaybookState]}{p.version?' · versión '+p.version:''}</span>}<header className="gx-heading"><h1>{content.title}</h1></header><p className="muted">{content.audience}</p><p>{content.summary}</p><p className="playbook-meta">{totalMinutes(content)} min en total</p>
    {published&&<p className="playbook-progress" data-percent={progress.percent}><progress max={100} value={progress.percent} aria-label="Avance del playbook"/> {progress.read} de {progress.total} pasos leídos</p>}</header>
   {q.error&&<p role="alert">{PLAYBOOK_ERRORS[q.error]??PLAYBOOK_ERRORS.SAVE_FAILED}</p>}
   {q.done==='save'&&<p role="status">Borrador guardado. Publícalo para que tu equipo lo vea.</p>}{q.done==='publish'&&<p role="status">Playbook publicado.</p>}{q.done==='read'&&<p role="status">Paso marcado como leído.</p>}

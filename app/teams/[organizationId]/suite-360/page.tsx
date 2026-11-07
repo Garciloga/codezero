@@ -96,7 +96,7 @@ export default async function EnterpriseSuitePage({params,searchParams}:{
         performance:process.env.GARCILOGA_PERFORMANCE_REVIEWS==='1',
       }}
     />:<section className="card" role="status">
-      <h1>Suite empresarial 360</h1>
+      <header className="gx-heading"><h1>Suite empresarial 360</h1></header>
       <p>No fue posible consultar los datos autorizados de esta organización. No se muestran indicadores estimados.</p>
     </section>}
   </main></LocalizedContent>;
