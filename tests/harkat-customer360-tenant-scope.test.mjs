@@ -62,3 +62,17 @@ test('QA tenant isolation fixture uses automatic rollback and tests no cross-acc
  ])assert.ok(fixture.includes(token),token);
  assert.ok(fixture.includes("sqlerrm<>'QA_CUSTOMER360_SCOPE_ROLLBACK'"));
 });
+
+test('owner-only readiness panel never certifies a monitor that scanned no real customers',()=>{
+ const ui=read('app/admin/direccion/customer-success-monitor/page.tsx');
+ for(const marker of [
+  'id="certificacion-nara"',
+  "role!=='owner'",
+  "eq('stage','won').not('organization_id','is',null)",
+  "last?.status==='completed'&&last.scanned>0&&last.errors===0",
+  "verifiedCustomerCount===0",
+  'no debe considerarse certificada con clientes reales',
+  'conciliación financiera Live',
+ ])assert.ok(ui.includes(marker),marker);
+ assert.ok(!ui.includes('href="/api/cron/nara-customer-success"'));
+});
