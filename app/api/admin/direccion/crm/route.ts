@@ -6,11 +6,7 @@ import {consumeRateLimit} from '../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../lib/bounded-form';
 import {isTrustedBrowserRequest} from '../../../../../lib/security';
 import {CRM_LOST_REASONS,isCrmStage,crmCanMove,type CrmStage} from '../../../../../lib/crm';
-import {evaluateCustomerAdoption,type CustomerUsageSnapshot} from '../../../../../lib/crm-customer-adoption';
-import {evaluateCustomerSupport,type CustomerSupportSnapshot} from '../../../../../lib/crm-customer-support';
-import {evaluateCustomerPulse,type CustomerPulseSnapshot} from '../../../../../lib/crm-customer-pulse';
-import {customerCommercialSummary,type CustomerContract} from '../../../../../lib/crm-customer-commercial';
-import {customerSuccessPriorities} from '../../../../../lib/crm-customer-success-priorities';
+import {verifiedCustomerSuccessSuggestions} from '../../../../../lib/crm-customer-success-server';
 
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const dateOk=(value:string)=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&
@@ -141,35 +137,10 @@ export async function POST(req:Request){
   if(account.stage!=='won'||!account.organization_id)return new Response(null,{status:409});
   const key=value('signal_key');
   if(!/^[a-z_]{4,50}$/.test(key))return new Response(null,{status:400});
-  // Recalculate from fresh server-side evidence; never trust priority/title/reason in the form.
-  const org=account.organization_id;
-  const [usage,support,pulse,contract,seats,enabled,tasks]=await Promise.all([
-   admin.rpc('crm_customer_usage_snapshot',{p_account:id}),
-   admin.rpc('crm_customer_support_summary',{p_account:id}),
-   admin.rpc('crm_customer_pulse_summary',{p_account:id}),
-   admin.from('organization_contracts').select('plan_name,seat_limit,active,valid_until').eq('organization_id',org).maybeSingle(),
-   admin.from('organization_memberships').select('*',{count:'exact',head:true}).eq('organization_id',org),
-   admin.from('organization_memberships').select('*',{count:'exact',head:true}).eq('organization_id',org).eq('active',true),
-   admin.from('crm_customer_tasks').select('milestone_key,status').eq('account_id',id).limit(101),
-  ]);
-  if(usage.error||support.error||pulse.error||contract.error||seats.error||enabled.error||tasks.error)
-   return new Response(null,{status:503});
-  const milestones=(tasks.data??[]).filter(t=>t.milestone_key);
-  const commercial=customerCommercialSummary({
-   contract:contract.data as CustomerContract|null,
-   assignedSeats:seats.count,enabledMembers:enabled.count,
-   entitlements:[],subscriptions:[],receipts:[],
-  });
-  const suggestions=customerSuccessPriorities({
-   adoption:evaluateCustomerAdoption((usage.data??null) as CustomerUsageSnapshot|null),
-   support:evaluateCustomerSupport((support.data??null) as CustomerSupportSnapshot|null),
-   commercial,
-   pulse:evaluateCustomerPulse((pulse.data??null) as CustomerPulseSnapshot|null),
-   onboarding:{
-    established:milestones.length,completed:milestones.filter(t=>t.status==='done').length,
-    partial:(tasks.data?.length??0)>100,
-   },
-  });
+  // Recalculate verified server-side signals; never trust client-provided copy or priority.
+  const suggestions=await verifiedCustomerSuccessSuggestions(admin,id,account.organization_id)
+   .catch(()=>null);
+  if(!suggestions)return new Response(null,{status:503});
   const candidate=suggestions.find(s=>s.key===key);
   if(!candidate)return new Response(null,{status:409});
   const captured=await admin.rpc('crm_capture_customer_success_draft',{
