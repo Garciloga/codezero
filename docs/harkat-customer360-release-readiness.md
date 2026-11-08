@@ -13,20 +13,33 @@ This runbook belongs to PR #658 and does not authorize deployment, payments, cli
 
 1. `20261110172000_harkat_customer360_timeoff_onboarding.sql`
 2. `20261110172100_harkat_customer360_timeoff_upgrade_mapping.sql`
-3. `20261110173000_harkat_customer360_support_links.sql`
-4. `20261110173100_harkat_customer360_support_recheck.sql`
-5. `20261110174000_harkat_customer360_quarterly_pulse.sql`
-6. `20261110175000_harkat_customer360_nara_cs_drafts.sql`
-7. `20261110180000_harkat_customer360_course_attendance_usage.sql`
-8. `20261110180500_harkat_customer360_stripe_evidence_prerequisites.sql`
-9. `20261110181000_harkat_customer360_payment_reconciliation.sql`
-10. `20261110182000_harkat_customer360_nara_autodrafts.sql`
-11. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
-12. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
-13. `20261110185000_harkat_customer360_schema_readiness.sql`
-14. `20261110190000_harkat_customer360_schema_stripe_prereq_check.sql`
+3. `20261110172500_harkat_customer360_support_metrics_prerequisites.sql`
+4. `20261110173000_harkat_customer360_support_links.sql`
+5. `20261110173100_harkat_customer360_support_recheck.sql`
+6. `20261110174000_harkat_customer360_quarterly_pulse.sql`
+7. `20261110175000_harkat_customer360_nara_cs_drafts.sql`
+8. `20261110180000_harkat_customer360_course_attendance_usage.sql`
+9. `20261110180500_harkat_customer360_stripe_evidence_prerequisites.sql`
+10. `20261110181000_harkat_customer360_payment_reconciliation.sql`
+11. `20261110182000_harkat_customer360_nara_autodrafts.sql`
+12. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
+13. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
+14. `20261110185000_harkat_customer360_schema_readiness.sql`
+15. `20261110190000_harkat_customer360_schema_stripe_prereq_check.sql`
+16. `20261110191000_harkat_customer360_schema_support_prereq_check.sql`
 
 All migration files above are under `supabase/migrations/`. On each environment, verify every migration appears exactly once in its migration ledger. Do not apply them twice by hand after the deployment tool succeeds.
+
+## Support ticket compatibility
+
+Production lacked `support_tickets.first_response_at` and
+`support_tickets.reopened_count`, both used in Customer 360 support
+summaries. The `20261110172500` migration adds them **before** the
+support reader, without changing any ticket status or owner. The live
+production preflight observed zero historical tickets; if that changes,
+review historical metric interpretation before rollout. The final
+`20261110191000` readiness migration requires both fields and
+extends the control set to **24/24**.
 
 ## Optional Stripe evidence prerequisites
 
@@ -38,13 +51,13 @@ enable collection, trigger webhooks, refund anyone, or grant user entitlements.
 
 If they are empty in production, the reconciliation must report *missing finance snapshot*
 when a real enterprise Live receipt exists, not **verified**. The `20261110190000`
-migration extends the schema readiness preflight from 19 to **22** checks to include
+migration extends the schema readiness preflight from 19 through 22 to **24** checks to include
 their private permissions; never mark Stripe financial outcomes as certified merely
 because the prerequisites exist.
 
 ## Security checks after migration
 
-First call `crm_customer360_schema_readiness()` through the server-only service account. It must return `schema_ready=true`, `checks_passed=22`, `checks_total=22` and `unmet=[]`. **Do not expose this RPC to anon/authenticated.** The private owner panel `/admin/direccion/customer-success-monitor` displays the result. If it cannot query the RPC or its run-history table, it must show an error/unknown status, never "ready".
+First call `crm_customer360_schema_readiness()` through the server-only service account. It must return `schema_ready=true`, `checks_passed=24`, `checks_total=24` and `unmet=[]`. **Do not expose this RPC to anon/authenticated.** The private owner panel `/admin/direccion/customer-success-monitor` displays the result. If it cannot query the RPC or its run-history table, it must show an error/unknown status, never "ready".
 
 A successful readiness result proves **schema, RLS and RPC grants only**. It never certifies tenant sessions, actual Stripe payment/refunds, a real Nara cron invocation, or fulfilled customer-success outcomes. Follow the functional smoke checks below separately.
 
