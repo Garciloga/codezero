@@ -354,6 +354,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Nara Customer Success · Bandeja interna</h2></div>
    <p className="crm-muted">Sugerencias basadas en datos comprobados. Guarda una prioridad para revisarla, o archívala cuando deje de ser útil. No se crea una tarea de cliente ni se envían mensajes, llamadas o cargos.</p>
    <p className="crm-muted">Monitor de Nara Customer Success: {process.env.GARCILOGA_NARA_CS_AUTOPILOT_ENABLED==='1'&&process.env.GARCILOGA_NARA_CS_INTERNAL_DRAFTS_ENABLED==='1'?'Habilitado para borradores internos':'Desactivado'}. Nunca envía mensajes a clientes.</p>
+   <p><Link href="/admin/direccion/customer-success-monitor">Ver historial verificable del monitor de Nara</Link></p>
    {priorities.length>0&&<div>
     <h3>Guardar sugerencias verificadas</h3>
     <ul className="crm-list">{priorities.map(item=><li key={item.key}>
