@@ -18,17 +18,33 @@ This runbook belongs to PR #658 and does not authorize deployment, payments, cli
 5. `20261110174000_harkat_customer360_quarterly_pulse.sql`
 6. `20261110175000_harkat_customer360_nara_cs_drafts.sql`
 7. `20261110180000_harkat_customer360_course_attendance_usage.sql`
-8. `20261110181000_harkat_customer360_payment_reconciliation.sql`
-9. `20261110182000_harkat_customer360_nara_autodrafts.sql`
-10. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
-11. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
-12. `20261110185000_harkat_customer360_schema_readiness.sql`
+8. `20261110180500_harkat_customer360_stripe_evidence_prerequisites.sql`
+9. `20261110181000_harkat_customer360_payment_reconciliation.sql`
+10. `20261110182000_harkat_customer360_nara_autodrafts.sql`
+11. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
+12. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
+13. `20261110185000_harkat_customer360_schema_readiness.sql`
+14. `20261110190000_harkat_customer360_schema_stripe_prereq_check.sql`
 
 All migration files above are under `supabase/migrations/`. On each environment, verify every migration appears exactly once in its migration ledger. Do not apply them twice by hand after the deployment tool succeeds.
 
+## Optional Stripe evidence prerequisites
+
+Production did not have `stripe_invoice_finance_snapshots`,
+`stripe_invoice_charge_links`, or `stripe_refund_charge_links`. The new
+`20261110180500` migration creates those **private, empty, RLS-protected** structures
+before the reconciliation reader. It does not infer paid amounts, copy payments,
+enable collection, trigger webhooks, refund anyone, or grant user entitlements.
+
+If they are empty in production, the reconciliation must report *missing finance snapshot*
+when a real enterprise Live receipt exists, not **verified**. The `20261110190000`
+migration extends the schema readiness preflight from 19 to **22** checks to include
+their private permissions; never mark Stripe financial outcomes as certified merely
+because the prerequisites exist.
+
 ## Security checks after migration
 
-First call `crm_customer360_schema_readiness()` through the server-only service account. It must return `schema_ready=true`, `checks_passed=19`, `checks_total=19` and `unmet=[]`. **Do not expose this RPC to anon/authenticated.** The private owner panel `/admin/direccion/customer-success-monitor` displays the result. If it cannot query the RPC or its run-history table, it must show an error/unknown status, never "ready".
+First call `crm_customer360_schema_readiness()` through the server-only service account. It must return `schema_ready=true`, `checks_passed=22`, `checks_total=22` and `unmet=[]`. **Do not expose this RPC to anon/authenticated.** The private owner panel `/admin/direccion/customer-success-monitor` displays the result. If it cannot query the RPC or its run-history table, it must show an error/unknown status, never "ready".
 
 A successful readiness result proves **schema, RLS and RPC grants only**. It never certifies tenant sessions, actual Stripe payment/refunds, a real Nara cron invocation, or fulfilled customer-success outcomes. Follow the functional smoke checks below separately.
 
