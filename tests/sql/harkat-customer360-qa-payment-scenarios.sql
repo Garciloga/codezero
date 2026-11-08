@@ -4,7 +4,8 @@
 -- No Stripe API calls, no payments, no durable artifacts or entitlements.
 do $qa$
 declare
- v_owner uuid;v_org uuid;v_acc uuid:=gen_random_uuid();
+ v_owner uuid;v_org uuid;v_other_org uuid;v_acc uuid:=gen_random_uuid();
+ v_other_acc uuid:=gen_random_uuid();
  v_order uuid:=gen_random_uuid();v_seed text:=replace(gen_random_uuid()::text,'-','');
  v_invoice text;v_customer text;v_charge text;v_receipt jsonb;
  v_expected text;
@@ -18,10 +19,17 @@ begin
  select o.id into v_org from public.organizations o
  join public.organization_memberships m on m.organization_id=o.id and m.active=true
  where o.active=true order by o.id limit 1;
- if v_owner is null or v_org is null then raise exception 'QA_FINANCE_OWNER_OR_ORG_MISSING'; end if;
+ select o.id into v_other_org from public.organizations o
+ join public.organization_memberships m on m.organization_id=o.id and m.active=true
+ where o.active=true and o.id<>v_org order by o.id limit 1;
+ if v_owner is null or v_org is null or v_other_org is null
+ then raise exception 'QA_FINANCE_OWNER_OR_TWO_ORGS_MISSING'; end if;
  begin
   insert into public.crm_accounts(id,name,source,stage,organization_id,owner_id,closed_at)
   values(v_acc,'QA Payment reconciliation rollback '||v_acc::text,'web','won',v_org,v_owner,now()-interval '60 days');
+  insert into public.crm_accounts(id,name,source,stage,organization_id,owner_id,closed_at)
+  values(v_other_acc,'QA Payment other tenant rollback '||v_other_acc::text,
+   'web','won',v_other_org,v_owner,now()-interval '60 days');
 
   v_receipt:=public.crm_customer_payment_reconciliation(v_acc);
   if v_receipt->>'status'<>'no_live_receipt' then
@@ -50,6 +58,10 @@ begin
   if v_receipt->>'status'<>'missing_finance_snapshot'
      or (v_receipt->>'entitlements_granted')::boolean is distinct from false
   then raise exception 'QA_FINANCE_MISSING_SNAPSHOT_FAILED'; end if;
+  -- The same Live receipt must not appear for a different organization's account.
+  if (public.crm_customer_payment_reconciliation(v_other_acc)->>'status')
+    is distinct from 'no_live_receipt'
+  then raise exception 'QA_CROSS_ORGANIZATION_INVOICE_LEAK'; end if;
 
   insert into public.stripe_invoice_finance_snapshots(
     invoice_id,customer_id,currency,base_cents,tax_cents,total_cents,paid_cents,
@@ -91,6 +103,7 @@ begin
   v_receipt:=public.crm_customer_payment_reconciliation(v_acc);
   if v_receipt->>'status'<>'linked_refund_observed'
     or (v_receipt->>'observed_charge_refund_cents')::bigint<>3000
+    or (v_receipt->>'allocated_charge_cents')::bigint<>25000
   then raise exception 'QA_FINANCE_LINKED_REFUND_WAS_HIDDEN'; end if;
 
   insert into public.stripe_refund_charge_links(refund_id,charge_id,amount_cents)
@@ -98,6 +111,8 @@ begin
   v_receipt:=public.crm_customer_payment_reconciliation(v_acc);
   if v_receipt->>'status'<>'refund_allocation_needs_review'
     or (v_receipt->>'refund_exceeds_allocation')::boolean is distinct from true
+    or (v_receipt->>'allocated_charge_cents')::bigint<>25000
+    or (v_receipt->>'observed_charge_refund_cents')::bigint<>27000
   then raise exception 'QA_FINANCE_EXCESS_REFUND_NOT_FLAGGED'; end if;
 
   raise exception 'QA_PAYMENT_SCENARIOS_ROLLBACK';
