@@ -55,7 +55,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   admin.from('crm_activities').select('id,kind,body,metadata,created_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
   admin.from('retention_alerts').select('id,kind,severity,created_at,detail').eq('crm_account_id',accountId).is('resolved_at',null).order('created_at',{ascending:false}).limit(21),
   admin.from('crm_customer_tasks').select('id,title,due_on,status,milestone_key,created_at,completed_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(101),
-  admin.from('crm_customer_success_drafts').select('id,signal_key,priority,title,reason,status,month_bucket,created_at,archived_at').eq('account_id',accountId).order('created_at',{ascending:false}).limit(51),
+  admin.from('crm_customer_success_drafts').select('id,signal_key,priority,title,reason,status,month_bucket,created_at,archived_at,created_source').eq('account_id',accountId).order('created_at',{ascending:false}).limit(51),
  ]);
  if(accountResult.error||contactsResult.error||activitiesResult.error||alertsResult.error||tasksResult.error||draftsResult.error)throw Error('CRM_360_DATA_UNAVAILABLE');
  if(!accountResult.data)notFound();
@@ -353,6 +353,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
   {a.stage==='won'&&<section className="crm-card" id="nara-borradores" aria-label="Bandeja interna Nara Customer Success">
    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Nara Customer Success · Bandeja interna</h2></div>
    <p className="crm-muted">Sugerencias basadas en datos comprobados. Guarda una prioridad para revisarla, o archívala cuando deje de ser útil. No se crea una tarea de cliente ni se envían mensajes, llamadas o cargos.</p>
+   <p className="crm-muted">Monitor de Nara Customer Success: {process.env.GARCILOGA_NARA_CS_AUTOPILOT_ENABLED==='1'&&process.env.GARCILOGA_NARA_CS_INTERNAL_DRAFTS_ENABLED==='1'?'Habilitado para borradores internos':'Desactivado'}. Nunca envía mensajes a clientes.</p>
    {priorities.length>0&&<div>
     <h3>Guardar sugerencias verificadas</h3>
     <ul className="crm-list">{priorities.map(item=><li key={item.key}>
@@ -369,7 +370,7 @@ export default async function Cliente360({params,searchParams}:{params:Promise<{
    <h3>Revisión de borradores registrados</h3>
    {drafts.length===0?<p>Sin sugerencias guardadas todavía. Nara no ha realizado acciones de contacto.</p>:
     <ul className="crm-list">{drafts.map(d=><li key={d.id}>
-     <b>{d.title}</b> · {d.status==='draft'?'Pendiente de revisión':'Archivada'} · {date(d.created_at)}
+     <b>{d.title}</b> · {d.status==='draft'?'Pendiente de revisión':'Archivada'} · {date(d.created_at)} · {d.created_source==='nara_autopilot'?'Origen: Nara Customer Success':'Origen: propietario'}
      <p className="crm-muted">{d.reason}</p>
      {d.status==='draft'&&<form method="post" action="/api/admin/direccion/crm" className="crm-form">
       <input type="hidden" name="account_id" value={a.id}/>
