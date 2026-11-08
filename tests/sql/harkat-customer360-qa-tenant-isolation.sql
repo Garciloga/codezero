@@ -26,10 +26,16 @@ begin
  where p.role='owner' and p.status='active'
   and codezero_private.is_platform_staff(p.id)
  order by p.id limit 1;
- select min(m.organization_id),max(m.organization_id)
- into v_orga,v_orgb from public.organization_memberships m
+ select m.organization_id into v_orga
+ from public.organization_memberships m
  join public.organizations o on o.id=m.organization_id
- where m.active=true and o.active=true;
+ where m.active=true and o.active=true
+ order by m.organization_id limit 1;
+ select m.organization_id into v_orgb
+ from public.organization_memberships m
+ join public.organizations o on o.id=m.organization_id
+ where m.active=true and o.active=true and m.organization_id<>v_orga
+ order by m.organization_id limit 1;
  if v_owner is null or v_orga is null or v_orgb is null or v_orga=v_orgb
  then raise exception 'QA_REQUIRES_OWNER_AND_TWO_ACTIVE_ORGANIZATIONS'; end if;
  begin
