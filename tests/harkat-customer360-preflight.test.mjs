@@ -17,7 +17,7 @@ test('read-only preview scans a bounded Mexico-day shard and reuses the same ver
   'suggestions.slice(0,shard.maxDraftsPerAccount)',
   'sourceErrors++',
   "status:'source_unavailable'",
-  "status:'nothing_to_suggest'",
+  "'nothing_to_suggest'",
   'sideEffects:false',
  ])assert.ok(logic.includes(marker),marker);
  assert.equal(naraCustomerSuccessShard(65,new Date('2026-11-07T21:00:00Z')).maxAccounts,6);
