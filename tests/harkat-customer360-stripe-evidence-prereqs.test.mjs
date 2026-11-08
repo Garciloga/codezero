@@ -45,6 +45,23 @@ test('migration order creates finance source tables before reader and updates re
  const c=release.indexOf('20261110185000_harkat_customer360_schema_readiness.sql');
  const d=release.indexOf('20261110190000_harkat_customer360_schema_stripe_prereq_check.sql');
  assert.ok(a>0&&b>a&&c>b&&d>c);
- assert.ok(release.includes('checks_passed=22'));
- assert.ok(release.includes('checks_total=22'));
+ assert.ok(release.includes('checks_passed=24'));
+ assert.ok(release.includes('checks_total=24'));
+});
+
+test('support compatibility is sequenced before support readers and requires 24 release checks',()=>{
+ const support=read('supabase/migrations/20261110172500_harkat_customer360_support_metrics_prerequisites.sql');
+ const ready=read('supabase/migrations/20261110191000_harkat_customer360_schema_support_prereq_check.sql');
+ const a=release.indexOf('20261110172500_harkat_customer360_support_metrics_prerequisites.sql');
+ const b=release.indexOf('20261110173000_harkat_customer360_support_links.sql');
+ const c=release.indexOf('20261110191000_harkat_customer360_schema_support_prereq_check.sql');
+ assert.ok(a>0&&b>a&&c>b);
+ for(const token of ['add column if not exists first_response_at timestamptz',
+  'add column if not exists reopened_count integer not null default 0',
+  'support_tickets_customer360_reopen_nonnegative'
+ ])assert.ok(support.includes(token),token);
+ for(const token of ['support_first_response_column','support_reopened_count_column',
+  "('stripe_invoice_finance_snapshots')","('stripe_invoice_charge_links')","('stripe_refund_charge_links')",
+  "'real_customer_certified',false","'live_payment_certified',false","'cron_execution_certified',false"])assert.ok(ready.includes(token),token);
+ assert.doesNotMatch(support,/\b(?:delete from|truncate|update public.support_tickets)\b/i);
 });
