@@ -38,6 +38,12 @@ A successful readiness result proves **schema, RLS and RPC grants only**. It nev
 - Server-side Customer Success evaluation requires **exact CRM account ID, won stage, matching organization ID and active organization**. A mismatch fails closed before obtaining private metrics.
 - A zero-result QA fixture is not evidence of customers using the platform. Survey CSAT/NPS cannot display individual scores or aggregates based on fewer than three responses.
 
+## QA lifecycle integration evidence (reversible)
+
+Run `tests/sql/harkat-customer360-qa-customer-lifecycle.sql` **only in QA** with a service-only database connection. It exercises two independent customer organizations, a third prospect that is not won, four onboarding milestones (7/30/60/90), manual and Nara internal suggestions, a monthly duplicate replay, archived suggestion non-recreation, a simulated monitor receipt, and a completed-shard replay rejection. It intentionally raises `QA_C360_FULL_FLOW_ROLLBACK` inside a handled subtransaction so **no new accounts, tasks, drafts, or receipts persist**.
+
+After the fixture, verify `crm_accounts` contains no `QA C360 lifecycle %` names and there are no `QA onboarding %` tasks or synthetic monitor receipts. A QA-owned `READY` staging build plus this SQL acceptance suite certifies **code paths and database integrity**, not any actual customer login or real external cron execution. The pure-policy regression suite `tests/harkat-customer360-customer-lifecycle.test.mjs` also runs during Vercel prebuild.
+
 ## Functional smoke checks
 
 1. Find an authentic won CRM account linked to its organization; otherwise show "not yet certified with real customers" and stop customer-specific validation.
