@@ -2,7 +2,7 @@ import {createHmac,timingSafeEqual} from 'node:crypto';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsEnabled} from '../../../../lib/operations-feature';
 import {verifiedCustomerSuccessSuggestions} from '../../../../lib/crm-customer-success-server';
-import {naraCustomerSuccessShard} from '../../../../lib/nara/customer-success-autopilot-policy';
+import {naraCustomerSuccessShard,mexicoDayKey} from '../../../../lib/nara/customer-success-autopilot-policy';
 
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
@@ -42,15 +42,37 @@ export async function GET(req:Request){
  const counts=await admin.from('crm_accounts').select('id',{count:'exact',head:true})
   .eq('stage','won').not('organization_id','is',null);
  if(counts.error||counts.count===null)return json({error:'ACCOUNTS_UNAVAILABLE'},503);
- const shard=naraCustomerSuccessShard(counts.count,new Date());
- if(counts.count===0)return json({scanned:0,created:0,existing:0,skipped:0,
-  errors:0,source:'nara_cs_autopilot',outboundSent:false,spendAllowed:false});
- const selected=await admin.from('crm_accounts').select('id,organization_id').eq('stage','won')
-  .not('organization_id','is',null).order('id',{ascending:true})
-  .range(shard.offset,shard.offset+shard.maxAccounts-1);
- if(selected.error||!selected.data)return json({error:'ACCOUNT_SHARD_UNAVAILABLE'},503);
+ const now=new Date();
+ const shard=naraCustomerSuccessShard(counts.count,now);
+ // One lease per Mexico-local day and shard. Completed shards never run again;
+ // partial runs may retry with an incremented attempt and a fresh lease.
+ const claim=await admin.rpc('crm_cs_monitor_claim',{
+  p_actor:actor,p_day:mexicoDayKey(now),p_shard:shard.index,
+  p_shard_count:shard.shardCount,p_account_total:counts.count,
+ });
+ if(claim.error)return json({error:'MONITOR_CLAIM_UNAVAILABLE'},503);
+ if(claim.data?.claimed===false)return json({
+  alreadyProcessed:true,scanned:0,created:0,existing:0,skipped:0,errors:0,
+  shard:shard.index,shardCount:shard.shardCount,
+  source:'nara_cs_autopilot',outboundSent:false,spendAllowed:false,
+ });
+ if(claim.data?.claimed!==true||!uuid.test(claim.data.run_id??'')||
+    !uuid.test(claim.data.lease_token??''))
+  return json({error:'MONITOR_LEASE_INVALID'},503);
+ const runId=claim.data.run_id as string;
+ const leaseToken=claim.data.lease_token as string;
+ let selectedData:{id:string;organization_id:string|null}[]=[];
+ if(counts.count>0){
+  const selected=await admin.from('crm_accounts').select('id,organization_id')
+   .eq('stage','won').not('organization_id','is',null).order('id',{ascending:true})
+   .range(shard.offset,shard.offset+shard.maxAccounts-1);
+  // Failed discovery is not a completed run. The lease remains 'running'
+  // for a bounded interval, then can be claimed again for a safe retry.
+  if(selected.error||!selected.data)return json({error:'ACCOUNT_SHARD_UNAVAILABLE'},503);
+  selectedData=selected.data;
+ }
  let scanned=0,created=0,existing=0,skipped=0,errors=0;
- for(const account of selected.data){
+ for(const account of selectedData){
   if(!account.organization_id){skipped++;continue;}
   scanned++;
   try{
@@ -72,12 +94,21 @@ export async function GET(req:Request){
    errors++;
   }
  }
+ const finished=await admin.rpc('crm_cs_monitor_finish',{
+  p_actor:actor,p_run:runId,p_token:leaseToken,
+  p_scanned:scanned,p_created:created,p_existing:existing,
+  p_skipped:skipped,p_errors:errors,
+ });
+ if(finished.error||finished.data?.recorded!==true)
+  return json({error:'MONITOR_RECEIPT_UNAVAILABLE',outboundSent:false,spendAllowed:false},503);
  console.info('nara_customer_success_internal_monitor',JSON.stringify({
   dayShard:shard.index,shards:shard.shardCount,scanned,created,existing,skipped,errors,
+  receiptStatus:finished.data.status,
   externalRequests:0,outboundSent:false,spendAllowed:false,
  }));
  return json({
   scanned,created,existing,skipped,errors,shard:shard.index,shardCount:shard.shardCount,
-  partial:errors>0,source:'nara_cs_autopilot',outboundSent:false,spendAllowed:false,
+  partial:errors>0,runRecorded:true,receiptStatus:finished.data.status,
+  source:'nara_cs_autopilot',outboundSent:false,spendAllowed:false,
  },errors>0?503:200);
 }
