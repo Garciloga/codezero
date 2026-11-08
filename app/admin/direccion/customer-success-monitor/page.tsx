@@ -13,6 +13,10 @@ import {previewNaraCustomerSuccess} from '../../../../lib/nara/customer-success-
 
 export const dynamic='force-dynamic';
 
+type CustomerSchemaReadiness={
+ schema_ready:boolean;checks_total:number;checks_passed:number;unmet:string[];
+ scope:string;real_customer_certified:false;live_payment_certified:false;cron_execution_certified:false;
+};
 type MonitorRun={
  id:string;local_day:string;shard_index:number;shard_count:number;
  account_total:number;status:'running'|'completed'|'partial';
@@ -39,10 +43,15 @@ export default async function NaraCustomerSuccessMonitor({
  if(role!=='owner')notFound();
 
  const admin=createAdminSupabase();
- const {data,error}=await admin.from('crm_customer_success_monitor_runs')
-  .select('id,local_day,shard_index,shard_count,account_total,status,attempt_count,scanned,created,existing,skipped,errors,started_at,completed_at,lease_expires_at')
-  .order('started_at',{ascending:false}).limit(31);
- if(error)throw Error('NARA_CS_MONITOR_HISTORY_UNAVAILABLE');
+ const [runResult,schemaResult]=await Promise.all([
+  admin.from('crm_customer_success_monitor_runs')
+   .select('id,local_day,shard_index,shard_count,account_total,status,attempt_count,scanned,created,existing,skipped,errors,started_at,completed_at,lease_expires_at')
+   .order('started_at',{ascending:false}).limit(31),
+  admin.rpc('crm_customer360_schema_readiness'),
+ ]);
+ const {data,error}=runResult;
+ const historyUnavailable=Boolean(error);
+ const schema=(schemaResult.error?null:schemaResult.data) as CustomerSchemaReadiness|null;
  const {count:linkedCustomers,error:linkedError}=await admin.from('crm_accounts')
   .select('id',{count:'exact',head:true}).eq('stage','won').not('organization_id','is',null);
  const verifiedCustomerCount=linkedError?null:linkedCustomers;
@@ -77,6 +86,19 @@ export default async function NaraCustomerSuccessMonitor({
    </div>
    <p className="crm-muted">El cron está programado diariamente a las 07:45, horario de Ciudad de México, pero permanece desactivado salvo configuración explícita. Revisa la fecha, el estado y los intentos antes de dar por verificada su ejecución real. Un build READY no certifica que el cron se ejecutó.</p>
    <p className="crm-muted">No se habilitan envíos, suscripciones, cambios de clientes ni gastos. Los registros solo guardan contadores y fechas, no contenido privado de clientes.</p>
+  </section>
+  <section className="crm-card" id="esquema-customer360" aria-label="Validación de esquema y permisos">
+   <div className="crm-section-title"><ShieldCheck size={20} aria-hidden="true"/><h2>Preparación técnica de Customer 360°</h2></div>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>Esquema y permisos de seguridad</span><b>{schema?.schema_ready===true?'Conforme':schema?'Incompleto':'Sin verificación'}</b><small>{schema?schema.checks_passed+' de '+schema.checks_total+' comprobaciones aprobadas':'La función de diagnóstico falta o no responde'}</small></article>
+    <article className="crm-kpi"><span>Historial de ejecuciones</span><b>{historyUnavailable?'No disponible':'Consultable'}</b><small>Un historial accesible no confirma que el cron se haya ejecutado</small></article>
+   </div>
+   {schema&&schema.unmet.length>0&&<div role="alert">
+    <b>Requisitos que faltan</b>
+    <ul>{schema.unmet.map(item=><li key={item}><code>{item}</code></li>)}</ul>
+   </div>}
+   {!schema&&<p role="alert">No se pudo verificar el esquema. Puede faltar la migración de diagnóstico o alguno de sus permisos; no debe considerarse listo para publicar.</p>}
+   <p className="crm-muted">Se comprueban tablas privadas, RLS, permisos del servicio y funciones de Customer Success. Un resultado conforme acredita únicamente la estructura y sus autorizaciones, no la primera ejecución del cron, clientes reales ni pagos auténticos de Stripe.</p>
   </section>
   <section className="crm-card" id="certificacion-nara" aria-label="Certificación operativa de Customer Success">
    <div className="crm-section-title"><ShieldCheck size={20} aria-hidden="true"/><h2>Condiciones de certificación operativa</h2></div>
@@ -115,7 +137,8 @@ export default async function NaraCustomerSuccessMonitor({
   </section>
   <section className="crm-card">
    <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Historial verificable</h2></div>
-   {runs.length===0?<p>Sin ejecuciones registradas. No se ha certificado una ejecución real del monitor.</p>:
+   {historyUnavailable?<p role="alert">No se pudo consultar el historial de ejecuciones. La ausencia de resultados no demuestra que no existan registros.</p>:
+   runs.length===0?<p>Sin ejecuciones registradas. No se ha certificado una ejecución real del monitor.</p>:
    <ul className="crm-list">{runs.map(run=><li key={run.id}>
     <b>{run.local_day} · Grupo {run.shard_index+1} de {run.shard_count}</b>
     {' · '}{run.status==='completed'?'Completado':run.status==='partial'?'Parcial, requiere revisión':'En ejecución o pendiente de cierre'}
