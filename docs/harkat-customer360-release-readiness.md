@@ -21,6 +21,7 @@ This runbook belongs to PR #658 and does not authorize deployment, payments, cli
 8. `20261110181000_harkat_customer360_payment_reconciliation.sql`
 9. `20261110182000_harkat_customer360_nara_autodrafts.sql`
 10. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
+11. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
 
 All migration files above are under `supabase/migrations/`. On each environment, verify every migration appears exactly once in its migration ledger. Do not apply them twice by hand after the deployment tool succeeds.
 
@@ -52,6 +53,7 @@ If the monitor misbehaves, first disable the two flags and preserve the run rece
 ## Remaining certification gaps
 
 - QA currently has no won CRM account linked to an organization. The cross-tenant test uses temporary fixtures and explicitly rolls them back.
+- Synthetic Live-shaped invoice, charge and refund scenarios passed in QA inside rollback-only SQL fixtures (`tests/sql/harkat-customer360-qa-payment-scenarios.sql`). They prove calculation and tenant isolation only; **no real Stripe charge, Live payment or refund has been certified**.
 - Real Stripe paid/refunded invoices and entitlement reconciliation remain unverified in QA.
 - A true authenticated monitor run with at least one linked won account is outstanding.
 - Independent sessions from different enterprises and roles remain to be checked. These are not automatic deployment blockers, but they **must not** be presented as certified.
