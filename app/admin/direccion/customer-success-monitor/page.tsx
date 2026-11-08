@@ -9,6 +9,7 @@ import {getServerUser} from '../../../../lib/supabase-server';
 import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
 import {supportSession} from '../../../../lib/support-session';
 import {operationsEnabled} from '../../../../lib/operations-feature';
+import {previewNaraCustomerSuccess} from '../../../../lib/nara/customer-success-preflight';
 
 export const dynamic='force-dynamic';
 
@@ -26,7 +27,9 @@ const asDate=(value:string)=>new Intl.DateTimeFormat('es-MX',{
 const enabled=()=>process.env.GARCILOGA_NARA_CS_AUTOPILOT_ENABLED==='1'&&
  process.env.GARCILOGA_NARA_CS_INTERNAL_DRAFTS_ENABLED==='1';
 
-export default async function NaraCustomerSuccessMonitor(){
+export default async function NaraCustomerSuccessMonitor({
+ searchParams,
+}:{searchParams:Promise<{diagnostico?:string}>}){
  if(!operationsEnabled())notFound();
  const {data:{user}}=await getServerUser();
  if(!user)redirect('/login');
@@ -44,6 +47,13 @@ export default async function NaraCustomerSuccessMonitor(){
  const runs=(data??[]).slice(0,30) as MonitorRun[];
  const last=runs[0]??null;
  const active=enabled();
+ const {diagnostico}=await searchParams;
+ let preflight:Awaited<ReturnType<typeof previewNaraCustomerSuccess>>|null=null;
+ let preflightFailed=false;
+ if(diagnostico==='1'){
+  try{preflight=await previewNaraCustomerSuccess(admin,new Date());}
+  catch{preflightFailed=true;}
+ }
 
  return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
   <header className="crm-head crm-head-pro">
@@ -64,6 +74,30 @@ export default async function NaraCustomerSuccessMonitor(){
    </div>
    <p className="crm-muted">El cron está programado diariamente a las 07:45, horario de Ciudad de México, pero permanece desactivado salvo configuración explícita. Revisa la fecha, el estado y los intentos antes de dar por verificada su ejecución real. Un build READY no certifica que el cron se ejecutó.</p>
    <p className="crm-muted">No se habilitan envíos, suscripciones, cambios de clientes ni gastos. Los registros solo guardan contadores y fechas, no contenido privado de clientes.</p>
+  </section>
+  <section className="crm-card" id="diagnostico-nara">
+   <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Diagnóstico previo sin escritura</h2></div>
+   <p>Este análisis permite verificar las recomendaciones del grupo diario actual, incluso con el cron desactivado. <strong>No crea borradores, no consume la constancia del cron ni cambia datos de clientes.</strong></p>
+   <p><Link className="btn secondary" href="/admin/direccion/customer-success-monitor?diagnostico=1">Ejecutar diagnóstico de solo lectura</Link></p>
+   {preflightFailed&&<p role="alert">No fue posible completar el diagnóstico. Las fuentes internas deben revisarse; no se considera una prueba aprobada.</p>}
+   {preflight&&<div>
+    <div className="crm-kpis crm-kpis-main">
+     <article className="crm-kpi"><span>Cuentas elegibles</span><b>{preflight.eligibleAccounts}</b><small>Prospectos ganados vinculados a organizaciones</small></article>
+     <article className="crm-kpi"><span>Cuentas inspeccionadas</span><b>{preflight.inspected}</b><small>Máximo {preflight.maxAccounts} por diagnóstico</small></article>
+     <article className="crm-kpi"><span>Sugerencias posibles</span><b>{preflight.suggestedDrafts}</b><small>Solo calculadas, no guardadas</small></article>
+     <article className="crm-kpi"><span>Errores de fuente</span><b>{preflight.sourceErrors}</b><small>{preflight.partial?'Diagnóstico parcial':'Sin errores observados en la muestra'}</small></article>
+    </div>
+    <p className="crm-muted" role="status">Diagnóstico realizado: {asDate(preflight.observedAt)}. Grupo {preflight.shardIndex+1} de {preflight.shardCount}. Las cifras reflejan exclusivamente la muestra examinada; no acreditan ejecución del cron.</p>
+    {preflight.noCustomerAccounts?<p>Actualmente no hay cuentas ganadas vinculadas a una organización. No es posible certificar seguimiento sobre clientes reales.</p>:
+     <ul className="crm-list">{preflight.items.map(item=><li key={item.id}>
+      <b><Link href={'/admin/direccion/clientes/'+item.id}>{item.name}</Link></b>
+      {' · '}{item.status==='source_unavailable'?'No se pudieron verificar todas las fuentes':
+       item.status==='nothing_to_suggest'?'Sin prioridades verificables para esta cuenta':
+       item.suggestions.length+' prioridad(es) detectada(s)'}
+      {item.suggestions.length>0&&<p className="crm-muted">{item.suggestions.map(s=>s.title).join(' · ')}</p>}
+     </li>)}</ul>}
+    <p className="crm-muted">La simulación no guarda los resultados, no activa tareas y no contacta empresas. Úsala antes de habilitar el monitor diario y en pruebas de aislamiento entre distintas organizaciones.</p>
+   </div>}
   </section>
   <section className="crm-card">
    <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Historial verificable</h2></div>
