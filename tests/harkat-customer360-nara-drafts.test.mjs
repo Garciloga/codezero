@@ -21,17 +21,22 @@ test('Nara Customer Success drafts are owner-only, RLS protected and idempotent 
 });
 test('draft capture rederives server-side suggestions and does not trust client-entered titles',()=>{
  const route=read('app/api/admin/direccion/crm/route.ts');
+ const shared=read('lib/crm-customer-success-server.ts');
  for(const token of [
   "action==='customer_success_draft_capture'",
   "action==='customer_success_draft_archive'",
   "role!=='owner'","isTrustedBrowserRequest(req)",
-  "admin.rpc('crm_customer_usage_snapshot'",
-  "admin.rpc('crm_customer_support_summary'",
-  "admin.rpc('crm_customer_pulse_summary'",
-  'customerSuccessPriorities({','suggestions.find(s=>s.key===key)',
+  'verifiedCustomerSuccessSuggestions(admin,id,account.organization_id)',
+  'suggestions.find(s=>s.key===key)',
   'p_title:candidate.title','p_reason:candidate.reason','p_priority:candidate.priority',
   "admin.rpc('crm_archive_customer_success_draft'",
  ])assert.ok(route.includes(token),token);
+ for(const token of [
+  "admin.rpc('crm_customer_usage_snapshot'",
+  "admin.rpc('crm_customer_support_summary'",
+  "admin.rpc('crm_customer_pulse_summary'",
+  'customerSuccessPriorities({',
+ ])assert.ok(shared.includes(token),token);
  assert.ok(!route.includes('p_title:value('));
  assert.ok(!route.includes('p_reason:value('));
 });
