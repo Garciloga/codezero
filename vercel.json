@@ -33,6 +33,10 @@
     {
       "path": "/api/cron/apollo-harkat-sync",
       "schedule": "55 13 * * *"
+    },
+    {
+      "path": "/api/cron/nara-customer-success",
+      "schedule": "45 13 * * *"
     }
   ],
   "headers": [
