@@ -43,6 +43,9 @@ export default async function NaraCustomerSuccessMonitor({
   .select('id,local_day,shard_index,shard_count,account_total,status,attempt_count,scanned,created,existing,skipped,errors,started_at,completed_at,lease_expires_at')
   .order('started_at',{ascending:false}).limit(31);
  if(error)throw Error('NARA_CS_MONITOR_HISTORY_UNAVAILABLE');
+ const {count:linkedCustomers,error:linkedError}=await admin.from('crm_accounts')
+  .select('id',{count:'exact',head:true}).eq('stage','won').not('organization_id','is',null);
+ const verifiedCustomerCount=linkedError?null:linkedCustomers;
  const incomplete=(data?.length??0)>30;
  const runs=(data??[]).slice(0,30) as MonitorRun[];
  const last=runs[0]??null;
@@ -74,6 +77,17 @@ export default async function NaraCustomerSuccessMonitor({
    </div>
    <p className="crm-muted">El cron está programado diariamente a las 07:45, horario de Ciudad de México, pero permanece desactivado salvo configuración explícita. Revisa la fecha, el estado y los intentos antes de dar por verificada su ejecución real. Un build READY no certifica que el cron se ejecutó.</p>
    <p className="crm-muted">No se habilitan envíos, suscripciones, cambios de clientes ni gastos. Los registros solo guardan contadores y fechas, no contenido privado de clientes.</p>
+  </section>
+  <section className="crm-card" id="certificacion-nara" aria-label="Certificación operativa de Customer Success">
+   <div className="crm-section-title"><ShieldCheck size={20} aria-hidden="true"/><h2>Condiciones de certificación operativa</h2></div>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>Clientes reales vinculados</span><b>{verifiedCustomerCount===null?'Sin verificación':verifiedCustomerCount}</b><small>{verifiedCustomerCount===null?'No se pudo consultar el dato':verifiedCustomerCount===0?'Sin clientes ganados vinculados':'Cuentas ganadas con organización asociada'}</small></article>
+    <article className="crm-kpi"><span>Monitor con clientes</span><b>{last?.status==='completed'&&last.scanned>0&&last.errors===0?'Ejecución registrada':'Pendiente'}</b><small>Exige una constancia finalizada con cuentas inspeccionadas y cero errores</small></article>
+    <article className="crm-kpi"><span>Diagnóstico de cuenta</span><b>{preflight?.inspected&&preflight.sourceErrors===0?'Muestra revisada':'Pendiente'}</b><small>El diagnóstico de solo lectura no sustituye una ejecución autenticada</small></article>
+    <article className="crm-kpi"><span>Operación automática</span><b>{active?'Configurada':'Desactivada'}</b><small>La activación no implica que el cron haya corrido</small></article>
+   </div>
+   {verifiedCustomerCount===0&&<p role="status">No hay clientes ganados con organización vinculada. La plataforma no debe considerarse certificada con clientes reales todavía.</p>}
+   <p className="crm-muted">Estos indicadores son comprobaciones de preparación, no una certificación global de Garciloga. Las pruebas de aislamiento entre empresas se ejecutan en QA mediante transacciones reversibles; su resultado no se convierte automáticamente en evidencia productiva. Faltan pruebas autenticadas de distintos roles, clientes reales y conciliación financiera Live.</p>
   </section>
   <section className="crm-card" id="diagnostico-nara">
    <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Diagnóstico previo sin escritura</h2></div>
