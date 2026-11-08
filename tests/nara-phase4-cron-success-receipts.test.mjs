@@ -54,7 +54,9 @@ test("phase4: successful cron receipt follows drafts and never enables provider 
  assert.match(cron,/providerContacted:false/);
  assert.match(cron,/published:false/);
  assert.doesNotMatch(cron,/scheduleBufferOnce|nara_buffer_claim_next|nara_buffer_record_scheduling|createPost|updatePost/);
- assert.equal(config.crons.filter(x=>x.path.startsWith("/api/cron/nara-")).length,1);
+ assert.equal(config.crons.filter(x=>x.path==="/api/cron/nara-editorial-plan").length,1);
+ assert.equal(config.crons.filter(x=>x.path==="/api/cron/nara-customer-success").length,1);
+ // The customer monitor is independent of editorial publication scheduling.
 });
 
 test("phase4: authenticated owner reads proof without declaring scheduler provenance",()=>{

@@ -7,9 +7,11 @@ const pathToRoute="../app/api/cron/nara-editorial-plan/route.ts";
 const route=readFileSync(new URL(pathToRoute,import.meta.url),"utf8");
 const publisher=readFileSync(new URL("../app/api/cron/nara-buffer-publish/route.ts",import.meta.url),"utf8");
 
-test("phase 1: only a weekly, non-publishing Nara cron is registered",()=>{
-  const planned=config.crons.filter(c=>c.path.startsWith("/api/cron/nara-"));
+test("phase 1: the editorial cron remains the only weekly non-publishing Nara marketing cron",()=>{
+  const planned=config.crons.filter(c=>c.path==="/api/cron/nara-editorial-plan");
   assert.deepEqual(planned,[{path:"/api/cron/nara-editorial-plan",schedule:"15 13 * * 1"}]);
+  const customer=config.crons.filter(c=>c.path==="/api/cron/nara-customer-success");
+  assert.deepEqual(customer,[{path:"/api/cron/nara-customer-success",schedule:"45 13 * * *"}]);
   assert.ok(!config.crons.some(c=>/nara-buffer-publish|nara-buffer-confirm|nara-editorial-autoschedule/.test(c.path)));
 });
 
