@@ -55,6 +55,9 @@ test('QA fixture tests all finance evidence states and always rolls back',()=>{
   "'linked_refund_observed'",
   "'refund_allocation_needs_review'",
   "sqlerrm<>'QA_PAYMENT_SCENARIOS_ROLLBACK'",
+  'QA_CROSS_ORGANIZATION_INVOICE_LEAK',
+  'v_receipt->>\'allocated_charge_cents\'',
+  'v_receipt->>\'observed_charge_refund_cents\'',
  ])assert.ok(fixture.includes(fragment),fragment);
  assert.ok(fixture.includes("QA_FINANCE_EXCESS_REFUND_NOT_FLAGGED"));
  assert.ok(!fixture.includes('http_post(')&&!fixture.includes('stripe.checkout'));
