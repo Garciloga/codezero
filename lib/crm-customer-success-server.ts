@@ -8,10 +8,20 @@ import {evaluateCustomerSupport,type CustomerSupportSnapshot} from './crm-custom
 import {evaluateCustomerPulse,type CustomerPulseSnapshot} from './crm-customer-pulse';
 import {customerCommercialSummary,type CustomerContract} from './crm-customer-commercial';
 import {customerSuccessPriorities} from './crm-customer-success-priorities';
+import {assertCustomerSuccessAccountScope} from './crm-customer-success-scope';
 
 type Admin=ReturnType<typeof createAdminSupabase>;
 
 export async function verifiedCustomerSuccessSuggestions(admin:Admin,accountId:string,organizationId:string){
+ // Resolve and verify the CRM customer and active organization before retrieving
+ // contract, membership and onboarding evidence. Never trust a supplied tenant id.
+ const [crmAccount,scopeOrganization]=await Promise.all([
+  admin.from('crm_accounts').select('id,stage,organization_id').eq('id',accountId).maybeSingle(),
+  admin.from('organizations').select('id,active').eq('id',organizationId).maybeSingle(),
+ ]);
+ if(crmAccount.error||scopeOrganization.error)
+  throw new Error('CUSTOMER_SUCCESS_SCOPE_UNAVAILABLE');
+ assertCustomerSuccessAccountScope(crmAccount.data,scopeOrganization.data,accountId,organizationId);
  const [usage,support,pulse,contract,seats,enabled,tasks]=await Promise.all([
   admin.rpc('crm_customer_usage_snapshot',{p_account:accountId}),
   admin.rpc('crm_customer_support_summary',{p_account:accountId}),
@@ -24,6 +34,10 @@ export async function verifiedCustomerSuccessSuggestions(admin:Admin,accountId:s
  if(usage.error||support.error||pulse.error||contract.error||seats.error||enabled.error||tasks.error||
     seats.count===null||enabled.count===null)
   throw new Error('CUSTOMER_SUCCESS_SOURCES_UNAVAILABLE');
+ if(usage.data&&(
+    (usage.data as CustomerUsageSnapshot).account_id!==accountId||
+    (usage.data as CustomerUsageSnapshot).organization_id!==organizationId
+   ))throw new Error('CUSTOMER_SUCCESS_USAGE_SCOPE_MISMATCH');
  const milestones=(tasks.data??[]).filter(t=>t.milestone_key);
  const commercial=customerCommercialSummary({
   contract:contract.data as CustomerContract|null,
