@@ -22,10 +22,16 @@ This runbook belongs to PR #658 and does not authorize deployment, payments, cli
 9. `20261110182000_harkat_customer360_nara_autodrafts.sql`
 10. `20261110183000_harkat_customer360_nara_monitor_receipts.sql`
 11. `20261110184000_harkat_customer360_payment_allocation_guard.sql`
+12. `20261110185000_harkat_customer360_schema_readiness.sql`
 
 All migration files above are under `supabase/migrations/`. On each environment, verify every migration appears exactly once in its migration ledger. Do not apply them twice by hand after the deployment tool succeeds.
 
 ## Security checks after migration
+
+First call `crm_customer360_schema_readiness()` through the server-only service account. It must return `schema_ready=true`, `checks_passed=19`, `checks_total=19` and `unmet=[]`. **Do not expose this RPC to anon/authenticated.** The private owner panel `/admin/direccion/customer-success-monitor` displays the result. If it cannot query the RPC or its run-history table, it must show an error/unknown status, never "ready".
+
+A successful readiness result proves **schema, RLS and RPC grants only**. It never certifies tenant sessions, actual Stripe payment/refunds, a real Nara cron invocation, or fulfilled customer-success outcomes. Follow the functional smoke checks below separately.
+
 
 - `crm_customer_success_drafts`, `crm_customer_success_monitor_runs`, `crm_customer_pulse_responses`, and `crm_customer_support_links` have RLS enabled. Neither `authenticated` nor `anon` receives direct table permissions.
 - Owner-only web routes must require a real server session, no impersonated support session, and `role='owner'`. Customer feedback submission separately requires active membership in the organization selected.
