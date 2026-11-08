@@ -1,0 +1,87 @@
+import Link from 'next/link';
+import {notFound,redirect} from 'next/navigation';
+import {Activity,ArrowLeft,ClipboardCheck,ShieldCheck} from 'lucide-react';
+import '../../crm/crm-premium.css';
+import '../../crm/crm-owner-premium.css';
+import '../../crm/crm-pro.css';
+import LocalizedContent from '../../../components/localization/server';
+import {getServerUser} from '../../../../lib/supabase-server';
+import {createAdminSupabase,requireAdmin} from '../../../../lib/admin';
+import {supportSession} from '../../../../lib/support-session';
+import {operationsEnabled} from '../../../../lib/operations-feature';
+
+export const dynamic='force-dynamic';
+
+type MonitorRun={
+ id:string;local_day:string;shard_index:number;shard_count:number;
+ account_total:number;status:'running'|'completed'|'partial';
+ attempt_count:number;scanned:number;created:number;existing:number;
+ skipped:number;errors:number;started_at:string;completed_at:string|null;
+ lease_expires_at:string;
+};
+const asDate=(value:string)=>new Intl.DateTimeFormat('es-MX',{
+ timeZone:'America/Mexico_City',year:'numeric',month:'short',day:'numeric',
+ hour:'2-digit',minute:'2-digit',
+}).format(new Date(value));
+const enabled=()=>process.env.GARCILOGA_NARA_CS_AUTOPILOT_ENABLED==='1'&&
+ process.env.GARCILOGA_NARA_CS_INTERNAL_DRAFTS_ENABLED==='1';
+
+export default async function NaraCustomerSuccessMonitor(){
+ if(!operationsEnabled())notFound();
+ const {data:{user}}=await getServerUser();
+ if(!user)redirect('/login');
+ if(await supportSession())notFound();
+ let role='';
+ try{role=(await requireAdmin(user.id)).role;}catch{notFound();}
+ if(role!=='owner')notFound();
+
+ const admin=createAdminSupabase();
+ const {data,error}=await admin.from('crm_customer_success_monitor_runs')
+  .select('id,local_day,shard_index,shard_count,account_total,status,attempt_count,scanned,created,existing,skipped,errors,started_at,completed_at,lease_expires_at')
+  .order('started_at',{ascending:false}).limit(31);
+ if(error)throw Error('NARA_CS_MONITOR_HISTORY_UNAVAILABLE');
+ const incomplete=(data?.length??0)>30;
+ const runs=(data??[]).slice(0,30) as MonitorRun[];
+ const last=runs[0]??null;
+ const active=enabled();
+
+ return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
+  <header className="crm-head crm-head-pro">
+   <div className="gx-heading">
+    <p className="gx-eyebrow">Garciloga · Harkat · solo propietario</p>
+    <h1>Nara Customer Success · Monitor interno</h1>
+    <p className="crm-sub">Ejecuciones verificables y sugerencias internas. No es un panel de envíos ni de cobros.</p>
+   </div>
+   <Link className="btn secondary" href="/admin/direccion/clientes"><ArrowLeft size={16}/> Volver a clientes</Link>
+  </header>
+  <section className="crm-card">
+   <div className="crm-section-title"><ShieldCheck size={20} aria-hidden="true"/><h2>Estado de autonomía interna</h2></div>
+   <div className="crm-kpis crm-kpis-main">
+    <article className="crm-kpi"><span>Creación automática de borradores</span><b>{active?'Habilitada':'Desactivada'}</b><small>Requiere ambos interruptores y autorización segura del cron</small></article>
+    <article className="crm-kpi"><span>Última ejecución registrada</span><b>{last?asDate(last.started_at):'Sin ejecuciones'}</b><small>Hora de Ciudad de México</small></article>
+    <article className="crm-kpi"><span>Estado del último intento</span><b>{last?.status==='completed'?'Completado':last?.status==='partial'?'Parcial':last?.status==='running'?'En ejecución o sin constancia de cierre':'Sin evidencia'}</b><small>No se infiere éxito por la ausencia de errores</small></article>
+    <article className="crm-kpi"><span>Sugerencias creadas en último intento</span><b>{last?.status==='running'?'Sin cierre':last?.created??'—'}</b><small>Solo borradores; no implica clientes contactados</small></article>
+   </div>
+   <p className="crm-muted">El cron está programado diariamente a las 07:45, horario de Ciudad de México, pero permanece desactivado salvo configuración explícita. Revisa la fecha, el estado y los intentos antes de dar por verificada su ejecución real. Un build READY no certifica que el cron se ejecutó.</p>
+   <p className="crm-muted">No se habilitan envíos, suscripciones, cambios de clientes ni gastos. Los registros solo guardan contadores y fechas, no contenido privado de clientes.</p>
+  </section>
+  <section className="crm-card">
+   <div className="crm-section-title"><Activity size={20} aria-hidden="true"/><h2>Historial verificable</h2></div>
+   {runs.length===0?<p>Sin ejecuciones registradas. No se ha certificado una ejecución real del monitor.</p>:
+   <ul className="crm-list">{runs.map(run=><li key={run.id}>
+    <b>{run.local_day} · Grupo {run.shard_index+1} de {run.shard_count}</b>
+    {' · '}{run.status==='completed'?'Completado':run.status==='partial'?'Parcial, requiere revisión':'En ejecución o pendiente de cierre'}
+    <p className="crm-muted">Intentos: {run.attempt_count} · Cuentas revisadas: {run.scanned} · Borradores nuevos: {run.created} · Duplicados evitados: {run.existing} · Sin sugerencias: {run.skipped} · Errores: {run.errors}.</p>
+    <p className="crm-muted">Iniciado: {asDate(run.started_at)} · {run.completed_at?'Finalizado: '+asDate(run.completed_at):
+     'Sin cierre registrado; el vencimiento del bloqueo es '+asDate(run.lease_expires_at)}.</p>
+   </li>)}</ul>}
+   {incomplete&&<p className="crm-muted">Solo se muestran las 30 ejecuciones más recientes.</p>}
+   <p className="crm-muted">Un intento parcial se puede volver a ejecutar sin duplicar sugerencias del mismo mes. Los intentos completos no se repiten para el mismo día y grupo. La constancia certifica únicamente la operación interna de la ruta autenticada, no el origen exacto del disparador ni un contacto enviado al cliente.</p>
+  </section>
+  <section className="crm-card">
+   <div className="crm-section-title"><ClipboardCheck size={20} aria-hidden="true"/><h2>Límites y siguientes validaciones</h2></div>
+   <p>Máximo de seis cuentas empresariales y dos borradores por cuenta y día. Se reutilizan las fuentes verificadas de adopción, soporte, contrato y satisfacción del cliente; ninguna sugerencia se activa sobre servicios externos.</p>
+   <p>Para certificación completa faltan la primera ejecución autenticada y una revisión con cuentas reales de diferentes organizaciones. La ausencia de ejecuciones no debe presentarse como monitor operativo.</p>
+  </section>
+ </main></LocalizedContent>;
+}
