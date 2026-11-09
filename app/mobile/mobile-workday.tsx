@@ -36,7 +36,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    {leaveHref?
     <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
      <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
     </Link>:
     canManageTimeOff&&organizationId?
@@ -47,7 +47,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
     </Link>:
     <div className={s.absenceActionUnavailable} aria-disabled="true">
      <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
      <span className={s.pendingPill}>No habilitado</span>
     </div>}
   </section>
