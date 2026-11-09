@@ -15,7 +15,7 @@ test('Sender and Reply-To use the corporate domain, never Gmail or a fake addres
   to:'cliente@example.com',subject:'Una noticia',body:'Hola, cómo estás?',category:'service_notice'
  });
  assert.equal(payload.from,HARKAT_FROM);
- assert.equal(payload.reply_to,HARKAT_REPLY_TO);
+ assert.deepEqual(payload.reply_to,[HARKAT_REPLY_TO]);
  assert.deepEqual(payload.to,['cliente@example.com']);
  assert.ok(payload.html.includes('Hola, cómo estás?'));
 });
