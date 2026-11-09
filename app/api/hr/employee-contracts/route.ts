@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,27 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="capture_case"){
+      const caseId=String(data.get("case_id")??"");
+      const note=String(data.get("review_note")??"").trim();
+      if(!isUuid(caseId)||note.length<10||note.length>500)
+        return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:lookupError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("id",caseId).maybeSingle();
+      if(lookupError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:outcome,error:caseError}=await admin.rpc("hr_capture_contract_reconciliation_evidence",{
+        p_org:org,p_case:caseId,p_actor:session.user.id,p_note:note
+      });
+      if(caseError||!outcome)throw Error("HR_RECON_EVIDENCE_CAPTURE_FAILED");
+      const state=(outcome as {status?:string}).status;
+      if(state==="CAPTURED")return back(req,org,userId,"evidence_captured");
+      if(state==="EXISTING")return back(req,org,userId,"evidence_existing");
+      if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      if(state==="START_DATE_CHANGED")return back(req,org,userId,"reconciliation_stale");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="resolve_case"){
       const caseId=String(data.get("case_id")??"");
