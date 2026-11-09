@@ -45,6 +45,9 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
   if (!integer(accrual.waiting_period_days_from_hire, 0, 3650)) errors.push("accrual_and_tenure.waiting_period_days_from_hire:RANGE");
   if (!flag(accrual.prorate_first_year) || !flag(accrual.accrue_during_waiting_period))
     errors.push("accrual_and_tenure:BOOLEAN");
+  if(input.category==="VACATION_STATUTORY" && ["MX","MX_LFT"].includes(input.jurisdictionCode) &&
+    frequency!=="ANNUAL_ANNIVERSARY")
+    errors.push("accrual_and_tenure:MX_LFT_ANNIVERSARY_REQUIRED");
   const tiers = accrual.tenure_tiers;
   if (!Array.isArray(tiers) || tiers.length > 100 || (frequency !== "NONE_UNLIMITED" && tiers.length === 0)) {
     errors.push("accrual_and_tenure.tenure_tiers:ARRAY");
