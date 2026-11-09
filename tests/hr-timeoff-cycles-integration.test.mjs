@@ -17,7 +17,7 @@ test("devengos del día 31 conservan ancla de contratación",()=>{
 });
 test("el prorrateo del primer año no concede derechos automáticamente",()=>{
  const cycle=cycleForDate("2026-12-31","2026-07-01",{basis:"CALENDAR",startMonth:1,durationMonths:12});
- assert.equal(proratedFixedUnits(24,cycle!,"MONTHS"),12);
+ assert.equal(proratedFixedUnits(24,cycle,"MONTHS"),12);
  const server=readFileSync("lib/leave/cycles-server.ts","utf8");
  assert.match(server,/projection=\{units:proratedFixedUnits/);
  assert.match(server,/employee_accrual_buckets/);
