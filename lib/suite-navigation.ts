@@ -111,10 +111,25 @@ export function organizeSuiteNavigation(groups: readonly SuiteNavGroup[]): Suite
     seen.add(href);
     buckets.get(suiteForHref(href))!.push(item);
   }
-  return SUITE_CATALOG.flatMap(s =>
-    (buckets.get(s.id)?.length ?? 0) ? [{title: s.title, items: buckets.get(s.id)!}] : []
-  );
+  return SUITE_CATALOG.flatMap(s => {
+    const items=buckets.get(s.id)??[];
+    if(!items.length)return [];
+    // Time Off remains a workforce entitlement, but is not a sub-menu of Clock In.
+    // Preserve the same verified links and ordering; change presentation only.
+    if(s.id==='workforce'){
+      const timeOff=items.filter(item=>item[1].startsWith('/time-off'));
+      const attendance=items.filter(item=>!item[1].startsWith('/time-off'));
+      return [
+        ...(attendance.length?[{title:'CLOCK IN · TIME TRACKING',items:attendance}]:[]),
+        ...(timeOff.length?[{title:'TIME OFF',items:timeOff}]:[])
+      ];
+    }
+    return [{title:s.title,items}];
+  });
 }
 
-export const SUITE_GROUP_ICONS: Readonly<Record<string, string>> =
-  Object.fromEntries(SUITE_CATALOG.map(s => [s.title, s.icon]));
+export const SUITE_GROUP_ICONS: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(SUITE_CATALOG.map(s => [s.title, s.icon])),
+  'CLOCK IN · TIME TRACKING':'clock',
+  'TIME OFF':'approval',
+};
