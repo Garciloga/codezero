@@ -85,15 +85,21 @@ grant execute on function public.harkat_queue_communication(uuid,uuid,timestampt
 -- Revalidate every recipient at dispatch time, even if an earlier snapshot
 -- was authorized. Preferences, archived accounts and subscription can change.
 create or replace function public.harkat_delivery_eligible(p_job uuid)
- returns boolean language sql stable security invoker set search_path=public,pg_temp as $$
- select exists(
+ returns boolean language plpgsql stable security invoker set search_path=public,pg_temp as $$
+declare v_valid boolean;
+begin
+ -- QA environments can lag canonical CRM archive migrations. A missing
+ -- archive ledger MUST disable delivery rather than bypass exclusions.
+ if to_regclass('public.crm_outbound_account_archives') is null then return false; end if;
+ execute $eligibility$
+select exists(
   select 1 from public.harkat_communication_delivery_jobs j
   join public.harkat_communication_recipients r on r.id=j.recipient_id
   join public.harkat_communication_campaigns c on c.id=j.campaign_id
   join public.crm_accounts a on a.id=r.account_id
   left join public.organizations o on o.id=a.organization_id
   left join public.harkat_communication_preferences p on p.email=r.email
-  where j.id=p_job and j.campaign_id=r.campaign_id
+  where j.id=$1 and j.campaign_id=r.campaign_id
    and c.status='queued' and c.run_after<=now()
    and not exists(select 1 from public.crm_outbound_account_archives ar where ar.account_id=a.id)
    and exists(select 1 from public.crm_contacts ct
@@ -113,7 +119,9 @@ create or replace function public.harkat_delivery_eligible(p_job uuid)
          >= (now() at time zone 'America/Mexico_City')::date)))
    )
  );
-$$;
+ $eligibility$ into v_valid using p_job;
+ return coalesce(v_valid,false);
+end;$$;
 revoke all on function public.harkat_delivery_eligible(uuid) from public,anon,authenticated;
 grant execute on function public.harkat_delivery_eligible(uuid) to service_role;
 
