@@ -30,6 +30,6 @@ test('Authenticated backend payload uses correct From, Reply-To and idempotency'
  });
  assert.deepEqual(r,{accepted:true,providerId:'provider-test-id'});
  assert.equal(payload.body.from,'Isaac García <isaac.garciloga@garciloga.com>');
- assert.equal(payload.body.reply_to,'isaac.garciloga@garciloga.com');
+ assert.deepEqual(payload.body.reply_to,['isaac.garciloga@garciloga.com']);
  assert.equal(payload.headers['Idempotency-Key'],'harkat-'+jobId);
 });
