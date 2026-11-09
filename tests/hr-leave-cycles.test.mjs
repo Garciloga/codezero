@@ -4,7 +4,7 @@ import {cycleForDate,cyclesThrough,proratedFixedUnits,scheduledAccrualDates} fro
 test("año calendario con ingreso el 1 julio da 12 de 24 días",()=>{
  const c=cycleForDate("2026-08-01","2026-07-01",{basis:"CALENDAR",startMonth:1,durationMonths:12});
  assert.deepEqual(c,{start:"2026-01-01",end:"2026-12-31",visibleFrom:"2026-07-01",visibleTo:"2026-12-31"});
- assert.equal(proratedFixedUnits(24,c!,"MONTHS"),12);
+ assert.equal(proratedFixedUnits(24,c,"MONTHS"),12);
 });
 test("contrato del 31: mensiversarios febrero 28 y marzo 31",()=>{
  const s={basis:"CONTRACT",startMonth:1,durationMonths:1};
