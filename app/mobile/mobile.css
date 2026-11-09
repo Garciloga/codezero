@@ -84,3 +84,13 @@
 .mobile-pocket-auxiliary[open]>summary{border-bottom:1px solid var(--gds-line)}
 .mobile-pocket-auxiliary-body{padding:12px;min-width:0}
 .mobile-pocket-auxiliary>summary:focus-visible{outline:3px solid var(--gds-primary);outline-offset:-3px}
+
+/* Design system pass (fase 8): inside the Pulso disclosure the toolkit intro is a quiet card,
+   not a second dark hero. Doubled classes outrank the dated global heading sheets. */
+.mobile-pocket-auxiliary .mobile-lab-hero.mobile-lab-hero{padding:var(--gds-space-4);border:1px solid var(--gds-line);border-radius:var(--gds-radius-md);background:var(--gds-tint);color:var(--gds-ink)}
+.mobile-lab-hero.mobile-lab-hero :is(h1,p){color:inherit}
+.mobile-pocket-auxiliary .mobile-lab-hero.mobile-lab-hero h1{color:var(--gds-ink);font-size:var(--gds-text-lg);font-weight:700;line-height:var(--gds-leading-snug);letter-spacing:-.015em}
+.mobile-pocket-auxiliary .mobile-lab-hero.mobile-lab-hero p:not(.mobile-lab-overline){font-size:var(--gds-text-sm);color:var(--gds-muted)}
+.mobile-pocket-auxiliary .mobile-lab-hero.mobile-lab-hero .mobile-lab-overline{color:var(--gds-primary);letter-spacing:.02em}
+.mobile-pocket-auxiliary .mobile-lab-hero.mobile-lab-hero a{color:var(--gds-primary);margin-top:var(--gds-space-1)}
+.mobile-pocket-more>summary>span{flex-shrink:0;white-space:nowrap;hyphens:none}
