@@ -53,5 +53,7 @@ test("mobile-friendly report renders only on request and never applies adjustmen
  assert.match(component,/ledger\?\.groups/);
  assert.match(component,/attendance\?\.days/);
  assert.match(component,/Solo diagnóstico/);
- assert.doesNotMatch(component,/<form/);
+ assert.match(component,/name="action" value="propose_adjustment"/);
+ assert.match(component,/Guardar propuesta, sin contabilizar/);
+ assert.doesNotMatch(component,/hr_post_compensation/);
 });
