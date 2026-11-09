@@ -13,8 +13,8 @@ export default async function InicioTimeOff({organizationId}:{organizationId:str
  return <section className="inicio-card inicio-timeoff-entry" aria-labelledby="inicio-timeoff-title">
   <div>
    <p className="inicio-timeoff-kicker">TIME OFF · VACACIONES Y AUSENCIAS</p>
-   <h2 id="inicio-timeoff-title">Tus días libres, en un módulo independiente</h2>
-   <p className="inicio-muted">Solicita vacaciones y permisos, consulta tus saldos y revisa el estado de tus solicitudes.</p>
+   <h2 id="inicio-timeoff-title">Solicita tus días libres</h2>
+   <p className="inicio-muted">{canRequestTimeOff?'Vacaciones, permisos, saldos y seguimiento de solicitudes, sin entrar al reloj.':'Configura políticas y gestiona las solicitudes de tu empresa.'}</p>
   </div>
   <Link prefetch={false} className="inicio-btn" href={href}>
    {canRequestTimeOff?'Solicitar días':'Administrar Time Off'}
