@@ -285,7 +285,17 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           </select>
         </label>
         <label>Medida del saldo
-          <select value={unit} onChange={e => setUnit(e.target.value as "DAYS" | "HOURS")}>
+          <select value={unit} onChange={e => {
+            const next = e.target.value as "DAYS" | "HOURS";
+            if (next !== unit) {
+              const factor = Number(hoursPerDay) > 0 ? Number(hoursPerDay) : 8;
+              setTiers(old => old.map(t => ({
+                ...t, annual_entitlement: Math.round((next === "HOURS"
+                  ? t.annual_entitlement * factor : t.annual_entitlement / factor) * 100) / 100,
+              })));
+            }
+            setUnit(next);
+          }}>
             <option value="DAYS">Días</option><option value="HOURS">Horas</option>
           </select>
         </label>
@@ -322,7 +332,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           <label>Desde año <input type="number" min="0" max="100" value={t.min_years} onChange={e => setTier(i, "min_years", e.target.value)} /></label>
           <label>Hasta año <input type="number" min="0" max="100" value={t.max_years} onChange={e => setTier(i, "max_years", e.target.value)} /></label>
           <label>Derecho anual ({unit === "DAYS" ? "días" : "horas"})
-            <input type="number" min="0" max="365" step="0.5" value={t.annual_entitlement} onChange={e => setTier(i, "annual_entitlement", e.target.value)} />
+            <input type="number" min="0" max="3650" step="0.5" value={t.annual_entitlement} onChange={e => setTier(i, "annual_entitlement", e.target.value)} />
           </label>
           <div className={s.formHelp}><button type="button" disabled={legal && tiers.length <= MX_TIERS.length} onClick={() => setTiers(old => old.filter((_, j) => j !== i))}>Quitar tramo</button></div>
         </div>)}
@@ -337,7 +347,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         <div className={s.checkGrid}>
           <label><input type="checkbox" checked={carryover} onChange={e => setCarryover(e.target.checked)} /> Permitir transferencia al siguiente período</label>
           <label><input type="checkbox" checked={neverExpire} onChange={e => { setNeverExpire(e.target.checked); if (e.target.checked) setExpiryMonths("0"); }} /> No caducar derechos</label>
-          <label><input type="checkbox" checked={negative} onChange={e => setNegative(e.target.checked)} /> Permitir saldo negativo (sujeto a validación operativa)</label>
+          <label><input type="checkbox" checked={negative} onChange={e => setNegative(e.target.checked)} /> Permitir saldo negativo (requiere habilitación del libro mayor; guardar no lo concede)</label>
         </div>
         <div className={s.two}>
           {carryover && <label>Máximo transferible ({unit === "DAYS" ? "días" : "horas"})<input type="number" min="0" max="3650" value={maxCarryover} onChange={e => setMaxCarryover(e.target.value)} /></label>}
@@ -381,7 +391,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
         </div>
       </fieldset>
       <div className={s.formFooter}>
-        <p className={s.muted}>Guardar crea una política real para esta empresa, sin generar saldo ni nómina. Los cambios posteriores se realizan creando una nueva versión y asignándola con vigencia futura.</p>
+        <p className={s.muted}>Guardar registra las reglas por empresa, pero no concede saldos ni activa nómina. La aplicación efectiva de ajustes depende de las operaciones del libro mayor. Los cambios posteriores usan una nueva política que debe asignarse con vigencia futura.</p>
         <button className={s.primary} disabled={saving || loading} type="submit">{saving ? "Guardando…" : "Crear política personalizada"}</button>
       </div>
     </form>
