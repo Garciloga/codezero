@@ -1,4 +1,4 @@
-import {verifyHarkatUnsubscribe} from '../../../lib/harkat/communications-unsubscribe';
+import {verifyHarkatUnsubscribe} from '../../../lib/harkat/communications-unsubscribe.mjs';
 export const metadata={title:'Preferencias de correo · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
 type Search={rid?:string;token?:string;done?:string};
