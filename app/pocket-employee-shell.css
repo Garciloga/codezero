@@ -10,6 +10,7 @@
 .pocket-employee-content{width:100%;max-width:1160px;margin-inline:auto;padding:clamp(.5rem,2vw,1.5rem);flex:1;min-width:0}
 .pocket-employee-content .wrap{max-width:100%}
 .pocket-employee-actions{display:flex;align-items:center;gap:.75rem}
+.pocket-employee-actions form{width:auto;margin:0}
 @media(max-width:900px){
  .pocket-employee-header{padding:.65rem 1rem}
  .pocket-employee-nav{display:none}
