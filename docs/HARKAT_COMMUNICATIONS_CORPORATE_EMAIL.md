@@ -491,3 +491,36 @@ sintéticos en una transacción que terminó con `ROLLBACK`:
 una campaña con trabajo `accepted` pasó a `completed`;
 otra con trabajo `uncertain` permaneció `queued`.
 No se invocó ningún servicio de envío externo.
+
+
+### Preparación segura de la prueba en Vercel Preview (9-nov-2026)
+
+La URL pública y la publishable key de **Supabase QA** fueron
+configuradas como variables de entorno restringidas a la rama
+`feature/harkat-mass-communications-foundation-20261109`,
+sin modificar la base ni las variables de producción.
+
+Se configuró también el identificador público
+`HARKAT_TEST_EXPECTED_SUPABASE_PROJECT_REF=lfbviwinvgcydgcpfezp`.
+`harkatSelfTestQaEnvironment` exige simultáneamente:
+- `VERCEL_ENV=preview`
+- URL `https://lfbviwinvgcydgcpfezp.supabase.co`
+- identificador esperado de QA.
+La comprobación ocurre antes de hacer consultas o envíos en la ruta
+owner-only; el editor oculta el botón cuando no se cumple.
+También se añadió una prueba unitaria contra configuración de
+producción o dominios falsos.
+
+**Pendiente del propietario**: en Vercel, confirmar o añadir la variable
+servidor `SUPABASE_SECRET_KEY`, en `Preview` y SOLO para esa rama,
+usando la clave secreta perteneciente a **Supabase QA**, no la de
+producción. No copiarla en chats, tickets o GitHub. La credencial
+de servicio global para otros despliegues no debe sustituirla.
+Tras guardar las variables, crear una nueva Preview para que
+el entorno de runtime tenga la configuración correcta. No
+habilitar `HARKAT_BULK_SEND_ENABLED` ni otras variables de campañas.
+
+La disponibilidad de Resend y la presencia de sus variables no
+demuestran la coincidencia de la clave de servicio con QA.
+Un fallo de credencial o sesión debe detener la prueba, no
+enviar por otro entorno.
