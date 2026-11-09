@@ -5,7 +5,8 @@ returns trigger language plpgsql security invoker set search_path='' as $$
 declare
   local_work_date date;
   recorded_period_id uuid;
-  active_period record;
+  active_period_id uuid;
+  active_period_status public.tt_period_status;
   emp_branch uuid;
   approval text;
 begin
@@ -23,23 +24,23 @@ begin
     raise exception 'CORRECTION_SESSION_UNAVAILABLE' using errcode='23514';
   end if;
   if recorded_period_id is not null then
-    select p.id,p.status into active_period
+    select p.id,p.status into active_period_id,active_period_status
     from public.tt_payroll_periods p
     where p.organization_id=new.organization_id and p.id=recorded_period_id;
   else
-    select p.id,p.status into active_period
+    select p.id,p.status into active_period_id,active_period_status
     from public.tt_payroll_periods p
     where p.organization_id=new.organization_id
       and p.starts_on<=local_work_date and p.ends_on>=local_work_date
       and (p.branch_id is null or p.branch_id=emp_branch)
     order by (p.branch_id is not null) desc limit 1;
   end if;
-  if active_period.id is null then return new;end if;
-  if active_period.status in ('LOCKED','EXPORTED') then
+  if active_period_id is null then return new;end if;
+  if active_period_status in ('LOCKED','EXPORTED') then
     raise exception 'PERIOD_LOCKED' using errcode='23514';end if;
   select s.status into approval from public.tt_employee_period_signoffs s
   where s.organization_id=new.organization_id
-    and s.period_id=active_period.id and s.employee_id=new.employee_id;
+    and s.period_id=active_period_id and s.employee_id=new.employee_id;
   if approval='SUPERVISOR_APPROVED' then
     raise exception 'TIMESHEET_APPROVED_REQUIRES_REJECTION' using errcode='23514';
   end if;
