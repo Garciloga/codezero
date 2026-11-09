@@ -35,7 +35,7 @@ export default async function MobileDecisions(){
 
  return <main className={'wrap '+s.page}>
    <header className={s.hero}>
-     <p className={s.eyebrow}>PRISMA · DECISIONES</p>
+     <p className={s.eyebrow}>Prisma · Decisiones</p>
      <h1>Avanza a tu propio ritmo</h1>
      <p>Una decisión a la vez. Puedes dejar un escenario y retomar tus elecciones guardadas cuando regreses.</p>
    </header>
@@ -49,7 +49,7 @@ export default async function MobileDecisions(){
      <Link className={s.link} href="/detroid">Abrir Prisma</Link>
    </section>:<>
      <section className={s.panel} aria-labelledby="mobile-next-decision">
-       <div className={s.headingLine}><span className={s.kicker}>SIGUIENTE PASO</span><span className={s.pill}>A tu ritmo</span></div>
+       <div className={s.headingLine}><span className={s.kicker}>Siguiente paso</span><span className={s.pill}>A tu ritmo</span></div>
        <h2 id="mobile-next-decision">{next?.title??'Tu recorrido está al día'}</h2>
        <p>{next?'Continúa el siguiente capítulo disponible. No hay decisiones artificiales ni plazos impuestos.':'Puedes revisar tus escenarios terminados o comenzar otra experiencia permitida.'}</p>
        {next&&<Link className={s.primaryLink} href={'/detroid?chapter='+next.chapter}>Continuar decisiones <span aria-hidden="true">→</span></Link>}
@@ -57,7 +57,7 @@ export default async function MobileDecisions(){
        {chapters.length>0&&<progress className={s.progress} max={chapters.length} value={completed} aria-label="Capítulos autorizados completados"/>}
      </section>
      <section className={s.panel} aria-labelledby="mobile-saved-decisions">
-       <div className={s.headingLine}><span className={s.kicker}>TU HISTORIAL</span><Link href="/detroid/capitulos">Ver capítulos</Link></div>
+       <div className={s.headingLine}><span className={s.kicker}>Tu historial</span><Link href="/detroid/capitulos">Ver capítulos</Link></div>
        <h2 id="mobile-saved-decisions">Retomar una decisión</h2>
        {available.length?<ul className={s.attemptList}>{available.map(a=><li key={a.id}>
          <Link href={'/detroid?attempt='+encodeURIComponent(a.id)}>

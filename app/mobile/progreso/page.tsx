@@ -38,7 +38,7 @@ export default async function MobileProgress(){
 
  return <main className={'wrap '+s.page}>
    <header className={s.hero}>
-     <p className={s.eyebrow}>MI PROGRESO · DASHBOARDS</p>
+     <p className={s.eyebrow}>Mi progreso</p>
      <h1>Tu evolución, con evidencia</h1>
      <p>Tu recorrido personal en Prisma y tus competencias. Las métricas aparecen cuando hay datos reales y autorización para consultarlos.</p>
    </header>
@@ -55,7 +55,7 @@ export default async function MobileProgress(){
    </section>}
    {data?<>
      <section className={s.panel} aria-labelledby="mobile-monthly-progress">
-       <div className={s.headingLine}><span className={s.kicker}>TENDENCIA PERSONAL</span><span className={s.pill}>Últimos {months.length} meses</span></div>
+       <div className={s.headingLine}><span className={s.kicker}>Tendencia personal</span><span className={s.pill}>Últimos {months.length} meses</span></div>
        <h2 id="mobile-monthly-progress">Evolución mensual</h2>
        <p>Competencias con nivel validado; los datos provienen de la analítica existente, no del conteo de clics.</p>
        {months.length?<ul className={s.trendList}>
@@ -67,7 +67,7 @@ export default async function MobileProgress(){
        </ul>:<p className="gds-empty-inline">Sin periodos verificados todavía.</p>}
      </section>
      <section className={s.panel}>
-       <div className={s.headingLine}><span className={s.kicker}>SITUACIÓN ACTUAL</span></div>
+       <div className={s.headingLine}><span className={s.kicker}>Situación actual</span></div>
        <h2>Cómo van tus competencias</h2>
        <ul className={s.statusList}>
          <li><span>Validadas</span><strong>{data.stateCounts.validated}</strong></li>

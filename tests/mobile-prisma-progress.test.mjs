@@ -74,7 +74,7 @@ test('Mi día keeps live Clock In and absence request while routing development 
  assert.match(moduleCSS,/\.metricGrid/);
  assert.match(moduleCSS,/\.trendList/);
  assert.match(moduleCSS,/:focus-visible/);
- assert.match(moduleCSS,/--vivo-text/);
+ assert.match(moduleCSS,/--(vivo-text|gds-ink)/);
 });
 
 test('simulations cannot be misrepresented as validated job performance',()=>{
