@@ -70,7 +70,10 @@ export async function POST(req:Request){
       const {error:auditError}=await admin.from("hr_employee_contract_activity")
         .insert({organization_id:org,contract_id:created.id,actor_id:session.user.id,action:"CREATED",
           detail:{started_on:input.startDate,ended_on:input.endDate,job_title:input.jobTitle}});
-      if(auditError)throw Error("AUDIT_FAILED");
+      if(auditError){
+        await admin.from("hr_employee_contracts").delete().eq("organization_id",org).eq("id",created.id);
+        throw Error("AUDIT_FAILED");
+      }
       return back(req,org,userId,"created");
     }
 
@@ -92,14 +95,18 @@ export async function POST(req:Request){
         .order("version_no",{ascending:false}).limit(1).maybeSingle();
       if(prevError||!previous||input.effectiveDate<=previous.effective_date)
         return back(req,org,userId,"chronology");
-      const {error:versionError}=await admin.from("hr_employee_contract_versions")
-        .insert(termsRow(contractId,org,previous.version_no+1,session.user.id,input));
-      if(versionError)throw Error("VERSION_CREATE_FAILED");
+      const {data:newVersion,error:versionError}=await admin.from("hr_employee_contract_versions")
+        .insert(termsRow(contractId,org,previous.version_no+1,session.user.id,input)).select("id").single();
+      if(versionError||!newVersion)throw Error("VERSION_CREATE_FAILED");
       const {error:auditError}=await admin.from("hr_employee_contract_activity")
         .insert({organization_id:org,contract_id:contractId,actor_id:session.user.id,
           action:input.changeType==="PROMOTION"?"PROMOTED":"CONDITIONS_UPDATED",
           detail:{effective_date:input.effectiveDate,job_title:input.jobTitle,version_no:previous.version_no+1}});
-      if(auditError)throw Error("AUDIT_FAILED");
+      if(auditError){
+        await admin.from("hr_employee_contract_versions").delete()
+          .eq("organization_id",org).eq("id",newVersion.id);
+        throw Error("AUDIT_FAILED");
+      }
       return back(req,org,userId,"updated");
     }
 
@@ -121,20 +128,25 @@ export async function POST(req:Request){
     const filename=file.name.replace(/[^a-z0-9._ -]/gi,"_").slice(0,240)||"contrato.pdf";
     const objectPath=org+"/"+userId+"/"+contractId+"/"+randomUUID()+(file.type===PDF?".pdf":".docx");
     const {error:uploadError}=await admin.storage.from(BUCKET).upload(objectPath,bytes,
-      {contentType:file.type,upsert:false,cacheControl:"private, no-store"});
+      {contentType:file.type,upsert:false,cacheControl:"0"});
     if(uploadError)throw Error("UPLOAD_FAILED");
-    const {error:recordError}=await admin.from("hr_employee_contract_documents")
+    const {data:record,error:recordError}=await admin.from("hr_employee_contract_documents")
       .insert({organization_id:org,contract_id:contractId,version_id:versionId||null,
         object_path:objectPath,filename,mime_type:file.type,byte_size:file.size,
-        sha256:createHash("sha256").update(bytes).digest("hex"),uploaded_by:session.user.id});
-    if(recordError){
+        sha256:createHash("sha256").update(bytes).digest("hex"),uploaded_by:session.user.id}).select("id").single();
+    if(recordError||!record){
       await admin.storage.from(BUCKET).remove([objectPath]);
       throw Error("DOCUMENT_INDEX_FAILED");
     }
     const {error:auditError}=await admin.from("hr_employee_contract_activity")
       .insert({organization_id:org,contract_id:contractId,actor_id:session.user.id,
         action:"DOCUMENT_UPLOADED",detail:{filename,byte_size:file.size}});
-    if(auditError)throw Error("AUDIT_FAILED");
+    if(auditError){
+      await admin.from("hr_employee_contract_documents").delete()
+        .eq("organization_id",org).eq("id",record.id);
+      await admin.storage.from(BUCKET).remove([objectPath]);
+      throw Error("AUDIT_FAILED");
+    }
     return back(req,org,userId,"uploaded");
   }catch{
     return back(req,org,userId,"error");
