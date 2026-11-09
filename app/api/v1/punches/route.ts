@@ -3,6 +3,8 @@ import { audit, calculateAndPersist, findShift, isUuid, json, loadEmployeeContex
 import { localParts } from "../../../../lib/time-tracking/time";
 import { isClockInBlocked } from "../../../../lib/leave/server";
 import { canAccessEmployeeAttendance } from "../../../../lib/time-tracking/employee-attendance-access";
+import {readEmploymentGuard} from "../../../../lib/hr/employment-window-server";
+import {periodEditBlocker} from "../../../../lib/time-tracking/period-lock";
 import type { SessionState } from "../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,6 +41,26 @@ export async function POST(req: Request) {
   const ctx = await loadEmployeeContext(admin, a.org, employeeId, now.slice(0, 10)).catch((e: Error) => { if (e.message.startsWith("POLICY_INVALID")) return "POLICY_INVALID" as const; throw e; });
   if (ctx === "POLICY_INVALID") return json({ error: "POLICY_INVALID" }, 409);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
+
+  // Batch offline: validate EACH original local date against the actual contract
+  // and against any locked / supervisor-approved attendance period.
+  // Do this before the first append-only punch is inserted.
+  try{
+    const employment=await readEmploymentGuard(admin,a.org,ctx.employee);
+    const days=new Set<string>();
+    for(const punch of punches){
+      const stamp=Date.parse(punch.recordedAtUtc);
+      if(!Number.isFinite(stamp))return json({error:"INVALID_PUNCH_TIME"},400);
+      const day=localParts(stamp,ctx.timezone).date;
+      if(!employment.covers(day))
+        return json({error:"PUNCH_OUTSIDE_EMPLOYMENT_CONTRACT",clientPunchId:punch.clientPunchId},409);
+      days.add(day);
+    }
+    for(const day of days){
+      const blocker=await periodEditBlocker(admin,a.org,employeeId,day,ctx.employee.branch_id);
+      if(blocker)return json({error:blocker},409);
+    }
+  }catch{return json({error:"EMPLOYMENT_PERIOD_GUARD_UNAVAILABLE"},503);}
 
   // Enforce approved statutory/medical leave BEFORE any new working session is created.
   // The database additionally gates tt_work_sessions for concurrent approval races.
