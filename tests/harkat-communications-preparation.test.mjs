@@ -24,6 +24,7 @@ test('Unsubscribe token authenticates one opaque recipient, no email in URL',()=
 test('Public GET does not mutate preferences; POST requires proof of signed token',()=>{
  const page=read('app/comunicaciones/baja/page.tsx');
  const endpoint=read('app/api/comunicaciones/baja/route.ts');
+ const handler=read('lib/harkat/communications-opt-out-server.ts');
  assert.match(page,/method="post"/);
  assert.doesNotMatch(page,/\.update\(|\.upsert\(/);
  assert.match(endpoint,/verifyHarkatUnsubscribe/);
