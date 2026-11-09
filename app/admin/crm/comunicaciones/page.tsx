@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {getServerUser} from '../../../../lib/supabase-server';
 import LocalizedContent from '../../../components/localization/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {operationsStaff} from '../../../../lib/operations-server';
@@ -23,7 +24,12 @@ const date=(s:string)=>new Date(s).toLocaleString('es-MX',{timeZone:'America/Mex
 
 export default async function HarkatCommunications({searchParams}:{searchParams:Promise<Params>}){
  const staff=await operationsStaff();
- if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
+ if(!staff){
+  const {data:{user}}=await getServerUser();
+  if(!user)redirect('/login?next=/admin/crm/comunicaciones');
+  notFound();
+ }
+ if(staff.profile.role!=='owner'||await supportSession())notFound();
  const sp=await searchParams;
  const audience=isHarkatAudience(sp.audience)?sp.audience:'clients';
  const category=isHarkatCategory(sp.category)?sp.category:'product_update';
