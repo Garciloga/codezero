@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 
 const read=(path)=>readFileSync(path,"utf8");
-const tableSql=read("supabase/migrations/20261109126000_hr_reconciliation_evidence_snapshot.sql");
+const tableSql=read("supabase/migrations/20261109130000_hr_reconciliation_evidence_snapshot.sql");
 const lockSql=read("supabase/migrations/20261109125000_hr_approved_timecard_write_protection.sql");
 const route=read("app/api/hr/employee-contracts/route.ts");
 const page=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
