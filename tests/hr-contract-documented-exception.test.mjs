@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 const read=p=>readFileSync(p,"utf8");
 const sql=read("supabase/migrations/20261109160000_hr_contract_reconciliation_documented_exception.sql");
 const integrity=read("supabase/migrations/20261109161000_hr_documented_exception_atomic_integrity.sql");
+const approvedGuard=read("supabase/migrations/20261109162000_hr_reconciliation_approved_compensation_guard.sql");
 const route=read("app/api/hr/employee-contracts/route.ts");
 const page=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
 const impact=read("app/teams/[organizationId]/person/[userId]/contracts/contract-boundary-impact.tsx");
@@ -68,6 +69,18 @@ test("dossier clearly separates open and documented cases with explicit approval
  assert.match(impact,/name="confirm_preserve_original"/);
  assert.match(impact,/name="exception_note"/);
  assert.match(impact,/Registrar excepción administrativa definitiva/);
+});
+test("legacy reject and safe retry cannot close approved compensation without disposition",()=>{
+ assert.match(approvedGuard,/COMPENSATION_DISPOSITION_REQUIRED/);
+ assert.match(approvedGuard,/p_resolution='RETRY_SAFE'/);
+ assert.match(approvedGuard,/a.decision='APPROVE'/);
+ assert.match(approvedGuard,/return jsonb_build_object/);
+ assert.match(route,/compensation_disposition_required/);
+ assert.match(route,/\.eq\("employee_user_id",userId\)\.eq\("id",caseId\)/);
+ assert.match(read("tests/sql/hr-contract-attendance-compensation-qa.sql"),
+   /QA_APPROVED_COMPENSATION_CASE_REJECTED/);
+ assert.match(read("tests/sql/hr-contract-attendance-compensation-qa.sql"),
+   /QA_COMPENSATED_DATE_RETRY_ALLOWED/);
 });
 test("QA rollback validates direct bypass rejection, forged hash, replay and preservation",()=>{
  assert.match(qa,/HR_RECON_EXCEPTION_DISPOSITION_REQUIRED/);
