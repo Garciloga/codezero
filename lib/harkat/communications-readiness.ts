@@ -29,7 +29,7 @@ export function harkatMailReadiness(env:Record<string,string|undefined>=process.
    detail:'Permite crear trabajos, pero no puede despacharlos por sí sola.'},
   {label:'Despacho masivo',configured:env.HARKAT_BULK_SEND_ENABLED==='1'
     &&env.HARKAT_EMAIL_SEND_MODE==='resend'&&env.HARKAT_EMAIL_SENDING_APPROVED==='1',
-   detail:'Debe permanecer apagado hasta certificar la prueba del módulo y el consentimiento.'},
+   detail:'Debe permanecer apagado hasta comprobar el módulo y verificar los consentimientos.'},
   {label:'Ejecución horaria',configured:env.HARKAT_SCHEDULED_DISPATCH_ENABLED==='1'
     &&Boolean(env.CRON_SECRET),
    detail:'Cron horario independiente, autenticado y desactivado por defecto.'}
