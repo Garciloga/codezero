@@ -20,7 +20,7 @@ export const dynamic='force-dynamic';
 export const metadata={title:'Harkat · Editar correo',robots:{index:false,follow:false}};
 type Params={params:Promise<{id:string}>;searchParams:Promise<{result?:string}>};
 type Attachment={id:string;filename:string;mime_type:string;file_size:number;storage_path:string;is_inline:boolean;content_id:string|null};
-type DeliveryRow={id:string;state:string;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
+type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
 export default async function HarkatDraft({params,searchParams}:Params){
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
