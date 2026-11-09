@@ -70,6 +70,30 @@ begin
  where a.organization_id=v.organization_id and a.contract_id=v_contract_id
    and a.action='RECONCILIATION_APPLIED';
  if n<>1 then raise exception 'QA_SAFE_AUDIT_NOT_ONCE %',n;end if;
+ -- An unrelated correction request can still be explicitly rejected,
+ -- without altering the verified hire date or prior case.
+ insert into public.hr_contract_reconciliation_cases(
+   organization_id,contract_id,employee_user_id,old_start,proposed_start,
+   reason,requested_by,blockers)
+ values(v.organization_id,v_contract_id,v.user_id,current_date-60,current_date-45,
+   'QA: solicitud adicional de corrección que no debe aplicarse',
+   v.user_id,'{}'::jsonb)
+ returning id into case_id;
+ result:=public.hr_process_contract_reconciliation_case(
+   v.organization_id,case_id,v.user_id,'REJECT',
+   'No procede una segunda corrección sobre el contrato verificado');
+ if result->>'status'<>'REJECTED' then
+   raise exception 'QA_LEGITIMATE_REJECTION_FAILED %',result;
+ end if;
+ if (select started_on from public.hr_employee_contracts c
+       where c.id=v_contract_id)<>current_date-60 then
+   raise exception 'QA_REJECT_ALTERED_CONTRACT';
+ end if;
+ if (select count(*) from public.hr_contract_reconciliation_cases x
+       where x.organization_id=v.organization_id and x.contract_id=v_contract_id
+       and x.status='REJECTED')<>1 then
+   raise exception 'QA_REJECT_NOT_AUDITED';
+ end if;
  raise notice 'QA_SAFE_RECONCILIATION_REAL_DATE_CHANGE_AND_IDEMPOTENCY_PASS';
 end $qa$;
 rollback;
