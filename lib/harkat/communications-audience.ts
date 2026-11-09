@@ -32,7 +32,7 @@ export type HarkatAccount={
 export type HarkatOrganization={id:string;active:boolean};
 export type HarkatContract={organization_id:string;active:boolean;valid_until:string};
 export type HarkatPreference={
- email:string;marketing_opt_in_at:string|null;marketing_opt_out_at:string|null;blocked_at:string|null
+ email:string;marketing_opt_in_at:string|null;marketing_consent_source:string|null;marketing_opt_out_at:string|null;blocked_at:string|null
 };
 export type AudienceRecord={account_id:string;account_name:string;contact_name:string|null;email:string};
 export type AudiencePreview={
@@ -96,7 +96,7 @@ export function previewHarkatAudience(input:{
    seen.add(email);contactCount++;
    const preference=prefs.get(email);
    if(preference?.blocked_at){blocked++;continue;}
-   if(!isOperational(category)&&(!preference?.marketing_opt_in_at||preference.marketing_opt_out_at)){
+   if(!isOperational(category)&&(!preference?.marketing_opt_in_at||!preference.marketing_consent_source||preference.marketing_opt_out_at)){
     missingConsent++;continue;
    }
    eligible.push({account_id:account.id,account_name:account.name,contact_name:contact.full_name,email});
