@@ -396,3 +396,11 @@ html[data-design="vivo"] .vivo-content main.gds-app .card > .gds-check-list { ma
 @media (max-width: 760px) {
   html[data-design="vivo"] .vivo-content main.gds-app .gds-row-list > li > span:last-child:not(:first-child):not(.gds-heading-actions) { justify-items: start; text-align: start; }
 }
+/* ---------- Admin: filter row, ticket queue ---------- */
+html[data-design="vivo"] .vivo-content main.gds-app .gds-filter-row { display: flex; flex-wrap: wrap; gap: var(--gds-space-3); align-items: end; margin: 0 0 var(--gds-space-4); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-filter-row label { display: grid; gap: var(--gds-space-1); font-weight: 600; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket-list { display: grid; gap: var(--gds-space-3); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket { display: grid; gap: var(--gds-space-1); margin: 0; color: var(--vivo-text); text-decoration: none; transition: border-color var(--gds-duration-fast) ease; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket:hover { border-color: var(--vivo-primary); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket > p { margin: 0; font-size: var(--gds-text-sm); }
+html[data-design="vivo"] .vivo-content main.gds-app .card details > summary { cursor: pointer; font-weight: 600; margin-top: var(--gds-space-3); }
