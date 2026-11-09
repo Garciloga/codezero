@@ -94,6 +94,13 @@ begin
        and x.status='REJECTED')<>1 then
    raise exception 'QA_REJECT_NOT_AUDITED';
  end if;
+ select count(*) into n from public.hr_contract_reconciliation_cases x
+ where x.organization_id=v.organization_id and x.contract_id=v_contract_id
+   and x.employee_user_id=v.user_id
+   and x.status in ('OPEN','RESOLVED','REJECTED','DOCUMENTED_EXCEPTION');
+ if n<>2 then
+   raise exception 'QA_DOSSIER_HISTORY_MUST_INCLUDE_BOTH_CLOSED_OUTCOMES: %',n;
+ end if;
  raise notice 'QA_SAFE_RECONCILIATION_REAL_DATE_CHANGE_AND_IDEMPOTENCY_PASS';
 end $qa$;
 rollback;
