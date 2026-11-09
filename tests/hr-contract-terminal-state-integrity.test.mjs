@@ -8,6 +8,7 @@ const exceptionQA=read("tests/sql/hr-contract-document-exception-qa.sql");
 const employeeQA=read("tests/sql/hr-contract-safe-employee-hire-qa.sql");
 const retroQA=read("tests/sql/hr-contract-attendance-compensation-qa.sql");
 const route=read("app/api/hr/employee-contracts/route.ts");
+const page=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
 
 test("terminal reconciliation status must reflect an actual contract and initial-version date",()=>{
  assert.match(migration,/HR_RECON_RESOLVED_DATE_NOT_APPLIED/);
@@ -51,4 +52,17 @@ test("browser resolution scopes cases to the exact employee and contract",()=>{
  assert.match(route,/if\(action==="resolve_case"\)/);
  assert.match(route,/\.eq\("employee_user_id",userId\)\.eq\("id",caseId\)/);
  assert.match(route,/COMPENSATION_DISPOSITION_REQUIRED/);
+});
+
+test("dossier retrieves and distinguishes all reconciliation outcomes without inventing date changes",()=>{
+ assert.match(page,/\.in\("status",\["OPEN","RESOLVED","REJECTED","DOCUMENTED_EXCEPTION"\]\)/);
+ assert.match(page,/safelyClosedCases=reconciliation\.filter/);
+ assert.match(page,/Historial de conciliaciones finalizadas/);
+ assert.match(page,/Corrección de ingreso aplicada/);
+ assert.match(page,/Solicitud de corrección rechazada/);
+ assert.match(page,/e\.detail\?\.caseId===c\.id/);
+ assert.match(page,/La fecha solicitada no fue aplicada/);
+ assert.match(page,/Cambios posteriores pueden existir/);
+ assert.match(page,/Excepciones laborales documentadas/);
+ assert.match(page,/canManage&&safelyClosedCases\.length>0/);
 });
