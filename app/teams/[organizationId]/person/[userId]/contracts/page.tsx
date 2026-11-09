@@ -29,6 +29,10 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   reconciliation_stale:"El inicio del contrato cambió desde la solicitud; el caso debe revisarse antes de decidir.",
   evidence_captured:"Se guardó un diagnóstico inmutable de conciliación, con su huella digital y acciones de revisión.",
   evidence_existing:"La evidencia no cambió desde la captura anterior; se conservó el mismo diagnóstico.",
+  review_recorded:"Se registró tu revisión. Los documentos y movimientos originales permanecen intactos.",
+  review_existing:"Esta misma decisión ya estaba registrada. No se duplicó la auditoría.",
+  evidence_required:"Captura primero un diagnóstico actualizado del caso.",
+  evidence_stale:"El diagnóstico fue actualizado. Revisa la evidencia más reciente antes de decidir.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -44,6 +48,15 @@ type ReconEvidence={
   recommendedActions?:Array<{code:string;mode:string;note:string}>;
   impact?:{status?:string;counts?:Record<string,number>};
  }
+};
+type ReconActionReview={
+ id:string;case_id:string;evidence_id:string;action_code:string;
+ decision:"VERIFIED"|"ADJUSTMENT_REQUIRED"|"NOT_APPLICABLE";
+ note:string;reviewed_at:string;
+};
+const REVIEW_STATUS:Record<string,string>={
+ VERIFIED:"Verificado",ADJUSTMENT_REQUIRED:"Requiere ajuste",
+ NOT_APPLICABLE:"No aplica"
 };
 const BLOCKERS:Record<string,string>={leaveLedger:"Saldos de vacaciones",leaveRequests:"Solicitudes de ausencia",
  workSessions:"Jornadas registradas",timecards:"Hojas calculadas",punches:"Fichajes originales",
@@ -119,11 +132,21 @@ export default async function EmployeeContractsPage({params,searchParams}:{
  ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},
     {data:[] as Activity[],error:null},{data:[] as ReconCase[],error:null},
     {data:[] as ReconEvidence[],error:null}];
- const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error||reconResult.error||evidenceResult.error);
+
  const all=contracts as Contract[]|null,terms=(termsResult.data??[]) as Terms[];
  const documents=(documentsResult.data??[]) as Doc[],activity=(activityResult.data??[]) as Activity[];
  const reconciliation=(reconResult.data??[]) as ReconCase[];
  const evidence=(evidenceResult.data??[]) as ReconEvidence[];
+ const reviewed=canManage&&reconciliation.length?
+   await db.from("hr_contract_reconciliation_action_reviews")
+    .select("id,case_id,evidence_id,action_code,decision,note,reviewed_at")
+    .eq("organization_id",org).in("case_id",reconciliation.map(c=>c.id))
+    .order("reviewed_at",{ascending:false}).limit(300):
+   {data:[] as ReconActionReview[],error:null};
+ const reviewRows=(reviewed.data??[]) as ReconActionReview[];
+ const loadingError=Boolean(error||termsResult.error||documentsResult.error||
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error);
+
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
  const firstStart=all?.length?all.reduce((earliest,c)=>c.started_on<earliest?c.started_on:earliest,all[0].started_on):null;
@@ -213,8 +236,38 @@ export default async function EmployeeContractsPage({params,searchParams}:{
               <small>Huella SHA-256: {e.evidence_sha256.slice(0,16)}…</small>
               <p className={ui.muted}>Acciones propuestas para revisión de RR. HH.:</p>
               <ul className={ui.audit}>{(e.snapshot?.recommendedActions??[]).map(a=>
-                <li key={a.code}><strong>{a.code.replaceAll("_"," ")}</strong>
+                <li key={a.code}>
+                  <strong>{a.code.replaceAll("_"," ")}</strong>
                   <p className={ui.muted}>{a.note}</p>
+                  {reviewRows.filter(r=>r.evidence_id===e.id&&r.action_code===a.code).slice(0,1)
+                    .map(r=><p key={r.id} className={ui.muted}>
+                      Última decisión: <strong>{REVIEW_STATUS[r.decision]??r.decision}</strong>
+                      {" · "+localDate(r.reviewed_at.slice(0,10))} · {r.note}
+                    </p>)}
+                  <details className={ui.details}>
+                    <summary>Registrar revisión del hallazgo</summary>
+                    <form action={endpoint} method="post">
+                      <input type="hidden" name="action" value="review_action"/>
+                      <input type="hidden" name="employee_user_id" value={userId}/>
+                      <input type="hidden" name="contract_id" value={contract.id}/>
+                      <input type="hidden" name="case_id" value={c.id}/>
+                      <input type="hidden" name="evidence_id" value={e.id}/>
+                      <input type="hidden" name="action_code" value={a.code}/>
+                      <label>Decisión
+                        <select name="decision" required defaultValue="">
+                          <option value="" disabled>Elige una decisión</option>
+                          <option value="VERIFIED">Verificado</option>
+                          <option value="ADJUSTMENT_REQUIRED">Requiere ajuste</option>
+                          <option value="NOT_APPLICABLE">No aplica (justificar)</option>
+                        </select>
+                      </label>
+                      <label>Justificación (10–500 caracteres)
+                        <textarea name="review_note" rows={3} minLength={10} maxLength={500}
+                          placeholder="Describe la evidencia revisada y el motivo" required/>
+                      </label>
+                      <button type="submit" className="btn secondary">Guardar revisión auditada</button>
+                    </form>
+                  </details>
                 </li>)}</ul>
               <p className={ui.muted}>Instantánea de solo lectura: las cifras no constituyen un ajuste ni una autorización para modificar periodos cerrados.</p>
             </div>)}
