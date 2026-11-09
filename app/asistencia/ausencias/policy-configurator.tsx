@@ -25,7 +25,6 @@ const OPTIONS = [
   { value: "MATERNITY_PATERNITY", label: "Maternidad / paternidad" },
   { value: "BEREAVEMENT", label: "Duelo / fallecimiento de familiar" },
   { value: "UNPAID_LEAVE", label: "Permiso sin goce" },
-  { value: "COMP_TIME_USED", label: "Descanso compensatorio" },
   { value: "JURY_DUTY_CIVIC", label: "Deber cívico" },
 ] as const;
 const JURISDICTIONS = [
@@ -352,6 +351,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
       </fieldset>}
       <fieldset className={s.panel}>
         <legend>Acumulación, saldos y vencimiento</legend>
+        {legal && <p className={s.infoNote}>Las vacaciones legales mexicanas no se eliminan automáticamente por vencimiento; esa acción requiere revisión de RR. HH. y del marco laboral aplicable.</p>}
         <div className={s.checkGrid}>
           <label><input type="checkbox" checked={carryover} onChange={e => setCarryover(e.target.checked)} /> Permitir transferencia al siguiente período</label>
           <label><input type="checkbox" checked={neverExpire} onChange={e => { setNeverExpire(e.target.checked); if (e.target.checked) setExpiryMonths("0"); }} /> No caducar derechos</label>
