@@ -66,7 +66,7 @@ export default async function FreeOrganizationDetail({params,searchParams}:{
    <div className="card gds-kpi"><span className="gds-kpi-label">Invitaciones pendientes</span><strong className="gds-kpi-value">{invitations.length}</strong></div>
   </section>
   <p className="muted">Cupo gratuito: lugares para empleados utilizados o reservados por invitaciones pendientes. El responsable no cuenta dentro de esos cinco. Las invitaciones expiran en siete días y puedes revocarlas.</p>
-  <div className="gds-split">
+  <div className={isOwner?'gds-split':'gds-stack'}>
    <div className="gds-split-main">
     <section className="card"><h2>Directorio de personas</h2>
      <div className="gds-person-grid">{members.map(person=><div key={person.user_id} className="card gds-person gds-person-static">

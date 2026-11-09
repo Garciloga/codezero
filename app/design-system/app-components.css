@@ -404,3 +404,6 @@ html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket { display: grid;
 html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket:hover { border-color: var(--vivo-primary); }
 html[data-design="vivo"] .vivo-content main.gds-app .gds-ticket > p { margin: 0; font-size: var(--gds-text-sm); }
 html[data-design="vivo"] .vivo-content main.gds-app .card details > summary { cursor: pointer; font-weight: 600; margin-top: var(--gds-space-3); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack { display: grid; gap: var(--gds-space-4); }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack > .gds-split-main { display: grid; gap: var(--gds-space-4); min-width: 0; }
+html[data-design="vivo"] .vivo-content main.gds-app .gds-stack > .gds-split-main > .card { margin: 0; }

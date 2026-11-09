@@ -28,7 +28,7 @@ export default async function FreeOrganizations({searchParams}:{searchParams:Pro
   {params.result&&<p role="status" className="gds-callout">{messages[params.result]??messages.FAILED}</p>}
   {!data?<section className="card"><h2>Configuración pendiente</h2>
     <p>La creación gratuita todavía no está disponible en este entorno. No intentes registrar un contrato de pago para continuar.</p>
-   </section>:<div className="gds-split">
+   </section>:<div className={data.canCreate?'gds-split':'gds-stack'}>
    <div className="gds-split-main">
   {internal&&<section className="card"><h2>Tu organización Garciloga es interna · Enterprise</h2>
    <p>Tu organización propietaria ya tiene acceso empresarial interno sin cargos ni cupo gratuito de cinco empleados. Las cuentas Free de tus clientes conservan sus límites habituales.</p>
