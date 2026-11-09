@@ -29,6 +29,11 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   reconciliation_rejected:"Solicitud de corrección rechazada y decisión guardada en el historial.",
   reconciliation_closed:"El caso ya fue atendido. Actualiza el expediente para revisar su estado.",
   reconciliation_stale:"El inicio del contrato cambió desde la solicitud; el caso debe revisarse antes de decidir.",
+  exception_documented:"Excepción administrativa documentada. Se conservó la fecha de ingreso original y toda la evidencia histórica.",
+  exception_existing:"Esta excepción ya estaba registrada; no se duplicó.",
+  exception_pending:"No se puede cerrar: faltan revisiones o hay compensaciones sin aplicación confirmada.",
+  exception_independence_required:"Se requiere un propietario diferente de quien solicitó la corrección.",
+  exception_not_eligible:"Este caso no cumple las condiciones para una excepción. Revisa las acciones o utiliza la ruta de corrección segura.",
   evidence_captured:"Se guardó un diagnóstico inmutable de conciliación, con su huella digital y acciones de revisión.",
   evidence_existing:"La evidencia no cambió desde la captura anterior; se conservó el mismo diagnóstico.",
   review_recorded:"Se registró tu revisión. Los documentos y movimientos originales permanecen intactos.",
@@ -67,7 +72,14 @@ type Terms={id:string;contract_id:string;version_no:number;effective_date:string
 type Doc={id:string;contract_id:string;version_id:string|null;filename:string;byte_size:number;created_at:string;mime_type:string};
 type Activity={id:string;contract_id:string;actor_id:string;action:string;created_at:string;detail:Record<string,unknown>};
 type ReconCase={id:string;contract_id:string;old_start:string;proposed_start:string;reason:string;
- status:"OPEN"|"RESOLVED"|"REJECTED";blockers:Record<string,boolean>;created_at:string;requested_by:string};
+ status:"OPEN"|"RESOLVED"|"REJECTED"|"DOCUMENTED_EXCEPTION";
+ blockers:Record<string,boolean>;created_at:string;requested_by:string;
+ resolved_at:string|null;resolved_by:string|null;resolution_note:string|null};
+type ReconFinalDisposition={
+ id:string;case_id:string;evidence_id:string;disposition_sha256:string;
+ evidence_sha256:string;decision_note:string;decided_at:string;decided_by:string;
+ original_start:string;proposed_start:string;
+};
 type ReconEvidence={
  id:string;case_id:string;contract_id:string;captured_at:string;evidence_sha256:string;
  snapshot:{
@@ -165,8 +177,9 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .select("id,contract_id,actor_id,action,created_at,detail")
    .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}).limit(100),
   canManage?db.from("hr_contract_reconciliation_cases")
-   .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at,requested_by")
-   .eq("organization_id",org).in("contract_id",ids).eq("status","OPEN")
+   .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at,requested_by,resolved_at,resolved_by,resolution_note")
+   .eq("organization_id",org).in("contract_id",ids)
+   .in("status",["OPEN","DOCUMENTED_EXCEPTION"])
    .order("created_at",{ascending:false}).limit(100):
    Promise.resolve({data:[] as ReconCase[],error:null}),
   canManage?db.from("hr_contract_reconciliation_evidence")
@@ -217,12 +230,20 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .order("applied_at",{ascending:false}).limit(150):
   {data:[] as AttendanceApplication[],error:null};
  const attendanceRows=(appliedAttendance.data??[]) as AttendanceApplication[];
+ const finalDispositions=canManage&&reconciliation.length?
+  await db.from("hr_contract_reconciliation_final_dispositions")
+   .select("id,case_id,evidence_id,disposition_sha256,evidence_sha256,decision_note,decided_at,decided_by,original_start,proposed_start")
+   .eq("organization_id",org).in("case_id",reconciliation.map(c=>c.id))
+   .order("decided_at",{ascending:false}).limit(100):
+  {data:[] as ReconFinalDisposition[],error:null};
+ const finalRows=(finalDispositions.data??[]) as ReconFinalDisposition[];
+
 
 
 
 
  const loadingError=Boolean(error||termsResult.error||documentsResult.error||
-   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error||appliedLeave.error||appliedAttendance.error);
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error||appliedLeave.error||appliedAttendance.error||finalDispositions.error);
 
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
@@ -256,7 +277,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
       const versions=terms.filter(v=>v.contract_id===contract.id),latest=versions[0];
       const files=documents.filter(d=>d.contract_id===contract.id);
       const events=activity.filter(e=>e.contract_id===contract.id);
-      const pendingCases=reconciliation.filter(c=>c.contract_id===contract.id);
+      const pendingCases=reconciliation.filter(c=>c.contract_id===contract.id&&c.status==="OPEN");
+      const documentedCases=reconciliation.filter(c=>c.contract_id===contract.id&&c.status==="DOCUMENTED_EXCEPTION");
       const contractEvidence=evidence.filter(e=>e.contract_id===contract.id);
       return <article className={styles.formCard} key={contract.id}>
        <div className={ui.cardHeader}><div><h3>{TYPES[contract.contract_type]??contract.contract_type}</h3>
@@ -310,7 +332,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           <ContractBoundaryImpact organizationId={org} employeeUserId={userId}
             contractId={contract.id} caseId={c.id}
             evidenceId={contractEvidence.find(e=>e.case_id===c.id)?.id??null}
-            reviews={reviewRows.filter(r=>r.case_id===c.id)} endpoint={endpoint}/>
+            reviews={reviewRows.filter(r=>r.case_id===c.id)} endpoint={endpoint}
+            mayDocumentException={context.membership.role==="owner"&&context.user.id!==c.requested_by}/>
           {proposalRows.some(p=>p.case_id===c.id)&&<details className={ui.details}>
             <summary>Propuestas de conciliación y aplicaciones ({proposalRows.filter(p=>p.case_id===c.id).length})</summary>
             <ul className={ui.audit}>{proposalRows.filter(p=>p.case_id===c.id).map(p=>
@@ -489,6 +512,28 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           </details>
         </li>)}</ul>
        </section>}
+
+       {canManage&&documentedCases.length>0&&
+        <details className={ui.details}>
+         <summary>Excepciones laborales documentadas ({documentedCases.length})</summary>
+         <p className={ui.muted}>Estas conciliaciones fueron cerradas administrativamente
+           conservando la fecha original. No representan un cambio aplicado ni una
+           certificación legal.</p>
+         <ul className={ui.audit}>{documentedCases.map(c=>{
+           const final=finalRows.find(d=>d.case_id===c.id);
+           return <li key={c.id}>
+             <strong>Fecha original conservada: {localDate(c.old_start)}</strong>
+             <p className={ui.muted}>Fecha solicitada: {localDate(c.proposed_start)}
+               {" · Folio "+c.id.slice(0,8)+" · Decisión "+localDate(c.resolved_at?.slice(0,10)??null)}
+             </p>
+             <p>{c.resolution_note}</p>
+             {final?<p className={ui.muted}>Huella inmutable de decisión:
+               {" "+final.disposition_sha256}</p>:
+               <p className={ui.muted}>No se encontró el comprobante de cierre. Requiere verificación de integridad.</p>}
+             <p className={ui.muted}>Los registros originales y documentos no fueron reescritos.</p>
+           </li>;
+         })}</ul>
+        </details>}
        {canManage&&contract.started_on===firstStart&&<details className={ui.details}>
         <summary>Corregir fecha inicial de ingreso</summary>
         <p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>
