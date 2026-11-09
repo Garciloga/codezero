@@ -336,3 +336,15 @@ Después del rollback se verificó **0 cuentas CRM**, **0 campañas**,
 **0 trabajos**, **0 recibos** y **0 preferencias sintéticas** en QA.
 **No se invocó la API externa de Resend durante ese test** y
 no se transmitió nada desde el motor Harkat.
+
+
+### QA: exclusión posterior a preparar una campaña
+
+Se realizó un segundo test sintético dentro de una transacción con
+`ROLLBACK`: se preparó y encoló un prospecto de prueba con consentimiento
+documentado; **después** se archivó la cuenta en
+`crm_outbound_account_archives`. La reclamación de la cola devolvió
+cero trabajos para envío y el registro se cambió a `suppressed`.
+Tras el rollback se comprobaron cero cuentas, archivos, campañas y
+trabajos residuales. Tampoco se llamó a Resend. Esta verificación
+cubre un cambio de elegibilidad entre la preparación y el despacho.
