@@ -50,7 +50,7 @@ test("tenant-scoped browser action never bypasses review or posts ledger",()=>{
 });
 test("proposals become visible in the expediente and require explicit intent",()=>{
  assert.match(page,/hr_contract_compensation_proposals/);
- assert.match(page,/Propuestas históricas sin contabilizar/);
+ assert.match(page,/Propuestas de conciliación y aplicaciones/);
  assert.match(page,/proposalRows\.filter/);
  assert.match(ui,/reviewed\("REVIEW_LEAVE_LEDGER_COMPENSATION"\)/);
  assert.match(ui,/reviewed\("REVIEW_ATTENDANCE_ADJUSTMENTS"\)/);
