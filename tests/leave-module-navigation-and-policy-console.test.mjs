@@ -23,7 +23,7 @@ test("Time Off root is separate from policies, reconciliation and delegated appr
 test("manager delegate UI is confined to approvals view",()=>{
  const workspace=read("app/asistencia/ausencias/workspace.tsx");
  assert.match(workspace,/view==="self"&&<>/);
- assert.match(workspace,/isManager&&view==="approvals"&&<LeaveManagerDelegations/);
+ assert.match(workspace,/canEdit&&isManager&&view==="approvals"&&<LeaveManagerDelegations/);
  assert.match(workspace,/isManager&&view==="approvals"&&<section/);
 });
 test("policy creator calls real authenticated backend without changing entitlements or payroll",()=>{
