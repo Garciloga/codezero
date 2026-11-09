@@ -34,3 +34,7 @@
 .metricDate{font-size:clamp(1rem,1.55vw,1.25rem)!important}
 @media(max-width:740px){.formGrid{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.details{scroll-behavior:auto}}
+
+.formActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.formActions button{min-height:44px}
+@media(max-width:560px){.formActions button{width:100%}}
