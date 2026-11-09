@@ -43,6 +43,7 @@ import InicioTimeClock from './time-clock-widget';
 import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
 import {employeePocketRequired} from '../../lib/pocket/employee-experience';
 import {mobileToolboxPaused} from '../../lib/mobile-release';
+import InicioTimeOff from './time-off-entry';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -165,6 +166,9 @@ export default async function Inicio({searchParams}: PageProps) {
           )}
           <Suspense fallback={<p className="inicio-empty" role="status">Consultando asistencia…</p>}>
             <InicioTimeClock organizationId={orgId} userId={user.id}/>
+          </Suspense>
+          <Suspense fallback={null}>
+            <InicioTimeOff organizationId={orgId}/>
           </Suspense>
           {content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}
         </div>

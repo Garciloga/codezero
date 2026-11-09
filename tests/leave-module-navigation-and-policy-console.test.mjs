@@ -30,11 +30,12 @@ test("policy creator calls real authenticated backend without changing entitleme
  const creator=read("app/asistencia/ausencias/policy-configurator.tsx");
  const api=read("app/api/v1/leave/policies/route.ts");
  assert.match(creator,/\/api\/v1\/leave\/policies/);
- assert.match(creator,/method:"POST"/);
- assert.match(creator,/organizationId,name:name\.trim\(\),category,jurisdictionCode:"MX",isPaid:paid,policyConfig/);
- assert.match(creator,/annual_entitlement:12/);
- assert.match(creator,/annual_entitlement:26/);
- assert.match(creator,/frequency:legal\?"ANNUAL_ANNIVERSARY":"NONE_UNLIMITED"/);
+ assert.match(creator,/method:\s*"POST"/);
+ assert.match(creator,/organizationId,\s*name:\s*name\.trim\(\),\s*category/);
+ assert.match(creator,/jurisdictionCode:\s*jurisdiction/);
+ assert.match(creator,/annual_entitlement:\s*12/);
+ assert.match(creator,/annual_entitlement:\s*26/);
+ assert.match(creator,/setFrequency\(counted\.has\(value\)/);
  assert.match(creator,/window\.dispatchEvent\(new Event\("leave:policies-updated"\)\)/);
  assert.match(api,/need:"admin"/);
  assert.match(api,/\.eq\("tenant_id",a\.org\)/);

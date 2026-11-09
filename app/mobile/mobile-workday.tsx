@@ -14,7 +14,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
  const attendanceHref=organizationId&&paidTimeTracking
   ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
  const leaveHref=organizationId&&canRequestTimeOff
-  ?'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket#leave-new-title':null;
+  ?'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket#leave-new-title':null;
  return <div className={s.workday}>
   <header className={s.heading}>
    <div className={s.headingTop}>
@@ -32,6 +32,26 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    <a href="#pocket-modules-title">Módulos</a>
   </nav>
 
+  <section id="pocket-timeoff-title" className={s.absenceSection} aria-labelledby="pocket-timeoff-heading">
+   {leaveHref?
+    <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
+    canManageTimeOff&&organizationId?
+    <Link prefetch={false} className={s.absenceAction} href={'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'}>
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Administrar ausencias</strong><small>Configura políticas y revisa solicitudes. Para solicitar necesitas una ficha de empleado.</small></span>
+     <span className={s.arrow} aria-hidden="true">→</span>
+    </Link>:
+    <div className={s.absenceActionUnavailable} aria-disabled="true">
+     <span className={s.absenceIcon} aria-hidden="true">▦</span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
+     <span className={s.pendingPill}>No habilitado</span>
+    </div>}
+  </section>
+
   <section className={s.attendance} aria-labelledby="pocket-clockin-title">
    <div className={s.sectionHeading}>
     <div><span className={s.kicker}>01 · MI JORNADA</span><h2 id="pocket-clockin-title">Clock In <span>en vivo</span></h2></div>
@@ -43,26 +63,6 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
     </Suspense>
    </div>
    <p className={s.footnote}>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
-  </section>
-
-  <section id="pocket-timeoff-title" className={s.absenceSection} aria-labelledby="pocket-timeoff-heading">
-   {leaveHref?
-    <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
-     <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
-     <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:
-    canManageTimeOff&&organizationId?
-    <Link prefetch={false} className={s.absenceAction} href={'/asistencia/ausencias?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'}>
-     <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Administrar ausencias</strong><small>Configura políticas y revisa solicitudes. Para solicitar necesitas una ficha de empleado.</small></span>
-     <span className={s.arrow} aria-hidden="true">→</span>
-    </Link>:
-    <div className={s.absenceActionUnavailable} aria-disabled="true">
-     <span className={s.absenceIcon} aria-hidden="true">▦</span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar ausencia</strong><small>{paidTimeTracking?'Tu empresa debe vincular tu ficha de empleado para solicitar.':'Disponible al habilitar Time Tracking en tu organización.'}</small></span>
-     <span className={s.pendingPill}>No habilitado</span>
-    </div>}
   </section>
 
   {canRequestTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}

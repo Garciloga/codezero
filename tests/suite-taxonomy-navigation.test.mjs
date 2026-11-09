@@ -61,7 +61,7 @@ test('regrouping preserves destination URL and does not grant a module',()=>{
  assert.deepEqual(new Set(hrefs(result)),new Set(['/teams/'+org+'/academy','/teams/'+org+'/impact','/asistencia?empresa='+org,'/new-future-module']));
  assert.ok(inGroup(result,'ACADEMY','/teams/'+org+'/academy'));
  assert.ok(inGroup(result,'BUSINESS INTELLIGENCE','/teams/'+org+'/impact'));
- assert.ok(inGroup(result,'WORKFORCE','/asistencia?empresa='+org));
+ assert.ok(inGroup(result,'CLOCK IN · TIME TRACKING','/asistencia?empresa='+org));
  assert.ok(inGroup(result,'OTRAS HERRAMIENTAS','/new-future-module'));
  assert.deepEqual(orbitNavigation(source),result);
 });
@@ -73,14 +73,15 @@ test('real menus keep separate role permissions and only show nonempty suites',(
   assert.ok(nav.length,workspace);
   assert.ok(nav.every(g=>g.items.length>0),workspace);
   assert.equal(hrefs(nav).length,new Set(hrefs(nav)).size,'duplicate menu route: '+workspace);
-  assert.ok(nav.every(g=>SUITE_CATALOG.some(s=>s.title===g.title)),workspace);
+  assert.ok(nav.every(g=>SUITE_CATALOG.some(s=>s.title===g.title)||['CLOCK IN · TIME TRACKING','TIME OFF'].includes(g.title)),workspace);
  }
  const personal=navigationForWorkspace({...base,role:'learner',operatorRole:null,canViewTeams:false,timeTracking:false,talent:false},'personal');
  assert.ok(!hrefs(personal).some(h=>h.startsWith('/admin')||h.startsWith('/asistencia')||h.startsWith('/talent')));
  assert.equal(navigationForWorkspace({...base,role:'learner',operatorRole:null,canViewTeams:false},'company').length,0);
  const company=navigationForWorkspace({...base,operatorRole:null},'company');
  assert.ok(inGroup(company,'ACADEMY','/teams/'+org+'/academy'));
- assert.ok(inGroup(company,'WORKFORCE','/asistencia/equipo?empresa='+org));
+ assert.ok(inGroup(company,'CLOCK IN · TIME TRACKING','/asistencia/equipo?empresa='+org));
+ assert.ok(inGroup(company,'TIME OFF','/time-off?empresa='+org));
  assert.ok(inGroup(company,'BUSINESS INTELLIGENCE','/teams/'+org+'/impact'));
  assert.ok(!hrefs(company).some(h=>h.startsWith('/admin/')));
  const platform=navigationForWorkspace(base,'platform');

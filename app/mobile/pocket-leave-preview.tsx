@@ -12,7 +12,7 @@ type Snapshot={policy:Policy|null;balance:number|null;pending:number;vacationPol
 export default function PocketLeavePreview({organizationId}:{organizationId:string}){
  const [snapshot,setSnapshot]=useState<Snapshot>(null);
  const [state,setState]=useState<"loading"|"ready"|"unavailable">("loading");
- const timeOffHref="/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket";
+ const timeOffHref="/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket";
 
  useEffect(()=>{
   const controller=new AbortController();

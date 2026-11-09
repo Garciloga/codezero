@@ -50,6 +50,14 @@ export function settingsCatalog(c:SettingsContext):SettingGroup[]{
     ]:[])
    ]});
  }
+ if(admin&&org&&c.timeTracking){
+  groups.push({id:'timeoff',title:'Vacaciones, permisos y Time Off',
+   subtitle:'Políticas editables de beneficios y solicitudes, independientes del módulo de ausencias.',links:[
+     link('politicas-ausencias','Políticas de vacaciones y permisos',
+       'Crear y versionar beneficios superiores a los mínimos legales, reglas de acumulación y aprobaciones.',
+       '/time-off/configuracion?empresa='+encodeURIComponent(org))
+   ]});
+ }
  if(admin&&org&&c.academy360){
   groups.push({id:'academia',title:'Academia y aprendizaje',subtitle:'Preferencias empresariales de los servicios de Academia 360°.',links:[
     link('academia360','Activación de Academia 360°','Configurar los módulos del ecosistema que están habilitados para la empresa.',

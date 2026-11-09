@@ -7,6 +7,8 @@ import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "../../../lib/supabase-server";
 import { isValidTimeZone, localToUtc } from "../../../lib/time-tracking/time";
 import { mxMandatoryHolidays, POLICY_COLUMNS, policyFromForm, type PresetKey } from "../../../lib/time-tracking/policy-form";
+import { resolvePolicy } from "../../../lib/time-tracking/policy";
+import type { PolicyPatch } from "../../../lib/time-tracking/types";
 
 export type ActionState = { ok: boolean; message: string } | null;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -124,13 +126,40 @@ export async function savePolicy(_: ActionState, f: FormData): Promise<ActionSta
   if (name.length < 2) return fail("La política necesita un nombre.");
   const fields: Record<string, string> = {};
   for (const [k, v] of f.entries()) if (typeof v === "string") fields[k] = v;
-  const { patch, errors } = policyFromForm(preset, fields, str(f, "advanced"));
+  const supabase = await db(org);
+  // A policy bound to a person or branch is historical evidence: never overwrite
+  // it in place, even though the table exposes a mutable version counter.
+  const existing = id ? await supabase.from("tt_attendance_policies").select("*")
+    .eq("organization_id",org).eq("id",id).maybeSingle() : null;
+  if(existing?.error) return dbError(existing.error);
+  if(id && !existing?.data) return fail("La política original ya no existe.");
+  const original = existing?.data;
+  const existingPatch = original
+    ? Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g,col]) => [g,(original as Record<string, unknown>)[col]])
+        .filter(([,v]) => v && typeof v === "object" && Object.keys(v as object).length)) as PolicyPatch
+    : null;
+  const previous = original && original.base_preset===preset && existingPatch
+    ? resolvePolicy([{level:"ORGANIZATION",base:preset,patch:existingPatch}],preset).policy
+    : undefined;
+  const { patch, errors } = policyFromForm(preset, fields, str(f, "advanced"),previous);
   if (errors.length) return fail(`La política no es válida: ${errors.slice(0, 4).join(", ")}.`);
   const row: Record<string, unknown> = { organization_id: org, name, base_preset: preset, holiday_calendar_id: uuidOrNull(f, "calendarId") };
   for (const [g, col] of Object.entries(POLICY_COLUMNS)) row[col] = (patch as Record<string, unknown>)[g] ?? {};
-  const supabase = await db(org);
-  const { error } = id ? await supabase.from("tt_attendance_policies").update(row).eq("organization_id", org).eq("id", id) : await supabase.from("tt_attendance_policies").insert(row);
-  return error ? dbError(error) : done(id ? "Política actualizada (nueva versión)." : `Política ${name} creada.`);
+  if(id){
+    const {count,error:assignmentError}=await supabase.from("tt_policy_assignments")
+      .select("id",{count:"exact",head:true}).eq("organization_id",org).eq("policy_id",id);
+    if(assignmentError) return dbError(assignmentError);
+    if((count??0)>0){
+      row.name=(name.slice(0,96)+" · v"+String((original.version??1)+1)).slice(0,120);
+      const {error}=await supabase.from("tt_attendance_policies").insert(row);
+      return error?dbError(error):done("Nueva versión creada; asigna la nueva política con vigencia futura. La anterior conserva el historial.");
+    }
+    const {error}=await supabase.from("tt_attendance_policies").update(row)
+      .eq("organization_id",org).eq("id",id);
+    return error?dbError(error):done("Política actualizada; no tenía asignaciones previas.");
+  }
+  const {error}=await supabase.from("tt_attendance_policies").insert(row);
+  return error?dbError(error):done(`Política ${name} creada.`);
 }
 
 export async function assignPolicy(_: ActionState, f: FormData): Promise<ActionState> {
