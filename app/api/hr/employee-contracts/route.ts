@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation","post_attendance_compensation"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,50 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="post_attendance_compensation"){
+      if(session.membership.role!=="owner")return back(req,org,userId,"auth_owner_required");
+      const proposalId=String(data.get("proposal_id")??"");
+      const caseId=String(data.get("case_id")??"");
+      const targetPeriodId=String(data.get("target_period_id")??"");
+      const bucket=String(data.get("pay_bucket")??"");
+      const explicit=String(data.get("confirm_apply_attendance")??"");
+      const buckets=["REGULAR","OVERTIME_150","OVERTIME_200","OVERTIME_300",
+        "NIGHT_DIFFERENTIAL","SUNDAY_PREMIUM","HOLIDAY_WORKED","PAID_BREAK",
+        "UNPAID_MEAL_DEDUCTION","TARDINESS_DEDUCTION","COMP_TIME_ACCRUED"];
+      if(!isUuid(proposalId)||!isUuid(caseId)||!isUuid(targetPeriodId)||
+         !buckets.includes(bucket)||explicit!=="on")
+        return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:caseError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("employee_user_id",userId).eq("id",caseId).eq("status","OPEN").maybeSingle();
+      if(caseError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:proposal,error:proposalError}=await admin.from("hr_contract_compensation_proposals")
+        .select("id").eq("organization_id",org).eq("case_id",caseId)
+        .eq("kind","ATTENDANCE_MINUTES").eq("id",proposalId).maybeSingle();
+      if(proposalError||!proposal)return back(req,org,userId,"missing");
+      const {data:result,error:postError}=await admin.rpc("hr_apply_contract_attendance_compensation",{
+        p_org:org,p_proposal:proposalId,p_actor:session.user.id,
+        p_target_period:targetPeriodId,p_bucket:bucket
+      });
+      if(postError||!result)throw Error("HR_ATTENDANCE_RETROACTIVE_POST_FAILED");
+      const status=(result as {status?:string}).status;
+      if(status==="POSTED")return back(req,org,userId,"attendance_posted");
+      if(status==="ALREADY_APPLIED")return back(req,org,userId,"attendance_already_applied");
+      if(status==="ALREADY_APPLIED_WITH_OTHER_PARAMETERS")return back(req,org,userId,"attendance_applied_conflict");
+      if(status==="INDEPENDENT_APPROVAL_REQUIRED")return back(req,org,userId,"leave_post_needs_approval");
+      if(status==="ORIGINAL_PERIOD_NOT_LOCKED")return back(req,org,userId,"attendance_orig_not_locked");
+      if(status==="TARGET_PERIOD_NOT_ELIGIBLE")return back(req,org,userId,"attendance_target_invalid");
+      if(status==="CATEGORY_NOT_IN_ORIGINAL_CARD")return back(req,org,userId,"attendance_category_invalid");
+      if(status==="INSUFFICIENT_CATEGORY_MINUTES")return back(req,org,userId,"attendance_insufficient_minutes");
+      if(status==="DAY_CATEGORY_ALREADY_RECONCILED")return back(req,org,userId,"attendance_day_reconciled");
+      if(status==="TIMECARD_WITH_ORIGINAL_PERIOD_REQUIRED")return back(req,org,userId,"attendance_source_missing");
+      if(status==="EMPLOYEE_INACTIVE")return back(req,org,userId,"leave_post_employee_inactive");
+      if(status==="REVIEW_STALE"||status==="EVIDENCE_STALE"||
+        status==="CONTRACT_DATE_STALE")return back(req,org,userId,"evidence_stale");
+      if(status==="CASE_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="post_leave_compensation"){
       if(session.membership.role!=="owner")return back(req,org,userId,"auth_owner_required");
