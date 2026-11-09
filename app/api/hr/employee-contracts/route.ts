@@ -97,13 +97,13 @@ export async function POST(req:Request){
         !["LEAVE_BALANCE","ATTENDANCE_MINUTES"].includes(kind))return back(req,org,userId,"invalid");
       let units:number|null=null,deltaMinutes:number|null=null;
       if(kind==="LEAVE_BALANCE"){
-        if(!isUuid(bucketId)||day||minutes||!/^-?\\d{1,3}(?:\\.\\d{1,4})?$/.test(amount))
+        if(!isUuid(bucketId)||day||minutes||!/^-?\d{1,3}(?:\.\d{1,4})?$/.test(amount))
           return back(req,org,userId,"invalid");
         units=Number(amount);
         if(!Number.isFinite(units)||units===0||Math.abs(units)>366)
           return back(req,org,userId,"invalid");
       }else{
-        if(bucketId||amount||!isoDate(day)||!/^-?\\d{1,4}$/.test(minutes))
+        if(bucketId||amount||!isoDate(day)||!/^-?\d{1,4}$/.test(minutes))
           return back(req,org,userId,"invalid");
         deltaMinutes=Number(minutes);
         if(!Number.isSafeInteger(deltaMinutes)||deltaMinutes===0||Math.abs(deltaMinutes)>1440)
