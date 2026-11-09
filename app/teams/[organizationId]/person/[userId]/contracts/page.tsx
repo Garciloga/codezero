@@ -9,6 +9,7 @@ import styles from "../employee-profile-360.module.css";
 import ui from "./contracts.module.css";
 import {ContractImpactPreview} from "./contract-impact-preview";
 import {ContractBoundaryImpact} from "./contract-boundary-impact";
+import {AttendanceCompensationApply} from "./attendance-compensation-apply";
 
 export const dynamic="force-dynamic";
 const TYPES:Record<string,string>={
@@ -49,6 +50,15 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   leave_already_reconciled:"Ya existe un asiento compensatorio para esta bolsa y caso.",
   leave_post_needs_approval:"Se requiere autorización independiente del propietario antes de aplicar.",
   leave_post_employee_inactive:"El empleado no está activo; requiere revisión manual antes de contabilizar.",
+  attendance_posted:"Minutos retroactivos registrados en un periodo abierto, sin alterar fichajes ni nómina.",
+  attendance_already_applied:"Este ajuste de minutos ya estaba aplicado. No se duplicó.",
+  attendance_applied_conflict:"La propuesta ya fue aplicada con otra categoría o periodo; no se repitió.",
+  attendance_orig_not_locked:"El periodo original todavía no está cerrado o exportado.",
+  attendance_target_invalid:"El periodo de destino no está abierto o no es posterior al original.",
+  attendance_category_invalid:"La categoría solicitada no consta en la tarjeta original.",
+  attendance_insufficient_minutes:"La categoría original no tiene minutos suficientes para este descuento.",
+  attendance_day_reconciled:"Este día y categoría ya tienen conciliación registrada.",
+  attendance_source_missing:"No existe una tarjeta original con periodo verificable.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -82,6 +92,11 @@ type CompensationAuthorization={
 type LeaveApplication={
  id:string;proposal_id:string;journal_id:string;delta_units:number;
  posted_on:string;posted_at:string;
+};
+type AttendanceApplication={
+ id:string;proposal_id:string;retroactive_adjustment_id:string;
+ original_period_id:string;target_period_id:string;
+ bucket:string;work_date:string;delta_minutes:number;applied_at:string;
 };
 const REVIEW_STATUS:Record<string,string>={
  VERIFIED:"Verificado",ADJUSTMENT_REQUIRED:"Requiere ajuste",
@@ -195,11 +210,19 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .order("posted_at",{ascending:false}).limit(150):
   {data:[] as LeaveApplication[],error:null};
  const appliedRows=(appliedLeave.data??[]) as LeaveApplication[];
+ const appliedAttendance=canManage&&proposalRows.length?
+  await db.from("hr_contract_attendance_compensation_applications")
+   .select("id,proposal_id,retroactive_adjustment_id,original_period_id,target_period_id,bucket,work_date,delta_minutes,applied_at")
+   .eq("organization_id",org).in("proposal_id",proposalRows.map(p=>p.id))
+   .order("applied_at",{ascending:false}).limit(150):
+  {data:[] as AttendanceApplication[],error:null};
+ const attendanceRows=(appliedAttendance.data??[]) as AttendanceApplication[];
+
 
 
 
  const loadingError=Boolean(error||termsResult.error||documentsResult.error||
-   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error||appliedLeave.error);
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error||appliedLeave.error||appliedAttendance.error);
 
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
@@ -289,7 +312,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
             evidenceId={contractEvidence.find(e=>e.case_id===c.id)?.id??null}
             reviews={reviewRows.filter(r=>r.case_id===c.id)} endpoint={endpoint}/>
           {proposalRows.some(p=>p.case_id===c.id)&&<details className={ui.details}>
-            <summary>Propuestas históricas sin contabilizar ({proposalRows.filter(p=>p.case_id===c.id).length})</summary>
+            <summary>Propuestas de conciliación y aplicaciones ({proposalRows.filter(p=>p.case_id===c.id).length})</summary>
             <ul className={ui.audit}>{proposalRows.filter(p=>p.case_id===c.id).map(p=>
               <li key={p.id}>
                 <strong>{p.kind==="LEAVE_BALANCE"?"Time Off":"Time Tracking"}</strong>
@@ -307,6 +330,22 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                       {" · "+a.reason}</p>
                     <p className={ui.muted}>El historial original y los movimientos no fueron alterados.</p>
                   </div>)}
+                {attendanceRows.filter(a=>a.proposal_id===p.id).map(a=>
+                  <div className={ui.impactPanel} key={a.id}>
+                    <strong>Aplicada en Time Tracking el {localDate(a.applied_at.slice(0,10))}</strong>
+                    <p className={ui.muted}>{a.work_date} · {a.bucket.replaceAll("_"," ")}
+                      {" · "+a.delta_minutes+" minutos"}</p>
+                    <p className={ui.muted}>Origen {a.original_period_id.slice(0,8)}
+                      {" · Destino "+a.target_period_id.slice(0,8)}
+                      {" · Ajuste "+a.retroactive_adjustment_id.slice(0,8)}</p>
+                    <p className={ui.muted}>Sin importe salarial; tarjeta y fichajes originales conservados.</p>
+                  </div>)}
+                {p.kind==="ATTENDANCE_MINUTES"&&!attendanceRows.some(a=>a.proposal_id===p.id)&&
+                  authorizationRows.some(a=>a.proposal_id===p.id&&a.decision==="APPROVE"&&
+                     a.decided_by===context.user.id)&&canAuthorize&&
+                  <AttendanceCompensationApply organizationId={org} employeeUserId={userId}
+                    contractId={contract.id} caseId={c.id} proposalId={p.id}
+                    endpoint={endpoint} deltaMinutes={Number(p.delta_minutes)}/>}
                 {appliedRows.filter(a=>a.proposal_id===p.id).map(a=>
                    <div className={ui.impactPanel} key={a.id}>
                      <strong>Aplicada en Time Off el {localDate(a.posted_on)}</strong>
@@ -368,7 +407,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                    quien solicitó o propuso el ajuste no puede autorizarlo.</p>}
                 <p className={ui.muted}>Propuesta y autorización no contabilizan automáticamente.
                   Solo una aplicación explícita y validada modifica el saldo de Time Off;
-                  los minutos de Time Tracking continúan sin contabilizarse.</p>
+                  los minutos de Time Tracking solo se aplican al siguiente periodo abierto con confirmación explícita.</p>
               </li>)}</ul>
           </details>}
           {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
