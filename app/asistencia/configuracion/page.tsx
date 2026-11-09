@@ -142,23 +142,30 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
             <span className={s.row}><Link className={s.btnGhost} href={`/asistencia/configuracion?empresa=${org}&politica=${p.id}#editor`}>Editar</Link><ToggleActive table="tt_attendance_policies" organizationId={org} id={p.id} active={p.active} /></span></li>)}
             {!policies?.length && <li className={s.muted}>Sin políticas: se aplica el preset LFT México por defecto.</li>}</ul>
 
+          <p className={s.muted}>Las plantillas sirven como punto de partida: horarios, tolerancias, descansos, umbrales de horas extra y beneficios empresariales se pueden personalizar. No sustituyen la revisión de las obligaciones legales.</p>
           <h3 id="editor" style={{ marginTop: 18 }}>{editing ? `Editar “${editing.name}” (se guardará como versión ${editing.version + 1})` : "Nueva política"}</h3>
           <ActionForm key={editing?.id ?? "new"} action={savePolicy} organizationId={org} submit={editing ? "Guardar cambios" : "Crear política"}>
             {editing && <input type="hidden" name="policyId" value={editing.id} />}
             <div className={s.grid2}>
               <Field label="Nombre"><input name="name" className={s.input} required defaultValue={editing?.name ?? ""} /></Field>
-              <Field label="Base legal"><select name="preset" className={s.input} defaultValue={editing?.base_preset ?? "MX_LFT"}>{Object.entries(PRESET).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+              <Field label="Plantilla de inicio (todos los valores son editables)"><select name="preset" className={s.input} defaultValue={editing?.base_preset ?? "MX_LFT"}>{Object.entries(PRESET).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
               <Field label="Calendario de festivos"><select name="calendarId" className={s.input} defaultValue={editing?.holiday_calendar_id ?? ""}><option value="">Ninguno</option>{(calendars ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
               <Field label="Días laborales (0=dom … 6=sáb)"><input name="workDays" className={s.input} defaultValue={d.workDays} pattern="[0-6](,[0-6])*" /></Field>
               <Field label="Minutos de jornada por día"><input name="targetDailyMinutes" type="number" min={0} max={1440} className={s.input} defaultValue={d.targetDailyMinutes} /></Field>
+              <Field label="Máximo diario diurno (min)"><input name="maxDayMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxDayMins} /></Field>
+              <Field label="Máximo diario nocturno (min)"><input name="maxNightMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxNightMins} /></Field>
+              <Field label="Máximo diario mixto (min)"><input name="maxMixedMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxMixedMins} /></Field>
             </div>
             <fieldset className={s.panel}><legend className={s.name}>Entrada y retardos</legend><div className={s.grid2}>
               <Field label="Entrada anticipada permitida (min)"><input name="earlyClockInLimitMins" type="number" min={0} max={720} className={s.input} defaultValue={d.earlyClockInLimitMins} /></Field>
+              <Field label="Salida tardía permitida (min)"><input name="lateClockOutLimitMins" type="number" min={0} max={720} className={s.input} defaultValue={d.lateClockOutLimitMins} /></Field>
               <Field label="Si entra antes"><select name="earlyClockInAction" className={s.input} defaultValue={d.earlyClockInAction}><option value="ALLOW_UNPAID_UNTIL_SHIFT_START">Permitir, pagar desde la hora del turno</option><option value="ALLOW_AND_PAY">Permitir y pagar</option><option value="BLOCK">Bloquear</option></select></Field>
               <Field label="Tolerancia (min)"><input name="gracePeriodMins" type="number" min={0} max={120} className={s.input} defaultValue={d.gracePeriodMins} /></Field>
               <Field label="Retardo mayor desde (min)"><input name="majorTardinessMins" type="number" min={0} max={720} className={s.input} defaultValue={d.majorTardinessMins} /></Field>
               <Field label="Falta automática desde (min, 0 = no)"><input name="absenceAfterMins" type="number" min={0} max={1440} className={s.input} defaultValue={d.absenceAfterMins} /></Field>
               <Field label="Retardos que equivalen a 1 falta (0 = no)"><input name="tardiesPerPeriod" type="number" min={0} max={100} className={s.input} defaultValue={d.tardiesPerPeriod} /></Field>
+              <Field label="Tolerancia para salida anticipada (min)"><input name="earlyDepartureGraceMins" type="number" min={0} max={240} className={s.input} defaultValue={d.earlyDepartureGraceMins} /></Field>
+              <Check name="deductLateMinutes" label="Descontar minutos de retardo (validar marco legal)" on={!!d.deductLateMinutes} />
               <Field label="Redondeo"><select name="roundingInterval" className={s.input} defaultValue={d.roundingInterval}><option value="NONE">Sin redondeo</option><option value="5_MIN">5 min</option><option value="6_MIN_TENTH_HOUR">6 min (décimas)</option><option value="10_MIN">10 min</option><option value="15_MIN">15 min</option><option value="30_MIN">30 min</option></select></Field>
               <Field label="Dirección del redondeo"><select name="roundingDirection" className={s.input} defaultValue={d.roundingDirection}><option value="NEAREST_SYMMETRIC">Al más cercano</option><option value="ALWAYS_FAVOR_EMPLOYEE">A favor del empleado</option><option value="ALWAYS_FAVOR_EMPLOYER">A favor de la empresa</option></select></Field>
             </div></fieldset>
@@ -172,7 +179,18 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Check name="restEnabled" label="Descanso pagado" on={!!d.restEnabled} />
               <Field label="Descanso pagado mín./máx. (min)"><span className={s.row}><input name="restMin" type="number" min={0} max={120} className={s.input} defaultValue={d.restMin} style={{ width: 90 }} /><input name="restMax" type="number" min={1} max={120} className={s.input} defaultValue={d.restMax} style={{ width: 90 }} /></span></Field>
             </div></fieldset>
-            <fieldset className={s.panel}><legend className={s.name}>Tiempo extra, primas y banco de horas</legend><div className={s.grid2}>
+            <fieldset className={s.panel}><legend className={s.name}>Tiempo extra, primas y banco de horas</legend>
+            <p className={s.muted}>La empresa puede ofrecer reglas superiores a la plantilla. El modo personalizado permite umbrales propios, sujeto a revisión de mínimos legales según el país y la jornada.</p>
+            <div className={s.grid2}>
+              <Field label="Motor de horas extra"><select name="overtimeRegime" className={s.input} defaultValue={d.overtimeRegime}>
+                <option value="MX_LFT">México · LFT</option>
+                <option value="US_FLSA">EE. UU. · FLSA</option>
+                <option value="EU_WTD">UE · WTD</option>
+                <option value="CUSTOM">Regla personalizada</option>
+              </select></Field>
+              <Field label="Extra después de (min diarios; vacío = sin umbral)"><input name="dailyOvertimeAfter" type="number" min={0} max={1440} className={s.input} defaultValue={d.dailyOvertimeAfter} /></Field>
+              <Field label="Extra después de (min semanales; vacío = sin umbral)"><input name="weeklyOvertimeAfter" type="number" min={0} max={10080} className={s.input} defaultValue={d.weeklyOvertimeAfter} /></Field>
+              <Field label="Tope semanal de extra (min; vacío = no configurar)"><input name="weeklyOvertimeCap" type="number" min={0} max={10080} className={s.input} defaultValue={d.weeklyOvertimeCap} /></Field>
               <Check name="requirePreApproval" label="El tiempo extra requiere preaprobación" on={!!d.requirePreApproval} />
               <Field label="Extra sin preaprobación"><select name="unapprovedBehavior" className={s.input} defaultValue={d.unapprovedBehavior}><option value="FLAG_EXCEPTION">Marcar para revisión</option><option value="CAP_AT_SCHEDULED">No pagar más allá del horario</option><option value="PAY_AND_WARN">Pagar y avisar</option></select></Field>
               <Field label="Prima dominical (%)"><input name="sundayPremiumPct" type="number" min={0} max={500} className={s.input} defaultValue={d.sundayPremiumPct} /></Field>
