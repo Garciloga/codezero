@@ -5,6 +5,7 @@ const read=p=>readFileSync(p,"utf8");
 const migration=read("supabase/migrations/20261109163000_hr_reconciliation_terminal_state_integrity.sql");
 const safeQA=read("tests/sql/hr-contract-safe-resolution-qa.sql");
 const exceptionQA=read("tests/sql/hr-contract-document-exception-qa.sql");
+const employeeQA=read("tests/sql/hr-contract-safe-employee-hire-qa.sql");
 const retroQA=read("tests/sql/hr-contract-attendance-compensation-qa.sql");
 const route=read("app/api/hr/employee-contracts/route.ts");
 
@@ -37,6 +38,14 @@ test("SQL QA proves spoofed closure rejected while genuine safe retry and dismis
  assert.match(safeQA,/rollback;/);
  assert.match(exceptionQA,/QA_SPOOFED_RESOLVED_CASE_ACCEPTED/);
  assert.match(retroQA,/QA_APPROVED_COMPENSATION_DIRECT_REJECTION_ACCEPTED/);
+});
+test("existing Time Tracking employee hired_on is rebased with contract in a safe case",()=>{
+ assert.match(employeeQA,/QA_TT_EMPLOYEE_HIRE_NOT_UPDATED/);
+ assert.match(employeeQA,/QA_HR_CONTRACT_HIRE_NOT_UPDATED/);
+ assert.match(employeeQA,/QA_HR_INITIAL_VERSION_NOT_UPDATED/);
+ assert.match(employeeQA,/QA_TT_CASE_NOT_CLOSED/);
+ assert.match(employeeQA,/QA_SAFE_TT_EMPLOYEE_HIRE_REBASE_PASS/);
+ assert.match(employeeQA,/rollback;/);
 });
 test("browser resolution scopes cases to the exact employee and contract",()=>{
  assert.match(route,/if\(action==="resolve_case"\)/);
