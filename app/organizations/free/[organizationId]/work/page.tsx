@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {notFound} from 'next/navigation';
 import {freeTimeContextForCurrentUser,freeMinutesLabel,freeWorkedMinutes,type FreeWorkSession} from '../../../../../lib/free-time-server';
 import LocalizedContent from '../../../../components/localization/server';
+import '../../../../design-system/app-components.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Clock In y Time Tracking · Garciloga Free',robots:{index:false,follow:false}};

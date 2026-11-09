@@ -3,6 +3,7 @@ import {redirect} from 'next/navigation';
 import {freeOrganizationsForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../lib/free-organization-server';
 import {platformInternalOrganizationForOwner} from '../../../lib/platform-internal-server';
 import LocalizedContent from '../../components/localization/server';
+import '../../design-system/app-components.css';
 
 export const metadata={title:'Organizaciones gratuitas · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';

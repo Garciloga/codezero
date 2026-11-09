@@ -4,6 +4,7 @@ import {notificationOrganizationAdminContext} from '../../../../lib/notification
 import {EMAIL_NOTICE_TYPES} from '../../../../lib/notification-email-policy.mjs';
 import {NOTICE_TYPES} from '../../../../lib/notification-types';
 import {diagnoseNotificationEmailJob,summarizeNotificationEmailHealth} from '../../../../lib/notification-email-health.mjs';
+import '../../../design-system/app-components.css';
 export const dynamic='force-dynamic';
 type PageProps={params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string}>};
 export default async function NotificationOrganizationPage({params,searchParams}:PageProps){

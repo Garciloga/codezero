@@ -4,6 +4,7 @@ import {isUuid} from '../../../../lib/workspace-sandbox';
 import {workspaceUser} from '../../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import LocalizedContent from '../../../components/localization/server';
+import '../../../design-system/app-components.css';
 
 export const metadata={title:'Aceptar invitación gratuita · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';

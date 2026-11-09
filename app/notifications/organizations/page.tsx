@@ -3,6 +3,7 @@ import {redirect} from 'next/navigation';
 import {workspaceUser} from '../../../lib/workspace-server';
 import {createAdminSupabase} from '../../../lib/admin';
 import {notificationEmailSandboxEnabled} from '../../../lib/notification-email-policy.mjs';
+import '../../design-system/app-components.css';
 export const dynamic='force-dynamic';
 export default async function NotificationOrganizations(){
  if(!notificationEmailSandboxEnabled())redirect('/notifications');

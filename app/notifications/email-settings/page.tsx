@@ -6,6 +6,7 @@ import NotificationEmailPreferences from '../../components/notification-email-pr
 import {createAdminSupabase} from '../../../lib/admin';
 import {EMAIL_NOTICE_TYPES} from '../../../lib/notification-email-policy.mjs';
 import {localeContext} from '../../../lib/localization/server';
+import '../../design-system/app-components.css';
 
 export const dynamic='force-dynamic';
 

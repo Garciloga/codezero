@@ -6,6 +6,7 @@ import {createAdminSupabase,requireAdmin} from '../../../lib/admin';
 import {localeContext} from '../../../lib/localization/server';
 import {supportOpsCopy,ticketPriorities,ticketStatuses} from '../../../lib/localization/support-ops-copy';
 import {supportTicketPlanHistory} from '../../../lib/p0/support-ticket-history.mjs';
+import '../../design-system/app-components.css';
 
 type Props={searchParams:Promise<{status?:string;priority?:string}>};
 const enabled=()=>process.env.CODEZERO_ENVIRONMENT==='sandbox'&&process.env.GARCILOGA_SUPPORT_OPERATOR_DESK==='1';

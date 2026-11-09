@@ -6,6 +6,7 @@ import {domainStatus,DOMAIN_CUTOVER_STEPS} from '../../../lib/custom-domain';
 import {DATA_LIFECYCLE,DATA_LIFECYCLE_EXCLUDED} from '../../../lib/data-lifecycle';
 import {PROPOSED_MODULES,PROPOSED_COURSES,PROPOSED_COMPANY_ADDONS,PROPOSED_OTHER,OWNER_DECISIONS} from '../../../lib/proposed-catalog';
 import LocalizedContent from '../../components/localization/server';
+import '../../design-system/app-components.css';
 /** Own domain + Stripe webhook health, data lifecycle, proposed catalog and owner decisions. */
 export default async function OperationsPage(){
  const staff=await operationsStaff();if(!staff)notFound();

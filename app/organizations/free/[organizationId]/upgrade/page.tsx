@@ -5,6 +5,7 @@ import {freeOrganizationForCurrentUser} from '../../../../../lib/free-organizati
 import {usdBillingConfigured} from '../../../../../lib/billing-currency';
 import LocalizedContent from '../../../../components/localization/server';
 import FreeUpgradeForm from './upgrade-form';
+import '../../../../design-system/app-components.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Mejorar mi organización · Garciloga',robots:{index:false,follow:false}};

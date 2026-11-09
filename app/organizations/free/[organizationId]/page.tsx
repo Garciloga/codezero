@@ -4,6 +4,7 @@ import {workspaceUser} from '../../../../lib/workspace-server';
 import {freeOrganizationForCurrentUser,FREE_EMPLOYEE_LIMIT} from '../../../../lib/free-organization-server';
 import CopyInvitation from '../../../components/copy-invitation';
 import LocalizedContent from '../../../components/localization/server';
+import '../../../design-system/app-components.css';
 
 export const metadata={title:'Mi organización gratuita · Garciloga',robots:{index:false,follow:false}};
 export const dynamic='force-dynamic';
