@@ -26,8 +26,8 @@ test('Pocket preserves the real tenant-scoped clock and guards leave access',()=
  assert.match(clock,/return <FreeHomeClock key=\{free\.id\}/);
  assert.match(clock,/showUnavailable=false/);
  assert.match(clock,/data-jornada-unavailable/);
- assert.match(hub,/organizationId&&paidTimeTracking/);
- assert.match(hub,/organizationId&&canRequestTimeOff/);
+ assert.match(hub,/organizationId&&canViewTimeTracking/);
+ assert.match(hub,/organizationId&&canViewTimeOff/);
  assert.match(hub,/\/asistencia\?empresa=/);
  assert.match(hub,/\/time-off\?empresa=/);
  assert.match(hub,/aria-disabled="true"/);
@@ -84,7 +84,7 @@ test('Only verified workforce routes become clickable modules',()=>{
  assert.match(modules,/href:attendanceHref/);
  assert.match(modules,/href:leaveHref/);
  assert.match(modules,/href:null,unavailable:"Pendiente de habilitación"/);
- assert.match(modules,/canRequestTimeOff\|\|canManageTimeOff/);
+ assert.match(modules,/canViewTimeOff/);
  assert.doesNotMatch(hub,/createAdminSupabase|<form|onSubmit=|fetch\(/);
  assert.doesNotMatch(modules,/createAdminSupabase|<form|onSubmit=|fetch\(/);
 });
@@ -100,7 +100,7 @@ test('Pocket jornada and module discovery remain authenticated, without fake lea
   assert.match(source,/readPocketWorkforceAccess\(organizationId\)/);
  }
  assert.match(journey,/<InicioTimeClock organizationId=\{organizationId\} userId=\{user\.id\} showUnavailable strictOrganization\/>/);
- assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} searchable\/>/);
+ assert.match(modulesPage,/<PocketModules organizationId=\{organizationId\} paidTimeTracking=\{paidTimeTracking\} canViewTimeTracking=\{canViewTimeTracking\} canViewTimeOff=\{canViewTimeOff\} canRequestTimeOff=\{canRequestTimeOff\} canManageTimeOff=\{canManageTimeOff\} searchable\/>/);
  assert.match(catalogue,/type="search"/);
  assert.match(catalogue,/aria-disabled="true"/);
  assert.match(catalogue,/&origen=pocket/);
@@ -111,7 +111,7 @@ test('Pocket leave entry is a presentation change; business rules stay in existi
  const page=read('app/asistencia/ausencias/page.tsx');
  const css=read('app/asistencia/ausencias/leave.module.css');
  assert.match(page,/asistenciaContext\(empresa\)/);
- assert.match(page,/<LeaveWorkspace organizationId=\{ctx\.organizationId\} isManager=\{ctx\.isManager\}\/>/);
+ assert.match(page,/<LeaveWorkspace organizationId=\{ctx\.organizationId\} isManager=\{ctx\.isManager\} canEdit=\{ctx\.canEditTimeOff\}\/>/);
  assert.match(page,/data-pocket-origin=\{fromPocket\?'true':undefined\}/);
  assert.match(css,/\.page\[data-pocket-origin="true"\]/);
  assert.match(css,/--vivo-text/);
@@ -125,7 +125,7 @@ test('Pocket access fails closed per organization and distinguishes employee fro
  assert.match(access,/if\(contextError\|\|!row\?\.role\)/);
  assert.match(access,/const hasEmployee=/);
  assert.match(access,/const isAdmin=/);
- assert.match(access,/canRequestTimeOff:hasEmployee/);
+ assert.match(access,/canRequestTimeOff:timeOff\.canView&&timeOff\.canEdit&&hasEmployee/);
  assert.match(access,/canManageTimeOff:isAdmin/);
  assert.match(access,/needsEmployeeRecord:!hasEmployee/);
  assert.doesNotMatch(access,/createAdminSupabase|service_role|insert\(|update\(/);
@@ -151,7 +151,7 @@ test('Pocket module discovery supports accessible search and category filters',(
 test('Pocket Time Off deep-link requires exact selected tenant',()=>{
  const page=read('app/asistencia/ausencias/page.tsx');
  assert.match(page,/fromPocket && \(!empresa \|\| ctx.organizationId!==empresa\)/);
- assert.match(page,/if \(!ctx\) notFound\(\)/);
+ assert.match(page,/if \(!ctx \|\| !ctx\.canViewTimeOff\) notFound\(\)/);
 });
 
 test('Clock in Pocket cannot fall back to a different Free company',()=>{
@@ -171,7 +171,7 @@ test('Vacation status card only reads current authenticated tenant API',()=>{
  const card=read('app/mobile/pocket-leave-preview.tsx');
  const home=read('app/mobile/mobile-workday.tsx');
  const css=read('app/mobile/mobile-workday.module.css');
- assert.match(home,/canRequestTimeOff&&organizationId&&<PocketLeavePreview key=\{organizationId\} organizationId=\{organizationId\}\/>/);
+ assert.match(home,/canViewTimeOff&&organizationId&&<PocketLeavePreview key=\{organizationId\} organizationId=\{organizationId\}\/>/);
  assert.match(card,/credentials:"same-origin"/);
  assert.match(card,/cache:"no-store"/);
  assert.match(card,/controller\.abort\(\)/);
@@ -198,8 +198,8 @@ test('Pocket leave entry opens the form, never a hidden alternative tenant',()=>
  const page=read('app/asistencia/ausencias/page.tsx');
  const workspace=read('app/asistencia/ausencias/workspace.tsx');
  const css=read('app/asistencia/ausencias/leave.module.css');
- assert.match(home,/&origen=pocket#leave-new-title/);
- assert.match(jornada,/&origen=pocket#leave-new-title/);
+ assert.match(home,/&origen=pocket.*canRequestTimeOff\?\x27#leave-new-title\x27/);
+ assert.match(jornada,/&origen=pocket.*canRequestTimeOff\?"#leave-new-title"/);
  assert.match(page,/fromPocket&&ctx.employeeId&&<nav className=\{s.pocketLeaveNav\}/);
  for(const anchor of ['leave-balance-title','leave-new-title','leave-requests-title']){
   assert.ok(page.includes('href="#'+anchor+'"'),anchor);
