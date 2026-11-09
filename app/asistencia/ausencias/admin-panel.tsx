@@ -29,7 +29,8 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
  const [assignments,setAssignments]=useState<Assignment[]>([]);
  const [employee,setEmployee]=useState("");
  const [policy,setPolicy]=useState("");
- const [effectiveFrom,setEffectiveFrom]=useState(new Date().toISOString().slice(0,10));
+ const [effectiveFrom,setEffectiveFrom]=useState("");
+ useEffect(()=>{const d=new Date();setEffectiveFrom(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);},[]);
  const [effectiveTo,setEffectiveTo]=useState("");
  const [isRunning,setIsRunning]=useState(false);
  const [feedback,setFeedback]=useState("");
