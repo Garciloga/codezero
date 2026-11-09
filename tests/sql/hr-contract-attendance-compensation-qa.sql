@@ -4,7 +4,7 @@ begin;
 do $qa$
 declare v record;c uuid;recon uuid;ev uuid;proposal uuid;bad_proposal uuid;
  source_period uuid;target_period uuid;ss uuid;card uuid;
- answer jsonb;posted jsonb;replayed jsonb;
+ answer jsonb;posted jsonb;replayed jsonb;readiness jsonb;
  retro_count integer;app_count integer;guarded boolean:=false;
 begin
  select o.organization_id,o.user_id owner_id,m.user_id admin_id,
@@ -105,6 +105,14 @@ begin
  if (select status from public.tt_payroll_periods where id=source_period)<>'LOCKED' or
   (select minutes from public.tt_timecard_pay_buckets where timecard_id=card and bucket='REGULAR')<>480
  then raise exception 'QA_ORIGINAL_ATTENDANCE_REWRITTEN';end if;
+ readiness:=public.hr_preview_contract_reconciliation_readiness(
+  v.organization_id,recon,v.owner_id);
+ if readiness->>'status'<>'REVIEW_REQUIRED' or
+    readiness->>'autoFinalizationAllowed'<>'false' or
+    not exists(select 1 from jsonb_array_elements(readiness->'issues') x
+      where x->>'code'='UNPOSTED_PROPOSALS') then
+   raise exception 'QA_CLOSURE_READINESS_DID_NOT_BLOCK_UNPOSTED_PROPOSALS %',readiness;
+ end if;
  raise notice 'QA_RETROACTIVE_APPLICATION_SCOPED_IDEMPOTENT_AND_NO_PAYROLL';
 end $qa$;
 rollback;
