@@ -1,4 +1,4 @@
-import {isoDate} from "./employee-contracts";
+import {isoDate} from "./employee-contracts.ts";
 export type EmploymentWindow={start:string;end:string|null};
 const sorted=(windows:EmploymentWindow[])=>windows.slice().sort((a,b)=>a.start.localeCompare(b.start));
 function nextDay(date:string):string{
