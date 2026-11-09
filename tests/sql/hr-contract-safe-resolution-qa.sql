@@ -5,7 +5,7 @@ begin;
 do $qa$
 declare
  v record;
- contract_id uuid;
+ v_contract_id uuid;
  case_id uuid;
  result jsonb;
  faked boolean:=false;
@@ -23,14 +23,14 @@ begin
  insert into public.hr_employee_contracts(
    organization_id,user_id,started_on,created_by)
  values(v.organization_id,v.user_id,current_date-90,v.user_id)
- returning id into contract_id;
+ returning id into v_contract_id;
  insert into public.hr_employee_contract_versions(
    organization_id,contract_id,version_no,effective_date,change_type,job_title,created_by)
- values(v.organization_id,contract_id,1,current_date-90,'INITIAL','QA Safe',v.user_id);
+ values(v.organization_id,v_contract_id,1,current_date-90,'INITIAL','QA Safe',v.user_id);
  insert into public.hr_contract_reconciliation_cases(
    organization_id,contract_id,employee_user_id,old_start,proposed_start,
    reason,requested_by,blockers)
- values(v.organization_id,contract_id,v.user_id,current_date-90,current_date-60,
+ values(v.organization_id,v_contract_id,v.user_id,current_date-90,current_date-60,
    'QA: revisar corrección inocua de ingreso de contrato inicial',
    v.user_id,'{}'::jsonb)
  returning id into case_id;
@@ -51,11 +51,11 @@ begin
  if result->>'status'<>'RESOLVED' then
    raise exception 'QA_SAFE_RETRY_WAS_NOT_APPLIED %',result;end if;
  if (select started_on from public.hr_employee_contracts c
-       where c.organization_id=v.organization_id and c.id=contract_id)
+       where c.organization_id=v.organization_id and c.id=v_contract_id)
      <>current_date-60 then
    raise exception 'QA_SAFE_CONTRACT_DATE_NOT_UPDATED';end if;
  if (select effective_date from public.hr_employee_contract_versions x
-       where x.organization_id=v.organization_id and x.contract_id=contract_id
+       where x.organization_id=v.organization_id and x.contract_id=v_contract_id
        and x.version_no=1)<>current_date-60 then
    raise exception 'QA_SAFE_VERSION_NOT_UPDATED';end if;
  if (select status from public.hr_contract_reconciliation_cases c
@@ -67,7 +67,7 @@ begin
  if result->>'status'<>'ALREADY_CLOSED' then
    raise exception 'QA_SAFE_RETRY_NOT_IDEMPOTENT %',result;end if;
  select count(*) into n from public.hr_employee_contract_activity a
- where a.organization_id=v.organization_id and a.contract_id=contract_id
+ where a.organization_id=v.organization_id and a.contract_id=v_contract_id
    and a.action='RECONCILIATION_APPLIED';
  if n<>1 then raise exception 'QA_SAFE_AUDIT_NOT_ONCE %',n;end if;
  raise notice 'QA_SAFE_RECONCILIATION_REAL_DATE_CHANGE_AND_IDEMPOTENCY_PASS';
