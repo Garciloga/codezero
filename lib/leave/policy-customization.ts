@@ -6,7 +6,7 @@
  * with a new policy ID and assigned prospectively by HR.
  */
 import { mxStatutoryDays } from "./engine.ts";
-import {validateCycleSetting} from "./cycles";
+import {validateCycleSetting} from "./cycles.ts";
 
 type Objectish = Record<string, unknown>;
 const obj = (v: unknown): v is Objectish => !!v && typeof v === "object" && !Array.isArray(v);
