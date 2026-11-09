@@ -45,18 +45,18 @@ test("company may exceed Mexican statutory entitlements", () => {
 });
 test("cannot set vacations below the Mexican statutory minimum", () => {
   const p=fixture(); p.policyConfig.accrual_and_tenure.tenure_tiers[0].annual_entitlement=5;
-  assert.match(validateCustomLeavePolicy(p).join(" "),"BELOW_MX_LFT");
+  assert.match(validateCustomLeavePolicy(p).join(" "),/BELOW_MX_LFT/);
 });
 test("Mexican vacation minimum is converted when tracked in hours", () => {
   const p=fixture();
   p.policyConfig.unit_settings.tracking_unit="HOURS";
-  assert.match(validateCustomLeavePolicy(p).join(" "),"BELOW_MX_LFT");
+  assert.match(validateCustomLeavePolicy(p).join(" "),/BELOW_MX_LFT/);
   for(const tier of p.policyConfig.accrual_and_tenure.tenure_tiers) tier.annual_entitlement*=8;
   assert.deepEqual(validateCustomLeavePolicy(p),[]);
 });
 test("California paid PTO must not expire", () => {
   const p=fixture({category:"PERSONAL_PTO",jurisdictionCode:"US_CA"});
-  assert.match(validateCustomLeavePolicy(p).join(" "),"CA_NO_EXPIRY_REQUIRED");
+  assert.match(validateCustomLeavePolicy(p).join(" "),/CA_NO_EXPIRY_REQUIRED/);
   p.policyConfig.carryover_and_expiration.never_expire_accrued_balance=true;
   assert.deepEqual(validateCustomLeavePolicy(p),[]);
 });
@@ -64,10 +64,10 @@ test("blackout windows and overlapping seniority ranges rejected", () => {
   const p=fixture();
   p.policyConfig.request_constraints.blackout_periods=[
     {start_date:"2026-12-31",end_date:"2026-12-01"}];
-  assert.match(validateCustomLeavePolicy(p).join(" "),"blackout_periods");
+  assert.match(validateCustomLeavePolicy(p).join(" "),/blackout_periods/);
   p.policyConfig.request_constraints.blackout_periods=[];
   p.policyConfig.accrual_and_tenure.tenure_tiers[1].min_years=1;
-  assert.match(validateCustomLeavePolicy(p).join(" "),"tenure_tiers");
+  assert.match(validateCustomLeavePolicy(p).join(" "),/tenure_tiers/);
 });
 test("Time Tracking keeps presets but permits custom overtime thresholds and benefits", () => {
   const f={...formDefaults(MX_LFT_POLICY), overtimeRegime:"CUSTOM",
