@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,26 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="resolve_case"){
+      const caseId=String(data.get("case_id")??"");
+      const resolution=String(data.get("resolution")??"");
+      const note=String(data.get("resolution_note")??"").trim();
+      if(!isUuid(caseId)||!["RETRY_SAFE","REJECT"].includes(resolution)||
+         note.length<10||note.length>500)return back(req,org,userId,"invalid");
+      const {data:outcome,error:caseError}=await admin.rpc("hr_process_contract_reconciliation_case",{
+        p_org:org,p_case:caseId,p_actor:session.user.id,
+        p_resolution:resolution,p_note:note
+      });
+      if(caseError||!outcome)throw Error("RECONCILIATION_RESOLUTION_FAILED");
+      const state=(outcome as {status?:string}).status;
+      if(state==="RESOLVED")return back(req,org,userId,"reconciliation_resolved");
+      if(state==="REJECTED")return back(req,org,userId,"reconciliation_rejected");
+      if(state==="REVIEW_REQUIRED")return back(req,org,userId,"review_required");
+      if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      if(state==="START_DATE_CHANGED")return back(req,org,userId,"reconciliation_stale");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="correct_start"||action==="preview_start"){
       const date=String(data.get("new_start_date")??"");
