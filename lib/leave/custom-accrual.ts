@@ -13,7 +13,8 @@ export type AccrualPolicy = {
   unit: "DAYS" | "HOURS"; standardHoursPerDay: number;
   frequency: PolicyAccrualFrequency;
   tenureTiers: Array<{ min_years: number; max_years: number; annual_entitlement: number }>;
-  neverExpire: boolean; expiryMonths: number; waitingDays: number;\n  accrueDuringWaiting: boolean; prorateFirstYear: boolean;
+  neverExpire: boolean; expiryMonths: number; waitingDays: number;
+  accrueDuringWaiting: boolean; prorateFirstYear: boolean;
 };
 export type PlannedGrant = { date: string; cycle: string; units: number; expiresAt: string | null; mxAnniversary: boolean };
 export type PlanInput = { hiredOn: string; effectiveFrom: string; effectiveTo: string | null;
