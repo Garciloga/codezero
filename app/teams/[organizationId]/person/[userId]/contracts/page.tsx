@@ -7,6 +7,7 @@ import {isUuid} from "../../../../../../lib/workspace-sandbox";
 import LocalizedContent from "../../../../../components/localization/server";
 import styles from "../employee-profile-360.module.css";
 import ui from "./contracts.module.css";
+import {ContractImpactPreview} from "./contract-impact-preview";
 
 export const dynamic="force-dynamic";
 const TYPES:Record<string,string>={
@@ -215,20 +216,9 @@ export default async function EmployeeContractsPage({params,searchParams}:{
        {canManage&&contract.started_on===firstStart&&<details className={ui.details}>
         <summary>Corregir fecha inicial de ingreso</summary>
         <p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>
-        <form action={endpoint} method="post">
-         <input type="hidden" name="employee_user_id" value={userId}/>
-         <input type="hidden" name="contract_id" value={contract.id}/>
-         <label>Nueva fecha de inicio
-          <input type="date" name="new_start_date" defaultValue={contract.started_on} max={contract.ended_on??undefined} required/>
-         </label>
-         <label>Motivo de la corrección (mínimo 10 caracteres)
-          <textarea name="correction_reason" minLength={10} maxLength={500} rows={3} required placeholder="Explica y documenta por qué se corrige la fecha de ingreso"/>
-         </label>
-         <div className={ui.formActions}>
-           <button className="btn secondary" type="submit" name="action" value="preview_start">Revisar impacto</button>
-           <button className="btn" type="submit" name="action" value="correct_start">Solicitar / aplicar corrección segura</button>
-         </div>
-        </form>
+        <ContractImpactPreview endpoint={endpoint} organizationId={org}
+          employeeUserId={userId} contractId={contract.id}
+          startedOn={contract.started_on} endedOn={contract.ended_on}/>
        </details>}
        {events.length>0&&<details className={ui.details}><summary>Actividad y auditoría ({events.length})</summary>
         <ol className={ui.audit}>{events.map(e=><li key={e.id}>{localDate(e.created_at.slice(0,10))} · {e.action} · Autor {e.actor_id.slice(0,8)}</li>)}</ol>
