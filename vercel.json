@@ -37,6 +37,10 @@
     {
       "path": "/api/cron/nara-customer-success",
       "schedule": "45 13 * * *"
+    },
+    {
+      "path": "/api/cron/harkat-communications",
+      "schedule": "0 * * * *"
     }
   ],
   "headers": [
