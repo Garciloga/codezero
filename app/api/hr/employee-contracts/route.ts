@@ -133,7 +133,7 @@ export async function POST(req:Request){
     const bytes=Buffer.from(await file.arrayBuffer());
     if(bytes.length!==file.size||bytes.length>LIMIT)return back(req,org,userId,"file");
     const isPdf=bytes.subarray(0,5).toString("ascii")==="%PDF-";
-    const isDocx=bytes.subarray(0,4).toString("hex")==="504b0304";
+    const isDocx=bytes.subarray(0,4).toString("hex")==="504b0304" && bytes.includes(Buffer.from("word/document.xml"));
     if(!(file.type===PDF&&isPdf||file.type===DOCX&&isDocx))return back(req,org,userId,"file");
     const versionId=String(data.get("version_id")||"");
     if(versionId){
