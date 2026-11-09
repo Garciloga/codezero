@@ -180,7 +180,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
   canManage?db.from("hr_contract_reconciliation_cases")
    .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at,requested_by,resolved_at,resolved_by,resolution_note")
    .eq("organization_id",org).in("contract_id",ids)
-   .in("status",["OPEN","DOCUMENTED_EXCEPTION"])
+   .in("status",["OPEN","RESOLVED","REJECTED","DOCUMENTED_EXCEPTION"])
    .order("created_at",{ascending:false}).limit(100):
    Promise.resolve({data:[] as ReconCase[],error:null}),
   canManage?db.from("hr_contract_reconciliation_evidence")
@@ -280,6 +280,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
       const events=activity.filter(e=>e.contract_id===contract.id);
       const pendingCases=reconciliation.filter(c=>c.contract_id===contract.id&&c.status==="OPEN");
       const documentedCases=reconciliation.filter(c=>c.contract_id===contract.id&&c.status==="DOCUMENTED_EXCEPTION");
+      const safelyClosedCases=reconciliation.filter(c=>c.contract_id===contract.id&&
+        (c.status==="RESOLVED"||c.status==="REJECTED"));
       const contractEvidence=evidence.filter(e=>e.contract_id===contract.id);
       return <article className={styles.formCard} key={contract.id}>
        <div className={ui.cardHeader}><div><h3>{TYPES[contract.contract_type]??contract.contract_type}</h3>
@@ -514,6 +516,38 @@ export default async function EmployeeContractsPage({params,searchParams}:{
         </li>)}</ul>
        </section>}
 
+       {canManage&&safelyClosedCases.length>0&&
+        <details className={ui.details}>
+          <summary>Historial de conciliaciones finalizadas ({safelyClosedCases.length})</summary>
+          <p className={ui.muted}>Este historial distingue las fechas efectivamente
+            corregidas de las solicitudes rechazadas. Cada decisión conserva su
+            fecha, folio y motivo original.</p>
+          <ol className={ui.audit}>{safelyClosedCases.map(c=>{
+            const applied=c.status==="RESOLVED";
+            const audit=events.find(e=>
+              e.action===(applied?"RECONCILIATION_APPLIED":"RECONCILIATION_REJECTED")&&
+              e.detail?.caseId===c.id);
+            return <li key={c.id}>
+              <strong>{applied?"Corrección de ingreso aplicada":"Solicitud de corrección rechazada"}</strong>
+              <p className={ui.muted}>Fecha anterior: {localDate(c.old_start)}
+                {" · Fecha solicitada: "+localDate(c.proposed_start)}
+              </p>
+              <p className={ui.muted}>Resuelto: {localDate(c.resolved_at?.slice(0,10)??null)}
+                {" · Folio "+c.id.slice(0,8)}
+              </p>
+              {c.resolution_note&&<p>{c.resolution_note}</p>}
+              {audit?
+                <p className={ui.muted}>Auditoría contractual: {audit.action}
+                  {" · Registro "+audit.id.slice(0,8)}</p>:
+                <p className={ui.muted}>No se encontró la constancia de actividad entre
+                  los registros cargados. Requiere revisión del historial completo.</p>}
+              <p className={ui.muted}>{applied?
+                "La fecha indicada fue corregida en esta resolución. Cambios posteriores pueden existir en el historial del contrato.":
+                "La fecha solicitada no fue aplicada; se conservaron los datos contractuales vigentes al decidir."}
+              </p>
+            </li>;
+          })}</ol>
+        </details>}
        {canManage&&documentedCases.length>0&&
         <details className={ui.details}>
          <summary>Excepciones laborales documentadas ({documentedCases.length})</summary>
