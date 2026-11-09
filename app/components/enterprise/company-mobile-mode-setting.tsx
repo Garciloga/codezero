@@ -12,9 +12,9 @@ export default function CompanyMobileModeSetting({
  return <section className={styles.panel} id={'experiencia-movil-'+organizationId}
    aria-labelledby={'mobile-preference-title-'+organizationId}>
    <div className={styles.heading}>
-    <div><p className={styles.eyebrow}>EXPERIENCIA MÓVIL · EMPLEADOS</p>
-     <h2 id={'mobile-preference-title-'+organizationId}>Elegir perfil móvil</h2>
-     <p>Selecciona cómo verán Garciloga los miembros de <strong translate="no">{companyName}</strong> desde sus teléfonos. La elección es independiente para cada empresa.</p>
+    <div><p className={styles.eyebrow}>MODALIDAD DE ACCESO · EMPLEADOS</p>
+     <h2 id={'mobile-preference-title-'+organizationId}>Asignar experiencia a empleados</h2>
+     <p>La modalidad elegida es obligatoria para los empleados de <strong translate="no">{companyName}</strong> en cualquier dispositivo. La elección es independiente para cada empresa.</p>
     </div>
     <span className={styles.selection}>Actual: {current==='classic'?'Clásico':'Pocket'}</span>
    </div>
@@ -38,13 +38,13 @@ export default function CompanyMobileModeSetting({
        <input type="radio" name="experience" value="pocket" defaultChecked={current==='pocket'} required/>
        <span className={styles.optionBody}>
         <strong>Pocket · Nueva experiencia operativa</strong>
-        <small>Mi día, Clock In, decisiones progresivas, dashboards de avance y herramientas rápidas.</small>
+        <small>Pocket obligatorio para empleados: acceso directo a Mi día, Clock In, decisiones y módulos, sin selector Clásico.</small>
         <span className={styles.detail}>Time Off y Documentos aparecen como áreas principales; seguirán pendientes hasta que sean funcionales.</span>
        </span>
      </label>
     </fieldset>
     <div className={styles.footer}>
-     <p>Esta elección cambia la presentación móvil, <strong>no</strong> permisos, licencias, datos, cobros ni información de otras empresas. Puedes regresar al perfil Clásico.</p>
+     <p>Los empleados no podrán cambiar a Clásico mientras Pocket esté asignado. Los dueños y administradores conservan la gestión empresarial y pueden cambiar esta configuración. No modifica permisos, licencias, datos ni cobros.</p>
      <button className="btn" type="submit">Guardar experiencia móvil</button>
     </div>
    </form>

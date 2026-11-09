@@ -10,6 +10,7 @@ import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
+import PocketEmployeeShell from "./pocket-employee-shell";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -87,6 +88,7 @@ export default function VivoShell({
   performanceActive=false,
   timeTrackingActive=false,
   mobileCenterEnabled=false,
+  pocketEmployeeOnly=false,
   avatarVersion,
   userId,
   operatorRole,
@@ -109,6 +111,7 @@ export default function VivoShell({
   performanceActive?:boolean;
   timeTrackingActive?:boolean;
   mobileCenterEnabled?:boolean;
+  pocketEmployeeOnly?:boolean;
   avatarVersion?:string|null;
   userId?:string;
   operatorRole?:string;
@@ -211,6 +214,11 @@ export default function VivoShell({
       </div>
     );
   const requested = workspaceOrganizationFromRoute(path);
+  // Employees receive Pocket exclusively; the reusable Classic chrome stays
+  // unchanged and company/platform administrators keep its management views.
+  if(pocketEmployeeOnly)return <PocketEmployeeShell
+    path={path} organizationId={selected} roleTrainingActive={roleTrainingActive}
+    announcements={announcements}>{children}</PocketEmployeeShell>;
   const org =
     organizations.find((o) => o.organization_id === (requested ?? selected)) ??
     organizations[0];
