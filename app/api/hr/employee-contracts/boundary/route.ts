@@ -39,5 +39,10 @@ export async function GET(req:Request){
     p_org:org,p_case:caseId,p_actor:session.user.id
   });
   if(error||!data)return response({error:"BOUNDARY_PREVIEW_UNAVAILABLE"},503);
-  return response(data);
+  const {data:readiness,error:readyError}=await admin.rpc(
+    "hr_preview_contract_reconciliation_readiness",{
+      p_org:org,p_case:caseId,p_actor:session.user.id
+    });
+  if(readyError||!readiness)return response({error:"CLOSURE_READINESS_UNAVAILABLE"},503);
+  return response({...data,closure:readiness});
 }
