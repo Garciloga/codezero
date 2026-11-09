@@ -37,7 +37,7 @@ test("DB protects calculated cards, hours distributions and projects after appro
  assert.match(lockSql,/for share/);
 });
 test("case capture is restricted to a manager-scoped employee contract",()=>{
- assert.match(route,/\["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation","post_attendance_compensation"\]/);
+ assert.match(route,/\["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation","post_attendance_compensation","document_exception"\]/);
  assert.match(route,/if\(action==="capture_case"\)/);
  assert.match(route,/\.eq\("organization_id",org\)\.eq\("contract_id",contractId\)/);
  assert.match(route,/hr_capture_contract_reconciliation_evidence/);
