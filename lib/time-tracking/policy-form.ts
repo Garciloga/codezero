@@ -16,6 +16,7 @@ export const POLICY_COLUMNS: Record<PolicyRuleGroup, string> = {
 type Fields = Record<string, string | undefined>;
 const n = (v: string | undefined, d: number) => { const x = Number(v); return v === undefined || v === "" || !Number.isFinite(x) ? d : x; };
 const b = (v: string | undefined) => v === "on" || v === "true" || v === "1";
+const nullableMinutes = (v: string | undefined, fallback: number | null): number | null => v === undefined ? fallback : v.trim() === "" ? null : n(v, 0);
 
 /** Valores del formulario para precargar el editor a partir de una política resuelta. */
 export function formDefaults(p: AttendancePolicy): Fields {
@@ -67,9 +68,9 @@ export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: stri
   if (b(f.restEnabled)) types.push({ code: "DESCANSO", kind: "PAID_REST" as const, minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15), windowStartAfterMins: 0, windowEndAfterMins: 1440, required: false, requiredAfterWorkedMins: 0, lockoutEarlyReturn: false, autoDeductIfMissing: false });
   p.breakMeal = { types };
   p.overtime = { ...p.overtime, regime: (f.overtimeRegime || p.overtime.regime) as AttendancePolicy["overtime"]["regime"],
-    dailyThresholdMinutes: f.dailyOvertimeAfter?.trim() ? n(f.dailyOvertimeAfter, 0) : null,
-    weeklyThresholdMinutes: f.weeklyOvertimeAfter?.trim() ? n(f.weeklyOvertimeAfter, 0) : null,
-    weeklyHardCapMinutes: f.weeklyOvertimeCap?.trim() ? n(f.weeklyOvertimeCap, 0) : null,
+    dailyThresholdMinutes: nullableMinutes(f.dailyOvertimeAfter, p.overtime.dailyThresholdMinutes),
+    weeklyThresholdMinutes: nullableMinutes(f.weeklyOvertimeAfter, p.overtime.weeklyThresholdMinutes),
+    weeklyHardCapMinutes: nullableMinutes(f.weeklyOvertimeCap, p.overtime.weeklyHardCapMinutes),
     requirePreApproval: b(f.requirePreApproval), unapprovedBehavior: (f.unapprovedBehavior as AttendancePolicy["overtime"]["unapprovedBehavior"]) || p.overtime.unapprovedBehavior };
   p.shiftDifferential = { ...p.shiftDifferential, sundayPremiumPct: n(f.sundayPremiumPct, p.shiftDifferential.sundayPremiumPct), holidayWorkedExtraPct: n(f.holidayWorkedExtraPct, p.shiftDifferential.holidayWorkedExtraPct),
     night: { ...p.shiftDifferential.night, enabled: b(f.nightEnabled), percent: n(f.nightPercent, p.shiftDifferential.night.percent), startLocal: f.nightStart || p.shiftDifferential.night.startLocal, endLocal: f.nightEnd || p.shiftDifferential.night.endLocal } };
