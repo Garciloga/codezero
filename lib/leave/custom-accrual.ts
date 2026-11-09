@@ -13,7 +13,7 @@ export type AccrualPolicy = {
   unit: "DAYS" | "HOURS"; standardHoursPerDay: number;
   frequency: PolicyAccrualFrequency;
   tenureTiers: Array<{ min_years: number; max_years: number; annual_entitlement: number }>;
-  neverExpire: boolean; expiryMonths: number;
+  neverExpire: boolean; expiryMonths: number; waitingDays: number;\n  accrueDuringWaiting: boolean; prorateFirstYear: boolean;
 };
 export type PlannedGrant = { date: string; cycle: string; units: number; expiresAt: string | null; mxAnniversary: boolean };
 export type PlanInput = { hiredOn: string; effectiveFrom: string; effectiveTo: string | null;
@@ -27,8 +27,8 @@ const dateAt = (d:number) => new Date(d*86400000).toISOString().slice(0,10);
 const units = (n:number) => Math.round(n*10000)/10000;
 
 export function completedLeaveYears(hiredOn:string, date:string) {
-  return Math.max(0, Number(date.slice(0,4))-Number(hiredOn.slice(0,4))-
-    (date.slice(5) < hiredOn.slice(5) ? 1 : 0));
+  const delta=Number(date.slice(0,4))-Number(hiredOn.slice(0,4));
+  return Math.max(0,delta-(date < datePlusMonths(hiredOn,delta*12) ? 1 : 0));
 }
 export function yearlyEntitlement(policy:AccrualPolicy, completedYears:number) {
   const years=Math.max(1,completedYears);
@@ -57,9 +57,9 @@ export function planPolicyGrants(x:PlanInput):PlannedGrant[] {
     const tenure=completedLeaveYears(x.hiredOn,date);
     let denominator=1, payable=false;
     if(p.frequency==="ANNUAL_ANNIVERSARY")
-      payable=tenure>=1 && date.slice(5)===x.hiredOn.slice(5);
+      payable=tenure>=1 && date===datePlusMonths(x.hiredOn,tenure*12);
     else if(p.frequency==="ANNUAL_CALENDAR_JAN1")
-      payable=tenure>=1 && date.endsWith("-01-01");
+      payable=date.endsWith("-01-01") && day>epoch(x.hiredOn);
     else if(p.frequency==="MONTHLY"){
       payable=date.endsWith("-01") && day>epoch(x.hiredOn); denominator=12;
     } else if(p.frequency==="SEMI_MONTHLY"){
@@ -68,8 +68,15 @@ export function planPolicyGrants(x:PlanInput):PlannedGrant[] {
       payable=(day-epoch(x.hiredOn))>0 && (day-epoch(x.hiredOn))%14===0; denominator=26;
     }
     if(!payable) continue;
+    if(!p.accrueDuringWaiting && day<epoch(x.hiredOn)+p.waitingDays) continue;
     const annual=yearlyEntitlement(p,tenure);
-    const qty=units(annual/denominator);
+    // First calendar-year benefit may be prorated from hire through December 31.
+    const firstCalendarGrant=p.frequency==="ANNUAL_CALENDAR_JAN1" &&
+      Number(date.slice(0,4))===Number(x.hiredOn.slice(0,4))+1;
+    const firstYearFraction=firstCalendarGrant && p.prorateFirstYear ?
+      (epoch(`${Number(date.slice(0,4))-1}-12-31`)-epoch(x.hiredOn)+1)/
+      (epoch(`${date.slice(0,4)}-01-01`)-epoch(`${Number(date.slice(0,4))-1}-01-01`)) : 1;
+    const qty=units(annual*firstYearFraction/denominator);
     if(qty<=0) continue;
     // Mexican statutory vacation does not expire automatically even if a tenant
     // entered an expiration figure; established rights need legal review.
