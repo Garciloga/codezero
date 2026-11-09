@@ -137,6 +137,10 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   const useTemplate = () => {
     const p = policies.find(p => p.id === sourceId);
     if (!p) return;
+    if (!OPTIONS.some(option => option.value === p.category)) {
+      setFeedback("Esta categoría requiere su flujo especializado; no se puede duplicar desde este editor.");
+      return;
+    }
     const cfg = p.policy_config ?? {}, u = cfg.unit_settings ?? {}, a = cfg.accrual_and_tenure ?? {};
     setTemplateConfig(cfg);
     const c = cfg.carryover_and_expiration ?? {}, r = cfg.request_constraints ?? {};
