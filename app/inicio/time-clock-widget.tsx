@@ -2,6 +2,7 @@ import 'server-only';
 import Link from 'next/link';
 import {createAdminSupabase} from '../../lib/admin';
 import {createServerSupabase} from '../../lib/supabase-server';
+import {readWorkforcePermission} from '../../lib/workforce-permissions-server';
 import {Checada} from '../asistencia/checada';
 import FreeHomeClock,{type FreeWidgetSession} from './free-home-clock';
 
@@ -22,9 +23,24 @@ export default async function InicioTimeClock({organizationId,userId,showUnavail
   });
   if(!accessError&&access===true){
    const {data:tt,error:ttError}=await supabase.rpc('tt_my_context',{p_org:organizationId});
-   if(!ttError&&(tt as {employee_id?:string|null}|null)?.employee_id)
-    return <Checada organizationId={organizationId} compact
-      showTeam={['owner','admin','manager','supervisor'].includes((tt as {role?:string}|null)?.role??'')}/>;
+   const role=(tt as {role?:string|null}|null)?.role??null;
+   if(!ttError&&role){
+    // A home widget must not expose the clock when direct module access is
+    // denied, even though the API independently rejects all unauthorized punches.
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user||user.id!==userId)return unavailable;
+    const permission=await readWorkforcePermission(organizationId,user.id,role,'time_tracking').catch(()=>null);
+    if(!permission?.canView)return unavailable;
+    if((tt as {employee_id?:string|null}|null)?.employee_id){
+     if(!permission.canEdit)return <section className="inicio-card" aria-label="Asistencia solo consulta">
+      <h2>Time Tracking · Solo consulta</h2>
+      <p>Tu administrador desactivó el registro y las modificaciones. Puedes revisar tu historial.</p>
+      <Link href={'/asistencia?empresa='+encodeURIComponent(organizationId)}>Ver asistencia</Link>
+     </section>;
+     return <Checada organizationId={organizationId} compact
+      showTeam={['owner','admin','manager','supervisor'].includes(role)}/>;
+    }
+   }
    if(!ttError&&['owner','admin'].includes((tt as {role?:string}|null)?.role??''))
     return <section className="inicio-card" aria-label="Activar Time Tracking">
      <h2>Clock In · Time Tracking</h2>
