@@ -33,7 +33,7 @@ export async function loadLeaveCycleSummary(args:{
  // Al consultar el mes de terminación o una brecha entre contratos no se
  // exige que el empleado siga activo en el último día del mes.
  const asOf=lastCoveredDayInMonth(args.month,today,guard.windows);
- if(args.month+"-01">today||monthEnd(args.month)<guard.firstStart)
+ if(today<guard.firstStart||monthEnd(args.month)<guard.firstStart)
    return {...initial,unavailableReason:"BEFORE_HIRE"};
  if(!asOf)return {...initial,unavailableReason:"OUTSIDE_CONTRACT"};
  const window=guard.windows.find(w=>w.start<=asOf&&(!w.end||w.end>=asOf))??null;
