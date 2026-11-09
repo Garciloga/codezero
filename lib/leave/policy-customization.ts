@@ -40,8 +40,8 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
     if (!flag(units[k])) errors.push(`unit_settings.${k}:BOOLEAN`);
   }
   const frequency = accrual.frequency;
-  if (!allowed(frequency, ["ANNUAL_ANNIVERSARY", "ANNUAL_CALENDAR_JAN1", "MONTHLY", "SEMI_MONTHLY", "BIWEEKLY", "HOURLY_WORKED", "NONE_UNLIMITED"]))
-    errors.push("accrual_and_tenure.frequency:ENUM");
+  if (!allowed(frequency, ["ANNUAL_ANNIVERSARY", "ANNUAL_CALENDAR_JAN1", "MONTHLY", "SEMI_MONTHLY", "BIWEEKLY", "NONE_UNLIMITED"]))
+    errors.push("accrual_and_tenure.frequency:UNSUPPORTED_OR_INVALID");
   if (!integer(accrual.waiting_period_days_from_hire, 0, 3650)) errors.push("accrual_and_tenure.waiting_period_days_from_hire:RANGE");
   if (!flag(accrual.prorate_first_year) || !flag(accrual.accrue_during_waiting_period))
     errors.push("accrual_and_tenure:BOOLEAN");
@@ -76,6 +76,8 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
   for (const k of ["allow_carryover", "never_expire_accrued_balance", "allow_negative_balance"]) {
     if (!flag(carry[k])) errors.push(`carryover_and_expiration.${k}:BOOLEAN`);
   }
+  if (carry.allow_negative_balance===true || Number(carry.max_negative_units)>0)
+    errors.push("carryover_and_expiration:NEGATIVE_LEDGER_NOT_ENABLED");
   if (!amount(carry.max_carryover_units, 0, 3650) ||
     !integer(carry.expire_statutory_after_months, 0, 240) ||
     !amount(carry.max_negative_units, 0, 365)) errors.push("carryover_and_expiration:RANGE");
