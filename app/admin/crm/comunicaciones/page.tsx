@@ -9,6 +9,7 @@ import {
  isHarkatAudience,isHarkatCategory,validAudienceCategory,previewHarkatAudience,
  type HarkatAccount,type HarkatContract,type HarkatOrganization,type HarkatPreference
 } from '../../../../lib/harkat/communications-audience';
+import HarkatEmailEditor from './email-editor';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
@@ -98,7 +99,8 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
     <input type="hidden" name="audience" value={audience}/><input type="hidden" name="category" value={category}/>
     <label>Nombre interno de la campaña<input name="title" required minLength={3} maxLength={160} placeholder="Novedades para clientes — noviembre"/></label>
     <label>Asunto del correo<input name="subject" required minLength={3} maxLength={180} placeholder="Conoce las novedades de Garciloga"/></label>
-    <label>Mensaje<textarea name="body" required minLength={10} maxLength={12000} rows={9} placeholder="Hola, queremos compartirte..."/></label>
+    <HarkatEmailEditor initial="" inlineImages={[]}/>
+    <p className="crm-muted">Primero guarda el borrador. Después podrás adjuntar archivos, insertar imágenes y revisar el mensaje completo antes del envío.</p>
     <p className="crm-muted">Segmento: <strong>{HARKAT_AUDIENCE_LABELS[audience]}</strong> · Tipo: <strong>{HARKAT_CATEGORY_LABELS[category]}</strong>. Los mensajes comerciales deberán incluir identificación de Garciloga, aviso de privacidad y mecanismo de baja antes de habilitar envíos.</p>
     <div><button className="btn" type="submit" disabled={!valid||missingCore||incomplete||!draftsAvailable}>Guardar borrador (sin enviar)</button></div>
    </form>
@@ -109,7 +111,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
    {!draftsAvailable?<p role="status">Repositorio de borradores no disponible; falta aplicar o verificar la migración.</p>:
     !(drafts.data??[]).length?<p className="crm-muted">Todavía no hay campañas guardadas.</p>:
      <div style={{overflowX:'auto'}}><table><thead><tr><th>Fecha</th><th>Campaña</th><th>Segmento</th><th>Tipo</th><th>Estado</th></tr></thead><tbody>
-      {(drafts.data??[] as Draft[]).map(d=><tr key={d.id}><td>{date(d.created_at)}</td><td><strong>{d.title}</strong><small className="crm-muted" style={{display:'block'}}>{d.subject}</small></td><td>{HARKAT_AUDIENCE_LABELS[d.audience as keyof typeof HARKAT_AUDIENCE_LABELS]??d.audience}</td><td>{HARKAT_CATEGORY_LABELS[d.category as keyof typeof HARKAT_CATEGORY_LABELS]??d.category}</td><td>Borrador · sin enviar</td></tr>)}
+      {(drafts.data??[] as Draft[]).map(d=><tr key={d.id}><td>{date(d.created_at)}</td><td><Link href={'/admin/crm/comunicaciones/'+d.id}><strong>{d.title}</strong></Link><small className="crm-muted" style={{display:'block'}}>{d.subject}</small></td><td>{HARKAT_AUDIENCE_LABELS[d.audience as keyof typeof HARKAT_AUDIENCE_LABELS]??d.audience}</td><td>{HARKAT_CATEGORY_LABELS[d.category as keyof typeof HARKAT_CATEGORY_LABELS]??d.category}</td><td>Borrador · sin enviar</td></tr>)}
      </tbody></table></div>
    }
   </section>
