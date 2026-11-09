@@ -1,6 +1,7 @@
 import "server-only";
 import {createAdminSupabase} from "../admin";
 import {readEmploymentGuard} from "../hr/employment-window-server";
+import {lastCoveredDayInMonth} from "../hr/employment-dates";
 import {cycleForDate,proratedFixedUnits,validateCycleSetting,type CycleSetting,type LeaveCycle} from "./cycles";
 import {isoDate} from "../hr/employee-contracts";
 type Admin=ReturnType<typeof createAdminSupabase>;
@@ -29,10 +30,12 @@ export async function loadLeaveCycleSummary(args:{
  const guard=await readEmploymentGuard(admin,org,employee);
  initial.hireDate=guard.firstStart;
  if(!guard.firstStart)return {...initial,unavailableReason:"HIRE_DATE_REQUIRED"};
- const asOfMonth=monthEnd(args.month);
- const asOf=asOfMonth>today?today:asOfMonth;
- if(asOf<guard.firstStart)return {...initial,unavailableReason:"BEFORE_HIRE"};
- if(!guard.covers(asOf))return {...initial,unavailableReason:"OUTSIDE_CONTRACT"};
+ // Al consultar el mes de terminación o una brecha entre contratos no se
+ // exige que el empleado siga activo en el último día del mes.
+ const asOf=lastCoveredDayInMonth(args.month,today,guard.windows);
+ if(args.month+"-01">today||monthEnd(args.month)<guard.firstStart)
+   return {...initial,unavailableReason:"BEFORE_HIRE"};
+ if(!asOf)return {...initial,unavailableReason:"OUTSIDE_CONTRACT"};
  const window=guard.windows.find(w=>w.start<=asOf&&(!w.end||w.end>=asOf))??null;
  const {data:assignments,error:assignmentError}=await admin.from("employee_time_off_policy_assignments")
   .select("policy_id,effective_from,effective_to")
