@@ -10,6 +10,7 @@ import {checkPlannedLeaveRules,type LeavePreviewConstraints} from "./policy-pref
 import {planPartialLeave,type PartialLeaveInterval} from "./intervals";
 import {isValidLeaveDate,parseLeavePortion} from "./input-validation";
 import {readEmploymentGuard} from "../hr/employment-window-server";
+import {continuousEmploymentStart} from "../hr/employment-dates";
 
 type Json = Record<string, unknown>;
 type LeavePolicyRow = {
@@ -61,6 +62,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   if (!ctx) failure("LEAVE_EMPLOYEE_NOT_FOUND");
   const employment=await readEmploymentGuard(a.admin,a.org,ctx.employee);
   if(!employment.coversPeriod(startDate,endDate))failure("LEAVE_OUTSIDE_EMPLOYMENT_CONTRACT");
+  const tenureStart=continuousEmploymentStart(startDate,employment.windows)??employment.firstStart;
   const onDate = dateInZone(new Date().toISOString(),ctx.timezone);
   if (startDate<onDate) failure("LEAVE_IN_PAST");
   const { data: assignments, error: assignmentError } = await a.admin
@@ -149,7 +151,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
     category:policy.category,startDate,endDate,today:onDate,netUnits:net.netUnits,
     trackingUnit:effectiveUnitSettings.tracking_unit,
     standardHoursPerDay:effectiveUnitSettings.standard_hours_per_day,
-    hiredOn:employment.hired_on,
+    hiredOn:tenureStart,
     waitingPeriodDays:policy.policy_config.accrual_and_tenure?.waiting_period_days_from_hire??0,
     constraints:policy.policy_config.request_constraints as LeavePreviewConstraints|undefined
   });
@@ -162,7 +164,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   const noBalanceRequired=unmetered.has(policy.category)||policy.policy_config?.accrual_and_tenure?.frequency==="NONE_UNLIMITED";
   let projected:ReturnType<typeof projectAccruals>=[];
   if (!noBalanceRequired && startDate>onDate) {
-    if (!employment.hired_on) failure("LEAVE_HIRE_DATE_REQUIRED");
+    if (!tenureStart) failure("LEAVE_HIRE_DATE_REQUIRED");
     const accrual=policy.policy_config.accrual_and_tenure;
     if (!accrual) failure("LEAVE_ACCRUAL_POLICY_MISSING");
     const expiration=policy.policy_config.carryover_and_expiration;
@@ -170,7 +172,7 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
       (policy.jurisdiction_code === "US_CA" && policy.is_paid &&
         ["VACATION_STATUTORY", "PERSONAL_PTO"].includes(policy.category));
     const expirationMonths = Number(expiration?.expire_statutory_after_months ?? 0);
-    projected=projectAccruals({from:onDate,through:startDate,hiredOn:employment.hired_on,rule:accrual,
+    projected=projectAccruals({from:onDate<tenureStart?tenureStart:onDate,through:startDate,hiredOn:tenureStart,rule:accrual,
       jurisdiction:policy.jurisdiction_code,knownBucketEffectiveDates:buckets.map(b=>b.effectiveFrom),
       neverExpire, expirationMonths: Number.isInteger(expirationMonths) ? expirationMonths : null});
   }
