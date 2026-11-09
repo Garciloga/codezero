@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dateCovered,rangeCovered,firstEmploymentDate,lastCoveredDayInMonth} from "../lib/hr/employment-dates.ts";
+import {dateCovered,rangeCovered,firstEmploymentDate,lastCoveredDayInMonth,continuousEmploymentStart} from "../lib/hr/employment-dates.ts";
 import {readFileSync} from "node:fs";
 
 const feb={start:"2026-02-01",end:"2026-02-28"};
@@ -48,4 +48,22 @@ test("el resumen usa el corte efectivo para meses de baja o discontinuidad",()=>
  const s=readFileSync("lib/leave/cycles-server.ts","utf8");
  assert.match(s,/lastCoveredDayInMonth\(args\.month,today,guard\.windows\)/);
  assert.match(s,/if\(!asOf\)return .*OUTSIDE_CONTRACT/);
+});
+
+test("renovación consecutiva preserva antigüedad, interrupción la reinicia",()=>{
+ const contracts=[
+  {start:"2025-01-01",end:"2025-03-31"},
+  {start:"2025-04-01",end:"2025-09-30"},
+  {start:"2026-02-10",end:null}
+ ];
+ assert.equal(continuousEmploymentStart("2025-07-01",contracts),"2025-01-01");
+ assert.equal(continuousEmploymentStart("2025-12-01",contracts),null);
+ assert.equal(continuousEmploymentStart("2026-03-01",contracts),"2026-02-10");
+});
+test("Time Off proyecta solo dentro del nuevo tramo y no asume 'hired_on' como guard",()=>{
+ const leave=readFileSync("lib/leave/server.ts","utf8");
+ assert.match(leave,/continuousEmploymentStart\(startDate,employment\.windows\)/);
+ assert.match(leave,/hiredOn:tenureStart/);
+ assert.match(leave,/from:onDate<tenureStart\?tenureStart:onDate/);
+ assert.doesNotMatch(leave,/employment\.hired_on/);
 });
