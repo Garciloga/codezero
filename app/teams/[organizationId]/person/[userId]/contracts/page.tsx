@@ -34,6 +34,9 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   review_existing:"Esta misma decisión ya estaba registrada. No se duplicó la auditoría.",
   evidence_required:"Captura primero un diagnóstico actualizado del caso.",
   evidence_stale:"El diagnóstico fue actualizado. Revisa la evidencia más reciente antes de decidir.",
+  proposal_created:"Se guardó la propuesta con huella de auditoría. No se contabilizaron saldos ni minutos.",
+  proposal_existing:"Esta propuesta ya estaba registrada. No se duplicó.",
+  proposal_review_required:"Antes de proponer una diferencia, marca el hallazgo como «Requiere ajuste».",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -54,6 +57,11 @@ type ReconActionReview={
  id:string;case_id:string;evidence_id:string;action_code:string;
  decision:"VERIFIED"|"ADJUSTMENT_REQUIRED"|"NOT_APPLICABLE";
  note:string;reviewed_at:string;
+};
+type CompensationProposal={
+ id:string;case_id:string;evidence_id:string;kind:"LEAVE_BALANCE"|"ATTENDANCE_MINUTES";
+ leave_bucket_id:string|null;attendance_date:string|null;
+ delta_units:number|null;delta_minutes:number|null;reason:string;proposed_at:string;
 };
 const REVIEW_STATUS:Record<string,string>={
  VERIFIED:"Verificado",ADJUSTMENT_REQUIRED:"Requiere ajuste",
@@ -145,8 +153,16 @@ export default async function EmployeeContractsPage({params,searchParams}:{
     .order("reviewed_at",{ascending:false}).limit(300):
    {data:[] as ReconActionReview[],error:null};
  const reviewRows=(reviewed.data??[]) as ReconActionReview[];
+ const proposed=canManage&&reconciliation.length?
+   await db.from("hr_contract_compensation_proposals")
+     .select("id,case_id,evidence_id,kind,leave_bucket_id,attendance_date,delta_units,delta_minutes,reason,proposed_at")
+     .eq("organization_id",org).in("case_id",reconciliation.map(c=>c.id))
+     .order("proposed_at",{ascending:false}).limit(150):
+   {data:[] as CompensationProposal[],error:null};
+ const proposalRows=(proposed.data??[]) as CompensationProposal[];
+
  const loadingError=Boolean(error||termsResult.error||documentsResult.error||
-   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error);
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error);
 
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
@@ -232,7 +248,24 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           <p className={ui.muted}>Revisión necesaria: {Object.entries(c.blockers??{})
             .filter(([,present])=>present===true).map(([key])=>BLOCKERS[key]??key).join(", ")||"Sin detalles adicionales"}</p>
           <ContractBoundaryImpact organizationId={org} employeeUserId={userId}
-            contractId={contract.id} caseId={c.id}/>
+            contractId={contract.id} caseId={c.id}
+            evidenceId={contractEvidence.find(e=>e.case_id===c.id)?.id??null}
+            reviews={reviewRows.filter(r=>r.case_id===c.id)} endpoint={endpoint}/>
+          {proposalRows.some(p=>p.case_id===c.id)&&<details className={ui.details}>
+            <summary>Propuestas históricas sin contabilizar ({proposalRows.filter(p=>p.case_id===c.id).length})</summary>
+            <ul className={ui.audit}>{proposalRows.filter(p=>p.case_id===c.id).map(p=>
+              <li key={p.id}>
+                <strong>{p.kind==="LEAVE_BALANCE"?"Time Off":"Time Tracking"}</strong>
+                {" · "+(p.kind==="LEAVE_BALANCE"
+                 ?Number(p.delta_units).toLocaleString("es-MX",{maximumFractionDigits:4})+" unidades"
+                 :p.delta_minutes+" minutos")}
+                <p className={ui.muted}>Propuesta {localDate(p.proposed_at.slice(0,10))}
+                  {" · "+(p.leave_bucket_id?"Bolsa "+p.leave_bucket_id.slice(0,8):"Día "+p.attendance_date)}
+                </p>
+                <p>{p.reason}</p>
+                <p className={ui.muted}>Registrada como propuesta de revisión; no aplicada a saldos ni a la asistencia.</p>
+              </li>)}</ul>
+          </details>}
           {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
             <div className={ui.impactPanel} key={e.id}>
               <strong>Último diagnóstico de evidencia · {localDate(e.captured_at.slice(0,10))}</strong>
