@@ -11,6 +11,7 @@ import {
  HARKAT_FROM,HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET
 } from '../../../../../lib/harkat/communications-email.mjs';
 import HarkatEmailEditor from '../email-editor';
+import {getCompleteHarkatPreview} from '../../../../../lib/harkat/communications-audience-server';
 import '../../crm-premium.css';
 import '../../crm-owner-premium.css';
 import '../../crm-pro.css';
@@ -33,7 +34,10 @@ export default async function HarkatDraft({params,searchParams}:Params){
    .eq('campaign_id',id).order('created_at',{ascending:true}).limit(11)
  ]);
  const d=draftResult.data;
- if(draftResult.error||!d||d.status!=='draft')notFound();
+ if(draftResult.error||!d||!['draft','prepared'].includes(d.status))notFound();
+ const prepared=d.status==='prepared';
+ let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
+ if(!prepared)try{audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory);}catch{}
  const files=(filesResult.data??[]) as Attachment[];
  const inline=files.filter(x=>x.is_inline&&x.content_id);
  const signed=await Promise.all(inline.map(async image=>{
@@ -41,6 +45,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   return {content_id:image.content_id!,filename:image.filename,preview_url:r.error?null:r.data?.signedUrl??null};
  }));
  const saveResult=sp.result;
+ const recipientCount=prepared?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
  const testEnabled=Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
@@ -48,6 +53,12 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <p className="crm-sub">Redacta un correo tradicional con archivos adjuntos e imágenes en el texto. No se enviará nada mientras este módulo siga en fase de borradores.</p></div>
    <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
   </header>
+  {saveResult==='prepared'&&<p className="crm-card" role="status">Audiencia preparada y congelada. No se ha enviado ningún correo.</p>}
+  {saveResult==='reset'&&<p className="crm-card" role="status">Preparación cancelada. El borrador vuelve a estar editable; no se envió ningún correo.</p>}
+  {saveResult==='none_eligible'&&<p className="crm-card" role="alert">No hay contactos con autorización verificable en este público. No se creó ninguna lista de envío.</p>}
+  {saveResult==='eligibility_changed'&&<p className="crm-card" role="alert">Cambió la elegibilidad de algún contacto durante la preparación. No se guardó ninguna lista parcial.</p>}
+  {saveResult==='audience_unavailable'&&<p className="crm-card" role="alert">No se pudo obtener toda la cartera. No se permite preparar una lista incompleta.</p>}
+  {saveResult==='audience_too_large'&&<p className="crm-card" role="alert">La audiencia supera 1,000 destinatarios. Se requiere paginación de lotes antes de prepararla.</p>}
   {saveResult==='updated'&&<p className="crm-card" role="status">Borrador actualizado. No se envió ningún correo.</p>}
   {saveResult==='created'&&<p className="crm-card" role="status">Borrador creado. Puedes añadir archivos e imágenes antes de enviar una prueba.</p>}
   {saveResult==='test_accepted'&&<p className="crm-card" role="status">Resend aceptó el correo de prueba dirigido exclusivamente a tu buzón corporativo. Comprueba la recepción y la apariencia en tu bandeja.</p>}
@@ -70,20 +81,20 @@ export default async function HarkatDraft({params,searchParams}:Params){
   </section>
   <section className="crm-card">
    <h2>Mensaje</h2>
-   <form action="/api/admin/crm/comunicaciones" method="post" className="grid">
+   {prepared?<div><p className="crm-muted">El mensaje está bloqueado tras preparar los destinatarios. Vuelve a borrador para modificarlo.</p><p><strong>Asunto:</strong> {d.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{d.body}</p></div>:<form action="/api/admin/crm/comunicaciones" method="post" className="grid">
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
     <label>Nombre interno<input name="title" defaultValue={d.title} required minLength={3} maxLength={160}/></label>
     <label>Asunto<input name="subject" defaultValue={d.subject} required minLength={3} maxLength={180}/></label>
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>
     <div><button type="submit" className="btn">Guardar cambios (sin enviar)</button></div>
-   </form>
+   </form>}
   </section>
   <section className="crm-card">
    <h2>Archivos adjuntos e imágenes</h2>
    <p className="crm-muted">Los archivos se guardan en un bucket privado. PDF, imágenes JPG/PNG/GIF/WebP, TXT/CSV y Office DOCX/XLSX/PPTX. Hasta 3 MB por archivo, 10 archivos y 18 MB en total. No se aceptan ejecutables ni archivos con macros.</p>
    {filesResult.error&&<p role="alert">No se pudo consultar el almacenamiento de adjuntos.</p>}
-   <div className="grid grid2">
+   {!prepared&&<div className="grid grid2">
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="attachment"/>
      <label>Agregar archivo adjunto<input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.docx,.xlsx,.pptx"/></label>
@@ -94,19 +105,36 @@ export default async function HarkatDraft({params,searchParams}:Params){
      <label>Insertar imagen en el cuerpo<input type="file" name="file" required accept=".png,.jpg,.jpeg,.gif,.webp" /></label>
      <button type="submit" className="btn secondary" disabled={files.length>=10}>Guardar imagen</button>
     </form>
-   </div>
+   </div>}
    {files.length>0&&<div style={{overflowX:'auto'}}><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Tamaño</th><th></th></tr></thead><tbody>
     {files.map(x=><tr key={x.id}><td>{x.filename}</td><td>{x.is_inline?'Imagen en el cuerpo':'Adjunto'}</td><td>{Math.round(x.file_size/1024)} KB</td><td>
-     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos">
+     {!prepared&&<form method="post" action="/api/admin/crm/comunicaciones/adjuntos">
       <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="attachment_id" value={x.id}/><button className="btn secondary" name="action" value="remove">Eliminar</button>
-     </form>
+     </form>}
     </td></tr>)}
    </tbody></table></div>}
   </section>
   <section className="crm-card">
+   <h2>Preparar destinatarios</h2>
+   <p className="crm-muted">Preparar crea una lista congelada, sin enviar ningún mensaje ni consumir créditos de Resend. Revalida datos CRM, archivados, duplicados y permisos comerciales dentro de la base de datos.</p>
+   {prepared?
+    <>
+     <p><strong>{recipientCount?.error?'Conteo no disponible':recipientCount?.count??0}</strong> contactos preparados.</p>
+     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
+      <input type="hidden" name="campaign_id" value={id}/>
+      <button className="btn secondary" name="action" value="reset" type="submit">Cancelar preparación y volver a borrador</button>
+     </form>
+    </>:
+    <form action="/api/admin/crm/comunicaciones/preparar" method="post">
+     <input type="hidden" name="campaign_id" value={id}/>
+     <p>Admisibles con datos y consentimiento verificados: <strong>{audiencePreview?.eligible.length??'Sin verificar'}</strong>.</p>
+     <button className="btn" name="action" value="prepare" type="submit" disabled={!audiencePreview?.eligible.length||audiencePreview.eligible.length>1000}>Preparar lista sin enviar</button>
+    </form>}
+  </section>
+  <section className="crm-card">
    <h2>Prueba de entrega corporativa</h2>
    <p className="crm-muted">La prueba se enviará únicamente a <strong>{HARKAT_REPLY_TO}</strong>, desde el mismo remitente. Nunca utilizará destinatarios de Harkat. La aceptación de Resend no equivale a entrega confirmada.</p>
-   {testEnabled?
+   {testEnabled&&!prepared?
     <form method="post" action="/api/admin/crm/comunicaciones/prueba">
      <input type="hidden" name="action" value="send_test"/>
      <input type="hidden" name="campaign_id" value={id}/>
