@@ -33,7 +33,7 @@ export async function loadCompleteHarkatAudience(admin:Admin){
   allRows<{account_id:string}>(()=>admin.from('crm_outbound_account_archives')
    .select('account_id').order('account_id'),'ARCHIVES'),
   allRows<HarkatPreference>(()=>admin.from('harkat_communication_preferences')
-   .select('email,marketing_opt_in_at,marketing_opt_out_at,blocked_at').order('email'),'PREFERENCES')
+   .select('email,marketing_opt_in_at,marketing_consent_source,marketing_opt_out_at,blocked_at').order('email'),'PREFERENCES')
  ]);
  return {accounts,organizations,contracts,archives:archives.map(a=>a.account_id),preferences};
 }
