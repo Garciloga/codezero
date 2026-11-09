@@ -113,6 +113,19 @@ begin
       where x->>'code'='UNPOSTED_PROPOSALS') then
    raise exception 'QA_CLOSURE_READINESS_DID_NOT_BLOCK_UNPOSTED_PROPOSALS %',readiness;
  end if;
+ answer:=public.hr_process_contract_reconciliation_case(
+  v.organization_id,recon,v.owner_id,'REJECT',
+  'No se puede rechazar un caso cuando tiene un ajuste firmado y aplicado');
+ if answer->>'status'<>'COMPENSATION_DISPOSITION_REQUIRED' or
+  (select status from public.hr_contract_reconciliation_cases where id=recon)<>'OPEN' then
+  raise exception 'QA_APPROVED_COMPENSATION_CASE_REJECTED %',answer;
+ end if;
+ answer:=public.hr_process_contract_reconciliation_case(
+  v.organization_id,recon,v.owner_id,'RETRY_SAFE',
+  'No se puede redatar automáticamente con compensaciones autorizadas');
+ if answer->>'status'<>'COMPENSATION_DISPOSITION_REQUIRED' then
+  raise exception 'QA_COMPENSATED_DATE_RETRY_ALLOWED %',answer;
+ end if;
  raise notice 'QA_RETROACTIVE_APPLICATION_SCOPED_IDEMPOTENT_AND_NO_PAYROLL';
 end $qa$;
 rollback;
