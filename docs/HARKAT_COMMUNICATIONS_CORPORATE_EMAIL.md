@@ -206,3 +206,87 @@ por seguridad no se reciclan automáticamente trabajos con resultado
 incierto, pues una respuesta 5xx o un timeout no demuestra que no se haya
 enviado el mensaje. Los `429` explícitos pueden reprocesarse de forma
 limitada, sin sobrepasar la cuota diaria.
+
+
+## Bloque 2026-11-09: entrega real, comprobantes y horario
+
+### Prueba real fuera de Harkat (sin prospectos)
+El 9-nov-2026 se envió un único correo técnico desde
+`Isaac García <isaac.garciloga@garciloga.com>` hacia
+`isaac.garciloga@garciloga.com` mediante el conector Resend. El
+identificador devuelto por el proveedor fue
+`01a1c1b0-75f5-7aa0-8523-7943c6ef90be`.
+
+La API de Resend reportó **delivered**, con creación a las
+`2026-11-09 19:02:09.803Z`. El webhook ya activo
+`https://codezero-nine.vercel.app/api/webhooks/resend` registró
+`email.sent` y `email.delivered`, ambos con resultado **success**.
+El segundo evento se obtuvo por ID de webhook y el payload confirmó
+`from`, `to`, `email_id` y `message_id`.
+
+Esto demuestra autenticación del dominio, aceptación por el proveedor,
+entrega al servidor destino y webhook activo. **No** acredita todavía
+que el usuario lo haya visto en Recibidos de Zoho ni que una respuesta
+al remitente haya llegado correctamente. Tampoco fue una prueba del
+worker Harkat: se utilizó Resend directamente.
+**Se enviaron cero correos a clientes y prospectos**.
+
+### Recibos auditables de Harkat
+
+- `20261110202000_harkat_communications_webhook_receipts.sql`:
+  auditoría con un registro por `svix-id`, sin cuerpos de correo ni
+  secretos, y columnas independientes para sent, delayed, delivered,
+  bounced, complained, suppressed y failed.
+- Se amplía el webhook ya existente en vez de registrar uno nuevo.
+  La validación criptográfica con `verifyResendWebhook` ocurre ANTES
+  de procesar eventos de Harkat o notificaciones.
+- `HARKAT_WEBHOOK_RECEIPTS_ENABLED=1` en el servidor habilita la
+  persistencia independiente de los comprobantes Harkat. Por defecto,
+  este indicador permanece ausente/apagado para preservar la operación
+  previa. No habilitar hasta instalar la nueva migración de producción.
+- Los mensajes individuales llevan la etiqueta interna
+  `harkat_job` para resolver el caso en que el webhook llega antes
+  que la respuesta de la API; si la etiqueta no está presente, se usa
+  el ID de proveedor persistido.
+- Solo se asocia un evento cuyo remitente coincide con el remitente
+  corporativo definido, con un único destinatario y cuya identidad
+  coincide exactamente con el trabajo registrado.
+- `20261110203000_harkat_communications_reputation_guard.sql`:
+  conserva el ID temprano firmado durante un timeout; detiene
+  una campaña Harkat después de una queja o dos rebotes permanentes,
+  sin suspender otras notificaciones de la plataforma.
+
+### Programación
+
+- Se agregó `GET /api/cron/harkat-communications` a
+  `vercel.json`, una ejecución por hora (`0 * * * *`, **UTC**).
+- La ruta requiere el `CRON_SECRET` de Vercel y **dos switches**
+  independientes, `HARKAT_SCHEDULED_DISPATCH_ENABLED=1`
+  y `HARKAT_BULK_SEND_ENABLED=1`.
+- El trabajador aplica además los controles de Resend, consentimiento,
+  consentimiento de origen, bajas, horario programado y cuota diaria.
+- Un cron registrado pero no autorizado responde **204 sin envíos**.
+  No se ha habilitado ningún switch ni conectado un scheduler externo.
+- El horario de campaña se guarda en UTC a partir del horario local
+  de Ciudad de México. La invocación horaria puede retrasar el
+  comienzo hasta el siguiente corte de hora.
+- Un cron de Vercel tiene uso de funciones; antes de activar, revisar
+  cuota del proyecto. No contratar servicios adicionales.
+
+### QA y producción
+
+Las migraciones de recibos y protección de reputación se aplicaron
+solo en `garciloga-qa`; se verificaron tabla privada, función
+restringida, trigger de protección, ausencia de campañas y eventos.
+`crm_outbound_account_archives` sigue faltando en QA: el sistema
+prohíbe envío cuando no puede confirmar esa exclusión.
+
+**No fusionar PR #666 ni activar envíos comerciales** sin:
+1. reconciliar la migración CRM de archivados en QA;
+2. completar una prueba funcional desde Harkat al buzón corporativo,
+   con imágenes y adjuntos;
+3. verificar llaves servidor, webhook receipt y eventos de rebote;
+4. revisar cuota de Resend y condiciones de privacidad/bajas;
+5. activar por separado los switches de preparación, programación,
+   despacho y cron, con una campaña de prueba de audiencia controlada;
+6. terminar los controles funcionales pendientes en Vercel Preview.
