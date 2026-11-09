@@ -5,7 +5,7 @@ const root="supabase/migrations/";
 const caseSql=readFileSync(root+"20261109114000_hr_contract_reconciliation_queue.sql","utf8");
 const correctionSql=readFileSync(root+"20261109115000_hr_approved_timesheet_correction_guard.sql","utf8");
 const patchSql=readFileSync(root+"20261109115100_hr_approved_timesheet_guard_null_period_fix.sql","utf8");
-const assignmentSql=readFileSync(root+"20261109116000_hr_policy_assignment_hire_guard.sql","utf8");
+const assignmentSql=readFileSync(root+"20261109120000_hr_policy_assignment_hire_guard.sql","utf8");
 test("las conciliaciones se registran por contrato y se evita un caso duplicado",()=>{
  assert.match(caseSql,/create table public\.hr_contract_reconciliation_cases/);
  assert.match(caseSql,/where status='OPEN'/);
