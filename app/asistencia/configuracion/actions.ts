@@ -5,6 +5,7 @@
  */
 import { revalidatePath } from "next/cache";
 import { createServerSupabase } from "../../../lib/supabase-server";
+import {readWorkforcePermission} from "../../../lib/workforce-permissions-server";
 import { isValidTimeZone, localToUtc } from "../../../lib/time-tracking/time";
 import { mxMandatoryHolidays, POLICY_COLUMNS, policyFromForm, type PresetKey } from "../../../lib/time-tracking/policy-form";
 import { resolvePolicy } from "../../../lib/time-tracking/policy";
@@ -28,7 +29,16 @@ function dbError(e: { code?: string; message?: string }): ActionState {
 }
 async function db(org: string) {
   if (!UUID.test(org)) throw new Error("INVALID_ORG");
-  return createServerSupabase();
+  const supabase=await createServerSupabase();
+  const {data:{user}}=await supabase.auth.getUser();
+  if(!user)throw new Error("AUTH_REQUIRED");
+  const {data:member,error}=await supabase.from("organization_memberships")
+    .select("role").eq("organization_id",org).eq("user_id",user.id)
+    .eq("active",true).maybeSingle();
+  if(error||!member)throw new Error("FORBIDDEN");
+  const permission=await readWorkforcePermission(org,user.id,member.role,"time_tracking");
+  if(!permission.canEdit)throw new Error("MODULE_PERMISSION_DENIED");
+  return supabase;
 }
 const done = (message: string): ActionState => { revalidatePath("/asistencia/configuracion"); return { ok: true, message }; };
 
