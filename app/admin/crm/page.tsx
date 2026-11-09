@@ -73,6 +73,7 @@ export default async function CrmPage({searchParams}:{searchParams:Promise<Param
     <p className="crm-sub">Gestión comercial de Garciloga: prospectos, oportunidades, clientes, empresas y servicios contratados en un solo lugar. Los importes del pipeline son estimaciones, nunca cobros.</p></div>
    <div className="crm-head-actions">
     <Link prefetch={false} className="btn" href="/admin/crm?view=cuentas#nuevo-prospecto">Nuevo prospecto</Link>
+    {isOwner&&<Link prefetch={false} className="btn secondary" href="/admin/crm/comunicaciones">Centro de comunicaciones</Link>}
     <details className="crm-access"><summary className="btn secondary">Accesos</summary>
      <nav className="crm-links" aria-label="Accesos relacionados">
       <p className="crm-access-group">Comercial</p>
