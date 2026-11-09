@@ -33,7 +33,7 @@ export default async function HistorialAsistenciaPage({searchParams}:{
 }){
  const {empresa,mes}=await searchParams;
  const ctx=await asistenciaContext(empresa);
- if(!ctx||!ctx.employeeId)notFound();
+ if(!ctx||!ctx.employeeId||!ctx.canViewTimeTracking)notFound();
  const {employeeId,organizationId:org,timeZone}=ctx;
  const admin=createAdminSupabase();
  const {data:employee,error:employeeError}=await admin.from("tt_employees")
