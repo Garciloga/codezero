@@ -14,7 +14,7 @@ export default function PocketModules({organizationId,paidTimeTracking,canReques
  const [query,setQuery]=useState("");
  const [category,setCategory]=useState<"Todos"|Entry["category"]>("Todos");
  const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
- const leaveHref=organizationId&&(canRequestTimeOff||canManageTimeOff)?"/asistencia/ausencias?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
+ const leaveHref=organizationId&&(canRequestTimeOff||canManageTimeOff)?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket":null;
  const modules:Entry[]=[
   {id:"clock",name:"Clock In",description:"Entrada, pausas y salida de tu jornada.",icon:"clock",href:"/mobile/jornada",category:"Jornada"},
   {id:"time",name:"Time Tracking",description:"Asistencia e historial de horas.",icon:"history",href:attendanceHref,unavailable:"Requiere asistencia empresarial habilitada",category:"Jornada"},
