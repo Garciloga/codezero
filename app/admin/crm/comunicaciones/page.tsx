@@ -53,9 +53,9 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
    <div className="gx-heading">
     <p className="gx-eyebrow">Harkat · Uso exclusivo del propietario</p>
     <h1>Centro de comunicaciones</h1>
-    <p className="crm-sub">Prepara mensajes para prospectos, clientes activos, oportunidades perdidas y clientes que cancelaron. Esta primera etapa guarda borradores; no envía correos ni activa campañas.</p>
+    <p className="crm-sub">Prepara mensajes para prospectos, clientes activos, oportunidades perdidas y clientes que cancelaron. Puedes redactar y gestionar permisos documentados; las campañas no se enviarán hasta activar expresamente el motor de entrega.</p>
    </div>
-   <nav className="crm-links" aria-label="Regresar a Harkat"><Link href="/admin/crm">Volver a Harkat</Link><Link href="/admin/communications">Comunicados dentro de la plataforma</Link></nav>
+   <nav className="crm-links" aria-label="Regresar a Harkat"><Link href="/admin/crm">Volver a Harkat</Link><Link href="/admin/crm/comunicaciones/preferencias">Consentimientos y bajas</Link><Link href="/admin/communications">Comunicados dentro de la plataforma</Link></nav>
   </header>
 
   {sp.result==='saved'&&<p role="status" className="crm-card">Borrador guardado. No se envió ningún correo.</p>}
