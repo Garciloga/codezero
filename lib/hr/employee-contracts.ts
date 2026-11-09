@@ -50,6 +50,7 @@ export function parseContractInput(form:FormData, action:"create"|"conditions"):
   const notes=optional("notes",3000);
   if (!isoDate(startDate)|| (endDate!==null && (!isoDate(endDate)||endDate<startDate)))
     throw new Error("INVALID_CONTRACT_DATES");
+  if (action==="create"&&effectiveDate!==startDate)throw new Error("INITIAL_VERSION_DATE_MISMATCH");
   if (!isoDate(effectiveDate)||effectiveDate<startDate||(endDate!==null&&effectiveDate>endDate))
     throw new Error("INVALID_EFFECTIVE_DATE");
   if (!CONTRACT_TYPES.includes(contractType)||!/^([A-Z]{2})$/.test(countryCode))
