@@ -135,7 +135,7 @@ export async function savePolicy(_: ActionState, f: FormData): Promise<ActionSta
   if(id && !existing?.data) return fail("La política original ya no existe.");
   const original = existing?.data;
   const existingPatch = original
-    ? Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g,col]) => [g,original[col]])
+    ? Object.fromEntries(Object.entries(POLICY_COLUMNS).map(([g,col]) => [g,(original as Record<string, unknown>)[col]])
         .filter(([,v]) => v && typeof v === "object" && Object.keys(v as object).length)) as PolicyPatch
     : null;
   const previous = original && original.base_preset===preset && existingPatch
