@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
@@ -24,7 +25,12 @@ type Attachment={id:string;filename:string;mime_type:string;file_size:number;sto
 type DeliveryRow={id:string;state:string;delivery_state:string;delivered_at:string|null;bounced_at:string|null;complained_at:string|null;accepted_at:string|null;provider_message_id:string|null;last_error_code:string|null;harkat_communication_recipients:{email:string;contact_name:string|null}|{email:string;contact_name:string|null}[]|null};
 export default async function HarkatDraft({params,searchParams}:Params){
  const staff=await operationsStaff();
- if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
+ if(!staff){
+  const {data:{user}}=await getServerUser();
+  if(!user)redirect('/login?next=/admin/crm/comunicaciones');
+  notFound();
+ }
+ if(staff.profile.role!=='owner'||await supportSession())notFound();
  const {id}=await params;
  const sp=await searchParams;
  if(!isUuid(id))notFound();
