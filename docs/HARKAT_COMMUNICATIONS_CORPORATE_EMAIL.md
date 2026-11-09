@@ -290,3 +290,23 @@ prohíbe envío cuando no puede confirmar esa exclusión.
 5. activar por separado los switches de preparación, programación,
    despacho y cron, con una campaña de prueba de audiencia controlada;
 6. terminar los controles funcionales pendientes en Vercel Preview.
+
+
+### Segunda prueba: HTML con imagen CID y adjunto
+
+El 9-nov-2026 se envió **una segunda prueba individual al mismo
+buzón corporativo**, con asunto «Prueba técnica — imagen y archivo
+adjunto Garciloga» y `email_id`
+`01a1c1b8-0ac2-798b-bc35-92a8ae275d80`.
+
+- Remitente y destinatario: `isaac.garciloga@garciloga.com`.
+- HTML sencillo, con `<img src="cid:garciloga-prueba">`.
+- Archivo `garciloga-diagnostico.txt` (`text/plain`, 73 bytes).
+- Archivo `garciloga-diagnostico.png` (`image/png`, 113 bytes).
+- Estado confirmado en Resend: **delivered**.
+- La consulta de archivos adjuntos de Resend encontró **ambos**
+  archivos con el tipo MIME correcto. Esto demuestra la capacidad del
+  proveedor y la serialización de esos datos, **no** que el
+  consumidor haya abierto el correo o que Zoho haya desplegado la
+  imagen. Tampoco certifica la ruta de Harkat, que sigue apagada.
+- Ningún cliente o prospecto recibió estos dos mensajes de prueba.
