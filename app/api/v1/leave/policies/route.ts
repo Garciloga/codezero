@@ -1,4 +1,5 @@
 import { ttActor, readJson, json } from "../../../../../lib/time-tracking/server";
+import { validateCustomLeavePolicy } from "../../../../../lib/leave/policy-customization";
 export const dynamic="force-dynamic";export const runtime="nodejs";
 const categories=new Set(["VACATION_STATUTORY","PERSONAL_PTO","SICK_LEAVE_COMPANY","SICK_LEAVE_SOCIAL_SECURITY","MATERNITY_PATERNITY","BEREAVEMENT","UNPAID_LEAVE","COMP_TIME_USED","JURY_DUTY_CIVIC"]);
 export async function GET(req:Request) {
@@ -37,6 +38,15 @@ export async function POST(req:Request) {
    if (b.jurisdictionCode==="US_CA"&&b.isPaid!==false&&["VACATION_STATUTORY","PERSONAL_PTO"].includes(String(b.category))
        &&(cfg.carryover_and_expiration as Record<string,unknown>).never_expire_accrued_balance!==true)
       return json({error:"CALIFORNIA_VESTED_PTO_CANNOT_EXPIRE"},400);
+   // Version 2 policies are authored in the visual tenant policy builder. Validate
+   // the entire rule set server-side, including Mexican statutory minima.
+   if (cfg.editor_version===2) {
+     const errors=validateCustomLeavePolicy({
+       category:String(b.category),jurisdictionCode:String(b.jurisdictionCode),
+       isPaid:b.isPaid!==false,policyConfig:cfg
+     });
+     if (errors.length) return json({error:"INVALID_CUSTOM_POLICY",details:errors.slice(0,10)},400);
+   }
    data.policy_config=cfg;
  } else if (b.jurisdictionCode==="US_CA"&&b.isPaid!==false&&["VACATION_STATUTORY","PERSONAL_PTO"].includes(String(b.category))) {
    return json({error:"CALIFORNIA_REQUIRES_EXPLICIT_NO_EXPIRY_CONFIG"},400);

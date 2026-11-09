@@ -8,7 +8,7 @@ import {LeaveShiftChangeReview} from "./shift-change-review";
 type Employee={id:string;display_name:string;employee_number:string;hired_on:string|null};
 type Policy={id:string;name:string;category:string;jurisdiction_code:string};
 type Assignment={id:string;employee_id:string;policy_id:string;effective_from:string;effective_to:string|null};
-type AccrualResult={scanned:number;granted:number;nextCursor:string|null};
+type AccrualResult={scanned:number;planned:number;granted:number;unchanged:number;errors:string[];nextCursor:string|null};
 type ReconciliationShift={id:string;employee_name:string;start_utc:string;end_utc:string};
 type ReconciliationReceipt={id:string;state:string;replayed:boolean;scheduledMinutes?:number;
  approvedLeaveMinutes?:number;presenceMinutes?:number;uncoveredMinutes?:number};
@@ -29,7 +29,8 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
  const [assignments,setAssignments]=useState<Assignment[]>([]);
  const [employee,setEmployee]=useState("");
  const [policy,setPolicy]=useState("");
- const [effectiveFrom,setEffectiveFrom]=useState(new Date().toISOString().slice(0,10));
+ const [effectiveFrom,setEffectiveFrom]=useState("");
+ useEffect(()=>{const d=new Date();setEffectiveFrom(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`);},[]);
  const [effectiveTo,setEffectiveTo]=useState("");
  const [isRunning,setIsRunning]=useState(false);
  const [feedback,setFeedback]=useState("");
@@ -98,13 +99,15 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
  const run=async(resume:boolean)=>{
   setIsRunning(true);setFeedback("");
   try {
-   const r=await request<{result:AccrualResult}>("/api/v1/leave/accrual/run",{
+   const r=await request<{result:AccrualResult}>("/api/v1/leave/accrual/custom",{
     organizationId,limit:100,afterAssignment:resume?cursor:null
    });
    const total=(resume?accumulated:0)+r.result.granted;
    setAccumulated(total);setCursor(r.result.nextCursor);
-   setFeedback("Devengos LFT: "+r.result.granted+" concedidos en este lote; "+
-    total+" en la ejecución actual. "+(r.result.nextCursor?"Quedan empleados por revisar.":"Revisión de este grupo terminada."));
+   setFeedback("Devengos según las políticas de cada empresa: "+r.result.granted+
+    " créditos contabilizados en este lote; "+total+" durante esta revisión. "+
+    (r.result.errors.length ? r.result.errors.length+" errores pendientes de revisión. " : "")+
+    (r.result.nextCursor?"Quedan asignaciones por revisar.":"Lote finalizado."));
   }catch(e){setFeedback((e as Error).message);}finally{setIsRunning(false);}
  };
  const review=async(id:string,decision:"VALIDATE_EVIDENCE"|"RETURN_FOR_CORRECTION")=>{
@@ -172,10 +175,10 @@ export function LeaveAdminPanel({organizationId,mode="policies"}:{organizationId
    )}
   </div>
   <div className={s.preview} style={{marginTop:22}}>
-   <h2>Devengo de aniversario · México</h2>
-   <p className={s.muted}>Ejecución manual para vacaciones LFT de trabajadores con política asignada. Permite recuperar aniversarios de los últimos 30 días sin duplicar derechos; periodos históricos anteriores requieren revisión. No activa cobros, nómina ni tareas automáticas.</p>
+   <h2>Devengo de beneficios según política</h2>
+   <p className={s.muted}>Calcula y registra los derechos según los tramos y la periodicidad configurados por esta empresa (aniversarios, calendario, mensual, quincenal o catorcenal). Recupera hasta 30 días anteriores, respeta la vigencia de las asignaciones y usa el libro mayor sin duplicar créditos. La acumulación por horas trabajadas requiere una integración certificada aparte. No activa nómina ni ejecuciones automáticas.</p>
    <div className={s.actions}>
-    <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Revisar y devengar</button>
+    <button type="button" disabled={isRunning} onClick={()=>void run(false)}>Aplicar devengos de las políticas</button>
     {cursor&&<button type="button" disabled={isRunning} onClick={()=>void run(true)}>Continuar siguiente lote</button>}
    </div>
   </div>

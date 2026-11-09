@@ -16,21 +16,28 @@ export const POLICY_COLUMNS: Record<PolicyRuleGroup, string> = {
 type Fields = Record<string, string | undefined>;
 const n = (v: string | undefined, d: number) => { const x = Number(v); return v === undefined || v === "" || !Number.isFinite(x) ? d : x; };
 const b = (v: string | undefined) => v === "on" || v === "true" || v === "1";
+const nullableMinutes = (v: string | undefined, fallback: number | null): number | null => v === undefined ? fallback : v.trim() === "" ? null : n(v, 0);
 
 /** Valores del formulario para precargar el editor a partir de una política resuelta. */
 export function formDefaults(p: AttendancePolicy): Fields {
   const meal = p.breakMeal.types.find(t => t.kind === "UNPAID_MEAL");
   const rest = p.breakMeal.types.find(t => t.kind === "PAID_REST");
   return {
-    targetDailyMinutes: String(p.workSchedule.targetDailyMinutes), workDays: p.workSchedule.workDays.join(","),
+    targetDailyMinutes: String(p.workSchedule.targetDailyMinutes), targetWeeklyMinutes: String(p.workSchedule.targetWeeklyMinutes), workDays: p.workSchedule.workDays.join(","),
+    maxDayMins: String(p.workSchedule.maxDailyMinutes.DAY), maxNightMins: String(p.workSchedule.maxDailyMinutes.NIGHT), maxMixedMins: String(p.workSchedule.maxDailyMinutes.MIXED),
     earlyClockInLimitMins: String(p.punchWindow.earlyClockInLimitMins), earlyClockInAction: p.punchWindow.earlyClockInAction,
+    lateClockOutLimitMins: String(p.punchWindow.lateClockOutLimitMins),
     gracePeriodMins: String(p.gracePeriod.gracePeriodMins), majorTardinessMins: String(p.gracePeriod.majorTardinessMins), absenceAfterMins: String(p.gracePeriod.absenceAfterMins),
     tardiesPerPeriod: String(p.gracePeriod.accumulation.tardiesPerPeriod),
+    deductLateMinutes: p.gracePeriod.deductLateMinutes ? "on" : "", earlyDepartureGraceMins: String(p.gracePeriod.earlyDepartureGraceMins),
     roundingInterval: p.rounding.clockIn.interval, roundingDirection: p.rounding.clockIn.direction,
     mealEnabled: meal ? "on" : "", mealMin: String(meal?.minMinutes ?? 30), mealMax: String(meal?.maxMinutes ?? 60), mealRequiredAfter: String(meal?.requiredAfterWorkedMins ?? 360),
     mealAutoDeduct: meal?.autoDeductIfMissing ? "on" : "", mealLockout: meal?.lockoutEarlyReturn ? "on" : "",
     restEnabled: rest ? "on" : "", restMin: String(rest?.minMinutes ?? 10), restMax: String(rest?.maxMinutes ?? 15),
     requirePreApproval: p.overtime.requirePreApproval ? "on" : "", unapprovedBehavior: p.overtime.unapprovedBehavior,
+    overtimeRegime: p.overtime.regime, dailyOvertimeAfter: p.overtime.dailyThresholdMinutes == null ? "" : String(p.overtime.dailyThresholdMinutes),
+    weeklyOvertimeAfter: p.overtime.weeklyThresholdMinutes == null ? "" : String(p.overtime.weeklyThresholdMinutes),
+    weeklyOvertimeCap: p.overtime.weeklyHardCapMinutes == null ? "" : String(p.overtime.weeklyHardCapMinutes),
     sundayPremiumPct: String(p.shiftDifferential.sundayPremiumPct), holidayWorkedExtraPct: String(p.shiftDifferential.holidayWorkedExtraPct),
     nightEnabled: p.shiftDifferential.night.enabled ? "on" : "", nightPercent: String(p.shiftDifferential.night.percent), nightStart: p.shiftDifferential.night.startLocal, nightEnd: p.shiftDifferential.night.endLocal,
     compEnabled: p.compTimeBank.enabled ? "on" : "", compFactor: String(p.compTimeBank.conversionFactor), compMaxMinutes: String(p.compTimeBank.maxBalanceMinutes), compExpiryDays: String(p.compTimeBank.expiryDays),
@@ -41,23 +48,54 @@ export function formDefaults(p: AttendancePolicy): Fields {
 }
 
 /** Construye los grupos completos desde el formulario sobre el preset elegido y aplica el JSON avanzado. */
-export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: string): { patch: PolicyPatch; policy: AttendancePolicy | null; errors: string[] } {
+export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: string, previous?: AttendancePolicy): { patch: PolicyPatch; policy: AttendancePolicy | null; errors: string[] } {
   if (!(preset in POLICY_PRESETS)) return { patch: {}, policy: null, errors: ["preset:ENUM"] };
-  const p = structuredClone(POLICY_PRESETS[preset]);
+  const p = structuredClone(previous ?? POLICY_PRESETS[preset]);
   const days = (f.workDays ?? "").split(",").map(x => x.trim()).filter(Boolean).map(Number);
-  p.workSchedule = { ...p.workSchedule, targetDailyMinutes: n(f.targetDailyMinutes, p.workSchedule.targetDailyMinutes), workDays: days.length ? days : p.workSchedule.workDays };
-  p.workSchedule.targetWeeklyMinutes = p.workSchedule.targetDailyMinutes * p.workSchedule.workDays.length;
-  p.punchWindow = { ...p.punchWindow, earlyClockInLimitMins: n(f.earlyClockInLimitMins, p.punchWindow.earlyClockInLimitMins), earlyClockInAction: (f.earlyClockInAction as AttendancePolicy["punchWindow"]["earlyClockInAction"]) || p.punchWindow.earlyClockInAction };
+  p.workSchedule = { ...p.workSchedule, targetDailyMinutes: n(f.targetDailyMinutes, p.workSchedule.targetDailyMinutes), workDays: days.length ? days : p.workSchedule.workDays,
+    maxDailyMinutes: { DAY: n(f.maxDayMins, p.workSchedule.maxDailyMinutes.DAY), NIGHT: n(f.maxNightMins, p.workSchedule.maxDailyMinutes.NIGHT), MIXED: n(f.maxMixedMins, p.workSchedule.maxDailyMinutes.MIXED) } };
+  p.workSchedule.targetWeeklyMinutes = n(f.targetWeeklyMinutes, p.workSchedule.targetDailyMinutes * p.workSchedule.workDays.length);
+  p.punchWindow = { ...p.punchWindow, earlyClockInLimitMins: n(f.earlyClockInLimitMins, p.punchWindow.earlyClockInLimitMins), earlyClockInAction: (f.earlyClockInAction as AttendancePolicy["punchWindow"]["earlyClockInAction"]) || p.punchWindow.earlyClockInAction,
+    lateClockOutLimitMins: n(f.lateClockOutLimitMins, p.punchWindow.lateClockOutLimitMins) };
   const grace = n(f.gracePeriodMins, p.gracePeriod.gracePeriodMins);
   p.gracePeriod = { ...p.gracePeriod, gracePeriodMins: grace, minorTardinessMins: grace + 1, majorTardinessMins: n(f.majorTardinessMins, p.gracePeriod.majorTardinessMins), absenceAfterMins: n(f.absenceAfterMins, p.gracePeriod.absenceAfterMins),
+    deductLateMinutes: b(f.deductLateMinutes), earlyDepartureGraceMins: n(f.earlyDepartureGraceMins, p.gracePeriod.earlyDepartureGraceMins),
     accumulation: { ...p.gracePeriod.accumulation, tardiesPerPeriod: n(f.tardiesPerPeriod, p.gracePeriod.accumulation.tardiesPerPeriod), action: n(f.tardiesPerPeriod, p.gracePeriod.accumulation.tardiesPerPeriod) > 0 ? "UNJUSTIFIED_ABSENCE" : "NONE" } };
   const rr = { interval: (f.roundingInterval || p.rounding.clockIn.interval) as AttendancePolicy["rounding"]["clockIn"]["interval"], direction: (f.roundingDirection || p.rounding.clockIn.direction) as AttendancePolicy["rounding"]["clockIn"]["direction"] };
-  p.rounding = { clockIn: rr, clockOut: rr, breaks: { interval: "NONE", direction: "NEAREST_SYMMETRIC" } };
-  const types = [];
-  if (b(f.mealEnabled)) { const mn = n(f.mealMin, 30); types.push({ code: "COMIDA", kind: "UNPAID_MEAL" as const, minMinutes: mn, maxMinutes: n(f.mealMax, 60), windowStartAfterMins: 120, windowEndAfterMins: 360, required: true, requiredAfterWorkedMins: n(f.mealRequiredAfter, 360), lockoutEarlyReturn: b(f.mealLockout), autoDeductIfMissing: b(f.mealAutoDeduct) }); }
-  if (b(f.restEnabled)) types.push({ code: "DESCANSO", kind: "PAID_REST" as const, minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15), windowStartAfterMins: 0, windowEndAfterMins: 1440, required: false, requiredAfterWorkedMins: 0, lockoutEarlyReturn: false, autoDeductIfMissing: false });
+  p.rounding = { clockIn: rr, clockOut: previous ? p.rounding.clockOut : rr,
+    breaks: previous ? p.rounding.breaks : { interval: "NONE", direction: "NEAREST_SYMMETRIC" } };
+  const currentMeal = p.breakMeal.types.find(t=>t.kind==="UNPAID_MEAL");
+  const currentRest = p.breakMeal.types.find(t=>t.kind==="PAID_REST");
+  const types: AttendancePolicy["breakMeal"]["types"] = [];
+  if (b(f.mealEnabled)) {
+    const mn = n(f.mealMin, 30);
+    types.push({ ...currentMeal, code: currentMeal?.code ?? "COMIDA", kind: "UNPAID_MEAL",
+      minMinutes: mn, maxMinutes: n(f.mealMax, 60),
+      windowStartAfterMins: currentMeal?.windowStartAfterMins ?? 120,
+      windowEndAfterMins: currentMeal?.windowEndAfterMins ?? 360,
+      required: currentMeal?.required ?? true,
+      requiredAfterWorkedMins: n(f.mealRequiredAfter, 360),
+      lockoutEarlyReturn: b(f.mealLockout), autoDeductIfMissing: b(f.mealAutoDeduct) });
+  }
+  if (b(f.restEnabled)) types.push({
+    ...currentRest, code: currentRest?.code ?? "DESCANSO", kind: "PAID_REST",
+    minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15),
+    windowStartAfterMins: currentRest?.windowStartAfterMins ?? 0,
+    windowEndAfterMins: currentRest?.windowEndAfterMins ?? 1440,
+    required: currentRest?.required ?? false,
+    requiredAfterWorkedMins: currentRest?.requiredAfterWorkedMins ?? 0,
+    lockoutEarlyReturn: currentRest?.lockoutEarlyReturn ?? false,
+    autoDeductIfMissing: currentRest?.autoDeductIfMissing ?? false
+  });
+  if(previous) for(const other of p.breakMeal.types) {
+    if(other!==currentMeal && other!==currentRest) types.push(other);
+  }
   p.breakMeal = { types };
-  p.overtime = { ...p.overtime, requirePreApproval: b(f.requirePreApproval), unapprovedBehavior: (f.unapprovedBehavior as AttendancePolicy["overtime"]["unapprovedBehavior"]) || p.overtime.unapprovedBehavior };
+  p.overtime = { ...p.overtime, regime: (f.overtimeRegime || p.overtime.regime) as AttendancePolicy["overtime"]["regime"],
+    dailyThresholdMinutes: nullableMinutes(f.dailyOvertimeAfter, p.overtime.dailyThresholdMinutes),
+    weeklyThresholdMinutes: nullableMinutes(f.weeklyOvertimeAfter, p.overtime.weeklyThresholdMinutes),
+    weeklyHardCapMinutes: nullableMinutes(f.weeklyOvertimeCap, p.overtime.weeklyHardCapMinutes),
+    requirePreApproval: b(f.requirePreApproval), unapprovedBehavior: (f.unapprovedBehavior as AttendancePolicy["overtime"]["unapprovedBehavior"]) || p.overtime.unapprovedBehavior };
   p.shiftDifferential = { ...p.shiftDifferential, sundayPremiumPct: n(f.sundayPremiumPct, p.shiftDifferential.sundayPremiumPct), holidayWorkedExtraPct: n(f.holidayWorkedExtraPct, p.shiftDifferential.holidayWorkedExtraPct),
     night: { ...p.shiftDifferential.night, enabled: b(f.nightEnabled), percent: n(f.nightPercent, p.shiftDifferential.night.percent), startLocal: f.nightStart || p.shiftDifferential.night.startLocal, endLocal: f.nightEnd || p.shiftDifferential.night.endLocal } };
   p.compTimeBank = { ...p.compTimeBank, enabled: b(f.compEnabled), conversionFactor: n(f.compFactor, p.compTimeBank.conversionFactor), maxBalanceMinutes: n(f.compMaxMinutes, p.compTimeBank.maxBalanceMinutes), expiryDays: n(f.compExpiryDays, p.compTimeBank.expiryDays) };
