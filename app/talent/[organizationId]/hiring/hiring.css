@@ -2,8 +2,8 @@
   max-width: 72rem;
   margin: auto;
   padding: clamp(0.75rem, 3vw, 2rem);
-  color: #172636;
-  background: #f7fafc;
+  color: var(--vivo-text, #172636);
+  background: var(--vivo-bg, #f7fafc);
   overflow-wrap: anywhere;
 }
 .hiring-workbench header,
@@ -18,9 +18,9 @@
 .hiring-workbench article {
   margin-block: 1.5rem;
   padding: 1rem;
-  border: 1px solid #b5c4d2;
+  border: 1px solid var(--gds-line, #b5c4d2);
   border-radius: 0.5rem;
-  background: white;
+  background: var(--vivo-surface, white);
 }
 .hiring-workbench form {
   display: flex;
