@@ -14,7 +14,7 @@ type FileRow={
 };
 export type HarkatDispatchResult={
  claimed:number;accepted:number;suppressed:number;rateLimited:number;
- uncertain:number;stale:number;reason?:string
+ uncertain:number;stale:number;completed:number;reason?:string
 };
 const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):5;
 
@@ -35,7 +35,7 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
   p_limit:Math.min(3,cap),p_daily_cap:cap
  });
  if(error||!Array.isArray(claimed))throw Error('HARKAT_CLAIM_UNAVAILABLE');
- const result:HarkatDispatchResult={claimed:claimed.length,accepted:0,suppressed:0,rateLimited:0,uncertain:0,stale:0};
+ const result:HarkatDispatchResult={claimed:claimed.length,accepted:0,suppressed:0,rateLimited:0,uncertain:0,stale:0,completed:0};
  for(const job of claimed as Job[]){
   let providerStarted=false;
   let disposition:'accepted'|'suppressed'|'uncertain'|'retry'='uncertain';
@@ -105,5 +105,12 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
   else if(disposition==='retry')result.rateLimited++;
   else result.uncertain++;
  }
+ // Complete only campaigns whose EVERY recipient is terminal. Calling
+ // this even for an empty batch repairs a previous worker interruption.
+ // Uncertain results always prevent automatic completion.
+ const closed=await admin.rpc('harkat_finalize_ready_communications',{p_limit:100});
+ if(closed.error||typeof closed.data!=='number')
+  throw Error('HARKAT_CAMPAIGN_COMPLETION_UNAVAILABLE');
+ result.completed=closed.data;
  return result;
 }
