@@ -112,6 +112,26 @@ export async function POST(req:Request) {
         }
       }
       if(item.expiresAt && item.expiresAt<asOf) {result.unchanged++;continue;}
+      // Read-only check before the RPC: retries must report existing credits
+      // as unchanged, not claim they were created again.
+      const {data:cycleBucket,error:cycleError}=await db.from("employee_accrual_buckets")
+        .select("id,expires_at").eq("tenant_id",org).eq("employee_id",employee.id)
+        .eq("policy_id",policy.id).eq("cycle_label",cycle)
+        .eq("effective_from",item.date).maybeSingle();
+      if(cycleError){result.errors.push("CYCLE_LOOKUP_FAILED:"+assignment.id);continue;}
+      if(cycleBucket){
+        const {data:credits,error:creditError}=await db.from("leave_ledger_entries")
+          .select("units_delta").eq("tenant_id",org).eq("employee_id",employee.id)
+          .eq("policy_id",policy.id).eq("bucket_id",cycleBucket.id)
+          .eq("transaction_type","ACCRUAL_GRANT");
+        if(creditError){result.errors.push("CYCLE_LEDGER_LOOKUP_FAILED:"+assignment.id);continue;}
+        const credited=Math.round((credits??[]).reduce((sum,e)=>
+          sum+Math.max(0,Number(e.units_delta)),0)*10000)/10000;
+        if(credited!==quantity||cycleBucket.expires_at!==item.expiresAt){
+          result.errors.push("EXISTING_CYCLE_TERMS_DIFFER:"+assignment.id+":"+item.date);
+        }else result.unchanged++;
+        continue;
+      }
       const idempotency=uuidFromKey(`leave-policy-v2:${org}:${employee.id}:${policy.id}:${cycle}`);
       const {error}=await db.rpc("leave_grant_bucket",{
         p_tenant:org,p_employee:employee.id,p_policy:policy.id,p_actor:actor.userId,
