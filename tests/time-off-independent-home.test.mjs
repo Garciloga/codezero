@@ -16,7 +16,7 @@ test('Inicio exposes a separate Time Off shortcut without changing Clock In',()=
  assert.ok(home.indexOf('<InicioTimeClock')<home.indexOf('<InicioTimeOff'));
  assert.match(entry,/readPocketWorkforceAccess\(organizationId\)/);
  assert.match(entry,/!canRequestTimeOff&&!canManageTimeOff/);
- assert.match(entry,/href='\/time-off'\+query/);
+ assert.match(entry,/const href='\/time-off'\+query/);
  assert.match(entry,/#leave-new-title/);
  assert.match(entry,/Solicitar días/);
  assert.match(css,/\.inicio-timeoff-entry/);
