@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {dateCovered,rangeCovered,firstEmploymentDate} from "../lib/hr/employment-dates.ts";
+import {dateCovered,rangeCovered,firstEmploymentDate,lastCoveredDayInMonth} from "../lib/hr/employment-dates.ts";
 import {readFileSync} from "node:fs";
 
 const feb={start:"2026-02-01",end:"2026-02-28"};
@@ -26,4 +26,26 @@ test("corte canónico aplicado a Time Tracking, Time Off y políticas",()=>{
  assert.match(tt,/employment\.covers\(onDate\)/);
  assert.match(leave,/employment\.coversPeriod\(startDate,endDate\)/);
  assert.match(leave,/LEAVE_OUTSIDE_EMPLOYMENT_CONTRACT/);
+});
+
+test("el mes de terminación conserva su último día contratado en vacaciones",()=>{
+ const windows=[{start:"2026-02-01",end:"2026-06-15"}];
+ assert.equal(lastCoveredDayInMonth("2026-06","2026-08-01",windows),"2026-06-15");
+ assert.equal(lastCoveredDayInMonth("2026-07","2026-08-01",windows),null);
+});
+test("el mes de recontratación usa la última vigencia y no genera días en el hueco",()=>{
+ const windows=[{start:"2026-01-01",end:"2026-03-20"},
+                {start:"2026-03-25",end:"2026-03-27"}];
+ assert.equal(lastCoveredDayInMonth("2026-03","2026-03-26",windows),"2026-03-26");
+ assert.equal(lastCoveredDayInMonth("2026-03","2026-03-31",windows),"2026-03-27");
+ assert.equal(lastCoveredDayInMonth("2026-04","2026-04-12",windows),null);
+});
+test("el empleado que aún no ingresa no puede ver ciclos futuros",()=>{
+ assert.equal(lastCoveredDayInMonth("2026-11","2026-11-08",
+   [{start:"2026-11-09",end:null}]),null);
+});
+test("el resumen usa el corte efectivo para meses de baja o discontinuidad",()=>{
+ const s=readFileSync("lib/leave/cycles-server.ts","utf8");
+ assert.match(s,/lastCoveredDayInMonth\(args\.month,today,guard\.windows\)/);
+ assert.match(s,/if\(!asOf\)return .*OUTSIDE_CONTRACT/);
 });
