@@ -53,7 +53,7 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
     for (const [i, tier] of tiers.entries()) {
       if (!obj(tier) || !integer(tier.min_years, 0, 100) ||
         !integer(tier.max_years, 0, 100) ||
-        !amount(tier.annual_entitlement, 0, 365) ||
+        !amount(tier.annual_entitlement, 0, 3650) ||
         Number(tier.max_years) < Number(tier.min_years) ||
         Number(tier.min_years) <= previous) {
         errors.push(`accrual_and_tenure.tenure_tiers[${i}]:INVALID`);
@@ -65,7 +65,8 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
     if (input.category === "VACATION_STATUTORY" && ["MX", "MX_LFT"].includes(input.jurisdictionCode)) {
       for (let y = 1; y <= 30; y++) {
         const tier = tiers.find(t => obj(t) && Number(t.min_years) <= y && Number(t.max_years) >= y) as Objectish | undefined;
-        if (!tier || Number(tier.annual_entitlement) < mxStatutoryDays(y)) {
+        const floor = mxStatutoryDays(y) * (units.tracking_unit === "HOURS" ? Number(units.standard_hours_per_day) : 1);
+        if (!tier || Number(tier.annual_entitlement) < floor) {
           errors.push(`accrual_and_tenure.year_${y}:BELOW_MX_LFT`);
           break;
         }
