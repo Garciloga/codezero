@@ -16,7 +16,7 @@ export type HarkatDispatchResult={
  claimed:number;accepted:number;suppressed:number;rateLimited:number;
  uncertain:number;stale:number;reason?:string
 };
-const fail=(code:string)=>{throw Error(code);};
+const fail=(code:string):never=>{throw Error(code);};
 const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):5;
 
 /** No external mail is sent unless ALL separate deployment switches are set.
