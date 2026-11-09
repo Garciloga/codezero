@@ -78,7 +78,7 @@ export default function MemberModulePermissions({organizationId}:{organizationId
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(245px,1fr))",gap:12,marginTop:12}}>
       {modules.map(module=>{
         const id=key(member.user_id,module.key),access=current(member.user_id,module.key);
-        const saved=data.permissions.find(x=>x.user_id===member.user_id&&x.module===module.key);
+        const saved=data?.permissions.find(x=>x.user_id===member.user_id&&x.module===module.key);
         const changed=access.canView!==(saved?.can_view!==false)||access.canEdit!==(saved?.can_edit!==false&&saved?.can_view!==false);
         return <div key={module.key} style={{padding:12,border:"1px solid var(--border, currentColor)",borderRadius:12}}>
           <strong>{module.name}</strong><p style={{margin:"6px 0"}}><small>{module.description}</small></p>
@@ -103,7 +103,7 @@ export default function MemberModulePermissions({organizationId}:{organizationId
       <summary>Últimos cambios de permisos (auditoría)</summary>
       {data.history.length===0?<p>Sin cambios registrados.</p>:
         <ul>{data.history.map((h,i)=><li key={h.changed_at+":"+i}>
-          {new Date(h.changed_at).toLocaleString("es-MX")} · {data.members.find(m=>m.user_id===h.target_user_id)?.display_name??"Miembro"}
+          {new Date(h.changed_at).toLocaleString("es-MX")} · {data?.members.find(m=>m.user_id===h.target_user_id)?.display_name??"Miembro"}
           {" · "}{h.module==="time_off"?"Time Off":"Time Tracking"}
           {" · Ver: "}{h.new_view?"Sí":"No"}{" · Editar: "}{h.new_edit?"Sí":"No"}
         </li>)}</ul>}
