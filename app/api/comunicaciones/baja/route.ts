@@ -1,7 +1,7 @@
 import {NextResponse} from 'next/server';
 import {createAdminSupabase} from '../../../../lib/admin';
 import {boundedForm} from '../../../../lib/bounded-form';
-import {verifyHarkatUnsubscribe} from '../../../../lib/harkat/communications-unsubscribe';
+import {verifyHarkatUnsubscribe} from '../../../../lib/harkat/communications-unsubscribe.mjs';
 
 export async function POST(req:Request){
  let form:FormData;
