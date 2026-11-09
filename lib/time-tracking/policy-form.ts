@@ -48,9 +48,9 @@ export function formDefaults(p: AttendancePolicy): Fields {
 }
 
 /** Construye los grupos completos desde el formulario sobre el preset elegido y aplica el JSON avanzado. */
-export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: string): { patch: PolicyPatch; policy: AttendancePolicy | null; errors: string[] } {
+export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: string, previous?: AttendancePolicy): { patch: PolicyPatch; policy: AttendancePolicy | null; errors: string[] } {
   if (!(preset in POLICY_PRESETS)) return { patch: {}, policy: null, errors: ["preset:ENUM"] };
-  const p = structuredClone(POLICY_PRESETS[preset]);
+  const p = structuredClone(previous ?? POLICY_PRESETS[preset]);
   const days = (f.workDays ?? "").split(",").map(x => x.trim()).filter(Boolean).map(Number);
   p.workSchedule = { ...p.workSchedule, targetDailyMinutes: n(f.targetDailyMinutes, p.workSchedule.targetDailyMinutes), workDays: days.length ? days : p.workSchedule.workDays,
     maxDailyMinutes: { DAY: n(f.maxDayMins, p.workSchedule.maxDailyMinutes.DAY), NIGHT: n(f.maxNightMins, p.workSchedule.maxDailyMinutes.NIGHT), MIXED: n(f.maxMixedMins, p.workSchedule.maxDailyMinutes.MIXED) } };
@@ -62,7 +62,8 @@ export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: stri
     deductLateMinutes: b(f.deductLateMinutes), earlyDepartureGraceMins: n(f.earlyDepartureGraceMins, p.gracePeriod.earlyDepartureGraceMins),
     accumulation: { ...p.gracePeriod.accumulation, tardiesPerPeriod: n(f.tardiesPerPeriod, p.gracePeriod.accumulation.tardiesPerPeriod), action: n(f.tardiesPerPeriod, p.gracePeriod.accumulation.tardiesPerPeriod) > 0 ? "UNJUSTIFIED_ABSENCE" : "NONE" } };
   const rr = { interval: (f.roundingInterval || p.rounding.clockIn.interval) as AttendancePolicy["rounding"]["clockIn"]["interval"], direction: (f.roundingDirection || p.rounding.clockIn.direction) as AttendancePolicy["rounding"]["clockIn"]["direction"] };
-  p.rounding = { clockIn: rr, clockOut: rr, breaks: { interval: "NONE", direction: "NEAREST_SYMMETRIC" } };
+  p.rounding = { clockIn: rr, clockOut: previous ? p.rounding.clockOut : rr,
+    breaks: previous ? p.rounding.breaks : { interval: "NONE", direction: "NEAREST_SYMMETRIC" } };
   const types = [];
   if (b(f.mealEnabled)) { const mn = n(f.mealMin, 30); types.push({ code: "COMIDA", kind: "UNPAID_MEAL" as const, minMinutes: mn, maxMinutes: n(f.mealMax, 60), windowStartAfterMins: 120, windowEndAfterMins: 360, required: true, requiredAfterWorkedMins: n(f.mealRequiredAfter, 360), lockoutEarlyReturn: b(f.mealLockout), autoDeductIfMissing: b(f.mealAutoDeduct) }); }
   if (b(f.restEnabled)) types.push({ code: "DESCANSO", kind: "PAID_REST" as const, minMinutes: n(f.restMin, 10), maxMinutes: n(f.restMax, 15), windowStartAfterMins: 0, windowEndAfterMins: 1440, required: false, requiredAfterWorkedMins: 0, lockoutEarlyReturn: false, autoDeductIfMissing: false });
