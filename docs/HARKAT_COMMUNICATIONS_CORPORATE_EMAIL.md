@@ -418,3 +418,52 @@ correo y las respuestas en Zoho, configurar los secretos
 servidor de Vercel sin exponerlos, comprobar las migraciones
 en producción antes de fusionar, y terminar un recorrido
 operativo antes de activar ningún switch de campaña.
+
+
+## 9 de noviembre: pruebas desde Harkat con comprobantes propios
+
+- Se añadió `20261110210000_harkat_test_delivery_receipts.sql`:
+  cada correo de prueba individual hacia la dirección corporativa puede
+  registrar los eventos Resend `sent`, `delivered`, `bounced`,
+  `complained`, `suppressed`, `delayed` y `failed`.
+  Los eventos se vinculan por `harkat_test` o por el ID de proveedor
+  tras validarse la firma del webhook existente. Nunca se consideran
+  pruebas comerciales a contactos del CRM.
+- El remitente, el destinatario y el cuerpo se conservan tal como
+  Garciloga los define. El envío de prueba está restringido por
+  `HARKAT_EMAIL_TEST_ENABLED`, la credencial privada de Resend y
+  la sesión del propietario, con máximo tres intentos por hora.
+- En la vista de borrador se muestran los últimos intentos y si fueron
+  aceptados, entregados, rebotados o quedaron sin conciliación.
+  No confundir `accepted` con `delivered`.
+- El webhook firmado registra el evento por `svix-id` de forma
+  idempotente, conserva comprobantes que lleguen antes de la
+  respuesta de envío y evita que eventos posteriores antiguos cambien
+  el estado de entregado.
+- El editor muestra ahora una **vista previa HTML sin envío** basada
+  en el generador real de mensajes, reemplazando `cid:` por imágenes
+  con URL privada firmada temporalmente para el propietario.
+  La vista está dentro de un iframe con `sandbox` y política
+  `no-referrer`.
+- Se valida que todas las imágenes mencionadas en el cuerpo existan
+  antes de reservar un intento de prueba para no crear falsos envíos.
+
+### Pruebas QA
+La migración del historial de pruebas fue instalada en
+`garciloga-qa`. Una transacción completamente revertida verificó:
+evento de entrega temprano, creación de estado `accepted`,
+idempotencia ante el mismo `svix-id`, y no degradación cuando
+el evento `sent` llega después. La verificación posterior mostró:
+cero intentos reales de prueba, cero recibos, cero campañas y cero
+trabajos de envío, con RLS y permisos exclusivos para el servidor.
+
+Se añadió `tests/harkat-communications-self-test-receipts.test.mjs`,
+que usa una llamada Resend **simulada** con un mensaje y dos adjuntos
+(incluida una imagen CID) para validar serialización,
+identificador de prueba y correlación del webhook. No envía correo.
+
+**Pendiente**: configuración protegida del `RESEND_API_KEY` en
+Vercel Preview para este proyecto, activación exclusiva de prueba
+de propietario, test autenticado en la interfaz real y comprobación
+de correo/respaldos en Zoho. Nunca activar envío masivo como parte
+de esta prueba.
