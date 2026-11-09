@@ -36,13 +36,14 @@ test('Commercial messages require unsubscribe URL even if they look like normal 
  assert.ok(x.text.includes('Cancelar suscripción'));
 });
 test('CID image is embedded and must match an actual owned draft attachment',()=>{
- const image={filename:'demo.png',is_inline:true,content_id:'img-abc123',base64:'iVBORw0K'};
+ const image={filename:'demo.png',mime_type:'image/png',is_inline:true,content_id:'img-abc123',base64:'iVBORw0K'};
  const payload=createHarkatResendPayload({
   to:'cliente@example.com',subject:'Una demo',body:'Hola\n[[imagen:img-abc123]]\nHasta luego',
   category:'critical_incident',attachments:[image]
  });
  assert.ok(payload.html.includes('src="cid:img-abc123"'));
  assert.equal(payload.attachments[0].content_id,'img-abc123');
+ assert.equal(payload.attachments[0].content_type,'image/png');
  assert.throws(()=>renderHarkatEmail({body:'[[imagen:img-false]]',category:'critical_incident'}),/NOT_ATTACHED/);
 });
 test('Uploads reject spoofed image extensions, executable types and oversized files',()=>{
