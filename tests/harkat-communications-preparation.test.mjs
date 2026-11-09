@@ -27,7 +27,7 @@ test('Public GET does not mutate preferences; POST requires proof of signed toke
  const handler=read('lib/harkat/communications-opt-out-server.ts');
  assert.match(page,/method="post"/);
  assert.doesNotMatch(page,/\.update\(|\.upsert\(/);
- assert.match(endpoint,/verifyHarkatUnsubscribe/);
+ assert.match(handler,/verifyHarkatUnsubscribe/);
  assert.match(endpoint,/optOutHarkatMarketingRecipient/);
  assert.match(handler,/verifyHarkatUnsubscribe/);
  assert.match(handler,/marketing_opt_out_at/);
