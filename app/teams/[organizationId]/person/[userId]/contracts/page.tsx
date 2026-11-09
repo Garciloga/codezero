@@ -8,6 +8,7 @@ import LocalizedContent from "../../../../../components/localization/server";
 import styles from "../employee-profile-360.module.css";
 import ui from "./contracts.module.css";
 import {ContractImpactPreview} from "./contract-impact-preview";
+import {ContractBoundaryImpact} from "./contract-boundary-impact";
 
 export const dynamic="force-dynamic";
 const TYPES:Record<string,string>={
@@ -230,6 +231,8 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           <p>{c.reason}</p>
           <p className={ui.muted}>Revisión necesaria: {Object.entries(c.blockers??{})
             .filter(([,present])=>present===true).map(([key])=>BLOCKERS[key]??key).join(", ")||"Sin detalles adicionales"}</p>
+          <ContractBoundaryImpact organizationId={org} employeeUserId={userId}
+            contractId={contract.id} caseId={c.id}/>
           {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
             <div className={ui.impactPanel} key={e.id}>
               <strong>Último diagnóstico de evidencia · {localDate(e.captured_at.slice(0,10))}</strong>
