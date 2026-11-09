@@ -68,7 +68,7 @@ export async function POST(req:Request){
  }catch{
   // No automatic retries on ambiguous responses or provider network errors.
   await admin.from('harkat_communication_test_sends')
-   .update({state:'uncertain'}).eq('id',jobId);
+   .update({state:'uncertain'}).eq('id',jobId).eq('state','reserved');
   return redirect(req,id,'test_uncertain');
  }
 }
