@@ -40,6 +40,7 @@ import TeamPeerVisibilityControl from '../components/experience/team-peer-visibi
 import {loadLeaderDashboard} from '../../lib/leader-dashboard-server';
 import {controllablePeerTeams} from '../../lib/team-peer-visibility-server';
 import InicioTimeClock from './time-clock-widget';
+import InicioTimeOff from './time-off-entry';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -158,6 +159,9 @@ export default async function Inicio({searchParams}: PageProps) {
           )}
           <Suspense fallback={<p className="inicio-empty" role="status">Consultando asistencia…</p>}>
             <InicioTimeClock organizationId={orgId} userId={user.id}/>
+          </Suspense>
+          <Suspense fallback={null}>
+            <InicioTimeOff organizationId={orgId}/>
           </Suspense>
           {content ?? <p className="inicio-empty">No pudimos cargar esta vista. Intenta de nuevo en unos minutos.</p>}
         </div>
