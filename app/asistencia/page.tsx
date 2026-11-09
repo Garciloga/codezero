@@ -15,7 +15,7 @@ const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es
 export default async function AsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const { empresa } = await searchParams;
   const ctx = await asistenciaContext(empresa);
-  if (!ctx) notFound();
+  if (!ctx || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId, employeeId } = ctx;
   if (!employeeId) return (
     <main className={s.page}>
@@ -57,7 +57,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
         <p className={s.lead}>Registra tu entrada, descansos y salida. Si te quedas sin conexión, tus marcas se guardan en este dispositivo y se envían en cuanto vuelvas a estar en línea.</p>
         <div className={s.row} style={{ marginTop: 12 }}>{ctx.isManager && <Link href={`/asistencia/equipo?empresa=${organizationId}`} className={s.btnGhost}>Asistencia del equipo</Link>}<Link href={"/time-off?empresa=" + organizationId} className={s.btnGhost}>Vacaciones y ausencias</Link> <Link href={"/asistencia/historial?empresa=" + organizationId} className={s.btnGhost}>Historial mensual</Link> <Link href={"/asistencia/cumplimiento?empresa=" + organizationId} className={s.btnGhost}>Cumplimiento laboral México</Link></div>
       </section>
-      {canClockIn?<Checada organizationId={organizationId} />:
+      {!ctx.canEditTimeTracking?<section className={s.panel}><h2>Solo consulta</h2><p>Tu administrador desactivó las modificaciones de asistencia. Puedes revisar tu historial.</p></section>:canClockIn?<Checada organizationId={organizationId} />:
         <section className={s.panel}><h2>Fuera de la vigencia del contrato</h2>
           <p>No es posible iniciar una jornada antes del ingreso o después de la finalización laboral. Consulta tu historial o solicita la revisión del contrato.</p>
         </section>}
@@ -82,7 +82,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
       <div className={s.grid2}>
         <section className={s.panel} aria-labelledby="correccion">
           <h2 id="correccion">¿Olvidaste registrar?</h2>
-          <CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : "Sin fecha"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />
+          {ctx.canEditTimeTracking&&<CorrectionForm organizationId={organizationId} sessions={visibleSessions.map(x => ({ id: x.id, label: `${x.work_date_local ? fmtDate(x.work_date_local) : "Sin fecha"} · ${SESSION_STATE_LABEL[x.state] ?? x.state}` }))} />}
           {!!visibleCorrections.length && <ul className={s.list} style={{ marginTop: 12 }}>{visibleCorrections.map(c => (
             <li key={c.id}><span>{PUNCH_LABEL[c.requested_type] ?? c.requested_type} · {ttDateTime(c.requested_at_utc, ctx.timeZone)}</span><span className={s.badge}>{c.status === "PENDING" ? "En revisión" : c.status === "APPROVED" ? "Aprobada" : c.status === "REJECTED" ? "Rechazada" : "Cancelada"}</span></li>))}</ul>}
         </section>
@@ -91,7 +91,7 @@ export default async function AsistenciaPage({ searchParams }: { searchParams: P
           {!visiblePeriods.length ? <p className={s.empty}>No hay periodos abiertos.</p> : (
             <ul className={s.list}>{visiblePeriods.map(p => (
               <li key={p.id}><span>{fmtDate(p.starts_on)} – {fmtDate(p.ends_on)}</span>
-                <SignPeriod organizationId={organizationId} periodId={p.id} status={signed.get(p.id) ?? "PENDING"} /></li>))}</ul>)}
+                {ctx.canEditTimeTracking?<SignPeriod organizationId={organizationId} periodId={p.id} status={signed.get(p.id) ?? "PENDING"} />:<span className={s.muted}>Solo consulta</span>}</li>))}</ul>)}
         </section>
       </div>
     </main>

@@ -20,9 +20,9 @@ export default async function PocketJornada(){
  const account=await accountNavigation();
  if(!account||account.profile?.status!=="active")redirect("/profile");
  const organizationId=account.organization?.organization_id??null;
- const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
- const leaveHref=organizationId&&canRequestTimeOff?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket#leave-new-title":null;
- const attendanceHref=organizationId&&paidTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
+ const {paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
+ const leaveHref=organizationId&&canViewTimeOff?"/time-off?empresa="+encodeURIComponent(organizationId)+"&origen=pocket"+(canRequestTimeOff?"#leave-new-title":""):null;
+ const attendanceHref=organizationId&&canViewTimeTracking?"/asistencia?empresa="+encodeURIComponent(organizationId):null;
  return <main className="wrap mobile-lab-page">
   <div className={s.workday} data-pocket-page="jornada">
    <header className={s.heading}>
@@ -46,7 +46,7 @@ export default async function PocketJornada(){
    <section className={s.absenceSection} aria-label="Acceso directo a Time Off">
     {leaveHref?<Link prefetch={false} href={leaveHref} className={s.absenceAction}>
      <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong>Solicitar ausencia</strong><small>Vacaciones, permisos o incapacidades · consulta tus saldos</small></span>
+     <span className={s.absenceCopy}><strong>{canRequestTimeOff?'Solicitar ausencia':canManageTimeOff?'Administrar ausencias':'Consultar ausencias'}</strong><small>{canRequestTimeOff?'Vacaciones, permisos o incapacidades · consulta tus saldos':'Consulta permitida, sin modificar solicitudes'}</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
     </Link>:canManageTimeOff&&organizationId?
     <Link prefetch={false} href={'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'} className={s.absenceAction}>

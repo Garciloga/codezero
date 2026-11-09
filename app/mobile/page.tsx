@@ -27,7 +27,7 @@ export default async function MobilePage() {
   if(!account||account.profile?.status!=="active") redirect("/profile");
   const organizationId=account.organization?.organization_id??null;
   const organizationName=account.organization?.name??null;
-  const {paidTimeTracking,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
+  const {paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
 
   // Reuse the user's own RLS-scoped practice data. This is not a competency
   // assessment or an enterprise role assignment; failures fall back to guides.
@@ -72,7 +72,7 @@ export default async function MobilePage() {
   }
 
   return <main className="wrap mobile-lab-page">
-    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||"de nuevo"}/>
+    <MobileWorkday organizationId={organizationId} userId={user.id} organizationName={organizationName} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff} firstName={account.profile?.full_name?.trim().split(/\s+/)[0]||"de nuevo"}/>
     <details className="mobile-pocket-auxiliary">
       <summary><span><strong>Pulso · Acciones rápidas</strong><small>Cámara, QR, voz y prácticas de 3 minutos</small></span><span aria-hidden="true">⌄</span></summary>
       <div className="mobile-pocket-auxiliary-body">

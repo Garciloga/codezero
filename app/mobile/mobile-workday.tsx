@@ -7,15 +7,15 @@ import s from './mobile-workday.module.css';
 import PocketModules from './pocket-modules';
 import PocketLeavePreview from './pocket-leave-preview';
 
-export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canRequestTimeOff,canManageTimeOff,firstName}:{
- organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
+export default function MobileWorkday({organizationId,userId,organizationName,paidTimeTracking,canViewTimeTracking,canViewTimeOff,canRequestTimeOff,canManageTimeOff,firstName}:{
+ organizationId:string|null;userId:string;organizationName:string|null;paidTimeTracking:boolean;canViewTimeTracking:boolean;canViewTimeOff:boolean;canRequestTimeOff:boolean;canManageTimeOff:boolean;firstName:string;
 }){
  // A visible card is not an entitlement: the existing server-side attendance
  // and leave pages enforce membership, employee identity and module access.
- const attendanceHref=organizationId&&paidTimeTracking
+ const attendanceHref=organizationId&&canViewTimeTracking
   ?'/asistencia?empresa='+encodeURIComponent(organizationId):null;
- const leaveHref=organizationId&&canRequestTimeOff
-  ?'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket#leave-new-title':null;
+ const leaveHref=organizationId&&canViewTimeOff
+  ?'/time-off?empresa='+encodeURIComponent(organizationId)+'&origen=pocket'+(canRequestTimeOff?'#leave-new-title':''):null;
  return <div className={s.workday}>
   <header className={s.heading}>
    <div className={s.headingTop}>
@@ -37,7 +37,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    {leaveHref?
     <Link prefetch={false} className={s.absenceAction} href={leaveHref}>
      <span className={s.absenceIcon} aria-hidden="true"><LineIcon kind="approval" size={20}/></span>
-     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">Solicitar días</strong><small>Vacaciones, permisos e incapacidades · saldos y seguimiento</small></span>
+     <span className={s.absenceCopy}><strong id="pocket-timeoff-heading">{canRequestTimeOff?'Solicitar días':canManageTimeOff?'Administrar ausencias':'Consultar mis días'}</strong><small>{canRequestTimeOff?'Vacaciones, permisos e incapacidades · saldos y seguimiento':'Saldos e historial en modo solo consulta'}</small></span>
      <span className={s.arrow} aria-hidden="true">→</span>
     </Link>:
     canManageTimeOff&&organizationId?
@@ -66,7 +66,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
    <p className={s.footnote}>Las marcas y el contador provienen del control de asistencia real. Si no aparece tu reloj, tu organización debe habilitar tu ficha de empleado o modalidad de registro.</p>
   </section>
 
-  {canRequestTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}
+  {canViewTimeOff&&organizationId&&<PocketLeavePreview key={organizationId} organizationId={organizationId}/>}
 
   <section className={s.quickSection} aria-labelledby="pocket-today-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>Atajos</span><h2 id="pocket-today-title">Accesos rápidos</h2></div></div>
@@ -81,7 +81,7 @@ export default function MobileWorkday({organizationId,userId,organizationName,pa
   <section className={s.modulesSection} aria-labelledby="pocket-modules-title">
    <div className={s.sectionHeading}><div><span className={s.kicker}>Tu espacio</span><h2 id="pocket-modules-title">Módulos</h2></div></div>
    <p className={s.modulesIntro}>Tus accesos de Garciloga en un solo lugar. Los módulos empresariales conservan sus validaciones de acceso.</p>
-   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff}/>
+   <PocketModules organizationId={organizationId} paidTimeTracking={paidTimeTracking} canViewTimeTracking={canViewTimeTracking} canViewTimeOff={canViewTimeOff} canRequestTimeOff={canRequestTimeOff} canManageTimeOff={canManageTimeOff}/>
   </section>
  </div>;
 }

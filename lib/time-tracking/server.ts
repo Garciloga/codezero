@@ -7,6 +7,7 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import {readEmploymentGuard} from "../hr/employment-window-server";
 import { createAdminSupabase } from "../admin";
+import {readWorkforcePermission, type WorkforcePermissionModule} from "../workforce-permissions-server";
 import { createServerSupabase } from "../supabase-server";
 import { isTrustedBrowserRequest } from "../security";
 import { consumeRateLimit } from "../rate-limit";
@@ -41,6 +42,23 @@ export async function ttActor(req: Request, org: unknown, opts: { mutating: bool
   if (error || !role) return { error: json({ error: "MODULE_NOT_AVAILABLE" }, 403) };
   const isAdmin = role === "owner" || role === "admin", isManager = MANAGER.includes(role);
   if ((opts.need === "manager" && !isManager) || (opts.need === "admin" && !isAdmin)) return { error: json({ error: "FORBIDDEN" }, 403) };
+  // A member's view/edit grant is checked on every request, not trusted from
+  // the UI. Admin-only leave policy, assignment and ledger mutations still
+  // require owner/admin above, irrespective of any module grant.
+  const pathname = new URL(req.url).pathname;
+  const workforceModule: WorkforcePermissionModule | null =
+    /^\/api\/v1\/leave(?:\/|$)/.test(pathname) ? "time_off" :
+    /^\/api\/v1\/(?:punches|timecards|exceptions|assignments|payroll-periods|attendance-compliance|employees)(?:\/|$)/.test(pathname)
+      ? "time_tracking" : null;
+  if (workforceModule && !isAdmin) {
+    try {
+      const permission = await readWorkforcePermission(org, user.id, role, workforceModule);
+      if (!permission.canView || (opts.mutating && !permission.canEdit))
+        return { error: json({ error: "MODULE_PERMISSION_DENIED" }, 403) };
+    } catch {
+      return { error: json({ error: "PERMISSION_CHECK_UNAVAILABLE" }, 503) };
+    }
+  }
   return { admin: createAdminSupabase(), userId: user.id, org, role, employeeId: (ctx as { employee_id?: string | null }).employee_id ?? null, isManager, isAdmin };
 }
 

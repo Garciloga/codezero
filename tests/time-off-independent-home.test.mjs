@@ -15,7 +15,7 @@ test('Inicio exposes a separate Time Off shortcut without changing Clock In',()=
  assert.match(home,/<InicioTimeOff organizationId=\{orgId\}\/>/);
  assert.ok(home.indexOf('<InicioTimeClock')<home.indexOf('<InicioTimeOff'));
  assert.match(entry,/readPocketWorkforceAccess\(organizationId\)/);
- assert.match(entry,/!canRequestTimeOff&&!canManageTimeOff/);
+ assert.match(entry,/if\(!canViewTimeOff\)return null/);
  assert.match(entry,/const href='\/time-off'\+query/);
  assert.match(entry,/#leave-new-title/);
  assert.match(entry,/Solicitar días/);
@@ -33,7 +33,7 @@ test('Pocket keeps the same surface and offers Time Off before the attendance cl
   assert.match(page,/\/time-off\?empresa=/);
   assert.doesNotMatch(page,/\/asistencia\/ausencias\?empresa=/);
  }
- assert.match(mobile,/&origen=pocket#leave-new-title/);
+ assert.match(mobile,/&origen=pocket.*canRequestTimeOff\?'#leave-new-title'/);
  assert.match(read('app/mobile/mobile-workday.module.css'),/\.absenceAction/);
 });
 

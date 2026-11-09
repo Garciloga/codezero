@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function CumplimientoPage({ searchParams }: { searchParams: Promise<{ empresa?: string }> }) {
   const { empresa } = await searchParams;
   const ctx = await asistenciaContext(empresa);
-  if (!ctx) notFound();
+  if (!ctx || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org, employeeId, isAdmin, timeZone } = ctx;
   const cutoff = new Date(Date.now() - 35 * 86400000).toISOString().slice(0,10);
   // La consulta del aviso debe terminar antes de usar su id al buscar las aceptaciones.

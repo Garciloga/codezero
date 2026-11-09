@@ -1,5 +1,6 @@
 import 'server-only';
 import {createServerSupabase} from '../supabase-server';
+import {readWorkforcePermission} from '../workforce-permissions-server';
 
 /**
  * Presentation-only capability snapshot for the CURRENT selected organization.
@@ -8,6 +9,9 @@ import {createServerSupabase} from '../supabase-server';
  */
 export type PocketWorkforceAccess={
   paidTimeTracking:boolean;
+  canViewTimeTracking:boolean;
+  canEditTimeTracking:boolean;
+  canViewTimeOff:boolean;
   canRequestTimeOff:boolean;
   canManageTimeOff:boolean;
   needsEmployeeRecord:boolean;
@@ -15,6 +19,9 @@ export type PocketWorkforceAccess={
 
 const unavailable: PocketWorkforceAccess={
   paidTimeTracking:false,
+  canViewTimeTracking:false,
+  canEditTimeTracking:false,
+  canViewTimeOff:false,
   canRequestTimeOff:false,
   canManageTimeOff:false,
   needsEmployeeRecord:false,
@@ -32,10 +39,21 @@ export async function readPocketWorkforceAccess(organizationId:string|null):Prom
     const row=context as {role?:string|null;employee_id?:string|null}|null;
     if(contextError||!row?.role)return {...unavailable};
     const hasEmployee=typeof row.employee_id==='string'&&row.employee_id.length>0;
-    const isAdmin=row.role==='owner'||row.role==='admin';
+    const role=row.role;
+    const isAdmin=role==='owner'||role==='admin';
+    const isManager=isAdmin||role==='manager'||role==='supervisor';
+    const {data:{user}}=await supabase.auth.getUser();
+    if(!user)return {...unavailable};
+    const [timeTracking,timeOff]=await Promise.all([
+      readWorkforcePermission(organizationId,user.id,role,'time_tracking'),
+      readWorkforcePermission(organizationId,user.id,role,'time_off')
+    ]);
     return {
       paidTimeTracking:true,
-      canRequestTimeOff:hasEmployee,
+      canViewTimeTracking:timeTracking.canView,
+      canEditTimeTracking:timeTracking.canEdit,
+      canViewTimeOff:timeOff.canView&&(hasEmployee||isManager),
+      canRequestTimeOff:timeOff.canView&&timeOff.canEdit&&hasEmployee,
       canManageTimeOff:isAdmin,
       needsEmployeeRecord:!hasEmployee,
     };

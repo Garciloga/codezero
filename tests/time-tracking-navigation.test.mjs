@@ -31,7 +31,7 @@ test("las páginas de asistencia dependen del derecho y no confían en la URL", 
   const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
   assert.match(read("lib/time-tracking/page-context.ts"), /has_module_access[\s\S]*time_tracking/);
   assert.match(read("app/asistencia/layout.tsx"), /notFound\(\)/);
-  assert.match(read("app/asistencia/equipo/page.tsx"), /!ctx\.isManager\) notFound\(\)/);
+  assert.match(read("app/asistencia/equipo/page.tsx"), /!ctx\.isManager \|\| !ctx\.canViewTimeTracking\) notFound\(\)/);
   assert.match(read("app/layout.tsx"), /p_entitlement: "time_tracking"/);
   // La checada guarda marcas sin conexión con try/catch y las reenvía como lote offline.
   const checada = read("app/asistencia/checada.tsx");

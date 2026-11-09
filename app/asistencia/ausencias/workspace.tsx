@@ -55,7 +55,7 @@ const post=(url:string,body:unknown)=>api<Record<string,unknown>>(url,{
  method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)
 });
 const pretty=(v:number,unit:string)=>new Intl.NumberFormat("es-MX",{maximumFractionDigits:4}).format(v)+" "+(unit==="HOURS"?"horas":"días");
-export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizationId:string;isManager:boolean;view?:"self"|"approvals"}){
+export function LeaveWorkspace({organizationId,isManager,canEdit=true,view="self"}:{organizationId:string;isManager:boolean;canEdit?:boolean;view?:"self"|"approvals"}){
  const [policies,setPolicies]=useState<Policy[]>([]);
  const [policyId,setPolicyId]=useState("");
  const [balances,setBalances]=useState<Record<string,BalanceRow>>({});
@@ -191,7 +191,7 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
      })}</div>
     )}
    </section>
-   <section className={s.panel} aria-labelledby="leave-new-title">
+   {canEdit&&<section className={s.panel} aria-labelledby="leave-new-title">
     <p className={s.eyebrow}>02 · PLANEA TU TIEMPO</p><h2 id="leave-new-title">Nueva solicitud</h2>
     <div className={s.form}>
      <label>Tipo de ausencia<select value={policyId} onChange={e=>{setPolicyId(e.target.value);setPreview(null);}}>
@@ -245,8 +245,9 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
       </button>}
      </div>
     </div>}
-   </section>
+   </section>}
   </div>
+  {!canEdit&&view==="self"&&<p className={s.notice}>Tu administrador habilitó este módulo solo para consulta. Las solicitudes y cambios están desactivados.</p>}
   {notice&&<p role="status" className={s.notice}>{notice}</p>}
   <section className={s.panel}>
    <p className={s.eyebrow}>03 · HISTORIAL</p><h2 id="leave-requests-title">Mis solicitudes</h2>
@@ -255,7 +256,7 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
      <div><strong>{r.start_date} — {r.end_date}</strong><p>{policies.find(p=>p.id===r.policy_id)?.name??"Ausencia"} · {r.net_deductible_units} unidades</p></div>
      <div className={s.actions}>
        <span className={s.tag}>{STATUS[r.status]??r.status}</span>
-       {["PENDING_APPROVAL","APPROVED"].includes(r.status)&&
+       {canEdit&&["PENDING_APPROVAL","APPROVED"].includes(r.status)&&
          <button type="button" disabled={busy} onClick={()=>void cancel(r.id)}>Cancelar</button>}
       </div>
     </article>)}</div>
@@ -271,7 +272,7 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
       <p>Próximo devengo previsto: {r.projected_grant_date}</p>
       <span className={s.tag}>{FUTURE_STATUS[r.status]??r.status}</span>
     </div>
-    {r.status==="WAITING_ACCRUAL"&&<div className={s.actions}>
+    {canEdit&&r.status==="WAITING_ACCRUAL"&&<div className={s.actions}>
       <button type="button" disabled={busy||new Date().toISOString().slice(0,10)<r.projected_grant_date}
         onClick={()=>void convertFuture(r.id)}>Convertir en solicitud</button>
       <button type="button" disabled={busy} onClick={()=>void cancelFuture(r.id)}>Cancelar intención</button>
@@ -279,7 +280,7 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
    </article>)}</div>
   </section>}
   </>}
-  {isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
+  {canEdit&&isManager&&view==="approvals"&&<LeaveManagerDelegations organizationId={organizationId}/>}
   {isManager&&view==="approvals"&&<section className={s.panel}>
     <p className={s.eyebrow}>04 · LIDERAZGO</p><h2>Solicitudes por aprobar</h2>
     {!team.length?<p className={s.muted}>No hay solicitudes pendientes.</p>:(
@@ -289,8 +290,8 @@ export function LeaveWorkspace({organizationId,isManager,view="self"}:{organizat
         {" · Etapa "+String(r.approvalStage??1)}</p>
         {r.team_concurrency_warning_triggered&&<p className={s.warning}>Advertencia de cobertura: RR. HH. debe revisar disponibilidad del equipo.</p>}</div>
       <div className={s.actions}>
-       <button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>
-       <button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>
+       {canEdit&&<button type="button" onClick={()=>void decide(r.id,"APPROVED")} disabled={busy}>Aprobar</button>}
+       {canEdit&&<button type="button" onClick={()=>void decide(r.id,"REJECTED")} disabled={busy}>Rechazar</button>}
       </div>
      </article>)}</div>
     )}

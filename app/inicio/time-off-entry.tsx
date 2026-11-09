@@ -6,18 +6,18 @@ import {readPocketWorkforceAccess} from '../../lib/pocket/workforce-access';
  * and API always revalidate membership, employee identity and entitlements. */
 export default async function InicioTimeOff({organizationId}:{organizationId:string|null}){
  if(!organizationId)return null;
- const {canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
- if(!canRequestTimeOff&&!canManageTimeOff)return null;
+ const {canViewTimeOff,canRequestTimeOff,canManageTimeOff}=await readPocketWorkforceAccess(organizationId);
+ if(!canViewTimeOff)return null;
  const query='?empresa='+encodeURIComponent(organizationId);
  const href='/time-off'+query+(canRequestTimeOff?'#leave-new-title':'');
  return <section className="inicio-card inicio-timeoff-entry" aria-labelledby="inicio-timeoff-title">
   <div>
    <p className="inicio-timeoff-kicker">TIME OFF · VACACIONES Y AUSENCIAS</p>
    <h2 id="inicio-timeoff-title">Solicita tus días libres</h2>
-   <p className="inicio-muted">{canRequestTimeOff?'Vacaciones, permisos, saldos y seguimiento de solicitudes, sin entrar al reloj.':'Configura políticas y gestiona las solicitudes de tu empresa.'}</p>
+   <p className="inicio-muted">{canRequestTimeOff?'Vacaciones, permisos, saldos y seguimiento de solicitudes, sin entrar al reloj.':canManageTimeOff?'Configura políticas y gestiona las solicitudes de tu empresa.':'Consulta tus saldos e historial; la edición está deshabilitada por tu administrador.'}</p>
   </div>
   <Link prefetch={false} className="inicio-btn" href={href}>
-   {canRequestTimeOff?'Solicitar días':'Administrar Time Off'}
+   {canRequestTimeOff?'Solicitar días':canManageTimeOff?'Administrar Time Off':'Consultar Time Off'}
   </Link>
  </section>;
 }
