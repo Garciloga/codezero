@@ -42,6 +42,13 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   comp_auth_existing:"La misma autorización ya estaba registrada; no se duplicó.",
   comp_auth_decided:"Esta propuesta ya tiene una decisión definitiva e inmutable.",
   auth_owner_required:"Solo el propietario de la empresa puede autorizar una propuesta.",
+  leave_posted:"Compensación de Time Off aplicada con asiento equilibrado y auditoría.",
+  leave_already_posted:"Este ajuste ya se contabilizó antes; no se duplicó.",
+  leave_post_insufficient:"No hay saldo suficiente en la bolsa para descontar los días propuestos.",
+  leave_post_bucket_ineligible:"La bolsa está cerrada, vencida o aún no entra en vigor.",
+  leave_already_reconciled:"Ya existe un asiento compensatorio para esta bolsa y caso.",
+  leave_post_needs_approval:"Se requiere autorización independiente del propietario antes de aplicar.",
+  leave_post_employee_inactive:"El empleado no está activo; requiere revisión manual antes de contabilizar.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -71,6 +78,10 @@ type CompensationProposal={
 type CompensationAuthorization={
  id:string;proposal_id:string;decision:"APPROVE"|"REJECT";
  decided_by:string;decided_at:string;reason:string;
+};
+type LeaveApplication={
+ id:string;proposal_id:string;journal_id:string;delta_units:number;
+ posted_on:string;posted_at:string;
 };
 const REVIEW_STATUS:Record<string,string>={
  VERIFIED:"Verificado",ADJUSTMENT_REQUIRED:"Requiere ajuste",
@@ -177,10 +188,18 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .order("decided_at",{ascending:false}).limit(150):
   {data:[] as CompensationAuthorization[],error:null};
  const authorizationRows=(authorized.data??[]) as CompensationAuthorization[];
+ const appliedLeave=canManage&&proposalRows.length?
+  await db.from("hr_contract_leave_compensation_applications")
+   .select("id,proposal_id,journal_id,delta_units,posted_on,posted_at")
+   .eq("organization_id",org).in("proposal_id",proposalRows.map(p=>p.id))
+   .order("posted_at",{ascending:false}).limit(150):
+  {data:[] as LeaveApplication[],error:null};
+ const appliedRows=(appliedLeave.data??[]) as LeaveApplication[];
+
 
 
  const loadingError=Boolean(error||termsResult.error||documentsResult.error||
-   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error);
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error||appliedLeave.error);
 
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
@@ -288,6 +307,34 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                       {" · "+a.reason}</p>
                     <p className={ui.muted}>El historial original y los movimientos no fueron alterados.</p>
                   </div>)}
+                {appliedRows.filter(a=>a.proposal_id===p.id).map(a=>
+                   <div className={ui.impactPanel} key={a.id}>
+                     <strong>Aplicada en Time Off el {localDate(a.posted_on)}</strong>
+                     <p className={ui.muted}>Movimiento compensatorio: {Number(a.delta_units).toLocaleString("es-MX")}
+                       {" unidades · Libro "+a.journal_id.slice(0,8)}</p>
+                     <p className={ui.muted}>Se conserva el asiento de doble partida y el historial anterior.</p>
+                   </div>)}
+                {p.kind==="LEAVE_BALANCE"&&!appliedRows.some(a=>a.proposal_id===p.id)&&
+                  authorizationRows.some(a=>a.proposal_id===p.id&&a.decision==="APPROVE"&&
+                    a.decided_by===context.user.id)&&canAuthorize&&
+                  <details className={ui.details}>
+                    <summary>Aplicar compensación autorizada al saldo de Time Off</summary>
+                    <p className={ui.muted}>Esta acción sí contabiliza la diferencia de días en
+                      la bolsa original mediante dos asientos equilibrados. No modifica
+                      fichajes, documentos ni periodos cerrados; solo puede realizarse una vez.</p>
+                    <form method="post" action={endpoint}>
+                      <input type="hidden" name="action" value="post_leave_compensation"/>
+                      <input type="hidden" name="employee_user_id" value={userId}/>
+                      <input type="hidden" name="contract_id" value={contract.id}/>
+                      <input type="hidden" name="case_id" value={c.id}/>
+                      <input type="hidden" name="proposal_id" value={p.id}/>
+                      <label><input type="checkbox" name="confirm_apply_ledger" required/>
+                        Confirmo que revisé las reglas, el saldo vigente y que deseo
+                        aplicar esta diferencia de {Number(p.delta_units).toLocaleString("es-MX")}
+                        {" unidades al libro de vacaciones."}</label>
+                      <button type="submit" className="btn">Aplicar ajuste autorizado en Time Off</button>
+                    </form>
+                  </details>}
                 {!authorizationRows.some(a=>a.proposal_id===p.id)&&
                  canAuthorize&&context.user.id!==p.proposed_by&&context.user.id!==c.requested_by&&
                  <details className={ui.details}>
@@ -319,7 +366,9 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                  (context.user.id===p.proposed_by||context.user.id===c.requested_by)&&
                  <p className={ui.muted}>Se requiere otro propietario independiente:
                    quien solicitó o propuso el ajuste no puede autorizarlo.</p>}
-                <p className={ui.muted}>La propuesta y su autorización no aplican saldos ni asistencia automáticamente.</p>
+                <p className={ui.muted}>Propuesta y autorización no contabilizan automáticamente.
+                  Solo una aplicación explícita y validada modifica el saldo de Time Off;
+                  los minutos de Time Tracking continúan sin contabilizarse.</p>
               </li>)}</ul>
           </details>}
           {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
