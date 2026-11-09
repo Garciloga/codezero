@@ -348,3 +348,73 @@ cero trabajos para envío y el registro se cambió a `suppressed`.
 Tras el rollback se comprobaron cero cuentas, archivos, campañas y
 trabajos residuales. Tampoco se llamó a Resend. Esta verificación
 cubre un cambio de elegibilidad entre la preparación y el despacho.
+
+
+## 9-nov-2026 · Bajas de un clic, registro de consentimiento y diagnóstico
+
+### Encabezados de cancelación (RFC 8058)
+Además del pie de baja visible, los correos `marketing` y
+`product_update` generados por Harkat contienen:
+- `List-Unsubscribe: <https://.../api/comunicaciones/baja/one-click?rid=...&token=...>`
+- `List-Unsubscribe-Post: List-Unsubscribe=One-Click`
+
+Esta es la forma de evitar que los proveedores de correo tengan que
+buscar el enlace de baja en el cuerpo. `GET` no realiza cambios y la
+ruta de un clic solo implementa `POST`; el token HMAC verifica
+el destinatario sin exponer su correo en la URL. El formulario
+tradicional `/comunicaciones/baja` reutiliza la misma mutación de
+preferencias, que siempre marca `marketing_opt_out_at`. Los mensajes
+estrictamente operativos no añaden cabeceras comerciales.
+
+El campo REST `reply_to` se manda como array de direcciones, y
+el remitente sigue siendo exactamente
+`Isaac García <isaac.garciloga@garciloga.com>`.
+No se han añadido píxeles de seguimiento, banners ni plantillas forzadas.
+
+### Centro de consentimiento del propietario
+- `/admin/crm/comunicaciones/preferencias`: acceso exclusivamente
+  del propietario; inspección de registros existentes y últimos
+  cambios realizados con evidencia.
+- `harkat_manage_communication_preference`: función SQL
+  `SECURITY INVOKER`, solo `service_role`; exige contacto CRM
+  conocido, propietario activo, acción válida y fuente con
+  evidencia verificable para registrar consentimiento.
+- La función rechaza **volver a autorizar** desde el formulario
+  a quienes ya se dieron de baja o quedaron bloqueados. No
+  borra bloqueos por rebotes o quejas. Se necesitará un
+  proceso independiente para un nuevo consentimiento posterior.
+- `harkat_communication_preference_audit` registra las
+  modificaciones del propietario con fuente y fecha; RLS
+  habilitada, sin permisos de usuarios regulares.
+- En la interfaz, marcar la casilla de confirmación explícita
+  es obligatorio para el alta comercial. No se considera
+  consentimiento la simple importación desde Apollo, una
+  lista externa o una etapa del CRM.
+
+### Diagnóstico seguro
+El Centro de Comunicaciones muestra exclusivamente al
+propietario qué **variables de entorno** están presentes y
+qué interruptores están activados, sin leer ni mostrar sus
+valores. Un servidor configurado no equivale a una
+certificación operativa ni autoriza campañas masivas.
+
+### QA
+Se aplicó `20261110205000_harkat_communications_consent_admin.sql`
+únicamente a QA, con RLS y revocación de lectura/ejecución
+a usuarios comunes. Se ejecutó una transacción sintética que
+verificó alta con evidencia, baja comercial, rechazo de
+reconsentimiento accidental y dos registros de auditoría.
+Se hizo `ROLLBACK`; QA regresó a cero campañas y colas.
+
+Se probó además que una persona que se da de baja
+**después de encolar** cambia a estado `suppressed`
+antes de que el despachador pueda seleccionar ese trabajo.
+No hubo envío real ni datos sintéticos residuales.
+
+### Pendientes de activación
+Verificar en el propio Harkat un envío autenticado a la
+cuenta del propietario con archivo y CID, inspeccionar el
+correo y las respuestas en Zoho, configurar los secretos
+servidor de Vercel sin exponerlos, comprobar las migraciones
+en producción antes de fusionar, y terminar un recorrido
+operativo antes de activar ningún switch de campaña.
