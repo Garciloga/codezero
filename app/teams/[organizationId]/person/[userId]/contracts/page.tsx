@@ -37,6 +37,11 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   proposal_created:"Se guardó la propuesta con huella de auditoría. No se contabilizaron saldos ni minutos.",
   proposal_existing:"Esta propuesta ya estaba registrada. No se duplicó.",
   proposal_review_required:"Antes de proponer una diferencia, marca el hallazgo como «Requiere ajuste».",
+  comp_auth_approved:"El propietario independiente autorizó la propuesta. Aún no se han aplicado saldos ni minutos.",
+  comp_auth_rejected:"El propietario rechazó la propuesta sin alterar los registros originales.",
+  comp_auth_existing:"La misma autorización ya estaba registrada; no se duplicó.",
+  comp_auth_decided:"Esta propuesta ya tiene una decisión definitiva e inmutable.",
+  auth_owner_required:"Solo el propietario de la empresa puede autorizar una propuesta.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -45,7 +50,7 @@ type Terms={id:string;contract_id:string;version_no:number;effective_date:string
 type Doc={id:string;contract_id:string;version_id:string|null;filename:string;byte_size:number;created_at:string;mime_type:string};
 type Activity={id:string;contract_id:string;actor_id:string;action:string;created_at:string;detail:Record<string,unknown>};
 type ReconCase={id:string;contract_id:string;old_start:string;proposed_start:string;reason:string;
- status:"OPEN"|"RESOLVED"|"REJECTED";blockers:Record<string,boolean>;created_at:string};
+ status:"OPEN"|"RESOLVED"|"REJECTED";blockers:Record<string,boolean>;created_at:string;requested_by:string};
 type ReconEvidence={
  id:string;case_id:string;contract_id:string;captured_at:string;evidence_sha256:string;
  snapshot:{
@@ -61,7 +66,11 @@ type ReconActionReview={
 type CompensationProposal={
  id:string;case_id:string;evidence_id:string;kind:"LEAVE_BALANCE"|"ATTENDANCE_MINUTES";
  leave_bucket_id:string|null;attendance_date:string|null;
- delta_units:number|null;delta_minutes:number|null;reason:string;proposed_at:string;
+ delta_units:number|null;delta_minutes:number|null;reason:string;proposed_at:string;proposed_by:string;
+};
+type CompensationAuthorization={
+ id:string;proposal_id:string;decision:"APPROVE"|"REJECT";
+ decided_by:string;decided_at:string;reason:string;
 };
 const REVIEW_STATUS:Record<string,string>={
  VERIFIED:"Verificado",ADJUSTMENT_REQUIRED:"Requiere ajuste",
@@ -109,6 +118,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
  const context=await companyContext(org);
  if(!context)notFound();
  const canManage=context.manager;
+ const canAuthorize=context.membership.role==="owner";
  if(!canManage&&context.user.id!==userId)notFound();
  const db=createAdminSupabase();
  const {data:member}=await db.from("organization_memberships").select("display_name,job_title")
@@ -129,7 +139,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .select("id,contract_id,actor_id,action,created_at,detail")
    .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}).limit(100),
   canManage?db.from("hr_contract_reconciliation_cases")
-   .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at")
+   .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at,requested_by")
    .eq("organization_id",org).in("contract_id",ids).eq("status","OPEN")
    .order("created_at",{ascending:false}).limit(100):
    Promise.resolve({data:[] as ReconCase[],error:null}),
@@ -155,14 +165,22 @@ export default async function EmployeeContractsPage({params,searchParams}:{
  const reviewRows=(reviewed.data??[]) as ReconActionReview[];
  const proposed=canManage&&reconciliation.length?
    await db.from("hr_contract_compensation_proposals")
-     .select("id,case_id,evidence_id,kind,leave_bucket_id,attendance_date,delta_units,delta_minutes,reason,proposed_at")
+     .select("id,case_id,evidence_id,kind,leave_bucket_id,attendance_date,delta_units,delta_minutes,reason,proposed_at,proposed_by")
      .eq("organization_id",org).in("case_id",reconciliation.map(c=>c.id))
      .order("proposed_at",{ascending:false}).limit(150):
    {data:[] as CompensationProposal[],error:null};
  const proposalRows=(proposed.data??[]) as CompensationProposal[];
+ const authorized=canManage&&proposalRows.length?
+  await db.from("hr_contract_compensation_authorizations")
+   .select("id,proposal_id,decision,decided_by,decided_at,reason")
+   .eq("organization_id",org).in("proposal_id",proposalRows.map(p=>p.id))
+   .order("decided_at",{ascending:false}).limit(150):
+  {data:[] as CompensationAuthorization[],error:null};
+ const authorizationRows=(authorized.data??[]) as CompensationAuthorization[];
+
 
  const loadingError=Boolean(error||termsResult.error||documentsResult.error||
-   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error);
+   activityResult.error||reconResult.error||evidenceResult.error||reviewed.error||proposed.error||authorized.error);
 
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
@@ -263,7 +281,45 @@ export default async function EmployeeContractsPage({params,searchParams}:{
                   {" · "+(p.leave_bucket_id?"Bolsa "+p.leave_bucket_id.slice(0,8):"Día "+p.attendance_date)}
                 </p>
                 <p>{p.reason}</p>
-                <p className={ui.muted}>Registrada como propuesta de revisión; no aplicada a saldos ni a la asistencia.</p>
+                {authorizationRows.filter(a=>a.proposal_id===p.id).slice(0,1).map(a=>
+                  <div key={a.id} className={ui.impactPanel}>
+                    <strong>{a.decision==="APPROVE"?"Autorizada para aplicación posterior":"Rechazada por propietario"}</strong>
+                    <p className={ui.muted}>Decisión de {localDate(a.decided_at.slice(0,10))}
+                      {" · "+a.reason}</p>
+                    <p className={ui.muted}>El historial original y los movimientos no fueron alterados.</p>
+                  </div>)}
+                {!authorizationRows.some(a=>a.proposal_id===p.id)&&
+                 canAuthorize&&context.user.id!==p.proposed_by&&context.user.id!==c.requested_by&&
+                 <details className={ui.details}>
+                   <summary>Autorizar o rechazar como propietario independiente</summary>
+                   <form method="post" action={endpoint}>
+                     <input type="hidden" name="action" value="authorize_compensation"/>
+                     <input type="hidden" name="employee_user_id" value={userId}/>
+                     <input type="hidden" name="contract_id" value={contract.id}/>
+                     <input type="hidden" name="case_id" value={c.id}/>
+                     <input type="hidden" name="proposal_id" value={p.id}/>
+                     <label>Decisión
+                       <select name="auth_decision" defaultValue="" required>
+                         <option value="" disabled>Selecciona una decisión</option>
+                         <option value="APPROVE">Autorizar para la siguiente etapa</option>
+                         <option value="REJECT">Rechazar propuesta</option>
+                       </select>
+                     </label>
+                     <label>Justificación independiente (10–500 caracteres)
+                       <textarea name="auth_reason" minLength={10} maxLength={500}
+                         rows={3} required placeholder="Describe la revisión de evidencia y política"/>
+                     </label>
+                     <label><input type="checkbox" name="confirm_no_posting" required/>
+                       Confirmo que esta decisión es definitiva y no contabiliza días,
+                       minutos ni modifica fichajes.</label>
+                     <button className="btn secondary" type="submit">Guardar decisión inmutable</button>
+                   </form>
+                 </details>}
+                {!authorizationRows.some(a=>a.proposal_id===p.id)&&canAuthorize&&
+                 (context.user.id===p.proposed_by||context.user.id===c.requested_by)&&
+                 <p className={ui.muted}>Se requiere otro propietario independiente:
+                   quien solicitó o propuso el ajuste no puede autorizarlo.</p>}
+                <p className={ui.muted}>La propuesta y su autorización no aplican saldos ni asistencia automáticamente.</p>
               </li>)}</ul>
           </details>}
           {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
