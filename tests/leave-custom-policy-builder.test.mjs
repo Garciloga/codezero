@@ -54,6 +54,11 @@ test("Mexican vacation minimum is converted when tracked in hours", () => {
   for(const tier of p.policyConfig.accrual_and_tenure.tenure_tiers) tier.annual_entitlement*=8;
   assert.deepEqual(validateCustomLeavePolicy(p),[]);
 });
+test("Mexico statutory vacation cannot switch to a calendar year rule that under-credits anniversaries",()=> {
+  const p=fixture();
+  p.policyConfig.accrual_and_tenure.frequency="ANNUAL_CALENDAR_JAN1";
+  assert.match(validateCustomLeavePolicy(p).join(" "),/MX_LFT_ANNIVERSARY_REQUIRED/);
+});
 test("California paid PTO must not expire", () => {
   const p=fixture({category:"PERSONAL_PTO",jurisdictionCode:"US_CA"});
   assert.match(validateCustomLeavePolicy(p).join(" "),/CA_NO_EXPIRY_REQUIRED/);
