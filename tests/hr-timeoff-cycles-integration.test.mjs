@@ -4,7 +4,7 @@ import {readFileSync} from "node:fs";
 import {cycleForDate,cyclesThrough,proratedFixedUnits,scheduledAccrualDates} from "../lib/leave/cycles.ts";
 
 test("ciclo semestral por año calendario no crea saldos antes del ingreso",()=>{
- const cfg={basis:"CALENDAR",startMonth:1,durationMonths:6} as const;
+ const cfg={basis:"CALENDAR",startMonth:1,durationMonths:6};
  const first=cycleForDate("2026-07-04","2026-07-01",cfg);
  assert.equal(first?.start,"2026-07-01");
  assert.equal(first?.end,"2026-12-31");
