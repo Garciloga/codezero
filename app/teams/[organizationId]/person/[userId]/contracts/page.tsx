@@ -114,7 +114,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
     <div className={styles.sectionHeading}><span className={styles.eyebrow}>VIGENCIA · ANTIGÜEDAD</span><h2>Contratos del empleado</h2>
       <p>Las modificaciones crean nuevas condiciones con fecha efectiva; el expediente anterior se conserva.</p></div>
     {!all?.length?<div className={styles.formCard}><p>No hay contratos registrados. Los cálculos anteriores deben conservar su estado hasta definir la fecha real de ingreso.</p></div>
-      :all.map(contract=>{
+      :all.map((contract,index)=>{
       const versions=terms.filter(v=>v.contract_id===contract.id),latest=versions[0];
       const files=documents.filter(d=>d.contract_id===contract.id);
       const events=activity.filter(e=>e.contract_id===contract.id);
@@ -135,7 +135,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
          {v.notes&&<p className={ui.muted}>{v.notes}</p>}
         </div>)}
        </div>
-       <div id="archivos" className={ui.files}>
+       <div id={index===0?"archivos":undefined} className={ui.files}>
         <h3>Documentos del contrato</h3>
         {!files.length?<p className={ui.muted}>Sin documentos anexos.</p>:<ul>{files.map(file=><li key={file.id}>
          <FileText size={17}/><Link href={"/api/hr/employee-contracts/document?organizationId="+org+"&documentId="+file.id}>
