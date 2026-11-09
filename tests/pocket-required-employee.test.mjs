@@ -26,13 +26,14 @@ test('classic home URLs cannot bypass employee assignment with URL query paramet
 test('Pocket employees receive Pocket-only shell with no workspace switcher or classic navigation',()=>{
  const layout=read('app/layout.tsx');
  const shell=read('app/components/vivo-shell.tsx');
+ const pocket=read('app/components/pocket-employee-shell.tsx');
  assert.match(layout,/pocketEmployeeOnly=\{pocketEmployeeOnly\}/);
- assert.match(shell,/if\(pocketEmployeeOnly\)\s*return/);
- assert.match(shell,/href="\/mobile"/);
- assert.match(shell,/href="\/mobile\/jornada"/);
- assert.match(shell,/href="\/mobile\/modulos"/);
- assert.match(shell,/MobileTabs mobileCenterEnabled/);
- assert.ok(shell.indexOf('if(pocketEmployeeOnly)')<shell.indexOf('const requested = workspaceOrganizationFromRoute(path)'));
+ assert.match(shell,/if\(pocketEmployeeOnly\)return <PocketEmployeeShell/);
+ assert.match(pocket,/href="\/mobile"/);
+ assert.match(pocket,/href="\/mobile\/jornada"/);
+ assert.match(pocket,/href="\/mobile\/modulos"/);
+ assert.match(pocket,/mobileCenterEnabled workspace="personal"/);
+ assert.ok(shell.indexOf('if(pocketEmployeeOnly)')<shell.indexOf('const org ='));
 });
 
 test('company owner/admin is the only role permitted to set the shared choice',()=>{
