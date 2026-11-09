@@ -7,5 +7,6 @@ export declare function parseHarkatResendReceipt(
  occurredAt:string;
  email:string;
  jobId:string|null;
+ testId?:string;
  permanentBounce:boolean;
 }|null;
