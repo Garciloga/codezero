@@ -53,5 +53,7 @@ test("barreras de acceso y archivos privados se mantienen en el código",()=>{
  assert.match(download,/createSignedUrl\(doc\.object_path,60/);
  assert.match(migration,/enable row level security/g);
  assert.match(migration,/values \(\x27hr-employee-contracts\x27,\x27hr-employee-contracts\x27,false/); // bucket privado
- assert.match(attendance,/HR_EMPLOYMENT_WINDOW_UNAVAILABLE/);
+ assert.match(attendance,/readEmploymentGuard/);
+ const employment=readFileSync("lib/hr/employment-window-server.ts","utf8");
+ assert.match(employment,/HR_EMPLOYMENT_WINDOW_UNAVAILABLE/);
 });
