@@ -337,3 +337,12 @@ html[data-design="vivo"] .inicio-page .inicio-hero .inicio-btn:not(.ghost) {
   scroll-margin-top:calc(84px + env(safe-area-inset-top,0px));
  }
 }
+
+/* Home: a separate Time Off entry, reusing the existing Inicio card and button tokens. */
+.inicio-timeoff-entry{flex-direction:row;align-items:center;justify-content:space-between;gap:18px}
+.inicio-timeoff-entry>div{min-width:0}
+.inicio-timeoff-entry h2{font-size:clamp(1.08rem,2.5vw,1.4rem);line-height:1.3;margin:3px 0 7px}
+.inicio-timeoff-entry p{margin:0;line-height:1.5}
+.inicio-timeoff-entry .inicio-timeoff-kicker{font-size:.74rem;letter-spacing:.07em;font-weight:750;color:var(--i-muted)}
+.inicio-timeoff-entry .inicio-btn{flex-shrink:0}
+@media(max-width:580px){.inicio-timeoff-entry{flex-direction:column;align-items:stretch}.inicio-timeoff-entry .inicio-btn{width:100%}}
