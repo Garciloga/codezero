@@ -7,7 +7,7 @@ declare
  v_contract uuid;v_case uuid;v_evidence uuid;v_final uuid;
  v_action jsonb;v_snapshot jsonb;v_result jsonb;
  v_original date;v_old_sessions bigint;v_new_sessions bigint;
- v_locked boolean:=false;v_forged boolean:=false;
+ v_locked boolean:=false;v_forged boolean:=false;v_bypass boolean:=false;
 begin
  select o.organization_id,o.user_id owner_id,m.user_id admin_id,
   e.user_id person_id,e.id employee_id,
@@ -64,6 +64,32 @@ begin
    'VERIFIED','Se verificó y conservó el registro original para la revisión legal posterior');
  end loop;
 
+ begin
+  update public.hr_contract_reconciliation_cases
+   set status='DOCUMENTED_EXCEPTION',resolved_by=v.owner_id,resolved_at=now(),
+       resolution_note='Intento de cierre sin constancia inmutable de la decisión'
+   where organization_id=v.organization_id and id=v_case;
+ exception when check_violation then
+  v_bypass=sqlerrm like '%HR_RECON_EXCEPTION_DISPOSITION_REQUIRED%';
+ end;
+ if not v_bypass then raise exception 'QA_DIRECT_CASE_EXCEPTION_BYPASS';end if;
+ v_result:=public.hr_preview_contract_reconciliation_readiness(
+  v.organization_id,v_case,v.owner_id);
+ v_forged:=false;
+ begin
+  insert into public.hr_contract_reconciliation_final_dispositions(
+   organization_id,case_id,evidence_id,original_start,proposed_start,
+   disposition,decided_by,decision_note,reviewed_actions,outstanding_issues,
+   evidence_sha256,disposition_sha256)
+  select v.organization_id,v_case,v_evidence,v_original,v.first_work+15,
+   'PRESERVE_ORIGINAL_DATE',v.owner_id,
+   'Intento de almacenar una excepción con huella adulterada en QA',
+   v_result->'actions',v_result->'issues',e.evidence_sha256,repeat('0',64)
+  from public.hr_contract_reconciliation_evidence e where e.id=v_evidence;
+ exception when check_violation then
+  v_forged=sqlerrm like '%HR_RECON_FINAL_HASH_INVALID%';
+ end;
+ if not v_forged then raise exception 'QA_FORGED_HASH_NOT_REJECTED';end if;
  v_result:=public.hr_document_contract_reconciliation_exception(
   v.organization_id,v_case,v_evidence,v.owner_id,
   'Cierre administrativo independiente: se conserva la fecha contractual original porque la propuesta contradice jornadas registradas; requiere evaluación legal individual antes de cualquier modificación.');
@@ -107,6 +133,7 @@ begin
    v_forged=true;
  end;
  if not v_forged then raise exception 'QA_FORGED_DISPOSITION_NOT_BLOCKED';end if;
+ execute 'set constraints public.hr_recon_final_case_must_close immediate';
  raise notice 'QA_FINAL_DOCUMENTED_EXCEPTION_SEPARATION_NO_DATE_CHANGE_PASSED';
 end $qa$;
 rollback;
