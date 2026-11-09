@@ -84,3 +84,21 @@ no una función de envío disponible al usuario.
 - `npm run typecheck`
 - `npm run build` y preview funcional (requerirá las migraciones instaladas).
 - No enviar correos ni modificar producción por solo abrir el PR.
+
+## Prueba segura al buzón del propietario
+
+Existe una ruta `POST /api/admin/crm/comunicaciones/prueba` exclusiva del
+propietario; no acepta destinatario libre y utiliza solamente
+`isaac.garciloga@garciloga.com`. Es una prueba explícita accionada desde
+la interfaz, nunca una campaña. Se registra un idempotency key por prueba
+y el estado de aceptación de Resend en la tabla de auditoría.
+
+Requiere además `HARKAT_EMAIL_TEST_ENABLED=1`. Si faltan claves o flags,
+el botón no se habilita. No se han configurado estas variables ni enviado
+correos en este PR. El resultado `accepted` significa aceptado por el
+proveedor y **no** entrega a la bandeja.
+
+Para probar un borrador comercial con seguridad se envía solo al propietario
+como mensaje de prueba, sin interpretarlo como autorización para terceros.
+La comunicación comercial real seguirá requiriendo un enlace de baja
+funcional y un registro individual de consentimiento.
