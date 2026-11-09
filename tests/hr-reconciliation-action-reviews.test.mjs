@@ -5,6 +5,7 @@ const read=path=>readFileSync(path,"utf8");
 const sql=read("supabase/migrations/20261109131000_hr_reconciliation_action_reviews.sql");
 const fk=read("supabase/migrations/20261109132000_hr_reconciliation_review_scope_fk.sql");
 const page=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
+const integrity=read("supabase/migrations/20261109133000_hr_review_integrity_on_insert.sql");
 const route=read("app/api/hr/employee-contracts/route.ts");
 
 test("cada hallazgo permite decisiones auditadas sin sobrescribir historiales",()=>{
@@ -39,4 +40,13 @@ test("el expediente muestra la última revisión del hallazgo sin exponerlo a ot
  assert.match(page,/name="action" value="review_action"/);
  assert.match(page,/name="decision"/);
  assert.match(page,/name="review_note"/);
+});
+
+test("DB also rejects a forged direct review and stale evidence",()=>{
+ assert.match(integrity,/hr_action_review_validate_insert/);
+ assert.match(integrity,/HR_RECON_REVIEW_CONTRACT_CHANGED/);
+ assert.match(integrity,/HR_RECON_REVIEW_EVIDENCE_STALE/);
+ assert.match(integrity,/HR_RECON_REVIEW_NOTE_HASH_MISMATCH/);
+ assert.match(integrity,/v_role not in \('owner','admin'\)/);
+ assert.match(integrity,/v_evidence.contract_id<>v_case.contract_id/);
 });
