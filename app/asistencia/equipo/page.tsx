@@ -11,7 +11,7 @@ const fmtDate = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("es
 export default async function EquipoAsistenciaPage({ searchParams }: { searchParams: Promise<{ empresa?: string; periodo?: string }> }) {
   const { empresa, periodo } = await searchParams;
   const ctx = await asistenciaContext(empresa);
-  if (!ctx || !ctx.isManager) notFound();
+  if (!ctx || !ctx.isManager || !ctx.canViewTimeTracking) notFound();
   const { supabase, organizationId: org } = ctx;
   const [{ data: employees }, { data: open }, { data: exceptions }, { data: corrections }, { data: periods }, { data: openShifts }, { data: tickets }] = await Promise.all([
     supabase.from("tt_employees").select("id,display_name,employee_number").eq("organization_id", org).eq("active", true).order("display_name"),
@@ -69,7 +69,7 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
         <h2 id="correcciones">Correcciones solicitadas ({corrections?.length ?? 0})</h2>
         {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
           <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {PUNCH_LABEL[c.requested_type] ?? c.requested_type}</p><p className={s.muted}>{ttDateTime(c.requested_at_utc, ctx.timeZone)} · {CORRECTION_REASON_LABEL[c.reason_code] ?? c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
-            {c.employee_id === ctx.employeeId ? <span className={s.muted}>Tu propia solicitud: la revisa otro supervisor.</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
+            {!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>Tu propia solicitud: la revisa otro supervisor.</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="nomina">
@@ -79,13 +79,13 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
             {(periods ?? []).length > 1 && (periods ?? []).filter(p => p.id !== period.id).map(p => <Link key={p.id} className={s.muted} href={`/asistencia/equipo?empresa=${org}&periodo=${p.id}`}>{fmtDate(p.starts_on)}</Link>)}</p>
           <div className={s.tableWrap}><table className={s.table}><thead><tr><th>Empleado</th><th>Horas</th><th>Extra</th><th>Firma</th></tr></thead><tbody>
             {[...totals.entries()].map(([id, t]) => <tr key={id}><td>{who(id)}</td><td>{(t.worked / 60).toFixed(1)}</td><td>{(t.ot / 60).toFixed(1)}</td>
-              <td>{period.status === "OPEN" || period.status === "IN_REVIEW" ? (id === ctx.employeeId ? <span className={s.muted}>{sign.get(id) ?? "PENDING"}</span> : <SignPeriod organizationId={org} periodId={period.id} status={sign.get(id) ?? "PENDING"} employeeId={id} />) : <span className={s.badge}>{sign.get(id) === "SUPERVISOR_APPROVED" ? "Aprobado" : sign.get(id) ?? "Sin firma"}</span>}</td></tr>)}
+              <td>{period.status === "OPEN" || period.status === "IN_REVIEW" ? (id === ctx.employeeId ? <span className={s.muted}>{sign.get(id) ?? "PENDING"}</span> : ctx.canEditTimeTracking ? <SignPeriod organizationId={org} periodId={period.id} status={sign.get(id) ?? "PENDING"} employeeId={id} /> : <span className={s.muted}>Solo consulta</span>) : <span className={s.badge}>{sign.get(id) === "SUPERVISOR_APPROVED" ? "Aprobado" : sign.get(id) ?? "Sin firma"}</span>}</td></tr>)}
             {!totals.size && <tr><td colSpan={4} className={s.muted}>Sin jornadas calculadas en el periodo.</td></tr>}
           </tbody></table></div>
-          {ctx.isAdmin && (period.status === "OPEN" || period.status === "IN_REVIEW" || period.status === "LOCKED") && <PeriodLock organizationId={org} periodId={period.id} resume={period.status === "LOCKED"} />}
+          {ctx.isAdmin && ctx.canEditTimeTracking && (period.status === "OPEN" || period.status === "IN_REVIEW" || period.status === "LOCKED") && <PeriodLock organizationId={org} periodId={period.id} resume={period.status === "LOCKED"} />}
           {period.export_sha256 && <p className={s.muted}>Exportado · SHA-256 {period.export_sha256.slice(0, 16)}…</p>}
         </>}
-        {ctx.isAdmin && <PeriodForm organizationId={org} />}
+        {ctx.isAdmin && ctx.canEditTimeTracking && <PeriodForm organizationId={org} />}
       </section>
     </main>
   );
