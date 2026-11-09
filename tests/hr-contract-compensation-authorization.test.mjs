@@ -43,5 +43,5 @@ test("proposal approval is visible only to a separate owner, and previous decisi
  assert.match(page,/name="action" value="authorize_compensation"/);
  assert.match(page,/name="confirm_no_posting"/);
  assert.match(page,/authorizationRows\.some\(a=>a\.proposal_id===p\.id\)/);
- assert.match(page,/No se han aplicado|no aplican saldos/);
+ assert.match(page,/no se han aplicado saldos|no contabilizan automáticamente/);
 });
