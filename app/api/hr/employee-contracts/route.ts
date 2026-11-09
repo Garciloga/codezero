@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,43 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="authorize_compensation"){
+      if(session.membership.role!=="owner")return back(req,org,userId,"auth_owner_required");
+      const proposalId=String(data.get("proposal_id")??"");
+      const caseId=String(data.get("case_id")??"");
+      const decision=String(data.get("auth_decision")??"");
+      const reason=String(data.get("auth_reason")??"").trim();
+      const explicit=String(data.get("confirm_no_posting")??"");
+      if(!isUuid(proposalId)||!isUuid(caseId)||
+        !["APPROVE","REJECT"].includes(decision)||
+        reason.length<10||reason.length>500||explicit!=="on")
+        return back(req,org,userId,"invalid");
+
+      const {data:scopedCase,error:caseError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("employee_user_id",userId).eq("id",caseId)
+        .eq("status","OPEN").maybeSingle();
+      if(caseError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:scopedProposal,error:proposalError}=await admin.from("hr_contract_compensation_proposals")
+        .select("id").eq("organization_id",org).eq("case_id",caseId)
+        .eq("id",proposalId).maybeSingle();
+      if(proposalError||!scopedProposal)return back(req,org,userId,"missing");
+
+      const {data:outcome,error:authorizationError}=await admin.rpc(
+        "hr_authorize_contract_compensation",{
+          p_org:org,p_proposal:proposalId,p_actor:session.user.id,
+          p_decision:decision,p_reason:reason
+        });
+      if(authorizationError||!outcome)throw Error("HR_COMPENSATION_AUTH_FAILED");
+      const status=(outcome as {status?:string}).status;
+      if(status==="AUTHORIZED_FOR_SEPARATE_POSTING")return back(req,org,userId,"comp_auth_approved");
+      if(status==="REJECTED")return back(req,org,userId,"comp_auth_rejected");
+      if(status==="EXISTING")return back(req,org,userId,"comp_auth_existing");
+      if(status==="ALREADY_DECIDED")return back(req,org,userId,"comp_auth_decided");
+      if(status==="CASE_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="propose_adjustment"){
       const caseId=String(data.get("case_id")??"");
