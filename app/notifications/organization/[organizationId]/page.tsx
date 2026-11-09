@@ -4,6 +4,7 @@ import {notificationOrganizationAdminContext} from '../../../../lib/notification
 import {EMAIL_NOTICE_TYPES} from '../../../../lib/notification-email-policy.mjs';
 import {NOTICE_TYPES} from '../../../../lib/notification-types';
 import {diagnoseNotificationEmailJob,summarizeNotificationEmailHealth} from '../../../../lib/notification-email-health.mjs';
+import '../../../design-system/app-components.css';
 export const dynamic='force-dynamic';
 type PageProps={params:Promise<{organizationId:string}>,searchParams:Promise<{result?:string}>};
 export default async function NotificationOrganizationPage({params,searchParams}:PageProps){
@@ -38,27 +39,19 @@ export default async function NotificationOrganizationPage({params,searchParams}
  };
  const counts=new Map<string,number>();
  for(const row of deliveries.data??[])counts.set(row.status,(counts.get(row.status)??0)+1);
- return <main className="wrap">
+ return <main className="wrap gx-page gds-app">
   <p><Link href="/notifications/organizations">← Organizaciones</Link></p>
-  <header className="gx-heading"><p className="gx-eyebrow">SANDBOX · SOLO PRUEBAS</p><h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1></header>
-  <p>Configura únicamente texto plano para correos de prueba. Los enlaces siempre se generan internamente. Los destinatarios deben haber aceptado recibir este tipo de mensaje.</p>
-  {result==='saved'&&<p role="status">Plantilla guardada.</p>}
-  {result==='removed'&&<p role="status">Plantilla eliminada.</p>}
-  {result==='error'&&<p role="alert">No se pudo guardar la configuración.</p>}
-  <section className="card"><h2>Personalizar plantilla</h2>
-   <form method="post" action={`/api/notifications/organization/${organizationId}/templates`}>
-    <input type="hidden" name="action" value="save"/>
-    <label>Evento <select name="category" required>{EMAIL_NOTICE_TYPES.map(key=><option key={key} value={key}>{NOTICE_TYPES[key as keyof typeof NOTICE_TYPES]}</option>)}</select></label>
-    <label>Idioma <select name="locale" defaultValue="es">{['es','en','pt','fr'].map(lang=><option key={lang} value={lang}>{lang.toUpperCase()}</option>)}</select></label>
-    <label>Asunto <input name="subject" minLength={4} maxLength={120} required placeholder="Actualización del equipo"/></label>
-    <label>Mensaje <textarea name="body" rows={4} minLength={8} maxLength={600} required placeholder="Hay novedades disponibles en tu espacio de trabajo."/></label>
-    <button className="btn" type="submit">Guardar plantilla</button>
-   </form>
-  </section>
+  <header className="gx-heading"><p className="gx-eyebrow">SANDBOX · SOLO PRUEBAS</p><h1>Notificaciones de <span translate="no">{context.organization.name}</span></h1>
+  <p>Configura únicamente texto plano para correos de prueba. Los enlaces siempre se generan internamente. Los destinatarios deben haber aceptado recibir este tipo de mensaje.</p></header>
+  {result==='saved'&&<p role="status" className="gds-callout">Plantilla guardada.</p>}
+  {result==='removed'&&<p role="status" className="gds-callout">Plantilla eliminada.</p>}
+  {result==='error'&&<p role="alert" className="gds-callout">No se pudo guardar la configuración.</p>}
+  <div className="gds-split">
+  <div className="gds-split-main">
   <section className="card"><h2>Plantillas guardadas</h2>
-   {templates.data?.length?<ul>{templates.data.map(t=><li key={t.category+':'+t.locale}>
-    <strong>{NOTICE_TYPES[t.category as keyof typeof NOTICE_TYPES]??t.category} · {t.locale.toUpperCase()}</strong>
-    <p translate="no">{t.subject}</p>
+   {templates.data?.length?<ul className="gds-row-list">{templates.data.map(t=><li key={t.category+':'+t.locale}>
+    <span><strong>{NOTICE_TYPES[t.category as keyof typeof NOTICE_TYPES]??t.category} · {t.locale.toUpperCase()}</strong>
+    <small translate="no">{t.subject}</small></span>
     <form method="post" action={`/api/notifications/organization/${organizationId}/templates`}>
      <input name="action" type="hidden" value="remove"/>
      <input name="category" type="hidden" value={t.category}/>
@@ -67,11 +60,24 @@ export default async function NotificationOrganizationPage({params,searchParams}
     </form>
    </li>)}</ul>:<p className="gds-empty-inline">No hay personalizaciones. Se usan las plantillas generales seguras.</p>}
   </section>
+  </div>
+  <aside className="gds-split-side">
+   <form className="card" method="post" action={`/api/notifications/organization/${organizationId}/templates`}>
+    <h2>Personalizar plantilla</h2>
+    <input type="hidden" name="action" value="save"/>
+    <label>Evento <select name="category" required>{EMAIL_NOTICE_TYPES.map(key=><option key={key} value={key}>{NOTICE_TYPES[key as keyof typeof NOTICE_TYPES]}</option>)}</select></label>
+    <label>Idioma <select name="locale" defaultValue="es">{['es','en','pt','fr'].map(lang=><option key={lang} value={lang}>{lang.toUpperCase()}</option>)}</select></label>
+    <label>Asunto <input name="subject" minLength={4} maxLength={120} required placeholder="Actualización del equipo"/></label>
+    <label>Mensaje <textarea name="body" rows={4} minLength={8} maxLength={600} required placeholder="Hay novedades disponibles en tu espacio de trabajo."/></label>
+    <button className="btn" type="submit">Guardar plantilla</button>
+   </form>
+  </aside>
+  </div>
   <section className="card"><h2>Seguimiento de envíos</h2>
    <p>Estados en los últimos 50 trabajos de esta organización; no incluye destinatarios ni contenido. «Aceptado» no significa «entregado».</p>
-   <p>{[...counts].map(([state,total])=>`${state}: ${total}`).join(' · ')||'No hay trabajos registrados.'}</p>
+   {counts.size?<ul className="gds-check-list">{[...counts].map(([state,total])=><li key={state}>{state}: <strong>{total}</strong></li>)}</ul>:<p className="gds-empty-inline">No hay trabajos registrados.</p>}
    <p role="status">Diagnóstico de estos últimos 50 trabajos: {health.overdue} atrasados · {health.leaseExpired} trabajadores vencidos · {health.unknown} sin diagnóstico. No representa toda la cola.</p>
-   <div style={{overflowX:'auto'}}><table><thead><tr><th>Estado</th><th>Diagnóstico</th><th>Intentos</th><th>Programado</th><th>Próximo intento</th><th>Error técnico</th></tr></thead><tbody>
+   <div className="gds-table-scroll"><table><thead><tr><th>Estado</th><th>Diagnóstico</th><th>Intentos</th><th>Programado</th><th>Próximo intento</th><th>Error técnico</th></tr></thead><tbody>
     {(deliveries.data??[]).map((row,i)=><tr key={i}>
       <td>{row.status}</td><td>{healthLabels[diagnoseNotificationEmailJob(row,now)]}</td><td>{row.attempts}</td><td>{row.scheduled_for?.slice(0,16).replace('T',' ')}</td>
       <td>{row.next_attempt_at?.slice(0,16).replace('T',' ')}</td><td>{row.last_error_code??'—'}</td>
@@ -80,7 +86,7 @@ export default async function NotificationOrganizationPage({params,searchParams}
   </section>
   <section className="card"><h2>Historial técnico de intentos</h2>
    <p>Últimos 150 eventos vinculados únicamente a los 50 trabajos mostrados. Sin direcciones de correo ni contenido.</p>
-   <div style={{overflowX:'auto'}}><table><thead><tr><th>Fecha</th><th>Estado</th><th>Intento</th><th>Motivo</th></tr></thead><tbody>
+   <div className="gds-table-scroll"><table><thead><tr><th>Fecha</th><th>Estado</th><th>Intento</th><th>Motivo</th></tr></thead><tbody>
     {(history.data??[]).map((event,i)=><tr key={event.job_id+':'+event.attempt_no+':'+event.status+':'+i}>
      <td>{event.occurred_at?.slice(0,16).replace('T',' ')}</td>
      <td>{event.status}</td><td>{event.attempt_no}</td><td>{event.error_code??'—'}</td>

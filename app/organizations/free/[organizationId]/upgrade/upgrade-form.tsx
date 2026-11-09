@@ -49,7 +49,7 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
  }
  return <section className="card">
   <h2>Personaliza tu plan empresarial</h2>
-  <form onSubmit={submit} style={{display:'grid',gap:12}}>
+  <form onSubmit={submit} className="gds-stack-form">
    <input type="hidden" name="organization_id" value={organizationId}/>
    <input type="hidden" name="request_id" value={requestId}/>
    {plan==='enterprise'&&<input type="hidden" name="currency" value="mxn"/>}
@@ -70,11 +70,11 @@ export default function FreeUpgradeForm({organizationId,requestId,minimumSeats,a
      value={seats} onChange={event=>setSeats(Number(event.target.value))} required/>
    </label>
    {plan==='enterprise'&&<p>Enterprise Base habilita el contrato empresarial y el cupo contratado. Los módulos premium adicionales (Nara, Harkat, Finanzas y bundles) no están incluidos.</p>}
-   <p><strong>{Number.isSafeInteger(seats)&&seats>=minimumSeats?money(monthly):'Revisa los usuarios'} / mes</strong> antes de los impuestos aplicables, según la configuración de Stripe. Stripe confirmará el monto final.</p>
-   <label><input name="payment_authorization" type="checkbox" value="1" required/>
+   <p className="gds-callout gds-price-line"><strong>{Number.isSafeInteger(seats)&&seats>=minimumSeats?money(monthly):'Revisa los usuarios'} / mes</strong> antes de los impuestos aplicables, según la configuración de Stripe. Stripe confirmará el monto final.</p>
+   <label className="gds-check"><input name="payment_authorization" type="checkbox" value="1" required/>
     Autorizo el cobro mensual recurrente correspondiente a {seats} usuarios, sujeto al total que muestre Stripe.
    </label>
-   <label><input name="permissions_acknowledged" type="checkbox" value="1" required/>
+   <label className="gds-check"><input name="permissions_acknowledged" type="checkbox" value="1" required/>
     Entiendo que los roles y permisos empresariales se activan después del pago verificado, y que los módulos adicionales pueden tener precio independiente.
    </label>
    <button className="btn" type="submit" disabled={busy||!Number.isSafeInteger(seats)||seats<minimumSeats}>

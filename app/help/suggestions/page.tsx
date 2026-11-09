@@ -40,7 +40,7 @@ export default async function SuggestionsPage({ searchParams }: PageProps) {
       {submitted === "error" && <div className="card"><b>No pudimos guardar la sugerencia. Intenta de nuevo.</b></div>}
 
       <section className="card" style={{marginTop:18}}>
-        <form action="/api/support/suggestions" method="post" style={{display:"grid",gap:12,maxWidth:760}}>
+        <form className="gds-stack-form" action="/api/support/suggestions" method="post" style={{display:"grid",gap:12,maxWidth:760}}>
           <label htmlFor="suggestion-title"><b>Título</b></label>
           <input id="suggestion-title" name="title" defaultValue={translation?"Error de traducción · "+translation.locale+" · "+translation.lesson.key:preview?.title??""} minLength={3} maxLength={160} required style={{padding:11,borderRadius:10,border:"1px solid #d8dee8"}} />
           <label htmlFor="suggestion-category"><b>Categoría</b></label>

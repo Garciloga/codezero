@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {notFound} from 'next/navigation';
 import {freeTimeContextForCurrentUser,freeMinutesLabel,freeWorkedMinutes,type FreeWorkSession} from '../../../../../lib/free-time-server';
 import LocalizedContent from '../../../../components/localization/server';
+import '../../../../design-system/app-components.css';
 
 export const dynamic='force-dynamic';
 export const metadata={title:'Clock In y Time Tracking · Garciloga Free',robots:{index:false,follow:false}};
@@ -31,7 +32,7 @@ function Hidden({org,action}:{org:string;action:string}){
   <input type="hidden" name="action" value={action}/></>;
 }
 function ClockForm({org,action,label,note}:{org:string;action:string;label:string;note?:boolean}){
- return <form action="/api/organizations/free/time" method="post" style={{display:'grid',gap:10}}>
+ return <form action="/api/organizations/free/time" method="post" className="gds-clock-form">
   <Hidden org={org} action={action}/>
   <input type="hidden" name="request_id" value={randomUUID()}/>
   {note&&<label>Nota de la jornada (opcional)
@@ -56,87 +57,100 @@ export default async function FreeTimePage({params,searchParams}:{
  const open=teamSessions.filter(s=>s.clock_out_at===null);
  const title=organization.name;
  const fmtSession=(s:FreeWorkSession)=><li key={s.id}>
-  <strong>{stamps(s.clock_in_at)}</strong> — {s.clock_out_at?stamps(s.clock_out_at):'En curso'}
-  {' · '}{freeMinutesLabel(freeWorkedMinutes(s))}
-  {s.break_seconds>0&&' · Descansos: '+freeMinutesLabel(Math.floor(s.break_seconds/60))}
-  {s.work_note&&<p className="muted" translate="no">{s.work_note}</p>}
+  <span><strong>{stamps(s.clock_in_at)} — {s.clock_out_at?stamps(s.clock_out_at):'En curso'}</strong>
+   {s.work_note&&<small translate="no">{s.work_note}</small>}</span>
+  <span>{freeMinutesLabel(freeWorkedMinutes(s))}
+   {s.break_seconds>0&&<small>Descansos: {freeMinutesLabel(Math.floor(s.break_seconds/60))}</small>}</span>
  </li>;
- return <LocalizedContent><main className="wrap" style={{paddingBlock:32}}>
+ const state=active?active.break_started_at?'En descanso':'Jornada abierta':'Sin jornada abierta';
+ return <LocalizedContent><main className="wrap gx-page gds-app">
   <p><Link href={canWrite?'/organizations/free/'+organizationId:'/teams/'+organizationId}>
    Volver a la organización</Link></p>
-  <header className="editorial-hero">
-   <header className="gx-heading"><p className="gx-eyebrow">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</p><h1>Clock In, Time Tracking y Time Off</h1></header>
+  <header className="gx-heading"><p className="gx-eyebrow">{canWrite?'Garciloga Free · Operación básica':'Historial del periodo gratuito'}</p><h1>Clock In, Time Tracking y Time Off</h1>
    <p>Empresa: <span translate="no">{title}</span>. Registro sencillo de jornadas, descansos y solicitudes de ausencia. Horarios mostrados en Ciudad de México.</p>
   </header>
-  {result&&<p className="card" role={['CLOCK_SAVED','LEAVE_CREATED','LEAVE_DECIDED'].includes(result)?'status':'alert'}>
+  {result&&<p className="gds-callout" role={['CLOCK_SAVED','LEAVE_CREATED','LEAVE_DECIDED'].includes(result)?'status':'alert'}>
    {feedback[result]??feedback.FAILED}</p>}
   {!canWrite&&<section className="card"><h2>Historial conservado</h2>
    <p>Tu organización ahora tiene contratación empresarial. Estos registros del plan gratuito son de solo lectura; las nuevas marcas se realizan en el módulo empresarial de asistencia, si está contratado y configurado.</p>
    <Link href="/asistencia">Ir a asistencia empresarial</Link>
   </section>}
-  <section className="card"><h2>Mi jornada</h2>
-   <p>{active?active.break_started_at?'Estado: en descanso':'Estado: jornada abierta':'Estado: sin jornada abierta'}</p>
-   {active&&<p>Entrada: <strong>{stamps(active.clock_in_at)}</strong>
-    {' · '}Tiempo neto: <strong>{freeMinutesLabel(freeWorkedMinutes(active))}</strong></p>}
-   {canWrite&&<div style={{display:'flex',gap:12,flexWrap:'wrap',alignItems:'start'}}>
-    {!active?<ClockForm org={organizationId} action="clock_in" label="Registrar entrada"/>:
-    <>{active.break_started_at?
-      <ClockForm org={organizationId} action="break_end" label="Terminar descanso"/>:
-      <ClockForm org={organizationId} action="break_start" label="Iniciar descanso"/>}
-      <ClockForm org={organizationId} action="clock_out" label="Registrar salida" note/></>}
-   </div>}
-   <p className="muted">Las horas se registran con el reloj del servidor; no se solicita GPS, cámara ni biometría. Para ver el tiempo actualizado, recarga la página.</p>
+  <section className="gds-kpis" aria-label="Resumen de mi tiempo">
+   <div className="card gds-kpi"><span className="gds-kpi-label">Estado</span><strong className="gds-kpi-value">{state}</strong></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Tiempo neto de la jornada</span><strong className="gds-kpi-value">{active?freeMinutesLabel(freeWorkedMinutes(active)):'—'}</strong></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Jornadas cerradas · 30 días</span><strong className="gds-kpi-value">{freeMinutesLabel(total)}</strong></div>
+   <div className="card gds-kpi"><span className="gds-kpi-label">Mis solicitudes de ausencia</span><strong className="gds-kpi-value">{ownLeave.length}</strong></div>
   </section>
-  <section className="card"><h2>Mi tiempo trabajado</h2>
-   <p><strong>{freeMinutesLabel(total)}</strong> en jornadas cerradas de los últimos 30 días. Las jornadas abiertas se muestran por separado.</p>
-   {ownSessions.length?<ul>{ownSessions.map(fmtSession)}</ul>:<p className="gds-empty-inline">Aún no tienes jornadas registradas.</p>}
-  </section>
-  <section className="card"><h2>Time Off · Mis ausencias</h2>
-   {canWrite&&<form action="/api/organizations/free/time" method="post" style={{display:'grid',gap:10,maxWidth:480}}>
-    <Hidden org={organizationId} action="request_leave"/>
-    <label>Tipo<select name="category" required>
-     <option value="vacation">Vacaciones</option><option value="personal">Permiso personal</option>
-     <option value="other">Otro permiso</option></select>
-    </label>
-    <label>Desde<input type="date" name="starts_on" required/></label>
-    <label>Hasta<input type="date" name="ends_on" required/></label>
-    <p className="muted">Para cuidar tu privacidad, esta solicitud registra únicamente el tipo y las fechas. No envíes diagnósticos ni justificantes médicos aquí; solicita un canal privado a Recursos Humanos si fuera necesario.</p>
-    <button className="btn secondary" type="submit">Solicitar ausencia</button>
-   </form>}
-   {ownLeave.length?<ul>{ownLeave.map(r=><li key={r.id}>
-    {categories[r.category]} · {day(r.starts_on)} a {day(r.ends_on)} · <strong>{statuses[r.status]}</strong>
-   </li>)}</ul>:<p className="gds-empty-inline">Sin solicitudes de ausencia.</p>}
-   <p className="muted">Este control básico no calcula saldo vacacional ni sustituye una política laboral o nómina.</p>
-  </section>
-  {isOwner&&<>
-   <section className="card"><h2>Resumen del equipo · últimos 30 días</h2>
-    <p>El responsable puede consultar los tiempos registrados por cada persona, no su actividad fuera de la plataforma.</p>
-    <p><Link className="btn secondary" href={'/api/organizations/free/time/export?organization_id='+organizationId}>
-     Exportar CSV básico</Link></p>
-    {members.length?<ul>{members.map(m=><li key={m.user_id}>
-     <span translate="no">{m.display_name}</span> · <strong>{freeMinutesLabel(totals.get(m.user_id)??0)}</strong>
-     {open.some(o=>o.user_id===m.user_id)&&' · Jornada en curso'}
-    </li>)}</ul>:<p className="gds-empty-inline">Sin colaboradores.</p>}
-   </section>
-   <section className="card"><h2>Aprobar solicitudes de Time Off</h2>
-    {teamLeave.length?<ul>{teamLeave.map(r=><li key={r.id}>
-     <strong translate="no">{names.get(r.user_id)??'Integrante histórico'}</strong>
-     {' · '}{categories[r.category]} · {day(r.starts_on)} a {day(r.ends_on)}
-     {' · '}{statuses[r.status]}
-     {canWrite&&r.status==='pending'&&<div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
-      {(['approved','rejected'] as const).map(decision=><form key={decision} action="/api/organizations/free/time" method="post">
-       <Hidden org={organizationId} action="decide_leave"/>
-       <input type="hidden" name="leave_id" value={r.id}/>
-       <input type="hidden" name="decision" value={decision}/>
-       <button className="btn secondary" type="submit">{decision==='approved'?'Aprobar':'Rechazar'}</button>
-      </form>)}
+  <div className="gds-split">
+   <div className="gds-split-main">
+    <section className="card"><h2>Mi jornada</h2>
+     <p>{active?active.break_started_at?'Estado: en descanso':'Estado: jornada abierta':'Estado: sin jornada abierta'}</p>
+     {active&&<p>Entrada: <strong>{stamps(active.clock_in_at)}</strong>
+      {' · '}Tiempo neto: <strong>{freeMinutesLabel(freeWorkedMinutes(active))}</strong></p>}
+     {canWrite&&<div className="gds-clock-actions">
+      {!active?<ClockForm org={organizationId} action="clock_in" label="Registrar entrada"/>:
+      <>{active.break_started_at?
+        <ClockForm org={organizationId} action="break_end" label="Terminar descanso"/>:
+        <ClockForm org={organizationId} action="break_start" label="Iniciar descanso"/>}
+        <ClockForm org={organizationId} action="clock_out" label="Registrar salida" note/></>}
      </div>}
-    </li>)}</ul>:<p className="gds-empty-inline">No hay solicitudes recientes.</p>}
-   </section>
-  </>}
-  <section className="card"><h2>Más funciones con un plan empresarial</h2>
-   <p>Programación de turnos, políticas de asistencia, correcciones auditadas, calendarios avanzados, reportes completos y preparación de nómina requieren un módulo empresarial habilitado.</p>
-   {canWrite&&isOwner&&<Link href={'/organizations/free/'+organizationId+'/upgrade'} className="btn">Mejorar mi organización</Link>}
-  </section>
+     <p className="muted">Las horas se registran con el reloj del servidor; no se solicita GPS, cámara ni biometría. Para ver el tiempo actualizado, recarga la página.</p>
+    </section>
+    <section className="card"><h2>Mi tiempo trabajado</h2>
+     <p className="muted"><strong>{freeMinutesLabel(total)}</strong> en jornadas cerradas de los últimos 30 días. Las jornadas abiertas se muestran por separado.</p>
+     {ownSessions.length?<ul className="gds-row-list">{ownSessions.map(fmtSession)}</ul>:<p className="gds-empty-inline">Aún no tienes jornadas registradas.</p>}
+    </section>
+    <section className="card"><h2>Time Off · Mis ausencias</h2>
+     {ownLeave.length?<ul className="gds-row-list">{ownLeave.map(r=><li key={r.id}>
+      <span><strong>{categories[r.category]}</strong><small>{day(r.starts_on)} a {day(r.ends_on)}</small></span>
+      <span className="gds-status-pill">{statuses[r.status]}</span>
+     </li>)}</ul>:<p className="gds-empty-inline">Sin solicitudes de ausencia.</p>}
+     <p className="muted">Este control básico no calcula saldo vacacional ni sustituye una política laboral o nómina.</p>
+    </section>
+    {isOwner&&<>
+     <section className="card"><h2>Resumen del equipo · últimos 30 días</h2>
+      <p className="muted">El responsable puede consultar los tiempos registrados por cada persona, no su actividad fuera de la plataforma.</p>
+      <p><Link className="btn secondary" href={'/api/organizations/free/time/export?organization_id='+organizationId}>
+       Exportar CSV básico</Link></p>
+      {members.length?<ul className="gds-row-list">{members.map(m=><li key={m.user_id}>
+       <span><strong translate="no">{m.display_name}</strong>{open.some(o=>o.user_id===m.user_id)&&<small>Jornada en curso</small>}</span>
+       <strong>{freeMinutesLabel(totals.get(m.user_id)??0)}</strong>
+      </li>)}</ul>:<p className="gds-empty-inline">Sin colaboradores.</p>}
+     </section>
+     <section className="card"><h2>Aprobar solicitudes de Time Off</h2>
+      {teamLeave.length?<ul className="gds-row-list">{teamLeave.map(r=><li key={r.id}>
+       <span><strong translate="no">{names.get(r.user_id)??'Integrante histórico'}</strong>
+        <small>{categories[r.category]} · {day(r.starts_on)} a {day(r.ends_on)}</small></span>
+       {canWrite&&r.status==='pending'?<span className="gds-heading-actions">
+        {(['approved','rejected'] as const).map(decision=><form key={decision} action="/api/organizations/free/time" method="post">
+         <Hidden org={organizationId} action="decide_leave"/>
+         <input type="hidden" name="leave_id" value={r.id}/>
+         <input type="hidden" name="decision" value={decision}/>
+         <button className={decision==='approved'?'btn':'btn secondary'} type="submit">{decision==='approved'?'Aprobar':'Rechazar'}</button>
+        </form>)}
+       </span>:<span className="gds-status-pill">{statuses[r.status]}</span>}
+      </li>)}</ul>:<p className="gds-empty-inline">No hay solicitudes recientes.</p>}
+     </section>
+    </>}
+   </div>
+   <aside className="gds-split-side">
+    {canWrite&&<form className="card" action="/api/organizations/free/time" method="post">
+     <h2>Solicitar ausencia</h2>
+     <Hidden org={organizationId} action="request_leave"/>
+     <label>Tipo<select name="category" required>
+      <option value="vacation">Vacaciones</option><option value="personal">Permiso personal</option>
+      <option value="other">Otro permiso</option></select>
+     </label>
+     <label>Desde<input type="date" name="starts_on" required/></label>
+     <label>Hasta<input type="date" name="ends_on" required/></label>
+     <p className="muted">Para cuidar tu privacidad, esta solicitud registra únicamente el tipo y las fechas. No envíes diagnósticos ni justificantes médicos aquí; solicita un canal privado a Recursos Humanos si fuera necesario.</p>
+     <button className="btn secondary" type="submit">Solicitar ausencia</button>
+    </form>}
+    <section className="card"><h2>Más funciones con un plan empresarial</h2>
+     <p>Programación de turnos, políticas de asistencia, correcciones auditadas, calendarios avanzados, reportes completos y preparación de nómina requieren un módulo empresarial habilitado.</p>
+     {canWrite&&isOwner&&<Link href={'/organizations/free/'+organizationId+'/upgrade'} className="btn">Mejorar mi organización</Link>}
+    </section>
+   </aside>
+  </div>
  </main></LocalizedContent>;
 }

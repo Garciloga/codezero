@@ -44,7 +44,7 @@ export default async function TicketsPage({ searchParams }: PageProps) {
         <h2>Abrir un ticket</h2>
         <p className="muted">{profile?.full_name||'Usuario'} · {user.email||'Correo no disponible'} · ID: <span style={{overflowWrap:'anywhere'}}>{user.id}</span></p>
         <p className="muted">Plan actual: {profile?.plan_name||'No disponible'}. La fecha y hora se registran en el servidor. El plan histórico se muestra cuando existe un registro al crear el ticket.</p>
-        <form action="/api/support/tickets" method="post" encType="multipart/form-data" style={{display:"grid",gap:12,maxWidth:780}}>
+        <form className="gds-stack-form" action="/api/support/tickets" method="post" encType="multipart/form-data" style={{display:"grid",gap:12,maxWidth:780}}>
           <input type="hidden" name="request_id" value={randomUUID()} />
           <input type="hidden" name="original_query" value={q} />
 

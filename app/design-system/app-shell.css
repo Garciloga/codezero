@@ -359,3 +359,8 @@ html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > labe
   display: grid !important; grid-template-columns: minmax(0, 1fr) !important; grid-auto-flow: row !important; gap: 6px; align-items: start;
 }
 html[data-design="vivo"]:root .vivo-content .playbook-form-module:not(#_) > label > :is(input, textarea) { width: 100%; box-sizing: border-box; }
+/* ---------- Single-column forms (Help: suggestions, tickets): full-width fields, button at its natural size ---------- */
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form { display: grid !important; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]), select, textarea) { width: 100%; box-sizing: border-box; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form label { display: grid; gap: 6px; font-weight: 600; }
+html[data-design="vivo"]:root .vivo-content form.gds-stack-form :is(button, .btn)[type="submit"] { justify-self: start; width: auto; min-width: 12rem; }
