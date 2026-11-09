@@ -1,6 +1,7 @@
 import { replay } from "../../../../../../../lib/time-tracking/state-machine";
 import { audit, calculateAndPersist, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../../../../lib/time-tracking/server";
 import { localParts } from "../../../../../../../lib/time-tracking/time";
+import {periodEditBlocker} from "../../../../../../../lib/time-tracking/period-lock";
 import type { RawPunch } from "../../../../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,6 +30,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   const ctx = await loadEmployeeContext(a.admin, a.org, cr.employee_id, String(cr.requested_at_utc).slice(0, 10)).catch(() => null);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
+  const localDate=localParts(Date.parse(cr.requested_at_utc),ctx.timezone).date;
+  // The original punch and previously approved timecard are immutable until
+  // HR/supervisor explicitly withdraws signoff on an open review period.
+  let blocker:Awaited<ReturnType<typeof periodEditBlocker>>;
+  try{blocker=await periodEditBlocker(a.admin,a.org,cr.employee_id,localDate,ctx.employee.branch_id);}
+  catch{return json({error:"PERIOD_EDIT_GUARD_UNAVAILABLE"},503);}
+  if(blocker)return json({error:blocker},409);
   let sessionId: string | null = cr.work_session_id;
   if (!sessionId) {
     const localDate = localParts(Date.parse(cr.requested_at_utc), ctx.timezone).date;
