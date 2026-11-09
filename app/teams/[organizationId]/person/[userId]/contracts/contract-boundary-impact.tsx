@@ -22,12 +22,23 @@ type BoundaryImpact={
  requiresPolicyAndLegalReview?:boolean;
 };
 const fmt=(n:number|undefined)=>Number(n??0).toLocaleString("es-MX",{maximumFractionDigits:4});
-export function ContractBoundaryImpact({organizationId,employeeUserId,contractId,caseId}:{
+type ActionReview={evidence_id:string;action_code:string;decision:string};
+export function ContractBoundaryImpact({
+ organizationId,employeeUserId,contractId,caseId,evidenceId,reviews,endpoint
+}:{
  organizationId:string;employeeUserId:string;contractId:string;caseId:string;
+ evidenceId:string|null;reviews:ActionReview[];endpoint:string;
 }){
  const [value,setValue]=useState<BoundaryImpact|null>(null);
  const [loading,setLoading]=useState(false);
  const [error,setError]=useState("");
+ const reviewed=(code:string)=>!!evidenceId&&reviews.find(
+   r=>r.evidence_id===evidenceId&&r.action_code===code)?.decision==="ADJUSTMENT_REQUIRED";
+ const leaveOptions=Array.from(new Set([
+   ...(value?.ledger?.groups??[]).map(x=>x.bucketId),
+   ...(value?.buckets?.items??[]).map(x=>x.bucketId)
+ ]));
+
  async function inspect(){
    setLoading(true);setError("");setValue(null);
    try{
@@ -99,6 +110,73 @@ export function ContractBoundaryImpact({organizationId,employeeUserId,contractId
      <p className={ui.muted}><strong>Solo diagnóstico.</strong> No se han concedido,
        descontado ni trasladado días u horas. Cualquier compensación requiere contrastar
        la política, la legislación aplicable y los movimientos existentes.</p>
+     {evidenceId&&(reviewed("REVIEW_LEAVE_LEDGER_COMPENSATION")||
+       reviewed("REVIEW_ATTENDANCE_ADJUSTMENTS"))&&
+       <section aria-label="Propuestas de compensación sin aplicación">
+         <h4>Preparar propuesta documentada de compensación</h4>
+         <p className={ui.muted}>Indica una diferencia con signo positivo o negativo, basada
+           en el contrato y la política. Guardar la propuesta no aplica movimientos al saldo,
+           no altera fichajes y no modifica ningún periodo firmado.</p>
+         {reviewed("REVIEW_LEAVE_LEDGER_COMPENSATION")&&
+           <details className={ui.details}>
+             <summary>Proponer corrección de días u horas de Time Off</summary>
+             {leaveOptions.length===0?<p className={ui.muted}>No hay bolsas vinculadas al
+               tramo afectado. Primero revisa y registra la evidencia correspondiente.</p>:
+               <form action={endpoint} method="post">
+                 <input type="hidden" name="action" value="propose_adjustment"/>
+                 <input type="hidden" name="employee_user_id" value={employeeUserId}/>
+                 <input type="hidden" name="contract_id" value={contractId}/>
+                 <input type="hidden" name="case_id" value={caseId}/>
+                 <input type="hidden" name="evidence_id" value={evidenceId}/>
+                 <input type="hidden" name="compensation_kind" value="LEAVE_BALANCE"/>
+                 <label>Bolsa afectada
+                   <select name="leave_bucket_id" required defaultValue="">
+                     <option value="" disabled>Selecciona la bolsa histórica</option>
+                     {leaveOptions.map(bucket=><option key={bucket} value={bucket}>
+                       Bolsa {bucket.slice(0,8)}
+                     </option>)}
+                   </select>
+                 </label>
+                 <label>Diferencia propuesta, con signo (máximo 366 unidades)
+                   <input name="delta_units" type="number" step="0.0001" min="-366" max="366"
+                     placeholder="Ej. +1.5 o -0.5" required/>
+                 </label>
+                 <label>Justificación de la diferencia (10–500 caracteres)
+                   <textarea name="compensation_reason" minLength={10} maxLength={500}
+                     rows={3} placeholder="Documenta la política, periodo y cálculo"
+                     required/>
+                 </label>
+                 <button className="btn secondary" type="submit">Guardar propuesta, sin contabilizar</button>
+               </form>}
+           </details>}
+         {reviewed("REVIEW_ATTENDANCE_ADJUSTMENTS")&&
+           <details className={ui.details}>
+             <summary>Proponer corrección de minutos de Time Tracking</summary>
+             <form action={endpoint} method="post">
+               <input type="hidden" name="action" value="propose_adjustment"/>
+               <input type="hidden" name="employee_user_id" value={employeeUserId}/>
+               <input type="hidden" name="contract_id" value={contractId}/>
+               <input type="hidden" name="case_id" value={caseId}/>
+               <input type="hidden" name="evidence_id" value={evidenceId}/>
+               <input type="hidden" name="compensation_kind" value="ATTENDANCE_MINUTES"/>
+               <label>Día con asistencia existente en el tramo afectado
+                 <input type="date" name="attendance_date" required
+                   min={value.affectedDateRange?.from} max={value.affectedDateRange?.to}/>
+               </label>
+               <label>Diferencia en minutos, con signo (máximo 1440)
+                 <input type="number" name="delta_minutes" step="1" min="-1440"
+                   max="1440" placeholder="Ej. -30 o +60" required/>
+               </label>
+               <label>Justificación de la diferencia (10–500 caracteres)
+                 <textarea name="compensation_reason" minLength={10} maxLength={500}
+                   rows={3} placeholder="Explica la jornada, la evidencia y los minutos"
+                   required/>
+               </label>
+               <button className="btn secondary" type="submit">Guardar propuesta, sin alterar fichajes</button>
+             </form>
+           </details>}
+       </section>}
+
    </section>}
  </div>;
 }
