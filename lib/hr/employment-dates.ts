@@ -51,3 +51,23 @@ export function lastCoveredDayInMonth(
  }
  return last;
 }
+
+/** Inicio de antigüedad del tramo continuo que cubre el día consultado.
+ * Contratos consecutivos preservan antigüedad; una separación la reinicia.
+ * No crea devengos ni modifica libros históricos. */
+export function continuousEmploymentStart(day:string,windows:EmploymentWindow[]):string|null{
+ if(!isoDate(day))return null;
+ let anchor:string|null=null;
+ let end:string|null=null;
+ for(const w of sorted(windows)){
+   if(!isoDate(w.start)||(w.end!==null&&(!isoDate(w.end)||w.end<w.start)))continue;
+   if(anchor===null||(end!==null&&w.start>nextDay(end))){
+     anchor=w.start;
+     end=w.end;
+   }else if(end!==null&&(w.end===null||w.end>end)){
+     end=w.end;
+   }
+   if(anchor<=day&&(end===null||day<=end))return anchor;
+ }
+ return null;
+}
