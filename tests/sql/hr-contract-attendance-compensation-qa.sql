@@ -5,7 +5,7 @@ do $qa$
 declare v record;c uuid;recon uuid;ev uuid;proposal uuid;bad_proposal uuid;
  source_period uuid;target_period uuid;ss uuid;card uuid;
  answer jsonb;posted jsonb;replayed jsonb;readiness jsonb;
- retro_count integer;app_count integer;guarded boolean:=false;
+ retro_count integer;app_count integer;guarded boolean:=false;rejection_guarded boolean:=false;
 begin
  select o.organization_id,o.user_id owner_id,m.user_id admin_id,
  e.id employee_id,e.user_id target_user,
@@ -74,6 +74,18 @@ begin
   v.owner_id,'APPROVE','El propietario independiente confirma horas regulares y destino');
  if answer->>'status'<>'AUTHORIZED_FOR_SEPARATE_POSTING' then
   raise exception 'QA_AUTH_MISSING %',answer;end if;
+ begin
+  update public.hr_contract_reconciliation_cases
+     set status='REJECTED',resolved_by=v.owner_id,resolved_at=now(),
+       resolution_note='Intento de rechazo directo pese a aprobación independiente'
+     where organization_id=v.organization_id and id=recon;
+ exception when check_violation then
+    rejection_guarded=sqlerrm like '%HR_RECON_APPROVED_COMPENSATION_REQUIRES_DISPOSITION%';
+ end;
+ if not rejection_guarded then
+  raise exception 'QA_APPROVED_COMPENSATION_DIRECT_REJECTION_ACCEPTED';
+ end if;
+
  answer:=public.hr_apply_contract_attendance_compensation(v.organization_id,proposal,
  v.owner_id,target_period,'OVERTIME_150');
  if answer->>'status'<>'CATEGORY_NOT_IN_ORIGINAL_CARD' then
