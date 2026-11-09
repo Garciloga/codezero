@@ -80,7 +80,7 @@ export default function FreeHomeClock({organizationId,organizationName,initialSe
   </div>
   {message&&<p role="status" className={message.ok?s.ok:s.bad}>{message.text}</p>}
   <footer className={s.homeClockFooter}>
-   <Link href={'/organizations/free/'+organizationId+'/work'}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mis jornadas y Time Off</span></Link>
+   <Link href={'/organizations/free/'+organizationId+'/work'}><span className={s.jornadaPulseLinkIcon}><LineIcon kind="clock" size={20}/></span><span>Mis jornadas</span></Link>
   </footer>
  </section>;
 }
