@@ -40,7 +40,7 @@ function Fields({defaults,mode}:{defaults?:Contract&{latest?:Terms};mode:"create
       {mode==="conditions"&&<input type="hidden" name="contract_type" value={defaults?.contract_type}/>}</label>
     <label>Fecha de inicio<input type="date" name="start_date" defaultValue={defaults?.started_on} required readOnly={mode==="conditions"}/></label>
     <label>Fecha de finalización<input type="date" name="end_date" defaultValue={defaults?.ended_on??""} readOnly={mode==="conditions"}/></label>
-    <label>Condiciones efectivas desde<input type="date" name="effective_date" defaultValue={mode==="create"?undefined:""} min={defaults?.started_on} max={defaults?.ended_on??undefined} required/></label>
+    {mode==="conditions"&&<label>Condiciones efectivas desde<input type="date" name="effective_date" min={defaults?.started_on} max={defaults?.ended_on??undefined} required/></label>}
     {mode==="conditions"&&<label>Tipo de actualización<select name="change_type" defaultValue="CONDITIONS"><option value="CONDITIONS">Actualizar condiciones</option><option value="PROMOTION">Promover empleado</option></select></label>}
     <label>País del contrato<input name="country_code" defaultValue={defaults?.country_code??"MX"} maxLength={2} required readOnly={mode==="conditions"}/></label>
     <label>Nivel / categoría<input name="job_level" defaultValue={l?.job_level??""} maxLength={160}/></label>
