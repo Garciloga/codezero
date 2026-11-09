@@ -75,6 +75,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [sourceId, setSourceId] = useState("");
+  const [templateConfig, setTemplateConfig] = useState<PolicyConfig | null>(null);
   const [name, setName] = useState("Vacaciones ampliadas · México");
   const [category, setCategory] = useState("VACATION_STATUTORY");
   const [jurisdiction, setJurisdiction] = useState("MX_LFT");
@@ -124,7 +125,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   useEffect(() => { void load(); }, [load]);
 
   const selectCategory = (value: string) => {
-    setSourceId(""); setCategory(value);
+    setSourceId(""); setTemplateConfig(null); setCategory(value);
     const statutory = value === "VACATION_STATUTORY";
     setName(OPTIONS.find(x => x.value === value)?.label ?? "Política personalizada");
     setPaid(value !== "UNPAID_LEAVE");
@@ -138,6 +139,7 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     const p = policies.find(p => p.id === sourceId);
     if (!p) return;
     const cfg = p.policy_config ?? {}, u = cfg.unit_settings ?? {}, a = cfg.accrual_and_tenure ?? {};
+    setTemplateConfig(cfg);
     const c = cfg.carryover_and_expiration ?? {}, r = cfg.request_constraints ?? {};
     const t = cfg.team_coverage_and_approvals ?? {}, compliance = cfg.payroll_and_compliance ?? {};
     setName(p.name + " · nueva versión"); setCategory(p.category); setJurisdiction(p.jurisdiction_code);
@@ -186,36 +188,42 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     } catch (err) { setFeedback((err as Error).message); return; }
     const approvalChain = approval.split(",").map(s => s.trim()).filter(Boolean);
     const policyConfig = {
+      ...(templateConfig ?? {}),
       editor_version: 2,
       unit_settings: {
+        ...(templateConfig?.unit_settings ?? {}),
         tracking_unit: unit, allow_half_days: halfDay, allow_hourly_requests: hourly,
         standard_hours_per_day: num(hoursPerDay),
         count_calendar_days_instead_of_workdays: calendarDays,
         exclude_public_holidays: holidays, exclude_weekly_rest_days: restDays,
       },
       accrual_and_tenure: {
+        ...(templateConfig?.accrual_and_tenure ?? {}),
         frequency, tenure_tiers: frequency === "NONE_UNLIMITED" ? [] : tiers,
         prorate_first_year: prorate, waiting_period_days_from_hire: num(waiting),
         accrue_during_waiting_period: accrueWaiting,
       },
       carryover_and_expiration: {
+        ...(templateConfig?.carryover_and_expiration ?? {}),
         allow_carryover: carryover, max_carryover_units: carryover ? num(maxCarryover) : 0,
         expire_statutory_after_months: neverExpire ? 0 : num(expiryMonths),
         never_expire_accrued_balance: neverExpire, allow_negative_balance: negative,
         max_negative_units: negative ? num(maxNegative) : 0,
       },
       request_constraints: {
+        ...(templateConfig?.request_constraints ?? {}),
         min_advance_notice_days: num(notice), min_advance_notice_for_long_leave_days: num(longNotice),
         long_leave_threshold_days: num(longThreshold), min_consecutive_days_per_request: num(minDays),
         max_consecutive_days_per_request: num(maxDays), require_attachment: attachment,
         blackout_periods: blackoutPeriods,
       },
       team_coverage_and_approvals: {
+        ...(templateConfig?.team_coverage_and_approvals ?? {}),
         max_concurrent_absent_pct_in_dept: num(maxTeamPct),
         max_concurrent_absent_same_role: num(maxSameRole), require_delegate_assignment_for_managers: delegate,
         approval_chain: approvalChain, auto_escalate_after_hours: num(escalate),
       },
-      payroll_and_compliance: { block_clock_in_during_leave: blockClockIn },
+      payroll_and_compliance: { ...(templateConfig?.payroll_and_compliance ?? {}), block_clock_in_during_leave: blockClockIn },
     };
     const issues = validateCustomLeavePolicy({
       category, jurisdictionCode: jurisdiction, isPaid: paid, policyConfig,
