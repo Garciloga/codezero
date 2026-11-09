@@ -13,6 +13,10 @@ const MESSAGES: Record<string, string> = {
   PERIOD_EDIT_GUARD_UNAVAILABLE: "No fue posible verificar el cierre y las firmas. No se aplicó ninguna corrección.",
   EMPLOYMENT_PERIOD_GUARD_UNAVAILABLE: "No fue posible verificar el contrato y el periodo. No se guardaron marcas.",
   PUNCH_OUTSIDE_EMPLOYMENT_CONTRACT: "Ese fichaje corresponde a un día fuera de tu contrato. Consulta con Recursos Humanos.",
+  REOPEN_REASON_REQUIRED: "Para reabrir la hoja, escribe un motivo de 10 a 500 caracteres.",
+  EMPLOYEE_REVIEW_REQUIRED: "El empleado debe revisar y volver a firmar antes de aprobar nuevamente.",
+  TIMESHEET_NOT_APPROVED: "La hoja ya no está aprobada; actualiza la vista.",
+  TIMESHEET_REOPEN_FAILED: "No fue posible reabrir la hoja. No se alteraron fichajes ni periodos.",
   PERIOD_LOCKED: "El periodo está cerrado y su historial no puede editarse directamente.", POLICY_INVALID: "La política de asistencia tiene un error; avisa a tu administrador.",
 };
 export const explain = (code: string | undefined) => (code && MESSAGES[code]) || "No se pudo completar. Intenta de nuevo.";
