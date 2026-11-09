@@ -223,6 +223,18 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
   const period = session.period_id ? (await admin.from("tt_payroll_periods").select("id,status,ends_on,branch_id").eq("id", session.period_id).maybeSingle()).data : null;
   const { data: existing } = await admin.from("tt_calculated_timecards").select("id,revision,tt_timecard_pay_buckets(bucket,minutes,amount_cents)").eq("work_session_id", sessionId).maybeSingle();
 
+  // Un periodo firmado por supervisor no admite recálculo ordinario. Solo una
+  // retirada explícita de aprobación permite volver a calcular la tarjeta.
+  // Periodos LOCKED/EXPORTED se tratan aparte, como ajustes retroactivos.
+  if(period&&period.status!=="LOCKED"&&period.status!=="EXPORTED"){
+    const {data:signoff,error:signoffError}=await admin.from("tt_employee_period_signoffs")
+      .select("status").eq("organization_id",org).eq("period_id",period.id)
+      .eq("employee_id",session.employee_id).maybeSingle();
+    if(signoffError)throw Error("TIMESHEET_SIGNOFF_UNAVAILABLE");
+    if(signoff?.status==="SUPERVISOR_APPROVED")
+      throw Error("TIMESHEET_APPROVED_REQUIRES_REJECTION");
+  }
+
   // Periodo congelado: no se toca la tarjeta; la diferencia se envía al siguiente periodo abierto.
   if (period && (period.status === "LOCKED" || period.status === "EXPORTED")) {
     const before = new Map<string, { minutes: number; amount: number | null }>();
