@@ -62,14 +62,14 @@ export default async function EquipoAsistenciaPage({ searchParams }: { searchPar
 
       <section className={s.panel} aria-labelledby="anomalias">
         <h2 id="anomalias">Anomalías pendientes ({exceptions?.length ?? 0})</h2>
-        <ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: ttDateTime(e.occurred_at_utc, ctx.timeZone), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />
+        {ctx.canEditTimeTracking?<ExceptionsBoard organizationId={org} items={(exceptions ?? []).map(e => ({ id: e.id, who: who(e.employee_id), self: e.employee_id === ctx.employeeId, label: EXCEPTION_LABEL[e.exception_type] ?? e.exception_type, severity: e.severity, at: ttDateTime(e.occurred_at_utc, ctx.timeZone), blocks: e.blocks_auto_approval, detail: summarize(e.detail as Record<string, unknown>) }))} />:<ul className={s.list}>{(exceptions??[]).map(e=><li key={e.id}>{who(e.employee_id)} · {EXCEPTION_LABEL[e.exception_type]??e.exception_type} · {ttDateTime(e.occurred_at_utc,ctx.timeZone)}</li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="correcciones">
         <h2 id="correcciones">Correcciones solicitadas ({corrections?.length ?? 0})</h2>
         {!corrections?.length ? <p className={s.empty}>No hay solicitudes pendientes.</p> :
           <ul className={s.list}>{corrections.map(c => <li key={c.id}><div><p className={s.name}>{who(c.employee_id)} · {PUNCH_LABEL[c.requested_type] ?? c.requested_type}</p><p className={s.muted}>{ttDateTime(c.requested_at_utc, ctx.timeZone)} · {CORRECTION_REASON_LABEL[c.reason_code] ?? c.reason_code}{c.comment ? ` · “${c.comment}”` : ""}</p></div>
-            {!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>Tu propia solicitud: la revisa otro supervisor.</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
+            {!ctx.canEditTimeTracking || c.employee_id === ctx.employeeId ? <span className={s.muted}>{!ctx.canEditTimeTracking?"Solo consulta":"Tu propia solicitud: la revisa otro supervisor."}</span> : <CorrectionReview organizationId={org} id={c.id} />}</li>)}</ul>}
       </section>
 
       <section className={s.panel} aria-labelledby="nomina">
