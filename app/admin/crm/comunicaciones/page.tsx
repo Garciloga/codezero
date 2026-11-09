@@ -62,7 +62,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
 
   <section className="crm-card">
    <h2>Preparación del envío corporativo</h2>
-   <p className="crm-muted">El remitente de Harkat es isaac.garciloga@garciloga.com. La configuración del servidor y los permisos comerciales se comprueban por separado: una clave presente no significa que un envío se haya certificado ni que ya esté habilitado.</p>
+   <p className="crm-muted">El remitente de Harkat es isaac.garciloga@garciloga.com. La configuración del servidor y los permisos comerciales se comprueban por separado: una clave presente no significa que el correo esté listo para enviarse ni que la función esté habilitada.</p>
    <details>
     <summary>Consultar controles técnicos sin mostrar credenciales</summary>
     <div style={{overflowX:'auto',marginTop:12}}>
