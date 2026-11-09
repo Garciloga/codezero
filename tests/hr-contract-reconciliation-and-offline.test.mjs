@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 const read=(path)=>readFileSync(path,"utf8");
 const sql=read("supabase/migrations/20261109121000_hr_reconciliation_case_resolution.sql");
 const offlineSql=read("supabase/migrations/20261109122000_hr_offline_punch_lock_guard.sql");
+const allSourcesSql=read("supabase/migrations/20261109134000_hr_all_sources_approved_punch_guard.sql");
 const caseRoute=read("app/api/hr/employee-contracts/route.ts");
 const card=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
 const punches=read("app/api/v1/punches/route.ts");
@@ -40,4 +41,12 @@ test("mensajes claros sin propiedades duplicadas en API de asistencia",()=>{
  assert.equal((human.match(/PERIOD_LOCKED:/g)||[]).length,1);
  assert.match(human,/PUNCH_OUTSIDE_EMPLOYMENT_CONTRACT/);
  assert.match(human,/EMPLOYMENT_PERIOD_GUARD_UNAVAILABLE/);
+});
+
+test("KIOSK and SYSTEM_AUTO_CLOSE cannot bypass an approved or closed attendance period",()=>{
+ assert.match(allSourcesSql,/if new\.verdict is distinct from 'ACCEPTED'/);
+ assert.doesNotMatch(allSourcesSql,/new\.source not in/);
+ assert.match(allSourcesSql,/TIMESHEET_APPROVED_REQUIRES_REJECTION/);
+ assert.match(allSourcesSql,/PERIOD_LOCKED/);
+ assert.match(allSourcesSql,/create or replace function codezero_private\.hr_guard_user_punch_into_approved_period/);
 });
