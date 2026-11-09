@@ -93,7 +93,7 @@ export default async function HistorialAsistenciaPage({searchParams}:{
  const worked=days.reduce((sum,d)=>sum+d.worked,0);
  const planned=days.reduce((sum,d)=>sum+d.expected,0);
  const previous=monthShift(selected,-1),next=monthShift(selected,1);
- const canGoBack=eligible&&(firstMonth===null||previous>=firstMonth);
+ const canGoBack=eligible&&firstMonth!==null&&previous>=firstMonth;
  const canGoForward=eligible&&next<=currentMonth;
  const href=(month:string)=>"/asistencia/historial?empresa="+encodeURIComponent(org)+"&mes="+month;
  return <main className={s.page}>
@@ -113,6 +113,7 @@ export default async function HistorialAsistenciaPage({searchParams}:{
      {canGoForward?<Link className={s.btnGhost} href={href(next)}>Mes siguiente →</Link>:
        <span className={s.muted}>Hasta el mes actual</span>}
    </div>
+   {!employment.firstStart&&<p className={s.muted} style={{marginTop:12}}>Tu expediente todavía no tiene una fecha de ingreso confirmada. Pide a RR. HH. que la registre para consultar ciclos anteriores.</p>}
    {employment.firstStart&&<p className={s.muted} style={{marginTop:12}}>
      Fecha de ingreso: <strong>{titleDate(employment.firstStart)}</strong>.
      {employment.contractBased?" El historial respeta las vigencias contractuales registradas.":""}
