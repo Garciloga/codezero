@@ -56,6 +56,16 @@ export default async function ProfilePage({ searchParams }: PageProps) {
         <Link prefetch={false} className="btn secondary" href="/dashboard">Volver a Mi Garciloga</Link>
       </header>
 
+      {!!account?.organizations?.length && <section className="card" aria-label="Mis contratos laborales">
+        <h2>Mis contratos laborales</h2>
+        <p>Consulta las condiciones y documentos que tu organización haya puesto en tu expediente.</p>
+        <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
+          {account.organizations.map(org=><Link key={org.organization_id} prefetch={false} className="btn secondary"
+             href={`/teams/${org.organization_id}/person/${user.id}/contracts`}>
+            Contratos · <span translate="no">{org.name}</span>
+          </Link>)}
+        </div>
+      </section>}
       {updated === "1" && (
         <p className="gds-callout" role="status">
           <b>Perfil actualizado.</b>
