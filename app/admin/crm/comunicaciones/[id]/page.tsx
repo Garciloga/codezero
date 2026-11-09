@@ -8,7 +8,7 @@ import {
  HARKAT_AUDIENCE_LABELS,HARKAT_CATEGORY_LABELS,type HarkatAudience,type HarkatCategory
 } from '../../../../../lib/harkat/communications-audience';
 import {
- HARKAT_FROM,HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET
+ HARKAT_FROM,HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,renderHarkatEmail
 } from '../../../../../lib/harkat/communications-email.mjs';
 import HarkatEmailEditor from '../email-editor';
 import {getCompleteHarkatPreview} from '../../../../../lib/harkat/communications-audience-server';
@@ -46,6 +46,26 @@ export default async function HarkatDraft({params,searchParams}:Params){
   const r=await admin.storage.from(HARKAT_ATTACHMENT_BUCKET).createSignedUrl(image.storage_path,600);
   return {content_id:image.content_id!,filename:image.filename,preview_url:r.error?null:r.data?.signedUrl??null};
  }));
+ // Render the same safe HTML used by the sending adapter, not a
+ // text-only imitation of the email. Browser previews use short-lived
+ // signed owner URLs in place of cid: references.
+ let mailPreview:string|null=null;
+ try{
+  const html=renderHarkatEmail({
+   body:d.body,category:d.category,
+   attachments:files.map(x=>({filename:x.filename,is_inline:x.is_inline,content_id:x.content_id})),
+   unsubscribeUrl:['marketing','product_update'].includes(d.category)
+    ?'https://garciloga.com/comunicaciones/baja':null
+  }).html;
+  mailPreview=html.replace(/src="cid:([a-z0-9-]+)"/g,(_full,cid:string)=>{
+   const file=signed.find(x=>x.content_id===cid);
+   if(!file?.preview_url)return 'alt="Imagen temporalmente no disponible"';
+   const url=file.preview_url.replace(/[&<>"']/g,ch=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+   }[ch]??ch));
+   return 'src="'+url+'"';
+  });
+ }catch{}
  const saveResult=sp.result;
  const recipientCount=frozen?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
  const selfTests=await admin.from('harkat_communication_test_sends')
@@ -105,6 +125,15 @@ export default async function HarkatDraft({params,searchParams}:Params){
     <HarkatEmailEditor initial={d.body} inlineImages={signed}/>
     <div><button type="submit" className="btn">Guardar cambios (sin enviar)</button></div>
    </form>}
+  </section>
+  <section className="crm-card">
+   <h2>Vista previa del correo recibido</h2>
+   <p className="crm-muted">Así quedará el HTML del mensaje con el formato y las imágenes incrustadas. Los enlaces de baja de mensajes comerciales se personalizan al enviar; aquí no realizan cambios. Esta vista no envía correos.</p>
+   {mailPreview?
+    <iframe title="Vista previa HTML de correo Harkat" sandbox="" srcDoc={mailPreview}
+     loading="lazy" referrerPolicy="no-referrer"
+     style={{display:'block',width:'100%',minHeight:320,border:'1px solid var(--crm-line)',background:'#ffffff',borderRadius:12}}/>:
+    <p role="alert">No se puede generar la vista previa. Comprueba que todas las imágenes citadas en el mensaje estén adjuntadas.</p>}
   </section>
   <section className="crm-card">
    <h2>Archivos adjuntos e imágenes</h2>
