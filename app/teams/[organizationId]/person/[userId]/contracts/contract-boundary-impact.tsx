@@ -31,10 +31,11 @@ type BoundaryImpact={
 const fmt=(n:number|undefined)=>Number(n??0).toLocaleString("es-MX",{maximumFractionDigits:4});
 type ActionReview={evidence_id:string;action_code:string;decision:string};
 export function ContractBoundaryImpact({
- organizationId,employeeUserId,contractId,caseId,evidenceId,reviews,endpoint
+ organizationId,employeeUserId,contractId,caseId,evidenceId,reviews,endpoint,mayDocumentException
 }:{
  organizationId:string;employeeUserId:string;contractId:string;caseId:string;
  evidenceId:string|null;reviews:ActionReview[];endpoint:string;
+ mayDocumentException:boolean;
 }){
  const [value,setValue]=useState<BoundaryImpact|null>(null);
  const [loading,setLoading]=useState(false);
@@ -153,6 +154,40 @@ export function ContractBoundaryImpact({
                Días con trabajo registrado: {fmt(issue.days)}
              </p>}
            </li>)}</ul>}
+       {mayDocumentException&&evidenceId&&
+         value.closure.status==="REVIEW_REQUIRED"&&
+         (value.closure.actions??[]).every(a=>
+           a.status!=="PENDING_REVIEW"&&a.status!=="PENDING_APPLICATION")&&
+         (value.closure.issues??[]).some(issue=>[
+           "SAFE_DATE_CHANGE_BLOCKED","RECORDED_WORK_BEFORE_NEW_HIRE_DATE",
+           "CONTRACT_DOCUMENTS_REQUIRE_LEGAL_REVIEW"
+         ].includes(issue.code))&&
+         <details className={ui.details}>
+           <summary>Cerrar por excepción documentada sin cambiar la fecha original</summary>
+           <p className={ui.muted}>Solo el propietario independiente puede registrar
+             esta decisión. Se conservarán la fecha de ingreso actual y todos los
+             movimientos y documentos. No es una corrección aplicada ni una
+             certificación de cumplimiento laboral.</p>
+           <form method="post" action={endpoint}>
+             <input type="hidden" name="action" value="document_exception"/>
+             <input type="hidden" name="employee_user_id" value={employeeUserId}/>
+             <input type="hidden" name="contract_id" value={contractId}/>
+             <input type="hidden" name="case_id" value={caseId}/>
+             <input type="hidden" name="evidence_id" value={evidenceId}/>
+             <label>Justificación de la excepción (30–1000 caracteres)
+               <textarea name="exception_note" minLength={30} maxLength={1000} rows={4}
+                 required placeholder="Detalla las revisiones, conflictos históricos
+                   y por qué debe conservarse la fecha original"/>
+             </label>
+             <label><input type="checkbox" name="confirm_preserve_original" required/>
+               Confirmo que se conserva la fecha original, que no se modificarán
+               fichajes, firmas, documentos ni saldos históricos y que esta
+               decisión no equivale a una certificación legal.</label>
+             <button className="btn secondary" type="submit">
+               Registrar excepción administrativa definitiva
+             </button>
+           </form>
+         </details>}
        <p className={ui.muted}>Los fichajes, saldos históricos, firmas y documentos
          permanecen intactos. El cierre exige la revisión legal y las comprobaciones
          pendientes; no se realizará automáticamente.</p>
