@@ -10,6 +10,7 @@ import {OrbitModule} from "./orbit-navigation";
 import FocusModeToggle from "./focus-mode-toggle";
 import { FOCUS_MODE_STORAGE_KEY, focusModeAvailable } from "../../lib/focus-mode.mjs";
 import AnimatedBrand from "./animated-brand";
+import PocketEmployeeShell from "./pocket-employee-shell";
 
 import {LATEST_RELEASE} from "../../lib/release-notes";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -212,33 +213,12 @@ export default function VivoShell({
         <PageMotion>{children}</PageMotion>
       </div>
     );
-  // An employee assigned to Pocket never receives Classic workspaces, sidebar,
-  // search links or a presentation selector. The individual Pocket modules keep
-  // their existing server-side business entitlements and permission checks.
-  if(pocketEmployeeOnly)return (
-    <div className="pocket-employee-shell" data-pocket-exclusive="true">
-      <LocalizedContent>
-        <header className="pocket-employee-header">
-          <Link prefetch={false} href="/mobile" className="pocket-employee-brand" aria-label="Ir a Garciloga Pocket">
-            <AnimatedBrand compact/><span>GARCILOGA POCKET</span>
-          </Link>
-          <nav className="pocket-employee-nav" aria-label="Navegación Pocket">
-            <Link prefetch={false} href="/mobile" aria-current={path==="/mobile"?"page":undefined}>Inicio</Link>
-            <Link prefetch={false} href="/mobile/jornada" aria-current={path==="/mobile/jornada"?"page":undefined}>Mi jornada</Link>
-            <Link prefetch={false} href="/mobile/modulos" aria-current={path==="/mobile/modulos"?"page":undefined}>Módulos</Link>
-            <Link prefetch={false} href="/profile" aria-current={path==="/profile"?"page":undefined}>Perfil</Link>
-          </nav>
-          <div className="pocket-employee-actions"><NotificationBell/><SignOutButton placement="desktop"/></div>
-        </header>
-        <div className="pocket-employee-content" id="main-content" tabIndex={-1}>
-          {announcements}
-          <WorkspaceSurfaceProvider><PageMotion>{children}</PageMotion></WorkspaceSurfaceProvider>
-        </div>
-        <MobileTabs orgId={selected} roleTrainingActive={roleTrainingActive} mobileCenterEnabled workspace="personal"/>
-      </LocalizedContent>
-    </div>
-  );
   const requested = workspaceOrganizationFromRoute(path);
+  // Employees receive Pocket exclusively; the reusable Classic chrome stays
+  // unchanged and company/platform administrators keep its management views.
+  if(pocketEmployeeOnly)return <PocketEmployeeShell
+    path={path} organizationId={selected} roleTrainingActive={roleTrainingActive}
+    announcements={announcements}>{children}</PocketEmployeeShell>;
   const org =
     organizations.find((o) => o.organization_id === (requested ?? selected)) ??
     organizations[0];
