@@ -18,6 +18,10 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   uploaded:"Documento adjuntado",overlap:"Ya existe un contrato que cubre esas fechas",
   chronology:"La fecha efectiva debe ser posterior a la versión vigente",invalid:"Revisa los datos capturados",
   file:"Solo se aceptan archivos PDF o DOCX de hasta 10 MB",missing:"No se encontró el contrato",
+  corrected:"Fecha de ingreso corregida y políticas iniciales actualizadas. La corrección quedó auditada.",
+  review_required:"La fecha no cambió: existen documentos o actividad histórica que requiere conciliación de RR. HH. El intento quedó registrado.",
+  correction_safe:"Validación correcta: no se detectaron movimientos que impidan corregir la fecha.",
+  unchanged:"No se modificó la fecha de ingreso.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -156,6 +160,24 @@ export default async function EmployeeContractsPage({params,searchParams}:{
          <input type="hidden" name="contract_id" value={contract.id}/>
          <Fields defaults={{...contract,latest}} mode="conditions"/>
          <button type="submit" className="btn">Guardar nueva versión contractual</button>
+        </form>
+       </details>}
+       {canManage&&contract.started_on===firstStart&&<details className={ui.details}>
+        <summary>Corregir fecha inicial de ingreso</summary>
+        <p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>
+        <form action={endpoint} method="post">
+         <input type="hidden" name="employee_user_id" value={userId}/>
+         <input type="hidden" name="contract_id" value={contract.id}/>
+         <label>Nueva fecha de inicio
+          <input type="date" name="new_start_date" defaultValue={contract.started_on} max={contract.ended_on??undefined} required/>
+         </label>
+         <label>Motivo de la corrección (mínimo 10 caracteres)
+          <textarea name="correction_reason" minLength={10} maxLength={500} rows={3} required placeholder="Explica y documenta por qué se corrige la fecha de ingreso"/>
+         </label>
+         <div className={ui.formActions}>
+           <button className="btn secondary" type="submit" name="action" value="preview_start">Revisar impacto</button>
+           <button className="btn" type="submit" name="action" value="correct_start">Solicitar / aplicar corrección segura</button>
+         </div>
         </form>
        </details>}
        {events.length>0&&<details className={ui.details}><summary>Actividad y auditoría ({events.length})</summary>
