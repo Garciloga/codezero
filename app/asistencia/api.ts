@@ -7,10 +7,12 @@ const MESSAGES: Record<string, string> = {
   INVALID_REQUESTED_AT: "La fecha debe ser de los últimos 31 días y no futura.", CORRECTION_BREAKS_SEQUENCE: "La corrección no encaja con las marcas existentes.",
   PENDING_ITEMS: "Hay anomalías pendientes o empleados sin aprobación.", BLOCKED_SESSIONS: "Hay jornadas abiertas o bloqueadas por RR. HH.",
   OVERRIDE_REASON_TOO_SHORT: "El motivo debe tener al menos 10 caracteres.", SIGNATURE_STALE: "Las horas cambiaron después de la firma del empleado.",
-  EMPLOYEE_DISPUTED: "El empleado disputó el periodo.", NOTHING_TO_SIGN: "No hay jornadas calculadas en el periodo.", PERIOD_LOCKED: "El periodo ya está cerrado.",
+  EMPLOYEE_DISPUTED: "El empleado disputó el periodo.", NOTHING_TO_SIGN: "No hay jornadas calculadas en el periodo.",
   CONCURRENT_OPEN_SESSION: "Ya hay una jornada abierta.",
   TIMESHEET_APPROVED_REQUIRES_REJECTION: "La hoja ya fue aprobada; se debe retirar la aprobación antes de corregirla.",
   PERIOD_EDIT_GUARD_UNAVAILABLE: "No fue posible verificar el cierre y las firmas. No se aplicó ninguna corrección.",
+  EMPLOYMENT_PERIOD_GUARD_UNAVAILABLE: "No fue posible verificar el contrato y el periodo. No se guardaron marcas.",
+  PUNCH_OUTSIDE_EMPLOYMENT_CONTRACT: "Ese fichaje corresponde a un día fuera de tu contrato. Consulta con Recursos Humanos.",
   PERIOD_LOCKED: "El periodo está cerrado y su historial no puede editarse directamente.", POLICY_INVALID: "La política de asistencia tiene un error; avisa a tu administrador.",
 };
 export const explain = (code: string | undefined) => (code && MESSAGES[code]) || "No se pudo completar. Intenta de nuevo.";
