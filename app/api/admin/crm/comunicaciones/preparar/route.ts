@@ -1,0 +1,51 @@
+import {NextResponse} from 'next/server';
+import {createAdminSupabase} from '../../../../../../lib/admin';
+import {operationsStaff} from '../../../../../../lib/operations-server';
+import {supportSession} from '../../../../../../lib/support-session';
+import {isTrustedBrowserRequest} from '../../../../../../lib/security';
+import {consumeRateLimit} from '../../../../../../lib/rate-limit';
+import {boundedForm} from '../../../../../../lib/bounded-form';
+import {isUuid} from '../../../../../../lib/workspace-sandbox';
+import {isHarkatAudience,isHarkatCategory} from '../../../../../../lib/harkat/communications-audience';
+import {getCompleteHarkatPreview} from '../../../../../../lib/harkat/communications-audience-server';
+
+const back=(req:Request,id:string,result:string)=>
+ NextResponse.redirect(new URL('/admin/crm/comunicaciones/'+id+'?result='+result,req.url),303);
+
+/** Transactionally freeze a consent-checked recipient snapshot. This does NOT send.
+ * The owner must separately activate an audited dispatch before any message leaves Harkat.
+ */
+export async function POST(req:Request){
+ if(!isTrustedBrowserRequest(req))return new Response(null,{status:403});
+ const staff=await operationsStaff();
+ if(!staff||staff.profile.role!=='owner'||await supportSession())return new Response(null,{status:404});
+ const rate=await consumeRateLimit('harkat-prepare:'+staff.user.id,8,3600);
+ if(!rate.allowed)return new Response(null,{status:429});
+ let form:FormData;try{form=await boundedForm(req,1600);}catch{return new Response(null,{status:413});}
+ const id=String(form.get('campaign_id')??''),action=String(form.get('action')??'');
+ if(!isUuid(id)||!['prepare','reset'].includes(action))return new Response(null,{status:400});
+ const admin=createAdminSupabase();
+ const {data:draft,error}=await admin.from('harkat_communication_campaigns')
+  .select('id,status,audience,category,created_by').eq('id',id).eq('created_by',staff.user.id).maybeSingle();
+ if(error||!draft)return new Response(null,{status:404});
+ if(action==='reset'){
+  if(draft.status!=='prepared')return back(req,id,'invalid');
+  const result=await admin.rpc('harkat_reset_communication',{p_campaign:id,p_actor:staff.user.id});
+  return back(req,id,result.error||result.data!==true?'unavailable':'reset');
+ }
+ if(draft.status!=='draft'||!isHarkatAudience(draft.audience)||!isHarkatCategory(draft.category))
+  return back(req,id,'invalid');
+ let audience;
+ try{audience=await getCompleteHarkatPreview(admin,draft.audience,draft.category);}
+ catch{return back(req,id,'audience_unavailable');}
+ if(audience.eligible.length===0)return back(req,id,'none_eligible');
+ if(audience.eligible.length>1000)return back(req,id,'audience_too_large');
+ const recipients=audience.eligible.map(c=>({
+  account_id:c.account_id,email:c.email,contact_name:c.contact_name??null
+ }));
+ const prepared=await admin.rpc('harkat_prepare_communication',{
+  p_campaign:id,p_actor:staff.user.id,p_recipients:recipients
+ });
+ if(prepared.error||prepared.data!==recipients.length)return back(req,id,'eligibility_changed');
+ return back(req,id,'prepared');
+}
