@@ -74,8 +74,8 @@ test('Employee essentials stay visible; toolkit remains an optional disclosure',
  assert.match(workforceCss,/@media\(max-width:370px\)/);
  assert.match(workforceCss,/\.absenceAction:focus-visible/);
  assert.match(workforceCss,/\.moduleGrid/);
- assert.match(workforceCss,/--vivo-surface/);
- assert.match(workforceCss,/--vivo-text/);
+ assert.match(workforceCss,/--(vivo|gds)-surface/);
+ assert.match(workforceCss,/--(vivo|gds)-(text|ink)/);
 });
 
 test('Only verified workforce routes become clickable modules',()=>{
