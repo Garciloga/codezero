@@ -23,6 +23,16 @@ export async function POST(req:Request){
  if(!isUuid(b.employeeId)||!isUuid(b.policyId)||!isDate(b.effectiveFrom)||
   (b.effectiveTo!==undefined&&b.effectiveTo!==null&&!isDate(b.effectiveTo)))
  return json({error:"INVALID_ASSIGNMENT"},400);
+ const [{data:earliest,error:contractError},{data:employment,error:employeeError}]=await Promise.all([
+  a.admin.from("hr_employee_contracts").select("started_on")
+   .eq("organization_id",a.org).eq("tt_employee_id",b.employeeId)
+   .order("started_on",{ascending:true}).limit(1).maybeSingle(),
+  a.admin.from("tt_employees").select("hired_on")
+   .eq("organization_id",a.org).eq("id",b.employeeId).maybeSingle()
+ ]);
+ if(contractError||employeeError||!employment)return json({error:"EMPLOYMENT_WINDOW_UNAVAILABLE"},503);
+ const firstStart=earliest?.started_on??employment.hired_on;
+ if(firstStart&&b.effectiveFrom<firstStart)return json({error:"ASSIGNMENT_BEFORE_CONTRACT_START"},409);
  const {data,error}=await a.admin.rpc("leave_assign_policy",{
   p_tenant:a.org,p_employee:b.employeeId,p_policy:b.policyId,
   p_actor:a.userId,p_effective:b.effectiveFrom,p_ends:b.effectiveTo??null
