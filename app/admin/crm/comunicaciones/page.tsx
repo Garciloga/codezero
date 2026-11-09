@@ -10,6 +10,7 @@ import {
  type HarkatAccount,type HarkatContract,type HarkatOrganization,type HarkatPreference
 } from '../../../../lib/harkat/communications-audience';
 import HarkatEmailEditor from './email-editor';
+import {harkatMailReadiness} from '../../../../lib/harkat/communications-readiness';
 import '../crm-premium.css';
 import '../crm-owner-premium.css';
 import '../crm-pro.css';
@@ -28,6 +29,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
  const category=isHarkatCategory(sp.category)?sp.category:'product_update';
  const valid=validAudienceCategory(audience,category);
  const admin=createAdminSupabase();
+ const readiness=harkatMailReadiness();
  const [accounts,organizations,contracts,archives,preferences,drafts]=await Promise.all([
   admin.from('crm_accounts').select('id,name,stage,organization_id,crm_contacts(full_name,email)').order('id').limit(1001),
   admin.from('organizations').select('id,active').order('id').limit(1001),
@@ -58,6 +60,19 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
    <nav className="crm-links" aria-label="Regresar a Harkat"><Link href="/admin/crm">Volver a Harkat</Link><Link href="/admin/crm/comunicaciones/preferencias">Consentimientos y bajas</Link><Link href="/admin/communications">Comunicados dentro de la plataforma</Link></nav>
   </header>
 
+  <section className="crm-card">
+   <h2>Preparación del envío corporativo</h2>
+   <p className="crm-muted">El remitente de Harkat es isaac.garciloga@garciloga.com. La configuración del servidor y los permisos comerciales se comprueban por separado: una clave presente no significa que un envío se haya certificado ni que ya esté habilitado.</p>
+   <details>
+    <summary>Consultar controles técnicos sin mostrar credenciales</summary>
+    <div style={{overflowX:'auto',marginTop:12}}>
+     <table><thead><tr><th>Control</th><th>Configuración</th><th>Condición</th></tr></thead><tbody>
+     {readiness.map(x=><tr key={x.label}><td><strong>{x.label}</strong></td>
+      <td>{x.configured?'Configurado':'Pendiente o desactivado'}</td><td>{x.detail}</td></tr>)}
+     </tbody></table>
+    </div>
+   </details>
+  </section>
   {sp.result==='saved'&&<p role="status" className="crm-card">Borrador guardado. No se envió ningún correo.</p>}
   {sp.result==='invalid'&&<p role="alert" className="crm-card">Revisa el público, tipo de mensaje y longitud del contenido.</p>}
   {sp.result==='unavailable'&&<p role="alert" className="crm-card">No fue posible guardar. Comprueba que la migración del Centro de Comunicaciones esté instalada.</p>}
