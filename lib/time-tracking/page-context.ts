@@ -12,7 +12,7 @@ export async function asistenciaContext(requestedOrg?: string) {
   const { data: memberships } = await supabase.from("organization_memberships").select("organization_id,role").eq("user_id", user.id).eq("active", true);
   const checks = await Promise.all((memberships ?? []).map(m => supabase.rpc("has_module_access", { p_org: m.organization_id, p_entitlement: "time_tracking" })));
   const licensed = (memberships ?? []).filter((_, i) => checks[i]?.data === true);
-  if (!licensed.length) return null;
+  if (!licensed.length || (requestedOrg && !licensed.some(m=>m.organization_id===requestedOrg))) return null;
   const cookieOrg = (await cookies()).get("codezero_organization")?.value;
   const org = licensed.find(m => m.organization_id === requestedOrg) ?? licensed.find(m => m.organization_id === cookieOrg) ?? licensed[0];
   const { data: ctx } = await supabase.rpc("tt_my_context", { p_org: org.organization_id });
