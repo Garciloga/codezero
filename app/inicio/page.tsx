@@ -40,6 +40,9 @@ import TeamPeerVisibilityControl from '../components/experience/team-peer-visibi
 import {loadLeaderDashboard} from '../../lib/leader-dashboard-server';
 import {controllablePeerTeams} from '../../lib/team-peer-visibility-server';
 import InicioTimeClock from './time-clock-widget';
+import {readCompanyMobileExperience} from '../../lib/company-mobile-experience';
+import {employeePocketRequired} from '../../lib/pocket/employee-experience';
+import {mobileToolboxPaused} from '../../lib/mobile-release';
 
 export const metadata: Metadata = {title: 'Inicio',robots:{index:false,follow:false}};
 export const dynamic = 'force-dynamic';
@@ -75,6 +78,10 @@ export default async function Inicio({searchParams}: PageProps) {
   if(!account||account.profile?.status!=='active')redirect('/profile');
   const org = account?.organization ?? null;
   const platformRole = account?.profile?.role ?? null;
+  if(org && !mobileToolboxPaused() && !['owner','admin'].includes(org.role) && !['owner','admin'].includes(platformRole??'')){
+    const experience=await readCompanyMobileExperience(await createServerSupabase(),org.organization_id);
+    if(employeePocketRequired({companyRole:org.role,platformRole,experience,paused:false}))redirect('/mobile');
+  }
   const views = availableHomeViews({
     orgRole: org?.role ?? null,
     canViewTeams: Boolean((org as {can_view_teams?: boolean} | null)?.can_view_teams),
