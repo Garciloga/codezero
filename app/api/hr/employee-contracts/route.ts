@@ -340,6 +340,10 @@ export async function POST(req:Request){
       const note=String(data.get("resolution_note")??"").trim();
       if(!isUuid(caseId)||!["RETRY_SAFE","REJECT"].includes(resolution)||
          note.length<10||note.length>500)return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:scopeError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("employee_user_id",userId).eq("id",caseId).eq("status","OPEN").maybeSingle();
+      if(scopeError||!scopedCase)return back(req,org,userId,"missing");
       const {data:outcome,error:caseError}=await admin.rpc("hr_process_contract_reconciliation_case",{
         p_org:org,p_case:caseId,p_actor:session.user.id,
         p_resolution:resolution,p_note:note
@@ -348,6 +352,8 @@ export async function POST(req:Request){
       const state=(outcome as {status?:string}).status;
       if(state==="RESOLVED")return back(req,org,userId,"reconciliation_resolved");
       if(state==="REJECTED")return back(req,org,userId,"reconciliation_rejected");
+      if(state==="COMPENSATION_DISPOSITION_REQUIRED")
+        return back(req,org,userId,"compensation_disposition_required");
       if(state==="REVIEW_REQUIRED")return back(req,org,userId,"review_required");
       if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
       if(state==="START_DATE_CHANGED")return back(req,org,userId,"reconciliation_stale");
