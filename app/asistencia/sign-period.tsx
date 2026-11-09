@@ -10,23 +10,38 @@ export function SignPeriod({ organizationId, periodId, status, employeeId }: { o
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const supervisor = Boolean(employeeId);
-  const done = supervisor ? status === "SUPERVISOR_APPROVED" : status !== "PENDING" && status !== "DISPUTED";
+  const done = status === "SUPERVISOR_APPROVED" || (!supervisor && status === "EMPLOYEE_SIGNED");
   async function act(action: string) {
     let comment: string | undefined;
     if (action === "DISPUTE") { comment = window.prompt("¿Qué no coincide con tus horas?") ?? undefined; if (!comment) return; }
+    if (action === "SUPERVISOR_REOPEN") {
+      comment = window.prompt("Motivo para retirar la aprobación y permitir correcciones (mínimo 10 caracteres):") ?? undefined;
+      if (!comment || comment.trim().length < 10 || comment.length > 500) {
+        setErr("Escribe un motivo de 10 a 500 caracteres para reabrir la hoja.");
+        return;
+      }
+    }
     setBusy(true); setErr(null);
     const r = await postJson(`/api/v1/payroll-periods/${periodId}/signoff`, { organizationId, action, employeeId, comment });
     setBusy(false);
     if (!r.ok) return setErr(explain(r.code));
     router.refresh();
   }
-  if (done) return <span className={s.badge}>{status === "SUPERVISOR_APPROVED" ? "Aprobado" : "Firmado"}</span>;
+  if(done && supervisor) return <span className={s.row}>
+    <span className={s.badge}>Aprobado</span>
+    <button className={s.btnGhost} disabled={busy} type="button"
+      onClick={()=>act("SUPERVISOR_REOPEN")}>Reabrir con motivo</button>
+    {err&&<span role="alert" className={s.bad}>{err}</span>}
+  </span>;
+  if(done)return <span className={s.badge}>{status==="SUPERVISOR_APPROVED"?"Aprobado":"Firmado"}</span>;
+  if(supervisor&&status==="REJECTED")return <span className={s.bad}>Reabierto · pendiente de nueva firma del empleado</span>;
   return (
     <span className={s.row}>
       {supervisor ? <button className={s.btn} disabled={busy} onClick={() => act("SUPERVISOR_APPROVE")}>Aprobar</button> : <>
         <button className={s.btn} disabled={busy} onClick={() => act("EMPLOYEE_SIGN")}>Firmar mis horas</button>
         <button className={s.btnGhost} disabled={busy} onClick={() => act("DISPUTE")}>No coinciden</button></>}
       {status === "DISPUTED" && <span className={s.bad}>Disputado</span>}
+      {status === "REJECTED" && !supervisor && <span className={s.bad}>Revisa tus horas y vuelve a firmar</span>}
       {err && <span role="alert" className={s.bad}>{err}</span>}
     </span>
   );

@@ -5,6 +5,7 @@ import "server-only";
  * del usuario; las escrituras de captura/cálculo usan service_role después de esa verificación.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
+import {readEmploymentGuard} from "../hr/employment-window-server";
 import { createAdminSupabase } from "../admin";
 import { createServerSupabase } from "../supabase-server";
 import { isTrustedBrowserRequest } from "../security";
@@ -63,13 +64,17 @@ const GROUP_COLUMNS: Record<keyof AttendancePolicy, string> = {
 };
 const ASSIGNMENT_SELECT = `level,priority,effective_from,effective_to,tt_attendance_policies!inner(id,base_preset,holiday_calendar_id,active,${Object.values(GROUP_COLUMNS).join(",")})`;
 export type EmployeeContext = {
-  employee: { id: string; organization_id: string; user_id: string | null; employee_number: string; branch_id: string | null; department_id: string | null; union_id: string | null; timezone: string | null; currency: string | null; pay_type: string; hourly_rate_cents: number | null; overtime_destination: "PAY" | "COMP_BANK"; active: boolean };
+  employee: { id: string; organization_id: string; user_id: string | null; employee_number: string; branch_id: string | null; department_id: string | null; union_id: string | null; timezone: string | null; currency: string | null; pay_type: string; hourly_rate_cents: number | null; overtime_destination: "PAY" | "COMP_BANK"; active: boolean; hired_on: string | null; terminated_on: string | null };
   timezone: string; currency: string; weekStartsOn: number; policy: AttendancePolicy; policyTrace: string[]; holidayCalendarId: string | null; geofences: Geofence[];
 };
 
 export async function loadEmployeeContext(admin: Admin, org: string, employeeId: string, onDate: string): Promise<EmployeeContext | null> {
-  const { data: employee } = await admin.from("tt_employees").select("id,organization_id,user_id,employee_number,branch_id,department_id,union_id,timezone,currency,pay_type,hourly_rate_cents,overtime_destination,active").eq("organization_id", org).eq("id", employeeId).maybeSingle();
+  const { data: employee } = await admin.from("tt_employees").select("id,organization_id,user_id,employee_number,branch_id,department_id,union_id,timezone,currency,pay_type,hourly_rate_cents,overtime_destination,active,hired_on,terminated_on").eq("organization_id", org).eq("id", employeeId).maybeSingle();
   if (!employee || !employee.active) return null;
+  // Fuente contractual antes que el campo legacy hired_on; también cubre contratos
+  // creados antes que la vinculación del empleado a Time Tracking.
+  const employment=await readEmploymentGuard(admin,org,employee);
+  if(!employment.covers(onDate))return null;
   const [{ data: settings }, { data: branch }] = await Promise.all([
     admin.from("tt_organization_settings").select("default_timezone,currency,week_starts_on").eq("organization_id", org).maybeSingle(),
     employee.branch_id ? admin.from("tt_branches").select("timezone,currency").eq("id", employee.branch_id).maybeSingle() : Promise.resolve({ data: null }),
@@ -217,6 +222,18 @@ export async function calculateAndPersist(admin: Admin, org: string, sessionId: 
 
   const period = session.period_id ? (await admin.from("tt_payroll_periods").select("id,status,ends_on,branch_id").eq("id", session.period_id).maybeSingle()).data : null;
   const { data: existing } = await admin.from("tt_calculated_timecards").select("id,revision,tt_timecard_pay_buckets(bucket,minutes,amount_cents)").eq("work_session_id", sessionId).maybeSingle();
+
+  // Un periodo firmado por supervisor no admite recálculo ordinario. Solo una
+  // retirada explícita de aprobación permite volver a calcular la tarjeta.
+  // Periodos LOCKED/EXPORTED se tratan aparte, como ajustes retroactivos.
+  if(period&&period.status!=="LOCKED"&&period.status!=="EXPORTED"){
+    const {data:signoff,error:signoffError}=await admin.from("tt_employee_period_signoffs")
+      .select("status").eq("organization_id",org).eq("period_id",period.id)
+      .eq("employee_id",session.employee_id).maybeSingle();
+    if(signoffError)throw Error("TIMESHEET_SIGNOFF_UNAVAILABLE");
+    if(signoff?.status==="SUPERVISOR_APPROVED")
+      throw Error("TIMESHEET_APPROVED_REQUIRES_REJECTION");
+  }
 
   // Periodo congelado: no se toca la tarjeta; la diferencia se envía al siguiente periodo abierto.
   if (period && (period.status === "LOCKED" || period.status === "EXPORTED")) {

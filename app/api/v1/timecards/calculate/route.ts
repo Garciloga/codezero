@@ -20,6 +20,6 @@ export async function POST(req: Request) {
     return json({ status: out.status, timecardId: out.timecardId, retroactiveAdjustments: out.retroactiveAdjustments, result: out.result });
   } catch (e) {
     const code = (e as Error).message.split(":")[0];
-    return json({ error: code }, code === "SESSION_NOT_FOUND" ? 404 : code === "POLICY_INVALID" || code === "EMPLOYEE_INACTIVE" ? 409 : 500);
+    return json({ error: code }, code === "SESSION_NOT_FOUND" ? 404 : code === "POLICY_INVALID" || code === "EMPLOYEE_INACTIVE" || code === "TIMESHEET_APPROVED_REQUIRES_REJECTION" ? 409 : code === "TIMESHEET_SIGNOFF_UNAVAILABLE" ? 503 : 500);
   }
 }

@@ -6,6 +6,7 @@
  * with a new policy ID and assigned prospectively by HR.
  */
 import { mxStatutoryDays } from "./engine.ts";
+import {validateCycleSetting} from "./cycles.ts";
 
 type Objectish = Record<string, unknown>;
 const obj = (v: unknown): v is Objectish => !!v && typeof v === "object" && !Array.isArray(v);
@@ -29,6 +30,22 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
   const errors: string[] = [];
   const c = input.policyConfig;
   if (!obj(c)) return ["policyConfig:OBJECT"];
+  // Cycle configuration is future-facing metadata for historical views and preview.
+  // It never grants leave on its own or replaces the statutory accrual ledger.
+  if(c.allowance_cycle!==undefined){
+    if(!obj(c.allowance_cycle))errors.push("allowance_cycle:OBJECT");
+    else{
+      const cycle=c.allowance_cycle;
+      try{validateCycleSetting(cycle);}catch{errors.push("allowance_cycle:INVALID");}
+      if(cycle.fixedUnits!==undefined && !amount(cycle.fixedUnits,0,100000))
+        errors.push("allowance_cycle.fixedUnits:RANGE");
+      if(cycle.prorationMethod!==undefined && !allowed(cycle.prorationMethod,["DAYS","MONTHS"]))
+        errors.push("allowance_cycle.prorationMethod:INVALID");
+      if(input.category==="VACATION_STATUTORY"&&["MX","MX_LFT"].includes(input.jurisdictionCode)
+        &&(cycle.basis!=="CONTRACT"||cycle.durationMonths!==12))
+        errors.push("allowance_cycle:MX_LFT_ANNIVERSARY_REQUIRED");
+    }
+  }
   const units = c.unit_settings, accrual = c.accrual_and_tenure;
   const carry = c.carryover_and_expiration, requests = c.request_constraints;
   const team = c.team_coverage_and_approvals, compliance = c.payroll_and_compliance;

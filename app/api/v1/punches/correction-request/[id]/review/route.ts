@@ -1,6 +1,7 @@
 import { replay } from "../../../../../../../lib/time-tracking/state-machine";
 import { audit, calculateAndPersist, isUuid, json, loadEmployeeContext, periodFor, readJson, rowToPunch, sessionProjection, sha256, ttActor } from "../../../../../../../lib/time-tracking/server";
 import { localParts } from "../../../../../../../lib/time-tracking/time";
+import {periodEditBlocker} from "../../../../../../../lib/time-tracking/period-lock";
 import type { RawPunch } from "../../../../../../../lib/time-tracking/types";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -29,6 +30,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   }
   const ctx = await loadEmployeeContext(a.admin, a.org, cr.employee_id, String(cr.requested_at_utc).slice(0, 10)).catch(() => null);
   if (!ctx) return json({ error: "EMPLOYEE_INACTIVE" }, 409);
+  const localDate=localParts(Date.parse(cr.requested_at_utc),ctx.timezone).date;
+  // The original punch and previously approved timecard are immutable until
+  // HR/supervisor explicitly withdraws signoff on an open review period.
+  let blocker:Awaited<ReturnType<typeof periodEditBlocker>>;
+  try{blocker=await periodEditBlocker(a.admin,a.org,cr.employee_id,localDate,ctx.employee.branch_id);}
+  catch{return json({error:"PERIOD_EDIT_GUARD_UNAVAILABLE"},503);}
+  if(blocker)return json({error:blocker},409);
   let sessionId: string | null = cr.work_session_id;
   if (!sessionId) {
     const localDate = localParts(Date.parse(cr.requested_at_utc), ctx.timezone).date;
@@ -49,7 +57,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     recorded_at_utc: candidate.recordedAtUtc, timezone_offset_minutes: candidate.timezoneOffsetMinutes, iana_timezone: ctx.timezone, payload_sha256: sha256(JSON.stringify(payload)),
     verdict: "ACCEPTED", source: "CORRECTION", correction_request_id: id,
   }).select("id").single();
-  if (pe || !punch) return json({ error: pe?.code === "23505" ? "ALREADY_APPLIED" : "PUNCH_SAVE_FAILED" }, 409);
+  if(pe||!punch){
+    const dbError=String(pe?.message??"");
+    const code=pe?.code==="23505"?"ALREADY_APPLIED":
+      dbError.includes("TIMESHEET_APPROVED_REQUIRES_REJECTION")?"TIMESHEET_APPROVED_REQUIRES_REJECTION":
+      dbError.includes("PERIOD_LOCKED")?"PERIOD_LOCKED":"PUNCH_SAVE_FAILED";
+    return json({error:code},409);
+  }
   await a.admin.from("tt_correction_requests").update({ ...reviewed, status: "APPROVED", created_punch_id: punch.id, work_session_id: sessionId }).eq("id", id);
   const proj = sessionProjection(seq.map(p => (p.id === "candidate" ? { ...p, id: punch.id } : p)));
   await a.admin.from("tt_work_sessions").update(proj).eq("id", sessionId);

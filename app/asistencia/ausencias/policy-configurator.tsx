@@ -12,6 +12,7 @@ type PolicyConfig = {
   request_constraints?: Record<string, any>;
   team_coverage_and_approvals?: Record<string, any>;
   payroll_and_compliance?: Record<string, any>;
+  allowance_cycle?: Record<string, any>;
 };
 type LeavePolicy = {
   id: string; name: string; category: string; jurisdiction_code: string;
@@ -82,6 +83,11 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
   const [unit, setUnit] = useState<"DAYS" | "HOURS">("DAYS");
   const [hoursPerDay, setHoursPerDay] = useState("8");
   const [frequency, setFrequency] = useState("ANNUAL_ANNIVERSARY");
+  const [cycleBasis,setCycleBasis]=useState<"CALENDAR"|"CONTRACT">("CONTRACT");
+  const [cycleStartMonth,setCycleStartMonth]=useState("1");
+  const [cycleDuration,setCycleDuration]=useState("12");
+  const [fixedCycleUnits,setFixedCycleUnits]=useState("");
+  const [prorationMethod,setProrationMethod]=useState<"DAYS"|"MONTHS">("DAYS");
   const [tiers, setTiers] = useState<Tier[]>(MX_TIERS.map(t => ({ ...t })));
   const [waiting, setWaiting] = useState("0");
   const [prorate, setProrate] = useState(true);
@@ -132,6 +138,9 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     setTiers((statutory ? MX_TIERS : CUSTOM_TIERS).map(t => ({ ...t })));
     setCarryover(statutory); setExpiryMonths(statutory ? "18" : "0");
     setWaiting("0");
+    setCycleBasis(statutory?"CONTRACT":"CALENDAR");
+    setCycleStartMonth("1");setCycleDuration("12");setFixedCycleUnits("");
+    setProrationMethod("DAYS");
   };
 
   const useTemplate = () => {
@@ -143,6 +152,12 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     }
     const cfg = p.policy_config ?? {}, u = cfg.unit_settings ?? {}, a = cfg.accrual_and_tenure ?? {};
     setTemplateConfig(cfg);
+    const cycle=cfg.allowance_cycle??{};
+    setCycleBasis(cycle.basis==="CALENDAR"?"CALENDAR":"CONTRACT");
+    setCycleStartMonth(String(cycle.startMonth??1));
+    setCycleDuration(String(cycle.durationMonths??12));
+    setFixedCycleUnits(cycle.fixedUnits===undefined?"":String(cycle.fixedUnits));
+    setProrationMethod(cycle.prorationMethod==="MONTHS"?"MONTHS":"DAYS");
     const c = cfg.carryover_and_expiration ?? {}, r = cfg.request_constraints ?? {};
     const t = cfg.team_coverage_and_approvals ?? {}, compliance = cfg.payroll_and_compliance ?? {};
     setName(p.name + " · nueva versión"); setCategory(p.category); setJurisdiction(p.jurisdiction_code);
@@ -193,6 +208,13 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
     const policyConfig = {
       ...(templateConfig ?? {}),
       editor_version: 2,
+      allowance_cycle:{
+        basis:legal?"CONTRACT":cycleBasis,
+        startMonth:num(cycleStartMonth),
+        durationMonths:legal?12:num(cycleDuration),
+        prorationMethod,
+        ...(fixedCycleUnits.trim()!==""?{fixedUnits:num(fixedCycleUnits)}:{})
+      },
       unit_settings: {
         ...(templateConfig?.unit_settings ?? {}),
         tracking_unit: unit, allow_half_days: halfDay, allow_hourly_requests: hourly,
@@ -353,6 +375,42 @@ export function LeavePolicyConfigurator({ organizationId }: { organizationId: st
           Agregar tramo
         </button>
       </fieldset>}
+      <fieldset className={s.panel}>
+        <legend>Ciclos y prorrateos del historial</legend>
+        <p className={s.muted}>Agrupa el historial por año calendario o fecha de contrato. Estas opciones por sí solas no acreditan días: los derechos reales permanecen en el libro mayor auditable.</p>
+        {legal&&<p className={s.infoNote}>Vacaciones legales mexicanas: el ciclo de referencia permanece por aniversario de ingreso, con 12 meses de duración.</p>}
+        <div className={s.two}>
+          <label>Origen del ciclo
+            <select value={legal?"CONTRACT":cycleBasis} disabled={legal}
+              onChange={e=>setCycleBasis(e.target.value as "CALENDAR"|"CONTRACT")}>
+              <option value="CALENDAR">Año calendario / mes fijo</option>
+              <option value="CONTRACT">Fecha inicial del contrato</option>
+            </select>
+          </label>
+          <label>Duración del ciclo (meses)
+            <select value={legal?"12":cycleDuration} disabled={legal} onChange={e=>setCycleDuration(e.target.value)}>
+              {[1,2,3,4,6,12].map(v=><option key={v} value={String(v)}>{v} mes{v===1?"":"es"}</option>)}
+            </select>
+          </label>
+          <label>Mes inicial para ciclo calendario
+            <select value={cycleStartMonth} disabled={legal||cycleBasis==="CONTRACT"}
+              onChange={e=>setCycleStartMonth(e.target.value)}>
+              {Array.from({length:12},(_,i)=>i+1).map(m=><option key={m} value={String(m)}>
+                {new Date(Date.UTC(2026,m-1,1)).toLocaleDateString("es-MX",{month:"long"})}</option>)}
+            </select>
+          </label>
+          <label>Derecho fijo para simulación de prorrateo (opcional)
+            <input type="number" min="0" max="100000" step="0.25" value={fixedCycleUnits}
+              onChange={e=>setFixedCycleUnits(e.target.value)} placeholder="Solo para vista preliminar"/>
+          </label>
+          <label>Método para prorratear
+            <select value={prorationMethod} onChange={e=>setProrationMethod(e.target.value as "DAYS"|"MONTHS")}>
+              <option value="DAYS">Días calendario efectivos</option>
+              <option value="MONTHS">Meses trabajados (proporcional)</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
       <fieldset className={s.panel}>
         <legend>Acumulación, saldos y vencimiento</legend>
         {legal && <p className={s.infoNote}>Las vacaciones legales mexicanas no se eliminan automáticamente por vencimiento; esa acción requiere revisión de RR. HH. y del marco laboral aplicable.</p>}
