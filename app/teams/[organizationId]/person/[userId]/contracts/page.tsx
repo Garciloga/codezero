@@ -1,0 +1,180 @@
+import Link from "next/link";
+import {notFound} from "next/navigation";
+import {BriefcaseBusiness,FileText,ShieldCheck,History,ArrowLeft} from "lucide-react";
+import {createAdminSupabase} from "../../../../../../lib/admin";
+import {companyContext} from "../../../../../../lib/company-server";
+import {isUuid} from "../../../../../../lib/workspace-sandbox";
+import LocalizedContent from "../../../../../components/localization/server";
+import styles from "../employee-profile-360.module.css";
+import ui from "./contracts.module.css";
+
+export const dynamic="force-dynamic";
+const TYPES:Record<string,string>={
+  INDEFINITE:"Indefinido",FIXED_TERM:"Plazo determinado",TEMPORARY:"Temporal",
+  INTERNSHIP:"Prácticas",APPRENTICESHIP:"Aprendizaje",OTHER:"Otro"
+};
+const CHANGES:Record<string,string>={INITIAL:"Ingreso",PROMOTION:"Promoción",CONDITIONS:"Cambio de condiciones"};
+const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas condiciones guardadas",
+  uploaded:"Documento adjuntado",overlap:"Ya existe un contrato que cubre esas fechas",
+  chronology:"La fecha efectiva debe ser posterior a la versión vigente",invalid:"Revisa los datos capturados",
+  file:"Solo se aceptan archivos PDF o DOCX de hasta 10 MB",missing:"No se encontró el contrato",
+  error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
+type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
+type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
+ legal_entity:string|null;work_location:string|null;working_hours_per_week:number|null;working_days:number[];probation_ends_on:string|null;
+ compensation_amount:number|null;compensation_currency:string;compensation_frequency:string;notes:string|null;created_at:string};
+type Doc={id:string;contract_id:string;version_id:string|null;filename:string;byte_size:number;created_at:string;mime_type:string};
+type Activity={id:string;contract_id:string;actor_id:string;action:string;created_at:string;detail:Record<string,unknown>};
+function localDate(date:string|null){return date?new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"Sin fecha de término";}
+function Fields({defaults,mode}:{defaults?:Contract&{latest?:Terms};mode:"create"|"conditions"}){
+ const l=defaults?.latest;
+ return <>
+  <div className={ui.formGrid}>
+    <label>Puesto o posición<input name="job_title" defaultValue={l?.job_title??""} maxLength={160} required placeholder="Ej. Product Specialist"/></label>
+    <label>Tipo de contrato<select name="contract_type" defaultValue={defaults?.contract_type??"INDEFINITE"} required disabled={mode==="conditions"}>
+      {Object.entries(TYPES).map(([key,value])=><option key={key} value={key}>{value}</option>)}</select>
+      {mode==="conditions"&&<input type="hidden" name="contract_type" value={defaults?.contract_type}/>}</label>
+    <label>Fecha de inicio<input type="date" name="start_date" defaultValue={defaults?.started_on} required readOnly={mode==="conditions"}/></label>
+    <label>Fecha de finalización<input type="date" name="end_date" defaultValue={defaults?.ended_on??""} readOnly={mode==="conditions"}/></label>
+    <label>Condiciones efectivas desde<input type="date" name="effective_date" defaultValue={mode==="create"?undefined:""} min={defaults?.started_on} max={defaults?.ended_on??undefined} required/></label>
+    {mode==="conditions"&&<label>Tipo de actualización<select name="change_type" defaultValue="CONDITIONS"><option value="CONDITIONS">Actualizar condiciones</option><option value="PROMOTION">Promover empleado</option></select></label>}
+    <label>País del contrato<input name="country_code" defaultValue={defaults?.country_code??"MX"} maxLength={2} required readOnly={mode==="conditions"}/></label>
+    <label>Nivel / categoría<input name="job_level" defaultValue={l?.job_level??""} maxLength={160}/></label>
+    <label>Departamento<input name="department" defaultValue={l?.department??""} maxLength={160}/></label>
+    <label>Entidad legal<input name="legal_entity" defaultValue={l?.legal_entity??""} maxLength={160}/></label>
+    <label>Centro o modalidad de trabajo<input name="work_location" defaultValue={l?.work_location??""} maxLength={160}/></label>
+    <label>Horas semanales contratadas<input type="number" name="hours_per_week" defaultValue={l?.working_hours_per_week??40} min={0} max={80} step="0.5"/></label>
+    <label>Días laborables (1=lunes, 7=domingo)<input name="working_days" defaultValue={l?.working_days?.join(",")??"1,2,3,4,5"} maxLength={40} required/></label>
+    <label>Fin del periodo de prueba<input type="date" name="probation_ends_on" defaultValue={l?.probation_ends_on??""}/></label>
+    <label>Compensación pactada (opcional)<input name="compensation_amount" type="number" min={0} step="0.01" defaultValue={l?.compensation_amount??""}/></label>
+    <label>Moneda<input name="compensation_currency" maxLength={3} defaultValue={l?.compensation_currency??"MXN"}/></label>
+    <label>Frecuencia<select name="compensation_frequency" defaultValue={l?.compensation_frequency??"MONTHLY"}>
+      <option value="MONTHLY">Mensual</option><option value="BIWEEKLY">Quincenal</option><option value="WEEKLY">Semanal</option>
+      <option value="HOURLY">Por hora</option><option value="ANNUAL">Anual</option></select></label>
+  </div>
+  <label>Notas contractuales<textarea name="notes" rows={3} maxLength={3000} defaultValue={l?.notes??""} placeholder="Cláusulas o condiciones particulares"/></label>
+ </>;
+}
+export default async function EmployeeContractsPage({params,searchParams}:{
+ params:Promise<{organizationId:string;userId:string}>;searchParams:Promise<{result?:string}>
+}){
+ const {organizationId:org,userId}=await params;
+ if(!isUuid(org)||!isUuid(userId))notFound();
+ const context=await companyContext(org);
+ if(!context)notFound();
+ const canManage=context.manager;
+ if(!canManage&&context.user.id!==userId)notFound();
+ const db=createAdminSupabase();
+ const {data:member}=await db.from("organization_memberships").select("display_name,job_title")
+  .eq("organization_id",org).eq("user_id",userId).maybeSingle();
+ if(!member)notFound();
+ const {data:contracts,error}=await db.from("hr_employee_contracts")
+  .select("id,started_on,ended_on,contract_type,contract_status,country_code,tt_employee_id")
+  .eq("organization_id",org).eq("user_id",userId).order("started_on",{ascending:false});
+ const ids=(contracts??[]).map(c=>c.id);
+ const [termsResult,documentsResult,activityResult]=ids.length?await Promise.all([
+  db.from("hr_employee_contract_versions")
+   .select("id,contract_id,version_no,effective_date,change_type,job_title,job_level,department,legal_entity,work_location,working_hours_per_week,working_days,probation_ends_on,compensation_amount,compensation_currency,compensation_frequency,notes,created_at")
+   .eq("organization_id",org).in("contract_id",ids).order("effective_date",{ascending:false}),
+  db.from("hr_employee_contract_documents")
+   .select("id,contract_id,version_id,filename,byte_size,created_at,mime_type")
+   .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}),
+  db.from("hr_employee_contract_activity")
+   .select("id,contract_id,actor_id,action,created_at,detail")
+   .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}).limit(100)
+ ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},{data:[] as Activity[],error:null}];
+ const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error);
+ const all=contracts as Contract[]|null,terms=(termsResult.data??[]) as Terms[];
+ const documents=(documentsResult.data??[]) as Doc[],activity=(activityResult.data??[]) as Activity[];
+ const status=(await searchParams).result;
+ const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
+ const firstStart=all?.length?all.reduce((earliest,c)=>c.started_on<earliest?c.started_on:earliest,all[0].started_on):null;
+ const hasOpenEnded=all?.some(c=>!c.ended_on);
+ return <LocalizedContent><main className={"wrap "+styles.root}>
+  <header className={styles.hero}><div>
+   <span className={styles.eyebrow}>GARCILOGA · EXPEDIENTE DE PERSONAL</span>
+   <h1>Contratos y condiciones laborales</h1>
+   <p><strong translate="no">{member.display_name}</strong> · <span translate="no">{member.job_title??"Puesto por definir"}</span></p>
+   <p>Historial por fechas efectivas, archivos privados y condiciones autorizadas. Sin generar cobros ni nómina.</p>
+   <nav className={styles.topActions}><Link href={"/teams/"+org+"/person/"+userId}><ArrowLeft size={16}/> Expediente 360</Link>
+    <Link href={"/time-off?empresa="+org}>Time Off</Link><Link href={"/asistencia?empresa="+org}>Time Tracking</Link></nav>
+  </div><span className={styles.private}><ShieldCheck size={16}/> {canManage?"Gestión autorizada":"Mi contrato"}</span></header>
+  {status&&STATUS[status]&&<p className={ui.status} role="status">{STATUS[status]}</p>}
+  {loadingError?<section className={styles.formCard}><h2>No fue posible consultar contratos.</h2>
+    <p>Es posible que aún no se haya aplicado la migración del módulo. No se muestra información de ejemplo.</p></section>:<>
+   <section className={styles.metrics} aria-label="Resumen de contratos">
+    <article><span>Contratos registrados</span><strong>{all?.length??0}</strong><small>Solo para este empleado y esta organización</small></article>
+    <article><span>Ingreso más antiguo</span><strong className={ui.metricDate}>{localDate(firstStart)}</strong><small>Corte contractual para periodos de asistencia y ausencias</small></article>
+    <article><span>Documentos anexados</span><strong>{documents.length}</strong><small>Almacenados en repositorio privado</small></article>
+    <article><span>Versiones de condiciones</span><strong>{terms.length}</strong><small>Sin sobrescribir versiones anteriores</small></article>
+   </section>
+   <nav className={styles.sectionNav} aria-label="Navegación del expediente"><a href="#historial"><History size={16}/> Historial</a>
+     <a href="#archivos"><FileText size={16}/> Documentos</a>{canManage&&<a href="#nuevo"><BriefcaseBusiness size={16}/> Nuevo contrato</a>}</nav>
+   <section id="historial" className={styles.moduleSection}>
+    <div className={styles.sectionHeading}><span className={styles.eyebrow}>VIGENCIA · ANTIGÜEDAD</span><h2>Contratos del empleado</h2>
+      <p>Las modificaciones crean nuevas condiciones con fecha efectiva; el expediente anterior se conserva.</p></div>
+    {!all?.length?<div className={styles.formCard}><p>No hay contratos registrados. Los cálculos anteriores deben conservar su estado hasta definir la fecha real de ingreso.</p></div>
+      :all.map(contract=>{
+      const versions=terms.filter(v=>v.contract_id===contract.id),latest=versions[0];
+      const files=documents.filter(d=>d.contract_id===contract.id);
+      const events=activity.filter(e=>e.contract_id===contract.id);
+      return <article className={styles.formCard} key={contract.id}>
+       <div className={ui.cardHeader}><div><h3>{TYPES[contract.contract_type]??contract.contract_type}</h3>
+        <p><strong>Inicio:</strong> {localDate(contract.started_on)} · <strong>Fin:</strong> {localDate(contract.ended_on)}</p>
+        <p className={ui.muted}>País: {contract.country_code} · Estado: {contract.contract_status} · ID de contrato: {contract.id.slice(0,8)}</p>
+       </div><span className={ui.chip}>{contract.ended_on&&contract.ended_on<new Date().toISOString().slice(0,10)?"Finalizado":"Registrado"}</span></div>
+       <div className={ui.timeline}>
+        {versions.map(v=><div className={ui.timelineItem} key={v.id}>
+         <p><strong>{CHANGES[v.change_type]??v.change_type} · {localDate(v.effective_date)}</strong>
+           <span className={ui.muted}> Versión {v.version_no}</span></p>
+         <p><span translate="no">{v.job_title}</span>{v.job_level?" · "+v.job_level:""}{v.department?" · "+v.department:""}</p>
+         <p>Jornada: {v.working_hours_per_week??"—"} h/semana · Días: {v.working_days?.join(", ")??"—"}</p>
+         {v.legal_entity&&<p>Entidad legal: <span translate="no">{v.legal_entity}</span></p>}
+         {v.work_location&&<p>Lugar: <span translate="no">{v.work_location}</span></p>}
+         {v.compensation_amount!==null&&<p>Compensación pactada: {Number(v.compensation_amount).toLocaleString("es-MX",{style:"currency",currency:v.compensation_currency||"MXN"})} · {v.compensation_frequency}</p>}
+         {v.notes&&<p className={ui.muted}>{v.notes}</p>}
+        </div>)}
+       </div>
+       <div id="archivos" className={ui.files}>
+        <h3>Documentos del contrato</h3>
+        {!files.length?<p className={ui.muted}>Sin documentos anexos.</p>:<ul>{files.map(file=><li key={file.id}>
+         <FileText size={17}/><Link href={"/api/hr/employee-contracts/document?organizationId="+org+"&documentId="+file.id}>
+          <span translate="no">{file.filename}</span></Link><small>{Math.ceil(file.byte_size/1024)} KB · {localDate(file.created_at.slice(0,10))}</small>
+        </li>)}</ul>}
+       </div>
+       {canManage&&<details className={ui.details}><summary>Adjuntar contrato firmado o anexo</summary>
+        <form action={endpoint} method="post" encType="multipart/form-data">
+         <input name="action" value="upload" type="hidden"/><input name="employee_user_id" value={userId} type="hidden"/>
+         <input name="contract_id" value={contract.id} type="hidden"/>
+         <label>Archivo PDF o DOCX (máximo 10 MB)<input type="file" name="contract_file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required/></label>
+         <button type="submit" className="btn secondary">Guardar documento privado</button>
+        </form>
+       </details>}
+       {canManage&&latest&&<details className={ui.details}><summary>Promover o actualizar condiciones</summary>
+        <form action={endpoint} method="post">
+         <input type="hidden" name="action" value="conditions"/><input type="hidden" name="employee_user_id" value={userId}/>
+         <input type="hidden" name="contract_id" value={contract.id}/>
+         <Fields defaults={{...contract,latest}} mode="conditions"/>
+         <button type="submit" className="btn">Guardar nueva versión contractual</button>
+        </form>
+       </details>}
+       {events.length>0&&<details className={ui.details}><summary>Actividad y auditoría ({events.length})</summary>
+        <ol className={ui.audit}>{events.map(e=><li key={e.id}>{localDate(e.created_at.slice(0,10))} · {e.action} · Autor {e.actor_id.slice(0,8)}</li>)}</ol>
+       </details>}
+      </article>;
+    })}
+   </section>
+   {canManage&&<section id="nuevo" className={styles.moduleSection}><div className={styles.sectionHeading}>
+      <span className={styles.eyebrow}>GESTIÓN DE RR. HH.</span><h2>Registrar nuevo contrato</h2>
+      <p>Un nuevo contrato no sustituye otro vigente. Para promociones usa «Actualizar condiciones».</p>
+    </div><div className={styles.formCard}>
+     {hasOpenEnded?<p>Existe un contrato sin fecha de fin. Evita registrar contratos solapados; utiliza una nueva versión de condiciones.</p>:
+     <form action={endpoint} method="post">
+      <input name="action" type="hidden" value="create"/><input name="employee_user_id" type="hidden" value={userId}/>
+      <Fields mode="create"/><button className="btn" type="submit">Crear contrato y primera versión</button>
+     </form>}
+    </div></section>}
+  </>}
+  <footer className={styles.footer}><ShieldCheck size={16}/> Los archivos solo se entregan mediante enlace temporal y permisos de la empresa. Los cambios retroactivos de ingreso requieren reconciliar antes Time Off y Time Tracking.</footer>
+ </main></LocalizedContent>;
+}
