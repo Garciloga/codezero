@@ -188,7 +188,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
                 <option value="EU_WTD">UE · WTD</option>
                 <option value="CUSTOM">Regla personalizada</option>
               </select></Field>
-              <Field label="Extra después de (min diarios; vacío = sin umbral)"><input name="dailyOvertimeAfter" type="number" min={0} max={1440} className={s.input} defaultValue={d.dailyOvertimeAfter} /></Field>
+              <Field label="Extra después de (min diarios; vacío = máximo de jornada)"><input name="dailyOvertimeAfter" type="number" min={0} max={1440} className={s.input} defaultValue={d.dailyOvertimeAfter} /></Field>
               <Field label="Extra después de (min semanales; vacío = sin umbral)"><input name="weeklyOvertimeAfter" type="number" min={0} max={10080} className={s.input} defaultValue={d.weeklyOvertimeAfter} /></Field>
               <Field label="Tope semanal de extra (min; vacío = no configurar)"><input name="weeklyOvertimeCap" type="number" min={0} max={10080} className={s.input} defaultValue={d.weeklyOvertimeCap} /></Field>
               <Check name="requirePreApproval" label="El tiempo extra requiere preaprobación" on={!!d.requirePreApproval} />
