@@ -1,4 +1,4 @@
-import {harkatSelfTestQaEnvironment} from './communications-test-qa';
+import {harkatSelfTestQaEnvironment} from './communications-test-qa.ts';
 /** Read-only, secret-free configuration checklist for the Harkat owner.
  * A configured environment variable is NOT proof of inbox delivery.
  */
