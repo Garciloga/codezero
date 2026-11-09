@@ -152,6 +152,7 @@ export default async function ConfiguracionPage({ searchParams }: { searchParams
               <Field label="Calendario de festivos"><select name="calendarId" className={s.input} defaultValue={editing?.holiday_calendar_id ?? ""}><option value="">Ninguno</option>{(calendars ?? []).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
               <Field label="Días laborales (0=dom … 6=sáb)"><input name="workDays" className={s.input} defaultValue={d.workDays} pattern="[0-6](,[0-6])*" /></Field>
               <Field label="Minutos de jornada por día"><input name="targetDailyMinutes" type="number" min={0} max={1440} className={s.input} defaultValue={d.targetDailyMinutes} /></Field>
+              <Field label="Meta semanal de trabajo (min)"><input name="targetWeeklyMinutes" type="number" min={0} max={10080} className={s.input} defaultValue={d.targetWeeklyMinutes} /></Field>
               <Field label="Máximo diario diurno (min)"><input name="maxDayMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxDayMins} /></Field>
               <Field label="Máximo diario nocturno (min)"><input name="maxNightMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxNightMins} /></Field>
               <Field label="Máximo diario mixto (min)"><input name="maxMixedMins" type="number" min={60} max={1440} className={s.input} defaultValue={d.maxMixedMins} /></Field>
