@@ -2,6 +2,7 @@ import {createAdminSupabase} from '../../../../lib/admin';
 import {observeOperation} from '../../../../lib/operation-observability';
 import {verifyResendWebhook,parseResendEvent} from '../../../../lib/ops';
 import {parseHarkatResendReceipt} from '../../../../lib/harkat/communications-resend-receipts.mjs';
+import {HARKAT_REPLY_TO} from '../../../../lib/harkat/communications-email.mjs';
 
 /** Shared Resend endpoint: verify the raw payload ONCE; leave existing
  * transactional notifications unaffected when Harkat receipts are disabled.
@@ -42,6 +43,18 @@ async function handle(req:Request){
    // A 503 gives Resend a chance to replay an authenticated event.
    if(result.error)return new Response('Retry',{status:503});
    matchedHarkat=result.data===true;
+   // An owner self-test is separate from a commercial delivery job.
+   // Only the corporate mailbox or a signed test ID can match the
+   // additional table. The service ignores unrelated provider messages.
+   if(receipt.testId||receipt.email===HARKAT_REPLY_TO){
+    const testResult=await admin.rpc('harkat_record_resend_test_receipt',{
+     p_event_id:receipt.eventId,p_provider_id:receipt.providerId,
+     p_email:receipt.email,p_type:receipt.type,p_occurred:receipt.occurredAt,
+     p_test_id:receipt.testId??null
+    });
+    if(testResult.error)return new Response('Retry',{status:503});
+    matchedHarkat=matchedHarkat||testResult.data===true;
+   }
   }
  }
  return Response.json({
