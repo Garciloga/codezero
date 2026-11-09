@@ -45,7 +45,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
   contracts:(contracts.data??[]).slice(0,1000) as HarkatContract[],
   archivedAccountIds:(archives.data??[]).slice(0,1000).map(x=>x.account_id),
   preferences:(preferences.data??[]).slice(0,1000) as HarkatPreference[],
-  audience,category,today:new Date().toISOString().slice(0,10)
+  audience,category,today:new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date())
  }):null;
  return <LocalizedContent><main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
