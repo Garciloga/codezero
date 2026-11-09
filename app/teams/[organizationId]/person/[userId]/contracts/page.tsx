@@ -27,6 +27,8 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   reconciliation_rejected:"Solicitud de corrección rechazada y decisión guardada en el historial.",
   reconciliation_closed:"El caso ya fue atendido. Actualiza el expediente para revisar su estado.",
   reconciliation_stale:"El inicio del contrato cambió desde la solicitud; el caso debe revisarse antes de decidir.",
+  evidence_captured:"Se guardó un diagnóstico inmutable de conciliación, con su huella digital y acciones de revisión.",
+  evidence_existing:"La evidencia no cambió desde la captura anterior; se conservó el mismo diagnóstico.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -36,6 +38,13 @@ type Doc={id:string;contract_id:string;version_id:string|null;filename:string;by
 type Activity={id:string;contract_id:string;actor_id:string;action:string;created_at:string;detail:Record<string,unknown>};
 type ReconCase={id:string;contract_id:string;old_start:string;proposed_start:string;reason:string;
  status:"OPEN"|"RESOLVED"|"REJECTED";blockers:Record<string,boolean>;created_at:string};
+type ReconEvidence={
+ id:string;case_id:string;contract_id:string;captured_at:string;evidence_sha256:string;
+ snapshot:{
+  recommendedActions?:Array<{code:string;mode:string;note:string}>;
+  impact?:{status?:string;counts?:Record<string,number>};
+ }
+};
 const BLOCKERS:Record<string,string>={leaveLedger:"Saldos de vacaciones",leaveRequests:"Solicitudes de ausencia",
  workSessions:"Jornadas registradas",timecards:"Hojas calculadas",punches:"Fichajes originales",
  scheduledShifts:"Turnos asignados",contractDocuments:"Documentos del contrato",
@@ -87,7 +96,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
   .select("id,started_on,ended_on,contract_type,contract_status,country_code,tt_employee_id")
   .eq("organization_id",org).eq("user_id",userId).order("started_on",{ascending:false});
  const ids=(contracts??[]).map(c=>c.id);
- const [termsResult,documentsResult,activityResult,reconResult]=ids.length?await Promise.all([
+ const [termsResult,documentsResult,activityResult,reconResult,evidenceResult]=ids.length?await Promise.all([
   db.from("hr_employee_contract_versions")
    .select("id,contract_id,version_no,effective_date,change_type,job_title,job_level,department,legal_entity,work_location,working_hours_per_week,working_days,probation_ends_on,compensation_amount,compensation_currency,compensation_frequency,notes,created_at")
    .eq("organization_id",org).in("contract_id",ids).order("effective_date",{ascending:false}),
@@ -101,12 +110,20 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at")
    .eq("organization_id",org).in("contract_id",ids).eq("status","OPEN")
    .order("created_at",{ascending:false}).limit(100):
-   Promise.resolve({data:[] as ReconCase[],error:null})
- ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},{data:[] as Activity[],error:null},{data:[] as ReconCase[],error:null}];
- const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error||reconResult.error);
+   Promise.resolve({data:[] as ReconCase[],error:null}),
+  canManage?db.from("hr_contract_reconciliation_evidence")
+   .select("id,case_id,contract_id,captured_at,evidence_sha256,snapshot")
+   .eq("organization_id",org).in("contract_id",ids)
+   .order("captured_at",{ascending:false}).limit(100):
+   Promise.resolve({data:[] as ReconEvidence[],error:null})
+ ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},
+    {data:[] as Activity[],error:null},{data:[] as ReconCase[],error:null},
+    {data:[] as ReconEvidence[],error:null}];
+ const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error||reconResult.error||evidenceResult.error);
  const all=contracts as Contract[]|null,terms=(termsResult.data??[]) as Terms[];
  const documents=(documentsResult.data??[]) as Doc[],activity=(activityResult.data??[]) as Activity[];
  const reconciliation=(reconResult.data??[]) as ReconCase[];
+ const evidence=(evidenceResult.data??[]) as ReconEvidence[];
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
  const firstStart=all?.length?all.reduce((earliest,c)=>c.started_on<earliest?c.started_on:earliest,all[0].started_on):null;
@@ -140,6 +157,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
       const files=documents.filter(d=>d.contract_id===contract.id);
       const events=activity.filter(e=>e.contract_id===contract.id);
       const pendingCases=reconciliation.filter(c=>c.contract_id===contract.id);
+      const contractEvidence=evidence.filter(e=>e.contract_id===contract.id);
       return <article className={styles.formCard} key={contract.id}>
        <div className={ui.cardHeader}><div><h3>{TYPES[contract.contract_type]??contract.contract_type}</h3>
         <p><strong>Inicio:</strong> {localDate(contract.started_on)} · <strong>Fin:</strong> {localDate(contract.ended_on)}</p>
@@ -189,6 +207,31 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           <p>{c.reason}</p>
           <p className={ui.muted}>Revisión necesaria: {Object.entries(c.blockers??{})
             .filter(([,present])=>present===true).map(([key])=>BLOCKERS[key]??key).join(", ")||"Sin detalles adicionales"}</p>
+          {contractEvidence.filter(e=>e.case_id===c.id).slice(0,1).map(e=>
+            <div className={ui.impactPanel} key={e.id}>
+              <strong>Último diagnóstico de evidencia · {localDate(e.captured_at.slice(0,10))}</strong>
+              <small>Huella SHA-256: {e.evidence_sha256.slice(0,16)}…</small>
+              <p className={ui.muted}>Acciones propuestas para revisión de RR. HH.:</p>
+              <ul className={ui.audit}>{(e.snapshot?.recommendedActions??[]).map(a=>
+                <li key={a.code}><strong>{a.code.replaceAll("_"," ")}</strong>
+                  <p className={ui.muted}>{a.note}</p>
+                </li>)}</ul>
+              <p className={ui.muted}>Instantánea de solo lectura: las cifras no constituyen un ajuste ni una autorización para modificar periodos cerrados.</p>
+            </div>)}
+          <details className={ui.details}>
+            <summary>Preparar evidencia auditada</summary>
+            <form action={endpoint} method="post">
+              <input type="hidden" name="action" value="capture_case"/>
+              <input type="hidden" name="employee_user_id" value={userId}/>
+              <input type="hidden" name="contract_id" value={contract.id}/>
+              <input type="hidden" name="case_id" value={c.id}/>
+              <label>Notas de revisión (10–500 caracteres)
+                <textarea name="review_note" rows={3} minLength={10} maxLength={500} required
+                  placeholder="Qué elementos se verificaron para el diagnóstico"/>
+              </label>
+              <button className="btn secondary" type="submit">Capturar diagnóstico inmutable</button>
+            </form>
+          </details>
           <details className={ui.details}>
             <summary>Revisar y decidir este caso</summary>
             <form action={endpoint} method="post">
