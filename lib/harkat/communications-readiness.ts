@@ -1,3 +1,4 @@
+import {harkatSelfTestQaEnvironment} from './communications-test-qa';
 /** Read-only, secret-free configuration checklist for the Harkat owner.
  * A configured environment variable is NOT proof of inbox delivery.
  */
@@ -12,6 +13,8 @@ export function harkatMailReadiness(env:Record<string,string|undefined>=process.
   try{const p=new URL(url??'');return p.protocol==='https:';}catch{return false;}
  })();
  return [
+  {label:'Entorno QA aislado para la prueba',configured:harkatSelfTestQaEnvironment(env),
+   detail:'La vista previa debe usar el proyecto Supabase QA; la credencial privada también debe pertenecer a QA.'},
   {label:'Credencial de envío Resend',configured:Boolean(env.RESEND_API_KEY),
    detail:'Clave del lado servidor. Verificar permisos de envío y dominio desde Resend.'},
   {label:'Origen HTTPS para enlaces de baja',configured:appOrigin,
