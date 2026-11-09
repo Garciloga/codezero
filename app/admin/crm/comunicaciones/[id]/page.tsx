@@ -53,7 +53,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
  try{
   const html=renderHarkatEmail({
    body:d.body,category:d.category,
-   attachments:files.map(x=>({filename:x.filename,is_inline:x.is_inline,content_id:x.content_id})),
+   attachments:files.map(x=>({filename:x.filename,mime_type:x.mime_type,is_inline:x.is_inline,content_id:x.content_id})),
    unsubscribeUrl:['marketing','product_update'].includes(d.category)
     ?'https://garciloga.com/comunicaciones/baja':null
   }).html;
