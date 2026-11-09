@@ -53,8 +53,12 @@ export function classifyHarkatAccount(
  const org=organizations.get(account.organization_id);
  if(!org)return 'unverified';
  const agreements=contracts.get(account.organization_id)??[];
- if(!org.active||agreements.length>0&&!agreements.some(x=>x.active&&x.valid_until.slice(0,10)>=today))
-  return 'churn';
+ // A closed CRM deal is not proof of churn. Only explicit deactivation
+ // marks a former customer; an expired contract with an active organization
+ // needs reconciliation with billing before it can be targeted for win-back.
+ if(!org.active)return 'churn';
+ if(agreements.length>0&&!agreements.some(x=>x.active&&x.valid_until.slice(0,10)>=today))
+  return 'unverified';
  return 'clients';
 }
 
