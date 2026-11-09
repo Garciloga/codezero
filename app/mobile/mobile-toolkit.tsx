@@ -266,7 +266,7 @@ export default function MobileToolkit({accountId,supportRequestId,recommendation
        practice:activeRecommendation.example,question:activeRecommendation.reflection}
     : POCKET[lesson%POCKET.length];
   return <div className="mobile-lab">
-    <header className="mobile-lab-hero"><p className="mobile-lab-overline">GARCILOGA POCKET · PULSO</p><h1>¿Qué quieres hacer ahora?</h1>
+    <header className="mobile-lab-hero"><p className="mobile-lab-overline">Garciloga Pocket · Pulso</p><h1>¿Qué quieres hacer ahora?</h1>
       <p>Una acción a la vez: practica, captura o escanea. Tus permisos y evidencias siguen en los módulos oficiales.</p>
       <Link href="/inicio">← Volver a Inicio</Link>
     </header>

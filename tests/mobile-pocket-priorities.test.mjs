@@ -58,9 +58,9 @@ test('Pocket link is phone-only and respects the existing emergency release gate
 
 test('theme modes and accessible targets remain usable on small displays',()=>{
  const css=file('app/mobile/mobile.css');
- assert.match(css,/--vivo-surface/);
- assert.match(css,/--vivo-text/);
- assert.match(css,/--vivo-primary/);
+ assert.match(css,/--(vivo|gds)-surface/);
+ assert.match(css,/--(vivo-text|gds-ink)/);
+ assert.match(css,/--(vivo|gds)-primary/);
  assert.match(css,/\.mobile-pocket-actions button:focus-visible/);
  assert.match(css,/\.mobile-pocket-more>summary:focus-visible/);
  assert.match(css,/@media\(max-width:370px\)/);
