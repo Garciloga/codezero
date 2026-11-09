@@ -41,6 +41,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   return {content_id:image.content_id!,filename:image.filename,preview_url:r.error?null:r.data?.signedUrl??null};
  }));
  const saveResult=sp.result;
+ const testEnabled=Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
    <div className="gx-heading"><p className="gx-eyebrow">Harkat · Mensaje privado</p><h1>Editar correo</h1>
@@ -48,6 +49,10 @@ export default async function HarkatDraft({params,searchParams}:Params){
    <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
   </header>
   {saveResult==='updated'&&<p className="crm-card" role="status">Borrador actualizado. No se envió ningún correo.</p>}
+  {saveResult==='created'&&<p className="crm-card" role="status">Borrador creado. Puedes añadir archivos e imágenes antes de enviar una prueba.</p>}
+  {saveResult==='test_accepted'&&<p className="crm-card" role="status">Resend aceptó el correo de prueba dirigido exclusivamente a tu buzón corporativo. Comprueba la recepción y la apariencia en tu bandeja.</p>}
+  {saveResult==='test_uncertain'&&<p className="crm-card" role="alert">No se pudo confirmar el resultado del proveedor. Consulta el historial antes de reintentar para evitar duplicados.</p>}
+  {saveResult==='unavailable'&&<p className="crm-card" role="alert">No fue posible actualizar el borrador o la migración aún no está disponible.</p>}
   {saveResult==='attached'&&<p className="crm-card" role="status">Archivo guardado de forma privada. Si es una imagen, pulsa «Insertar» en el editor para mostrarla en el cuerpo.</p>}
   {saveResult==='removed'&&<p className="crm-card" role="status">Archivo eliminado del borrador.</p>}
   {saveResult==='invalid_file'&&<p className="crm-card" role="alert">Archivo inválido: verifica su formato y que no supere 3 MB.</p>}
@@ -97,6 +102,17 @@ export default async function HarkatDraft({params,searchParams}:Params){
      </form>
     </td></tr>)}
    </tbody></table></div>}
+  </section>
+  <section className="crm-card">
+   <h2>Prueba de entrega corporativa</h2>
+   <p className="crm-muted">La prueba se enviará únicamente a <strong>{HARKAT_REPLY_TO}</strong>, desde el mismo remitente. Nunca utilizará destinatarios de Harkat. La aceptación de Resend no equivale a entrega confirmada.</p>
+   {testEnabled?
+    <form method="post" action="/api/admin/crm/comunicaciones/prueba">
+     <input type="hidden" name="action" value="send_test"/>
+     <input type="hidden" name="campaign_id" value={id}/>
+     <button type="submit" className="btn">Enviar una prueba a mi correo</button>
+    </form>:
+    <p role="status" className="crm-muted">El envío de prueba sigue desactivado hasta verificar la credencial de servidor y activar expresamente la política de envíos de prueba. Los borradores funcionan independientemente.</p>}
   </section>
  </main>;
 }
