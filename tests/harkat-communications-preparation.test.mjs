@@ -28,9 +28,11 @@ test('Public GET does not mutate preferences; POST requires proof of signed toke
  assert.match(page,/method="post"/);
  assert.doesNotMatch(page,/\.update\(|\.upsert\(/);
  assert.match(endpoint,/verifyHarkatUnsubscribe/);
- assert.match(endpoint,/marketing_opt_out_at/);
- assert.match(endpoint,/upsert/);
- assert.match(endpoint,/\.eq\('id',id\)/);
+ assert.match(endpoint,/optOutHarkatMarketingRecipient/);
+ assert.match(handler,/verifyHarkatUnsubscribe/);
+ assert.match(handler,/marketing_opt_out_at/);
+ assert.match(handler,/upsert/);
+ assert.match(handler,/\.eq\('id',recipientId\)/);
  assert.doesNotMatch(endpoint,/sendEmail|createCampaign|mailchimp/i);
 });
 test('Recipient preparation is transactional, deduped, consent-aware, and never dispatched',()=>{
