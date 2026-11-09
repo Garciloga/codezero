@@ -9,6 +9,7 @@ import {
 import {checkPlannedLeaveRules,type LeavePreviewConstraints} from "./policy-preflight";
 import {planPartialLeave,type PartialLeaveInterval} from "./intervals";
 import {isValidLeaveDate,parseLeavePortion} from "./input-validation";
+import {readEmploymentGuard} from "../hr/employment-window-server";
 
 type Json = Record<string, unknown>;
 type LeavePolicyRow = {
@@ -58,10 +59,9 @@ export async function prepareLeave(a: TtActor, body: Json): Promise<PreparedLeav
   if (!unitSettings || !["DAYS","HOURS"].includes(unitSettings.tracking_unit)) failure("LEAVE_POLICY_CONFIG_INVALID");
   const ctx = await loadEmployeeContext(a.admin,a.org,employeeId,startDate);
   if (!ctx) failure("LEAVE_EMPLOYEE_NOT_FOUND");
+  const employment=await readEmploymentGuard(a.admin,a.org,ctx.employee);
+  if(!employment.coversPeriod(startDate,endDate))failure("LEAVE_OUTSIDE_EMPLOYMENT_CONTRACT");
   const onDate = dateInZone(new Date().toISOString(),ctx.timezone);
-  const {data:employment,error:employmentError}=await a.admin.from("tt_employees")
-    .select("hired_on").eq("organization_id",a.org).eq("id",employeeId).maybeSingle();
-  if(employmentError||!employment)failure("LEAVE_EMPLOYMENT_UNAVAILABLE");
   if (startDate<onDate) failure("LEAVE_IN_PAST");
   const { data: assignments, error: assignmentError } = await a.admin
     .from("employee_time_off_policy_assignments")
