@@ -5,6 +5,7 @@ import "server-only";
  * del usuario; las escrituras de captura/cálculo usan service_role después de esa verificación.
  */
 import { createHash, timingSafeEqual } from "node:crypto";
+import {inEmploymentWindow} from "../hr/employee-contracts";
 import { createAdminSupabase } from "../admin";
 import { createServerSupabase } from "../supabase-server";
 import { isTrustedBrowserRequest } from "../security";
@@ -63,13 +64,21 @@ const GROUP_COLUMNS: Record<keyof AttendancePolicy, string> = {
 };
 const ASSIGNMENT_SELECT = `level,priority,effective_from,effective_to,tt_attendance_policies!inner(id,base_preset,holiday_calendar_id,active,${Object.values(GROUP_COLUMNS).join(",")})`;
 export type EmployeeContext = {
-  employee: { id: string; organization_id: string; user_id: string | null; employee_number: string; branch_id: string | null; department_id: string | null; union_id: string | null; timezone: string | null; currency: string | null; pay_type: string; hourly_rate_cents: number | null; overtime_destination: "PAY" | "COMP_BANK"; active: boolean };
+  employee: { id: string; organization_id: string; user_id: string | null; employee_number: string; branch_id: string | null; department_id: string | null; union_id: string | null; timezone: string | null; currency: string | null; pay_type: string; hourly_rate_cents: number | null; overtime_destination: "PAY" | "COMP_BANK"; active: boolean; hired_on: string | null; terminated_on: string | null };
   timezone: string; currency: string; weekStartsOn: number; policy: AttendancePolicy; policyTrace: string[]; holidayCalendarId: string | null; geofences: Geofence[];
 };
 
 export async function loadEmployeeContext(admin: Admin, org: string, employeeId: string, onDate: string): Promise<EmployeeContext | null> {
-  const { data: employee } = await admin.from("tt_employees").select("id,organization_id,user_id,employee_number,branch_id,department_id,union_id,timezone,currency,pay_type,hourly_rate_cents,overtime_destination,active").eq("organization_id", org).eq("id", employeeId).maybeSingle();
+  const { data: employee } = await admin.from("tt_employees").select("id,organization_id,user_id,employee_number,branch_id,department_id,union_id,timezone,currency,pay_type,hourly_rate_cents,overtime_destination,active,hired_on,terminated_on").eq("organization_id", org).eq("id", employeeId).maybeSingle();
   if (!employee || !employee.active) return null;
+  // Contrato vigente en la fecha consultada, sin deuda de horas ni devengos previos.
+  // Una persona puede tener contratos consecutivos; el historial de cada uno permanece.
+  const {data:contracts,error:contractsError}=await admin.from("hr_employee_contracts")
+    .select("started_on,ended_on").eq("organization_id",org).eq("tt_employee_id",employeeId);
+  if(contractsError)throw new Error("HR_EMPLOYMENT_WINDOW_UNAVAILABLE");
+  if(contracts?.length){
+    if(!contracts.some(c=>inEmploymentWindow(onDate,c.started_on,c.ended_on)))return null;
+  }else if(!inEmploymentWindow(onDate,employee.hired_on,employee.terminated_on))return null;
   const [{ data: settings }, { data: branch }] = await Promise.all([
     admin.from("tt_organization_settings").select("default_timezone,currency,week_starts_on").eq("organization_id", org).maybeSingle(),
     employee.branch_id ? admin.from("tt_branches").select("timezone,currency").eq("id", employee.branch_id).maybeSingle() : Promise.resolve({ data: null }),
