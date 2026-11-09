@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation","post_attendance_compensation"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation","post_attendance_compensation","document_exception"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -294,6 +294,43 @@ export async function POST(req:Request){
       if(state==="EXISTING")return back(req,org,userId,"evidence_existing");
       if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
       if(state==="START_DATE_CHANGED")return back(req,org,userId,"reconciliation_stale");
+      return back(req,org,userId,"error");
+    }
+
+    if(action==="document_exception"){
+      if(session.membership.role!=="owner")
+        return back(req,org,userId,"auth_owner_required");
+      const caseId=String(data.get("case_id")??"");
+      const evidenceId=String(data.get("evidence_id")??"");
+      const note=String(data.get("exception_note")??"").trim();
+      const confirmed=String(data.get("confirm_preserve_original")??"");
+      if(!isUuid(caseId)||!isUuid(evidenceId)||
+        note.length<30||note.length>1000||confirmed!=="on")
+        return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:caseError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id,requested_by").eq("organization_id",org)
+        .eq("contract_id",contractId).eq("employee_user_id",userId)
+        .eq("id",caseId).eq("status","OPEN").maybeSingle();
+      if(caseError||!scopedCase)return back(req,org,userId,"missing");
+      if(scopedCase.requested_by===session.user.id)
+        return back(req,org,userId,"exception_independence_required");
+      const {data:result,error:decisionError}=await admin.rpc(
+        "hr_document_contract_reconciliation_exception",{
+          p_org:org,p_case:caseId,p_evidence:evidenceId,
+          p_actor:session.user.id,p_note:note
+        });
+      if(decisionError||!result)throw Error("HR_EXCEPTION_DISPOSITION_FAILED");
+      const state=(result as {status?:string}).status;
+      if(state==="DOCUMENTED_EXCEPTION")
+        return back(req,org,userId,"exception_documented");
+      if(state==="EXISTING")return back(req,org,userId,"exception_existing");
+      if(state==="PENDING_ACTIONS"||state==="UNAPPLIED_PROPOSALS")
+        return back(req,org,userId,"exception_pending");
+      if(state==="EVIDENCE_STALE"||state==="STALE_OR_SELF_PROPOSAL")
+        return back(req,org,userId,"evidence_stale");
+      if(state==="SAFE_RETRY_OR_REVIEW_REQUIRED"||state==="NO_DOCUMENTED_CONFLICT")
+        return back(req,org,userId,"exception_not_eligible");
+      if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
       return back(req,org,userId,"error");
     }
 
