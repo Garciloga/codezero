@@ -1,6 +1,6 @@
 import DevelopmentPlans from '../../../../components/development-plan';
 import Link from 'next/link';
-import {ShieldCheck, ArrowRight, BriefcaseBusiness, BookOpenCheck, CheckCircle2, Target, UsersRound} from 'lucide-react';
+import {ShieldCheck, ArrowRight, BriefcaseBusiness, BookOpenCheck, FileText, CheckCircle2, Target, UsersRound} from 'lucide-react';
 import styles from './employee-profile-360.module.css';
 import { redirect } from "next/navigation";
 import { requireOrganization } from "../../../../../lib/organization-server";
@@ -109,6 +109,7 @@ export default async function PersonPage({
         </section>
         <nav className={styles.sectionNav} aria-label="Secciones del expediente">
           <a href="#perfil"><UsersRound size={16}/> Perfil</a>
+          <a href="#contratos"><FileText size={16}/> Contratos</a>
           <a href="#evidencia"><BookOpenCheck size={16}/> Evidencia y desarrollo</a>
           <a href="#desempeno"><CheckCircle2 size={16}/> Desempeño autorizado</a>
           <a href="#competencias"><Target size={16}/> Competencias</a>
@@ -117,6 +118,17 @@ export default async function PersonPage({
           <div className={styles.sectionHeading}><span className={styles.eyebrow}>IDENTIDAD · EQUIPO · PUESTO</span><h2>Perfil y contexto del integrante</h2>
             <p>Solo información visible conforme a los permisos vigentes de tu organización.</p></div>
           <PersonCard org={organizationId} person={person}/>
+        </section>
+        <section id="contratos" className={styles.moduleSection} aria-label="Condiciones laborales">
+          <div className={styles.sectionHeading}><span className={styles.eyebrow}>DOCUMENTOS · RELACIÓN LABORAL</span>
+            <h2>Contratos del empleado</h2>
+            <p>Consulta el puesto, la fecha real de ingreso, vigencia y condiciones contractuales. Los documentos se guardan con acceso privado y versiones auditadas.</p></div>
+          <div className={styles.formCard}>
+            <p>Las condiciones de trabajo se gestionan sin modificar la trayectoria de aprendizaje y sin activar nómina.</p>
+            <Link prefetch={false} className="btn secondary" href={base+'/person/'+encodeURIComponent(userId)+'/contracts'}>
+              <FileText size={16}/> Abrir contratos y documentos
+            </Link>
+          </div>
         </section>
         <section id="evidencia" className={styles.moduleSection} aria-label="Evidencia y seguimiento">
           <div className={styles.sectionHeading}><span className={styles.eyebrow}>HISTORIAL AUTORIZADO</span><h2>Evidencias y desarrollo</h2>
