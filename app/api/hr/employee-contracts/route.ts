@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment","authorize_compensation","post_leave_compensation"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,44 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="post_leave_compensation"){
+      if(session.membership.role!=="owner")return back(req,org,userId,"auth_owner_required");
+      const proposalId=String(data.get("proposal_id")??"");
+      const caseId=String(data.get("case_id")??"");
+      const confirmed=String(data.get("confirm_apply_ledger")??"");
+      if(!isUuid(proposalId)||!isUuid(caseId)||confirmed!=="on")
+        return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:caseError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("employee_user_id",userId).eq("id",caseId).eq("status","OPEN").maybeSingle();
+      if(caseError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:proposal,error:proposalError}=await admin.from("hr_contract_compensation_proposals")
+        .select("id").eq("organization_id",org).eq("case_id",caseId)
+        .eq("kind","LEAVE_BALANCE").eq("id",proposalId).maybeSingle();
+      if(proposalError||!proposal)return back(req,org,userId,"missing");
+
+      const {data:result,error:postError}=await admin.rpc("hr_apply_contract_leave_compensation",{
+        p_org:org,p_proposal:proposalId,p_actor:session.user.id
+      });
+      if(postError){
+        const msg=postError.message??"";
+        if(msg.includes("INSUFFICIENT_LEAVE_BALANCE"))
+          return back(req,org,userId,"leave_post_insufficient");
+        throw Error("HR_LEAVE_POST_FAILED");
+      }
+      const state=(result as {status?:string}|null)?.status;
+      if(state==="POSTED")return back(req,org,userId,"leave_posted");
+      if(state==="ALREADY_POSTED")return back(req,org,userId,"leave_already_posted");
+      if(state==="BUCKET_NOT_ELIGIBLE")return back(req,org,userId,"leave_post_bucket_ineligible");
+      if(state==="BUCKET_ALREADY_RECONCILED")return back(req,org,userId,"leave_already_reconciled");
+      if(state==="INDEPENDENT_APPROVAL_REQUIRED")return back(req,org,userId,"leave_post_needs_approval");
+      if(state==="EMPLOYEE_INACTIVE")return back(req,org,userId,"leave_post_employee_inactive");
+      if(state==="EVIDENCE_STALE"||state==="REVIEW_STALE"||
+        state==="CONTRACT_DATE_STALE")return back(req,org,userId,"evidence_stale");
+      if(state==="CASE_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="authorize_compensation"){
       if(session.membership.role!=="owner")return back(req,org,userId,"auth_owner_required");
