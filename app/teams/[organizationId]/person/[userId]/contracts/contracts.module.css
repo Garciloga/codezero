@@ -38,3 +38,18 @@
 .formActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .formActions button{min-height:44px}
 @media(max-width:560px){.formActions button{width:100%}}
+
+/* Resumen de impacto: mantiene colores y superficies configurados de Garciloga. */
+.impactPanel{display:grid;gap:10px;border:1px solid var(--ep-border,rgba(0,0,0,.2));
+  border-radius:13px;padding:16px;background:var(--ep-soft,var(--surface-soft,transparent));
+  min-width:0;overflow-wrap:anywhere}
+.impactPanel h4{margin:0;font-size:1rem;color:var(--ep-text,var(--text,inherit))}
+.impactPanel p{margin:0}
+.impactGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.impactItem{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:10px;border-radius:9px;border:1px solid var(--ep-border,rgba(0,0,0,.15));
+  background:var(--ep-surface,var(--surface,transparent));min-width:0}
+.impactItem span{min-width:0;font-size:.85rem;overflow-wrap:anywhere}
+.impactItem strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.impactError{font-weight:700;color:var(--ep-danger,var(--danger,#a32e2e))}
+@media(max-width:580px){.impactGrid{grid-template-columns:minmax(0,1fr)}}
