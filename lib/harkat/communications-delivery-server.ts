@@ -16,7 +16,6 @@ export type HarkatDispatchResult={
  claimed:number;accepted:number;suppressed:number;rateLimited:number;
  uncertain:number;stale:number;reason?:string
 };
-const fail=(code:string):never=>{throw Error(code);};
 const maxLimit=(s:string|undefined)=>s&&/^\d{1,3}$/.test(s)?Math.min(100,Math.max(1,Number(s))):5;
 
 /** No external mail is sent unless ALL separate deployment switches are set.
@@ -53,27 +52,27 @@ export async function processHarkatEmailBatch():Promise<HarkatDispatchResult>{
      .eq('campaign_id',job.campaign_id).limit(HARKAT_FILES_MAX_COUNT+1),
    ]);
    if(r.error||c.error||files.error||!r.data||!c.data||!files.data)
-    fail('LOOKUP_UNAVAILABLE');
+    throw Error('LOOKUP_UNAVAILABLE');
    if(c.data.status!=='queued'){disposition='suppressed';errorCode='CAMPAIGN_NOT_QUEUED';}
    else{
     if(files.data.length>HARKAT_FILES_MAX_COUNT||
       files.data.reduce((n:number,f:FileRow)=>n+f.file_size,0)>HARKAT_FILES_MAX_TOTAL)
-     fail('ATTACHMENT_QUOTA_EXCEEDED');
+     throw Error('ATTACHMENT_QUOTA_EXCEEDED');
     const prepared=[];
     for(const f of files.data as FileRow[]){
-     if(f.file_size>HARKAT_FILE_MAX_BYTES)fail('ATTACHMENT_TOO_LARGE');
+     if(f.file_size>HARKAT_FILE_MAX_BYTES)throw Error('ATTACHMENT_TOO_LARGE');
      const downloaded=await admin.storage.from(HARKAT_ATTACHMENT_BUCKET).download(f.storage_path);
-     if(downloaded.error||!downloaded.data)fail('ATTACHMENT_UNAVAILABLE');
+     if(downloaded.error||!downloaded.data)throw Error('ATTACHMENT_UNAVAILABLE');
      const bytes=new Uint8Array(await downloaded.data.arrayBuffer());
      if(bytes.length!==f.file_size||!matchingFileSignature(f.mime_type,bytes))
-      fail('ATTACHMENT_INVALID');
+      throw Error('ATTACHMENT_INVALID');
      prepared.push({
       filename:f.filename,mime_type:f.mime_type,is_inline:f.is_inline,
       content_id:f.content_id,base64:Buffer.from(bytes).toString('base64')
      });
     }
     const recipientEligibility=await admin.rpc('harkat_delivery_eligible',{p_job:job.job_id});
-    if(recipientEligibility.error)fail('ELIGIBILITY_UNAVAILABLE');
+    if(recipientEligibility.error)throw Error('ELIGIBILITY_UNAVAILABLE');
     if(recipientEligibility.data!==true){
      disposition='suppressed';errorCode='ELIGIBILITY_REVOKED';
     }else{
