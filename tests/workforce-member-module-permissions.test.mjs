@@ -28,7 +28,7 @@ test("permission editor and API verify tenant admins and never assign admin righ
  assert.match(permission,/role==="owner"\|\|role==="admin"/);
  assert.match(permission,/canView:data\?\.can_view!==false/);
  assert.match(permission,/canEdit:data\?\.can_edit!==false/);
- const sql=read("supabase/migrations/20261110192000_company_employee_module_permissions.sql");
+ const sql=read("supabase/migrations/20261109230214_company_employee_module_permissions.sql");
  assert.match(sql,/PROTECTED_ADMIN_ROLE/);
  assert.match(sql,/v_actor_role not in \('owner','admin'\)/);
  assert.match(sql,/create table public.organization_member_permission_audit/);
@@ -54,7 +54,7 @@ test("all Time Off REST routes go through the central authorization function",()
 });
 
 test("Time Tracking is restricted even for direct Supabase Data API access",()=>{
- const rls=read("supabase/migrations/20261110193000_tt_member_permissions_restrictive_rls.sql");
+ const rls=read("supabase/migrations/20261109230226_tt_member_permissions_restrictive_rls.sql");
  assert.match(rls,/security definer/);
  assert.match(rls,/auth\.uid\(\)/);
  for(const command of ["select","insert","update","delete"])assert.match(rls,new RegExp("as restrictive for "+command));
@@ -71,4 +71,14 @@ test("read-only employees lose mutation controls in the UI",()=>{
  assert.match(read("app/asistencia/page.tsx"),/ctx.canEditTimeTracking\?<Checada/);
  assert.match(read("app/asistencia/configuracion/page.tsx"),/ctx.canEditTimeTracking/);
  assert.match(read("app/teams/[organizationId]/settings/page.tsx"),/MemberModulePermissions/);
+});
+
+test("server-rendered Time Off history and Pocket shortcuts respect revocation",()=>{
+ assert.match(read("app/time-off/ciclos/page.tsx"),/ctx\.canViewTimeOff/);
+ assert.match(read("app/asistencia/ausencias/page.tsx"),/ctx\.canViewTimeOff/);
+ assert.match(read("lib/pocket/workforce-access.ts"),/canViewTimeTracking:timeTracking\.canView/);
+ assert.match(read("lib/pocket/workforce-access.ts"),/canViewTimeOff:timeOff\.canView/);
+ assert.match(read("app/inicio/time-clock-widget.tsx"),/permission\?\.canView/);
+ assert.match(read("app/mobile/pocket-modules.tsx"),/canViewTimeTracking/);
+ assert.match(read("app/mobile/mobile-workday.tsx"),/canViewTimeOff/);
 });
