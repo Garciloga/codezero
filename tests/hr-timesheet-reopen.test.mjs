@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 const read=path=>readFileSync(path,"utf8");
-const sql=read("supabase/migrations/20261109119000_hr_timesheet_supervisor_reopen.sql");
+const sql=read("supabase/migrations/20261109123000_hr_timesheet_supervisor_reopen.sql");
 const route=read("app/api/v1/payroll-periods/[id]/signoff/route.ts");
 const ui=read("app/asistencia/sign-period.tsx");
 test("solo managers y supervisores distintos del empleado reabren hojas aprobadas",()=>{
