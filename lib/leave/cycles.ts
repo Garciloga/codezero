@@ -1,4 +1,4 @@
-import {isoDate} from "../hr/employee-contracts";
+import {isoDate} from "../hr/employee-contracts.ts";
 export type CycleBasis="CALENDAR"|"CONTRACT";
 export type CycleSetting={
  basis:CycleBasis;startMonth:number;durationMonths:1|2|3|4|6|12;
