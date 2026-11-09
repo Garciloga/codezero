@@ -33,7 +33,7 @@ export default async function HarkatCommunications({searchParams}:{searchParams:
   admin.from('organizations').select('id,active').order('id').limit(1001),
   admin.from('organization_contracts').select('organization_id,active,valid_until').order('organization_id').limit(1001),
   admin.from('crm_outbound_account_archives').select('account_id').order('account_id').limit(1001),
-  admin.from('harkat_communication_preferences').select('email,marketing_opt_in_at,marketing_opt_out_at,blocked_at').order('email').limit(1001),
+  admin.from('harkat_communication_preferences').select('email,marketing_opt_in_at,marketing_consent_source,marketing_opt_out_at,blocked_at').order('email').limit(1001),
   admin.from('harkat_communication_campaigns').select('id,title,subject,audience,category,status,created_at').order('created_at',{ascending:false}).limit(30),
  ]);
  const missingCore=Boolean(accounts.error||organizations.error||contracts.error||archives.error);
