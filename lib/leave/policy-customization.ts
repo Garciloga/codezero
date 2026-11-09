@@ -63,10 +63,10 @@ export function validateCustomLeavePolicy(input: CustomPolicyInput): string[] {
     }
     // Mexican statutory vacation is a floor. Employers may give more, never less.
     if (input.category === "VACATION_STATUTORY" && ["MX", "MX_LFT"].includes(input.jurisdictionCode)) {
-      for (let y = 1; y <= 30; y++) {
+      for (let y = 1; y <= 100; y++) {
         const tier = tiers.find(t => obj(t) && Number(t.min_years) <= y && Number(t.max_years) >= y) as Objectish | undefined;
         const floor = mxStatutoryDays(y) * (units.tracking_unit === "HOURS" ? Number(units.standard_hours_per_day) : 1);
-        if (!tier || Number(tier.annual_entitlement) < floor) {
+        if ((y <= 30 && !tier) || (tier && Number(tier.annual_entitlement) < floor)) {
           errors.push(`accrual_and_tenure.year_${y}:BELOW_MX_LFT`);
           break;
         }
