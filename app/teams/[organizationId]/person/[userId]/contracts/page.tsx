@@ -22,6 +22,10 @@ const STATUS:Record<string,string>={created:"Contrato creado",updated:"Nuevas co
   review_required:"La fecha no cambió: existen documentos o actividad histórica que requiere conciliación de RR. HH. El intento quedó registrado.",
   correction_safe:"Validación correcta: no se detectaron movimientos que impidan corregir la fecha.",
   unchanged:"No se modificó la fecha de ingreso.",
+  reconciliation_resolved:"Conciliación aplicada: la fecha se corrigió sin alterar fichajes ni saldos protegidos.",
+  reconciliation_rejected:"Solicitud de corrección rechazada y decisión guardada en el historial.",
+  reconciliation_closed:"El caso ya fue atendido. Actualiza el expediente para revisar su estado.",
+  reconciliation_stale:"El inicio del contrato cambió desde la solicitud; el caso debe revisarse antes de decidir.",
   error:"No se pudo completar la operación. Revisa la configuración del módulo y vuelve a intentarlo"};
 type Contract = {id:string;started_on:string;ended_on:string|null;contract_type:string;contract_status:string;country_code:string;tt_employee_id:string|null};
 type Terms={id:string;contract_id:string;version_no:number;effective_date:string;change_type:string;job_title:string;job_level:string|null;department:string|null;
@@ -184,6 +188,28 @@ export default async function EmployeeContractsPage({params,searchParams}:{
           <p>{c.reason}</p>
           <p className={ui.muted}>Revisión necesaria: {Object.entries(c.blockers??{})
             .filter(([,present])=>present===true).map(([key])=>BLOCKERS[key]??key).join(", ")||"Sin detalles adicionales"}</p>
+          <details className={ui.details}>
+            <summary>Revisar y decidir este caso</summary>
+            <form action={endpoint} method="post">
+              <input type="hidden" name="action" value="resolve_case"/>
+              <input type="hidden" name="employee_user_id" value={userId}/>
+              <input type="hidden" name="contract_id" value={contract.id}/>
+              <input type="hidden" name="case_id" value={c.id}/>
+              <label>Motivo de la decisión (mínimo 10 caracteres)
+                <textarea name="resolution_note" minLength={10} maxLength={500} required rows={3}
+                  placeholder="Indica qué evidencia revisaste y el motivo de tu decisión"/>
+              </label>
+              <div className={ui.formActions}>
+                <button className="btn secondary" type="submit" name="resolution" value="RETRY_SAFE">
+                  Revalidar y aplicar solo si es seguro
+                </button>
+                <button className="btn secondary" type="submit" name="resolution" value="REJECT">
+                  Rechazar solicitud
+                </button>
+              </div>
+            </form>
+            <p className={ui.muted}>Revalidar no permite saltarse los bloqueos: si existen documentos firmados, fichajes o movimientos de vacaciones, la solicitud seguirá pendiente.</p>
+          </details>
         </li>)}</ul>
        </section>}
        {canManage&&contract.started_on===firstStart&&<details className={ui.details}>
