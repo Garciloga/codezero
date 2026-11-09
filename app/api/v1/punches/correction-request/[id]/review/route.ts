@@ -57,7 +57,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     recorded_at_utc: candidate.recordedAtUtc, timezone_offset_minutes: candidate.timezoneOffsetMinutes, iana_timezone: ctx.timezone, payload_sha256: sha256(JSON.stringify(payload)),
     verdict: "ACCEPTED", source: "CORRECTION", correction_request_id: id,
   }).select("id").single();
-  if (pe || !punch) return json({ error: pe?.code === "23505" ? "ALREADY_APPLIED" : "PUNCH_SAVE_FAILED" }, 409);
+  if(pe||!punch){
+    const dbError=String(pe?.message??"");
+    const code=pe?.code==="23505"?"ALREADY_APPLIED":
+      dbError.includes("TIMESHEET_APPROVED_REQUIRES_REJECTION")?"TIMESHEET_APPROVED_REQUIRES_REJECTION":
+      dbError.includes("PERIOD_LOCKED")?"PERIOD_LOCKED":"PUNCH_SAVE_FAILED";
+    return json({error:code},409);
+  }
   await a.admin.from("tt_correction_requests").update({ ...reviewed, status: "APPROVED", created_punch_id: punch.id, work_session_id: sessionId }).eq("id", id);
   const proj = sessionProjection(seq.map(p => (p.id === "candidate" ? { ...p, id: punch.id } : p)));
   await a.admin.from("tt_work_sessions").update(proj).eq("id", sessionId);
