@@ -14,6 +14,8 @@ import {HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,HARKAT_FILE_MAX_BYTES,matchingF
 const redirect=(req:Request,id:string,result:string)=>
  NextResponse.redirect(new URL('/admin/crm/comunicaciones/'+id+'?result='+result,req.url),303);
 export async function POST(req:Request){
+ // Absolutely no provider call or database write from a non-QA or production-backed Preview.
+ if(!harkatSelfTestQaEnvironment())return new Response('Harkat QA isolation is not verified',{status:503});
  if(!isTrustedBrowserRequest(req))return new Response(null,{status:403});
  const staff=await operationsStaff();
  if(!staff||staff.profile.role!=='owner'||await supportSession())return new Response(null,{status:404});
