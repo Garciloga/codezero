@@ -29,6 +29,12 @@ type Terms={id:string;contract_id:string;version_no:number;effective_date:string
  compensation_amount:number|null;compensation_currency:string;compensation_frequency:string;notes:string|null;created_at:string};
 type Doc={id:string;contract_id:string;version_id:string|null;filename:string;byte_size:number;created_at:string;mime_type:string};
 type Activity={id:string;contract_id:string;actor_id:string;action:string;created_at:string;detail:Record<string,unknown>};
+type ReconCase={id:string;contract_id:string;old_start:string;proposed_start:string;reason:string;
+ status:"OPEN"|"RESOLVED"|"REJECTED";blockers:Record<string,boolean>;created_at:string};
+const BLOCKERS:Record<string,string>={leaveLedger:"Saldos de vacaciones",leaveRequests:"Solicitudes de ausencia",
+ workSessions:"Jornadas registradas",timecards:"Hojas calculadas",punches:"Fichajes originales",
+ scheduledShifts:"Turnos asignados",contractDocuments:"Documentos del contrato",
+ policyTimeline:"Historial de políticas",legacyHireMismatch:"Fecha de asistencia diferente"};
 function localDate(date:string|null){return date?new Date(date+"T12:00:00Z").toLocaleDateString("es-MX",{day:"numeric",month:"short",year:"numeric"}):"Sin fecha de término";}
 function Fields({defaults,mode}:{defaults?:Contract&{latest?:Terms};mode:"create"|"conditions"}){
  const l=defaults?.latest;
@@ -76,7 +82,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
   .select("id,started_on,ended_on,contract_type,contract_status,country_code,tt_employee_id")
   .eq("organization_id",org).eq("user_id",userId).order("started_on",{ascending:false});
  const ids=(contracts??[]).map(c=>c.id);
- const [termsResult,documentsResult,activityResult]=ids.length?await Promise.all([
+ const [termsResult,documentsResult,activityResult,reconResult]=ids.length?await Promise.all([
   db.from("hr_employee_contract_versions")
    .select("id,contract_id,version_no,effective_date,change_type,job_title,job_level,department,legal_entity,work_location,working_hours_per_week,working_days,probation_ends_on,compensation_amount,compensation_currency,compensation_frequency,notes,created_at")
    .eq("organization_id",org).in("contract_id",ids).order("effective_date",{ascending:false}),
@@ -85,11 +91,17 @@ export default async function EmployeeContractsPage({params,searchParams}:{
    .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}),
   db.from("hr_employee_contract_activity")
    .select("id,contract_id,actor_id,action,created_at,detail")
-   .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}).limit(100)
- ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},{data:[] as Activity[],error:null}];
- const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error);
+   .eq("organization_id",org).in("contract_id",ids).order("created_at",{ascending:false}).limit(100),
+  canManage?db.from("hr_contract_reconciliation_cases")
+   .select("id,contract_id,old_start,proposed_start,reason,status,blockers,created_at")
+   .eq("organization_id",org).in("contract_id",ids).eq("status","OPEN")
+   .order("created_at",{ascending:false}).limit(100):
+   Promise.resolve({data:[] as ReconCase[],error:null})
+ ]):[{data:[] as Terms[],error:null},{data:[] as Doc[],error:null},{data:[] as Activity[],error:null},{data:[] as ReconCase[],error:null}];
+ const loadingError=Boolean(error||termsResult.error||documentsResult.error||activityResult.error||reconResult.error);
  const all=contracts as Contract[]|null,terms=(termsResult.data??[]) as Terms[];
  const documents=(documentsResult.data??[]) as Doc[],activity=(activityResult.data??[]) as Activity[];
+ const reconciliation=(reconResult.data??[]) as ReconCase[];
  const status=(await searchParams).result;
  const endpoint="/api/hr/employee-contracts?organizationId="+encodeURIComponent(org);
  const firstStart=all?.length?all.reduce((earliest,c)=>c.started_on<earliest?c.started_on:earliest,all[0].started_on):null;
@@ -122,6 +134,7 @@ export default async function EmployeeContractsPage({params,searchParams}:{
       const versions=terms.filter(v=>v.contract_id===contract.id),latest=versions[0];
       const files=documents.filter(d=>d.contract_id===contract.id);
       const events=activity.filter(e=>e.contract_id===contract.id);
+      const pendingCases=reconciliation.filter(c=>c.contract_id===contract.id);
       return <article className={styles.formCard} key={contract.id}>
        <div className={ui.cardHeader}><div><h3>{TYPES[contract.contract_type]??contract.contract_type}</h3>
         <p><strong>Inicio:</strong> {localDate(contract.started_on)} · <strong>Fin:</strong> {localDate(contract.ended_on)}</p>
@@ -162,6 +175,17 @@ export default async function EmployeeContractsPage({params,searchParams}:{
          <button type="submit" className="btn">Guardar nueva versión contractual</button>
         </form>
        </details>}
+       {canManage&&pendingCases.length>0&&<section className={ui.status} aria-label="Solicitudes pendientes de conciliación">
+        <h4>Conciliaciones laborales pendientes ({pendingCases.length})</h4>
+        <p className={ui.muted}>Estos casos requieren revisión de RR. HH. antes de modificar registros históricos. Los movimientos originales no se han reescrito.</p>
+        <ul className={ui.audit}>{pendingCases.map(c=><li key={c.id}>
+          <strong>{localDate(c.old_start)} → {localDate(c.proposed_start)}</strong>
+          <p className={ui.muted}>Solicitado el {localDate(c.created_at.slice(0,10))} · Folio {c.id.slice(0,8)}</p>
+          <p>{c.reason}</p>
+          <p className={ui.muted}>Revisión necesaria: {Object.entries(c.blockers??{})
+            .filter(([,present])=>present===true).map(([key])=>BLOCKERS[key]??key).join(", ")||"Sin detalles adicionales"}</p>
+        </li>)}</ul>
+       </section>}
        {canManage&&contract.started_on===firstStart&&<details className={ui.details}>
         <summary>Corregir fecha inicial de ingreso</summary>
         <p className={ui.muted}>Si existen documentos firmados, fichajes, turnos o movimientos de vacaciones, se requiere conciliación. No se borran registros históricos.</p>
