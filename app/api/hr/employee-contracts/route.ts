@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action","propose_adjustment"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,52 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="propose_adjustment"){
+      const caseId=String(data.get("case_id")??"");
+      const evidenceId=String(data.get("evidence_id")??"");
+      const kind=String(data.get("compensation_kind")??"");
+      const rationale=String(data.get("compensation_reason")??"").trim();
+      const bucketId=String(data.get("leave_bucket_id")??"");
+      const day=String(data.get("attendance_date")??"");
+      const amount=String(data.get("delta_units")??"");
+      const minutes=String(data.get("delta_minutes")??"");
+      if(!isUuid(caseId)||!isUuid(evidenceId)||rationale.length<10||rationale.length>500||
+        !["LEAVE_BALANCE","ATTENDANCE_MINUTES"].includes(kind))return back(req,org,userId,"invalid");
+      let units:number|null=null,deltaMinutes:number|null=null;
+      if(kind==="LEAVE_BALANCE"){
+        if(!isUuid(bucketId)||day||minutes||!/^-?\\d{1,3}(?:\\.\\d{1,4})?$/.test(amount))
+          return back(req,org,userId,"invalid");
+        units=Number(amount);
+        if(!Number.isFinite(units)||units===0||Math.abs(units)>366)
+          return back(req,org,userId,"invalid");
+      }else{
+        if(bucketId||amount||!isoDate(day)||!/^-?\\d{1,4}$/.test(minutes))
+          return back(req,org,userId,"invalid");
+        deltaMinutes=Number(minutes);
+        if(!Number.isSafeInteger(deltaMinutes)||deltaMinutes===0||Math.abs(deltaMinutes)>1440)
+          return back(req,org,userId,"invalid");
+      }
+      const {data:scopedCase,error:scopeError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("employee_user_id",userId).eq("id",caseId).eq("status","OPEN").maybeSingle();
+      if(scopeError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:outcome,error:proposalError}=await admin.rpc("hr_propose_contract_compensation",{
+        p_org:org,p_case:caseId,p_evidence:evidenceId,p_actor:session.user.id,
+        p_kind:kind,p_leave_bucket:kind==="LEAVE_BALANCE"?bucketId:null,
+        p_attendance_date:kind==="ATTENDANCE_MINUTES"?day:null,
+        p_delta_units:units,p_delta_minutes:deltaMinutes,p_reason:rationale
+      });
+      if(proposalError||!outcome)throw Error("HR_COMPENSATION_PROPOSAL_FAILED");
+      const state=(outcome as {status?:string}).status;
+      if(state==="PROPOSED")return back(req,org,userId,"proposal_created");
+      if(state==="EXISTING")return back(req,org,userId,"proposal_existing");
+      if(state==="REVIEW_REQUIRED")return back(req,org,userId,"proposal_review_required");
+      if(state==="EVIDENCE_STALE")return back(req,org,userId,"evidence_stale");
+      if(state==="CASE_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      if(state==="CONTRACT_DATE_CHANGED")return back(req,org,userId,"reconciliation_stale");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="review_action"){
       const caseId=String(data.get("case_id")??"");
