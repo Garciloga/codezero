@@ -7,7 +7,7 @@ import {consumeRateLimit} from '../../../../../../lib/rate-limit';
 import {boundedForm} from '../../../../../../lib/bounded-form';
 import {isUuid} from '../../../../../../lib/workspace-sandbox';
 import {sendApprovedHarkatMessage} from '../../../../../../lib/harkat/communications-resend-adapter.mjs';
-import {HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,HARKAT_FILE_MAX_BYTES,matchingFileSignature}
+import {HARKAT_REPLY_TO,HARKAT_ATTACHMENT_BUCKET,HARKAT_FILE_MAX_BYTES,matchingFileSignature,renderHarkatEmail}
  from '../../../../../../lib/harkat/communications-email.mjs';
 
 const redirect=(req:Request,id:string,result:string)=>
@@ -47,6 +47,12 @@ export async function POST(req:Request){
    base64:Buffer.from(bytes).toString('base64')
   });
  }
+ // Validate the exact HTML/CID references before reserving a provider
+ // attempt; otherwise a draft with a removed inline image would record
+ // an ambiguous send despite never contacting Resend.
+ try{
+  renderHarkatEmail({body:campaign.data.body,category:'service_notice',attachments:prepared});
+ }catch{return redirect(req,id,'invalid');}
  // A test is addressed ONLY to the actual owner inbox; it is never a
  // campaign and cannot target the CRM or an arbitrary user-provided address.
  const jobId=crypto.randomUUID();
