@@ -42,7 +42,7 @@ export async function POST(req:Request){
     .select("user_id").eq("organization_id",org).eq("user_id",userId).maybeSingle();
   if(memberError||!member)return Response.json({error:"NOT_FOUND"},{status:404});
   const action=String(data.get("action")||"");
-  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case"].includes(action))return back(req,org,userId,"invalid");
+  if(!["create","conditions","upload","correct_start","preview_start","resolve_case","capture_case","review_action"].includes(action))return back(req,org,userId,"invalid");
 
   try{
     if(action==="create"){
@@ -83,6 +83,33 @@ export async function POST(req:Request){
       .select("id,started_on,ended_on,contract_type,country_code").eq("organization_id",org)
       .eq("user_id",userId).eq("id",contractId).maybeSingle();
     if(contractError||!contract)return back(req,org,userId,"missing");
+
+    if(action==="review_action"){
+      const caseId=String(data.get("case_id")??"");
+      const evidenceId=String(data.get("evidence_id")??"");
+      const code=String(data.get("action_code")??"");
+      const decision=String(data.get("decision")??"");
+      const note=String(data.get("review_note")??"").trim();
+      if(!isUuid(caseId)||!isUuid(evidenceId)||!/^[A-Z_]{5,80}$/.test(code)||
+        !["VERIFIED","ADJUSTMENT_REQUIRED","NOT_APPLICABLE"].includes(decision)||
+        note.length<10||note.length>500)return back(req,org,userId,"invalid");
+      const {data:scopedCase,error:caseScopeError}=await admin.from("hr_contract_reconciliation_cases")
+        .select("id").eq("organization_id",org).eq("contract_id",contractId)
+        .eq("id",caseId).maybeSingle();
+      if(caseScopeError||!scopedCase)return back(req,org,userId,"missing");
+      const {data:outcome,error:reviewError}=await admin.rpc("hr_review_contract_reconciliation_action",{
+        p_org:org,p_case:caseId,p_evidence:evidenceId,p_actor:session.user.id,
+        p_action_code:code,p_decision:decision,p_note:note
+      });
+      if(reviewError||!outcome)throw Error("HR_RECON_REVIEW_FAILED");
+      const state=(outcome as {status?:string}).status;
+      if(state==="RECORDED")return back(req,org,userId,"review_recorded");
+      if(state==="EXISTING")return back(req,org,userId,"review_existing");
+      if(state==="ALREADY_CLOSED")return back(req,org,userId,"reconciliation_closed");
+      if(state==="EVIDENCE_REQUIRED")return back(req,org,userId,"evidence_required");
+      if(state==="STALE_EVIDENCE")return back(req,org,userId,"evidence_stale");
+      return back(req,org,userId,"error");
+    }
 
     if(action==="capture_case"){
       const caseId=String(data.get("case_id")??"");
