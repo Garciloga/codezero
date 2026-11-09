@@ -111,6 +111,9 @@ export async function POST(req:Request) {
           cycle=`MX-PLUS-${item.date}-Y${item.cycle.split("-Y").at(-1)}`;
         }
       }
+      // The grant RPC rejects a future PostgreSQL calendar date; in eastern
+      // timezones a local anniversary may start before UTC reaches that day.
+      if(item.date>new Date().toISOString().slice(0,10)){result.unchanged++;continue;}
       if(item.expiresAt && item.expiresAt<asOf) {result.unchanged++;continue;}
       // Read-only check before the RPC: retries must report existing credits
       // as unchanged, not claim they were created again.
