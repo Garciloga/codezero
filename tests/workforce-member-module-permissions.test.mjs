@@ -68,7 +68,7 @@ test("Time Tracking is restricted even for direct Supabase Data API access",()=>
 
 test("read-only employees lose mutation controls in the UI",()=>{
  assert.match(read("app/asistencia/ausencias/workspace.tsx"),/canEdit&&<section/);
- assert.match(read("app/asistencia/page.tsx"),/ctx.canEditTimeTracking\?<Checada/);
+ assert.match(read("app/asistencia/page.tsx"),/!ctx.canEditTimeTracking\?<section/);
  assert.match(read("app/asistencia/configuracion/page.tsx"),/ctx.canEditTimeTracking/);
  assert.match(read("app/teams/[organizationId]/settings/page.tsx"),/MemberModulePermissions/);
 });
