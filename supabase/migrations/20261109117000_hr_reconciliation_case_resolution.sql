@@ -14,7 +14,7 @@ declare
   event_action text;
 begin
   if p_org is null or p_case is null or p_actor is null
-    or p_resolution not in ('REJECT','RETRY_SAFE')
+    or p_resolution is null or p_resolution not in ('REJECT','RETRY_SAFE')
     or length(btrim(coalesce(p_note,''))) not between 10 and 500 then
     raise exception 'HR_RECON_ACTION_INVALID' using errcode='23514';
   end if;
