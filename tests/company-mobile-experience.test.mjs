@@ -75,7 +75,8 @@ test('profile and enterprise settings show the same control only to a company ow
  assert.match(component,/name="experience" value="pocket"/);
  assert.match(component,/name="organization_id"/);
  assert.match(component,/type="submit">Guardar experiencia móvil/);
- assert.match(component,/no<\/strong> permisos, licencias, datos, cobros/);
+ assert.match(component,/Pocket obligatorio para empleados/);
+ assert.match(component,/No modifica permisos, licencias, datos ni cobros/);
 });
 
 test('selected company controls only MOBILE nav; individual account unaffected and global pause still wins',()=>{
