@@ -18,7 +18,7 @@ create table if not exists public.hr_employee_contracts (
   constraint hr_contract_member_fk foreign key (organization_id,user_id)
     references public.organization_memberships(organization_id,user_id) on delete cascade,
   constraint hr_contract_tt_employee_fk foreign key (organization_id,tt_employee_id)
-    references public.tt_employees(organization_id,id) on delete set null,
+    references public.tt_employees(organization_id,id) on delete set null (tt_employee_id),
   constraint hr_contract_dates check (ended_on is null or ended_on >= started_on),
   unique(organization_id,user_id,started_on),
   unique(organization_id,id)
