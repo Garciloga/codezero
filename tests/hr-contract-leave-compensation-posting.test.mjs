@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+const read=p=>readFileSync(p,"utf8");
+const auth=read("supabase/migrations/20261109145000_hr_compensation_independent_authorization.sql");
+const clearing=read("supabase/migrations/20261109150000_hr_system_clearing_before_hire_fix.sql");
+const posting=read("supabase/migrations/20261109151000_hr_compensation_leave_safe_posting.sql");
+const fix=read("supabase/migrations/20261109152000_hr_leave_comp_posting_deferred_constraint_fix.sql");
+const route=read("app/api/hr/employee-contracts/route.ts");
+const page=read("app/teams/[organizationId]/person/[userId]/contracts/page.tsx");
+test("clearing counterparty only exists as closed, constant-date, zero-static-balance bucket",()=>{
+ assert.match(clearing,/new\.cycle_label='__SYSTEM_CLEARING__'/);
+ assert.match(clearing,/new\.is_closed is distinct from true/);
+ assert.match(clearing,/new\.effective_from is distinct from date '2000-01-01'/);
+ assert.match(clearing,/new\.expires_at is not null/);
+ assert.match(clearing,/LEAVE_BUCKET_BEFORE_CONTRACT_START/);
+ assert.match(clearing,/LEAVE_SYSTEM_CLEARING_SHAPE_INVALID/);
+});
+test("compensation posting must be independently authorized, fresh and eligible",()=>{
+ assert.match(posting,/hr_apply_contract_leave_compensation/);
+ assert.match(posting,/v_auth\.decision<>'APPROVE'/);
+ assert.match(posting,/v_auth\.decided_by<>p_actor/);
+ assert.match(posting,/v_case\.status<>'OPEN'/);
+ assert.match(posting,/EVIDENCE_STALE/);
+ assert.match(posting,/REVIEW_STALE/);
+ assert.match(posting,/BUCKET_NOT_ELIGIBLE/);
+ assert.match(posting,/BUCKET_ALREADY_RECONCILED/);
+ assert.match(posting,/INSUFFICIENT|leave_commit_journal/);
+ assert.match(auth,/HR_COMP_AUTH_INDEPENDENCE_REQUIRED/);
+});
+test("posting is a balanced double-entry journal with immutable one-time application",()=>{
+ assert.match(posting,/unique\(organization_id,proposal_id\)/);
+ assert.match(posting,/unique\(organization_id,case_id,bucket_id\)/);
+ assert.match(posting,/hr_leave_comp_application_immutable/);
+ assert.match(posting,/HR_LEAVE_APPLICATION_NOT_BALANCED/);
+ assert.match(posting,/v_count<>2/);
+ assert.match(posting,/v_available<>new\.delta_units/);
+ assert.match(posting,/v_contra<>-new\.delta_units/);
+ assert.match(posting,/public\.leave_commit_journal\(/);
+ assert.match(posting,/p_actor,p_proposal,v_postings/);
+ assert.match(fix,/set constraints public\.leave_journal_double_entry immediate/);
+ assert.doesNotMatch(posting,/update public\.leave_ledger_entries/);
+ assert.doesNotMatch(posting,/delete from public\.leave_ledger_entries/);
+ assert.doesNotMatch(posting,/insert into public\.tt_retroactive_adjustments/);
+});
+test("owner explicit posting is scoped to org, contract, person and leave kind",()=>{
+ assert.match(route,/if\(action==="post_leave_compensation"\)/);
+ assert.match(route,/session\.membership\.role!=="owner"/);
+ assert.match(route,/confirmed!=="on"/);
+ assert.match(route,/hr_apply_contract_leave_compensation/);
+ assert.match(route,/\.eq\("employee_user_id",userId\)\.eq\("id",caseId\)/);
+ assert.match(route,/\.eq\("kind","LEAVE_BALANCE"\)\.eq\("id",proposalId\)/);
+ assert.match(page,/hr_contract_leave_compensation_applications/);
+ assert.match(page,/name="confirm_apply_ledger"/);
+ assert.match(page,/Aplicar ajuste autorizado en Time Off/);
+ assert.match(page,/a\.decided_by===context\.user\.id/);
+});
