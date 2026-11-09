@@ -22,6 +22,7 @@ export declare function createHarkatResendPayload(input:{
  attachments?:HarkatEmailAttachment[];
  unsubscribeUrl?:string|null;
  jobId?:string|null;
+ testId?:string|null;
 }):{from:string;reply_to:string[];to:string[];subject:string;html:string;text:string;headers?:Record<string,string>;tags?:{name:string;value:string}[];attachments:{
  filename:string;content:string;content_id?:string|null
 }[]};
