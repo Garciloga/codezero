@@ -82,7 +82,10 @@ export async function POST(req:Request) {
       frequency:ac.frequency,
       tenureTiers:ac.tenure_tiers,
       neverExpire:cfg.carryover_and_expiration?.never_expire_accrued_balance===true,
-      expiryMonths:Number(cfg.carryover_and_expiration?.expire_statutory_after_months??0)
+      expiryMonths:Number(cfg.carryover_and_expiration?.expire_statutory_after_months??0),
+      waitingDays:Number(ac.waiting_period_days_from_hire??0),
+      accrueDuringWaiting:ac.accrue_during_waiting_period!==false,
+      prorateFirstYear:ac.prorate_first_year===true
     };
     let planned:ReturnType<typeof planPolicyGrants>;
     try{planned=planPolicyGrants({hiredOn:employee.hired_on,effectiveFrom:assignment.effective_from,
