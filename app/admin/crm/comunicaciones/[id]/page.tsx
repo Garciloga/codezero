@@ -28,16 +28,17 @@ export default async function HarkatDraft({params,searchParams}:Params){
  if(!isUuid(id))notFound();
  const admin=createAdminSupabase();
  const [draftResult,filesResult]=await Promise.all([
-  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,created_by,status')
+  admin.from('harkat_communication_campaigns').select('id,title,subject,body,audience,category,created_by,status,recipient_count,run_after')
    .eq('id',id).eq('created_by',staff.user.id).maybeSingle(),
   admin.from('harkat_communication_attachments').select('id,filename,mime_type,file_size,storage_path,is_inline,content_id')
    .eq('campaign_id',id).order('created_at',{ascending:true}).limit(11)
  ]);
  const d=draftResult.data;
- if(draftResult.error||!d||!['draft','prepared'].includes(d.status))notFound();
+ if(draftResult.error||!d||!['draft','prepared','queued','paused','completed'].includes(d.status))notFound();
  const prepared=d.status==='prepared';
+ const frozen=d.status!=='draft';
  let audiencePreview:Awaited<ReturnType<typeof getCompleteHarkatPreview>>|null=null;
- if(!prepared)try{audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory);}catch{}
+ if(!frozen)try{audiencePreview=await getCompleteHarkatPreview(admin,d.audience as HarkatAudience,d.category as HarkatCategory);}catch{}
  const files=(filesResult.data??[]) as Attachment[];
  const inline=files.filter(x=>x.is_inline&&x.content_id);
  const signed=await Promise.all(inline.map(async image=>{
@@ -45,14 +46,21 @@ export default async function HarkatDraft({params,searchParams}:Params){
   return {content_id:image.content_id!,filename:image.filename,preview_url:r.error?null:r.data?.signedUrl??null};
  }));
  const saveResult=sp.result;
- const recipientCount=prepared?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
+ const recipientCount=frozen?await admin.from('harkat_communication_recipients').select('id',{count:'exact',head:true}).eq('campaign_id',id):null;
+ const queueEnabled=process.env.HARKAT_BULK_QUEUE_ENABLED==='1';
+ const jobs=frozen&&d.status!=='prepared'?await admin.from('harkat_communication_delivery_jobs')
+   .select('state').eq('campaign_id',id).limit(1001):null;
+ const jobCounts=(jobs?.data??[]).reduce<Record<string,number>>((a,j)=>({...a,[j.state]:(a[j.state]??0)+1}),{});
  const testEnabled=Boolean(process.env.HARKAT_EMAIL_TEST_ENABLED==='1'&&process.env.HARKAT_EMAIL_SEND_MODE==='resend'&&process.env.HARKAT_EMAIL_SENDING_APPROVED==='1'&&process.env.RESEND_API_KEY);
  return <main className="wrap crm-x crm-owner-ui">
   <header className="crm-head">
    <div className="gx-heading"><p className="gx-eyebrow">Harkat · Mensaje privado</p><h1>Editar correo</h1>
-    <p className="crm-sub">Redacta un correo tradicional con archivos adjuntos e imágenes en el texto. No se enviará nada mientras este módulo siga en fase de borradores.</p></div>
+    <p className="crm-sub">Redacta correos naturales con imágenes y adjuntos. Cada etapa indica si el contenido es borrador, está preparado o tiene un trabajo de entrega programado.</p></div>
    <nav className="crm-links"><Link href="/admin/crm/comunicaciones">Volver al centro</Link></nav>
   </header>
+  {saveResult==='queued'&&<p className="crm-card" role="status">Campaña programada en la cola, sin confirmación de envíos. Los envíos reales requieren otra activación independiente.</p>}
+  {saveResult==='queue_failed'&&<p className="crm-card" role="alert">No se pudo programar la campaña. Revisa los destinatarios y su estado actual.</p>}
+  {saveResult==='invalid_schedule'&&<p className="crm-card" role="alert">La fecha programada no es válida. Utiliza la hora de Ciudad de México.</p>}
   {saveResult==='prepared'&&<p className="crm-card" role="status">Audiencia preparada y congelada. No se ha enviado ningún correo.</p>}
   {saveResult==='reset'&&<p className="crm-card" role="status">Preparación cancelada. El borrador vuelve a estar editable; no se envió ningún correo.</p>}
   {saveResult==='none_eligible'&&<p className="crm-card" role="alert">No hay contactos con autorización verificable en este público. No se creó ninguna lista de envío.</p>}
@@ -81,7 +89,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
   </section>
   <section className="crm-card">
    <h2>Mensaje</h2>
-   {prepared?<div><p className="crm-muted">El mensaje está bloqueado tras preparar los destinatarios. Vuelve a borrador para modificarlo.</p><p><strong>Asunto:</strong> {d.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{d.body}</p></div>:<form action="/api/admin/crm/comunicaciones" method="post" className="grid">
+   {frozen?<div><p className="crm-muted">El mensaje está bloqueado. Solo una lista preparada, todavía sin encolar, puede devolverse a borrador para editar.</p><p><strong>Asunto:</strong> {d.subject}</p><p style={{whiteSpace:'pre-wrap'}}>{d.body}</p></div>:<form action="/api/admin/crm/comunicaciones" method="post" className="grid">
     <input type="hidden" name="action" value="update"/>
     <input type="hidden" name="campaign_id" value={id}/>
     <label>Nombre interno<input name="title" defaultValue={d.title} required minLength={3} maxLength={160}/></label>
@@ -94,7 +102,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
    <h2>Archivos adjuntos e imágenes</h2>
    <p className="crm-muted">Los archivos se guardan en un bucket privado. PDF, imágenes JPG/PNG/GIF/WebP, TXT/CSV y Office DOCX/XLSX/PPTX. Hasta 3 MB por archivo, 10 archivos y 18 MB en total. No se aceptan ejecutables ni archivos con macros.</p>
    {filesResult.error&&<p role="alert">No se pudo consultar el almacenamiento de adjuntos.</p>}
-   {!prepared&&<div className="grid grid2">
+   {!frozen&&<div className="grid grid2">
     <form method="post" action="/api/admin/crm/comunicaciones/adjuntos" encType="multipart/form-data" className="grid">
      <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="placement" value="attachment"/>
      <label>Agregar archivo adjunto<input type="file" name="file" required accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.docx,.xlsx,.pptx"/></label>
@@ -108,7 +116,7 @@ export default async function HarkatDraft({params,searchParams}:Params){
    </div>}
    {files.length>0&&<div style={{overflowX:'auto'}}><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Tamaño</th><th></th></tr></thead><tbody>
     {files.map(x=><tr key={x.id}><td>{x.filename}</td><td>{x.is_inline?'Imagen en el cuerpo':'Adjunto'}</td><td>{Math.round(x.file_size/1024)} KB</td><td>
-     {!prepared&&<form method="post" action="/api/admin/crm/comunicaciones/adjuntos">
+     {!frozen&&<form method="post" action="/api/admin/crm/comunicaciones/adjuntos">
       <input type="hidden" name="campaign_id" value={id}/><input type="hidden" name="attachment_id" value={x.id}/><button className="btn secondary" name="action" value="remove">Eliminar</button>
      </form>}
     </td></tr>)}
@@ -117,13 +125,13 @@ export default async function HarkatDraft({params,searchParams}:Params){
   <section className="crm-card">
    <h2>Preparar destinatarios</h2>
    <p className="crm-muted">Preparar crea una lista congelada, sin enviar ningún mensaje ni consumir créditos de Resend. Revalida datos CRM, archivados, duplicados y permisos comerciales dentro de la base de datos.</p>
-   {prepared?
+   {frozen?
     <>
-     <p><strong>{recipientCount?.error?'Conteo no disponible':recipientCount?.count??0}</strong> contactos preparados.</p>
-     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
+     <p><strong>{recipientCount?.error?'Conteo no disponible':recipientCount?.count??0}</strong> destinatarios de esta campaña. Estado: <strong>{d.status==='prepared'?'Preparada, sin enviar':d.status==='queued'?'En cola':d.status}</strong>.</p>
+     {prepared&&<form action="/api/admin/crm/comunicaciones/preparar" method="post">
       <input type="hidden" name="campaign_id" value={id}/>
       <button className="btn secondary" name="action" value="reset" type="submit">Cancelar preparación y volver a borrador</button>
-     </form>
+     </form>}
     </>:
     <form action="/api/admin/crm/comunicaciones/preparar" method="post">
      <input type="hidden" name="campaign_id" value={id}/>
@@ -132,9 +140,31 @@ export default async function HarkatDraft({params,searchParams}:Params){
     </form>}
   </section>
   <section className="crm-card">
+   <h2>Programación y seguimiento individual</h2>
+   {prepared?<>
+    <p className="crm-muted">No hay envío automático al preparar una lista. Programar requiere un control adicional del propietario; la entrega efectiva mantiene una segunda autorización de servidor.</p>
+    {queueEnabled?<form method="post" action="/api/admin/crm/comunicaciones/cola" className="grid">
+     <input name="campaign_id" type="hidden" value={id}/>
+     <div className="grid grid2">
+      <label><input type="radio" name="mode" value="now" defaultChecked/> Iniciar cuando el motor esté habilitado</label>
+      <label><input type="radio" name="mode" value="later"/> Programar fecha</label>
+     </div>
+     <label>Fecha y hora en Ciudad de México<input type="datetime-local" name="scheduled_at"/></label>
+     <button className="btn" type="submit" name="action" value="queue">Confirmar programación</button>
+    </form>:<p className="crm-muted" role="status">La programación está desactivada hasta que se habilite expresamente HARKAT_BULK_QUEUE_ENABLED. Preparar listas no envía correos.</p>}
+   </>:d.status==='queued'||d.status==='paused'||d.status==='completed'?<>
+    <p>Programación: <strong>{d.run_after?new Date(d.run_after).toLocaleString('es-MX',{timeZone:'America/Mexico_City'}):'No disponible'}</strong></p>
+    <p><strong>Aceptados por proveedor:</strong> {jobCounts.accepted??0} ·
+     <strong> En cola:</strong> {(jobCounts.queued??0)+(jobCounts.retry??0)} ·
+     <strong> Excluidos:</strong> {jobCounts.suppressed??0} ·
+     <strong> Por conciliar:</strong> {(jobCounts.uncertain??0)+(jobCounts.claimed??0)}</p>
+    <p className="crm-muted">Aceptado por Resend no significa entregado. Si hay trabajos por conciliar, no se reenvían automáticamente.</p>
+   </>:<p className="crm-muted">Primero prepara una lista de destinatarios verificados.</p>}
+  </section>
+  <section className="crm-card">
    <h2>Prueba de entrega corporativa</h2>
    <p className="crm-muted">La prueba se enviará únicamente a <strong>{HARKAT_REPLY_TO}</strong>, desde el mismo remitente. Nunca utilizará destinatarios de Harkat. La aceptación de Resend no equivale a entrega confirmada.</p>
-   {testEnabled&&!prepared?
+   {testEnabled&&!frozen?
     <form method="post" action="/api/admin/crm/comunicaciones/prueba">
      <input type="hidden" name="action" value="send_test"/>
      <input type="hidden" name="campaign_id" value={id}/>
