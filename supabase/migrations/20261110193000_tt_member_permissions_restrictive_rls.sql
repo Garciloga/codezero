@@ -87,4 +87,32 @@ create policy tt_holidays_module_delete_guard on public.tt_holidays
     where cal.id=calendar_id
       and codezero_private.tt_member_module_allowed(cal.organization_id,true)));
 
+
+-- Time Off remains independent: tt_my_context must still resolve the caller's
+-- own employee ID when Time Tracking is not viewable. The original invoker
+-- subquery would be hidden by the new tt_employees SELECT RLS restriction.
+create or replace function codezero_private.tt_my_employee_id(p_org uuid)
+returns uuid language sql stable security definer set search_path='' as $$
+ select e.id
+ from public.tt_employees e
+ join public.organization_memberships m
+   on m.organization_id=e.organization_id and m.user_id=e.user_id and m.active
+ where e.organization_id=p_org and e.user_id=(select auth.uid()) and e.active
+   and codezero_private.tt_is_member(p_org)
+ limit 1
+$$;
+revoke all on function codezero_private.tt_my_employee_id(uuid) from public,anon;
+grant execute on function codezero_private.tt_my_employee_id(uuid) to authenticated;
+
+create or replace function public.tt_my_context(p_org uuid)
+returns jsonb language sql stable security invoker set search_path='' as $$
+ select jsonb_build_object(
+  'role',codezero_private.tt_role(p_org,(select auth.uid())),
+  'employee_id',codezero_private.tt_my_employee_id(p_org)
+ )
+$$;
+revoke all on function public.tt_my_context(uuid) from public,anon;
+grant execute on function public.tt_my_context(uuid) to authenticated;
+
+
 commit;
