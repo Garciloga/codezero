@@ -23,7 +23,7 @@ export default async function CiclosVacacionesPage({searchParams}:{
 }){
  const {empresa,mes}=await searchParams;
  const ctx=await asistenciaContext(empresa);
- if(!ctx||!ctx.employeeId||(empresa&&ctx.organizationId!==empresa))notFound();
+ if(!ctx||!ctx.employeeId||!ctx.canViewTimeOff||(empresa&&ctx.organizationId!==empresa))notFound();
  const admin=createAdminSupabase();
  const {data:employee}=await admin.from("tt_employees").select("timezone")
   .eq("organization_id",ctx.organizationId).eq("id",ctx.employeeId).eq("user_id",ctx.userId).maybeSingle();
