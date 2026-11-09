@@ -310,3 +310,29 @@ adjunto Garciloga» y `email_id`
   consumidor haya abierto el correo o que Zoho haya desplegado la
   imagen. Tampoco certifica la ruta de Harkat, que sigue apagada.
 - Ningún cliente o prospecto recibió estos dos mensajes de prueba.
+
+
+### QA: control completo de datos sin enviar correos
+
+Tras comparar el esquema de `crm_outbound_account_archives` de producción
+con QA, se añadió la migración
+`20261110204000_harkat_crm_archives_qa_parity.sql`, que crea exactamente
+la estructura original en QA, con llave primaria, dos foreign keys,
+`archived_at`, RLS y permisos de servicio. No se copió ninguna fila de
+producción. La consulta posterior confirmó que existe, está protegida
+y no deja consultar los archivos a cuentas normales.
+
+Se ejecutó en QA un test SQL **en transacción con ROLLBACK** usando
+una empresa y contacto totalmente sintéticos con email
+`harkat-qa-20261109@example.invalid`. El test exigió que todas
+las siguientes operaciones pasaran sin error: crear borrador,
+consentimiento de prueba documentado, preparar exactamente un destinatario,
+encolar exactamente un trabajo, reclamarlo con cuota,
+registrar un webhook simulado de entrega, finalizar el trabajo,
+registrar una queja de spam, pausar automáticamente la campaña y
+bloquear ese destinatario. El bloque SQL finalizó sin excepción.
+
+Después del rollback se verificó **0 cuentas CRM**, **0 campañas**,
+**0 trabajos**, **0 recibos** y **0 preferencias sintéticas** en QA.
+**No se invocó la API externa de Resend durante ese test** y
+no se transmitió nada desde el motor Harkat.
