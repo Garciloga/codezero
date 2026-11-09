@@ -1,7 +1,7 @@
 /** Harkat communications: audience classification and safe contact preview.
  * Pure code: never sends email, mutates CRM records, or assumes consent.
  */
-import {CRM_STAGES,type CrmStage} from '../crm';
+import {CRM_STAGES,type CrmStage} from '../crm.ts';
 
 export const HARKAT_AUDIENCES=['clients','prospects','lost','churn'] as const;
 export type HarkatAudience=typeof HARKAT_AUDIENCES[number];
