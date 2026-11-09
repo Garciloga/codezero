@@ -44,14 +44,14 @@ export function AttendanceCompensationApply({
    {error&&<p role="alert" className={ui.impactError}>{error}</p>}
    {options&&options.status!=="READY"&&
      <p role="status" className={ui.muted}>No es posible aplicar esta propuesta:
-       {" "+({
+       {" "+(({
          APPROVAL_REQUIRED:"falta autorización independiente",
          ALREADY_APPLIED:"ya fue aplicada",
          EMPLOYEE_INACTIVE:"el empleado no está activo",
          UNIQUE_SOURCE_CARD_REQUIRED:"no existe una única tarjeta calculada válida para el día",
          ORIGINAL_PERIOD_NOT_LOCKED:"el periodo original todavía no está cerrado",
          NO_ELIGIBLE_OPTIONS:"no existe un periodo abierto actual o categoría válida"
-       } as Record<string,string>)[options.status]??"es necesaria una revisión adicional"}.
+       } as Record<string,string>)[options.status]??"es necesaria una revisión adicional")}.
        No se modificó el historial.</p>}
    {options?.status==="READY"&&
      <form method="post" action={endpoint}>
