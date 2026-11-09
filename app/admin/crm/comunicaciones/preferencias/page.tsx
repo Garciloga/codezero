@@ -1,5 +1,6 @@
 import Link from 'next/link';
-import {notFound} from 'next/navigation';
+import {notFound,redirect} from 'next/navigation';
+import {getServerUser} from '../../../../../lib/supabase-server';
 import {createAdminSupabase} from '../../../../../lib/admin';
 import {operationsStaff} from '../../../../../lib/operations-server';
 import {supportSession} from '../../../../../lib/support-session';
@@ -13,7 +14,12 @@ const fmt=(s:string|null)=>s?new Date(s).toLocaleString('es-MX',{timeZone:'Ameri
 type Props={searchParams:Promise<{result?:string}>};
 export default async function HarkatConsentPage({searchParams}:Props){
  const staff=await operationsStaff();
- if(!staff||staff.profile.role!=='owner'||await supportSession())notFound();
+ if(!staff){
+  const {data:{user}}=await getServerUser();
+  if(!user)redirect('/login?next=/admin/crm/comunicaciones');
+  notFound();
+ }
+ if(staff.profile.role!=='owner'||await supportSession())notFound();
  const {result}=await searchParams;
  const admin=createAdminSupabase();
  const [prefs,audit]=await Promise.all([
