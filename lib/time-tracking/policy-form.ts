@@ -23,7 +23,7 @@ export function formDefaults(p: AttendancePolicy): Fields {
   const meal = p.breakMeal.types.find(t => t.kind === "UNPAID_MEAL");
   const rest = p.breakMeal.types.find(t => t.kind === "PAID_REST");
   return {
-    targetDailyMinutes: String(p.workSchedule.targetDailyMinutes), workDays: p.workSchedule.workDays.join(","),
+    targetDailyMinutes: String(p.workSchedule.targetDailyMinutes), targetWeeklyMinutes: String(p.workSchedule.targetWeeklyMinutes), workDays: p.workSchedule.workDays.join(","),
     maxDayMins: String(p.workSchedule.maxDailyMinutes.DAY), maxNightMins: String(p.workSchedule.maxDailyMinutes.NIGHT), maxMixedMins: String(p.workSchedule.maxDailyMinutes.MIXED),
     earlyClockInLimitMins: String(p.punchWindow.earlyClockInLimitMins), earlyClockInAction: p.punchWindow.earlyClockInAction,
     lateClockOutLimitMins: String(p.punchWindow.lateClockOutLimitMins),
@@ -54,7 +54,7 @@ export function policyFromForm(preset: PresetKey, f: Fields, advancedJson?: stri
   const days = (f.workDays ?? "").split(",").map(x => x.trim()).filter(Boolean).map(Number);
   p.workSchedule = { ...p.workSchedule, targetDailyMinutes: n(f.targetDailyMinutes, p.workSchedule.targetDailyMinutes), workDays: days.length ? days : p.workSchedule.workDays,
     maxDailyMinutes: { DAY: n(f.maxDayMins, p.workSchedule.maxDailyMinutes.DAY), NIGHT: n(f.maxNightMins, p.workSchedule.maxDailyMinutes.NIGHT), MIXED: n(f.maxMixedMins, p.workSchedule.maxDailyMinutes.MIXED) } };
-  p.workSchedule.targetWeeklyMinutes = p.workSchedule.targetDailyMinutes * p.workSchedule.workDays.length;
+  p.workSchedule.targetWeeklyMinutes = n(f.targetWeeklyMinutes, p.workSchedule.targetDailyMinutes * p.workSchedule.workDays.length);
   p.punchWindow = { ...p.punchWindow, earlyClockInLimitMins: n(f.earlyClockInLimitMins, p.punchWindow.earlyClockInLimitMins), earlyClockInAction: (f.earlyClockInAction as AttendancePolicy["punchWindow"]["earlyClockInAction"]) || p.punchWindow.earlyClockInAction,
     lateClockOutLimitMins: n(f.lateClockOutLimitMins, p.punchWindow.lateClockOutLimitMins) };
   const grace = n(f.gracePeriodMins, p.gracePeriod.gracePeriodMins);
